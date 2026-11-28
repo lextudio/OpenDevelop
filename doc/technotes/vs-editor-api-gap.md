@@ -116,7 +116,20 @@ No release qualifies today, so the line stays 17.3.x and only the last component
 behaviour-bound items are done, move to 17.14.x in one reviewed step.
 
 The precise question is per consumer, not per version: "does our package provide every member this extension assembly
-references?". That check does not exist in the tool yet, and would make the version number nearly irrelevant.
+references?". `vseditor-apigap --check-consumer <assembly or directory>` answers it, from the consumer's `TypeRef` and
+`MemberRef` tables, matching name, generic arity, parameters and return type, and the assembly version the consumer was
+built against. Measured against 17.3.198.2:
+
+| Consumer | Result |
+|---|---|
+| Everything OpenDevelop deploys that references the packages (18 assemblies: `VSEditorCompat`, `AvalonEdit.AddIn`, the shell) | all satisfied |
+| Roslyn `Microsoft.CodeAnalysis.EditorFeatures.Text` 4.14.0 (30 types, 67 members) | satisfied |
+| `VSEditorCompat` against the previous 17.3.198.1 | not bindable: it was built against `17.0.0.0`, that package is `16.0.0.0` |
+| Microsoft's own `Text.UI` / `Text.Logic` 17.14 as consumers | `PropertyCollection.Exchange/CompareExchange` reported, the real gap; the rest are `internal` types they reach through `InternalsVisibleTo`, which no third party can use |
+
+So the version number matters far less than the list of members a consumer touches: a consumer that avoids the 24
+items runs on this package whatever Microsoft release it was built for, and one that touches them fails with a
+specific name. Run the check on an extension before shipping it with OpenDevelop, instead of reasoning from versions.
 
 ## 5. Rules for using the report
 
