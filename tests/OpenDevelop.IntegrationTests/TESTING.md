@@ -89,6 +89,16 @@ selected one, the project loads with items, the Output pad's **Build** channel h
 SDK of that major. Set `OD_IT_IDE_DLL` to the `OpenDevelop.dll` of another IDE build to run it against
 that build.
 
+`EditorOptionsAtStartupIntegrationTests` covers the editor options the settings file holds when the IDE starts: the indentation
+settings are values of the editor option registry and `CodeEditorOptions` is their name for the IDE, the file and the editor control.
+Each fact starts its **own** IDE (own `-configdir` holding a hand-written `CodeEditorOptions`, own port) because the file at startup is
+the state under test. It requires that what was stored is what the IDE class, the registry, the active VS text view and the AvalonEdit
+control all read, that an option not stored takes the IDE's default and not the editor's, and that a change from the IDE side or from
+the registry side reaches all of them and the settings content. It was written for a defect only this level shows: the stored
+`CodeEditorOptions` were replaced by defaults before they were read. Removing the guard in `CodeEditorOptions.OnPropertyChanged` that
+suppresses persisting while loading makes both facts fail (expected 3, actual 4; expected True, actual False), which is the check that
+the facts detect it.
+
 `Net11ProjectIntegrationTests` covers net11.0 projects, each test in its own IDE.
 `Net11Project_LoadsButFailsToBuild_WhenOnlySdk10IsSelected` selects an SDK 10 only root and expects
 the build to fail with NETSDK1045. `Net11Project_BuildsAndRuns_WhenSdk11IsSelected` selects an SDK 11

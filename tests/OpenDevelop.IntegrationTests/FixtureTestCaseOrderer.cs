@@ -58,6 +58,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         // Same isolated-IDE story as the class above: its own process, config directory and port.
         if (testName.Contains("MissingSdkStartupIntegrationTests", StringComparison.Ordinal)) return 82;
         if (testName.Contains("Net11ProjectIntegrationTests", StringComparison.Ordinal)) return 81;
+        // Isolated IDE again (own config directory, port and process): the settings file on disk at startup is the state under test.
+        if (testName.Contains("EditorOptionsAtStartupIntegrationTests", StringComparison.Ordinal)) return 83;
         return 1000;
     }
 

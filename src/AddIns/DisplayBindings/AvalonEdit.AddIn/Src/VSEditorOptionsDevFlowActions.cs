@@ -59,6 +59,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					indentationSize = ide.IndentationSize,
 					useSmartIndentation = ide.UseSmartIndentation,
 					indentationString = ide.IndentationString,
+					fontSize = ide.FontSize,
+					showLineNumbers = ide.ShowLineNumbers,
 				},
 				registry = Snapshot(Registry),
 				view = view == null ? null : Snapshot(view.Options),
