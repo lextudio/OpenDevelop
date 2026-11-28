@@ -994,7 +994,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>A free-form position in design coordinates, for a Canvas or any container whose
 		/// children are positioned rather than ordered. Null when the container is layout-structured
 		/// and <see cref="Index"/> or <see cref="Cell"/> carries the intent instead.</summary>
-		public double[] Rect { get; set; }
+		public double[]? Rect { get; set; }
 
 		/// <summary>How the container arranges its children, as reported by the host. Lets a client
 		/// pick the right drop shape without hardcoding a per-framework type list, and lets the host
@@ -1004,7 +1004,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>Where a caret or highlight should be drawn to preview this drop: the gap between
 		/// two children, the outline of one grid cell, or the element's own rect. Null when the host
 		/// has nothing to draw, in which case a client should just drop without a preview.</summary>
-		public double[] Indicator { get; set; }
+		public double[]? Indicator { get; set; }
 	}
 
 	/// <summary>A cell in a grid-addressed container.</summary>

@@ -391,7 +391,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 lock (_documentLock)
                 {
                     var hasAnyVariant = _documentVariantsByTfm.TryGetValue(documentId, out var variants);
-                    var hasVariant = hasAnyVariant && variants.ContainsKey(tfmKey);
+                    var hasVariant = hasAnyVariant && variants is not null && variants.ContainsKey(tfmKey);
                     _documentProjectFileNames.TryGetValue(documentId, out var registeredProjectFileName);
                     alreadyTrackedForThisProject = hasVariant
                         && string.Equals(registeredProjectFileName ?? string.Empty, projectSnapshot.ProjectFileName ?? string.Empty, StringComparison.OrdinalIgnoreCase);
@@ -470,7 +470,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                         _documentVariantsByTfm[documentId] = variants;
                     }
                     variants[tfmKey] = roslynId;
-                    _documentProjectFileNames[documentId] = projectSnapshot.ProjectFileName;
+                    _documentProjectFileNames[documentId] = projectSnapshot.ProjectFileName ?? string.Empty;
                 }
             }
         }

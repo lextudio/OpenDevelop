@@ -251,7 +251,7 @@ public sealed class UnoDesignClient : RecoverableDesignerDocumentHostClient, IDe
 	/// parent element, then re-renders without re-running the full document XAML parse.
 	/// <paramref name="proposedName"/> is ignored: this markup backend derives the element name
 	/// from the parsed XAML (which already carries x:Name).</summary>
-	public Task<DesignerSessionState> AddElementAsync(long baseVersion, string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, DesignerDropTarget dropTarget = null, CancellationToken cancellationToken = default)
+	public Task<DesignerSessionState> AddElementAsync(long baseVersion, string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, DesignerDropTarget? dropTarget = null, CancellationToken cancellationToken = default)
 		=> TrackMutationAsync(Document.AddElementAsync(baseVersion, parentId, item, proposedName, x, y, dropTarget, cancellationToken), cancellationToken);
 
 	/// <summary>Sets an element's width/height directly, and its Canvas position when its

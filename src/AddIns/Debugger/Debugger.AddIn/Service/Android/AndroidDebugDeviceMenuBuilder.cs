@@ -43,7 +43,7 @@ namespace Debugger.AddIn.Android
 
 		public static IReadOnlyList<string> ListDevices()
 		{
-			string adb = AndroidEmulatorHostProcess.LocateAdb();
+			string? adb = AndroidEmulatorHostProcess.LocateAdb();
 			if (adb == null) return Array.Empty<string>();
 			try {
 				using (var process = Process.Start(new ProcessStartInfo(adb, "devices") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true })) {

@@ -31,8 +31,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		readonly string displayName;
 		readonly string scriptPath;
 		int bridgedPort;
-		Process logcat;
-		CancellationTokenSource logcatCancellation;
+		// Both are created by StartLogcat and cleared by StopLogcat, so they are null before the
+		// first start and after the log has been stopped; every use handles that.
+		Process? logcat;
+		CancellationTokenSource? logcatCancellation;
 
 		public AndroidEmulatorHostProcess(string adb, string serial, string apkPath, string packageName, string displayName = "designer")
 			// A cold, small emulator renders a first frame in tens of seconds (measured: over 30 s on a 1.5 GB AVD); the default
@@ -174,11 +176,12 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				};
 				foreach (var argument in new[] { "-s", serial, "logcat", "-s", "DOTNET:I" })
 					startInfo.ArgumentList.Add(argument);
-				logcat = Process.Start(startInfo);
-				if (logcat == null)
+				var process = Process.Start(startInfo);
+				if (process == null)
 					return;
-				_ = PumpAsync(logcat.StandardOutput, logcatCancellation.Token);
-				_ = PumpAsync(logcat.StandardError, logcatCancellation.Token);
+				logcat = process;
+				_ = PumpAsync(process.StandardOutput, logcatCancellation.Token);
+				_ = PumpAsync(process.StandardError, logcatCancellation.Token);
 			} catch (Exception) {
 				// Diagnostics only: the child still works without its log.
 			}
@@ -187,7 +190,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		async Task PumpAsync(StreamReader reader, CancellationToken cancellationToken)
 		{
 			try {
-				string line;
+				string? line;
 				while (!cancellationToken.IsCancellationRequested && (line = await reader.ReadLineAsync().ConfigureAwait(false)) != null)
 					RaiseOutputLine("[android] " + line);
 			} catch (Exception) {
@@ -217,7 +220,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		/// <summary>Picks the emulator to install into: <paramref name="overrideSerial"/> when given,
 		/// else the named AVD when it is running, else the first connected emulator, else any device.</summary>
-		public static string ResolveSerial(string adb, string avdName, string overrideSerial = null)
+		public static string? ResolveSerial(string adb, string avdName, string? overrideSerial = null)
 		{
 			if (!string.IsNullOrWhiteSpace(overrideSerial))
 				return overrideSerial;
@@ -241,7 +244,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		/// <summary>The serial of the running emulator started from AVD <paramref name="avdName"/>, or null when that AVD is
 		/// not running (unlike <see cref="ResolveSerial"/>, never falls back to another device).</summary>
-		public static string FindSerialForAvd(string adb, string avdName)
+		public static string? FindSerialForAvd(string adb, string avdName)
 		{
 			foreach (var serial in ListDevices(adb)) {
 				var name = RunAdb(adb, serial, new[] { "emu", "avd", "name" });
@@ -273,7 +276,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				using (var process = Process.Start(startInfo)) {
 					if (process == null)
 						return new string[0];
-					return ParseDevices(ReadWithTimeout(process));
+					return ParseDevices(ReadWithTimeout(process) ?? string.Empty);
 				}
 			} catch (Exception) {
 				return new string[0];
@@ -281,7 +284,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		}
 
 		/// <summary>The adb executable: the Android SDK's platform-tools, else PATH. Null when absent.</summary>
-		public static string LocateAdb()
+		public static string? LocateAdb()
 		{
 			string name = OperatingSystem.IsWindows() ? "adb.exe" : "adb";
 			foreach (var root in SdkRoots()) {
@@ -340,7 +343,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			}
 		}
 
-		static string RunAdb(string adb, string serial, string[] arguments)
+		static string? RunAdb(string adb, string serial, string[] arguments)
 		{
 			try {
 				var startInfo = new ProcessStartInfo(adb) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
@@ -351,7 +354,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				using (var process = Process.Start(startInfo)) {
 					if (process == null)
 						return null;
-					string output = ReadWithTimeout(process);
+					string? output = ReadWithTimeout(process);
 					return output != null && process.HasExited && process.ExitCode == 0 ? output : null;
 				}
 			} catch (Exception) {
@@ -361,7 +364,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		/// <summary>Reads a short adb command's stdout under a 15 s limit: both pipes drain concurrently and a wedged adb is
 		/// killed, so the boot-wait loop that polls it can never hang. Null on timeout.</summary>
-		static string ReadWithTimeout(Process process)
+		static string? ReadWithTimeout(Process process)
 		{
 			var output = process.StandardOutput.ReadToEndAsync();
 			process.StandardError.ReadToEndAsync().ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);

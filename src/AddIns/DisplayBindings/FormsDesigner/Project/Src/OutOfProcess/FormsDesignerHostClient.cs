@@ -257,7 +257,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		/// <summary>Inserts a control; the WinForms backend needs only the toolbox item's CLR type
 		/// name plus the proposed component name.</summary>
-		public Task<DesignerSessionState> AddElementAsync(long baseVersion, string parentId, DesignerToolboxItemInfo item, string elementId, double x, double y, DesignerDropTarget dropTarget = null, CancellationToken cancellationToken = default)
+		public Task<DesignerSessionState> AddElementAsync(long baseVersion, string parentId, DesignerToolboxItemInfo item, string elementId, double x, double y, DesignerDropTarget? dropTarget = null, CancellationToken cancellationToken = default)
 			=> TrackMutationAsync(Document.AddElementAsync(baseVersion, parentId, item, elementId, Round(x), Round(y), dropTarget, cancellationToken), cancellationToken);
 
 		public Task<DesignerSessionState> SetBoundsAsync(long baseVersion, string elementId, double x, double y, double width, double height, CancellationToken cancellationToken)

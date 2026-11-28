@@ -202,7 +202,7 @@ public sealed class HotReloadDeltaProducer
 				new HotReloadModuleDelta(baseline.Mvid, metadata.ToArray(), il.ToArray(), pdb.ToArray(), tokens, updatedMethodTokens,
 					LineMaps(baseline.Compilation, compilation),
 					MetadataUpdateHandlers(compilation),
-					updatedTypes.Select(TypeDisplayName).Where(name => name != null).Distinct().ToArray()),
+					updatedTypes.Select(TypeDisplayName).OfType<string>().Distinct().ToArray()),
 				$"Produced a delta for {difference.UpdatedMethods.Length} method(s).");
 		}
 	}

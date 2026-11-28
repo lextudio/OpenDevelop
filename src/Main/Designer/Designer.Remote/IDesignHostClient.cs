@@ -88,7 +88,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// Toolbox pass the point and let the host decide.
 		/// </para>
 		/// </summary>
-		Task<DesignerSessionState> AddElementAsync(long baseVersion, string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, DesignerDropTarget dropTarget = null, CancellationToken cancellationToken = default);
+		Task<DesignerSessionState> AddElementAsync(long baseVersion, string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, DesignerDropTarget? dropTarget = null, CancellationToken cancellationToken = default);
 
 		/// <summary>Optional: the host resolves a drop point against a laid-out tree and reports
 		/// where the element would go, so a client can draw an insertion caret or cell highlight
