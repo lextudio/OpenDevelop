@@ -184,6 +184,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 		
 		bool macWindowIntegrationHooked;
+		bool macMenuExpanded;
 
 		/// <summary>
 		/// Applies the macOS deep integration (Tools &gt; Options): a fused title bar with the traffic lights over the
@@ -201,7 +202,17 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			MacWindow.SetTitleBarHeight(this, enabled ? MacTitleBarHeight : double.NaN);
 			// The application menu is titled with this instead of the entry assembly's name.
 			MacMenu.ApplicationName = "OpenDevelop";
+			if (enabled && !macMenuExpanded) {
+				// Submenus are built when they first open; the native bar has no WPF popup to open, so the
+				// whole tree has to exist before it is mapped or every menu would be empty. Once is enough:
+				// expanding again would rebuild the items (and their key bindings) on every toggle, and the
+				// per-open rebuild keeps them current afterwards.
+				ICSharpCode.Core.Presentation.MenuService.ExpandSubmenus(mainMenu);
+				macMenuExpanded = true;
+			}
 			MacMenu.SetUsesNativeMenuBar(mainMenu, enabled);
+			// A fused window has no system title bar, so the window title is drawn in the strip.
+			fusedTitle.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
 
 			if (enabled)
 				topStrip.Height = MacTitleBarHeight;

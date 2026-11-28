@@ -171,6 +171,34 @@ namespace ICSharpCode.Core.Presentation
 			return ExpandMenuBuilders(items, false);
 		}
 		
+		// Children of a "Menu" codon are built when the submenu first opens, which is what keeps start-up
+		// cheap. A consumer that needs the whole tree without opening it (the macOS native menu bar) asks
+		// for it with ExpandSubmenus; the entries stay so later opens still rebuild as before.
+		static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MenuItem, IList> pendingSubItems
+			= new System.Runtime.CompilerServices.ConditionalWeakTable<MenuItem, IList>();
+
+		/// <summary>
+		/// Builds every pending submenu of <paramref name="menu"/> and of its descendants, recursively. The
+		/// children are still rebuilt on the next SubmenuOpened, exactly as before.
+		/// </summary>
+		public static void ExpandSubmenus(ItemsControl menu)
+		{
+			if (menu == null)
+				throw new ArgumentNullException("menu");
+			// A MenuItem passed as the root has pending children of its own; the loop below only walks
+			// what is already in its Items.
+			if (menu is MenuItem root && pendingSubItems.TryGetValue(root, out IList rootSubItems))
+				ReplaceMenuItems(root, ExpandMenuBuilders(rootSubItems, true));
+			foreach (object entry in menu.Items) {
+				if (!(entry is MenuItem item))
+					continue;
+				if (pendingSubItems.TryGetValue(item, out IList subItems)) {
+					ReplaceMenuItems(item, ExpandMenuBuilders(subItems, true));
+				}
+				ExpandSubmenus(item);
+			}
+		}
+
 		sealed class MenuItemBuilderPlaceholder
 		{
 			readonly IMenuItemBuilder builder;
@@ -253,6 +281,7 @@ namespace ICSharpCode.Core.Presentation
 					};
 					item.Items.Add(new MenuItem());
 					var subItems = CreateUnexpandedMenuItems(context, descriptor.SubItems);
+					pendingSubItems.Add(item, subItems);
 					item.SubmenuOpened += (sender, args) => {
 						// SubmenuOpened bubbles, so this handler also runs for every
 						// descendant that opens. Only the item's own opening may replace

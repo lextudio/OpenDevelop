@@ -73,6 +73,30 @@ public sealed class MenuServiceTests : IDisposable
     }
 
     [Xunit.UIFact]
+    public void ExpandSubmenus_BuildsEveryLevelWithoutOpening_AndLaterOpensStillRebuild()
+    {
+        var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
+        AddIn addIn = AddIn.Load(tree, new StringReader(Manifest));
+        addIn.Enabled = true;
+        tree.InsertAddIn(addIn);
+
+        var items = MenuService.CreateMenuItems(new Border(), null, "/Test/Menu", "Test");
+        var top = Assert.IsAssignableFrom<MenuItem>(Assert.Single(items));
+        Assert.Single(top.Items); // still the dummy: nothing has opened
+
+        // What the macOS native menu bar needs: the whole tree without a popup ever opening.
+        MenuService.ExpandSubmenus(top);
+
+        var mid = Assert.IsAssignableFrom<MenuItem>(Assert.Single(top.Items.OfType<MenuItem>()));
+        var leaf = Assert.IsAssignableFrom<MenuItem>(Assert.Single(mid.Items.OfType<MenuItem>()));
+        Assert.Equal("Leaf Item", Assert.Single(leaf.Items.OfType<MenuItem>()).Header);
+
+        // The per-open rebuild is unchanged: opening still replaces that item's own children.
+        top.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent, top));
+        Assert.Equal("Mid", Assert.Single(top.Items.OfType<MenuItem>()).Header);
+    }
+
+    [Xunit.UIFact]
     public void OpeningAMenu_ReplacesOnlyThatItemsOwnChildren()
     {
         var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
