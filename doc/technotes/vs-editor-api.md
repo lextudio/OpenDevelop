@@ -3380,6 +3380,11 @@ app). Whole solution (`OpenDevelop.Mvp.slnx`) builds with 0 errors.
 
 ## Not done
 
+**Update (2026-11-28):** the option registry is done (`AvalonEditorOptionsFactoryService`; `IEditorOptions` follows the
+reference implementation), and the contract gap against 17.14 is closed except `MinimumErrorSeverity`. What OpenDevelop has,
+lacks and should refactor toward the VS shape is in `vs-editor-capability-map.md`. The list below predates both.
+
+
 - **`IProjectionEditResolver` / cross-segment editing** - `AvalonProjectionBuffer` throws
   `NotSupportedException` for any edit spanning more than one segment. Needed for real Razor-like
   embedded-language editing at a segment boundary.
