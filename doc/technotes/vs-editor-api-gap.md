@@ -1,140 +1,158 @@
-# VS Editor API gap: how it is measured
+# VS Editor API gap: how it is measured, and where it stands
 
-**Status:** measurement in place, report generated on demand
-**Target:** `Microsoft.VisualStudio.Text.*` 17.14.249 (contract) vs the MIT-licensed rebuild
-17.3.198.1 that OpenDevelop ships
-**Related:** `vs-editor-api.md` (the compatibility layer this bounds), Appendix F of that document
-("what's left") is the prose version of the same list; this note adds the numbers and the method.
+**Status:** the declaration-level gap is closed; 24 findings remain and each needs behaviour
+**Target:** `Microsoft.VisualStudio.Text.*` 17.14.249 (the contract) against the MIT-licensed rebuild
+17.3.198.2 that OpenDevelop ships
+**Related:** `vs-editor-api.md` (the compatibility layer this bounds; its Appendix F is the prose version of
+"what is left"), `licensing-audit.md`, the fork's `lextudio/README.md`.
 
 ---
 
 ## 1. Why a tool instead of a checklist
 
-Appendix F of `vs-editor-api.md` is accurate but hand-maintained. It answers "what did we decide to
-build next", not "what does the contract we claim to support actually require". Those drift apart in
-both directions: the Microsoft contract gains members every release, and the MIT source snapshot is
-a **subset** of what Microsoft ships, so some missing APIs were never published as source at all.
-
-The distinction matters for planning:
-
-- a gap that exists because Microsoft moved since the snapshot is a **port**;
-- a gap that exists because the type never appeared in the MIT source is a **reimplementation from
-  the public contract** (or a decision to skip it).
-
-The gap tool reports both, with the second one visible as its own bucket.
+Appendix F of `vs-editor-api.md` is accurate but hand-maintained: it records what was decided next, not what the
+contract we claim to support requires. The two drift apart, and the MIT source snapshot is a **subset** of what
+Microsoft ships, so some missing APIs were never published as source at all.
 
 ## 2. The tool
 
-`vseditor-apigap` lives in its own repository (sibling checkout `../vseditor-apigap`), because the
-question is not specific to this IDE: any MIT compatibility layer facing a closed contract can use
-it. It reads **metadata only**: `System.Reflection.Metadata` over the two sets of assemblies, no
-load, no execution, no decompilation.
+`vseditor-apigap` lives in its own repository (sibling checkout `../vseditor-apigap`), because the question is not
+specific to this IDE. It reads **metadata only** (`System.Reflection.Metadata`): no assembly is loaded, executed or
+decompiled, and it has no mode that emits code.
 
 ```bash
-# from the OpenDevelop repository root
 dotnet /path/to/vseditor-apigap/bin/Release/net11.0/vseditor-apigap.dll \
-  --config build/apigap/opendevelop-vseditor.json \
-  --out ../vseditor-apigap/out
+  --config build/apigap/opendevelop-vseditor.json --out ../vseditor-apigap/out
+# the contract's own surface for a type, to write a declaration once and correctly:
+dotnet .../vseditor-apigap.dll --config build/apigap/opendevelop-vseditor.json --dump-type IFinder
 ```
 
-`build/apigap/opendevelop-vseditor.json` names the four packages, both versions and the framework
-per side; `build/apigap/suppressions.json` is the explicit "we are not doing this" list. Both are
-repository configuration, so the target version is a reviewed change, not a local experiment.
+`build/apigap/opendevelop-vseditor.json` names the four packages, both versions and the framework per side, and the
+MIT source tree used to label a missing type as a port or as written from the contract.
+`build/apigap/suppressions.json` is the explicit "we are not doing this" list, each entry with a reason. Both sides
+resolve from `artifacts/nuget-packages`; no project references a Microsoft package, they are analysis input only.
 
-Both sides resolve from `artifacts/nuget-packages` (the local feed populated by
-`sync-openavalon-feed.ps1`). Nothing is fetched at run time, and no Microsoft package is referenced
-by any project: they are **analysis input only**.
+## 3. Result
 
-## 3. Snapshot (2026-11-28, 17.14.249 vs 17.3.198.1)
+| | Before | After |
+|---|---|---|
+| Findings (17.14.249 against our package) | 282 | **24** |
+| Suppressed, with a reason | 0 | 18 |
+| `Text.UI` / `Text.Logic` / `CoreUtility` / `Text.Data` | 182 / 62 / 27 / 11 | 19 / 1 / 2 / 2 |
+| Assembly version (ours / contract) | 16.0.0.0 / 17.0.0.0 | 17.0.0.0 / 17.0.0.0 |
 
-| Assembly | Findings |
+"Before" is the 17.3.198.1 package measured with the corrected tool. An earlier run of this note said 296: that
+number contained 13 nested types that a consumer cannot reach and one false accessor difference, both tool errors
+(section 6).
+
+The work, in the fork `lextudio/vs-editor-api`, released as the `v17.3.198.2` tag:
+
+- 96 option names, option keys, `const` values and enum members (values read from the contract's `Constant` table,
+  and verified by the tool, which now compares `const` values too).
+- 40 command argument types, 16 attribute, tag and event types, and ~30 interfaces, enums and small types.
+- Corrections to existing declarations: `ReplacesAttribute` moved to `Text.Logic` with a type forward;
+  `IncludeWhitespaces` replaced by `WhitespaceType` (identical values); the vertical rulers key is
+  `IReadOnlyList<int>`; setters, constructors and properties the contract has.
+- Six members that 17.14 no longer has were **removed** from `ITextView` and `ITextViewLine`. `AvalonTextView` and
+  `AvalonTextViewLine` keep them as ordinary public methods; nothing in OpenDevelop calls them through the interface.
+- Assembly version 17.0.0.0, package 17.3.198.2.
+
+Verified three ways: the tool against the built package (282 to 24, 0 new findings at every step), the 142
+`VSEditorCompat` tests against the package CI published (not only a local build), and the fork's `validate` job on
+Windows and macOS.
+
+### Inferred values, for a reviewer to challenge
+
+A declaration states a shape; a few values the metadata does not state had to be chosen. They are listed in the
+commit message `6804238` of the fork: `BracePairAttribute.SupportsAutoSurround/SupportsBraceCompletion` default to
+`false`; `INameAndReplacesMetadata.ReplacesOnlyIfCreated` carries `[DefaultValue(null)]` like `Replaces` (the tool does
+not see attributes); `ImageElement.Empty` wraps a default `ImageId`; `ClassifiedTextElement.CreatePlainText` wraps the
+`"text"` classification; the new `SpaceNegotiatingAdornmentTag` ranking defaults to 0;
+`TextViewLayoutChangedEventArgs.AnyEditBufferChanges/AnyVisualBufferChanges` compare the old and new view states;
+`SearchFileOptions.Filters` falls back to an empty array. Each is the obvious reading, none is verified.
+
+## 4. What is left (24)
+
+| Findings | Why a declaration is not enough |
 |---|---|
-| `Microsoft.VisualStudio.Text.UI` | 183 |
-| `Microsoft.VisualStudio.Text.Logic` | 64 |
-| `Microsoft.VisualStudio.CoreUtility` | 35 |
-| `Microsoft.VisualStudio.Text.Data` | 14 |
-| **Total** | **296** |
+| 17 option definition classes (`ShowErrorSquiggles`, `LineSpacingOption`, `IndentingStyleOption`, the `*MarginEnabled` family, ...) | `Default` returns a value that exists only in IL. Reading IL would be reading a method body; guessing risks silently changing an editor setting. Needs the documented default per option. |
+| `PropertyCollection.Exchange<T>` and `CompareExchange<T>` | Interlocked-style names, but what happens for a missing key, and which value is returned, is behaviour. |
+| `NormalizedSpanCollection.GetEnumerator()` and its struct `Enumerator` | An allocation-free iteration contract; the shape is trivial, the semantics (versioning, `Reset`) are not. |
+| `TextViewExtensions.IsReadOnlyTextView` and `TryGetTextViewLineContainingBufferPosition` | Behaviour over the view and its lines. |
 
-| Triage bucket | Findings | Meaning |
-|---|---|---|
-| Mechanical | 151 | derivable from the declaration: command args, enums, delegates, attributes, consts |
-| Semantics | 141 | needs docs, MIT source history or a contract test |
-| Identity | 4 | assembly version, one per assembly |
+Suppressed on purpose (18): Visual Studio's internal object pooling and leak diagnostics (`ArrayBuilder`, the `Pooled*`
+types, `LivingObjectRecord`, `IMemoryLeakTrackerService`). They are public in the contract but no editor extension binds
+to them through it; revisit for a named consumer.
 
-Concentration: `Text.Editor` 109, `Editor.Commanding.Commands` 43 (40 of them mechanical),
-`Utilities` 29, `Text` 15, `Adornments` and `Tagging` 12 each.
+Not on this list because the contract does not have them either: `Text.UI.Wpf`, the VS Shell and COM editor APIs are
+out of scope by design (`vs-editor-api.md` section 36).
 
-### Port or reimplement
+## 4a. Which Microsoft version do we claim?
 
-133 of the findings are whole missing types. Checking each against the MIT source tree
-(`../vs-editor-api/src`, commit `2927889`, 1638 indexed type declarations):
+The package version is a claim to NuGet, nothing more: it decides whether a dependency range declared by someone
+else's package (`>= 17.8`) can be satisfied by our feed. The assembly version is separate and already equals
+Microsoft's (`17.0.0.0` on every 17.x release), so it never needs to move. To see what the claim could honestly be,
+the published 17.3.198.2 was measured against each Microsoft minor release (same candidate, same suppressions):
 
-| State | Types | Meaning |
-|---|---|---|
-| present in MIT source | 6 | a port: the existing source is the reference |
-| absent from MIT source | 126 | declare and implement from the public contract |
-| nested, not indexed | 1 | inspect by hand |
+| Contract | 17.0 | 17.3 | 17.4-17.6 | 17.7 | 17.8-17.14 |
+|---|---|---|---|---|---|
+| Findings | 16 | 20 | 22 | 25 | 24 |
 
-This is the finding that changes the plan. The gap is **not** version drift that a newer snapshot
-would close: 126 of 133 missing types appear nowhere in Microsoft's public reference source, at any
-version. `ITextBufferFactoryService2`, `IMapEditToData`, `IRtfBuilderService(2)`, `TagAggregatorOptions2`
-and `IBraceCompletionManager` are the exceptions — they exist in the tree (`IBraceCompletionManager`
-under `Def/Internal/TextUI`, tagged "internal APIs subject to change") and were simply not published
-in the assembly. Five of the six are internal-by-declaration, which is a decision to revisit, not a
-port.
+No release is clean, and the minimum is the *oldest* one. The reason is that the behaviour-bound items of section 4
+are not new: 13 of the 17 option classes, `TextViewExtensions.TryGetTextViewLineContainingBufferPosition` and the
+`PropertyCollection` exchange methods exist since 17.0 (or 17.3), so every version carries them. Choosing a version
+therefore does not reduce the gap; it only changes what we promise.
 
-## 4. What the numbers say
+Two things that make the number matter beyond the label:
 
-1. **`Text.Editor` is the whole problem.** 109 of 296 findings, and 31 of the 141 semantic ones.
-   This is the space-reservation/adornment/peek layer the design already calls the largest gap, now
-   with a number attached. It cannot be closed in the compatibility layer alone.
-2. **Most of it is not a port.** 126 of the 133 missing types have no source in the MIT tree, so the
-   work is writing a contract from public documentation and then a behaviour from scratch — the
-   expensive kind. Only 7 are a straight port. A plan built on "update the snapshot" would stall at
-   the first missing type.
-3. **`Editor.Commanding.Commands` is bait.** 40 command-argument DTOs look like easy progress. They
-   are, but they are also useless without the commanding infrastructure that invokes them; doing them
-   first buys a large number and no capability.
-4. **The assembly version differs from the contract.** Every shipped assembly is `16.0.0.0`;
-   Microsoft's release is `17.0.0.0`. On the .NET 11 host this does not fail a load by itself — the
-   default `AssemblyLoadContext` resolves by simple name, not by version — so it is not the runtime
-   bug it looks like. What it does break is dependency resolution: an extension package that declares
-   `Microsoft.VisualStudio.Text.Logic >= 17.0.0` cannot be satisfied by a `16.0.0.0` assembly, so
-   restore reaches for Microsoft's package, which this product may not ship. The fix is one line in
-   the fork (`build/Project.props`, `AssemblyVersion`, an upstream file the fork already patches
-   elsewhere), at the cost of republishing all four packages and moving the pin. A hand-maintained
-   checklist never surfaces this at all.
-5. **We expose six interface members Microsoft deleted.** `ITextViewLine.SetTop/SetDeltaY/SetChange/
-   SetSnapshot/SetLineTransform` and `ITextView.GetSpaceReservationManager` exist in our 17.3 surface
-   and not in 17.14. Extra members on an interface we ship break third-party implementers, so this is
-   a compatibility liability in the other direction.
-6. **Accessor drift is cheap but easy to miss.** `BracePairAttribute.OpeningBraces/ClosingBraces` lost
-   their setters relative to the contract; `ChangeTag.ChangeTypes` gained one.
-7. **Some types were re-typed, not extended.** The `UseVisibleWhitespaceEnabledTypes` family changed
-   from `WhitespaceType` to a nested `IncludeWhitespaces` enum. Porting the member names would be
-   wrong; this needs a decision.
-8. **One type moved between assemblies.** 17.14 keeps `ReplacesAttribute` in `Text.Logic`; we ship it
-   in `Text.UI`. A consumer that references both is unaffected, one that references only `Text.UI`
-   loses it. The report calls this a move rather than a removal, because a per-assembly diff would
-   otherwise report a type that exists and its disappearance would look like work.
+- Microsoft changed a `const` between releases: `FindOptions.DoNotUpdateUI` is `352` up to 17.6 and `256` from 17.8,
+  and `PreserveCase = 512` appears. A `const` is compiled into its consumers, so an extension built against 17.6 passes
+  352 whatever our enum says. We carry the 17.14 values, which is coherent only if the claim is 17.8 or later.
+- A claim that is too high turns a restore-time failure (loud, early) into a runtime `MissingMethodException` (late,
+  specific) for an extension that uses one of the 24.
+
+A rule that needs no judgment: **the version line is the highest Microsoft release the tool reports clean against**.
+No release qualifies today, so the line stays 17.3.x and only the last component moves per publish. When the
+behaviour-bound items are done, move to 17.14.x in one reviewed step.
+
+The precise question is per consumer, not per version: "does our package provide every member this extension assembly
+references?". That check does not exist in the tool yet, and would make the version number nearly irrelevant.
 
 ## 5. Rules for using the report
 
-- **A signature is not a specification.** The report says a member exists in the contract; it never
-  says what the member does. Every semantic item needs a contract test before it counts as done.
-- **Do not generate implementations from the contract.** No mode of the tool emits code, and none
-  should be added: declarations can be derived from metadata, behaviour cannot, and a decompiled body
-  is copied expression, not an interface.
-- **Do not chase zero.** `Text.UI.Wpf`, the VS Shell and COM editor APIs are out of scope by design
-  (`vs-editor-api.md` §36). When a finding is permanently out of scope, suppress it with a reason so
-  the number stays meaningful.
-- **Move the baseline deliberately.** Bump the contract version in the configuration as a reviewed
-  change, look at what it adds, and keep the MIT snapshot pin moving separately. The report is only
-  comparable across runs when both sides are named.
+- **A signature is not a specification.** The report says a member exists; it never says what it does. Every semantic
+  item needs a contract test before it counts as done.
+- **Do not generate implementations from the contract.** The tool prints declarations (`--dump-type`) and emits no
+  code. A decompiled body is copied expression, not an interface.
+- **Do not chase zero.** Suppress what is permanently out of scope, with a reason, so the number stays meaningful. The
+  18 above are the example; the 24 are not suppressed because they are work, not a decision.
+- **Move the baseline deliberately.** Bump the contract version in the configuration as a reviewed change, look at what
+  it adds, and keep the package pin moving separately. The report is comparable across runs only when both sides are named.
 
-## 6. Known blind spots
+## 6. What went wrong on the way, and what it changed
 
-Attributes (`[Obsolete]`, `[Experimental]`, nullability), default parameter values, generic
-constraints and behaviour are not compared. Nested type removals are reported individually, which
-makes the totals slightly higher than `Microsoft.DotNet.ApiCompat`'s for the same pair; that tool
-remains the right choice for a pass/fail CI gate, this one for planning.
+Recorded because each was a wrong statement that looked plausible.
+
+1. **The assembly version is a load-time problem.** An earlier version of this note said a `16.0.0.0` assembly would not
+   fail to load. It does: a consumer built against `17.0.0.0` gets `FileNotFoundException` when only `16.0.0.0` is present,
+   even for an unsigned assembly. The reverse direction is safe (a consumer built against `16.0.0.0` binds to `17.0.0.0`),
+   which is why raising the version cannot break the packages already built against the old one. Both directions were
+   checked with a two-assembly experiment, not assumed.
+2. **The tool reported nested types of internal types** (`LeadingWhitespaceState.State`, enumerator structs, ...). A public
+   enum inside an internal class is not surface. Thirteen findings were phantoms.
+3. **The tool counted a private setter as a setter.** `{ get; private set; }` looked like `{ get; set; }`, producing a
+   false finding on `ChangeTag.ChangeTypes` and hiding differences in the other direction.
+4. **`out` and default parameter values were lost** in the contract dump, so a declaration written from it had the wrong
+   signature (`TryFind(..., out Span)`) or the wrong call-site behaviour (`throwOnInvalidCharacters = false`).
+5. **A type that moved between assemblies** (`ReplacesAttribute`, `Text.UI` to `Text.Logic`) was reported as missing by this
+   tool and by `Microsoft.DotNet.ApiCompat` alike, so the two agreeing was not evidence.
+6. **"126 of 133 missing types have no source" was true and misleading.** It meant no declaration, not no implementation: the
+   MIT repository carries 50,000 lines of implementation (`src/Editor/Text/Impl`) that the lextudio packages do not
+   compile, by design (the declaration-only model; the implementation is `VSEditorCompat` over AvalonEdit).
+
+## 7. Known blind spots
+
+Attributes (`[Obsolete]`, nullability, `[DefaultValue]` on MEF metadata members), generic constraints and behaviour are not
+compared. A member that lacks `[DefaultValue(null)]` makes exports without that metadata fail to compose, and the tool
+will not say so. Use `Microsoft.DotNet.ApiCompat` for a pass/fail gate and this tool for planning; neither replaces a
+contract test.

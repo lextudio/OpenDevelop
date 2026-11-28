@@ -2488,7 +2488,7 @@ Therefore, implementing adapters based on the public source/API design is compat
 
 The compatibility layer references the lextudio `vs-editor-api` fork's MIT builds of
 `Microsoft.VisualStudio.Text.Data`/`.Logic`/`.UI`/`CoreUtility` (published to GitHub Packages under the same
-ids, version 17.3.198.1, mapped to the lextudio feed only in `NuGet.config`); it does not use Microsoft's NuGet
+ids, version 17.3.198.2, mapped to the lextudio feed only in `NuGet.config`); it does not use Microsoft's NuGet
 packages of those names. Those packages
 are licensed under "MICROSOFT SOFTWARE LICENSE TERMS - MICROSOFT VISUAL STUDIO ADD-ONs and
 EXTENSIONS", which limits use to Visual Studio and forbids combining the assemblies with another
@@ -2498,11 +2498,13 @@ repository they are built from is MIT; rebuilding from it is the same remedy alr
 
 Consequences to keep in mind:
 
-- The four assemblies keep their upstream names but are unsigned, versioned `16.0.0.0`, and
+- The four assemblies keep their upstream names but are unsigned, versioned `17.0.0.0` (as Microsoft's), and
   compiled from the repository snapshot rather than Microsoft's released binaries.
-- `Microsoft.VisualStudio.Text.Data/TextDocumentFileActionEventArgs.cs` locally supplies the
-  17.14 rename constructor and `OldFilePath` property that the snapshot predates; every other
-  file is compiled unmodified.
+- Two files are supplied locally because the snapshot predates the 17.14 shape
+  (`Text.Data/TextDocumentFileActionEventArgs.cs`, `Text.Data/ITextBufferFactoryService2.cs`), and the fork
+  adds public declarations the 17.14 contract has (values and shapes only, taken from the contract's metadata;
+  see `vs-editor-api-gap.md`). The remaining source files are compiled as the snapshot has them, except where
+  that note lists a correction.
 - Do not add `PackageReference` items for those four packages, and do not mix a NuGet copy with
   the in-tree projects (section 38).
 - The audit entry lives in `doc/technotes/licensing-audit.md`; release payloads carry

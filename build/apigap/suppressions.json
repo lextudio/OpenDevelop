@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.ArrayBuilder`1",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "M:Microsoft.VisualStudio.Utilities.ArrayBuilder`1.*",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.PooledDictionary`2",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "M:Microsoft.VisualStudio.Utilities.PooledDictionary`2.*",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.PooledHashSet`1",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "M:Microsoft.VisualStudio.Utilities.PooledHashSet`1.*",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.PooledStopwatch",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "M:Microsoft.VisualStudio.Utilities.PooledStopwatch.*",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.PooledStringBuilder",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "M:Microsoft.VisualStudio.Utilities.PooledStringBuilder.*",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.LivingObjectRecord",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.LivingObjectRecord`1",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.ILivingObjectDiagnostics`1",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  },
+  {
+    "id": "T:Microsoft.VisualStudio.Utilities.IMemoryLeakTrackerService",
+    "reason": "Visual Studio's internal object pooling and leak diagnostics, derived from Roslyn helpers. No editor extension binds to them through this contract, and implementing them would be reimplementing VS infrastructure (vs-editor-api.md section 36). Revisit only for a named consumer."
+  }
+]

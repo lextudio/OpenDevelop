@@ -97,12 +97,12 @@
          are licensed under "MICROSOFT SOFTWARE LICENSE TERMS - MICROSOFT VISUAL STUDIO ADD-ONs and
          EXTENSIONS" (Visual Studio use only, no redistribution inside another application), while the source
          repository is MIT. These are the lextudio/vs-editor-api fork's MIT builds, published to GitHub Packages
-         under the same ids (version 17.3.198.1: the August 2022 sources, a subset of Microsoft's 17.3.198).
+         under the same ids (version 17.3.198.2: the August 2022 sources plus the public declarations of the 17.14 contract that need no behaviour; still a subset of 17.14, see doc/technotes/vs-editor-api-gap.md).
          NuGet.Config maps the four ids to the lextudio sources only, never nuget.org. -->
-    <PackageVersion Include="Microsoft.VisualStudio.CoreUtility" Version="17.3.198.1" />
-    <PackageVersion Include="Microsoft.VisualStudio.Text.Data" Version="17.3.198.1" />
-    <PackageVersion Include="Microsoft.VisualStudio.Text.Logic" Version="17.3.198.1" />
-    <PackageVersion Include="Microsoft.VisualStudio.Text.UI" Version="17.3.198.1" />
+    <PackageVersion Include="Microsoft.VisualStudio.CoreUtility" Version="17.3.198.2" />
+    <PackageVersion Include="Microsoft.VisualStudio.Text.Data" Version="17.3.198.2" />
+    <PackageVersion Include="Microsoft.VisualStudio.Text.Logic" Version="17.3.198.2" />
+    <PackageVersion Include="Microsoft.VisualStudio.Text.UI" Version="17.3.198.2" />
     <PackageVersion Include="Microsoft.VisualStudio.Threading" Version="17.13.2" />
     <PackageVersion Include="Microsoft.VisualStudio.Validation" Version="17.13.22" />
     <PackageVersion Include="System.ComponentModel.Composition" Version="10.0.5" />

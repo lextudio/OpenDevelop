@@ -9,10 +9,10 @@
   ],
   "candidate": {
     "packages": [
-      { "package": "Microsoft.VisualStudio.CoreUtility", "version": "17.3.198.1", "tfm": "net10.0-windows7.0" },
-      { "package": "Microsoft.VisualStudio.Text.Data", "version": "17.3.198.1", "tfm": "net10.0-windows7.0" },
-      { "package": "Microsoft.VisualStudio.Text.Logic", "version": "17.3.198.1", "tfm": "net10.0-windows7.0" },
-      { "package": "Microsoft.VisualStudio.Text.UI", "version": "17.3.198.1", "tfm": "net10.0-windows7.0" }
+      { "package": "Microsoft.VisualStudio.CoreUtility", "version": "17.3.198.2", "tfm": "net10.0-windows7.0" },
+      { "package": "Microsoft.VisualStudio.Text.Data", "version": "17.3.198.2", "tfm": "net10.0-windows7.0" },
+      { "package": "Microsoft.VisualStudio.Text.Logic", "version": "17.3.198.2", "tfm": "net10.0-windows7.0" },
+      { "package": "Microsoft.VisualStudio.Text.UI", "version": "17.3.198.2", "tfm": "net10.0-windows7.0" }
     ]
   },
   "suppressions": "suppressions.json",
