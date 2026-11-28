@@ -66,27 +66,29 @@ Concentration: `Text.Editor` 109, `Editor.Commanding.Commands` 43 (40 of them me
 
 ### Port or reimplement
 
-134 of the findings are whole missing types. Checking each against the MIT source tree
+133 of the findings are whole missing types. Checking each against the MIT source tree
 (`../vs-editor-api/src`, commit `2927889`, 1638 indexed type declarations):
 
 | State | Types | Meaning |
 |---|---|---|
-| present in MIT source | 7 | a port: the existing source is the reference |
+| present in MIT source | 6 | a port: the existing source is the reference |
 | absent from MIT source | 126 | declare and implement from the public contract |
 | nested, not indexed | 1 | inspect by hand |
 
 This is the finding that changes the plan. The gap is **not** version drift that a newer snapshot
-would close: 126 of 134 missing types appear nowhere in Microsoft's public reference source, at any
-version. `ITextBufferFactoryService2`, `ReplacesAttribute`, `IMapEditToData`, `IRtfBuilderService(2)`,
-`TagAggregatorOptions2` and `IBraceCompletionManager` are the exceptions — they exist in the tree
-(`IBraceCompletionManager` under `Def/Internal/TextUI`) and were simply not published in the assembly.
+would close: 126 of 133 missing types appear nowhere in Microsoft's public reference source, at any
+version. `ITextBufferFactoryService2`, `IMapEditToData`, `IRtfBuilderService(2)`, `TagAggregatorOptions2`
+and `IBraceCompletionManager` are the exceptions — they exist in the tree (`IBraceCompletionManager`
+under `Def/Internal/TextUI`, tagged "internal APIs subject to change") and were simply not published
+in the assembly. Five of the six are internal-by-declaration, which is a decision to revisit, not a
+port.
 
 ## 4. What the numbers say
 
 1. **`Text.Editor` is the whole problem.** 109 of 296 findings, and 31 of the 141 semantic ones.
    This is the space-reservation/adornment/peek layer the design already calls the largest gap, now
    with a number attached. It cannot be closed in the compatibility layer alone.
-2. **Most of it is not a port.** 126 of the 134 missing types have no source in the MIT tree, so the
+2. **Most of it is not a port.** 126 of the 133 missing types have no source in the MIT tree, so the
    work is writing a contract from public documentation and then a behaviour from scratch — the
    expensive kind. Only 7 are a straight port. A plan built on "update the snapshot" would stall at
    the first missing type.
@@ -111,6 +113,10 @@ version. `ITextBufferFactoryService2`, `ReplacesAttribute`, `IMapEditToData`, `I
 7. **Some types were re-typed, not extended.** The `UseVisibleWhitespaceEnabledTypes` family changed
    from `WhitespaceType` to a nested `IncludeWhitespaces` enum. Porting the member names would be
    wrong; this needs a decision.
+8. **One type moved between assemblies.** 17.14 keeps `ReplacesAttribute` in `Text.Logic`; we ship it
+   in `Text.UI`. A consumer that references both is unaffected, one that references only `Text.UI`
+   loses it. The report calls this a move rather than a removal, because a per-assembly diff would
+   otherwise report a type that exists and its disappearance would look like work.
 
 ## 5. Rules for using the report
 
