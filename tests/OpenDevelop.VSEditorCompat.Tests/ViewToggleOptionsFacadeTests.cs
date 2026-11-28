@@ -84,4 +84,23 @@ public sealed class ViewToggleOptionsFacadeTests
 
 		Assert.Equal(new[] { "UnderlineErrors", "EnableFolding", "WordWrap" }, names);
 	}
+
+	[Fact]
+	public void Brackets_And_QuickClassBrowser_Map_To_Delimiter_Highlighting_And_The_Navigation_Bar()
+	{
+		var (factory, facade) = NewFacade();
+		var g = factory.GlobalOptions;
+		var names = new List<string>();
+		facade.PropertyChanged += (_, e) => names.Add(e.PropertyName);
+
+		// Both are on in the registry as shipped, as they are in the IDE.
+		Assert.True(facade.HighlightBrackets);
+		Assert.True(facade.EnableQuickClassBrowser);
+
+		facade.HighlightBrackets = false;
+		Assert.False(g.GetOptionValue(DefaultOptions.AutomaticDelimiterHighlightingId));
+		g.SetOptionValue(DefaultTextViewHostOptions.ShowNavigationBarOptionId, false);
+		Assert.False(facade.EnableQuickClassBrowser);
+		Assert.Equal(new[] { "HighlightBrackets", "EnableQuickClassBrowser" }, names);
+	}
 }

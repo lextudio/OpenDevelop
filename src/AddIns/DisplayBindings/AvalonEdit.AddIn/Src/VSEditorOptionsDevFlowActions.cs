@@ -61,6 +61,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					indentationString = ide.IndentationString,
 					fontSize = ide.FontSize,
 					showLineNumbers = ide.ShowLineNumbers,
+					highlightBrackets = ide.HighlightBrackets,
+					enableQuickClassBrowser = ide.EnableQuickClassBrowser,
 				},
 				registry = Snapshot(Registry),
 				view = view == null ? null : Snapshot(view.Options),

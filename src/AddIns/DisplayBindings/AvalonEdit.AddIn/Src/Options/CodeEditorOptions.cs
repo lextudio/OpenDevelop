@@ -190,17 +190,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { ViewToggles.UnderlineErrors = value; }
 		}
 		
-		bool highlightBrackets = true;
-		
 		[DefaultValue(true)]
 		public bool HighlightBrackets {
-			get { return highlightBrackets; }
-			set {
-				if (highlightBrackets != value) {
-					highlightBrackets = value;
-					OnPropertyChanged("HighlightBrackets");
-				}
-			}
+			get { return ViewToggles.HighlightBrackets; }
+			set { ViewToggles.HighlightBrackets = value; }
 		}
 		
 		bool highlightSymbol = true;
@@ -241,17 +234,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { ViewToggles.EnableFolding = value; }
 		}
 		
-		bool enableQuickClassBrowser = true;
-
 		[DefaultValue(true)]
 		public bool EnableQuickClassBrowser {
-			get { return enableQuickClassBrowser; }
-			set {
-				if (enableQuickClassBrowser != value) {
-					enableQuickClassBrowser = value;
-					OnPropertyChanged("EnableQuickClassBrowser");
-				}
-			}
+			get { return ViewToggles.EnableQuickClassBrowser; }
+			set { ViewToggles.EnableQuickClassBrowser = value; }
 		}
 
 		bool enableOpenLens = true;

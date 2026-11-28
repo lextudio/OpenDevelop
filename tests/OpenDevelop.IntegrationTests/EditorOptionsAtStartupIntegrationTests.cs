@@ -80,7 +80,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
         // default read anywhere is a failure, and a non-indentation option proves the load itself, not only the facade.
         var (ide, work) = await StartAsync(
             "ConvertTabsToSpaces=\"True\" FontFamily=\"Menlo\" FontSize=\"15\" HighlightCurrentLine=\"True\" " +
-            "IndentationSize=\"2\" ShowLineNumbers=\"False\" UseSmartIndentation=\"False\"");
+            "IndentationSize=\"2\" HighlightBrackets=\"False\" EnableQuickClassBrowser=\"False\" ShowLineNumbers=\"False\" UseSmartIndentation=\"False\"");
         try
         {
             // 1. What was stored is what every layer reads.
@@ -88,6 +88,8 @@ public sealed class EditorOptionsAtStartupIntegrationTests
             AssertAllLayers(loaded, convertTabsToSpaces: true, size: 2, smart: false);
             Assert.Equal(15, loaded.GetProperty("ide").GetProperty("fontSize").GetDouble());
             Assert.False(loaded.GetProperty("ide").GetProperty("showLineNumbers").GetBoolean());
+            Assert.False(loaded.GetProperty("ide").GetProperty("highlightBrackets").GetBoolean());
+            Assert.False(loaded.GetProperty("ide").GetProperty("enableQuickClassBrowser").GetBoolean());
             Assert.Equal("  ", loaded.GetProperty("ide").GetProperty("indentationString").GetString());
 
             // 2. A change from the IDE side, as the Options dialog makes it: all layers follow, and so does what would be saved.
@@ -133,6 +135,8 @@ public sealed class EditorOptionsAtStartupIntegrationTests
             // The options that were not stored read the IDE's own defaults too.
             Assert.Equal(13, report.GetProperty("ide").GetProperty("fontSize").GetDouble());
             Assert.True(report.GetProperty("ide").GetProperty("showLineNumbers").GetBoolean());
+            Assert.True(report.GetProperty("ide").GetProperty("highlightBrackets").GetBoolean());
+            Assert.True(report.GetProperty("ide").GetProperty("enableQuickClassBrowser").GetBoolean());
         }
         finally
         {

@@ -8,6 +8,8 @@
 //   MouseWheelZoom            <->  DefaultTextViewOptions.EnableMouseWheelZoomId
 //   UnderlineErrors           <->  DefaultTextViewOptions.ShowErrorSquigglesId
 //   EnableFolding             <->  DefaultTextViewHostOptions.OutliningMarginId
+//   HighlightBrackets         <->  DefaultOptions.AutomaticDelimiterHighlightingId
+//   EnableQuickClassBrowser   <->  DefaultTextViewHostOptions.ShowNavigationBarOptionId
 //   WordWrap                  <->  the WordWrap flag of DefaultTextViewOptions.WordWrapStyleId (other flags are kept)
 
 using System;
@@ -67,6 +69,18 @@ public sealed class ViewToggleOptionsFacade : IDisposable
 		set => registry.SetOptionValue(DefaultTextViewHostOptions.OutliningMarginId, value);
 	}
 
+	public bool HighlightBrackets
+	{
+		get => registry.GetOptionValue(DefaultOptions.AutomaticDelimiterHighlightingId);
+		set => registry.SetOptionValue(DefaultOptions.AutomaticDelimiterHighlightingId, value);
+	}
+
+	public bool EnableQuickClassBrowser
+	{
+		get => registry.GetOptionValue(DefaultTextViewHostOptions.ShowNavigationBarOptionId);
+		set => registry.SetOptionValue(DefaultTextViewHostOptions.ShowNavigationBarOptionId, value);
+	}
+
 	public bool WordWrap
 	{
 		get => (registry.GetOptionValue(DefaultTextViewOptions.WordWrapStyleId) & WordWrapStyles.WordWrap) != 0;
@@ -96,6 +110,8 @@ public sealed class ViewToggleOptionsFacade : IDisposable
 			case DefaultTextViewOptions.EnableMouseWheelZoomName: Raise(nameof(MouseWheelZoom)); break;
 			case DefaultTextViewOptions.ShowErrorSquigglesName: Raise(nameof(UnderlineErrors)); break;
 			case DefaultTextViewHostOptions.OutliningMarginName: Raise(nameof(EnableFolding)); break;
+			case DefaultOptions.AutomaticDelimiterHighlightingName: Raise(nameof(HighlightBrackets)); break;
+			case DefaultTextViewHostOptions.ShowNavigationBarOptionName: Raise(nameof(EnableQuickClassBrowser)); break;
 			case DefaultTextViewOptions.WordWrapStyleName: Raise(nameof(WordWrap)); break;
 		}
 	}
