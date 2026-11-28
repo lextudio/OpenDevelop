@@ -243,6 +243,26 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// The standard macOS title bar height; it is also the drag strip above the toolbars when fused.
 		const double MacTitleBarHeight = 28;
 
+		/// <summary>What the macOS integration currently does to this window; read by the DevFlow action that verifies it.</summary>
+		internal object DescribeMacWindowIntegration()
+		{
+			if (!MacWindowIntegration.IsSupported)
+				return new { supported = false };
+			return new {
+				supported = true,
+				enabled = MacWindowIntegration.IsEnabled,
+				fused = MacWindow.GetExtendsContentIntoTitleBar(this),
+				nativeMenuBarActive = MacMenu.GetIsNativeMenuBarActive(mainMenu),
+				inWindowMenuVisible = mainMenu.Visibility == Visibility.Visible && mainMenu.IsVisible,
+				fusedTitleVisible = fusedTitle.Visibility == Visibility.Visible,
+				fusedTitleText = fusedTitle.Text,
+				// Height is NaN (auto) when the strip is not sized, and JSON cannot carry that.
+				stripHeight = double.IsNaN(topStrip.Height) ? (double?)null : topStrip.Height,
+				stripLeftInset = topStrip.Margin.Left,
+				captionInsetsLeft = MacWindow.GetCaptionInsets(this).Left,
+			};
+		}
+
 		void UpdateMacWindowCaptionInsets()
 		{
 			double left = MacWindowIntegration.IsEnabled ? MacWindow.GetCaptionInsets(this).Left : 0;

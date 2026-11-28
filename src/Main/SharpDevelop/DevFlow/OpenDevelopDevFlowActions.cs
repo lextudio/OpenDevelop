@@ -615,6 +615,27 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.mac-window-integration", Description = "macOS deep integration (fused title bar and native menu bar). Builds the real Tools > Options panel, loads it, optionally sets its check box to <enabled> (true/false) and saves it exactly as the options dialog does, then reports what the window did: whether it is fused, whether the native menu bar is active, the in-window menu, the drawn title and the strip insets. Call without an argument to only read the state.")]
+		public static string MacWindowIntegrationState(string enabled = null)
+		{
+			try {
+				var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.MacWindowIntegrationPanel();
+				panel.LoadOptions();
+				var check = panel.FindName("enableCheckBox") as System.Windows.Controls.CheckBox;
+				bool? loaded = check?.IsChecked;
+				if (!string.IsNullOrEmpty(enabled) && check != null && check.IsEnabled) {
+					check.IsChecked = string.Equals(enabled, "true", StringComparison.OrdinalIgnoreCase);
+					panel.SaveOptions();
+				}
+				// The property handler runs synchronously; give the dispatcher one turn for the native bar.
+				System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+				var state = (SD.Workbench as ICSharpCode.SharpDevelop.Workbench.WpfWorkbench)?.DescribeMacWindowIntegration();
+				return JsonSerializer.Serialize(new { success = true, panelLoadedChecked = loaded, panelCheckBoxEnabled = check?.IsEnabled, state });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.Message });
+			}
+		}
+
 		[DevFlowAction("od.menu.invoke", Description = "Instantiate a registered AbstractMenuCommand/ICommand by its fully-qualified class name (the same string used in a MenuItem's class= attribute in an .addin file) and call Execute(null) on it, bypassing the actual menu click. Lets DevFlow/integration tests exercise Help-menu-style commands (e.g. ICSharpCode.SharpDevelop.Commands.CheckForUpdates) headlessly, since there's no generic 'click this menu item' action")]
 		public static string InvokeMenuCommand(string className)
 		{

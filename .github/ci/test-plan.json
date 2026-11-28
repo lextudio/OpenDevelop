@@ -421,6 +421,33 @@
       "note": "The empty-startup journey (Start Page add-in loaded, Start Page is the active view). It shares WorkbenchTests.cs with the workbench-tests entry, whose -class filter does not select it, so it never ran in CI. It needs a fresh application, hence its own entry. Starts as observe."
     },
     {
+      "id": "mac-window-integration-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 45,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-class",
+        "OpenDevelop.IntegrationTests.MacWindowIntegrationTests",
+        "-parallel",
+        "none"
+      ],
+      "platforms": {
+        "windows-x64": "excluded",
+        "windows-arm64": "excluded",
+        "macos-arm64": "observe",
+        "linux-x64": "excluded",
+        "linux-arm64": "excluded"
+      },
+      "reason": "The fused title bar and native menu bar are macOS-only (the options panel is disabled elsewhere and the window never changes).",
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "note": "Switches the macOS deep integration on and off through the real Options panel in an isolated IDE and checks that the window follows live (fused, native menu bar, in-window menu, drawn title, strip insets). Starts as observe."
+    },
+    {
       "id": "launch-target-tests",
       "batch": 5,
       "lane": "integration-stable",
