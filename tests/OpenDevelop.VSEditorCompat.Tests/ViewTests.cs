@@ -181,8 +181,9 @@ public sealed class ViewTests
 	public void TextView_Options_Get_Set_RoundTrip()
 	{
 		var (_, _, view) = CreateView("x");
-		var key = new EditorOptionKey<bool>("Test/RoundTrip");
+		var key = DefaultTextViewOptions.UseVirtualSpaceId;
 
+		Assert.False(view.Options.GetOptionValue(key));
 		view.Options.SetOptionValue(key, true);
 
 		Assert.True(view.Options.GetOptionValue(key));

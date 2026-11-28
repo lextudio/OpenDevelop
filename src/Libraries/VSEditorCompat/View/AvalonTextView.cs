@@ -42,7 +42,7 @@ public sealed class AvalonTextView : ITextView
 		BufferGraph = new FlatBufferGraph(buffer);
 		TextViewModel = new AvalonTextViewModel(buffer);
 		Properties = new PropertyCollection();
-		Options = new AvalonEditorOptions();
+		Options = AvalonEditorOptionsFactoryService.Default.GetOptions(this);
 
 		Caret = new AvalonTextCaret(this, textArea);
 		Selection = new AvalonTextSelection(this, textArea);

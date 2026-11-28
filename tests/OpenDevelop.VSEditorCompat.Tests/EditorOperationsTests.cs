@@ -3,8 +3,11 @@
 // IEditorOperations tests (vs-editor-api.md section 34). Headless: a bare TextArea (no live
 // window) is sufficient since these operate on Document/Caret/Selection, not layout.
 
+using System;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Microsoft.VisualStudio.Text.Editor;
+using Microsoft.VisualStudio.Text.Editor.OptionsExtensionMethods;
 using Microsoft.VisualStudio.Text.Operations;
 using Xunit;
 
@@ -12,12 +15,13 @@ namespace LeXtudio.OpenDevelop.VSEditor.Tests;
 
 public sealed class EditorOperationsTests
 {
-	static (TextArea textArea, AvalonEditorOperations ops) Create(string text)
+	static (TextArea textArea, AvalonEditorOperations ops) Create(string text, Action<IEditorOptions> configureOptions = null)
 	{
 		var document = new TextDocument(text);
 		var buffer = AvalonTextBufferRegistry.GetOrCreate(document, AvalonContentTypeRegistry.Text);
 		var textArea = new TextArea { Document = document };
 		var view = AvalonTextViewRegistry.GetOrCreate(buffer, textArea);
+		configureOptions?.Invoke(view.Options);
 		var ops = (AvalonEditorOperations)new AvalonEditorOperationsFactoryService().GetEditorOperations(view);
 		return (textArea, ops);
 	}
@@ -116,7 +120,7 @@ public sealed class EditorOperationsTests
 	[Xunit.UIFactAttribute]
 	public void Indent_Inserts_At_The_Caret_When_Selection_Is_Empty()
 	{
-		var (textArea, ops) = Create("abc");
+		var (textArea, ops) = Create("abc", options => options.SetOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId, false));
 		textArea.Caret.Offset = 0;
 
 		Assert.True(ops.Indent());
@@ -127,12 +131,35 @@ public sealed class EditorOperationsTests
 	[Xunit.UIFactAttribute]
 	public void Indent_Prefixes_Every_Selected_Line()
 	{
-		var (textArea, ops) = Create("one\ntwo\nthree");
+		var (textArea, ops) = Create("one\ntwo\nthree", options => options.SetOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId, false));
 		textArea.Selection = Selection.Create(textArea, 0, textArea.Document.TextLength);
 
 		Assert.True(ops.Indent());
 
 		Assert.Equal("\tone\n\ttwo\n\tthree", textArea.Document.Text);
+	}
+
+	[Xunit.UIFactAttribute]
+	public void Indent_Uses_Spaces_By_Default_As_The_Editor_Does()
+	{
+		// ConvertTabsToSpaces defaults to true and IndentSize to 4 in the editor's option definitions.
+		var (textArea, ops) = Create("one\ntwo");
+		textArea.Selection = Selection.Create(textArea, 0, textArea.Document.TextLength);
+
+		Assert.True(ops.Indent());
+
+		Assert.Equal("    one\n    two", textArea.Document.Text);
+	}
+
+	[Xunit.UIFactAttribute]
+	public void Indent_Honours_The_IndentSize_Option()
+	{
+		var (textArea, ops) = Create("abc", options => options.SetOptionValue(DefaultOptions.IndentSizeOptionId, 2));
+		textArea.Caret.Offset = 0;
+
+		Assert.True(ops.Indent());
+
+		Assert.StartsWith("  abc", textArea.Document.Text);
 	}
 
 	[Xunit.UIFactAttribute]

@@ -19,6 +19,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
+using Microsoft.VisualStudio.Text.Editor.OptionsExtensionMethods;
 using Microsoft.VisualStudio.Text.Formatting;
 using Microsoft.VisualStudio.Text.Operations;
 
@@ -328,8 +329,8 @@ public sealed class AvalonEditorOperations : IEditorOperations, IEditorOperation
 
 	bool IndentSelectedLines(bool indent)
 	{
-		var indentString = view.Options.GetOptionValue<bool>("Tabs/ConvertTabsToSpaces")
-			? new string(' ', view.Options.GetOptionValue<int>("Tabs/IndentSize") is int size && size > 0 ? size : 4)
+		var indentString = view.Options.GetOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId)
+			? new string(' ', view.Options.GetOptionValue(DefaultOptions.IndentSizeOptionId) is int size && size > 0 ? size : 4)
 			: "\t";
 
 		if (textArea.Selection.IsEmpty && indent) {
@@ -538,7 +539,7 @@ public sealed class AvalonEditorOperations : IEditorOperations, IEditorOperation
 
 	bool ConvertLeadingWhitespace(bool spacesToTabs)
 	{
-		int tabSize = view.Options.GetOptionValue<int>("Tabs/Size") is int size && size > 0 ? size : 4;
+		int tabSize = view.Options.GetOptionValue(DefaultOptions.TabSizeOptionId) is int size && size > 0 ? size : 4;
 		textArea.Document.BeginUpdate();
 		try {
 			foreach (var line in textArea.Document.Lines.ToList()) {
@@ -682,7 +683,7 @@ public sealed class AvalonEditorOperations : IEditorOperations, IEditorOperation
 
 	public string GetWhitespaceForVirtualSpace(VirtualSnapshotPoint point)
 	{
-		if (!Options.GetOptionValue<bool>("Tabs/ConvertTabsToSpaces") == false)
+		if (!Options.GetOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId) == false)
 			return new string(' ', point.VirtualSpaces);
 		return new string(' ', point.VirtualSpaces);
 	}

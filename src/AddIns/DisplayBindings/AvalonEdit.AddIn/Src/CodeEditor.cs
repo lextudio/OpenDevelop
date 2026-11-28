@@ -257,6 +257,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			// exact buffer wrapping this document. One buffer per document, shared by all views.
 			vsTextBuffer = AvalonTextBufferRegistry.GetOrCreate(document, AvalonContentTypeRegistry.Text);
 			documentServiceContainer.AddService(typeof(ITextBuffer), vsTextBuffer);
+			// The option registry (definitions, defaults, scopes), as the editor's IEditorOptionsFactoryService.
+			documentServiceContainer.AddService(typeof(Microsoft.VisualStudio.Text.Editor.IEditorOptionsFactoryService), AvalonEditorOptionsFactoryService.Default);
 			
 			if (CodeEditorOptions.Instance.EnableChangeMarkerMargin) {
 				changeWatcher = new DefaultChangeWatcher();
