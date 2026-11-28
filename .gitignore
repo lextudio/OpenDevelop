@@ -60,6 +60,9 @@ tests/fixtures/CoverageFixture/CoverageTests/CodeCoverage/coverage.xml
 !/build/make-branding-assets.sh
 # journeys shared by the macOS and Linux packaged-app checks
 !/build/verify-packaged-common.sh
+# VS Editor API gap configuration, consumed by the external vseditor-apigap tool
+# (doc/technotes/vs-editor-api-gap.md)
+!/build/apigap/
 tests/fixtures/SampleTestProject/CodeCoverage/
 /tests/OpenDevelop.IntegrationTests/TestResults/
 /OpenDevelop-win*/
