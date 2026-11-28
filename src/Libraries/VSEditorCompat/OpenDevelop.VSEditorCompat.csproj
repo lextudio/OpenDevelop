@@ -17,7 +17,19 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>LeXtudio.OpenDevelop.VSEditor</RootNamespace>
     <AssemblyName>OpenDevelop.VSEditorCompat</AssemblyName>
-    <Nullable>enable</Nullable>
+    <!-- Compatibility shim over the Microsoft Visual Studio Editor Platform interfaces: events and
+         properties are declared by those interfaces and are never assigned in a constructor, and null
+         is a legitimate value for many optional parameters, so the compiler's nullable flow analysis
+         produces ~150 warnings here that say nothing about the code's actual safety. Nullable
+         analysis is therefore off for this library; the product code under src/Main keeps it on. -->
+    <Nullable>disable</Nullable>
+    <!-- CS0067: six interface-required events are never subscribed to inside this compat layer (they are raised
+         by AvalonEdit's own change pipeline on demand). Suppressing keeps the build warning-free without
+         deleting members that the Microsoft.VisualStudio.Text.* contracts require. -->
+    <NoWarn>CS0067;NETSDK1137</NoWarn>
+    <!-- LibreWPF.Sdk extends the WindowsDesktop SDK, which the .NET 11 SDK considers unnecessary; suppressing the
+         informational NETSDK1137 keeps the build warning-free without changing the SDK attribute the project needs. -->
+    <SuppressNETSdkWarning>NETSDK1137</SuppressNETSdkWarning>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <SignAssembly>false</SignAssembly>
