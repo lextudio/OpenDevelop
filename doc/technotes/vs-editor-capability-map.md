@@ -1,6 +1,6 @@
 # VS editor capability map: what OpenDevelop has, what it lacks, what to refactor toward the VS shape
 
-**Status:** option registry done; the OpenDevelop-side integration is out of scope (see the scope decision); the rest is a plan for the contract package and the compatibility layer
+**Status:** option registry done; indentation group moved onto it as a facade; the rest of the settings follow the same pattern
 **Related:** `vs-editor-api.md` (the compatibility layer), `vs-editor-api-gap.md` (the contract gap and its method)
 
 The gap work made the editor contract complete enough to ask a different question: for each thing the contract
@@ -9,13 +9,15 @@ that extensions written against the contract expect.
 
 ## Scope decision (2026-11-28)
 
-The OpenDevelop side is dropped: it is little used, so nothing here integrates the IDE's own editor with the VS shape.
-That means no option bridge (section 2) and no adapters over `SearchManager`, `DefaultChangeWatcher`, `IProgressMonitor` or
-the status bar (section 3). `ITextEditorOptions` and `ICodeEditorOptions` stay as they are and keep governing the IDE's editor.
+One store, not two. The editor option registry is the only place an editor option's value lives. The IDE's own option
+classes (`CodeEditorOptions`, which implements `ITextEditorOptions` and `ICodeEditorOptions`) keep their public surface, their
+serialized form and their change notification for the editor control, but their properties read and write the registry
+instead of private fields. About 20 files use those classes and none of them changes. The alternative, a bridge that copies
+values between two stores, was rejected: it keeps two truths and needs a rule for which wins.
 
-The work continues only where it does not depend on them: the contract package (`lextudio/vs-editor-api`) and the
-compatibility layer (`VSEditorCompat`). The compatibility layer uses the editor's own defaults (spaces, width 4) and does not
-read the IDE's settings; that is a choice, not an omission. Sections 2 and 3 are kept as a record of what was found.
+Not done, on purpose: replacing `ITextEditor`, which 153 files use, with the VS text view model. That is a migration of the
+whole IDE, not an option cleanup, and it is not part of this work. The adapters over `SearchManager`, `DefaultChangeWatcher`,
+`IProgressMonitor` and the status bar (section 3) are also not built, because the IDE's own editor is little used.
 
 ## How this was established
 
@@ -38,38 +40,56 @@ a parent chain, validation, scopes and change propagation (commit `5f026c0e0a`).
 | `view.Options.GetOptionValue(ShowErrorSquigglesId)` was `false` | the editor says `true`; no definition's default applied anywhere |
 | `AvalonEditorOperations` read `"Tabs/Size"` | there is no such option (`"Tabs/TabSize"`); the user's tab size never applied and the code fell back to 4 |
 | `ConvertTabsToSpaces` always read `false` | indent operations inserted tabs; the editor's default is spaces |
+| `CodeEditorOptions` replaced the stored settings with defaults before loading them | the stored editor options never loaded (see section 2); present before the registry work, found while checking it in the IDE |
 
-## 2. Next: bridge OpenDevelop's settings to VS options
+## 2. The option facade
 
-OpenDevelop keeps its settings in `ICodeEditorOptions` / `ITextEditorOptions`. The VS options now exist and have defaults,
-but nothing copies the user's settings into them, so `AvalonEditorOperations` still uses the VS defaults rather than what the
-user configured. Every row below has a counterpart in the package.
+`IndentationOptionsFacade` (in `VSEditorCompat`) gives the old names to registry values; `CodeEditorOptions` delegates to it.
+The first slice is the indentation group, the one where the old shape was visibly wrong:
 
-| OpenDevelop setting | VS option id | Note |
+| OpenDevelop setting | Registry option | Note |
 |---|---|---|
-| `ITextEditorOptions.ConvertTabsToSpaces` | `DefaultOptions.ConvertTabsToSpacesOptionId` | |
-| `ITextEditorOptions.IndentationSize` | `IndentSizeOptionId` and `TabSizeOptionId` | one value drives both |
-| `ICodeEditorOptions.UseSmartIndentation` | `IndentStyleId` | `Smart` or `Block` |
-| `ITextEditorOptions.UnderlineErrors` | `ShowErrorSquigglesId` | |
-| `ICodeEditorOptions.AllowScrollBelowDocument` | `AllowBottomSpaceOptionId` | |
-| `ICodeEditorOptions.ShowLineNumbers` | `DefaultTextViewHostOptions.LineNumberMarginId` | |
-| `ICodeEditorOptions.WordWrap` | `WordWrapStyleId` | `WordWrapStyles` flags |
-| `ICodeEditorOptions.MouseWheelZoom` | `EnableMouseWheelZoomId` | |
-| `ICodeEditorOptions.CtrlClickGoToDefinition` | `ClickGoToDefEnabledId` | |
-| `ICodeEditorOptions.EnableFolding` | `OutliningMarginId` | |
-| `ICodeEditorOptions.EnableChangeMarkerMargin` | `ChangeTrackingId` | |
-| `ICodeEditorOptions.EnableQuickClassBrowser` | `ShowNavigationBarOptionId` | |
-| `ITextEditorOptions.VerticalRulerColumn` | `VerticalRulersId` | one column to a list; 0 means none |
-| `AutoInsertBlockEnd` | `BraceCompletionEnabledOptionId` | narrower: block end on Enter only, see brace completion below |
-| `HighlightBrackets`, `HighlightSymbol`, `EnableAnimations`, `ShowHiddenDefinitions` | none | IDE features, not editor-core options |
-| `FontFamily`, `FontSize` | none | fonts are not editor options in VS (they live in the format map) |
+| `ConvertTabsToSpaces` | `ConvertTabsToSpacesOptionId` | the IDE defaults to tabs, the editor to spaces: the IDE seeds its own default |
+| `IndentationSize` | `IndentSizeOptionId` and `TabSizeOptionId` | one value drives both; the registry has two, the old classes one |
+| `UseSmartIndentation` | `IndentStyleId` | `Smart` is true; `Block` and `None` are false; a false does not turn `None` into `Block` |
 
-The visible-whitespace settings (`ShowSpaces`, `ShowTabs`, `ShowEndOfLine`, in
-`AvalonEdit.AddIn/Src/Options/TextViewOptions.xaml`) map to `UseVisibleWhitespaceId` plus `WhitespaceType`, with
-`ShowEndOfLine` as `WhitespaceType.LineEndings`.
+Stored settings load through the setters, so the values land in the registry. That path had never worked: `CodeEditorOptions`
+persists the whole object on every property change, and the default instance handed to `PropertyService.Get` is built before
+`Get` reads the stored value (its constructor sets `HighlightCurrentLine`, which is a change), so the stored settings were
+overwritten with defaults first. Nothing is persisted now until loading is over. A change made on the registry side (an extension, or the editor's own code) raises the old property name, so the editor
+control and persistence follow it; the reverse direction comes with the design instead of being built.
 
-The bridge is two-way: a change in the Options dialog must reach every open view, and an extension that sets a VS option
-should be visible to the settings. The registry's change events are the hook for the second direction.
+The remaining settings follow the same pattern and have counterparts in the package:
+
+| OpenDevelop setting | Registry option |
+|---|---|
+| `UnderlineErrors` | `ShowErrorSquigglesId` |
+| `AllowScrollBelowDocument` | `AllowBottomSpaceOptionId` (the IDE fixes it to true) |
+| `ShowLineNumbers` | `DefaultTextViewHostOptions.LineNumberMarginId` |
+| `WordWrap` | `WordWrapStyleId` (`WordWrapStyles` flags) |
+| `MouseWheelZoom` | `EnableMouseWheelZoomId` |
+| `CtrlClickGoToDefinition` | `ClickGoToDefEnabledId` |
+| `EnableFolding` | `OutliningMarginId` |
+| `EnableChangeMarkerMargin` | `ChangeTrackingId` |
+| `EnableQuickClassBrowser` | `ShowNavigationBarOptionId` |
+| `VerticalRulerColumn` | `VerticalRulersId` (one column to a list; 0 means none) |
+| `ShowSpaces`, `ShowTabs`, `ShowEndOfLine` | `UseVisibleWhitespaceId` plus `WhitespaceType` (`LineEndings` for the last) |
+| `AutoInsertBlockEnd` | `BraceCompletionEnabledOptionId` (narrower: block end on Enter only) |
+
+No registry counterpart, and they stay in `CodeEditorOptions` as they are: `HighlightBrackets`, `HighlightSymbol`,
+`EnableAnimations`, `ShowHiddenDefinitions` (IDE features, not editor-core options) and `FontFamily`, `FontSize` (fonts are not
+editor options in VS; they live in the format map).
+
+Checked in the running IDE (DevFlow `od.vseditor.indentation-options`, with `-configdir:` pointing at a scratch directory so
+no real settings were touched):
+
+| Check | Result |
+|---|---|
+| Stored `ConvertTabsToSpaces=True, IndentationSize=2, UseSmartIndentation=False` | the IDE class, the registry, the active VS view and the AvalonEdit control all read `true, 2, false`; before the load fix they read the defaults |
+| Stored `IndentationSize=3` only | `3`; the other two are the IDE's defaults (tab, smart), not the editor's (spaces, block) |
+| Change from the IDE side (as the Options dialog does) | all four follow at once; the settings content gains the value; `IndentationString` goes from a tab to the spaces |
+| Change from the registry side (as an extension would) | the IDE class, the control and the settings content follow; a value that returns to its default leaves the file |
+| The control's `Options` object | is the `CodeEditorOptions` instance itself, so the control reads through the facade |
 
 ## 3. Capability by area
 
@@ -95,6 +115,8 @@ should be visible to the settings. The registry's change events are the hook for
 
 ## 4. Order (within the scope decision)
 
+0. **The remaining settings onto the registry** (section 2), one group at a time, each checked in the running IDE: stored
+   settings load, a change in Tools > Options reaches the editor, a registry-side change is persisted.
 1. **`ITextView2` on `AvalonTextView`**, without `MultiSelectionBroker` at first. The `TextViewExtensions` return `false`
    until it exists.
 2. **Small commands in `AvalonEditorOperations`**: join lines, line ending conversion, subword movement and deletion. Each
