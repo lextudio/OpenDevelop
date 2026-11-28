@@ -47,6 +47,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				IndentationOptionsFacade.SeedDefaults(
 					AvalonEditorOptionsFactoryService.Default.GlobalOptions,
 					convertTabsToSpaces: false, indentationSize: 4, useSmartIndentation: true);
+				ViewToggleOptionsFacade.SeedDefaults(AvalonEditorOptionsFactoryService.Default.GlobalOptions, showLineNumbers: true);
 				return PropertyService.Get("CodeEditorOptions", new CodeEditorOptions());
 			} finally {
 				loadingStoredSettings = false;
@@ -96,6 +97,20 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 
+		[NonSerialized]
+		ViewToggleOptionsFacade viewToggles;
+
+		ViewToggleOptionsFacade ViewToggles {
+			get {
+				if (viewToggles == null) {
+					var facade = new ViewToggleOptionsFacade(AvalonEditorOptionsFactoryService.Default.GlobalOptions);
+					facade.PropertyChanged += (sender, e) => OnPropertyChanged(e);
+					viewToggles = facade;
+				}
+				return viewToggles;
+			}
+		}
+
 		[DefaultValue(false)]
 		public override bool ConvertTabsToSpaces {
 			get { return Indentation.ConvertTabsToSpaces; }
@@ -139,30 +154,16 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
-		bool showLineNumbers = true;
-		
 		[DefaultValue(true)]
 		public bool ShowLineNumbers {
-			get { return showLineNumbers; }
-			set {
-				if (showLineNumbers != value) {
-					showLineNumbers = value;
-					OnPropertyChanged("ShowLineNumbers");
-				}
-			}
+			get { return ViewToggles.ShowLineNumbers; }
+			set { ViewToggles.ShowLineNumbers = value; }
 		}
-		
-		bool enableChangeMarkerMargin = true;
 		
 		[DefaultValue(true)]
 		public bool EnableChangeMarkerMargin {
-			get { return enableChangeMarkerMargin; }
-			set {
-				if (enableChangeMarkerMargin != value) {
-					enableChangeMarkerMargin = value;
-					OnPropertyChanged("EnableChangeMarkerMargin");
-				}
-			}
+			get { return ViewToggles.EnableChangeMarkerMargin; }
+			set { ViewToggles.EnableChangeMarkerMargin = value; }
 		}
 		
 		bool wordWrap;
@@ -178,30 +179,16 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
-		bool ctrlClickGoToDefinition = true;
-		
 		[DefaultValue(true)]
 		public bool CtrlClickGoToDefinition {
-			get { return ctrlClickGoToDefinition; }
-			set {
-				if (ctrlClickGoToDefinition != value) {
-					ctrlClickGoToDefinition = value;
-					OnPropertyChanged("CtrlClickGoToDefinition");
-				}
-			}
+			get { return ViewToggles.CtrlClickGoToDefinition; }
+			set { ViewToggles.CtrlClickGoToDefinition = value; }
 		}
-		
-		bool mouseWheelZoom = true;
 		
 		[DefaultValue(true)]
 		public bool MouseWheelZoom {
-			get { return mouseWheelZoom; }
-			set {
-				if (mouseWheelZoom != value) {
-					mouseWheelZoom = value;
-					OnPropertyChanged("MouseWheelZoom");
-				}
-			}
+			get { return ViewToggles.MouseWheelZoom; }
+			set { ViewToggles.MouseWheelZoom = value; }
 		}
 		
 		bool underlineErrors = true;
