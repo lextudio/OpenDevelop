@@ -1,11 +1,21 @@
 # VS editor capability map: what OpenDevelop has, what it lacks, what to refactor toward the VS shape
 
-**Status:** first slice done (option registry); the rest is a prioritised plan
+**Status:** option registry done; the OpenDevelop-side integration is out of scope (see the scope decision); the rest is a plan for the contract package and the compatibility layer
 **Related:** `vs-editor-api.md` (the compatibility layer), `vs-editor-api-gap.md` (the contract gap and its method)
 
 The gap work made the editor contract complete enough to ask a different question: for each thing the contract
 describes, does OpenDevelop already do it, and in what shape? Where it does in another shape, the VS shape is the one
 that extensions written against the contract expect.
+
+## Scope decision (2026-11-28)
+
+The OpenDevelop side is dropped: it is little used, so nothing here integrates the IDE's own editor with the VS shape.
+That means no option bridge (section 2) and no adapters over `SearchManager`, `DefaultChangeWatcher`, `IProgressMonitor` or
+the status bar (section 3). `ITextEditorOptions` and `ICodeEditorOptions` stay as they are and keep governing the IDE's editor.
+
+The work continues only where it does not depend on them: the contract package (`lextudio/vs-editor-api`) and the
+compatibility layer (`VSEditorCompat`). The compatibility layer uses the editor's own defaults (spaces, width 4) and does not
+read the IDE's settings; that is a choice, not an omission. Sections 2 and 3 are kept as a record of what was found.
 
 ## How this was established
 
@@ -83,16 +93,16 @@ should be visible to the settings. The registry's change events are the hook for
 | **Sticky scrolling, peek definition, text differencing, word pattern broker, spell check fixer** | absent in the editor | **missing** | later; each needs UI or a service |
 | `ITextView2` (`TryGetTextViewLines`, `QueuePostLayoutAction`, `InOuterLayout`, `MultiSelectionBroker`) | `AvalonTextView` implements `ITextView` only | gap in the compatibility layer | the `TextViewExtensions` fall back to `false` meanwhile |
 
-## 4. Order
+## 4. Order (within the scope decision)
 
-1. **Option bridge** (section 2). Small, fixes real behaviour today (indentation operations ignore the user's settings),
-   and every later item reads options.
-2. **`ITextView2` on `AvalonTextView`**, without `MultiSelectionBroker` at first.
-3. **Small commands**: join lines, line ending conversion, subword movement. Each is self-contained and gets a contract test.
-4. **Adapters**: find, change source, background work.
-5. **Brace completion with overtype**: the largest, and the one extension authors notice most.
-6. Coding conventions, selection matches, the rest.
+1. **`ITextView2` on `AvalonTextView`**, without `MultiSelectionBroker` at first. The `TextViewExtensions` return `false`
+   until it exists.
+2. **Small commands in `AvalonEditorOperations`**: join lines, line ending conversion, subword movement and deletion. Each
+   is self-contained and gets a contract test.
+3. **Brace completion with overtype**, ported from `src/Editor/Text/Impl/BraceCompletion` (20 files, 2 touch WPF). The
+   largest item; it needs per-language session providers, which are the part that would touch the IDE.
+4. `MinimumErrorSeverity`, if a public source for its default appears.
 
-Each step follows one rule: if the reference implementation exists under `src/Editor/Text/Impl`, port its behaviour and
-test it against the reference's semantics; if not, write an adapter over what OpenDevelop already has and test the
-contract. A contract test comes with every member, because a signature says a member exists and nothing more.
+Each step follows one rule: if the reference implementation exists under `src/Editor/Text/Impl`, port its behaviour and test
+it against the reference's semantics; otherwise write the behaviour from the public documentation and test the contract. A
+contract test comes with every member, because a signature says a member exists and nothing more.
