@@ -50,7 +50,7 @@ copied from the package as `SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt`.
 `Microsoft.VisualStudio.Text.Logic` and `Microsoft.VisualStudio.Text.UI` are
 built from the MIT-licensed `microsoft/vs-editor-api` sources by the
 `lextudio/vs-editor-api` fork and consumed as the NuGet packages it publishes
-to the lextudio GitHub Packages feed under the same ids (version 17.3.198.2),
+to the lextudio GitHub Packages feed under the same ids (version 17.3.198.3),
 not from Microsoft's NuGet packages. The upstream license is copied from the
 package as `SOURCE-LICENSES/vs-editor-api-MIT.txt`.
 

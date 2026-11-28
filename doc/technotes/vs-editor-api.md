@@ -2488,7 +2488,7 @@ Therefore, implementing adapters based on the public source/API design is compat
 
 The compatibility layer references the lextudio `vs-editor-api` fork's MIT builds of
 `Microsoft.VisualStudio.Text.Data`/`.Logic`/`.UI`/`CoreUtility` (published to GitHub Packages under the same
-ids, version 17.3.198.2, mapped to the lextudio feed only in `NuGet.config`); it does not use Microsoft's NuGet
+ids, version 17.3.198.3, mapped to the lextudio feed only in `NuGet.config`); it does not use Microsoft's NuGet
 packages of those names. Those packages
 are licensed under "MICROSOFT SOFTWARE LICENSE TERMS - MICROSOFT VISUAL STUDIO ADD-ONs and
 EXTENSIONS", which limits use to Visual Studio and forbids combining the assemblies with another
