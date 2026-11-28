@@ -28,6 +28,7 @@ using System.Security.Principal;
 using System.Xml;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Platform.MacOS;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -182,6 +183,61 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			this.Height = bounds.Height;
 		}
 		
+		bool macWindowIntegrationHooked;
+
+		/// <summary>
+		/// Applies the macOS deep integration (Tools &gt; Options): a fused title bar with the traffic lights over the
+		/// window content, and AppKit's native menu bar with the in-window menu collapsed. Both come from LibreWPF's
+		/// MacWindow/MacMenu attached properties, so this only mirrors the persisted choice onto the window and menu,
+		/// and re-applies it when the option changes. No-op off macOS.
+		/// </summary>
+		void ApplyMacWindowIntegration()
+		{
+			if (!MacWindowIntegration.IsSupported)
+				return;
+
+			bool enabled = MacWindowIntegration.IsEnabled;
+			MacWindow.SetExtendsContentIntoTitleBar(this, enabled);
+			MacWindow.SetTitleBarHeight(this, enabled ? MacTitleBarHeight : double.NaN);
+			// The application menu is titled with this instead of the entry assembly's name.
+			MacMenu.ApplicationName = "OpenDevelop";
+			MacMenu.SetUsesNativeMenuBar(mainMenu, enabled);
+
+			if (enabled)
+				topStrip.Height = MacTitleBarHeight;
+			else
+				topStrip.ClearValue(HeightProperty);
+			UpdateMacWindowCaptionInsets();
+
+			if (macWindowIntegrationHooked)
+				return;
+			macWindowIntegrationHooked = true;
+			// The traffic-light inset follows full screen, appearance and the style mask, and arrives after the
+			// window exists; the strip must move with it or the first toolbar sits under the buttons.
+			System.ComponentModel.DependencyPropertyDescriptor
+				.FromProperty(MacWindow.CaptionInsetsProperty, typeof(Window))
+				.AddValueChanged(this, (_, _) => UpdateMacWindowCaptionInsets());
+			SD.PropertyService.PropertyChanged += (_, e) => {
+				if (e.PropertyName == MacWindowIntegration.PropertyName)
+					ApplyMacWindowIntegration();
+			};
+			// The bar is installed asynchronously after the window is loaded, so report once the dispatcher is idle.
+			Loaded += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() =>
+				LoggingService.Info(
+					"macOS window integration: enabled=" + MacWindowIntegration.IsEnabled
+					+ " fused=" + MacWindow.GetExtendsContentIntoTitleBar(this)
+					+ " nativeMenuBarActive=" + MacMenu.GetIsNativeMenuBarActive(mainMenu))));
+		}
+
+		// The standard macOS title bar height; it is also the drag strip above the toolbars when fused.
+		const double MacTitleBarHeight = 28;
+
+		void UpdateMacWindowCaptionInsets()
+		{
+			double left = MacWindowIntegration.IsEnabled ? MacWindow.GetCaptionInsets(this).Left : 0;
+			topStrip.Margin = new Thickness(left, 0, 0, 0);
+		}
+
 		public void Initialize()
 		{
 			UpdateFlowDirection();
@@ -196,6 +252,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (var item in MenuService.CreateMenuItems(this, this, mainMenuPath, activationMethod: "MainMenu", immediatelyExpandMenuBuildersForShortcuts: true)) {
 				mainMenu.Items.Add(item);
 			}
+			ApplyMacWindowIntegration();
 			
 			toolBars = ToolBarService.CreateToolBars(this, this, "/SharpDevelop/Workbench/ToolBar");
 			// VS-style: several category strips (Standard/Edit/Build/Debug/...), each contributed

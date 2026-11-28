@@ -11065,4 +11065,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="WorkspaceTrust.Denied.Default" xml:space="preserve">
     <value>此操作已停用，因為此工作區處於受限模式。請使用「工具 &gt; 工作區信任」來信任它。</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.PanelName" xml:space="preserve">
+    <value>macOS 視窗</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.GroupBox" xml:space="preserve">
+    <value>深度整合</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox" xml:space="preserve">
+    <value>融合標題列並使用系統選單列</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
+    <value>視窗按鈕會覆蓋在視窗內容之上，選單移到螢幕頂端的 macOS 選單列。需要 LibreWPF 的 macOS 整合；設定立即生效。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
+    <value>此選項僅在 macOS 上可用。</value>
+  </data>
 </root>

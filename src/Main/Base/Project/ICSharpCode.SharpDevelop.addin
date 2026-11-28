@@ -1285,6 +1285,9 @@
 			<OptionPanel id    = "IdeTheme"
 			             label = "IDE Theme"
 			             class = "ICSharpCode.SharpDevelop.OptionPanels.IdeThemeOptions"/>
+			<OptionPanel id    = "MacWindowIntegration"
+			             label = "${res:Dialog.Options.IDEOptions.MacWindowIntegration.PanelName}"
+			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.MacWindowIntegrationPanel"/>
 			<OptionPanel id    = "Keyboard"
 			             label = "${res:Dialog.Options.IDEOptions.Keyboard.PanelName}"
 			             class = "ICSharpCode.SharpDevelop.OptionPanels.KeyboardShortcutsOptions"/>
