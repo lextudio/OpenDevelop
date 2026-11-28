@@ -23,14 +23,35 @@ using System.Windows.Data;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
+using LeXtudio.OpenDevelop.VSEditor;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Options
 {
 	[Serializable]
 	public class CodeEditorOptions : TextEditorOptions, ITextEditorOptions, ICodeEditorOptions
 	{
-		static readonly Lazy<CodeEditorOptions> instance = new Lazy<CodeEditorOptions>(
-			() => PropertyService.Get("CodeEditorOptions", new CodeEditorOptions()));
+		static readonly Lazy<CodeEditorOptions> instance = new Lazy<CodeEditorOptions>(Load);
+
+		// True while the stored settings are being read. Every property that changes persists the whole object, and the
+		// default instance handed to PropertyService.Get is built (HighlightCurrentLine = true changes a property) before
+		// Get reads the stored value: persisting then replaced the stored settings with the defaults, so the stored settings
+		// never loaded. Nothing is persisted until loading is over.
+		static bool loadingStoredSettings;
+
+		static CodeEditorOptions Load()
+		{
+			loadingStoredSettings = true;
+			try {
+				// The indentation settings live in the editor option registry (see IndentationOptionsFacade); this IDE's
+				// own defaults go in first so that stored settings, loaded next, override them.
+				IndentationOptionsFacade.SeedDefaults(
+					AvalonEditorOptionsFactoryService.Default.GlobalOptions,
+					convertTabsToSpaces: false, indentationSize: 4, useSmartIndentation: true);
+				return PropertyService.Get("CodeEditorOptions", new CodeEditorOptions());
+			} finally {
+				loadingStoredSettings = false;
+			}
+		}
 
 		public CodeEditorOptions()
 		{
@@ -44,7 +65,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		protected override void OnPropertyChanged(PropertyChangedEventArgs e)
 		{
 			base.OnPropertyChanged(e);
-			PropertyService.Set("CodeEditorOptions", this);
+			if (!loadingStoredSettings)
+				PropertyService.Set("CodeEditorOptions", this);
 		}
 		
 		// always support scrolling below the end of the document - it's better when folding is enabled
@@ -57,6 +79,35 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
+		// ConvertTabsToSpaces, IndentationSize and UseSmartIndentation are not stored here: they are values of the editor
+		// option registry, which the editor's own code (and any extension written against the VS editor API) reads. This
+		// class keeps their names, the serialized form and the change notification for the editor control.
+		[NonSerialized]
+		IndentationOptionsFacade indentation;
+
+		IndentationOptionsFacade Indentation {
+			get {
+				if (indentation == null) {
+					var facade = new IndentationOptionsFacade(AvalonEditorOptionsFactoryService.Default.GlobalOptions);
+					facade.PropertyChanged += (sender, e) => OnPropertyChanged(e);
+					indentation = facade;
+				}
+				return indentation;
+			}
+		}
+
+		[DefaultValue(false)]
+		public override bool ConvertTabsToSpaces {
+			get { return Indentation.ConvertTabsToSpaces; }
+			set { Indentation.ConvertTabsToSpaces = value; }
+		}
+
+		[DefaultValue(4)]
+		public override int IndentationSize {
+			get { return Indentation.IndentationSize; }
+			set { Indentation.IndentationSize = value; }
+		}
+
 		// WinFormsResourceService.DefaultMonospacedFont is out of MVP scope (WinForms); "Consolas" is what it resolved to anyway.
 		// "Consolas" doesn't exist outside Windows; librewpf's portable font loader can't resolve it, which
 		// disqualifies WPF's SimpleTextLine fast path (see MS/internal/TextFormatting/SimpleTextLine.cs's
@@ -205,17 +256,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
-		bool useSmartIndentation = true;
-		
 		[DefaultValue(true)]
 		public bool UseSmartIndentation {
-			get { return useSmartIndentation; }
-			set {
-				if (useSmartIndentation != value) {
-					useSmartIndentation = value;
-					OnPropertyChanged("UseSmartIndentation");
-				}
-			}
+			get { return Indentation.UseSmartIndentation; }
+			set { Indentation.UseSmartIndentation = value; }
 		}
 		
 		bool enableFolding = true;
