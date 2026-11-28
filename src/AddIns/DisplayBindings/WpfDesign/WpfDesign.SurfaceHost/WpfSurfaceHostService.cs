@@ -3430,8 +3430,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		static DesignerSessionState NotFound(DesignerSessionState state, string error)
 			=> SourceModelHost.Refuse(state, error);
 
-		static object ConvertValue(Type targetType, string value)
+		static object ConvertValue(Type? targetType, string value)
 		{
+			// A property whose declared type is unknown cannot be converted to; the caller's catch reports it.
+			ArgumentNullException.ThrowIfNull(targetType);
 			if (targetType == typeof(string))
 				return value;
 			var converter = TypeDescriptor.GetConverter(targetType);
