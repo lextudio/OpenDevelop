@@ -166,17 +166,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { ViewToggles.EnableChangeMarkerMargin = value; }
 		}
 		
-		bool wordWrap;
-		
 		[DefaultValue(false)]
 		public bool WordWrap {
-			get { return wordWrap; }
-			set {
-				if (wordWrap != value) {
-					wordWrap = value;
-					OnPropertyChanged("WordWrap");
-				}
-			}
+			get { return ViewToggles.WordWrap; }
+			set { ViewToggles.WordWrap = value; }
 		}
 		
 		[DefaultValue(true)]
@@ -191,17 +184,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { ViewToggles.MouseWheelZoom = value; }
 		}
 		
-		bool underlineErrors = true;
-		
 		[DefaultValue(true)]
 		public bool UnderlineErrors {
-			get { return underlineErrors; }
-			set {
-				if (underlineErrors != value) {
-					underlineErrors = value;
-					OnPropertyChanged("UnderlineErrors");
-				}
-			}
+			get { return ViewToggles.UnderlineErrors; }
+			set { ViewToggles.UnderlineErrors = value; }
 		}
 		
 		bool highlightBrackets = true;
@@ -249,17 +235,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { Indentation.UseSmartIndentation = value; }
 		}
 		
-		bool enableFolding = true;
-		
 		[DefaultValue(true)]
 		public bool EnableFolding {
-			get { return enableFolding; }
-			set {
-				if (enableFolding != value) {
-					enableFolding = value;
-					OnPropertyChanged("EnableFolding");
-				}
-			}
+			get { return ViewToggles.EnableFolding; }
+			set { ViewToggles.EnableFolding = value; }
 		}
 		
 		bool enableQuickClassBrowser = true;

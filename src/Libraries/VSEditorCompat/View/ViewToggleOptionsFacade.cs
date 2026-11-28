@@ -6,6 +6,9 @@
 //   EnableChangeMarkerMargin  <->  DefaultTextViewHostOptions.ChangeTrackingId
 //   CtrlClickGoToDefinition   <->  DefaultTextViewOptions.ClickGoToDefEnabledId
 //   MouseWheelZoom            <->  DefaultTextViewOptions.EnableMouseWheelZoomId
+//   UnderlineErrors           <->  DefaultTextViewOptions.ShowErrorSquigglesId
+//   EnableFolding             <->  DefaultTextViewHostOptions.OutliningMarginId
+//   WordWrap                  <->  the WordWrap flag of DefaultTextViewOptions.WordWrapStyleId (other flags are kept)
 
 using System;
 using System.ComponentModel;
@@ -52,10 +55,33 @@ public sealed class ViewToggleOptionsFacade : IDisposable
 		set => registry.SetOptionValue(DefaultTextViewOptions.EnableMouseWheelZoomId, value);
 	}
 
-	/// <summary>Gives the registry the IDE's defaults where they differ from the editor's (line numbers are on). Call before stored settings load.</summary>
-	public static void SeedDefaults(IEditorOptions registry, bool showLineNumbers)
+	public bool UnderlineErrors
 	{
-		using var facade = new ViewToggleOptionsFacade(registry) { ShowLineNumbers = showLineNumbers };
+		get => registry.GetOptionValue(DefaultTextViewOptions.ShowErrorSquigglesId);
+		set => registry.SetOptionValue(DefaultTextViewOptions.ShowErrorSquigglesId, value);
+	}
+
+	public bool EnableFolding
+	{
+		get => registry.GetOptionValue(DefaultTextViewHostOptions.OutliningMarginId);
+		set => registry.SetOptionValue(DefaultTextViewHostOptions.OutliningMarginId, value);
+	}
+
+	public bool WordWrap
+	{
+		get => (registry.GetOptionValue(DefaultTextViewOptions.WordWrapStyleId) & WordWrapStyles.WordWrap) != 0;
+		set
+		{
+			var style = registry.GetOptionValue(DefaultTextViewOptions.WordWrapStyleId);
+			registry.SetOptionValue(DefaultTextViewOptions.WordWrapStyleId,
+				value ? style | WordWrapStyles.WordWrap : style & ~WordWrapStyles.WordWrap);
+		}
+	}
+
+	/// <summary>Gives the registry the IDE's defaults where they differ from the editor's (line numbers are on). Call before stored settings load.</summary>
+	public static void SeedDefaults(IEditorOptions registry, bool showLineNumbers, bool underlineErrors = true)
+	{
+		using var facade = new ViewToggleOptionsFacade(registry) { ShowLineNumbers = showLineNumbers, UnderlineErrors = underlineErrors };
 	}
 
 	public void Dispose() => registry.OptionChanged -= OnRegistryOptionChanged;
@@ -68,6 +94,9 @@ public sealed class ViewToggleOptionsFacade : IDisposable
 			case DefaultTextViewHostOptions.ChangeTrackingName: Raise(nameof(EnableChangeMarkerMargin)); break;
 			case DefaultTextViewOptions.ClickGoToDefEnabledName: Raise(nameof(CtrlClickGoToDefinition)); break;
 			case DefaultTextViewOptions.EnableMouseWheelZoomName: Raise(nameof(MouseWheelZoom)); break;
+			case DefaultTextViewOptions.ShowErrorSquigglesName: Raise(nameof(UnderlineErrors)); break;
+			case DefaultTextViewHostOptions.OutliningMarginName: Raise(nameof(EnableFolding)); break;
+			case DefaultTextViewOptions.WordWrapStyleName: Raise(nameof(WordWrap)); break;
 		}
 	}
 

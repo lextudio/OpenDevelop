@@ -54,4 +54,34 @@ public sealed class ViewToggleOptionsFacadeTests
 		ViewToggleOptionsFacade.SeedDefaults(factory.GlobalOptions, showLineNumbers: true);
 		Assert.True(factory.GlobalOptions.GetOptionValue(DefaultTextViewHostOptions.LineNumberMarginId));
 	}
+
+	[Fact]
+	public void WordWrap_Changes_Only_The_Wrap_Flag()
+	{
+		var (factory, facade) = NewFacade();
+		var g = factory.GlobalOptions;
+		g.SetOptionValue(DefaultTextViewOptions.WordWrapStyleId, WordWrapStyles.AutoIndent | WordWrapStyles.VisibleGlyphs);
+		Assert.False(facade.WordWrap);
+
+		facade.WordWrap = true;
+		Assert.Equal(WordWrapStyles.AutoIndent | WordWrapStyles.VisibleGlyphs | WordWrapStyles.WordWrap,
+			g.GetOptionValue(DefaultTextViewOptions.WordWrapStyleId));
+
+		facade.WordWrap = false;
+		Assert.Equal(WordWrapStyles.AutoIndent | WordWrapStyles.VisibleGlyphs, g.GetOptionValue(DefaultTextViewOptions.WordWrapStyleId));
+	}
+
+	[Fact]
+	public void Errors_And_Folding_Map_To_Their_Options_And_Raise_Old_Names()
+	{
+		var (factory, facade) = NewFacade();
+		var names = new List<string>();
+		facade.PropertyChanged += (_, e) => names.Add(e.PropertyName);
+
+		facade.UnderlineErrors = !facade.UnderlineErrors;
+		factory.GlobalOptions.SetOptionValue(DefaultTextViewHostOptions.OutliningMarginId, !facade.EnableFolding);
+		facade.WordWrap = true;
+
+		Assert.Equal(new[] { "UnderlineErrors", "EnableFolding", "WordWrap" }, names);
+	}
 }
