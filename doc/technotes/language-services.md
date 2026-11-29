@@ -326,9 +326,13 @@ Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
    ("Invert if" is offered by both): a Roslynator action whose title a non-Roslynator provider already registered is dropped. Licence:
    Apache-2.0; the packages are in `LanguageServices.Roslyn`'s `project.assets.json`, so the generated SPDX inventory and notice copy pick them up
    like any other NuGet package. Covered by `RoslynCodeActionTests` (a Roslynator-only refactoring, "Comment out class", and a compiler-diagnostic
-   fix, "Remove body" for CS0500, both listed and applied; no duplicate "Invert if"). `RoslynatorRefactoringsIntegrationTests` runs it in an isolated IDE through the real light bulb (`od.editor.bulb-actions`: listed, then executed by title). Not verified: the published payload (`dist.*`) of any platform
-   contains the folders (`CopyToPublishDirectory` is set, and the shell's own publish was not run; nothing in the packaged-app checks looks for
-   them, so a missing folder would only show as the actions being absent); Roslynator's own `.editorconfig` switches; the cost per caret move.
+   fix, "Remove body" for CS0500, both listed and applied; no duplicate "Invert if"). `RoslynatorRefactoringsIntegrationTests` runs it in an isolated IDE through the real light bulb (`od.editor.bulb-actions`: listed, then executed by title).    The packaged-app checks (`build/verify-packaged-common.sh` for macOS and Linux, `build/windows/verify-packaged-app.ps1`, same journey in both) ask the
+   payload's own light bulb for "Comment out class" at the class body's brace of the Solution Explorer fixture right after the Roslyn child host check, because a
+   payload without `RoslynHost/Roslynator/` is otherwise silent (the actions are just absent); a packaged IDE runs Roslyn in that child host, so that
+   folder is the one that matters. Both scripts' snippets were run against a live Debug IDE (the bash function and the PowerShell lines with the script's own
+   `Invoke-DevFlow` / `Wait-DevFlow`); they have not run against a built distribution, nor against a payload that lacks the folder. Not verified: the published
+   payload (`dist.*`) of any platform contains the folders (`CopyToPublishDirectory` is set; that is what those checks will show); Roslynator's own `.editorconfig`
+   switches; the cost per caret move.
 3. **Switches.** A Tools > Options toggle (default on) and Roslynator's `roslynator_refactoring.<id>.enabled` /
    `roslynator_compiler_diagnostic_fixes.<id>.enabled` `.editorconfig` keys, which the workspace's analyzer config documents (above) now carry.
 4. **Fixers from project analyzer assemblies.** A second MEF composition per project over its `AnalyzerFileReference` assemblies, cached and
@@ -342,7 +346,7 @@ timeout); actions needing a dialog (exclude interactive preview operations at fi
 Verification: isolated-IDE facts in `tests/OpenDevelop.IntegrationTests`, one method at a time, through editor light bulb /
 `GetCodeActionsAsync` -> action id -> `ApplyCodeActionAsync`, not the RPC alone: a built-in refactoring (phase 1); a Roslynator refactoring such
 as Invert if, removed by the Options switch (phase 2/3); a project referencing `Roslynator.Analyzers` showing a diagnostic with its fix (phase 4).
-Open questions: whether the packaged-app checks should assert the `Roslynator/` and `RoslynHost/Roslynator/` folders; whether phase 4 should follow next, since it also repairs StyleCop and
+Open questions: whether phase 4 should follow next, since it also repairs StyleCop and
 would load the same fixers from a project that references the analyzer packages.
 
 ## Current Target

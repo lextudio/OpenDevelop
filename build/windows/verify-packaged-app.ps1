@@ -139,6 +139,16 @@ try {
     $legacy = Invoke-DevFlow 'od.roslyn-legacy-workspace.status'
     if (-not $legacy.remoteHostMode -or $legacy.workspaceCreated) { Fail 'Roslyn fell back to the deprecated in-process workspace' }
 
+    # Roslynator's refactorings live in RoslynHost/Roslynator/, copied out of the analyzer-only Roslynator.Refactorings package
+    # (LanguageServices.Roslyn.csproj). A payload without that folder is not an error anywhere else - the actions are just absent -
+    # so ask the real light bulb for one: "Comment out class" is a Roslynator refactoring, offered at the class body's brace.
+    Write-Host '==> Checking that the light bulb offers Roslynator refactorings...'
+    $programText = [System.IO.File]::ReadAllText($csharpSource)
+    $braceOffset = $programText.IndexOf('{', $programText.IndexOf('class Program', [System.StringComparison]::Ordinal))
+    if ($braceOffset -lt 0) { Fail "could not find the class body brace in $csharpSource" }
+    $bulb = Wait-DevFlow 'od.editor.bulb-actions' @($csharpSource, [int]$braceOffset) { param($r) @($r.actions | ForEach-Object { $_.title }) -contains 'Comment out class' }
+    if (-not (@($bulb.actions | ForEach-Object { $_.title }) -contains 'Comment out class')) { Fail "the light bulb did not offer the Roslynator refactoring 'Comment out class' (is RoslynHost/Roslynator missing from the payload?): $($bulb | ConvertTo-Json -Depth 6 -Compress)" }
+
     Write-Host '==> Checking terminal shell, output, and both split directions...'
     $terminal = Invoke-DevFlow 'od.terminal.new' @($env:ComSpec)
     if (-not $terminal.success -or $terminal.pid -le 0) { Fail 'the terminal shell did not start' }

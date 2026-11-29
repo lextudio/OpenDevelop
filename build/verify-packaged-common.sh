@@ -90,6 +90,25 @@ verify_roslyn() {
     || fail "Roslyn child host did not provide a project workspace: $roslyn_status"
   invoke od.roslyn-legacy-workspace.status | jq -e '.remoteHostMode == true and .workspaceCreated == false' >/dev/null \
     || fail 'Roslyn fell back to the deprecated in-process workspace'
+  verify_roslynator "$csharp_source"
+}
+
+# Roslynator's refactorings live in RoslynHost/Roslynator/, copied out of the analyzer-only Roslynator.Refactorings package
+# (LanguageServices.Roslyn.csproj). A payload without that folder is not an error anywhere else - the actions are just absent -
+# so ask the real light bulb for one: "Comment out class" is a Roslynator refactoring, offered at the class body's brace
+# (the second '{' of the fixture, after the namespace's).
+verify_roslynator() {
+  local csharp_source=$1 brace_offset bulb=''
+  echo '==> Checking that the light bulb offers Roslynator refactorings...'
+  brace_offset=$(grep -bo '{' "$csharp_source" | sed -n 2p | cut -d: -f1)
+  [[ -n "$brace_offset" ]] || fail "could not find the class body brace in $csharp_source"
+  for _ in $(seq 1 30); do
+    bulb=$(invoke od.editor.bulb-actions "$csharp_source" "$brace_offset")
+    jq -e '[.actions[]?.title] | index("Comment out class") != null' <<<"$bulb" >/dev/null && break
+    sleep 2
+  done
+  jq -e '[.actions[]?.title] | index("Comment out class") != null' <<<"$bulb" >/dev/null \
+    || fail "the light bulb did not offer the Roslynator refactoring 'Comment out class' (is RoslynHost/Roslynator missing from the payload?): $bulb"
 }
 
 verify_terminal() {
