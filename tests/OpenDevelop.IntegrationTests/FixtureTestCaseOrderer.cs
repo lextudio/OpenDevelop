@@ -60,6 +60,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("Net11ProjectIntegrationTests", StringComparison.Ordinal)) return 81;
         // Isolated IDE again (own config directory, port and process): the settings file on disk at startup is the state under test.
         if (testName.Contains("EditorOptionsAtStartupIntegrationTests", StringComparison.Ordinal)) return 83;
+        // Isolated IDE with workspace trust enabled, so a classic .sln opens without migration.
+        if (testName.Contains("ClassicSolutionUnloadIntegrationTests", StringComparison.Ordinal)) return 84;
         return 1000;
     }
 

@@ -45,6 +45,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly IDisposable solutionOpenedSubscription;
     private readonly IDisposable solutionClosedSubscription;
     private IModelCollection<IProject>? observedProjects;
+    private bool showUnloadedInFilter;
 
     public ProjectBrowserViewModel()
     {
@@ -72,7 +73,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
         controller.BindHost(this);
 
-        solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(ProjectServiceChanged);
+        solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpenedForFilterState);
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
@@ -135,6 +136,19 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         SD.ProjectService.CurrentProject = project;
     }
     
+    /// <summary>Whether the Projects pad shows projects a .slnf did not include. Visual Studio hides
+    /// them by default and the "Show Unloaded Projects" toggle reveals them.</summary>
+    public bool ShowUnloadedProjects {
+        get => showUnloadedInFilter;
+        set {
+            if (showUnloadedInFilter == value)
+                return;
+            showUnloadedInFilter = value;
+            OnPropertyChanged(nameof(ShowUnloadedProjects));
+            RefreshSolutionTree();
+        }
+    }
+
     public bool ShowAllFiles {
         get => showAllFiles;
         set {
@@ -368,7 +382,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     ProjectBrowserTreeBuilder.RefreshGitStatus(gitStatusRoots);
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed)
                         return null; // superseded while waiting for Git
-                    return ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, refreshGitStatus: false);
+                    bool showUnloaded = solution.FilterFileName == null || ShowUnloadedProjects;
+                    return ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, showUnloaded, refreshGitStatus: false);
                 });
 
                 // LibreWPF does not install a SynchronizationContext that guarantees an await
@@ -403,6 +418,14 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     {
         ObserveProjectCollection();
         RefreshSolutionTree();
+    }
+
+    void OnSolutionOpenedForFilterState(object sender, SolutionOpenedMessageEventArgs e)
+    {
+        // Like Visual Studio, a filtered solution starts with its unloaded projects hidden.
+        showUnloadedInFilter = false;
+        OnPropertyChanged(nameof(ShowUnloadedProjects));
+        ProjectServiceChanged(sender, e);
     }
 
     /// <summary>

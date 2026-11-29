@@ -197,8 +197,8 @@ reads as if none of this had started; in practice OpenDevelop already had a comp
 - **Unloaded-state persistence** - the set lives in `Solution.Preferences` (the per-user,
   per-solution store in the IDE config directory - the `.suo` equivalent), never in the solution
   file. Keys are solution-relative paths, not GUIDs, because the `.slnx` loader generates a new
-  GUID on every load (`SlnxSolutionLoader` `Guid.NewGuid()`); copying or moving the checkout keeps
-  the state. A project removed from the solution is dropped from the set; saving with unloaded
+  GUID on every load (`SlnxSolutionLoader` `Guid.NewGuid()`). The store is per solution path, like
+  VS's .suo: moving the checkout starts from a clean set. A project removed from the solution is dropped from the set; saving with unloaded
   projects leaves the `.sln`/`.slnx` project entries and `ProjectConfigurationPlatforms` intact.
 - **Solution filters (.slnf)** - opening a Visual Studio solution filter reads its JSON
   (`solution.path` relative to the filter, `solution.projects` relative to the solution; tolerates a

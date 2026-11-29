@@ -157,6 +157,18 @@ namespace ICSharpCode.SharpDevelop.Project
 		bool UnloadProject(IProject project) => false;
 
 		/// <summary>
+		/// Unloads every loaded project inside a solution folder (recursively), like Visual Studio's
+		/// "Unload Projects" on a folder. Returns the number of projects unloaded.
+		/// </summary>
+		int UnloadProjects(ISolutionFolder folder) => 0;
+
+		/// <summary>
+		/// Reloads every unloaded/failed/missing project inside a solution folder (recursively).
+		/// Returns the number of projects reloaded.
+		/// </summary>
+		int ReloadProjects(ISolutionFolder folder) => 0;
+
+		/// <summary>
 		/// Opens a solution in the IDE.
 		/// </summary>
 		bool OpenSolution(FileName fileName);

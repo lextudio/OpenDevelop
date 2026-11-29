@@ -845,6 +845,19 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (project.ParentFolder is not SolutionFolder folder)
 				return false;
 
+			// Visual Studio closes the project's documents; a dirty document blocks the unload instead
+			// of being silently discarded (the menu command has no save prompt of its own).
+			var openViews = SD.Workbench.WorkbenchWindowCollection
+				.SelectMany(window => window.ViewContents.Select(view => new { Window = window, View = view }))
+				.Where(entry => entry.View.PrimaryFileName != null
+					&& SD.ProjectService.FindProjectContainingFile(entry.View.PrimaryFileName) == project)
+				.ToList();
+			if (openViews.Any(entry => SD.FileService.GetOpenedFile(entry.View.PrimaryFileName)?.IsDirty == true))
+				return false;
+			foreach (var entry in openViews) {
+				entry.Window.CloseWindow(false);
+			}
+
 			var placeholder = new UnloadedProject(CreateLoadInformation(project));
 			if (!folder.ReplaceItem(project, placeholder))
 				return false;
@@ -853,6 +866,47 @@ namespace ICSharpCode.SharpDevelop.Project
 			CurrentSolution.SetProjectUnloaded(project.FileName, true);
 			CurrentSolution.SavePreferences();
 			return true;
+		}
+
+		public int UnloadProjects(ISolutionFolder folder)
+		{
+			SD.MainThread.VerifyAccess();
+			if (folder == null || folder.ParentSolution != CurrentSolution)
+				return 0;
+			int count = 0;
+			foreach (var project in ProjectsIn(folder).ToList()) {
+				if (project is UnloadedProject || project is ErrorProject || project is MissingProject)
+					continue;
+				if (UnloadProject(project))
+					count++;
+			}
+			return count;
+		}
+
+		public int ReloadProjects(ISolutionFolder folder)
+		{
+			SD.MainThread.VerifyAccess();
+			if (folder == null || folder.ParentSolution != CurrentSolution)
+				return 0;
+			int count = 0;
+			foreach (var project in ProjectsIn(folder).ToList()) {
+				if (project is UnloadedProject || project is ErrorProject || project is MissingProject) {
+					if (ReloadProject(project))
+						count++;
+				}
+			}
+			return count;
+		}
+
+		static IEnumerable<IProject> ProjectsIn(ISolutionFolder folder)
+		{
+			foreach (var item in folder.Items) {
+				if (item is IProject project)
+					yield return project;
+				else if (item is ISolutionFolder subFolder)
+					foreach (var child in ProjectsIn(subFolder))
+						yield return child;
+			}
 		}
 
 		bool ReloadUnloadedProject(IProject project)
@@ -996,6 +1050,18 @@ namespace ICSharpCode.SharpDevelop.Project
 			} finally {
 				if (!ok)
 					solution.Dispose();
+			}
+			if (filter != null) {
+				var present = solution.AllItems.OfType<IProject>()
+					.Select(project => FileUtility.GetRelativePath(solution.Directory.ToString(), project.FileName.ToString()).Replace('\\', '/'))
+					.ToList();
+				solution.FilterMissingProjects = filter.ProjectPaths
+					.Where(path => !present.Contains(path, StringComparer.OrdinalIgnoreCase))
+					.ToList();
+				if (solution.FilterMissingProjects.Count > 0) {
+					LoggingService.Warn("Solution filter '" + filter.FilterFileName + "' lists projects that are not in the solution: "
+						+ string.Join(", ", solution.FilterMissingProjects));
+				}
 			}
 			return solution;
 		}

@@ -141,6 +141,9 @@
     <MenuItem id="OpenTerminal" label="${res:ProjectBrowser.ContextMenu.OpenInTerminal}" class="ICSharpCode.SharpDevelop.Commands.OpenTerminalProjectBrowserCommand" />
     <MenuItem id="Separator2" type="Separator" />
     <MenuItem id="SaveSolutionAsFilter" label="${res:ProjectComponent.ContextMenu.SaveSolutionFilter}" class="ICSharpCode.SharpDevelop.Project.Commands.SaveSolutionAsFilter" />
+    <Condition name="Ownerstate" ownerstate="FilteredSolution">
+      <MenuItem id="ShowUnloadedProjects" label="${res:ProjectBrowser.ContextMenu.ShowUnloadedProjects}" class="ICSharpCode.SharpDevelop.Commands.ToggleShowUnloadedProjectsProjectBrowserCommand" />
+    </Condition>
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode">
@@ -153,6 +156,9 @@
     <MenuItem id="Separator1" type="Separator" />
     <MenuItem id="Rename" label="${res:ProjectBrowser.ContextMenu.Rename}" class="ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand" />
     <MenuItem id="RemoveFromSolution" label="${res:ProjectBrowser.ContextMenu.Remove}" class="ICSharpCode.SharpDevelop.Commands.RemoveFromProjectProjectBrowserCommand" />
+    <MenuItem id="Separator2" type="Separator" />
+    <MenuItem id="UnloadProjects" label="${res:ProjectBrowser.ContextMenu.UnloadProjects}" class="ICSharpCode.SharpDevelop.Commands.UnloadProjectsInFolderProjectBrowserCommand" />
+    <MenuItem id="ReloadProjects" label="${res:ProjectBrowser.ContextMenu.ReloadProjects}" class="ICSharpCode.SharpDevelop.Commands.ReloadProjectsInFolderProjectBrowserCommand" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode">

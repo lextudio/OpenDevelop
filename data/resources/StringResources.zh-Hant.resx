@@ -7544,6 +7544,15 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
     <value>卸載專案(&amp;U)</value>
   </data>
+  <data name="ProjectBrowser.ContextMenu.UnloadProjects" xml:space="preserve">
+    <value>卸載專案(&amp;U)</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ShowUnloadedProjects" xml:space="preserve">
+    <value>顯示/隱藏未載入的專案</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ReloadProjects" xml:space="preserve">
+    <value>重新載入專案(&amp;R)</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
     <value>重新載入專案(&amp;R)</value>
   </data>

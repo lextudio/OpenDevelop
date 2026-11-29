@@ -17,7 +17,7 @@ namespace ICSharpCode.SharpDevelop.Services;
 
 internal static class ProjectBrowserTreeBuilder
 {
-    public static ProjectBrowserNodeModel? BuildSolutionTree(ISolution? solution, bool showAllFiles, bool refreshGitStatus = true)
+    public static ProjectBrowserNodeModel? BuildSolutionTree(ISolution? solution, bool showAllFiles, bool showUnloadedProjects = true, bool refreshGitStatus = true)
     {
         if (solution is null)
         {
@@ -42,14 +42,14 @@ internal static class ProjectBrowserTreeBuilder
             boundItem: solution,
             isExpanded: true);
 
-        AddSolutionItems(root, solution, showAllFiles);
+        AddSolutionItems(root, solution, showAllFiles, showUnloadedProjects);
         return root;
     }
 
     // Mirrors the solution's own structure: solution folders (virtual, .sln/.slnx only) contain
     // projects, nested folders and solution items (loose files). Folders sort first, then projects
     // and files by name, as in Visual Studio.
-    private static void AddSolutionItems(ProjectBrowserNodeModel parent, ISolutionFolder folder, bool showAllFiles)
+    private static void AddSolutionItems(ProjectBrowserNodeModel parent, ISolutionFolder folder, bool showAllFiles, bool showUnloadedProjects)
     {
         var folders = new List<ProjectBrowserNodeModel>();
         var others = new List<ProjectBrowserNodeModel>();
@@ -65,10 +65,14 @@ internal static class ProjectBrowserTreeBuilder
                         ProjectBrowserNodeKind.SolutionFolder,
                         boundItem: subFolder,
                         isExpanded: true);
-                    AddSolutionItems(folderNode, subFolder, showAllFiles);
+                    AddSolutionItems(folderNode, subFolder, showAllFiles, showUnloadedProjects);
                     folders.Add(folderNode);
                     break;
                 case IProject project:
+                    // A filtered solution hides the projects its filter left out, like VS's default;
+                    // the Projects pad's Show Unloaded Projects toggle reveals them.
+                    if (!showUnloadedProjects && project is UnloadedProject && folder.ParentSolution?.FilterFileName != null)
+                        break;
                     others.Add(BuildProjectNode(project, showAllFiles));
                     break;
                 case ISolutionFileItem file:

@@ -335,6 +335,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			get { return SolutionFilter?.FilterFileName; }
 		}
 
+		/// <summary>Project paths a .slnf listed that the solution does not contain. Opening MSBuild
+		/// with such a filter fails loudly; the IDE reports it and loads what does exist.</summary>
+		internal IReadOnlyList<string> FilterMissingProjects { get; set; } = Array.Empty<string>();
+
 		/// <summary>The solution-relative paths (forward slashes) of the projects the user unloaded.</summary>
 		internal IReadOnlyList<string> UnloadedProjectKeys {
 			get { return preferences.GetList<string>(UnloadedProjectsKey); }
@@ -370,7 +374,8 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		// The .slnx loader generates a fresh GUID for each project on every load, so the unloaded set
 		// cannot be keyed by GUID (VS can, because a .sln stores them). A solution-relative path is
-		// stable for both formats and survives copying or moving the whole checkout.
+		// stable for both formats and does not change when projects are moved inside the checkout;
+		// the store itself is still per solution path, exactly like VS's .suo.
 		string GetProjectPreferenceKey(FileName projectFile)
 		{
 			string relative = FileUtility.GetRelativePath(Directory.ToString(), projectFile.ToString());

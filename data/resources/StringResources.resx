@@ -6195,6 +6195,15 @@ Removed the end part of the original message ", reason '${Message}'" since this 
   <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
     <value>&amp;Unload Project</value>
   </data>
+  <data name="ProjectBrowser.ContextMenu.UnloadProjects" xml:space="preserve">
+    <value>&amp;Unload Projects</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ShowUnloadedProjects" xml:space="preserve">
+    <value>Show/Hide Unloaded Projects</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ReloadProjects" xml:space="preserve">
+    <value>&amp;Reload Projects</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
     <value>&amp;Reload Project</value>
   </data>

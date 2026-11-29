@@ -755,6 +755,28 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				string.Equals(candidate.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase));
 		}
 
+		[DevFlowAction("od.open-files", Description = "List every file the IDE currently has open, with its dirty flag")]
+		public static string GetOpenFiles()
+		{
+			return JsonSerializer.Serialize(new {
+				files = SD.FileService.OpenedFiles.Select(file => new {
+					file = file.FileName?.ToString(),
+					isDirty = file.IsDirty
+				}).ToArray()
+			});
+		}
+
+		[DevFlowAction("od.solution.unloaded-projects", Description = "List the solution-relative project paths recorded as unloaded in the solution's per-user preferences")]
+		public static string GetUnloadedProjects()
+		{
+			if (SD.ProjectService.CurrentSolution is not Solution solution)
+				return JsonSerializer.Serialize(new { success = false, error = "No solution is open." });
+			return JsonSerializer.Serialize(new {
+				success = true,
+				projects = solution.UnloadedProjectKeys
+			});
+		}
+
 		[DevFlowAction("od.open-solution", Description = "Open a solution or project file by path (bypasses the native Open dialog); returns once it is loaded, while the UI stays responsive")]
 		public static async System.Threading.Tasks.Task<string> OpenSolution(string path)
 		{
@@ -814,10 +836,16 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.solution.status", Description = "Get the currently open solution's file path (null when no solution is open) and the solution being loaded in the background, if any")]
 		public static string GetSolutionStatus()
 		{
+			var solution = SD.ProjectService.CurrentSolution;
 			return JsonSerializer.Serialize(new {
-				path = SD.ProjectService.CurrentSolution?.FileName?.ToString(),
-				filter = SD.ProjectService.CurrentSolution?.FilterFileName?.ToString(),
+				path = solution?.FileName?.ToString(),
+				filter = solution?.FilterFileName?.ToString(),
+				filterMissingProjects = (solution as Solution)?.FilterMissingProjects,
 				loading = SD.ProjectService.LoadingSolution?.ToString(),
+				startupProject = solution?.StartupProject?.Name,
+				currentProject = SD.ProjectService.CurrentProject?.Name,
+				currentProjectType = SD.ProjectService.CurrentProject?.GetType().Name,
+				showUnloadedProjects = OpenDevelopMefHost.ExportProvider.GetExportedValue<ICSharpCode.SharpDevelop.Services.ProjectBrowserViewModel>().ShowUnloadedProjects,
 			});
 		}
 

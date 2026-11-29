@@ -7544,6 +7544,15 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
     <value>卸载项目(&amp;U)</value>
   </data>
+  <data name="ProjectBrowser.ContextMenu.UnloadProjects" xml:space="preserve">
+    <value>卸载项目(&amp;U)</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ShowUnloadedProjects" xml:space="preserve">
+    <value>显示/隐藏未加载的项目</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ReloadProjects" xml:space="preserve">
+    <value>重新加载项目(&amp;R)</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
     <value>重新加载项目(&amp;R)</value>
   </data>

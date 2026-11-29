@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
+using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.Commands;
 
@@ -210,6 +211,29 @@ internal sealed class RemoveFromProjectProjectBrowserCommand : ProjectBrowserCom
             || OwnerNode.Kind == ProjectBrowserNodeKind.SolutionItem);
 
     public override void Run() => Controller.RemoveFromProject(OwnerNode);
+}
+
+internal sealed class ToggleShowUnloadedProjectsProjectBrowserCommand : AbstractMenuCommand
+{
+    public override void Run()
+    {
+        var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+        viewModel.ShowUnloadedProjects = !viewModel.ShowUnloadedProjects;
+    }
+}
+
+internal sealed class UnloadProjectsInFolderProjectBrowserCommand : ProjectBrowserCommandBase
+{
+    public override bool IsEnabled => OwnerNode?.Kind == ProjectBrowserNodeKind.SolutionFolder;
+
+    public override void Run() => Controller.UnloadProjectsInFolder(OwnerNode);
+}
+
+internal sealed class ReloadProjectsInFolderProjectBrowserCommand : ProjectBrowserCommandBase
+{
+    public override bool IsEnabled => OwnerNode?.Kind == ProjectBrowserNodeKind.SolutionFolder;
+
+    public override void Run() => Controller.ReloadProjectsInFolder(OwnerNode);
 }
 
 internal sealed class RemoveReferenceProjectBrowserCommand : ProjectBrowserCommandBase

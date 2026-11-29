@@ -145,6 +145,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.project-browser.show-unloaded", Description = "Show or hide the projects a .slnf left out (the Projects pad's Show Unloaded Projects toggle) and report the new state")]
+		public static async Task<string> SetShowUnloaded(bool show)
+		{
+			try {
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				viewModel.ShowUnloadedProjects = show;
+				await viewModel.WaitForCurrentRefreshAsync();
+				return JsonSerializer.Serialize(new { success = true, showUnloaded = viewModel.ShowUnloadedProjects });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.project-browser.context-menu", Description = "Build the real context menu of the first Project Browser node of the given kind (Solution, Project, Folder, File, Reference, PackageReference), optionally matching its name, and return every visible entry with its submenus and contributing .addin")]
 		public static async Task<string> GetContextMenu(string kind, string? name = null)
 		{
@@ -189,14 +202,22 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				var context = node.ToContext();
 				var items = ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu");
 				var item = FindMenuItem(items, id);
-				if (item == null || !item.IsEnabled)
-					return JsonSerializer.Serialize(new { started = false, error = "No enabled context-menu item '" + id + "'." });
+				if (item == null)
+					return JsonSerializer.Serialize(new { started = false, error = "No context-menu item '" + id + "'." });
+				// Commands whose IsEnabled reads Owner need the caller before CanExecute is asked.
+				if (CommandWrapper.Unwrap(item.Command) is AbstractMenuCommand ownerAware)
+					ownerAware.Owner = item.CommandParameter;
+				if (item.Command?.CanExecute(item.CommandParameter) != true)
+					return JsonSerializer.Serialize(new { started = false, error = "Context-menu item '" + id + "' cannot execute." });
 				// A detached MenuItem does not route Click through a live ContextMenu, so invoke
 				// the exact ICommand that MenuItem.OnClick would invoke once the dispatcher has
 				// returned. The command parameter remains the real ProjectBrowserNodeContext.
 				Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
-					if (item.Command?.CanExecute(item.CommandParameter) == true)
+					try {
 						item.Command.Execute(item.CommandParameter);
+					} catch (Exception ex) {
+						ICSharpCode.Core.LoggingService.Error("Context-menu command '" + id + "' failed.", ex);
+					}
 				}));
 				return JsonSerializer.Serialize(new { started = true, node = node.Name, id });
 			} catch (Exception ex) {

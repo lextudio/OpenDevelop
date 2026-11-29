@@ -65,6 +65,8 @@ internal interface IProjectBrowserController
     void IncludeInProject(ProjectBrowserNodeContext? node = null);
     void ExcludeFromProject(ProjectBrowserNodeContext? node = null);
     void RemoveFromProject(ProjectBrowserNodeContext? node = null);
+    void UnloadProjectsInFolder(ProjectBrowserNodeContext? node = null);
+    void ReloadProjectsInFolder(ProjectBrowserNodeContext? node = null);
     void RemoveReference(ProjectBrowserNodeContext? node = null);
     void OpenProjectReference(ProjectBrowserNodeContext? node = null);
     void OpenWith(ProjectBrowserNodeContext? node = null);
@@ -723,6 +725,28 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             SD.ProjectService.CurrentSolution?.Save();
             Host?.RefreshSolutionTree();
         }, "Failed to remove project from solution.");
+    }
+
+    public void UnloadProjectsInFolder(ProjectBrowserNodeContext? node = null)
+    {
+        if (ResolveNode(node)?.BoundItem is not ISolutionFolder folder)
+        {
+            return;
+        }
+
+        SD.ProjectService.UnloadProjects(folder);
+        Host?.RefreshSolutionTree();
+    }
+
+    public void ReloadProjectsInFolder(ProjectBrowserNodeContext? node = null)
+    {
+        if (ResolveNode(node)?.BoundItem is not ISolutionFolder folder)
+        {
+            return;
+        }
+
+        SD.ProjectService.ReloadProjects(folder);
+        Host?.RefreshSolutionTree();
     }
 
     public void IncludeInProject(ProjectBrowserNodeContext? node = null)

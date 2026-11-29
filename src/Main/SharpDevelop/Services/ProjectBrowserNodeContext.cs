@@ -39,7 +39,10 @@ internal enum ProjectBrowserNodeState
 
     // Project load state, used by the Unload/Reload Project menu items.
     LoadedProject = 1 << 22,
-    UnavailableProject = 1 << 23
+    UnavailableProject = 1 << 23,
+
+    // A solution opened from a .slnf; its unloaded projects are hidden until asked for.
+    FilteredSolution = 1 << 24
 }
 
 internal enum ProjectBrowserNodeKind
@@ -123,7 +126,10 @@ internal sealed record ProjectBrowserNodeContext(
         ProjectBrowserNodeState.HasPath
         | (Kind switch
         {
-            ProjectBrowserNodeKind.Solution => ProjectBrowserNodeState.Solution | ProjectBrowserNodeState.CreateChild,
+            ProjectBrowserNodeKind.Solution => ProjectBrowserNodeState.Solution | ProjectBrowserNodeState.CreateChild
+                | (BoundItem is ISolution solution && solution.FilterFileName != null
+                    ? ProjectBrowserNodeState.FilteredSolution
+                    : ProjectBrowserNodeState.NoState),
             ProjectBrowserNodeKind.Project => ProjectBrowserNodeState.Project | ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.StartupProject | ProjectBrowserNodeState.RemovableFromSolution | ProjectBrowserNodeState.AddExisting | ProjectBrowserNodeState.OpenWith
                 | (BoundItem is UnloadedProject or ErrorProject or MissingProject
                     ? ProjectBrowserNodeState.UnavailableProject

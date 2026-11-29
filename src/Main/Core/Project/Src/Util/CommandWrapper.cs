@@ -197,6 +197,13 @@ namespace ICSharpCode.Core
 		public void Execute(object parameter)
 		{
 			EnsureCommandCreated();
+			// Commands whose IsEnabled depends on Owner (the Project Browser commands do) must see
+			// the caller before CanExecute: a live menu sets Owner only inside Execute, which made
+			// the wrapper's own CanExecute check reject an otherwise executable item.
+			if (addInCommand is AbstractMenuCommand menuCommand)
+				menuCommand.Owner = parameter;
+			else if (addInCommand is AbstractCommand abstractCommand)
+				abstractCommand.Owner = parameter;
 			if (CanExecute(parameter)) {
 				addInCommand.Execute(parameter);
 			}
