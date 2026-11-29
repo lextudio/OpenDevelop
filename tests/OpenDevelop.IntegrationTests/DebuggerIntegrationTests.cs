@@ -616,6 +616,41 @@ public sealed class DebuggerIntegrationTests
         Assert.Contains(pads.EnumerateArray(), p => p.GetProperty("className").GetString() == "ICSharpCode.SharpDevelop.Gui.Pads.LoadedModulesPad");
     }
 
+    // Unloading the project under the debugger stops the session and forgets its breakpoints, the
+    // same cleanup Visual Studio performs when a debugging project is unloaded.
+    [Fact]
+    public async Task UnloadingTheDebuggedProject_StopsTheSessionAndRemovesItsBreakpoints()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        var project = Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "DebugTestApp.csproj");
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        Assert.True((await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine)).GetProperty("success").GetBoolean());
+
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.True((await _app.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
+
+            var unload = await _app.InvokeAsync("od.project.unload", project);
+            Assert.True(unload.GetProperty("success").GetBoolean(), unload.ToString());
+
+            Assert.False((await _app.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
+            var breakpoints = await _app.InvokeAsync("od.debug.breakpoints");
+            Assert.DoesNotContain(breakpoints.GetProperty("breakpoints").EnumerateArray(),
+                breakpoint => Normalize(breakpoint.GetProperty("file").GetString()).EndsWith("DebugTestApp/Program.cs"));
+        }
+        finally
+        {
+            try { await _app.InvokeAsync("od.debug.stop"); } catch (Exception) { }
+            await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        }
+    }
+
     [Fact]
     public async Task BreakpointHit_ExposesInspectionPadsThreadsModulesAndOutput()
     {

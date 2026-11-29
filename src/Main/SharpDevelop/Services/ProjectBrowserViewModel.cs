@@ -46,6 +46,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly IDisposable solutionClosedSubscription;
     private IModelCollection<IProject>? observedProjects;
     private bool showUnloadedInFilter;
+    private string? showUnloadedFilterKey;
 
     public ProjectBrowserViewModel()
     {
@@ -144,6 +145,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             if (showUnloadedInFilter == value)
                 return;
             showUnloadedInFilter = value;
+            // Remember the choice per filter file, like VS remembers the filter's load set.
+            if (showUnloadedFilterKey != null)
+                SD.PropertyService.Set(showUnloadedFilterKey, value);
             OnPropertyChanged(nameof(ShowUnloadedProjects));
             RefreshSolutionTree();
         }
@@ -422,8 +426,12 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     void OnSolutionOpenedForFilterState(object sender, SolutionOpenedMessageEventArgs e)
     {
-        // Like Visual Studio, a filtered solution starts with its unloaded projects hidden.
-        showUnloadedInFilter = false;
+        // Each filter remembers whether its excluded projects were shown; a filter first seen starts
+        // hidden, like Visual Studio.
+        var filter = SD.ProjectService.CurrentSolution?.FilterFileName?.ToString();
+        showUnloadedFilterKey = filter == null ? null : "ProjectBrowser.ShowUnloaded:" + filter;
+        showUnloadedInFilter = showUnloadedFilterKey != null
+            && SD.PropertyService.Get(showUnloadedFilterKey, false);
         OnPropertyChanged(nameof(ShowUnloadedProjects));
         ProjectServiceChanged(sender, e);
     }

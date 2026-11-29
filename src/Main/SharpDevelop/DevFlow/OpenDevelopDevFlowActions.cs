@@ -722,13 +722,18 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		[DevFlowAction("od.project.unload", Description = "Unload the solution project at a path: replace it with an UnloadedProject placeholder, record the state in the solution's per-user preferences and refresh the Project Browser")]
-		public static string UnloadProject(string path)
+		public static string UnloadProject(string path, string documents = "cancel")
 		{
 			try {
 				var project = FindCurrentSolutionProject(path);
 				if (project == null)
 					return JsonSerializer.Serialize(new { success = false, error = "No project at " + path });
-				bool unloaded = SD.ProjectService.UnloadProject(project);
+				var policy = documents?.ToLowerInvariant() switch {
+					"save" => UnloadDocumentPolicy.Save,
+					"prompt" => UnloadDocumentPolicy.Prompt,
+					_ => UnloadDocumentPolicy.Cancel
+				};
+				bool unloaded = SD.ProjectService.UnloadProject(project, policy);
 				return JsonSerializer.Serialize(new { success = unloaded });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
@@ -3213,6 +3218,16 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				&& GetIntProperty(debugger, "CurrentLine") > 0);
 		}
 		
+		[DevFlowAction("od.debug.breakpoints", Description = "List every debugger breakpoint currently registered (file and line)")]
+		public static string GetDebugBreakpoints()
+		{
+			var breakpoints = SD.BookmarkManager.Bookmarks
+				.Where(bookmark => bookmark.GetType().Name == "BreakpointBookmark")
+				.Select(bookmark => new { file = bookmark.FileName?.ToString(), line = bookmark.LineNumber })
+				.ToArray();
+			return JsonSerializer.Serialize(new { success = true, breakpoints });
+		}
+
 		[DevFlowAction("od.debug.clear-breakpoints", Description = "Clear debugger breakpoints for one file or all files")]
 		public static string ClearDebugBreakpoints(string filePath = null)
 		{

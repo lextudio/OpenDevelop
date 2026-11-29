@@ -157,6 +157,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		bool UnloadProject(IProject project) => false;
 
 		/// <summary>
+		/// Unloads a project with an explicit policy for its unsaved documents (a command prompts;
+		/// automation chooses Save or Cancel).
+		/// </summary>
+		bool UnloadProject(IProject project, UnloadDocumentPolicy documentPolicy) => UnloadProject(project);
+
+		/// <summary>
 		/// Unloads every loaded project inside a solution folder (recursively), like Visual Studio's
 		/// "Unload Projects" on a folder. Returns the number of projects unloaded.
 		/// </summary>
@@ -269,4 +275,16 @@ namespace ICSharpCode.SharpDevelop.Project
 		void RaiseProjectItemAdded(ProjectItemEventArgs e);
 		void RaiseProjectItemRemoved(ProjectItemEventArgs e);
 	}
+
+	/// <summary>What to do with a project's unsaved documents when it is unloaded.</summary>
+	public enum UnloadDocumentPolicy
+	{
+		/// <summary>Keep the project loaded if any document is dirty.</summary>
+		Cancel,
+		/// <summary>Ask whether to save the dirty documents.</summary>
+		Prompt,
+		/// <summary>Save the dirty documents, and fail the unload if a save fails.</summary>
+		Save
+	}
+
 }

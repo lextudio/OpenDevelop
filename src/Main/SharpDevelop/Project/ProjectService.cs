@@ -392,7 +392,16 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			fileName = MigrateToSlnxIfPossible(fileName);
 			using (SolutionLoadOptions.SharedEvaluation ? MSBuildInternals.BeginSharedEvaluation() : null) {
-				return LoadSolution(fileName, progress, filter);
+				var solution = LoadSolution(fileName, progress, filter);
+				// MSBuild refuses a filter that names a project the solution does not contain; loading
+				// the rest silently would hide a stale filter, so fail the open with that project named.
+				if (filter != null && solution.FilterMissingProjects.Count > 0) {
+					string message = "The solution filter '" + filter.FilterFileName + "' lists project(s) that are not in the solution: "
+						+ string.Join(", ", solution.FilterMissingProjects);
+					solution.Dispose();
+					throw new ProjectLoadException(message);
+				}
+				return solution;
 			}
 		}
 
@@ -836,6 +845,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// away while the solution file keeps its project entry and configurations.
 		/// </summary>
 		public bool UnloadProject(IProject project)
+			=> UnloadProject(project, UnloadDocumentPolicy.Prompt);
+
+		public bool UnloadProject(IProject project, UnloadDocumentPolicy documentPolicy)
 		{
 			SD.MainThread.VerifyAccess();
 			if (project == null || project.ParentSolution != CurrentSolution)
@@ -845,18 +857,43 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (project.ParentFolder is not SolutionFolder folder)
 				return false;
 
-			// Visual Studio closes the project's documents; a dirty document blocks the unload instead
-			// of being silently discarded (the menu command has no save prompt of its own).
+			// Visual Studio asks about unsaved work, closes the project's documents, and stops a debug
+			// session that this unload would pull the ground from under. A dirty document is never
+			// discarded silently: Cancel/Prompt-with-No leave the project loaded.
 			var openViews = SD.Workbench.WorkbenchWindowCollection
 				.SelectMany(window => window.ViewContents.Select(view => new { Window = window, View = view }))
 				.Where(entry => entry.View.PrimaryFileName != null
 					&& SD.ProjectService.FindProjectContainingFile(entry.View.PrimaryFileName) == project)
 				.ToList();
-			if (openViews.Any(entry => SD.FileService.GetOpenedFile(entry.View.PrimaryFileName)?.IsDirty == true))
-				return false;
+			var dirtyFiles = openViews
+				.Select(entry => SD.FileService.GetOpenedFile(entry.View.PrimaryFileName))
+				.Where(file => file?.IsDirty == true)
+				.Distinct()
+				.ToList();
+			if (dirtyFiles.Count > 0) {
+				bool save = documentPolicy switch {
+					UnloadDocumentPolicy.Save => true,
+					UnloadDocumentPolicy.Cancel => false,
+					_ => MessageService.AskQuestion("Save the project's open files before unloading it?", "Unload Project")
+				};
+				if (!save)
+					return false;
+				foreach (var file in dirtyFiles) {
+					ICSharpCode.SharpDevelop.Commands.SaveFile.Save(file);
+					if (file.IsDirty)
+						return false;
+				}
+			}
 			foreach (var entry in openViews) {
 				entry.Window.CloseWindow(false);
 			}
+			foreach (var bookmark in SD.BookmarkManager.GetProjectBookmarks(project)
+				         .Where(bookmark => bookmark.GetType().Name == "BreakpointBookmark")
+				         .ToList()) {
+				SD.BookmarkManager.RemoveMark(bookmark);
+			}
+			if (SD.Debugger.IsDebugging)
+				SD.Debugger.Stop();
 
 			var placeholder = new UnloadedProject(CreateLoadInformation(project));
 			if (!folder.ReplaceItem(project, placeholder))

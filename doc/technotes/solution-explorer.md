@@ -193,7 +193,10 @@ reads as if none of this had started; in practice OpenDevelop already had a comp
   position), which disposes the evaluation and its language-service slice; reloading evaluates the
   file again and swaps it back, or produces `ErrorProject`/`MissingProject` when the file is bad or
   gone. The placeholder keeps the `ProjectLoadInformation` the loaders built, so the
-  GUID/type/`ConfigurationMapping` still serialize into the solution file.
+  GUID/type/`ConfigurationMapping` still serialize into the solution file. Unloading asks about
+  unsaved documents (`UnloadDocumentPolicy`; automation can choose Save or Cancel), closes the
+  project's document/designer views, removes its breakpoints and stops a debug session, as Visual
+  Studio does.
 - **Unloaded-state persistence** - the set lives in `Solution.Preferences` (the per-user,
   per-solution store in the IDE config directory - the `.suo` equivalent), never in the solution
   file. Keys are solution-relative paths, not GUIDs, because the `.slnx` loader generates a new
@@ -207,8 +210,11 @@ reads as if none of this had started; in practice OpenDevelop already had a comp
   is open (per-user unloaded state is neither consulted nor written), the solution node shows the
   filter name, and `Save Solution As Filter` (solution context menu, VS's JSON shape) writes the
   currently loaded subset. Reloading a filtered-out project loads it for the session and it appears
-  in the next saved filter. There is no `.suo` compatibility: that format is an undocumented
-  compound file, and neither the solution file nor a filter needs it.
+  in the next saved filter. A filter that names a project the solution does not contain fails to
+  open (MSBuild's behaviour) instead of silently loading the rest. Filtered-out projects are hidden
+  by default; the filtered solution node toggles them and the choice is remembered per filter file.
+  There is no `.suo` compatibility: that format is an undocumented compound file, and neither the
+  solution file nor a filter needs it.
 - **CPS-flags → `ProjectBrowserNodeKind` resolution** - `ProjectBrowserTreeKindResolver.ResolveKind`,
   called by the tree builder. It distinguishes ghost/ready-to-include and missing files via CPS's own
   `FileSystemEntity`/`IncludeInProjectCandidate` flags, rather than an extra `File.Exists` disk check

@@ -700,12 +700,22 @@ public sealed class WorkbenchTests
             Assert.False((await _app.InvokeAsync("od.project.unload", sample.ProjectFilePath)).GetProperty("success").GetBoolean());
             Assert.True((await _app.InvokeAsync("od.file.is-dirty", program)).GetProperty("isDirty").GetBoolean());
 
-            // Saving the edit makes the document clean, so the unload then succeeds and closes it.
-            Assert.True((await _app.InvokeAsync("od.file.save", program)).GetProperty("success").GetBoolean());
-            Assert.True((await _app.InvokeAsync("od.project.unload", sample.ProjectFilePath)).GetProperty("success").GetBoolean());
+            // The explicit Save policy (the menu's Yes answer) saves the edit and unloads anyway.
+            Assert.True((await _app.InvokeAsync("od.project.unload", sample.ProjectFilePath, "save")).GetProperty("success").GetBoolean());
+            Assert.Contains("// dirty before unload", File.ReadAllText(program));
+            Assert.False((await _app.InvokeAsync("od.file.is-dirty", program)).GetProperty("isDirty").GetBoolean());
             files = await _app.InvokeAsync("od.open-files");
             Assert.DoesNotContain(files.GetProperty("files").EnumerateArray(), f =>
                 (f.GetProperty("file").GetString() ?? "").Replace('\\', '/').EndsWith("SampleApp/Program.cs"));
+
+            // Drag-point markers (breakpoints) in the project's files go away with the project.
+            Assert.True((await _app.InvokeAsync("od.project.reload", sample.ProjectFilePath)).GetProperty("success").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.debug.set-breakpoint", program, 10)).GetProperty("success").GetBoolean());
+            Assert.Contains((await _app.InvokeAsync("od.debug.breakpoints")).GetProperty("breakpoints").EnumerateArray(),
+                breakpoint => (breakpoint.GetProperty("file").GetString() ?? "").Replace('\\', '/').EndsWith("SampleApp/Program.cs"));
+            Assert.True((await _app.InvokeAsync("od.project.unload", sample.ProjectFilePath)).GetProperty("success").GetBoolean());
+            Assert.DoesNotContain((await _app.InvokeAsync("od.debug.breakpoints")).GetProperty("breakpoints").EnumerateArray(),
+                breakpoint => (breakpoint.GetProperty("file").GetString() ?? "").Replace('\\', '/').EndsWith("SampleApp/Program.cs"));
         }
         finally
         {
@@ -764,16 +774,23 @@ public sealed class WorkbenchTests
         var onlyApp = Path.Combine(filtersDirectory, "OnlyApp.slnf");
         try
         {
+            // A filter that names a project the solution does not contain fails to open (MSBuild does
+            // the same), naming the stale entry.
             File.WriteAllText(onlyApp, JsonSerializer.Serialize(new {
                 solution = new { path = "..\\" + Path.GetFileName(solution), projects = new[] { "App\\App.csproj", "Ghost\\Ghost.csproj" } }
             }));
+            var rejected = await _app.InvokeAsync("od.open-solution", onlyApp);
+            Assert.False(rejected.GetProperty("success").GetBoolean(), rejected.ToString());
+            // The IDE reports the stale entry in its error dialog; headless, the solution stays closed.
+            Assert.Equal(JsonValueKind.Null, (await _app.InvokeAsync("od.solution.status")).GetProperty("path").ValueKind);
 
+            File.WriteAllText(onlyApp, JsonSerializer.Serialize(new {
+                solution = new { path = "..\\" + Path.GetFileName(solution), projects = new[] { "App\\App.csproj" } }
+            }));
             Assert.True((await _app.InvokeAsync("od.open-solution", onlyApp)).GetProperty("success").GetBoolean());
             var filterStatus = await _app.InvokeAsync("od.solution.status");
             Assert.Equal(onlyApp, filterStatus.GetProperty("filter").GetString());
-            // A filter entry the solution does not contain is reported, not silently dropped.
-            Assert.Contains("Ghost/Ghost.csproj", filterStatus.GetProperty("filterMissingProjects")
-                .EnumerateArray().Select(p => p.GetString()));
+            Assert.Empty(filterStatus.GetProperty("filterMissingProjects").EnumerateArray());
 
             var tree = await _app.InvokeAsync("od.solution-tree");
             var projects = tree.GetProperty("projects").EnumerateArray().ToList();
@@ -848,15 +865,25 @@ public sealed class WorkbenchTests
             Assert.Equal("UnloadedProject",
                 tree.GetProperty("projects").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "Lib").GetProperty("type").GetString());
 
-            // Reopening a filter restores the hidden default (the toggle is per session).
+            // The Show Unloaded choice is remembered per filter: it was switched on earlier, so the
+            // reopened filter still shows Lib.
             JsonElement reopenStatus = default, reopenNode = default;
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
             {
                 reopenStatus = await _app.InvokeAsync("od.solution.status");
                 reopenNode = await _app.InvokeAsync("od.project-browser.node", "Project", "Lib");
-                return !reopenNode.GetProperty("found").GetBoolean();
+                return reopenNode.GetProperty("found").GetBoolean();
             }, TimeSpan.FromSeconds(30)),
-                "Reopening a filter did not hide its excluded projects again. status=" + reopenStatus + " node=" + reopenNode);
+                "Reopening a filter forgot that its excluded projects were shown. status=" + reopenStatus + " node=" + reopenNode);
+
+            // Switching it off is remembered too.
+            Assert.False((await _app.InvokeAsync("od.project-browser.show-unloaded", false)).GetProperty("showUnloaded").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.open-solution", onlyApp)).GetProperty("success").GetBoolean());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                reopenNode = await _app.InvokeAsync("od.project-browser.node", "Project", "Lib");
+                return !reopenNode.GetProperty("found").GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "The hidden choice was not remembered for the filter.");
 
             // Reopening the saved filter loads exactly its project again.
             Assert.True((await _app.InvokeAsync("od.open-solution", onlyLib)).GetProperty("success").GetBoolean());
