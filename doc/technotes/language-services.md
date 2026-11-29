@@ -259,7 +259,7 @@ the existing language-service light bulb offers available code actions.
 
 ## Planned: Roslynator Refactorings and Fixes in the Roslyn Backend
 
-**Status: plan, nothing implemented. The package and load questions are answered by an experiment (2026-11-29, below).**
+**Status: phase 1 (the refactoring pipeline) is implemented; phases 2-4 are plan. The package and load questions are answered by an experiment (2026-11-29, below).**
 
 The goal is to offer [Roslynator](https://github.com/dotnet/roslynator) (Apache 2.0) refactorings and compiler-diagnostic fixes in the
 editor **without requiring a NuGet package**. Roslynator ships analyzers (`Roslynator.Analyzers`, a package a project references, which
@@ -304,10 +304,17 @@ Roslynator's `.editorconfig` switches inside the IDE, and anything on Windows or
 
 Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
 
-1. **Refactoring pipeline.** Add `CodeRefactoringProvider` discovery and invocation (`CodeRefactoringContext`) beside the fix path, with
+1. **Refactoring pipeline (done).** Add `CodeRefactoringProvider` discovery and invocation (`CodeRefactoringContext`) beside the fix path, with
    per-provider try/catch. Prefix the action-id key by origin (`fix:` / `refactor:`) so an `EquivalenceKey` cannot collide, and keep
    `ApplyCodeActionAsync` in step. Flatten `NestedActions` (see the experiment). Acceptance: a Roslyn built-in refactoring is listed and applies,
    including one that edits several documents and one with nested actions.
+   Implemented in `CSharpVBLanguageService.CodeActions.cs`: `CodeRefactoringProvider`s are discovered by the same MEF composition as the fixers and
+   run after them; action ids are `v1|<version>|<span>|fix:<key>` or `...|refactor:<key>` (a repeated key gets the ordinal appended); a container
+   action is listed as one entry per leaf titled `Parent > Child`; an action whose title ends with an ellipsis (it opens a dialog, and applying it throws for want
+   of an options service) is not offered; an action that adds or removes a document applies to nothing (the whole action reports no edits) instead of
+   half-applying, which the light bulb already reports as "cannot be applied yet". Covered by `RoslynCodeActionTests` in `OpenDevelop.Base.Tests`
+   (an Invert if refactoring, the add-using fix, nested leaves, unique ids and every listed action applying, no dialog action, the new-file action, a stale id).
+   Not covered: refactorings that edit several documents, and the light bulb UI itself (the unit tests call the service, which is what the light bulb calls).
 2. **Built-in Roslynator providers.** Ship the `roslyn5.0` assemblies of `Roslynator.Refactorings` and `Roslynator.CodeFixes` (version pinned in
    `Directory.Packages.props`) with the language service and load them by path (`Assembly.LoadFrom`; no separate load context is needed), then
    add the exported provider types to the discovery in `CSharpVBLanguageService.CodeActions.cs`. The open decision is how they get into the

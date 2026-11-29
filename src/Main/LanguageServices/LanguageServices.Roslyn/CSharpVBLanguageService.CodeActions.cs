@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CodeRefactorings;
 using Microsoft.CodeAnalysis.Host.Mef;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
@@ -25,6 +26,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         // available CodeFixProviders can't change without a process restart anyway.
         CompositionHost? _codeFixHost;
 
+        const string FixOrigin = "fix";
+        const string RefactorOrigin = "refactor";
+
         public async Task<IReadOnlyList<CodeActionInfo>> GetCodeActionsAsync(DocumentId documentId, TextSpan span, CancellationToken cancellationToken)
         {
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
@@ -37,7 +41,29 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return actions.Select(pair => new CodeActionInfo(pair.Key, pair.Value.Title)).ToArray();
         }
 
-        async Task<Dictionary<string, CodeAction>> ComputeCodeActionsAsync(
+        /// <summary>
+        /// A listed code action: the leaf Roslyn action to run, and the title shown for it. A registered
+        /// action that is only a container of <see cref="CodeAction.NestedActions"/> (a choice such as a
+        /// modifier, or the sub-options of a refactoring) cannot be applied itself - Roslyn throws
+        /// <see cref="NotSupportedException"/> from <c>GetOperationsAsync</c> - so it is listed as one entry
+        /// per leaf, titled <c>Parent &gt; Child</c>.
+        /// </summary>
+        internal readonly record struct ListedCodeAction(string Title, CodeAction Action);
+
+        internal static IEnumerable<ListedCodeAction> FlattenCodeAction(CodeAction action, string? parentTitle = null)
+        {
+            var title = parentTitle is null ? action.Title : parentTitle + " > " + action.Title;
+            if (action.NestedActions.IsDefaultOrEmpty)
+            {
+                yield return new ListedCodeAction(title, action);
+                yield break;
+            }
+            foreach (var child in action.NestedActions)
+                foreach (var leaf in FlattenCodeAction(child, title))
+                    yield return leaf;
+        }
+
+        async Task<Dictionary<string, ListedCodeAction>> ComputeCodeActionsAsync(
             Microsoft.CodeAnalysis.Document document, Microsoft.CodeAnalysis.Text.TextSpan roslynSpan,
             CancellationToken cancellationToken)
         {
@@ -45,7 +71,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var diagnostics = await ComputeRoslynDiagnosticsAsync(document, cancellationToken);
             var applicableDiagnostics = diagnostics.Where(d => d.Location.SourceSpan.IntersectsWith(roslynSpan)).ToImmutableArray();
 
-            var registeredActions = new List<CodeAction>();
+            // (origin, action) in registration order: quick fixes first, then refactorings.
+            var registeredActions = new List<(string Origin, CodeAction Action)>();
             foreach (var provider in GetCodeFixProviders(document.Project.Language))
             {
                 var providerDiagnostics = applicableDiagnostics
@@ -64,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                         document,
                         diagnosticsAtSpan.Key,
                         diagnosticsAtSpan.ToImmutableArray(),
-                        (action, _) => registeredActions.Add(action),
+                        (action, _) => registeredActions.Add((FixOrigin, action)),
                         cancellationToken);
 
                     try
@@ -75,6 +102,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     {
                         System.Diagnostics.Trace.TraceWarning($"CodeFixProvider '{provider.GetType().FullName}' threw computing fixes: {ex.Message}");
                     }
+                }
+            }
+
+            // Refactorings do not depend on a diagnostic: they are offered wherever the caret or selection is.
+            foreach (var provider in GetCodeRefactoringProviders(document.Project.Language))
+            {
+                try
+                {
+                    await provider.ComputeRefactoringsAsync(new CodeRefactoringContext(
+                        document, roslynSpan, action => registeredActions.Add((RefactorOrigin, action)), cancellationToken));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    System.Diagnostics.Trace.TraceWarning($"CodeRefactoringProvider '{provider.GetType().FullName}' threw computing refactorings: {ex.Message}");
                 }
             }
 
@@ -90,11 +131,25 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             // stale token detectable rather than merely wrong, which is what ApplyCodeActionAsync
             // now checks.
             var documentVersion = ComputeDocumentVersion(sourceText);
-            var pending = new Dictionary<string, CodeAction>(StringComparer.Ordinal);
-            for (var i = 0; i < registeredActions.Count; i++)
+            var pending = new Dictionary<string, ListedCodeAction>(StringComparer.Ordinal);
+            var ordinal = 0;
+            foreach (var (origin, registered) in registeredActions)
             {
-                var id = FormatCodeActionId(documentVersion, roslynSpan, registeredActions[i], i);
-                pending[id] = registeredActions[i];
+                foreach (var leaf in FlattenCodeAction(registered))
+                {
+                    // A title ending in an ellipsis is Roslyn's convention for an action that opens a dialog
+                    // (for example "Generate new type..."); its operations need an options service the IDE does not
+                    // provide and throw when applied, so it is not offered.
+                    if (leaf.Title.EndsWith("...", StringComparison.Ordinal) || leaf.Title.EndsWith("\u2026", StringComparison.Ordinal))
+                        continue;
+                    var id = FormatCodeActionId(documentVersion, roslynSpan, origin, leaf.Action, ordinal);
+                    // Two leaves may share an EquivalenceKey (one fix for two diagnostics, sibling nested
+                    // actions): the ordinal keeps both addressable instead of the second replacing the first.
+                    if (pending.ContainsKey(id))
+                        id = FormatCodeActionId(documentVersion, roslynSpan, origin, leaf.Action, ordinal, forceOrdinal: true);
+                    pending[id] = leaf;
+                    ordinal++;
+                }
             }
 
             return pending;
@@ -119,11 +174,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// one the id survives recomputation; the ordinal is only a fallback for providers that do
         /// not, and is still scoped by version and span.
         /// </summary>
-        static string FormatCodeActionId(string documentVersion, Microsoft.CodeAnalysis.Text.TextSpan span, CodeAction action, int ordinal)
+        static string FormatCodeActionId(string documentVersion, Microsoft.CodeAnalysis.Text.TextSpan span, string origin, CodeAction action, int ordinal, bool forceOrdinal = false)
         {
-            var key = string.IsNullOrEmpty(action.EquivalenceKey)
-                ? "#" + ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                : action.EquivalenceKey;
+            var ordinalKey = "#" + ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            // The origin keeps a quick fix and a refactoring that happen to share an EquivalenceKey apart.
+            var key = origin + ":" + (string.IsNullOrEmpty(action.EquivalenceKey) ? ordinalKey
+                : forceOrdinal ? action.EquivalenceKey + ordinalKey : action.EquivalenceKey);
             return string.Concat("v1|", documentVersion, "|", span.Start.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ":", span.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), "|", key);
         }
@@ -163,8 +219,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             // object cache. The same token works after replay, but a disappeared fix is stale.
             var actions = await ComputeCodeActionsAsync(document,
                 new Microsoft.CodeAnalysis.Text.TextSpan(start, length), cancellationToken);
-            if (!actions.TryGetValue(actionId, out var action))
+            if (!actions.TryGetValue(actionId, out var listed))
                 throw new StaleCodeActionException(actionId);
+            var action = listed.Action;
 
             ImmutableArray<CodeActionOperation> operations;
             try
@@ -185,6 +242,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (ReferenceEquals(changedSolution, originalSolution))
                 return noEdits;
 
+            // The diff below reports only documents that exist on both sides. An action that also adds or removes
+            // a document (Generate class ... in new file, Move type to file) would come back with the edits to the
+            // existing files and silently lose the rest, leaving the code half changed; report "no edits" for the
+            // whole action instead, which callers already treat as "cannot be applied here".
+            var solutionChanges = changedSolution.GetChanges(originalSolution);
+            if (solutionChanges.GetAddedProjects().Any() || solutionChanges.GetRemovedProjects().Any()
+                || solutionChanges.GetProjectChanges().Any(change =>
+                    change.GetAddedDocuments().Any() || change.GetRemovedDocuments().Any()
+                    || change.GetAddedAdditionalDocuments().Any() || change.GetRemovedAdditionalDocuments().Any()))
+                return noEdits;
+
             return await DiffSolutionsToTextEditsAsync(originalSolution, changedSolution, cancellationToken);
         }
 
@@ -202,11 +270,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         {
             try
             {
-                var host = _codeFixHost ??= new ContainerConfiguration()
-                    .WithAssemblies(MefHostServices.DefaultAssemblies)
-                    .CreateContainer();
-
-                return host.GetExports<CodeFixProvider>()
+                return GetCodeFixHost().GetExports<CodeFixProvider>()
                     .Where(provider => provider.GetType().GetCustomAttribute<ExportCodeFixProviderAttribute>() is { } export
                         && export.Languages.Contains(language))
                     .ToArray();
@@ -217,5 +281,31 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return Array.Empty<CodeFixProvider>();
             }
         }
+
+        /// <summary>
+        /// The same discovery for <see cref="CodeRefactoringProvider"/>s: the refactorings Roslyn ships with
+        /// (Extract Method, Introduce Variable, Invert if, ...) are MEF exports of the assemblies in
+        /// <see cref="MefHostServices.DefaultAssemblies"/>. Failing to compose one provider's imports must not
+        /// cost the quick fixes, hence the separate try/catch and result.
+        /// </summary>
+        IReadOnlyList<CodeRefactoringProvider> GetCodeRefactoringProviders(string language)
+        {
+            try
+            {
+                return GetCodeFixHost().GetExports<CodeRefactoringProvider>()
+                    .Where(provider => provider.GetType().GetCustomAttribute<ExportCodeRefactoringProviderAttribute>() is { } export
+                        && export.Languages.Contains(language))
+                    .ToArray();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning($"Failed to discover Roslyn code refactoring providers: {ex.Message}");
+                return Array.Empty<CodeRefactoringProvider>();
+            }
+        }
+
+        CompositionHost GetCodeFixHost() => _codeFixHost ??= new ContainerConfiguration()
+            .WithAssemblies(MefHostServices.DefaultAssemblies)
+            .CreateContainer();
     }
 }
