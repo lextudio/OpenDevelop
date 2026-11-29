@@ -1476,13 +1476,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 language,
                 filePath: projectSnapshot.ProjectFileName,
                 metadataReferences: CreateMetadataReferences(projectSnapshot.MetadataReferenceFileNames),
-                compilationOptions: CreateCompilationOptions(language, projectSnapshot.NullableContext),
+                compilationOptions: CreateCompilationOptions(language, projectSnapshot.NullableContext, projectSnapshot),
                 parseOptions: CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols),
                 analyzerReferences: CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames));
 
             _workspace.AddProject(projectInfo);
             _projectsByKey[key] = projectId;
             SyncAdditionalDocuments(projectId, projectSnapshot.AdditionalFileNames);
+            SyncEditorConfigDocuments(projectId, projectSnapshot);
             SyncGlobalUsingsDocument(projectId, projectSnapshot);
             RegisterTargetFramework(projectSnapshot.ProjectFileName, projectSnapshot.TargetFramework);
                 return projectId;
@@ -1521,13 +1522,92 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var language = ToRoslynLanguageName(projectSnapshot.Language);
             var solution = _workspace.CurrentSolution
                 .WithProjectMetadataReferences(projectId, CreateMetadataReferences(projectSnapshot.MetadataReferenceFileNames))
-                .WithProjectCompilationOptions(projectId, CreateCompilationOptions(language, projectSnapshot.NullableContext))
+                .WithProjectCompilationOptions(projectId, CreateCompilationOptions(language, projectSnapshot.NullableContext, projectSnapshot))
                 .WithProjectParseOptions(projectId, CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols))
                 .WithProjectAnalyzerReferences(projectId, CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames));
 
             _workspace.TryApplyChanges(solution);
             SyncAdditionalDocuments(projectId, projectSnapshot.AdditionalFileNames);
+            SyncEditorConfigDocuments(projectId, projectSnapshot);
             SyncGlobalUsingsDocument(projectId, projectSnapshot);
+        }
+
+        void SyncEditorConfigDocuments(RoslynProjectId projectId, LanguageServiceProjectSnapshot snapshot)
+        {
+            var project = _workspace.CurrentSolution.GetProject(projectId);
+            if (project is null)
+                return;
+            // Path -> text. A file that vanishes between discovery and the read is simply left out.
+            var wanted = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in snapshot.AnalyzerConfigFileNames)
+                TryAddConfigText(wanted, path);
+            foreach (var file in snapshot.DocumentFileNames.Append(snapshot.ProjectFileName))
+            {
+                var directory = Path.GetDirectoryName(file);
+                while (!string.IsNullOrEmpty(directory))
+                {
+                    var path = Path.Combine(directory, ".editorconfig");
+                    // The chain ends at the first file that says root = true, as the compiler's own lookup does.
+                    if (TryAddConfigText(wanted, path) && IsRootEditorConfig(wanted[path]))
+                        break;
+                    directory = Path.GetDirectoryName(directory);
+                }
+            }
+
+            // Keep the document (and so its id) of an unchanged file: replacing every config document on each
+            // project push would invalidate the whole compilation and every analyzer result for nothing.
+            var solution = project.Solution;
+            foreach (var document in project.AnalyzerConfigDocuments)
+            {
+                if (document.FilePath is null || !wanted.TryGetValue(document.FilePath, out var text))
+                {
+                    solution = solution.RemoveAnalyzerConfigDocument(document.Id);
+                    continue;
+                }
+                wanted.Remove(document.FilePath);
+                if (!document.TryGetText(out var current) || current.ToString() != text)
+                    solution = solution.WithAnalyzerConfigDocumentText(document.Id, SourceText.From(text, Encoding.UTF8));
+            }
+            foreach (var (path, text) in wanted)
+                solution = solution.AddAnalyzerConfigDocument(
+                    RoslynDocumentId.CreateNewId(projectId, path), Path.GetFileName(path),
+                    SourceText.From(text, Encoding.UTF8), filePath: path);
+            if (solution != _workspace.CurrentSolution)
+                _workspace.TryApplyChanges(solution);
+        }
+
+        static bool TryAddConfigText(Dictionary<string, string> configs, string path)
+        {
+            if (configs.ContainsKey(path))
+                return true;
+            try
+            {
+                if (!File.Exists(path))
+                    return false;
+                configs[path] = File.ReadAllText(path);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>True when the preamble of an .editorconfig (before the first section) sets <c>root = true</c>.</summary>
+        static bool IsRootEditorConfig(string text)
+        {
+            foreach (var rawLine in text.Split('\n'))
+            {
+                var line = rawLine.Trim();
+                if (line.Length == 0 || line[0] == '#' || line[0] == ';')
+                    continue;
+                if (line[0] == '[')
+                    return false;
+                var equals = line.IndexOf('=');
+                if (equals > 0 && string.Equals(line[..equals].Trim(), "root", StringComparison.OrdinalIgnoreCase))
+                    return string.Equals(line[(equals + 1)..].Trim(), "true", StringComparison.OrdinalIgnoreCase);
+            }
+            return false;
         }
 
         /// <summary>
@@ -2017,15 +2097,27 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 : LanguageNames.CSharp;
         }
 
-        static CompilationOptions CreateCompilationOptions(string language, string? nullableContext = null)
+        static CompilationOptions CreateCompilationOptions(string language, string? nullableContext = null, LanguageServiceProjectSnapshot? snapshot = null)
         {
-            if (language == LanguageNames.VisualBasic)
-                return new Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions(OutputKind.DynamicallyLinkedLibrary);
-
-            var options = new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary);
-            return string.Equals(nullableContext, "enable", StringComparison.OrdinalIgnoreCase)
-                ? options.WithNullableContextOptions(NullableContextOptions.Enable)
-                : options;
+            CompilationOptions options = language == LanguageNames.VisualBasic
+                ? new Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                : new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    .WithNullableContextOptions(string.Equals(nullableContext, "enable", StringComparison.OrdinalIgnoreCase) ? NullableContextOptions.Enable : NullableContextOptions.Disable);
+            if (snapshot is null) return options;
+            var specific = new Dictionary<string, ReportDiagnostic>(StringComparer.OrdinalIgnoreCase);
+            void Add(string? values, ReportDiagnostic severity)
+            {
+                foreach (var value in (values ?? "").Split(new[] { ';', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var id = int.TryParse(value, out var number) ? (language == LanguageNames.VisualBasic ? "BC" : "CS") + number.ToString("D4") : value;
+                    specific[id] = severity;
+                }
+            }
+            Add(snapshot.WarningsAsErrors, ReportDiagnostic.Error);
+            Add(snapshot.WarningsNotAsErrors, ReportDiagnostic.Warn);
+            Add(snapshot.NoWarn, ReportDiagnostic.Suppress);
+            return options.WithGeneralDiagnosticOption(snapshot.TreatWarningsAsErrors ? ReportDiagnostic.Error : ReportDiagnostic.Default)
+                .WithSpecificDiagnosticOptions(specific);
         }
 
         static ParseOptions CreateParseOptions(

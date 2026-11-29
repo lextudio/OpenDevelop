@@ -175,6 +175,9 @@
     <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
     <MenuItem id="Separator1" type="Separator" />
     <MenuItem id="Refresh" label="${res:ProjectBrowser.ContextMenu.Refresh}" class="ICSharpCode.SharpDevelop.Commands.RefreshProjectBrowserCommand" />
+    <Condition name="WorkspaceCanExecuteBuild" action="Disable">
+      <MenuItem id="RestoreProject" label="${res:ProjectBrowser.ContextMenu.RestoreProject}" class="ICSharpCode.SharpDevelop.Project.Commands.RestoreProject" />
+    </Condition>
     <MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
       <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
     </MenuItem>

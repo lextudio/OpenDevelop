@@ -226,6 +226,37 @@ diagnostic actions. They must not be migrated by exposing Roslyn symbols through
 This section describes current wiring. The steady state below remains the target, not a claim that
 all callers have already migrated.
 
+## Analyzers in the Roslyn Backend: StyleCop.Analyzers
+
+OpenDevelop has no StyleCop feature of its own, and does not pursue one. The old `src/AddIns/Analysis/SourceAnalysis` add-in
+wrapped StyleCop 4.x (`StyleCop.dll`, a .NET Framework 4.5 project that is in no solution and was never deployed); that tool is
+unmaintained. [StyleCop.Analyzers](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) (Roslyn analyzers, MIT) is its maintained
+successor (stable 1.3.180 on 2026-11-10, betas into late November 2026, maintainer commits the same week), and what the IDE has to
+support is a project that references that package, through the Roslyn backend it already has.
+
+The path, end to end: the background restore of a trusted workspace (`TrustCapability.ExecuteBuild`) -> `ResolvedAnalyzerPaths` and
+`LanguageServiceProjectSnapshot.AnalyzerAssemblyFileNames` (dropped when `LoadAnalyzers` is not allowed or `OD_RESOLVE_ANALYZERS=0`)
+-> `CSharpVBLanguageService.CreateAnalyzerReferences` -> the diagnostics of an open file (`od.diagnostics`). `AdditionalFiles` items
+such as `stylecop.json` are passed to the analyzers too.
+
+Verified in real isolated IDEs (`StyleCopAnalyzersIntegrationTests`: a throwaway `net10.0` library referencing StyleCop.Analyzers
+1.3.180, restored from nuget.org by the IDE):
+
+- **Works with nothing OpenDevelop-specific.** `od.diagnostics` lists SA1200, SA1300, SA1502, SA1600, SA1633 and SA1649 at their default
+  severity (Warning); `stylecop.json` with `usingDirectivesPlacement: outsideNamespace` removes SA1200 and leaves the rest.
+- **Trust ON with the folder trusted** enables restore, semantic analysis and analyzers. Tests seed `workspace-trust.json` in the isolated IDE's config directory.
+- **Trust ON with nothing trusted (restricted)** has no language service at all: `TrustCapability.SemanticAnalysis` is denied, so
+  `od.diagnostics` answers "no language service for file" and no diagnostic of any kind appears, the compiler's included (the same
+  restored project reports the StyleCop diagnostics and CS0169 when trusted). `LoadAnalyzers` is a second gate behind it that opens and
+  closes with the same trust state, so StyleCop is never withheld on its own. Changing the state in a running IDE (choosing Trust in the
+  prompt) is not covered: no DevFlow action does it.
+
+The Roslyn workspace receives the source files' `.editorconfig` chains and evaluated analyzer config files, along with
+`NoWarn`, `WarningsAsErrors`, `WarningsNotAsErrors` and `TreatWarningsAsErrors`. The integration tests verify suppression,
+error and suggestion severities without a build. Project right-click **Restore Project** runs the same coordinator as the
+automatic restore; output is in the **Restore** channel. Diagnostics appear as editor markers and `IErrorTag` entries, and
+the existing language-service light bulb offers available code actions.
+
 ## Current Target
 
 The desired steady state is:

@@ -565,7 +565,7 @@
       "args": ["-class", "OpenDevelop.IntegrationTests.StyleCopAnalyzersIntegrationTests", "-parallel", "none"],
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "StyleCop.Analyzers 1.3.180 referenced by a throwaway net10.0 project, in isolated IDEs (doc/technotes/stylecop-analyzers.md): the analyzers report for an open file after the IDE's build restores the package from nuget.org, stylecop.json reaches them, and a restricted workspace has no language service at all. Three facts. macOS ARM64: 3 passed (55 s, 61 s, 94 s). Needs nuget.org at run time. New entry, so every platform starts as observe."
+      "note": "StyleCop.Analyzers 1.3.180 in isolated trusted IDEs: automatic and project-menu restore, diagnostic tags, analyzer configuration and restricted mode. All eight facts passed on macOS ARM64 when run one method at a time (29-55 s each). Needs nuget.org at run time; every platform starts as observe."
     },
     {
       "id": "net11-project-tests",

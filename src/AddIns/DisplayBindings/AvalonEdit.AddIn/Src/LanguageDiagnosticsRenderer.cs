@@ -1,0 +1,261 @@
+// Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
+//
+// Bridges backend-neutral ILanguageService diagnostics into AvalonEdit's native marker
+// layer.  The VS-compatible tagger surface is useful to extensions, but the visible editor
+// owns this marker service: putting the diagnostic here gives every backend the same squiggle,
+// scrollbar marker and hover text without making AvalonEdit depend on Roslyn types.
+
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.LanguageServices;
+using LeXtudio.OpenDevelop.VSEditor;
+using Microsoft.VisualStudio.Text;
+using Microsoft.VisualStudio.Text.Tagging;
+
+namespace ICSharpCode.AvalonEdit.AddIn
+{
+	sealed class LanguageDiagnosticsRenderer : IDisposable
+	{
+		sealed record MarkerTag(LanguageDiagnostic Diagnostic);
+
+		readonly ITextEditor editor;
+		readonly LanguageDiagnosticErrorTagger errorTagger;
+		readonly IDisposable taggerRegistration;
+		readonly DispatcherTimer timer;
+		static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(450);
+		// Workspace recheck: 2 s, 4 s, 8 s ... capped at 60 s. Opening a file gets MaxWorkspaceRefreshes attempts
+		// (about 4 minutes in total, enough for a cold NuGet restore); typing restarts the cycle with only
+		// TypingWorkspaceRefreshes, because by then the workspace is normally ready and every pause would
+		// otherwise cost a series of extra diagnostics requests per open editor.
+		static readonly TimeSpan WorkspaceRefreshDelay = TimeSpan.FromSeconds(2);
+		static readonly TimeSpan MaxWorkspaceRefreshDelay = TimeSpan.FromSeconds(60);
+		const int MaxWorkspaceRefreshes = 8;
+		const int TypingWorkspaceRefreshes = 2;
+		int workspaceRefreshes;
+		int workspaceRefreshLimit = MaxWorkspaceRefreshes;
+		CancellationTokenSource? refreshCancellation;
+		long refreshGeneration;
+		bool disposed;
+
+		public LanguageDiagnosticsRenderer(ITextEditor editor, ITextBuffer textBuffer)
+		{
+			this.editor = editor;
+			errorTagger = new LanguageDiagnosticErrorTagger(textBuffer);
+			// The compatibility host discovers providers by content type. This provider deliberately
+			// returns a tagger only for this editor's buffer, so registering it on the text base type
+			// makes all language content types work without leaking diagnostics between documents.
+			taggerRegistration = EditorCompositionHost.RegisterTaggerProvider("text", new SingleBufferErrorTaggerProvider(errorTagger));
+			timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TypingDelay };
+			timer.Tick += OnTimerTick;
+			editor.Document.TextChanged += OnTextChanged;
+		}
+
+		public void RefreshForFile()
+		{
+			Clear();
+			CancelRefresh();
+			workspaceRefreshes = 0;
+			workspaceRefreshLimit = MaxWorkspaceRefreshes;
+			Schedule(TypingDelay);
+		}
+
+		void OnTextChanged(object? sender, EventArgs e)
+		{
+			// Cancel immediately, not on the next debounce tick. Otherwise a slow request can
+			// finish after text changed and its finally block can replace this 450ms timer with
+			// the much slower workspace refresh interval.
+			CancelRefresh();
+			Clear();
+			errorTagger.Clear();
+			workspaceRefreshes = 0;
+			workspaceRefreshLimit = TypingWorkspaceRefreshes;
+			Schedule(TypingDelay);
+		}
+
+		void Schedule(TimeSpan delay)
+		{
+			if (disposed || editor.FileName == null)
+				return;
+			timer.Stop();
+			timer.Interval = delay;
+			timer.Start();
+		}
+
+		void CancelRefresh()
+		{
+			Interlocked.Increment(ref refreshGeneration);
+			Interlocked.Exchange(ref refreshCancellation, null)?.Cancel();
+		}
+
+		async void OnTimerTick(object? sender, EventArgs e)
+		{
+			timer.Stop();
+			if (disposed || editor.FileName == null)
+				return;
+			CancelRefresh();
+			var cancellation = new CancellationTokenSource();
+			refreshCancellation = cancellation;
+			long generation = Interlocked.Increment(ref refreshGeneration);
+			var fileName = editor.FileName.ToString();
+			var text = editor.Document.Text;
+			try {
+				var registry = SD.GetService<LanguageServiceRegistry>();
+				if (registry == null || !registry.TryGetService(editor.FileName, out var service)) {
+					Clear();
+					return;
+				}
+				var diagnostics = await Task.Run(async () => {
+					var id = new DocumentId(fileName);
+					await service.UpsertDocumentAsync(id, text, cancellation.Token).ConfigureAwait(false);
+					return await service.GetDiagnosticsAsync(id, cancellation.Token).ConfigureAwait(false);
+				}, cancellation.Token).ConfigureAwait(true);
+				if (!cancellation.IsCancellationRequested && generation == Interlocked.Read(ref refreshGeneration)
+					&& !disposed && editor.FileName?.ToString() == fileName && editor.Document.Text == text)
+					Apply(diagnostics);
+			} catch (OperationCanceledException) {
+			} catch (Exception ex) {
+				LoggingService.Warn("Language diagnostics failed for '" + fileName + "'. " + ex.Message);
+			} finally {
+				// Project restore/reference resolution is asynchronous and does not currently raise an
+				// editor-facing diagnostic-changed event. Recheck cheaply while the document remains
+				// open so a first, incomplete CS0012 snapshot is replaced by analyzer diagnostics as
+				// soon as the workspace is ready. Typing still uses the shorter debounce above.
+				bool current = !disposed && generation == Interlocked.Read(ref refreshGeneration)
+					&& ReferenceEquals(Interlocked.CompareExchange(ref refreshCancellation, null, cancellation), cancellation);
+				cancellation.Dispose();
+				if (current && editor.FileName?.ToString() == fileName && workspaceRefreshes < workspaceRefreshLimit) {
+					var delay = TimeSpan.FromTicks(Math.Min(MaxWorkspaceRefreshDelay.Ticks, WorkspaceRefreshDelay.Ticks << workspaceRefreshes));
+					workspaceRefreshes++;
+					Schedule(delay);
+				}
+			}
+		}
+
+		void Apply(System.Collections.Generic.IReadOnlyList<LanguageDiagnostic> diagnostics)
+		{
+			Clear();
+			errorTagger.SetDiagnostics(diagnostics, Offset);
+			var markers = editor.GetRequiredService<ITextMarkerService>();
+			foreach (var diagnostic in diagnostics.Where(d => d.Severity != DiagnosticSeverity.Hidden)) {
+				int start = Offset(diagnostic.Span.Start);
+				int end = Offset(diagnostic.Span.End);
+				if (end <= start)
+					end = Math.Min(editor.Document.TextLength, start + 1);
+				if (end <= start)
+					continue;
+				var marker = markers.Create(start, end - start);
+				marker.Tag = new MarkerTag(diagnostic);
+				marker.MarkerColor = ColorFor(diagnostic.Severity);
+				marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
+				marker.ToolTip = diagnostic.Id + ": " + diagnostic.Message;
+			}
+		}
+
+		int Offset(TextPosition position)
+		{
+			int line = Math.Max(1, Math.Min(position.Line, editor.Document.LineCount));
+			var documentLine = editor.Document.GetLineByNumber(line);
+			return Math.Max(documentLine.Offset, Math.Min(documentLine.EndOffset, documentLine.Offset + Math.Max(0, position.Column - 1)));
+		}
+
+		static Color ColorFor(DiagnosticSeverity severity) => severity switch {
+			DiagnosticSeverity.Error => Colors.Red,
+			DiagnosticSeverity.Warning => Colors.Orange,
+			DiagnosticSeverity.Info => Colors.DodgerBlue,
+			_ => Colors.Gray
+		};
+
+		void Clear() => editor.GetRequiredService<ITextMarkerService>().RemoveAll(marker => marker.Tag is MarkerTag);
+
+		public void Dispose()
+		{
+			if (disposed) return;
+			disposed = true;
+			timer.Stop();
+			timer.Tick -= OnTimerTick;
+			editor.Document.TextChanged -= OnTextChanged;
+			CancelRefresh();
+			Clear();
+			taggerRegistration.Dispose();
+		}
+	}
+
+	sealed class SingleBufferErrorTaggerProvider : ITaggerProvider
+	{
+		readonly LanguageDiagnosticErrorTagger tagger;
+		public SingleBufferErrorTaggerProvider(LanguageDiagnosticErrorTagger tagger) => this.tagger = tagger;
+		public ITagger<T>? CreateTagger<T>(ITextBuffer buffer) where T : ITag
+			=> ReferenceEquals(buffer, tagger.Buffer) ? tagger as ITagger<T> : null;
+	}
+
+	/// <summary>Real VS-text API error tags for extensions and tag aggregators, backed by the same diagnostics as the visible squiggles.</summary>
+	sealed class LanguageDiagnosticErrorTagger : ITagger<IErrorTag>
+	{
+		readonly List<(int Start, int Length, IErrorTag Tag)> tags = new();
+		ITextSnapshot? tagSnapshot;
+		public ITextBuffer Buffer { get; }
+		public event EventHandler<SnapshotSpanEventArgs>? TagsChanged;
+
+		public LanguageDiagnosticErrorTagger(ITextBuffer buffer) => Buffer = buffer;
+
+		public void SetDiagnostics(System.Collections.Generic.IReadOnlyList<LanguageDiagnostic> diagnostics, Func<TextPosition, int> offset)
+		{
+			var snapshot = Buffer.CurrentSnapshot;
+			tagSnapshot = snapshot;
+			tags.Clear();
+			foreach (var diagnostic in diagnostics.Where(d => d.Severity != DiagnosticSeverity.Hidden)) {
+				int start = Math.Max(0, Math.Min(snapshot.Length, offset(diagnostic.Span.Start)));
+				int end = Math.Max(start, Math.Min(snapshot.Length, offset(diagnostic.Span.End)));
+				if (end == start && start < snapshot.Length) end++;
+				if (end > start)
+					tags.Add((start, end - start, new ErrorTag(ErrorType(diagnostic.Severity), diagnostic.Id + ": " + diagnostic.Message)));
+			}
+			TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
+		}
+
+		public void Clear()
+		{
+			tags.Clear();
+			tagSnapshot = null;
+			var snapshot = Buffer.CurrentSnapshot;
+			TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
+		}
+
+		public System.Collections.Generic.IEnumerable<ITagSpan<IErrorTag>> GetTags(NormalizedSnapshotSpanCollection spans)
+		{
+			var tagged = tagSnapshot;
+			if (tagged == null || spans.Count == 0)
+				yield break;
+			// Tags were computed on tagged; a request on an older snapshot cannot be answered, a newer one gets
+			// the spans translated forward.
+			var requested = spans[0].Snapshot;
+			if (requested.Version.VersionNumber < tagged.Version.VersionNumber)
+				yield break;
+			foreach (var entry in tags) {
+				if (entry.Start > tagged.Length || entry.Length > tagged.Length - entry.Start)
+					continue;
+				var span = new SnapshotSpan(tagged, entry.Start, entry.Length).TranslateTo(requested, SpanTrackingMode.EdgeInclusive);
+				if (spans.Any(request => request.IntersectsWith(span)))
+					yield return new TagSpan<IErrorTag>(span, entry.Tag);
+			}
+		}
+
+		static string ErrorType(DiagnosticSeverity severity) => severity switch {
+			DiagnosticSeverity.Error => "syntax error",
+			DiagnosticSeverity.Warning => "warning",
+			_ => "suggestion"
+		};
+	}
+}

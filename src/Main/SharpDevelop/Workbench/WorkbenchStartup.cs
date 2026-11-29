@@ -135,6 +135,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// <Compile Remove> in SharpDevelop.csproj) - MinimalMSBuildEngine gets real build/
 			// reference-resolution results without it, via Microsoft.Build.Execution directly.
 			SD.Services.AddService(typeof(IMSBuildEngine), new MinimalMSBuildEngine());
+			// Visual Studio-style design-time analysis needs a restored assets graph before Roslyn
+			// can load NuGet analyzers. This service does that separately from an explicit build.
+			SD.Services.AddService(typeof(BackgroundWorkspaceRestoreService), new BackgroundWorkspaceRestoreService());
 			
 			var applicationStateInfoService = SD.GetService<ApplicationStateInfoService>();
 			if (applicationStateInfoService != null) {

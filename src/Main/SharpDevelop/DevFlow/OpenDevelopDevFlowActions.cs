@@ -251,6 +251,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.editor.completion-status", Description = "The active editor's open completion window: filtered item count versus total, selected item, word range and text typed so far; open=false when none")]
 		public static string EditorCompletionStatus() => InvokeAvalonEditDevFlowAction("GetCompletionStatus");
 
+		[DevFlowAction("od.editor.error-tags", Description = "Inspect language diagnostics exposed as VS IErrorTag instances for the active editor")]
+		public static string EditorErrorTags() => InvokeAvalonEditDevFlowAction("GetErrorTags");
+
 		static string InvokeAvalonEditDevFlowAction(string methodName, params object[] args)
 		{
 			var type = AppDomain.CurrentDomain.GetAssemblies()

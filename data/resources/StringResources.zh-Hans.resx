@@ -7385,6 +7385,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="ProjectBrowser.ContextMenu.Refresh" xml:space="preserve">
     <value>刷新</value>
   </data>
+  <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
+    <value>还原项目</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.AddReference" xml:space="preserve">
     <value>添加引用...</value>
   </data>

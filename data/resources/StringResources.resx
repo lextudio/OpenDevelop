@@ -8686,6 +8686,9 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.ContextMenu.Refresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
+    <value>Restore Project</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.AddReference" xml:space="preserve">
     <value>Add Reference...</value>
   </data>

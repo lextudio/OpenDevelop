@@ -274,6 +274,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 analyzers,
                 additionalFiles)
             {
+                AnalyzerConfigFileNames = msbuildProject is null ? Array.Empty<string>() : msbuildProject.GetEvaluatedProjectItems()
+                    .Where(item => string.Equals(item.ItemType, "GlobalAnalyzerConfigFiles", StringComparison.OrdinalIgnoreCase) || string.Equals(item.ItemType, "EditorConfigFiles", StringComparison.OrdinalIgnoreCase))
+                    .Select(item => ResolveFullPath(Path.GetDirectoryName(projectFileName)!, item.EvaluatedInclude)).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                NoWarn = msbuildProject?.GetEvaluatedProperty("NoWarn"),
+                WarningsAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsAsErrors"),
+                WarningsNotAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsNotAsErrors"),
+                TreatWarningsAsErrors = string.Equals(msbuildProject?.GetEvaluatedProperty("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
                 GlobalUsings = msbuildProject is null ? Array.Empty<string>()
                     : GlobalUsingDirectives(msbuildProject.GetEvaluatedProjectItems()
                         .Where(item => string.Equals(item.ItemType, "Using", StringComparison.OrdinalIgnoreCase))
@@ -371,6 +378,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     analyzers,
                     additionalFiles)
                 {
+                    AnalyzerConfigFileNames = evaluated.GetItems("GlobalAnalyzerConfigFiles").Concat(evaluated.GetItems("EditorConfigFiles"))
+                        .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude)).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                    NoWarn = evaluated.GetPropertyValue("NoWarn"),
+                    WarningsAsErrors = evaluated.GetPropertyValue("WarningsAsErrors"),
+                    WarningsNotAsErrors = evaluated.GetPropertyValue("WarningsNotAsErrors"),
+                    TreatWarningsAsErrors = string.Equals(evaluated.GetPropertyValue("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
                     GlobalUsings = globalUsings,
                 };
 
@@ -705,6 +718,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 // rather than serve a snapshot whose source generators silently see no inputs.
                 public string[]? AdditionalFileNames { get; set; }
                 public string[]? GlobalUsings { get; set; }
+                public string[]? AnalyzerConfigFileNames { get; set; }
+                public string? NoWarn { get; set; }
+                public string? WarningsAsErrors { get; set; }
+                public string? WarningsNotAsErrors { get; set; }
+                public bool TreatWarningsAsErrors { get; set; }
                 // Whether the entry's analyzers include resolved ones (OD_RESOLVE_ANALYZERS).
                 public bool AnalyzersResolved { get; set; }
             }
@@ -718,7 +736,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null
+                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled)
                         return null;
                     if (File.GetLastWriteTimeUtc(projectFileName).Ticks != entry.ProjectFileWriteTimeUtcTicks)
@@ -767,6 +785,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         entry.AdditionalFileNames)
                     {
                         GlobalUsings = entry.GlobalUsings,
+                        AnalyzerConfigFileNames = entry.AnalyzerConfigFileNames,
+                        NoWarn = entry.NoWarn, WarningsAsErrors = entry.WarningsAsErrors,
+                        WarningsNotAsErrors = entry.WarningsNotAsErrors, TreatWarningsAsErrors = entry.TreatWarningsAsErrors,
                     };
                 }
                 catch (Exception ex)
@@ -797,6 +818,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         AnalyzerAssemblyFileNames = snapshot.AnalyzerAssemblyFileNames.ToArray(),
                         AdditionalFileNames = snapshot.AdditionalFileNames.ToArray(),
                         GlobalUsings = snapshot.GlobalUsings.ToArray(),
+                        AnalyzerConfigFileNames = snapshot.AnalyzerConfigFileNames.ToArray(),
+                        NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
+                        WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,
                         AnalyzersResolved = ResolvedAnalyzerPaths.Enabled,
                     };
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!);

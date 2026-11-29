@@ -1,0 +1,178 @@
+// Copyright (c) 2026 SharpDevelop Team
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+using ICSharpCode.AvalonEdit.Highlighting;
+using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
+using ICSharpCode.SharpDevelop.Workbench;
+
+namespace ICSharpCode.SharpDevelop.Project
+{
+	/// <summary>
+	/// Restores a trusted workspace after it opens so the language-service project snapshots can
+	/// resolve NuGet analyzers, generated sources and editorconfig files without requiring a build.
+	/// </summary>
+	sealed class BackgroundWorkspaceRestoreService : IDisposable
+	{
+		const string OutputChannelName = "Restore";
+		readonly IDisposable solutionOpenedSubscription;
+		readonly IDisposable solutionClosedSubscription;
+		readonly SemaphoreSlim restoreGate = new SemaphoreSlim(1, 1);
+		readonly IWorkspaceTrustService workspaceTrust;
+		CancellationTokenSource restoreCancellation;
+		long generation;
+		bool disposed;
+
+		public BackgroundWorkspaceRestoreService()
+		{
+			// Declared as a <Service> in ICSharpCode.SharpDevelop.addin, so SD.GetService resolves it from the
+			// add-in tree on demand and it is not null this early. Were it absent, WorkspaceTrust.IsAllowed answers
+			// true for every capability and trust can never change, so the open-time restore still runs and there
+			// is nothing to subscribe to; say so instead of skipping the subscription silently.
+			workspaceTrust = SD.GetService<IWorkspaceTrustService>();
+			if (workspaceTrust == null)
+				LoggingService.Warn("No IWorkspaceTrustService: background restore will not react to trust changes.");
+			solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpened);
+			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
+			if (workspaceTrust != null)
+				workspaceTrust.TrustChanged += WorkspaceTrustChanged;
+			if (SD.ProjectService.CurrentSolution is ISolution solution)
+				QueueRestore(solution, null, automatic: true);
+		}
+
+		void OnSolutionOpened(object sender, SolutionOpenedMessageEventArgs e) => QueueRestore(e.Solution, null, automatic: true);
+
+		void OnSolutionClosed(object sender, SolutionClosedMessageEventArgs e) => CancelRestore();
+
+		void WorkspaceTrustChanged(object sender, EventArgs e)
+		{
+			if (SD.ProjectService.CurrentSolution is ISolution solution)
+				QueueRestore(solution, null, automatic: true);
+		}
+
+		public void RestoreProject(IProject project)
+		{
+			if (project?.ParentSolution != SD.ProjectService.CurrentSolution)
+				return;
+			QueueRestore(project.ParentSolution, project, automatic: false);
+		}
+
+		void QueueRestore(ISolution solution, IProject project, bool automatic)
+		{
+			if (disposed)
+				return;
+			if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild)) {
+				OutputChannel.Write(OutputChannelName, "Restore skipped: " + WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				return;
+			}
+			CancelRestore();
+			var cancellation = new CancellationTokenSource();
+			restoreCancellation = cancellation;
+			long requestGeneration = ++generation;
+			RestoreAsync(solution, project, automatic, requestGeneration, cancellation).FireAndForget();
+		}
+
+		void CancelRestore()
+		{
+			++generation;
+			var cancellation = Interlocked.Exchange(ref restoreCancellation, null);
+			if (cancellation != null) {
+				try {
+					cancellation.Cancel();
+				} catch (ObjectDisposedException) {
+					// RestoreAsync's finally disposed it between the exchange above and now: already finished.
+				}
+			}
+		}
+
+		async Task RestoreAsync(ISolution solution, IProject project, bool automatic, long requestGeneration, CancellationTokenSource requestCancellation)
+		{
+			bool enteredGate = false;
+			CancellationToken cancellationToken = requestCancellation.Token;
+			try {
+				await restoreGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+				enteredGate = true;
+				// Let solution loading and the first workspace snapshot settle before launching an
+				// external MSBuild process. This is not a build and does not publish build diagnostics.
+				await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
+				if (!IsCurrent(solution, requestGeneration) || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
+					return;
+				var engine = SD.MSBuildEngine as MinimalMSBuildEngine;
+				if (engine == null)
+					return;
+				string target = (project?.FileName ?? solution.FileName).ToString();
+				OutputChannel.Write(OutputChannelName, (automatic ? "Background" : "Requested") + " restore started: " + target);
+				var feedback = new RestoreFeedbackSink(SD.OutputPad.GetOrCreateCategory(OutputChannelName));
+				bool restored = await engine.RestoreAsync(target, new ProjectBuildOptions(BuildTarget.Build), feedback, cancellationToken).ConfigureAwait(false);
+				if (!restored || !IsCurrent(solution, requestGeneration) || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild)) {
+					if (!cancellationToken.IsCancellationRequested)
+						OutputChannel.Write(OutputChannelName, "Restore failed: " + target);
+					return;
+				}
+
+				await SD.MainThread.InvokeAsync(() => ReloadProjectsAfterRestore(solution, project, requestGeneration)).ConfigureAwait(false);
+				OutputChannel.Write(OutputChannelName, "Restore completed: " + target);
+			} catch (OperationCanceledException) {
+				// Replaced by a newer solution/trust request or application shutdown.
+			} catch (Exception ex) {
+				LoggingService.Warn("Background workspace restore failed for " + solution.FileName, ex);
+			} finally {
+				if (enteredGate)
+					restoreGate.Release();
+				Interlocked.CompareExchange(ref restoreCancellation, null, requestCancellation);
+				requestCancellation.Dispose();
+			}
+		}
+
+		void ReloadProjectsAfterRestore(ISolution solution, IProject requestedProject, long requestGeneration)
+		{
+			if (!IsCurrent(solution, requestGeneration))
+				return;
+			foreach (var project in solution.Projects) {
+				if (requestedProject != null && !ReferenceEquals(project, requestedProject))
+					continue;
+				if (!SD.ProjectService.ReloadProject(project)) {
+					// ReloadProject deliberately returns false when project shape changed (for example
+					// TargetFrameworks changed). The normal watcher will take the full-solution route
+					// for that rare case; a background restore never closes user documents itself.
+					LoggingService.Debug("Background restore did not reload project " + project.FileName);
+				}
+			}
+		}
+
+		sealed class RestoreFeedbackSink : IBuildFeedbackSink
+		{
+			readonly IOutputCategory output;
+
+			public RestoreFeedbackSink(IOutputCategory output) => this.output = output;
+
+			public void ReportError(BuildError error) => output?.AppendLine(new RichText(error.ToString()));
+
+			public void ReportMessage(RichText message) => output?.AppendLine(message);
+		}
+
+		bool IsCurrent(ISolution solution, long requestGeneration)
+			=> !disposed && requestGeneration == Interlocked.Read(ref generation) && ReferenceEquals(SD.ProjectService.CurrentSolution, solution);
+
+		public void Dispose()
+		{
+			if (disposed)
+				return;
+			disposed = true;
+			CancelRestore();
+			solutionOpenedSubscription.Dispose();
+			solutionClosedSubscription.Dispose();
+			if (workspaceTrust != null)
+				workspaceTrust.TrustChanged -= WorkspaceTrustChanged;
+		}
+	}
+}

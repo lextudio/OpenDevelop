@@ -43,6 +43,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public IReadOnlyList<string> AnalyzerAssemblyFileNames { get; }
 		/// <summary>MSBuild AdditionalFiles: inputs of source generators (XAML for the XAML source generator).</summary>
 		public IReadOnlyList<string> AdditionalFileNames { get; }
+		public IReadOnlyList<string> AnalyzerConfigFileNames { get; init; } = Array.Empty<string>();
+		public string? NoWarn { get; init; }
+		public string? WarningsAsErrors { get; init; }
+		public string? WarningsNotAsErrors { get; init; }
+		public bool TreatWarningsAsErrors { get; init; }
 		public string? SolutionDirectory { get; init; }
 		/// <summary>
 		/// C# global using directive bodies (<c>global::System</c>, <c>static global::X</c>,
@@ -53,6 +58,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public LanguageServiceProjectSnapshot WithSolutionDirectory(string? directory) =>
 			new(ProjectFileName, Language, DocumentFileNames, MetadataReferenceFileNames, ProjectReferenceFileNames,
 				PreprocessorSymbols, LanguageVersion, NullableContext, TargetFramework, AnalyzerAssemblyFileNames,
-				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings };
+				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings,
+					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
+					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors };
 	}
 }

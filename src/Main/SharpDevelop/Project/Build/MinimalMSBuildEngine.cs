@@ -630,7 +630,6 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		internal async Task<bool> RestoreAsync(string solutionOrProject, ProjectBuildOptions options, IBuildFeedbackSink feedbackSink, CancellationToken cancellationToken)
 		{
-			var output = new List<string>();
 			try {
 				// Inside the try: with no supported SDK this throws, and the contract here is that a
 				// restore that cannot run returns false (each project's own build then reports it).
@@ -644,15 +643,28 @@ namespace ICSharpCode.SharpDevelop.Project
 				psi.ArgumentList.Add("--nologo");
 				AddGlobalProperties(psi, options);
 				using var process = new Process { StartInfo = psi };
-				process.OutputDataReceived += (sender, e) => { if (e.Data != null) lock (output) output.Add(e.Data); };
-				process.ErrorDataReceived += (sender, e) => { if (e.Data != null) lock (output) output.Add(e.Data); };
+				// IBuildFeedbackSink is explicitly thread-safe. Report each line when the child
+				// emits it so the Restore output channel is useful while a slow NuGet restore is
+				// still running, not only after the process has exited.
+				process.OutputDataReceived += (sender, e) => { if (e.Data != null) feedbackSink?.ReportMessage(new RichText(e.Data)); };
+				process.ErrorDataReceived += (sender, e) => { if (e.Data != null) feedbackSink?.ReportMessage(new RichText(e.Data)); };
 				process.Start();
 				process.BeginOutputReadLine();
 				process.BeginErrorReadLine();
-				await process.WaitForExitAsync(cancellationToken);
-				lock (output) {
-					foreach (string line in output)
-						feedbackSink?.ReportMessage(new RichText(line));
+				try {
+					await process.WaitForExitAsync(cancellationToken);
+				} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+					// WaitForExitAsync cancellation only stops waiting; it does not stop the child.
+					// A superseding restore must not run concurrently with this process and race it
+					// while both write the same obj/project.assets.json graph.
+					try {
+						if (!process.HasExited)
+							process.Kill(entireProcessTree: true);
+					} catch (InvalidOperationException) {
+						// It exited between HasExited and Kill.
+					}
+					await process.WaitForExitAsync().ConfigureAwait(false);
+					throw;
 				}
 				return process.ExitCode == 0;
 			} catch (OperationCanceledException) {

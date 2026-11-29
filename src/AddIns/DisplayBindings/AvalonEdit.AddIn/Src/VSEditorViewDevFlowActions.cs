@@ -24,6 +24,7 @@ using LeXtudio.OpenDevelop.VSEditor;
 using Microsoft.Maui.DevFlow.Agent.Core;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
+using Microsoft.VisualStudio.Text.Tagging;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -215,6 +216,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				.ToArray();
 
 			return JsonSerializer.Serialize(new { active = true, lines = perLine });
+		}
+
+		[DevFlowAction("od.vseditor.error-tags", Description = "Inspect IErrorTag diagnostics for the active editor buffer")]
+		public static string GetErrorTags()
+		{
+			var editor = SD.Workbench.ActiveViewContent?.GetService(typeof(ITextEditor)) as ITextEditor;
+			var buffer = editor?.GetService(typeof(ITextBuffer)) as ITextBuffer;
+			if (buffer == null)
+				return JsonSerializer.Serialize(new { active = false });
+			using var aggregator = new AvalonTagAggregatorFactoryService().CreateTagAggregator<IErrorTag>(buffer);
+			var snapshot = buffer.CurrentSnapshot;
+			var tags = aggregator.GetTags(new SnapshotSpan(snapshot, 0, snapshot.Length))
+				.Select(tag => new {
+					start = tag.Span.GetSpans(buffer).First().Start.Position,
+					length = tag.Span.GetSpans(buffer).First().Length,
+					errorType = tag.Tag.ErrorType,
+					toolTip = tag.Tag.ToolTipContent?.ToString(),
+				}).ToArray();
+			return JsonSerializer.Serialize(new { active = true, count = tags.Length, tags });
 		}
 
 		static TextArea ActiveTextArea()

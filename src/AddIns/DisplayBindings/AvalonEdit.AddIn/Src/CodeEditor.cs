@@ -69,6 +69,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly IChangeWatcher changeWatcher;
 		readonly AvalonTextBuffer vsTextBuffer;
 		ErrorPainter errorPainter;
+		LanguageDiagnosticsRenderer languageDiagnosticsRenderer;
 		DocumentColorizingTransformer semanticColorizer;
 		OpenLensRenderer openLensRenderer;
 		
@@ -154,6 +155,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					} else {
 						this.errorPainter.UpdateErrors();
 					}
+					languageDiagnosticsRenderer.RefreshForFile();
 					if (changeWatcher != null) {
 						changeWatcher.Initialize(this.Document, value);
 					}
@@ -286,6 +288,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			primaryTextEditor = CreateTextEditor();
 			primaryTextEditorAdapter = (CodeEditorAdapter)primaryTextEditor.TextArea.GetService(typeof(ITextEditor));
 			Debug.Assert(primaryTextEditorAdapter != null);
+			languageDiagnosticsRenderer = new LanguageDiagnosticsRenderer(primaryTextEditorAdapter, vsTextBuffer);
 			
 			this.ColumnDefinitions.Add(new ColumnDefinition());
 			this.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -842,6 +845,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				document.TextChanged -= OnDocumentTextChangedForT4Highlighting;
 			(semanticColorizer as IDisposable)?.Dispose();
 			openLensRenderer?.Dispose();
+			languageDiagnosticsRenderer?.Dispose();
 			CodeEditorOptions.Instance.PropertyChanged -= CodeEditorOptions_Instance_PropertyChanged;
 			CustomizedHighlightingColor.ActiveColorsChanged -= CustomizedHighlightingColor_ActiveColorsChanged;
 			SD.ParserService.ParseInformationUpdated -= ParserServiceParseInformationUpdated;
