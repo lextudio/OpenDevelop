@@ -676,7 +676,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return Array.Empty<LanguageDiagnostic>();
 
             var diagnostics = await ComputeRoslynDiagnosticsAsync(document, cancellationToken);
-            return diagnostics.Select(ConvertDiagnostic).ToArray();
+            // Roslyn loads only analyzer assemblies that hold analyzers, and an assembly of fixers (Roslynator's code fixes, StyleCop's) holds
+            // none, so reading the project's providers here is what loads those and records a clash; the result is cached per assembly.
+            GetProjectAnalyzerProviders(document.Project);
+            return diagnostics.Select(ConvertDiagnostic).Concat(AnalyzerLoadFailureDiagnostics(document.Project)).ToArray();
         }
 
         /// <summary>
@@ -1767,11 +1770,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         ImmutableArray<AnalyzerReference> CreateAnalyzerReferences(IReadOnlyList<string> analyzerAssemblyFileNames)
         {
             var references = ImmutableArray.CreateBuilder<AnalyzerReference>();
+            if (analyzerAssemblyFileNames.Count > 0)
+                RoslynatorProviders.EnsureLoaded(); // before the project's own copies, see EnsureLoaded
             foreach (var path in analyzerAssemblyFileNames)
             {
                 try
                 {
-                    references.Add(new AnalyzerFileReference(path, _analyzerAssemblyLoader));
+                    var reference = new AnalyzerFileReference(path, _analyzerAssemblyLoader);
+                    WatchAnalyzerLoadFailures(reference, path);
+                    references.Add(reference);
                 }
                 catch (Exception ex)
                 {

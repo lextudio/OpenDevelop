@@ -1,0 +1,88 @@
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.Roslyn;
+using Microsoft.CodeAnalysis.CSharp;
+using DocumentId = ICSharpCode.SharpDevelop.LanguageServices.DocumentId;
+using DiagnosticSeverity = ICSharpCode.SharpDevelop.LanguageServices.DiagnosticSeverity;
+using MetadataReference = Microsoft.CodeAnalysis.MetadataReference;
+using OutputKind = Microsoft.CodeAnalysis.OutputKind;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>
+/// An analyzer assembly that cannot be loaded used to vanish silently: Roslyn skips it and the project just has no diagnostics or fixes from it.
+/// The usual cause is a clash with another copy of the same assembly - for example a project referencing Roslynator.CodeFixes in another version
+/// than the one OpenDevelop bundles - and the user needs to be told what to remove.
+/// </summary>
+public class AnalyzerLoadFailureTests
+{
+    const string Source = "class C\n{\n    void M(int x)\n    {\n    }\n}\n";
+
+    static string BundledCodeFixes => Path.Combine(AppContext.BaseDirectory, "Roslynator", "CodeFixes", "Roslynator.CSharp.CodeFixes.dll");
+
+    /// <summary>An assembly with the simple name of the bundled one and a different version: what a project referencing another version carries.</summary>
+    static string EmitConflictingAssembly(string directory)
+    {
+        var compilation = CSharpCompilation.Create("Roslynator.CSharp.CodeFixes",
+            new[] { CSharpSyntaxTree.ParseText("[assembly: System.Reflection.AssemblyVersion(\"1.0.0.0\")] public class Marker { }") },
+            new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) },
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "Roslynator.CSharp.CodeFixes.dll");
+        var result = compilation.Emit(path);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        return path;
+    }
+
+    static async Task<(CSharpVBLanguageService Service, DocumentId Id)> OpenProjectAsync(string directory, string analyzerAssembly)
+    {
+        Directory.CreateDirectory(directory);
+        var file = Path.Combine(directory, "C.cs");
+        await File.WriteAllTextAsync(file, Source);
+        var service = new CSharpVBLanguageService();
+        await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(
+            Path.Combine(directory, "App.csproj"), "C#", new[] { file },
+            new[] { typeof(object).Assembly.Location }, Array.Empty<string>(), Array.Empty<string>(), null, null,
+            analyzerAssemblyFileNames: new[] { analyzerAssembly }), TestContext.Current.CancellationToken);
+        var id = new DocumentId(file);
+        await service.UpsertDocumentAsync(id, Source, TestContext.Current.CancellationToken);
+        return (service, id);
+    }
+
+    [Fact]
+    public async Task ConflictingCopyOfABundledAssembly_IsReportedWithWhatToRemove()
+    {
+        Assert.True(File.Exists(BundledCodeFixes), "the test output must carry the bundled Roslynator code fixes");
+        var directory = Path.Combine(Path.GetTempPath(), "AnalyzerLoadFailure-" + Guid.NewGuid().ToString("N"));
+        var (service, id) = await OpenProjectAsync(directory, EmitConflictingAssembly(Path.Combine(directory, "user")));
+        using (service)
+        {
+            var token = TestContext.Current.CancellationToken;
+            // No code action is requested first: loading the project's analyzer references already loads the bundled copy ahead of them,
+            // so the outcome does not depend on what ran first.
+            var diagnostics = await service.GetDiagnosticsAsync(id, token);
+
+            var failure = Assert.Single(diagnostics, d => d.Id == "OD0001");
+            Assert.Equal(DiagnosticSeverity.Warning, failure.Severity);
+            Assert.Contains("Roslynator.CSharp.CodeFixes.dll", failure.Message);
+            Assert.Contains("remove this project's reference to that Roslynator package", failure.Message);
+        }
+    }
+
+    [Fact]
+    public async Task AssemblyWithFixersButNoAnalyzers_IsNotReportedAsAFailure()
+    {
+        // StyleCop.Analyzers.CodeFixes.dll and Roslynator's code fix assemblies hold fixers only; Roslyn reports "no analyzers" for them, which is normal.
+        var directory = Path.Combine(Path.GetTempPath(), "AnalyzerLoadFailure-" + Guid.NewGuid().ToString("N"));
+        var (service, id) = await OpenProjectAsync(directory, BundledCodeFixes);
+        using (service)
+        {
+            var token = TestContext.Current.CancellationToken;
+            await service.GetCodeActionsAsync(id, new TextSpan(new TextPosition(2, 1), new TextPosition(2, 1)), token);
+
+            var diagnostics = await service.GetDiagnosticsAsync(id, token);
+
+            Assert.DoesNotContain(diagnostics, d => d.Id == "OD0001");
+        }
+    }
+}

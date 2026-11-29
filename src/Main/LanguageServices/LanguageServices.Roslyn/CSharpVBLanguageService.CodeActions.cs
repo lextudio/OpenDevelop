@@ -366,6 +366,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                         {
                             // Remembered for this write time, so an analyzer that cannot be read is tried (and logged) once, not on every request.
                             System.Diagnostics.Trace.TraceWarning($"Failed to read code action providers of analyzer '{path}': {ex.Message}");
+                            RecordAnalyzerLoadFailure(path, ex.Message, ex is FileLoadException);
                             entry = (stamp, Array.Empty<CodeFixProvider>(), Array.Empty<CodeRefactoringProvider>());
                         }
                         _analyzerAssemblyProviders[path] = entry;

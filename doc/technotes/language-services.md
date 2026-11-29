@@ -366,6 +366,23 @@ Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
    project referencing Roslynator.Analyzers (the same path, not run); analyzers built for another Roslyn than the one in the process (their types that cannot
    load are skipped, the rest are kept, but no such analyzer was tried); fixes that create files (still reported as "cannot be applied yet", see phase 1).
 
+A project that references Roslynator itself. The bundled assemblies and the project's own copies share one process, and an assembly cannot be loaded in two
+versions (checked with `Assembly.LoadFrom` in a throwaway harness): `Roslynator.Analyzers` (what most projects reference) never clashes, because each
+Roslynator package carries privately renamed copies of the libraries under its own prefix and its own assemblies are not bundled; the same package in the **same**
+version (`Roslynator.Refactorings` or `Roslynator.CodeFixes` 5.0.1) is not a clash either, the runtime hands back the copy already loaded; the same package in **another**
+version (for example `Roslynator.CodeFixes` 4.16.1) cannot be loaded and throws `FileLoadException`. Whichever copy loads first wins, so the language service
+loads the bundled assemblies before it creates the analyzer references of any project that has some (`RoslynatorProviders.EnsureLoaded`), which makes the bundled copy
+always the one in use. The project's copy is then reported instead of failing silently: `CSharpVBLanguageService.AnalyzerLoadFailures.cs` records every analyzer
+assembly that cannot be loaded (Roslyn's `AnalyzerLoadFailed` event for assemblies that hold analyzers, and the language service's own read of a project's
+assemblies for the fixer-only ones, which Roslyn never loads) and `GetDiagnosticsAsync` adds one warning, `OD0001`, at the start of every document of that project, one per
+package folder (a clash fails all of a package's assemblies, which would otherwise be a warning per DLL). When the cause is a clash it says what to do: for a Roslynator package, "remove this
+project's reference to that Roslynator package to use the bundled one"; for any other package, remove one of the references. Assemblies without analyzers are not reported (Roslyn's
+"no analyzers" is normal for fixer assemblies). Verified: unit facts (`AnalyzerLoadFailureTests`: a conflicting assembly built at test time is reported; a fixer-only assembly is not) and an
+isolated IDE with a project referencing `Roslynator.CodeFixes` 4.16.1 (`ProjectReferencingAnotherVersionOfABundledPackage_IsToldToRemoveTheReference`: one `OD0001` naming Roslynator, and the
+bundled refactorings still offered). Not verified: `Roslynator.Refactorings` in another version (the same mechanism), other analyzer packages whose private dependencies clash
+with each other (the message is generic), how the warning looks in the editor and the Error List, and that it can be suppressed (it is a warning of the language service, not of the compiler, so
+`.editorconfig` severities do not apply to it).
+
 Risks: the Roslyn version folder (Roslynator builds `roslyn5.0` against 5.0.0; it loaded at 5.6.0 but a later Roslyn major needs a re-check);
 packaging of analyzer-only packages; nested actions; refactorings computed on every caret move (kept on demand; measured, see phase 2; a per-provider
 timeout is the answer if it ever shows); actions needing a dialog (exclude interactive preview operations at first); licence (add to `licensing-audit.md`).

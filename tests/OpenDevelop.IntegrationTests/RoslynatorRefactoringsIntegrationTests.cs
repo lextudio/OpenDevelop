@@ -139,4 +139,59 @@ public sealed class RoslynatorRefactoringsIntegrationTests
             TryDelete(work);
         }
     }
+
+    [Fact]
+    public async Task ProjectReferencingAnotherVersionOfABundledPackage_IsToldToRemoveTheReference()
+    {
+        // OpenDevelop bundles Roslynator.CodeFixes 5.0.1; an assembly cannot be loaded in two versions, so a project that references the
+        // package in 4.16.1 cannot have its copy loaded. That used to be silent; now the file carries a warning (OD0001) saying what to remove,
+        // and the bundled refactorings keep working. The package is restored from nuget.org by the IDE, so the folder is trusted.
+        var (work, solution, file) = await CreateProjectAsync(editorConfig: null);
+        string project = Path.GetDirectoryName(solution)!;
+        await File.WriteAllTextAsync(Path.Combine(project, "App.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Library</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n" +
+            "  <ItemGroup>\n    <PackageReference Include=\"Roslynator.CodeFixes\" Version=\"4.16.1\" PrivateAssets=\"all\" />\n  </ItemGroup>\n</Project>\n");
+        string config = Path.Combine(work, "config");
+        await File.WriteAllTextAsync(Path.Combine(config, "workspace-trust.json"),
+            JsonSerializer.Serialize(new
+            {
+                version = 1,
+                trusted = new[] { new { path = project, trustedAt = DateTime.UtcNow, source = "integration test" } },
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        using var ide = await IsolatedIde.StartAsync(config, new Dictionary<string, string?> { ["OD_WORKSPACE_TRUST"] = "1" });
+        try
+        {
+            Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            Assert.True((await ide.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+
+            var failures = new List<JsonElement>();
+            string raw = "";
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(150);
+            do
+            {
+                var diagnostics = await ide.InvokeAsync("od.diagnostics", file);
+                raw = diagnostics.ToString();
+                failures = diagnostics.TryGetProperty("diagnostics", out var list)
+                    ? list.EnumerateArray().Where(d => d.GetProperty("id").GetString() == "OD0001").ToList()
+                    : new List<JsonElement>();
+                if (failures.Count > 0 || DateTime.UtcNow >= deadline) break;
+                await Task.Delay(1000);
+            } while (true);
+            Assert.True(failures.Count > 0, "no OD0001 diagnostic: " + raw);
+            // The package ships several assemblies (each Roslynator package carries privately renamed copies of its libraries) and they all
+            // clash; they are reported together, once.
+            var failure = Assert.Single(failures);
+            string message = failure.GetProperty("message").GetString() ?? "";
+            Assert.Contains("Roslynator", message);
+            Assert.Contains("remove this project's reference", message);
+
+            var titles = await BulbTitlesAsync(ide, file, t => t.Contains("Comment out class"));
+            Assert.Contains("Comment out class", titles);
+        }
+        finally
+        {
+            ide.Dispose();
+            TryDelete(work);
+        }
+    }
 }

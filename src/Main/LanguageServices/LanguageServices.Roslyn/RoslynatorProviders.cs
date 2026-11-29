@@ -29,6 +29,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         static readonly Lazy<IReadOnlyList<CodeFixProvider>> codeFixes = new(() =>
             Load("CodeFixes", CodeFixesAssembly, CodeActionProviderLoader.CodeFixes));
 
+        /// <summary>
+        /// Loads the bundled assemblies now. An assembly cannot be loaded in two versions, so whichever copy of a Roslynator package is
+        /// loaded first wins: loading the bundled ones before any project's analyzer references makes that always the bundled copy, so a
+        /// project that references the same package in another version gets the load-failure diagnostic (OD0001) every time, instead of
+        /// the outcome depending on whether a code action or the project's analyzers happened to run first.
+        /// </summary>
+        public static void EnsureLoaded()
+        {
+            _ = refactorings.Value;
+            _ = codeFixes.Value;
+        }
+
         public static IReadOnlyList<CodeRefactoringProvider> GetRefactorings(string language)
             => refactorings.Value.Where(provider => CodeActionProviderLoader.Supports(provider, language)).ToArray();
 
