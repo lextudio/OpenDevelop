@@ -76,6 +76,10 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.6.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic" Version="5.6.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" Version="5.6.0" />
+    <!-- Roslynator's IDE-side refactorings and compiler-diagnostic fixes. Both are analyzer-only packages (no lib/): the
+         roslyn5.0 assemblies are copied out of them into the language service's output, see LanguageServices.Roslyn.csproj. -->
+    <PackageVersion Include="Roslynator.CodeFixes" Version="5.0.1" />
+    <PackageVersion Include="Roslynator.Refactorings" Version="5.0.1" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.0.2" />
     <PackageVersion Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.661903" />
     <!-- Reads a memory dump of the profiled process for the content-based heap insights (duplicate strings, sparse

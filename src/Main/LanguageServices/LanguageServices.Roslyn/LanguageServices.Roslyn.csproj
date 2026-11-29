@@ -16,6 +16,20 @@
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Roslynator's refactorings and compiler-diagnostic fixes (Apache-2.0). The packages are analyzer-only: nothing is referenced
+         or run as an analyzer (ExcludeAssets/PrivateAssets), and the roslyn5.0 assemblies, each package carrying its own privately
+         renamed copy of the Roslynator libraries, are copied beside the language service as Roslynator/<package>/. RoslynatorProviders loads
+         them from there. Content with CopyToOutputDirectory flows through the project references to the shell and to RoslynHost. -->
+    <PackageReference Include="Roslynator.Refactorings" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Roslynator.CodeFixes" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PkgRoslynator_Refactorings)' != ''">
+    <Content Include="$(PkgRoslynator_Refactorings)/analyzers/dotnet/roslyn5.0/cs/*.dll" Link="Roslynator/Refactorings/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PkgRoslynator_CodeFixes)' != ''">
+    <Content Include="$(PkgRoslynator_CodeFixes)/analyzers/dotnet/roslyn5.0/cs/*.dll" Link="Roslynator/CodeFixes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Version and platform attributes come from the shared file the other 60 projects link.
          Without it this assembly carried no product version and was not declared Windows-only,
          which is what made every call into the rest of the product report CA1416. -->

@@ -72,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var applicableDiagnostics = diagnostics.Where(d => d.Location.SourceSpan.IntersectsWith(roslynSpan)).ToImmutableArray();
 
             // (origin, action) in registration order: quick fixes first, then refactorings.
-            var registeredActions = new List<(string Origin, CodeAction Action)>();
+            var registeredActions = new List<(string Origin, CodeAction Action, bool FromRoslynator)>();
             foreach (var provider in GetCodeFixProviders(document.Project.Language))
             {
                 var providerDiagnostics = applicableDiagnostics
@@ -87,11 +87,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 // from different providers/rules that both happen to touch this range.
                 foreach (var diagnosticsAtSpan in providerDiagnostics.GroupBy(d => d.Location.SourceSpan))
                 {
+                    var fromRoslynator = RoslynatorProviders.IsRoslynator(provider);
                     var context = new CodeFixContext(
                         document,
                         diagnosticsAtSpan.Key,
                         diagnosticsAtSpan.ToImmutableArray(),
-                        (action, _) => registeredActions.Add((FixOrigin, action)),
+                        (action, _) => registeredActions.Add((FixOrigin, action, fromRoslynator)),
                         cancellationToken);
 
                     try
@@ -110,8 +111,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             {
                 try
                 {
+                    var fromRoslynator = RoslynatorProviders.IsRoslynator(provider);
                     await provider.ComputeRefactoringsAsync(new CodeRefactoringContext(
-                        document, roslynSpan, action => registeredActions.Add((RefactorOrigin, action)), cancellationToken));
+                        document, roslynSpan, action => registeredActions.Add((RefactorOrigin, action, fromRoslynator)), cancellationToken));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -133,10 +135,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var documentVersion = ComputeDocumentVersion(sourceText);
             var pending = new Dictionary<string, ListedCodeAction>(StringComparer.Ordinal);
             var ordinal = 0;
-            foreach (var (origin, registered) in registeredActions)
+            // Roslynator overlaps Roslyn (both offer "Invert if"): a Roslynator action whose title Roslyn's own providers
+            // already registered is dropped, so the same entry is not listed twice.
+            var builtInTitles = new HashSet<string>(
+                registeredActions.Where(entry => !entry.FromRoslynator).SelectMany(entry => FlattenCodeAction(entry.Action)).Select(leaf => leaf.Title),
+                StringComparer.Ordinal);
+            foreach (var (origin, registered, fromRoslynator) in registeredActions)
             {
                 foreach (var leaf in FlattenCodeAction(registered))
                 {
+                    if (fromRoslynator && builtInTitles.Contains(leaf.Title))
+                        continue;
                     // A title ending in an ellipsis is Roslyn's convention for an action that opens a dialog
                     // (for example "Generate new type..."); its operations need an options service the IDE does not
                     // provide and throw when applied, so it is not offered.
@@ -273,6 +282,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return GetCodeFixHost().GetExports<CodeFixProvider>()
                     .Where(provider => provider.GetType().GetCustomAttribute<ExportCodeFixProviderAttribute>() is { } export
                         && export.Languages.Contains(language))
+                    .Concat(RoslynatorProviders.GetCodeFixes(language))
                     .ToArray();
             }
             catch (Exception ex)
@@ -295,6 +305,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return GetCodeFixHost().GetExports<CodeRefactoringProvider>()
                     .Where(provider => provider.GetType().GetCustomAttribute<ExportCodeRefactoringProviderAttribute>() is { } export
                         && export.Languages.Contains(language))
+                    .Concat(RoslynatorProviders.GetRefactorings(language))
                     .ToArray();
             }
             catch (Exception ex)

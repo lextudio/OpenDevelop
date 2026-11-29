@@ -27,6 +27,7 @@ public class RoslynCodeActionTests
 
     static TextSpan Caret(int line, int column) => new(new TextPosition(line, column), new TextPosition(line, column));
 
+
     static int Offset(string text, TextPosition position)
     {
         int offset = 0;
@@ -153,6 +154,40 @@ public class RoslynCodeActionTests
             await service.UpsertDocumentAsync(id, InvertIfSource + "// edited\n", token);
 
             await Assert.ThrowsAsync<StaleCodeActionException>(() => service.ApplyCodeActionAsync(id, invert.Id, token));
+        }
+    }
+
+    [Fact]
+    public async Task RoslynatorRefactoring_IsOffered_AndApplies()
+    {
+        // "Comment out class" is a Roslynator refactoring; Roslyn itself has none of that name.
+        const string source = "class C\n{\n    void M()\n    {\n    }\n}\n";
+        var (service, id) = await OpenAsync(source);
+        using (service)
+        {
+            var token = TestContext.Current.CancellationToken;
+            var actions = await service.GetCodeActionsAsync(id, Caret(2, 1), token);
+
+            var comment = Assert.Single(actions, a => a.Title == "Comment out class");
+            var edits = Assert.Single(await service.ApplyCodeActionAsync(id, comment.Id, token)).Value;
+            Assert.Contains("//", Apply(source, edits));
+        }
+    }
+
+    [Fact]
+    public async Task RoslynatorCodeFix_IsOfferedForACompilerDiagnostic_AndApplies()
+    {
+        // CS0500: an abstract member cannot have a body. Roslynator's fix removes the body.
+        const string source = "abstract class A\n{\n    public abstract void F() { }\n}\n";
+        var (service, id) = await OpenAsync(source);
+        using (service)
+        {
+            var token = TestContext.Current.CancellationToken;
+            var actions = await service.GetCodeActionsAsync(id, Caret(3, 26), token);
+
+            var removeBody = Assert.Single(actions, a => a.Title == "Remove body");
+            var edits = Assert.Single(await service.ApplyCodeActionAsync(id, removeBody.Id, token)).Value;
+            Assert.Contains("public abstract void F();", Apply(source, edits));
         }
     }
 }
