@@ -887,13 +887,21 @@ namespace ICSharpCode.SharpDevelop.Project
 			foreach (var entry in openViews) {
 				entry.Window.CloseWindow(false);
 			}
-			foreach (var bookmark in SD.BookmarkManager.GetProjectBookmarks(project)
-				         .Where(bookmark => bookmark.GetType().Name == "BreakpointBookmark")
-				         .ToList()) {
-				SD.BookmarkManager.RemoveMark(bookmark);
+			try {
+				foreach (var bookmark in SD.BookmarkManager.GetProjectBookmarks(project)
+					         .Where(bookmark => bookmark.GetType().Name == "BreakpointBookmark")
+					         .ToList()) {
+					SD.BookmarkManager.RemoveMark(bookmark);
+				}
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not remove the breakpoints of " + project.Name + ".", ex);
 			}
-			if (SD.Debugger.IsDebugging)
-				SD.Debugger.Stop();
+			try {
+				if (SD.Debugger.IsDebugging)
+					SD.Debugger.Stop();
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not stop the debugger before unloading " + project.Name + ".", ex);
+			}
 
 			var placeholder = new UnloadedProject(CreateLoadInformation(project));
 			if (!folder.ReplaceItem(project, placeholder))
