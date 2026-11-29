@@ -29,7 +29,7 @@
     "linux-arm64": "Same entries and rules as linux-x64, on the native ubuntu-26.04-arm runner: dist.linux.sh ships one archive per Linux architecture, so each builds for itself."
   },
   "throughBatch": 5,
-  "focus": true,
+  "focus": false,
   "platforms": {
     "windows-x64": {
       "runner": "windows-2025",
