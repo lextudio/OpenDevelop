@@ -257,6 +257,46 @@ error and suggestion severities without a build. Project right-click **Restore P
 automatic restore; output is in the **Restore** channel. Diagnostics appear as editor markers and `IErrorTag` entries, and
 the existing language-service light bulb offers available code actions.
 
+## Planned: Roslynator Refactorings and Fixes in the Roslyn Backend
+
+**Status: plan, nothing implemented.** Claims about Roslynator's packages are *unverified* until the phase 2 experiment has run.
+
+The goal is to offer [Roslynator](https://github.com/dotnet/roslynator) (Apache 2.0) refactorings and compiler-diagnostic fixes in the
+editor **without requiring a NuGet package**. Roslynator ships analyzers (`Roslynator.Analyzers`, a package a project references, which
+already works the way StyleCop.Analyzers does above), IDE-side refactorings and fixes, and a CLI. A `PackageReference` brings only the
+diagnostics, so the IDE-side part is what is missing. The CLI (batch analyze and format) is out of scope.
+
+Gaps in `CSharpVBLanguageService.CodeActions.cs`, read from source:
+
+| Gap | Effect |
+| --- | --- |
+| No `CodeRefactoringProvider` path; only diagnostic-driven `CodeFixProvider`s are computed. | None of Roslynator's refactorings (they do not depend on a diagnostic) can appear; Roslyn's own Extract Method and Introduce Variable are missing for the same reason. |
+| `GetCodeFixProviders` composes MEF over `MefHostServices.DefaultAssemblies` only (its comment says so). | Fixers inside a project's analyzer DLLs (Roslynator.Analyzers, StyleCop.Analyzers) are not discovered: diagnostics without quick fixes. |
+| `CodeActionInfo` carries an id and a title. | Enough for a flat list; a grouped menu for ~190 refactorings needs a category field later. |
+
+Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
+
+1. **Refactoring pipeline.** Add `CodeRefactoringProvider` discovery and invocation (`CodeRefactoringContext`) beside the fix path, with
+   per-provider try/catch. Prefix the action-id key by origin (`fix:` / `refactor:`) so an `EquivalenceKey` cannot collide, and keep
+   `ApplyCodeActionAsync` in step. Acceptance: a Roslyn built-in refactoring is listed and applies, including one that edits several documents.
+2. **Built-in Roslynator providers.** Reference `Roslynator.CSharp.Workspaces`, `Roslynator.Refactorings`, `Roslynator.CodeFixes` (pinned in
+   `Directory.Packages.props`) from `LanguageServices.Roslyn.csproj` and add their assemblies to the MEF set. First an experiment, because
+   these are *unverified*: do the packages ship loadable `lib/` assemblies, which Roslyn version are they built against versus our 5.6.0,
+   and is a separate `AssemblyLoadContext` needed?
+3. **Switches.** A Tools > Options toggle (default on) and Roslynator's `roslynator_refactoring.<id>.enabled` /
+   `roslynator_compiler_diagnostic_fixes.<id>.enabled` `.editorconfig` keys, which the workspace's analyzer config documents (above) now carry.
+4. **Fixers from project analyzer assemblies.** A second MEF composition per project over its `AnalyzerFileReference` assemblies, cached and
+   invalidated when the reference list changes; this also gives StyleCop.Analyzers its quick fixes. De-duplicate against phase 2 by
+   `EquivalenceKey` and title.
+
+Risks: Roslyn version skew (phase 2 experiment first); refactorings computed on every caret move (keep it on demand, add a per-provider
+timeout); actions needing a dialog (exclude interactive preview operations at first); licence (add to `licensing-audit.md`).
+
+Verification: isolated-IDE facts in `tests/OpenDevelop.IntegrationTests`, one method at a time, through editor light bulb /
+`GetCodeActionsAsync` -> action id -> `ApplyCodeActionAsync`, not the RPC alone: a built-in refactoring (phase 1); a Roslynator refactoring such
+as Invert if, removed by the Options switch (phase 2/3); a project referencing `Roslynator.Analyzers` showing a diagnostic with its fix (phase 4).
+Open question: should phase 4 precede phase 2, since it also repairs StyleCop?
+
 ## Current Target
 
 The desired steady state is:
