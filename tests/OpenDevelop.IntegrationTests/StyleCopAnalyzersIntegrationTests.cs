@@ -388,4 +388,54 @@ public sealed class StyleCopAnalyzersIntegrationTests
         }
         finally { ide.Dispose(); TryDelete(work); }
     }
+
+    [Fact]
+    public async Task StyleCopFixes_ShippedBesideTheAnalyzers_AreOfferedAndApplied()
+    {
+        // StyleCop.Analyzers keeps its code fixes in StyleCop.Analyzers.CodeFixes.dll next to the analyzers. They are not part of
+        // Roslyn's own assemblies, so the language service has to read them from the project's analyzer references.
+        string work = Path.Combine(Path.GetTempPath(), "opendevelop-stylecop-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(work, "config"));
+        var (solution, file) = await CreateProjectAsync(work);
+        // A second single-line method: two diagnostics of one rule (SA1502) at different places, each of which must keep its own fix.
+        await File.WriteAllTextAsync(file, ClassWithViolations.Replace(
+            "        public void M() { Console.WriteLine(1); }\n",
+            "        public void M() { Console.WriteLine(1); }\n\n        public void N() { Console.WriteLine(2); }\n"));
+        using var ide = await StartTrustedIdeAsync(Path.Combine(work, "config"), solution);
+        try
+        {
+            Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            Assert.True((await ide.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+            var (ids, raw) = await DiagnosticsAsync(ide, file, i => StyleCopIds(i).Length > 0, seconds: 150);
+            Assert.Contains("SA1502", StyleCopIds(ids));
+
+            // The whole file: every diagnostic intersects it, so every fixer that matches one registers its fixes.
+            JsonElement actions = default;
+            string[] titles = Array.Empty<string>();
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(60);
+            do
+            {
+                actions = await ide.InvokeAsync("od.code-actions", file, 1, 1, 13, 1);
+                titles = actions.TryGetProperty("actions", out var list)
+                    ? list.EnumerateArray().Select(a => a.GetProperty("title").GetString() ?? "").ToArray()
+                    : Array.Empty<string>();
+                if (titles.Count(t => t == "Expand element") >= 2 || DateTime.UtcNow >= deadline)
+                    break;
+                await Task.Delay(1000);
+            } while (true);
+            Assert.Equal(2, titles.Count(t => t == "Expand element")); // SA1502 at M and at N: one fix each
+            Assert.Contains("Reorder using statements", titles); // SA1200
+            Assert.Contains("Add file header", titles);       // SA1633
+
+            var expandIds = actions.GetProperty("actions").EnumerateArray()
+                .Where(a => a.GetProperty("title").GetString() == "Expand element").Select(a => a.GetProperty("id").GetString()!).ToArray();
+            Assert.Equal(2, expandIds.Distinct().Count());
+            foreach (var expandId in expandIds)
+            {
+                var applied = await ide.InvokeAsync("od.apply-code-action", file, expandId);
+                Assert.True(applied.GetProperty("count").GetInt32() > 0, applied.ToString());
+            }
+        }
+        finally { ide.Dispose(); TryDelete(work); }
+    }
 }

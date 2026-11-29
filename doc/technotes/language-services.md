@@ -255,11 +255,11 @@ The Roslyn workspace receives the source files' `.editorconfig` chains and evalu
 `NoWarn`, `WarningsAsErrors`, `WarningsNotAsErrors` and `TreatWarningsAsErrors`. The integration tests verify suppression,
 error and suggestion severities without a build. Project right-click **Restore Project** runs the same coordinator as the
 automatic restore; output is in the **Restore** channel. Diagnostics appear as editor markers and `IErrorTag` entries, and
-the existing language-service light bulb offers available code actions.
+the existing language-service light bulb offers available code actions, including the quick fixes the analyzer packages ship (see "Planned: Roslynator Refactorings and Fixes", phase 4).
 
 ## Planned: Roslynator Refactorings and Fixes in the Roslyn Backend
 
-**Status: phases 1 (the refactoring pipeline) and 2 (the built-in Roslynator providers) are implemented; phases 3-4 are plan. The package and load questions are answered by an experiment (2026-11-29, below).**
+**Status: phases 1 (the refactoring pipeline), 2 (the built-in Roslynator providers) and 4 (fixers from project analyzer assemblies) are implemented; phase 3 (switches) is plan. The package and load questions are answered by an experiment (2026-11-29, below).**
 
 The goal is to offer [Roslynator](https://github.com/dotnet/roslynator) (Apache 2.0) refactorings and compiler-diagnostic fixes in the
 editor **without requiring a NuGet package**. Roslynator ships analyzers (`Roslynator.Analyzers`, a package a project references, which
@@ -335,9 +335,20 @@ Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
    switches; the cost per caret move.
 3. **Switches.** A Tools > Options toggle (default on) and Roslynator's `roslynator_refactoring.<id>.enabled` /
    `roslynator_compiler_diagnostic_fixes.<id>.enabled` `.editorconfig` keys, which the workspace's analyzer config documents (above) now carry.
-4. **Fixers from project analyzer assemblies.** A second MEF composition per project over its `AnalyzerFileReference` assemblies, cached and
-   invalidated when the reference list changes; this also gives StyleCop.Analyzers its quick fixes. De-duplicate against phase 2 by
-   `EquivalenceKey` and title.
+4. **Fixers from project analyzer assemblies (done).** `GetProjectAnalyzerProviders` (`CSharpVBLanguageService.CodeActions.cs`) reads the
+   `[ExportCodeFixProvider]` / `[ExportCodeRefactoringProvider]` types of every `AnalyzerFileReference` of the document's project
+   (`AnalyzerFileReference.GetAssembly()`, so the assembly is the one the diagnostics already loaded), through `CodeActionProviderLoader`
+   (parameterless constructors; a type that fails to load or construct is skipped and logged), cached per assembly path and file write time (an assembly that cannot be read is remembered as empty for that write time, so it is logged once). StyleCop.Analyzers
+   keeps its fixers in `StyleCop.Analyzers.CodeFixes.dll` beside the analyzers, Roslynator.Analyzers likewise, so the project's own analyzer
+   packages now bring their quick fixes. The project only has analyzer references when analyzers may load (workspace trust), so nothing more is
+   loaded than the diagnostics already loaded. Everything that does not come from Roslyn itself counts as "external" and is de-duplicated:
+   dropped when Roslyn's own providers already registered the title for the same span, and when an earlier external action has the same span, title and
+   `EquivalenceKey` (the bundled Roslynator fixers and a project's Roslynator.Analyzers carry the same fixes); the span is what keeps two diagnostics
+   of one rule at different places from collapsing into one entry. Verified in an isolated IDE
+   (`StyleCopFixes_ShippedBesideTheAnalyzers_AreOfferedAndApplied`, StyleCop.Analyzers 1.3.180 from nuget.org): "Expand element" (SA1502, one per
+   single-line method: two in the fixture), "Reorder using statements" (SA1200) and "Add file header" (SA1633) are offered over the whole file, and both "Expand element" entries apply. Not verified: a
+   project referencing Roslynator.Analyzers (the same path, not run); analyzers built for another Roslyn than the one in the process (their types that cannot
+   load are skipped, the rest are kept, but no such analyzer was tried); fixes that create files (still reported as "cannot be applied yet", see phase 1).
 
 Risks: the Roslyn version folder (Roslynator builds `roslyn5.0` against 5.0.0; it loaded at 5.6.0 but a later Roslyn major needs a re-check);
 packaging of analyzer-only packages; nested actions; refactorings computed on every caret move (keep it on demand, add a per-provider

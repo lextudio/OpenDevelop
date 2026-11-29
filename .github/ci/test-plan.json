@@ -565,7 +565,7 @@
       "args": ["-class", "OpenDevelop.IntegrationTests.StyleCopAnalyzersIntegrationTests", "-parallel", "none"],
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "StyleCop.Analyzers 1.3.180 in isolated trusted IDEs: automatic and project-menu restore, diagnostic tags, analyzer configuration and restricted mode. All eight facts passed on macOS ARM64 when run one method at a time (29-55 s each). Needs nuget.org at run time; every platform starts as observe."
+      "note": "StyleCop.Analyzers 1.3.180 in isolated trusted IDEs: automatic and project-menu restore, diagnostic tags, analyzer configuration and restricted mode. Nine facts: the first eight passed on macOS ARM64 when run one method at a time (29-55 s each), and the ninth, the analyzer packages' quick fixes, passed alone (55 s) when added. Needs nuget.org at run time; every platform starts as observe."
     },
     {
       "id": "roslynator-refactorings-tests",

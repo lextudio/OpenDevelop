@@ -24,47 +24,29 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         const string CodeFixesAssembly = "Roslynator.CSharp.CodeFixes.dll";
 
         static readonly Lazy<IReadOnlyList<CodeRefactoringProvider>> refactorings = new(() =>
-            Create<CodeRefactoringProvider>("Refactorings", RefactoringsAssembly,
-                type => type.GetCustomAttribute<ExportCodeRefactoringProviderAttribute>()?.Languages));
+            Load("Refactorings", RefactoringsAssembly, CodeActionProviderLoader.Refactorings));
 
         static readonly Lazy<IReadOnlyList<CodeFixProvider>> codeFixes = new(() =>
-            Create<CodeFixProvider>("CodeFixes", CodeFixesAssembly,
-                type => type.GetCustomAttribute<ExportCodeFixProviderAttribute>()?.Languages));
+            Load("CodeFixes", CodeFixesAssembly, CodeActionProviderLoader.CodeFixes));
 
         public static IReadOnlyList<CodeRefactoringProvider> GetRefactorings(string language)
-            => refactorings.Value.Where(provider => Supports(provider.GetType().GetCustomAttribute<ExportCodeRefactoringProviderAttribute>()?.Languages, language)).ToArray();
+            => refactorings.Value.Where(provider => CodeActionProviderLoader.Supports(provider, language)).ToArray();
 
         public static IReadOnlyList<CodeFixProvider> GetCodeFixes(string language)
-            => codeFixes.Value.Where(provider => Supports(provider.GetType().GetCustomAttribute<ExportCodeFixProviderAttribute>()?.Languages, language)).ToArray();
+            => codeFixes.Value.Where(provider => CodeActionProviderLoader.Supports(provider, language)).ToArray();
 
-        /// <summary>True for a provider created by this class (its assembly is one of Roslynator's).</summary>
+        /// <summary>True for a provider created from one of Roslynator's own assemblies (the bundled ones, or a project's Roslynator.Analyzers).</summary>
         public static bool IsRoslynator(object provider)
             => provider.GetType().Assembly.GetName().Name is { } name && name.StartsWith("Roslynator.CSharp.", StringComparison.Ordinal);
 
-        static bool Supports(string[]? languages, string language) => languages != null && languages.Contains(language);
-
-        static IReadOnlyList<T> Create<T>(string folder, string assemblyName, Func<Type, string[]?> languages) where T : class
+        static IReadOnlyList<T> Load<T>(string folder, string assemblyName, Func<Assembly, IReadOnlyList<T>> create)
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Roslynator", folder, assemblyName);
             if (!File.Exists(path))
                 return Array.Empty<T>();
             try
             {
-                var providers = new List<T>();
-                foreach (var type in Assembly.LoadFrom(path).GetTypes())
-                {
-                    if (type.IsAbstract || !typeof(T).IsAssignableFrom(type) || languages(type) is null)
-                        continue;
-                    try
-                    {
-                        providers.Add((T)Activator.CreateInstance(type)!);
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Trace.TraceWarning($"Roslynator provider '{type.FullName}' could not be created: {ex.Message}");
-                    }
-                }
-                return providers;
+                return create(Assembly.LoadFrom(path));
             }
             catch (Exception ex)
             {

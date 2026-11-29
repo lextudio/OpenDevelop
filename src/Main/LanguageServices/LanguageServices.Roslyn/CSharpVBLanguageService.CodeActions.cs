@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition.Hosting;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -11,6 +12,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CodeRefactorings;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Host.Mef;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
@@ -71,9 +73,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var diagnostics = await ComputeRoslynDiagnosticsAsync(document, cancellationToken);
             var applicableDiagnostics = diagnostics.Where(d => d.Location.SourceSpan.IntersectsWith(roslynSpan)).ToImmutableArray();
 
-            // (origin, action) in registration order: quick fixes first, then refactorings.
-            var registeredActions = new List<(string Origin, CodeAction Action, bool FromRoslynator)>();
-            foreach (var provider in GetCodeFixProviders(document.Project.Language))
+            // The providers the analyzer packages of this project ship (StyleCop.Analyzers.CodeFixes.dll, Roslynator.Analyzers, ...).
+            var projectProviders = GetProjectAnalyzerProviders(document.Project);
+
+            // (origin, action, external, span) in registration order: quick fixes first, then refactorings. "External" marks
+            // what does not come from Roslyn itself (Roslynator, a project's analyzer packages), which is de-duplicated below;
+            // span is what the action was registered for (the diagnostic's span for a fix, the request span for a refactoring),
+            // so two diagnostics of one rule at different places are never taken for the same fix.
+            var registeredActions = new List<(string Origin, CodeAction Action, bool External, Microsoft.CodeAnalysis.Text.TextSpan Span)>();
+            var fixProviders = GetCodeFixProviders(document.Project.Language)
+                .Select(provider => (Provider: provider, External: RoslynatorProviders.IsRoslynator(provider)))
+                .Concat(projectProviders.Fixes.Select(provider => (Provider: provider, External: true)))
+                .ToArray();
+            foreach (var (provider, external) in fixProviders)
             {
                 var providerDiagnostics = applicableDiagnostics
                     .Where(d => provider.FixableDiagnosticIds.Contains(d.Id))
@@ -87,12 +99,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 // from different providers/rules that both happen to touch this range.
                 foreach (var diagnosticsAtSpan in providerDiagnostics.GroupBy(d => d.Location.SourceSpan))
                 {
-                    var fromRoslynator = RoslynatorProviders.IsRoslynator(provider);
                     var context = new CodeFixContext(
                         document,
                         diagnosticsAtSpan.Key,
                         diagnosticsAtSpan.ToImmutableArray(),
-                        (action, _) => registeredActions.Add((FixOrigin, action, fromRoslynator)),
+                        (action, _) => registeredActions.Add((FixOrigin, action, external, diagnosticsAtSpan.Key)),
                         cancellationToken);
 
                     try
@@ -107,13 +118,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             }
 
             // Refactorings do not depend on a diagnostic: they are offered wherever the caret or selection is.
-            foreach (var provider in GetCodeRefactoringProviders(document.Project.Language))
+            var refactoringProviders = GetCodeRefactoringProviders(document.Project.Language)
+                .Select(provider => (Provider: provider, External: RoslynatorProviders.IsRoslynator(provider)))
+                .Concat(projectProviders.Refactorings.Select(provider => (Provider: provider, External: true)))
+                .ToArray();
+            foreach (var (provider, external) in refactoringProviders)
             {
                 try
                 {
-                    var fromRoslynator = RoslynatorProviders.IsRoslynator(provider);
                     await provider.ComputeRefactoringsAsync(new CodeRefactoringContext(
-                        document, roslynSpan, action => registeredActions.Add((RefactorOrigin, action, fromRoslynator)), cancellationToken));
+                        document, roslynSpan, action => registeredActions.Add((RefactorOrigin, action, external, roslynSpan)), cancellationToken));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -135,16 +149,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var documentVersion = ComputeDocumentVersion(sourceText);
             var pending = new Dictionary<string, ListedCodeAction>(StringComparer.Ordinal);
             var ordinal = 0;
-            // Roslynator overlaps Roslyn (both offer "Invert if"): a Roslynator action whose title Roslyn's own providers
-            // already registered is dropped, so the same entry is not listed twice.
-            var builtInTitles = new HashSet<string>(
-                registeredActions.Where(entry => !entry.FromRoslynator).SelectMany(entry => FlattenCodeAction(entry.Action)).Select(leaf => leaf.Title),
-                StringComparer.Ordinal);
-            foreach (var (origin, registered, fromRoslynator) in registeredActions)
+            // External providers overlap Roslyn and each other (Roslynator and Roslyn both offer "Invert if"; Roslynator's bundled
+            // fixers and a project's Roslynator.Analyzers carry the same fixes): an external action whose title Roslyn's own providers
+            // already registered for the same span is dropped, and so is an external action repeating an earlier external one (same
+            // span, title and equivalence key), so the same entry is not listed twice. The span is part of every comparison: two
+            // diagnostics of one rule at different places each keep their own fix.
+            var builtInTitles = new HashSet<(Microsoft.CodeAnalysis.Text.TextSpan Span, string Title)>(
+                registeredActions.Where(entry => !entry.External)
+                    .SelectMany(entry => FlattenCodeAction(entry.Action).Select(leaf => (entry.Span, leaf.Title))));
+            var externalSeen = new HashSet<(Microsoft.CodeAnalysis.Text.TextSpan Span, string Title, string? Key)>();
+            foreach (var (origin, registered, external, span) in registeredActions)
             {
                 foreach (var leaf in FlattenCodeAction(registered))
                 {
-                    if (fromRoslynator && builtInTitles.Contains(leaf.Title))
+                    if (external && (builtInTitles.Contains((span, leaf.Title)) || !externalSeen.Add((span, leaf.Title, leaf.Action.EquivalenceKey))))
                         continue;
                     // A title ending in an ellipsis is Roslyn's convention for an action that opens a dialog
                     // (for example "Generate new type..."); its operations need an options service the IDE does not
@@ -269,11 +287,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// Discovers built-in <see cref="CodeFixProvider"/>s for <paramref name="language"/> via
         /// MEF composition over the same assembly set the Roslyn Workspace itself was built from
         /// (<see cref="MefHostServices.DefaultAssemblies"/>) — Roslyn has no public "get me the
-        /// fix providers" API outside VS's own internal <c>CodeFixService</c>. Third-party
-        /// analyzer assemblies loaded via <c>AnalyzerFileReference</c> (§2.2) may ship their own
-        /// fix providers too, but discovering those needs a second, per-project composition over
-        /// each project's analyzer assemblies — not done yet, so only the built-in fixer set is
-        /// available today.
+        /// fix providers" API outside VS's own internal <c>CodeFixService</c>. The bundled Roslynator
+        /// fixers are added here (<see cref="RoslynatorProviders"/>); the fixers shipped by the analyzer
+        /// assemblies a project references (§2.2, <c>AnalyzerFileReference</c>) are per project and come
+        /// from <see cref="GetProjectAnalyzerProviders"/>.
         /// </summary>
         IReadOnlyList<CodeFixProvider> GetCodeFixProviders(string language)
         {
@@ -313,6 +330,51 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 System.Diagnostics.Trace.TraceWarning($"Failed to discover Roslyn code refactoring providers: {ex.Message}");
                 return Array.Empty<CodeRefactoringProvider>();
             }
+        }
+
+        // The providers exported by each analyzer assembly a project references, by assembly path. A project's analyzer references
+        // change when its packages are restored or updated; the file's write time tells a replaced assembly from the same one.
+        readonly Dictionary<string, (DateTime Stamp, IReadOnlyList<CodeFixProvider> Fixes, IReadOnlyList<CodeRefactoringProvider> Refactorings)> _analyzerAssemblyProviders
+            = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// The quick fixes and refactorings shipped by the analyzer assemblies <paramref name="project"/> references - what
+        /// <see cref="GetCodeFixProviders"/> cannot see, since it composes MEF over Roslyn's own assemblies only. StyleCop.Analyzers
+        /// keeps its fixers in <c>StyleCop.Analyzers.CodeFixes.dll</c>, next to the analyzers, and Roslynator.Analyzers does the same. The
+        /// project only has analyzer references when analyzers are allowed to load (workspace trust), so this loads nothing more than
+        /// the diagnostics already did.
+        /// </summary>
+        (IReadOnlyList<CodeFixProvider> Fixes, IReadOnlyList<CodeRefactoringProvider> Refactorings) GetProjectAnalyzerProviders(Project project)
+        {
+            var fixes = new List<CodeFixProvider>();
+            var refactorings = new List<CodeRefactoringProvider>();
+            foreach (var reference in project.AnalyzerReferences.OfType<AnalyzerFileReference>())
+            {
+                var path = reference.FullPath;
+                var stamp = File.GetLastWriteTimeUtc(path);
+                (DateTime Stamp, IReadOnlyList<CodeFixProvider> Fixes, IReadOnlyList<CodeRefactoringProvider> Refactorings) entry;
+                lock (_analyzerAssemblyProviders)
+                {
+                    if (!_analyzerAssemblyProviders.TryGetValue(path, out entry) || entry.Stamp != stamp)
+                    {
+                        try
+                        {
+                            var assembly = reference.GetAssembly();
+                            entry = (stamp, CodeActionProviderLoader.CodeFixes(assembly), CodeActionProviderLoader.Refactorings(assembly));
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            // Remembered for this write time, so an analyzer that cannot be read is tried (and logged) once, not on every request.
+                            System.Diagnostics.Trace.TraceWarning($"Failed to read code action providers of analyzer '{path}': {ex.Message}");
+                            entry = (stamp, Array.Empty<CodeFixProvider>(), Array.Empty<CodeRefactoringProvider>());
+                        }
+                        _analyzerAssemblyProviders[path] = entry;
+                    }
+                }
+                fixes.AddRange(entry.Fixes.Where(provider => CodeActionProviderLoader.Supports(provider, project.Language)));
+                refactorings.AddRange(entry.Refactorings.Where(provider => CodeActionProviderLoader.Supports(provider, project.Language)));
+            }
+            return (fixes, refactorings);
         }
 
         CompositionHost GetCodeFixHost() => _codeFixHost ??= new ContainerConfiguration()
