@@ -893,6 +893,7 @@ public sealed class WorkbenchTests
             Assert.Contains("UnloadProjects", ids);
             Assert.Contains("ReloadProjects", ids);
 
+            Assert.Equal("App", (await _app.InvokeAsync("od.solution.status")).GetProperty("startupProject").GetString());
             var started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "SolutionFolder", "UnloadProjects", "src");
             Assert.True(started.GetProperty("started").GetBoolean(), started.ToString());
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
@@ -900,7 +901,13 @@ public sealed class WorkbenchTests
                 var second = await _app.InvokeAsync("od.project.load-state", lib);
                 return first.GetProperty("isUnloaded").GetBoolean() && second.GetProperty("isUnloaded").GetBoolean();
             }, TimeSpan.FromSeconds(30)), "Not every project in the solution folder was unloaded.");
+            Assert.Equal(JsonValueKind.Null, (await _app.InvokeAsync("od.solution.status")).GetProperty("startupProject").ValueKind);
 
+            // Both entries persist, not just the first one the folder loop touched.
+            await _app.ReopenSolutionAsync(_app.SlnxFixturePath);
+            Assert.Equal("UnloadedProject", (await _app.InvokeAsync("od.project.load-state", app)).GetProperty("type").GetString());
+            Assert.Equal("UnloadedProject", (await _app.InvokeAsync("od.project.load-state", lib)).GetProperty("type").GetString());
+            await _app.InvokeAsync("od.show-pad", "ProjectBrowserPad");
             var reload = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "SolutionFolder", "ReloadProjects", "src");
             Assert.True(reload.GetProperty("started").GetBoolean(), reload.ToString());
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
