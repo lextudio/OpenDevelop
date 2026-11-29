@@ -35,10 +35,10 @@ The resolver will parse all valid keys and preserve their effective raw values f
 | `indent_style` | `tab`, `space` | Determines whether Tab/new indentation emits hard tabs or spaces. |
 | `indent_size` | positive integer, `tab` | Sets one indent level. `tab` resolves to the effective `tab_width`; invalid or absent values leave the IDE default in force. |
 | `tab_width` | positive integer | Visual tab-stop width and the fallback for `indent_size = tab`. See "AvalonEdit's single indentation size" below for how it maps. |
-| `end_of_line` | `lf`, `crlf`, `cr` | Used only by an explicit newline-normalization/format operation in the first release; it is not a background document rewrite. |
+| `end_of_line` | `lf`, `crlf`, `cr` | Never converts existing line endings in the first release; normal save preserves them. It is consulted in exactly one place: as the terminator `insert_final_newline = true` appends when the text has no terminator to copy. Converting a document's line endings stays an explicit newline-normalization/format operation, not a background rewrite. |
 | `charset` | standard EditorConfig charset values | Validated on load and used as the preferred encoding for an explicit save-as/normalizing save only. It must not silently replace a successfully detected source encoding. |
-| `insert_final_newline` | `true`, `false` | Enforced at normal save, except an empty file remains empty. |
-| `trim_trailing_whitespace` | `true`, `false` | Enforced at normal save when true, excluding the current incomplete line while editing; the saved result has no trailing horizontal whitespace. |
+| `insert_final_newline` | `true`, `false` | Applied to the text written at normal save. `true` ends a non-empty text with a line terminator (the file's own first terminator, else `end_of_line`, else the platform's); `false` removes every trailing terminator. An empty file stays empty. |
+| `trim_trailing_whitespace` | `true`, `false` | Applied to the text written at normal save when true: spaces and tabs at the end of every line are removed (other characters, such as a no-break space, are kept) and no line terminator changes. |
 
 `unset` removes the inherited value of any supported property and restores the lower-precedence IDE default. Keys that OpenDevelop does not implement, including `dotnet_*`, `csharp_*`, naming rules, `ij_*`, and vendor keys, must be ignored for editor behaviour but retained in the diagnostic result.
 
@@ -125,13 +125,11 @@ Combinations this cannot express (space with `indent_size = 2` and `tab_width = 
 
 ### 4. Save policy and encoding
 
-The add-in records the effective save policy beside the editor document. Immediately before serializing to the supplied save stream it:
+`CodeEditor.Save(stream)` serializes the document into the stream the save pipeline supplies. When the document's configuration defines `trim_trailing_whitespace` or `insert_final_newline`, it writes `EditorConfigSaveTransform.Apply(document text, ...)` instead of the raw text, in this order: trim first, then the final newline, so a last line that is only whitespace does not leave an extra blank line. Without such a rule the original write path runs unchanged. The text is encoded with the document's current encoding; the transform never adds a character the encoding cannot represent.
 
-1. removes trailing horizontal whitespace if `trim_trailing_whitespace = true`;
-2. enforces/removes the terminal newline if `insert_final_newline` is present, preserving an empty document; and
-3. writes using the current loaded encoding unless the user selected an explicit `.editorconfig`-aware normalizing save/encoding command.
+**Decision: the transform is applied to the written text only.** The open document, its undo stack and its dirty state are not touched: there is no extra edit to undo, a clean file stays clean after the save, and nothing runs when a file is opened, focused, reloaded or when its configuration is reloaded. The cost is that the buffer can differ from the file on disk after a save (trailing whitespace is still visible in the editor until the line is edited; the next save writes the trimmed form again), which is the same trade-off a formatter-on-write makes. Rewriting the buffer instead would add an undoable edit to every save and could move the caret and the dirty flag; if that is wanted later it is a separate, opt-in behaviour. One path still edits the buffer: when the user chooses to continue saving with data loss, `AvalonEditViewContent.Save` reads the saved text back into the document so the loss can be seen (and undone), and that text now includes these rules.
 
-The first two transformations must be one undoable document transaction, or be applied to the serialized stream without adding an undo entry; the implementation must choose one behaviour and test it. They must never run merely because a file is opened, focused, or the configuration is reloaded.
+The rules come from the configuration resolved when the file name was set, so a changed `.editorconfig` applies after a reload (stage 5), and the configuration is re-resolved whenever the `OpenedFile` raises `FileNameChanged` (`AvalonEditViewContent.OnFileNameChanged` sets `CodeEditor.FileName`). Whether that happens before or after the bytes of a Save As are written is not verified, so a Save As to a directory with different rules may apply the old directory's rules once.
 
 `charset` is intentionally conservative. A repository declaration is useful for newly created files and a command such as **Save with EditorConfig Encoding**, but silently converting an existing file risks data loss, changes a source-controlled file unexpectedly, and conflicts with the current encoding detection and Save With Encoding UI. The initial release displays the resolved value in diagnostics, applies it to newly created files, and offers opt-in conversion only after the usual representability check.
 

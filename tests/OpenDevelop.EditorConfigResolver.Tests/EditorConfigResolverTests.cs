@@ -341,3 +341,74 @@ public class EditorConfigIndentationTests
         Assert.Contains(i.Notes, n => n.Contains("5000"));
     }
 }
+
+public class EditorConfigSaveTransformTests
+{
+    static string Apply(string text, bool? trim = null, bool? finalNewline = null, EditorConfigEndOfLine? eol = null) =>
+        EditorConfigSaveTransform.Apply(text, trim, finalNewline, eol);
+
+    [Theory]
+    [InlineData("a  \nb\t\nc", "a\nb\nc")]
+    [InlineData("a  \r\nb \t \r\nc ", "a\r\nb\r\nc")]
+    [InlineData("a \rb\t\rc", "a\rb\rc")]
+    [InlineData("a\n   \n  b  \n", "a\n\n  b\n")]
+    [InlineData("  keep leading  ", "  keep leading")]
+    [InlineData("nbsp \n", "nbsp \n")]
+    public void Trim_RemovesTrailingSpacesAndTabsOnly_AndKeepsEveryTerminator(string input, string expected) =>
+        Assert.Equal(expected, Apply(input, trim: true));
+
+    [Fact]
+    public void Trim_False_OrUndefined_LeavesWhitespaceAlone()
+    {
+        Assert.Equal("a  \n", Apply("a  \n", trim: false));
+        Assert.Equal("a  \n", Apply("a  \n"));
+    }
+
+    [Theory]
+    [InlineData("a", "a\r\n", EditorConfigEndOfLine.CrLf)]
+    [InlineData("a", "a\n", EditorConfigEndOfLine.Lf)]
+    [InlineData("a", "a\r", EditorConfigEndOfLine.Cr)]
+    [InlineData("a\r\nb", "a\r\nb\r\n", EditorConfigEndOfLine.Lf)]  // the file's own terminator wins over end_of_line
+    [InlineData("a\nb", "a\nb\n", EditorConfigEndOfLine.CrLf)]
+    [InlineData("a\rb", "a\rb\r", null)]
+    public void FinalNewline_True_AddsTheFilesOwnTerminator_ElseTheConfiguredOne(string input, string expected, EditorConfigEndOfLine? eol) =>
+        Assert.Equal(expected, Apply(input, finalNewline: true, eol: eol));
+
+    [Fact]
+    public void FinalNewline_True_AlreadyPresent_ReturnsTheSameText()
+    {
+        var text = "a\nb\n";
+        Assert.Same(text, Apply(text, finalNewline: true));
+    }
+
+    [Theory]
+    [InlineData("a\n", "a")]
+    [InlineData("a\r\n", "a")]
+    [InlineData("a\n\n\n", "a")]
+    [InlineData("a", "a")]
+    [InlineData("a\nb\n", "a\nb")]
+    public void FinalNewline_False_RemovesEveryTrailingTerminator(string input, string expected) =>
+        Assert.Equal(expected, Apply(input, finalNewline: false));
+
+    [Fact]
+    public void EmptyAndWhitespaceOnlyDocuments_StayEmpty_NoNewlineIsInvented()
+    {
+        Assert.Equal("", Apply("", trim: true, finalNewline: true));
+        Assert.Equal("", Apply("   \t", trim: true, finalNewline: true));
+    }
+
+    [Fact]
+    public void TrimAndFinalNewlineTogether_TrimFirst_SoALastWhitespaceLineDoesNotGetAnExtraBlankLine()
+    {
+        Assert.Equal("a\n", Apply("a  ", trim: true, finalNewline: true, eol: EditorConfigEndOfLine.Lf));
+        Assert.Equal("a\n", Apply("a\n  ", trim: true, finalNewline: true));
+        Assert.Equal("a\n  \n", Apply("a\n  ", trim: false, finalNewline: true));
+    }
+
+    [Fact]
+    public void NothingDefined_ReturnsTheSameText()
+    {
+        var text = "a  \nb";
+        Assert.Same(text, Apply(text));
+    }
+}

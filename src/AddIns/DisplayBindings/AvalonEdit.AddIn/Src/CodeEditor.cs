@@ -466,8 +466,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			// don't use TextEditor.Save here because that would touch the Modified flag,
 			// but OpenedFile is already managing IsDirty
+			var configuration = EditorConfiguration;
 			using (StreamWriter writer = new StreamWriter(stream, primaryTextEditor.Encoding ?? Encoding.UTF8)) {
-				primaryTextEditor.Document.WriteTextTo(writer);
+				if (configuration != null && (configuration.TrimTrailingWhitespace != null || configuration.InsertFinalNewline != null)) {
+					// .editorconfig save rules (trim_trailing_whitespace, insert_final_newline): applied to the text that is written
+					// only. The open document, its undo stack and its dirty state stay as they are, and a file that is merely opened
+					// or reloaded is never rewritten, because this runs only when the document is saved.
+					writer.Write(OpenDevelop.EditorConfigResolver.EditorConfigSaveTransform.Apply(
+						primaryTextEditor.Document.Text, configuration.TrimTrailingWhitespace, configuration.InsertFinalNewline, configuration.EndOfLine));
+				} else {
+					primaryTextEditor.Document.WriteTextTo(writer);
+				}
 			}
 		}
 		

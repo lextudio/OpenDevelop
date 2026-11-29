@@ -62,6 +62,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("EditorOptionsAtStartupIntegrationTests", StringComparison.Ordinal)) return 83;
         // Isolated IDE (own config directory, port and process): a temporary tree whose .editorconfig files are the state under test.
         if (testName.Contains("EditorConfigIndentationIntegrationTests", StringComparison.Ordinal)) return 85;
+        // Isolated IDE again: temporary files under .editorconfig save rules are the state under test.
+        if (testName.Contains("EditorConfigSaveIntegrationTests", StringComparison.Ordinal)) return 86;
         // Isolated IDE with workspace trust enabled, so a classic .sln opens without migration.
         if (testName.Contains("ClassicSolutionUnloadIntegrationTests", StringComparison.Ordinal)) return 84;
         return 1000;

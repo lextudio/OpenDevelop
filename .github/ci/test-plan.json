@@ -210,7 +210,7 @@
       "target": "tests/OpenDevelop.EditorConfigResolver.Tests/bin/Debug/net11.0-windows/OpenDevelop.EditorConfigResolver.Tests.dll",
       "measuredSeconds": 1,
       "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "32 tests when measured on macOS arm64: the pure EditorConfig resolver (doc/technotes/editorconfig.md) against a checked-in fixture tree and a mocked file system. New entry, so every platform starts as observe."
+      "note": "59 tests when measured on macOS arm64: the pure EditorConfig resolver (doc/technotes/editorconfig.md) against a checked-in fixture tree and a mocked file system. New entry, so every platform starts as observe."
     },
     {
       "id": "surfacehost-tests",
