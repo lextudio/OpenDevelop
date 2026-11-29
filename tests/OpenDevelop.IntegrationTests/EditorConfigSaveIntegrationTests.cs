@@ -85,7 +85,60 @@ public sealed class EditorConfigSaveIntegrationTests
                 //    there is no extra edit, nothing to undo and nothing that makes the clean file dirty again.
                 var buffer = await ide.InvokeAsync("od.file.query-vs-text-buffer", path);
                 Assert.Equal(c.InDocument, buffer.GetProperty("text").GetString());
+
+                // 5. The undo history holds the user's edit and nothing else: one Undo restores the text from before it, and
+                //    then there is nothing left to undo, so the save added no entry of its own.
+                var undo = await ide.InvokeAsync("od.editor.editing-command", "Undo");
+                Assert.True(undo.GetProperty("executed").GetBoolean(), c.Name);
+                Assert.Equal(c.Initial, undo.GetProperty("text").GetString());
+                Assert.False(undo.GetProperty("canUndo").GetBoolean(), c.Name);
             }
+        }
+        finally
+        {
+            ide.Dispose();
+            try { Directory.Delete(work, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Fact]
+    public async Task SaveAs_AppliesTheRulesOfTheDestination_NotOfTheSource()
+    {
+        string work = Path.Combine(Path.GetTempPath(), "opendevelop-editorconfig-saveas-" + Guid.NewGuid().ToString("N"));
+        string configDir = Path.Combine(work, "config");
+        string from = Path.Combine(work, "from");
+        string to = Path.Combine(work, "to");
+        Directory.CreateDirectory(configDir);
+        Directory.CreateDirectory(from);
+        Directory.CreateDirectory(to);
+        await File.WriteAllTextAsync(Path.Combine(configDir, "OpenDevelopProperties.xml"),
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Properties>\n</Properties>\n");
+        // The source directory trims; the destination adds a final newline and does not trim.
+        await File.WriteAllTextAsync(Path.Combine(from, ".editorconfig"), "root = true\n\n[*.txt]\ntrim_trailing_whitespace = true\n");
+        await File.WriteAllTextAsync(Path.Combine(to, ".editorconfig"), "root = true\n\n[*.txt]\ninsert_final_newline = true\n");
+        string source = Path.Combine(from, "doc.txt");
+        string target = Path.Combine(to, "doc.txt");
+        await File.WriteAllTextAsync(source, "x  \ny");
+
+        var ide = await IsolatedIde.StartAsync(configDir);
+        try
+        {
+            Assert.True((await ide.InvokeAsync("od.open-file", source)).GetProperty("opened").GetBoolean());
+            Assert.True((await ide.InvokeAsync("od.file.replace-text", source, "y", "Y")).GetProperty("success").GetBoolean());
+
+            // Save As writes the destination's rules: a final newline, and the trailing spaces of the first line are kept. The
+            // source directory's rule would have given "x\nY" instead.
+            var saved = await ide.InvokeAsync("od.file.save-as", source, target);
+            Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
+            Assert.Equal("x  \nY\n", ReadDisk(target));
+            Assert.Equal("x  \ny", ReadDisk(source)); // the original is untouched
+
+            // The open document now belongs to the destination, so an ordinary save keeps using its rules.
+            Assert.True((await ide.InvokeAsync("od.file.replace-text", target, "Y", "Z")).GetProperty("success").GetBoolean());
+            Assert.False((await ide.InvokeAsync("od.file.save", target)).GetProperty("isDirty").GetBoolean());
+            Assert.Equal("x  \nZ\n", ReadDisk(target));
         }
         finally
         {

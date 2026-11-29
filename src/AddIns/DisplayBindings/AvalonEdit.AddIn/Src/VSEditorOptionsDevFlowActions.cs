@@ -4,8 +4,11 @@
 // real PropertyService, and the editor control following a change.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
 using System.Xml.Linq;
 
 using ICSharpCode.AvalonEdit.AddIn.Options;
@@ -73,6 +76,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				},
 				stored = stored?.ToString(),
 			}, new JsonSerializerOptions { WriteIndented = true });
+		}
+
+		[DevFlowAction("od.vseditor.behavior-options-texts", Description = "Create the editor Behaviour options page (the one with the indentation settings) and list the text of every TextBlock in it, to verify that the page loads at run time and carries its explanation of .editorconfig overrides")]
+		public static string BehaviorOptionsTexts()
+		{
+			var texts = new List<string>();
+			void Walk(object node) {
+				if (node is TextBlock block && !string.IsNullOrEmpty(block.Text))
+					texts.Add(block.Text);
+				if (node is DependencyObject element)
+					foreach (object child in LogicalTreeHelper.GetChildren(element))
+						Walk(child);
+			}
+			Walk(new BehaviorOptions());
+			return JsonSerializer.Serialize(new { success = true, texts });
 		}
 
 		[DevFlowAction("od.vseditor.indentation-options", Description = "Report the indentation settings as the IDE option class, the editor option registry, the active VS text view and the AvalonEdit control each see them, plus what the settings file would contain")]

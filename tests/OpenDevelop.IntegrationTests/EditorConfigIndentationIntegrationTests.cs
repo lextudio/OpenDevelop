@@ -108,6 +108,20 @@ public sealed class EditorConfigIndentationIntegrationTests
             // ...while spaces.txt and tabs.txt, which fix the style, do not move.
             AssertControl(await OpenAndReadAsync(ide, Path.Combine(repo, "tabs.txt")), convertTabsToSpaces: false, size: 8, sharedWithIde: false);
             AssertControl(await OpenAndReadAsync(ide, Path.Combine(repo, "spaces.txt")), convertTabsToSpaces: true, size: 2, sharedWithIde: false);
+
+            // 7. The commands behind Tab and Shift+Tab, run on the text area as the key bindings run them, produce the indentation
+            //    each document's own effective options describe (by now the options say spaces, size 6).
+            const string text = "alpha\nbeta\n";
+            foreach (var (name, indentation) in new[] {
+                ("spaces.txt", "  "), ("tabs.txt", "\t"), ("sizeonly.txt", "     "), ("tabwidth.txt", "      "), ("plain.log", "      ") })
+            {
+                await OpenAndReadAsync(ide, Path.Combine(repo, name));
+                var tab = await ide.InvokeAsync("od.editor.editing-command", "TabForward", 0);
+                Assert.True(tab.GetProperty("executed").GetBoolean(), name);
+                Assert.Equal(indentation + text, tab.GetProperty("text").GetString());
+                var back = await ide.InvokeAsync("od.editor.editing-command", "TabBackward");
+                Assert.Equal(text, back.GetProperty("text").GetString());
+            }
         }
         finally
         {
@@ -184,12 +198,20 @@ public sealed class EditorConfigIndentationIntegrationTests
 
             // 5. The rule disappears: after a reload the document is back on the shared global options and saves untrimmed.
             await File.WriteAllTextAsync(editorConfig, "root = true\n");
-            var removed = await ide.InvokeAsync("od.editorconfig.reload", file);
-            Assert.True(removed.GetProperty("sameObjectAsIde").GetBoolean(), removed.ToString());
+            //    This time through the menu command class itself (od.menu.invoke instantiates the class named in the manifest and
+            //    runs it on the active document), not the DevFlow action.
+            await OpenAndReadAsync(ide, file);
+            var menu = await ide.InvokeAsync("od.menu.invoke", "ICSharpCode.AvalonEdit.AddIn.Commands.ReloadEditorConfig");
+            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
             AssertControl(await OpenAndReadAsync(ide, file), convertTabsToSpaces: false, size: 4, sharedWithIde: true);
             Assert.True((await ide.InvokeAsync("od.file.replace-text", file, "Y", "y")).GetProperty("success").GetBoolean());
             Assert.False((await ide.InvokeAsync("od.file.save", file)).GetProperty("isDirty").GetBoolean());
             Assert.Equal("x  \ny\n", ReadDisk(file));
+
+            // 6. The Behaviour options page loads at run time and explains that a matching .editorconfig overrides its values.
+            var page = await ide.InvokeAsync("od.vseditor.behavior-options-texts");
+            Assert.Contains(page.GetProperty("texts").EnumerateArray().Select(t => t.GetString()),
+                t => t != null && t.Contains(".editorconfig") && t.Contains("overrides"));
         }
         finally
         {

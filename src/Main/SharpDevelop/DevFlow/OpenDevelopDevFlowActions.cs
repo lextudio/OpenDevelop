@@ -4456,6 +4456,17 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, isDirty = file.IsDirty });
 		}
 
+		[DevFlowAction("od.file.save-as", Description = "Save an open file under another path without the native dialog: OpenedFile.SaveToDisk(newFileName), the call File > Save As makes after the dialog")]
+		public static string SaveOpenFileAs(string path, string newPath)
+		{
+			var file = SD.FileService.GetOpenedFile(FileName.Create(path));
+			if (file == null)
+				return JsonSerializer.Serialize(new { success = false, error = "File is not open: " + path });
+
+			file.SaveToDisk(FileName.Create(newPath));
+			return JsonSerializer.Serialize(new { success = true, isDirty = file.IsDirty, fileName = file.FileName.ToString() });
+		}
+
 		[DevFlowAction("od.file.save-all", Description = "Save all open dirty files to disk (same as File > Save All)")]
 		public static string SaveAllOpenFiles()
 		{
