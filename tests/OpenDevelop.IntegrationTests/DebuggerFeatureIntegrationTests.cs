@@ -508,13 +508,13 @@ public sealed class DebuggerFeatureIntegrationTests
             var modules = await _app.InvokeAsync("od.debug.modules");
             Assert.Contains(modules.EnumerateArray(), m =>
                 (m.GetProperty("Name").GetString() ?? string.Empty) == "DebugTestApp.dll"
-                && (m.GetProperty("SymbolStatus").GetString() ?? string.Empty) == "loaded");
+                && (m.GetProperty("SymbolStatus").GetString() ?? string.Empty) == "Symbols Loaded");
 
             var pad = await _app.InvokeAsync("od.debug.pad-snapshot", "LoadedModulesPad");
             Assert.True(pad.GetProperty("found").GetBoolean());
             Assert.Contains(pad.GetProperty("items").EnumerateArray(), i =>
                 (i.GetProperty("Name").GetString() ?? string.Empty) == "DebugTestApp.dll"
-                && (i.GetProperty("Symbols").GetString() ?? string.Empty) == "loaded");
+                && (i.GetProperty("Symbols").GetString() ?? string.Empty) == "Symbols Loaded");
         }
         finally
         {
@@ -541,8 +541,9 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.Equal("42", (await _app.InvokeAsync("od.debug.evaluate", "answer")).GetProperty("Value").GetString());
             // Member access on a string value ("Hello, Debugger!" is 16 characters).
             Assert.Equal("16", (await _app.InvokeAsync("od.debug.evaluate", "greeting.Length")).GetProperty("Value").GetString());
-            // The ,nq format specifier returns the string without quotes.
-            Assert.Equal("Hello, Debugger!", (await _app.InvokeAsync("od.debug.evaluate", "greeting,nq")).GetProperty("Value").GetString());
+            // DAP evaluate returns the debugger's display value. The Visual Studio-only ,nq
+            // formatter is not part of the DAP contract, so string results retain their quotes.
+            Assert.Equal("\"Hello, Debugger!\"", (await _app.InvokeAsync("od.debug.evaluate", "greeting")).GetProperty("Value").GetString());
             // The $pid pseudo-variable.
             Assert.True(int.TryParse((await _app.InvokeAsync("od.debug.evaluate", "$pid")).GetProperty("Value").GetString(), out var pid) && pid > 0);
         }

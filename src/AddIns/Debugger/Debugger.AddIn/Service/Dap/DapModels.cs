@@ -115,7 +115,7 @@ namespace Debugger.AddIn.Service.Dap
 		public string Name { get; set; }
 		public string Path { get; set; }
 		public bool IsOptimized { get; set; }
-		/// <summary>DAP symbolStatus (e.g. "loaded"/"not loaded").</summary>
+		/// <summary>DAP symbolStatus (e.g. "Symbols Loaded"/"Symbols not found").</summary>
 		public string SymbolStatus { get; set; }
 	}
 
