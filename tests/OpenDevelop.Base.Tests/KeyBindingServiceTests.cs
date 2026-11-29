@@ -74,6 +74,10 @@ public sealed class KeyBindingServiceTests : IDisposable
 			System.Windows.Threading.Dispatcher.Run();
 		});
 		thread.IsBackground = true;
+		// WPF controls require an STA thread; a new Thread is MTA by default on Windows, which made
+		// this test fail on the Windows CI runners before the owner could even be created.
+		if (OperatingSystem.IsWindows())
+			thread.SetApartmentState(System.Threading.ApartmentState.STA);
 		thread.Start();
 		Assert.True(ownerReady.Wait(TimeSpan.FromSeconds(10)));
 		try {

@@ -565,7 +565,9 @@ public sealed class WorkbenchTests
             Assert.False(string.IsNullOrWhiteSpace(brokenRow.GetProperty("toolTip").GetString()));
 
             // Fixing the project files and reloading recovers ErrorProject/MissingProject in place.
-            const string validProject = "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>";
+            // A plain (non-SDK) project loads without a NuGet restore, which keeps this recovery
+            // check cheap on CI; an SDK project would go looking for project.assets.json.
+            const string validProject = "<Project></Project>";
             File.WriteAllText(Path.Combine(work, "Broken.csproj"), validProject);
             File.WriteAllText(Path.Combine(work, "Missing.csproj"), validProject);
             Assert.True((await _app.InvokeAsync("od.project.reload", Path.Combine(work, "Broken.csproj"))).GetProperty("success").GetBoolean());

@@ -386,7 +386,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     ProjectBrowserTreeBuilder.RefreshGitStatus(gitStatusRoots);
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed)
                         return null; // superseded while waiting for Git
-                    bool showUnloaded = solution.FilterFileName == null || ShowUnloadedProjects;
+                    bool showUnloaded = solution == null
+                        || solution.FilterFileName == null
+                        || ShowUnloadedProjects;
                     return ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, showUnloaded, refreshGitStatus: false);
                 });
 

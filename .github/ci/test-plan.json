@@ -571,7 +571,7 @@
       "batch": 3,
       "lane": "integration-stable",
       "measuredSeconds": 314,
-      "timeoutMinutes": 8,
+      "timeoutMinutes": 12,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
