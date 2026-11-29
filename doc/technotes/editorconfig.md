@@ -105,27 +105,23 @@ Parsing performs only syntactic normalization. Applying performs value validatio
 
 ### 3. AvalonEdit adapter
 
-`SharpDevelopTextEditor` currently does `options = CodeEditorOptions.Instance; options.BindToTextEditor(this)`, so every editor's `TextEditor.Options` is the same process-wide object, and `CodeEditorOptions.IndentationSize`/`ConvertTabsToSpaces` are facades over the VS-editor *global* option registry (`AvalonEditorOptionsFactoryService.GlobalOptions`). Writing resolved values to either would leak across documents.
+`SharpDevelopTextEditor` does `options = CodeEditorOptions.Instance; options.BindToTextEditor(this)`, so every editor's `TextEditor.Options` starts as the same process-wide object, and `CodeEditorOptions.IndentationSize`/`ConvertTabsToSpaces` are facades over the VS-editor *global* option registry. Writing resolved values to either would leak across documents.
 
-The overlay therefore replaces the shared object on a per-editor basis: each `CodeEditor` gets its own `TextEditorOptions`-derived overlay that forwards every property to `CodeEditorOptions.Instance` (including change notifications, so Tools > Options edits keep flowing through) except the ones the document's effective configuration defines. The overlay supplies:
+The overlay (`EditorConfigIndentationOptions`) replaces the shared object on a per-editor basis. It owns a private `TextEditorOptions` copy of the options it wraps, forwards every other property (and its change notifications) to them, and overrides only `ConvertTabsToSpaces` and `IndentationSize`, only for what the document's configuration defines. It also implements `ITextEditorOptions`, the per-view service language bindings read (`IndentationString` for formatting strategies), and the mapping from configuration to values is `EditorConfigIndentation` in the resolver library, which has no WPF dependency and is unit-tested.
 
-- `ConvertTabsToSpaces` from `indent_style`;
-- `IndentationSize` from `indent_size` / `tab_width` (see below); and
-- the same values to `OptionControlledIndentationStrategy` and to the VS-editor view-scoped options (`AvalonEditorOptionsFactoryService.GetOptions(view)`, whose parent is the global options), so extensions written against the VS editor API see the document's policy and fall back to the global value for anything not set.
+It is applied in `CodeEditorAdapter.FileNameChanged`, **after** the language extensions attach. An `ITextEditorExtension` may install its own `ITextEditorOptions` service and replace `textEditor.Options` when it attaches (`CSharpTextEditorExtension` and its `CodeEditorFormattingOptionsAdapter`, a C# project formatting policy, do exactly that, but that file is NRefactory-based and excluded from the build, so no layer is installed today). `.editorconfig` must win over any such layer, so this layer wraps whatever is current and treats a later change of it as a baseline change. A document whose configuration defines none of `indent_style`, `indent_size` or `tab_width` gets no layer and keeps the shared options object, so existing files behave exactly as before; a document that defines any of them gets one even when it has no effect yet (`tab_width` only matters on tabs), because Tools > Options can change later. The layer is dropped and rebuilt on every file-name change and disposed with the editor. The configuration is resolved once, when `CodeEditor.FileName` is set (`CodeEditor.EditorConfiguration`); `CodeEditor` has a single text view today, and a future split view must take the same immutable configuration instead of resolving again.
 
-Every direct read of `CodeEditorOptions.Instance.IndentationSize` (for example `CodeEditor.cs:497`) must go through the document overlay instead; an audit of those reads is a required implementation task. This is a document option layer, not a new persisted Options page.
+The values are also set as local values on the view-scoped VS editor options (`AvalonTextView.Options`, whose parent is the global registry), so extensions written against the VS editor API see the document's policy for the properties it fixes and the global value for the rest; those local values are re-synchronised whenever the baseline changes what the configuration fixes. The status-bar caret column reads the editor's own `TextArea.Options`, not the global object. The designer generators and settings code that read `EditorControlService.GlobalOptions.IndentationString` are not per-document and keep the global value.
 
-**AvalonEdit's single indentation size.** `TextEditorOptions.IndentationSize` is one value that is both the indent step and the visual tab-stop width (`TextView` sizes tabs as `IndentationSize` spaces). EditorConfig's `indent_size` and `tab_width` cannot both be honoured independently without changing AvalonEdit, so the mapping is:
+**AvalonEdit's single indentation size.** `TextEditorOptions.IndentationSize` is one value that is both the indent step and the visual tab-stop width (`TextView` sizes tabs as `IndentationSize` spaces), so EditorConfig's `indent_size` and `tab_width` cannot both be honoured independently without changing AvalonEdit. The effective style is the configuration's `indent_style`, or Tools > Options when it defines none, and then:
 
-| Effective `indent_style` | `IndentationSize` becomes | Note |
+| Effective style | `IndentationSize` becomes | Note |
 | --- | --- | --- |
-| `space` | resolved `indent_size` | `tab_width` is displayed in diagnostics but has no editor effect. |
-| `tab` | `tab_width` if defined, else resolved `indent_size` | One tab is one indent level; `indent_size` only matters as the fallback. |
-| not defined | `indent_size` if defined, else Tools > Options | |
+| space | `indent_size`, if defined | `tab_width` has no editor effect. |
+| tab | `tab_width`, else `indent_size`, if either is defined | One tab is one indent level; `indent_size` is only the fallback. |
+| either, nothing defined | Tools > Options | |
 
-Unsupported combinations (for example spaces with `indent_size = 2` and `tab_width = 8`) apply the row above and are flagged in **Show Effective Settings**; they are not an error. Splitting the two values needs an AvalonEdit change and is out of scope.
-
-The overlay is not replaced when Tools > Options changes: properties it does not define keep following the global value, and a property it defines continues to win until the configuration is reloaded or the document closes.
+Combinations this cannot express (space with `indent_size = 2` and `tab_width = 8`) apply the row above and are flagged in **Show Effective Settings**; they are not an error. A size above AvalonEdit's limit of 1000 is reduced to it. Splitting the two values needs an AvalonEdit change and is out of scope.
 
 ### 4. Save policy and encoding
 

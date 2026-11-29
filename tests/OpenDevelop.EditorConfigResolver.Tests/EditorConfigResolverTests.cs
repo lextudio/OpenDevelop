@@ -289,3 +289,55 @@ public class EditorConfigReportTests
         Assert.Contains("Tools > Options", text);
     }
 }
+
+public class EditorConfigIndentationTests
+{
+    static EditorConfigIndentation For(bool baselineSpaces, params string[] parts) =>
+        EditorConfigIndentation.From(new EditorConfigResolver().Resolve(
+            Path.Combine(new[] { AppContext.BaseDirectory, "Fixtures" }.Concat(parts).ToArray())), baselineSpaces);
+
+    [Fact]
+    public void SpaceStyle_UsesIndentSize()
+    {
+        var i = For(false, "nested", "src", "Modern.cs"); // space, indent_size 2, tab_width 4
+        Assert.True(i.ConvertTabsToSpaces);
+        Assert.Equal(2, i.Size);
+    }
+
+    [Fact]
+    public void TabStyle_UsesTabWidth()
+    {
+        var i = For(true, "nested", "src", "legacy", "Widget.cs"); // tab, indent_size = tab, tab_width 8
+        Assert.False(i.ConvertTabsToSpaces);
+        Assert.Equal(8, i.Size);
+    }
+
+    [Fact]
+    public void UndefinedStyle_FollowsTheBaselineStyleForTheSizeRule_AndLeavesTheStyleAlone()
+    {
+        // The "implied" fixture defines only indent_size = 3 (the package derives tab_width = 3 as well).
+        var onTabs = For(false, "implied", "a.cs");
+        Assert.Null(onTabs.ConvertTabsToSpaces);
+        Assert.Equal(3, onTabs.Size);
+        var onSpaces = For(true, "implied", "a.cs");
+        Assert.Null(onSpaces.ConvertTabsToSpaces);
+        Assert.Equal(3, onSpaces.Size);
+    }
+
+    [Fact]
+    public void WithoutIndentationRules_NothingIsDefined()
+    {
+        // a.md unsets the style but keeps indent_size = 8, so a size still applies.
+        Assert.Equal(8, For(false, "unset", "a.md").Size);
+        Assert.Same(EditorConfigIndentation.None, EditorConfigIndentation.From(EffectiveEditorConfiguration.Empty("/x/a.cs"), true));
+        Assert.False(EditorConfigIndentation.None.IsDefined);
+    }
+
+    [Fact]
+    public void SizeAboveTheEditorLimit_IsReducedWithANote()
+    {
+        var i = For(true, "huge", "a.cs");
+        Assert.Equal(EditorConfigIndentation.MaxSize, i.Size);
+        Assert.Contains(i.Notes, n => n.Contains("5000"));
+    }
+}

@@ -29,6 +29,9 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.AvalonEdit;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
+using Microsoft.VisualStudio.Text.Editor;
+using OpenDevelop.EditorConfigResolver;
+using Microsoft.VisualStudio.Text.Editor.OptionsExtensionMethods;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -68,8 +71,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		internal void FileNameChanged()
 		{
 			DetachExtensions();
+			ResetEditorConfigIndentation();
 			extensions = AddInTree.BuildItems<ITextEditorExtension>(extensionsPath, this, false);
 			AttachExtensions();
+			// After the extensions: an ITextEditorExtension may install its own ITextEditorOptions service and replace
+			// TextEditor.Options when it attaches (the legacy C# policy extension did; it is not built in this fork). The
+			// .editorconfig of the document must win over such a layer, so this one goes on top of whatever they installed.
+			ApplyEditorConfigIndentation();
 			
 			languageBinding = SD.LanguageService.GetLanguageByFileName(PrimaryView.FileName);
 			
@@ -77,6 +85,74 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextEditor.TextArea.IndentationStrategy = new OptionControlledIndentationStrategy(this, languageBinding.FormattingStrategy);
 		}
 		
+		EditorConfigIndentationOptions editorConfigOptions;
+
+		/// <summary>Removes the document's .editorconfig layer: the editor goes back to the shared global options.</summary>
+		internal void ResetEditorConfigIndentation()
+		{
+			if (editorConfigOptions == null)
+				return;
+			var textView = this.TextEditor.TextArea.TextView;
+			if (textView.GetService<ITextEditorOptions>() == editorConfigOptions)
+				textView.Services.RemoveService(typeof(ITextEditorOptions));
+			this.TextEditor.Options = CodeEditorOptions.Instance;
+			editorConfigOptions.Dispose();
+			editorConfigOptions = null;
+			if (this.GetService(typeof(ITextView)) is ITextView view) {
+				view.Options.ClearOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId);
+				view.Options.ClearOptionValue(DefaultOptions.IndentSizeOptionId);
+				view.Options.ClearOptionValue(DefaultOptions.TabSizeOptionId);
+			}
+			options = this.GetService<ITextEditorOptions>() ?? CodeEditorOptions.Instance;
+		}
+
+		/// <summary>
+		/// Puts the document's .editorconfig indentation (indent_style, indent_size, tab_width) on this editor only. A document
+		/// whose configuration defines none of them keeps the global options object untouched. It never throws: a problem here
+		/// must not stop the file from opening.
+		/// </summary>
+		void ApplyEditorConfigIndentation()
+		{
+			var configuration = codeEditor.EditorConfiguration;
+			// Whether a defined property takes effect can depend on the Tools > Options style (tab_width only matters on tabs), and
+			// that can change later, so the layer exists whenever the configuration defines any of the three.
+			if (configuration == null || (configuration.IndentStyle == null && configuration.IndentSize == null && configuration.TabWidth == null))
+				return;
+			try {
+				var overlay = new EditorConfigIndentationOptions(configuration, this.TextEditor.Options, options);
+				editorConfigOptions = overlay;
+				this.TextEditor.Options = overlay.TextEditorOptions;
+				var textView = this.TextEditor.TextArea.TextView;
+				textView.Services.RemoveService(typeof(ITextEditorOptions));
+				textView.Services.AddService(typeof(ITextEditorOptions), overlay);
+				options = overlay;
+				// Extensions written against the VS editor API read the view-scoped options (global parent, local value here).
+				// A change of the baseline can add or remove what the configuration fixes, so the local values follow it.
+				overlay.IndentationChanged += (sender, e) => SyncViewIndentationOptions(overlay.Indentation);
+				SyncViewIndentationOptions(overlay.Indentation);
+			} catch (Exception ex) {
+				SD.Log.Warn("Could not apply the .editorconfig indentation of " + codeEditor.FileName, ex);
+			}
+		}
+
+		/// <summary>Local values on the view-scoped VS options for what the configuration fixes; the rest is cleared (global value).</summary>
+		void SyncViewIndentationOptions(EditorConfigIndentation indentation)
+		{
+			if (!(this.GetService(typeof(ITextView)) is ITextView view))
+				return;
+			if (indentation.ConvertTabsToSpaces is bool convert)
+				view.Options.SetOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId, convert);
+			else
+				view.Options.ClearOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId);
+			if (indentation.Size is int size) {
+				view.Options.SetOptionValue(DefaultOptions.IndentSizeOptionId, size);
+				view.Options.SetOptionValue(DefaultOptions.TabSizeOptionId, size);
+			} else {
+				view.Options.ClearOptionValue(DefaultOptions.IndentSizeOptionId);
+				view.Options.ClearOptionValue(DefaultOptions.TabSizeOptionId);
+			}
+		}
+
 		internal void DetachExtensions()
 		{
 			if (extensions != null) {

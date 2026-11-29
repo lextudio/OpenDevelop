@@ -118,12 +118,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		FileName fileName;
 		
+		static readonly OpenDevelop.EditorConfigResolver.IEditorConfigResolver editorConfigResolver = new OpenDevelop.EditorConfigResolver.EditorConfigResolver();
+
+		/// <summary>The .editorconfig configuration of this document, resolved when the file name is set; null for an untitled document.</summary>
+		internal OpenDevelop.EditorConfigResolver.EffectiveEditorConfiguration EditorConfiguration { get; private set; }
+
 		public FileName FileName {
 			get { return fileName; }
 			set {
 				if (fileName != value) {
 					fileName = value;
 					this.document.FileName = fileName;
+					EditorConfiguration = fileName != null ? editorConfigResolver.Resolve(fileName.ToString()) : null;
 					
 					vsTextBuffer.ChangeContentType(ContentTypeFor(fileName), editTag: null);
 					
@@ -494,7 +500,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			int col = 1;
 			for (int i = 1; i < chOffset; i++) {
 				if (document.GetCharAt(lineOffset + i - 1) == '\t')
-					col += CodeEditorOptions.Instance.IndentationSize;
+					col += this.ActiveTextEditor.TextArea.Options.IndentationSize;
 				else
 					col += 1;
 			}
@@ -820,6 +826,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			
 			if (primaryTextEditorAdapter.Language != null)
 				primaryTextEditorAdapter.DetachExtensions();
+			primaryTextEditorAdapter.ResetEditorConfigIndentation();
 			
 			if (errorPainter != null)
 				errorPainter.Dispose();
