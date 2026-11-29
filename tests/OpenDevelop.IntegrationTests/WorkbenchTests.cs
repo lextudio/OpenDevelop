@@ -563,6 +563,16 @@ public sealed class WorkbenchTests
             Assert.True(brokenRow.GetProperty("found").GetBoolean());
             Assert.Equal(0.55, brokenRow.GetProperty("opacity").GetDouble(), 2);
             Assert.False(string.IsNullOrWhiteSpace(brokenRow.GetProperty("toolTip").GetString()));
+
+            // Fixing the project files and reloading recovers ErrorProject/MissingProject in place.
+            const string validProject = "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>";
+            File.WriteAllText(Path.Combine(work, "Broken.csproj"), validProject);
+            File.WriteAllText(Path.Combine(work, "Missing.csproj"), validProject);
+            Assert.True((await _app.InvokeAsync("od.project.reload", Path.Combine(work, "Broken.csproj"))).GetProperty("success").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.project.reload", Path.Combine(work, "Missing.csproj"))).GetProperty("success").GetBoolean());
+            var repaired = await _app.InvokeAsync("od.solution-tree");
+            Assert.Equal(2, repaired.GetProperty("projects").EnumerateArray()
+                .Count(p => p.GetProperty("type").GetString() == "CSharpProject"));
         }
         finally
         {
@@ -662,11 +672,15 @@ public sealed class WorkbenchTests
         var solution = Path.Combine(work, Path.GetFileName(_app.SlnxFixturePath));
         var lib = Path.Combine(work, "Lib", "Lib.csproj");
         var app = Path.Combine(work, "App", "App.csproj");
-        var onlyApp = Path.Combine(work, "OnlyApp.slnf");
+        // Author filters the way Visual Studio writes them: in a subdirectory, with a relative
+        // solution path and project paths using backslashes.
+        var filtersDirectory = Path.Combine(work, "filters");
+        Directory.CreateDirectory(filtersDirectory);
+        var onlyApp = Path.Combine(filtersDirectory, "OnlyApp.slnf");
         try
         {
             File.WriteAllText(onlyApp, JsonSerializer.Serialize(new {
-                solution = new { path = Path.GetFileName(solution), projects = new[] { "App/App.csproj" } }
+                solution = new { path = "..\\" + Path.GetFileName(solution), projects = new[] { "App\\App.csproj" } }
             }));
 
             Assert.True((await _app.InvokeAsync("od.open-solution", onlyApp)).GetProperty("success").GetBoolean());
@@ -722,6 +736,15 @@ public sealed class WorkbenchTests
                     .EnumerateArray().Select(p => p.GetString()).ToList();
                 Assert.Equal(new[] { "Lib/Lib.csproj" }, onlyProjects);
             }
+
+            // The filter, not the unload done inside it, decides the next open: reopening OnlyApp
+            // loads App again and leaves Lib unloaded.
+            Assert.True((await _app.InvokeAsync("od.open-solution", onlyApp)).GetProperty("success").GetBoolean());
+            tree = await _app.InvokeAsync("od.solution-tree");
+            Assert.Equal("CSharpProject",
+                tree.GetProperty("projects").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "App").GetProperty("type").GetString());
+            Assert.Equal("UnloadedProject",
+                tree.GetProperty("projects").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "Lib").GetProperty("type").GetString());
 
             // Reopening the saved filter loads exactly its project again.
             Assert.True((await _app.InvokeAsync("od.open-solution", onlyLib)).GetProperty("success").GetBoolean());
