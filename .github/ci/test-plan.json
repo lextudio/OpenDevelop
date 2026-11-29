@@ -571,15 +571,15 @@
       "id": "roslynator-refactorings-tests",
       "batch": 5,
       "lane": "integration-stable",
-      "measuredSeconds": 40,
-      "timeoutMinutes": 10,
+      "measuredSeconds": 180,
+      "timeoutMinutes": 15,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
       "args": ["-class", "OpenDevelop.IntegrationTests.RoslynatorRefactoringsIntegrationTests", "-parallel", "none"],
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "Roslynator's refactorings in the real light bulb of an isolated IDE (a Roslynator-only action is listed and applied). macOS ARM64: 1 passed in 40 seconds. Needs no package restore; every platform starts as observe."
+      "note": "Roslynator's refactorings in the real light bulb of an isolated IDE: a Roslynator-only action is listed and applied, and Roslynator's own .editorconfig switches (the whole-refactorings key with one refactoring re-enabled, one refactoring's key) take actions away. Three facts, each passing alone on macOS ARM64 (68, 64 and 38 seconds). Needs no package restore; every platform starts as observe."
     },
     {
       "id": "net11-project-tests",

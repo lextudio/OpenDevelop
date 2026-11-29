@@ -259,7 +259,7 @@ the existing language-service light bulb offers available code actions, includin
 
 ## Planned: Roslynator Refactorings and Fixes in the Roslyn Backend
 
-**Status: phases 1 (the refactoring pipeline), 2 (the built-in Roslynator providers) and 4 (fixers from project analyzer assemblies) are implemented; phase 3 (switches) is plan. The package and load questions are answered by an experiment (2026-11-29, below).**
+**Status: phases 1 (the refactoring pipeline), 2 (the built-in Roslynator providers), 3 (the `.editorconfig` switches; no Options toggle) and 4 (fixers from project analyzer assemblies) are implemented. The package and load questions are answered by an experiment (2026-11-29, below).**
 
 The goal is to offer [Roslynator](https://github.com/dotnet/roslynator) (Apache 2.0) refactorings and compiler-diagnostic fixes in the
 editor **without requiring a NuGet package**. Roslynator ships analyzers (`Roslynator.Analyzers`, a package a project references, which
@@ -333,8 +333,20 @@ Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
    `Invoke-DevFlow` / `Wait-DevFlow`); they have not run against a built distribution, nor against a payload that lacks the folder. Not verified: the published
    payload (`dist.*`) of any platform contains the folders (`CopyToPublishDirectory` is set; that is what those checks will show); Roslynator's own `.editorconfig`
    switches; the cost per caret move.
-3. **Switches.** A Tools > Options toggle (default on) and Roslynator's `roslynator_refactoring.<id>.enabled` /
-   `roslynator_compiler_diagnostic_fixes.<id>.enabled` `.editorconfig` keys, which the workspace's analyzer config documents (above) now carry.
+3. **Switches (the `.editorconfig` keys done; an Options toggle not done).** Roslynator reads its own switches from the analyzer config of the document, and
+   the workspace's analyzer config documents (above) carry the project's `.editorconfig` chain, so they work in the IDE without any code of ours:
+   `roslynator_refactorings.enabled = false` turns every refactoring off, `roslynator_refactoring.<name>.enabled = false` one (the name is the
+   refactoring's, not its menu title: "Comment out class" is `comment_out_member_declaration`; the names are in `Roslynator.CSharp.Refactorings.dll`),
+   `roslynator_compiler_diagnostic_fixes.enabled = false` every compiler-diagnostic fix, and `roslynator_compiler_diagnostic_fix.<CS id>.enabled = false` one.
+   The chain climbs to the filesystem root, so a user-level `.editorconfig` in a parent folder applies to every project below it (by construction; not
+   tested). Verified in isolated IDEs (`RoslynatorRefactoringsIntegrationTests`): the whole-refactorings key (with "Copy class" re-enabled by its own key, since a
+   refactoring's key set to `true` overrides the whole-refactorings `false`, which keeps the fact from passing vacuously) leaves "Copy class" and removes "Comment out class",
+   "Remove class" and "Remove all members"; the per-refactoring key removes "Comment out class" and keeps its neighbours. Verified with a throwaway Roslyn harness (not in the IDE): the two compiler-fix
+   keys (the global one and `CS0500`; `CS0163` leaves the CS0500 fix alone). The first light-bulb answers after a project opens can precede its `.editorconfig`
+   reaching the workspace (the facts wait for the bulb to settle, which took up to about a minute), so a switched-off refactoring may show briefly. Not
+   done: a Tools > Options toggle. The code actions are computed in the Roslyn child host, so it needs a setting carried to that process (for example a
+   field of the project snapshot that adds a synthetic global analyzer config setting the two `.enabled` keys), plus an Options panel; the `.editorconfig`
+   keys already cover turning them off for a project, a folder or a user.
 4. **Fixers from project analyzer assemblies (done).** `GetProjectAnalyzerProviders` (`CSharpVBLanguageService.CodeActions.cs`) reads the
    `[ExportCodeFixProvider]` / `[ExportCodeRefactoringProvider]` types of every `AnalyzerFileReference` of the document's project
    (`AnalyzerFileReference.GetAssembly()`, so the assembly is the one the diagnostics already loaded), through `CodeActionProviderLoader`

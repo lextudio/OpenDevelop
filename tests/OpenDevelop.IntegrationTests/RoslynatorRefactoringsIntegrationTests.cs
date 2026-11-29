@@ -16,8 +16,7 @@ public sealed class RoslynatorRefactoringsIntegrationTests
 {
     const string Source = "class C\n{\n    void M(int x)\n    {\n    }\n}\n";
 
-    [Fact]
-    public async Task LightBulb_OffersARoslynatorRefactoring_AndAppliesIt()
+    static async Task<(string Work, string Solution, string File)> CreateProjectAsync(string? editorConfig)
     {
         string work = Path.Combine(Path.GetTempPath(), "opendevelop-roslynator-" + Guid.NewGuid().ToString("N"));
         string project = Path.Combine(work, "project");
@@ -27,9 +26,42 @@ public sealed class RoslynatorRefactoringsIntegrationTests
             "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Library</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>\n");
         string file = Path.Combine(project, "Class1.cs");
         await File.WriteAllTextAsync(file, Source);
+        if (editorConfig != null)
+            await File.WriteAllTextAsync(Path.Combine(project, ".editorconfig"), editorConfig);
         string solution = Path.Combine(project, "App.slnx");
         await File.WriteAllTextAsync(solution, "<Solution>\n  <Project Path=\"App.csproj\" />\n</Solution>\n");
+        return (work, solution, file);
+    }
 
+    static void TryDelete(string path)
+    {
+        try { Directory.Delete(path, recursive: true); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    /// <summary>The light bulb's titles at the class body's brace, polled until the predicate holds or the budget is spent.</summary>
+    static async Task<string[]> BulbTitlesAsync(IsolatedIde ide, string file, Func<string[], bool> done, int seconds = 90)
+    {
+        int offset = Source.IndexOf('{');
+        string[] titles = Array.Empty<string>();
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(seconds);
+        while (true)
+        {
+            var bulb = await ide.InvokeAsync("od.editor.bulb-actions", file, offset);
+            titles = bulb.TryGetProperty("actions", out var list)
+                ? list.EnumerateArray().Select(a => a.GetProperty("title").GetString() ?? "").ToArray()
+                : Array.Empty<string>();
+            if (done(titles) || DateTime.UtcNow >= deadline)
+                return titles;
+            await Task.Delay(1000);
+        }
+    }
+
+    [Fact]
+    public async Task LightBulb_OffersARoslynatorRefactoring_AndAppliesIt()
+    {
+        var (work, solution, file) = await CreateProjectAsync(editorConfig: null);
         using var ide = await IsolatedIde.StartAsync(Path.Combine(work, "config"));
         try
         {
@@ -37,32 +69,74 @@ public sealed class RoslynatorRefactoringsIntegrationTests
             Assert.True((await ide.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
 
             // The `{` on line 2: the language service needs the project loaded before it answers, so poll.
-            int offset = Source.IndexOf('{');
-            JsonElement bulb = default;
-            string[] titles = Array.Empty<string>();
-            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(90);
-            do
-            {
-                bulb = await ide.InvokeAsync("od.editor.bulb-actions", file, offset);
-                titles = bulb.TryGetProperty("actions", out var list)
-                    ? list.EnumerateArray().Select(a => a.GetProperty("title").GetString() ?? "").ToArray()
-                    : Array.Empty<string>();
-                if (titles.Contains("Comment out class") || DateTime.UtcNow >= deadline)
-                    break;
-                await Task.Delay(1000);
-            } while (true);
+            var titles = await BulbTitlesAsync(ide, file, t => t.Contains("Comment out class"));
             Assert.Contains("Comment out class", titles);
 
             // Through the light bulb's own execute path: true only when the service returned edits and they were applied.
-            var applied = await ide.InvokeAsync("od.editor.bulb-actions", file, offset, "Comment out class");
+            var applied = await ide.InvokeAsync("od.editor.bulb-actions", file, Source.IndexOf('{'), "Comment out class");
             Assert.True(applied.GetProperty("applied").GetBoolean(), applied.ToString());
         }
         finally
         {
             ide.Dispose();
-            try { Directory.Delete(work, recursive: true); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            TryDelete(work);
+        }
+    }
+
+    [Fact]
+    public async Task EditorConfig_RoslynatorSwitches_TurnRefactoringsOffWithoutTouchingRoslyns()
+    {
+        // Roslynator reads its own switches from the analyzer config of the document, which the workspace takes from the project's
+        // .editorconfig: roslynator_refactorings.enabled turns every refactoring off, roslynator_refactoring.<name>.enabled one
+        // (the name is the refactoring's, not the menu title: "Comment out class" is comment_out_member_declaration).
+        var (work, solution, file) = await CreateProjectAsync(
+            "root = true\n\n[*.cs]\nroslynator_refactoring.comment_out_member_declaration.enabled = false\n");
+        using var ide = await IsolatedIde.StartAsync(Path.Combine(work, "config"));
+        try
+        {
+            Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            Assert.True((await ide.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+
+            // The first answers can precede the project's .editorconfig reaching the workspace, so wait for the bulb to settle: the
+            // switched-off refactoring gone while its neighbours (Roslynator's other class refactorings, Roslyn's own) remain.
+            var titles = await BulbTitlesAsync(ide, file, t => t.Contains("Copy class") && !t.Contains("Comment out class"));
+            Assert.Contains("Copy class", titles);
+            Assert.DoesNotContain("Comment out class", titles);
+            Assert.Contains(titles, t => t.StartsWith("Rename ", StringComparison.Ordinal));
+        }
+        finally
+        {
+            ide.Dispose();
+            TryDelete(work);
+        }
+    }
+
+    [Fact]
+    public async Task EditorConfig_RoslynatorRefactoringsDisabledAsAWhole_KeepOnlyWhatIsReEnabled()
+    {
+        // roslynator_refactorings.enabled = false turns every refactoring off, and a refactoring's own key set to true turns that one back on.
+        // Re-enabling one keeps this from passing vacuously: "Copy class" being offered proves Roslynator is loaded and answering, and the
+        // class refactorings that were not re-enabled being absent proves the whole-refactorings key does its job.
+        var (work, solution, file) = await CreateProjectAsync(
+            "root = true\n\n[*.cs]\nroslynator_refactorings.enabled = false\nroslynator_refactoring.copy_member_declaration.enabled = true\n");
+        using var ide = await IsolatedIde.StartAsync(Path.Combine(work, "config"));
+        try
+        {
+            Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            Assert.True((await ide.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+
+            // The first answers can precede the project's .editorconfig reaching the workspace (then all four class refactorings are offered).
+            var titles = await BulbTitlesAsync(ide, file, t => t.Contains("Copy class")
+                && !t.Contains("Comment out class") && !t.Contains("Remove class") && !t.Contains("Remove all members"));
+            Assert.Contains("Copy class", titles);
+            Assert.DoesNotContain("Comment out class", titles);
+            Assert.DoesNotContain("Remove class", titles);
+            Assert.DoesNotContain("Remove all members", titles);
+        }
+        finally
+        {
+            ide.Dispose();
+            TryDelete(work);
         }
     }
 }
