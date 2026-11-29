@@ -54,13 +54,31 @@ public sealed class ClassicSolutionUnloadIntegrationTests
             Assert.Equal(configLinesBefore, CountOccurrences(after, "ActiveCfg"));
             Assert.Contains(".Debug|Any CPU.ActiveCfg", after);
 
-            // The unloaded state persists per user, and the project still reloads from the same entry.
+            // The state is on disk, not just in this process: a restarted IDE still sees it.
+            ide.Dispose();
+            ide = await IsolatedIde.StartAsync(configDir, new Dictionary<string, string?> {
+                ["OD_WORKSPACE_TRUST"] = "1"
+            });
             Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            Assert.EndsWith(".sln", (await ide.InvokeAsync("od.solution.status")).GetProperty("path").GetString());
             Assert.Equal("UnloadedProject",
                 (await ide.InvokeAsync("od.project.load-state", project)).GetProperty("type").GetString());
+
+            // And reloading from the same solution entry restores the project.
             Assert.True((await ide.InvokeAsync("od.project.reload", project)).GetProperty("success").GetBoolean());
             Assert.Equal("CSharpProject",
                 (await ide.InvokeAsync("od.project.load-state", project)).GetProperty("type").GetString());
+
+            // Saving a filter for a classic solution uses VS's backslash form, relative to the files.
+            string filter = Path.Combine(work, "Classic.slnf");
+            Assert.True((await ide.InvokeAsync("od.solution.save-filter", filter)).GetProperty("success").GetBoolean());
+            using (JsonDocument filterJson = JsonDocument.Parse(File.ReadAllText(filter)))
+            {
+                var filterSolution = filterJson.RootElement.GetProperty("solution");
+                Assert.Equal(Path.GetFileName(solution), filterSolution.GetProperty("path").GetString());
+                var filterProjects = filterSolution.GetProperty("projects").EnumerateArray().Select(p => p.GetString()).ToList();
+                Assert.Contains("SampleApp\\SampleApp.csproj", filterProjects);
+            }
         }
         finally
         {
