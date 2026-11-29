@@ -35,7 +35,11 @@ internal enum ProjectBrowserNodeState
     None = 1 << 18,
     InProject = 1 << 19,
     Missing = 1 << 20,
-    BehindFile = 1 << 21
+    BehindFile = 1 << 21,
+
+    // Project load state, used by the Unload/Reload Project menu items.
+    LoadedProject = 1 << 22,
+    UnavailableProject = 1 << 23
 }
 
 internal enum ProjectBrowserNodeKind
@@ -120,7 +124,10 @@ internal sealed record ProjectBrowserNodeContext(
         | (Kind switch
         {
             ProjectBrowserNodeKind.Solution => ProjectBrowserNodeState.Solution | ProjectBrowserNodeState.CreateChild,
-            ProjectBrowserNodeKind.Project => ProjectBrowserNodeState.Project | ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.StartupProject | ProjectBrowserNodeState.RemovableFromSolution | ProjectBrowserNodeState.AddExisting | ProjectBrowserNodeState.OpenWith,
+            ProjectBrowserNodeKind.Project => ProjectBrowserNodeState.Project | ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.StartupProject | ProjectBrowserNodeState.RemovableFromSolution | ProjectBrowserNodeState.AddExisting | ProjectBrowserNodeState.OpenWith
+                | (BoundItem is UnloadedProject or ErrorProject or MissingProject
+                    ? ProjectBrowserNodeState.UnavailableProject
+                    : ProjectBrowserNodeState.LoadedProject),
             ProjectBrowserNodeKind.DependenciesFolder or ProjectBrowserNodeKind.ReferencesFolder or ProjectBrowserNodeKind.PackagesFolder => ProjectBrowserNodeState.Folder,
             ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.PackageReference => ProjectBrowserNodeState.File | ProjectBrowserNodeState.RemovableReference,
             ProjectBrowserNodeKind.ProjectReference => ProjectBrowserNodeState.File | ProjectBrowserNodeState.RemovableReference | ProjectBrowserNodeState.OpenReference,

@@ -672,6 +672,89 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
+		[DevFlowAction("od.solution.save", Description = "Save the current solution file (the same write the IDE performs) and report its path")]
+		public static string SaveSolution()
+		{
+			try {
+				var solution = SD.ProjectService.CurrentSolution;
+				if (solution == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No solution is open." });
+				solution.Save();
+				return JsonSerializer.Serialize(new { success = true, file = solution.FileName.ToString() });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.solution.save-filter", Description = "Write a Visual Studio solution filter (.slnf) naming the current solution and the projects that are loaded right now")]
+		public static string SaveSolutionFilter(string path)
+		{
+			try {
+				var solution = SD.ProjectService.CurrentSolution;
+				if (solution == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No solution is open." });
+				solution.SaveSolutionFilter(FileName.Create(path));
+				return JsonSerializer.Serialize(new { success = true, file = path });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.project.load-state", Description = "Report the load state of the solution project at a path: its concrete project type (MSBuildBasedProject, UnloadedProject, ErrorProject, MissingProject) and whether the solution's per-user preferences record it as unloaded")]
+		public static string GetProjectLoadState(string path)
+		{
+			try {
+				var solution = SD.ProjectService.CurrentSolution;
+				var project = solution?.Projects.FirstOrDefault(candidate =>
+					string.Equals(candidate.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase));
+				if (project == null)
+					return JsonSerializer.Serialize(new { found = false });
+				return JsonSerializer.Serialize(new {
+					found = true,
+					type = project.GetType().Name,
+					isUnloaded = project is UnloadedProject,
+					recordedAsUnloaded = solution.IsProjectUnloaded(project.FileName),
+					projectCount = solution.Projects.Count
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { found = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.project.unload", Description = "Unload the solution project at a path: replace it with an UnloadedProject placeholder, record the state in the solution's per-user preferences and refresh the Project Browser")]
+		public static string UnloadProject(string path)
+		{
+			try {
+				var project = FindCurrentSolutionProject(path);
+				if (project == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No project at " + path });
+				bool unloaded = SD.ProjectService.UnloadProject(project);
+				return JsonSerializer.Serialize(new { success = unloaded });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.project.reload", Description = "Reload an unloaded, failed or missing solution project at a path: load the project file again, replace the placeholder in place and clear the recorded unloaded state")]
+		public static string ReloadProject(string path)
+		{
+			try {
+				var project = FindCurrentSolutionProject(path);
+				if (project == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No project at " + path });
+				bool reloaded = SD.ProjectService.ReloadProject(project);
+				return JsonSerializer.Serialize(new { success = reloaded });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		static IProject FindCurrentSolutionProject(string path)
+		{
+			return SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(candidate =>
+				string.Equals(candidate.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase));
+		}
+
 		[DevFlowAction("od.open-solution", Description = "Open a solution or project file by path (bypasses the native Open dialog); returns once it is loaded, while the UI stays responsive")]
 		public static async System.Threading.Tasks.Task<string> OpenSolution(string path)
 		{
@@ -733,6 +816,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		{
 			return JsonSerializer.Serialize(new {
 				path = SD.ProjectService.CurrentSolution?.FileName?.ToString(),
+				filter = SD.ProjectService.CurrentSolution?.FilterFileName?.ToString(),
 				loading = SD.ProjectService.LoadingSolution?.ToString(),
 			});
 		}
@@ -777,6 +861,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 			var projects = solution.Projects.Select(p => new {
 				name = p.Name,
+				type = p.GetType().Name,
 				fileName = p.FileName != null ? p.FileName.ToString() : null,
 				// ProjectDisplayItems (not the raw p.Items snapshot) since SDK-style projects don't
 				// list their (implicitly-globbed) Compile items in p.Items at all - only MSBuild
@@ -790,6 +875,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 			return JsonSerializer.Serialize(new {
 				solutionFile = solution.FileName != null ? solution.FileName.ToString() : null,
+				filter = solution.FilterFileName?.ToString(),
 				projects
 			});
 		}

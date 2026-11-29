@@ -5344,6 +5344,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ProjectBrowser.Unavailable" xml:space="preserve">
     <value>(無法使用)</value>
   </data>
+  <data name="ProjectBrowser.ProjectUnloaded" xml:space="preserve">
+    <value>專案已卸載。</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles" xml:space="preserve">
     <value>新增已存在的檔案</value>
   </data>
@@ -7534,6 +7537,15 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="ProjectComponent.ContextMenu.EditProjectFile" xml:space="preserve">
     <value>編輯專案檔(&amp;E)</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.SaveSolutionFilter" xml:space="preserve">
+    <value>將方案另存為篩選條件(&amp;S)...</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
+    <value>卸載專案(&amp;U)</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
+    <value>重新載入專案(&amp;R)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProjectWithoutDebugger" xml:space="preserve">
     <value>不以偵錯執行專案</value>

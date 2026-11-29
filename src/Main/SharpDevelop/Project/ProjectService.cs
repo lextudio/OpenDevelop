@@ -327,7 +327,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		static bool IsSolutionFile(FileName fileName) => fileName.HasExtension(".sln") || fileName.HasExtension(".slnx");
+		static bool IsSolutionFile(FileName fileName) => fileName.HasExtension(".sln") || fileName.HasExtension(".slnx") || fileName.HasExtension(".slnf");
 
 		void ShowNotASolutionOrProjectError(FileName fileName)
 		{
@@ -382,9 +382,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		Solution BuildSolution(FileName fileName, IProgressMonitor progress)
 		{
+			// A .slnf is not a solution: it names one and lists the projects to load. Resolve it
+			// first so migration and the loaders see the real solution file, and keep the filter so
+			// the loader can unload every project it does not list.
+			SolutionFilter filter = null;
+			if (fileName.HasExtension(".slnf")) {
+				filter = SolutionFilter.Load(fileName);
+				fileName = filter.SolutionFileName;
+			}
 			fileName = MigrateToSlnxIfPossible(fileName);
 			using (SolutionLoadOptions.SharedEvaluation ? MSBuildInternals.BeginSharedEvaluation() : null) {
-				return LoadSolution(fileName, progress);
+				return LoadSolution(fileName, progress, filter);
 			}
 		}
 
@@ -792,6 +800,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		public bool ReloadProject(IProject project)
 		{
 			SD.MainThread.VerifyAccess();
+			if (project == null || project.ParentSolution != CurrentSolution)
+				return false;
+			// Placeholders reload by evaluating the project file again and swapping the placeholder
+			// for the result; loaded projects re-evaluate in place below.
+			if (project is UnloadedProject || project is ErrorProject || project is MissingProject)
+				return ReloadUnloadedProject(project);
 			if (!(project is MSBuildBasedProject msbuildProject) || project.ParentSolution == null || project.ParentSolution != CurrentSolution)
 				return false;
 			var slicesBefore = LanguageServiceSlices(project);
@@ -813,6 +827,100 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			MessageBus.Send(this, new ProjectReloadedMessageEventArgs(project, NextLifecycleRevision()));
 			return true;
+		}
+
+		/// <summary>
+		/// Replaces a loaded project with an <see cref="UnloadedProject"/> placeholder at the same
+		/// position, records the state per user and saves the solution preferences. The removed
+		/// project is disposed by the solution model, so its evaluation and language-service slice go
+		/// away while the solution file keeps its project entry and configurations.
+		/// </summary>
+		public bool UnloadProject(IProject project)
+		{
+			SD.MainThread.VerifyAccess();
+			if (project == null || project.ParentSolution != CurrentSolution)
+				return false;
+			if (project is UnloadedProject || project is ErrorProject || project is MissingProject)
+				return false;
+			if (project.ParentFolder is not SolutionFolder folder)
+				return false;
+
+			var placeholder = new UnloadedProject(CreateLoadInformation(project));
+			if (!folder.ReplaceItem(project, placeholder))
+				return false;
+			if (ReferenceEquals(CurrentProject, project))
+				CurrentProject = placeholder;
+			CurrentSolution.SetProjectUnloaded(project.FileName, true);
+			CurrentSolution.SavePreferences();
+			return true;
+		}
+
+		bool ReloadUnloadedProject(IProject project)
+		{
+			if (project.ParentFolder is not SolutionFolder folder)
+				return false;
+			// Clear the recorded state first: LoadProjectWithErrorHandling consults it and would
+			// otherwise hand back another UnloadedProject placeholder instead of evaluating the file.
+			CurrentSolution.SetProjectUnloaded(project.FileName, false);
+			var reloaded = LoadProjectWithErrorHandling(CreateLoadInformation(project), forceLoad: true);
+			if (!folder.ReplaceItem(project, reloaded)) {
+				CurrentSolution.SetProjectUnloaded(project.FileName, true);
+				return false;
+			}
+			if (ReferenceEquals(CurrentProject, project))
+				CurrentProject = reloaded;
+			CurrentSolution.SavePreferences();
+			return true;
+		}
+
+		/// <summary>Copies the parts of a loaded project (or placeholder) that the solution file needs
+		/// into a fresh load request, so unloading and reloading neither lose the project's GUID/type
+		/// nor its ProjectConfigurationPlatforms entries.</summary>
+		static ProjectLoadInformation CreateLoadInformation(IProject project)
+		{
+			var info = new ProjectLoadInformation(project.ParentSolution, project.FileName, project.Name) {
+				IdGuid = project.IdGuid,
+				TypeGuid = project.TypeGuid,
+				ActiveProjectConfiguration = project.ActiveConfiguration,
+				ConfigurationMapping = project.ConfigurationMapping
+			};
+			foreach (var section in project.ProjectSections) {
+				info.ProjectSections.Add(section);
+			}
+			return info;
+		}
+
+		/// <summary>Loads a project and, for the failures the solution loaders already handle, keeps
+		/// the project in the solution as <see cref="MissingProject"/> or <see cref="ErrorProject"/>
+		/// instead of failing the whole operation.</summary>
+		internal static IProject LoadProjectWithErrorHandling(ProjectLoadInformation projectInfo, bool forceLoad = false)
+		{
+			// A solution filter is authoritative for which projects load; a plain solution consults
+			// the per-user unloaded set instead. Either way the project keeps its solution entry and
+			// configuration mapping without evaluating the project file.
+			if (!forceLoad) {
+				if (projectInfo.Solution is Solution filtered && filtered.SolutionFilter != null) {
+					if (!filtered.SolutionFilter.Includes(projectInfo.FileName))
+						return new UnloadedProject(projectInfo);
+				} else if (projectInfo.Solution.IsProjectUnloaded(projectInfo.FileName)) {
+					return new UnloadedProject(projectInfo);
+				}
+			}
+
+			Exception exception;
+			try {
+				return SD.ProjectService.LoadProject(projectInfo);
+			} catch (FileNotFoundException) {
+				return new MissingProject(projectInfo);
+			} catch (ProjectLoadException ex) {
+				exception = ex;
+			} catch (IOException ex) {
+				exception = ex;
+			} catch (UnauthorizedAccessException ex) {
+				exception = ex;
+			}
+			LoggingService.Warn("Project load error", exception);
+			return new ErrorProject(projectInfo, exception);
 		}
 
 		void ObserveConfigurationChanges(ISolution solution)
@@ -862,7 +970,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			return LoadSolution(fileName, progress);
 		}
 
-		Solution LoadSolution(FileName fileName, IProgressMonitor progress)
+		Solution LoadSolution(FileName fileName, IProgressMonitor progress, SolutionFilter filter = null)
 		{
 			if (fileName == null)
 				throw new ArgumentNullException("fileName");
@@ -870,7 +978,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				throw new ArgumentNullException("progress");
 			if (fileName.IsRelative)
 				throw new ArgumentException("Path must be rooted!");
-			Solution solution = new Solution(fileName, new ProjectChangeWatcher(fileName), SD.FileService);
+			Solution solution = new Solution(fileName, new ProjectChangeWatcher(fileName), SD.FileService) {
+				SolutionFilter = filter
+			};
 			bool ok = false;
 			try {
 				if (fileName.HasExtension(".slnx")) {

@@ -261,6 +261,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 			} else if (oldItem is IProject) {
 				projects.Remove((IProject)oldItem);
+				// A project that leaves the solution must not stay in the unloaded set: re-adding it
+				// later would otherwise bring it back as an unavailable placeholder.
+				SetProjectUnloaded(((IProject)oldItem).FileName, false);
 			}
 		}
 		
@@ -321,6 +324,59 @@ namespace ICSharpCode.SharpDevelop.Project
 		#region Preferences
 		Properties preferences = new Properties();
 		
+		const string UnloadedProjectsKey = "UnloadedProjects";
+
+		/// <summary>The .slnf this solution was opened from, or null for a plain solution. A filter is
+		/// authoritative for the session: it decides which projects load, and user unload state is
+		/// not consulted or written while it is open.</summary>
+		internal SolutionFilter SolutionFilter { get; set; }
+
+		public FileName FilterFileName {
+			get { return SolutionFilter?.FilterFileName; }
+		}
+
+		/// <summary>The solution-relative paths (forward slashes) of the projects the user unloaded.</summary>
+		internal IReadOnlyList<string> UnloadedProjectKeys {
+			get { return preferences.GetList<string>(UnloadedProjectsKey); }
+		}
+
+		public bool IsProjectUnloaded(FileName projectFile)
+		{
+			if (projectFile == null)
+				return false;
+			string key = GetProjectPreferenceKey(projectFile);
+			foreach (string candidate in UnloadedProjectKeys) {
+				if (string.Equals(candidate, key, StringComparison.OrdinalIgnoreCase))
+					return true;
+			}
+			return false;
+		}
+
+		public void SetProjectUnloaded(FileName projectFile, bool unloaded)
+		{
+			if (projectFile == null)
+				throw new ArgumentNullException("projectFile");
+			// A filter is authoritative: its project list, not per-user preferences, decides what
+			// loads on the next open, so unload/reload inside it must not write preferences.
+			if (SolutionFilter != null)
+				return;
+			string key = GetProjectPreferenceKey(projectFile);
+			var keys = new List<string>(UnloadedProjectKeys);
+			keys.RemoveAll(candidate => string.Equals(candidate, key, StringComparison.OrdinalIgnoreCase));
+			if (unloaded)
+				keys.Add(key);
+			preferences.SetList(UnloadedProjectsKey, keys);
+		}
+
+		// The .slnx loader generates a fresh GUID for each project on every load, so the unloaded set
+		// cannot be keyed by GUID (VS can, because a .sln stores them). A solution-relative path is
+		// stable for both formats and survives copying or moving the whole checkout.
+		string GetProjectPreferenceKey(FileName projectFile)
+		{
+			string relative = FileUtility.GetRelativePath(Directory.ToString(), projectFile.ToString());
+			return relative.Replace('\\', '/');
+		}
+
 		[Browsable(false)]
 		public Properties Preferences {
 			get { return preferences; }
@@ -376,6 +432,25 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 		#endregion
 		
+		/// <summary>
+		/// Writes a Visual Studio solution filter (.slnf) that names this solution and every project
+		/// that is currently loaded. Unloaded/failed/missing projects are omitted, so the filter opens
+		/// with exactly the loaded subset - the same thing Visual Studio's "Save Solution As Filter"
+		/// does.
+		/// </summary>
+		public void SaveSolutionFilter(FileName filterFileName)
+		{
+			if (filterFileName == null)
+				throw new ArgumentNullException("filterFileName");
+			string solutionDirectory = Path.GetDirectoryName(FileName.ToString());
+			var loadedProjects = AllItems.OfType<IProject>()
+				.Where(project => !(project is UnloadedProject) && !(project is ErrorProject) && !(project is MissingProject))
+				.Select(project => FileUtility.GetRelativePath(solutionDirectory, project.FileName.ToString()))
+				.ToList();
+			bool forwardSlashes = FileName.HasExtension(".slnx");
+			SolutionFilter.Save(filterFileName, FileName, loadedProjects, forwardSlashes);
+		}
+
 		#region Save
 		public void Save()
 		{

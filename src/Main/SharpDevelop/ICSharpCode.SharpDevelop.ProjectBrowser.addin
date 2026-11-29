@@ -139,6 +139,8 @@
     <MenuItem id="CopyPath" label="${res:ProjectBrowser.ContextMenu.CopyPath}" class="ICSharpCode.SharpDevelop.Commands.CopyPathProjectBrowserCommand" />
     <MenuItem id="OpenFolder" label="${res:ProjectBrowser.ContextMenu.OpenFolder}" class="ICSharpCode.SharpDevelop.Commands.OpenFolderProjectBrowserCommand" />
     <MenuItem id="OpenTerminal" label="${res:ProjectBrowser.ContextMenu.OpenInTerminal}" class="ICSharpCode.SharpDevelop.Commands.OpenTerminalProjectBrowserCommand" />
+    <MenuItem id="Separator2" type="Separator" />
+    <MenuItem id="SaveSolutionAsFilter" label="${res:ProjectComponent.ContextMenu.SaveSolutionFilter}" class="ICSharpCode.SharpDevelop.Project.Commands.SaveSolutionAsFilter" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode">
@@ -177,6 +179,13 @@
          main Project menu shares, so it is not repeated here. -->
     <MenuItem id="Separator2" type="Separator" />
     <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject" />
+    <MenuItem id="Separator3" type="Separator" />
+    <Condition name="Ownerstate" ownerstate="LoadedProject" action="Disable">
+      <MenuItem id="UnloadProject" label="${res:ProjectComponent.ContextMenu.UnloadProject}" class="ICSharpCode.SharpDevelop.Project.Commands.UnloadProject" />
+    </Condition>
+    <Condition name="Ownerstate" ownerstate="UnavailableProject" action="Disable">
+      <MenuItem id="ReloadProject" label="${res:ProjectComponent.ContextMenu.ReloadProject}" class="ICSharpCode.SharpDevelop.Project.Commands.ReloadProject" />
+    </Condition>
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode">

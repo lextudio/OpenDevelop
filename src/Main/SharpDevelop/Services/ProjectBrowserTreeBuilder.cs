@@ -28,8 +28,14 @@ internal static class ProjectBrowserTreeBuilder
             RefreshGitStatus(GetGitStatusRoots(solution));
         }
 
+        var name = solution.Name;
+        // Like Visual Studio's funnel glyph and filter name next to the solution node: a solution
+        // opened from a .slnf says which filter it is.
+        if (solution.FilterFileName != null) {
+            name += " (" + Path.GetFileNameWithoutExtension(solution.FilterFileName.ToString()) + ")";
+        }
         var root = new ProjectBrowserNodeModel(
-            solution.Name,
+            name,
             solution.FileName.ToString(),
             isDirectory: false,
             ProjectBrowserNodeKind.Solution,
@@ -142,6 +148,7 @@ internal static class ProjectBrowserTreeBuilder
     private static string? GetUnavailableReason(IProject project)
     {
         return project switch {
+            UnloadedProject => SD.ResourceService.GetString("ProjectBrowser.ProjectUnloaded"),
             ErrorProject error => error.Exception.Message,
             MissingProject => SD.ResourceService.GetString("ICSharpCode.SharpDevelop.Commands.ProjectBrowser.ProjectFileNotFound"),
             _ => null

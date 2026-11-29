@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -12,6 +13,7 @@ using System.Windows.Media;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.ILSpy.Util;
@@ -42,6 +44,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private Task currentTreeRefresh = Task.CompletedTask;
     private readonly IDisposable solutionOpenedSubscription;
     private readonly IDisposable solutionClosedSubscription;
+    private IModelCollection<IProject>? observedProjects;
 
     public ProjectBrowserViewModel()
     {
@@ -79,6 +82,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         if (overlayService != null) {
             overlayService.Invalidated += ProjectBrowserOverlayInvalidated;
         }
+        ObserveProjectCollection();
 
         RefreshSolutionTree();
     }
@@ -228,6 +232,31 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         if (overlayService != null) {
             overlayService.Invalidated -= ProjectBrowserOverlayInvalidated;
         }
+        if (observedProjects != null) {
+            observedProjects.CollectionChanged -= ProjectCollectionChanged;
+            observedProjects = null;
+        }
+    }
+
+    // The solution's project collection changes when a project is unloaded, reloaded, added or
+    // removed. ProjectItemAdded/Removed only cover items inside a project, so without this the tree
+    // kept showing the project that a load-state command had just replaced.
+    void ObserveProjectCollection()
+    {
+        var projects = SD.ProjectService.CurrentSolution?.Projects;
+        if (ReferenceEquals(projects, observedProjects))
+            return;
+        if (observedProjects != null)
+            observedProjects.CollectionChanged -= ProjectCollectionChanged;
+        observedProjects = projects;
+        if (observedProjects != null)
+            observedProjects.CollectionChanged += ProjectCollectionChanged;
+    }
+
+    void ProjectCollectionChanged(IReadOnlyCollection<IProject> removedItems, IReadOnlyCollection<IProject> addedItems)
+    {
+        if (!disposed)
+            RefreshSolutionTree();
     }
 
     private void ProjectTargetFrameworkChanged(object sender, ProjectTargetFrameworkChangedEventArgs e)
@@ -372,6 +401,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     private void ProjectServiceChanged(object sender, EventArgs e)
     {
+        ObserveProjectCollection();
         RefreshSolutionTree();
     }
 

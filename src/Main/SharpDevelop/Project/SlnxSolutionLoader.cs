@@ -435,20 +435,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		static IProject LoadProjectWithErrorHandling(ProjectLoadInformation projectInfo)
 		{
-			Exception exception;
-			try {
-				return SD.ProjectService.LoadProject(projectInfo);
-			} catch (FileNotFoundException) {
-				return new MissingProject(projectInfo);
-			} catch (ProjectLoadException ex) {
-				exception = ex;
-			} catch (IOException ex) {
-				exception = ex;
-			} catch (UnauthorizedAccessException ex) {
-				exception = ex;
-			}
-			LoggingService.Warn("Project load error", exception);
-			return new ErrorProject(projectInfo, exception);
+			return SDProjectService.LoadProjectWithErrorHandling(projectInfo);
 		}
 	}
 }

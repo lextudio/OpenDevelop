@@ -195,6 +195,16 @@ namespace ICSharpCode.SharpDevelop.Dom
 			RaiseEventIfNotInBatch();
 		}
 		
+		/// <summary>Adds an item at the specified index (used to replace a solution item in place).</summary>
+		public void Insert(int index, T item)
+		{
+			CheckReentrancy();
+			ValidateItem(item);
+			OnAdd(item);
+			list.Insert(index, item);
+			RaiseEventIfNotInBatch();
+		}
+
 		public void AddRange(IEnumerable<T> items)
 		{
 			if (items == null)

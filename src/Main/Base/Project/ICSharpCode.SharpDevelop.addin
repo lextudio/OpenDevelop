@@ -237,7 +237,7 @@
 	<Path name = "/SharpDevelop/Workbench/Combine/FileFilter">
 		<FileFilter id         = "Solution"
 		            name       = "${res:SharpDevelop.FileFilter.SolutionFiles}"
-		            extensions = "*.sln;*.slnx"/>
+		            extensions = "*.sln;*.slnx;*.slnf"/>
 
 		<FileFilter id         = "AllFiles"
 		            name       = "${res:SharpDevelop.FileFilter.AllFiles}"

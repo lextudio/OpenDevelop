@@ -6145,6 +6145,9 @@ Removed the end part of the original message ", reason '${Message}'" since this 
   <data name="ProjectBrowser.Unavailable" xml:space="preserve">
     <value>(unavailable)</value>
   </data>
+  <data name="ProjectBrowser.ProjectUnloaded" xml:space="preserve">
+    <value>The project is unloaded.</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles" xml:space="preserve">
     <value>Add existing files</value>
   </data>
@@ -6185,6 +6188,15 @@ Removed the end part of the original message ", reason '${Message}'" since this 
   </data>
   <data name="ProjectComponent.ContextMenu.EditProjectFile" xml:space="preserve">
     <value>&amp;Edit Project File</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.SaveSolutionFilter" xml:space="preserve">
+    <value>&amp;Save Solution As Filter...</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
+    <value>&amp;Unload Project</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
+    <value>&amp;Reload Project</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Clean" xml:space="preserve">
     <value>Clea&amp;n</value>

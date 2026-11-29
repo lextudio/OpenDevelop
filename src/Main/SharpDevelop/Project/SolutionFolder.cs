@@ -118,6 +118,28 @@ namespace ICSharpCode.SharpDevelop.Project
 		public IMutableModelCollection<ISolutionItem> Items {
 			get { return items; }
 		}
+
+		/// <summary>
+		/// Replaces one item with another at the same position. Used by project unload/reload, which
+		/// swap a loaded project and its <see cref="UnloadedProject"/> placeholder. The removed item is
+		/// disposed by the solution's project collection when the batch ends, so callers must not keep
+		/// using it.
+		/// </summary>
+		internal bool ReplaceItem(ISolutionItem oldItem, ISolutionItem newItem)
+		{
+			if (oldItem == null)
+				throw new ArgumentNullException("oldItem");
+			if (newItem == null)
+				throw new ArgumentNullException("newItem");
+			int index = new List<ISolutionItem>(items).IndexOf(oldItem);
+			if (index < 0)
+				return false;
+			using (items.BatchUpdate()) {
+				items.Remove(oldItem);
+				items.Insert(index, newItem);
+			}
+			return true;
+		}
 		#endregion
 		
 		[ReadOnly(true)]

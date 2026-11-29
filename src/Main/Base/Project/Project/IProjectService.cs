@@ -148,6 +148,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		bool ReloadProject(IProject project) => false;
 		
 		/// <summary>
+		/// Unloads a loaded project: replaces it in its solution folder with an
+		/// <see cref="Project.UnloadedProject"/> placeholder, records the state in the solution's
+		/// per-user preferences and saves those preferences. Returns false when the project cannot be
+		/// unloaded this way (not loaded, not in the current solution, or already a placeholder).
+		/// May only be called on the main thread.
+		/// </summary>
+		bool UnloadProject(IProject project) => false;
+
+		/// <summary>
 		/// Opens a solution in the IDE.
 		/// </summary>
 		bool OpenSolution(FileName fileName);

@@ -573,6 +573,171 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Unloading is per user and per solution: it lives in the solution preferences (the .suo
+    // equivalent), never in the .sln/.slnx, and is restored when the solution is reopened.
+    [Fact]
+    public async Task UnloadedProjects_PersistAcrossReopen_AndReloadClearsTheState()
+    {
+        var sample = await OpenIsolatedSampleAppCopyAsync();
+        try
+        {
+            var before = File.ReadAllText(sample.SolutionPath);
+            var state = await _app.InvokeAsync("od.project.load-state", sample.ProjectFilePath);
+            Assert.False(state.GetProperty("isUnloaded").GetBoolean());
+
+            // The real context menu offers Unload Project on a loaded project and Reload Project only
+            // as a disabled entry.
+            await _app.InvokeAsync("od.show-pad", "ProjectBrowserPad");
+            Dictionary<string, JsonElement> MenuEntries(JsonElement menu) => menu.GetProperty("items").EnumerateArray()
+                .SelectMany(Flatten)
+                .Where(entry => entry.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String)
+                .ToDictionary(entry => entry.GetProperty("id").GetString()!, entry => entry);
+            var loadedMenu = MenuEntries(await _app.InvokeAsync("od.project-browser.context-menu", "Project", "SampleApp"));
+            Assert.True(loadedMenu["UnloadProject"].GetProperty("enabled").GetBoolean());
+            Assert.False(loadedMenu["ReloadProject"].GetProperty("enabled").GetBoolean());
+
+            Assert.True((await _app.InvokeAsync("od.project.unload", sample.ProjectFilePath)).GetProperty("success").GetBoolean());
+            state = await _app.InvokeAsync("od.project.load-state", sample.ProjectFilePath);
+            Assert.True(state.GetProperty("isUnloaded").GetBoolean());
+            Assert.True(state.GetProperty("recordedAsUnloaded").GetBoolean());
+
+            // The placeholder renders exactly like Visual Studio's unavailable project.
+            await _app.InvokeAsync("od.show-pad", "ProjectBrowserPad");
+            var node = await _app.InvokeAsync("od.project-browser.node", "Project", "SampleApp");
+            Assert.True(node.GetProperty("isUnavailable").GetBoolean());
+            Assert.False(string.IsNullOrWhiteSpace(node.GetProperty("unavailableReason").GetString()));
+
+            // Saving while unloaded must keep the solution's project entry and configurations.
+            Assert.True((await _app.InvokeAsync("od.solution.save")).GetProperty("success").GetBoolean());
+            Assert.Equal(before, File.ReadAllText(sample.SolutionPath));
+
+            // The state survives closing and reopening the solution in the same user profile.
+            await _app.ReopenSolutionAsync(sample.SolutionPath);
+            state = await _app.InvokeAsync("od.project.load-state", sample.ProjectFilePath);
+            Assert.True(state.GetProperty("isUnloaded").GetBoolean());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                var current = await _app.InvokeAsync("od.project-browser.node", "Project", "SampleApp");
+                return current.GetProperty("found").GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "The Project Browser did not list the unloaded project after reopening.");
+
+            // The caption carries the suffix now, and the menu actions match names exactly.
+            var unloadedName = (await _app.InvokeAsync("od.project-browser.node", "Project", "SampleApp")).GetProperty("name").GetString()!;
+            var unloadedMenuResponse = await _app.InvokeAsync("od.project-browser.context-menu", "Project", unloadedName);
+            Assert.True(unloadedMenuResponse.GetProperty("success").GetBoolean(), unloadedMenuResponse.ToString());
+            var unloadedMenu = MenuEntries(unloadedMenuResponse);
+            Assert.False(unloadedMenu["UnloadProject"].GetProperty("enabled").GetBoolean());
+            Assert.True(unloadedMenu["ReloadProject"].GetProperty("enabled").GetBoolean());
+
+            // Reload through the real context menu command, which is what a user clicks.
+            var started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "Project", "ReloadProject", unloadedName);
+            Assert.True(started.GetProperty("started").GetBoolean(), started.ToString());
+            await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                var current = await _app.InvokeAsync("od.project.load-state", sample.ProjectFilePath);
+                return !current.GetProperty("isUnloaded").GetBoolean();
+            }, TimeSpan.FromSeconds(30));
+            state = await _app.InvokeAsync("od.project.load-state", sample.ProjectFilePath);
+            Assert.False(state.GetProperty("isUnloaded").GetBoolean());
+            Assert.False(state.GetProperty("recordedAsUnloaded").GetBoolean());
+
+            // And the cleared state is persisted too.
+            await _app.ReopenSolutionAsync(sample.SolutionPath);
+            state = await _app.InvokeAsync("od.project.load-state", sample.ProjectFilePath);
+            Assert.False(state.GetProperty("isUnloaded").GetBoolean());
+        }
+        finally
+        {
+            DeleteIsolatedSampleApp(sample);
+            await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        }
+    }
+
+    // A .slnf is Visual Studio's shareable project-load filter: the solution opens with only the
+    // listed projects loaded, the rest stay as unavailable placeholders, and Save As Filter writes
+    // the currently loaded subset back out.
+    [Fact]
+    public async Task SolutionFilters_OpenOnlyListedProjects_AndSaveTheLoadedSubset()
+    {
+        var work = Path.Combine(Path.GetTempPath(), "WorkbenchTests-slnf-" + Guid.NewGuid().ToString("N"));
+        CopyFixtureDirectory(Path.GetDirectoryName(_app.SlnxFixturePath)!, work);
+        var solution = Path.Combine(work, Path.GetFileName(_app.SlnxFixturePath));
+        var lib = Path.Combine(work, "Lib", "Lib.csproj");
+        var app = Path.Combine(work, "App", "App.csproj");
+        var onlyApp = Path.Combine(work, "OnlyApp.slnf");
+        try
+        {
+            File.WriteAllText(onlyApp, JsonSerializer.Serialize(new {
+                solution = new { path = Path.GetFileName(solution), projects = new[] { "App/App.csproj" } }
+            }));
+
+            Assert.True((await _app.InvokeAsync("od.open-solution", onlyApp)).GetProperty("success").GetBoolean());
+            Assert.Equal(onlyApp, (await _app.InvokeAsync("od.solution.status")).GetProperty("filter").GetString());
+
+            var tree = await _app.InvokeAsync("od.solution-tree");
+            var projects = tree.GetProperty("projects").EnumerateArray().ToList();
+            Assert.Equal("CSharpProject", projects.Single(p => p.GetProperty("name").GetString() == "App").GetProperty("type").GetString());
+            Assert.Equal("UnloadedProject", projects.Single(p => p.GetProperty("name").GetString() == "Lib").GetProperty("type").GetString());
+
+            // The solution node says which filter is open, like VS's filter name next to the solution.
+            await _app.InvokeAsync("od.show-pad", "ProjectBrowserPad");
+            JsonElement solutionNode = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                solutionNode = await _app.InvokeAsync("od.project-browser.node", "Solution");
+                return solutionNode.GetProperty("found").GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "The Project Browser did not list the solution.");
+            Assert.Contains("OnlyApp", solutionNode.GetProperty("name").GetString());
+
+            var solutionMenuResponse = await _app.InvokeAsync("od.project-browser.context-menu", "Solution");
+            Assert.True(solutionMenuResponse.GetProperty("success").GetBoolean(), solutionMenuResponse.ToString());
+            var solutionMenu = solutionMenuResponse.GetProperty("items").EnumerateArray()
+                .SelectMany(Flatten)
+                .Where(entry => entry.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String)
+                .ToDictionary(entry => entry.GetProperty("id").GetString()!, entry => entry);
+            Assert.True(solutionMenu.ContainsKey("SaveSolutionAsFilter"), "The solution menu has no Save Solution As Filter entry.");
+
+            // A filtered-out project can be loaded for this session...
+            Assert.True((await _app.InvokeAsync("od.project.reload", lib)).GetProperty("success").GetBoolean());
+            Assert.Equal("CSharpProject",
+                (await _app.InvokeAsync("od.project.load-state", lib)).GetProperty("type").GetString());
+
+            // ...and Save As Filter writes the now-loaded set.
+            var allFilter = Path.Combine(work, "All.slnf");
+            Assert.True((await _app.InvokeAsync("od.solution.save-filter", allFilter)).GetProperty("success").GetBoolean());
+            using (var all = JsonDocument.Parse(File.ReadAllText(allFilter)))
+            {
+                var allProjects = all.RootElement.GetProperty("solution").GetProperty("projects")
+                    .EnumerateArray().Select(p => p.GetString()).ToList();
+                Assert.Contains("Lib/Lib.csproj", allProjects);
+                Assert.Contains("App/App.csproj", allProjects);
+                var referenced = Path.GetFullPath(Path.Combine(work, all.RootElement.GetProperty("solution").GetProperty("path").GetString()!));
+                Assert.Equal(Path.GetFullPath(solution), referenced);
+            }
+
+            // Unload one project and the saved filter contains only the other.
+            Assert.True((await _app.InvokeAsync("od.project.unload", app)).GetProperty("success").GetBoolean());
+            var onlyLib = Path.Combine(work, "OnlyLib.slnf");
+            Assert.True((await _app.InvokeAsync("od.solution.save-filter", onlyLib)).GetProperty("success").GetBoolean());
+            using (var only = JsonDocument.Parse(File.ReadAllText(onlyLib)))
+            {
+                var onlyProjects = only.RootElement.GetProperty("solution").GetProperty("projects")
+                    .EnumerateArray().Select(p => p.GetString()).ToList();
+                Assert.Equal(new[] { "Lib/Lib.csproj" }, onlyProjects);
+            }
+
+            // Reopening the saved filter loads exactly its project again.
+            Assert.True((await _app.InvokeAsync("od.open-solution", onlyLib)).GetProperty("success").GetBoolean());
+            tree = await _app.InvokeAsync("od.solution-tree");
+            Assert.Equal("UnloadedProject",
+                tree.GetProperty("projects").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "App").GetProperty("type").GetString());
+            Assert.Equal("CSharpProject",
+                tree.GetProperty("projects").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "Lib").GetProperty("type").GetString());
+        }
+        finally
+        {
+            try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        }
+    }
+
     [Fact]
     public async Task SwitchLayout_Debug_KeepsOpenPadsDocked()
     {

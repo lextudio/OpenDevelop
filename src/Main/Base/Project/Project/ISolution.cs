@@ -50,6 +50,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		FileName FileName { get; }
 		
+		/// <summary>
+		/// Gets the .slnf this solution was opened from, or null when it was opened directly.
+		/// </summary>
+		FileName FilterFileName { get; }
+
+		/// <summary>Writes a Visual Studio solution filter that names this solution and the projects
+		/// that are currently loaded.</summary>
+		void SaveSolutionFilter(FileName filterFileName);
+
 		event EventHandler FileNameChanged;
 		
 		/// <summary>
@@ -69,6 +78,20 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		IModelCollection<IProject> Projects { get; }
 		
+		/// <summary>
+		/// Gets whether the user unloaded this project, or a solution filter excluded it. The state is
+		/// per user and per solution: it lives in the solution's preferences (the .suo equivalent),
+		/// never in the .sln/.slnx file.
+		/// </summary>
+		bool IsProjectUnloaded(FileName projectFile);
+
+		/// <summary>
+		/// Records (or clears) the unloaded state for a project file path. Does not load or unload
+		/// anything by itself - <see cref="IProjectService.UnloadProject"/> /
+		/// <see cref="IProjectService.ReloadProject"/> change the model and then save preferences.
+		/// </summary>
+		void SetProjectUnloaded(FileName projectFile, bool unloaded);
+
 		/// <summary>
 		/// Gets all items in the solution; including those nested within solution folders.
 		/// </summary>

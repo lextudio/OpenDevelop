@@ -184,9 +184,31 @@ reads as if none of this had started; in practice OpenDevelop already had a comp
 - **Unavailable projects** - a project that failed to load (`ErrorProject`) or whose file is gone
   (`MissingProject`) keeps its node in the tree with Visual Studio's `(unavailable)` caption,
   `IsUnavailable`/`UnavailableReason` on `ProjectBrowserNodeModel` (the WPF row template dims it and
-  shows the reason as a tooltip), and no children, because there is no CPS tree to walk. OpenDevelop
-  has no user-initiated Unload Project command yet, so these two load outcomes are the reachable
-  states.
+  shows the reason as a tooltip), and no children, because there is no CPS tree to walk.
+- **Unload/Reload Project** - the project context menu (in
+  `ICSharpCode.SharpDevelop.ProjectBrowser.addin`) offers Visual Studio's Unload Project on a loaded
+  project and Reload Project on an unavailable one, gated by the `LoadedProject` /
+  `UnavailableProject` `ProjectBrowserNodeState` bits. Unloading swaps the project for an
+  `UnloadedProject` placeholder in its solution folder (`SolutionFolder.ReplaceItem`, preserving the
+  position), which disposes the evaluation and its language-service slice; reloading evaluates the
+  file again and swaps it back, or produces `ErrorProject`/`MissingProject` when the file is bad or
+  gone. The placeholder keeps the `ProjectLoadInformation` the loaders built, so the
+  GUID/type/`ConfigurationMapping` still serialize into the solution file.
+- **Unloaded-state persistence** - the set lives in `Solution.Preferences` (the per-user,
+  per-solution store in the IDE config directory - the `.suo` equivalent), never in the solution
+  file. Keys are solution-relative paths, not GUIDs, because the `.slnx` loader generates a new
+  GUID on every load (`SlnxSolutionLoader` `Guid.NewGuid()`); copying or moving the checkout keeps
+  the state. A project removed from the solution is dropped from the set; saving with unloaded
+  projects leaves the `.sln`/`.slnx` project entries and `ProjectConfigurationPlatforms` intact.
+- **Solution filters (.slnf)** - opening a Visual Studio solution filter reads its JSON
+  (`solution.path` relative to the filter, `solution.projects` relative to the solution; tolerates a
+  root-level `projects` array), opens the referenced `.sln`/`.slnx`, and loads only the listed
+  projects; every other project becomes an `UnloadedProject`. The filter is authoritative while it
+  is open (per-user unloaded state is neither consulted nor written), the solution node shows the
+  filter name, and `Save Solution As Filter` (solution context menu, VS's JSON shape) writes the
+  currently loaded subset. Reloading a filtered-out project loads it for the session and it appears
+  in the next saved filter. There is no `.suo` compatibility: that format is an undocumented
+  compound file, and neither the solution file nor a filter needs it.
 - **CPS-flags → `ProjectBrowserNodeKind` resolution** - `ProjectBrowserTreeKindResolver.ResolveKind`,
   called by the tree builder. It distinguishes ghost/ready-to-include and missing files via CPS's own
   `FileSystemEntity`/`IncludeInProjectCandidate` flags, rather than an extra `File.Exists` disk check
