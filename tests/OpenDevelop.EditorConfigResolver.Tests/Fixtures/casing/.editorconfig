@@ -1,0 +1,7 @@
+root = true
+[*]
+Indent_Style = TAB
+INDENT_SIZE = 3
+this line is not a property
+= no key
+End_Of_Line = CRLF

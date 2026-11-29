@@ -202,6 +202,17 @@
       "note": "141 tests when measured on macOS arm64. Windows ARM64 and macOS ARM64 (formerly the separate vseditorcompat-tests-arm entry, merged so each suite is one entry with every platform): macOS ARM64: 141 passed. Linux starts as observe."
     },
     {
+      "id": "editorconfig-resolver-tests",
+      "batch": 1,
+      "lane": "unit",
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.EditorConfigResolver.Tests/OpenDevelop.EditorConfigResolver.Tests.csproj",
+      "target": "tests/OpenDevelop.EditorConfigResolver.Tests/bin/Debug/net11.0-windows/OpenDevelop.EditorConfigResolver.Tests.dll",
+      "measuredSeconds": 1,
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "32 tests when measured on macOS arm64: the pure EditorConfig resolver (doc/technotes/editorconfig.md) against a checked-in fixture tree and a mocked file system. New entry, so every platform starts as observe."
+    },
+    {
       "id": "surfacehost-tests",
       "batch": 1,
       "lane": "unit",

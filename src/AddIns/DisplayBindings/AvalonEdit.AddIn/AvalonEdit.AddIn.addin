@@ -76,6 +76,10 @@
 			          insertbefore = "Separator4"
 			          label = "${res:XML.MainMenu.EditMenu.FormatMenu.RtWs}"
 			          command = "ICSharpCode.AvalonEdit.AvalonEditCommands.RemoveTrailingWhitespace"/>
+			<MenuItem id = "ShowEditorConfigSettings"
+			          insertbefore = "Separator4"
+			          label = "EditorConfig: Show Effective Settings"
+			          class = "ICSharpCode.AvalonEdit.AddIn.Commands.ShowEditorConfigSettings"/>
 			<MenuItem id = "Seperator1" type = "Separator" insertbefore = "Separator4" />
 			<MenuItem id = "UpperCase"
 			          insertbefore = "Separator4"

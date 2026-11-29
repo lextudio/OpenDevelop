@@ -1,0 +1,10 @@
+root = true
+[*]
+indent_style = banana
+indent_size = 0
+tab_width = -3
+insert_final_newline = maybe
+end_of_line = lf
+trim_trailing_whitespace = true
+csharp_new_line_before_open_brace = all
+dotnet_sort_system_directives_first = true

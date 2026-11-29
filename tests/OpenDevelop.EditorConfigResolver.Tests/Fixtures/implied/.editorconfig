@@ -1,0 +1,5 @@
+root = true
+[*]
+indent_size = 3
+[*.go]
+indent_style = tab

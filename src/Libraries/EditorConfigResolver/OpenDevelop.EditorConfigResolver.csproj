@@ -1,0 +1,18 @@
+<Project Sdk="LibreWPF.Sdk">
+
+  <!-- Pure EditorConfig resolution for a document path (doc/technotes/editorconfig.md): no WPF, AvalonEdit or
+       project-system dependency. A thin layer over the EditorConfig team's managed core. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RootNamespace>OpenDevelop.EditorConfigResolver</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="editorconfig" />
+  </ItemGroup>
+
+</Project>

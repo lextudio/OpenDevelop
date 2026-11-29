@@ -1,0 +1,8 @@
+root = true
+[*]
+indent_style = tab
+indent_size = 8
+trim_trailing_whitespace = true
+[*.md]
+trim_trailing_whitespace = unset
+indent_style = unset

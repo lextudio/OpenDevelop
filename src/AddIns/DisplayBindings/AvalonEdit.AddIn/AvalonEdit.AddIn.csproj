@@ -21,6 +21,8 @@
          AvalonTextBuffer into the document service container, and the DevFlow actions /
          extensions resolve the same buffer by interface identity. -->
     <ProjectReference Include="..\..\..\Libraries\VSEditorCompat\OpenDevelop.VSEditorCompat.csproj" Private="false" />
+    <!-- Deployed with this add-in (default Private): the resolver and its editorconfig / System.IO.Abstractions closure. -->
+    <ProjectReference Include="..\..\..\Libraries\EditorConfigResolver\OpenDevelop.EditorConfigResolver.csproj" />
     <ProjectReference Include="..\..\..\Libraries\ICSharpCode.TypeSystem.Abstractions\ICSharpCode.TypeSystem.Abstractions.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />

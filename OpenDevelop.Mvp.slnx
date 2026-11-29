@@ -21,6 +21,7 @@
   <Folder Name="/src/" />
   <Folder Name="/src/Libraries/">
     <Project Path="src/Libraries/ICSharpCode.TypeSystem.Abstractions/ICSharpCode.TypeSystem.Abstractions.csproj" />
+    <Project Path="src/Libraries/EditorConfigResolver/OpenDevelop.EditorConfigResolver.csproj" />
   </Folder>
   <Folder Name="/src/Main/">
     <Project Path="src/Main/Designer/Designer.Remote/Designer.Remote.csproj" />
@@ -87,6 +88,9 @@
     <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost/WinUIXamlDesigner.SurfaceHost.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost.Child/WinUIXamlDesigner.SurfaceHost.Child.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost.Tests/WinUIXamlDesigner.SurfaceHost.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/OpenDevelop.EditorConfigResolver.Tests/">
+    <Project Path="tests/OpenDevelop.EditorConfigResolver.Tests/OpenDevelop.EditorConfigResolver.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/OpenDevelop.WinUIXamlDocument.Tests/">
     <Project Path="tests/OpenDevelop.WinUIXamlDocument.Tests/OpenDevelop.WinUIXamlDocument.Tests.csproj" />
