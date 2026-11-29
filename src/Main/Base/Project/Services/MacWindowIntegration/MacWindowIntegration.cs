@@ -11,7 +11,10 @@ namespace ICSharpCode.SharpDevelop
 	/// </summary>
 	public static class MacWindowIntegration
 	{
-		/// <summary>The persisted property: false (the in-window menu and the system title bar) by default.</summary>
+		/// <summary>
+		/// The persisted property. On by default: a macOS build fuses the title bar and uses the native menu bar
+		/// unless the user turns it off in Tools &gt; Options.
+		/// </summary>
 		public const string PropertyName = "CoreProperties.MacWindowIntegration";
 
 		public static bool IsSupported => OperatingSystem.IsMacOS();
@@ -21,7 +24,7 @@ namespace ICSharpCode.SharpDevelop
 				if (!IsSupported)
 					return false;
 				var properties = SD.GetService<IPropertyService>();
-				return properties != null && properties.Get(PropertyName, false);
+				return properties != null && properties.Get(PropertyName, true);
 			}
 		}
 

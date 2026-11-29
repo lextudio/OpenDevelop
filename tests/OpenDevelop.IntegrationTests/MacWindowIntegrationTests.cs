@@ -4,9 +4,10 @@ using Xunit;
 namespace OpenDevelop.IntegrationTests;
 
 /// <summary>
-/// The macOS deep integration (fused title bar and native menu bar) in a real IDE of its own: off by default,
-/// switched on and off through the real Tools &gt; Options panel exactly as the dialog does, with the window
-/// following live. macOS only - the options panel is disabled everywhere else and the window never changes.
+/// The macOS deep integration (fused title bar and native menu bar) in a real IDE of its own: on by default,
+/// switched off and back on through the real Tools &gt; Options panel exactly as the dialog does, with the window
+/// following live, plus the stored-False startup case. macOS only - the options panel is disabled everywhere
+/// else and the window never changes.
 /// </summary>
 public class MacWindowIntegrationTests
 {
@@ -20,7 +21,7 @@ public class MacWindowIntegrationTests
     }
 
     [Fact]
-    public async Task TheOption_IsOffByDefault_AndTheWindowFollowsItLive()
+    public async Task TheOption_IsOnByDefault_AndTheWindowFollowsItLive()
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "The macOS window integration is macOS-only.");
         string work = Directory.CreateTempSubdirectory("od-it-mac-window-").FullName;
@@ -28,29 +29,21 @@ public class MacWindowIntegrationTests
         {
             using var ide = await IsolatedIde.StartAsync(Directory.CreateDirectory(Path.Combine(work, "config")).FullName);
 
-            // Off by default: the system title bar and the in-window menu.
+            // On by default on macOS: the fused title bar with its drawn title and AppKit's menu bar.
             var initial = await StateAsync(ide);
             Assert.True(initial.GetProperty("supported").GetBoolean());
-            Assert.False(initial.GetProperty("enabled").GetBoolean());
-            Assert.False(initial.GetProperty("fused").GetBoolean());
-            Assert.False(initial.GetProperty("nativeMenuBarActive").GetBoolean());
-            Assert.True(initial.GetProperty("inWindowMenuVisible").GetBoolean());
-            Assert.False(initial.GetProperty("fusedTitleVisible").GetBoolean());
-
-            // Ticking the option fuses the title bar, hands the menu to AppKit and draws the title in the strip.
-            var on = await StateAsync(ide, "true");
-            Assert.True(on.GetProperty("enabled").GetBoolean());
-            Assert.True(on.GetProperty("fused").GetBoolean());
-            Assert.True(on.GetProperty("nativeMenuBarActive").GetBoolean());
-            Assert.False(on.GetProperty("inWindowMenuVisible").GetBoolean());
-            Assert.True(on.GetProperty("fusedTitleVisible").GetBoolean());
-            Assert.Equal("OpenDevelop", on.GetProperty("fusedTitleText").GetString());
-            Assert.Equal(28d, on.GetProperty("stripHeight").GetDouble());
+            Assert.True(initial.GetProperty("enabled").GetBoolean());
+            Assert.True(initial.GetProperty("fused").GetBoolean());
+            Assert.True(initial.GetProperty("nativeMenuBarActive").GetBoolean());
+            Assert.False(initial.GetProperty("inWindowMenuVisible").GetBoolean());
+            Assert.True(initial.GetProperty("fusedTitleVisible").GetBoolean());
+            Assert.Equal("OpenDevelop", initial.GetProperty("fusedTitleText").GetString());
+            Assert.Equal(28d, initial.GetProperty("stripHeight").GetDouble());
             // The strip starts after the traffic lights.
-            Assert.True(on.GetProperty("stripLeftInset").GetDouble() > 0);
-            Assert.Equal(on.GetProperty("captionInsetsLeft").GetDouble(), on.GetProperty("stripLeftInset").GetDouble());
+            Assert.True(initial.GetProperty("stripLeftInset").GetDouble() > 0);
+            Assert.Equal(initial.GetProperty("captionInsetsLeft").GetDouble(), initial.GetProperty("stripLeftInset").GetDouble());
 
-            // Unticking restores everything.
+            // Turning it off restores the system title bar and the in-window menu.
             var off = await StateAsync(ide, "false");
             Assert.False(off.GetProperty("enabled").GetBoolean());
             Assert.False(off.GetProperty("fused").GetBoolean());
@@ -59,6 +52,13 @@ public class MacWindowIntegrationTests
             Assert.False(off.GetProperty("fusedTitleVisible").GetBoolean());
             Assert.Equal(JsonValueKind.Null, off.GetProperty("stripHeight").ValueKind);
             Assert.Equal(0d, off.GetProperty("stripLeftInset").GetDouble());
+
+            // Turning it back on fuses the window again without a restart.
+            var on = await StateAsync(ide, "true");
+            Assert.True(on.GetProperty("fused").GetBoolean());
+            Assert.True(on.GetProperty("nativeMenuBarActive").GetBoolean());
+            Assert.False(on.GetProperty("inWindowMenuVisible").GetBoolean());
+            Assert.True(on.GetProperty("fusedTitleVisible").GetBoolean());
         }
         finally
         {
@@ -67,7 +67,7 @@ public class MacWindowIntegrationTests
     }
 
     [Fact]
-    public async Task AnEnabledOption_IsAppliedAtStartup()
+    public async Task AnExplicitlyDisabledOption_IsHonouredAtStartup()
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "The macOS window integration is macOS-only.");
         string work = Directory.CreateTempSubdirectory("od-it-mac-window-start-").FullName;
@@ -75,14 +75,17 @@ public class MacWindowIntegrationTests
         {
             string config = Directory.CreateDirectory(Path.Combine(work, "config")).FullName;
             File.WriteAllText(Path.Combine(config, "OpenDevelopProperties.xml"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Properties>\n  <Property key=\"CoreProperties.MacWindowIntegration\">True</Property>\n</Properties>\n");
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Properties>\n  <Property key=\"CoreProperties.MacWindowIntegration\">False</Property>\n</Properties>\n");
 
             using var ide = await IsolatedIde.StartAsync(config);
             var state = await StateAsync(ide);
-            Assert.True(state.GetProperty("fused").GetBoolean());
-            Assert.True(state.GetProperty("nativeMenuBarActive").GetBoolean());
-            Assert.False(state.GetProperty("inWindowMenuVisible").GetBoolean());
-            Assert.True(state.GetProperty("fusedTitleVisible").GetBoolean());
+            // The default is on, so a stored False is the only way this test proves the property wins.
+            Assert.False(state.GetProperty("enabled").GetBoolean());
+            Assert.False(state.GetProperty("fused").GetBoolean());
+            Assert.False(state.GetProperty("nativeMenuBarActive").GetBoolean());
+            Assert.True(state.GetProperty("inWindowMenuVisible").GetBoolean());
+            Assert.False(state.GetProperty("fusedTitleVisible").GetBoolean());
+            Assert.Equal(JsonValueKind.Null, state.GetProperty("stripHeight").ValueKind);
         }
         finally
         {
