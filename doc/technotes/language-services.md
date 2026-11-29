@@ -259,7 +259,7 @@ the existing language-service light bulb offers available code actions.
 
 ## Planned: Roslynator Refactorings and Fixes in the Roslyn Backend
 
-**Status: plan, nothing implemented.** Claims about Roslynator's packages are *unverified* until the phase 2 experiment has run.
+**Status: plan, nothing implemented. The package and load questions are answered by an experiment (2026-11-29, below).**
 
 The goal is to offer [Roslynator](https://github.com/dotnet/roslynator) (Apache 2.0) refactorings and compiler-diagnostic fixes in the
 editor **without requiring a NuGet package**. Roslynator ships analyzers (`Roslynator.Analyzers`, a package a project references, which
@@ -274,28 +274,60 @@ Gaps in `CSharpVBLanguageService.CodeActions.cs`, read from source:
 | `GetCodeFixProviders` composes MEF over `MefHostServices.DefaultAssemblies` only (its comment says so). | Fixers inside a project's analyzer DLLs (Roslynator.Analyzers, StyleCop.Analyzers) are not discovered: diagnostics without quick fixes. |
 | `CodeActionInfo` carries an id and a title. | Enough for a flat list; a grouped menu for ~190 refactorings needs a category field later. |
 
+### Experiment: can the Roslynator providers load into this Roslyn?
+
+A throwaway `net11.0` console (not in the repository) with `Microsoft.CodeAnalysis.CSharp.Workspaces` and `.Features` 5.6.0, loading the
+**Roslynator 5.0.1** packages from nuget.org (Apache-2.0 in each nuspec) by `Assembly.LoadFrom`:
+
+- **Shape of the packages.** `Roslynator.Refactorings`, `Roslynator.CodeFixes` and `Roslynator.Analyzers` are analyzer-only packages: no `lib/`,
+  only `analyzers/dotnet/roslyn3.8|4.7|5.0/cs/`. Each carries its own privately renamed copies of `Roslynator.Core/Common/CSharp/Workspaces`
+  (`Roslynator_Refactorings_Roslynator.Core.dll` and so on), so the three do not clash with one another or with the IDE. Only the library
+  packages (`Roslynator.CSharp.Workspaces`, `Roslynator.Core`, ...) have `lib/netstandard2.0`, and they want Roslyn 5.0.0.
+  A `PackageReference` from `LanguageServices.Roslyn.csproj` therefore cannot reference the providers as compile-time assemblies, and the
+  earlier idea of "reference the three packages" is wrong; the `roslyn5.0` files have to be copied from the package (restore with
+  `GeneratePathProperty`, then ship the folder) or fetched some other way. This is an open packaging decision.
+- **Loading works with no separate `AssemblyLoadContext`.** The `roslyn5.0` assemblies reference `Microsoft.CodeAnalysis` 5.0.0.0; they bind to
+  the 5.6.0 in the process.
+- **Refactorings.** One provider type, `RoslynatorCodeRefactoringProvider` (`[ExportCodeRefactoringProvider]`), carries every refactoring.
+  Swept over 71 spans of a small sample it offered 18 distinct refactorings (Invert if, Remove braces, Check 'x' for null, Swap operands,
+  Wrap call chain, ...), and applying one produced the expected text. So per-refactoring switches are Roslynator's own `.editorconfig` keys, not
+  separate MEF parts.
+- **Code fixes.** 60 `CodeFixProvider`s fixing 173 diagnostic ids, all of them compiler `CS*` ids (the `RCS*` analyzer ids belong to
+  `Roslynator.Analyzers`' own fixers). Fixes registered and applied correctly for CS0163 (Add 'break' statement), CS0500 (Remove body) and
+  CS0621 (modifier choice).
+- **Nested actions.** Some registered actions are containers (`CodeAction.NestedActions`, for example the CS0621 modifier choice). Calling
+  `GetOperationsAsync` on a container throws `NotSupportedException`. The current pipeline lists and applies a flat list, so phase 1 must
+  flatten nested actions (a path-aware action id, or one entry per leaf) before any of this is reachable from the light bulb.
+
+Not covered by the experiment: loading the analyzer side (`Roslynator.Analyzers`) at 5.6.0, the cost of a refactoring sweep per caret move,
+Roslynator's `.editorconfig` switches inside the IDE, and anything on Windows or Linux.
+
 Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
 
 1. **Refactoring pipeline.** Add `CodeRefactoringProvider` discovery and invocation (`CodeRefactoringContext`) beside the fix path, with
    per-provider try/catch. Prefix the action-id key by origin (`fix:` / `refactor:`) so an `EquivalenceKey` cannot collide, and keep
-   `ApplyCodeActionAsync` in step. Acceptance: a Roslyn built-in refactoring is listed and applies, including one that edits several documents.
-2. **Built-in Roslynator providers.** Reference `Roslynator.CSharp.Workspaces`, `Roslynator.Refactorings`, `Roslynator.CodeFixes` (pinned in
-   `Directory.Packages.props`) from `LanguageServices.Roslyn.csproj` and add their assemblies to the MEF set. First an experiment, because
-   these are *unverified*: do the packages ship loadable `lib/` assemblies, which Roslyn version are they built against versus our 5.6.0,
-   and is a separate `AssemblyLoadContext` needed?
+   `ApplyCodeActionAsync` in step. Flatten `NestedActions` (see the experiment). Acceptance: a Roslyn built-in refactoring is listed and applies,
+   including one that edits several documents and one with nested actions.
+2. **Built-in Roslynator providers.** Ship the `roslyn5.0` assemblies of `Roslynator.Refactorings` and `Roslynator.CodeFixes` (version pinned in
+   `Directory.Packages.props`) with the language service and load them by path (`Assembly.LoadFrom`; no separate load context is needed), then
+   add the exported provider types to the discovery in `CSharpVBLanguageService.CodeActions.cs`. The open decision is how they get into the
+   payload (restore with `GeneratePathProperty` and copy, or a pinned download step), which must also work for `dist.*` and CI, and must pick the
+   `roslynN` folder that matches the Roslyn the IDE ships.
 3. **Switches.** A Tools > Options toggle (default on) and Roslynator's `roslynator_refactoring.<id>.enabled` /
    `roslynator_compiler_diagnostic_fixes.<id>.enabled` `.editorconfig` keys, which the workspace's analyzer config documents (above) now carry.
 4. **Fixers from project analyzer assemblies.** A second MEF composition per project over its `AnalyzerFileReference` assemblies, cached and
    invalidated when the reference list changes; this also gives StyleCop.Analyzers its quick fixes. De-duplicate against phase 2 by
    `EquivalenceKey` and title.
 
-Risks: Roslyn version skew (phase 2 experiment first); refactorings computed on every caret move (keep it on demand, add a per-provider
+Risks: the Roslyn version folder (Roslynator builds `roslyn5.0` against 5.0.0; it loaded at 5.6.0 but a later Roslyn major needs a re-check);
+packaging of analyzer-only packages; nested actions; refactorings computed on every caret move (keep it on demand, add a per-provider
 timeout); actions needing a dialog (exclude interactive preview operations at first); licence (add to `licensing-audit.md`).
 
 Verification: isolated-IDE facts in `tests/OpenDevelop.IntegrationTests`, one method at a time, through editor light bulb /
 `GetCodeActionsAsync` -> action id -> `ApplyCodeActionAsync`, not the RPC alone: a built-in refactoring (phase 1); a Roslynator refactoring such
 as Invert if, removed by the Options switch (phase 2/3); a project referencing `Roslynator.Analyzers` showing a diagnostic with its fix (phase 4).
-Open question: should phase 4 precede phase 2, since it also repairs StyleCop?
+Open questions: how the `roslyn5.0` assemblies are shipped (phase 2); whether phase 4 should precede phase 2, since it also repairs StyleCop and
+would load the same fixers from a project that references the analyzer packages.
 
 ## Current Target
 
