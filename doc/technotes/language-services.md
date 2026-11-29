@@ -331,8 +331,12 @@ Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
    payload without `RoslynHost/Roslynator/` is otherwise silent (the actions are just absent); a packaged IDE runs Roslyn in that child host, so that
    folder is the one that matters. Both scripts' snippets were run against a live Debug IDE (the bash function and the PowerShell lines with the script's own
    `Invoke-DevFlow` / `Wait-DevFlow`); they have not run against a built distribution, nor against a payload that lacks the folder. Not verified: the published
-   payload (`dist.*`) of any platform contains the folders (`CopyToPublishDirectory` is set; that is what those checks will show); Roslynator's own `.editorconfig`
-   switches; the cost per caret move.
+   payload (`dist.*`) of any platform contains the folders (`CopyToPublishDirectory` is set; that is what those checks will show).
+   Cost (measured 2026-11-29, a Debug build on macOS ARM64, `GetCodeActionsAsync` called directly on a 2,292-line C# file, not through the UI, no project
+   analyzers): the first call after the document is opened took 1.75 s (MEF composition, the Roslynator load, the first compilation); 40 later caret
+   positions took a median of 15 ms, 70 ms at the 90th percentile and 630 ms at worst (one outlier, not explained), about four actions each; a 200-line selection
+   took 88 ms. That is acceptable for an on-demand light bulb, so there is no per-provider timeout yet; a project with many analyzers, a release build and the
+   real editor's request pattern were not measured.
 3. **Switches (the `.editorconfig` keys done; an Options toggle not done).** Roslynator reads its own switches from the analyzer config of the document, and
    the workspace's analyzer config documents (above) carry the project's `.editorconfig` chain, so they work in the IDE without any code of ours:
    `roslynator_refactorings.enabled = false` turns every refactoring off, `roslynator_refactoring.<name>.enabled = false` one (the name is the
@@ -363,8 +367,8 @@ Phases, one small reviewed commit each (1 and 4 are useful without Roslynator):
    load are skipped, the rest are kept, but no such analyzer was tried); fixes that create files (still reported as "cannot be applied yet", see phase 1).
 
 Risks: the Roslyn version folder (Roslynator builds `roslyn5.0` against 5.0.0; it loaded at 5.6.0 but a later Roslyn major needs a re-check);
-packaging of analyzer-only packages; nested actions; refactorings computed on every caret move (keep it on demand, add a per-provider
-timeout); actions needing a dialog (exclude interactive preview operations at first); licence (add to `licensing-audit.md`).
+packaging of analyzer-only packages; nested actions; refactorings computed on every caret move (kept on demand; measured, see phase 2; a per-provider
+timeout is the answer if it ever shows); actions needing a dialog (exclude interactive preview operations at first); licence (add to `licensing-audit.md`).
 
 Verification: isolated-IDE facts in `tests/OpenDevelop.IntegrationTests`, one method at a time, through editor light bulb /
 `GetCodeActionsAsync` -> action id -> `ApplyCodeActionAsync`, not the RPC alone: a built-in refactoring (phase 1); a Roslynator refactoring such
