@@ -22,8 +22,7 @@ namespace SearchAndReplace
 		public override void Run()
 		{
 			SetSearchPattern();
-			var dialog = new FindInFilesDialog();
-			dialog.Show();
+			FindInFilesDialog.ShowOrActivate();
 		}
 
 		public static bool IsMultipleLines(string text)
@@ -53,8 +52,7 @@ namespace SearchAndReplace
 		public override void Run()
 		{
 			Find.SetSearchPattern();
-			var dialog = new FindInFilesDialog();
-			dialog.Show();
+			FindInFilesDialog.ShowOrActivate();
 		}
 	}
 }

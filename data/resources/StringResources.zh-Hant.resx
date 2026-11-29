@@ -9184,6 +9184,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="FindInFiles.MatchWholeWord" xml:space="preserve">
     <value>全字拼寫須相符</value>
   </data>
+  <data name="FindInFiles.UseRegex" xml:space="preserve">
+    <value>使用規則運算式</value>
+  </data>
   <data name="FindInFiles.FindAll" xml:space="preserve">
     <value>全部尋找</value>
   </data>

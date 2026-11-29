@@ -2,10 +2,11 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:core="http://icsharpcode.net/sharpdevelop/core"
-        Title="{core:Localize FindInFiles.Title}" Height="300" Width="400"
-        WindowStartupLocation="CenterScreen"
-        Style="{x:Null}">
-  <Grid Margin="8">
+        Title="{core:Localize FindInFiles.Title}" Width="440" MinWidth="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid Margin="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -13,37 +14,57 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
-    <Label Grid.Row="0" Grid.Column="0" Content="{core:Localize FindInFiles.FindWhat}" Margin="0,0,8,4" />
+    <Label Grid.Row="0" Grid.Column="0" Content="{core:Localize FindInFiles.FindWhat}"
+           Target="{Binding ElementName=searchPatternCombo}" VerticalAlignment="Center" Margin="0,0,8,0" />
     <ComboBox Grid.Row="0" Grid.Column="1" x:Name="searchPatternCombo" IsEditable="True"
-              Text=""
-              Margin="0,0,0,4" />
+              AutomationProperties.AutomationId="FindInFilesSearchPattern"
+              Text="" MinHeight="24" Margin="0,0,0,8" />
 
-    <Label Grid.Row="1" Grid.Column="0" Content="{core:Localize FindInFiles.LookIn}" Margin="0,0,8,4" />
-    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="lookInCombo" Margin="0,0,0,4" SelectedIndex="0">
+    <Label Grid.Row="1" Grid.Column="0" Content="{core:Localize FindInFiles.LookIn}"
+           Target="{Binding ElementName=lookInCombo}" VerticalAlignment="Center" Margin="0,0,8,0" />
+    <!-- The items are in SearchTarget order: the dialog maps SelectedIndex straight to the enum, so
+         CurrentSelection must be present or every scope after it selects the previous one. -->
+    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="lookInCombo" Margin="0,0,0,8" SelectedIndex="0"
+              MinHeight="24" AutomationProperties.AutomationId="FindInFilesLookIn">
       <ComboBoxItem Content="{core:Localize FindInFiles.CurrentDocument}" />
+      <ComboBoxItem Content="{core:Localize Dialog.NewProject.SearchReplace.LookIn.CurrentSelection}" />
       <ComboBoxItem Content="{core:Localize FindInFiles.AllOpenFiles}" />
       <ComboBoxItem Content="{core:Localize FindInFiles.CurrentProject}" />
       <ComboBoxItem Content="{core:Localize FindInFiles.EntireSolution}" />
     </ComboBox>
 
-    <Label Grid.Row="2" Grid.Column="0" Content="{core:Localize FindInFiles.FileTypes}" Margin="0,0,8,4" />
-    <TextBox Grid.Row="2" Grid.Column="1" x:Name="fileTypesTextBox" Text="*.*" Margin="0,0,0,4" />
+    <Label Grid.Row="2" Grid.Column="0" Content="{core:Localize FindInFiles.FileTypes}"
+           Target="{Binding ElementName=fileTypesTextBox}" VerticalAlignment="Center" Margin="0,0,8,0" />
+    <TextBox Grid.Row="2" Grid.Column="1" x:Name="fileTypesTextBox" Text="*.*" Margin="0,0,0,8"
+             MinHeight="24" AutomationProperties.AutomationId="FindInFilesFileTypes" />
 
-    <CheckBox Grid.Row="3" Grid.Column="1" x:Name="matchCaseCheckBox" Content="{core:Localize FindInFiles.MatchCase}" Margin="0,0,0,4" />
-    <CheckBox Grid.Row="4" Grid.Column="1" x:Name="matchWholeWordCheckBox" Content="{core:Localize FindInFiles.MatchWholeWord}" Margin="0,0,0,4" />
+    <WrapPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
+      <CheckBox x:Name="matchCaseCheckBox" Content="{core:Localize FindInFiles.MatchCase}"
+                VerticalAlignment="Center" Margin="0,0,16,4"
+                AutomationProperties.AutomationId="FindInFilesMatchCase" />
+      <CheckBox x:Name="matchWholeWordCheckBox" Content="{core:Localize FindInFiles.MatchWholeWord}"
+                VerticalAlignment="Center" Margin="0,0,16,4"
+                AutomationProperties.AutomationId="FindInFilesMatchWholeWord" />
+      <CheckBox x:Name="useRegexCheckBox" Content="{core:Localize FindInFiles.UseRegex}"
+                VerticalAlignment="Center" Margin="0,0,0,4"
+                AutomationProperties.AutomationId="FindInFilesUseRegex" />
+    </WrapPanel>
 
-    <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,4">
-      <Button x:Name="findAllButton" Content="{core:Localize FindInFiles.FindAll}" Width="90" Height="24" Margin="0,0,8,0" Click="FindAllClick" IsDefault="True" />
-      <Button x:Name="findNextButton" Content="{core:Localize FindInFiles.FindNext}" Width="90" Height="24" Margin="0,0,8,0" Click="FindNextClick" />
-      <Button Content="{core:Localize Global.Close}" Width="90" Height="24" Click="CloseClick" />
+    <Separator Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,10" />
+
+    <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="findAllButton" Content="{core:Localize FindInFiles.FindAll}" MinWidth="90" Height="26" Margin="0,0,8,0" Click="FindAllClick" IsDefault="True"
+              AutomationProperties.AutomationId="FindInFilesFindAll" />
+      <Button x:Name="findNextButton" Content="{core:Localize FindInFiles.FindNext}" MinWidth="90" Height="26" Margin="0,0,8,0" Click="FindNextClick" IsEnabled="False"
+              AutomationProperties.AutomationId="FindInFilesFindNext" />
+      <Button Content="{core:Localize Global.Close}" MinWidth="90" Height="26" Click="CloseClick" IsCancel="True"
+              AutomationProperties.AutomationId="FindInFilesClose" />
     </StackPanel>
   </Grid>
 </Window>

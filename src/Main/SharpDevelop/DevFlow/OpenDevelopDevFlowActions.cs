@@ -3587,6 +3587,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.workbench.get-theme", Description = "Read the current IDE theme (Light/Dark/Blue) so a test can restore whatever it started with")]
+		public static string GetTheme()
+		{
+			return JsonSerializer.Serialize(new { theme = IdeThemeService.CurrentTheme });
+		}
+
 		[DevFlowAction("od.workbench.set-theme", Description = "Set the IDE theme (Light/Dark/Blue) via IdeThemeService.SetTheme - drives the same code path as the Options panel's theme combo, raising IdeThemeService.ThemeChanged so subscribers (e.g. ILSpyAddIn's theme bridge) can be tested deterministically")]
 		public static string SetTheme(string theme)
 		{

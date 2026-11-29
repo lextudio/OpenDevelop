@@ -9601,6 +9601,9 @@ Press Esc to cancel this operation.</value>
   <data name="FindInFiles.MatchWholeWord" xml:space="preserve">
     <value>Match whole word</value>
   </data>
+  <data name="FindInFiles.UseRegex" xml:space="preserve">
+    <value>Use regular expressions</value>
+  </data>
   <data name="FindInFiles.FindAll" xml:space="preserve">
     <value>Find All</value>
   </data>

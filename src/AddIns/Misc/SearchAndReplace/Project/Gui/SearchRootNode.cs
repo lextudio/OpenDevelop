@@ -130,6 +130,13 @@ namespace SearchAndReplace
 			get { return resultNodes.Count; }
 		}
 		
+		/// <summary>The matches this root holds, in arrival order. Used by the DevFlow
+		/// <c>od.search.last-results</c> action for streamed (<see cref="ObserverSearchResult"/>)
+		/// searches, whose results are only in these nodes.</summary>
+		internal IReadOnlyList<SearchResultNode> ResultNodes {
+			get { return resultNodes; }
+		}
+
 		protected override object CreateText()
 		{
 			// AutomationId so DevFlow-based UI-tree tests can prove this node is actually rendered

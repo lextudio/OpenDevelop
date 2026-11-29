@@ -63,6 +63,12 @@ namespace SearchAndReplace
 		public FileName FileName {
 			get { return anchor.FileName; }
 		}
+
+		/// <summary>The match this node renders. Used by the DevFlow <c>od.search.last-results</c>
+		/// action to report streamed searches, which keep their matches only in these nodes.</summary>
+		internal SearchResultMatch Match {
+			get { return result; }
+		}
 		
 		protected override object CreateText()
 		{

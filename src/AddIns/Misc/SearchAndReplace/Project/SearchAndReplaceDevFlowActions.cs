@@ -3,12 +3,19 @@
 // find-references/rename actions in OpenDevelopDevFlowActions.cs. SearchManager is fully headless
 // already (no modal dialog in its execution path - only the optional Find/Replace *settings* UI
 // is a dialog), so these call it directly rather than needing a non-modal Show() workaround.
+// The od.search.dialog-* actions at the bottom drive the real non-modal Find in Files window
+// instead, so an integration test can type into and search from the dialog the user actually uses.
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 
 using ICSharpCode.AvalonEdit.Search;
 using ICSharpCode.SharpDevelop;
@@ -75,11 +82,17 @@ namespace SearchAndReplace
 			var last = SearchResultsHost.Current?.LastSearches.LastOrDefault();
 			if (last is not SearchAndReplace.DefaultSearchResult result)
 				return JsonSerializer.Serialize(new { count = -1, found = last != null });
+			// A streamed search (ObserverSearchResult) keeps its matches in the pad's result nodes;
+			// DefaultSearchResult.Matches is empty for it. Reading Matches alone reported zero for
+			// everything the Find in Files dialog's Find All now streams into the pad.
+			IReadOnlyList<SearchResultMatch> matches = result is ObserverSearchResult observer
+				? observer.StreamedMatches
+				: result.Matches;
 			return JsonSerializer.Serialize(new {
 				found = true,
 				text = result.Text,
-				count = result.Matches.Count,
-				matches = result.Matches.Select(m => new {
+				count = matches.Count,
+				matches = matches.Select(m => new {
 					filePath = m.FileName?.ToString(),
 					line = m.StartLocation.Line,
 					column = m.StartLocation.Column
@@ -109,6 +122,149 @@ namespace SearchAndReplace
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
+		}
+
+		[DevFlowAction("od.search.dialog-open", Description = "Open the real non-modal Find in Files dialog (the SearchAndReplace.Find menu command), reusing it when it is already open, so an integration test can drive the dialog's own controls instead of the headless od.search.find path")]
+		public static string OpenDialog()
+		{
+			try {
+				var reused = FindInFilesDialogInstance() != null;
+				var dialog = FindInFilesDialog.ShowOrActivate();
+				return JsonSerializer.Serialize(new { success = true, open = true, reused, owner = dialog.Owner?.GetType().Name });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, open = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.search.dialog-status", Description = "Report the real Find in Files dialog: whether it is open, whether its search ComboBox is editable and has the PART_EditableTextBox part WPF needs to accept typing, the text in both, the look-in scope selected by index, and the theme colours of the window and search box")]
+		public static string DialogStatus()
+		{
+			var dialog = FindInFilesDialogInstance();
+			if (dialog == null)
+				return JsonSerializer.Serialize(new { open = false });
+
+			var combo = dialog.SearchPatternCombo;
+			var textBox = dialog.EditableSearchTextBox;
+			return JsonSerializer.Serialize(new {
+				open = true,
+				editable = combo.IsEditable,
+				textBoxPresent = textBox != null,
+				textBoxVisible = textBox?.IsVisible == true,
+				textBoxEnabled = textBox?.IsEnabled == true,
+				textBoxFocused = textBox != null && (textBox.IsKeyboardFocused || textBox.IsFocused),
+				comboText = combo.Text,
+				textBoxText = textBox?.Text,
+				findNextEnabled = dialog.FindNextButton.IsEnabled,
+				useRegex = dialog.UseRegexCheckBox.IsChecked == true,
+				lookInIndex = dialog.LookInCombo.SelectedIndex,
+				lookInItems = dialog.LookInCombo.Items.Count,
+				scope = ((SearchTarget)dialog.LookInCombo.SelectedIndex).ToString(),
+				windowBackground = ToHex(dialog.Background),
+				comboBackground = ToHex(combo.Background),
+				textBoxForeground = ToHex(textBox?.Foreground),
+				textBoxBackground = ToHex(textBox?.Background)
+			});
+		}
+
+		[DevFlowAction("od.search.dialog-type-text", Description = "Type into the Find in Files dialog's search box the way a keyboard does: focus it and raise PreviewTextInput/TextInput per character, then report what the ComboBox and its PART_EditableTextBox ended up holding. Fails with textBoxPresent=false when the editable ComboBox template has no text box, which is the state that made the dialog unable to accept a search term")]
+		public static string DialogTypeText(string text)
+		{
+			var dialog = FindInFilesDialogInstance();
+			if (dialog == null)
+				return JsonSerializer.Serialize(new { success = false, error = "The Find in Files dialog is not open." });
+
+			var combo = dialog.SearchPatternCombo;
+			var textBox = dialog.EditableSearchTextBox;
+			if (textBox == null)
+				return JsonSerializer.Serialize(new {
+					success = false,
+					textBoxPresent = false,
+					editable = combo.IsEditable,
+					error = "The editable ComboBox has no PART_EditableTextBox, so it cannot accept typed text."
+				});
+
+			dialog.Activate();
+			combo.Focus();
+			textBox.Focus();
+			combo.Text = string.Empty;
+			foreach (char c in text ?? string.Empty) {
+				var composition = new TextComposition(InputManager.Current, textBox, c.ToString());
+				var preview = new TextCompositionEventArgs(InputManager.Current.PrimaryKeyboardDevice, composition) {
+					RoutedEvent = UIElement.PreviewTextInputEvent
+				};
+				textBox.RaiseEvent(preview);
+				if (preview.Handled)
+					continue;
+				var input = new TextCompositionEventArgs(InputManager.Current.PrimaryKeyboardDevice, composition) {
+					RoutedEvent = UIElement.TextInputEvent
+				};
+				textBox.RaiseEvent(input);
+			}
+
+			return JsonSerializer.Serialize(new {
+				success = true,
+				textBoxPresent = true,
+				textBoxVisible = textBox.IsVisible,
+				comboText = combo.Text,
+				textBoxText = textBox.Text,
+				focused = textBox.IsKeyboardFocused || textBox.IsFocused
+			});
+		}
+
+		[DevFlowAction("od.search.dialog-select-scope", Description = "Select the Find in Files dialog's look-in scope through its own ComboBox (the dialog maps SelectedIndex to SearchTarget, so this exercises the item order), and report the SearchTarget that index now means")]
+		public static string DialogSelectScope(string scope = "solution")
+		{
+			var dialog = FindInFilesDialogInstance();
+			if (dialog == null)
+				return JsonSerializer.Serialize(new { success = false, error = "The Find in Files dialog is not open." });
+
+			var target = ResolveTarget(scope);
+			var index = (int)target;
+			if (index < 0 || index >= dialog.LookInCombo.Items.Count)
+				return JsonSerializer.Serialize(new {
+					success = false,
+					error = $"Scope {target} needs item {index}, but the dialog has {dialog.LookInCombo.Items.Count} items."
+				});
+
+			dialog.LookInCombo.SelectedIndex = index;
+			return JsonSerializer.Serialize(new {
+				success = true,
+				index,
+				scope = ((SearchTarget)dialog.LookInCombo.SelectedIndex).ToString()
+			});
+		}
+
+		[DevFlowAction("od.search.dialog-find-all", Description = "Press the Find in Files dialog's Find All button, running the real search path the dialog owns (including showing the matches in the Search Results pad), and report the saved pattern and scope")]
+		public static string DialogFindAll()
+		{
+			var dialog = FindInFilesDialogInstance();
+			if (dialog == null)
+				return JsonSerializer.Serialize(new { success = false, error = "The Find in Files dialog is not open." });
+
+			dialog.FindAllButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+			return JsonSerializer.Serialize(new {
+				success = true,
+				pattern = SearchOptions.FindPattern,
+				scope = SearchOptions.SearchTarget.ToString()
+			});
+		}
+
+		[DevFlowAction("od.search.dialog-close", Description = "Close the Find in Files dialog if it is open")]
+		public static string DialogClose()
+		{
+			var dialog = FindInFilesDialogInstance();
+			dialog?.Close();
+			return JsonSerializer.Serialize(new { success = true, open = FindInFilesDialogInstance() != null });
+		}
+
+		static FindInFilesDialog FindInFilesDialogInstance()
+			=> Application.Current?.Windows.OfType<FindInFilesDialog>().FirstOrDefault();
+
+		static string ToHex(Brush brush)
+		{
+			if (brush is not SolidColorBrush solid)
+				return null;
+			return $"#{solid.Color.R:X2}{solid.Color.G:X2}{solid.Color.B:X2}";
 		}
 
 		// Runs a search with SearchManager.FindAllParallel (multi-threaded across files) and blocks

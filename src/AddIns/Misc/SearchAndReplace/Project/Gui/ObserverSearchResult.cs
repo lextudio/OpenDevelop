@@ -19,6 +19,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -41,6 +42,13 @@ namespace SearchAndReplace
 		}
 		
 		public IDisposable Registration { get; set; }
+
+		/// <summary>The matches received so far. A streamed search keeps them in the root node's
+		/// result nodes rather than in <see cref="DefaultSearchResult.Matches"/>, which is empty for
+		/// this subclass; the DevFlow <c>od.search.last-results</c> action reads this instead.</summary>
+		internal IReadOnlyList<SearchResultMatch> StreamedMatches {
+			get { return rootNode.ResultNodes.Select(n => n.Match).ToList(); }
+		}
 		
 		public override object GetControl()
 		{

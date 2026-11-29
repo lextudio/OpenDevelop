@@ -822,6 +822,88 @@ public sealed class WorkbenchTests
     }
 
 
+    // Find in Files could not accept a search term: the IDE's ComboBox template had no
+    // PART_EditableTextBox, so typing went nowhere (#42, fixed in db1de25d28), and its Find All
+    // handed the matches to nobody. Drive the real dialog - its scope ComboBox, its editable search
+    // box and its Find All button - from open to the Search Results pad in both themes.
+    [Fact]
+    public async Task FindInFilesDialog_AcceptsTypedTextAndShowsResultsInBothThemes()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        var originalTheme = (await _app.InvokeAsync("od.workbench.get-theme")).GetProperty("theme").GetString() ?? "Light";
+        try
+        {
+            foreach (var theme in new[] { "Light", "Dark" })
+            {
+                await _app.InvokeAsync("od.workbench.set-theme", theme);
+
+                var opened = await _app.InvokeAsync("od.search.dialog-open");
+                Assert.True(opened.GetProperty("open").GetBoolean(), "The Find in Files dialog did not open.");
+                Assert.False(string.IsNullOrEmpty(opened.GetProperty("owner").GetString()),
+                    "The Find in Files dialog has no owner, so it cannot centre over the workbench.");
+                var secondOpen = await _app.InvokeAsync("od.search.dialog-open");
+                Assert.True(secondOpen.GetProperty("reused").GetBoolean(),
+                    "A second Find in Files command opened a second dialog.");
+
+                var status = await _app.InvokeAsync("od.search.dialog-status");
+                Assert.True(status.GetProperty("open").GetBoolean());
+                Assert.True(status.GetProperty("editable").GetBoolean(), "The search ComboBox is not editable.");
+                Assert.True(status.GetProperty("textBoxPresent").GetBoolean(),
+                    "The editable ComboBox has no PART_EditableTextBox, so the dialog cannot accept typed text.");
+                Assert.True(status.GetProperty("textBoxVisible").GetBoolean(), "The search text box is not visible.");
+                Assert.True(status.GetProperty("textBoxEnabled").GetBoolean(), "The search text box is disabled.");
+                Assert.NotEqual(status.GetProperty("windowBackground").GetString(),
+                    status.GetProperty("textBoxForeground").GetString());
+
+                var cleared = await _app.InvokeAsync("od.search.dialog-type-text", "");
+                Assert.True(cleared.GetProperty("success").GetBoolean());
+                Assert.False((await _app.InvokeAsync("od.search.dialog-status")).GetProperty("findNextEnabled").GetBoolean(),
+                    "Find Next is enabled while the search pattern is empty.");
+
+                var typed = await _app.InvokeAsync("od.search.dialog-type-text", "Widget");
+                Assert.True(typed.GetProperty("success").GetBoolean());
+                Assert.Equal("Widget", typed.GetProperty("comboText").GetString());
+                Assert.Equal("Widget", typed.GetProperty("textBoxText").GetString());
+                Assert.True((await _app.InvokeAsync("od.search.dialog-status")).GetProperty("findNextEnabled").GetBoolean(),
+                    "Find Next is disabled after a search pattern was typed.");
+
+                // The dialog maps SelectedIndex straight to SearchTarget; with the CurrentSelection
+                // item missing, "Entire solution" selected the project instead.
+                var scope = await _app.InvokeAsync("od.search.dialog-select-scope", "solution");
+                Assert.True(scope.GetProperty("success").GetBoolean());
+                Assert.Equal("WholeSolution", scope.GetProperty("scope").GetString());
+
+                await _app.InvokeAsync("od.search.clear-last-results");
+                var findAll = await _app.InvokeAsync("od.search.dialog-find-all");
+                Assert.True(findAll.GetProperty("success").GetBoolean());
+                Assert.Equal("Widget", findAll.GetProperty("pattern").GetString());
+                Assert.Equal("WholeSolution", findAll.GetProperty("scope").GetString());
+
+                JsonElement last = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    last = await _app.InvokeAsync("od.search.last-results");
+                    return last.TryGetProperty("found", out var found) && found.GetBoolean()
+                        && last.TryGetProperty("count", out var count) && count.GetInt32() > 0;
+                }, TimeSpan.FromSeconds(30)), "The Search Results pad never received the dialog's Find All results.");
+
+                Assert.Contains("Widget", last.GetProperty("text").GetString());
+                var files = last.GetProperty("matches").EnumerateArray()
+                    .Select(m => m.GetProperty("filePath").GetString()!.Replace('\\', '/')).ToList();
+                Assert.Contains(files, f => f.EndsWith("Models/Widget.cs"));
+                Assert.Contains(files, f => f.EndsWith("Services/WidgetService.cs"));
+
+                var closed = await _app.InvokeAsync("od.search.dialog-close");
+                Assert.False(closed.GetProperty("open").GetBoolean());
+            }
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.workbench.set-theme", originalTheme);
+        }
+    }
+
+
     [Fact]
     public async Task Replace_InOpenFile_UpdatesEditorButNotDiskUntilSaved()
     {
