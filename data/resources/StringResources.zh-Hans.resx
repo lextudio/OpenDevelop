@@ -5341,6 +5341,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ProjectBrowser.Toolbar.CollapseAll" xml:space="preserve">
     <value>折叠所有节点</value>
   </data>
+  <data name="ProjectBrowser.Unavailable" xml:space="preserve">
+    <value>(不可用)</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles" xml:space="preserve">
     <value>添加已存在的文件</value>
   </data>

@@ -102,14 +102,27 @@ internal static class ProjectBrowserTreeBuilder
 
     private static ProjectBrowserNodeModel BuildProjectNode(IProject project, bool showAllFiles)
     {
+        // A project that failed to load (ErrorProject) or whose file is gone (MissingProject) has
+        // no items and no CPS tree. Visual Studio keeps the node in Solution Explorer, captions it
+        // "Name (unavailable)", dims it and puts the reason on the unavailable item; mirror that
+        // instead of rendering it exactly like a loaded project.
+        var unavailableReason = GetUnavailableReason(project);
         var projectNode = new ProjectBrowserNodeModel(
-            project.Name,
+            unavailableReason == null
+                ? project.Name
+                : project.Name + " " + SD.ResourceService.GetString("ProjectBrowser.Unavailable"),
             project.FileName.ToString(),
             isDirectory: false,
             ProjectBrowserNodeKind.Project,
             boundItem: project as ISolutionItem,
             projectPathHint: project.FileName.ToString(),
-            isExpanded: true);
+            isExpanded: true,
+            isUnavailable: unavailableReason != null,
+            unavailableReason: unavailableReason);
+
+        if (unavailableReason != null) {
+            return projectNode;
+        }
 
         var cpsTree = new SharpDevelopProjectTreeProvider(project).BuildTree();
         foreach (var child in cpsTree.Children)
@@ -124,6 +137,15 @@ internal static class ProjectBrowserTreeBuilder
 
         SortChildren(projectNode);
         return projectNode;
+    }
+
+    private static string? GetUnavailableReason(IProject project)
+    {
+        return project switch {
+            ErrorProject error => error.Exception.Message,
+            MissingProject => SD.ResourceService.GetString("ICSharpCode.SharpDevelop.Commands.ProjectBrowser.ProjectFileNotFound"),
+            _ => null
+        };
     }
 
     // Addin-contributed virtual nodes (IProjectTreeContributor, e.g. the Stride addin's "Assets"

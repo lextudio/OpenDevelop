@@ -10,7 +10,18 @@
         <!-- The same visual is used for real and pinned rows.  Vertical spacing belongs to this
              template, so both representations have the identical measured pitch. -->
         <DataTemplate x:Key="ProjectBrowserNodeRow">
-            <StackPanel Orientation="Horizontal" Margin="0,2">
+            <StackPanel Orientation="Horizontal" Margin="0,2" ToolTip="{Binding UnavailableReason}">
+                <StackPanel.Style>
+                    <!-- Visual Studio dims an unavailable (unloaded/broken) project; the caption
+                         already carries its "(unavailable)" suffix. -->
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
+                                <Setter Property="Opacity" Value="0.55" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
                 <Grid Width="16" Height="16" Margin="0,0,4,0">
                     <Image Width="16" Height="16" Source="{Binding Icon}" />
                     <Image Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom"

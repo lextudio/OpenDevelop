@@ -15,6 +15,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Services;
@@ -69,6 +70,80 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		static object DescribeRect(Rect rect) => new { x = rect.X, y = rect.Y, width = rect.Width, height = rect.Height };
+
+		[DevFlowAction("od.project-browser.node", Description = "Find the first Project Browser node of a kind (optionally whose displayed name starts with a prefix) and report its displayed name, unavailable state and reason, and child count - the state the VS-style '(unavailable)' project rendering is built from")]
+		public static async Task<string> GetNode(string kind, string? namePrefix = null)
+		{
+			try {
+				if (!Enum.TryParse<ProjectBrowserNodeKind>(kind, true, out var nodeKind))
+					return JsonSerializer.Serialize(new { found = false, error = "Unknown node kind '" + kind + "'." });
+
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				var node = FindNode(viewModel.RootNodes, n => n.Kind == nodeKind
+					&& (string.IsNullOrEmpty(namePrefix) || n.Name.StartsWith(namePrefix, StringComparison.OrdinalIgnoreCase)));
+				if (node == null)
+					return JsonSerializer.Serialize(new { found = false });
+
+				return JsonSerializer.Serialize(new {
+					found = true,
+					kind = node.Kind.ToString(),
+					name = node.Name,
+					isUnavailable = node.IsUnavailable,
+					unavailableReason = node.UnavailableReason,
+					children = node.Children.Count
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { found = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.project-browser.row-state", Description = "Find the realized Project Browser row whose label starts with a prefix and report the node it renders (name, IsUnavailable) plus the row's effective Opacity and tooltip, so the VS-style dimming of an unavailable project can be asserted from the real visual tree rather than from a screenshot")]
+		public static async Task<string> GetRowState(string textPrefix)
+		{
+			try {
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				if (viewModel.Content is not ProjectBrowserView view)
+					return JsonSerializer.Serialize(new { found = false, error = "The Project Browser view is not realized. Show ProjectBrowserPad first." });
+
+				await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+				var textBlock = Descendants(view).OfType<TextBlock>()
+					.FirstOrDefault(t => t.Text.StartsWith(textPrefix, StringComparison.OrdinalIgnoreCase));
+				if (textBlock == null)
+					return JsonSerializer.Serialize(new { found = false, error = "No Project Browser row starts with '" + textPrefix + "'." });
+
+				StackPanel? row = null;
+				for (DependencyObject? current = textBlock; current != null; current = VisualTreeHelper.GetParent(current)) {
+					if (current is StackPanel panel && panel.DataContext is ProjectBrowserNodeModel) {
+						row = panel;
+						break;
+					}
+				}
+				var node = row?.DataContext as ProjectBrowserNodeModel;
+				return JsonSerializer.Serialize(new {
+					found = true,
+					text = textBlock.Text,
+					dataContext = node?.GetType().FullName,
+					isUnavailable = node?.IsUnavailable,
+					opacity = row?.Opacity,
+					toolTip = row?.ToolTip?.ToString()
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { found = false, error = ex.ToString() });
+			}
+		}
+
+		static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+		{
+			int count = VisualTreeHelper.GetChildrenCount(root);
+			for (int i = 0; i < count; i++) {
+				var child = VisualTreeHelper.GetChild(root, i);
+				yield return child;
+				foreach (var descendant in Descendants(child))
+					yield return descendant;
+			}
+		}
 
 		[DevFlowAction("od.project-browser.context-menu", Description = "Build the real context menu of the first Project Browser node of the given kind (Solution, Project, Folder, File, Reference, PackageReference), optionally matching its name, and return every visible entry with its submenus and contributing .addin")]
 		public static async Task<string> GetContextMenu(string kind, string? name = null)

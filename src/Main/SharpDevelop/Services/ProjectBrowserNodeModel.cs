@@ -22,7 +22,9 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         IProjectTree? boundProjectTree = null,
         string? projectPathHint = null,
         string? includeHint = null,
-        bool isExpanded = false)
+        bool isExpanded = false,
+        bool isUnavailable = false,
+        string? unavailableReason = null)
     {
         Name = name;
         FullPath = fullPath;
@@ -33,9 +35,22 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         ProjectPathHint = projectPathHint;
         IncludeHint = includeHint;
         IsExpanded = isExpanded;
+        IsUnavailable = isUnavailable;
+        UnavailableReason = unavailableReason;
     }
 
     public string Name { get; }
+
+    /// <summary>
+    /// A project the IDE could not load (a missing project file, or a project whose load failed).
+    /// Visual Studio captions it "Name (unavailable)" and dims it; the project's items are not
+    /// available, so the tree stops at the node.
+    /// </summary>
+    public bool IsUnavailable { get; }
+
+    /// <summary>Why the project is unavailable, shown as the node's tooltip (VS shows the same text
+    /// on the unavailable item). Null for every other node.</summary>
+    public string? UnavailableReason { get; }
 
     public string FullPath { get; }
 

@@ -6142,6 +6142,9 @@ Removed the end part of the original message ", reason '${Message}'" since this 
   <data name="ProjectBrowser.Toolbar.CollapseAll" xml:space="preserve">
     <value>Collapse all nodes</value>
   </data>
+  <data name="ProjectBrowser.Unavailable" xml:space="preserve">
+    <value>(unavailable)</value>
+  </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles" xml:space="preserve">
     <value>Add existing files</value>
   </data>

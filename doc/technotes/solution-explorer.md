@@ -181,6 +181,12 @@ reads as if none of this had started; in practice OpenDevelop already had a comp
   genuinely native touchpoints (`ShowNewItemDialogAsync`/`ShowNewProjectDialogAsync`/
   `CopyTextToClipboard`) via host-neutral `NewItemDialogOutcome`/`NewProjectDialogOutcome` records.
   The T4-template `CustomTool="TextTemplatingFileGenerator"` auto-set lives in the shared base.
+- **Unavailable projects** - a project that failed to load (`ErrorProject`) or whose file is gone
+  (`MissingProject`) keeps its node in the tree with Visual Studio's `(unavailable)` caption,
+  `IsUnavailable`/`UnavailableReason` on `ProjectBrowserNodeModel` (the WPF row template dims it and
+  shows the reason as a tooltip), and no children, because there is no CPS tree to walk. OpenDevelop
+  has no user-initiated Unload Project command yet, so these two load outcomes are the reachable
+  states.
 - **CPS-flags → `ProjectBrowserNodeKind` resolution** - `ProjectBrowserTreeKindResolver.ResolveKind`,
   called by the tree builder. It distinguishes ghost/ready-to-include and missing files via CPS's own
   `FileSystemEntity`/`IncludeInProjectCandidate` flags, rather than an extra `File.Exists` disk check

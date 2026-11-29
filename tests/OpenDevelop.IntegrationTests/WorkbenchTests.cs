@@ -510,6 +510,69 @@ public sealed class WorkbenchTests
     // UnitTestsPad, TaskList, ...) from ToolPanes - that's the "pads vanish during debugging"
     // bug. Directly driving LayoutConfiguration.CurrentLayoutName exercises the same
     // Store/LoadConfiguration path the debugger uses, without needing a full debug session.
+    // A project the IDE cannot load is shown like Visual Studio's unavailable projects: the node
+    // stays in Solution Explorer, its caption gets "(unavailable)", it is dimmed and it carries the
+    // reason (VS puts the reason on the unavailable item). Broken.csproj fails to evaluate; the
+    // Missing.csproj file does not exist.
+    [Fact]
+    public async Task UnavailableProjects_AreListedAsInVisualStudio()
+    {
+        var work = Path.Combine(Path.GetTempPath(), "od-unavailable-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(work);
+        try
+        {
+            File.WriteAllText(Path.Combine(work, "Broken.csproj"), "<Project><PropertyGroup>");
+            File.WriteAllText(Path.Combine(work, "Unavailable.slnx"),
+                "<Solution>\n  <Project Path=\"Broken.csproj\" />\n  <Project Path=\"Missing.csproj\" />\n</Solution>\n");
+
+            var open = await _app.InvokeAsync("od.open-solution", Path.Combine(work, "Unavailable.slnx"));
+            Assert.True(open.GetProperty("success").GetBoolean(), "The solution with unavailable projects did not open.");
+            await _app.InvokeAsync("od.show-pad", "ProjectBrowserPad");
+
+            JsonElement broken = default, missing = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                broken = await _app.InvokeAsync("od.project-browser.node", "Project", "Broken");
+                missing = await _app.InvokeAsync("od.project-browser.node", "Project", "Missing");
+                return broken.GetProperty("found").GetBoolean() && missing.GetProperty("found").GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "The Project Browser never listed the unavailable projects.");
+
+            Assert.True(broken.GetProperty("isUnavailable").GetBoolean());
+            Assert.True(missing.GetProperty("isUnavailable").GetBoolean());
+            Assert.False(string.IsNullOrWhiteSpace(broken.GetProperty("unavailableReason").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(missing.GetProperty("unavailableReason").GetString()));
+            Assert.Equal(0, broken.GetProperty("children").GetInt32());
+            Assert.Equal(0, missing.GetProperty("children").GetInt32());
+
+            // VS appends "(unavailable)" to the caption; the test does not assume one locale.
+            Assert.StartsWith("Broken", broken.GetProperty("name").GetString());
+            Assert.NotEqual("Broken", broken.GetProperty("name").GetString());
+            Assert.StartsWith("Missing", missing.GetProperty("name").GetString());
+            Assert.NotEqual("Missing", missing.GetProperty("name").GetString());
+
+            var texts = FlattenElements(await _app.GetUITreeAsync())
+                .Where(e => e.TryGetProperty("type", out var t) && t.GetString() == "TextBlock"
+                    && e.TryGetProperty("text", out var txt) && !string.IsNullOrEmpty(txt.GetString()))
+                .Select(e => e.GetProperty("text").GetString()!)
+                .ToList();
+            Assert.Contains(texts, text => text.StartsWith("Broken"));
+            Assert.Contains(texts, text => text.StartsWith("Missing"));
+
+            // The same row in the realized visual tree is dimmed and carries the reason as its tooltip.
+            var brokenRow = await _app.InvokeAsync("od.project-browser.row-state", "Broken");
+            Assert.True(brokenRow.GetProperty("found").GetBoolean());
+            Assert.Equal(0.55, brokenRow.GetProperty("opacity").GetDouble(), 2);
+            Assert.False(string.IsNullOrWhiteSpace(brokenRow.GetProperty("toolTip").GetString()));
+        }
+        finally
+        {
+            await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+            try { Directory.Delete(work, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
     [Fact]
     public async Task SwitchLayout_Debug_KeepsOpenPadsDocked()
     {
