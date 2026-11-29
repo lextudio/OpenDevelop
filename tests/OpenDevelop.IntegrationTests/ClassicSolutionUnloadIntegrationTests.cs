@@ -79,6 +79,16 @@ public sealed class ClassicSolutionUnloadIntegrationTests
                 var filterProjects = filterSolution.GetProperty("projects").EnumerateArray().Select(p => p.GetString()).ToList();
                 Assert.Contains("SampleApp\\SampleApp.csproj", filterProjects);
             }
+
+            // Opening that filter over the classic solution loads only its project and still does not
+            // migrate the .sln.
+            Assert.True((await ide.InvokeAsync("od.open-solution", filter)).GetProperty("success").GetBoolean());
+            var filterStatus = await ide.InvokeAsync("od.solution.status");
+            Assert.Equal(filter, filterStatus.GetProperty("filter").GetString());
+            Assert.EndsWith(".sln", filterStatus.GetProperty("path").GetString());
+            Assert.False(File.Exists(Path.ChangeExtension(solution, ".slnx")));
+            Assert.Equal("CSharpProject",
+                (await ide.InvokeAsync("od.project.load-state", project)).GetProperty("type").GetString());
         }
         finally
         {
