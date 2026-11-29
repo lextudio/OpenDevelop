@@ -64,6 +64,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("EditorConfigIndentationIntegrationTests", StringComparison.Ordinal)) return 85;
         // Isolated IDE again: temporary files under .editorconfig save rules are the state under test.
         if (testName.Contains("EditorConfigSaveIntegrationTests", StringComparison.Ordinal)) return 86;
+        // Isolated IDE with a throwaway project that restores StyleCop.Analyzers from nuget.org.
+        if (testName.Contains("StyleCopAnalyzersIntegrationTests", StringComparison.Ordinal)) return 87;
         // Isolated IDE with workspace trust enabled, so a classic .sln opens without migration.
         if (testName.Contains("ClassicSolutionUnloadIntegrationTests", StringComparison.Ordinal)) return 84;
         return 1000;
