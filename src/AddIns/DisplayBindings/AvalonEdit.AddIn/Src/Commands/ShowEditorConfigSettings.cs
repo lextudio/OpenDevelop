@@ -20,10 +20,45 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		}
 	}
 
+	/// <summary>
+	/// EditorConfig: Reload. Reads the active document's .editorconfig files again (they are resolved when the file is opened,
+	/// never watched) and applies indentation and save rules. It does not touch the text or save anything.
+	/// </summary>
+	public class ReloadEditorConfig : AbstractMenuCommand
+	{
+		public override void Run()
+		{
+			var codeEditor = SD.Workbench.ActiveViewContent?.GetService<CodeEditor>();
+			if (codeEditor != null && codeEditor.ReloadEditorConfiguration())
+				SD.StatusBar.SetMessage("EditorConfig reloaded for " + codeEditor.FileName);
+			else
+				SD.StatusBar.SetMessage("EditorConfig: there is no saved file to reload the configuration for");
+		}
+	}
+
 	/// <summary>DevFlow access to the same report.</summary>
 	[LeXtudio.DevFlow.Agent.Core.DevFlowUIThread]
 	public static class EditorConfigDevFlowActions
 	{
+		/// <param name="path">An open document's path.</param>
+		[Microsoft.Maui.DevFlow.Agent.Core.DevFlowAction("od.editorconfig.reload", Description = "Reload the .editorconfig of an open document (the EditorConfig: Reload command) and report the indentation its editor now uses")]
+		public static string Reload(string path)
+		{
+			var viewContent = SD.FileService.GetOpenFile(FileName.Create(path));
+			var codeEditor = viewContent?.GetService<CodeEditor>();
+			if (codeEditor == null)
+				return System.Text.Json.JsonSerializer.Serialize(new { success = false, error = "No code editor for " + path });
+			if (!codeEditor.ReloadEditorConfiguration())
+				return System.Text.Json.JsonSerializer.Serialize(new { success = false, error = "The document has no file name: " + path });
+			var options = codeEditor.PrimaryTextEditor.TextArea.Options;
+			return System.Text.Json.JsonSerializer.Serialize(new {
+				success = true,
+				convertTabsToSpaces = options.ConvertTabsToSpaces,
+				indentationSize = options.IndentationSize,
+				sameObjectAsIde = ReferenceEquals(options, ICSharpCode.AvalonEdit.AddIn.Options.CodeEditorOptions.Instance),
+			});
+		}
+
 		/// <param name="path">A document path; empty means the active document.</param>
 		[Microsoft.Maui.DevFlow.Agent.Core.DevFlowAction("od.editorconfig.effective-settings", Description = "Resolve .editorconfig for a document path (default: the active document) and report the effective values, ignored keys, diagnostics and sources")]
 		public static string EffectiveSettings(string path)

@@ -123,6 +123,20 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// <summary>The .editorconfig configuration of this document, resolved when the file name is set; null for an untitled document.</summary>
 		internal OpenDevelop.EditorConfigResolver.EffectiveEditorConfiguration EditorConfiguration { get; private set; }
 
+		/// <summary>
+		/// Reads the .editorconfig files of this document again and applies the result: indentation on the editor and the save rules
+		/// for the next save. Nothing is written and the text is not touched. Returns false, having done nothing, for a document
+		/// that has no file name yet.
+		/// </summary>
+		internal bool ReloadEditorConfiguration()
+		{
+			if (fileName == null)
+				return false;
+			EditorConfiguration = editorConfigResolver.Resolve(fileName.ToString());
+			primaryTextEditorAdapter.ReapplyEditorConfigIndentation();
+			return true;
+		}
+
 		public FileName FileName {
 			get { return fileName; }
 			set {

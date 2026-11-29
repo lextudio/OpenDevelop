@@ -137,9 +137,9 @@ Likewise `end_of_line` needs a deliberate normalization operation because the ex
 
 ### 5. Change detection and observability
 
-At first, resolve on open, reload, and explicit **Reload EditorConfig**. Do not add recursive file watchers in the first release. If configuration files change, a non-modal infobar offers reload; reloading applies new input and save policy without rewriting document text. A future watcher must invalidate by configuration-directory dependency, not by a solution-wide rescan.
+A configuration is resolved when a file is opened or its name changes, and again on the explicit **EditorConfig: Reload** command (Edit > Format; DevFlow `od.editorconfig.reload`). Reload re-reads the active document's `.editorconfig` files and applies the result: the indentation layer is rebuilt (the same sequence as a file-name change, extensions included) and the save rules take effect at the next save. It never rewrites text, saves, or changes the dirty state, and a rule that disappeared puts the document back on the shared options object. Nothing watches the files, so an edited `.editorconfig` does not reach an open document until Reload (or reopening the file); this is deliberate for the first release. A watcher, or an infobar that offers Reload when a configuration file changed, must invalidate by configuration directory and is only worth adding after measuring a real workflow.
 
-Add a read-only **EditorConfig: Show Effective Settings** command (and DevFlow inspection action) showing applied values, defaults, ignored/invalid values, source file/section, and the resolver timestamp. It is essential for debugging precedence across nested repositories.
+**EditorConfig: Show Effective Settings** (Edit > Format; DevFlow `od.editorconfig.effective-settings`) is read-only and resolves the active document's configuration from disk again. It lists the resolved values with the `.editorconfig` that supplied each (`implied` for values the package derives), the other keys the editor does not interpret, and the notes (ignored values, unsupported indent combinations, a clamped size). It is essential for debugging precedence across nested repositories.
 
 ## Precedence and examples
 
@@ -178,7 +178,7 @@ When the language service returns formatting edits, apply them as it does today.
 
 ## UI
 
-No new global preference is needed for the first release. Because a Tools > Options edit can silently have no effect on a matching document, the Indentation options page carries one line of text saying that a matching `.editorconfig` overrides these values per file, and the status indicator described below is the way to see which file does. The existing editor options are labelled/documented as defaults when no matching `.editorconfig` value exists. A document status indicator may show `EditorConfig` when any supported rule applies; its tooltip links to **Show Effective Settings**. The `.editorconfig` file itself opens as normal text until a dedicated visual editor is justified.
+No new global preference is needed for the first release. Because a Tools > Options edit can silently have no effect on a matching document, the Behaviour page's tabs group carries one line of text saying that a matching `.editorconfig` overrides the indent size and the tabs setting for that file and pointing at Show Effective Settings. The line is a literal string, not a localized resource. A status indicator showing that a rule applies to the active document is not built yet. The `.editorconfig` file itself opens as normal text until a dedicated visual editor is justified.
 
 ## Test plan
 

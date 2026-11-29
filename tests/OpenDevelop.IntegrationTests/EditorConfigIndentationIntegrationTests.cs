@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Xunit;
 
@@ -107,6 +108,88 @@ public sealed class EditorConfigIndentationIntegrationTests
             // ...while spaces.txt and tabs.txt, which fix the style, do not move.
             AssertControl(await OpenAndReadAsync(ide, Path.Combine(repo, "tabs.txt")), convertTabsToSpaces: false, size: 8, sharedWithIde: false);
             AssertControl(await OpenAndReadAsync(ide, Path.Combine(repo, "spaces.txt")), convertTabsToSpaces: true, size: 2, sharedWithIde: false);
+        }
+        finally
+        {
+            ide.Dispose();
+            try { Directory.Delete(work, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    static string ReadDisk(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var skip = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+        return new UTF8Encoding(false).GetString(bytes, skip, bytes.Length - skip);
+    }
+
+    [Fact]
+    public async Task Reload_PicksUpAChangedConfiguration_ForIndentationAndSave_WithoutTouchingTheText()
+    {
+        string work = Path.Combine(Path.GetTempPath(), "opendevelop-editorconfig-reload-" + Guid.NewGuid().ToString("N"));
+        string configDir = Path.Combine(work, "config");
+        string repo = Path.Combine(work, "repo");
+        Directory.CreateDirectory(configDir);
+        Directory.CreateDirectory(repo);
+        await File.WriteAllTextAsync(Path.Combine(configDir, "OpenDevelopProperties.xml"),
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Properties>\n  <SerializedObject key=\"CodeEditorOptions\">\n" +
+            $"    <CodeEditorOptions FontFamily=\"Menlo\" HighlightCurrentLine=\"True\" xmlns=\"{OptionsNamespace}\" />\n" +
+            "  </SerializedObject>\n</Properties>\n");
+        string editorConfig = Path.Combine(repo, ".editorconfig");
+        string file = Path.Combine(repo, "a.txt");
+        const string original = "x  \ny\n";
+        await File.WriteAllTextAsync(editorConfig, "root = true\n\n[a.txt]\nindent_style = space\nindent_size = 2\n\n[c.cs]\nindent_style = space\nindent_size = 3\n");
+        await File.WriteAllTextAsync(file, original);
+        string csFile = Path.Combine(repo, "c.cs");
+        await File.WriteAllTextAsync(csFile, "class C { }\n");
+
+        var ide = await IsolatedIde.StartAsync(configDir);
+        try
+        {
+            // 1. Opened under the first configuration: spaces, 2.
+            AssertControl(await OpenAndReadAsync(ide, file), convertTabsToSpaces: true, size: 2, sharedWithIde: false);
+
+            // 2. The configuration changes on disk (tabs of 8, trim on save). Nothing watches it: the open document keeps what it had.
+            await File.WriteAllTextAsync(editorConfig,
+                "root = true\n\n[a.txt]\nindent_style = tab\ntab_width = 8\ntrim_trailing_whitespace = true\n\n[c.cs]\nindent_style = space\nindent_size = 3\n");
+            AssertControl(await OpenAndReadAsync(ide, file), convertTabsToSpaces: true, size: 2, sharedWithIde: false);
+
+            // 3. EditorConfig: Reload applies it: the editor and the VS-side options follow, the text and the file are untouched.
+            var reload = await ide.InvokeAsync("od.editorconfig.reload", file);
+            Assert.True(reload.GetProperty("success").GetBoolean(), reload.ToString());
+            Assert.False(reload.GetProperty("convertTabsToSpaces").GetBoolean());
+            Assert.Equal(8, reload.GetProperty("indentationSize").GetInt32());
+            AssertControl(await OpenAndReadAsync(ide, file), convertTabsToSpaces: false, size: 8, sharedWithIde: false);
+            Assert.Equal(original, (await ide.InvokeAsync("od.file.query-vs-text-buffer", file)).GetProperty("text").GetString());
+            Assert.Equal(original, ReadDisk(file));
+
+            // 4. The reloaded save rule is what the next save uses; the buffer keeps what was typed.
+            Assert.True((await ide.InvokeAsync("od.file.replace-text", file, "y", "Y")).GetProperty("success").GetBoolean());
+            Assert.False((await ide.InvokeAsync("od.file.save", file)).GetProperty("isDirty").GetBoolean());
+            Assert.Equal("x\nY\n", ReadDisk(file));
+            Assert.Equal("x  \nY\n", (await ide.InvokeAsync("od.file.query-vs-text-buffer", file)).GetProperty("text").GetString());
+
+            // 4b. A .cs file has language extensions attached (the light bulb), which a reload rebuilds the way a rename does: the
+            //     configuration still applies afterwards, and a second reload does it again. A path that is not open reports failure.
+            AssertControl(await OpenAndReadAsync(ide, csFile), convertTabsToSpaces: true, size: 3, sharedWithIde: false);
+            for (int i = 0; i < 2; i++)
+            {
+                var csReload = await ide.InvokeAsync("od.editorconfig.reload", csFile);
+                Assert.True(csReload.GetProperty("success").GetBoolean(), csReload.ToString());
+                AssertControl(await OpenAndReadAsync(ide, csFile), convertTabsToSpaces: true, size: 3, sharedWithIde: false);
+            }
+            Assert.False((await ide.InvokeAsync("od.editorconfig.reload", Path.Combine(repo, "not-open.txt"))).GetProperty("success").GetBoolean());
+
+            // 5. The rule disappears: after a reload the document is back on the shared global options and saves untrimmed.
+            await File.WriteAllTextAsync(editorConfig, "root = true\n");
+            var removed = await ide.InvokeAsync("od.editorconfig.reload", file);
+            Assert.True(removed.GetProperty("sameObjectAsIde").GetBoolean(), removed.ToString());
+            AssertControl(await OpenAndReadAsync(ide, file), convertTabsToSpaces: false, size: 4, sharedWithIde: true);
+            Assert.True((await ide.InvokeAsync("od.file.replace-text", file, "Y", "y")).GetProperty("success").GetBoolean());
+            Assert.False((await ide.InvokeAsync("od.file.save", file)).GetProperty("isDirty").GetBoolean());
+            Assert.Equal("x  \ny\n", ReadDisk(file));
         }
         finally
         {

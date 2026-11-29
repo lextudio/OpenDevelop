@@ -80,6 +80,10 @@
 			          insertbefore = "Separator4"
 			          label = "EditorConfig: Show Effective Settings"
 			          class = "ICSharpCode.AvalonEdit.AddIn.Commands.ShowEditorConfigSettings"/>
+			<MenuItem id = "ReloadEditorConfig"
+			          insertbefore = "Separator4"
+			          label = "EditorConfig: Reload"
+			          class = "ICSharpCode.AvalonEdit.AddIn.Commands.ReloadEditorConfig"/>
 			<MenuItem id = "Seperator1" type = "Separator" insertbefore = "Separator4" />
 			<MenuItem id = "UpperCase"
 			          insertbefore = "Separator4"

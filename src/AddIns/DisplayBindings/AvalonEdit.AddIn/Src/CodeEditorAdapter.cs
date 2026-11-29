@@ -72,12 +72,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			DetachExtensions();
 			ResetEditorConfigIndentation();
-			extensions = AddInTree.BuildItems<ITextEditorExtension>(extensionsPath, this, false);
-			AttachExtensions();
-			// After the extensions: an ITextEditorExtension may install its own ITextEditorOptions service and replace
-			// TextEditor.Options when it attaches (the legacy C# policy extension did; it is not built in this fork). The
-			// .editorconfig of the document must win over such a layer, so this one goes on top of whatever they installed.
-			ApplyEditorConfigIndentation();
+			AttachFreshExtensionsAndApplyEditorConfig();
 			
 			languageBinding = SD.LanguageService.GetLanguageByFileName(PrimaryView.FileName);
 			
@@ -86,6 +81,31 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		
 		EditorConfigIndentationOptions editorConfigOptions;
+
+		/// <summary>
+		/// Builds the extensions anew and attaches them, then puts the document's .editorconfig layer on top of whatever they
+		/// installed. Always fresh instances, as on a file name change: an extension is never attached twice after one Detach.
+		/// After the extensions: an ITextEditorExtension may install its own ITextEditorOptions service and replace
+		/// TextEditor.Options when it attaches (the legacy C# policy extension did; it is not built in this fork). The
+		/// .editorconfig of the document must win over such a layer, so this one goes on top.
+		/// </summary>
+		void AttachFreshExtensionsAndApplyEditorConfig()
+		{
+			extensions = AddInTree.BuildItems<ITextEditorExtension>(extensionsPath, this, false);
+			AttachExtensions();
+			ApplyEditorConfigIndentation();
+		}
+
+		/// <summary>
+		/// Applies a newly resolved configuration (CodeEditor.EditorConfiguration) to this editor with the same sequence as a
+		/// file name change, minus the language binding. The text of the document is not touched.
+		/// </summary>
+		internal void ReapplyEditorConfigIndentation()
+		{
+			DetachExtensions();
+			ResetEditorConfigIndentation();
+			AttachFreshExtensionsAndApplyEditorConfig();
+		}
 
 		/// <summary>Removes the document's .editorconfig layer: the editor goes back to the shared global options.</summary>
 		internal void ResetEditorConfigIndentation()

@@ -25,6 +25,11 @@
 					Margin="0,5,0,0"
 					IsChecked="{core:OptionBinding local:CodeEditorOptions.UseSmartIndentation}"
 					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.Behaviour.UseSmartIndent}" />
+				<TextBlock
+					Margin="0,8,0,0"
+					TextWrapping="Wrap"
+					Opacity="0.7"
+					Text="A matching .editorconfig file overrides the indent size and the tabs setting above for that file. Use EditorConfig: Show Effective Settings in the Edit > Format menu to see which file applies." />
 			</StackPanel>
 		</GroupBox>
 		<GroupBox
