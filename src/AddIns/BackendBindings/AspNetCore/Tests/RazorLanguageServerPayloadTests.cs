@@ -190,4 +190,23 @@ public sealed class RazorLanguageServerPayloadTests : IDisposable
 		Assert.False(RazorLanguageServerPayload.TryLoad(directory + "\0bad", "osx-arm64", out _, out var reason));
 		Assert.False(string.IsNullOrEmpty(reason));
 	}
+
+	[Fact]
+	public void LoadsTheManifestThatTheBuildTargetDeployedFromTheRealPackage()
+	{
+		// Walks up to the repository root; the deployed folder exists only after a build with RoslynLanguageServerVersion set.
+		var root = AppContext.BaseDirectory;
+		while (root != null && !File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx")))
+			root = Path.GetDirectoryName(root);
+		var deployed = root == null ? null : Path.Combine(root, "AddIns", "LanguageServices", "RazorLanguageServer");
+		Assert.SkipUnless(deployed != null && File.Exists(Path.Combine(deployed, RazorLanguageServerPayload.ManifestFileName)),
+			"No deployed Razor language-server payload (RoslynLanguageServerVersion empty or AspNetCore not built).");
+		var rid = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+		var manifestRid = File.ReadAllText(Path.Combine(deployed!, RazorLanguageServerPayload.ManifestFileName));
+		Assert.SkipUnless(manifestRid.Contains($"\"{rid}\""), $"The deployed manifest does not carry the test host RID '{rid}'.");
+
+		Assert.True(RazorLanguageServerPayload.TryLoad(deployed!, rid, out var payload, out var reason), reason);
+		Assert.True(File.Exists(payload.EntryPoint));
+		Assert.False(string.IsNullOrEmpty(payload.Release));
+	}
 }

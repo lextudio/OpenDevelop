@@ -22,7 +22,7 @@
          the published version (for example 5.13.0-opendevelop.6) and run sync-openavalon-feed.ps1 to turn them on.
          Use the version in NuGet's normalized form (lower-case, no leading zeros): the Razor payload staging in
          AspNetCore.csproj locates the restored package folder from this exact string. -->
-    <RoslynLanguageServerVersion></RoslynLanguageServerVersion>
+    <RoslynLanguageServerVersion>5.13.0-opendevelop.7</RoslynLanguageServerVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
