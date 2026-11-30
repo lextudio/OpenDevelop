@@ -67,6 +67,10 @@ namespace ICSharpCode.PackageManagement
 		public RecentPackagesViewModel RecentPackagesViewModel {
 			get { return packagesViewModels.RecentPackagesViewModel; }
 		}
+
+		public ResolvedDependenciesViewModel ResolvedDependenciesViewModel {
+			get { return packagesViewModels.ResolvedDependenciesViewModel; }
+		}
 		
 		/// <summary>A package operation is running: the dialog shows progress and locks the tabs (not Close).</summary>
 		public bool IsBusy {

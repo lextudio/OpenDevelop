@@ -64,7 +64,7 @@ namespace ICSharpCode.PackageManagement
 		}
 
 		// MSBuild metadata names are case-insensitive but EvaluatedProjectItem.Metadata compares ordinally.
-		static string? MetadataValue(IReadOnlyDictionary<string, string> metadata, string name)
+		internal static string? MetadataValue(IReadOnlyDictionary<string, string> metadata, string name)
 			=> metadata.FirstOrDefault(pair => string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
 
 		/// <summary>

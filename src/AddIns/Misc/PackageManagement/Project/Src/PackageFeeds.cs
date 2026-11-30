@@ -59,9 +59,6 @@ namespace ICSharpCode.PackageManagement
 
 		public static string MappingFor(Modern.PackageSourceMapping mapping, string packageId) => PackageSourceMappingRules.MappingFor(mapping, packageId);
 
-		public static string MappingPatternFor(Modern.PackageSourceMapping mapping, string packageId)
-			=> PackageSourceMappingRules.MappingPatternFor(mapping.IsEnabled, CurrentMappingEntries(), packageId);
-
 		public static string MappingStatus(IReadOnlyList<Modern.PackageSource> sources, Modern.PackageSourceMapping mapping, string packageId)
 			=> PackageSourceMappingRules.MappingStatus(sources, mapping, packageId);
 

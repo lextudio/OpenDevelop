@@ -118,21 +118,61 @@ For an SDK-style project the engine is now NuGet.Protocol/NuGet.Packaging for da
   restore has finished. The bulb's install and any other UI-thread caller of `Restore` still use a pumped
   `DispatcherFrame`. Covered by the Update All fact, which sees `busy`, answers on the UI thread meanwhile and checks a
   second command is refused. While one runs the dialog shows an indeterminate progress bar on top and disables the tabs (`ManagePackagesViewModel.IsBusy`/`IsIdle`, driven by `PackageOperationGate.Changed`); Close stays enabled and the log line in the status bar keeps reporting progress. Not asynchronous: non-SDK solution-level operations (unsupported anyway).
+  The restore that follows an operation uses the SDK selected in **Tools > Options > .NET SDK** (or the fixed IDE-startup SDK):
+  `RestoreStartInfo` launches that SDK's absolute `dotnet`, drops the inherited `DOTNET_ROOT`/`DOTNET_HOST_PATH`/MSBuild
+  toolset variables and sets only the selected SDK's own, and it never falls through to `PATH`/Homebrew; without a usable
+  SDK the restore reports that instead. Covered by `RestoreStartInfoTests`; no integration fact drives a restore through the dialog.
 - **packages.config is not supported any more.** Installing, uninstalling or updating in such a project throws
   "...uses packages.config, which is no longer supported. Migrate it to PackageReference..." (shown in the dialog's message
   bar) instead of running the legacy engine. Not covered by an integration test: a legacy-format project does not
   evaluate in the macOS test host (`PackageManagementProject` was given no project), so the check is by inspection only.
 
-### 5. Features the package manager does not have
+### 5. Modern package-management gaps (P1)
 
-Audited 2026-11-08 by searching `src/AddIns/Misc/PackageManagement` and `src/Main/Base/Project/Src/NuGet`
-(an earlier version of this note counted keyword hits, which were only the repository's own build
-pins, not features). Vulnerability and deprecation warnings did not exist then and do now (below). None of these exist:
+Audited 2026-11-30 by tracing the SDK-style dialog and its services. This is a modernization of
+the existing PackageReference manager, not a replacement package manager. Integrating the .NET
+Project System does not by itself supply the NuGet UX or its solution-level analysis.
 
-- A transitive-dependency view (the dependency groups in package details are the only dependency data).
-- A Consolidate view and package source mapping.
-- Central Package Management awareness beyond installing (below): the Installed and Updates tabs do not
-  read versions from `Directory.Packages.props`; not examined, so unknown whether they show the right version.
+- **Resolved dependency and health view (done, read-only).** The dialog's Dependencies tab reads
+  NuGet.Client's `project.assets.json` model for every SDK-style project and shows resolved direct/
+  transitive edges, versions, health warnings, source-mapping eligibility, and an aggregate
+  per-package severity/deprecation report with affected projects, advisory URLs and author-suggested
+  replacements, plus filters for Critical, High-or-above and deprecated findings. It still lacks
+  remediation actions.
+- **Central Package Management is partial, not install-only.** Installed packages and updates do
+  read central versions, and updating a centrally managed package edits `Directory.Packages.props`.
+  Installing also writes the central `PackageVersion` and leaves the `PackageReference` versionless.
+  Existing `VersionOverride` references update in place without mutating the shared central pin.
+  Missing behaviour includes an evaluated conditional-entry picker, a dedicated `VersionOverride`
+  editor, a central file/solution editor, impact preview across affected projects, and a safe policy for a missing or
+  non-writable props file. The low-level reader preserves every condition, and an explicit-condition
+  writer can change only an existing selected pin; ordinary install/update refuses a package that has
+  conditional entries rather than guessing a target framework or adding an unsafe default pin.
+  The Dependencies view labels direct resolved packages as `Project Version`, `Central PackageVersion`,
+  or `VersionOverride`, based on the evaluated MSBuild items; this is inspection only.
+  The Central packages tab lists every declared `PackageVersion`, its condition, consuming projects
+  and defining `Directory.Packages.props`, including entries not active for the current TFM.
+- **Consolidate has transactional apply.** It compares direct references across projects and proposes the
+  highest already-resolved version. It asks the selected feeds whether that exact candidate's declared
+  dependency groups serve every listed TFM, and shows a resolved-reference impact preview (project,
+  TFM and version origin). After explicit confirmation, **Apply selected candidate** backs up every
+  affected project/CPM file, writes the candidate and restores each affected project. Any edit or
+  restore failure restores every backup and reloads the in-memory projects. It refuses to apply if
+  any project captured by the preview has since closed, rather than silently updating a subset. This is not a restore
+  simulation: projects with conditional or multiple references for the same id are rejected rather
+  than guessed. It still lacks conflict resolution and a richer exact-edit plan.
+- **Package Source Mapping is enforced with an edit entry point.** The Dependencies tab lists each effective
+  source-to-pattern mapping and reports per-package eligible
+  sources (or no match), NuGet's effective matching pattern, and the ordered NuGet.Config search
+  paths using NuGet.Configuration. Update discovery, candidate validation and health scanning use
+  those same eligible sources, so an internal-only package is not accidentally queried from another
+  configured feed; it also warns when multiple mapped sources match one package. The package-details health lookup follows the same rule. Its **Edit source mapping** action opens
+  NuGet's effective configuration files in the IDE, preserving their inherited scope for manual editing. It cannot
+  yet provide a structured editor or attribute one merged mapping entry to a single defining configuration file.
+- **Verification status.** Covered by unit tests: the assets-graph reader, vulnerability severity ordering, exact-version
+  validation, the central props editor, the source-mapping rules and the consolidate file rollback. The Dependencies,
+  Consolidate and Central packages tabs, their view model and `PackageConsolidationService` are built but not driven by an
+  integration fact yet (the 2026-11-30 session had no unlocked screen); add one before relying on them.
 
 **Deprecation and vulnerability warnings in the details pane (done 2026-11-08).** Selecting a package shows, in
 bold red above its description, what the package's feed says about that version: deprecated (with NuGet's reasons,
@@ -157,15 +197,16 @@ solution is one) broke its restore. `SdkStylePackageReferenceService` now detect
 `ManagePackageVersionsCentrally` and `DirectoryPackagesPropsPath`, writes the reference without a version and
 adds or updates the `PackageVersion` entry in `Directory.Packages.props` (`CentralPackageVersionsFile`),
 keeping its BOM, line endings and XML declaration, writing the props file before the project is touched, and
-ignoring entries in conditional item groups. Covered by
+refusing a package with conditional entries for ordinary install/update. `CentralPackageVersionsFile.ReadEntries`
+also retains those conditions, and `SetConditional` can update one exact existing condition without creating a
+new pin; neither is yet exposed in the dialog, because selecting a condition needs an explicit project/TFM
+decision. Covered by
 `AddInTests.LightBulb_InstallsMissingNuGetPackage_UnderCentralPackageManagement` and the unit tests in
 `tests/OpenDevelop.Base.Tests/CentralPackageVersionsFileTests.cs`. Updating an existing central
-package from the Updates tab is covered by `AddInTests.UpdatesTab_UpdatesACentrallyManagedPackageInDirectoryPackagesProps`.
-A `VersionOverride` reference is updated in place and the shared central pin is left alone (the evaluated
-`ManagePackageVersionsCentrally` gates this, because NuGet ignores `VersionOverride` without CPM; a stray `Version`
-beside it is removed), covered by `AddInTests.UpdatesTab_UpdatesAVersionOverrideWithoutChangingTheCentralPin`;
-`SolutionPackages` reads the override as the reference's version. Not covered: the non-CPM case of a reference that carries both
-`VersionOverride` and `Version`, and a project whose props file is not found (it falls back to writing `Version=`).
+package from the Updates tab is covered separately by
+`AddInTests.UpdatesTab_UpdatesACentrallyManagedPackageInDirectoryPackagesProps`. Not covered:
+the `VersionOverride` update branch, conditional versions, and a project whose props file is not found (it falls back
+to writing `Version=`).
 
 ### 6. Verification gaps and package-source limits
 
@@ -202,13 +243,54 @@ beside it is removed), covered by `AddInTests.UpdatesTab_UpdatesAVersionOverride
   directory; the old `od.nuget.set-local-feed` action is gone because adding and activating a source through
   the provider would write the developer's own user-level configuration. Limits: sources a user had saved in
   the old `.nuget/NuGet.Config` are no longer listed (move them to `<solution>/NuGet.Config`);
-  `packageSourceMapping` is not shown in the dialog (restore applies it); the nested-value settings used for
+  `packageSourceMapping` is shown in the Dependencies tab (restore applies the same effective mapping); the nested-value settings used for
   packages.config (`repositoryPath`) are still read from the old single file.
 - After an install, the owning language-service project is refreshed after the restore, and the
   missing-package journey checks the offer disappears; whether the editor's red squiggle clears is
   not checked.
 
-### 7. Housekeeping
+### 7. P1 scope and follow-up
+
+Deliver these as small, independently reviewable changes; each must preserve the established
+SDK-style operation path (dialog/action -> `SdkStylePackageReferenceService` -> project model edit
+-> selected-SDK `dotnet restore` -> project/language-service refresh).
+
+1. **Resolved dependency and health model (delivered, read-only).** `NuGetResolvedDependencyGraph` now uses
+   NuGet.Client's `NuGet.ProjectModel.LockFileFormat` to read each restored `project.assets.json`;
+   the Manage Packages **Dependencies** tab shows the project, target, resolved version,
+   direct/transitive provenance and resolved edges. It includes the aggregated audit report, filters
+   and advisory/replacement data, but is deliberately read-only. Follow up with tests for multi-TFM projects,
+   restore failures and a package reached through more than one direct reference.
+2. **CPM semantics (safe operational boundary).** The model reads all declared conditional pins and evaluated
+   `VersionOverride`/central/local origins; updates respect an existing per-project override, while
+   the conditional writer refuses to guess a missing condition. Conditional pins are displayed and
+   their defining props file can be opened for explicit MSBuild editing. Do not build a condition-picker
+   wizard; follow up with tests for overrides, parent/child props files, multi-targeting and failed writes.
+3. **Consolidate (transactional apply delivered).** Direct references are grouped across the solution,
+   with central/override provenance, compatible candidates and resolved-impact preview. The selected,
+   compatible candidate is applied under one operation gate: all touched project/props files are backed
+   up, each project restores, and any failure restores every backup and reloads the in-memory models.
+   Follow up with integration coverage of restore failure/recovery. Do not replace NuGet's resolver with
+   a custom conflict solver or add an automatic conflict-resolution UI.
+4. **Package Source Mapping (partly delivered).** The effective mapping and its searched config files
+   are visible, and the dialog opens those config files for scoped editing. Rows now diagnose missing
+   mapping patterns or an absence of a selected enabled mapped source, and health/consolidate checks
+   report that state instead of treating it as an unavailable package. Editing remains the owning
+   `NuGet.Config` in the IDE, preserving its inheritance and `<clear/>` semantics; do not build a
+   structured mapping editor. Test inherited settings, `<clear/>`, overlapping patterns and restore
+   behaviour after an edit.
+
+**Intentional boundary.** Match the practical boundary of Visual Studio and Rider: direct package
+operations, solution-scoped consolidation, installed/transitive inspection, central-version awareness,
+and package-source configuration entry points. Keep dependency graphs read-only; keep conditional CPM
+and source-mapping policy in their MSBuild/NuGet.Config files; leave bespoke bulk automation and advanced
+conflict resolution to explicit configuration edits or the Package Manager Console.
+
+The first change establishes the resolved-graph model needed by both the vulnerability report and
+Consolidate; CPM and source-mapping changes remain separate because they edit different configuration
+boundaries.
+
+### 8. Housekeeping
 
 - `externals/altcover` is gone (2026-11-09): nothing built it. Coverage uses the official `AltCover` NuGet package
   (`Directory.Packages.props`) and the official `coverlet.console` tool package (`CodeCoverage.csproj`); neither needs

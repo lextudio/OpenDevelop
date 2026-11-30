@@ -97,6 +97,98 @@
 					x:Name="RecentPackagesView"
 					DataContext="{Binding Path=RecentPackagesViewModel}"/>
 			</TabItem>
+			<TabItem Header="Dependencies">
+				<DockPanel Margin="6">
+					<TextBlock DockPanel.Dock="Top" Margin="0,0,0,4" Foreground="DarkRed"
+						TextWrapping="Wrap" Text="{Binding Path=ResolvedDependenciesViewModel.Message}" />
+					<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
+						<Button Content="Refresh" Margin="0,0,6,0"
+							Command="{Binding Path=ResolvedDependenciesViewModel.RefreshCommand}" />
+						<Button Content="Edit source mapping" Margin="0,0,6,0"
+							Command="{Binding Path=ResolvedDependenciesViewModel.OpenMappingConfigurationCommand}" />
+						<ComboBox Width="140" ItemsSource="{Binding Path=ResolvedDependenciesViewModel.HealthFilters}"
+							SelectedItem="{Binding Path=ResolvedDependenciesViewModel.HealthFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+					</StackPanel>
+					<DataGrid DockPanel.Dock="Top" ItemsSource="{Binding Path=ResolvedDependenciesViewModel.SourceMappings}"
+						AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="82" Margin="0,0,0,6">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Mapped source" Binding="{Binding Source}" />
+							<DataGridTextColumn Header="Package pattern" Binding="{Binding Pattern}" Width="*" />
+						</DataGrid.Columns>
+					</DataGrid>
+					<DataGrid DockPanel.Dock="Top" ItemsSource="{Binding Path=ResolvedDependenciesViewModel.VisibleHealthSummaries}"
+						  AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="112" Margin="0,0,0,6">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Health finding" Binding="{Binding Id}" />
+							<DataGridTextColumn Header="Version" Binding="{Binding Version}" />
+							<DataGridTextColumn Header="Highest severity" Binding="{Binding Severity}" />
+							<DataGridTextColumn Header="Vulnerabilities" Binding="{Binding VulnerabilityCount}" />
+							<DataGridTextColumn Header="Deprecated" Binding="{Binding Deprecated}" />
+							<DataGridTextColumn Header="Advisories" Binding="{Binding Advisories}" Width="2*" />
+							<DataGridTextColumn Header="Use instead" Binding="{Binding RecommendedReplacement}" />
+							<DataGridTextColumn Header="Projects" Binding="{Binding Projects}" Width="*" />
+						</DataGrid.Columns>
+					</DataGrid>
+					<DataGrid ItemsSource="{Binding Path=ResolvedDependenciesViewModel.Dependencies}"
+							  AutoGenerateColumns="False" IsReadOnly="True">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Project" Binding="{Binding Project}" />
+							<DataGridTextColumn Header="Target" Binding="{Binding Target}" />
+							<DataGridTextColumn Header="Package" Binding="{Binding Id}" />
+							<DataGridTextColumn Header="Version" Binding="{Binding Version}" />
+							<DataGridTextColumn Header="Version origin" Binding="{Binding VersionOrigin}" />
+							<DataGridTextColumn Header="Kind" Binding="{Binding Kind}" />
+							<DataGridTextColumn Header="Depends on" Binding="{Binding Dependencies}" Width="*" />
+							<DataGridTextColumn Header="Source mapping" Binding="{Binding Mapping}" />
+							<DataGridTextColumn Header="Mapping pattern" Binding="{Binding MappingPattern}" />
+							<DataGridTextColumn Header="Mapping status" Binding="{Binding MappingStatus}" />
+							<DataGridTextColumn Header="Mapping config files" Binding="{Binding MappingConfigFiles}" Width="2*" />
+							<DataGridTextColumn Header="Health" Binding="{Binding Health}" Width="2*" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</DockPanel>
+			</TabItem>
+			<TabItem Header="Consolidate">
+				<DockPanel Margin="6">
+					<TextBlock DockPanel.Dock="Top" Margin="0,0,0,4" Foreground="DarkRed"
+						TextWrapping="Wrap" Text="{Binding Path=ResolvedDependenciesViewModel.Message}" />
+					<Button DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,4"
+						Content="Apply selected candidate"
+						Command="{Binding Path=ResolvedDependenciesViewModel.ApplyConsolidationCommand}" />
+					<DataGrid ItemsSource="{Binding Path=ResolvedDependenciesViewModel.Consolidations}"
+						SelectedItem="{Binding Path=ResolvedDependenciesViewModel.SelectedConsolidation, Mode=TwoWay}"
+						AutoGenerateColumns="False" IsReadOnly="True">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Package" Binding="{Binding Id}" />
+							<DataGridTextColumn Header="Current versions" Binding="{Binding Versions}" />
+							<DataGridTextColumn Header="Candidate" Binding="{Binding CandidateVersion}" />
+							<DataGridTextColumn Header="Validation" Binding="{Binding CandidateStatus}" />
+							<DataGridTextColumn Header="Resolved impact preview" Binding="{Binding ResolvedImpactPreview}" Width="2*" />
+							<DataGridTextColumn Header="Projects" Binding="{Binding Projects}" Width="*" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</DockPanel>
+			</TabItem>
+			<TabItem Header="Central packages">
+				<DockPanel Margin="6">
+					<TextBlock DockPanel.Dock="Top" Margin="0,0,0,4" Foreground="DarkRed"
+						TextWrapping="Wrap" Text="{Binding Path=ResolvedDependenciesViewModel.Message}" />
+					<Button DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,4"
+						Content="Open selected Directory.Packages.props"
+						Command="{Binding Path=ResolvedDependenciesViewModel.OpenCentralPackagesFileCommand}" />
+					<DataGrid ItemsSource="{Binding Path=ResolvedDependenciesViewModel.CentralVersions}"
+						SelectedItem="{Binding Path=ResolvedDependenciesViewModel.SelectedCentralVersion, Mode=TwoWay}"
+						AutoGenerateColumns="False" IsReadOnly="True">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Package" Binding="{Binding Id}" />
+							<DataGridTextColumn Header="Version" Binding="{Binding Version}" />
+							<DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="2*" />
+							<DataGridTextColumn Header="Projects" Binding="{Binding Projects}" />
+							<DataGridTextColumn Header="Directory.Packages.props" Binding="{Binding PropsFile}" Width="2*" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</DockPanel>
+			</TabItem>
 		</TabControl>
 	</DockPanel>
 </Window>

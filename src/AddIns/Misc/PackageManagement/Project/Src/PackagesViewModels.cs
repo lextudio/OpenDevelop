@@ -40,12 +40,14 @@ namespace ICSharpCode.PackageManagement
 			InstalledPackagesViewModel = new InstalledPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, packageViewModelFactory, taskFactory);
 			UpdatedPackagesViewModel = new UpdatedPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, updatedPackageViewModelFactory, taskFactory);
 			RecentPackagesViewModel = new RecentPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, packageViewModelFactory, taskFactory);
+			ResolvedDependenciesViewModel = new ResolvedDependenciesViewModel(solution);
 		}
 		
 		public AvailablePackagesViewModel AvailablePackagesViewModel { get; protected set; }
 		public InstalledPackagesViewModel InstalledPackagesViewModel { get; protected set; }
 		public RecentPackagesViewModel RecentPackagesViewModel { get; protected set; }
 		public UpdatedPackagesViewModel UpdatedPackagesViewModel { get; protected set; }
+		public ResolvedDependenciesViewModel ResolvedDependenciesViewModel { get; protected set; }
 		
 		public void ReadPackages()
 		{
@@ -53,6 +55,7 @@ namespace ICSharpCode.PackageManagement
 			InstalledPackagesViewModel.ReadPackages();
 			UpdatedPackagesViewModel.ReadPackages();
 			RecentPackagesViewModel.ReadPackages();
+			ResolvedDependenciesViewModel.ReadDependencies();
 		}
 		
 		public void Dispose()
@@ -61,6 +64,7 @@ namespace ICSharpCode.PackageManagement
 			InstalledPackagesViewModel.Dispose();
 			RecentPackagesViewModel.Dispose();
 			UpdatedPackagesViewModel.Dispose();
+			ResolvedDependenciesViewModel.Dispose();
 		}
 	}
 }
