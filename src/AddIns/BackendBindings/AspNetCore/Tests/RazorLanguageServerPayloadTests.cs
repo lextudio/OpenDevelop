@@ -207,6 +207,9 @@ public sealed class RazorLanguageServerPayloadTests : IDisposable
 
 		Assert.True(RazorLanguageServerPayload.TryLoad(deployed!, rid, out var payload, out var reason), reason);
 		Assert.True(File.Exists(payload.EntryPoint));
-		Assert.False(string.IsNullOrEmpty(payload.Release));
+		// The deployed payload must come from the pinned package: a stale folder from an older pin must not pass.
+		var pin = System.Xml.Linq.XDocument.Load(Path.Combine(root!, "Directory.Packages.props"))
+			.Descendants("RoslynLanguageServerVersion").Single().Value;
+		Assert.Equal(pin, payload.Release);
 	}
 }
