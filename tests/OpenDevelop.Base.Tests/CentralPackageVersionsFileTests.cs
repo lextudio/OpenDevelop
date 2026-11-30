@@ -9,6 +9,38 @@ namespace OpenDevelop.Base.Tests;
 // ItemGroup, and not touching another configuration's conditional pin.
 public sealed class CentralPackageVersionsFileTests : IDisposable
 {
+	[Fact]
+	public void ReadEntriesKeepsConditionalVersionsForTheCallerToEvaluate()
+	{
+		var path = Write("<Project><ItemGroup><PackageVersion Include=\"Everywhere\" Version=\"1.0.0\" /></ItemGroup><ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\"><PackageVersion Include=\"OnlyNet8\" Version=\"2.0.0\" /></ItemGroup></Project>");
+
+		var entries = CentralPackageVersionsFile.ReadEntries(path);
+
+		Assert.False(entries.Single(entry => entry.Id == "Everywhere").IsConditional);
+		Assert.True(entries.Single(entry => entry.Id == "OnlyNet8").IsConditional);
+	}
+
+	[Fact]
+	public void ReadsBothItemGroupAndItemConditionsAsOneCumulativeCondition()
+	{
+		var path = Write("<Project><ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\"><PackageVersion Include=\"OnlyDebug\" Version=\"2.0.0\" Condition=\"'$(Configuration)' == 'Debug'\" /></ItemGroup></Project>");
+
+		var entry = Assert.Single(CentralPackageVersionsFile.ReadEntries(path));
+
+		Assert.Equal("('$(TargetFramework)' == 'net8.0') And ('$(Configuration)' == 'Debug')", entry.Condition);
+	}
+
+	[Fact]
+	public void UpdatesOnlyThePinWithTheSelectedCumulativeCondition()
+	{
+		var path = Write("<Project><ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\"><PackageVersion Include=\"OnlyDebug\" Version=\"2.0.0\" Condition=\"'$(Configuration)' == 'Debug'\" /><PackageVersion Include=\"OnlyRelease\" Version=\"2.0.0\" Condition=\"'$(Configuration)' == 'Release'\" /></ItemGroup></Project>");
+
+		CentralPackageVersionsFile.SetConditional(path, "OnlyDebug", "('$(TargetFramework)' == 'net8.0') And ('$(Configuration)' == 'Debug')", "3.0.0");
+
+		var entries = CentralPackageVersionsFile.ReadEntries(path);
+		Assert.Equal("3.0.0", entries.Single(entry => entry.Id == "OnlyDebug").Version);
+		Assert.Equal("2.0.0", entries.Single(entry => entry.Id == "OnlyRelease").Version);
+	}
 	readonly string directory = Directory.CreateTempSubdirectory("cpm-props-").FullName;
 
 	public void Dispose() => Directory.Delete(directory, recursive: true);
@@ -67,31 +99,92 @@ public sealed class CentralPackageVersionsFileTests : IDisposable
 	}
 
 	[Fact]
-	public void LeavesAConditionalPinAloneAndAddsAnUnconditionalEntry()
+	public void RefusesToAddAnUnconditionalEntryWhenTheConditionalPinUsesAVersionElement()
 	{
 		var path = Write(
-			"<Project>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"2.0.0\" />\n  </ItemGroup>\n</Project>\n");
+			"<Project>\n  <ItemGroup>\n    <PackageVersion Include=\"serilog\" Condition=\"'$(TargetFramework)' == 'net8.0'\"><Version>2.0.0</Version></PackageVersion>\n  </ItemGroup>\n</Project>\n");
+		var before = File.ReadAllText(path);
 
-		CentralPackageVersionsFile.Set(path, "Serilog", "3.1.0");
+		Assert.Throws<InvalidOperationException>(() => CentralPackageVersionsFile.Set(path, "Serilog", "3.1.0"));
 
-		var versions = Versions(path);
-		Assert.Contains(("Serilog", "2.0.0", true), versions);   // the net8.0 pin is untouched
-		Assert.Contains(("Serilog", "3.1.0", false), versions);  // the new default is unconditional
-		Assert.Equal(2, versions.Count);
+		Assert.Equal(before, File.ReadAllText(path));
+		Assert.Equal("2.0.0", Assert.Single(CentralPackageVersionsFile.ReadEntries(path)).Version);
 	}
 
 	[Fact]
-	public void UpdatesTheUnconditionalEntryEvenWhenAConditionalOneComesFirst()
+	public void UpdatesAVersionElementInPlaceWhenTheConditionIsSelected()
+	{
+		var path = Write(
+			"<Project>\n  <ItemGroup>\n    <PackageVersion Include=\"Serilog\" Condition=\"'$(TargetFramework)' == 'net8.0'\"><Version>2.0.0</Version></PackageVersion>\n  </ItemGroup>\n</Project>\n");
+
+		CentralPackageVersionsFile.SetConditional(path, "Serilog", "'$(TargetFramework)' == 'net8.0'", "3.1.0");
+
+		var text = File.ReadAllText(path);
+		Assert.Contains("<Version>3.1.0</Version>", text);
+		Assert.DoesNotContain("Version=\"", text);
+	}
+
+	[Fact]
+	public void StillAddsAnUnrelatedPackageNextToConditionalPinsOfOtherPackages()
+	{
+		var path = Write(
+			"<Project>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"2.0.0\" />\n  </ItemGroup>\n  <ItemGroup>\n    <PackageVersion Include=\"Other\" Version=\"1.0.0\" />\n  </ItemGroup>\n</Project>\n");
+
+		CentralPackageVersionsFile.Set(path, "Other", "1.1.0");
+		CentralPackageVersionsFile.Set(path, "Brand.New", "5.0.0");
+
+		var entries = CentralPackageVersionsFile.ReadEntries(path);
+		Assert.Equal("1.1.0", Assert.Single(entries, e => e.Id == "Other").Version);
+		Assert.Equal("5.0.0", Assert.Single(entries, e => e.Id == "Brand.New").Version);
+		Assert.Equal("2.0.0", Assert.Single(entries, e => e.Id == "Serilog").Version);
+	}
+
+	[Fact]
+	public void RefusesToAddAnUnconditionalEntryWhenThePackageHasConditionalPins()
+	{
+		var path = Write(
+			"<Project>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"2.0.0\" />\n  </ItemGroup>\n</Project>\n");
+		var before = File.ReadAllText(path);
+
+		Assert.Throws<InvalidOperationException>(() => CentralPackageVersionsFile.Set(path, "Serilog", "3.1.0"));
+
+		Assert.Equal(before, File.ReadAllText(path));
+	}
+
+	[Fact]
+	public void UpdatesOnlyTheExplicitlySelectedConditionalPin()
+	{
+		var path = Write(
+			"<Project>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"2.0.0\" />\n  </ItemGroup>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net9.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"3.0.0\" />\n  </ItemGroup>\n</Project>\n");
+
+		CentralPackageVersionsFile.SetConditional(path, "Serilog", "'$(TargetFramework)' == 'net9.0'", "3.1.0");
+
+		Assert.Contains(("Serilog", "2.0.0", true), Versions(path));
+		Assert.Contains(("Serilog", "3.1.0", true), Versions(path));
+	}
+
+	[Fact]
+	public void RefusesToInventAnUnselectedConditionalPin()
+	{
+		var path = Write("<Project>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"2.0.0\" />\n  </ItemGroup>\n</Project>\n");
+		var before = File.ReadAllText(path);
+
+		Assert.Throws<InvalidOperationException>(() => CentralPackageVersionsFile.SetConditional(path, "Serilog", "'$(TargetFramework)' == 'net9.0'", "3.1.0"));
+
+		Assert.Equal(before, File.ReadAllText(path));
+	}
+
+	[Fact]
+	public void RefusesToUpdateTheUnconditionalEntryWhenThePackageAlsoHasConditionalPins()
 	{
 		var path = Write(
 			"<Project>\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'net8.0'\">\n    <PackageVersion Include=\"Serilog\" Version=\"2.0.0\" />\n  </ItemGroup>\n  <ItemGroup>\n    <PackageVersion Include=\"Serilog\" Version=\"2.5.0\" />\n  </ItemGroup>\n</Project>\n");
 
-		CentralPackageVersionsFile.Set(path, "Serilog", "3.1.0");
+		var before = File.ReadAllText(path);
 
-		var versions = Versions(path);
-		Assert.Contains(("Serilog", "2.0.0", true), versions);
-		Assert.Contains(("Serilog", "3.1.0", false), versions);
-		Assert.DoesNotContain(("Serilog", "2.5.0", false), versions);
+		Assert.Throws<InvalidOperationException>(() => CentralPackageVersionsFile.Set(path, "Serilog", "3.1.0"));
+
+		Assert.Equal(before, File.ReadAllText(path));
 	}
 
 	[Fact]

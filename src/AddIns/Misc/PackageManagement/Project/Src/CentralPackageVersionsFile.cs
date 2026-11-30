@@ -12,6 +12,49 @@ namespace ICSharpCode.PackageManagement
 	/// <summary>Edits the PackageVersion items of a Central Package Management <c>Directory.Packages.props</c>.</summary>
 	public static class CentralPackageVersionsFile
 	{
+		/// <summary>A PackageVersion declaration, retaining its item or containing-group condition.</summary>
+		public sealed class Entry
+		{
+			public Entry(string id, string version, string condition) { Id = id; Version = version; Condition = condition; }
+			public string Id { get; }
+			public string Version { get; }
+			public string Condition { get; }
+			public bool IsConditional => !string.IsNullOrWhiteSpace(Condition);
+		}
+
+		/// <summary>Reads every valid declaration; callers must evaluate conditions against a project before editing.</summary>
+		public static System.Collections.Generic.IReadOnlyList<Entry> ReadEntries(string propsFile)
+		{
+			XDocument document = XDocument.Load(propsFile);
+			return document.Descendants().Where(e => e.Name.LocalName == "PackageVersion")
+				.Select(e => new {
+					Id = (string)e.Attribute("Include") ?? (string)e.Attribute("Update"),
+					Version = VersionOf(e),
+					Condition = ConditionOf(e)
+				})
+				.Where(e => !string.IsNullOrEmpty(e.Id) && !string.IsNullOrEmpty(e.Version))
+				.Select(e => new Entry(e.Id, e.Version, e.Condition)).ToArray();
+		}
+
+		// <PackageVersion Version="1.0"/> and <PackageVersion><Version>1.0</Version></PackageVersion> are both valid MSBuild.
+		static string VersionOf(XElement element)
+			=> (string)element.Attribute("Version") ?? element.Elements().FirstOrDefault(child => child.Name.LocalName == "Version")?.Value;
+
+		static bool HasConditionalDeclaration(string propsFile, string packageId)
+			=> XDocument.Load(propsFile).Descendants().Any(e => e.Name.LocalName == "PackageVersion"
+				&& string.Equals((string)e.Attribute("Include") ?? (string)e.Attribute("Update"), packageId, StringComparison.OrdinalIgnoreCase)
+				&& !string.IsNullOrWhiteSpace(ConditionOf(e)));
+
+		static string ConditionOf(XElement element)
+		{
+			string group = element.Parent?.Name.LocalName == "ItemGroup" ? (string)element.Parent.Attribute("Condition") : null;
+			string item = (string)element.Attribute("Condition");
+			if (string.IsNullOrWhiteSpace(group)) return item ?? string.Empty;
+			if (string.IsNullOrWhiteSpace(item)) return group;
+			// Both conditions are cumulative in MSBuild. Keep a stable combined display/key rather
+			// than pretending the item condition replaces the containing group's condition.
+			return "(" + group + ") And (" + item + ")";
+		}
 		/// <summary>
 		/// The versions an unconditional <c>PackageVersion</c> entry gives each package id (ids compare
 		/// ignoring case). Entries in conditional item groups are skipped, as in <see cref="Set"/>.
@@ -33,8 +76,32 @@ namespace ICSharpCode.PackageManagement
 			return versions;
 		}
 
-		/// <summary>Sets or adds <c>&lt;PackageVersion Include="id" Version="version" /&gt;</c>, keeping the file's layout.</summary>
+		/// <summary>
+		/// Sets or adds an unconditional <c>&lt;PackageVersion Include="id" Version="version" /&gt;</c>, keeping
+		/// the file's layout. It refuses an id that already has any conditional declaration: adding or updating
+		/// a default pin would otherwise silently change target-framework-specific resolution.
+		/// </summary>
 		public static void Set(string propsFile, string packageId, string version)
+		{
+			// Independent of how (or whether) the version is spelled: any conditional declaration of this id blocks the edit.
+			if (HasConditionalDeclaration(propsFile, packageId)) {
+				throw new InvalidOperationException("The package has conditional PackageVersion entries. Select the target condition before changing its version.");
+			}
+			SetCore(propsFile, packageId, version, condition: null, addWhenMissing: true);
+		}
+
+		/// <summary>
+		/// Changes one existing conditional declaration. The condition must be the exact condition on the
+		/// <c>PackageVersion</c> or its containing <c>ItemGroup</c>; this deliberately never creates a
+		/// conditional pin, because choosing a condition is a caller/UI decision rather than an install default.
+		/// </summary>
+		public static void SetConditional(string propsFile, string packageId, string condition, string version)
+		{
+			if (string.IsNullOrWhiteSpace(condition)) throw new ArgumentException("A conditional package version needs its condition.", nameof(condition));
+			SetCore(propsFile, packageId, version, condition, addWhenMissing: false);
+		}
+
+		static void SetCore(string propsFile, string packageId, string version, string condition, bool addWhenMissing)
 		{
 			// Remember how the file was written: XDocument.Save would add an XML declaration, drop a
 			// byte-order mark and turn CRLF into LF, so the edit would show up as a rewrite of the whole file.
@@ -45,20 +112,24 @@ namespace ICSharpCode.PackageManagement
 			XElement root = document.Root;
 			XNamespace ns = root.Name.Namespace;
 
-			// Only entries that apply everywhere count: one inside a conditional ItemGroup (for example per
-			// target framework) is another configuration's pin, and changing it would leave this one without
-			// an effective version or silently re-pin that configuration.
-			Func<XElement, bool> isUnconditional = element =>
-				element.Attribute("Condition") == null && element.Parent?.Attribute("Condition") == null;
+			Func<XElement, string> entryCondition = ConditionOf;
+			Func<XElement, bool> isTarget = element =>
+				string.Equals(entryCondition(element), condition ?? string.Empty, StringComparison.Ordinal);
 
 			XElement existing = root.Descendants(ns + "PackageVersion").FirstOrDefault(element =>
-				isUnconditional(element)
+				isTarget(element)
 				&& string.Equals((string)element.Attribute("Include") ?? (string)element.Attribute("Update"), packageId, StringComparison.OrdinalIgnoreCase));
 			if (existing != null) {
-				existing.SetAttributeValue("Version", version);
+				XElement versionChild = existing.Elements().FirstOrDefault(child => child.Name.LocalName == "Version");
+				if (versionChild != null && existing.Attribute("Version") == null)
+					versionChild.Value = version;
+				else
+					existing.SetAttributeValue("Version", version);
+			} else if (!addWhenMissing) {
+				throw new InvalidOperationException("The conditional PackageVersion entry was not found.");
 			} else {
 				var added = new XElement(ns + "PackageVersion", new XAttribute("Include", packageId), new XAttribute("Version", version));
-				XElement last = root.Descendants(ns + "PackageVersion").LastOrDefault(isUnconditional);
+				XElement last = root.Descendants(ns + "PackageVersion").LastOrDefault(isTarget);
 				if (last != null) {
 					// Same indentation as the previous entry.
 					string indent = (last.PreviousNode as XText)?.Value ?? Environment.NewLine + "    ";
