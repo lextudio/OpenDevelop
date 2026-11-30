@@ -30,9 +30,16 @@ namespace ICSharpCode.PackageManagement
 				.Select(package => new SdkStylePackageReference(package.Id, package.Version.ToString()))
 				.ToList();
 			// Called from the tab's background task, so waiting here blocks no UI thread.
-			var updates = new NuGetPackageUpdateService()
-				.GetUpdatesAsync(PackageFeeds.Current(), references, includePrerelease, cancellationToken, projectFrameworks)
-				.GetAwaiter().GetResult();
+			var allSources = PackageFeeds.Current();
+			var mapping = PackageFeeds.CurrentMapping().Mapping;
+			var updateService = new NuGetPackageUpdateService();
+			var updates = new List<NuGetPackageUpdateResult>();
+			foreach (SdkStylePackageReference reference in references) {
+				var sources = PackageFeeds.ApplyMapping(allSources, mapping, reference.Id);
+				updates.AddRange(updateService
+					.GetUpdatesAsync(sources, new[] { reference }, includePrerelease, cancellationToken, projectFrameworks)
+					.GetAwaiter().GetResult());
+			}
 			return updates
 				.Where(update => update.Metadata != null)
 				.Select(update => (NuGet.IPackage)NuGetPackageSearchService.ToPackage(update.Metadata!))

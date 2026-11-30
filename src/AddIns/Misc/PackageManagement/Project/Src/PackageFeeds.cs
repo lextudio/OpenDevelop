@@ -31,5 +31,42 @@ namespace ICSharpCode.PackageManagement
 				.Where(source => source.IsEnabled && names.Contains(source.Name))
 				.ToList();
 		}
+
+		public static (Modern.PackageSourceMapping Mapping, string ConfigFiles) CurrentMapping()
+		{
+			Modern.ISettings settings = Modern.Settings.LoadDefaultSettings(SD.ProjectService.CurrentSolution?.Directory.ToString());
+			return (Modern.PackageSourceMapping.GetPackageSourceMapping(settings), string.Join("; ", MappingConfigurationPaths(settings)));
+		}
+
+		public static IReadOnlyList<string> MappingConfigurationPaths()
+		{
+			Modern.ISettings settings = Modern.Settings.LoadDefaultSettings(SD.ProjectService.CurrentSolution?.Directory.ToString());
+			return MappingConfigurationPaths(settings);
+		}
+
+		static IReadOnlyList<string> MappingConfigurationPaths(Modern.ISettings settings) => settings.GetConfigFilePaths().ToArray();
+
+		/// <summary>Returns the effective mapping rules in source/pattern form for display.</summary>
+		public static IReadOnlyList<(string Source, string Pattern)> CurrentMappingEntries()
+		{
+			Modern.ISettings settings = Modern.Settings.LoadDefaultSettings(SD.ProjectService.CurrentSolution?.Directory.ToString());
+			return new Modern.PackageSourceMappingProvider(settings).GetPackageSourceMappingItems()
+				.SelectMany(source => source.Patterns.Select(pattern => (source.Key, pattern.Pattern)))
+				.OrderBy(entry => entry.Key, StringComparer.OrdinalIgnoreCase)
+				.ThenBy(entry => entry.Pattern, StringComparer.OrdinalIgnoreCase)
+				.Select(entry => (entry.Key, entry.Pattern)).ToArray();
+		}
+
+		public static string MappingFor(Modern.PackageSourceMapping mapping, string packageId) => PackageSourceMappingRules.MappingFor(mapping, packageId);
+
+		public static string MappingPatternFor(Modern.PackageSourceMapping mapping, string packageId)
+			=> PackageSourceMappingRules.MappingPatternFor(mapping.IsEnabled, CurrentMappingEntries(), packageId);
+
+		public static string MappingStatus(IReadOnlyList<Modern.PackageSource> sources, Modern.PackageSourceMapping mapping, string packageId)
+			=> PackageSourceMappingRules.MappingStatus(sources, mapping, packageId);
+
+		public static IReadOnlyList<Modern.PackageSource> ApplyMapping(
+			IReadOnlyList<Modern.PackageSource> sources, Modern.PackageSourceMapping mapping, string packageId)
+			=> PackageSourceMappingRules.ApplyMapping(sources, mapping, packageId);
 	}
 }

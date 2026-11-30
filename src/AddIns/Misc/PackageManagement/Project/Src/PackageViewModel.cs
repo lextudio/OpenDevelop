@@ -149,6 +149,8 @@ namespace ICSharpCode.PackageManagement
 		{
 			try {
 				var sources = PackageFeeds.Current();
+				var mapping = PackageFeeds.CurrentMapping().Mapping;
+				sources = PackageFeeds.ApplyMapping(sources, mapping, package.Id);
 				// This runs on the UI thread (a binding asked for HealthText), and the continuation returns to it.
 				NuGetPackageHealth health = await NuGetPackageHealthService.GetAsync(sources, package.Id, package.Version.ToString());
 				healthText = health.Describe();
