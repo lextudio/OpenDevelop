@@ -18,6 +18,7 @@ using System.Linq;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 using Microsoft.Build.Construction;
 using NuGet;
 
@@ -218,12 +219,15 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		public string Restore(ILogger logger)
 		{
+			// Resolve this while touching the project model is legal. The actual restore normally runs
+			// from a package-operation worker, so it must not rediscover/evaluate a project there.
+			DotNetSdkService.SdkChoice sdk = SD.MainThread.InvokeIfRequired(() => DotNetSdkService.ResolveSdkForProject(project));
 			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
 			if (dispatcher == null || !dispatcher.CheckAccess()) {
-				return RunRestore(logger);
+				return RunRestore(logger, sdk);
 			}
 			var frame = new System.Windows.Threading.DispatcherFrame();
-			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RunRestore(logger));
+			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RunRestore(logger, sdk));
 			restore.ContinueWith(_ => frame.Continue = false, System.Threading.Tasks.TaskScheduler.Default);
 			if (!restore.IsCompleted) {
 				System.Windows.Threading.Dispatcher.PushFrame(frame);
@@ -231,16 +235,15 @@ namespace ICSharpCode.PackageManagement
 			return restore.GetAwaiter().GetResult();
 		}
 
-		string RunRestore(ILogger logger)
+		string RunRestore(ILogger logger, DotNetSdkService.SdkChoice choice)
 		{
 			try {
-				var startInfo = new ProcessStartInfo("dotnet") {
-					UseShellExecute = false,
-					RedirectStandardOutput = true,
-					RedirectStandardError = true,
-				};
-				startInfo.ArgumentList.Add("restore");
-				startInfo.ArgumentList.Add(project.FileName.ToString());
+				if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
+					const string noSdk = "No usable .NET SDK is selected for restore. Select one in Tools > Options > .NET SDK.";
+					logger?.Log(MessageLevel.Warning, noSdk);
+					return noSdk;
+				}
+				ProcessStartInfo startInfo = RestoreStartInfo.Create(choice, project.FileName.ToString());
 				// No --source: dotnet restore uses the sources NuGet defines for this project (nuget.config in
 				// the solution's directory and above, the user's and the machine's), the ones the dialog lists.
 				using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo)) {

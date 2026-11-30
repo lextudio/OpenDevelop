@@ -44,6 +44,8 @@
     <!-- Pure package-source-mapping rules (no IDE services); linked because the add-in's types are internal. -->
     <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\PackageSourceMappingRules.cs"
              Link="PackageManagement\PackageSourceMappingRules.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\RestoreStartInfo.cs"
+             Link="PackageManagement\RestoreStartInfo.cs" />
     <ProjectReference Include="..\..\src\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" />
     <ProjectReference Include="..\..\src\Main\LanguageServices\Roslyn.Host\Roslyn.Host.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\AddIns\Analysis\UnitTesting\UnitTesting.csproj" />
