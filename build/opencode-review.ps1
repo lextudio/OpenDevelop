@@ -20,6 +20,14 @@
   it and runs the reviewer in the foreground (stdin is /dev/null equivalent). It never retries; a failed or non-terminal run
   is reported and left to the user.
 
+  No idle waiting: `opencode run` can start and then do nothing (no session, an empty log) for many minutes, and a foreground
+  run cannot tell. While the run blocks, a watchdog thread polls `opencode session list`; when no NEW session with this run's
+  exact title (one that is not in the pre-launch snapshot) shows up within -SessionWaitSeconds (default 60; sessions normally
+  appear after about 15 seconds), it kills that `opencode run` process tree, Launch writes `<unique>-nosession.txt` and exits 4
+  at once. All session listings (snapshot, polls, Read) run in the target directory, because OpenCode lists sessions per
+  directory. If the kill finds nothing to stop, the watchdog ends the script itself 10 seconds later (exit 4): it fails closed. It is an error, not a retry: report it and let the user decide. Commit has the same watchdog (flag file
+  `<unique>-commit-nosession.txt`, exit 4, nothing committed).
+
   Read polls `opencode session export` (it prints nothing or "Session not found" for 5-20 minutes after a run ends) and then
   verifies the export, not the streamed output: the session id is absent from the pre-launch snapshot, its title is the exact
   `<unique> <tree8>`, its directory/agent/model are the intended ones, it was created after the launch and succeeded, its last
@@ -41,6 +49,7 @@ param(
     [string] $Directory = '.',
     [string] $PromptFile,
     [int] $MaxWaitSeconds = 540,
+    [ValidateRange(10, 600)] [int] $SessionWaitSeconds = 60,
     [string] $Model = 'opencode-go/deepseek-v4.1-flash#high',
     # Shell-safe (it is placed inside --author="...") and already in the form git keeps: git strips leading and
     # trailing whitespace and .,:;<>"' from a name, and the post-commit author check must compare equal.
@@ -78,13 +87,117 @@ function Get-StagedTree {
     return Invoke-Git @('write-tree')
 }
 
-function Get-SessionList { (($null | & opencode session list 2>&1) | Out-String) }
+# `opencode session list` is scoped to the directory it runs in, and the review runs in $target: always list from there
+# (Directory may be a submodule such as ../sharpdbg while the caller stands elsewhere).
+function Get-SessionList {
+    Push-Location -LiteralPath $target
+    try { (($null | & opencode session list 2>&1) | Out-String) } finally { Pop-Location }
+}
 
 function Get-FinalText($export) {
     $assistant = @($export.messages | Where-Object { $_.type -eq 'assistant' }) | Select-Object -Last 1
     if (-not $assistant) { return $null, $null }
     $text = if ($assistant.content -is [string]) { $assistant.content } else { -join @($assistant.content | Where-Object { $_.type -eq 'text' } | ForEach-Object { $_.text }) }
     return $assistant, $text
+}
+
+# The run's command line carries the title either bare (ps on macOS/Linux) or quoted (Windows quotes an argument that
+# contains a space), so match it tolerantly; it must be the exact title, not the prefix of a longer one.
+function Test-OpenCodeRunCommandLine([string] $CommandLine, [string] $Title) {
+    if (-not $CommandLine) { return $false }
+    $titlePattern = '--title\s+["'']?' + [regex]::Escape($Title) + '["'']?(\s|$)'
+    return ($CommandLine -match $titlePattern) -and ($CommandLine -match '\bopencode\b.*\brun\b')
+}
+
+# $Rows: objects with ProcessId, ParentProcessId and CommandLine (ps on Unix, Win32_Process on Windows). Returns the ids to
+# kill: every process TREE rooted at a matching `opencode run` (a child that inherited the run's output pipe would keep the
+# blocking call in the caller from returning), plus a hung `opencode ... session list` poll that is a child of $OwnProcessId.
+function Get-OpenCodeKillList($Rows, [string] $Title, [string] $OwnProcessId) {
+    $children = @{}; $roots = @()
+    foreach ($row in $Rows) {
+        $id = "$($row.ProcessId)"; $parent = "$($row.ParentProcessId)"
+        if (-not $children.ContainsKey($parent)) { $children[$parent] = @() }
+        $children[$parent] += $id
+        if (Test-OpenCodeRunCommandLine $row.CommandLine $Title) { $roots += $id }
+        elseif ($parent -eq $OwnProcessId -and $row.CommandLine -match '\bopencode\b.*\bsession\s+list\b') { $roots += $id }
+    }
+    $victims = New-Object System.Collections.Generic.List[string]
+    $queue = New-Object System.Collections.Generic.Queue[string]
+    $seen = @{}
+    foreach ($root in $roots) { $queue.Enqueue($root) }
+    while ($queue.Count -gt 0) {
+        $id = $queue.Dequeue()
+        if ($seen.ContainsKey($id)) { continue }
+        $seen[$id] = $true; $victims.Add($id)
+        if ($children.ContainsKey($id)) { foreach ($child in $children[$id]) { $queue.Enqueue($child) } }
+    }
+    return $victims
+}
+
+function Get-ProcessRows([bool] $OnWindows) {
+    if ($OnWindows) {
+        Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{ ProcessId = $_.ProcessId; ParentProcessId = $_.ParentProcessId; CommandLine = $_.CommandLine } }
+        return
+    }
+    foreach ($line in (& /bin/ps -axww -o pid= -o ppid= -o command=)) {
+        if ($line -match '^\s*(?<pid>\d+)\s+(?<ppid>\d+)\s+(?<cmd>.*)$') {
+            [pscustomobject]@{ ProcessId = $Matches['pid']; ParentProcessId = $Matches['ppid']; CommandLine = $Matches['cmd'] }
+        }
+    }
+}
+
+# Runs beside the blocking `opencode run` (Launch/Commit stay in the foreground, no Start-Process or job: AGENTS.md).
+# It returns silently when a session titled $Title that is not in $Before appears in $target's session list (the list is
+# scoped to the directory it runs in, and the run executes in $target). Otherwise, after $WaitSeconds, it writes $FlagFile and
+# kills the run's process tree. Fail closed: if the run is still blocking the caller 10 s after the kill (nothing matched, or
+# it would not die), it ends the whole script with exit code 4 instead of letting the guard silently fail.
+function Start-SessionWatchdog([string] $Title, [string] $Before, [int] $WaitSeconds, [string] $FlagFile) {
+    $helpers = (@('Test-OpenCodeRunCommandLine', 'Get-OpenCodeKillList', 'Get-ProcessRows') |
+        ForEach-Object { "function $_ {" + (Get-Command $_ -CommandType Function).ScriptBlock.ToString() + "}" }) -join "`n"
+    $worker = [powershell]::Create()
+    $null = $worker.AddScript({
+        param([string] $Title, [string] $Before, [int] $WaitSeconds, [string] $FlagFile, [bool] $OnWindows, [string] $Directory, [string] $Helpers)
+        . ([scriptblock]::Create($Helpers))
+        $known = @{}
+        foreach ($line in ($Before -split "`n")) {
+            $cells = $line -split "`t"
+            if ($cells.Count -ge 2 -and $cells[0].Trim().StartsWith('ses_')) { $known[$cells[0].Trim()] = $true }
+        }
+        # `opencode session list` can hang like `opencode run` can, so it runs in its own runspace with a timeout; the
+        # deadline below is then enforced even when a poll never returns. A stuck poll is abandoned (BeginStop, never the
+        # synchronous Stop/Dispose, which would wait for the stuck command) and its process is killed with the run below.
+        $listSessions = {
+            $poll = [powershell]::Create()
+            $null = $poll.AddScript({ param([string] $Where) Set-Location -LiteralPath $Where; (($null | & opencode session list 2>&1) | Out-String) }).AddArgument($Directory)
+            $async = $poll.BeginInvoke()
+            if ($async.AsyncWaitHandle.WaitOne(15000)) {
+                try { return (@($poll.EndInvoke($async)) -join "`n") } finally { $poll.Dispose() }
+            }
+            $null = $poll.BeginStop($null, $null)
+            return $null
+        }
+        $started = [DateTime]::UtcNow
+        while ($true) {
+            Start-Sleep -Seconds 3
+            $text = & $listSessions
+            foreach ($line in ($(if ($text) { $text } else { '' }) -split "`n")) {
+                $cells = $line -split "`t"
+                if ($cells.Count -ge 2 -and $cells[0].Trim().StartsWith('ses_') -and $cells[1].Trim() -eq $Title -and -not $known.ContainsKey($cells[0].Trim())) { return }
+            }
+            if (([DateTime]::UtcNow - $started).TotalSeconds -lt $WaitSeconds) { continue }
+            Set-Content -LiteralPath $FlagFile -Value "No new OpenCode session titled '$Title' appeared within $WaitSeconds s; the run was stopped."
+            foreach ($id in (Get-OpenCodeKillList (Get-ProcessRows $OnWindows) $Title "$PID")) {
+                if ($OnWindows) { Stop-Process -Id ([int] $id) -Force -ErrorAction SilentlyContinue } else { & /bin/kill -9 $id 2>$null }
+            }
+            # The caller stops this worker as soon as the run returns, which ends the sleep below; reaching the exit means the
+            # run still blocks it.
+            Start-Sleep -Seconds 10
+            [Console]::Error.WriteLine("The opencode run was not stopped by the session watchdog (no new session titled '$Title'); ending the script.")
+            [Environment]::Exit(4)
+        }
+    }).AddArgument($Title).AddArgument($Before).AddArgument($WaitSeconds).AddArgument($FlagFile).AddArgument([bool] $IsWindows).AddArgument($target).AddArgument($helpers)
+    $null = $worker.BeginInvoke()
+    return $worker
 }
 
 function Invoke-OpenCodeRun([string[]] $Arguments) {
@@ -114,13 +227,22 @@ switch ($Action) {
         Write-Host "Reviewing tree $tree in $target"
         Write-Host "  stdout: $(Artifact '-review.json')"
         Write-Host "  progress log: $(Artifact '-review.log')   (service log: ~/.local/share/opencode/log/opencode.log)"
+        Remove-Item -LiteralPath (Artifact '-nosession.txt') -Force -ErrorAction SilentlyContinue
+        $watchdog = Start-SessionWatchdog -Title $title -Before (Get-Content -LiteralPath (Artifact '-sessions-before.txt') -Raw) -WaitSeconds $SessionWaitSeconds -FlagFile (Artifact '-nosession.txt')
         Push-Location $target
         try {
             Invoke-OpenCodeRun @('run', '--format', 'json', '--print-logs', '--log-level', 'info', '--agent', 'reviewer', '-m', $Model, '--title', $title, (Get-Content -LiteralPath $prompt -Raw)) > (Artifact '-review.json') 2> (Artifact '-review.log')
             $exit = $LASTEXITCODE
-        } finally { Pop-Location }
+        } finally { Pop-Location; $watchdog.Stop(); $watchdog.Dispose() }
         Write-Host "opencode exit code: $exit"
         Set-Content -LiteralPath (Artifact '-review-exit.txt') -Value $exit -NoNewline
+        if (Test-Path -LiteralPath (Artifact '-nosession.txt')) {
+            Write-Host (Get-Content -LiteralPath (Artifact '-nosession.txt') -Raw).Trim()
+            Write-Host 'opencode did not really start: the review is NOT verified. Do not retry automatically; report it (see the .log).'
+            # Environment.Exit, not `exit`: an abandoned watchdog poll (a hung `opencode session list`) may still hold a runspace
+            # thread, and that must not keep this process alive.
+            [Environment]::Exit(4)
+        }
         $sessionId = ''
         foreach ($line in (Get-Content -LiteralPath (Artifact '-review.json') -ErrorAction SilentlyContinue)) {
             if ($line -match '"sessionID":"(?<id>[^"]+)"') { $sessionId = $Matches['id']; break }
@@ -264,12 +386,20 @@ switch ($Action) {
         $commitCommand = if ($Author) { "git commit --author=`"$Author`" -F `"$messageFile`"" } else { "git commit -F `"$messageFile`"" }
         $instruction = "The files are already staged (tree $tree; run git write-tree and stop if it differs). Run only: git status --short, $commitCommand, git log --oneline -1, git status --short. Do not stage or change anything else."
         Write-Host "Committing tree $tree in $target (stdout: $(Artifact '-commit.json'), log: $(Artifact '-commit.log'))"
+        $commitTitle = "$Name-commit $($tree.Substring(0, 8))"
+        Remove-Item -LiteralPath (Artifact '-commit-nosession.txt') -Force -ErrorAction SilentlyContinue
+        $watchdog = Start-SessionWatchdog -Title $commitTitle -Before (Get-SessionList) -WaitSeconds $SessionWaitSeconds -FlagFile (Artifact '-commit-nosession.txt')
         Push-Location $target
         try {
-            Invoke-OpenCodeRun @('run', '--format', 'json', '--print-logs', '--log-level', 'info', '--agent', 'build', '-m', $Model, '--title', "$Name-commit $($tree.Substring(0, 8))", $instruction) > (Artifact '-commit.json') 2> (Artifact '-commit.log')
+            Invoke-OpenCodeRun @('run', '--format', 'json', '--print-logs', '--log-level', 'info', '--agent', 'build', '-m', $Model, '--title', $commitTitle, $instruction) > (Artifact '-commit.json') 2> (Artifact '-commit.log')
             $exit = $LASTEXITCODE
-        } finally { Pop-Location }
+        } finally { Pop-Location; $watchdog.Stop(); $watchdog.Dispose() }
         Write-Host "opencode exit code: $exit"
+        if (Test-Path -LiteralPath (Artifact '-commit-nosession.txt')) {
+            Write-Host (Get-Content -LiteralPath (Artifact '-commit-nosession.txt') -Raw).Trim()
+            Write-Host 'opencode did not really start: nothing was committed. Do not retry automatically; report it (see the .log).'
+            [Environment]::Exit(4)
+        }
         $headTree = Invoke-Git @('rev-parse', 'HEAD^{tree}')
         Write-Host (Invoke-Git @('log', '--oneline', '-1'))
         if ($headTree -ne $tree) { Write-Host "HEAD's tree is $headTree, not the reviewed ${tree}: the commit does not match the review. Report it; do not amend."; exit 4 }
