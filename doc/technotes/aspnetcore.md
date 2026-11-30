@@ -398,23 +398,24 @@ that label:
 2. Add semantic Razor support using Microsoft's Roslyn/Razor co-host model.
    This is not a registration of an arbitrary standalone `rzls` executable:
    the maintained Razor sources moved from the archived `dotnet/razor`
-   repository into `dotnet/roslyn`, and current editor integrations load Razor
-   as a Roslyn language-server component alongside the Razor source generator.
-   OpenDevelop's generic LSP transport can carry standard requests, but Razor's
-   generated-C#/HTML projections and delegated requests need a Razor-aware
-   client adapter. Keep this as an isolated `.razor` service and do not replace
+   repository into `dotnet/roslyn`, and the current `roslyn-language-server`
+   distribution supports C# and Razor. OpenDevelop must package a pinned,
+   redistributable server and matching Razor assets from one release line.
+   Generic LSP framing can carry standard requests, but Razor's generated-C#/
+   HTML projections and delegated requests need a Razor-aware client adapter.
+   Keep this as an isolated `.razor` service and do not replace
    `CSharpVBLanguageService`, which remains the authoritative in-process Roslyn
-   backend for ordinary `.cs` files.
+   backend for ordinary `.cs` files. The architecture and staged acceptance
+   criteria are in `razor-blazor-ide.md`.
 
 ### Razor semantic-service integration boundary
 
 The first semantic slice should ship only when all of these are true:
 
-1. A pinned, redistributable Roslyn language-server build and matching Razor
-   component are produced from the same release line; the installed .NET SDK
-   is not sufficient because it contains the Razor compiler/source generator,
-   but not `Microsoft.CodeAnalysis.LanguageServer.dll` or a Razor language
-   server executable.
+1. A pinned, redistributable Roslyn language-server payload and matching Razor
+   component are produced from the same release line. The installed .NET SDK is
+   not sufficient because it contains the Razor compiler/source generator but
+   does not give OpenDevelop a versioned LSP payload contract.
 2. The server is launched with `dotnet exec` from prebuilt artifacts. Build or
    restore output must never share the stdio LSP stream (the same invariant as
    the WPF XAML server registration in `LspServerRegistry`).

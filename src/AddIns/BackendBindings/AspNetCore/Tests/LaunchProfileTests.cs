@@ -38,7 +38,7 @@ public sealed class LaunchProfileTests : IDisposable
 
 		Assert.Equal("https://localhost:7001/swagger", profile.GetBrowserUrl());
 		var command = AspNetCoreLaunchCommand.Create(Path.Combine(directory, "Web.csproj"), profile);
-		Assert.Equal("dotnet", command.FileName);
+		Assert.Equal(ExpectedDotnetHost(), command.FileName);
 		Assert.Equal(directory, command.WorkingDirectory);
 		Assert.Equal(new[] { "run", "--no-build", "--project", Path.Combine(directory, "Web.csproj"), "--", "--seed", "two words" }, command.ArgumentList);
 		Assert.Equal("https://localhost:7001;http://localhost:7000", command.Environment["ASPNETCORE_URLS"]);
@@ -209,7 +209,7 @@ public sealed class LaunchProfileTests : IDisposable
 		var profile = provider.GetProfile()!;
 		Assert.Contains("/_framework/debug/ws-proxy", profile.InspectUri);
 		Assert.True(BlazorWebAssemblyDevServer.TryCreate(Path.Combine(directory, "Client.csproj"), applicationPath, profile, out var command));
-		Assert.Equal("dotnet", command.FileName);
+		Assert.Equal(ExpectedDotnetHost(), command.FileName);
 		Assert.Equal(new[] { serverPath, "--applicationpath", applicationPath }, command.ArgumentList);
 		Assert.Equal("http://localhost:5149", command.Environment["ASPNETCORE_URLS"]);
 	}
@@ -282,4 +282,9 @@ public sealed class LaunchProfileTests : IDisposable
 		listener.Stop();
 		return port;
 	}
+
+	// Microsoft.Testing.Platform sets DOTNET_HOST_PATH for the test process. The launch
+	// command intentionally preserves that selected host rather than silently resolving a
+	// different SDK through PATH, so tests must assert the effective host instead of a literal.
+	static string ExpectedDotnetHost() => Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet";
 }
