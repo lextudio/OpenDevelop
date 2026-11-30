@@ -157,9 +157,10 @@ release (empty means "not published": the feed sync, the restore and the staging
 `LeXtudio.Roslyn.LanguageServer.*` to that feed and to `lextudio_github`, and `AspNetCore.csproj` stages the build
 RID's payload atomically into `AddIns/LanguageServices/RazorLanguageServer/` with a generated manifest (release
 and artifact SHA-256 taken from the restored package). Verified locally with an unpublished osx-arm64 build: the
-staged payload starts from the manifest's arguments and answers LSP `initialize`. Still open: stage both
-architectures for the single Windows payload and each Linux architecture in `dist.ps1`, the Razor extension
-arguments, and the Razor-document semantic probe.
+staged payload starts from the manifest's arguments and answers LSP `initialize`. Still open at that point: stage both
+architectures for the single Windows payload and each Linux architecture in `dist.ps1`. (The Razor extension arguments and
+the first Razor-document semantic probe were open then; the 2026-11-30 notes below settle them for osx-arm64. Automating
+that probe as a repository test, the R0 exit gate above, and the multi-architecture staging are still open.)
 
 **Published and probed (2026-11-30):** `5.13.0-opendevelop.7` of all five packages is published to GitHub Packages
 (each workflow run packed, checked the package identity and passed the closure audit before pushing) and pinned here;
@@ -185,9 +186,19 @@ headless LSP probe (osx-arm64, a plain `Microsoft.NET.Sdk` project with a `.razo
   `--extension` and `--csharpDesignTimePath`. Probed with the arguments `CreateStartInfo` produced from the deployed manifest
   (osx-arm64): `hover` on `@currentCount` in markup returns `(field) int Counter.currentCount`, and `documentSymbol`
   returns the component's symbols (container `Web..Counter`).
-- Still open: `completion` in markup returned `null` for the one position tried (not investigated), and the probe is a
-  headless script, not a test in the repository; the deployed-manifest unit test only checks the manifest and the
-  extension paths when a payload is deployed (it is skipped otherwise).
+- Same probe, both a `Microsoft.NET.Sdk` project (`FrameworkReference Microsoft.AspNetCore.App`) and a
+  `Microsoft.NET.Sdk.Razor` project: `hover` and `documentSymbol` behave identically. `completion` returns `null` when the
+  client declares no `textDocument.completion` capability (the first probes sent empty capabilities); with it declared,
+  a C# position inside `@code` returns C# completion items (for example `Assets`) and a Razor expression position returns
+  items too. Completion inside an HTML tag (`<h1>`) still returns `null`: Razor delegates HTML to a separate HTML language
+  server, which this payload does not contain. That is an open scope decision for the first-release goal (completion in
+  "both markup and C# regions") and the R2 deliverable ("Projection-aware completion, diagnostics, hover and definition",
+  exit criterion "Editor journey passes in markup and `@code`"): either an HTML language server is added to the payload, or
+  those claims are narrowed to the Razor and C# regions of markup. Do not declare `workspace.configuration` in a probe client that does not
+  answer the server's configuration requests: every request then waits for it.
+- Still open: the probe is a headless script, not a test in the repository; the deployed-manifest unit test checks the
+  manifest and the extension paths only when a payload is deployed (it is skipped otherwise); other RIDs and Windows
+  staging are not verified.
 
 ## Razor architecture
 
