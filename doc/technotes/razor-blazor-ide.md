@@ -172,12 +172,22 @@ headless LSP probe (osx-arm64, a plain `Microsoft.NET.Sdk` project with a `.razo
   server never imports the polyfill that adds each `.razor` file as an AdditionalFile and references
   `Microsoft.CodeAnalysis.Razor.Compiler.dll`, so the document lands in `Miscellaneous Files` and requests fail with
   `Couldn't get a source generator run result`. With both, the document belongs to the loaded project (`Web (net10.0)`).
-- Still failing with both: `Razor source generator is not referenced or no run result found for project 'Web (net10.0)'`.
-  `dotnet msbuild -p:DesignTimeBuild=true -p:CSharpDesignTimeTargetsPath=...` does list the Razor compiler analyzer item,
-  the extension is loaded, and the analyzer redirector is wired into the workspace factory, yet no Razor generator run
-  result appears. The next step is to find why the redirected generator is not loaded for the project (analyzer load
-  diagnostics) before the extension arguments are written into the manifest; the manifest keeps
-  `--stdio --telemetryLevel off` until then.
+- **Root cause of the remaining failure and its fix.** With both options the document belonged to the project but every
+  request failed with `Razor source generator is not referenced or no run result found`. Instrumenting
+  `GeneratorRunResult` showed the Razor compiler analyzer was in the project's analyzer references, instantiable and
+  carrying `[Generator]`, yet `AnalyzerFileReference` reported `NoAnalyzers`: loaded from the host directory, the Razor
+  extension's load context gets its own copy of Microsoft.CodeAnalysis, so the generator fails the host's
+  `IIncrementalGenerator` type check. The Razor extension and its own assemblies (`Microsoft.VisualStudioCode.RazorExtension`,
+  `Razor.Workspaces`, `Remote.Razor`, `Razor.Compiler`, `AspNetCore.Razor.Utilities.Shared`,
+  `ExternalAccess.RazorCompiler`) must therefore sit in their own directory. `AspNetCore.csproj` now stages them into
+  `extensions/<rid>/`, and the manifest's RID entry declares `extension` and `designTimeTargets` (relative paths, contained
+  in `extensions/<rid>` and `server/<rid>`, both or neither, never as raw `arguments`); `CreateStartInfo` turns them into
+  `--extension` and `--csharpDesignTimePath`. Probed with the arguments `CreateStartInfo` produced from the deployed manifest
+  (osx-arm64): `hover` on `@currentCount` in markup returns `(field) int Counter.currentCount`, and `documentSymbol`
+  returns the component's symbols (container `Web..Counter`).
+- Still open: `completion` in markup returned `null` for the one position tried (not investigated), and the probe is a
+  headless script, not a test in the repository; the deployed-manifest unit test only checks the manifest and the
+  extension paths when a payload is deployed (it is skipped otherwise).
 
 ## Razor architecture
 

@@ -81,8 +81,17 @@
     <RemoveDir Directories="$(RazorServerStageDir)" />
     <Copy SourceFiles="@(RazorServerFile)" DestinationFiles="@(RazorServerFile->'$(RazorServerStageDir)/server/$(RazorServerRid)/%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="@(RazorServerNotice)" DestinationFolder="$(RazorServerStageDir)/licenses" Condition="'@(RazorServerNotice)' != ''" />
+    <!-- The Razor extension must NOT load from the host directory: its load context would get a second Microsoft.CodeAnalysis
+         and the Razor source generator would fail the host's IIncrementalGenerator type check ("No analyzers found"). It gets
+         its own directory with only its own assemblies; everything else resolves to the host. -->
+    <ItemGroup>
+      <RazorExtensionFile Include="$(RazorServerPayloadDir)/Microsoft.VisualStudioCode.RazorExtension.dll;$(RazorServerPayloadDir)/Microsoft.CodeAnalysis.Razor.Workspaces.dll;$(RazorServerPayloadDir)/Microsoft.CodeAnalysis.Remote.Razor.dll;$(RazorServerPayloadDir)/Microsoft.CodeAnalysis.Razor.Compiler.dll;$(RazorServerPayloadDir)/Microsoft.AspNetCore.Razor.Utilities.Shared.dll;$(RazorServerPayloadDir)/Microsoft.CodeAnalysis.ExternalAccess.RazorCompiler.dll" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(RazorServerPayloadDir)/Microsoft.VisualStudioCode.RazorExtension.dll') Or !Exists('$(RazorServerPayloadDir)/Targets/Microsoft.CSharpExtension.DesignTime.targets')"
+           Text="The restored package has no Microsoft.VisualStudioCode.RazorExtension.dll or Targets/Microsoft.CSharpExtension.DesignTime.targets under '$(RazorServerPayloadDir)'." />
+    <Copy SourceFiles="@(RazorExtensionFile)" DestinationFolder="$(RazorServerStageDir)/extensions/$(RazorServerRid)" />
     <PropertyGroup>
-      <RazorServerManifest>{ "schemaVersion": 1, "release": "$(RoslynLanguageServerVersion)", "artifactSha256": "%(RazorServerNupkgHash.FileHash)", "rids": { "$(RazorServerRid)": { "entryPoint": "server/$(RazorServerRid)/roslyn-language-server.dll", "arguments": [ "--stdio", "--telemetryLevel", "off" ] } } }</RazorServerManifest>
+      <RazorServerManifest>{ "schemaVersion": 1, "release": "$(RoslynLanguageServerVersion)", "artifactSha256": "%(RazorServerNupkgHash.FileHash)", "rids": { "$(RazorServerRid)": { "entryPoint": "server/$(RazorServerRid)/roslyn-language-server.dll", "extension": "extensions/$(RazorServerRid)/Microsoft.VisualStudioCode.RazorExtension.dll", "designTimeTargets": "server/$(RazorServerRid)/Targets/Microsoft.CSharpExtension.DesignTime.targets", "arguments": [ "--stdio", "--telemetryLevel", "off" ] } } }</RazorServerManifest>
     </PropertyGroup>
     <WriteLinesToFile File="$(RazorServerStageDir)/razor-language-server.manifest.json" Lines="$(RazorServerManifest)" Overwrite="true" WriteOnlyWhenDifferent="false" />
     <RemoveDir Directories="$(RazorServerDeployDir)" />

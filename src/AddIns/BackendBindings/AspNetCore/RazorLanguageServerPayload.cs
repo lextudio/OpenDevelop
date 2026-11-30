@@ -20,8 +20,11 @@ public sealed class RazorLanguageServerPayload
 	readonly string[] arguments;
 
 	RazorLanguageServerPayload(string rootDirectory, string release, string artifactSha256,
-		string runtimeIdentifier, string entryPoint, string[] arguments)
+		string runtimeIdentifier, string entryPoint, string[] arguments,
+		string razorExtension, string designTimeTargets)
 	{
+		RazorExtension = razorExtension;
+		DesignTimeTargets = designTimeTargets;
 		RootDirectory = rootDirectory;
 		Release = release;
 		ArtifactSha256 = artifactSha256;
@@ -36,6 +39,17 @@ public sealed class RazorLanguageServerPayload
 	public string RuntimeIdentifier { get; }
 	public string EntryPoint { get; }
 	public IReadOnlyList<string> Arguments => arguments;
+
+	/// <summary>
+	/// Absolute path of the Razor extension assembly, or null when the payload has none. It lives in its own
+	/// <c>extensions/&lt;rid&gt;</c> directory, never beside the host assemblies: loaded from the host directory the
+	/// extension's load context gets a second copy of Microsoft.CodeAnalysis, the Razor source generator then fails the
+	/// host's <c>IIncrementalGenerator</c> type check ("No analyzers found") and every Razor request fails.
+	/// </summary>
+	public string RazorExtension { get; }
+
+	/// <summary>Absolute path of the server's C# design-time targets (the polyfill that adds .razor files to a project), or null.</summary>
+	public string DesignTimeTargets { get; }
 
 	/// <summary>
 	/// Loads the payload for <paramref name="runtimeIdentifier"/>. Failure is an expected gate
@@ -106,8 +120,36 @@ public sealed class RazorLanguageServerPayload
 				return false;
 			}
 
+			string razorExtension = null, designTimeTargets = null;
+			var hasExtension = TryGetOptionalString(runtime, "extension", out var relativeExtension);
+			var hasTargets = TryGetOptionalString(runtime, "designTimeTargets", out var relativeTargets);
+			if ((!hasExtension && runtime.TryGetProperty("extension", out _)) || (!hasTargets && runtime.TryGetProperty("designTimeTargets", out _))) {
+				reason = $"Razor language-server payload for '{runtimeIdentifier}' has an 'extension' or 'designTimeTargets' field that is not a non-empty string.";
+				return false;
+			}
+			if (hasExtension != hasTargets) {
+				reason = $"Razor language-server payload for '{runtimeIdentifier}' must declare both 'extension' and 'designTimeTargets', or neither.";
+				return false;
+			}
+			if (hasExtension) {
+				razorExtension = Path.GetFullPath(Path.Combine(root, relativeExtension));
+				designTimeTargets = Path.GetFullPath(Path.Combine(root, relativeTargets));
+				if (!IsUnder(razorExtension, Path.Combine(root, "extensions", runtimeIdentifier))) {
+					reason = $"Razor extension for '{runtimeIdentifier}' escapes its deployed extensions/{runtimeIdentifier} directory.";
+					return false;
+				}
+				if (!IsUnder(designTimeTargets, Path.Combine(root, "server", runtimeIdentifier))) {
+					reason = $"Razor design-time targets for '{runtimeIdentifier}' escape its deployed server/{runtimeIdentifier} directory.";
+					return false;
+				}
+				if (!File.Exists(razorExtension) || !File.Exists(designTimeTargets)) {
+					reason = $"Razor extension '{razorExtension}' or design-time targets '{designTimeTargets}' was not found.";
+					return false;
+				}
+			}
+
 			payload = new RazorLanguageServerPayload(root, release, artifactSha256, runtimeIdentifier,
-				entryPoint, serverArguments);
+				entryPoint, serverArguments, razorExtension, designTimeTargets);
 			return true;
 		}
 		catch (JsonException ex) {
@@ -157,6 +199,12 @@ public sealed class RazorLanguageServerPayload
 		info.ArgumentList.Add(EntryPoint);
 		foreach (var argument in arguments)
 			info.ArgumentList.Add(argument);
+		if (RazorExtension != null) {
+			info.ArgumentList.Add("--extension");
+			info.ArgumentList.Add(RazorExtension);
+			info.ArgumentList.Add("--csharpDesignTimePath");
+			info.ArgumentList.Add(DesignTimeTargets);
+		}
 		info.ArgumentList.Add("--autoLoadProjects");
 		info.ArgumentList.Add(autoLoadProjectMaximum.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		info.ArgumentList.Add("--extensionLogDirectory");
@@ -204,6 +252,10 @@ public sealed class RazorLanguageServerPayload
 			reason = "Razor language-server payload must use an IDE-owned stdio process, not daemon or pipe mode.";
 			return false;
 		}
+		if (HasOption(arguments, "--extension") || HasOption(arguments, "--csharpDesignTimePath")) {
+			reason = "Razor language-server payload must declare its extension through the manifest's 'extension' and 'designTimeTargets' fields, not raw arguments.";
+			return false;
+		}
 		if (HasOption(arguments, "--autoLoadProjects") || HasOption(arguments, "--extensionLogDirectory")) {
 			reason = "Razor language-server payload must not override IDE-owned project loading or log directories.";
 			return false;
@@ -238,6 +290,13 @@ public sealed class RazorLanguageServerPayload
 			return false;
 		value = property.GetString() ?? string.Empty;
 		return !string.IsNullOrWhiteSpace(value);
+	}
+
+	static bool TryGetOptionalString(JsonElement objectElement, string propertyName, out string value)
+	{
+		value = string.Empty;
+		return objectElement.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.String
+			&& !string.IsNullOrWhiteSpace(value = property.GetString() ?? string.Empty);
 	}
 
 	static bool TryGetInt32(JsonElement objectElement, string propertyName, out int value)
