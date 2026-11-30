@@ -73,6 +73,59 @@ namespace ICSharpCode.SharpDevelop.NuGet
 			return NuGetFrameworkUtility.GetNearest(groups, targetFramework, group => group.TargetFramework) != null;
 		}
 
+		/// <summary>
+		/// Looks up one exact version and verifies that its declared dependency groups serve every
+		/// supplied target framework. This is deliberately distinct from update discovery: callers
+		/// use it to validate a version they selected themselves (for example, Consolidate Packages).
+		/// </summary>
+		public async Task<NuGetPackageVersionValidationResult> ValidateVersionAsync(
+			IReadOnlyList<PackageSource> sources,
+			string packageId,
+			NuGetVersion version,
+			IReadOnlyList<NuGetFramework> targetFrameworks,
+			CancellationToken cancellationToken)
+		{
+			if (sources is null)
+				throw new ArgumentNullException(nameof(sources));
+			if (string.IsNullOrWhiteSpace(packageId))
+				throw new ArgumentException("Package id cannot be empty.", nameof(packageId));
+			if (version is null)
+				throw new ArgumentNullException(nameof(version));
+
+			var incompatibleSources = new List<string>();
+			var failedSources = new List<string>();
+			foreach (var source in sources) {
+				cancellationToken.ThrowIfCancellationRequested();
+				try {
+					var repository = Repository.Factory.GetCoreV3(source);
+					var metadataResource = await repository.GetResourceAsync<PackageMetadataResource>(cancellationToken).ConfigureAwait(false);
+					if (metadataResource is null)
+						continue;
+					using (var cacheContext = new SourceCacheContext()) {
+						var metadata = (await metadataResource.GetMetadataAsync(packageId, includePrerelease: true, includeUnlisted: true, cacheContext, logger, cancellationToken).ConfigureAwait(false))
+							.FirstOrDefault(item => item.Identity.Version == version);
+						if (metadata is null)
+							continue;
+						if (SupportsFrameworks(metadata, targetFrameworks))
+							return new NuGetPackageVersionValidationResult(packageId, version.ToNormalizedString(), true, true, source.Name, string.Empty);
+						incompatibleSources.Add(source.Name);
+					}
+				} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+					throw;
+				} catch (Exception ex) {
+					LoggingService.Warn($"NuGet validation for '{packageId}' {version} against '{source.Name}' ({source.SourceUri}) failed: {ex}");
+					failedSources.Add(source.Name);
+				}
+			}
+			return new NuGetPackageVersionValidationResult(
+				packageId,
+				version.ToNormalizedString(),
+				incompatibleSources.Count > 0,
+				false,
+				string.Join(", ", incompatibleSources),
+				failedSources.Count == 0 ? string.Empty : "Could not query: " + string.Join(", ", failedSources));
+		}
+
 		async Task<NuGetPackageUpdateResult> GetUpdateAsync(
 			IReadOnlyList<PackageSource> sources,
 			string packageId,
@@ -133,4 +186,12 @@ namespace ICSharpCode.SharpDevelop.NuGet
 				latestMetadata);
 		}
 	}
+
+	public sealed record NuGetPackageVersionValidationResult(
+		string Id,
+		string Version,
+		bool Found,
+		bool SupportsTargetFrameworks,
+		string SourceName,
+		string FailureMessage);
 }

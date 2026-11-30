@@ -47,6 +47,7 @@
   <ItemGroup>
     <!-- For NuGetPackageSearchEngine.cs (doc/technotes/nuget.md) -->
     <PackageReference Include="NuGet.Protocol" />
+    <PackageReference Include="NuGet.ProjectModel" />
     <PackageReference Include="Microsoft.Build" />
     <PackageReference Include="Microsoft.Build.Framework" />
     <PackageReference Include="Microsoft.Build.Runtime" />

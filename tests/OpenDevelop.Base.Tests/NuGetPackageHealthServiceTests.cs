@@ -133,6 +133,16 @@ public sealed class NuGetPackageHealthServiceTests : IDisposable
 	}
 
 	[Fact]
+	public async Task HealthExposesTheHighestVulnerabilitySeverityForSolutionReports()
+	{
+		Serves("Many.Vulns", "1.0.0", ",\"vulnerabilities\":[{\"advisoryUrl\":\"https://github.com/advisories/GHSA-low\",\"severity\":\"0\"},{\"advisoryUrl\":\"https://github.com/advisories/GHSA-critical\",\"severity\":\"3\"},{\"advisoryUrl\":\"https://github.com/advisories/GHSA-high\",\"severity\":\"2\"}]");
+
+		var health = await NuGetPackageHealthService.GetAsync(new[] { Feed }, "Many.Vulns", "1.0.0");
+
+		Assert.Equal("Critical", health.HighestVulnerabilitySeverity);
+	}
+
+	[Fact]
 	public async Task AnUnknownPackageIsNotAFinding()
 	{
 		var health = await NuGetPackageHealthService.GetAsync(new[] { Feed }, "Nobody.Knows", "1.0.0");

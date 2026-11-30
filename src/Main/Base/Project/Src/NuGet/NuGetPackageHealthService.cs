@@ -63,6 +63,19 @@ namespace ICSharpCode.SharpDevelop.NuGet
 
         public bool HasWarnings => IsDeprecated || Vulnerabilities.Count > 0;
 
+        /// <summary>The greatest reported vulnerability severity, or an empty string when none was reported.</summary>
+        public string HighestVulnerabilitySeverity => Vulnerabilities
+            .OrderBy(vulnerability => SeverityRank(vulnerability.Severity))
+            .LastOrDefault()?.Severity ?? string.Empty;
+
+        public static int SeverityRank(string severity) => severity switch {
+            "Low" => 1,
+            "Moderate" => 2,
+            "High" => 3,
+            "Critical" => 4,
+            _ => 0
+        };
+
         /// <summary>The warning as text for a details pane, one finding per line; empty when there is nothing to warn about.</summary>
         public string Describe()
         {
