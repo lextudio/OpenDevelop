@@ -15,6 +15,14 @@
          metadata OpenDevelop redistributes with them. Built once by the same sharpdbg workflow, so
          no OpenDevelop job needs the .NET 11 preview SDK, the Android workload or an NDK. -->
     <SharpDbgAndroidAgentVersion>1.0.0-lextudio.45938643525.1</SharpDbgAndroidAgentVersion>
+    <!-- lextudio's open-source Roslyn language server (Razor/C# LSP payload), one package per RID, published by the
+         lextudio/roslyn fork's publish-opendevelop-language-server.yml. The fork replaces the closed-source
+         Microsoft.VisualStudio.* assemblies with source-built shims and audits the package closure. Empty means
+         "not published yet": the feed sync, the restore and the Razor payload staging are all skipped. Set it to
+         the published version (for example 5.13.0-opendevelop.6) and run sync-openavalon-feed.ps1 to turn them on.
+         Use the version in NuGet's normalized form (lower-case, no leading zeros): the Razor payload staging in
+         AspNetCore.csproj locates the restored package folder from this exact string. -->
+    <RoslynLanguageServerVersion></RoslynLanguageServerVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
@@ -58,6 +66,11 @@
     <!-- Published by the sharpdbg repository's publish-opendevelop-packages.yml to GitHub Packages. -->
     <PackageVersion Include="LeXtudio.SharpDbg.Cli" Version="$(SharpDbgCliVersion)" />
     <PackageVersion Include="LeXtudio.SharpDbg.AndroidAgent" Version="$(SharpDbgAndroidAgentVersion)" />
+    <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.win-x64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
+    <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.win-arm64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
+    <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.osx-arm64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
+    <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.linux-x64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
+    <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.linux-arm64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
     <!-- Published by the lextudio/libghostty-net fork to GitHub Packages. -->
     <PackageVersion Include="LibGhostty.Net" Version="$(LibGhosttyNetVersion)" />
     <PackageVersion Include="Porta.Pty" Version="2.2.3" />

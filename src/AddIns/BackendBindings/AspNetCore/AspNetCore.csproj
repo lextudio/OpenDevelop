@@ -34,4 +34,60 @@
   <ItemGroup>
   </ItemGroup>
 
+  <!--
+    Razor language-server payload (doc/technotes/razor-blazor-ide.md, "R0 payload contract"). The package is
+    lextudio's open-source build of the Roslyn language server, one package per RID, restored from the local feed
+    that sync-openavalon-feed.ps1 fills. It is out-of-process content, so ExcludeAssets keeps it out of this
+    project's reference closure. Everything here is off while RoslynLanguageServerVersion is empty (not published)
+    or the build RID has no package.
+  -->
+  <PropertyGroup>
+    <RazorServerRid>$(NETCoreSdkPortableRuntimeIdentifier)</RazorServerRid>
+    <RazorServerPackageId>LeXtudio.Roslyn.LanguageServer.$(RazorServerRid)</RazorServerPackageId>
+    <RazorServerEnabled Condition="'$(RoslynLanguageServerVersion)' != '' And ('$(RazorServerRid)' == 'win-x64' Or '$(RazorServerRid)' == 'win-arm64' Or '$(RazorServerRid)' == 'osx-arm64' Or '$(RazorServerRid)' == 'linux-x64' Or '$(RazorServerRid)' == 'linux-arm64')">true</RazorServerEnabled>
+    <RazorServerDeployDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../../AddIns/LanguageServices/RazorLanguageServer'))</RazorServerDeployDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RazorServerEnabled)' == 'true'">
+    <PackageReference Include="$(RazorServerPackageId)" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <!-- Copies the whole RID payload atomically (a failed copy leaves no half-populated folder), then writes the
+       manifest RazorLanguageServerPayload.TryLoad validates. Release and SHA-256 come from the restored package, so
+       the pin, the payload and the manifest cannot drift apart. Arguments are the static, IDE-independent ones;
+       the IDE appends the project-autoload and log-directory options itself. -->
+  <Target Name="DeployRazorLanguageServer" AfterTargets="Build" Condition="'$(RazorServerEnabled)' == 'true'">
+    <PropertyGroup>
+      <!-- Forward slashes and GetFullPath, like the other deploy targets (WinUIXamlDesigner.UnoHost.csproj): Exec hands
+           these paths to sh on macOS/Linux, which does not treat a backslash as a separator. The folder name is the
+           lower-cased id and the version exactly as NuGet normalizes it, so RoslynLanguageServerVersion must be the
+           published version string in that form (lower-case, no leading zeros); anything else is reported below. -->
+      <RazorServerPackageDir>$([System.IO.Path]::GetFullPath('$(NuGetPackageRoot)/$(RazorServerPackageId.ToLowerInvariant())/$(RoslynLanguageServerVersion.ToLowerInvariant())'))</RazorServerPackageDir>
+      <RazorServerPayloadDir>$([System.IO.Path]::GetFullPath('$(RazorServerPackageDir)/tools/net10.0/$(RazorServerRid)'))</RazorServerPayloadDir>
+      <RazorServerNupkg>$([System.IO.Path]::GetFullPath('$(RazorServerPackageDir)/$(RazorServerPackageId.ToLowerInvariant()).$(RoslynLanguageServerVersion.ToLowerInvariant()).nupkg'))</RazorServerNupkg>
+      <RazorServerStageDir>$(RazorServerDeployDir).staging</RazorServerStageDir>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(RazorServerPayloadDir)/roslyn-language-server.dll')"
+           Text="The restored package folder '$(RazorServerPackageDir)' has no tools/net10.0/$(RazorServerRid)/roslyn-language-server.dll. Check that RoslynLanguageServerVersion ($(RoslynLanguageServerVersion)) is the published version in NuGet's normalized form (lower-case, no leading zeros)." />
+    <Error Condition="!Exists('$(RazorServerNupkg)')" Text="The restored package file '$(RazorServerNupkg)' was not found, so its SHA-256 cannot be recorded. Check that RoslynLanguageServerVersion ($(RoslynLanguageServerVersion)) is the published version in NuGet's normalized form." />
+    <GetFileHash Files="$(RazorServerNupkg)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Items" ItemName="RazorServerNupkgHash" />
+    </GetFileHash>
+    <ItemGroup>
+      <RazorServerFile Include="$(RazorServerPayloadDir)/**/*" />
+      <!-- Each notice file is optional on its own: a package without one of them still deploys. -->
+      <RazorServerNotice Include="$(RazorServerPackageDir)/ThirdPartyNotices.rtf" Condition="Exists('$(RazorServerPackageDir)/ThirdPartyNotices.rtf')" />
+      <RazorServerNotice Include="$(RazorServerPackageDir)/README.md" Condition="Exists('$(RazorServerPackageDir)/README.md')" />
+    </ItemGroup>
+    <RemoveDir Directories="$(RazorServerStageDir)" />
+    <Copy SourceFiles="@(RazorServerFile)" DestinationFiles="@(RazorServerFile->'$(RazorServerStageDir)/server/$(RazorServerRid)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(RazorServerNotice)" DestinationFolder="$(RazorServerStageDir)/licenses" Condition="'@(RazorServerNotice)' != ''" />
+    <PropertyGroup>
+      <RazorServerManifest>{ "schemaVersion": 1, "release": "$(RoslynLanguageServerVersion)", "artifactSha256": "%(RazorServerNupkgHash.FileHash)", "rids": { "$(RazorServerRid)": { "entryPoint": "server/$(RazorServerRid)/roslyn-language-server.dll", "arguments": [ "--stdio", "--telemetryLevel", "off" ] } } }</RazorServerManifest>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(RazorServerStageDir)/razor-language-server.manifest.json" Lines="$(RazorServerManifest)" Overwrite="true" WriteOnlyWhenDifferent="false" />
+    <RemoveDir Directories="$(RazorServerDeployDir)" />
+    <Exec Command="mv &quot;$(RazorServerStageDir)&quot; &quot;$(RazorServerDeployDir)&quot;" Condition="'$(OS)' != 'Windows_NT'" />
+    <Exec Command="move &quot;$(RazorServerStageDir)&quot; &quot;$(RazorServerDeployDir)&quot;" Condition="'$(OS)' == 'Windows_NT'" />
+  </Target>
+
 </Project>
