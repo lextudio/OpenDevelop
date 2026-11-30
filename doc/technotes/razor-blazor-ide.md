@@ -160,7 +160,8 @@ and artifact SHA-256 taken from the restored package). Verified locally with an 
 staged payload starts from the manifest's arguments and answers LSP `initialize`. Still open at that point: stage both
 architectures for the single Windows payload and each Linux architecture in `dist.ps1`. (The Razor extension arguments and
 the first Razor-document semantic probe were open then; the 2026-11-30 notes below settle them for osx-arm64. Automating
-that probe as a repository test, the R0 exit gate above, and the multi-architecture staging are still open.)
+that probe as a repository test, the R0 exit gate above, is done in `RazorLanguageServerProbeTests`; the multi-architecture
+staging is still open.)
 
 **Published and probed (2026-11-30):** `5.13.0-opendevelop.7` of all five packages is published to GitHub Packages
 (each workflow run packed, checked the package identity and passed the closure audit before pushing) and pinned here;
@@ -196,9 +197,13 @@ headless LSP probe (osx-arm64, a plain `Microsoft.NET.Sdk` project with a `.razo
   exit criterion "Editor journey passes in markup and `@code`"): either an HTML language server is added to the payload, or
   those claims are narrowed to the Razor and C# regions of markup. Do not declare `workspace.configuration` in a probe client that does not
   answer the server's configuration requests: every request then waits for it.
-- Still open: the probe is a headless script, not a test in the repository; the deployed-manifest unit test checks the
-  manifest and the extension paths only when a payload is deployed (it is skipped otherwise); other RIDs and Windows
-  staging are not verified.
+- The probe is now a repository test, `RazorLanguageServerProbeTests` (AspNetCore.Tests): it launches the deployed payload
+  through `CreateStartInfo`, restores a temporary `Microsoft.NET.Sdk` + `Microsoft.AspNetCore.App` project, opens its
+  `.razor` document with `project/open` and `didOpen`, and asserts `hover` on `@currentCount` and `documentSymbol`
+  (`Increment`), then `shutdown`/`exit`. It runs in about 12 seconds and is **skipped** (never passed) when no payload with a
+  Razor extension is deployed for the host RID, `DOTNET_HOST_PATH` is unset, or the restore cannot reach the targeting pack.
+- Still open: other RIDs and Windows staging (the probe only covers the host RID), the multi-architecture staging in
+  `dist.ps1`, and the HTML-region scope decision above.
 
 ## Razor architecture
 
