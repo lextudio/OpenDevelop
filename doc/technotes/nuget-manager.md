@@ -159,9 +159,13 @@ adds or updates the `PackageVersion` entry in `Directory.Packages.props` (`Centr
 keeping its BOM, line endings and XML declaration, writing the props file before the project is touched, and
 ignoring entries in conditional item groups. Covered by
 `AddInTests.LightBulb_InstallsMissingNuGetPackage_UnderCentralPackageManagement` and the unit tests in
-`tests/OpenDevelop.Base.Tests/CentralPackageVersionsFileTests.cs`. Not covered: updating an
-existing central package from the Updates tab, `VersionOverride`, and a project whose props file is not found
-(it falls back to writing `Version=`).
+`tests/OpenDevelop.Base.Tests/CentralPackageVersionsFileTests.cs`. Updating an existing central
+package from the Updates tab is covered by `AddInTests.UpdatesTab_UpdatesACentrallyManagedPackageInDirectoryPackagesProps`.
+A `VersionOverride` reference is updated in place and the shared central pin is left alone (the evaluated
+`ManagePackageVersionsCentrally` gates this, because NuGet ignores `VersionOverride` without CPM; a stray `Version`
+beside it is removed), covered by `AddInTests.UpdatesTab_UpdatesAVersionOverrideWithoutChangingTheCentralPin`;
+`SolutionPackages` reads the override as the reference's version. Not covered: the non-CPM case of a reference that carries both
+`VersionOverride` and `Version`, and a project whose props file is not found (it falls back to writing `Version=`).
 
 ### 6. Verification gaps and package-source limits
 

@@ -6731,6 +6731,58 @@ EndGlobal
     }
 
     [Fact]
+    public async Task UpdatesTab_UpdatesAVersionOverrideWithoutChangingTheCentralPin()
+    {
+        // VersionOverride is a per-reference opt-out of the central pin: updating it must change only this
+        // reference and leave the shared PackageVersion (other consumers) untouched.
+        var work = Path.Combine(_projectDir, "update-central-override");
+        Directory.CreateDirectory(Path.Combine(work, "App"));
+        WriteLocalFeedNuGetConfig(work);
+        var propsPath = Path.Combine(work, "Directory.Packages.props");
+        await File.WriteAllTextAsync(propsPath,
+            "<Project>\n  <PropertyGroup>\n    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageVersion Include=\"OpenDevelop.TypeProbe\" Version=\"1.0.0\" />\n  </ItemGroup>\n</Project>\n");
+        var csprojPath = Path.Combine(work, "App", "App.csproj");
+        await File.WriteAllTextAsync(csprojPath,
+            "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"OpenDevelop.TypeProbe\" VersionOverride=\"1.0.0\" />\n  </ItemGroup>\n</Project>\n");
+        await File.WriteAllTextAsync(Path.Combine(work, "App", "Program.cs"), "class Program { static void Main() { } }\n");
+        await File.WriteAllTextAsync(Path.Combine(work, "Work.slnx"), "<Solution>\n  <Project Path=\"App/App.csproj\" />\n</Solution>\n");
+        var restore = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("dotnet")
+        {
+            ArgumentList = { "restore", csprojPath },
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+        })!;
+        var restoreOutput = await restore.StandardOutput.ReadToEndAsync();
+        Assert.True(restore.WaitForExit(120_000) && restore.ExitCode == 0, "dotnet restore failed: " + restoreOutput);
+        var assetsPath = Path.Combine(work, "App", "obj", "project.assets.json");
+
+        // A leftover plain Version beside the override (NU1008 at restore, so it is added after the restore above):
+        // the update must clean it up as well as move the override.
+        await File.WriteAllTextAsync(csprojPath, (await File.ReadAllTextAsync(csprojPath)).Replace("VersionOverride=\"1.0.0\"", "VersionOverride=\"1.0.0\" Version=\"1.0.0\""));
+
+        var openResult = await _app.InvokeAsync("od.open-solution", Path.Combine(work, "Work.slnx"));
+        Assert.True(openResult.GetProperty("success").GetBoolean(), openResult.ToString());
+        await OpenManagePackagesFromProjectNodeAsync("App");
+        try
+        {
+            Assert.Equal(new[] { ("OpenDevelop.TypeProbe", "1.1.0") }, (await ReadTabAsync("updates", expectRows: true)).Select(p => (p.Id, p.Version)).ToArray());
+            var applied = await _app.InvokeAsync("od.nuget.tab-command", "updates", "OpenDevelop.TypeProbe", "add");
+            Assert.True(applied.GetProperty("success").GetBoolean(), applied.ToString());
+
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await File.ReadAllTextAsync(csprojPath)).Contains("VersionOverride=\"1.1.0\""), TimeSpan.FromSeconds(60)),
+                "VersionOverride was not moved: " + await File.ReadAllTextAsync(csprojPath));
+            Assert.Contains("PackageVersion Include=\"OpenDevelop.TypeProbe\" Version=\"1.0.0\"", await File.ReadAllTextAsync(propsPath));
+            Assert.DoesNotContain(" Version=\"", await File.ReadAllTextAsync(csprojPath));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await File.ReadAllTextAsync(assetsPath)).Contains("OpenDevelop.TypeProbe/1.1.0"), TimeSpan.FromSeconds(60)),
+                "The restore does not resolve 1.1.0");
+        }
+        finally
+        {
+            Assert.True((await _app.InvokeAsync("od.nuget.close-dialog")).GetProperty("success").GetBoolean());
+        }
+    }
+
+    [Fact]
     public async Task LightBulb_DoesNotOfferAPackageNoProjectOfTheSolutionUses()
     {
         // The package is in the local feed, but no project of this solution references it: the bulb must

@@ -53,7 +53,7 @@ namespace ICSharpCode.PackageManagement
 			return InstalledSdkPackages.Read(references, packagesFolder);
 		}
 
-		/// <summary>Moves each package to the given version (a changed <c>Version</c>, or the central <c>PackageVersion</c>) and restores once.</summary>
+		/// <summary>Moves each package to the given version (a changed <c>Version</c>, <c>VersionOverride</c>, or central <c>PackageVersion</c>) and restores once.</summary>
 		public void UpdatePackages(IEnumerable<IPackage> packages, ILogger logger)
 		{
 			foreach (IPackage package in packages) {
@@ -138,7 +138,15 @@ namespace ICSharpCode.PackageManagement
 			// Under Central Package Management NuGet rejects a Version on a PackageReference (NU1008):
 			// the version belongs in a PackageVersion item of Directory.Packages.props.
 			string centralVersionsFile = FindCentralPackageVersionsFile();
-			if (centralVersionsFile != null) {
+			// VersionOverride is deliberately per-reference under CPM. Updating it must not also alter
+			// the central pin, or the visible update would leave this project unchanged while changing
+			// every other consumer of the central package.
+			// Without Central Package Management NuGet ignores VersionOverride, so only then is the plain Version the
+			// effective one and the existing logic applies.
+			bool centrallyManaged = string.Equals(project.GetEvaluatedProperty("ManagePackageVersionsCentrally"), "true", StringComparison.OrdinalIgnoreCase);
+			bool updatesOverride = centrallyManaged && FindPackageReference(packageId)?.Metadata
+				.Any(metadata => string.Equals(metadata.Name, "VersionOverride", StringComparison.OrdinalIgnoreCase)) == true;
+			if (centralVersionsFile != null && !updatesOverride) {
 				// First, so that a props file that cannot be written (read-only, locked, malformed)
 				// fails before the in-memory project is changed and a later save persists a reference
 				// without any version. An unused PackageVersion left behind by a later failure is harmless.
@@ -150,7 +158,13 @@ namespace ICSharpCode.PackageManagement
 					// An update changes the version of the reference that is there, in place: replacing the item
 					// would leave an empty ItemGroup behind and drop whatever else the reference carries
 					// (PrivateAssets, IncludeAssets, ...).
-					ProjectMetadataElement versionMetadata = existing.Metadata.FirstOrDefault(metadata => metadata.Name == "Version");
+					ProjectMetadataElement overrideMetadata = existing.Metadata.FirstOrDefault(metadata => string.Equals(metadata.Name, "VersionOverride", StringComparison.OrdinalIgnoreCase));
+					ProjectMetadataElement versionMetadata = existing.Metadata.FirstOrDefault(metadata => string.Equals(metadata.Name, "Version", StringComparison.OrdinalIgnoreCase));
+					if (updatesOverride && overrideMetadata != null) {
+						overrideMetadata.Value = version;
+						versionMetadata?.Parent.RemoveChild(versionMetadata); // Version remains invalid under CPM.
+						return;
+					}
 					if (centralVersionsFile != null) {
 						versionMetadata?.Parent.RemoveChild(versionMetadata); // a Version here would be NU1008
 					} else if (versionMetadata != null) {

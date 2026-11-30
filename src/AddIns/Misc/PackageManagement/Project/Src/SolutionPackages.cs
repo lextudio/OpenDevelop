@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 
 using ICSharpCode.SharpDevelop.Project;
-using Microsoft.Build.Construction;
 using NuGet.Versioning;
 
 namespace ICSharpCode.PackageManagement
@@ -26,18 +25,20 @@ namespace ICSharpCode.PackageManagement
 		public static Dictionary<string, string> Collect(IEnumerable<MSBuildBasedProject> projects)
 		{
 			var versionsById = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-			var centralFiles = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 			foreach (MSBuildBasedProject project in projects.Where(p => p.IsSdkStyleProject)) {
-				Dictionary<string, string>? central = null;
-				foreach (ProjectItemElement item in project.MSBuildProjectFile.Items
-					.Where(i => string.Equals(i.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase))) {
-					string id = item.Include;
+				var evaluated = project.GetEvaluatedProjectItems();
+				var central = evaluated.Where(item => string.Equals(item.ItemType, "PackageVersion", StringComparison.OrdinalIgnoreCase))
+					.Where(item => !string.IsNullOrWhiteSpace(item.EvaluatedInclude) && item.Metadata.TryGetValue("Version", out string? value) && !string.IsNullOrWhiteSpace(value))
+					.GroupBy(item => item.EvaluatedInclude, StringComparer.OrdinalIgnoreCase)
+					.ToDictionary(group => group.Key, group => group.Last().Metadata["Version"], StringComparer.OrdinalIgnoreCase);
+				foreach (var item in evaluated.Where(item => string.Equals(item.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase))) {
+					string id = item.EvaluatedInclude;
 					if (string.IsNullOrWhiteSpace(id) || id.Contains('$')) {
 						continue; // an unevaluated property: not a package id we can compare
 					}
-					string? version = item.Metadata.FirstOrDefault(m => m.Name == "Version")?.Value;
+					string? version = MetadataValue(item.Metadata, "VersionOverride");
+					if (string.IsNullOrEmpty(version)) version = MetadataValue(item.Metadata, "Version");
 					if (string.IsNullOrEmpty(version)) {
-						central ??= ReadCentralVersions(project, centralFiles);
 						central.TryGetValue(id, out version);
 					}
 					if (string.IsNullOrEmpty(version) || version.Contains('$')) {
@@ -62,6 +63,10 @@ namespace ICSharpCode.PackageManagement
 				StringComparer.OrdinalIgnoreCase);
 		}
 
+		// MSBuild metadata names are case-insensitive but EvaluatedProjectItem.Metadata compares ordinally.
+		static string? MetadataValue(IReadOnlyDictionary<string, string> metadata, string name)
+			=> metadata.FirstOrDefault(pair => string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
+
 		/// <summary>
 		/// The highest of the version strings, comparing as NuGet versions; a string that is not a plain
 		/// version (a range or a floating version) only wins when nothing parses.
@@ -80,19 +85,5 @@ namespace ICSharpCode.PackageManagement
 			return bestText ?? all[0];
 		}
 
-		static Dictionary<string, string> ReadCentralVersions(MSBuildBasedProject project, Dictionary<string, Dictionary<string, string>> cache)
-		{
-			if (!string.Equals(project.GetEvaluatedProperty("ManagePackageVersionsCentrally"), "true", StringComparison.OrdinalIgnoreCase)) {
-				return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-			}
-			string? path = project.GetEvaluatedProperty("DirectoryPackagesPropsPath");
-			if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) {
-				return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-			}
-			if (!cache.TryGetValue(path, out Dictionary<string, string>? versions)) {
-				cache[path] = versions = CentralPackageVersionsFile.Read(path);
-			}
-			return versions;
-		}
 	}
 }
