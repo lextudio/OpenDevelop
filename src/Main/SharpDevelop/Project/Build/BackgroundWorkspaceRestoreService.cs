@@ -140,6 +140,11 @@ namespace ICSharpCode.SharpDevelop.Project
 			foreach (var project in solution.Projects) {
 				if (requestedProject != null && !ReferenceEquals(project, requestedProject))
 					continue;
+				// ProjectService.ReloadProject swaps a placeholder for the freshly evaluated project, so reloading an
+				// UnloadedProject here would silently undo the user's Unload Project (and its saved state). The user
+				// reloads it explicitly; an Error/Missing placeholder may well become valid after a restore.
+				if (project is UnloadedProject)
+					continue;
 				if (!SD.ProjectService.ReloadProject(project)) {
 					// ReloadProject deliberately returns false when project shape changed (for example
 					// TargetFrameworks changed). The normal watcher will take the full-solution route
