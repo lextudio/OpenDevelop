@@ -161,6 +161,24 @@ staged payload starts from the manifest's arguments and answers LSP `initialize`
 architectures for the single Windows payload and each Linux architecture in `dist.ps1`, the Razor extension
 arguments, and the Razor-document semantic probe.
 
+**Published and probed (2026-11-30):** `5.13.0-opendevelop.7` of all five packages is published to GitHub Packages
+(each workflow run packed, checked the package identity and passed the closure audit before pushing) and pinned here;
+the build deploys the payload and `RazorLanguageServerPayloadTests` loads the deployed manifest through `TryLoad`. A
+headless LSP probe (osx-arm64, a plain `Microsoft.NET.Sdk` project with a `.razor` file, `project/open`) found:
+
+- Without `--extension`, `textDocument/documentSymbol` and `hover` on a `.razor` document answer (`void Counter.Increment()`).
+- Razor cohosting needs **both** `--extension <server>/Microsoft.VisualStudioCode.RazorExtension.dll` and
+  `--csharpDesignTimePath <server>/Targets/Microsoft.CSharpExtension.DesignTime.targets`. Without the second, the
+  server never imports the polyfill that adds each `.razor` file as an AdditionalFile and references
+  `Microsoft.CodeAnalysis.Razor.Compiler.dll`, so the document lands in `Miscellaneous Files` and requests fail with
+  `Couldn't get a source generator run result`. With both, the document belongs to the loaded project (`Web (net10.0)`).
+- Still failing with both: `Razor source generator is not referenced or no run result found for project 'Web (net10.0)'`.
+  `dotnet msbuild -p:DesignTimeBuild=true -p:CSharpDesignTimeTargetsPath=...` does list the Razor compiler analyzer item,
+  the extension is loaded, and the analyzer redirector is wired into the workspace factory, yet no Razor generator run
+  result appears. The next step is to find why the redirected generator is not loaded for the project (analyzer load
+  diagnostics) before the extension arguments are written into the manifest; the manifest keeps
+  `--stdio --telemetryLevel off` until then.
+
 ## Razor architecture
 
 ```
