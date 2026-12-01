@@ -1,0 +1,7 @@
+{
+  "name": "opendevelop-textmate-integration",
+  "contributes": {
+    "languages": [{ "id": "opendevelop-textmate-integration", "extensions": [".odtm"] }],
+    "grammars": [{ "language": "opendevelop-textmate-integration", "scopeName": "source.opendevelop-textmate-integration", "path": "./syntaxes/integration.tmLanguage.json" }]
+  }
+}

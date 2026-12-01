@@ -15,6 +15,7 @@
 			<Doozer name="ContextActionOptionPanel" class="ICSharpCode.AvalonEdit.AddIn.ContextActions.ContextActionOptionPanelDoozer"/>
 			<Doozer name="Highlighter" class="ICSharpCode.AvalonEdit.AddIn.HighlighterDoozer"/>
 			<Doozer name="T4SyntaxMode" class="ICSharpCode.AvalonEdit.AddIn.T4SyntaxModeDoozer"/>
+			<Doozer name="TextMateGrammar" class="ICSharpCode.AvalonEdit.AddIn.TextMateGrammarDoozer"/>
 		</Import>
 	</Runtime>
 	
@@ -38,6 +39,11 @@
 	<Path name = "/SharpDevelop/Services">
 		<Service id="ICSharpCode.SharpDevelop.Editor.IEditorControlService"
 		         class="ICSharpCode.AvalonEdit.AddIn.AvalonEditorControlService"/>
+	</Path>
+	<Path name="/SharpDevelop/ViewContent/AvalonEdit/TextMateGrammars">
+		<TextMateGrammar id="IntegrationFixture" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".odtm" />
+		<TextMateGrammar id="IntegrationFixtureMalformed" path="Resources/TextMate/IntegrationFixtureMalformed" language="opendevelop-textmate-malformed" extensions=".odtmbad" />
+		<TextMateGrammar id="IntegrationFixtureXshd" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".patch" />
 	</Path>
 
 	<Path name = "/SharpDevelop/ViewContent/TextEditor/ToolTips">

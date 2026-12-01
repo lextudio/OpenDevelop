@@ -31,6 +31,38 @@ namespace ICSharpCode.AvalonEdit.AddIn
 	[DevFlowUIThread]
 	public static class VSEditorViewDevFlowActions
 	{
+		[DevFlowAction("od.active-editor.textmate", Description = "Reports whether the active editor installed the TextMate highlighter.")]
+		public static string GetActiveEditorTextMate(int line = 1)
+		{
+			var textEditor = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
+			return JsonSerializer.Serialize(new {
+				active = textEditor != null,
+				usesTextMate = textEditor?.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>().Any() == true,
+				usesXshd = textEditor?.TextArea.TextView.LineTransformers.OfType<ICSharpCode.AvalonEdit.Highlighting.HighlightingColorizer>().Any() == true,
+				tokens = textEditor?.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>().FirstOrDefault()?.GetTokenColors(line).Select(token => new { text = token.Text, foreground = token.Foreground }).ToArray()
+			});
+		}
+
+		[DevFlowAction("od.active-editor.textmate-fail", Description = "Test hook: makes the active editor's TextMate colorizer behave as if tokenization threw; its removal is dispatched, so poll od.active-editor.textmate afterwards.")]
+		public static string FailActiveEditorTextMate()
+		{
+			var textEditor = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
+			var colorizer = textEditor?.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>().FirstOrDefault();
+			colorizer?.SimulateFailure();
+			return JsonSerializer.Serialize(new { hadColorizer = colorizer != null });
+		}
+
+		static T FindVisualDescendant<T>(DependencyObject root) where T : DependencyObject
+		{
+			if (root is T match)
+				return match;
+			for (int i = 0; root != null && i < VisualTreeHelper.GetChildrenCount(root); i++) {
+				var childMatch = FindVisualDescendant<T>(VisualTreeHelper.GetChild(root, i));
+				if (childMatch != null)
+					return childMatch;
+			}
+			return null;
+		}
 		static readonly Dictionary<TextArea, FoldingManager> foldingManagers = new();
 
 		static FoldingManager GetOrInstallFoldingManager(TextArea textArea)

@@ -175,6 +175,9 @@
     <PackageVersion Include="TomsToolbox.Composition.MicrosoftExtensions" Version="2.24.0" />
     <PackageVersion Include="TomsToolbox.Wpf.Composition.AttributedModel" Version="2.24.0" />
     <PackageVersion Include="TomsToolbox.Wpf.Styles" Version="2.24.0" />
+    <!-- 3.x uses managed GregsEx instead of the platform-native Onigwrap dependency. -->
+    <PackageVersion Include="TextMateSharp" Version="3.0.0-preview.1" />
+    <PackageVersion Include="TextMateSharp.Grammars" Version="3.0.0-preview.1" />
     <PackageVersion Include="UiPath.Workflow" Version="6.0.3" />
     <PackageVersion Include="log4net" Version="3.3.2" />
     <!-- The EditorConfig team's managed core (MIT; globs, precedence, unset), used by OpenDevelop.EditorConfigResolver. -->

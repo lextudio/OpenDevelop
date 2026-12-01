@@ -206,14 +206,29 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var oldHighlighter = primaryTextEditor.GetService<IHighlighter>();
 			
 			var highlighting = AvalonEditorControlService.GetHighlightingDefinition(document);
-			var highlighter = SD.EditorControlService.CreateHighlighter(document);
+			var textMateColorizer = TextMateHighlightingColorizer.TryCreate(document, primaryTextEditor.TextArea.TextView);
 
 			primaryTextEditor.SyntaxHighlighting = highlighting;
-			primaryTextEditor.TextArea.TextView.LineTransformers.RemoveAll(t => t is HighlightingColorizer);
+			foreach (var colorizer in primaryTextEditor.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>())
+				colorizer.Dispose();
+			primaryTextEditor.TextArea.TextView.LineTransformers.RemoveAll(t => t is HighlightingColorizer || t is TextMateHighlightingColorizer);
 			// A missing highlighting definition (unregistered extension) must not crash file
 			// open - fall back to uncolored text instead of asking the theme-aware colorizer
 			// to dereference a null definition (it reads Definition.Properties in its ctor).
-			if (highlighting != null) {
+			if (textMateColorizer != null) {
+				primaryTextEditor.TextArea.TextView.LineTransformers.Insert(0, textMateColorizer);
+				// If TextMate fails while rendering, fall back to the XSHD highlighting that was
+				// bypassed at open (uncolored text when there is none).
+				textMateColorizer.Failed += delegate {
+					if (highlighting == null || primaryTextEditor.SyntaxHighlighting != highlighting)
+						return;
+					var lineTransformers = primaryTextEditor.TextArea.TextView.LineTransformers;
+					if (lineTransformers.OfType<TextMateHighlightingColorizer>().Any() || lineTransformers.OfType<HighlightingColorizer>().Any())
+						return;
+					lineTransformers.Insert(0, new ThemeAwareHighlightingColorizer(SD.EditorControlService.CreateHighlighter(document), highlighting));
+				};
+			} else if (highlighting != null) {
+				var highlighter = SD.EditorControlService.CreateHighlighter(document);
 				primaryTextEditor.TextArea.TextView.LineTransformers.Insert(0, new ThemeAwareHighlightingColorizer(highlighter, highlighting));
 			}
 			if (semanticColorizer != null) {
@@ -843,6 +858,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (document != null)
 				document.TextChanged -= OnDocumentTextChangedForT4Highlighting;
+			foreach (var colorizer in primaryTextEditor.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>())
+				colorizer.Dispose();
 			(semanticColorizer as IDisposable)?.Dispose();
 			openLensRenderer?.Dispose();
 			languageDiagnosticsRenderer?.Dispose();

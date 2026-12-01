@@ -1,0 +1,7 @@
+{
+  "scopeName": "source.opendevelop-textmate-integration",
+  "patterns": [
+    { "name": "keyword.control.integration", "match": "\\bwidget\\b" },
+    { "name": "string.quoted.double.integration", "begin": "\\\"", "end": "\\\"" }
+  ]
+}

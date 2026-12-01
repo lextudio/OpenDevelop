@@ -15,6 +15,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <PackageReference Include="TextMateSharp" />
+    <PackageReference Include="TextMateSharp.Grammars" />
     <!-- Private="false": OpenDevelop.VSEditorCompat (and the Microsoft.VisualStudio.Text.*
          contracts from the lextudio/vs-editor-api fork's packages) are provided by the SharpDevelop
          app project so there is exactly one loaded copy - the CodeEditor registers its
@@ -43,5 +45,8 @@
     <None Include="AvalonEdit.AddIn.addin" CopyToOutputDirectory="Always" />
     <EmbeddedResource Include="Resources\IncrementalSearchCursor.cur" />
     <EmbeddedResource Include="Resources\ReverseIncrementalSearchCursor.cur" />
+    <None Include="Resources\TextMate\**\*" Exclude="Resources\TextMate\IntegrationFixture*\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Test-only grammars ship in Debug (CI integration) builds only. -->
+    <None Include="Resources\TextMate\IntegrationFixture*\**\*" Condition="'$(Configuration)' == 'Debug'" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
