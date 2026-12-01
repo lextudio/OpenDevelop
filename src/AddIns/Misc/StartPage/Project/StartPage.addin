@@ -17,7 +17,7 @@
 		          insertafter  = "ViewItemsSeparator"
 		          insertbefore = "StartPageSeparator"
 		          label = "${res:XML.MainMenu.ViewMenu.ShowStartPage}" 
-		          icon  = "Icons.16x16.BrowserWindow"
+		          icon  = "Icons.16x16.BrowserHome"
 		          class = "ICSharpCode.StartPage.ShowStartPageCommand"/>
 		<MenuItem id = "StartPageSeparator"
 				  insertbefore = "FullScreen"
