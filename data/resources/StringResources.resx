@@ -8686,6 +8686,8 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.ContextMenu.Refresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="ProjectAndSolution.LiveAnalysis" xml:space="preserve"><value>Live analysis</value></data>
+  <data name="ProjectAndSolution.SdkAnalyzers" xml:space="preserve"><value>Enable .NET SDK code-quality analyzers (reopen solution to apply)</value></data>
   <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
     <value>Restore Project</value>
   </data>

@@ -7385,6 +7385,8 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="ProjectBrowser.ContextMenu.Refresh" xml:space="preserve">
     <value>刷新</value>
   </data>
+  <data name="ProjectAndSolution.LiveAnalysis" xml:space="preserve"><value>实时分析</value></data>
+  <data name="ProjectAndSolution.SdkAnalyzers" xml:space="preserve"><value>启用 .NET SDK 代码质量分析器（重新打开解决方案后生效）</value></data>
   <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
     <value>还原项目</value>
   </data>

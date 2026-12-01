@@ -68,6 +68,7 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("StyleCopAnalyzersIntegrationTests", StringComparison.Ordinal)) return 87;
         // Isolated IDE with a throwaway project that needs no package: Roslynator's refactorings in the light bulb.
         if (testName.Contains("RoslynatorRefactoringsIntegrationTests", StringComparison.Ordinal)) return 88;
+        if (testName.Contains("SdkAnalyzerIntegrationTests", StringComparison.Ordinal)) return 89;
         // Isolated IDE with workspace trust enabled, so a classic .sln opens without migration.
         if (testName.Contains("ClassicSolutionUnloadIntegrationTests", StringComparison.Ordinal)) return 84;
         return 1000;

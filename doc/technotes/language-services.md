@@ -257,6 +257,22 @@ error and suggestion severities without a build. Project right-click **Restore P
 automatic restore; output is in the **Restore** channel. Diagnostics appear as editor markers and `IErrorTag` entries, and
 the existing language-service light bulb offers available code actions, including the quick fixes the analyzer packages ship (see "Planned: Roslynator Refactorings and Fixes", phase 4).
 
+### SDK and threading analyzers
+
+Tools > Options > Projects and Solutions > Live analysis offers **Enable .NET SDK code-quality analyzers**. It is off by default;
+reopen the solution after changing it. It only controls SDK code-quality analyzers, not project analyzers or source generators.
+The selected project's resolved analyzers and configuration still determine which rules run. The IDE records the full resolved
+analyzer list and filters when constructing the workspace snapshot; old filtered reference caches and TFM snapshots from a different
+setting are invalidated.
+
+`SdkAnalyzerIntegrationTests` uses isolated IDEs with workspace trust on and the project folder trusted. On macOS ARM64,
+CA2200 appeared once with the option on and was absent with it off, while CS0169 proved both projects were analyzed. One run's
+five sequential warm `od.diagnostics` requests took 4.82 s off and 1.77 s on; this small end-to-end measurement includes DevFlow,
+host scheduling and startup variation. The off case always ran first and warmed the shared project cache for the on case, so it is
+not a controlled comparison or a claim that enabling analyzers improves performance. A separate project
+referencing `Microsoft.VisualStudio.Threading.Analyzers` 18.7.131 restored on open, reported VSTHRD200, and applied the
+`Rename to WorkAsync` fix through the editor light bulb.
+
 ## Planned: Roslynator Refactorings and Fixes in the Roslyn Backend
 
 **Status: phases 1 (the refactoring pipeline), 2 (the built-in Roslynator providers), 3 (the `.editorconfig` switches; no Options toggle) and 4 (fixers from project analyzer assemblies) are implemented. The package and load questions are answered by an experiment (2026-11-29, below).**

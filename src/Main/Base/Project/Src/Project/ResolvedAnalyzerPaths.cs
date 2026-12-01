@@ -13,6 +13,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -32,6 +33,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public static bool Enabled { get; } = Environment.GetEnvironmentVariable("OD_RESOLVE_ANALYZERS") != "0";
 
+		/// <summary>Include the SDK's code-quality analyzers in live analysis after reopening the solution.</summary>
+		public static bool IncludeSdkCodeQualityAnalyzers {
+			get => (ServiceSingleton.ServiceProvider.GetService(typeof(IPropertyService)) as IPropertyService)?.Get("LanguageServices.IncludeSdkCodeQualityAnalyzers", false) ?? false;
+			set => PropertyService.Set("LanguageServices.IncludeSdkCodeQualityAnalyzers", value);
+		}
+
 		/// <summary>
 		/// Records what one resolution returned. <paramref name="targetFramework"/> is the slice the caller asked
 		/// for: null for the project as a whole (its default inner build), a TFM for one slice of a
@@ -41,7 +48,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (string.IsNullOrEmpty(projectFile))
 				return;
-			byProject[Key(projectFile, targetFramework)] = Enabled ? Filter(analyzers).ToArray() : Array.Empty<string>();
+			byProject[Key(projectFile, targetFramework)] = Enabled ? (analyzers ?? Enumerable.Empty<string>()).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray() : Array.Empty<string>();
 		}
 
 		public static void Record(string projectFile, IEnumerable<string> analyzers) => Record(projectFile, null, analyzers);
@@ -53,14 +60,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		static string Key(string projectFile, string targetFramework) => projectFile + "|" + (targetFramework ?? string.Empty);
 
 		/// <summary>
-		/// Drops the SDK's own code-quality analyzers (CAxxxx/IDExxxx rules under
-		/// <c>Sdks/Microsoft.NET.Sdk/analyzers</c>): they produce diagnostics only, no generated code, and
-		/// loading them for every project is the expensive part of running analyzers in the host.
+		/// Applies the live-analysis option to the resolved list. Generators and project analyzers remain enabled.
 		/// </summary>
 		public static IEnumerable<string> Filter(IEnumerable<string> analyzers)
 			=> (analyzers ?? Enumerable.Empty<string>())
-				.Where(path => !string.IsNullOrWhiteSpace(path) && !IsSdkCodeQualityAnalyzer(path))
-				.Distinct(StringComparer.OrdinalIgnoreCase);
+				.Where(path => !string.IsNullOrWhiteSpace(path) && (IncludeSdkCodeQualityAnalyzers || !IsSdkCodeQualityAnalyzer(path)))
+				.DistinctBy(Normalize, StringComparer.OrdinalIgnoreCase);
 
 		public static bool IsSdkCodeQualityAnalyzer(string path)
 			=> Normalize(path).IndexOf("/Sdks/Microsoft.NET.Sdk/analyzers/", StringComparison.OrdinalIgnoreCase) >= 0;

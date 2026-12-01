@@ -618,6 +618,24 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.sdk-analyzer-option", Description = "Load the Projects and Solutions options panel, optionally change the SDK analyzer checkbox and save it, then report the persisted value")]
+		public static string SdkAnalyzerOption(string enabled = null)
+		{
+			try {
+				var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectAndSolutionOptions();
+				panel.LoadOptions();
+				var check = panel.FindName("sdkAnalyzersCheckBox") as System.Windows.Controls.CheckBox;
+				if (check == null) return JsonSerializer.Serialize(new { success = false, error = "SDK analyzer checkbox not found" });
+				bool? loaded = check.IsChecked;
+				bool saved = true;
+				if (enabled != null) {
+					check.IsChecked = string.Equals(enabled, "true", StringComparison.OrdinalIgnoreCase);
+					saved = panel.SaveOptions();
+				}
+				return JsonSerializer.Serialize(new { success = saved, loaded, value = ICSharpCode.SharpDevelop.Project.ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers });
+			} catch (Exception ex) { return JsonSerializer.Serialize(new { success = false, error = ex.ToString() }); }
+		}
+
 		[DevFlowAction("od.mac-window-integration", Description = "macOS deep integration (fused title bar and native menu bar). Builds the real Tools > Options panel, loads it, optionally sets its check box to <enabled> (true/false) and saves it exactly as the options dialog does, then reports what the window did: whether it is fused, whether the native menu bar is active, the in-window menu, the drawn title and the strip insets. Call without an argument to only read the state.")]
 		public static string MacWindowIntegrationState(string enabled = null)
 		{

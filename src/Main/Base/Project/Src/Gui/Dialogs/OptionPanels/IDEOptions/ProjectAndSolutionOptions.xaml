@@ -49,5 +49,8 @@
 				</StackPanel>
 			</StackPanel>
 		</GroupBox>
+		<GroupBox Header="{core:Localize ProjectAndSolution.LiveAnalysis}">
+			<CheckBox Name="sdkAnalyzersCheckBox" Content="{core:Localize ProjectAndSolution.SdkAnalyzers}" IsChecked="{core:OptionBinding project:ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers}" Margin="4" />
+		</GroupBox>
 	</StackPanel>
 </gui:OptionPanel>

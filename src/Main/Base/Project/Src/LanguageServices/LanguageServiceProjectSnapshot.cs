@@ -243,7 +243,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 .ToArray();
 
             // Declared <Analyzer> items plus what reference resolution resolved (package analyzers and
-            // source generators exist only after ResolvePackageAssets), minus the SDK's code-quality rules.
+            // source generators exist only after ResolvePackageAssets); SDK code-quality rules are optional.
             var analyzers = !WorkspaceTrust.IsAllowed(TrustCapability.LoadAnalyzers) ? Array.Empty<string>() : ResolvedAnalyzerPaths.Filter(project.GetItemsOfType(new ItemType("Analyzer"))
                     .Select(item => item.FileName?.ToString())
                     .Concat(ResolvedAnalyzerPaths.TryGet(projectFileName) ?? Array.Empty<string>())
@@ -570,7 +570,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     // A null SDK (no supported .NET 10+ install) still has to yield a stable
                     // fingerprint, so an empty slot stands in rather than throwing here.
                     // The analyzer switch changes what an entry holds (OD_RESOLVE_ANALYZERS).
-                    text.Append(ResolvedAnalyzerPaths.Enabled ? "v1|" : "v1-noanalyzers|").Append(WorkspaceTrust.FingerprintToken()).Append('|').Append(sdk?.Sdk?.DotnetExecutablePath ?? string.Empty).Append('|').Append(sdk?.Version ?? string.Empty).Append('\n');
+                    // v2 stores the complete resolved list, including SDK analyzers; older entries
+                    // were filtered before being cached and cannot satisfy the new option.
+                    text.Append(ResolvedAnalyzerPaths.Enabled ? "v2|" : "v2-noanalyzers|").Append(WorkspaceTrust.FingerprintToken()).Append('|').Append(sdk?.Sdk?.DotnetExecutablePath ?? string.Empty).Append('|').Append(sdk?.Version ?? string.Empty).Append('\n');
                     foreach (var input in inputs.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
                     {
                         text.Append(input).Append('|');
@@ -725,6 +727,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public bool TreatWarningsAsErrors { get; set; }
                 // Whether the entry's analyzers include resolved ones (OD_RESOLVE_ANALYZERS).
                 public bool AnalyzersResolved { get; set; }
+                public bool? IncludeSdkCodeQualityAnalyzers { get; set; }
             }
 
             public static LanguageServiceProjectSnapshot? TryLoad(string projectFileName, string targetFramework)
@@ -737,7 +740,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
                     if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null
-                        || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled)
+                        || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
+                        || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
                     if (File.GetLastWriteTimeUtc(projectFileName).Ticks != entry.ProjectFileWriteTimeUtcTicks)
                         return null;
@@ -822,6 +826,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
                         WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,
                         AnalyzersResolved = ResolvedAnalyzerPaths.Enabled,
+                        IncludeSdkCodeQualityAnalyzers = ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers,
                     };
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                     File.WriteAllText(path, JsonSerializer.Serialize(entry));
