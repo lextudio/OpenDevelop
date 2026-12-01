@@ -92,6 +92,7 @@ $libGhosttyVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Pa
 # Packages endpoint from their own workflows; their versions are the central pins.
 $forkPackages = @(
     'ICSharpCode.AvalonEdit.LibreWPF',
+    'ICSharpCode.AvalonEdit.TextMate.LibreWPF',
     'LeXtudio.Wpf.Toolkit',
     # The lextudio/WinAppVSCE fork's Surface payload (content only), used by the WinUI Surface design backend.
     'LeXtudio.WinUISurface',

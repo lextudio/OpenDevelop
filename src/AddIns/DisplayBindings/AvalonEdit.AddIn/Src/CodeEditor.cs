@@ -35,6 +35,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Search;
+using ICSharpCode.AvalonEdit.TextMate;
 using ICSharpCode.AvalonEdit.Utils;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
@@ -206,7 +207,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var oldHighlighter = primaryTextEditor.GetService<IHighlighter>();
 			
 			var highlighting = AvalonEditorControlService.GetHighlightingDefinition(document);
-			var textMateColorizer = TextMateHighlightingColorizer.TryCreate(document, primaryTextEditor.TextArea.TextView);
+			var textMateColorizer = TextMateGrammarService.TryCreate(document, primaryTextEditor.TextArea.TextView);
 
 			primaryTextEditor.SyntaxHighlighting = highlighting;
 			foreach (var colorizer in primaryTextEditor.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>())
