@@ -73,7 +73,15 @@
   <Target Name="OpenDevelopCopyAddInManifest" AfterTargets="Build" Condition="'$(OpenDevelopAddin)' == 'true'">
     <ItemGroup>
       <_OpenDevelopAddInManifestFile Include="@(None)" Condition="'%(Extension)' == '.addin'" />
+      <!-- Legacy builds wrote the descriptor directly to the add-in directory, while the
+           SDK's normal TFM layout writes it to OutputPath (for example net11.0-windows/).
+           AddInTree scans both paths recursively, so the stale legacy copy registers the same
+           identity twice and prevents startup. Keep the current output and remove only a stale
+           descriptor with the same file name from the parent of a TFM-leaf OutputPath. -->
+      <_OpenDevelopStaleRootAddInManifest Include="@(_OpenDevelopAddInManifestFile->'$(OutputPath)../%(Filename)%(Extension)')"
+                                          Condition="$([System.String]::Copy('$(OutputPath)').Replace('\','/').EndsWith('/$(TargetFramework)/'))" />
     </ItemGroup>
+    <Delete Files="@(_OpenDevelopStaleRootAddInManifest)" />
     <Copy SourceFiles="@(_OpenDevelopAddInManifestFile)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
   </Target>
 
