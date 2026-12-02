@@ -62,6 +62,25 @@ SharpDbg and may fail. A push is the run and the entry is promoted after two gre
 Still open and deliberately not part of this stage: G5 (the entry above has to be pushed and seen to run), G6, G7 (project template blocked on a public feed), G8 (edit-while-stopped unchecked), G14 (breakpoints on lambda and interpolation expressions: fixed in `sharpdbg` locally, waits for a SharpDbg publish and the pin), G9, G10, G11, G12, G13. Nothing in them blocks authoring; they are guards, measurements and documentation.
 See `xsg-maui-alignment-plan.md` for the verified/unverified list per stage. The text below is the original audit.
 
+## XAML rewrite boundary (2026-12-02)
+
+Treat an `LWXSG0008` as a request to extend LibreWPF only when the XAML construct has a
+semantics-preserving representation in XSG's runtime backend; add a focused generator test and
+then validate the consuming project. Do **not** add a generator-only workaround when the backend
+cannot represent the WPF behavior. In particular, XSG templates use a
+`FrameworkElementFactory` graph, which can register routed events but cannot subscribe to an
+ordinary CLR event on a template node.
+
+Rewrite such XAML around a normal control API instead: use a small control subclass, attached
+property, or lifecycle callback; replace the template element; and remove the unsupported event
+attribute. `ILSpy/Metadata/MetadataTableViews.xaml` is the reference: its two `DataGrid`
+column-generation CLR events became `local:DetailsDataGrid` overrides that call the same helper
+methods. Validate both XSG and BAML builds, and exercise the original behavior. Also prefer a
+normal instance binding path when the source is already an instance: `ZoomScrollViewer.xaml`
+replaced `(util:SettingsService.DisplaySettings).EnableSmoothScrolling` with
+`DisplaySettings.EnableSmoothScrolling`. This avoids an unnecessary attached-property-style
+path and is more AOT-friendly. See `native-aot-investigation.md` for the full decision record.
+
 ## Gaps
 
 Ordered by user-visible impact. "Where" names the repository that has to change.

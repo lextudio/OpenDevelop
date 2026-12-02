@@ -9,7 +9,7 @@
 		<Setter Property="toms:StyleBindings.Behaviors">
 			<Setter.Value>
 				<toms:BehaviorCollection>
-					<toms:AdvancedScrollWheelBehavior UseScrollingAnimation="{Binding Path=(util:SettingsService.DisplaySettings).EnableSmoothScrolling, Source={composition:Import util:SettingsService}}"/>
+					<toms:AdvancedScrollWheelBehavior UseScrollingAnimation="{Binding Path=DisplaySettings.EnableSmoothScrolling, Source={composition:Import util:SettingsService}}"/>
 				</toms:BehaviorCollection>
 			</Setter.Value>
 		</Setter>
