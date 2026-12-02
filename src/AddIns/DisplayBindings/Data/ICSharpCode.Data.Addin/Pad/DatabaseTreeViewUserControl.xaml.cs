@@ -33,7 +33,7 @@ namespace ICSharpCode.Data.Addin.Pad
     {
         #region Properties
 
-        public new DockPanel Content
+        public DockPanel RootPanel
         {
             get { return dockPanel; }
         }

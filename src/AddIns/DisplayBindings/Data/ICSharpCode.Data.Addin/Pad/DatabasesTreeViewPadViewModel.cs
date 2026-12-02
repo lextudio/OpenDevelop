@@ -37,7 +37,7 @@ namespace ICSharpCode.Data.Addin.Pad
 
 			_databasesTreeView = new DatabasesTreeView();
 			DockPanel.SetDock(_databasesTreeView, Dock.Top);
-			_control.Content.Children.Add(_databasesTreeView);
+			_control.RootPanel.Children.Add(_databasesTreeView);
 		}
 	}
 }
