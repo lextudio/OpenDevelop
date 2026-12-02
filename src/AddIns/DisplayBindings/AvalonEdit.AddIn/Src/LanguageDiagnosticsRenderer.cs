@@ -65,7 +65,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public void RefreshForFile()
 		{
 			Clear();
+			errorTagger.Clear();
 			CancelRefresh();
+			timer.Stop();
 			workspaceRefreshes = 0;
 			workspaceRefreshLimit = MaxWorkspaceRefreshes;
 			Schedule(TypingDelay);
@@ -86,7 +88,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		void Schedule(TimeSpan delay)
 		{
-			if (disposed || editor.FileName == null)
+			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()))
 				return;
 			timer.Stop();
 			timer.Interval = delay;
@@ -102,7 +104,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		async void OnTimerTick(object? sender, EventArgs e)
 		{
 			timer.Stop();
-			if (disposed || editor.FileName == null)
+			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()))
 				return;
 			CancelRefresh();
 			var cancellation = new CancellationTokenSource();
@@ -142,6 +144,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 			}
 		}
+
+		static bool IsDecompiledFile(string fileName) => fileName.StartsWith("ilspy://", StringComparison.OrdinalIgnoreCase);
 
 		void Apply(System.Collections.Generic.IReadOnlyList<LanguageDiagnostic> diagnostics)
 		{

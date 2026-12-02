@@ -520,6 +520,9 @@ namespace ICSharpCode.ILSpyAddIn
 				for (int i = 0; i < 20 && string.IsNullOrEmpty(decompilerTextView.textEditor.Text); i++)
 					await Task.Delay(50);
 			}
+			// Opening the decompiled document can select its tab after the layout was restored.
+			// Bring the assembly tree forward even when ILSpy was already the current layout.
+			ActivatePane(ICSharpCode.ILSpy.AssemblyTree.AssemblyTreeModel.PaneContentId);
 		}
 
 		private static Task RefreshDecompiledViewAsync()
