@@ -141,6 +141,15 @@ public sealed class WinUIHotReloadEndToEndTests
 				var root = document.RootElement;
 				if (root.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.String)
 					return value.GetString();
+				// An "error: ..." answer (for example hr=0x80070490, element not found) is transient while the application
+				// is still building its visual tree - measured on the Windows ARM64 runner, where the x86 fixture runs under
+				// emulation and passed on one run and failed on the next. Ask again until the deadline, keep the last answer.
+				if (root.TryGetProperty("result", out var result) && result.ValueKind == JsonValueKind.String
+					&& result.GetString()!.StartsWith("error:", StringComparison.Ordinal)) {
+					last = new InvalidOperationException($"The agent could not answer '{query}': {line}");
+					await Task.Delay(200);
+					continue;
+				}
 				throw new InvalidOperationException($"The agent could not answer '{query}': {line}");
 			} catch (Exception ex) when (ex is IOException || ex is TimeoutException) {
 				last = ex;

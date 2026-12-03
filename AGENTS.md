@@ -371,8 +371,11 @@ Layout, so a change goes in the right place:
   platform may name `buildFrom` so both Windows lanes consume one build, planned builds may not pass `--runtime`
   (`build-binaries.ps1` rejects it), `build/payload-architecture.ps1` fails an IL-only assembly built for one
   architecture, and `.github/ci/verify-bitness.ps1` checks both directions per job - the payload is AnyCPU with the
-  expected RID trees, and the lane's `dotnet` RID and process architecture match its platform. Tests that need a
-  specific architecture (the WinUI Hot Reload x86 case) belong on the x64 lane, never on ARM64.
+  expected RID trees, and the lane's `dotnet` RID and process architecture match its platform. A machine tests every
+  architecture it can execute: Windows x64 runs the x86 and x64 cases, Windows ARM64 runs x86 and x64 (under emulation)
+  and ARM64 (for example the three `WinUIHotReloadEndToEndTests` platforms). A test skips an architecture only when the
+  machine cannot run it (ARM64 on x64); never move a case off a machine because it is flaky there - make the test wait
+  for the application (retry the transient agent answer) instead.
 - `.github/ci/patch-host-deps.ps1` adds the LibreWPF payload as app-local library entries when the host manifest cannot
   resolve it from the host directory (the shape the shipped Windows payload uses). It **detects first**: when every
   transport assembly already resolves - what a fixed SDK will produce - it writes nothing and says so, so it is safe to
