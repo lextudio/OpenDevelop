@@ -300,7 +300,7 @@ verification targets. Run the full integration suite only when asked and do not 
 
 One workflow, `.github/workflows/ci.yml`, driven by `.github/ci/test-plan.json`; the scripts that read it are in
 `.github/ci/`. `doc/technotes/ci-test-plan.md` explains the shape. Job names: `Plan`, `Build (<platform>)`, `winui (windows-x64)` (the Surface and Uno cells and host selection) and `winui-microsoft (windows-x64)` (the Microsoft cell and the WinUI and WPF Gallery corpora),
-`Release grade`, and per platform the test jobs its lanes are grouped into: `fast (<platform>)` and
+`Release grade`, and per platform the test jobs its lanes are grouped into: `fast (<platform>)` (unit and unstable lanes), `stable (<platform>)` and `stable-2 (<platform>)` (the two halves of `integration-stable`) and
 `designer (<platform>)` on Windows, Linux and macOS, `mobile-android (linux-x64)`, and `mobile-ios (macos-arm64)` on its
 own. macOS once ran every lane in one `singleJob` job, which timed out, so it is split like the others. The Simulator lane is
 `standalone` because its xcode-27 image, SDK 11 and booted simulator must not share the GUI lanes' machine.

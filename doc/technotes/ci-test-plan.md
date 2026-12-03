@@ -447,7 +447,7 @@ A device journey needs a runner that hosts the device, and only two hosted image
 
 Each journey stays in its own lane (`mobile-ios`, `mobile-android`) because each needs a runner the rest of the plan does not
 use; on macOS the Simulator lane is `standalone`, so it keeps its own job on the Simulator image while the platform's other
-lanes run in the `fast` and `designer` jobs as on Windows and Linux, and Linux runs its own `mobile-android` job. A lane declares what it may run as a
+lanes run in the `fast`, `stable`, `stable-2` and `designer` jobs as on Windows and Linux, and Linux runs its own `mobile-android` job. A lane declares what it may run as a
 class-to-OS-family map:
 
 ```json
@@ -517,9 +517,9 @@ tests for code coverage and the ARM64 unit suites. So entries share as few jobs 
 have been, and a lane is split only for a real environment need or a timeout.
 
 Since 2026-11-02 that is made explicit by the lane's `job` in the plan: lanes of one platform with the same `job` run in one
-CI job, one after another, on the one unpacked archive. `unit`, `integration-stable` and `integration-unstable` are job
-`fast` (unit first, so its result arrives within minutes); `integration-designer` is job `designer` (which also needs the GTK runtimes); `integration-winui` is job `winui` (Surface, host selection and Uno, 120 minutes) and `integration-winui-microsoft` is job `winui-microsoft` (the Microsoft cell and both Gallery corpora; Windows x64 only, 320 minutes; both lanes are `allowAllFailures` and all their entries `observe`; the Microsoft lane's two Galleries are cloned by ci.yml). Run 41395236804 spent 70 minutes of its lane jobs on downloading and unpacking against 30 minutes
-of tests, Windows ARM64 alone paying 11-15 minutes three times for 16 minutes of tests; each platform with a designer lane now pays it twice (`fast` and `designer`), and Windows x64 pays it a third and a fourth time for `winui` and `winui-microsoft` in a full run (three times in a focus run, where its `designer` lane has no observed entry).
+CI job, one after another, on the one unpacked archive. `unit` and `integration-unstable` are job
+`fast` (unit first, so its result arrives within minutes); `integration-stable` is job `stable` and `integration-stable-2` (its second half, from `workbench-tests` on) is job `stable-2`, split on 2026-12-03 because the one lane measured about 66 minutes on Windows x64 (run 47133139321) and spent its 65-minute budget, skipping the required `code-coverage-journeys` (each half is about 33 minutes plus preparation; a platform with few entries in a half pays the preparation for little, as Linux does for its three `stable-2` entries); `integration-designer` is job `designer` (which also needs the GTK runtimes); `integration-winui` is job `winui` (Surface, host selection and Uno, 120 minutes) and `integration-winui-microsoft` is job `winui-microsoft` (the Microsoft cell and both Gallery corpora; Windows x64 only, 320 minutes; both lanes are `allowAllFailures` and all their entries `observe`; the Microsoft lane's two Galleries are cloned by ci.yml). Run 41395236804 spent 70 minutes of its lane jobs on downloading and unpacking against 30 minutes
+of tests, Windows ARM64 alone paying 11-15 minutes three times for 16 minutes of tests; each platform with a designer lane now pays it four times (`fast`, `stable`, `stable-2` and `designer`; the split of 2026-12-03 added the middle two), and Windows x64 pays it a fifth and a sixth time for `winui` and `winui-microsoft` in a full run (fewer in a focus run, where a lane without an observed entry is not scheduled).
 A job's timeout is the sum of its lanes' timeouts plus 30 minutes of headroom for the
 preparation that sits outside every lane budget.
 Each lane still keeps its own budget: `run-test-plan.ps1` starts no further entry once the lane's `timeoutMinutes` are spent
@@ -529,7 +529,7 @@ failed.
 
 macOS briefly merged its lanes into one `macos` job through `singleJob` (runs 42173315312 and 42246598022 had lost jobs to
 "runner lost communication" and unacquired runners), but the merged job exceeded its timeout, so macOS is split into `fast`
-and `designer` again. The Simulator lane stays `standalone` in its own `mobile-ios` job on `xcode-27`: its SDK 11, iOS
+and `designer` again (and, since 2026-12-03, `stable` and `stable-2` as every platform). The Simulator lane stays `standalone` in its own `mobile-ios` job on `xcode-27`: its SDK 11, iOS
 workload and booted simulator must not sit on the machine that runs the GUI lanes. The `singleJob` mechanism remains
 available, but no platform names it.
 
@@ -597,7 +597,7 @@ architecture of an OS but not the other, in focus mode or a full run, unless it 
   `.MicrosoftWPF`, `OpenDevelop.Profiler.Tests`, and the two `OpenDevelop.AddinSdk*.proj` builds (run with `dotnet msbuild -t:Build` as
   `doc/technotes/addin-sdk.md` says; `dotnet build` of the same file fails because its restore changes what the asserted
   targets see). They need no IDE process.
-* Lanes `integration-stable`, `integration-unstable` and `integration-designer`: the integration entries, grouped as
+* Lanes `integration-stable`, `integration-stable-2`, `integration-unstable` and `integration-designer`: the integration entries, grouped as
   described under "Lanes". Lane `integration-winui` (Windows x64 only, job `winui`): the WinUI Surface, host-selection and Uno entries; lane `integration-winui-microsoft` (job `winui-microsoft`): the Microsoft
   cell and the real WinUI-Gallery and WPF-Gallery corpora, all `observe` (the cells are selected by `-trait Runtime=<cell>`, so the `AddInTests` WinUI journeys run there). Host selection and the Microsoft entries need the Microsoft design hosts, so both jobs run a best-effort step that builds them with Visual Studio MSBuild.
 * Lanes `mobile-ios` and `mobile-android`: the iOS Simulator and Android emulator debugging journeys. Each needs the one

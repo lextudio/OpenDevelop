@@ -7,7 +7,7 @@
 #
 # build_matrix : one include per platform that has an enabled entry (the job compiles once there).
 # lane_matrix  : one include per (platform, job): the lanes of a platform that share a 'job' in the plan (the unit suites and
-#                the stable and unstable integration lanes are 'fast') run one after another in ONE job, because every job
+#                and the unstable integration lane are 'fast'; the stable lane and its second half are 'stable' and 'stable-2') run one after another in ONE job, because every job
 #                has to download and unpack the platform's whole archive (measured: 70 minutes of that against 30 minutes of
 #                tests across the lane jobs of one run). A lane without a 'job' is its own job. Jobs of different groups
 #                (fast, designer) run in parallel once the build is done. A platform may name 'singleJob': every lane of

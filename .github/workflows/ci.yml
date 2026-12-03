@@ -5,7 +5,7 @@ name: CI
 #   plan       -> reads the plan and emits the job matrices
 #   build      -> per platform, compiles everything the enabled archive lanes need exactly once, uploads the workspace
 #   test       -> per (platform, job): once the platform's build is done, unpacks its archive and runs the lanes of the job one
-#                 after another. The quick lanes (unit, integration-stable, integration-unstable) share the 'fast' job, so the
+#                 after another. The quick lanes (unit, integration-unstable) share the 'fast' job, so the
 #                 archive is downloaded once for them; the long designer lane is its own job and runs in parallel. A
 #                 'buildFrom' platform (Windows ARM64) unpacks its provider's archive, because that build is what it ships.
 #

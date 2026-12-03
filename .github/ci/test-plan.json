@@ -17,12 +17,12 @@
     "'buildArgs' are extra dotnet build arguments for the entry's 'project'; entries that share a project must agree on them.  The integration project is built with -p:BuildIntegrationFixtures=false because its fixture target builds every fixture inside one MSBuild process (Uno.Sdk 6.6.42 then clashes with the already resolved 6.5.31, MSB4240); a lane that needs a fixture lists that fixture's own csproj as an entry 'project' so it builds in its own process.",
     "A lane with 'needsNuGetCache' also downloads the build job's NuGet package cache: the IDE host resolves its LibreWPF assemblies from the global packages folder at run time, so a lane that starts the IDE (the integration lanes) needs it; the unit lane does not.",
     "'buildLast' projects are built after everything else, with their own 'args' ('{rid}' is the platform's 'rid').  The host is built last with '--runtime <rid> -p:AppendRuntimeIdentifierToOutputPath=false', the recipe terminal-cross-platform.yml uses (it builds the Terminal add-in that way, which builds the host project it references as that RID into the same folder) and whose IDE does start on the Windows runner.  Measured on the runner without it: the host's OpenDevelop.deps.json is 166 libraries without a 'PresentationFramework/11.0.0.0' reference entry from the very first host build on, whatever is built afterwards in the default way (a macOS build has 193, with 28 'reference' entries for the LibreWPF assemblies), and the IDE dies at start-up with a FileNotFoundException for PresentationFramework 11.0.0.0.  The build summary records the host deps.json after every build, so the run shows what the RID-specific build changes.",
-    "A lane definition holds 'timeoutMinutes', optionally 'needsNuGetCache' (the IDE host resolves its LibreWPF assemblies from the global packages folder at run time), 'needsGtk' for native GTK dependencies, and 'entryTimeoutMinutes' (an entry's default budget), and 'job': lanes of one platform that name the same job run one after another in ONE CI job, so the platform's archive is downloaded and unpacked once (the quick lanes - unit, integration-stable, integration-unstable - are job 'fast'; the long designer lane is its own job and runs in parallel); a job's timeout is the sum of its lanes' timeouts plus 30 minutes of preparation headroom.  A lane may also name 'runner' (its job runs on that image instead of the platform's, which is how the iOS Simulator lane gets Xcode 27) and 'deviceClasses' (the device journeys it may run, with the OS family that hosts the device - see the entry above). A platform may also name 'singleJob' to run all of its lanes in one job; no platform does now (macOS did, and its merged job exceeded the job timeout). A lane that names 'standalone' stays out of that merge and keeps its own job: mobile-ios does, because the Simulator lane needs the xcode-27 image, its SDK 11 and a booted simulator, which must not share the machine that runs the other macOS lanes.",
+    "A lane definition holds 'timeoutMinutes', optionally 'needsNuGetCache' (the IDE host resolves its LibreWPF assemblies from the global packages folder at run time), 'needsGtk' for native GTK dependencies, and 'entryTimeoutMinutes' (an entry's default budget), and 'job': lanes of one platform that name the same job run one after another in ONE CI job, so the platform's archive is downloaded and unpacked once (the quick lanes unit and integration-unstable are job 'fast'; integration-stable and integration-stable-2 are the jobs 'stable' and 'stable-2'; the long designer lane is its own job; all of these run in parallel); a job's timeout is the sum of its lanes' timeouts plus 30 minutes of preparation headroom.  A lane may also name 'runner' (its job runs on that image instead of the platform's, which is how the iOS Simulator lane gets Xcode 27) and 'deviceClasses' (the device journeys it may run, with the OS family that hosts the device - see the entry above). A platform may also name 'singleJob' to run all of its lanes in one job; no platform does now (macOS did, and its merged job exceeded the job timeout). A lane that names 'standalone' stays out of that merge and keeps its own job: mobile-ios does, because the Simulator lane needs the xcode-27 image, its SDK 11 and a booted simulator, which must not share the machine that runs the other macOS lanes.",
     "'additionalProjects' declares fixture projects needed by an enabled entry; optional platforms refer to the build platform, so Windows ARM64 prerequisites belong to windows-x64 when it supplies the shared archive.",
     "Profiler and Terminal are entries here; their own workflows (profiler.yml, terminal-cross-platform.yml) were deleted when they were folded in. Windows ARM64 and macOS ARM64 start as observed Terminal journeys and are promoted after repeated green runs."
   ],
   "platformNotes": {
-    "macos-arm64": "dist.macos.sh ships an osx-arm64-only payload, so this platform builds for itself and its archive drops the Windows RID trees the package never contains. It splits into 'fast' and 'designer' jobs like Windows and Linux, plus the standalone mobile-ios job. The merged single 'macos' job (commit 66e0c934ed) timed out, so it was split back.",
+    "macos-arm64": "dist.macos.sh ships an osx-arm64-only payload, so this platform builds for itself and its archive drops the Windows RID trees the package never contains. It splits into 'fast', 'stable', 'stable-2' and 'designer' jobs like Windows and Linux, plus the standalone mobile-ios job. The merged single 'macos' job (commit 66e0c934ed) timed out, so it was split back.",
     "windows-x64": "Every unit and integration entry is required here since 2026-10-27 (base-tests and xamldom-tests-microsoftwpf were the last unit entries promoted), so a focus run executes its observe entries here (a few in the fast job and the integration-winui and integration-winui-microsoft jobs, whose entries are all observe) plus the required entries Windows ARM64 still observes (run-statuses.ps1 Test-EntryRuns), so both Windows architectures cover the same entries. Its build also supplies windows-arm64.",
     "windows-arm64": "Runs the native Windows ARM64 Terminal journey against the same unified Windows payload the x64 lane tests: dist.windows.bat ships one package with runtimes/ plus per-RID win-x64/win-arm64 folders and both launchers, so 'buildFrom': 'windows-x64' keeps a single compile for both lanes.",
     "linux-x64": "Enabled on 2026-11-02 with the unit suites (Profiler among them, which profiler.yml once ran on ubuntu-latest) and the workbench and DevFlow journeys, all 'observe'. The IDE entries run under xvfb-run with Mesa's software Vulkan driver (install-linux-prerequisites.sh); promote per the usual two green runs.",
@@ -68,11 +68,18 @@
       "note": "The unit suites, run like every other lane from the archive of their platform's build, first in its platform's 'fast' job; Windows ARM64 ('buildFrom': 'windows-x64') runs the x64 build it ships. An entry gets 10 minutes, so one that hangs (for example a test whose child application cannot open a window) cannot use up the whole lane; the longest measured entry took about a minute (base-tests 61-64 s, profiler-tests 43-44 s on the Linux unit jobs of run 41393644443), and the job timeout (the lanes' timeouts plus 30 minutes) leaves room for unpacking the archive and restoring the package cache."
     },
     "integration-stable": {
-      "job": "fast",
-      "timeoutMinutes": 65,
+      "job": "stable",
+      "timeoutMinutes": 55,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
-      "note": "Entries that passed on every hosted run in which the IDE started (runs 40431285339 through 40461019311): workbench, the stable core journeys, code coverage and the ARM64 unit suites, sharing one preparation. Windows x64 measured about 28 minutes of tests plus ~15 minutes of preparation. Its entries are required on macOS ARM64 and Windows x64 after each passed on the last two hosted runs that completed it there; on Windows ARM64 they are required too, after passing on runs 40444468212, 40461019311 and 40470967407. In focus mode the lane has no entry left and is not scheduled. new-project-dialog-macos joined later: it failed on the hosted runner until cc569fd5a8 and moved here after passing runs 40606824351 and 40615707034."
+      "note": "Split in two on 2026-12-03 (see integration-stable-2): this is the first half, devflow-tests up to runtime-upgrade-tests, in its own job; workbench, the profiler and code-coverage journeys and the other later entries are in integration-stable-2. The whole lane held the entries that passed on every hosted run in which the IDE started (runs 40431285339 through 40461019311): the stable core journeys, workbench, code coverage and the ARM64 unit suites. At the time of the first promotion Windows x64 measured about 28 minutes of tests plus ~15 minutes of preparation for the whole lane (about 66 minutes by 2026-12-03, run 47133139321, which is why it was split). Its entries are required on macOS ARM64 and Windows x64 after each passed on the last two hosted runs that completed it there; on Windows ARM64 they are required too, after passing on runs 40444468212, 40461019311 and 40470967407. In focus mode the lane has no entry left and is not scheduled. new-project-dialog-macos joined the lane later (it failed on the hosted runner until cc569fd5a8 and moved here after passing runs 40606824351 and 40615707034) and now sits in integration-stable-2."
+    },
+    "integration-stable-2": {
+      "job": "stable-2",
+      "timeoutMinutes": 55,
+      "entryTimeoutMinutes": 5,
+      "needsNuGetCache": true,
+      "note": "Second half of the former integration-stable lane (workbench-tests onward), split off so each half is its own job: on Windows x64 the whole lane measured about 66 minutes of tests (run 47133139321) and spent its 65-minute budget, skipping the required code-coverage-journeys. Measured on Windows x64 in that run, the entries up to runtime-upgrade-tests took 1966 s and the entries from workbench-tests on took 1985 s (about 33 minutes each, 22 minutes inside the 55-minute budget; the 'Planned' column is stale by 2-6x on that runner, so the split follows these measured seconds). code-coverage-journeys is late in plan order but the half finishes well inside its budget."
     },
     "integration-designer": {
       "job": "designer",
@@ -652,7 +659,7 @@
     {
       "id": "workbench-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 314,
       "timeoutMinutes": 12,
       "kind": "xunit-exe",
@@ -679,7 +686,7 @@
     {
       "id": "stop-after-first-failure-build-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 77,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -703,7 +710,7 @@
     {
       "id": "solution-folder-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 89,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -727,7 +734,7 @@
     {
       "id": "project-options-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 57,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -751,7 +758,7 @@
     {
       "id": "t4-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 64,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -775,7 +782,7 @@
     {
       "id": "task-list-pad-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 118,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -799,7 +806,7 @@
     {
       "id": "vseditor-view-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 60,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -823,7 +830,7 @@
     {
       "id": "one-process-build-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 60,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -847,7 +854,7 @@
     {
       "id": "project-reload-tests",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 57,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -882,7 +889,7 @@
     {
       "id": "terminal-integration",
       "batch": 3,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 43,
       "kind": "xunit-exe",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
@@ -928,7 +935,7 @@
     {
       "id": "razor-highlighting-integration",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "kind": "xunit-exe",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
       "platforms": {
@@ -952,7 +959,7 @@
     {
       "id": "new-project-dialog-macos",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 35,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -965,7 +972,7 @@
     {
       "id": "new-project-dialog-windows",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 72,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -978,7 +985,7 @@
     {
       "id": "project-lifecycle",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 90,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -991,7 +998,7 @@
     {
       "id": "missing-sdk-startup",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 60,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -1017,7 +1024,7 @@
     {
       "id": "integration-fixture-isolation",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 15,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -1030,7 +1037,7 @@
     {
       "id": "profiler-journeys",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 378,
       "timeoutMinutes": 10,
       "kind": "xunit-exe",
@@ -1170,7 +1177,7 @@
     {
       "id": "net11-async-debugger-journey",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 58,
       "timeoutMinutes": 15,
       "kind": "xunit-exe",
@@ -1184,7 +1191,7 @@
     {
       "id": "code-coverage-journeys",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "measuredSeconds": 86,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -1354,7 +1361,7 @@
     {
       "id": "wpf-designer-assembly-lock-integration",
       "batch": 4,
-      "lane": "integration-stable",
+      "lane": "integration-stable-2",
       "kind": "xunit-exe",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
       "platforms": {
