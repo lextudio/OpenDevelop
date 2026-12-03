@@ -16,7 +16,6 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System.Windows.Media;
 using System.Xml.Linq;
 
 using ICSharpCode.ILSpyX.Settings;
@@ -30,18 +29,6 @@ namespace ICSharpCode.ILSpy.Options
 	/// </summary>
 	public class DisplaySettings : ObservableObjectBase, ISettingsSection
 	{
-		FontFamily selectedFont;
-		public FontFamily SelectedFont {
-			get => selectedFont;
-			set => SetProperty(ref selectedFont, value);
-		}
-
-		double selectedFontSize;
-		public double SelectedFontSize {
-			get => selectedFontSize;
-			set => SetProperty(ref selectedFontSize, value);
-		}
-
 		bool showLineNumbers;
 		public bool ShowLineNumbers {
 			get => showLineNumbers;
@@ -166,8 +153,8 @@ namespace ICSharpCode.ILSpy.Options
 
 		public void LoadFromXml(XElement section)
 		{
-			SelectedFont = new FontFamily((string)section.Attribute("Font") ?? "Consolas");
-			SelectedFontSize = (double?)section.Attribute("FontSize") ?? 10.0 * 4 / 3;
+			// The decompiler follows the code editor's font; the old ILSpy Font/FontSize
+			// attributes are intentionally ignored.
 			ShowLineNumbers = (bool?)section.Attribute("ShowLineNumbers") ?? false;
 			ShowMetadataTokens = (bool?)section.Attribute("ShowMetadataTokens") ?? false;
 			ShowMetadataTokensInBase10 = (bool?)section.Attribute("ShowMetadataTokensInBase10") ?? false;
@@ -194,8 +181,6 @@ namespace ICSharpCode.ILSpy.Options
 		{
 			var section = new XElement(SectionName);
 
-			section.SetAttributeValue("Font", SelectedFont.Source);
-			section.SetAttributeValue("FontSize", SelectedFontSize);
 			section.SetAttributeValue("ShowLineNumbers", ShowLineNumbers);
 			section.SetAttributeValue("ShowMetadataTokens", ShowMetadataTokens);
 			section.SetAttributeValue("ShowMetadataTokensInBase10", ShowMetadataTokensInBase10);

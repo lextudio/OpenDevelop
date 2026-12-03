@@ -108,6 +108,7 @@ trap cleanup EXIT
 
 [[ -d "$app_path" ]] || fail "bundle does not exist: $app_path"
 [[ -f "$app_path/Contents/MacOS/OpenDevelop.dll" ]] || fail "bundle has no OpenDevelop.dll"
+pwsh -NoProfile -File "$repo_root/build/verify-typography-payload.ps1" -PayloadRoot "$app_path/Contents/MacOS" || fail 'bundle is missing typography files or licences'
 command -v curl >/dev/null || fail 'curl is required'
 command -v jq >/dev/null || fail 'jq is required'
 

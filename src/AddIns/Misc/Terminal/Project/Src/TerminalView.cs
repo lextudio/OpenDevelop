@@ -14,9 +14,11 @@ namespace OpenDevelop.Terminal
 	{
 		Typeface typeface = MakeTypeface(FontWeights.Normal);
 		Typeface boldTypeface = MakeTypeface(FontWeights.Bold);
+		Typeface italicTypeface = MakeTypeface(FontWeights.Normal, true);
+		Typeface boldItalicTypeface = MakeTypeface(FontWeights.Bold, true);
 
-		static Typeface MakeTypeface(FontWeight weight)
-			=> new Typeface(new FontFamily(TerminalSettings.FontFamily), FontStyles.Normal, weight, FontStretches.Normal);
+		static Typeface MakeTypeface(FontWeight weight, bool italic = false)
+			=> new Typeface(new FontFamily(TerminalSettings.FontFamily), italic ? FontStyles.Italic : FontStyles.Normal, weight, FontStretches.Normal);
 		double fontSize = TerminalSettings.FontSize;
 		readonly Dictionary<uint, Brush> brushes = new Dictionary<uint, Brush>();
 		readonly DispatcherTimer refreshTimer;
@@ -335,6 +337,8 @@ namespace OpenDevelop.Terminal
 			fontSize = TerminalSettings.FontSize;
 			typeface = MakeTypeface(FontWeights.Normal);
 			boldTypeface = MakeTypeface(FontWeights.Bold);
+			italicTypeface = MakeTypeface(FontWeights.Normal, true);
+			boldItalicTypeface = MakeTypeface(FontWeights.Bold, true);
 			MeasureCell();
 			FitSession();
 			dirty = true;
@@ -371,6 +375,7 @@ namespace OpenDevelop.Terminal
 
 		public double CellWidth => cellWidth;
 		public double CellHeight => cellHeight;
+		internal int CellMeasureCount { get; private set; }
 		/// <summary>False until the first layout pass: a PTY must not start at the 2x1 the fit maths would give then.</summary>
 		public bool IsLaidOut => ActualWidth >= cellWidth * 2 && ActualHeight >= cellHeight;
 		public int ColumnsFit => Math.Max(2, (int)(ActualWidth / cellWidth));
@@ -394,9 +399,18 @@ namespace OpenDevelop.Terminal
 
 		void MeasureCell()
 		{
-			var ft = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, fontSize, Brushes.White, 1.0);
+			CellMeasureCount++;
+			var ft = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, fontSize, Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 			cellWidth = Math.Max(1, Math.Round(ft.WidthIncludingTrailingWhitespace, 2));
 			cellHeight = Math.Max(1, Math.Ceiling(ft.Height));
+		}
+
+		protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+		{
+			base.OnDpiChanged(oldDpi, newDpi);
+			MeasureCell();
+			FitSession();
+			InvalidateVisual();
 		}
 
 		protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
@@ -410,7 +424,8 @@ namespace OpenDevelop.Terminal
 			if (session == null || ActualWidth < cellWidth || ActualHeight < cellHeight)
 				return;
 			int columns = session.Columns, rows = session.Rows;
-			session.Resize(ColumnsFit, RowsFit, (int)cellWidth, (int)cellHeight);
+			var dpi = VisualTreeHelper.GetDpi(this);
+			session.Resize(ColumnsFit, RowsFit, (int)Math.Round(cellWidth * dpi.DpiScaleX), (int)Math.Round(cellHeight * dpi.DpiScaleY));
 			if (session.Columns != columns || session.Rows != rows)
 				ClearSelection(); // cell coordinates of the old grid mean something else (or nothing) in the new one
 			dirty = true;
@@ -474,11 +489,8 @@ namespace OpenDevelop.Terminal
 						if (t == null) { text.Append(' '); } else { text.Append(t); any = true; }
 					}
 					if (any && (first.Flags & CellFlags.Invisible) == 0) {
-						var ft = new FormattedText(text.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-							(first.Flags & CellFlags.Bold) != 0 ? boldTypeface : typeface, fontSize, BrushFor(fg), pixelsPerDip);
-						if ((first.Flags & CellFlags.Underline) != 0)
-							ft.SetTextDecorations(TextDecorations.Underline);
-						dc.DrawText(ft, new Point(left, top));
+						TerminalTextRenderer.Draw(dc, text.ToString(), new Point(left, top), first.Flags,
+							typeface, boldTypeface, italicTypeface, boldItalicTypeface, fontSize, BrushFor(fg), pixelsPerDip);
 					}
 					x = end;
 				}

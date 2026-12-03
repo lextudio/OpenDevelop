@@ -16,14 +16,19 @@ namespace OpenDevelop.Terminal
 			set => SD.PropertyService.Set(VisualBellKey, value);
 		}
 
-		/// <summary>The first choice that exists on the machine wins; the list ends with fonts every platform here has.</summary>
-		public const string DefaultFontFamily = "Menlo, Consolas, DejaVu Sans Mono, Courier New";
+		/// <summary>The pre-OpenMono list; a stored value equal to it is treated as unset.</summary>
+		public const string LegacyFontFamily = FontService.LegacyTerminalDefault;
 
-		/// <summary>A WPF font family list (comma separated, first available wins); blank means <see cref="DefaultFontFamily"/>.</summary>
+		/// <summary>The first choice that exists on the machine wins; the list ends with fonts every platform here has.</summary>
+		public const string DefaultFontFamily = FontService.TerminalDefaultFamily;
+
+		/// <summary>A WPF font family list (comma separated, first available wins); blank or the old default means <see cref="DefaultFontFamily"/>.</summary>
 		public static string FontFamily {
 			get {
 				var chosen = SD.PropertyService.Get(FontFamilyKey, "");
-				return string.IsNullOrWhiteSpace(chosen) ? DefaultFontFamily : chosen;
+				if (string.IsNullOrWhiteSpace(chosen) || string.Equals(chosen, LegacyFontFamily, StringComparison.OrdinalIgnoreCase))
+					return DefaultFontFamily;
+				return chosen;
 			}
 			set => SD.PropertyService.Set(FontFamilyKey, (value ?? "").Trim());
 		}

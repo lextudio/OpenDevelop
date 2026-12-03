@@ -169,6 +169,9 @@ namespace ICSharpCode.SharpDevelop.Startup
 				Assembly exe = typeof(SharpDevelopMain).Assembly;
 				startup.ResourceAssemblyName = exe.GetName().Name;
 				startup.ApplicationRootPath = FindApplicationRootPath(Path.GetDirectoryName(exe.Location));
+				// Before the splash warms the font collection: the bundled families must be in the
+				// default lookup before the first FontFamily is measured.
+				FontService.RegisterApplicationFonts(startup.ApplicationRootPath);
 				startup.AllowUserAddIns = true;
 				
 				string configDirectory = ConfigurationManager.AppSettings["settingsPath"];
@@ -359,7 +362,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 					return directory.FullName;
 				directory = directory.Parent;
 			}
-			return Path.GetFullPath(Path.Combine(startDirectory, ".."));
+			throw new DirectoryNotFoundException("Cannot find OpenDevelop's data/resources/languages/LanguageDefinition.xml starting at '" + startDirectory + "'. The application payload may be incomplete.");
 		}
 		
 		static bool LoadFilesInPreviousInstance(string[] fileList)

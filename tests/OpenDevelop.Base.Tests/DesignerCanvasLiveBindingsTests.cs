@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ICSharpCode.SharpDevelop.Widgets;
 using Xunit;
@@ -5,16 +6,31 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>
-/// The shared toolbar's live-bindings toggle: it exists only for a renderer that can evaluate bindings, a user press is
-/// the only thing that asks the backend to change mode, and reflecting a backend-initiated change never echoes a second
-/// request (so a renderer that stays on placeholders can visibly uncheck the button).
+/// The shared toolbar's live-bindings toggle. The body runs in a child process: the full suite
+/// creates WPF application/theme state on other threads, and <see cref="DesignerCanvas"/> touches
+/// it. Each parent test keeps its name and asserts the child exit code.
 /// </summary>
-[Collection(ProcessWideStateCollection.Name)]
 public sealed class DesignerCanvasLiveBindingsTests
 {
-	[Xunit.UIFactAttribute]
+	[Fact]
+	public void The_toggle_is_absent_until_the_backend_opts_in()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasLiveBindingsChildTests.The_toggle_is_absent_until_the_backend_opts_in");
+
+	[Fact]
+	public void A_press_asks_the_backend_and_a_backend_change_does_not_echo_it()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasLiveBindingsChildTests.A_press_asks_the_backend_and_a_backend_change_does_not_echo_it");
+
+	[Fact]
+	public void Reflecting_a_change_made_elsewhere_does_not_ask_the_backend()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasLiveBindingsChildTests.Reflecting_a_change_made_elsewhere_does_not_ask_the_backend");
+}
+
+public sealed class DesignerCanvasLiveBindingsChildTests
+{
+	[UIFact]
 	public void The_toggle_is_absent_until_the_backend_opts_in()
 	{
+		SkipUnlessChild();
 		var canvas = new DesignerCanvas();
 
 		Assert.DoesNotContain("Live Bindings", canvas.VisibleToolbarItems);
@@ -25,9 +41,10 @@ public sealed class DesignerCanvasLiveBindingsTests
 		Assert.Contains("Live Bindings", canvas.VisibleToolbarItems);
 	}
 
-	[Xunit.UIFactAttribute]
+	[UIFact]
 	public void A_press_asks_the_backend_and_a_backend_change_does_not_echo_it()
 	{
+		SkipUnlessChild();
 		var canvas = new DesignerCanvas { ShowLiveBindings = true };
 		var requests = new List<bool>();
 		canvas.LiveBindingsRequested += (_, on) => requests.Add(on);
@@ -47,9 +64,10 @@ public sealed class DesignerCanvasLiveBindingsTests
 		Assert.Equal(new[] { true, true }, requests);
 	}
 
-	[Xunit.UIFactAttribute]
+	[UIFact]
 	public void Reflecting_a_change_made_elsewhere_does_not_ask_the_backend()
 	{
+		SkipUnlessChild();
 		var canvas = new DesignerCanvas { ShowLiveBindings = true };
 		var requests = new List<bool>();
 		canvas.LiveBindingsRequested += (_, on) => requests.Add(on);
@@ -62,5 +80,11 @@ public sealed class DesignerCanvasLiveBindingsTests
 		canvas.SetLiveBindings(false);
 		Assert.False(canvas.IsLiveBindings);
 		Assert.Empty(requests);
+	}
+
+	static void SkipUnlessChild()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasLiveBindingsTests in a fresh process.");
 	}
 }

@@ -57,6 +57,8 @@ using ICSharpCode.ILSpy.AssemblyTree;
 using ICSharpCode.ILSpy.AvalonEdit;
 using ICSharpCode.ILSpy.Options;
 using ICSharpCode.ILSpy.Themes;
+using ICSharpCode.SharpDevelop;
+using ITextEditorOptions = ICSharpCode.SharpDevelop.Editor.ITextEditorOptions;
 using ICSharpCode.ILSpy.TreeNodes;
 using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.ILSpyX;
@@ -124,8 +126,11 @@ namespace ICSharpCode.ILSpy.TextView
 			textEditor.TextArea.Caret.PositionChanged += HighlightBrackets;
 			textEditor.MouseMove += TextEditorMouseMove;
 			textEditor.MouseLeave += TextEditorMouseLeave;
-			textEditor.SetBinding(Control.FontFamilyProperty, new Binding { Source = settingsService.DisplaySettings, Path = new PropertyPath("SelectedFont") });
-			textEditor.SetBinding(Control.FontSizeProperty, new Binding { Source = settingsService.DisplaySettings, Path = new PropertyPath("SelectedFontSize") });
+			// The decompiler follows the code editor's font and size; ILSpy keeps no font setting of
+			// its own. ITextEditorOptions raises PropertyChanged, so open views update immediately.
+			var editorOptions = SD.EditorControlService.GlobalOptions;
+			textEditor.SetBinding(Control.FontFamilyProperty, new Binding(nameof(ITextEditorOptions.FontFamily)) { Source = editorOptions });
+			textEditor.SetBinding(Control.FontSizeProperty, new Binding(nameof(ITextEditorOptions.FontSize)) { Source = editorOptions });
 			textEditor.SetBinding(TextEditor.WordWrapProperty, new Binding { Source = settingsService.DisplaySettings, Path = new PropertyPath("EnableWordWrap") });
 
 			// disable Tab editing command (useless for read-only editor); allow using tab for focus navigation instead
@@ -413,12 +418,12 @@ namespace ICSharpCode.ILSpy.TextView
 
 		object? GenerateTooltip(ReferenceSegment segment)
 		{
-			var fontSize = settingsService.DisplaySettings.SelectedFontSize;
+			var fontSize = SD.EditorControlService.GlobalOptions.FontSize;
 
 			if (segment.Reference is ICSharpCode.Decompiler.Disassembler.OpCodeInfo code)
 			{
 				XmlDocumentationProvider docProvider = XmlDocLoader.MscorlibDocumentation;
-				DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), languageService.Language.SyntaxHighlighting, settingsService.DisplaySettings, mainWindow);
+				DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), languageService.Language.SyntaxHighlighting, mainWindow);
 				renderer.AddSignatureBlock($"{code.Name} (0x{code.Code:x})");
 				if (docProvider != null)
 				{
@@ -470,7 +475,7 @@ namespace ICSharpCode.ILSpy.TextView
 		FlowDocument? CreateTooltipForEntity(IEntity resolved)
 		{
 			Language currentLanguage = languageService.Language;
-			DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), currentLanguage.SyntaxHighlighting, settingsService.DisplaySettings, mainWindow);
+			DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), currentLanguage.SyntaxHighlighting, mainWindow);
 			RichText richText = currentLanguage.GetRichTextTooltip(resolved);
 			if (richText == null)
 			{

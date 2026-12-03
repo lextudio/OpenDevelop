@@ -66,6 +66,11 @@ namespace OpenDevelop.Terminal
 
 		public int Columns { get; private set; }
 		public int Rows { get; private set; }
+		int cellPixelWidth, cellPixelHeight;
+		internal (int width, int height, int revision) CellPixelState {
+			get { lock (gate) return (cellPixelWidth, cellPixelHeight, resizeRevision); }
+		}
+		int resizeRevision;
 		public string Title { get; private set; } = "";
 		public string ShellName { get; private set; } = "";
 		public string ShellPath { get; private set; } = "";
@@ -499,13 +504,22 @@ namespace OpenDevelop.Terminal
 		{
 			columns = Math.Max(2, columns);
 			rows = Math.Max(1, rows);
+			cellWidth = Math.Max(1, cellWidth);
+			cellHeight = Math.Max(1, cellHeight);
+			bool gridChanged;
 			lock (gate) {
-				if (disposed || (columns == Columns && rows == Rows))
+				gridChanged = columns != Columns || rows != Rows;
+				if (disposed || (!gridChanged && cellWidth == cellPixelWidth && cellHeight == cellPixelHeight))
 					return;
 				Columns = columns;
 				Rows = rows;
-				native.TerminalResize(terminal, (ushort)columns, (ushort)rows, (uint)Math.Max(1, cellWidth), (uint)Math.Max(1, cellHeight));
+				cellPixelWidth = cellWidth;
+				cellPixelHeight = cellHeight;
+				native.TerminalResize(terminal, (ushort)columns, (ushort)rows, (uint)cellWidth, (uint)cellHeight);
+				resizeRevision++;
 			}
+			if (!gridChanged)
+				return;
 			try {
 				pty.Resize(columns, rows);
 			} catch (Exception ex) when (ex is IOException or InvalidOperationException) {

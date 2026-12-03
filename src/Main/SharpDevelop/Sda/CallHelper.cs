@@ -140,6 +140,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 			if (SD.Services.GetService(typeof(IProjectBrowserOverlayService)) == null) {
 				SD.Services.AddService(typeof(IProjectBrowserOverlayService), new ProjectBrowserOverlayService());
 			}
+			if (SD.Services.GetService(typeof(IFontService)) == null) {
+				SD.Services.AddService(typeof(IFontService), new FontService());
+			}
 
 			LoggingService.Info("Looking for AddIns...");
 			ICSharpCode.Core.StartupProgress.Report("Looking for add-ins\u2026");

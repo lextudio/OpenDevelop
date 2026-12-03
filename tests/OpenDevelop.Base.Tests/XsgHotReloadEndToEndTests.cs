@@ -121,6 +121,7 @@ public sealed class XsgHotReloadEndToEndTests
 	{
 		var token = TestContext.Current.CancellationToken;
 		var fixtureDirectory = Path.Combine(RepositoryRoot(), "tests", "fixtures", "XsgLocalFeedFixture");
+		EnsureFixtureMatchesCurrentPackages(fixtureDirectory, Path.Combine(fixtureDirectory, "XsgLocalFeedFixture.csproj"));
 		var output = Path.Combine(fixtureDirectory, "bin", CurrentConfiguration(), TargetFramework);
 		var executable = Path.Combine(output, OperatingSystem.IsWindows() ? "XsgLocalFeedFixture.exe" : "XsgLocalFeedFixture");
 		if (!File.Exists(executable))
@@ -181,6 +182,7 @@ public sealed class XsgHotReloadEndToEndTests
 		var token = TestContext.Current.CancellationToken;
 		var fixtureDirectory = Path.Combine(RepositoryRoot(), "tests", "fixtures", "XsgLocalFeedFixture");
 		var projectPath = Path.Combine(fixtureDirectory, "XsgLocalFeedFixture.csproj");
+		EnsureFixtureMatchesCurrentPackages(fixtureDirectory, projectPath);
 		if (!File.Exists(Path.Combine(fixtureDirectory, "bin", CurrentConfiguration(), TargetFramework, "XsgLocalFeedFixture.dll")))
 			Assert.Skip($"Build the XSG fixture first: {projectPath} (-c {CurrentConfiguration()}).");
 		var xamlPath = Path.Combine(fixtureDirectory, "MainWindow.xaml");
@@ -218,6 +220,7 @@ public sealed class XsgHotReloadEndToEndTests
 	{
 		var token = TestContext.Current.CancellationToken;
 		var fixtureDirectory = Path.Combine(RepositoryRoot(), "tests", "fixtures", "XsgLocalFeedFixture");
+		EnsureFixtureMatchesCurrentPackages(fixtureDirectory, Path.Combine(fixtureDirectory, "XsgLocalFeedFixture.csproj"));
 		var output = Path.Combine(fixtureDirectory, "bin", CurrentConfiguration(), TargetFramework);
 		var executable = Path.Combine(output, OperatingSystem.IsWindows() ? "XsgLocalFeedFixture.exe" : "XsgLocalFeedFixture");
 		if (!File.Exists(executable))
@@ -257,6 +260,7 @@ public sealed class XsgHotReloadEndToEndTests
 		var token = TestContext.Current.CancellationToken;
 		var fixtureDirectory = Path.Combine(RepositoryRoot(), "tests", "fixtures", "XsgLocalFeedFixture");
 		var projectPath = Path.Combine(fixtureDirectory, "XsgLocalFeedFixture.csproj");
+		EnsureFixtureMatchesCurrentPackages(fixtureDirectory, projectPath);
 		var output = Path.Combine(fixtureDirectory, "bin", CurrentConfiguration(), TargetFramework);
 		var executable = Path.Combine(output, OperatingSystem.IsWindows() ? "XsgLocalFeedFixture.exe" : "XsgLocalFeedFixture");
 		if (!File.Exists(executable))
@@ -501,6 +505,42 @@ public sealed class XsgHotReloadEndToEndTests
 
 	static string CurrentConfiguration() =>
 		Path.GetFileName(Path.GetDirectoryName(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)))!;
+
+	static void EnsureFixtureMatchesCurrentPackages(string fixtureDirectory, string projectPath)
+	{
+		// The fixture is a prebuilt local artifact; after a LibreWPF pin bump a stale bin restores the
+		// old ProGPU/WPF assemblies and the current SDK bootstrap then references a type those
+		// assemblies do not have. Fail as a skip with the rebuild command, not as a product error.
+		string assetsPath = Path.Combine(fixtureDirectory, "obj", "project.assets.json");
+		if (!File.Exists(assetsPath)) {
+			Assert.Skip($"The XSG fixture has no restore assets. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
+			return;
+		}
+		string? expected = null;
+		string propsPath = Path.Combine(RepositoryRoot(), "Directory.Build.props");
+		if (File.Exists(propsPath))
+			expected = System.Xml.Linq.XDocument.Load(propsPath).Descendants("ProGpuPackageVersion").FirstOrDefault()?.Value;
+		if (string.IsNullOrEmpty(expected))
+			return;
+		string[] resolved;
+		try {
+			using var assets = JsonDocument.Parse(File.ReadAllText(assetsPath));
+			const string prefix = "LibreWPF.ProGPU/";
+			resolved = assets.RootElement.TryGetProperty("libraries", out var libraries)
+				? libraries.EnumerateObject()
+					.Select(property => property.Name)
+					.Where(name => name.StartsWith(prefix, StringComparison.Ordinal))
+					.Select(name => name.Substring(prefix.Length))
+					.Distinct(StringComparer.Ordinal)
+					.ToArray()
+				: Array.Empty<string>();
+		} catch (JsonException) {
+			Assert.Skip($"The XSG fixture restore assets are unreadable. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
+			return;
+		}
+		if (!resolved.Contains(expected, StringComparer.Ordinal))
+			Assert.Skip($"The XSG fixture resolved LibreWPF.ProGPU {(resolved.Length == 0 ? "(none)" : string.Join(", ", resolved))}; the repository pins {expected}. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
+	}
 
 	static string RepositoryRoot()
 	{

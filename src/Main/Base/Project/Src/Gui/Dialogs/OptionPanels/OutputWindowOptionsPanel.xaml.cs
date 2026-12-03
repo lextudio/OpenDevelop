@@ -66,12 +66,12 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		public static Tuple<string,int> DefaultFontDescription()
 		{
 			var properties = PropertyService.NestedProperties(OutputWindowsProperty);
-			// "Consolas" doesn't exist outside Windows; librewpf's portable font loader can't
-			// resolve it, which silently degrades AvalonEdit's TextLine formatting to an empty
-			// placeholder line instead of throwing (see Editing/Caret.cs and
-			// AvalonEdit.AddIn/Options/CodeEditorOptions.cs's identical fix for the code editor).
-			string defaultFontFamily = OperatingSystem.IsWindows() ? "Consolas" : "Menlo";
-			return new Tuple<string,int>(properties.Get(FontFamilyName, defaultFontFamily),properties.Get(FontSizeName,13));
+			// The output window follows the code editor. A stored Consolas/Menlo is the old
+			// default, indistinguishable from a deliberate choice, so it is migrated as unset.
+			string fontFamily = properties.Get(FontFamilyName, "");
+			if (FontService.IsLegacyPlatformDefault(fontFamily))
+				fontFamily = FontService.DefaultCodeEditorFamily;
+			return new Tuple<string,int>(fontFamily,properties.Get(FontSizeName,13));
 		}
 		
 		

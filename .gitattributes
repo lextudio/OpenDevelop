@@ -1,3 +1,7 @@
 *.cs text diff=csharp
 *.sln text eol=crlf
 *.csproj text eol=crlf
+
+# Bundled third-party licence texts are copied verbatim; some upstream copies keep trailing spaces.
+data/fonts/**/OFL.txt whitespace=-trailing-space
+data/fonts/**/licenses/*.txt whitespace=-trailing-space

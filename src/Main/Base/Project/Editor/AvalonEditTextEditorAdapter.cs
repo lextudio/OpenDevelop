@@ -167,9 +167,9 @@ namespace ICSharpCode.SharpDevelop.Editor
 			
 			public string FontFamily {
 				get {
-					// "Consolas" doesn't exist outside Windows and silently produces blank AvalonEdit
-					// text there (see CodeEditorOptions.cs's identical fix for the reasoning).
-					return OperatingSystem.IsWindows() ? "Consolas" : "Menlo";
+					// See CodeEditorOptions.cs: a bare "Consolas" outside Windows silently produces
+					// blank AvalonEdit text, and the bundled family may not be registered yet.
+					return FontService.DefaultCodeEditorFamily;
 				}
 			}
 			

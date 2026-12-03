@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -11,33 +15,67 @@ namespace OpenDevelop.Base.Tests;
 /// The shell's two theme dictionaries (Theme.Light.xaml, Theme.Dark.xaml) replace the framework templates of the
 /// controls the IDE uses. A template that lacks a part the control expects fails only when somebody uses that
 /// control, which is how an IsEditable ComboBox lost its text box (the Android SDK Manager's location box stayed
-/// blank) and how the toolkit's BusyIndicator stayed white-on-white in the dark theme. These load each dictionary
-/// from the repository and apply the templates the way a control does.
+/// blank) and how the toolkit's BusyIndicator stayed white-on-white in the dark theme. The WPF checks run in a
+/// child process per theme: Application/theme caches are process-wide and thread-bound, and the full suite creates
+/// them on other UIFact threads.
 /// </summary>
-[Collection(ProcessWideStateCollection.Name)]
 public sealed class ThemeControlTemplateTests
 {
 	public static TheoryData<string> Themes => new() { "Light", "Dark" };
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void ComboBox_HasAnEditableTextBoxThatOnlyAnEditableComboBoxShows(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ComboBox_Child", ("LIBREWPF_THEME", theme));
+
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void BusyIndicator_UsesTheThemeTemplate_AndItsOverlayFollowsIsBusy(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.BusyIndicator_Child", ("LIBREWPF_THEME", theme));
+
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void ListViewItem_HasAnImplicitStyleForKeyedStylesToBeBasedOn(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ListViewItem_Child", ("LIBREWPF_THEME", theme));
+
+	[Fact]
+	public void EveryLightKeyHasADarkCounterpart()
+	{
+		// Light is the framework's own look plus the shell's chrome; Dark may add overrides of its own (the property
+		// grid editors, inactive selection and tooltip colours) but must restyle everything Light does. A style or
+		// brush present only in Light shows up as an unreadable, half-themed control after a switch to Dark.
+		var light = Keys("Light");
+		var dark = Keys("Dark");
+
+		Assert.Empty(light.Except(dark).OrderBy(k => k));
+	}
+
 	static string ThemePath(string theme) =>
 		Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Themes", $"Theme.{theme}.xaml");
 
-	static ResourceDictionary Load(string theme)
+	static HashSet<string> Keys(string theme)
 	{
-		using var stream = File.OpenRead(ThemePath(theme));
-		return (ResourceDictionary)XamlReader.Load(stream);
+		XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+		XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+		var keys = new HashSet<string>(StringComparer.Ordinal);
+		foreach (XElement child in XDocument.Load(ThemePath(theme)).Root!.Elements()) {
+			string? key = (string?)child.Attribute(x + "Key");
+			if (key != null) {
+				keys.Add(key);
+			} else if (child.Name == presentation + "Style") {
+				keys.Add("Style:" + (string?)child.Attribute("TargetType"));
+			}
+		}
+		return keys;
 	}
+}
 
-	static Style StyleFor(ResourceDictionary themeDictionary, Type target)
+public sealed class ThemeControlTemplateChildTests
+{
+	[UIFact]
+	public void ComboBox_Child()
 	{
-		Assert.True(themeDictionary.Contains(target), $"The theme has no implicit style for {target.Name}.");
-		return Assert.IsType<Style>(themeDictionary[target]);
-	}
-
-	[UITheory]
-	[MemberData(nameof(Themes))]
-	public void ComboBox_HasAnEditableTextBoxThatOnlyAnEditableComboBoxShows(string theme)
-	{
+		string theme = ChildTheme();
 		ResourceDictionary dictionary = Load(theme);
 		Style style = StyleFor(dictionary, typeof(ComboBox));
 
@@ -56,10 +94,10 @@ public sealed class ThemeControlTemplateTests
 			Assert.IsType<ContentPresenter>(editable.Template.FindName("contentPresenter", editable)).Visibility);
 	}
 
-	[UITheory]
-	[MemberData(nameof(Themes))]
-	public void BusyIndicator_UsesTheThemeTemplate_AndItsOverlayFollowsIsBusy(string theme)
+	[UIFact]
+	public void BusyIndicator_Child()
 	{
+		string theme = ChildTheme();
 		ResourceDictionary dictionary = Load(theme);
 		Style style = StyleFor(dictionary, typeof(BusyIndicator));
 
@@ -76,10 +114,10 @@ public sealed class ThemeControlTemplateTests
 		Assert.Equal(Visibility.Visible, overlay.Visibility);
 	}
 
-	[UITheory]
-	[MemberData(nameof(Themes))]
-	public void ListViewItem_HasAnImplicitStyleForKeyedStylesToBeBasedOn(string theme)
+	[UIFact]
+	public void ListViewItem_Child()
 	{
+		string theme = ChildTheme();
 		// SharpGridView's container style is BasedOn the implicit ListViewItem style; the lookup is deferred until the
 		// first row is realized, so a missing style surfaced as a XamlParseException and unreadable rows.
 		Style style = StyleFor(Load(theme), typeof(ListViewItem));
@@ -88,31 +126,27 @@ public sealed class ThemeControlTemplateTests
 		Assert.Contains(style.Setters.OfType<Setter>(), s => s.Property == Control.BackgroundProperty);
 	}
 
-	[Fact]
-	public void EveryLightKeyHasADarkCounterpart()
+	static string ChildTheme()
 	{
-		// Light is the framework's own look plus the shell's chrome; Dark may add overrides of its own (the property
-		// grid editors, inactive selection and tooltip colours) but must restyle everything Light does. A style or
-		// brush present only in Light shows up as an unreadable, half-themed control after a switch to Dark.
-		var light = Keys("Light");
-		var dark = Keys("Dark");
-
-		Assert.Empty(light.Except(dark).OrderBy(k => k));
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by ThemeControlTemplateTests in a fresh process.");
+		string? theme = Environment.GetEnvironmentVariable("LIBREWPF_THEME");
+		Assert.False(string.IsNullOrEmpty(theme), "The child process did not receive LIBREWPF_THEME.");
+		return theme!;
 	}
 
-	static HashSet<string> Keys(string theme)
+	static string ThemePath(string theme) =>
+		Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Themes", $"Theme.{theme}.xaml");
+
+	static ResourceDictionary Load(string theme)
 	{
-		XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
-		XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-		var keys = new HashSet<string>(StringComparer.Ordinal);
-		foreach (XElement child in XDocument.Load(ThemePath(theme)).Root!.Elements()) {
-			string? key = (string?)child.Attribute(x + "Key");
-			if (key != null) {
-				keys.Add(key);
-			} else if (child.Name == presentation + "Style") {
-				keys.Add("Style:" + (string?)child.Attribute("TargetType"));
-			}
-		}
-		return keys;
+		using var stream = File.OpenRead(ThemePath(theme));
+		return (ResourceDictionary)XamlReader.Load(stream);
+	}
+
+	static Style StyleFor(ResourceDictionary themeDictionary, Type target)
+	{
+		Assert.True(themeDictionary.Contains(target), $"The theme has no implicit style for {target.Name}.");
+		return Assert.IsType<Style>(themeDictionary[target]);
 	}
 }

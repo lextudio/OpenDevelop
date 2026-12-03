@@ -138,6 +138,13 @@ function Write-DistributionLegalFiles {
     Copy-Item -LiteralPath (Join-Path $repoRoot 'legal/Apache-2.0.txt') -Destination (Join-Path $sourceNotices 'MonoDevelop.AspNetCore-Apache-2.0.txt') -Force
     Copy-Item -LiteralPath (Join-Path $repoRoot 'externals/vsmac-codecoverage/LICENSE') -Destination (Join-Path $sourceNotices 'VSMac-CodeCoverage-MIT.txt') -Force
     Copy-Item -LiteralPath (Join-Path $repoRoot 'externals/WpfDesigner/LICENSE') -Destination (Join-Path $sourceNotices 'WpfDesigner-MIT.txt') -Force
+    # Bundled typography: the OFL texts and the Nerd Fonts icon-set notices. The fonts themselves
+    # ship under data/fonts and are registered by FontService at startup.
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/OpenMono/OFL.txt') -Destination (Join-Path $sourceNotices 'OpenMono-OFL.txt') -Force
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/OpenMonoNerd/OFL.txt') -Destination (Join-Path $sourceNotices 'OpenMonoNerd-OFL.txt') -Force
+    $openMonoNerdLicenses = Join-Path $sourceNotices 'OpenMonoNerd'
+    New-Item -ItemType Directory -Path $openMonoNerdLicenses -Force | Out-Null
+    Copy-Item -Path (Join-Path $repoRoot 'data/fonts/OpenMonoNerd/licenses/*') -Destination $openMonoNerdLicenses -Force
     [xml]$packageVersions = Get-Content -LiteralPath (Join-Path $repoRoot 'Directory.Packages.props') -Raw
     # The VS editor contract assemblies are the lextudio/vs-editor-api fork's MIT builds; the package carries the
     # repository's MIT LICENSE at its root. Take it from the restored package, not from a checkout.
@@ -212,7 +219,8 @@ function Write-DistributionLegalFiles {
 function Test-DistributionLegalFiles {
     param([Parameter(Mandatory)][string]$Destination)
 
-    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/VSMac-CodeCoverage-MIT.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
+    & (Join-Path $repoRoot 'build/verify-typography-payload.ps1') -PayloadRoot $Destination
+    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/VSMac-CodeCoverage-MIT.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
         $legalPath = Join-Path $Destination $legalFile
         if (-not (Test-Path -LiteralPath $legalPath)) { throw "Distribution payload lacks required legal file: $legalPath" }
     }
@@ -875,8 +883,9 @@ function Test-WindowsDistributionArchive {
 
     $entries = Get-ArchiveEntries -ArchivePath $ArchivePath
     $prefix = 'OpenDevelop-win/'
+    & (Join-Path $repoRoot 'build/verify-typography-payload.ps1') -Entries $entries -Prefix $prefix
     if (-not ($entries -contains "${prefix}OpenDevelop.dll")) { throw "Archive lacks ${prefix}OpenDevelop.dll: $ArchivePath" }
-    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/VSMac-CodeCoverage-MIT.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
+    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/VSMac-CodeCoverage-MIT.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
         if (-not ($entries -contains "${prefix}$legalFile")) {
             throw "Archive lacks required legal file ${prefix}${legalFile}: $ArchivePath"
         }
@@ -1429,6 +1438,7 @@ function Test-LinuxDistributionArchive {
     $entries = @(& tar -tf $ArchivePath)
     if ($LASTEXITCODE -ne 0) { throw "tar could not list the Linux archive: $ArchivePath" }
     $prefix = (Split-Path -Leaf $payloadRoot) + '/'
+    & (Join-Path $repoRoot 'build/verify-typography-payload.ps1') -Entries $entries -Prefix $prefix
     if (-not ($entries -contains "${prefix}OpenDevelop.dll")) {
         throw "Linux archive lacks ${prefix}OpenDevelop.dll: $ArchivePath"
     }

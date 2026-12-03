@@ -73,6 +73,7 @@ trap cleanup EXIT
 
 [[ -d "$payload" ]] || fail "payload directory does not exist: $payload"
 [[ -f "$payload/OpenDevelop.dll" ]] || fail "payload has no OpenDevelop.dll: $payload"
+pwsh -NoProfile -File "$repo_root/build/verify-typography-payload.ps1" -PayloadRoot "$payload" || fail 'payload is missing typography files or licences'
 command -v curl >/dev/null || fail 'curl is required'
 command -v jq >/dev/null || fail 'jq is required'
 command -v dotnet >/dev/null || fail 'dotnet (the host the payload runs on) is required'

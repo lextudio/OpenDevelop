@@ -21,6 +21,7 @@ using System.ComponentModel;
 using System.Runtime.Serialization;
 using System.Windows.Data;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using LeXtudio.OpenDevelop.VSEditor;
@@ -48,7 +49,17 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					AvalonEditorOptionsFactoryService.Default.GlobalOptions,
 					convertTabsToSpaces: false, indentationSize: 4, useSmartIndentation: true);
 				ViewToggleOptionsFacade.SeedDefaults(AvalonEditorOptionsFactoryService.Default.GlobalOptions, showLineNumbers: true);
-				return PropertyService.Get("CodeEditorOptions", new CodeEditorOptions());
+				var options = PropertyService.Get("CodeEditorOptions", new CodeEditorOptions());
+				// Profiles written before OpenMono store the old default explicitly, so a changed
+				// compiled-in default would never reach them. A stored Consolas/Menlo is
+				// indistinguishable from a deliberate choice; the migration treats it as unset.
+				if (FontService.IsLegacyPlatformDefault(options.FontFamily)) {
+					options.FontFamily = FontService.DefaultCodeEditorFamily;
+					// The object is fully loaded at this point (Get returned before the migration),
+					// so writing it back is safe and stops the migration from repeating every start.
+					PropertyService.Set("CodeEditorOptions", options);
+				}
+				return options;
 			} finally {
 				loadingStoredSettings = false;
 			}
@@ -123,13 +134,14 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { Indentation.IndentationSize = value; }
 		}
 
-		// WinFormsResourceService.DefaultMonospacedFont is out of MVP scope (WinForms); "Consolas" is what it resolved to anyway.
-		// "Consolas" doesn't exist outside Windows; librewpf's portable font loader can't resolve it, which
-		// disqualifies WPF's SimpleTextLine fast path (see MS/internal/TextFormatting/SimpleTextLine.cs's
-		// CreateSimpleTextRun) and falls through to FullTextLine, which needs native Line Services
-		// (LoCreateContext/LoCreateLine) that librewpf hasn't ported to macOS/Linux yet - the result is
-		// silently blank text (no exception) instead of a crash. Menlo is preinstalled on every Mac.
-		string fontFamily = OperatingSystem.IsWindows() ? "Consolas" : "Menlo";
+		// FontService returns OpenMono only when the font stack actually loaded it (the bundled
+		// family must be registered before the first font enumeration) and the platform default
+		// otherwise. A bare "Consolas" is blank text outside Windows: librewpf's portable font
+		// loader cannot resolve it, which disqualifies WPF's SimpleTextLine fast path (see
+		// MS/internal/TextFormatting/SimpleTextLine.cs's CreateSimpleTextRun) and falls through to
+		// FullTextLine, whose native Line Services are not ported to macOS/Linux yet - the result is
+		// silently blank text, not an exception. Menlo is preinstalled on every Mac.
+		string fontFamily = FontService.DefaultCodeEditorFamily;
 		
 		public string FontFamily {
 			get { return fontFamily; }
@@ -150,6 +162,24 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				if (fontSize != value) {
 					fontSize = value;
 					OnPropertyChanged("FontSize");
+				}
+			}
+		}
+
+		bool enableFontLigatures;
+
+		/// <summary>
+		/// Passes Standard/Contextual ligatures and contextual alternates to the text formatter.
+		/// Off by default: OpenMono's 55 calt sequences keep their cell count, but ligatures are a
+		/// readability preference and some fonts draw them poorly at small sizes.
+		/// </summary>
+		[DefaultValue(false)]
+		public bool EnableFontLigatures {
+			get { return enableFontLigatures; }
+			set {
+				if (enableFontLigatures != value) {
+					enableFontLigatures = value;
+					OnPropertyChanged("EnableFontLigatures");
 				}
 			}
 		}
@@ -309,6 +339,22 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			editor.SetBinding(TextEditor.FontSizeProperty, new Binding("FontSize") { Source = this });
 			editor.SetBinding(TextEditor.ShowLineNumbersProperty, new Binding("ShowLineNumbers") { Source = this });
 			editor.SetBinding(TextEditor.WordWrapProperty, new Binding("WordWrap") { Source = this });
+
+			editor.TextArea.TextView.LineTransformers.Add(new FontLigatureTransformer(this));
+			PropertyChangedEventHandler ligatureChanged = (_, e) => {
+				if (e.PropertyName == nameof(EnableFontLigatures))
+					editor.TextArea.TextView.Redraw();
+			};
+			// Editors can be unloaded and loaded again when their pane is rearranged.
+			// Reattach on load without retaining an unloaded editor through this singleton.
+			editor.Loaded += (_, _) => {
+				PropertyChanged -= ligatureChanged;
+				PropertyChanged += ligatureChanged;
+				editor.TextArea.TextView.Redraw();
+			};
+			editor.Unloaded += (_, _) => PropertyChanged -= ligatureChanged;
+			if (editor.IsLoaded)
+				PropertyChanged += ligatureChanged;
 		}
 		
 		bool autoInsertBlockEnd = true;

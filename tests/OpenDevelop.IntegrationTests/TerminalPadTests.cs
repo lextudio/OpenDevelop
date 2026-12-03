@@ -154,7 +154,29 @@ public sealed class TerminalPadTests
 
 		// A double-width character occupies two cells but is one character of text.
 		await SendAsync("printf 'AB\u4f60\u597dC\\n'\r");
-		await WaitForAsync("AB\u4f60\u597dC\n");
+		var wideScreen = await WaitForLineAsync("AB\u4f60\u597dC");
+		var wideRow = Lines(wideScreen).ToList().IndexOf("AB\u4f60\u597dC");
+		Assert.True(wideRow >= 0);
+		foreach (var (column, expectedCell) in new[] { (0, "A"), (1, "B"), (2, "你"), (4, "好"), (6, "C") }) {
+			var cell = await app.InvokeAsync("od.terminal.cell", column, wideRow);
+			Assert.True(cell.GetProperty("success").GetBoolean(), cell.ToString());
+			Assert.Equal(expectedCell, cell.GetProperty("text").GetString());
+		}
+		// ANSI attributes travel from the PTY into the cells used by the renderer, including
+		// combined bold/italic and the reset back to normal.
+		await SendAsync("printf '\\033[3mI\\033[1mB\\033[0;2mF\\033[0mN\\n'\r");
+		var styledScreen = await WaitForLineAsync("IBFN");
+		var styledRow = Lines(styledScreen).ToList().IndexOf("IBFN");
+		foreach (var (column, bold, italic, faint) in new[] {
+			(0, false, true, false), (1, true, true, false),
+			(2, false, false, true), (3, false, false, false)
+		}) {
+			var cell = await app.InvokeAsync("od.terminal.cell", column, styledRow);
+			Assert.True(cell.GetProperty("success").GetBoolean(), cell.ToString());
+			Assert.Equal(bold, cell.GetProperty("bold").GetBoolean());
+			Assert.Equal(italic, cell.GetProperty("italic").GetBoolean());
+			Assert.Equal(faint, cell.GetProperty("faint").GetBoolean());
+		}
 
 		// Scrollback: output longer than the screen is kept; scrolling back moves the viewport, typing returns to the bottom.
 		await SendAsync("seq 1 200\r");
@@ -934,6 +956,12 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_UsesTheConfiguredFontFamily()
 	{
 		await ShowPadAsync();
+		var dpi = await app.InvokeAsync("od.terminal.dpi-probe");
+		Assert.True(dpi.GetProperty("success").GetBoolean(), dpi.ToString());
+		Assert.Equal(2, dpi.GetProperty("dpi").GetDouble());
+		Assert.True(dpi.GetProperty("after").GetInt32() > dpi.GetProperty("before").GetInt32(), dpi.ToString());
+		Assert.True(dpi.GetProperty("beforeWidth").GetDouble() > 0 && dpi.GetProperty("beforeHeight").GetDouble() > 0, dpi.ToString());
+		Assert.True(dpi.GetProperty("width").GetDouble() > 0 && dpi.GetProperty("height").GetDouble() > 0, dpi.ToString());
 		var original = (await app.InvokeAsync("od.terminal.settings")).GetProperty("fontFamily").GetString()!;
 		try
 		{
@@ -954,6 +982,16 @@ public sealed class TerminalPadTests
 				return width;
 			}
 			var monospace = await WaitForCellWidthAsync(w => w > 0);
+			var pixelResize = await app.InvokeAsync("od.terminal.pixel-resize-probe");
+			Assert.True(pixelResize.GetProperty("success").GetBoolean(), pixelResize.ToString());
+			Assert.Equal(pixelResize.GetProperty("before").GetInt32(), pixelResize.GetProperty("unchanged").GetInt32());
+			Assert.Equal(pixelResize.GetProperty("before").GetInt32() + 1, pixelResize.GetProperty("changed").GetInt32());
+			Assert.Equal(pixelResize.GetProperty("changed").GetInt32(), pixelResize.GetProperty("repeated").GetInt32());
+			Assert.Equal(pixelResize.GetProperty("originalWidth").GetInt32() + 1, pixelResize.GetProperty("changedWidth").GetInt32());
+			Assert.Equal(pixelResize.GetProperty("columns").GetInt32(), pixelResize.GetProperty("finalColumns").GetInt32());
+			Assert.Equal(pixelResize.GetProperty("rows").GetInt32(), pixelResize.GetProperty("finalRows").GetInt32());
+			await SendAsync("printf 'dpi-resize-ok\\n'\r");
+			await WaitForLineAsync("dpi-resize-ok");
 			Assert.Contains("Menlo", (await app.InvokeAsync("od.terminal.settings")).GetProperty("fontFamily").GetString(), StringComparison.Ordinal);
 
 			// A different family changes the measured cell (Times New Roman's "M" is far wider than a monospace font's), and the grid re-fits.
@@ -1039,6 +1077,10 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_TakesRealPointerInput_ForSelectionAndLinks()
 	{
 		await ShowPadAsync();
+		// Real pointer coordinates are window-relative; the OS must route them to this app, and the
+		// shared fixture leaves other tests' focus behind. Activate before the pointer journey.
+		await app.InvokeAsync("od.activate");
+		await Task.Delay(300);
 		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
 		var scratch = $"/tmp/od-real-{Guid.NewGuid():N}.cs".Substring(0, 22) + ".cs";
 		File.WriteAllLines(scratch, new[] { "// a", "// b", "// c" });
@@ -1208,6 +1250,10 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_OpensItsMenuOnARealRightClick()
 	{
 		await ShowPadAsync();
+		// The right button must reach the terminal's window, not whatever the previous test left
+		// in front; activate first, as the real keyboard journey does.
+		await app.InvokeAsync("od.activate");
+		await Task.Delay(300);
 		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
 		await SendAsync("clear\r");
 		await Task.Delay(500);

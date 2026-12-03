@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ICSharpCode.SharpDevelop.Widgets;
 using Xunit;
@@ -5,16 +6,31 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>
-/// The shared toolbar's native-live toggle: it exists only for a backend that opts in, a user press
-/// is the only thing that asks the backend to change mode, and reflecting a backend-initiated change
-/// never echoes a second request (so a failed start can visibly uncheck the button).
+/// The shared toolbar's native-live toggle. The body runs in a child process: the full suite
+/// creates WPF application/theme state on other threads, and <see cref="DesignerCanvas"/> touches
+/// it. Each parent test keeps its name and asserts the child exit code.
 /// </summary>
-[Collection(ProcessWideStateCollection.Name)]
 public sealed class DesignerCanvasNativeLiveTests
 {
-	[Xunit.UIFactAttribute]
+	[Fact]
+	public void The_toggle_is_absent_until_the_backend_opts_in()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasNativeLiveChildTests.The_toggle_is_absent_until_the_backend_opts_in");
+
+	[Fact]
+	public void A_press_asks_the_backend_and_a_backend_change_does_not_echo_it()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasNativeLiveChildTests.A_press_asks_the_backend_and_a_backend_change_does_not_echo_it");
+
+	[Fact]
+	public void Reflecting_a_change_made_elsewhere_does_not_ask_the_backend()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasNativeLiveChildTests.Reflecting_a_change_made_elsewhere_does_not_ask_the_backend");
+}
+
+public sealed class DesignerCanvasNativeLiveChildTests
+{
+	[UIFact]
 	public void The_toggle_is_absent_until_the_backend_opts_in()
 	{
+		SkipUnlessChild();
 		var canvas = new DesignerCanvas();
 
 		Assert.DoesNotContain("Native Live", canvas.VisibleToolbarItems);
@@ -25,9 +41,10 @@ public sealed class DesignerCanvasNativeLiveTests
 		Assert.Contains("Native Live", canvas.VisibleToolbarItems);
 	}
 
-	[Xunit.UIFactAttribute]
+	[UIFact]
 	public void A_press_asks_the_backend_and_a_backend_change_does_not_echo_it()
 	{
+		SkipUnlessChild();
 		var canvas = new DesignerCanvas { ShowNativeLive = true };
 		var requests = new List<bool>();
 		canvas.NativeLiveRequested += (_, on) => requests.Add(on);
@@ -47,9 +64,10 @@ public sealed class DesignerCanvasNativeLiveTests
 		Assert.Equal(new[] { true, true }, requests);
 	}
 
-	[Xunit.UIFactAttribute]
+	[UIFact]
 	public void Reflecting_a_change_made_elsewhere_does_not_ask_the_backend()
 	{
+		SkipUnlessChild();
 		var canvas = new DesignerCanvas { ShowNativeLive = true };
 		var requests = new List<bool>();
 		canvas.NativeLiveRequested += (_, on) => requests.Add(on);
@@ -63,5 +81,11 @@ public sealed class DesignerCanvasNativeLiveTests
 		canvas.SetNativeLive(false);
 		Assert.False(canvas.IsNativeLive);
 		Assert.Empty(requests);
+	}
+
+	static void SkipUnlessChild()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasNativeLiveTests in a fresh process.");
 	}
 }

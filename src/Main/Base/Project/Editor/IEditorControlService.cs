@@ -83,9 +83,10 @@ namespace ICSharpCode.SharpDevelop.Editor
 		
 		public string FontFamily {
 			get {
-				// "Consolas" doesn't exist outside Windows and silently produces blank AvalonEdit
-				// text there (see CodeEditorOptions.cs's identical fix for the reasoning).
-				return OperatingSystem.IsWindows() ? "Consolas" : "Menlo";
+				// Resolves to OpenMono only when the bundled font is registered; otherwise the
+				// platform default. A bare "Consolas" outside Windows silently produces blank
+				// AvalonEdit text (see CodeEditorOptions.cs for the reasoning).
+				return FontService.DefaultCodeEditorFamily;
 			}
 		}
 		

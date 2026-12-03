@@ -31,7 +31,7 @@
 	<Grid>
 		<Border BorderThickness="1,1,0,1" BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}">
 			<Grid>
-				<local:DecompilerTextEditor x:Name="textEditor" AutomationProperties.Name="Decompilation" FontFamily="Consolas" FontSize="10pt" IsReadOnly="True"
+				<local:DecompilerTextEditor x:Name="textEditor" AutomationProperties.Name="Decompilation" FontSize="10pt" IsReadOnly="True"
 				                            Background="{DynamicResource {x:Static themes:ResourceKeys.TextBackgroundBrush}}"
 				                            Foreground="{DynamicResource {x:Static themes:ResourceKeys.TextForegroundBrush}}"
 				                            LineNumbersForeground="{DynamicResource {x:Static themes:ResourceKeys.LineNumbersForegroundBrush}}"

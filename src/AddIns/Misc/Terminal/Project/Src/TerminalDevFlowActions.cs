@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Media;
 using ICSharpCode.SharpDevelop;
 using LeXtudio.DevFlow.Agent.Core;
 using G = LibGhostty.GhosttyNativeLibrary;
@@ -9,6 +11,50 @@ namespace OpenDevelop.Terminal
 	[DevFlowUIThread]
 	public static class TerminalDevFlowActions
 	{
+		[DevFlowAction("od.terminal.dpi-probe", Description = "Measure a detached terminal view before and after a simulated DPI change")]
+		public static string DpiProbe()
+		{
+			var view = new TerminalView();
+			try {
+				VisualTreeHelper.SetRootDpi(view, new DpiScale(1, 1));
+				int before = view.CellMeasureCount;
+				double width = view.CellWidth, height = view.CellHeight;
+				VisualTreeHelper.SetRootDpi(view, new DpiScale(2, 2));
+				return JsonSerializer.Serialize(new {
+					success = true, before, after = view.CellMeasureCount,
+					beforeWidth = width, beforeHeight = height, width = view.CellWidth, height = view.CellHeight,
+					dpi = VisualTreeHelper.GetDpi(view).PixelsPerDip
+				});
+			} finally {
+				view.Dispose();
+			}
+		}
+
+		[DevFlowAction("od.terminal.pixel-resize-probe", Description = "Check pixel-only resize and restore the active session's original cell size")]
+		public static string PixelResizeProbe()
+		{
+			var session = Pad()?.Active;
+			if (session == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No active terminal" });
+			var original = session.CellPixelState;
+			if (original.width < 1 || original.height < 1)
+				return JsonSerializer.Serialize(new { success = false, error = "Terminal has not been fitted" });
+			int columns = session.Columns, rows = session.Rows;
+			try {
+				session.Resize(columns, rows, original.width, original.height);
+				var unchanged = session.CellPixelState;
+				session.Resize(columns, rows, original.width + 1, original.height);
+				var changed = session.CellPixelState;
+				session.Resize(columns, rows, original.width + 1, original.height);
+				var repeated = session.CellPixelState;
+				return JsonSerializer.Serialize(new { success = true, columns, rows, finalColumns = session.Columns, finalRows = session.Rows,
+					originalWidth = original.width, changedWidth = changed.width,
+					before = original.revision, unchanged = unchanged.revision, changed = changed.revision, repeated = repeated.revision });
+			} finally {
+				session.Resize(columns, rows, original.width, original.height);
+			}
+		}
+
 		static TerminalPaneModel Pad()
 		{
 			if (TerminalPaneModel.Instance == null)
@@ -418,7 +464,8 @@ namespace OpenDevelop.Terminal
 				success = true, text = cell.Text,
 				foreground = Hex(cell.Foreground != 0 ? cell.Foreground : snap.DefaultForeground),
 				background = Hex(cell.Background != 0 ? cell.Background : snap.DefaultBackground),
-				bold = (cell.Flags & CellFlags.Bold) != 0, inverse = (cell.Flags & CellFlags.Inverse) != 0,
+				bold = (cell.Flags & CellFlags.Bold) != 0, italic = (cell.Flags & CellFlags.Italic) != 0,
+				faint = (cell.Flags & CellFlags.Faint) != 0, inverse = (cell.Flags & CellFlags.Inverse) != 0,
 			});
 		}
 

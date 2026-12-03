@@ -90,10 +90,14 @@ jobs:
           sparse-checkout: |
             .github/ci
             .github/workflows
+            build
             tests/OpenDevelop.IntegrationTests
       - name: Verify shared build selection
         shell: pwsh
         run: ./.github/ci/tests/build-selection.ps1
+      - name: Verify typography payload checks
+        shell: pwsh
+        run: ./.github/ci/tests/verify-typography-payload.ps1
       - name: Verify Windows GTK validation
         shell: pwsh
         run: ./.github/ci/tests/verify-gtk-windows.ps1

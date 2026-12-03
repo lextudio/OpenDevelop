@@ -564,6 +564,8 @@ the excluded `Startup/SplashScreen.cs`, `src/Setup/**` WiX and `.tgitconfig`. Th
 - `doc/technotes/fast-mode.md`, `doc/technotes/build-from-source.md`
 - `doc/technotes/librewpf.md` (the older local-feed route; its NuGet same-version cache trap still applies)
 - `doc/technotes/in-process-analysis.md`, `doc/technotes/winforms-designer.md`
+- `doc/technotes/typography.md` — the font service, OpenMono/OpenMono Nerd registration, and why a
+  bare family name is never passed to WPF; new AddIns resolve fonts through `IFontService`
 - `tests/OpenDevelop.IntegrationTests/TESTING.md`
 - `../AGENTS.md` — the external add-in checkouts (CoreWF, Stride, MAUI-Designer), how to locate
   them by their `.addin` manifests, and how their integration suites are run against this repo

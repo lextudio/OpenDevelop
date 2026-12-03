@@ -19,18 +19,9 @@
 using System;
 using System.Composition;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Media;
-using System.Windows.Threading;
-using System.Xml.Linq;
-
-using ICSharpCode.ILSpyX.Settings;
 
 using TomsToolbox.Wpf.Composition.AttributedModel;
-using TomsToolbox.Wpf.Converters;
 
 namespace ICSharpCode.ILSpy.Options
 {
@@ -64,30 +55,6 @@ namespace ICSharpCode.ILSpy.Options
 
 			if (!text.All(char.IsDigit))
 				e.CancelCommand();
-		}
-	}
-
-	public sealed class FontSizeConverter : ValueConverter
-	{
-		protected override object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
-		{
-			if (value is double d)
-			{
-				return Math.Round(d / 4 * 3);
-			}
-
-			return DependencyProperty.UnsetValue;
-		}
-
-		protected override object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
-		{
-			if (value is not string s)
-				return DependencyProperty.UnsetValue;
-
-			if (double.TryParse(s, out double d))
-				return d * 4 / 3;
-
-			return 11.0 * 4 / 3;
 		}
 	}
 }
