@@ -92,15 +92,19 @@ public sealed class PerformanceGateTests : IAsyncDisposable
         await _app.InvokeAsync("od.ilspy.search", "String");
 
         int previous = -1, stablePolls = 0;
+        string lastError = "none";
         var watch = Stopwatch.StartNew();
         while (watch.Elapsed < TimeSpan.FromSeconds(60) && stablePolls < 2) {
             await Task.Delay(TimeSpan.FromMilliseconds(500));
             var results = await _app.InvokeAsync("od.ilspy.search-results");
             var count = results.TryGetProperty("count", out var value) ? value.GetInt32() : 0;
+            // A zero count has two very different causes: the pane was never materialized (the action then reports an
+            // error) or the search really found nothing. Keep the action's own words for the failure message.
+            lastError = results.TryGetProperty("error", out var error) ? error.GetString() ?? "none" : "none";
             stablePolls = count > 0 && count == previous ? stablePolls + 1 : 0;
             previous = count;
         }
-        Assert.True(stablePolls >= 2, $"The search did not settle (last count {previous}).");
+        Assert.True(stablePolls >= 2, $"The search did not settle (last count {previous}, last search-results error: {lastError}).");
 
         // The search itself ends with a short burst (measured: ~+12 points for under 4 s); a handler
         // left subscribed shows up as a lasting rise over the pre-search baseline instead. Compare

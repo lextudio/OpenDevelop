@@ -177,7 +177,13 @@ public sealed class RoslynatorRefactoringsIntegrationTests
                 if (failures.Count > 0 || DateTime.UtcNow >= deadline) break;
                 await Task.Delay(1000);
             } while (true);
-            Assert.True(failures.Count > 0, "no OD0001 diagnostic: " + raw);
+            if (failures.Count == 0) {
+                // The package is restored from nuget.org by the IDE; say what its restore and build did, so a missing
+                // OD0001 can be told apart from a restore that never ran or never reached the feed.
+                string restore = (await ide.InvokeAsync("od.output-text", "Restore")).TryGetProperty("text", out var restoreText) ? restoreText.GetString() ?? "" : "(no Restore output)";
+                string build = (await ide.InvokeAsync("od.output-text", "Build")).TryGetProperty("text", out var buildText) ? buildText.GetString() ?? "" : "(no Build output)";
+                Assert.Fail("no OD0001 diagnostic: " + raw + Environment.NewLine + "Restore output: " + restore + Environment.NewLine + "Build output: " + build);
+            }
             // The package ships several assemblies (each Roslynator package carries privately renamed copies of its libraries) and they all
             // clash; they are reported together, once.
             var failure = Assert.Single(failures);
