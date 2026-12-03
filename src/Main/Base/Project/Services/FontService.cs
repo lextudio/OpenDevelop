@@ -19,7 +19,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Windows.Media;
 
 using ICSharpCode.Core;
@@ -124,22 +123,12 @@ namespace ICSharpCode.SharpDevelop
 				return 0;
 			}
 
-			// The published LibreWPF package may not expose ApplicationFonts yet. Reflection keeps
-			// the IDE buildable against the current pin; replace this with a direct call once the
-			// package carrying the API is pinned.
-			var type = Type.GetType("System.Windows.Media.ApplicationFonts, PresentationCore");
-			var method = type?.GetMethod("AddDirectory", new[] { typeof(string) });
-			if (method == null) {
-				Console.Error.WriteLine("[fonts] PresentationCore has no ApplicationFonts.AddDirectory; using installed fonts only.");
-				return 0;
-			}
-
 			try {
-				int added = (int)method.Invoke(null, new object[] { directory });
+				int added = ApplicationFonts.AddDirectory(directory);
 				Console.Error.WriteLine("[fonts] registered " + added + " file(s) from " + directory);
 				return added;
-			} catch (TargetInvocationException ex) {
-				Console.Error.WriteLine("[fonts] could not register " + directory + ": " + (ex.InnerException ?? ex));
+			} catch (Exception ex) {
+				Console.Error.WriteLine("[fonts] could not register " + directory + ": " + ex);
 				return 0;
 			}
 		}

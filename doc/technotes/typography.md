@@ -43,13 +43,9 @@ Two code facts drive the design:
 
 Two probes were run; neither changes product defaults.
 
-- In-process: `tests/OpenDevelop.Base.Tests/TypographyProbeTests.cs` (temporary; skips when the
-  fonts are absent). Run with
-  `dotnet test --project tests/OpenDevelop.Base.Tests/OpenDevelop.Base.Tests.csproj -c Debug -- --filter-method '*TypographyProbe*'`.
-- In the real IDE: `src/Main/SharpDevelop/DevFlow/TypographyProbeDevFlowActions.cs` (temporary),
-  action `od.font-probe`. It resolves the font in the running app, opens an AvalonEdit control with
-  the folder-based family, renders it, and measures the Nerd family through the terminal's
-  `FormattedText` path.
+- The in-process probe (`TypographyProbeTests`) and the app-level `od.font-probe` action were
+  temporary diagnostics. Both were removed after the 87.1 package was pinned; the evidence they
+  produced is recorded in this section and in the Phase 2/3 status below.
 
 Environment: macOS arm64 27.2.1, .NET 11.0.0, then-pinned LibreWPF `0.1.0-preview.69.73.1`
 (source inspection against `../openavalon` HEAD `d1c70e5`). Fonts unpacked under
@@ -130,8 +126,8 @@ Semantics:
   producing blank editors. OpenDevelop checks that the payload directory exists and logs a
   fallback before calling it.
 - Returns the number of font files added, so a test can assert the payload contents.
-- `ApplicationFontDirectories` lets tests and `od.font-probe` assert what was attached without
-  guessing from `SystemFontFamilies`.
+- `ApplicationFontDirectories` lets tests assert what was attached without guessing from
+  `SystemFontFamilies`.
 
 `GetSystemFontUris()` then yields the fixed system directories, the bundled
 `LibreWPF/Fonts/LibreWPF.FluentSymbols.ttf`, and every file under the registered directories.
@@ -362,13 +358,13 @@ exception; do not pretend they are unified.
 ## Verification
 
 - Unit: `tests/OpenDevelop.Base.Tests` (font loading, glyph source, style selection, cells, CJK,
-  DPI). The temporary probe is `TypographyProbeTests.cs`; `FontServiceTests` covers the legacy
+  DPI). The temporary probes were removed after the 87.1 package; `FontServiceTests` covers the legacy
   default predicate, an unavailable family, and the terminal chain (8 cases, all passed). For CJK,
   assert the rendered shape, not only the advance: render the same character with the primary
   family and with the expected fallback family and compare the pixels, so a tofu box with a 1 em
   advance cannot pass.
-- App: `od.font-probe` in the running IDE, then replace it with an integration test that opens a
-  real document and terminal.
+- App: the `od.font-probe` diagnostic verified the 87.1 package and was then removed; add an
+  integration test that opens a real document and terminal for ongoing coverage.
 - Payload: run the packaged-app checks on macOS, Linux and Windows; assert the font directory is
   present and no `LibreWPF/Fonts` duplicate exists.
 - The probe outputs are under `artifacts/font-probe/` (gitignored); do not commit the fonts until
