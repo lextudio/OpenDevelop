@@ -594,9 +594,17 @@ public sealed class DebuggerFeatureIntegrationTests
                 {
                     var point = await _app.InvokeAsync("od.editor.icon-bar-line-point", line);
                     Assert.True(point.GetProperty("success").GetBoolean(), point.ToString());
-                    Assert.Equal(line, point.GetProperty("mappedLine").GetInt32());
+                    // mappedLine is null while the visual line under the point is not laid out yet (seen on the
+                    // Windows runners mid-scroll): that is "not settled", not a wrong line, so read again.
+                    var mapped = point.GetProperty("mappedLine");
                     var current = (x: point.GetProperty("x").GetDouble(), y: point.GetProperty("y").GetDouble());
-                    stableReads = stableReads > 0 && current == last ? stableReads + 1 : 1;
+                    if (mapped.ValueKind == System.Text.Json.JsonValueKind.Null)
+                        stableReads = 0;
+                    else
+                    {
+                        Assert.Equal(line, mapped.GetInt32());
+                        stableReads = stableReads > 0 && current == last ? stableReads + 1 : 1;
+                    }
                     last = current;
                     if (stableReads >= 5)
                         return current;
