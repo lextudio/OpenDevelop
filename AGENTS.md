@@ -75,6 +75,19 @@ and never push without the user's explicit request.
 Never hand-roll `opencode run`, `opencode session export` or the commit agent call: the script applies the rules below
 the same way every time, and a hand-rolled run is not a valid review. The flow, per review target `<unique>`:
 
+**Temporary reviewer fallback.** If OpenCode is demonstrably unavailable (for example the CLI, provider,
+or review service cannot start or complete), a non-trivial target may instead be independently reviewed by
+the local Claude Code Sonnet 5.5 Low agent or by a separate Codex agent. This is an explicit exception to
+the OpenCode-only requirement, not a general bypass: the fallback reviewer must be read-only, inspect the
+exact cached diff and tree hash, receive the same user intent, invariants, complete boundary call chain,
+and test evidence, and finish with exactly one terminal `CLAUDE_VERDICT: APPROVED` or
+`CODEX_VERDICT: APPROVED` (or the corresponding `*_VERDICT: CHANGES_REQUESTED`). The transcript must be
+saved under `tmp/opencode/` with the staged tree and reviewer identity recorded. A fallback approval may
+authorize the normal commit flow only after the invoking agent verifies `git diff --cached --check`,
+`git write-tree`, the exact staged paths, and the relevant tests again; it does not authorize a push unless
+the user explicitly requested one. If OpenCode is merely slow or quiet, keep polling the existing OpenCode
+session instead of switching reviewers.
+
 1. Stage exactly the target, then write `tmp/opencode/<unique>-prompt.txt` (user-facing intent, staged paths, the tree hash
    from `git write-tree`, invariants and risks, the complete call chain for a boundary change, and the test command with its
    result). New files must be staged; other working-tree changes must be named as out of scope.
@@ -424,10 +437,19 @@ Highlight, Known issues, Full Changelog).
   are read and the draft is published (`gh release edit <tag> --draft=false`).
 - Write the "Changes since" bullets in `doc/releases/<tag>.md` *before* tagging. Without that file the script uses the
   bullets GitHub generates, and without any it writes a TODO line (`.github/ci/release-notes.ps1`).
-  Write them for IDE users, not as a full changelog: follow the recent `doc/releases/` files (v5.9.0 onward), merge the
-  commits of one user-facing area into one short bullet, lead with the area (`Terminal rendering: ...`), and drop internal
-  work such as refactors, probes and test infrastructure. Do not use bold or other emphasis. Preview with
-  `pwsh .github/ci/release-notes.ps1 -Tag <tag> -Output artifacts/release-notes-<tag>.md`.
+  Write them for IDE users, not as a full changelog. Follow the recent `doc/releases/` files (v5.9.0 onward) and these
+  rules:
+  - Lead with the user-facing area (`Terminal rendering: ...`) and describe what users can now do or which visible problem
+    is fixed. Prefer outcomes over implementation details.
+  - Merge the commits of one area into one short bullet. Drop refactors, probes, test infrastructure and other internal work.
+  - Do not name internal architecture, protocols, transports, projection/mapping layers, registries or test-only hooks
+    (for example CDP or a projection bridge). Use an internal name only when it is also the name users see in the UI.
+  - Mention prerequisites only when users must act, and point to the setup guidance instead of listing package or
+    implementation details.
+  - Do not overstate partial work. State only the behavior that ships; omit scaffolding and do not imply complete
+    debugging or debugging-adjacent support when only an initial connection or launch path exists.
+  - Keep dependency/runtime updates as a short final bullet when they matter to users. Do not use bold or other emphasis.
+  Preview with `pwsh .github/ci/release-notes.ps1 -Tag <tag> -Output artifacts/release-notes-<tag>.md`.
 - A tag with a suffix (`v5.6.5-rc1`) is drafted as a prerelease: use one to rehearse the whole pipeline.
 - Packaging needs what CI's build needs: the submodules (`init-submodules.sh`), the `lextudio_github` feed credential, and
   `GITHUB_ACTIONS` removed (GitVersion races on the runner's env file). `dist.ps1` runs its own `smoke` phase on Windows.

@@ -43,6 +43,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
         /// <summary>Optional server-to-client requests handled by a language-specific adapter.</summary>
         public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> ClientRequestHandlers { get; init; }
+        public IReadOnlyDictionary<string, Action<JsonElement>> ClientNotificationHandlers { get; init; }
 
         /// <summary>Inherited environment variables removed before starting the server.</summary>
         public IReadOnlyList<string> EnvironmentVariablesToRemove { get; init; } = Array.Empty<string>();

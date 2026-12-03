@@ -19,6 +19,7 @@ process.stdin.on('data', chunk => {
     if (message.method === 'initialize') {
       send({ jsonrpc: '2.0', id: message.id, result: { capabilities: {} } });
       send({ jsonrpc: '2.0', id: 901, method: 'razor/updateHtml', params: { textDocument: { uri: 'file:///Counter.razor' }, checksum: 'abc', text: '<p>test</p>' } });
+      send({ jsonrpc: '2.0', method: 'textDocument/publishDiagnostics', params: { uri: 'file:///Counter.razor', diagnostics: [] } });
     }
     if (message.id === 901 && message.result) send({ jsonrpc: '2.0', method: 'window/logMessage', params: { type: 3, message: 'callback received' } });
     if (message.method === 'textDocument/didOpen') text = message.params.textDocument.text;
