@@ -43,7 +43,7 @@ namespace ResourceEditor.Views
 			this.DataContext = this;
 			
 			// Make the TextBox look like any other code window
-			binaryDataTextBox.FontFamily = new FontFamily(SD.EditorControlService.GlobalOptions.FontFamily);
+			binaryDataTextBox.FontFamily = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
 			binaryDataTextBox.FontSize = SD.EditorControlService.GlobalOptions.FontSize;
 		}
 		

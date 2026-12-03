@@ -323,7 +323,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
     void SetTextEditorFont()
     {
         var fontDescription = OutputWindowOptionsPanel.DefaultFontDescription();
-        textEditor.FontFamily = new FontFamily(fontDescription.Item1);
+        textEditor.FontFamily = new FontFamily(FontService.RenderingFamilyName(fontDescription.Item1));
         textEditor.FontSize = fontDescription.Item2;
     }
 

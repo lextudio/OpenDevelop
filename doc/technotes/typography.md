@@ -380,3 +380,55 @@ exception; do not pretend they are unified.
   Keep the `Ideal` override until it does; then re-test CJK and cell metrics.
 - Should `FontRole.Output` follow the editor by default, or keep a separate setting? The table
   above assumes follow with override.
+
+## OpenMono with Maple Mono CN fallback: macOS experiment
+
+On macOS arm64, with LibreWPF `0.1.0-preview.69.87.1`, register OpenDevelop's eight bundled
+OpenMono files and the four Regular/Bold/Italic/BoldItalic files from the official
+`MapleMono-CN-unhinted.zip` v7.9. Its SHA-256 is
+`d41cb72721e99cfe4fbd1a7b0f182a013457de46aa612018f924dd024699d3b9`, matching the upstream
+`.sha256` file. The fonts were used only from a temporary directory, not added to the payload.
+
+- Explicit `FontFamily("OpenMono, Maple Mono CN")` formats `A中B` with glyph runs from OpenMono,
+  Maple Mono CN, and OpenMono respectively, in both Regular and Bold. Registering Maple alone is
+  not enough: `FontFamily("OpenMono")` still chose the system CJK fallback in this test.
+- At 64 DIP, OpenMono's `M` is 38.4 DIP, Maple's `中` is 76.8, and the mixed string `A中B` is
+  153.6. The `OpenMono Nerd, Maple Mono CN` chain gives the same widths, and its U+E700 icon is
+  38.4. These are font formatting measurements, not a terminal PTY integration test.
+- An independent AvalonEdit text view explicitly given the family chain yielded the same glyph
+  sources. At 24 DIP, `A中B` caret boundaries were 0, 14.4, 43.2 and 57.6; hit-testing each
+  boundary returned the corresponding logical column. It was not a full IDE options journey.
+- `文`, `漢`, `語`, `あ`, and `ア` resolved to Maple in the same experiment. `한` was absent from
+  Maple and resolved to a macOS system font, so the CN variant is not a complete Korean fallback.
+- The supplied unhinted TTFs are approximately 18.5–19.2 MB each (about 75 MB for four), before
+  archive compression. Regular plus Bold would be about 37 MB; whether synthesized italic is
+  acceptable needs its own visual test.
+
+The official archive contains `LICENSE.txt` with the Maple authors' copyright and SIL OFL 1.1;
+the individual TTF name tables also identify that license and copyright. Upstream identifies
+Resource Han Rounded as the source of its CJK glyphs; that project's font license records Cyano Hao
+and Adobe copyright and the reserved name `Source`. If this experiment becomes a distribution,
+preserve the Maple archive's license and copyright and the relevant upstream font copyright and OFL
+notices; do not use the reserved name as the primary name of a modified font. Verify the exact
+upstream version and notice chain for the selected Maple release before shipping. This experiment
+used the non-Nerd CN archive, so it did not assess Nerd Font icon licenses for Maple NF CN.
+
+### Wiring (implemented)
+
+`FontService.RenderingFamilyName` expands only the built-in defaults (`OpenMono`, `OpenMono Nerd`,
+the terminal chain) to include `Maple Mono CN`; the stored setting is unchanged and any other
+user-chosen family passes through untouched. It is applied in the editor binding
+(`FontFamilyRenderingConverter`), decompiler, documentation popups, output pad and terminal.
+`MapleFallbackTests` verifies glyph sources and the 1:2 Latin/CJK cell ratio on macOS; the payload
+verifier and `dist.ps1` ship the four faces and their licences.
+
+Deliberately not expanded: the options panels' `FontSelector` (`OutputWindowOptionsPanel` sets its
+`SelectedFontFamily`, which is the value that gets saved, so expanding it would persist the chain,
+and its preview text is Latin-only). Verified on macOS arm64 with single-method integration runs:
+`EditorOptionsAtStartupIntegrationTests.OpenMonoDefault_UsesMapleForChinese_AndCustomFontRemainsSelected`
+and `TerminalPadTests.TerminalPad_UsesTheConfiguredFontFamily`.
+
+Still open: Linux and native Windows runs of the same test, a real IDE/terminal check, and a
+visual check of synthesized vs. real italic. Before relying on it everywhere, test how the chain interacts with font
+selection and saved settings, verify the chosen fallback in a real IDE and terminal, and run the
+same glyph-source and cell tests on Linux and native Windows WPF.

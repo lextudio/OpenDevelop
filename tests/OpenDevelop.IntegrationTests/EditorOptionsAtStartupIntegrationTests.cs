@@ -21,7 +21,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
 {
     const string OptionsNamespace = "clr-namespace:ICSharpCode.AvalonEdit.AddIn.Options;assembly=ICSharpCode.AvalonEdit.AddIn";
 
-    static async Task<(IsolatedIde Ide, string Work)> StartAsync(string codeEditorOptionsAttributes)
+    static async Task<(IsolatedIde Ide, string Work)> StartAsync(string codeEditorOptionsAttributes, string text = "alpha\nbeta\n")
     {
         string work = Path.Combine(Path.GetTempPath(), "opendevelop-editor-options-" + Guid.NewGuid().ToString("N"));
         string configDir = Path.Combine(work, "config");
@@ -33,7 +33,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
             "  </SerializedObject>\n</Properties>\n");
 
         string probe = Path.Combine(work, "probe.txt");
-        await File.WriteAllTextAsync(probe, "alpha\nbeta\n");
+        await File.WriteAllTextAsync(probe, text);
 
         var ide = await IsolatedIde.StartAsync(configDir);
         // A plain text file gives an active editor, so the VS text view and the AvalonEdit control exist.
@@ -43,6 +43,29 @@ public sealed class EditorOptionsAtStartupIntegrationTests
     }
 
     static async Task<JsonElement> ReadAsync(IsolatedIde ide) => await ide.InvokeAsync("od.vseditor.indentation-options");
+
+    [Fact]
+    public async Task OpenMonoDefault_UsesMapleForChinese_AndCustomFontRemainsSelected()
+    {
+        var (ide, work) = await StartAsync("FontFamily=\"OpenMono\"", "A中B\n");
+        try {
+            var report = await ide.InvokeAsync("od.active-editor.font-runs");
+            Assert.True(report.GetProperty("success").GetBoolean(), report.ToString());
+            Assert.Equal("OpenMono", report.GetProperty("selected").GetString());
+            Assert.Equal("OpenMono, Maple Mono CN", report.GetProperty("rendered").GetString());
+            var runs = report.GetProperty("runs").EnumerateArray().Select(r => Path.GetFileName(r.GetString()!)).ToArray();
+            Assert.Contains(runs, name => name.StartsWith("OpenMono-", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(runs, name => name.StartsWith("MapleMono-CN-", StringComparison.OrdinalIgnoreCase));
+        } finally { ide.Dispose(); TryDelete(work); }
+
+        (ide, work) = await StartAsync("FontFamily=\"Arial\"", "A中B\n");
+        try {
+            var report = await ide.InvokeAsync("od.active-editor.font-runs");
+            Assert.True(report.GetProperty("success").GetBoolean(), report.ToString());
+            Assert.Equal("Arial", report.GetProperty("selected").GetString());
+            Assert.Equal("Arial", report.GetProperty("rendered").GetString());
+        } finally { ide.Dispose(); TryDelete(work); }
+    }
 
     static async Task<JsonElement> SetAsync(IsolatedIde ide, string via, string option, string value)
         => await ide.InvokeAsync("od.vseditor.set-indentation-option", via, option, value);

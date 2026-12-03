@@ -43,7 +43,7 @@ namespace Debugger.AddIn.Breakpoints
 			this.DataContext = target;
 			condition.ContextFileName = target.FileName;
 			condition.ContextTextLocation = target.Location;
-			condition.FontFamily = new FontFamily(SD.EditorControlService.GlobalOptions.FontFamily);
+			condition.FontFamily = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
 			condition.FontSize = SD.EditorControlService.GlobalOptions.FontSize;
 			if (target.Condition == null)
 				breakAction.IsChecked = true;

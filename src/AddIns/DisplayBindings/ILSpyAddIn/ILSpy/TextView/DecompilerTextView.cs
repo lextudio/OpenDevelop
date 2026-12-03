@@ -129,7 +129,7 @@ namespace ICSharpCode.ILSpy.TextView
 			// The decompiler follows the code editor's font and size; ILSpy keeps no font setting of
 			// its own. ITextEditorOptions raises PropertyChanged, so open views update immediately.
 			var editorOptions = SD.EditorControlService.GlobalOptions;
-			textEditor.SetBinding(Control.FontFamilyProperty, new Binding(nameof(ITextEditorOptions.FontFamily)) { Source = editorOptions });
+			textEditor.SetBinding(Control.FontFamilyProperty, new Binding(nameof(ITextEditorOptions.FontFamily)) { Source = editorOptions, Converter = FontFamilyRenderingConverter.Instance });
 			textEditor.SetBinding(Control.FontSizeProperty, new Binding(nameof(ITextEditorOptions.FontSize)) { Source = editorOptions });
 			textEditor.SetBinding(TextEditor.WordWrapProperty, new Binding { Source = settingsService.DisplaySettings, Path = new PropertyPath("EnableWordWrap") });
 

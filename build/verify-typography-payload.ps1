@@ -12,6 +12,13 @@ $required = @(
         }
         "data/fonts/$family/OFL.txt"
     }
+    foreach ($face in 'Regular', 'Bold', 'Italic', 'BoldItalic') { "data/fonts/MapleMonoCN/MapleMono-CN-$face.ttf" }
+    'data/fonts/MapleMonoCN/OFL.txt'
+    'data/fonts/MapleMonoCN/ResourceHanRounded-LICENSE.md'
+    'data/fonts/MapleMonoCN/SourceHanSans-LICENSE.txt'
+    'SOURCE-LICENSES/MapleMonoCN-OFL.txt'
+    'SOURCE-LICENSES/ResourceHanRounded-LICENSE.md'
+    'SOURCE-LICENSES/SourceHanSans-LICENSE.txt'
     'SOURCE-LICENSES/OpenMono-OFL.txt'
     'SOURCE-LICENSES/OpenMonoNerd-OFL.txt'
     foreach ($notice in 'codicons', 'devicons', 'fira-code-progress', 'font-awesome-extension', 'font-awesome', 'font-logos', 'hack-extra-glyphs', 'material-design', 'nerd-fonts', 'octicons', 'pomicons', 'power-symbols', 'powerline-extra', 'powerline-symbols', 'seti-ui', 'weather-icons') {

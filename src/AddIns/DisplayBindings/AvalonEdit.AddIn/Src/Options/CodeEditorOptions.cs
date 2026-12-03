@@ -335,7 +335,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		public void BindToTextEditor(TextEditor editor)
 		{
 			editor.Options = this;
-			editor.SetBinding(TextEditor.FontFamilyProperty, new Binding("FontFamily") { Source = this });
+			editor.SetBinding(TextEditor.FontFamilyProperty, new Binding("FontFamily") { Source = this, Converter = FontFamilyRenderingConverter.Instance });
 			editor.SetBinding(TextEditor.FontSizeProperty, new Binding("FontSize") { Source = this });
 			editor.SetBinding(TextEditor.ShowLineNumbersProperty, new Binding("ShowLineNumbers") { Source = this });
 			editor.SetBinding(TextEditor.WordWrapProperty, new Binding("WordWrap") { Source = this });

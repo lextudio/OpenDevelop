@@ -77,7 +77,7 @@ namespace SearchAndReplace
 			LoggingService.Debug("Creating text for search result (" + location.Line + ", " + location.Column + ") ");
 			
 			TextBlock textBlock = new TextBlock();
-			textBlock.FontFamily = new FontFamily(SD.EditorControlService.GlobalOptions.FontFamily);
+			textBlock.FontFamily = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
 			if (result.DefaultTextColor != null && !IsSelected) {
 				if (result.DefaultTextColor.Background != null)
 					textBlock.Background = result.DefaultTextColor.Background.GetBrush(null);

@@ -33,6 +33,7 @@ namespace ICSharpCode.SharpDevelop
 	{
 		public const string OpenMonoFamily = "OpenMono";
 		public const string OpenMonoNerdFamily = "OpenMono Nerd";
+		public const string MapleMonoCnFamily = "Maple Mono CN";
 
 		public const string WindowsDefaultFamily = "Consolas";
 		public const string OtherDefaultFamily = "Menlo";
@@ -42,6 +43,18 @@ namespace ICSharpCode.SharpDevelop
 
 		/// <summary>The terminal chain: the bundled Nerd face first, then the old fallbacks.</summary>
 		public const string TerminalDefaultFamily = "OpenMono Nerd, " + LegacyTerminalDefault;
+
+		/// <summary>Expand only the built-in defaults for rendering; preserve stored user choices.</summary>
+		public static string RenderingFamilyName(string familyName)
+		{
+			if (string.Equals(familyName, OpenMonoFamily, StringComparison.OrdinalIgnoreCase))
+				return OpenMonoFamily + ", " + MapleMonoCnFamily;
+			if (string.Equals(familyName, OpenMonoNerdFamily, StringComparison.OrdinalIgnoreCase))
+				return OpenMonoNerdFamily + ", " + MapleMonoCnFamily;
+			if (string.Equals(familyName, TerminalDefaultFamily, StringComparison.OrdinalIgnoreCase))
+				return OpenMonoNerdFamily + ", " + MapleMonoCnFamily + ", " + LegacyTerminalDefault;
+			return familyName;
+		}
 
 		public static string PlatformDefaultFamily {
 			get { return OperatingSystem.IsWindows() ? WindowsDefaultFamily : OtherDefaultFamily; }

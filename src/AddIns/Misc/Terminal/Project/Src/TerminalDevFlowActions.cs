@@ -11,6 +11,23 @@ namespace OpenDevelop.Terminal
 	[DevFlowUIThread]
 	public static class TerminalDevFlowActions
 	{
+		[DevFlowAction("od.terminal.font-runs", Description = "Report the active terminal's text font sources")]
+		public static string FontRuns()
+		{
+			var view = Pad()?.View;
+			if (view == null) return JsonSerializer.Serialize(new { success = false, error = "No terminal view" });
+			var visual = new DrawingVisual();
+			var face = view.TextTypeface;
+			using (var dc = visual.RenderOpen())
+				TerminalTextRenderer.Draw(dc, "A中B", new Point(), CellFlags.None, face, face, face, face, TerminalSettings.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(view).PixelsPerDip);
+			var runs = new List<string>();
+			void Walk(Drawing drawing) {
+				if (drawing is GlyphRunDrawing run) runs.Add(run.GlyphRun.GlyphTypeface.FontUri.LocalPath);
+				if (drawing is DrawingGroup group) foreach (var child in group.Children) Walk(child);
+			}
+			Walk(visual.Drawing);
+			return JsonSerializer.Serialize(new { success = true, selected = TerminalSettings.FontFamily, rendered = face.FontFamily.Source, runs });
+		}
 		[DevFlowAction("od.terminal.dpi-probe", Description = "Measure a detached terminal view before and after a simulated DPI change")]
 		public static string DpiProbe()
 		{

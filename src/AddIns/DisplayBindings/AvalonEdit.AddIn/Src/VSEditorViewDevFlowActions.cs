@@ -32,6 +32,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 	[DevFlowUIThread]
 	public static class VSEditorViewDevFlowActions
 	{
+		[DevFlowAction("od.active-editor.font-runs", Description = "Report the active editor's first visual line font sources")]
+		public static string ActiveEditorFontRuns()
+		{
+			var editor = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
+			if (editor == null) return JsonSerializer.Serialize(new { success = false, error = "No active editor" });
+			var view = editor.TextArea.TextView;
+			view.EnsureVisualLines();
+			var runs = view.VisualLines.Take(1).SelectMany(line => line.TextLines).SelectMany(line => line.GetIndexedGlyphRuns())
+				.Select(run => run.GlyphRun.GlyphTypeface.FontUri.LocalPath).ToArray();
+			return JsonSerializer.Serialize(new { success = true, selected = SD.EditorControlService.GlobalOptions.FontFamily,
+				rendered = editor.FontFamily.Source, runs });
+		}
 		[DevFlowAction("od.active-editor.textmate", Description = "Reports whether the active editor installed the TextMate highlighter.")]
 		public static string GetActiveEditorTextMate(int line = 1)
 		{

@@ -982,6 +982,14 @@ public sealed class TerminalPadTests
 				return width;
 			}
 			var monospace = await WaitForCellWidthAsync(w => w > 0);
+			await SendAsync("printf 'A中B\\n'\r");
+			await WaitForLineAsync("A中B");
+			var fontRuns = await app.InvokeAsync("od.terminal.font-runs");
+			Assert.True(fontRuns.GetProperty("success").GetBoolean(), fontRuns.ToString());
+			Assert.StartsWith("OpenMono Nerd, Maple Mono CN", fontRuns.GetProperty("rendered").GetString());
+			var fontFiles = fontRuns.GetProperty("runs").EnumerateArray().Select(r => Path.GetFileName(r.GetString()!)).ToArray();
+			Assert.Contains(fontFiles, name => name.StartsWith("OpenMonoNerd-", StringComparison.OrdinalIgnoreCase));
+			Assert.Contains(fontFiles, name => name.StartsWith("MapleMono-CN-", StringComparison.OrdinalIgnoreCase));
 			var pixelResize = await app.InvokeAsync("od.terminal.pixel-resize-probe");
 			Assert.True(pixelResize.GetProperty("success").GetBoolean(), pixelResize.ToString());
 			Assert.Equal(pixelResize.GetProperty("before").GetInt32(), pixelResize.GetProperty("unchanged").GetInt32());
@@ -998,6 +1006,9 @@ public sealed class TerminalPadTests
 			var columns = (await app.InvokeAsync("od.terminal.text")).GetProperty("columns").GetInt32();
 			await app.InvokeAsync("od.terminal.settings", 0, -1, "Times New Roman");
 			var wide = await WaitForCellWidthAsync(w => w > monospace * 1.15);
+			var customFont = await app.InvokeAsync("od.terminal.font-runs");
+			Assert.Equal("Times New Roman", customFont.GetProperty("selected").GetString());
+			Assert.Equal("Times New Roman", customFont.GetProperty("rendered").GetString());
 			await WaitForColumnsAsync(c => c < columns);
 			// "default" puts the default list back, which measures as before.
 			await app.InvokeAsync("od.terminal.settings", 0, -1, "default");

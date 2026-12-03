@@ -142,6 +142,9 @@ function Write-DistributionLegalFiles {
     # ship under data/fonts and are registered by FontService at startup.
     Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/OpenMono/OFL.txt') -Destination (Join-Path $sourceNotices 'OpenMono-OFL.txt') -Force
     Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/OpenMonoNerd/OFL.txt') -Destination (Join-Path $sourceNotices 'OpenMonoNerd-OFL.txt') -Force
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/MapleMonoCN/OFL.txt') -Destination (Join-Path $sourceNotices 'MapleMonoCN-OFL.txt') -Force
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/MapleMonoCN/ResourceHanRounded-LICENSE.md') -Destination (Join-Path $sourceNotices 'ResourceHanRounded-LICENSE.md') -Force
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'data/fonts/MapleMonoCN/SourceHanSans-LICENSE.txt') -Destination (Join-Path $sourceNotices 'SourceHanSans-LICENSE.txt') -Force
     $openMonoNerdLicenses = Join-Path $sourceNotices 'OpenMonoNerd'
     New-Item -ItemType Directory -Path $openMonoNerdLicenses -Force | Out-Null
     Copy-Item -Path (Join-Path $repoRoot 'data/fonts/OpenMonoNerd/licenses/*') -Destination $openMonoNerdLicenses -Force

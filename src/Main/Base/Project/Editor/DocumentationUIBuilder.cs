@@ -277,7 +277,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 		
 		FontFamily GetCodeFont()
 		{
-			return new FontFamily(SD.EditorControlService.GlobalOptions.FontFamily);
+			return new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
 		}
 		
 		void AddException(IEntity referencedEntity, IList<XmlDocumentationElement> children)

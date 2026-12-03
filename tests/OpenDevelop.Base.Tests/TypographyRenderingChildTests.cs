@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using OpenDevelop.Terminal;
+using ICSharpCode.SharpDevelop;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -69,6 +70,10 @@ public sealed class TypographyRenderingChildTests
 			RenderTerminal();
 			return;
 		}
+		if (mode == "maple") {
+			RenderMapleFallback();
+			return;
+		}
 		Assert.True(false, "Unknown typography render mode: " + mode);
 	}
 
@@ -116,6 +121,34 @@ public sealed class TypographyRenderingChildTests
 		var missing = Render("\U0010FFFF");
 		Assert.False(chinese.SequenceEqual(missing));
 		Assert.True(CenterInk(chinese) > CenterInk(missing), "The CJK fallback should have the central stroke of 中 rather than an empty box.");
+	}
+
+	static void RenderMapleFallback()
+	{
+		var root = Directory.GetParent(FontDirectory("OpenMono"))!.FullName;
+		ApplicationFonts.AddDirectory(root);
+		foreach (var (name, text) in new[] { (FontService.OpenMonoFamily, "A中B"), (FontService.TerminalDefaultFamily, "A中B") }) {
+			var family = new FontFamily(FontService.RenderingFamilyName(name));
+			foreach (var weight in new[] { FontWeights.Normal, FontWeights.Bold }) {
+				var typeface = new Typeface(family, FontStyles.Normal, weight, FontStretches.Normal);
+				var formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 64, Brushes.Black, 1);
+				var visual = new DrawingVisual();
+				using (var dc = visual.RenderOpen()) dc.DrawText(formatted, new Point());
+				var files = new System.Collections.Generic.List<string>();
+				void Walk(Drawing drawing) {
+					if (drawing is GlyphRunDrawing run) files.Add(Path.GetFileName(run.GlyphRun.GlyphTypeface.FontUri.LocalPath));
+					if (drawing is DrawingGroup group) foreach (var child in group.Children) Walk(child);
+				}
+				Walk(visual.Drawing);
+				Assert.Equal(3, files.Count);
+				Assert.StartsWith(name == FontService.OpenMonoFamily ? "OpenMono-" : "OpenMonoNerd-", files[0]);
+				Assert.StartsWith("MapleMono-CN-", files[1]);
+				Assert.Equal(files[0], files[2]);
+				var latin = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 64, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
+				var chinese = new FormattedText("中", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 64, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
+				Assert.Equal(latin * 2, chinese, 2);
+			}
+		}
 	}
 
 	static void RenderTerminal()

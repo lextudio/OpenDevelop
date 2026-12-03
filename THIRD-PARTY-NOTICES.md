@@ -61,6 +61,12 @@ Font License 1.1. The font files and their upstream `OFL.txt` ship under `data/f
 `data/fonts/OpenMonoNerd/licenses/` carries the 16 notices for the Nerd Fonts icon sets. Release
 staging copies the two OFL texts and the Nerd icon licences into `SOURCE-LICENSES/` as well.
 
+`Maple Mono CN` 7.9 (Maple Mono Project Authors), used as a CJK fallback, is licensed under SIL
+Open Font License 1.1. Its CJK source is Resource Han Rounded (Cyano Hao), derived from Source Han
+Sans (Adobe). The Maple release's OFL and copyright, plus the upstream Resource Han Rounded and
+Source Han Sans licence and copyright notices, ship in `data/fonts/MapleMonoCN/` and
+`SOURCE-LICENSES/`. This is the non-Nerd CN release.
+
 ## Microsoft components
 
 Microsoft Windows App SDK, .NET runtime components and Windows SDK assets are

@@ -32,4 +32,13 @@ public sealed class FontServiceTests
 		Assert.StartsWith(FontService.OpenMonoNerdFamily, FontService.TerminalDefaultFamily);
 		Assert.Contains(FontService.LegacyTerminalDefault, FontService.TerminalDefaultFamily);
 	}
+
+	[Theory]
+	[InlineData("OpenMono", "OpenMono, Maple Mono CN")]
+	[InlineData("OpenMono Nerd", "OpenMono Nerd, Maple Mono CN")]
+	[InlineData("OpenMono Nerd, Menlo, Consolas, DejaVu Sans Mono, Courier New", "OpenMono Nerd, Maple Mono CN, Menlo, Consolas, DejaVu Sans Mono, Courier New")]
+	[InlineData("JetBrains Mono", "JetBrains Mono")]
+	[InlineData("OpenMono, Custom Font", "OpenMono, Custom Font")]
+	public void Only_built_in_choices_gain_the_rendering_fallback(string input, string expected)
+		=> Assert.Equal(expected, FontService.RenderingFamilyName(input));
 }

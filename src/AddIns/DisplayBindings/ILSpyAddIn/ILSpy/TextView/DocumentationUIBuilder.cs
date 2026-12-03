@@ -432,7 +432,7 @@ namespace ICSharpCode.ILSpy.TextView
 
 		FontFamily GetCodeFont()
 		{
-			return new FontFamily(SD.EditorControlService.GlobalOptions.FontFamily);
+			return new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
 		}
 
 		public void AddInline(Inline inline)

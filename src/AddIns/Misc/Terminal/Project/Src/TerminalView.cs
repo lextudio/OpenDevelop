@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ICSharpCode.SharpDevelop;
 using G = LibGhostty.GhosttyNativeLibrary;
 
 namespace OpenDevelop.Terminal
@@ -18,7 +19,7 @@ namespace OpenDevelop.Terminal
 		Typeface boldItalicTypeface = MakeTypeface(FontWeights.Bold, true);
 
 		static Typeface MakeTypeface(FontWeight weight, bool italic = false)
-			=> new Typeface(new FontFamily(TerminalSettings.FontFamily), italic ? FontStyles.Italic : FontStyles.Normal, weight, FontStretches.Normal);
+			=> new Typeface(new FontFamily(FontService.RenderingFamilyName(TerminalSettings.FontFamily)), italic ? FontStyles.Italic : FontStyles.Normal, weight, FontStretches.Normal);
 		double fontSize = TerminalSettings.FontSize;
 		readonly Dictionary<uint, Brush> brushes = new Dictionary<uint, Brush>();
 		readonly DispatcherTimer refreshTimer;
@@ -375,6 +376,7 @@ namespace OpenDevelop.Terminal
 
 		public double CellWidth => cellWidth;
 		public double CellHeight => cellHeight;
+		internal Typeface TextTypeface => typeface;
 		internal int CellMeasureCount { get; private set; }
 		/// <summary>False until the first layout pass: a PTY must not start at the 2x1 the fit maths would give then.</summary>
 		public bool IsLaidOut => ActualWidth >= cellWidth * 2 && ActualHeight >= cellHeight;
