@@ -98,7 +98,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return null;
 			var modes = AddInTree.BuildItems<T4SyntaxMode>(T4SyntaxModeDoozer.Path, null, false);
 			var code = Find(modes, m => m.Languages, language);
-			var output = Find(modes, m => m.OutputExtensions, outputExtension);
+			var output = Find(modes, m => m.OutputExtensions, outputExtension) ?? FindByExtension(outputExtension, baseDefinition);
 			if (code == null && output == null)
 				return baseDefinition;
 
@@ -160,6 +160,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return new Regex("(?!" + end + ")(?:" + start + ")", start.Options);
 		}
 		
+		/// <summary>
+		/// An output type without a registered T4SyntaxMode (HTML, XML, JSON, SQL, ...) is still highlighted
+		/// by whatever definition the editor has for files of that extension.
+		/// </summary>
+		static IHighlightingDefinition FindByExtension(string outputExtension, IHighlightingDefinition self)
+		{
+			if (string.IsNullOrWhiteSpace(outputExtension))
+				return null;
+			string extension = outputExtension.Trim();
+			if (!extension.StartsWith(".", StringComparison.Ordinal))
+				extension = "." + extension;
+			var definition = HighlightingManager.Instance.GetDefinitionByExtension(extension);
+			return definition == null || definition == self ? null : definition;
+		}
+
 		static IHighlightingDefinition Find(IEnumerable<T4SyntaxMode> modes, Func<T4SyntaxMode, string[]> keys, string value)
 		{
 			var mode = modes.FirstOrDefault(m => keys(m).Any(k => k.Equals(value, StringComparison.OrdinalIgnoreCase)));

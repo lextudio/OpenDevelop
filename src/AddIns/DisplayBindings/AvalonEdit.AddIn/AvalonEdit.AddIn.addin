@@ -41,6 +41,10 @@
 		         class="ICSharpCode.AvalonEdit.AddIn.AvalonEditorControlService"/>
 	</Path>
 	<Path name="/SharpDevelop/ViewContent/AvalonEdit/TextMateGrammars">
+		<!-- TextMateSharp's built-in razor grammar nests HTML, CSS and C# by injection, which the
+		     regex-only XSHD modes cannot (@code blocks, @if/@foreach, attribute values, @(...)). The XSHD
+		     modes stay registered as the fallback if tokenization fails. -->
+		<TextMateGrammar id="Razor" language="razor" extensions=".razor;.cshtml" />
 		<TextMateGrammar id="IntegrationFixture" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".odtm" />
 		<TextMateGrammar id="IntegrationFixtureMalformed" path="Resources/TextMate/IntegrationFixtureMalformed" language="opendevelop-textmate-malformed" extensions=".odtmbad" />
 		<TextMateGrammar id="IntegrationFixtureXshd" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".patch" />
@@ -205,6 +209,10 @@
 			<OptionPanel id = "Behavior"
 			             label = "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.PanelName}"
 			             class = "ICSharpCode.AvalonEdit.AddIn.Options.BehaviorOptions"/>
+			<OptionPanel id = "SyntaxTheme"
+			             insertbefore = "Highlighting"
+			             label = "Syntax Theme"
+			             class = "ICSharpCode.AvalonEdit.AddIn.Options.SyntaxThemeOptions"/>
 			<OptionPanel id = "Highlighting"
 			             label = "${res:Dialog.Options.TextEditorOptions.EditHighlighting.Title}"
 			             class = "ICSharpCode.AvalonEdit.AddIn.Options.HighlightingOptions"/>

@@ -65,20 +65,23 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (registrationForExtension == null)
 					return null;
 
-				ThemeName theme = IdeThemeService.CurrentTheme == IdeThemeService.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
+				ThemeName theme = TextMateThemes.Current;
 				var key = new CacheKey(theme, registrationForExtension.Id);
 				if (!caches.TryGetValue(key, out var cache)) {
 					var options = new RegistryOptions(theme);
-					try {
-						string packageJson = Path.Combine(registrationForExtension.PackageDirectory, "package.json");
-					if (!File.Exists(packageJson)) {
-						LoggingService.Warn($"TextMate grammar '{registrationForExtension.Id}' was ignored because '{packageJson}' does not exist.");
-						return null;
-					}
-						options.LoadFromLocalFile(registrationForExtension.Id, packageJson);
-					} catch (Exception ex) {
-						LoggingService.Warn($"Failed to load TextMate grammar package '{registrationForExtension.Id}': {ex}");
-						return null;
+					// No package directory: the grammar is one of TextMateSharp's built-in languages.
+					if (registrationForExtension.PackageDirectory != null) {
+						try {
+							string packageJson = Path.Combine(registrationForExtension.PackageDirectory, "package.json");
+							if (!File.Exists(packageJson)) {
+								LoggingService.Warn($"TextMate grammar '{registrationForExtension.Id}' was ignored because '{packageJson}' does not exist.");
+								return null;
+							}
+							options.LoadFromLocalFile(registrationForExtension.Id, packageJson);
+						} catch (Exception ex) {
+							LoggingService.Warn($"Failed to load TextMate grammar package '{registrationForExtension.Id}': {ex}");
+							return null;
+						}
 					}
 					cache = new Cache(options, registrationForExtension, new Registry(options));
 					caches.Add(key, cache);

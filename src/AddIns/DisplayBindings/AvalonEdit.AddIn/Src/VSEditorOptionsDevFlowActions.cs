@@ -93,6 +93,29 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return JsonSerializer.Serialize(new { success = true, texts });
 		}
 
+		[DevFlowAction("od.editor.syntax-theme-options", Description = "Create the Syntax Theme options page, report its two theme lists and selections, optionally pick a light and a dark theme in it and save it (as the options dialog's OK does), and report the stored settings")]
+		public static string SyntaxThemeOptionsPage(string light = null, string dark = null)
+		{
+			var panel = new SyntaxThemeOptions();
+			panel.LoadOptions();
+			var lightBox = (ComboBox)panel.FindName("lightThemes");
+			var darkBox = (ComboBox)panel.FindName("darkThemes");
+			var before = new { light = lightBox.SelectedItem as string, dark = darkBox.SelectedItem as string };
+			if (!string.IsNullOrEmpty(light))
+				lightBox.SelectedItem = light;
+			if (!string.IsNullOrEmpty(dark))
+				darkBox.SelectedItem = dark;
+			bool saved = panel.SaveOptions();
+			return JsonSerializer.Serialize(new {
+				success = true,
+				lightItems = lightBox.Items.Cast<object>().Select(i => i.ToString()).ToArray(),
+				darkItems = darkBox.Items.Cast<object>().Select(i => i.ToString()).ToArray(),
+				before,
+				saved,
+				stored = new { light = CodeEditorOptions.Instance.LightSyntaxTheme, dark = CodeEditorOptions.Instance.DarkSyntaxTheme },
+			});
+		}
+
 		[DevFlowAction("od.vseditor.indentation-options", Description = "Report the indentation settings as the IDE option class, the editor option registry, the active VS text view and the AvalonEdit control each see them, plus what the settings file would contain")]
 		public static string IndentationOptions()
 		{

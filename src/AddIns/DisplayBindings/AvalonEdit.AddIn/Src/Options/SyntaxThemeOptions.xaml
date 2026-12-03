@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gui:OptionPanel
+	x:Class="ICSharpCode.AvalonEdit.AddIn.Options.SyntaxThemeOptions" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="http://icsharpcode.net/sharpdevelop/core" xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop" xmlns:local="clr-namespace:ICSharpCode.AvalonEdit.AddIn.Options" xmlns:addin="clr-namespace:ICSharpCode.AvalonEdit.AddIn">
+	<StackPanel>
+		<GroupBox Header="Syntax highlighting theme">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
+				<Label Grid.Row="0" Grid.Column="0" Content="Light IDE theme:" />
+				<ComboBox Grid.Row="0" Grid.Column="1" Margin="3" x:Name="lightThemes"
+				          ItemsSource="{x:Static addin:TextMateThemes.Light}"
+				          SelectedItem="{core:OptionBinding local:CodeEditorOptions.LightSyntaxTheme}" />
+				<Label Grid.Row="1" Grid.Column="0" Content="Dark IDE theme:" />
+				<ComboBox Grid.Row="1" Grid.Column="1" Margin="3" x:Name="darkThemes"
+				          ItemsSource="{x:Static addin:TextMateThemes.Dark}"
+				          SelectedItem="{core:OptionBinding local:CodeEditorOptions.DarkSyntaxTheme}" />
+			</Grid>
+		</GroupBox>
+		<TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.7"
+		           Text="Applies to files highlighted by TextMate grammars (currently Razor). The theme in use follows the IDE's light or dark appearance." />
+	</StackPanel>
+</gui:OptionPanel>

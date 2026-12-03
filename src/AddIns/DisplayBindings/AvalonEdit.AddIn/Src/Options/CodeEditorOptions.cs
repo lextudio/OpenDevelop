@@ -287,6 +287,34 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 
+		string lightSyntaxTheme = TextMateThemes.DefaultLight;
+
+		/// <summary>The TextMate colour theme used for syntax highlighting while the IDE is light.</summary>
+		[DefaultValue(TextMateThemes.DefaultLight)]
+		public string LightSyntaxTheme {
+			get { return lightSyntaxTheme; }
+			set {
+				if (lightSyntaxTheme != value) {
+					lightSyntaxTheme = value;
+					OnPropertyChanged("LightSyntaxTheme");
+				}
+			}
+		}
+
+		string darkSyntaxTheme = TextMateThemes.DefaultDark;
+
+		/// <summary>The TextMate colour theme used for syntax highlighting while the IDE is dark.</summary>
+		[DefaultValue(TextMateThemes.DefaultDark)]
+		public string DarkSyntaxTheme {
+			get { return darkSyntaxTheme; }
+			set {
+				if (darkSyntaxTheme != value) {
+					darkSyntaxTheme = value;
+					OnPropertyChanged("DarkSyntaxTheme");
+				}
+			}
+		}
+
 		string disabledOpenLensProviders = string.Empty;
 
 		/// <summary>

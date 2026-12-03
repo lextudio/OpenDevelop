@@ -56,6 +56,45 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			});
 		}
 
+		[DevFlowAction("od.active-editor.highlight-runs", Description = "Reports the XSHD highlighter's coloured runs (text, foreground) of one line of the active editor.")]
+		public static string GetActiveEditorHighlightRuns(int line = 1)
+		{
+			var textEditor = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
+			var highlighter = textEditor?.TextArea.TextView.Services.GetService(typeof(ICSharpCode.AvalonEdit.Highlighting.IHighlighter)) as ICSharpCode.AvalonEdit.Highlighting.IHighlighter;
+			if (highlighter == null)
+				return JsonSerializer.Serialize(new { active = textEditor != null, hasHighlighter = false, runs = Array.Empty<object>() });
+			var document = textEditor.Document;
+			var documentLine = document.GetLineByNumber(line);
+			var highlighted = highlighter.HighlightLine(line);
+			var runs = highlighted.Sections.Select(section => new {
+				text = document.GetText(section.Offset, section.Length),
+				foreground = section.Color?.Foreground?.GetBrush(null) is SolidColorBrush brush ? brush.Color.ToString() : null
+			}).ToArray();
+			return JsonSerializer.Serialize(new { active = true, hasHighlighter = true, definition = (highlighter as ICSharpCode.AvalonEdit.Highlighting.DocumentHighlighter)?.ToString(), runs });
+		}
+
+		[DevFlowAction("od.active-editor.render", Description = "Renders the active editor's text view to a BMP file, for visual checks where the DevFlow screenshot endpoint cannot encode PNG.")]
+		public static string RenderActiveEditor(string path)
+		{
+			var textEditor = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
+			if (textEditor == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No active editor" });
+			var view = textEditor.TextArea.TextView;
+			int width = Math.Max(1, (int)Math.Ceiling(view.ActualWidth)), height = Math.Max(1, (int)Math.Ceiling(view.ActualHeight));
+			var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+			// The text view itself is transparent; paint the editor background first so dark text stays visible.
+			var background = new DrawingVisual();
+			using (var context = background.RenderOpen())
+				context.DrawRectangle(textEditor.Background ?? Brushes.White, null, new Rect(0, 0, width, height));
+			bitmap.Render(background);
+			bitmap.Render(view);
+			var encoder = new System.Windows.Media.Imaging.BmpBitmapEncoder();
+			encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+			using (var stream = System.IO.File.Create(path))
+				encoder.Save(stream);
+			return JsonSerializer.Serialize(new { success = true, width, height, path });
+		}
+
 		[DevFlowAction("od.active-editor.textmate-fail", Description = "Test hook: makes the active editor's TextMate colorizer behave as if tokenization threw; its removal is dispatched, so poll od.active-editor.textmate afterwards.")]
 		public static string FailActiveEditorTextMate()
 		{

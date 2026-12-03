@@ -318,6 +318,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (e.PropertyName == "EnableQuickClassBrowser")
 				FetchParseInformation();
+			// A new syntax theme is applied by rebuilding the highlighting pipeline, like an IDE theme change.
+			if ((e.PropertyName == "LightSyntaxTheme" || e.PropertyName == "DarkSyntaxTheme") && fileName != null)
+				UpdateSyntaxHighlighting(fileName);
 			if (e.PropertyName == "EnableOpenLens" && fileName != null)
 				UpdateSyntaxHighlighting(fileName);
 		}
