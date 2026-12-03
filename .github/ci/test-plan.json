@@ -526,6 +526,19 @@
       "note": "Each of SDK 10 and SDK 11 selected before startup, via a root that holds only that SDK: the project loads with items and builds. Nothing is downloaded. Skips a major the machine has no stable SDK for. macOS ARM64: 2 passed in 67 seconds. Starts as observe."
     },
     {
+      "id": "editor-font-at-startup-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "timeoutMinutes": 10,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-method", "OpenDevelop.IntegrationTests.EditorOptionsAtStartupIntegrationTests.OpenMonoDefault_UsesMapleForChinese_AndCustomFontRemainsSelected", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "Two isolated IDE startups verify OpenMono's Maple Chinese glyph fallback and preservation of a custom editor font. New entry: observe on each platform until hosted runs establish its status."
+    },
+    {
       "id": "editorconfig-indentation-tests",
       "batch": 5,
       "lane": "integration-stable",
