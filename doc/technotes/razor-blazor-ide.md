@@ -306,6 +306,23 @@ The first request set is initialize, document lifecycle, completion, hover,
 published diagnostics and definition. References, rename, formatting, code
 actions, semantic tokens and code lens are later slices.
 
+The co-host sends `razor/updateHtml` with a physical document URI, checksum and
+HTML projection; its forwarded HTML requests carry that URI and checksum.
+`RazorHtmlDocumentStore` implements the checksum gate and close cleanup for this
+boundary; `RazorHtmlRequestRouter` decodes the update and forwarded-request shapes
+and refuses stale projections before invoking a forwarding callback. These are not
+yet connected to the HTML language server. The generic LSP launch specification now
+accepts optional server-to-client request handlers, but the Razor adapter still has
+to register its handlers. `RazorHtmlBridge` now forwards raw requests to the
+registered HTML service using a separate virtual `.html` path, but it is not yet
+instantiated by a Razor service or exercised end to end. These pieces do not by
+themselves enable HTML completion.
+
+The host-RID probe also exercises a real co-host HTML hover delegation: it accepts
+`razor/updateHtml`, checks the forwarded checksum and returns a synthetic HTML
+hover, which the co-host returns to the client. This tests the wire envelope, not
+the IDE bridge or a real HTML server.
+
 ## Delivery plan
 
 | Slice | Deliverable | Exit criterion |
@@ -318,8 +335,20 @@ actions, semantic tokens and code lens are later slices.
 | B1: Blazor attach | Browser launch, isolated profile, inspect-URI substitution, CDP attach | F5 binds and hits a Blazor WASM managed breakpoint. |
 | B2: JavaScript | Source-map breakpoints, stepping, variables, console | A JavaScript breakpoint and source-map stack frame work in a fixture. |
 
-R0 is the next code slice; no semantic-service registration is allowed before it
-passes.
+The packages and the host-RID semantic probe are in place. Complete R0 by staging
+the distribution's required RIDs and validating each shipped payload before
+enabling semantic-service registration. Then implement R1 and R2 through the
+editor-to-server path; the headless probe alone does not establish editor support.
+
+The Windows payload phase now stages both published Windows RID packages and writes
+a schema 2 manifest with a separate package SHA-256 per RID. Schema 1 manifests
+remain readable. The packaging host must have both pinned packages in the local
+feed or NuGet cache; missing packages fail the payload phase. Linux and macOS
+continue to stage the build host RID, and cross-platform release validation and
+the editor client remain open. Windows payload and archive checks require the
+manifest, both server entries, isolated extensions, design-time targets and
+per-RID notices; `pwsh build/windows/test-stage-razor-server.ps1` exercises the
+staging and missing-package behavior without building the distribution.
 
 ## Browser debug design
 

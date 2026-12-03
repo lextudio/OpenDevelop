@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Text.Json;
+using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 using Xunit;
 
@@ -6,6 +8,31 @@ namespace OpenDevelop.Base.Tests;
 
 public sealed class LspServiceManagerTests
 {
+	[Fact]
+	public async Task ServerRequestReachesTheConfiguredHandler()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var spec = new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")) {
+			ClientRequestHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> {
+				["razor/updateHtml"] = (p, _) => { received.TrySetResult(p.Clone()); return Task.FromResult<JsonElement?>(JsonSerializer.SerializeToElement(new { accepted = true })); }
+			}
+		};
+		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+		try {
+			await service.UpsertDocumentAsync(new DocumentId(Path.Combine(Path.GetTempPath(), "Counter.razor")), "<p>test</p>", CancellationToken.None);
+			var result = await received.Task.WaitAsync(TimeSpan.FromSeconds(10));
+			Assert.Equal("abc", result.GetProperty("checksum").GetString());
+			Assert.Equal("<p>test</p>", result.GetProperty("text").GetString());
+			var document = new DocumentId(Path.Combine(Path.GetTempPath(), "Counter.razor"));
+			var reply = await service.RequestDocumentAsync(document, "updated", "test/echo",
+				JsonSerializer.SerializeToElement(new { nested = new { value = 42 } }), CancellationToken.None);
+			Assert.NotNull(reply);
+			Assert.Equal("updated", reply.Value.GetProperty("text").GetString());
+			Assert.Equal(42, reply.Value.GetProperty("request").GetProperty("nested").GetProperty("value").GetInt32());
+		} finally { await service.DisposeAsync(); }
+	}
 	[Fact]
 	public void FindWorkspaceRoot_WhenTemporaryWorkspaceWasDeleted_DoesNotThrow()
 	{
@@ -58,5 +85,20 @@ public sealed class LspServiceManagerTests
 		} finally {
 			Directory.Delete(workspace, recursive: true);
 		}
+	}
+
+	[Fact]
+	public void GetService_WithDifferentClientHandlers_DoesNotShareService()
+	{
+		var workspace = Path.Combine(Path.GetTempPath(), "LspHandlerWorkspace-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(workspace);
+		try {
+			File.WriteAllText(Path.Combine(workspace, "App.csproj"), "<Project />");
+			var first = new LspServerLaunchSpec("razor", "node", Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
+			var second = new LspServerLaunchSpec("razor", "node", Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")) {
+				ClientRequestHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> { ["razor/updateHtml"] = (_, _) => Task.FromResult<JsonElement?>(null) }
+			};
+			Assert.NotSame(LspServiceManager.GetService(Path.Combine(workspace, "a.razor"), first), LspServiceManager.GetService(Path.Combine(workspace, "b.razor"), second));
+		} finally { Directory.Delete(workspace, recursive: true); }
 	}
 }

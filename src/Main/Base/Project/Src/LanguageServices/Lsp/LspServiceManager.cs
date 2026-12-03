@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
@@ -122,7 +123,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				throw new ArgumentNullException(nameof(spec));
 			EnsureLifecycleHooked();
 			var rootPath = FindWorkspaceRoot(fileName);
-			var key = spec.LanguageId + "\0" + spec.Command + "\0" + string.Join("\0", spec.Arguments) + "\0" + rootPath;
+			var handlerKey = spec.ClientRequestHandlers is null ? string.Empty : string.Join("\0", spec.ClientRequestHandlers.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + ":" + p.Value.Method.Module.ModuleVersionId + ":" + p.Value.Method.MetadataToken + ":" + RuntimeHelpers.GetHashCode(p.Value.Target ?? p.Value)));
+			var key = spec.LanguageId + "\0" + spec.Command + "\0" + string.Join("\0", spec.Arguments) + "\0" + string.Join("\0", spec.EnvironmentVariablesToRemove) + "\0" + handlerKey + "\0" + rootPath;
 			lock (syncRoot) {
 				if (!services.TryGetValue(key, out var service)) {
 					var rootUri = new Uri(rootPath.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal)

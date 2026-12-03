@@ -6,6 +6,24 @@ namespace AspNetCore.Tests;
 public sealed class RazorProjectionMapTests
 {
 	[Fact]
+	public void ProjectionUriPreservesPosixFileUri()
+	{
+		Assert.Equal("file:///Users/test/Page.razor.__razor.html", RazorProjectionMap.ProjectionUri("file:///Users/test/Page.razor"));
+	}
+	[Fact]
+	public void ProjectionUriPreservesEscapedPath()
+	{
+		Assert.Equal("file:///Users/John%20Smith/Page.razor.__razor.html", RazorProjectionMap.ProjectionUri("file:///Users/John%20Smith/Page.razor"));
+	}
+	[Fact]
+	public void RejectsOverflowAndMappingsInsideCrLf()
+	{
+		Assert.Throws<ArgumentOutOfRangeException>(() => new RazorProjectionSegment(int.MaxValue, 0, 1));
+		var map = new RazorProjectionMap(new[] { new RazorProjectionSegment(1, 0, 1) });
+		Assert.False(map.TryMapGeneratedRangeToSource(
+			new RazorLspRange(new RazorLspPosition(0, 0), new RazorLspPosition(0, 0)), "x", "\r\n", out _));
+	}
+	[Fact]
 	public void MapsOneContiguousGeneratedRangeUsingUtf16Positions()
 	{
 		const string source = "<p>😀</p>\n@code { var answer = 42; }";

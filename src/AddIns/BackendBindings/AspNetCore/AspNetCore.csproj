@@ -49,6 +49,9 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(RazorServerEnabled)' == 'true'">
     <PackageReference Include="$(RazorServerPackageId)" ExcludeAssets="all" />
+    <!-- A Windows distribution contains both architectures, including when CI has no local feed. -->
+    <PackageReference Include="LeXtudio.Roslyn.LanguageServer.win-x64" ExcludeAssets="all" Condition="'$(OS)' == 'Windows_NT' And '$(RazorServerRid)' != 'win-x64'" />
+    <PackageReference Include="LeXtudio.Roslyn.LanguageServer.win-arm64" ExcludeAssets="all" Condition="'$(OS)' == 'Windows_NT' And '$(RazorServerRid)' != 'win-arm64'" />
   </ItemGroup>
 
   <!-- Copies the whole RID payload atomically (a failed copy leaves no half-populated folder), then writes the

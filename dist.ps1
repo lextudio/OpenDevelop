@@ -772,6 +772,25 @@ function Test-WindowsDistributionPayload {
     $addIns = Join-Path $PayloadRoot 'AddIns'
     if (-not (Test-Path -LiteralPath $addIns)) { throw "Distribution payload has no AddIns directory: $PayloadRoot" }
     if (@(Get-ChildItem -LiteralPath $addIns -Recurse -File -Filter '*.addin').Count -eq 0) { throw "Distribution payload has no addin manifests: $addIns" }
+    $razorRoot = Join-Path $addIns 'LanguageServices/RazorLanguageServer'
+    $razorManifestPath = Join-Path $razorRoot 'razor-language-server.manifest.json'
+    if (Test-Path -LiteralPath $razorRoot -PathType Container) {
+      if (-not (Test-Path -LiteralPath $razorManifestPath -PathType Leaf)) { throw 'Windows Razor payload is incomplete: manifest is missing.' }
+      $razorManifest = Get-Content -LiteralPath $razorManifestPath -Raw | ConvertFrom-Json
+      if ($razorManifest.schemaVersion -ne 2) { throw 'Windows Razor payload requires a schema 2 manifest.' }
+      foreach ($rid in 'win-x64', 'win-arm64') {
+        $entry = $razorManifest.rids.$rid
+        if ($null -eq $entry -or $entry.artifactSha256 -notmatch '^[0-9a-fA-F]{64}$') { throw "Windows Razor manifest lacks a valid $rid entry." }
+        if ($entry.entryPoint -cne "server/$rid/roslyn-language-server.dll" -or
+            $entry.extension -cne "extensions/$rid/Microsoft.VisualStudioCode.RazorExtension.dll" -or
+            $entry.designTimeTargets -cne "server/$rid/Targets/Microsoft.CSharpExtension.DesignTime.targets") {
+            throw "Windows Razor manifest has incorrect paths for $rid."
+        }
+        foreach ($path in @("server/$rid/roslyn-language-server.dll", "server/$rid/Targets/Microsoft.CSharpExtension.DesignTime.targets", "extensions/$rid/Microsoft.VisualStudioCode.RazorExtension.dll", "licenses/$rid/ThirdPartyNotices.rtf")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $razorRoot $path) -PathType Leaf)) { throw "Windows Razor payload is missing $path" }
+        }
+      }
+    }
 
     # The WPF designer ships two mutually-exclusive out-of-process hosts - LibreWPF's own
     # portable runtime (Host\) and the genuine Microsoft WPF host that runs against the
@@ -919,6 +938,15 @@ function Test-WindowsDistributionArchive {
         "${prefix}AddIns/DisplayBindings/WpfDesign/MicrosoftHost/MicrosoftWpfDesign.SurfaceHost.dll",
         "${prefix}AddIns/DisplayBindings/FormsDesigner/MicrosoftHost/MicrosoftFormsDesigner.Host.dll"
     )
+    $razorPrefix = "${prefix}AddIns/LanguageServices/RazorLanguageServer/"
+    if ($entries -contains "${razorPrefix}razor-language-server.manifest.json") {
+        $expected += "${razorPrefix}razor-language-server.manifest.json"
+        foreach ($rid in 'win-x64', 'win-arm64') {
+            foreach ($path in @("server/$rid/roslyn-language-server.dll", "server/$rid/Targets/Microsoft.CSharpExtension.DesignTime.targets", "extensions/$rid/Microsoft.VisualStudioCode.RazorExtension.dll")) {
+                $expected += "${razorPrefix}$path"
+            }
+        }
+    }
     foreach ($tfmDir in 'net9.0', 'net10.0') {
         foreach ($rid in 'win-x64', 'win-arm64') {
             $expected += "${prefix}AddIns/DisplayBindings/WinUIXamlDesigner/MicrosoftHost/$tfmDir/$rid/WinUIXamlDesigner.MicrosoftHost.dll"
@@ -1727,6 +1755,12 @@ function Invoke-WindowsPayload {
             }
     }
     Write-Host "    AddIns: copied $copiedAddInCount, unchanged $unchangedAddInCount, stale removed $removedAddInCount"
+    [xml]$razorPackages = Get-Content -LiteralPath (Join-Path $repoRoot 'Directory.Packages.props') -Raw
+    $razorVersion = $razorPackages.Project.PropertyGroup.RoslynLanguageServerVersion | Select-Object -First 1
+    if (-not [string]::IsNullOrWhiteSpace($razorVersion)) {
+        & (Join-Path $repoRoot 'build/stage-razor-server.ps1') -Destination (Join-Path $addInsTarget 'LanguageServices/RazorLanguageServer') `
+            -FeedPath (Join-Path $repoRoot 'artifacts/openavalon-feed') -NuGetPackageRoot (Get-NuGetGlobalPackages) -Version $razorVersion -Rids @('win-x64', 'win-arm64')
+    }
     Write-DistributionStepElapsed $payloadStepStopwatch 'AddIn synchronization'
 
     # Link-time inputs are not runtime assets. ProGPU.Native.Sdk carries a .lib beside every native

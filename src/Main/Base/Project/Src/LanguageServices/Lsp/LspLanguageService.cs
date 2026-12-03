@@ -124,6 +124,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             await _documentGate.WaitAsync(cancellationToken);
             try
             {
+                await UpsertDocumentCoreAsync(documentId, text);
+            }
+            finally
+            {
+                _documentGate.Release();
+            }
+        }
+
+        // Caller holds _documentGate, including across any request that depends on this snapshot.
+        async Task UpsertDocumentCoreAsync(DocumentId documentId, string text)
+        {
                 var uri = ToUri(documentId.FileName);
                 if (_openDocuments.TryGetValue(uri, out var open))
                 {
@@ -143,10 +154,32 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 {
                     textDocument = new { uri, languageId = _spec.LanguageId, version = open.Version, text }
                 });
+        }
+
+        /// <summary>Forwards a raw LSP request after synchronizing its document. Intended for
+        /// language adapters which must preserve protocol fields that the shared DTOs do not model.</summary>
+        public async Task<JsonElement?> RequestDocumentAsync(DocumentId documentId, string text,
+            string method, JsonElement parameters, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(method)) throw new ArgumentException("A method is required.", nameof(method));
+            if (documentId is null) throw new ArgumentNullException(nameof(documentId));
+            if (text is null) throw new ArgumentNullException(nameof(text));
+            if (!await EnsureStartedAsync(cancellationToken)) return null;
+            await _documentGate.WaitAsync(cancellationToken);
+            try
+            {
+                var rpc = _rpc;
+                if (_unavailable || rpc is null) return null;
+                await UpsertDocumentCoreAsync(documentId, text);
+				return await rpc.InvokeWithParameterObjectAsync<JsonElement>(method, parameters, cancellationToken);
+            }
+            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            {
+                return null;
             }
             finally
             {
-                _documentGate.Release();
+				_documentGate.Release();
             }
         }
 
@@ -642,6 +675,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 if (!string.IsNullOrEmpty(_spec.WorkingDirectory))
                     startInfo.WorkingDirectory = _spec.WorkingDirectory;
 
+                foreach (var variable in _spec.EnvironmentVariablesToRemove)
+                    startInfo.Environment.Remove(variable);
+
                 foreach (var argument in _spec.Arguments)
                     startInfo.ArgumentList.Add(argument);
 
@@ -674,6 +710,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // literal null result. Accepting the registration is harmless for the servers
                 // that never ask (wpf-xaml-ls, fsautocomplete, pylsp).
                 rpc.AddLocalRpcMethod("client/registerCapability", new Func<JsonElement, object?>(_ => null));
+                if (_spec.ClientRequestHandlers is not null)
+                {
+                    foreach (var (method, callback) in _spec.ClientRequestHandlers)
+                    {
+                        rpc.AddLocalRpcMethod(callback.Method, callback.Target,
+                            new JsonRpcMethodAttribute(method) { UseSingleObjectParameterDeserialization = true });
+                    }
+                }
                 AddObjectNotification(rpc, "window/logMessage", new Action<JsonElement>(OnServerLogMessage));
                 rpc.Disconnected += OnRpcDisconnected;
                 rpc.StartListening();

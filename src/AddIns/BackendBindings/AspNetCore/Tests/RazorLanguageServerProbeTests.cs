@@ -77,6 +77,12 @@ public sealed class RazorLanguageServerProbeTests : IDisposable
 			var symbols = await client.RequestAsync("textDocument/documentSymbol", new { textDocument = new { uri = documentUri } }, TimeSpan.FromSeconds(60));
 			Assert.Contains("Increment", symbols.ToString(), StringComparison.Ordinal);
 
+			// Exercise the co-host's server-to-client HTML delegation with its real checksum and
+			// request envelope. The callback is a deterministic stand-in for an HTML server.
+			var htmlHover = await client.RequestAsync("textDocument/hover", new { textDocument = new { uri = documentUri }, position = new { line = 1, character = 2 } }, TimeSpan.FromSeconds(60));
+			Assert.Contains("html-probe", htmlHover.ToString(), StringComparison.Ordinal);
+			Assert.True(client.HtmlForwardCount > 0, "Razor did not forward an HTML request.");
+
 			await client.RequestAsync("shutdown", null, TimeSpan.FromSeconds(30));
 			client.Notify("exit", null);
 			Assert.True(process.WaitForExit(30_000), "the server did not exit after shutdown/exit");
@@ -106,11 +112,18 @@ public sealed class RazorLanguageServerProbeTests : IDisposable
 		readonly Dictionary<int, TaskCompletionSource<JsonElement>> pending = new();
 		readonly Dictionary<string, TaskCompletionSource> notifications = new();
 		readonly Task reader;
+		readonly RazorHtmlRequestRouter htmlRouter;
 		int nextId;
+		int htmlForwardCount;
+		public int HtmlForwardCount => Volatile.Read(ref htmlForwardCount);
 
 		public LspClient(Process process)
 		{
 			this.process = process;
+			htmlRouter = new RazorHtmlRequestRouter(new RazorHtmlDocumentStore(), (method, uri, text, request, cancellationToken) => {
+				Interlocked.Increment(ref htmlForwardCount);
+				return Task.FromResult<JsonElement?>(JsonSerializer.SerializeToElement(new { contents = new { kind = "plaintext", value = "html-probe" } }));
+			});
 			reader = Task.Run(ReadLoop);
 			_ = Task.Run(() => { while (process.StandardError.ReadLine() != null) { } });
 		}
@@ -202,8 +215,13 @@ public sealed class RazorLanguageServerProbeTests : IDisposable
 					source.TrySetResult(message.TryGetProperty("result", out var result) ? result.Clone() : default);
 			}
 			else if (hasMethod && message.TryGetProperty("id", out var requestId)) {
-				// A server-to-client request (registerCapability, workspace/configuration, ...): answer null so the server never waits.
-				Send(new Dictionary<string, object?> { ["jsonrpc"] = "2.0", ["id"] = JsonSerializer.Deserialize<object>(requestId.GetRawText()), ["result"] = null });
+				var name = method.GetString();
+				object? result = null;
+				if (message.TryGetProperty("params", out var parameters)) {
+					if (name == "razor/updateHtml") htmlRouter.TryUpdate(parameters);
+					else if (name == "textDocument/hover") result = htmlRouter.ForwardAsync(name, parameters, CancellationToken.None).GetAwaiter().GetResult();
+				}
+				Send(new Dictionary<string, object?> { ["jsonrpc"] = "2.0", ["id"] = JsonSerializer.Deserialize<object>(requestId.GetRawText()), ["result"] = result });
 			}
 			else if (hasMethod) {
 				lock (gate) {

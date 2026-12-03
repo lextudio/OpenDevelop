@@ -47,6 +47,8 @@ public readonly struct RazorProjectionSegment
 		if (sourceStart < 0) throw new ArgumentOutOfRangeException(nameof(sourceStart));
 		if (generatedStart < 0) throw new ArgumentOutOfRangeException(nameof(generatedStart));
 		if (length < 0) throw new ArgumentOutOfRangeException(nameof(length));
+		if (length > int.MaxValue - sourceStart || length > int.MaxValue - generatedStart)
+			throw new ArgumentOutOfRangeException(nameof(length));
 		SourceStart = sourceStart;
 		GeneratedStart = generatedStart;
 		Length = length;
@@ -66,6 +68,11 @@ public readonly struct RazorProjectionSegment
 /// </summary>
 public sealed class RazorProjectionMap
 {
+	public static string ProjectionUri(string documentUri)
+	{
+		if (!Uri.TryCreate(documentUri, UriKind.Absolute, out var source) || !source.IsFile) throw new ArgumentException("A local file URI is required.", nameof(documentUri));
+		return new UriBuilder(source) { Path = Uri.UnescapeDataString(source.AbsolutePath) + ".__razor.html" }.Uri.AbsoluteUri;
+	}
 	readonly RazorProjectionSegment[] segments;
 
 	public RazorProjectionMap(IEnumerable<RazorProjectionSegment> segments)
@@ -105,8 +112,8 @@ public sealed class RazorProjectionMap
 
 		var sourceStart = segment.SourceStart + generatedStart - segment.GeneratedStart;
 		var sourceEnd = segment.SourceStart + generatedEnd - segment.GeneratedStart;
-		if (sourceEnd > sourceText.Length || IsBetweenSurrogatePair(sourceText, sourceStart)
-			|| IsBetweenSurrogatePair(sourceText, sourceEnd))
+		if (sourceEnd > sourceText.Length || IsInvalidBoundary(sourceText, sourceStart)
+			|| IsInvalidBoundary(sourceText, sourceEnd))
 			return false;
 		sourceRange = new RazorLspRange(ToPosition(sourceText, sourceStart), ToPosition(sourceText, sourceEnd));
 		return true;
@@ -155,4 +162,7 @@ public sealed class RazorProjectionMap
 
 	static bool IsBetweenSurrogatePair(string text, int offset) => offset > 0 && offset < text.Length
 		&& char.IsHighSurrogate(text[offset - 1]) && char.IsLowSurrogate(text[offset]);
+
+	static bool IsInvalidBoundary(string text, int offset) => IsBetweenSurrogatePair(text, offset)
+		|| (offset > 0 && offset < text.Length && text[offset - 1] == '\r' && text[offset] == '\n');
 }

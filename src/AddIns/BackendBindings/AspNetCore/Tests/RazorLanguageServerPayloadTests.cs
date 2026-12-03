@@ -11,6 +11,28 @@ public sealed class RazorLanguageServerPayloadTests : IDisposable
 	public void Dispose() => Directory.Delete(directory, recursive: true);
 
 	[Fact]
+	public void SelectsTheArtifactHashForTheRequestedRid()
+	{
+		foreach (var rid in new[] { "win-x64", "win-arm64" }) {
+			var folder = Path.Combine(directory, "server", rid);
+			Directory.CreateDirectory(folder);
+			File.WriteAllText(Path.Combine(folder, "server.dll"), "");
+		}
+		var x64Hash = new string('a', 64);
+		var armHash = new string('b', 64);
+		File.WriteAllText(Path.Combine(directory, RazorLanguageServerPayload.ManifestFileName), $$"""
+		{ "schemaVersion": 2, "release": "test", "rids": {
+		  "win-x64": { "artifactSha256": "{{x64Hash}}", "entryPoint": "server/win-x64/server.dll", "arguments": ["--stdio", "--telemetryLevel", "off"] },
+		  "win-arm64": { "artifactSha256": "{{armHash}}", "entryPoint": "server/win-arm64/server.dll", "arguments": ["--stdio", "--telemetryLevel", "off"] }
+		} }
+		""");
+		Assert.True(RazorLanguageServerPayload.TryLoad(directory, "win-x64", out var x64, out var reason), reason);
+		Assert.True(RazorLanguageServerPayload.TryLoad(directory, "win-arm64", out var arm, out reason), reason);
+		Assert.Equal(x64Hash, x64.ArtifactSha256);
+		Assert.Equal(armHash, arm.ArtifactSha256);
+	}
+
+	[Fact]
 	public void LoadsRidPayloadAndCreatesAnIsolatedSelectedSdkLaunch()
 	{
 		var entryPoint = WritePayload("osx-arm64");

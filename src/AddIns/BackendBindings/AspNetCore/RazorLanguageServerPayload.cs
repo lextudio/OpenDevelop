@@ -15,7 +15,7 @@ namespace ICSharpCode.AspNetCore;
 public sealed class RazorLanguageServerPayload
 {
 	public const string ManifestFileName = "razor-language-server.manifest.json";
-	public const int CurrentSchemaVersion = 1;
+	public const int CurrentSchemaVersion = 2;
 
 	readonly string[] arguments;
 
@@ -84,21 +84,22 @@ public sealed class RazorLanguageServerPayload
 				reason = "Razor language-server manifest must be a JSON object.";
 				return false;
 			}
-			if (!TryGetInt32(manifest, "schemaVersion", out var schemaVersion) || schemaVersion != CurrentSchemaVersion) {
-				reason = $"Razor language-server manifest schema must be {CurrentSchemaVersion}.";
+			if (!TryGetInt32(manifest, "schemaVersion", out var schemaVersion) || (schemaVersion != 1 && schemaVersion != CurrentSchemaVersion)) {
+				reason = $"Razor language-server manifest schema must be 1 or {CurrentSchemaVersion}.";
 				return false;
 			}
 			if (!TryGetNonEmptyString(manifest, "release", out var release)) {
 				reason = "Razor language-server manifest has no release identifier.";
 				return false;
 			}
-			if (!TryGetNonEmptyString(manifest, "artifactSha256", out var artifactSha256) || !IsSha256(artifactSha256)) {
-				reason = "Razor language-server manifest has no valid artifact SHA-256.";
-				return false;
-			}
 			if (!manifest.TryGetProperty("rids", out var rids) || rids.ValueKind != JsonValueKind.Object
 				|| !rids.TryGetProperty(runtimeIdentifier, out var runtime)) {
 				reason = $"Razor language-server payload does not support runtime '{runtimeIdentifier}'.";
+				return false;
+			}
+			var hashOwner = schemaVersion == 1 ? manifest : runtime;
+			if (!TryGetNonEmptyString(hashOwner, "artifactSha256", out var artifactSha256) || !IsSha256(artifactSha256)) {
+				reason = $"Razor language-server payload for '{runtimeIdentifier}' has no valid artifact SHA-256.";
 				return false;
 			}
 			if (runtime.ValueKind != JsonValueKind.Object || !TryGetNonEmptyString(runtime, "entryPoint", out var relativeEntryPoint)) {

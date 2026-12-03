@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 {
@@ -37,6 +40,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         /// documentSymbol/references/codeLens can answer for any open F# file.
         /// </summary>
         public object InitializationOptions { get; init; }
+
+        /// <summary>Optional server-to-client requests handled by a language-specific adapter.</summary>
+        public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> ClientRequestHandlers { get; init; }
+
+        /// <summary>Inherited environment variables removed before starting the server.</summary>
+        public IReadOnlyList<string> EnvironmentVariablesToRemove { get; init; } = Array.Empty<string>();
     }
 
     public sealed class LspServerRegistry

@@ -10,6 +10,11 @@
     <OutputPath>..\..\..\..\..\AddIns\BackendBindings\AspNetCore\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>AspNetCore.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <!--
     Windows-hosted binding layer: owns the .addin manifest and everything
