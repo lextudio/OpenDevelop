@@ -189,6 +189,18 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			get { return ViewToggles.ShowLineNumbers; }
 			set { ViewToggles.ShowLineNumbers = value; }
 		}
+
+		bool showMinimap;
+		[DefaultValue(false)]
+		public bool ShowMinimap {
+			get { return showMinimap; }
+			set {
+				if (showMinimap != value) {
+					showMinimap = value;
+					OnPropertyChanged("ShowMinimap");
+				}
+			}
+		}
 		
 		[DefaultValue(true)]
 		public bool EnableChangeMarkerMargin {
@@ -366,6 +378,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			editor.SetBinding(TextEditor.FontFamilyProperty, new Binding("FontFamily") { Source = this, Converter = FontFamilyRenderingConverter.Instance });
 			editor.SetBinding(TextEditor.FontSizeProperty, new Binding("FontSize") { Source = this });
 			editor.SetBinding(TextEditor.ShowLineNumbersProperty, new Binding("ShowLineNumbers") { Source = this });
+			editor.SetBinding(TextEditor.ShowMinimapProperty, new Binding("ShowMinimap") { Source = this });
 			editor.SetBinding(TextEditor.WordWrapProperty, new Binding("WordWrap") { Source = this });
 
 			editor.TextArea.TextView.LineTransformers.Add(new FontLigatureTransformer(this));

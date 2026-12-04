@@ -14,6 +14,9 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:SharpDevelopTextEditor}">
+					<DockPanel LastChildFill="True">
+						<ae:Minimap x:Name="PART_Minimap" DockPanel.Dock="Right"
+							Editor="{Binding RelativeSource={RelativeSource TemplatedParent}}" Visibility="Collapsed" />
 					<widgets:ZoomScrollViewer
 						Focusable="False"
 						Name="PART_ScrollViewer"
@@ -35,7 +38,11 @@
 							</Style>-->
 						</widgets:ZoomScrollViewer.Resources>
 					</widgets:ZoomScrollViewer>
+					</DockPanel>
 					<ControlTemplate.Triggers>
+						<Trigger Property="ShowMinimap" Value="True">
+							<Setter TargetName="PART_Minimap" Property="Visibility" Value="Visible" />
+						</Trigger>
 						<Trigger Property="WordWrap"
 						         Value="True">
 							<Setter TargetName="PART_ScrollViewer"
