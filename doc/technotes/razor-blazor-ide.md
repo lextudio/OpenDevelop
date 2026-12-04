@@ -23,8 +23,8 @@ cannot be used.
 
 The first browser-debug release allows F5 on a standalone Blazor WebAssembly
 project to attach through the development server's debug proxy and bind a
-client-side breakpoint. JavaScript source-map debugging follows in the same
-adapter, but is not a prerequisite for the first managed-breakpoint journey.
+managed client-side breakpoint. JavaScript source-map debugging is a later,
+optional adapter capability and is not part of the minimum package.
 
 This work does not replace `CSharpVBLanguageService`, which remains authoritative
 for normal `.cs` and `.vb` documents. It also does not auto-install a global
@@ -191,21 +191,39 @@ headless LSP probe (osx-arm64, a plain `Microsoft.NET.Sdk` project with a `.razo
   `Microsoft.NET.Sdk.Razor` project: `hover` and `documentSymbol` behave identically. `completion` returns `null` when the
   client declares no `textDocument.completion` capability (the first probes sent empty capabilities); with it declared,
   a C# position inside `@code` returns C# completion items (for example `Assets`) and a Razor expression position returns
-  items too. Completion inside an HTML tag (`<h1>`) still returns `null`: Razor delegates HTML to a separate HTML language
-  server, which this payload does not contain. That is an open scope decision for the first-release goal (completion in
-  "both markup and C# regions") and the R2 deliverable ("Projection-aware completion, diagnostics, hover and definition",
-  exit criterion "Editor journey passes in markup and `@code`"): either an HTML language server is added to the payload, or
-  those claims are narrowed to the Razor and C# regions of markup. Do not declare `workspace.configuration` in a probe client that does not
+  items too. Completion inside an HTML tag (`<h1>`) is delegated to the separately registered HTML language service;
+  it is intentionally not bundled into the Razor payload. The HTML add-in resolves
+  `vscode-html-language-server`, while `RazorHtmlBridge` rewrites the virtual projection URI and maps returned ranges
+  back to the physical Razor document. Do not declare `workspace.configuration` in a probe client that does not
   answer the server's configuration requests: every request then waits for it.
 - The probe is now a repository test, `RazorLanguageServerProbeTests` (AspNetCore.Tests): it launches the deployed payload
   through `CreateStartInfo`, restores a temporary `Microsoft.NET.Sdk` + `Microsoft.AspNetCore.App` project, opens its
   `.razor` document with `project/open` and `didOpen`, and asserts `hover` on `@currentCount` and `documentSymbol`
-  (`Increment`), then `shutdown`/`exit`. It runs in about 12 seconds and is **skipped** (never passed) when no payload with a
+  (`Increment`); it also opens `Index.cshtml` and requests document symbols. It runs in about 12 seconds and is **skipped** (never passed) when no payload with a
   Razor extension is deployed for the host RID, `DOTNET_HOST_PATH` is unset, or the restore cannot reach the targeting pack.
-- Still open: other RIDs and Windows staging (the probe only covers the host RID), the multi-architecture staging in
-  `dist.ps1`, and the HTML-region scope decision above.
+- Still open: other RIDs and Windows staging (the probe only covers the host RID), and the multi-architecture staging in
+  `dist.ps1`. The HTML-region scope is now covered by the separate HTML add-in and bridge tests; a full IDE journey with
+  a real Razor co-host and real HTML server remains an integration-test expansion.
 
 ## Razor architecture
+
+### Mapping boundary
+
+OpenDevelop does not reimplement Razor generated-document mapping in the editor process. The
+mapping implementation is maintained as a separate Roslynk-based workspace service (MIT licensed,
+kept in the sibling `../roslynk` checkout). Its boundary is deliberately source-oriented:
+
+- input: workspace root, physical Razor path, source text/version, and the requested semantic action;
+- output: physical source ranges, locations, diagnostics, and verified text edits;
+- invariant: generated C#/HTML documents and `#line`/Razor mappings never leak into editor-facing APIs;
+- failure: an unmappable or stale edit is rejected rather than applied approximately.
+
+The OpenDevelop add-in remains responsible for document lifecycle and LSP transport to the bundled
+LeXtudio Roslyn/Razor payload. The mapping service owns Roslyn `Solution`/`Project` snapshots and
+Razor generated documents. This avoids maintaining a second incomplete mapping implementation in
+the IDE and keeps the generated-document logic independently testable.
+
+The concrete sidecar contract is documented in [razor-mapping-protocol.md](razor-mapping-protocol.md).
 
 ```
 AvalonEdit .razor/.cshtml
@@ -302,28 +320,49 @@ the middle of a surrogate pair. The adapter must preserve that refusal instead
 of inventing a physical edit. Delegated-request wire decoding is the next layer
 on top of this tested mapping boundary.
 
-The first request set is initialize, document lifecycle, completion, hover,
-published diagnostics and definition. References, rename, formatting, code
-actions, semantic tokens and code lens are later slices.
+The current request set is initialize, document lifecycle, completion, hover,
+published/pull diagnostics, definition, references, rename, formatting,
+document highlights, semantic tokens and code actions. Code lens remains a
+later slice.
+
+OpenLens integration is now registered by the ASP.NET Core AddIn for `.razor`
+and `.cshtml`:
+the existing generic anchor provider consumes Razor document symbols and the
+existing language provider resolves reference/implementation counts through the
+same `ILanguageService` instance. No separate Razor lens renderer or protocol is
+introduced.
+
+The generic LSP backend now implements `GetLensDocumentAsync`: it flattens the
+document-symbol tree and resolves each declaration through
+`textDocument/references`, returning OpenLens anchors and reference counts. A
+loading/unavailable request reports an unresolved count (`-1`) so OpenLens keeps
+its existing readiness/backoff behavior instead of publishing a false zero.
 
 The co-host sends `razor/updateHtml` with a physical document URI, checksum and
 HTML projection; its forwarded HTML requests carry that URI and checksum.
 `RazorHtmlDocumentStore` implements the checksum gate and close cleanup for this
 boundary; `RazorHtmlRequestRouter` decodes the update and forwarded-request shapes
-and refuses stale projections before invoking a forwarding callback. These are not
-yet connected to the HTML language server. The generic LSP launch specification now
-accepts optional server-to-client request handlers, but the Razor adapter still has
-to register its handlers. `RazorHtmlBridge` now forwards raw requests to the
-registered HTML service using a separate virtual `.html` path, but it is not yet
-instantiated by a Razor service or exercised end to end. These pieces do not by
-themselves enable HTML completion.
+and refuses stale projections before invoking a forwarding callback. `RazorHtmlBridge`
+forwards requests to the registered HTML service using a separate virtual `.html`
+path, rewrites projection URI values and WorkspaceEdit document keys, and maps
+nested ranges back to physical source coordinates. Ranges spanning multiple
+segments remain unmodified and therefore cannot silently corrupt source text.
 
-The host-RID probe also exercises a real co-host HTML hover delegation: it accepts
-`razor/updateHtml`, checks the forwarded checksum and returns a synthetic HTML
-hover, which the co-host returns to the client. This tests the wire envelope, not
-the IDE bridge or a real HTML server.
+The host-RID probe exercises the co-host HTML delegation envelope. The bridge's
+unit path injects an HTML service and verifies forwarding plus source-coordinate
+mapping, while `HtmlLanguageServerProbeTests` separately launches the installed
+`vscode-html-language-server --stdio` payload and verifies a real LSP
+`initialize` followed by `shutdown`/`exit`. Together these cover the transport,
+service boundary, and projection mapping; a full IDE journey with both spawned
+servers remains an integration-test expansion.
 
 ## Delivery plan
+
+The first lifecycle slice is now implemented: the add-in registers `.razor` with the shared
+language-service registry at startup when the deployed RID payload validates. It uses the selected
+IDE SDK (or the fixed in-process startup SDK fallback), starts the manifest-defined Razor co-host,
+and retains lexical highlighting when the payload or SDK gate is unavailable. Project/workspace
+initialization and projection-coordinate mapping remain the next integration steps.
 
 | Slice | Deliverable | Exit criterion |
 | --- | --- | --- |
@@ -351,6 +390,63 @@ per-RID notices; `pwsh build/windows/test-stage-razor-server.ps1` exercises the
 staging and missing-package behavior without building the distribution.
 
 ## Browser debug design
+
+### Minimum Blazor package (B0)
+
+The minimum Blazor debugging package is deliberately a pure .NET package. It
+contains only the OpenDevelop CDP transport and the small set of protocol
+models needed to connect to the ASP.NET Core Blazor debug proxy. It does not
+ship Node.js, npm, Chromium, `vscode-js-debug`, PuppeteerSharp, or a global
+tool installation. Chrome or Edge remains a user-provided prerequisite.
+
+The initial package boundary is:
+
+```text
+OpenDevelop.BrowserDebug.Abstractions.dll
+OpenDevelop.BrowserDebug.Cdp.dll
+```
+
+The call chain is `launch profile -> Blazor development server -> inspectUri ->
+WebSocket CDP connection -> Page/Runtime/Debugger commands`. The proxy speaks
+the Chrome DevTools Protocol and adds Blazor-specific support, so this package
+can handle managed WebAssembly breakpoints without a JavaScript debug adapter.
+The package must not assume that every ordinary Chromium CDP command is
+available through the proxy; unsupported commands are surfaced as protocol
+errors.
+
+B0 is complete only when a local Chromium session can connect, enable the
+required domains, set a mapped `.razor`/C# breakpoint, receive a pause event,
+resume, and disconnect cleanly. The test fixture must exercise the complete
+launch-to-proxy URI chain rather than call the CDP client in isolation.
+
+**Current B0 implementation status:** `BrowserCdpClient`,
+`BrowserCdpDomains` and `BrowserDebugSession` now provide the pure-.NET
+transport/session boundary, including `ws`/`wss` validation, command-response
+correlation, event delivery and propagation of receive-loop failures to pending
+commands. `BlazorBrowserDebugLauncher`, `ChromiumExecutableLocator`,
+`BlazorBrowserProcess` and `BlazorBrowserDebugRuntime` now compose isolated
+Chromium startup, `/json/version` endpoint discovery, inspect-URI substitution,
+CDP connection and cleanup. The CDP layer also supports explicit page-target
+creation through `/json/new` and page-level WebSocket attachment for
+`Page`/`Runtime`/`Debugger` commands; the browser-level connection remains the
+endpoint used by the Blazor proxy. `AspNetCoreProjectBehavior` invokes this path for a
+debug launch when the selected profile has `browserInspectUri`; normal launches
+retain the existing browser behavior. `BrowserDebugPortAllocator` supplies a
+loopback ephemeral port for each session; the package must not reserve or assume
+a global `9222` port. A fixture with a real Chromium process, Blazor proxy and
+managed breakpoint is still required before claiming full B0.
+
+JavaScript debugging is a separate optional package and release line. A future
+`OpenDevelop.BrowserDebug.JsAdapter` may host `vscode-js-debug` or another
+implementation, but its Node runtime, RID payload, notices, SBOM and upgrade
+cadence must not become dependencies of the minimum Blazor package.
+
+The browser adapter spike now has an isolated payload boundary for the
+standalone `vscode-js-debug` distribution. `BrowserDebugAdapterPayload` locates
+`dapDebugServer.js` under either `out/src` (published payload) or `src` (source
+checkout), then creates a Node stdio `ProcessStartInfo`. It remains separate
+from the SharpDbg adapter until the DAP session abstraction can select an
+adapter explicitly; browser attach is not wired yet.
 
 `BlazorWebAssemblyDevServer` already starts the SDK-defined server and exposes
 the framework debug proxy. The bundled SharpDbg adapter is for managed processes
@@ -398,3 +494,18 @@ editor result`, not direct final RPC calls.
 | HTML semantics | `HtmlBinding` |
 | managed-process debugging | SharpDbg adapter |
 | Chromium/CDP DAP session | new browser-debug adapter |
+
+## Razor HTML projection metadata
+
+`razor/updateHtml` may carry an optional `projectionMap` array while the co-host
+updates its HTML virtual document. Each segment is JSON with `sourceStart`,
+`generatedStart` and `length`; all three values are UTF-16 code-unit offsets in
+the physical Razor source and generated HTML projection respectively. Segments
+must not overlap in either coordinate space. OpenDevelop stores the map with the
+same checksum as the projection and discards it on `razor/closeHtml`.
+
+The map is metadata only until the caller supplies the matching source-text
+snapshot. Diagnostics and edits reject stale or cross-segment ranges rather than
+applying an inferred offset. WorkspaceEdit URI keys are mapped as well as nested
+range values, preserving the projection safety invariant for multi-file rename and
+code-action results.
