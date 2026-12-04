@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Sockets;
+using System.Net.WebSockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.AspNetCore;
+using Xunit;
+
+namespace AspNetCore.Tests;
+
+public sealed class BlazorBrowserDebugRuntimeTests
+{
+	/// <summary>Plays Chromium's discovery endpoint and a Blazor debug proxy on one loopback port.</summary>
+	sealed class FakeBrowserServer : IDisposable
+	{
+		readonly HttpListener listener = new();
+		readonly CancellationTokenSource stop = new();
+		readonly Task serving;
+
+		public FakeBrowserServer()
+		{
+			using var reservation = new TcpListener(IPAddress.Loopback, 0);
+			reservation.Start();
+			Port = ((IPEndPoint)reservation.LocalEndpoint).Port;
+			reservation.Stop();
+			listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
+			listener.Start();
+			serving = Task.Run(async () => {
+				while (!stop.IsCancellationRequested) {
+					HttpListenerContext context;
+					try { context = await listener.GetContextAsync(); }
+					catch (Exception) { return; }
+					_ = Task.Run(() => HandleAsync(context));
+				}
+			});
+		}
+
+		public int Port { get; }
+		public Uri Http => new($"http://127.0.0.1:{Port}");
+		public ConcurrentQueue<string> ProxyRequests { get; } = new();
+		/// <summary>When set, a proxy WebSocket request is received but the upgrade is never answered.</summary>
+		public bool StallProxy { get; init; }
+
+		async Task HandleAsync(HttpListenerContext context)
+		{
+			try {
+				if (context.Request.IsWebSocketRequest) {
+					ProxyRequests.Enqueue(context.Request.RawUrl);
+					if (StallProxy) {
+						try { await Task.Delay(Timeout.Infinite, stop.Token); } catch (OperationCanceledException) { }
+						return;
+					}
+					using var socket = (await context.AcceptWebSocketAsync(null)).WebSocket;
+					var buffer = new byte[16];
+					try { await socket.ReceiveAsync(new ArraySegment<byte>(buffer), stop.Token); } catch (Exception) { }
+					return;
+				}
+				var body = Encoding.UTF8.GetBytes($"{{\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/browser/fake\"}}");
+				context.Response.ContentType = "application/json";
+				await context.Response.OutputStream.WriteAsync(body);
+				context.Response.Close();
+			} catch (Exception) { }
+		}
+
+		public void Dispose()
+		{
+			stop.Cancel();
+			listener.Close();
+		}
+	}
+
+	/// <summary>A stand-in browser that records its pid (the shell execs sleep, so the pid stays the same).</summary>
+	sealed class FakeBrowserProcess : IDisposable
+	{
+		readonly string pidFile = Path.Combine(Path.GetTempPath(), "OpenDevelop-fake-browser-" + Guid.NewGuid().ToString("N") + ".pid");
+
+		public FakeBrowserProcess()
+		{
+			Assert.SkipWhen(OperatingSystem.IsWindows(), "Uses /bin/sh and sleep as the stand-in browser.");
+			StartInfo = new ProcessStartInfo("/bin/sh") { UseShellExecute = false };
+			StartInfo.ArgumentList.Add("-c");
+			StartInfo.ArgumentList.Add($"echo $$ > '{pidFile}'; exec sleep 60");
+		}
+
+		public ProcessStartInfo StartInfo { get; }
+
+		/// <summary>Asserts the stand-in browser was started and is no longer running.</summary>
+		public void AssertStopped()
+		{
+			Assert.True(SpinWait.SpinUntil(() => File.Exists(pidFile) && new FileInfo(pidFile).Length > 0, TimeSpan.FromSeconds(10)), "the stand-in browser never started");
+			var pid = int.Parse(File.ReadAllText(pidFile).Trim());
+			Assert.True(SpinWait.SpinUntil(() => !IsRunning(pid), TimeSpan.FromSeconds(10)), "the stand-in browser is still running");
+		}
+
+		static bool IsRunning(int pid)
+		{
+			try {
+				using var process = Process.GetProcessById(pid);
+				return !process.HasExited;
+			} catch (ArgumentException) {
+				return false;
+			}
+		}
+
+		public void Dispose() { try { File.Delete(pidFile); } catch (IOException) { } }
+	}
+
+	static AspNetCoreLaunchProfile BlazorProfile(int port)
+	{
+		var directory = Path.Combine(Path.GetTempPath(), "OpenDevelop-runtime-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		try {
+			File.WriteAllText(Path.Combine(directory, "Properties", "launchSettings.json"),
+				$"{{\"profiles\":{{\"Client\":{{\"commandName\":\"Project\",\"applicationUrl\":\"http://127.0.0.1:{port}\",\"inspectUri\":\"{{wsProtocol}}://{{url.hostname}}:{{url.port}}/proxy?browser={{browserInspectUri}}\"}}}}}}");
+			var provider = new AspNetCoreLaunchProfileProvider(directory, "Client");
+			provider.LoadLaunchSettings();
+			return provider.GetProfile("Client");
+		} finally {
+			Directory.Delete(directory, recursive: true);
+		}
+	}
+
+	[Fact]
+	public async Task ConnectsToTheBrowserEndpointAndStopsTheBrowserOnDispose()
+	{
+		using var server = new FakeBrowserServer();
+		using var browser = new FakeBrowserProcess();
+		var runtime = await BlazorBrowserDebugRuntime.StartAsync(browser.StartInfo, server.Http, TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		Assert.NotNull(runtime.Session);
+		Assert.Equal("/devtools/browser/fake", Single(server.ProxyRequests));
+		await runtime.DisposeAsync();
+		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task BlazorStartConnectsThroughTheProfileProxyWithTheBrowserEndpoint()
+	{
+		using var server = new FakeBrowserServer();
+		using var browser = new FakeBrowserProcess();
+		var runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(browser.StartInfo, server.Http, BlazorProfile(server.Port), TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		Assert.NotNull(runtime.Session);
+		Assert.Equal($"/proxy?browser=ws://127.0.0.1:{server.Port}/devtools/browser/fake", Single(server.ProxyRequests));
+		await runtime.DisposeAsync();
+		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task TimesOutAndKillsTheBrowserWhenTheEndpointNeverAnswers()
+	{
+		using var browser = new FakeBrowserProcess();
+		var started = Stopwatch.StartNew();
+		await Assert.ThrowsAsync<TimeoutException>(() =>
+			BlazorBrowserDebugRuntime.StartAsync(browser.StartInfo, new Uri($"http://127.0.0.1:{FreePort()}"), TimeSpan.FromMilliseconds(600), TestContext.Current.CancellationToken));
+		Assert.True(started.Elapsed < TimeSpan.FromSeconds(10));
+		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task TimesOutAndKillsTheBrowserWhenTheWebSocketHandshakeStalls()
+	{
+		using var server = new FakeBrowserServer { StallProxy = true };
+		using var browser = new FakeBrowserProcess();
+		var started = Stopwatch.StartNew();
+		await Assert.ThrowsAsync<TimeoutException>(() =>
+			BlazorBrowserDebugRuntime.StartAsync(browser.StartInfo, server.Http, TimeSpan.FromMilliseconds(800), TestContext.Current.CancellationToken));
+		Assert.True(started.Elapsed < TimeSpan.FromSeconds(10));
+		Assert.Single(server.ProxyRequests);
+		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task CallerCancellationStopsStartupAndKillsTheBrowser()
+	{
+		using var browser = new FakeBrowserProcess();
+		using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+			BlazorBrowserDebugRuntime.StartAsync(browser.StartInfo, new Uri($"http://127.0.0.1:{FreePort()}"), TimeSpan.FromSeconds(30), cancellation.Token));
+		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task ValidatesArguments()
+	{
+		var info = new ProcessStartInfo("/bin/sleep");
+		var endpoint = new Uri("http://127.0.0.1:1");
+		await Assert.ThrowsAsync<ArgumentNullException>(() => BlazorBrowserDebugRuntime.StartAsync(null, endpoint, TimeSpan.FromSeconds(1)));
+		await Assert.ThrowsAsync<ArgumentNullException>(() => BlazorBrowserDebugRuntime.StartAsync(info, null, TimeSpan.FromSeconds(1)));
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => BlazorBrowserDebugRuntime.StartAsync(info, endpoint, TimeSpan.Zero));
+		await Assert.ThrowsAsync<ArgumentNullException>(() => BlazorBrowserDebugRuntime.StartBlazorAsync(info, endpoint, null, TimeSpan.FromSeconds(1)));
+	}
+
+	static int FreePort()
+	{
+		using var reservation = new TcpListener(IPAddress.Loopback, 0);
+		reservation.Start();
+		return ((IPEndPoint)reservation.LocalEndpoint).Port;
+	}
+
+	static string Single(ConcurrentQueue<string> requests)
+	{
+		Assert.True(SpinWait.SpinUntil(() => !requests.IsEmpty, TimeSpan.FromSeconds(10)));
+		Assert.True(requests.TryPeek(out var first));
+		return first;
+	}
+}
