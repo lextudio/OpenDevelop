@@ -37,11 +37,27 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 			throw new ArgumentNullException(nameof(profile));
 		Validate(browserStartInfo, devToolsEndpoint, readinessTimeout);
 		return await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (httpClient, token) => {
-			var browserWebSocket = await ChromiumDevToolsEndpoint.GetBrowserWebSocketAsync(devToolsEndpoint, httpClient, token).ConfigureAwait(false);
-			if (!BlazorInspectUriResolver.TryResolve(profile, browserWebSocket, out var proxyWebSocket))
+			// The Blazor proxy debugs one page: {browserInspectUri} is the WebSocket of the page showing the app, not the browser's.
+			var pageWebSocket = await WaitForPageAsync(devToolsEndpoint, httpClient, profile.GetBrowserUrl(), token).ConfigureAwait(false);
+			if (!BlazorInspectUriResolver.TryResolve(profile, pageWebSocket, out var proxyWebSocket))
 				throw new InvalidOperationException("The launch profile did not produce a valid Blazor proxy inspect URI.");
 			return await BrowserDebugSession.ConnectAsync(proxyWebSocket, token).ConfigureAwait(false);
 		}).ConfigureAwait(false);
+	}
+
+	/// <summary>Polls the browser's target list until a page showing <paramref name="appUrl"/> exists.</summary>
+	static async Task<Uri> WaitForPageAsync(Uri devToolsEndpoint, HttpClient httpClient, string appUrl, CancellationToken cancellationToken)
+	{
+		// The page URL may gain a path or trailing slash; compare on the origin.
+		var prefix = Uri.TryCreate(appUrl, UriKind.Absolute, out var url) ? url.GetLeftPart(UriPartial.Authority) : appUrl;
+		while (true) {
+			try {
+				return await ChromiumDevToolsEndpoint.GetPageWebSocketAsync(devToolsEndpoint, httpClient, cancellationToken, prefix).ConfigureAwait(false);
+			} catch (InvalidOperationException) {
+				// The browser is up but the page is not listed yet.
+				await Task.Delay(100, cancellationToken).ConfigureAwait(false);
+			}
+		}
 	}
 
 	static void Validate(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, TimeSpan readinessTimeout)

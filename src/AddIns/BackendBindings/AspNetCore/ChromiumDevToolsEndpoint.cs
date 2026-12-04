@@ -14,13 +14,20 @@ public static class ChromiumDevToolsEndpoint
 		RequestAsync(httpEndpoint, HttpMethod.Get, "/json/version", client, WebSocketOf,
 			"Chromium did not return a valid webSocketDebuggerUrl.", cancellationToken);
 
-	/// <summary>Returns the first page target WebSocket, suitable for Page/Runtime/Debugger domains.</summary>
-	public static Task<Uri> GetPageWebSocketAsync(Uri httpEndpoint, HttpClient client = null, CancellationToken cancellationToken = default) =>
+	/// <summary>
+	/// Returns the first page target WebSocket, suitable for Page/Runtime/Debugger domains. With <paramref name="urlPrefix"/> only a page
+	/// currently showing a URL that starts with it qualifies (extension pages and other tabs do not).
+	/// </summary>
+	public static Task<Uri> GetPageWebSocketAsync(Uri httpEndpoint, HttpClient client = null, CancellationToken cancellationToken = default, string urlPrefix = null) =>
 		RequestAsync(httpEndpoint, HttpMethod.Get, "/json/list", client, targets => {
 			if (targets.ValueKind != JsonValueKind.Array)
 				return null;
 			foreach (var target in targets.EnumerateArray()) {
 				if (target.ValueKind == JsonValueKind.Object && target.TryGetProperty("type", out var type) && type.GetString() != "page")
+					continue;
+				if (!string.IsNullOrEmpty(urlPrefix)
+					&& !(target.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String
+						&& url.GetString()!.StartsWith(urlPrefix, StringComparison.OrdinalIgnoreCase)))
 					continue;
 				if (WebSocketOf(target) is { } websocket)
 					return websocket;

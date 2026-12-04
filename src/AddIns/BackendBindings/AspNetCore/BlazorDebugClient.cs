@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ICSharpCode.AspNetCore;
+
+/// <summary>Where the debuggee stopped, in the IDE's one-based lines and columns.</summary>
+public sealed record BlazorPauseLocation(string File, int Line, int Column);
+
+/// <summary>
+/// Debugs managed Blazor WebAssembly code through a <see cref="BrowserDebugSession"/> connected to the Blazor debug proxy:
+/// binds source-file breakpoints, reports where the debuggee stops and resumes or steps it.
+/// </summary>
+public sealed class BlazorDebugClient : IAsyncDisposable
+{
+	readonly BrowserDebugSession session;
+	readonly Dictionary<string, List<string>> breakpointIdsByFile = new(StringComparer.OrdinalIgnoreCase);
+	readonly SemaphoreSlim breakpointGate = new(1, 1);
+	int paused;
+
+	BlazorDebugClient(BrowserDebugSession session)
+	{
+		this.session = session;
+	}
+
+	/// <summary>True between a managed pause and the next resume.</summary>
+	public bool IsPaused => Volatile.Read(ref paused) != 0;
+
+	/// <summary>Raised when the debuggee stops in a source file the IDE can show.</summary>
+	public event Action<BlazorPauseLocation> Paused;
+
+	/// <summary>Raised when the debuggee runs again.</summary>
+	public event Action Resumed;
+
+	/// <summary>Enables the Runtime and Debugger domains and starts listening for pauses.</summary>
+	public static async Task<BlazorDebugClient> AttachAsync(BrowserDebugSession session, CancellationToken cancellationToken = default)
+	{
+		if (session is null)
+			throw new ArgumentNullException(nameof(session));
+		var client = new BlazorDebugClient(session);
+		session.EventReceived += client.OnEvent;
+		try {
+			await session.Domains.EnableRuntimeAsync(cancellationToken).ConfigureAwait(false);
+			await session.Domains.EnableDebuggerAsync(cancellationToken).ConfigureAwait(false);
+			return client;
+		} catch {
+			session.EventReceived -= client.OnEvent;
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// Makes <paramref name="oneBasedLines"/> the breakpoints of <paramref name="file"/>, replacing the ones set before for that file.
+	/// </summary>
+	public async Task SetBreakpointsAsync(string file, IEnumerable<int> oneBasedLines, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(file))
+			throw new ArgumentException("A source file is required.", nameof(file));
+		var lines = oneBasedLines.Where(line => line >= 1).Distinct().ToList();
+		await breakpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try {
+			if (breakpointIdsByFile.Remove(file, out var previous)) {
+				foreach (var id in previous)
+					await session.Domains.RemoveBreakpointAsync(id, cancellationToken).ConfigureAwait(false);
+			}
+			var regex = SourceUrlPattern(file);
+			var ids = new List<string>();
+			foreach (var line in lines) {
+				var result = await session.Domains.SetBreakpointByUrlRegexAsync(regex, line - 1, cancellationToken).ConfigureAwait(false);
+				if (result.ValueKind == JsonValueKind.Object && result.TryGetProperty("breakpointId", out var id) && id.GetString() is { Length: > 0 } breakpointId)
+					ids.Add(breakpointId);
+			}
+			if (ids.Count > 0)
+				breakpointIdsByFile[file] = ids;
+		} finally {
+			breakpointGate.Release();
+		}
+	}
+
+	public Task ResumeAsync(CancellationToken cancellationToken = default) => session.Domains.ResumeAsync(cancellationToken);
+	public Task StepOverAsync(CancellationToken cancellationToken = default) => session.Domains.StepOverAsync(cancellationToken);
+	public Task StepIntoAsync(CancellationToken cancellationToken = default) => session.Domains.StepIntoAsync(cancellationToken);
+	public Task StepOutAsync(CancellationToken cancellationToken = default) => session.Domains.StepOutAsync(cancellationToken);
+
+	/// <summary>
+	/// The URL pattern the proxy matches against the source documents' <c>file://</c> URLs. It is anchored on the whole path, not the
+	/// file name, so two files of one name do not share a breakpoint, and is case-insensitive for Windows paths.
+	/// </summary>
+	public static string SourceUrlPattern(string file)
+	{
+		var segments = file.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+		var path = string.Join("/", segments.Select(segment => Regex.Escape(segment).Replace("\\ ", "(?: |%20)")));
+		return "(?i).*/" + path + "$";
+	}
+
+	/// <summary>The local file path of a <c>file://</c> source URL, or null for anything else (JavaScript, WebAssembly, dotnet:// modules).</summary>
+	public static string LocalPathOf(string url) =>
+		Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.IsFile ? uri.LocalPath : null;
+
+	void OnEvent(string method, JsonElement parameters)
+	{
+		if (method == "Debugger.paused") {
+			// The top frames can be WebAssembly or JavaScript; the first frame with a source file is the managed one to show.
+			if (parameters.TryGetProperty("callFrames", out var frames) && frames.ValueKind == JsonValueKind.Array) {
+				foreach (var frame in frames.EnumerateArray()) {
+					var file = frame.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String ? LocalPathOf(url.GetString()) : null;
+					if (file is null || !frame.TryGetProperty("location", out var location))
+						continue;
+					var line = location.TryGetProperty("lineNumber", out var l) ? l.GetInt32() + 1 : 1;
+					var column = location.TryGetProperty("columnNumber", out var c) ? c.GetInt32() + 1 : 1;
+					Volatile.Write(ref paused, 1);
+					Paused?.Invoke(new BlazorPauseLocation(file, line, column));
+					return;
+				}
+			}
+		} else if (method == "Debugger.resumed") {
+			if (Interlocked.Exchange(ref paused, 0) != 0)
+				Resumed?.Invoke();
+		}
+	}
+
+	public ValueTask DisposeAsync()
+	{
+		session.EventReceived -= OnEvent;
+		return ValueTask.CompletedTask;
+	}
+}

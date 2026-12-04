@@ -48,6 +48,32 @@ public sealed class BrowserCdpDomains
 		return client.SendCommandAsync("Debugger.setBreakpointByUrl", parameters, cancellationToken);
 	}
 
+	/// <summary>Sets a breakpoint on every script whose URL matches <paramref name="urlRegex"/>; <paramref name="lineNumber"/> is zero-based.</summary>
+	public Task<JsonElement> SetBreakpointByUrlRegexAsync(string urlRegex, int lineNumber, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(urlRegex))
+			throw new ArgumentException("A URL pattern is required.", nameof(urlRegex));
+		if (lineNumber < 0)
+			throw new ArgumentOutOfRangeException(nameof(lineNumber));
+		return client.SendCommandAsync("Debugger.setBreakpointByUrl", new { urlRegex, lineNumber }, cancellationToken);
+	}
+
+	public Task<JsonElement> RemoveBreakpointAsync(string breakpointId, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(breakpointId))
+			throw new ArgumentException("A breakpoint id is required.", nameof(breakpointId));
+		return client.SendCommandAsync("Debugger.removeBreakpoint", new { breakpointId }, cancellationToken);
+	}
+
+	public Task<JsonElement> StepOverAsync(CancellationToken cancellationToken = default) =>
+		client.SendCommandAsync("Debugger.stepOver", cancellationToken: cancellationToken);
+
+	public Task<JsonElement> StepIntoAsync(CancellationToken cancellationToken = default) =>
+		client.SendCommandAsync("Debugger.stepInto", cancellationToken: cancellationToken);
+
+	public Task<JsonElement> StepOutAsync(CancellationToken cancellationToken = default) =>
+		client.SendCommandAsync("Debugger.stepOut", cancellationToken: cancellationToken);
+
 	public Task<JsonElement> EvaluateAsync(string expression, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(expression))

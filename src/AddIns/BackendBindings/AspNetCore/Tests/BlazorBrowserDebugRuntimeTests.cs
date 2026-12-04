@@ -46,6 +46,9 @@ public sealed class BlazorBrowserDebugRuntimeTests
 		public ConcurrentQueue<string> ProxyRequests { get; } = new();
 		/// <summary>When set, a proxy WebSocket request is received but the upgrade is never answered.</summary>
 		public bool StallProxy { get; init; }
+		/// <summary>How many times /json/list answers with no app page before it appears (the browser is up, the page is still loading).</summary>
+		public int EmptyListings { get; init; }
+		int listings;
 
 		async Task HandleAsync(HttpListenerContext context)
 		{
@@ -61,7 +64,14 @@ public sealed class BlazorBrowserDebugRuntimeTests
 					try { await socket.ReceiveAsync(new ArraySegment<byte>(buffer), stop.Token); } catch (Exception) { }
 					return;
 				}
-				var body = Encoding.UTF8.GetBytes($"{{\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/browser/fake\"}}");
+				// /json/list: an extension page and another tab precede the app's page, which is the one the proxy must be given.
+				var body = Encoding.UTF8.GetBytes(context.Request.Url!.AbsolutePath == "/json/list"
+					? (Interlocked.Increment(ref listings) <= EmptyListings
+						? "[]"
+						: $"[{{\"type\":\"service_worker\",\"url\":\"http://127.0.0.1:{Port}/sw.js\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/worker\"}},"
+							+ $"{{\"type\":\"page\",\"url\":\"https://example.com/\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/other\"}},"
+							+ $"{{\"type\":\"page\",\"url\":\"http://127.0.0.1:{Port}/counter\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/page/app\"}}]")
+					: $"{{\"webSocketDebuggerUrl\":\"ws://127.0.0.1:{Port}/devtools/browser/fake\"}}");
 				context.Response.ContentType = "application/json";
 				await context.Response.OutputStream.WriteAsync(body);
 				context.Response.Close();
@@ -139,13 +149,15 @@ public sealed class BlazorBrowserDebugRuntimeTests
 	}
 
 	[Fact]
-	public async Task BlazorStartConnectsThroughTheProfileProxyWithTheBrowserEndpoint()
+	public async Task BlazorStartConnectsThroughTheProfileProxyWithThePageEndpoint()
 	{
-		using var server = new FakeBrowserServer();
+		// The Blazor proxy debugs one page, so {browserInspectUri} must be the app page's WebSocket and not the browser's, and it must
+		// wait for that page to be listed.
+		using var server = new FakeBrowserServer { EmptyListings = 3 };
 		using var browser = new FakeBrowserProcess();
 		var runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(browser.StartInfo, server.Http, BlazorProfile(server.Port), TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 		Assert.NotNull(runtime.Session);
-		Assert.Equal($"/proxy?browser=ws://127.0.0.1:{server.Port}/devtools/browser/fake", Single(server.ProxyRequests));
+		Assert.Equal($"/proxy?browser=ws://127.0.0.1:{server.Port}/devtools/page/app", Single(server.ProxyRequests));
 		await runtime.DisposeAsync();
 		browser.AssertStopped();
 	}
