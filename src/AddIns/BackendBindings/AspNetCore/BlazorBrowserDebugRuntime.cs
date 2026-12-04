@@ -19,6 +19,9 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 
 	public BrowserDebugSession Session { get; }
 
+	/// <summary>Completes when the DevTools connection ends, which is what closing the browser window does.</summary>
+	public Task Closed => Session.Closed;
+
 	/// <summary>Starts the browser and connects to its browser-level DevTools endpoint.</summary>
 	public static async Task<BlazorBrowserDebugRuntime> StartAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
 	{

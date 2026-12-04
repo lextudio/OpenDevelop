@@ -21,8 +21,12 @@ public sealed class BrowserCdpClient : IAsyncDisposable
 	private readonly object stateGate = new();
 	private bool connectionClosed;
 	private int disposed;
+	private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	public event Action<JsonElement> EventReceived;
+
+	/// <summary>Completes when the connection has ended: the remote closed it, it failed, or the client was disposed.</summary>
+	public Task Closed => closed.Task;
 
 	public async Task ConnectAsync(Uri endpoint, CancellationToken cancellationToken = default)
 	{
@@ -101,6 +105,7 @@ public sealed class BrowserCdpClient : IAsyncDisposable
 				foreach (var item in pending.Values)
 					item.TrySetException(failure ?? new InvalidOperationException("The CDP connection was closed."));
 			}
+			closed.TrySetResult();
 		}
 	}
 
@@ -117,5 +122,6 @@ public sealed class BrowserCdpClient : IAsyncDisposable
 		foreach (var item in pending.Values)
 			item.TrySetCanceled();
 		pending.Clear();
+		closed.TrySetResult();
 	}
 }

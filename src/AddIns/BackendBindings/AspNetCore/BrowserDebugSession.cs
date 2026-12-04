@@ -19,6 +19,9 @@ public sealed class BrowserDebugSession : IAsyncDisposable
 	}
 
 	public BrowserCdpDomains Domains { get; }
+
+	/// <summary>Completes when the connection ends, for example because the user closed the browser.</summary>
+	public Task Closed => client.Closed;
 	public event Action<string, JsonElement> EventReceived;
 
 	void OnEvent(JsonElement message)

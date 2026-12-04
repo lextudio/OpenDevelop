@@ -220,6 +220,46 @@ public sealed class LaunchProfileTests : IDisposable
 		Assert.Equal("wss://localhost:7150/_framework/debug/ws-proxy?browser=ws://127.0.0.1:9222/devtools/browser/test", httpsProvider.GetProfile()!.GetInspectUri("ws://127.0.0.1:9222/devtools/browser/test"));
 	}
 
+	[Theory]
+	[InlineData("Client")]
+	[InlineData("Client.exe")]
+	[InlineData("Client.dll")]
+	[InlineData("My.Client")]
+	public void LaunchesTheManagedAssemblyWhateverNameTheProjectSystemReports(string reportedOutput)
+	{
+		// macOS and Linux report an extension-less name and Windows an .exe, yet a Blazor WebAssembly build only emits <name>.dll.
+		var packageRoot = Path.Combine(directory, "packages");
+		var serverPath = Path.Combine(packageRoot, "microsoft.aspnetcore.components.webassembly.devserver", "10.0.10", "tools", "blazor-devserver.dll");
+		Directory.CreateDirectory(Path.GetDirectoryName(serverPath)!);
+		File.WriteAllText(serverPath, string.Empty);
+		Directory.CreateDirectory(Path.Combine(directory, "obj"));
+		File.WriteAllText(Path.Combine(directory, "obj", "project.assets.json"), $$"""
+		{
+		  "libraries": { "Microsoft.AspNetCore.Components.WebAssembly.DevServer/10.0.10": { "type": "package", "path": "microsoft.aspnetcore.components.webassembly.devserver/10.0.10" } },
+		  "packageFolders": { "{{packageRoot.Replace("\\", "\\\\")}}/": {} }
+		}
+		""");
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		File.WriteAllText(Path.Combine(directory, "Properties", "launchSettings.json"), """{ "profiles": { "Client": { "commandName": "Project", "applicationUrl": "http://localhost:5149" } } }""");
+		var provider = new AspNetCoreLaunchProfileProvider(directory, "Client");
+		provider.LoadLaunchSettings();
+		var profile = provider.GetProfile()!;
+		var outputDirectory = Path.Combine(directory, "bin", "Debug", "net10.0");
+		Directory.CreateDirectory(outputDirectory);
+		var assemblyName = reportedOutput.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || reportedOutput.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+			? Path.GetFileNameWithoutExtension(reportedOutput)
+			: reportedOutput;
+		var assemblyPath = Path.Combine(outputDirectory, assemblyName + ".dll");
+		var reportedPath = Path.Combine(outputDirectory, reportedOutput);
+
+		var notBuilt = Assert.Throws<InvalidOperationException>(() => BlazorWebAssemblyDevServer.TryCreate(Path.Combine(directory, "Client.csproj"), reportedPath, profile, out _));
+		Assert.Contains("has not been built", notBuilt.Message);
+
+		File.WriteAllText(assemblyPath, string.Empty);
+		Assert.True(BlazorWebAssemblyDevServer.TryCreate(Path.Combine(directory, "Client.csproj"), reportedPath, profile, out var command));
+		Assert.Equal(new[] { serverPath, "--applicationpath", assemblyPath }, command.ArgumentList);
+	}
+
 	[Fact]
 	[Trait("Category", "Integration")]
 	public async Task ChecksDevelopmentCertificateWithoutChangingIt()

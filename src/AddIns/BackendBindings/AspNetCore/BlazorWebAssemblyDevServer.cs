@@ -29,8 +29,8 @@ namespace ICSharpCode.AspNetCore
 			if (server == null)
 				return false;
 
-			if (!File.Exists(applicationPath))
-				throw new InvalidOperationException($"The Blazor WebAssembly application has not been built: '{applicationPath}'.");
+			var applicationAssembly = ResolveApplicationAssembly(applicationPath)
+				?? throw new InvalidOperationException($"The Blazor WebAssembly application has not been built: '{applicationPath}'.");
 
 			var info = new ProcessStartInfo {
 				FileName = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet",
@@ -39,13 +39,26 @@ namespace ICSharpCode.AspNetCore
 			};
 			info.ArgumentList.Add(server);
 			info.ArgumentList.Add("--applicationpath");
-			info.ArgumentList.Add(Path.GetFullPath(applicationPath));
+			info.ArgumentList.Add(Path.GetFullPath(applicationAssembly));
 			foreach (var variable in profile.EnvironmentVariables)
 				info.Environment[variable.Key] = variable.Value;
 			if (!info.Environment.ContainsKey("ASPNETCORE_URLS") && !string.IsNullOrWhiteSpace(profile.ApplicationUrl))
 				info.Environment["ASPNETCORE_URLS"] = profile.ApplicationUrl;
 			startInfo = info;
 			return true;
+		}
+
+		/// <summary>
+		/// A Blazor WebAssembly project produces only a managed <c>.dll</c>, but the project system reports its output with the
+		/// platform's executable name (no extension on macOS and Linux, <c>.exe</c> on Windows). Returns the existing assembly or null.
+		/// </summary>
+		static string ResolveApplicationAssembly(string applicationPath)
+		{
+			var extension = Path.GetExtension(applicationPath);
+			var assembly = string.Equals(extension, ".dll", StringComparison.OrdinalIgnoreCase) ? applicationPath
+				: string.Equals(extension, ".exe", StringComparison.OrdinalIgnoreCase) ? Path.ChangeExtension(applicationPath, ".dll")
+				: applicationPath + ".dll";
+			return File.Exists(assembly) ? assembly : null;
 		}
 
 		public static string ResolveServer(string assetsFile)

@@ -151,6 +151,19 @@ public sealed class BlazorBrowserDebugRuntimeTests
 	}
 
 	[Fact]
+	public async Task ClosedCompletesWhenTheBrowserSideConnectionEnds()
+	{
+		var server = new FakeBrowserServer();
+		using var browser = new FakeBrowserProcess();
+		var runtime = await BlazorBrowserDebugRuntime.StartAsync(browser.StartInfo, server.Http, TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		Assert.False(runtime.Closed.IsCompleted);
+		server.Dispose(); // what closing the browser window does to the DevTools connection
+		await runtime.Closed.WaitAsync(TimeSpan.FromSeconds(10));
+		await runtime.DisposeAsync();
+		browser.AssertStopped();
+	}
+
+	[Fact]
 	public async Task TimesOutAndKillsTheBrowserWhenTheEndpointNeverAnswers()
 	{
 		using var browser = new FakeBrowserProcess();

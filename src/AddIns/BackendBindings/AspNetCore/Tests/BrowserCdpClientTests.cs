@@ -27,6 +27,7 @@ public sealed class BrowserCdpClientTests
 		var command = client.SendCommandAsync("Runtime.enable");
 		Assert.Equal("breakpoint", (await received.Task.WaitAsync(TimeSpan.FromSeconds(10))).GetProperty("params").GetProperty("reason").GetString());
 		await Assert.ThrowsAsync<InvalidOperationException>(async () => await command.WaitAsync(TimeSpan.FromSeconds(10)));
+		await client.Closed.WaitAsync(TimeSpan.FromSeconds(10));
 		await server.Completion.WaitAsync(TimeSpan.FromSeconds(10));
 	}
 
@@ -144,5 +145,20 @@ public sealed class BrowserCdpClientTests
 		var next = await client.SendCommandAsync("Debugger.enable").WaitAsync(TimeSpan.FromSeconds(10));
 		Assert.Equal("Debugger.enable", next.GetProperty("method").GetString());
 		await server.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+	}
+
+	[Fact]
+	public async Task ClosedStaysPendingWhileConnectedAndCompletesOnDispose()
+	{
+		using var server = new WebSocketServer(async socket => {
+			var buffer = new byte[16];
+			await socket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+		});
+		var client = new ICSharpCode.AspNetCore.BrowserCdpClient();
+		await client.ConnectAsync(server.Endpoint);
+		await Task.Delay(200);
+		Assert.False(client.Closed.IsCompleted);
+		await client.DisposeAsync();
+		await client.Closed.WaitAsync(TimeSpan.FromSeconds(10));
 	}
 }
