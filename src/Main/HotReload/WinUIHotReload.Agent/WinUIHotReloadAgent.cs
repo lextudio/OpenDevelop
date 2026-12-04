@@ -95,13 +95,15 @@ internal static unsafe class WinUIHotReloadAgent
 
 			// Before the XAML core has a dispatcher the request either fails or is accepted and
 			// dropped, so keep asking until the TAP actually reports a site.
-			int hr = 0;
+			int hr = 0, attempt = 0;
 			while (DateTime.UtcNow < deadline) {
+				attempt++;
+				Log($"InitializeXamlDiagnosticsEx attempt={attempt} starting");
 				fixed (char* endpoint = DiagnosticsEndpoint)
 				fixed (char* xamlDll = xamlPath)
 				fixed (char* tapDll = tapPath)
 					hr = initialize(endpoint, (uint)Environment.ProcessId, xamlDll, tapDll, TapClsid, null);
-				Log($"InitializeXamlDiagnosticsEx hr=0x{hr:X8}");
+				Log($"InitializeXamlDiagnosticsEx attempt={attempt} hr=0x{hr:X8}");
 				if (hr >= 0 && WaitUntil(() => interop.IsReady, TimeSpan.FromSeconds(5))) {
 					tap = interop;
 					Log("TAP ready");

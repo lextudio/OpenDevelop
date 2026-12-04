@@ -79,6 +79,7 @@ namespace
         std::wstring File;
         unsigned int Line = 0;
         unsigned int Column = 0;
+        unsigned long long Session = 0;
     };
 
     struct State
@@ -87,6 +88,7 @@ namespace
         ComPtr<IXamlDiagnostics> Diagnostics;
         ComPtr<IVisualTreeService3> Tree;
         std::map<InstanceHandle, Element> Elements;
+        unsigned long long Session = 0;
         bool Ready = false;
     };
 
@@ -96,10 +98,15 @@ namespace
 
     class TreeCallback : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IVisualTreeServiceCallback2>
     {
+        const unsigned long long m_session;
     public:
+        explicit TreeCallback(unsigned long long session) : m_session(session) {}
         IFACEMETHODIMP OnVisualTreeChange(ParentChildRelation, VisualElement element, VisualMutationType mutation) override
         {
             AcquireSRWLockExclusive(&g_state.Lock);
+            const auto currentSession = g_state.Session;
+            auto prior = g_state.Elements.find(element.Handle);
+            const auto priorSession = prior == g_state.Elements.end() ? 0 : prior->second.Session;
             if (mutation == Add) {
                 Element& entry = g_state.Elements[element.Handle];
                 entry.Type = Copy(element.Type);
@@ -107,10 +114,15 @@ namespace
                 entry.File = Copy(element.SrcInfo.FileName);
                 entry.Line = element.SrcInfo.LineNumber;
                 entry.Column = element.SrcInfo.ColumnNumber;
+                entry.Session = m_session;
             } else if (mutation == Remove) {
                 g_state.Elements.erase(element.Handle);
             }
             ReleaseSRWLockExclusive(&g_state.Lock);
+            if ((element.Name && SysStringLen(element.Name) > 0) || priorSession != 0)
+                Log(L"TreeChange callbackSession=%llu currentSession=%llu priorSession=%llu mutation=%d handle=%llu name=%s",
+                    m_session, currentSession, priorSession, static_cast<int>(mutation), static_cast<UINT64>(element.Handle),
+                    element.Name ? element.Name : L"");
             return S_OK;
         }
 
@@ -190,15 +202,17 @@ public:
             return hr;
 
         AcquireSRWLockExclusive(&g_state.Lock);
+        const auto session = ++g_state.Session;
         g_state.Diagnostics = diagnostics;
         g_state.Tree = tree;
         ReleaseSRWLockExclusive(&g_state.Lock);
+        Log(L"SetSite session=%llu tree=%p diagnostics=%p", session, tree.Get(), diagnostics.Get());
 
         // AdviseVisualTreeChange replays the existing tree through the UI thread and blocks until
         // it is done, and SetSite runs on the UI thread - so it has to happen elsewhere.
-        std::thread([tree] {
-            HRESULT result = tree->AdviseVisualTreeChange(Make<TreeCallback>().Get());
-            Log(L"AdviseVisualTreeChange hr=0x%08x", result);
+        std::thread([tree, session] {
+            HRESULT result = tree->AdviseVisualTreeChange(Make<TreeCallback>(session).Get());
+            Log(L"AdviseVisualTreeChange session=%llu hr=0x%08x", session, result);
             if (SUCCEEDED(result)) {
                 AcquireSRWLockExclusive(&g_state.Lock);
                 g_state.Ready = true;
@@ -323,6 +337,9 @@ extern "C" HRESULT WINAPI WinUIHR_GetStringProperty(UINT64 handle, LPCWSTR prope
     ComPtr<IXamlDiagnostics> diagnostics;
     AcquireSRWLockShared(&g_state.Lock);
     diagnostics = g_state.Diagnostics;
+    const auto querySession = g_state.Tree.Get() == tree.Get() ? g_state.Session : 0;
+    const auto element = g_state.Elements.find(static_cast<InstanceHandle>(handle));
+    const auto elementSession = element == g_state.Elements.end() ? 0 : element->second.Session;
     ReleaseSRWLockShared(&g_state.Lock);
     if (!tree || !diagnostics)
         return E_NOT_VALID_STATE;
@@ -361,7 +378,8 @@ extern "C" HRESULT WINAPI WinUIHR_GetStringProperty(UINT64 handle, LPCWSTR prope
         }
         return h;
     });
-    if (FAILED(hr)) Log(L"GetStringProperty handle=%llu property=%s overall hr=0x%08x", handle, property.c_str(), hr);
+    if (FAILED(hr)) Log(L"GetStringProperty handle=%llu property=%s querySession=%llu elementSession=%llu tree=%p diagnostics=%p overall hr=0x%08x",
+        handle, property.c_str(), querySession, elementSession, tree.Get(), diagnostics.Get(), hr);
     if (SUCCEEDED(hr))
         *value = SysAllocStringLen(result->c_str(), static_cast<UINT>(result->size()));
     return hr;
