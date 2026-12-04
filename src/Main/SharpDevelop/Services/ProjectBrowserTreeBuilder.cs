@@ -23,7 +23,22 @@ internal static class ProjectBrowserTreeBuilder
             ProjectBrowserNodeKind.WorkspaceFolder, isExpanded: true);
         AddFolderContents(node, root, cancelled);
         SortChildren(node, cancelled);
+        AddNpmScripts(node, root);
         return node;
+    }
+
+    // Reading package.json only parses JSON, so the group is shown in Restricted Mode too; running a script is what
+    // needs trust. It sits first, before the sorted folder contents.
+    private static void AddNpmScripts(ProjectBrowserNodeModel parent, string root)
+    {
+        var project = NodeProject.Load(root);
+        if (project?.PackageJsonPath == null || project.Scripts.Count == 0)
+            return;
+        var group = new ProjectBrowserNodeModel("npm scripts", project.PackageJsonPath, true,
+            ProjectBrowserNodeKind.NpmScriptsFolder, isExpanded: false);
+        foreach (var script in project.Scripts)
+            group.Children.Add(new ProjectBrowserNodeModel(script.Name, project.PackageJsonPath, false, ProjectBrowserNodeKind.NpmScript));
+        parent.Children.Insert(0, group);
     }
 
     private static void AddFolderContents(ProjectBrowserNodeModel parent, string directory, Func<bool> cancelled)

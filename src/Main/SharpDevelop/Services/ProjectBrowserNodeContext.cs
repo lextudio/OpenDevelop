@@ -67,7 +67,11 @@ internal enum ProjectBrowserNodeKind
     /// <summary>A file listed in a solution folder ("solution item"), not part of any project.</summary>
     SolutionItem,
     WorkspaceFolder,
-    WorkspaceFile
+    WorkspaceFile,
+    /// <summary>The "npm scripts" group of a Node folder workspace (virtual; lists package.json "scripts").</summary>
+    NpmScriptsFolder,
+    /// <summary>One package.json script. FullPath is the package.json that declares it.</summary>
+    NpmScript
 }
 
 // GitFileStatus now lives in the Base layer (Main/Base/Project/Src/Services/ProjectBrowser/
