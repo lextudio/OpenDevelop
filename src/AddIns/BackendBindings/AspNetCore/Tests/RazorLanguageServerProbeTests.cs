@@ -48,6 +48,8 @@ public sealed class RazorLanguageServerProbeTests : IDisposable
 			""");
 		const string razor = "@page \"/counter\"\n<h1>Counter</h1>\n<p>Count: @currentCount</p>\n@code {\n    private int currentCount = 0;\n    private void Increment() => currentCount++;\n}\n";
 		File.WriteAllText(Path.Combine(project, "Counter.razor"), razor);
+		const string page = "@page\n@{ var title = \"Home\"; }\n<h1>@title</h1>\n";
+		File.WriteAllText(Path.Combine(project, "Index.cshtml"), page);
 		var restore = await RunAsync(dotnet!, project, "restore", "Web.csproj");
 		Assert.SkipUnless(restore.ExitCode == 0, "The probe project could not be restored (offline, or no targeting pack): " + restore.Output);
 
@@ -73,9 +75,36 @@ public sealed class RazorLanguageServerProbeTests : IDisposable
 			// Razor cohosting path (generated C#), which is what failed when the extension sat beside the host assemblies.
 			var hover = await client.RequestAsync("textDocument/hover", new { textDocument = new { uri = documentUri }, position = new { line = 2, character = 14 } }, TimeSpan.FromSeconds(90));
 			Assert.Contains("currentCount", hover.ToString(), StringComparison.Ordinal);
+			var completion = await client.RequestAsync("textDocument/completion", new { textDocument = new { uri = documentUri }, position = new { line = 2, character = 20 } }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, completion.ValueKind);
+			var definition = await client.RequestAsync("textDocument/definition", new { textDocument = new { uri = documentUri }, position = new { line = 2, character = 14 } }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, definition.ValueKind);
+
+			// Exercise the edit/navigation entry points as real protocol calls. Some Razor
+			// versions legitimately return an empty result for these positions, so the
+			// probe verifies protocol reachability and accepts either an empty result or a
+			// valid LSP payload. A server-side JSON-RPC error still fails the probe.
+			var formatting = await client.RequestAsync("textDocument/formatting", new { textDocument = new { uri = documentUri }, options = new { tabSize = 4, insertSpaces = true } }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, formatting.ValueKind);
+			var references = await client.RequestAsync("textDocument/references", new { textDocument = new { uri = documentUri }, position = new { line = 2, character = 14 }, context = new { includeDeclaration = false } }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, references.ValueKind);
+			var highlights = await client.RequestAsync("textDocument/documentHighlight", new { textDocument = new { uri = documentUri }, position = new { line = 2, character = 14 } }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, highlights.ValueKind);
+			var rename = await client.RequestAsync("textDocument/rename", new { textDocument = new { uri = documentUri }, position = new { line = 2, character = 14 }, newName = "renamedCount" }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, rename.ValueKind);
+			var codeActions = await client.RequestAsync("textDocument/codeAction", new { textDocument = new { uri = documentUri }, range = new { start = new { line = 2, character = 14 }, end = new { line = 2, character = 25 } }, context = new { diagnostics = Array.Empty<object>() } }, TimeSpan.FromSeconds(90));
+			Assert.NotEqual(JsonValueKind.Undefined, codeActions.ValueKind);
+			var semanticTokens = await client.RequestAsync("textDocument/semanticTokens/full", new { textDocument = new { uri = documentUri } }, TimeSpan.FromSeconds(90));
+			Assert.Equal(JsonValueKind.Object, semanticTokens.ValueKind);
+			Assert.True(semanticTokens.TryGetProperty("data", out var tokenData));
+			Assert.Equal(JsonValueKind.Array, tokenData.ValueKind);
 
 			var symbols = await client.RequestAsync("textDocument/documentSymbol", new { textDocument = new { uri = documentUri } }, TimeSpan.FromSeconds(60));
 			Assert.Contains("Increment", symbols.ToString(), StringComparison.Ordinal);
+			var pageUri = projectUri + "/Index.cshtml";
+			client.Notify("textDocument/didOpen", new { textDocument = new { uri = pageUri, languageId = "razor", version = 1, text = page } });
+			var pageSymbols = await client.RequestAsync("textDocument/documentSymbol", new { textDocument = new { uri = pageUri } }, TimeSpan.FromSeconds(60));
+			Assert.NotEqual(JsonValueKind.Undefined, pageSymbols.ValueKind);
 
 			// Exercise the co-host's server-to-client HTML delegation with its real checksum and
 			// request envelope. The callback is a deterministic stand-in for an HTML server.

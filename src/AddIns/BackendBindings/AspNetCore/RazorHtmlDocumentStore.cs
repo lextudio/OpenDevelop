@@ -12,6 +12,7 @@ public sealed class RazorHtmlDocumentStore
 	readonly object gate = new();
 	readonly Dictionary<string, Projection> documents = new(StringComparer.Ordinal);
 	readonly Dictionary<string, RazorProjectionMap> maps = new(StringComparer.Ordinal);
+	long revision;
 	static string Key(string documentUri) => Uri.TryCreate(documentUri, UriKind.Absolute, out var uri) && uri.IsFile ? uri.AbsoluteUri : documentUri;
 
 	public void Update(string documentUri, string checksum, string text, string sourceText = null)
@@ -21,7 +22,7 @@ public sealed class RazorHtmlDocumentStore
 			throw new ArgumentException("The document URI must identify a local file.", nameof(documentUri));
 		if (string.IsNullOrWhiteSpace(checksum)) throw new ArgumentException("A checksum is required.", nameof(checksum));
 		if (text == null) throw new ArgumentNullException(nameof(text));
-		lock (gate) { documents[uri.AbsoluteUri] = new Projection(checksum, text, sourceText); maps.Remove(uri.AbsoluteUri); }
+		lock (gate) { documents[uri.AbsoluteUri] = new Projection(++revision, checksum, text, sourceText); maps.Remove(uri.AbsoluteUri); }
 	}
 
 	public bool TryGet(string documentUri, string checksum, out string text)
@@ -41,7 +42,20 @@ public sealed class RazorHtmlDocumentStore
 	{
 		if (string.IsNullOrWhiteSpace(documentUri)) throw new ArgumentException("A document URI is required.", nameof(documentUri));
 		if (map == null) throw new ArgumentNullException(nameof(map));
-		lock (gate) maps[Key(documentUri)] = map;
+		lock (gate) {
+			var key = Key(documentUri);
+			maps[key] = map;
+			if (documents.TryGetValue(key, out var projection)) documents[key] = projection with { Revision = ++revision };
+		}
+	}
+
+	public void ClearProjectionMap(string documentUri)
+	{
+		if (string.IsNullOrWhiteSpace(documentUri)) return;
+		lock (gate) {
+			var key = Key(documentUri);
+			if (maps.Remove(key) && documents.TryGetValue(key, out var projection)) documents[key] = projection with { Revision = ++revision };
+		}
 	}
 
 	public bool TryGetProjectionMap(string documentUri, out RazorProjectionMap map)
@@ -50,15 +64,26 @@ public sealed class RazorHtmlDocumentStore
 	}
 
 	public bool TryGetProjection(string documentUri, out string projectionText, out string sourceText, out RazorProjectionMap map)
+		=> TryGetProjection(documentUri, out projectionText, out sourceText, out map, out _);
+
+	public bool TryGetProjection(string documentUri, out string projectionText, out string sourceText, out RazorProjectionMap map, out long snapshotRevision)
 	{
 		var key = Key(documentUri);
 		lock (gate) {
 			if (!documents.TryGetValue(key, out var projection)) {
-				projectionText = sourceText = null; map = null; return false;
+				projectionText = sourceText = null; map = null; snapshotRevision = 0; return false;
 			}
 			projectionText = projection.Text; sourceText = projection.SourceText;
-			return maps.TryGetValue(key, out map);
+			maps.TryGetValue(key, out map);
+			snapshotRevision = projection.Revision;
+			return true;
 		}
+	}
+
+	public bool IsCurrent(string documentUri, long snapshotRevision)
+	{
+		var key = Key(documentUri);
+		lock (gate) return documents.TryGetValue(key, out var projection) && projection.Revision == snapshotRevision;
 	}
 
 	public void Close(string documentUri)
@@ -67,5 +92,5 @@ public sealed class RazorHtmlDocumentStore
 			lock (gate) { documents.Remove(uri.AbsoluteUri); maps.Remove(uri.AbsoluteUri); }
 	}
 
-	sealed record Projection(string Checksum, string Text, string SourceText);
+	sealed record Projection(long Revision, string Checksum, string Text, string SourceText);
 }

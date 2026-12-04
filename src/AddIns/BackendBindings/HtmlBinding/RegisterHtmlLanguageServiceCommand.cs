@@ -29,14 +29,16 @@ namespace HtmlBinding
 
 		public override void Run()
 		{
-			var htmlLsp = NpmLanguageServerLocator.TryFindBinShim(
-				"OD_HTML_LSP_BIN", "vscode-langservers-extracted", "vscode-html-language-server");
-			if (htmlLsp != null)
+			var status = HtmlLanguageServerStatus.Detect();
+			var htmlLsp = status.ServerExecutable;
+			if (status.Availability == HtmlLanguageServerAvailability.Available && htmlLsp != null)
 			{
 				var html = new LspServerLaunchSpec("html", htmlLsp, null, "--stdio");
 				LspServiceManager.RegisterExtension(".html", html);
 				LspServiceManager.RegisterExtension(".htm", html);
 			}
+			else
+				LoggingService.Warn($"HTML language service unavailable ({status.Availability}). See {status.InstallDocumentation}.");
 
 			var registry = SD.GetRequiredService<LanguageServiceRegistry>();
 			htmRegistration = registry.RegisterExtension(".htm", LspServiceManager.GetService);

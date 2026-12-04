@@ -9,22 +9,42 @@ namespace OpenDevelop.Base.Tests;
 public sealed class LspServiceManagerTests
 {
 	[Fact]
+	public async Task DefaultDiagnosticsNotificationRaisesServerNotification()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
+		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+		service.ServerNotification += (method, parameters) => { if (method == "textDocument/publishDiagnostics") received.TrySetResult(parameters.Clone()); };
+		try { await service.UpsertDocumentAsync(new DocumentId(Path.Combine(Path.GetTempPath(), "index.html")), "<p>test</p>", CancellationToken.None); Assert.Equal("file:///Counter.razor", (await received.Task.WaitAsync(TimeSpan.FromSeconds(10))).GetProperty("uri").GetString()); }
+		finally { await service.DisposeAsync(); }
+	}
+
+	[Fact]
 	public async Task ServerRequestReachesTheConfiguredHandler()
 	{
 		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var diagnostics = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var serverNotification = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var spec = new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")) {
 			ClientRequestHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> {
 				["razor/updateHtml"] = (p, _) => { received.TrySetResult(p.Clone()); return Task.FromResult<JsonElement?>(JsonSerializer.SerializeToElement(new { accepted = true })); }
-			}
+			},
+			ClientNotificationHandlers = new Dictionary<string, Action<JsonElement>> { ["textDocument/publishDiagnostics"] = p => diagnostics.TrySetResult(p.Clone()) }
 		};
 		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+		service.ServerNotification += (method, p) => { if (method == "textDocument/publishDiagnostics") serverNotification.TrySetResult(p.Clone()); };
 		try {
 			await service.UpsertDocumentAsync(new DocumentId(Path.Combine(Path.GetTempPath(), "Counter.razor")), "<p>test</p>", CancellationToken.None);
 			var result = await received.Task.WaitAsync(TimeSpan.FromSeconds(10));
 			Assert.Equal("abc", result.GetProperty("checksum").GetString());
 			Assert.Equal("<p>test</p>", result.GetProperty("text").GetString());
+			var published = await diagnostics.Task.WaitAsync(TimeSpan.FromSeconds(10));
+			Assert.Equal("file:///Counter.razor", published.GetProperty("uri").GetString());
+			Assert.Equal("file:///Counter.razor", (await serverNotification.Task.WaitAsync(TimeSpan.FromSeconds(10))).GetProperty("uri").GetString());
 			var document = new DocumentId(Path.Combine(Path.GetTempPath(), "Counter.razor"));
 			var reply = await service.RequestDocumentAsync(document, "updated", "test/echo",
 				JsonSerializer.SerializeToElement(new { nested = new { value = 42 } }), CancellationToken.None);
@@ -33,6 +53,72 @@ public sealed class LspServiceManagerTests
 			Assert.Equal(42, reply.Value.GetProperty("request").GetProperty("nested").GetProperty("value").GetInt32());
 		} finally { await service.DisposeAsync(); }
 	}
+
+	[Fact]
+	public async Task CloseDocumentClearsExternalDiagnosticsWithoutRunningServer()
+	{
+		var service = new LspLanguageService(new LspServerLaunchSpec("razor", "missing"), new Uri(Path.GetTempPath()).AbsoluteUri);
+		var uri = new Uri(Path.Combine(Path.GetTempPath(), "External.razor")).AbsoluteUri;
+		service.PublishExternalDiagnostics(JsonSerializer.SerializeToElement(new { uri, diagnostics = new[] { new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } }, message = "html" } } }));
+		var before = await service.GetDiagnosticsAsync(new DocumentId(new Uri(uri).LocalPath), CancellationToken.None);
+		Assert.Single(before);
+		await service.CloseDocumentAsync(new Uri(uri).LocalPath);
+		var after = await service.GetDiagnosticsAsync(new DocumentId(new Uri(uri).LocalPath), CancellationToken.None);
+		Assert.Empty(after);
+		await service.DisposeAsync();
+	}
+
+	[Fact]
+	public async Task ExternalDiagnosticsUseCanonicalFileUriForPublishAndClear()
+	{
+		var fileName = Path.Combine(Path.GetTempPath(), "External Diagnostics.razor");
+		var canonicalUri = new Uri(fileName).AbsoluteUri;
+		var alternateUri = "FILE" + canonicalUri[4..];
+		var service = new LspLanguageService(new LspServerLaunchSpec("razor", "missing"), new Uri(Path.GetTempPath()).AbsoluteUri);
+		service.PublishExternalDiagnostics(JsonSerializer.SerializeToElement(new {
+			uri = alternateUri, diagnostics = new[] { new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } }, message = "html" } }
+		}));
+		Assert.Single(await service.GetDiagnosticsAsync(new DocumentId(fileName), CancellationToken.None));
+		service.ClearExternalDiagnostics(alternateUri);
+		Assert.Empty(await service.GetDiagnosticsAsync(new DocumentId(fileName), CancellationToken.None));
+		await service.DisposeAsync();
+	}
+
+	[Fact]
+	public async Task LensReferenceCountUsesTheZeroBasedOutlineAnchorPosition()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var fileName = Path.Combine(Path.GetTempPath(), "LensFixture.razor");
+		var service = new LspLanguageService(new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")), new Uri(Path.GetTempPath()).AbsoluteUri);
+		try {
+			await service.UpsertDocumentAsync(new DocumentId(fileName), "first line\n  Widget", CancellationToken.None);
+			var result = await service.GetLensDocumentAsync(new DocumentId(fileName), CancellationToken.None);
+			Assert.Equal(17, result.Anchors.Count);
+			var anchor = result.Anchors[0];
+			Assert.Equal("Widget0", anchor.DisplayName);
+			Assert.Equal(1, anchor.ReferenceCount);
+		} finally { await service.DisposeAsync(); }
+	}
+
+	[Fact]
+	public async Task DocumentVersionTrackingFollowsOpenChangeAndClose()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var fileName = Path.Combine(Path.GetTempPath(), "VersionFixture.razor");
+		var service = new LspLanguageService(new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")), new Uri(Path.GetTempPath()).AbsoluteUri);
+		try {
+			await service.UpsertDocumentAsync(new DocumentId(fileName), "first", CancellationToken.None);
+			Assert.True(service.IsDocumentVersionCurrent(fileName, 1));
+			await service.UpsertDocumentAsync(new DocumentId(fileName), "second", CancellationToken.None);
+			Assert.False(service.IsDocumentVersionCurrent(fileName, 1));
+			Assert.True(service.IsDocumentVersionCurrent(new Uri(fileName).AbsoluteUri, 2));
+			await service.CloseDocumentAsync(fileName);
+			Assert.False(service.IsDocumentVersionCurrent(fileName, 2));
+		} finally { await service.DisposeAsync(); }
+	}
+
 	[Fact]
 	public void FindWorkspaceRoot_WhenTemporaryWorkspaceWasDeleted_DoesNotThrow()
 	{

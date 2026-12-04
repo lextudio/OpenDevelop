@@ -19,7 +19,9 @@ internal static class RazorLanguageServerLaunch
 		};
 		return new LspServerLaunchSpec("razor", start.FileName, start.WorkingDirectory, start.ArgumentList.ToArray()) {
 			ClientRequestHandlers = bridge.CreateHandlers(),
+			ClientNotificationHandlers = bridge.CreateNotificationHandlers(),
 			EnvironmentVariablesToRemove = removed
+			, SupportsCompletionSnippets = true
 		};
 	}
 }

@@ -47,6 +47,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
         /// <summary>Inherited environment variables removed before starting the server.</summary>
         public IReadOnlyList<string> EnvironmentVariablesToRemove { get; init; } = Array.Empty<string>();
+        public bool SupportsCompletionSnippets { get; init; }
     }
 
     public sealed class LspServerRegistry

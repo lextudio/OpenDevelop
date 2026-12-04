@@ -34,13 +34,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		};
 
         readonly LspServerLaunchSpec _spec;
+        public event Action<string, JsonElement>? ServerNotification;
         readonly string _rootUri;
         readonly SemaphoreSlim _startGate = new(1, 1);
         readonly SemaphoreSlim _documentGate = new(1, 1);
+        readonly SemaphoreSlim _lensGate = new(4, 4);
         readonly Dictionary<string, OpenDocument> _openDocuments = new(StringComparer.OrdinalIgnoreCase);
         // Written on StreamJsonRpc's dispatch thread (publishDiagnostics) and read from the editor/DevFlow threads
         // (GetDiagnosticsAsync), so it must be a concurrent map; the stored arrays are never mutated.
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<LanguageDiagnostic>> _diagnosticsByUri =
+            new(StringComparer.OrdinalIgnoreCase);
+        readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<LanguageDiagnostic>> _externalDiagnosticsByUri =
+            new(StringComparer.OrdinalIgnoreCase);
+        readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _documentVersions =
             new(StringComparer.OrdinalIgnoreCase);
 
         // Last computed code-action list per document (externals/OpenDevelop/doc/technotes/language-services.md §8), keyed by
@@ -140,6 +146,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 {
                     open.Version++;
                     open.Text = text;
+                    _documentVersions[uri] = open.Version;
                     await _rpc!.NotifyWithParameterObjectAsync("textDocument/didChange", new
                     {
                         textDocument = new { uri, version = open.Version },
@@ -150,11 +157,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
                 open = new OpenDocument { Version = 1, Text = text };
                 _openDocuments[uri] = open;
+                _documentVersions[uri] = open.Version;
                 await _rpc!.NotifyWithParameterObjectAsync("textDocument/didOpen", new
                 {
                     textDocument = new { uri, languageId = _spec.LanguageId, version = open.Version, text }
                 });
         }
+
+		public bool IsDocumentVersionCurrent(string fileNameOrUri, int version)
+			=> _documentVersions.TryGetValue(CanonicalDocumentUri(fileNameOrUri), out var current) && current == version;
 
         /// <summary>Forwards a raw LSP request after synchronizing its document. Intended for
         /// language adapters which must preserve protocol fields that the shared DTOs do not model.</summary>
@@ -187,8 +198,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         /// outlive the editor. Does nothing when the file was never opened or the server is not running.</summary>
         public async Task CloseDocumentAsync(string fileName)
         {
-            if (string.IsNullOrEmpty(fileName) || _unavailable || _rpc is null)
+            if (string.IsNullOrEmpty(fileName))
                 return;
+            var documentUri = ToUri(fileName);
+            _externalDiagnosticsByUri.TryRemove(documentUri, out _);
+            _documentVersions.TryRemove(documentUri, out _);
+            if (_unavailable || _rpc is null) return;
             await _documentGate.WaitAsync();
             try
             {
@@ -273,9 +288,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         public Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);
-            IReadOnlyList<LanguageDiagnostic> diagnostics = _diagnosticsByUri.TryGetValue(uri, out var cached)
-                ? cached
-                : Array.Empty<LanguageDiagnostic>();
+            var own = _diagnosticsByUri.TryGetValue(uri, out var cached) ? cached : Array.Empty<LanguageDiagnostic>();
+            var external = _externalDiagnosticsByUri.TryGetValue(uri, out var extra) ? extra : Array.Empty<LanguageDiagnostic>();
+            IReadOnlyList<LanguageDiagnostic> diagnostics = own.Concat(external).ToArray();
             return Task.FromResult(diagnostics);
         }
 
@@ -289,8 +304,46 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			new WorkspaceDocumentInfo(GetDocumentReadiness(documentId), null, System.Array.Empty<string>());
 
 		/// <inheritdoc/>
-		public Task<LensDocumentResult> GetLensDocumentAsync(DocumentId documentId, CancellationToken cancellationToken) =>
-			Task.FromResult(new LensDocumentResult(GetDocumentReadiness(documentId), Array.Empty<LensAnchorResult>()));
+		public async Task<LensDocumentResult> GetLensDocumentAsync(DocumentId documentId, CancellationToken cancellationToken)
+		{
+			var readiness = GetDocumentReadiness(documentId);
+			string textSnapshot;
+			await _documentGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			try {
+				if (_unavailable || !_openDocuments.TryGetValue(ToUri(documentId.FileName), out var open))
+					return new LensDocumentResult(readiness, Array.Empty<LensAnchorResult>());
+				textSnapshot = open.Text;
+			} finally { _documentGate.Release(); }
+
+			var nodes = FlattenOutline(await GetDocumentOutlineAsync(documentId, cancellationToken).ConfigureAwait(false)).ToArray();
+			var anchors = await Task.WhenAll(nodes.Select(async node => {
+				await _lensGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+				try {
+				cancellationToken.ThrowIfCancellationRequested();
+				var offset = GetOffset(textSnapshot, node.Span.Start.Line - 1, node.Span.Start.Column - 1);
+				var references = await FindReferencesAsync(documentId, offset, textSnapshot, cancellationToken).ConfigureAwait(false);
+				return new LensAnchorResult(
+					AnchorId: node.Kind + ":" + node.Name + ":" + node.Span.Start,
+					Range: node.Span,
+					DisplayName: node.Name,
+					SymbolKey: node.Name,
+					Overridability: node.Overridability,
+					ReferenceCount: references?.References.Count ?? -1,
+					ImplementationCount: -1,
+					OverrideCount: -1);
+				} finally { _lensGate.Release(); }
+			})).ConfigureAwait(false);
+			return new LensDocumentResult(readiness, anchors);
+		}
+
+		static IEnumerable<DocumentOutlineNode> FlattenOutline(IReadOnlyList<DocumentOutlineNode> nodes)
+		{
+			foreach (var node in nodes) {
+				yield return node;
+				foreach (var child in FlattenOutline(node.Children))
+					yield return child;
+			}
+		}
 
 		public DocumentReadiness GetDocumentReadiness(DocumentId documentId) => DocumentReadiness.Ready;
 		public long GetWorkspaceRevision() => 0;
@@ -365,8 +418,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             var uri = ToUri(documentId.FileName);
             if (_unavailable || _rpc is null || !_openDocuments.TryGetValue(uri, out var open))
                 return null;
+			return await FindReferencesAsync(documentId, offset, open.Text, cancellationToken).ConfigureAwait(false);
+		}
 
-            var position = ToLspPosition(open.Text, offset);
+		async Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId documentId, int offset, string text, CancellationToken cancellationToken)
+		{
+			var uri = ToUri(documentId.FileName);
+			if (_unavailable || _rpc is null) return null;
+
+			var position = ToLspPosition(text, offset);
             JsonElement result;
             try
             {
@@ -384,7 +444,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 return null;
 
             var references = result.EnumerateArray().Select(ConvertDefinitionResult).ToArray();
-            return new SymbolReferencesResult(GetIdentifierAt(open.Text, offset), references);
+			return new SymbolReferencesResult(GetIdentifierAt(text, offset), references);
         }
 
         public async Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken)
@@ -702,7 +762,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // default named-parameter binding a handler taking a single JsonElement is never invoked, and every pushed
                 // diagnostic was silently dropped (measured with a standalone StreamJsonRpc 2.25 client against a server that
                 // publishes diagnostics: 0 handler calls without UseSingleObjectParameterDeserialization, 1 with it).
-                AddObjectNotification(rpc, "textDocument/publishDiagnostics", new Action<JsonElement>(OnPublishDiagnostics));
+                if (_spec.ClientNotificationHandlers is null || !_spec.ClientNotificationHandlers.ContainsKey("textDocument/publishDiagnostics"))
+                    AddObjectNotification(rpc, "textDocument/publishDiagnostics", parameters => { OnPublishDiagnostics(parameters); ServerNotification?.Invoke("textDocument/publishDiagnostics", parameters); });
                 // The TypeScript 7 (Go) language server asks the client to register its
                 // configuration-change watcher (client/registerCapability) right after
                 // 'initialized'. StreamJsonRpc would otherwise answer "method not found",
@@ -718,7 +779,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                             new JsonRpcMethodAttribute(method) { UseSingleObjectParameterDeserialization = true });
                     }
                 }
-                AddObjectNotification(rpc, "window/logMessage", new Action<JsonElement>(OnServerLogMessage));
+				if (_spec.ClientNotificationHandlers is not null)
+				{
+					foreach (var (method, callback) in _spec.ClientNotificationHandlers)
+						AddObjectNotification(rpc, method, parameters => { if (method == "textDocument/publishDiagnostics") OnPublishDiagnostics(parameters); if (method == "window/logMessage") OnServerLogMessage(parameters); ServerNotification?.Invoke(method, parameters); callback(parameters); });
+				}
+	                if (_spec.ClientNotificationHandlers is null || !_spec.ClientNotificationHandlers.ContainsKey("window/logMessage"))
+	                    AddObjectNotification(rpc, "window/logMessage", new Action<JsonElement>(OnServerLogMessage));
                 rpc.Disconnected += OnRpcDisconnected;
                 rpc.StartListening();
 
@@ -728,14 +795,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 {
                     processId = Environment.ProcessId,
                     rootUri = _rootUri,
+						workspaceFolders = new[] { new { uri = _rootUri, name = Uri.TryCreate(_rootUri, UriKind.Absolute, out var root) && root.IsFile ? Path.GetFileName(Path.TrimEndingDirectorySeparator(root.LocalPath)) : _rootUri } },
                     // Server-specific initialization options (e.g. fsautocomplete's
                     // AutomaticWorkspaceInit) - omitted entirely when the launch spec has none so
                     // other servers never see an unexpected member.
                     initializationOptions = _spec.InitializationOptions,
                     capabilities = new
                     {
-						textDocument = new
+							workspace = new { workspaceFolders = true },
+							textDocument = new
 						{
+							completion = new { completionItem = new { snippetSupport = _spec.SupportsCompletionSnippets } },
+							hover = new { contentFormat = new[] { "markdown", "plaintext" } },
+							definition = new { dynamicRegistration = false },
+							documentSymbol = new { dynamicRegistration = false, hierarchicalDocumentSymbolSupport = true },
+							references = new { dynamicRegistration = false },
+							documentHighlight = new { dynamicRegistration = false },
+							formatting = new { dynamicRegistration = false },
+							rangeFormatting = new { dynamicRegistration = false },
+							rename = new { dynamicRegistration = false, prepareSupport = false },
+							publishDiagnostics = new { relatedInformation = true },
 							semanticTokens = new { requests = new { full = true }, tokenTypes = SupportedSemanticTokenTypes, tokenModifiers = Array.Empty<string>(), formats = new[] { "relative" } },
                             // Declares support for literal-edit code actions (docs/language-
                             // services.md §8.2) — codeActionKind.valueSet left empty (any kind
@@ -856,6 +935,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 : Array.Empty<LanguageDiagnostic>();
             _diagnosticsByUri[uri] = diagnostics;
         }
+
+        public void PublishDiagnostics(JsonElement parameters) => OnPublishDiagnostics(parameters);
+        public void PublishExternalDiagnostics(JsonElement parameters)
+        {
+            if (!parameters.TryGetProperty("uri", out var uriProperty) || string.IsNullOrEmpty(uriProperty.GetString())) return;
+            var uri = CanonicalDocumentUri(uriProperty.GetString()!);
+            var diagnostics = parameters.TryGetProperty("diagnostics", out var value) && value.ValueKind == JsonValueKind.Array
+                ? value.EnumerateArray().Select(ConvertDiagnostic).ToArray() : Array.Empty<LanguageDiagnostic>();
+            _externalDiagnosticsByUri[uri] = diagnostics;
+        }
+        public void ClearExternalDiagnostics(string uri) => _externalDiagnosticsByUri.TryRemove(CanonicalDocumentUri(uri), out _);
 
         static void CollectDocumentSymbols(JsonElement token, List<DocumentOutlineNode> results)
         {
@@ -1163,6 +1253,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         {
             return new Uri(Path.GetFullPath(fileName)).AbsoluteUri;
         }
+
+		static string CanonicalDocumentUri(string fileNameOrUri)
+			=> Uri.TryCreate(fileNameOrUri, UriKind.Absolute, out var uri) && uri.IsFile ? ToUri(uri.LocalPath) : ToUri(fileNameOrUri);
 
         static string FromUri(string uri)
         {

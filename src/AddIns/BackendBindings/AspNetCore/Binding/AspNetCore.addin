@@ -21,13 +21,15 @@
 	</Path>
 
 	<Path name="/SharpDevelop/Autostart">
+		<Class id="ICSharpCode.AspNetCore.AddIn.RegisterRazorLanguageServiceCommand" class="ICSharpCode.AspNetCore.AddIn.RegisterRazorLanguageServiceCommand"/>
+		<Class id="ICSharpCode.AspNetCore.AddIn.RegisterRazorOpenLensProvidersCommand" class="ICSharpCode.AspNetCore.AddIn.RegisterRazorOpenLensProvidersCommand"/>
 		<Class id="ICSharpCode.AspNetCore.AddIn.RegisterDevFlowActionsCommand"
 		       class="ICSharpCode.AspNetCore.AddIn.RegisterDevFlowActionsCommand"/>
 	</Path>
 
 	<Path name="/SharpDevelop/ViewContent/AvalonEdit/SyntaxModes">
 		<SyntaxMode id="AspNetCore.Razor.SyntaxMode"
-		            extensions=".razor"
+		            extensions=".razor;.cshtml"
 		            name="ASP.NET Core Razor"
 		            resource="ICSharpCode.AspNetCore.AddIn.Resources.AspNetCoreRazor.xshd"/>
 	</Path>
@@ -35,8 +37,8 @@
 	<Path name="/SharpDevelop/Workbench/FileFilter">
 		<FileFilter id="AspNetCore.Razor"
 		            insertbefore="AllFiles"
-		            name="Razor Component Files (*.razor)"
-		            extensions="*.razor"/>
+		            name="Razor Files (*.razor;*.cshtml)"
+		            extensions="*.razor;*.cshtml"/>
 	</Path>
 
 	<Path name="/SharpDevelop/BackendBindings/ProjectOptions/AllManaged">
