@@ -46,7 +46,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		public ThumbnailViewPadViewModel()
 		{
-			Title = "Thumbnail";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad}");
 			ContentId = "ThumbnailViewPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Right, Hidden"`.
 			IsCloseable = true;

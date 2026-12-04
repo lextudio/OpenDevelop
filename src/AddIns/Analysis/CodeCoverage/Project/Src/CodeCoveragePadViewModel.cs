@@ -42,7 +42,7 @@ namespace ICSharpCode.CodeCoverage
 
 		public CodeCoveragePadViewModel()
 		{
-			Title = "Code Coverage";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:ICSharpCode.UnitTesting.CodeCoverage}");
 			ContentId = "CodeCoveragePad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

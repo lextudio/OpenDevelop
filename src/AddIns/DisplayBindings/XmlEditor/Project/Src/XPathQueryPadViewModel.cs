@@ -43,7 +43,7 @@ namespace ICSharpCode.XmlEditor
 
 		public XPathQueryPadViewModel()
 		{
-			Title = "XPath Query";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:ICSharpCode.XmlEditor.XPathQueryPad.Title}");
 			ContentId = "XPathQueryPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

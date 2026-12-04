@@ -27,7 +27,7 @@ namespace ICSharpCode.Data.Addin.Pad
 
 		public DatabasesTreeViewPadViewModel()
 		{
-			Title = "Database Explorer";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:DataExplorer.PadTitle}");
 			ContentId = "DatabasesTreeViewPad";
 			IsVisible = false;
 			IsCloseable = true;

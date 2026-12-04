@@ -38,7 +38,7 @@ namespace ICSharpCode.PackageManagement.Scripting
 
 		public PackageManagementConsolePadViewModel()
 		{
-			Title = "Package Manager Console";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:AddIns.PackageManagement.ConsolePad.Title}");
 			ContentId = "PackageManagementConsolePad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;
