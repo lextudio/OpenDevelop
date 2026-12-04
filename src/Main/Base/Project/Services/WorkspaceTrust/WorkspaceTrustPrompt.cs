@@ -74,14 +74,24 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 
-		/// <summary>Revokes the given stored roots. Returns true when that made the open workspace Restricted.</summary>
+		/// <summary>Revokes stored roots. Returns true when the open workspace loses its persisted grant at restart.</summary>
 		public static bool Revoke(IWorkspaceTrustService trust, IEnumerable<string> roots)
 		{
 			string workspace = trust.CurrentWorkspaceRoot;
-			bool wasTrusted = workspace != null && trust.GetState(workspace) == TrustState.Trusted;
+			bool wasTrusted = workspace != null && StoredRootsCover(trust, workspace);
 			foreach (string root in roots.ToList())
 				trust.Revoke(root);
-			return wasTrusted && trust.GetState(workspace) == TrustState.Restricted;
+			return wasTrusted && !StoredRootsCover(trust, workspace);
+		}
+
+		static bool StoredRootsCover(IWorkspaceTrustService trust, string workspace)
+		{
+			var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+			string path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(workspace));
+			return trust.TrustedRoots.Any(root => {
+				string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+				return string.Equals(path, full, comparison) || path.StartsWith(Path.EndsInDirectorySeparator(full) ? full : full + Path.DirectorySeparatorChar, comparison);
+			});
 		}
 	}
 }

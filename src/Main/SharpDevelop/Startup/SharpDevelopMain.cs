@@ -280,8 +280,9 @@ namespace ICSharpCode.SharpDevelop.Startup
 			// The splash is the only window until the workbench is up; the default
 			// OnLastWindowClose would exit the process the moment the splash closes.
 			app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
-			app.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => {
+			app.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(async () => {
 				try {
+					await splash.PrepareTextAsync();
 					ICSharpCode.Core.StartupProgress.Report("Starting OpenDevelop core…");
 					SharpDevelopHost host = new SharpDevelopHost(AppDomain.CurrentDomain, startup);
 					if (fileList.Length > 0 && LoadFilesInPreviousInstance(fileList)) {

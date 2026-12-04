@@ -14,7 +14,11 @@ service before it runs.
 | Reference / analyzer resolution | `MinimalMSBuildEngine.RunResolveReferences`, `ResolveAssemblyReferencePathsFrom`, `ResolveAnalyzers` | Spawns `dotnet msbuild -t:ResolveReferences`: executes the project's targets and tasks, on every open |
 | Restore, build, clean | `BuildService.BuildAsync`, `MinimalMSBuildEngine.RestoreAsync/BuildAsync/BuildInOneProcessAsync` | `Exec`, Pre/PostBuildEvent, custom tasks, `Directory.Build.targets` |
 | `.sln` to `.slnx` migration | `SDProjectService.MigrateToSlnxIfPossible` | Runs `dotnet sln migrate` in the folder on open |
-| Run / debug / test | `DefaultProjectBehavior`, `WebBehavior`, `DebuggerCommands` -> `SD.Debugger.Start*` | Launches the project's own output |
+| Run / debug / test | `DefaultProjectBehavior`, `WebBehavior`, `WindowsDebugger.StartAsync` / `DebuggerBase.StartWithoutDebugging` (every project behavior ends there) | Launches the project's own output |
+| Package restore after a NuGet edit | `NuGetProjectPackageOperationService.RunAsync`, `SdkStylePackageReferenceService.RunRestore` | `dotnet restore` runs the project's targets |
+| ASP.NET Core publish and scaffolding | `AspNetCorePublishToFolderCommand`, `AspNetCoreScaffoldCommand` | `dotnet publish` builds; the scaffolder builds and runs from a shell |
+| Uno Hot Reload dev server | `UnoHotReloadService` | Starts the project's DevServer host |
+| Code coverage | `CodeCoverageProcessRunner.RunAsync` | Runs the test program under the coverage tool |
 | Designers | `WpfViewContent.AddProjectDlls`, WinForms/WinUI/Gtk designer hosts | Load project assemblies, run control constructors |
 | Terminal | `TerminalPaneModel` -> `TerminalSession.StartAsync` | A shell in the workspace folder |
 | Git status overlay | `GitStatusService.RunGit` | `.git/config` can set `core.fsmonitor`, an arbitrary command run by `git status` |
@@ -95,15 +99,35 @@ Every executing operation --> WorkspaceTrust.Demand(capability)  (static helper)
     `LoadProjectAssemblies`;
   - the snapshot builder drops analyzers, and its cache fingerprint includes the trust state so a
     restricted (reference-less) snapshot is never reused after trusting, and the reverse;
-  - `DefaultProjectBehavior`, `WebBehavior`, `DebuggerCommands`: no `SD.Debugger.Start*`;
+  - `DefaultProjectBehavior`, `WebBehavior`: no `SD.Debugger.Start*`; the debugger itself (`WindowsDebugger.StartAsync`,
+    the base `StartWithoutDebugging`) also refuses, so a behavior that forgot its own check (Android, iOS, Blazor,
+    DevFlow) still cannot launch;
+  - `NuGetProjectPackageOperationService` edits the project file but skips the restore, `SdkStylePackageReferenceService.RunRestore`
+    returns the denial text, `AspNetCorePublishToFolderCommand` and `AspNetCoreScaffoldCommand` demand `ExecuteBuild`
+    (the scaffolder also `LaunchTerminal`), `UnoHotReloadService` and `CodeCoverageProcessRunner` require `RunProgram`;
   - `MtpServerProcess.StartAsync` (test discovery and test runs both execute the test assembly)
     requires `RunProgram`;
   - `TerminalPaneModel` refuses to start a session;
-  - `GitStatusService.RunGit` always passes `-c core.fsmonitor=false`.
+  - every git the IDE starts passes `-c core.fsmonitor=false`: `GitStatusService.RunGit`, `GitBlame` and
+    `Git.RunGitAsync` (add / remove). `ls-tree` and `cat-file` in `GitVersionProvider` do not consult it.
+- **Symbolic links are resolved.** A path is compared by its real location (`WorkspaceTrustService.Canonical`
+  resolves every link, including links below a link's target), for stored roots, the current workspace and
+  `GetState(path)` alike. A link inside a trusted folder that points at an untrusted one is untrusted, and a
+  workspace opened through a link takes the trust of its target.
+- **Switching workspaces.** `IWorkspaceTrustService.Epoch` increases on every `SetCurrentWorkspace`, `Trust` and `Revoke`
+  (a reopen of the same folder counts). A long-running operation captures it with `WorkspaceTrust.CaptureEpoch()`
+  when it starts and drops its result when it returns with `WorkspaceTrust.IsCurrent(epoch, capability)` false
+  (or an unequal epoch), whatever service instance produced the answer. Diagnostics
+  (`LanguageDiagnosticsRenderer`), OpenLens discovery and resolution, and semantic colouring do this. Entering a
+  restricted workspace also stops **every** language server of `LspServiceManager` (`ReleaseAllServices`), not only those
+  rooted below the closed solution, so a loose or linked file opened under A cannot keep A's server for B, and
+  `LspServiceManager.GetService` answers null while restricted. Trusting B afterwards starts servers rooted at B.
 - Granting trust **reopens the solution**: analyzers, references and snapshots are all derived from
   state at load time, so reloading is the one path that makes every consumer consistent.
-- Revoking trust cannot unload an assembly already in the process. The UI says so and asks for a
-  restart; the stored decision takes effect on the next open.
+- Revoking trust cannot unload an assembly already in the process. It removes the stored grant
+  immediately, but grants already issued remain effective for this process, including after closing
+  and reopening the workspace. The revocation takes effect when OpenDevelop restarts. Granting trust
+  to a restricted workspace still takes effect in the running session.
 
 ## 5. User interface
 
@@ -123,8 +147,8 @@ Every executing operation --> WorkspaceTrust.Demand(capability)  (static helper)
   **Revoke All** remove them (revoking a parent folder removes the trust of everything under it, which
   is why the list shows stored roots rather than the current workspace). From Restricted,
   **Trust Current Workspace...** offers the same choices as the open-time dialog and reloads the
-  solution. Revoking trust of the open workspace cannot unload code already running, and the window
-  says so.
+  solution. Revoking trust of the open workspace leaves it trusted until OpenDevelop restarts; the
+  window says so. Opening a different, never-trusted workspace still makes its own trust decision.
 
 ### Localization
 
@@ -145,15 +169,20 @@ running (unit tests, tools). Denial messages are one key per capability
 | P0b | Code view only (no secondary views) and no semantic analysis | done |
 | P1 | `.addin` workspace settings; T4 templates; an allow-list of harmless secondary views | planned |
 | P1 | Restricted-mode project parsing that gives real references without running targets | planned |
-| P2 | Analyzers loaded in an isolated host process so trust can be revoked live; organisation policy (`trustedRoots`/`untrustedRoots`); audit log | planned |
+| P2 | Analyzers loaded in an isolated host process; organisation policy (`trustedRoots`/`untrustedRoots`); audit log | planned |
 
 ## 7. Known gaps and non-goals
 
 - Restricted Mode is a guard against *accidental* execution on open, not a sandbox. A trusted folder
   can still run anything; a malicious IDE add-in is out of scope (add-ins have their own install
   review, see `addin-manager.md`).
-- Symbolic links are compared by their path text. A trusted folder that contains a link to an
-  untrusted location treats files reached through it as trusted.
+- Trust is one-way per workspace inside a process, not per process: opening a never-trusted B after a trusted A
+  makes B restricted without a restart (A's servers are stopped, see section 4). A revoked root keeps its grant
+  until restart (`sessionRevokedRoots`).
+- Not gated, because they run something the user chose rather than workspace code: `DapSession` attach, the F# and
+  scripting consoles, and the Profiler's "profile executable". A project's own output reaches them only through the
+  gated launch points above.
+- A running terminal is outside Restricted Mode's scope: it is a shell the user started.
 - Closing the Design tab is not retroactive: documents already open when trust is revoked keep the
   views they have until the solution is reopened.
 - Because every secondary view is dropped (not only designers), the XML tree and translation views
@@ -183,6 +212,9 @@ collapsed parent when trust is off.
 `tests/OpenDevelop.Base.Tests/WorkspaceTrustTests.cs` covers trust-root discovery, containment and
 case rules, persistence round trip and corrupt files, the too-broad guard, the enable switches, the
 `IsAllowed` matrix, `TrustChanged`, the language-service registry gate and the git fsmonitor guard.
+`WorkspaceSwitchTests` covers the switch from A to B: epoch movement, a delayed result from A going stale
+after B opens, all of A's servers (including a loose file's) released and none started for B, a server rooted at
+B after trusting it, and links in both directions.
 `WorkspaceTrustPromptTests` drives the open-time decision with a scripted dialog (restricted, closed,
 trust folder, trust parent, already trusted, trust off, too-broad root) and the revoke rule;
 `WorkspaceTrustResourcesTests` covers the strings. The `SDProjectService` wiring itself (ordering

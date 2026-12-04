@@ -61,6 +61,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         JsonRpc? _rpc;
         volatile bool _unavailable;
         int _disposed;
+        readonly CancellationTokenSource _lifetime = new();
+
+        internal void Retire()
+        {
+            _unavailable = true;
+            _lifetime.Cancel();
+        }
 		string[] _semanticTokenTypes = Array.Empty<string>();
 
         public LspLanguageService(LspServerLaunchSpec spec, string rootUri)
@@ -79,22 +86,25 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         {
             if (Interlocked.Exchange(ref _disposed, 1) != 0)
                 return;
-            _unavailable = true;
-            if (_rpc is not null)
+            Retire();
+            await _startGate.WaitAsync().ConfigureAwait(false);
+            _startGate.Release();
+            var rpc = _rpc;
+            if (rpc is not null)
             {
                 try
                 {
                     // A wedged server must not hold up the solution close that released it.
                     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-                    await _rpc.InvokeWithCancellationAsync("shutdown", null, timeout.Token);
-                    await _rpc.NotifyAsync("exit");
+                    await rpc.InvokeWithCancellationAsync("shutdown", null, timeout.Token);
+                    await rpc.NotifyAsync("exit");
                 }
                 catch
                 {
                     // Best-effort shutdown; the process is killed below regardless.
                 }
 
-                _rpc.Dispose();
+                rpc.Dispose();
             }
 
             if (_process is { HasExited: false })
@@ -102,6 +112,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 try
                 {
                     _process.Kill(entireProcessTree: true);
+                    _process.WaitForExit();
                 }
                 catch
                 {
@@ -703,7 +714,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             if (_rpc is not null)
                 return true;
 
-            await _startGate.WaitAsync(cancellationToken);
+            using var startup = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
+            cancellationToken = startup.Token;
+            await _startGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
                 if (_unavailable)
@@ -822,7 +835,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                             codeAction = new { codeActionLiteralSupport = new { codeActionKind = new { valueSet = Array.Empty<string>() } } },
                         },
                     },
-				}, cancellationToken);
+				}, cancellationToken).ConfigureAwait(false);
 				_semanticTokenTypes = ReadSemanticTokenTypes(initializeResult);
                 // ROOT CAUSE of the TypeScript 7 (Go) server's documented nil-*Session crash
                 // (doc/technotes/typescript.md "Known problems" #1), found by cloning
@@ -845,7 +858,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // LSP's own spec allows omitting params on notifications that declare none, but
                 // InitializedParams is specified as an (optional-content but present) object -
                 // sending a literal `{}` is what every other real LSP client does.
-                await rpc.NotifyWithParameterObjectAsync("initialized", new { });
+                await rpc.NotifyWithParameterObjectAsync("initialized", new { }).ConfigureAwait(false);
 
                 // TypeScript 7 (Go)'s LSP server dispatches `initialized` and all later
                 // messages through the SAME sequential queue - a later message genuinely
@@ -859,7 +872,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 if (string.Equals(_spec.LanguageId, "typescript", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(_spec.LanguageId, "javascript", StringComparison.OrdinalIgnoreCase))
                 {
-                    await Task.Delay(300, cancellationToken);
+                    await Task.Delay(300, cancellationToken).ConfigureAwait(false);
                 }
 
                 // Only now - after the full initialize/initialized handshake has actually

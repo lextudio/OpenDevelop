@@ -1447,9 +1447,13 @@
 				          icon = "Icons.16x16.OpenProjectIcon"
 				          shortcut = "Control|Shift|O"
 				          class = "ICSharpCode.SharpDevelop.Project.Commands.LoadSolution"/>
+				<MenuItem id = "JavaScriptFolder" label = "${res:JavaScriptWorkspace.Open}"
+				          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenJavaScriptFolder"/>
 			</MenuItem>
 			
 			<MenuItem id = "Close" label = "${res:XML.MainMenu.FileMenu.Close}" type="Menu">
+				<MenuItem id = "JavaScriptFolder" label = "${res:JavaScriptWorkspace.Close}"
+				          class = "ICSharpCode.SharpDevelop.Project.Commands.CloseJavaScriptFolder"/>
 				<Condition name = "WindowActive" activewindow="*" action="Disable">
 					<MenuItem id = "CloseFile"
 					          label = "${res:XML.MainMenu.FileMenu.Close.File}"

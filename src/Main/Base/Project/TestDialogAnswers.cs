@@ -24,6 +24,8 @@ namespace ICSharpCode.SharpDevelop
 		public const string Input = "input";
 		/// <summary>A yes/no question: the answer is "yes" or "no".</summary>
 		public const string Question = "question";
+		/// <summary>A dirty-document close prompt: "cancel" keeps it open; the default is discard.</summary>
+		public const string SaveChanges = "save-changes";
 
 		static readonly object gate = new object();
 		static readonly Dictionary<string, Queue<string[]>> answers = new Dictionary<string, Queue<string[]>>(StringComparer.OrdinalIgnoreCase);
@@ -63,6 +65,7 @@ namespace ICSharpCode.SharpDevelop
 			string.Equals(kind, Files, StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(kind, Folder, StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(kind, Input, StringComparison.OrdinalIgnoreCase)
-			|| string.Equals(kind, Question, StringComparison.OrdinalIgnoreCase);
+			|| string.Equals(kind, Question, StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(kind, SaveChanges, StringComparison.OrdinalIgnoreCase);
 	}
 }

@@ -6,8 +6,26 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class LspServiceManagerTests
 {
+	[Fact]
+	public async Task DisposingLanguageServiceStopsItsProcessAndRejectsLateRequests()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
+		await using var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+		var document = new DocumentId(Path.Combine(Path.GetTempPath(), "index.html"));
+		var request = JsonSerializer.SerializeToElement(new { });
+		var reply = await service.RequestDocumentAsync(document, "", "test/echo", request, CancellationToken.None);
+		Assert.NotNull(reply);
+		using var process = System.Diagnostics.Process.GetProcessById(reply.Value.GetProperty("pid").GetInt32());
+		await service.DisposeAsync();
+		Assert.True(process.HasExited);
+		Assert.Null(await service.RequestDocumentAsync(document, "", "test/echo", request, CancellationToken.None));
+	}
+
 	[Fact]
 	public async Task DefaultDiagnosticsNotificationRaisesServerNotification()
 	{

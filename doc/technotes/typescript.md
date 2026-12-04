@@ -8,6 +8,23 @@ normal use.
 
 Date: 2026-08-18 (root cause found and fixed same day, after the initial investigation below).
 
+## Folder workspace
+
+File > Open > Open JavaScript/TypeScript Folder opens a directory containing a root-level
+`package.json` or `tsconfig.json`. The Projects pad shows its files and directories; refresh the
+pad to see filesystem changes. The tree omits `.git`, `node_modules` and symbolic links. Opening
+another folder or a solution closes workspace documents with the usual save prompt; cancelling
+the prompt leaves the folder open. File > Close > Close JavaScript/TypeScript Folder closes it.
+Workspace Trust applies, and language servers for files in the folder use that folder as their
+workspace root. Each opening has its own session, including when reopening the same directory.
+Closing drains the active file-tree scan and retires the language servers before it returns.
+Restricted mode uses the editor's lexical highlighter only.
+
+Workspace commands that launch processes must retain an owned session handle so closing the
+workspace can terminate the process and its children. The project browser's existing terminal
+launcher still needs this ownership contract. This folder workspace does not yet provide run, build,
+debug or test commands.
+
 ## Decision: rebuild, do not migrate
 
 The legacy addins are dead and are **not** reference material:

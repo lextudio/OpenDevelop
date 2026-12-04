@@ -76,6 +76,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
         solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpenedForFilterState);
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
+        JavaScriptFolderWorkspace.Changed += ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
         SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
@@ -242,6 +243,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         Interlocked.Increment(ref treeRefreshVersion);
         solutionOpenedSubscription.Dispose();
         solutionClosedSubscription.Dispose();
+        JavaScriptFolderWorkspace.Changed -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged -= ProjectServiceLoadingSolutionChanged;
@@ -357,17 +359,18 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // Display the lightweight pane immediately. Tree construction also refreshes Git status,
         // which may start an external process, so none of that work belongs on the UI thread.
         var solution = SD.ProjectService.CurrentSolution;
+        var folder = JavaScriptFolderWorkspace.Current;
         var includeAllFiles = ShowAllFiles;
         var gitStatusRoots = solution != null ? ProjectBrowserTreeBuilder.GetGitStatusRoots(solution) : Array.Empty<string>();
         int refreshVersion = Interlocked.Increment(ref treeRefreshVersion);
         RootNodes.Clear();
         SelectedNode = null;
-        IsLoading = solution != null;
+        IsLoading = solution != null || folder != null;
 
-        currentTreeRefresh = BuildSolutionTreeAsync(solution, includeAllFiles, gitStatusRoots, refreshVersion);
+        currentTreeRefresh = BuildSolutionTreeAsync(solution, folder, includeAllFiles, gitStatusRoots, refreshVersion);
     }
 
-    private async Task BuildSolutionTreeAsync(ISolution solution, bool includeAllFiles, string[] gitStatusRoots, int refreshVersion)
+    private async Task BuildSolutionTreeAsync(ISolution solution, JavaScriptFolderWorkspace.Session folder, bool includeAllFiles, string[] gitStatusRoots, int refreshVersion)
     {
         try {
             await treeBuildGate.WaitAsync();
@@ -383,13 +386,15 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                 // models create their images lazily when bound. Walking 471 projects on the UI thread
                 // froze it for ~11 s after opening dotnet/aspire.
                 var root = await Task.Run(() => {
-                    ProjectBrowserTreeBuilder.RefreshGitStatus(gitStatusRoots);
+                    if (solution != null)
+                        ProjectBrowserTreeBuilder.RefreshGitStatus(gitStatusRoots);
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed)
                         return null; // superseded while waiting for Git
                     bool showUnloaded = solution == null
                         || solution.FilterFileName == null
                         || ShowUnloadedProjects;
-                    return ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, showUnloaded, refreshGitStatus: false);
+                    return folder != null ? folder.Scan(closed => ProjectBrowserTreeBuilder.BuildFolderTree(folder.Root, () => closed() || refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed))
+                        : ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, showUnloaded, refreshGitStatus: false);
                 });
 
                 // LibreWPF does not install a SynchronizationContext that guarantees an await
@@ -407,6 +412,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             } finally {
                 treeBuildGate.Release();
             }
+        } catch (OperationCanceledException) {
+            // A newer refresh has taken ownership of the pane.
         } catch (Exception ex) {
             LoggingService.Warn("Could not build the Solution Explorer tree.", ex);
             if (refreshVersion == Volatile.Read(ref treeRefreshVersion) && !disposed) {

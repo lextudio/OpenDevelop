@@ -86,8 +86,7 @@ namespace ICSharpCode.SharpDevelop
 			Refresh();
 			if (affectsCurrent)
 				note.Text = WorkspaceTrust.Text("WorkspaceTrust.Window.RevokedNote",
-					"The open workspace is no longer trusted. Analyzers and assemblies already loaded stay in memory until OpenDevelop restarts; "
-					+ "builds, runs, debugging, tests, terminals, designers and semantic analysis are refused from now on.");
+					"The open workspace remains trusted for this session. The revocation takes effect after OpenDevelop restarts.");
 		}
 
 		void Refresh()

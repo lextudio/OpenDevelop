@@ -18,6 +18,7 @@ internal partial class ProjectBrowserView : UserControl
         ProjectBrowserNodeKind.ReferencesFolder,
         ProjectBrowserNodeKind.PackagesFolder,
         ProjectBrowserNodeKind.GhostFolder,
+        ProjectBrowserNodeKind.WorkspaceFolder,
     };
 
     public ProjectBrowserView()

@@ -65,7 +65,9 @@ internal enum ProjectBrowserNodeKind
     /// <summary>A solution folder (virtual; exists only in the .sln/.slnx).</summary>
     SolutionFolder,
     /// <summary>A file listed in a solution folder ("solution item"), not part of any project.</summary>
-    SolutionItem
+    SolutionItem,
+    WorkspaceFolder,
+    WorkspaceFile
 }
 
 // GitFileStatus now lives in the Base layer (Main/Base/Project/Src/Services/ProjectBrowser/
@@ -114,7 +116,7 @@ internal sealed record ProjectBrowserNodeContext(
             or ProjectBrowserNodeKind.GhostFile;
 
     /// <summary>Nodes that stand for one file on disk, including solution items (which are not project items).</summary>
-    public bool IsFileNode => IsFileLike || Kind == ProjectBrowserNodeKind.SolutionItem;
+    public bool IsFileNode => IsFileLike || Kind is ProjectBrowserNodeKind.SolutionItem or ProjectBrowserNodeKind.WorkspaceFile;
 
     public bool IsProjectItemLike =>
         IsFileLike
@@ -144,6 +146,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.GhostFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith | ProjectBrowserNodeState.IncludeInProject | ProjectBrowserNodeState.None,
             ProjectBrowserNodeKind.SolutionFolder => ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.RemovableFromSolution,
             ProjectBrowserNodeKind.SolutionItem => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith | ProjectBrowserNodeState.RemovableFromSolution,
+            ProjectBrowserNodeKind.WorkspaceFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith,
             _ => ProjectBrowserNodeState.NoState
         });
 
@@ -158,8 +161,8 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.Reference => "ms-appx:///Icons/Reference_16x.svg",
             ProjectBrowserNodeKind.ProjectReference => "ms-appx:///Icons/Application_16x.svg",
             ProjectBrowserNodeKind.PackageReference => "ms-appx:///Icons/Library_16x.svg",
-            ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder => IsDirectory ? "ms-appx:///Icons/Folder_16x.svg" : ResolveFileIcon(FullPath),
-            ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile or ProjectBrowserNodeKind.GhostFile or ProjectBrowserNodeKind.SolutionItem => ResolveFileIcon(FullPath),
+            ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder => IsDirectory ? "ms-appx:///Icons/Folder_16x.svg" : ResolveFileIcon(FullPath),
+            ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile or ProjectBrowserNodeKind.GhostFile or ProjectBrowserNodeKind.SolutionItem or ProjectBrowserNodeKind.WorkspaceFile => ResolveFileIcon(FullPath),
             ProjectBrowserNodeKind.SolutionFolder => "ms-appx:///Icons/Folder_16x.svg",
             _ => "ms-appx:///Icons/CSFile_16x.svg"
         };
@@ -218,6 +221,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile or ProjectBrowserNodeKind.GhostFile => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode",
             ProjectBrowserNodeKind.SolutionFolder => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode",
             ProjectBrowserNodeKind.SolutionItem => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode",
+            ProjectBrowserNodeKind.WorkspaceFile => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode",
             _ => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/UnknownNode"
         };
 

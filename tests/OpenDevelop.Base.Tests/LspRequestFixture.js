@@ -26,7 +26,7 @@ process.stdin.on('data', chunk => {
     if (message.method === 'textDocument/didChange') text = message.params.contentChanges[0].text;
     if (message.method === 'textDocument/documentSymbol') send({ jsonrpc: '2.0', id: message.id, result: Array.from({ length: 17 }, (_, index) => ({ name: `Widget${index}`, kind: 5, range: { start: { line: 1, character: 2 }, end: { line: 1, character: 8 } }, selectionRange: { start: { line: 1, character: 2 }, end: { line: 1, character: 8 } } })) });
     if (message.method === 'textDocument/references') send({ jsonrpc: '2.0', id: message.id, result: message.params.position.line === 1 && message.params.position.character === 2 ? [{ uri: message.params.textDocument.uri, range: { start: message.params.position, end: message.params.position } }] : [] });
-    if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, request: message.params } });
+    if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, request: message.params, pid: process.pid } });
     if (message.method === 'shutdown') send({ jsonrpc: '2.0', id: message.id, result: null });
     if (message.method === 'exit') process.exit(0);
   }

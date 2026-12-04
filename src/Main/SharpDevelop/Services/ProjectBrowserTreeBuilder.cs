@@ -17,6 +17,42 @@ namespace ICSharpCode.SharpDevelop.Services;
 
 internal static class ProjectBrowserTreeBuilder
 {
+    internal static ProjectBrowserNodeModel BuildFolderTree(string root, Func<bool> cancelled)
+    {
+        var node = new ProjectBrowserNodeModel(Path.GetFileName(root), root, true,
+            ProjectBrowserNodeKind.WorkspaceFolder, isExpanded: true);
+        AddFolderContents(node, root, cancelled);
+        SortChildren(node, cancelled);
+        return node;
+    }
+
+    private static void AddFolderContents(ProjectBrowserNodeModel parent, string directory, Func<bool> cancelled)
+    {
+        try {
+            foreach (var path in Directory.EnumerateFileSystemEntries(directory)) {
+                if (cancelled())
+                    throw new OperationCanceledException();
+                var attributes = File.GetAttributes(path);
+                // Do not recurse through links: they may leave the workspace or form a cycle.
+                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                    continue;
+                bool isDirectory = (attributes & FileAttributes.Directory) != 0;
+                var name = Path.GetFileName(path);
+                if (isDirectory && (name == ".git" || name == "node_modules"))
+                    continue;
+                var child = new ProjectBrowserNodeModel(name, path, isDirectory,
+                    isDirectory ? ProjectBrowserNodeKind.WorkspaceFolder : ProjectBrowserNodeKind.WorkspaceFile);
+                if (isDirectory)
+                    AddFolderContents(child, path, cancelled);
+                parent.Children.Add(child);
+            }
+        } catch (IOException ex) {
+            ICSharpCode.Core.LoggingService.Warn("Cannot enumerate workspace folder " + directory + ": " + ex.Message);
+        } catch (UnauthorizedAccessException ex) {
+            ICSharpCode.Core.LoggingService.Warn("Cannot enumerate workspace folder " + directory + ": " + ex.Message);
+        }
+    }
+
     public static ProjectBrowserNodeModel? BuildSolutionTree(ISolution? solution, bool showAllFiles, bool showUnloadedProjects = true, bool refreshGitStatus = true)
     {
         if (solution is null)
@@ -284,12 +320,14 @@ internal static class ProjectBrowserTreeBuilder
         ProjectBrowserNodeKind.DependenciesFolder => -2,
         ProjectBrowserNodeKind.ReferencesFolder => -2,
         ProjectBrowserNodeKind.PackagesFolder => -2,
-        ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder => -1,
+        ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder => -1,
         _ => 0,
     };
 
-    private static void SortChildren(ProjectBrowserNodeModel node)
+    private static void SortChildren(ProjectBrowserNodeModel node, Func<bool>? cancelled = null)
     {
+        if (cancelled?.Invoke() == true)
+            throw new OperationCanceledException();
         node.Children.Sort((a, b) =>
         {
             int order = GetSortOrder(a.Kind).CompareTo(GetSortOrder(b.Kind));
@@ -300,7 +338,7 @@ internal static class ProjectBrowserTreeBuilder
 
         foreach (var child in node.Children)
         {
-            SortChildren(child);
+            SortChildren(child, cancelled);
         }
     }
 }

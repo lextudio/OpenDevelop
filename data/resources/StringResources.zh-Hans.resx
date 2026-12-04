@@ -11110,7 +11110,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>受限模式。</value>
   </data>
   <data name="WorkspaceTrust.Window.RevokedNote" xml:space="preserve">
-    <value>已打开的工作区不再受信任。已加载的分析器和程序集会保留在内存中，直到重启 OpenDevelop；从现在起，生成、运行、调试、测试、终端、设计器和语义分析都会被拒绝。</value>
+    <value>当前工作区在本次会话中仍受信任。撤销将在 OpenDevelop 重启后生效。</value>
   </data>
   <data name="WorkspaceTrust.NotAvailable" xml:space="preserve">
     <value>工作区信任不可用。</value>
@@ -11199,4 +11199,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>已为 {0} 恢复设计宿主</value>
   </data>
+  <data name="JavaScriptWorkspace.Open" xml:space="preserve"><value>打开 JavaScript/TypeScript 文件夹...</value></data>
+  <data name="JavaScriptWorkspace.Close" xml:space="preserve"><value>关闭 JavaScript/TypeScript 文件夹</value></data>
+  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve"><value>文件夹必须包含 package.json 或 tsconfig.json。</value></data>
 </root>

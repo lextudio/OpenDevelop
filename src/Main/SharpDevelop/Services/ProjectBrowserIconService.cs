@@ -33,6 +33,7 @@ internal static class ProjectBrowserIconService
                 or ProjectBrowserNodeKind.MissingFile
                 or ProjectBrowserNodeKind.GhostFile
                 or ProjectBrowserNodeKind.SolutionItem => GetFileIconKey(node.FullPath),
+            ProjectBrowserNodeKind.WorkspaceFile => GetFileIconKey(node.FullPath),
             ProjectBrowserNodeKind.SolutionFolder => "Icons.16x16.ClosedFolderBitmap",
             _ => node.IsDirectory ? "Icons.16x16.ClosedFolderBitmap" : "Icons.16x16.MiscFiles"
         };

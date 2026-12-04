@@ -11527,7 +11527,7 @@ Trust the folder only if you know where it came from.</value>
     <value>Restricted Mode.</value>
   </data>
   <data name="WorkspaceTrust.Window.RevokedNote" xml:space="preserve">
-    <value>The open workspace is no longer trusted. Analyzers and assemblies already loaded stay in memory until OpenDevelop restarts; builds, runs, debugging, tests, terminals, designers and semantic analysis are refused from now on.</value>
+    <value>The open workspace remains trusted for this session. The revocation takes effect after OpenDevelop restarts.</value>
   </data>
   <data name="WorkspaceTrust.NotAvailable" xml:space="preserve">
     <value>Workspace Trust is not available.</value>
@@ -11616,4 +11616,7 @@ Trust the folder only if you know where it came from.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Design host recovered for {0}</value>
   </data>
+  <data name="JavaScriptWorkspace.Open" xml:space="preserve"><value>Open JavaScript/TypeScript Folder...</value></data>
+  <data name="JavaScriptWorkspace.Close" xml:space="preserve"><value>Close JavaScript/TypeScript Folder</value></data>
+  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve"><value>The folder must contain package.json or tsconfig.json.</value></data>
 </root>

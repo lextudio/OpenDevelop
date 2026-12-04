@@ -914,8 +914,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				// once its DiscardChanges AskQuestion starts auto-answering No in test mode.
 				MessageBoxResult dr;
 				if (TestMode.IsActive) {
-					dr = MessageBoxResult.No;
-					LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", auto-answered No (close without saving)");
+					dr = TestDialogAnswers.TryDequeue(TestDialogAnswers.SaveChanges, out var answers)
+						&& answers.Length > 0 && string.Equals(answers[0], "cancel", StringComparison.OrdinalIgnoreCase)
+						? MessageBoxResult.Cancel : MessageBoxResult.No;
+					LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
 				} else {
 					dr = MessageBox.Show(
 						ResourceService.GetString("MainWindow.SaveChangesMessage"),

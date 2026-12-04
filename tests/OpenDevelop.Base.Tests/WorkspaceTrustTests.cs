@@ -11,6 +11,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>Workspace Trust: doc/technotes/workspace-trust.md.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class WorkspaceTrustTests : IDisposable
 {
 	readonly string temp = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "WorkspaceTrust-" + Guid.NewGuid().ToString("N")));
@@ -104,7 +105,7 @@ public sealed class WorkspaceTrustTests : IDisposable
 		var service = Create();
 		service.Trust(root);
 		service.Revoke(root);
-		Assert.Equal(TrustState.Restricted, service.GetState(root));
+		Assert.Equal(TrustState.Trusted, service.GetState(root));
 		Assert.Equal(TrustState.Restricted, Create().GetState(root));
 	}
 

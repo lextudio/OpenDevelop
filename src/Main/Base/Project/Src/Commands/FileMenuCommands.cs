@@ -47,6 +47,32 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	public class OpenJavaScriptFolder : AbstractMenuCommand
+	{
+		public override void Run()
+		{
+			string folder;
+			if (TestMode.IsActive) {
+				folder = TestDialogAnswers.TryDequeue(TestDialogAnswers.Folder, out var answers) && answers.Length > 0 ? answers[0] : null;
+			} else {
+				var dialog = new Microsoft.Win32.OpenFolderDialog();
+				folder = dialog.ShowDialog() == true ? dialog.FolderName : null;
+			}
+			if (string.IsNullOrEmpty(folder))
+				return;
+			if (JavaScriptFolderWorkspace.FindManifest(folder) == null) {
+				MessageService.ShowError(ResourceService.GetString("JavaScriptWorkspace.MissingManifest"));
+				return;
+			}
+			JavaScriptFolderWorkspace.Open(folder);
+		}
+	}
+
+	public class CloseJavaScriptFolder : AbstractMenuCommand
+	{
+		public override void Run() => JavaScriptFolderWorkspace.Close();
+	}
+
 	public class CloseSolution : AbstractMenuCommand
 	{
 		public override void Run()

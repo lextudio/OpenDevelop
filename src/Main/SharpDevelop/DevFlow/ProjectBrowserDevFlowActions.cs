@@ -30,6 +30,27 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class ProjectBrowserDevFlowActions
 	{
+		[DevFlowAction("od.main-menu.invoke-id", Description = "Invoke a File submenu item through the real AddIn menu tree by submenu and item id")]
+		public static string InvokeFileMenu(string submenu, string id)
+		{
+			try {
+				var owner = Application.Current.MainWindow;
+				var items = ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(owner, owner,
+					"/SharpDevelop/Workbench/MainMenu", "MainMenu", immediatelyExpandMenuBuildersForShortcuts: true);
+				var file = FindMenuItem(items, "File");
+				if (file == null) return JsonSerializer.Serialize(new { success = false, error = "No File menu." });
+				file.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent, file));
+				var parent = FindMenuItem(file.Items, submenu);
+				if (parent == null) return JsonSerializer.Serialize(new { success = false, error = "No submenu: " + submenu });
+				parent.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent, parent));
+				var item = FindMenuItem(parent.Items, id);
+				if (item?.Command == null || !item.Command.CanExecute(item.CommandParameter))
+					return JsonSerializer.Serialize(new { success = false, error = "Menu item unavailable: " + id });
+				item.Command.Execute(item.CommandParameter);
+				return JsonSerializer.Serialize(new { success = true, submenu, id });
+			} catch (Exception ex) { return JsonSerializer.Serialize(new { success = false, error = ex.ToString() }); }
+		}
+
 		[DevFlowAction("od.project-browser.sticky-layout", Description = "Expand the real Projects tree if requested, optionally scroll it to a precise DIP offset, then return the measured ScrollViewer viewport, sticky overlay and each real/pinned header rectangle. Consecutive calls at the same offset are suitable for layout-stability assertions.")]
 		public static async Task<string> GetStickyLayout(double? verticalOffset = null, bool expandAll = false)
 		{

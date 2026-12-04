@@ -153,7 +153,7 @@ public sealed class WorkspaceTrustPromptTests : IDisposable
 	}
 
 	[Fact]
-	public void Revoke_ReportsWhetherTheOpenWorkspaceBecameRestricted()
+	public void Revoke_ReportsWhetherTheOpenWorkspaceLosesItsPersistedGrant()
 	{
 		string file = Solution("repo");
 		string other = Path.Combine(temp, "elsewhere");
@@ -169,10 +169,14 @@ public sealed class WorkspaceTrustPromptTests : IDisposable
 
 		// Revoking the parent that covers it does, even though the workspace itself was never stored.
 		Assert.True(WorkspaceTrustPrompt.Revoke(service, new[] { temp }));
-		Assert.Equal(TrustState.Restricted, service.CurrentState);
+		Assert.Equal(TrustState.Trusted, service.CurrentState);
 		Assert.Empty(service.TrustedRoots);
+		service.SetCurrentWorkspace(null);
+		service.SetCurrentWorkspace(service.GetTrustRoot(file));
+		Assert.Equal(TrustState.Trusted, service.CurrentState);
+		Assert.Equal(TrustState.Restricted, Create().GetState(service.GetTrustRoot(file)));
 
-		// Nothing left to revoke, and it was already Restricted.
+		// Nothing remains stored to revoke.
 		Assert.False(WorkspaceTrustPrompt.Revoke(service, new[] { temp }));
 	}
 

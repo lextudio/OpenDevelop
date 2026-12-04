@@ -112,6 +112,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			long generation = Interlocked.Increment(ref refreshGeneration);
 			var fileName = editor.FileName.ToString();
 			var text = editor.Document.Text;
+			// Workspace epoch: a result that returns after the workspace (or its trust decision) changed
+			// belongs to the previous workspace and is dropped, whatever service instance produced it.
+			long trustEpoch = WorkspaceTrust.CaptureEpoch();
 			try {
 				var registry = SD.GetService<LanguageServiceRegistry>();
 				if (registry == null || !registry.TryGetService(editor.FileName, out var service)) {
@@ -123,6 +126,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					await service.UpsertDocumentAsync(id, text, cancellation.Token).ConfigureAwait(false);
 					return await service.GetDiagnosticsAsync(id, cancellation.Token).ConfigureAwait(false);
 				}, cancellation.Token).ConfigureAwait(true);
+				if (trustEpoch != WorkspaceTrust.CaptureEpoch()) {
+					Clear();
+					return;
+				}
 				if (!cancellation.IsCancellationRequested && generation == Interlocked.Read(ref refreshGeneration)
 					&& !disposed && editor.FileName?.ToString() == fileName && editor.Document.Text == text)
 					Apply(diagnostics);

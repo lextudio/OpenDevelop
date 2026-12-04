@@ -18,6 +18,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		static readonly Dictionary<string, string> rootByKey = new(StringComparer.OrdinalIgnoreCase);
 		static readonly object syncRoot = new();
 		static int lifecycleHooked;
+		static JavaScriptFolderWorkspace.Session folder;
+		internal static JavaScriptFolderWorkspace.Session Folder { get { lock (syncRoot) return folder; } }
+
+		// A folder owns all LSP instances resolved during this opening, including loose files.
+		// A same-path reopen gets a fresh cache. Retire loose-file instances on entry as well.
+		internal static void ChangeFolder(JavaScriptFolderWorkspace.Session next)
+		{
+			LspLanguageService[] previous;
+			lock (syncRoot) {
+				folder?.Close();
+				previous = services.Values.ToArray();
+				foreach (var service in previous)
+					service.Retire();
+				services.Clear();
+				rootByKey.Clear();
+				folder = next;
+			}
+			Task.WhenAll(previous.Select(service => Task.Run(async () => await service.DisposeAsync())))
+				.GetAwaiter().GetResult();
+		}
 
 		/// <summary>
 		/// One server runs per workspace root and nothing else ever stopped one: closing a document
@@ -31,6 +51,56 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			if (Interlocked.Exchange(ref lifecycleHooked, 1) != 0)
 				return;
 			MessageBus<SolutionClosedMessageEventArgs>.Subscribers += (_, e) => ReleaseServicesFor(e.Solution);
+		}
+
+		static IWorkspaceTrustService hookedTrust;
+
+		// Restricted Mode must not inherit a server started for a trusted workspace: a server rooted outside
+		// the closed solution (a loose or linked file, a folder workspace) is not released by the solution-closed
+		// handler, and it was started with the previous workspace's trust. Entering a restricted workspace
+		// therefore stops every server this process holds. Re-checked on every resolve so a replaced service
+		// (a new IDE service container) is followed rather than the first one ever seen.
+		static void EnsureTrustHooked()
+		{
+			var trust = SD.GetService<IWorkspaceTrustService>();
+			if (ReferenceEquals(trust, hookedTrust))
+				return;
+			if (hookedTrust != null)
+				hookedTrust.TrustChanged -= OnTrustChanged;
+			hookedTrust = trust;
+			if (trust != null)
+				trust.TrustChanged += OnTrustChanged;
+		}
+
+		static void OnTrustChanged(object sender, EventArgs e)
+		{
+			if (sender is IWorkspaceTrustService trust && !trust.IsAllowed(TrustCapability.SemanticAnalysis))
+				ReleaseAllServices();
+		}
+
+		/// <summary>Stops every language server this process holds. Returns how many were released.</summary>
+		internal static int ReleaseAllServices()
+		{
+			List<LspLanguageService> released;
+			lock (syncRoot) {
+				released = services.Values.ToList();
+				foreach (var service in released)
+					service.Retire();
+				services.Clear();
+				rootByKey.Clear();
+			}
+			foreach (var service in released) {
+				Task.Run(async () => {
+					try {
+						await service.DisposeAsync();
+					} catch (Exception ex) {
+						LoggingService.Warn("LspServiceManager: stopping a language server failed: " + ex.Message);
+					}
+				});
+			}
+			if (released.Count > 0)
+				LoggingService.Info($"LspServiceManager: released {released.Count} language server(s) on entering Restricted Mode");
+			return released.Count;
 		}
 
 		static void ReleaseServicesFor(ISolution solution)
@@ -122,10 +192,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			if (spec is null)
 				throw new ArgumentNullException(nameof(spec));
 			EnsureLifecycleHooked();
-			var rootPath = FindWorkspaceRoot(fileName);
+			lock (syncRoot)
+				EnsureTrustHooked();
 			var handlerKey = spec.ClientRequestHandlers is null ? string.Empty : string.Join("\0", spec.ClientRequestHandlers.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + ":" + p.Value.Method.Module.ModuleVersionId + ":" + p.Value.Method.MetadataToken + ":" + RuntimeHelpers.GetHashCode(p.Value.Target ?? p.Value)));
-			var key = spec.LanguageId + "\0" + spec.Command + "\0" + string.Join("\0", spec.Arguments) + "\0" + string.Join("\0", spec.EnvironmentVariablesToRemove) + "\0" + handlerKey + "\0" + rootPath;
 			lock (syncRoot) {
+				if (!WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis))
+					return null;
+				var rootPath = FindWorkspaceRoot(fileName);
+				var key = spec.LanguageId + "\0" + spec.Command + "\0" + string.Join("\0", spec.Arguments) + "\0" + string.Join("\0", spec.EnvironmentVariablesToRemove) + "\0" + handlerKey + "\0" + rootPath;
 				if (!services.TryGetValue(key, out var service)) {
 					var rootUri = new Uri(rootPath.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal)
 						? rootPath
@@ -144,6 +218,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
 		static string FindWorkspaceRoot(string fileName)
 		{
+			var folder = Folder?.Root;
+			if (folder != null && JavaScriptFolderWorkspace.ContainsFile(folder, fileName))
+				return folder;
 			var requestedDirectory = Path.GetDirectoryName(fileName) ?? Environment.CurrentDirectory;
 			var directory = new DirectoryInfo(requestedDirectory);
 			while (directory != null) {

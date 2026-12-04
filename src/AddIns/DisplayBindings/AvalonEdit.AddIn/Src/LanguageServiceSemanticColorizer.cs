@@ -22,16 +22,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly TextDocument document;
 		readonly TextView textView;
 		readonly string fileName;
-		readonly SemanticLanguageService languageService;
+		readonly LanguageServiceRegistry registry;
+		readonly IWorkspaceTrustService trust;
 		CancellationTokenSource refreshCancellation = new();
 		IReadOnlyList<ColoredToken> tokens = Array.Empty<ColoredToken>();
+		bool disposed;
 
-		LanguageServiceSemanticColorizer(TextDocument document, TextView textView, string fileName, SemanticLanguageService languageService)
+		LanguageServiceSemanticColorizer(TextDocument document, TextView textView, string fileName, LanguageServiceRegistry registry)
 		{
 			this.document = document;
 			this.textView = textView;
 			this.fileName = fileName;
-			this.languageService = languageService;
+			this.registry = registry;
+			trust = SD.GetService<IWorkspaceTrustService>();
+			if (trust != null)
+				trust.TrustChanged += TrustChanged;
 			document.Changed += DocumentChanged;
 			ScheduleRefresh();
 		}
@@ -39,9 +44,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public static LanguageServiceSemanticColorizer Create(TextDocument document, TextView textView, string fileName)
 		{
 			var registry = SD.GetService<LanguageServiceRegistry>();
-			if (registry == null || !registry.TryGetService(fileName, out var languageService))
+			if (registry == null)
 				return null;
-			return new LanguageServiceSemanticColorizer(document, textView, fileName, languageService);
+			return new LanguageServiceSemanticColorizer(document, textView, fileName, registry);
+		}
+
+		void TrustChanged(object sender, EventArgs e)
+		{
+			void Update() {
+				if (disposed) return;
+				tokens = Array.Empty<ColoredToken>();
+				textView.Redraw();
+				ScheduleRefresh();
+			}
+			if (textView.Dispatcher.CheckAccess()) Update();
+			else _ = textView.Dispatcher.BeginInvoke(new Action(Update));
 		}
 
 		void DocumentChanged(object sender, DocumentChangeEventArgs e) => ScheduleRefresh();
@@ -52,14 +69,20 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			refreshCancellation.Dispose();
 			refreshCancellation = new CancellationTokenSource();
 			var cancellationToken = refreshCancellation.Token;
+			if (!WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis))
+				return;
+			long trustEpoch = WorkspaceTrust.CaptureEpoch();
 			_ = textView.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () => {
 				try {
 					await Task.Delay(150, cancellationToken);
+					if (!registry.TryGetService(fileName, out var languageService)) return;
 					var text = document.Text;
 					var documentId = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(fileName);
 					await languageService.UpsertDocumentAsync(documentId, text, cancellationToken);
+					cancellationToken.ThrowIfCancellationRequested();
+					if (!WorkspaceTrust.IsCurrent(trustEpoch, TrustCapability.SemanticAnalysis)) return;
 					var semanticTokens = await languageService.GetSemanticTokensAsync(documentId, cancellationToken);
-					if (cancellationToken.IsCancellationRequested)
+					if (cancellationToken.IsCancellationRequested || !WorkspaceTrust.IsCurrent(trustEpoch, TrustCapability.SemanticAnalysis))
 						return;
 					tokens = semanticTokens.Select(token => ConvertToken(token)).Where(token => token.Length > 0).ToArray();
 					textView.Redraw();
@@ -196,6 +219,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		public void Dispose()
 		{
+			disposed = true;
+			if (trust != null) trust.TrustChanged -= TrustChanged;
 			document.Changed -= DocumentChanged;
 			refreshCancellation.Cancel();
 			refreshCancellation.Dispose();

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace ICSharpCode.SharpDevelop.Startup
 {
@@ -18,6 +19,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 	/// </summary>
 	partial class SplashScreenForm : Window
 	{
+		bool pumpingProgress;
 		public SplashScreenForm()
 		{
 			InitializeComponent();
@@ -26,7 +28,6 @@ namespace ICSharpCode.SharpDevelop.Startup
 			Version.Text = "v" + RevisionClass.FullVersion;
 			ICSharpCode.Core.StartupProgress.Reported += OnProgressReported;
 			Closed += (_, _) => ICSharpCode.Core.StartupProgress.Reported -= OnProgressReported;
-			WarmUpFontsThenShowText();
 		}
 
 		/// <summary>
@@ -34,26 +35,43 @@ namespace ICSharpCode.SharpDevelop.Startup
 		/// LibreWPF scan every system font (seconds on macOS), so do that on a helper thread while
 		/// the artwork is already showing, and reveal the row once the font data is ready.
 		/// </summary>
-		void WarmUpFontsThenShowText()
+		internal async System.Threading.Tasks.Task PrepareTextAsync()
 		{
-			System.Threading.Tasks.Task.Run(() => {
+			await System.Threading.Tasks.Task.Run(() => {
 				try {
 					// Runs FontFamily's static initialisation, which builds the system font collection.
 					_ = new System.Windows.Media.FontFamily("Segoe UI").FamilyNames;
 				} catch {
 					// Text is cosmetic; show it anyway rather than leave the row hidden.
 				}
-				Dispatcher.BeginInvoke(new Action(() => StatusRow.Visibility = Visibility.Visible));
 			});
+			StatusRow.Visibility = Visibility.Visible;
 		}
 
 		void OnProgressReported(string message)
 		{
-			// Reported while the addin tree loads, which may be a helper thread - never touch the
-			// visual tree directly.
-			Dispatcher.BeginInvoke(new Action(() => {
-				Status.Text = message;
-			}));
+			// Reports may also arrive on a helper thread.
+			if (!Dispatcher.CheckAccess()) {
+				Dispatcher.BeginInvoke(new Action(() => OnProgressReported(message)));
+				return;
+			}
+			Status.Text = message;
+			if (pumpingProgress) return;
+			pumpingProgress = true;
+			try {
+				// Startup is synchronous on the UI thread. Give layout and rendering a turn
+				// before continuing; guard against reports raised by nested dispatcher work.
+				var frame = new DispatcherFrame();
+				Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => frame.Continue = false));
+				Dispatcher.PushFrame(frame);
+#if LIBREWPF_CUSTOM_EXTENSIONS
+				foreach (var host in System.Windows.Media.ProGPU.WpfPortableWindowActivation.GetActiveHosts()) {
+					try { host.DoEvents(); } catch (ObjectDisposedException) { }
+				}
+#endif
+			} finally {
+				pumpingProgress = false;
+			}
 		}
 
 		static readonly List<string> requestedFileList = new();

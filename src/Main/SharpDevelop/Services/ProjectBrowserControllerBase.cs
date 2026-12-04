@@ -931,6 +931,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     /// <summary>Opens a terminal in <paramref name="directory"/>: the integrated Terminal pad when the Terminal add-in is loaded, else the platform's terminal application.</summary>
     void OpenTerminalIn(string directory)
     {
+        if (!WorkspaceTrust.Demand(TrustCapability.LaunchTerminal))
+            return;
         if (SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) is ICSharpCode.SharpDevelop.Gui.ITerminalHost integrated)
         {
             integrated.OpenTerminalAsync(directory).FireAndForget();

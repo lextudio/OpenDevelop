@@ -287,6 +287,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// </summary>
 		async Task DiscoverAsync(IReadOnlyList<(int Offset, int Length)> editsSinceLastDiscovery, CancellationToken cancellationToken)
 		{
+			long trustEpoch = WorkspaceTrust.CaptureEpoch();
 			var context = CreateContext();
 			var registeredLanguage = SD.GetService<LanguageServiceRegistry>();
 			if (registeredLanguage != null && registeredLanguage.TryGetService(fileName, out var languageService))
@@ -368,6 +369,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 			}
 
+			// The workspace changed while providers were running: their anchors and counts describe the old one.
+			if (trustEpoch != WorkspaceTrust.CaptureEpoch())
+				throw new OperationCanceledException(cancellationToken);
 			anchors = discovered;
 			offsetByAnchorId = newOffsetByAnchorId;
 			anchorByLineNumber = newAnchorByLineNumber;
@@ -431,7 +435,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					return;
 
 				var context = CreateContext();
+				long trustEpoch = WorkspaceTrust.CaptureEpoch();
 				var resolved = await provider.ResolveAsync(context, item, cancellationToken).ConfigureAwait(true);
+				if (trustEpoch != WorkspaceTrust.CaptureEpoch()) {
+					resolutionsCancelledCount++;
+					return;
+				}
 
 				if (cancellationToken.IsCancellationRequested) {
 					resolutionsCancelledCount++;

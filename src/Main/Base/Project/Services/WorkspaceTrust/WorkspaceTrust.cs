@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop
@@ -54,6 +55,13 @@ namespace ICSharpCode.SharpDevelop
 
 		TrustState CurrentState { get; }
 
+		/// <summary>
+		/// Increases every time the open workspace changes or its trust decision changes. A long-running
+		/// operation records it when it starts and drops its result when it no longer matches, so work
+		/// started for workspace A can never publish into workspace B (see <see cref="WorkspaceTrust.CaptureEpoch"/>).
+		/// </summary>
+		long Epoch { get; }
+
 		IReadOnlyList<string> TrustedRoots { get; }
 
 		/// <summary>Raised after the current workspace or the trusted list changed the current state.</summary>
@@ -81,6 +89,21 @@ namespace ICSharpCode.SharpDevelop
 		public static bool IsAllowed(TrustCapability capability)
 		{
 			return SD.GetService<IWorkspaceTrustService>()?.IsAllowed(capability) ?? true;
+		}
+
+		/// <summary>The current workspace epoch; 0 when no trust service is registered.</summary>
+		public static long CaptureEpoch()
+		{
+			return SD.GetService<IWorkspaceTrustService>()?.Epoch ?? 0;
+		}
+
+		/// <summary>
+		/// True while <paramref name="epoch"/> still names the workspace and trust decision the caller started under
+		/// and <paramref name="capability"/> is still allowed. Check it again when a result arrives, before it touches the UI.
+		/// </summary>
+		public static bool IsCurrent(long epoch, TrustCapability capability)
+		{
+			return CaptureEpoch() == epoch && IsAllowed(capability);
 		}
 
 		/// <summary>Returns whether the operation may run; when not, tells the user why in the status bar.</summary>
@@ -147,6 +170,8 @@ namespace ICSharpCode.SharpDevelop
 			public string Path { get; set; }
 			public DateTime TrustedAt { get; set; }
 			public string Source { get; set; }
+			[System.Text.Json.Serialization.JsonIgnore]
+			public string Canonical { get; set; }
 		}
 
 		sealed class StoreFile
@@ -161,7 +186,12 @@ namespace ICSharpCode.SharpDevelop
 		readonly object gate = new object();
 		readonly string storePath;
 		List<Entry> entries;
+		// Revocation is persisted immediately, but cannot unload code already running in this
+		// process. Keep grants already issued in this session until the next process start.
+		readonly HashSet<string> sessionRevokedRoots = new HashSet<string>(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
 		string currentRoot;
+		string currentCanonicalRoot;
+		long epoch;
 
 		public WorkspaceTrustService() : this(DefaultStorePath(), DefaultEnabled())
 		{
@@ -174,6 +204,8 @@ namespace ICSharpCode.SharpDevelop
 		}
 
 		public bool IsEnabled { get; }
+
+		public long Epoch => Interlocked.Read(ref epoch);
 
 		public event EventHandler TrustChanged;
 
@@ -207,8 +239,10 @@ namespace ICSharpCode.SharpDevelop
 
 		public TrustState CurrentState {
 			get {
-				string root = CurrentWorkspaceRoot;
-				return root == null ? TrustState.Trusted : GetState(root);
+				string root;
+				lock (gate)
+					root = currentCanonicalRoot;
+				return root == null ? TrustState.Trusted : StateOfCanonical(root);
 			}
 		}
 
@@ -225,9 +259,17 @@ namespace ICSharpCode.SharpDevelop
 				return TrustState.Trusted;
 			if (string.IsNullOrEmpty(path))
 				return TrustState.Restricted;
-			string full = Normalize(path);
+			return StateOfCanonical(Canonical(Normalize(path)));
+		}
+
+		// Both sides are compared by their real location, so a link inside a trusted folder that points at an
+		// untrusted one is untrusted, and a link that points into a trusted folder from outside is trusted
+		// only because its target is.
+		TrustState StateOfCanonical(string canonical)
+		{
 			lock (gate)
-				return Entries().Any(e => IsUnder(full, e.Path)) ? TrustState.Trusted : TrustState.Restricted;
+				return Entries().Any(e => IsUnder(canonical, e.Canonical ?? e.Path)) || sessionRevokedRoots.Any(root => IsUnder(canonical, root))
+					? TrustState.Trusted : TrustState.Restricted;
 		}
 
 		public string GetTrustRoot(string solutionOrProjectFile)
@@ -254,9 +296,16 @@ namespace ICSharpCode.SharpDevelop
 
 		public void SetCurrentWorkspace(string root)
 		{
+			// The epoch moves first: anything started for the previous workspace is stale from this point on,
+			// even when the new workspace ends up in the same trust state.
+			Interlocked.Increment(ref epoch);
+			string normalized = string.IsNullOrEmpty(root) ? null : Normalize(root);
+			string canonical = normalized == null ? null : Canonical(normalized);
 			TrustState before = CurrentState;
-			lock (gate)
-				currentRoot = string.IsNullOrEmpty(root) ? null : Normalize(root);
+			lock (gate) {
+				currentRoot = normalized;
+				currentCanonicalRoot = canonical;
+			}
 			if (CurrentState != before || root != null)
 				RaiseTrustChanged();
 		}
@@ -270,9 +319,10 @@ namespace ICSharpCode.SharpDevelop
 				var list = Entries();
 				if (list.Any(e => string.Equals(e.Path, full, PathComparison)))
 					return;
-				list.Add(new Entry { Path = full, TrustedAt = DateTime.UtcNow, Source = source });
+				list.Add(new Entry { Path = full, Canonical = Canonical(full), TrustedAt = DateTime.UtcNow, Source = source });
 				Save();
 			}
+			Interlocked.Increment(ref epoch);
 			RaiseTrustChanged();
 		}
 
@@ -282,8 +332,10 @@ namespace ICSharpCode.SharpDevelop
 			lock (gate) {
 				if (Entries().RemoveAll(e => string.Equals(e.Path, full, PathComparison)) == 0)
 					return;
+				sessionRevokedRoots.Add(Canonical(full));
 				Save();
 			}
+			Interlocked.Increment(ref epoch);
 			RaiseTrustChanged();
 		}
 
@@ -307,6 +359,8 @@ namespace ICSharpCode.SharpDevelop
 					var store = JsonSerializer.Deserialize<StoreFile>(File.ReadAllText(storePath), JsonOptions);
 					if (store?.Trusted != null)
 						entries.AddRange(store.Trusted.Where(e => !string.IsNullOrWhiteSpace(e.Path)));
+					foreach (var entry in entries)
+						entry.Canonical = Canonical(Normalize(entry.Path));
 				}
 			} catch (Exception ex) when (ex is IOException || ex is JsonException || ex is UnauthorizedAccessException) {
 				// An unreadable store means nothing is trusted; the file is left alone until the next
@@ -338,6 +392,40 @@ namespace ICSharpCode.SharpDevelop
 			if (full.Length > root.Length)
 				full = full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 			return full;
+		}
+
+		/// <summary>
+		/// The path with every existing symbolic link resolved. The part below the deepest existing
+		/// ancestor is appended as written. An unreadable link leaves the path as it was.
+		/// </summary>
+		internal static string Canonical(string full) => Canonical(full, 0);
+
+		static string Canonical(string full, int depth)
+		{
+			if (depth > 16)
+				return full; // a link cycle: leave the path as written
+			try {
+				string root = Path.GetPathRoot(full) ?? string.Empty;
+				string resolved = root;
+				string[] parts = full.Substring(root.Length).Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
+				bool exists = true;
+				foreach (string part in parts) {
+					resolved = Path.Combine(resolved, part);
+					if (!exists)
+						continue;
+					FileSystemInfo info = Directory.Exists(resolved) ? new DirectoryInfo(resolved) : new FileInfo(resolved);
+					if (!info.Exists) {
+						exists = false;
+						continue;
+					}
+					if (info.LinkTarget != null && info.ResolveLinkTarget(true) is FileSystemInfo target)
+						// The target can itself sit below links (/var -> /private/var), so resolve it the same way.
+						resolved = Canonical(Normalize(target.FullName), depth + 1);
+				}
+				return resolved;
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException) {
+				return full;
+			}
 		}
 
 		static bool IsUnder(string path, string root)
