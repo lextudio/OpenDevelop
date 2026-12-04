@@ -21,6 +21,10 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	readonly Dictionary<string, List<string>> breakpointIdsByFile = new(StringComparer.OrdinalIgnoreCase);
 	readonly SemaphoreSlim breakpointGate = new(1, 1);
 	int paused;
+	long pauseVersion;
+	public long PauseVersion => Interlocked.Read(ref pauseVersion);
+	JsonElement pausedFrames;
+	readonly object pauseGate = new();
 
 	BlazorDebugClient(BrowserDebugSession session)
 	{
@@ -30,8 +34,27 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	/// <summary>True between a pause of the debuggee (whether or not it is in a source file) and the next resume.</summary>
 	public bool IsPaused => Volatile.Read(ref paused) != 0;
 
+	/// <summary>Returns the call frames received from the proxy for the current pause.</summary>
+	public JsonElement GetPausedCallFrames()
+	{
+		lock (pauseGate) return pausedFrames.ValueKind == JsonValueKind.Array ? pausedFrames.Clone() : JsonSerializer.SerializeToElement(Array.Empty<object>());
+	}
+
+	public Task<JsonElement> EvaluateOnCallFrameAsync(string callFrameId, string expression, CancellationToken cancellationToken = default)
+	{
+		if (!IsPaused) throw new InvalidOperationException("The browser is not paused.");
+		return session.Domains.EvaluateOnCallFrameAsync(callFrameId, expression, cancellationToken);
+	}
+
+	public Task<JsonElement> GetPropertiesAsync(string objectId, CancellationToken cancellationToken = default)
+	{
+		if (!IsPaused) throw new InvalidOperationException("The browser is not paused.");
+		return session.Domains.GetPropertiesAsync(objectId, cancellationToken);
+	}
+
 	/// <summary>Raised when the debuggee stops in a source file the IDE can show.</summary>
 	public event Action<BlazorPauseLocation> Paused;
+	public event Action PauseStateChanged;
 
 	/// <summary>Raised when the debuggee runs again after a pause.</summary>
 	public event Action Resumed;
@@ -104,9 +127,12 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	void OnEvent(string method, JsonElement parameters)
 	{
 		if (method == "Debugger.paused") {
+			Interlocked.Increment(ref pauseVersion);
 			// Any pause stops the app, even one with no managed frame (a JavaScript debugger statement, a WebAssembly trap): the IDE
 			// must offer Continue for it. Only a pause in a source file the IDE can show also raises Paused.
+			lock (pauseGate) pausedFrames = parameters.TryGetProperty("callFrames", out var snapshot) && snapshot.ValueKind == JsonValueKind.Array ? snapshot.Clone() : default;
 			Volatile.Write(ref paused, 1);
+			PauseStateChanged?.Invoke();
 			// The top frames can be WebAssembly or JavaScript; the first frame with a source file is the managed one to show.
 			if (parameters.TryGetProperty("callFrames", out var frames) && frames.ValueKind == JsonValueKind.Array) {
 				foreach (var frame in frames.EnumerateArray()) {
@@ -120,6 +146,8 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 				}
 			}
 		} else if (method == "Debugger.resumed") {
+			Interlocked.Increment(ref pauseVersion);
+			lock (pauseGate) pausedFrames = default;
 			if (Interlocked.Exchange(ref paused, 0) != 0)
 				Resumed?.Invoke();
 		}

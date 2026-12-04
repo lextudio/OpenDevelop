@@ -87,6 +87,18 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		async System.Threading.Tasks.Task EvaluateAsync(string code)
 		{
+			if (ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.BrowserFocused && ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current is ICSharpCode.SharpDevelop.Debugging.IExternalDebugSession { IsPaused: true } external
+				&& external is ICSharpCode.SharpDevelop.Debugging.IExternalDebugInspection inspection) {
+				var frame = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.SelectedFrameId ?? inspection.GetStackFrames().FirstOrDefault()?.Id;
+				if (frame == null) { core.Append(Environment.NewLine + "No call frame is available"); return; }
+				var pauseVersion = inspection.PauseVersion;
+				try {
+					var value = await inspection.EvaluateAsync(frame, code, default).ConfigureAwait(true);
+					if (!ReferenceEquals(external, ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current) || !external.IsPaused || inspection.PauseVersion != pauseVersion) return;
+					core.Append(Environment.NewLine + value.Value);
+				} catch (Exception ex) { core.Append(Environment.NewLine + ex.Message); }
+				return;
+			}
 			var session = WindowsDebugger.CurrentSession;
 			if (session == null) {
 				core.Append(Environment.NewLine + "No process is being debugged");

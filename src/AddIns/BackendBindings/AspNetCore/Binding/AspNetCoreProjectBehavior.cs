@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -114,7 +115,15 @@ namespace ICSharpCode.AspNetCore.AddIn
 					_ = OpenBrowserWhenReadyAsync(url);
 				return;
 			}
-			_ = StartBlazorBrowserAsync(profile, browser, generation);
+			string[] projectDirectories;
+			try { projectDirectories = GetReferencedProjectDirectories(Project); }
+			catch (Exception ex) {
+				UnsubscribeIfCurrent(generation);
+				LoggingService.Warn("Unable to determine Blazor project directories: " + ex.Message);
+				return;
+			}
+			if (generation == Volatile.Read(ref blazorStartGeneration))
+				_ = StartBlazorBrowserAsync(profile, browser, generation, projectDirectories);
 		}
 
 		void UnsubscribeIfCurrent(int generation)
@@ -123,10 +132,12 @@ namespace ICSharpCode.AspNetCore.AddIn
 				SD.Debugger.DebugStopped -= OnDebugStopped;
 		}
 
-		async Task StartBlazorBrowserAsync(AspNetCoreLaunchProfile profile, string browser, int generation)
+		async Task StartBlazorBrowserAsync(AspNetCoreLaunchProfile profile, string browser, int generation, string[] projectDirectories)
 		{
 			try {
 				await blazorDebug.StartAsync(async cancellationToken => {
+					if (generation != Volatile.Read(ref blazorStartGeneration))
+						throw new OperationCanceledException();
 					var profileDirectory = Path.Combine(Path.GetTempPath(), "OpenDevelop-blazor-" + Guid.NewGuid().ToString("N"));
 					try {
 						await UrlReadiness.WaitAsync(profile.GetBrowserUrl(), cancellationToken).ConfigureAwait(false);
@@ -134,7 +145,18 @@ namespace ICSharpCode.AspNetCore.AddIn
 						if (!BlazorBrowserDebugLauncher.TryCreate(browser, profile.GetBrowserUrl(), profileDirectory, port, out var startInfo))
 							throw new InvalidOperationException("Unable to prepare the Blazor browser launch.");
 						var runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, new Uri("http://127.0.0.1:" + port), profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
-						return new IsolatedBrowserSession(runtime, profileDirectory);
+						var isolated = new IsolatedBrowserSession(runtime, profileDirectory);
+						try {
+							var client = await BlazorDebugClient.AttachAsync(runtime.Session, cancellationToken).ConfigureAwait(false);
+							isolated.Debugger = await BlazorIdeDebugSession.StartAsync(client, projectDirectories, () => SD.MainThread.InvokeAsyncAndForget(() => SD.Debugger.Stop())).ConfigureAwait(false);
+							_ = isolated.Closed.ContinueWith(_ => SD.MainThread.InvokeAsyncAndForget(() => {
+								if (generation == Volatile.Read(ref blazorStartGeneration) && SD.Debugger.IsDebugging) SD.Debugger.Stop();
+							}), TaskScheduler.Default);
+							return isolated;
+						} catch {
+							await isolated.DisposeAsync().ConfigureAwait(false);
+							throw;
+						}
 					} catch {
 						IsolatedBrowserSession.DeleteProfile(profileDirectory);
 						throw;
@@ -144,12 +166,30 @@ namespace ICSharpCode.AspNetCore.AddIn
 				// Superseded or stopped while starting: nothing to report.
 			} catch (Exception ex) {
 				LoggingService.Warn("Unable to start Blazor browser debugging: " + ex.Message);
+				BaseDebuggerService.PrintDebugMessage("Unable to attach the Blazor browser debugger: " + ex.Message + "\n");
 				UnsubscribeIfCurrent(generation);
 			}
 		}
 
+		static string[] GetReferencedProjectDirectories(IProject root)
+		{
+			var visited = new HashSet<IProject>();
+			var pending = new Stack<IProject>();
+			var directories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			pending.Push(root);
+			while (pending.Count > 0) {
+				var project = pending.Pop();
+				if (!visited.Add(project)) continue;
+				if (project.Directory != null) directories.Add(project.Directory.ToString());
+				foreach (var reference in project.GetItemsOfType(ItemType.ProjectReference).OfType<ProjectReferenceProjectItem>())
+					if (reference.ReferencedProject is { } referenced) pending.Push(referenced);
+			}
+			return directories.ToArray();
+		}
+
 		async void OnDebugStopped(object sender, EventArgs e)
 		{
+			Interlocked.Increment(ref blazorStartGeneration);
 			SD.Debugger.DebugStopped -= OnDebugStopped;
 			try { await blazorDebug.StopAsync().ConfigureAwait(false); }
 			catch (Exception ex) { LoggingService.Warn("Unable to stop Blazor browser debugging: " + ex.Message); }

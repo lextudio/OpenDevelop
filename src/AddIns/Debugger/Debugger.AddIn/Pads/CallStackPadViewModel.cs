@@ -29,6 +29,7 @@ using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
+using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.ILSpy.ViewModels;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
@@ -68,6 +69,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			Content = listView;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
+			// Raised from any thread (session start and stop); the pads touch WPF collections.
+			ExternalDebugSessions.Changed += () => SD.MainThread.InvokeAsyncAndForget(RefreshPad);
 			RefreshPad();
 		}
 
@@ -80,6 +83,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		async void listView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
 		{
 			CallStackItem item = listView.SelectedItem as CallStackItem;
+			if (item?.ExternalFrame is { } external) {
+				ExternalDebugSessions.SelectedFrameId = external.Id;
+				ExternalDebugSessions.NotifyChanged();
+				if (!string.IsNullOrEmpty(external.FilePath)) SD.Debugger.JumpToCurrentLine(external.FilePath, external.Line, external.Column, external.Line, external.Column + 1);
+				return;
+			}
 			if (item == null || item.Frame == null)
 				return;
 
@@ -102,6 +111,14 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		async Task<IReadOnlyList<CallStackItem>> RefreshPadAsync()
 		{
+			if (ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external && external is IExternalDebugInspection inspection) {
+				var externalItems = inspection.GetStackFrames().Select(frame => new CallStackItem {
+					ExternalFrame = frame, Name = frame.Name + (frame.Line > 0 ? ":" + frame.Line : string.Empty),
+					ImageSource = SD.ResourceService.GetImageSource("Icons.16x16.Method"), HasSymbols = !string.IsNullOrEmpty(frame.FilePath)
+				}).ToList();
+				listView.ItemsSource = externalItems;
+				return externalItems;
+			}
 			var session = WindowsDebugger.CurrentSession;
 			var thread = WindowsDebugger.CurrentThread;
 			if (session == null || thread == null || !session.IsPaused) {
@@ -142,7 +159,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			var items = await RefreshPadAsync().ConfigureAwait(true);
-			return items.Select(i => (object)new { i.Frame.Id, i.Name, i.Frame.FilePath, i.Frame.Line, i.Frame.Column });
+			return items.Select(i => i.ExternalFrame is { } external
+				? (object)new { Id = external.Id, i.Name, external.FilePath, external.Line, external.Column }
+				: new { Id = i.Frame.Id.ToString(), i.Name, i.Frame.FilePath, i.Frame.Line, i.Frame.Column });
 		}
 	}
 }

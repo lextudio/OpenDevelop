@@ -100,7 +100,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override void Run()
 		{
 			var external = ExternalDebugSessions.Current;
-			if (external != null) {
+			if (ExternalDebugSessions.HandlesExecutionCommands(external, SD.Debugger.IsDebugging)) {
 				// Run while a browser session is live must not start a second one; it only resumes a paused one.
 				SD.Log.Info("Debugger Command: Continue (external session)");
 				if (external.IsPaused)
@@ -143,7 +143,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			SD.Log.Info("Debugger Command: StepOver");
 			var external = ExternalDebugSessions.Current;
-			if (external != null) {
+			if (ExternalDebugSessions.HandlesExecutionCommands(external, SD.Debugger.IsDebugging)) {
 				if (external.IsPaused)
 					external.StepOver();
 			} else if (!SD.Debugger.IsDebugging) {
@@ -161,7 +161,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			SD.Log.Info("Debugger Command: StepInto");
 			var external = ExternalDebugSessions.Current;
-			if (external != null) {
+			if (ExternalDebugSessions.HandlesExecutionCommands(external, SD.Debugger.IsDebugging)) {
 				if (external.IsPaused)
 					external.StepInto();
 			} else if (!SD.Debugger.IsDebugging) {
@@ -179,7 +179,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			SD.Log.Info("Debugger Command: StepOut");
 			var external = ExternalDebugSessions.Current;
-			if (external != null) {
+			if (ExternalDebugSessions.HandlesExecutionCommands(external, SD.Debugger.IsDebugging)) {
 				if (external.IsPaused)
 					external.StepOut();
 			} else {

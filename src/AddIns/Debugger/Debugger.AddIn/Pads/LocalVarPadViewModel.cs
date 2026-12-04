@@ -27,6 +27,8 @@ using Debugger.AddIn.Pads.Controls;
 using Debugger.AddIn.TreeModel;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
+using ICSharpCode.SharpDevelop.Debugging;
+using Debugger.AddIn.Service.Dap;
 using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpy.Controls.TreeView;
@@ -42,7 +44,27 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 	/// </summary>
 	sealed class LocalVarPadViewModel : ToolPaneModel
 	{
+		sealed class ExternalValueNode : SharpTreeNodeAdapter
+		{
+			readonly ExternalDebugValue value;
+			readonly IExternalDebugInspection inspection;
+			readonly IExternalDebugSession session;
+			readonly long pauseVersion;
+			public ExternalValueNode(ExternalDebugValue value, IExternalDebugInspection inspection, IExternalDebugSession session)
+				: base(new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), new DapVariableInfo { Name = value.Name, Value = value.Value, Type = value.Type }))
+			{ this.value = value; this.inspection = inspection; this.session = session; this.pauseVersion = inspection.PauseVersion; }
+			public override bool ShowExpander => !string.IsNullOrEmpty(value.ObjectId);
+			protected override async void LoadChildren()
+			{
+				try {
+					var children = await inspection.GetChildrenAsync(value.ObjectId, default).ConfigureAwait(true);
+					if (!ReferenceEquals(ExternalDebugSessions.Current, session) || !session.IsPaused || inspection.PauseVersion != pauseVersion) return;
+					foreach (var child in children) Children.Add(new ExternalValueNode(child, inspection, session));
+				} catch (Exception ex) { ICSharpCode.Core.LoggingService.Warn("Unable to expand external debug value: " + ex.Message); }
+			}
+		}
 		readonly SharpTreeView tree;
+		int refreshVersion;
 
 		SharpTreeNodeCollection Items {
 			get { return tree.Root.Children; }
@@ -69,13 +91,31 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			Content = tree;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
+			// Raised from any thread (session start and stop); the pads touch WPF collections.
+			ExternalDebugSessions.Changed += () => SD.MainThread.InvokeAsyncAndForget(RefreshPad);
 			RefreshPad();
 		}
 
-		void RefreshPad()
+		async void RefreshPad() => await RefreshPadAsync().ConfigureAwait(true);
+
+		async Task RefreshPadAsync()
 		{
+			var version = ++refreshVersion;
 			var session = WindowsDebugger.CurrentSession;
 			this.Items.Clear();
+			if (ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external && external is IExternalDebugInspection inspection) {
+				var frame = ExternalDebugSessions.SelectedFrameId ?? inspection.GetStackFrames().FirstOrDefault()?.Id;
+				if (frame == null) return;
+				var pauseVersion = inspection.PauseVersion;
+				try {
+					var variables = await inspection.GetLocalsAsync(frame, default).ConfigureAwait(true);
+					if (version != refreshVersion || !ReferenceEquals(external, ExternalDebugSessions.Current) || !external.IsPaused || inspection.PauseVersion != pauseVersion) return;
+					foreach (var variable in variables) {
+						Items.Add(new ExternalValueNode(variable, inspection, external));
+					}
+				} catch (Exception ex) { ICSharpCode.Core.LoggingService.Warn("Unable to read external debug locals: " + ex.Message); }
+				return;
+			}
 			if (session != null && session.IsPaused && WindowsDebugger.CurrentStackFrame != null) {
 				foreach (var node in ValueNode.GetLocalVariables().ToList()) {
 					this.Items.Add(node.ToSharpTreeNode());
@@ -84,13 +124,13 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 
 		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
-		public Task<IEnumerable<object>> GetSnapshotAsync()
+		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
-			RefreshPad();
+			await RefreshPadAsync().ConfigureAwait(true);
 			IEnumerable<object> items = this.Items
 				.OfType<SharpTreeNodeAdapter>()
 				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type });
-			return Task.FromResult(items);
+			return items.ToArray();
 		}
 	}
 }

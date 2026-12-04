@@ -62,6 +62,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 	public class CallStackItem
 	{
+		public ICSharpCode.SharpDevelop.Debugging.ExternalStackFrame ExternalFrame { get; set; }
 		public DapStackFrameInfo Frame { get; set; }
 		public ImageSource ImageSource { get; set; }
 		public string Name { get; set; }

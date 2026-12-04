@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text.Json;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -15,27 +16,31 @@ namespace ICSharpCode.AspNetCore.AddIn;
 /// The IDE side of debugging a Blazor WebAssembly app in the browser: keeps the browser's breakpoints equal to the IDE's breakpoint
 /// bookmarks for files of the project, shows where the debuggee stops, and lets the Continue, Step and Stop commands drive it.
 /// </summary>
-internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDisposable
+internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDebugInspection, IAsyncDisposable
 {
 	readonly BlazorDebugClient client;
-	readonly string projectDirectory;
+	readonly string[] projectDirectories;
 	readonly Action stop;
 	// One sync at a time, and each reads the bookmarks only once it holds the gate: the last sync to run always sends the newest state.
 	readonly SemaphoreSlim syncGate = new(1, 1);
 	int disposed;
 
-	BlazorIdeDebugSession(BlazorDebugClient client, string projectDirectory, Action stop)
+	BlazorIdeDebugSession(BlazorDebugClient client, IEnumerable<string> projectDirectories, Action stop)
 	{
 		this.client = client;
-		this.projectDirectory = Path.GetFullPath(projectDirectory);
+		this.projectDirectories = projectDirectories.Select(Path.GetFullPath).ToArray();
 		this.stop = stop;
 	}
 
 	/// <summary>Registers the session with the IDE and binds the breakpoints that already exist.</summary>
 	public static async Task<BlazorIdeDebugSession> StartAsync(BlazorDebugClient client, string projectDirectory, Action stop)
+		=> await StartAsync(client, new[] { projectDirectory }, stop).ConfigureAwait(false);
+
+	public static async Task<BlazorIdeDebugSession> StartAsync(BlazorDebugClient client, IEnumerable<string> projectDirectories, Action stop)
 	{
-		var session = new BlazorIdeDebugSession(client, projectDirectory, stop);
+		var session = new BlazorIdeDebugSession(client, projectDirectories, stop);
 		client.Paused += session.OnPaused;
+		client.PauseStateChanged += session.OnPauseStateChanged;
 		client.Resumed += session.OnResumed;
 		SD.MainThread.InvokeIfRequired(() => {
 			SD.BookmarkManager.BookmarkAdded += session.OnBookmarkAdded;
@@ -47,6 +52,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDispo
 			foreach (var file in session.BreakpointFiles())
 				await session.SyncFileAsync(file).ConfigureAwait(false);
 			ExternalDebugSessions.Register(session);
+			if (client.IsPaused) session.OnPauseStateChanged();
 			return session;
 		} catch {
 			await session.DisposeAsync().ConfigureAwait(false);
@@ -55,6 +61,59 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDispo
 	}
 
 	public bool IsPaused => client.IsPaused;
+	public long PauseVersion => client.PauseVersion;
+	public void ShowSelectedFrame()
+	{
+		var frames = GetStackFrames();
+		var frame = frames.FirstOrDefault(item => item.Id == ExternalDebugSessions.SelectedFrameId) ?? frames.FirstOrDefault(item => !string.IsNullOrEmpty(item.FilePath));
+		if (frame != null && !string.IsNullOrEmpty(frame.FilePath)) SD.Debugger.JumpToCurrentLine(frame.FilePath, frame.Line, frame.Column, frame.Line, frame.Column + 1);
+	}
+	public IReadOnlyList<ExternalStackFrame> GetStackFrames() => client.GetPausedCallFrames().EnumerateArray()
+		.Select(frame => {
+			var location = frame.TryGetProperty("location", out var value) ? value : default;
+			return new ExternalStackFrame(ReadString(frame, "callFrameId"), ReadString(frame, "functionName"),
+				BlazorDebugClient.LocalPathOf(ReadString(frame, "url")), ReadNumber(location, "lineNumber") + 1, ReadNumber(location, "columnNumber") + 1);
+		}).ToArray();
+
+	public async Task<IReadOnlyList<ExternalDebugValue>> GetLocalsAsync(string frameId, CancellationToken cancellationToken)
+	{
+		var frames = client.GetPausedCallFrames();
+		foreach (var frame in frames.EnumerateArray()) {
+			if (ReadString(frame, "callFrameId") != frameId || !frame.TryGetProperty("scopeChain", out var scopes) || scopes.ValueKind != JsonValueKind.Array) continue;
+			var values = new List<ExternalDebugValue>();
+			foreach (var scope in scopes.EnumerateArray()) {
+				if (ReadString(scope, "type") != "local" || !scope.TryGetProperty("object", out var obj)) continue;
+				var objectId = ReadString(obj, "objectId");
+				if (string.IsNullOrEmpty(objectId)) continue;
+				values.AddRange(await GetChildrenAsync(objectId, cancellationToken).ConfigureAwait(false));
+			}
+			return values;
+		}
+		return Array.Empty<ExternalDebugValue>();
+	}
+
+	public async Task<IReadOnlyList<ExternalDebugValue>> GetChildrenAsync(string objectId, CancellationToken cancellationToken)
+	{
+		var response = await client.GetPropertiesAsync(objectId, cancellationToken).ConfigureAwait(false);
+		var values = new List<ExternalDebugValue>();
+		if (response.TryGetProperty("result", out var properties) && properties.ValueKind == JsonValueKind.Array)
+			foreach (var property in properties.EnumerateArray())
+				if (property.TryGetProperty("value", out var propertyValue)) values.Add(ToValue(ReadString(property, "name"), propertyValue));
+		return values;
+	}
+
+	public async Task<ExternalDebugValue> EvaluateAsync(string frameId, string expression, CancellationToken cancellationToken)
+	{
+		var response = await client.EvaluateOnCallFrameAsync(frameId, expression, cancellationToken).ConfigureAwait(false);
+		if (response.TryGetProperty("exceptionDetails", out var error)) throw new InvalidOperationException(error.GetRawText());
+		return ToValue(expression, response.GetProperty("result"));
+	}
+
+	static ExternalDebugValue ToValue(string name, JsonElement value) => new(name,
+		value.TryGetProperty("value", out var scalar) ? scalar.ToString() : ReadString(value, "description"),
+		ReadString(value, "type"), ReadString(value, "objectId"));
+	static string ReadString(JsonElement value, string property) => value.ValueKind == JsonValueKind.Object && value.TryGetProperty(property, out var item) && item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+	static int ReadNumber(JsonElement value, string property) => value.ValueKind == JsonValueKind.Object && value.TryGetProperty(property, out var item) && item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out var number) ? number : 0;
 	public void Continue() => Run(client.ResumeAsync);
 	public void StepInto() => Run(client.StepIntoAsync);
 	public void StepOver() => Run(client.StepOverAsync);
@@ -70,7 +129,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDispo
 	}
 
 	bool InProject(string file) =>
-		file != null && Path.GetFullPath(file).StartsWith(projectDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+		file != null && projectDirectories.Any(directory => Path.GetFullPath(file).StartsWith(directory.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>The files of the project that have a breakpoint bookmark, enabled or not (a disabled one must still clear its line).</summary>
 	List<string> BreakpointFiles() =>
@@ -126,11 +185,22 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDispo
 
 	void OnPaused(BlazorPauseLocation location)
 	{
-		SD.MainThread.InvokeAsyncAndForget(() =>
-			SD.Debugger.JumpToCurrentLine(location.File, location.Line, location.Column, location.Line, location.Column + 1));
+		SD.MainThread.InvokeAsyncAndForget(() => {
+			if (!ReferenceEquals(ExternalDebugSessions.Current, this) || !client.IsPaused) return;
+			ExternalDebugSessions.SelectedFrameId = GetStackFrames().FirstOrDefault(frame => !string.IsNullOrEmpty(frame.FilePath))?.Id;
+			SD.Debugger.JumpToCurrentLine(location.File, location.Line, location.Column, location.Line, location.Column + 1);
+			ExternalDebugSessions.NotifyChanged();
+		});
 	}
 
-	void OnResumed() => SD.MainThread.InvokeAsyncAndForget(() => SD.Debugger.RemoveCurrentLineMarker());
+	void OnPauseStateChanged() => SD.MainThread.InvokeAsyncAndForget(() => {
+		if (!ReferenceEquals(ExternalDebugSessions.Current, this) || !client.IsPaused) return;
+		ExternalDebugSessions.FocusBrowser();
+		ExternalDebugSessions.SelectedFrameId = GetStackFrames().FirstOrDefault(frame => !string.IsNullOrEmpty(frame.FilePath))?.Id;
+		ExternalDebugSessions.NotifyChanged();
+	});
+
+	void OnResumed() => SD.MainThread.InvokeAsyncAndForget(() => { if (!ReferenceEquals(ExternalDebugSessions.Current, this) || client.IsPaused) return; ExternalDebugSessions.SelectedFrameId = null; SD.Debugger.RemoveCurrentLineMarker(); ExternalDebugSessions.NotifyChanged(); });
 
 	public async ValueTask DisposeAsync()
 	{
@@ -138,6 +208,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDispo
 			return;
 		ExternalDebugSessions.Unregister(this);
 		client.Paused -= OnPaused;
+		client.PauseStateChanged -= OnPauseStateChanged;
 		client.Resumed -= OnResumed;
 		// Disposal also runs while the IDE exits, when the UI thread may no longer pump: never wait for it here. The registration
 		// above and the client below are what must not be left behind; the bookmark handlers and the line marker die with the process.
@@ -146,7 +217,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IAsyncDispo
 			SD.BookmarkManager.BookmarkRemoved -= OnBookmarkRemoved;
 			foreach (var bookmark in SD.BookmarkManager.Bookmarks.Where(b => b is IBreakpointBookmark))
 				((IBreakpointBookmark)bookmark).IsEnabledChanged -= OnEnabledChanged;
-			SD.Debugger.RemoveCurrentLineMarker();
+			if (ExternalDebugSessions.Current == null) SD.Debugger.RemoveCurrentLineMarker();
 		});
 		await client.DisposeAsync().ConfigureAwait(false);
 	}

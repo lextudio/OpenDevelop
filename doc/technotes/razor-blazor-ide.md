@@ -468,7 +468,13 @@ registered. `SD.Debugger` itself is not involved: `IsDebugging` stays false for 
 server and proxy carry no suspend variable, a breakpoint on `Counter.razor` line 16 is hit when the button is
 clicked, the editor opens the file with the caret on that line, step over and continue work, a breakpoint added
 while running binds and one removed no longer stops, and Stop while paused removes server, proxy and profile.
-**Not implemented:** call stack, locals, watch and evaluate, conditions, hit counts and logpoints on browser
+While paused, the Call Stack pad lists the proxy's frames (managed frame first, then WebAssembly and JavaScript), the
+Locals pad shows the selected frame's locals with `this` expandable through `Runtime.getProperties`, and the Debug
+Console evaluates through `Debugger.evaluateOnCallFrame` on the selected frame. The pads follow the browser only
+while it is the paused side (`ExternalDebugSessions.BrowserFocused`); when a managed debugger stop happens they
+show that instead. Verified manually: a pause on `Counter.razor` line 16 lists `IncrementCount:16`, a locals
+entry for `this`, and the console evaluates `currentCount + 41`.
+**Not implemented:** a Watch pad for browser sessions, conditions, hit counts and logpoints on browser
 breakpoints, exception breakpoints, pause-on-start, and JavaScript. Breakpoints are bound by source path only:
 a file that the proxy cannot map (not in the built assembly's PDB) stays unbound and is not marked unhealthy.
 A fixture with a real Chromium process, proxy and managed breakpoint that runs in CI is still missing; the

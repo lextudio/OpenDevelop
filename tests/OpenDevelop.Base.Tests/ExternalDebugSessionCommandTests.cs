@@ -20,11 +20,19 @@ public sealed class ExternalDebugSessionCommandTests : System.IDisposable
 		public void Stop() => Calls.Add("stop");
 	}
 
+	/// <summary>A managed debugger that is not debugging: every member returns its default.</summary>
+	public class IdleDebugger : System.Reflection.DispatchProxy
+	{
+		protected override object Invoke(System.Reflection.MethodInfo targetMethod, object[] args)
+			=> targetMethod.ReturnType.IsValueType && targetMethod.ReturnType != typeof(void) ? System.Activator.CreateInstance(targetMethod.ReturnType) : null;
+	}
+
 	readonly FakeSession session = new();
 
 	public ExternalDebugSessionCommandTests()
 	{
 		SD.InitializeForUnitTests();
+		SD.Services.AddService(typeof(IDebuggerService), System.Reflection.DispatchProxy.Create<IDebuggerService, IdleDebugger>());
 		ExternalDebugSessions.Register(session);
 	}
 
@@ -60,6 +68,18 @@ public sealed class ExternalDebugSessionCommandTests : System.IDisposable
 		session.IsPaused = true;
 		new StopDebuggingCommand().Run();
 		Assert.Equal(new[] { "stop", "stop" }, session.Calls);
+	}
+
+	[Fact]
+	public void RunningBrowserDoesNotConsumeManagedDebuggerCommands()
+	{
+		ExternalDebugSessions.FocusManaged();
+		Assert.False(ExternalDebugSessions.HandlesExecutionCommands(session, true));
+		Assert.True(ExternalDebugSessions.HandlesExecutionCommands(session, false));
+		session.IsPaused = true;
+		Assert.False(ExternalDebugSessions.HandlesExecutionCommands(session, true));
+		ExternalDebugSessions.FocusBrowser();
+		Assert.True(ExternalDebugSessions.HandlesExecutionCommands(session, true));
 	}
 
 	[Fact]

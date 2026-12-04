@@ -476,6 +476,11 @@ namespace ICSharpCode.SharpDevelop.Services
 				CurrentSession?.Continue();
 				return;
 			}
+			var pausedSession = CurrentSession;
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (ReferenceEquals(CurrentSession, pausedSession) && pausedSession?.IsPaused == true)
+					ExternalDebugSessions.FocusManaged();
+			});
 			HandleStoppedAsync(e).FireAndForget();
 		}
 
@@ -622,6 +627,10 @@ namespace ICSharpCode.SharpDevelop.Services
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				OnIsProcessRunningChanged(EventArgs.Empty);
 				RemoveCurrentLineMarker();
+				if (ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external) {
+					ExternalDebugSessions.FocusBrowser();
+					(external as IExternalDebugInspection)?.ShowSelectedFrame();
+				}
 				ActiveStatementReadOnly.Clear();
 				CurrentThread = null;
 				CurrentStackFrame = null;

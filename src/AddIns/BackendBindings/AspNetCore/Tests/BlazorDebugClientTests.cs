@@ -72,6 +72,31 @@ public sealed class BlazorDebugClientTests
 		""";
 
 	[Fact]
+	public async Task PausedFramesAndInspectionCommandsUseProxyIdentifiers()
+	{
+		var (proxy, session, client) = await AttachAsync();
+		using var _ = proxy;
+		await using var __ = session;
+		await using var ___ = client;
+		await proxy.PushAsync("""{"method":"Debugger.paused","params":{"callFrames":[{"callFrameId":"frame-7","functionName":"Run","url":"file:///tmp/Run.razor","location":{"lineNumber":2,"columnNumber":3},"scopeChain":[{"type":"local","object":{"objectId":"scope-4"}}]}]}}""");
+		await client.StepOverAsync(TestContext.Current.CancellationToken).WaitAsync(Wait);
+		Assert.Equal("frame-7", client.GetPausedCallFrames()[0].GetProperty("callFrameId").GetString());
+		var pauseVersion = client.PauseVersion;
+		await client.EvaluateOnCallFrameAsync("frame-7", "counter", TestContext.Current.CancellationToken);
+		await client.GetPropertiesAsync("scope-4", TestContext.Current.CancellationToken);
+		var commands = proxy.Commands.ToArray();
+		var evaluate = Assert.Single(commands.Where(c => c.Method == "Debugger.evaluateOnCallFrame"));
+		Assert.Equal("frame-7", evaluate.Params.GetProperty("callFrameId").GetString());
+		Assert.Equal("counter", evaluate.Params.GetProperty("expression").GetString());
+		var properties = Assert.Single(commands.Where(c => c.Method == "Runtime.getProperties"));
+		Assert.Equal("scope-4", properties.Params.GetProperty("objectId").GetString());
+		await proxy.PushAsync("""{"method":"Debugger.resumed","params":{}}""");
+		await client.StepOverAsync(TestContext.Current.CancellationToken).WaitAsync(Wait);
+		Assert.Empty(client.GetPausedCallFrames().EnumerateArray());
+		Assert.True(client.PauseVersion > pauseVersion);
+	}
+
+	[Fact]
 	public async Task AttachEnablesTheRuntimeAndDebuggerDomains()
 	{
 		var (proxy, session, client) = await AttachAsync();
@@ -152,6 +177,8 @@ public sealed class BlazorDebugClientTests
 		await using var ___ = client;
 		var raised = 0;
 		client.Paused += _ => Interlocked.Increment(ref raised);
+		var stateChanged = 0;
+		client.PauseStateChanged += () => Interlocked.Increment(ref stateChanged);
 		var resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		client.Resumed += () => resumed.TrySetResult();
 
@@ -160,6 +187,7 @@ public sealed class BlazorDebugClientTests
 		await client.StepOverAsync(TestContext.Current.CancellationToken).WaitAsync(Wait);
 
 		Assert.Equal(0, raised);
+		Assert.Equal(1, stateChanged);
 		Assert.True(client.IsPaused);
 
 		await proxy.PushAsync("""{"method":"Debugger.resumed","params":{}}""");

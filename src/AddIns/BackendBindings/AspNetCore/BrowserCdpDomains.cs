@@ -74,6 +74,19 @@ public sealed class BrowserCdpDomains
 	public Task<JsonElement> StepOutAsync(CancellationToken cancellationToken = default) =>
 		client.SendCommandAsync("Debugger.stepOut", cancellationToken: cancellationToken);
 
+	public Task<JsonElement> EvaluateOnCallFrameAsync(string callFrameId, string expression, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(callFrameId)) throw new ArgumentException("A call frame is required.", nameof(callFrameId));
+		if (string.IsNullOrWhiteSpace(expression)) throw new ArgumentException("An expression is required.", nameof(expression));
+		return client.SendCommandAsync("Debugger.evaluateOnCallFrame", new { callFrameId, expression }, cancellationToken);
+	}
+
+	public Task<JsonElement> GetPropertiesAsync(string objectId, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(objectId)) throw new ArgumentException("An object id is required.", nameof(objectId));
+		return client.SendCommandAsync("Runtime.getProperties", new { objectId, ownProperties = true }, cancellationToken);
+	}
+
 	public Task<JsonElement> EvaluateAsync(string expression, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(expression))
