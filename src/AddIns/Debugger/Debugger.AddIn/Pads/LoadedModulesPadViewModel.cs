@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		public LoadedModulesPadViewModel()
 		{
-			Title = "Loaded Modules";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Modules}");
 			ContentId = "LoadedModulesPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

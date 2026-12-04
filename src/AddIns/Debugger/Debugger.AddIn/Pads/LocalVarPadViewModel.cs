@@ -72,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		public LocalVarPadViewModel()
 		{
-			Title = "Locals";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.LocalVariables}");
 			ContentId = "LocalVarPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

@@ -51,7 +51,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		public CallStackPadViewModel()
 		{
-			Title = "Call Stack";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack}");
 			ContentId = "CallStackPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

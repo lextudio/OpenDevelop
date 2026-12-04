@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		public ThreadsPadViewModel()
 		{
-			Title = "Threads";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}");
 			ContentId = "ThreadsPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

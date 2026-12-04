@@ -474,7 +474,8 @@ Console evaluates through `Debugger.evaluateOnCallFrame` on the selected frame. 
 while it is the paused side (`ExternalDebugSessions.BrowserFocused`); when a managed debugger stop happens they
 show that instead. Verified manually: a pause on `Counter.razor` line 16 lists `IncrementCount:16`, a locals
 entry for `this`, and the console evaluates `currentCount + 41`.
-**Not implemented:** a Watch pad for browser sessions, conditions, hit counts and logpoints on browser
+The Watch pad re-evaluates its expressions on the selected browser frame the same way (values only, no expansion); verified with `od.debug.add-watch` and `od.debug.pad-snapshot WatchPad`, which returned `currentCount + 41` = 41.
+**Not implemented:** expandable watch values for browser sessions, conditions, hit counts and logpoints on browser
 breakpoints, exception breakpoints, pause-on-start, and JavaScript. Breakpoints are bound by source path only:
 a file that the proxy cannot map (not in the built assembly's PDB) stays unbound and is not marked unhealthy.
 A fixture with a real Chromium process, proxy and managed breakpoint that runs in CI is still missing; the

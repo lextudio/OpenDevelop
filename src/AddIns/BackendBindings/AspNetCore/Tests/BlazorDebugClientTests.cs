@@ -226,3 +226,20 @@ public sealed class BlazorDebugClientTests
 	static string TestPath(params string[] parts) =>
 		System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-blazor-app", System.IO.Path.Combine(parts)));
 }
+
+public sealed class BlazorDebugValueFormatTests
+{
+	[Theory]
+	[InlineData("41.0", "41")]
+	[InlineData("-3.0", "-3")]
+	[InlineData("0", "0")]
+	[InlineData("2.5", "2.5")]
+	[InlineData("1e15", "1e15")]
+	[InlineData("\"text\"", "text")]
+	[InlineData("true", "True")]
+	public void ScalarsAreShownTheWayTheManagedDebuggerShowsThem(string json, string expected)
+	{
+		using var document = System.Text.Json.JsonDocument.Parse(json);
+		Assert.Equal(expected, ICSharpCode.AspNetCore.AddIn.BlazorIdeDebugSession.FormatScalar(document.RootElement));
+	}
+}

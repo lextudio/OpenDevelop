@@ -39,7 +39,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 	{
 		public BreakPointsPadViewModel()
 		{
-			Title = "Breakpoints";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints}");
 			ContentId = "BreakPointsPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;

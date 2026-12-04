@@ -37,6 +37,19 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = true, count = all.Count });
 		}
 
+		[DevFlowAction("od.debug.add-watch", Description = "Add an expression to the Watch pad")]
+		public static string AddWatch(string expression)
+		{
+			var descriptor = SD.Workbench.GetPad(typeof(ICSharpCode.SharpDevelop.Gui.Pads.WatchPad));
+			if (descriptor == null)
+				return JsonSerializer.Serialize(new { success = false, error = "Watch pad not found" });
+			descriptor.CreatePad();
+			if (descriptor.PadContent is not ICSharpCode.SharpDevelop.Gui.Pads.WatchPad watchPad)
+				return JsonSerializer.Serialize(new { success = false, error = "Watch pad content is not available" });
+			watchPad.AddWatch(expression);
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.debug.delete-all-breakpoints", Description = "Delete every breakpoint")]
 		public static string DeleteAllBreakpoints()
 		{

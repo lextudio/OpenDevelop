@@ -110,8 +110,13 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 	}
 
 	static ExternalDebugValue ToValue(string name, JsonElement value) => new(name,
-		value.TryGetProperty("value", out var scalar) ? scalar.ToString() : ReadString(value, "description"),
+		value.TryGetProperty("value", out var scalar) ? FormatScalar(scalar) : ReadString(value, "description"),
 		ReadString(value, "type"), ReadString(value, "objectId"));
+	/// <summary>The proxy writes every JavaScript number as a double (<c>41.0</c>); show a whole one the way the managed debugger does.</summary>
+	internal static string FormatScalar(JsonElement scalar) =>
+		scalar.ValueKind == JsonValueKind.Number && scalar.TryGetDouble(out var number) && number == Math.Floor(number) && Math.Abs(number) < 1e15
+			? ((long)number).ToString(System.Globalization.CultureInfo.InvariantCulture)
+			: scalar.ToString();
 	static string ReadString(JsonElement value, string property) => value.ValueKind == JsonValueKind.Object && value.TryGetProperty(property, out var item) && item.ValueKind == JsonValueKind.String ? item.GetString() : null;
 	static int ReadNumber(JsonElement value, string property) => value.ValueKind == JsonValueKind.Object && value.TryGetProperty(property, out var item) && item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out var number) ? number : 0;
 	public void Continue() => Run(client.ResumeAsync);

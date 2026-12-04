@@ -26,6 +26,7 @@ using Debugger.AddIn.Pads.Controls;
 using Debugger.AddIn.TreeModel;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.ILSpyX.TreeView;
@@ -60,7 +61,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		public WatchPadViewModel()
 		{
-			Title = "Watch";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Watch}");
 			ContentId = "WatchPad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;
@@ -94,6 +95,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			Content = panel;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
+			// Raised from any thread (session start and stop); the tree is a WPF collection.
+			ExternalDebugSessions.Changed += () => SD.MainThread.InvokeAsyncAndForget(RefreshPad);
 			RefreshPad();
 		}
 
@@ -133,7 +136,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		void RefreshPad()
 		{
 			var session = WindowsDebugger.CurrentSession;
-			if (session != null && session.IsPaused) {
+			bool browserPaused = ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true };
+			if ((session != null && session.IsPaused) || browserPaused) {
 				var expressions = this.Items.OfType<SharpTreeNodeAdapter>()
 					.Select(n => n.Node.Name)
 					.ToList();

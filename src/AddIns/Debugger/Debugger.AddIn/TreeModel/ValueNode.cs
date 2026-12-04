@@ -77,6 +77,24 @@ namespace Debugger.AddIn.TreeModel
 			}
 
 			try {
+				if (ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external
+					&& external is IExternalDebugInspection inspection) {
+					// A paused browser session: evaluate on the selected browser frame (off the UI thread, so the wait cannot deadlock).
+					var frame = ExternalDebugSessions.SelectedFrameId ?? inspection.GetStackFrames().FirstOrDefault()?.Id;
+					var pauseVersion = inspection.PauseVersion;
+					var browserValue = frame == null ? null : System.Threading.Tasks.Task.Run(() => inspection.EvaluateAsync(frame, evaluateExpression, default)).GetAwaiter().GetResult();
+					// Resumed or replaced while evaluating: the value belongs to a pause that is gone, so show none.
+					bool stale = !ReferenceEquals(ExternalDebugSessions.Current, external) || !external.IsPaused || inspection.PauseVersion != pauseVersion;
+					this.Value = stale ? string.Empty : browserValue?.Value ?? string.Empty;
+					this.Type = stale ? string.Empty : browserValue?.Type ?? string.Empty;
+					this.variablesReference = 0;
+					this.GetChildren = null;
+					this.ErrorMessage = null;
+					this.ContextMenuAddInTreeEntry = "/AddIns/Debugger/Tooltips/ContextMenu/ValueNode";
+					// Visualizers read the managed adapter's variables; a browser value has none, and a node refreshed across pauses must not keep old ones.
+					this.VisualizerCommands = new List<IVisualizerCommand>();
+					return;
+				}
 				var result = WindowsDebugger.EvaluateAsync(evaluateExpression, "watch").GetAwaiter().GetResult();
 				this.Value = result.Value ?? string.Empty;
 				this.Type = result.Type ?? string.Empty;

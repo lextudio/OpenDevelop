@@ -23,6 +23,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
+using Debugger.AddIn.Pads.Controls;
 using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.ILSpyX.TreeView;
@@ -64,6 +65,16 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public void AddWatch(string expression = null, bool focus = false)
 		{
 			viewModel?.AddWatch(expression, focus);
+		}
+
+		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
+		public System.Threading.Tasks.Task<IEnumerable<object>> GetSnapshotAsync()
+		{
+			IEnumerable<object> items = Items == null ? Array.Empty<object>() : Items
+				.OfType<SharpTreeNodeAdapter>()
+				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type })
+				.ToArray();
+			return System.Threading.Tasks.Task.FromResult(items);
 		}
 	}
 

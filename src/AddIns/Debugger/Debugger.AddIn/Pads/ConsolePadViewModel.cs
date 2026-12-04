@@ -50,7 +50,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		public ConsolePadViewModel()
 		{
-			Title = "Console";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Console}");
 			ContentId = "ConsolePad";
 			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
 			IsCloseable = true;
