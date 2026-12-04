@@ -2158,6 +2158,21 @@
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" xml:space="preserve">
     <value>顯示縱向標尺(&amp;C)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" xml:space="preserve">
+    <value>深色 IDE 主題：</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description" xml:space="preserve">
+    <value>適用於由 TextMate 文法檔（目前為 Razor）上色的檔案。使用的主題會跟隨 IDE 的淺色或深色外觀。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.GroupHeader" xml:space="preserve">
+    <value>語法高亮主題</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
+    <value>淺色 IDE 主題：</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName" xml:space="preserve">
+    <value>語法主題</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.VB.EnableCasingCheckBox" xml:space="preserve">
     <value>啟用關鍵字自動大小寫</value>
   </data>
@@ -3704,7 +3719,7 @@
     <value>保持現有的本地化模式不變</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.PanelName" xml:space="preserve">
-    <value>Localization Model</value>
+    <value>本地化模型</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.ReflectionRadioButton" xml:space="preserve">
     <value>屬性反射（屬性較少時較慢，但屬性較多時擴充性較好，尤其是有許多預設值時）</value>
@@ -8452,6 +8467,21 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Dialog.NewItem.TemplateOptionsToolTip" xml:space="preserve">
     <value>選用的範本引擎參數。每行輸入一個「參數=值」組。</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.Description" xml:space="preserve">
+    <value>Surface 宿主為實驗性功能，會使用版本相符的 WinAppVSCE 預覽器。如果無法使用 Surface 宿主（未安裝其檔案或啟動失敗），設計工具會報告錯誤；OpenDevelop 不會自動切換至 Microsoft 宿主。若要使用 Microsoft 宿主，請在此處選擇。變更此設定後，請重新啟動 OpenDevelop。OD_WINUI_RUNTIME 會覆寫此設定，供測試和診斷使用。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.MicrosoftHost" xml:space="preserve">
+    <value>Microsoft WinUI 宿主（舊版）</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.PanelName" xml:space="preserve">
+    <value>實驗性功能</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.SurfaceHost" xml:space="preserve">
+    <value>實驗性 Surface 宿主（建議）</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.Title" xml:space="preserve">
+    <value>實驗性 Microsoft WinUI 轉譯器</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.IdeTheme.Title" xml:space="preserve">
     <value>IDE 主題</value>
   </data>
@@ -10137,6 +10167,12 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
     <value>檢查失敗：</value>
+  </data>
+  <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
+    <value>您已是最新版本。</value>
+  </data>
+  <data name="UpdatesOptions.NewVersionAvailable" xml:space="preserve">
+    <value>有新版本可用。</value>
   </data>
   <data name="Updates.StatusBar.Checking" xml:space="preserve">
     <value>正在檢查更新...</value>

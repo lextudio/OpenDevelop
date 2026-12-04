@@ -25,7 +25,7 @@
   </Path>
   <Path name="/SharpDevelop/Dialogs/OptionsDialog/UIOptions">
     <OptionPanel id="WinUIXamlDesignerOptions"
-                 label="Experimental Features"
+                 label="${res:Dialog.Options.IDEOptions.ExperimentalFeatures.PanelName}"
                  class="ICSharpCode.WinUIXamlDesigner.WinUIXamlDesignerOptions" />
   </Path>
 </AddIn>

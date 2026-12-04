@@ -1284,7 +1284,7 @@
 			             label = "${res:Dialog.Options.IDEOptions.SelectVisualStyle.PanelName}"
 			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.SelectStylePanel"/>
 			<OptionPanel id    = "IdeTheme"
-			             label = "IDE Theme"
+			             label = "${res:Dialog.Options.IDEOptions.IdeTheme.Title}"
 			             class = "ICSharpCode.SharpDevelop.OptionPanels.IdeThemeOptions"/>
 			<OptionPanel id    = "MacWindowIntegration"
 			             label = "${res:Dialog.Options.IDEOptions.MacWindowIntegration.PanelName}"
@@ -1296,7 +1296,7 @@
 			             label = "${res:Dialog.Options.IDEOptions.LoadSaveOptions.PanelName}"
 			             class = "ICSharpCode.SharpDevelop.OptionPanels.LoadSaveOptions"/>
 			<OptionPanel id    = "Updates"
-			             label = "Updates"
+			             label = "${res:UpdatesOptions.Updates}"
 			             class = "ICSharpCode.SharpDevelop.OptionPanels.UpdatesOptions"/>
 
 			<OptionPanel id    = "TaskListOptions"

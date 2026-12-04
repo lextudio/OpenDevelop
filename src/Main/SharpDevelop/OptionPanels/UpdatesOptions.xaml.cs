@@ -27,8 +27,8 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			try {
 				string downloadUrl = await UpdateService.CheckForUpdatesAsync(new UpdateSettings());
 				checkResultText.Text = downloadUrl != null
-					? "A new version is available."
-					: "You have the latest version.";
+					? ResourceService.GetString("UpdatesOptions.NewVersionAvailable")
+					: ResourceService.GetString("UpdatesOptions.LatestVersion");
 			} catch (Exception ex) {
 				checkResultText.Text = ResourceService.GetString("UpdatesOptions.CheckFailed") + ex.Message;
 			} finally {

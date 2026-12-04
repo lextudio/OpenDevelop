@@ -90,8 +90,8 @@ public sealed class WinUIXamlDesignerOptions : OptionPanel
 	public WinUIXamlDesignerOptions()
 	{
 		runtime.ItemsSource = new[] {
-			new RuntimeOption(Surface, "Experimental Surface host (recommended)"),
-			new RuntimeOption(Microsoft, "Microsoft WinUI host (legacy)")
+			new RuntimeOption(Surface, ResourceService.GetString("Dialog.Options.IDEOptions.ExperimentalFeatures.SurfaceHost")),
+			new RuntimeOption(Microsoft, ResourceService.GetString("Dialog.Options.IDEOptions.ExperimentalFeatures.MicrosoftHost"))
 		};
 		var selected = PropertyService.Get(RegisterDevFlowActionsCommand.RuntimePreferenceProperty,
 			RegisterDevFlowActionsCommand.DefaultRuntimePreference)?.Trim();
@@ -99,15 +99,12 @@ public sealed class WinUIXamlDesignerOptions : OptionPanel
 
 		var panel = new StackPanel { Margin = new Thickness(8) };
 		panel.Children.Add(new TextBlock {
-			Text = "Experimental Microsoft WinUI renderer",
+			Text = ResourceService.GetString("Dialog.Options.IDEOptions.ExperimentalFeatures.Title"),
 			Margin = new Thickness(0, 0, 0, 4)
 		});
 		panel.Children.Add(runtime);
 		panel.Children.Add(new TextBlock {
-			Text = "The Surface host is experimental and uses a version-matched WinAppVSCE previewer. "
-				+ "If the Surface host cannot be used (its files are not installed, or it fails to start), the designer reports the error; "
-				+ "OpenDevelop never switches to the Microsoft host by itself. Choose the Microsoft host here to use it. "
-				+ "Restart OpenDevelop after changing this setting. OD_WINUI_RUNTIME overrides it for tests and diagnostics.",
+			Text = ResourceService.GetString("Dialog.Options.IDEOptions.ExperimentalFeatures.Description"),
 			TextWrapping = TextWrapping.Wrap,
 			MaxWidth = 560,
 			Margin = new Thickness(0, 10, 0, 0)

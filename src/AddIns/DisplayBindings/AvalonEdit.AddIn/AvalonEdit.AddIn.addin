@@ -211,7 +211,7 @@
 			             class = "ICSharpCode.AvalonEdit.AddIn.Options.BehaviorOptions"/>
 			<OptionPanel id = "SyntaxTheme"
 			             insertbefore = "Highlighting"
-			             label = "Syntax Theme"
+			             label = "${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName}"
 			             class = "ICSharpCode.AvalonEdit.AddIn.Options.SyntaxThemeOptions"/>
 			<OptionPanel id = "Highlighting"
 			             label = "${res:Dialog.Options.TextEditorOptions.EditHighlighting.Title}"
