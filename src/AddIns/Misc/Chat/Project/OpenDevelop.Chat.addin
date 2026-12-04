@@ -1,6 +1,28 @@
-<AddIn name="Chat" author="LeXtudio" description="Chat and external tool integration foundation" addInManagerHidden="true">
+<AddIn name="Chat" author="LeXtudio" description="Local coding-agent session browser" addInManagerHidden="preinstalled">
   <Manifest>
     <Identity name="OpenDevelop.Chat" />
     <Dependency addin="SharpDevelop" />
   </Manifest>
+  <Runtime>
+    <Import assembly="OpenDevelop.Chat.dll" />
+  </Runtime>
+  <Path name="/SharpDevelop/Workbench/Pads">
+    <Pad id="ChatPad"
+         category="Chat"
+         title="Chat"
+         icon="Icons.16x16.CommentRegion"
+         class="OpenDevelop.Chat.ChatPad"
+         defaultPosition="Right, Hidden" />
+  </Path>
+  <Path name="/SharpDevelop/Workbench/MainMenu/View">
+    <MenuItem id="ShowChat"
+              label="Chat"
+              icon="Icons.16x16.CommentRegion"
+              insertbefore="ViewItemsSeparator"
+              class="OpenDevelop.Chat.ShowChatCommand" />
+  </Path>
+  <Path name="/SharpDevelop/Autostart">
+    <Class id="RegisterChatServices"
+           class="OpenDevelop.Chat.RegisterChatServicesCommand" />
+  </Path>
 </AddIn>

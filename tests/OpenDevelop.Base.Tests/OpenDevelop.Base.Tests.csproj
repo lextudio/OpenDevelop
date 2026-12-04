@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <None Update="LspRequestFixture.js" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Markdig.Signed" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Xunit.StaFact" />
   </ItemGroup>
@@ -29,6 +30,20 @@
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalShortcuts.cs" Link="Terminal\TerminalShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalSnapshot.cs" Link="Terminal\TerminalSnapshot.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalTextRenderer.cs" Link="Terminal\TerminalTextRenderer.cs" />
+    <!-- Provider-neutral chat models and the OpenCode adapter are pure; link them so the maintained
+         Base suite covers session/transcript parsing without booting the WPF Chat add-in. -->
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatSession.cs" Link="Chat\ChatSession.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatProviderRegistry.cs" Link="Chat\ChatProviderRegistry.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatCommandLine.cs" Link="Chat\ChatCommandLine.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatProcessRunner.cs" Link="Chat\ChatProcessRunner.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatStreamingProcess.cs" Link="Chat\ChatStreamingProcess.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\OpenCodeSessionProvider.cs" Link="Chat\OpenCodeSessionProvider.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\CodexAppServerClient.cs" Link="Chat\CodexAppServerClient.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatMarkdownRenderer.cs" Link="Chat\ChatMarkdownRenderer.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\AsyncCommand.cs" Link="Chat\AsyncCommand.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WinUIXamlDesigner\WinUIXamlDesigner.AddIn\WinUIRuntimeSelection.cs" Link="Designer\WinUIRuntimeSelection.cs" />

@@ -1,6 +1,6 @@
 namespace OpenDevelop.Chat;
 
-/// <summary>Reserved composition root for chat and external-tool integrations.</summary>
+/// <summary>Composition root for local coding-agent session providers.</summary>
 public static class ChatAddIn
 {
 }

@@ -1,0 +1,433 @@
+<UserControl x:Class="OpenDevelop.Chat.Views.ChatSessionBrowserView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:OpenDevelop.Chat.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+	<UserControl.Resources>
+		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+		<views:ChatMarkdownConverter x:Key="MarkdownConverter" />
+
+		<DataTemplate x:Key="SessionTemplate">
+			<StackPanel Margin="4,3">
+				<TextBlock Text="{Binding Title}"
+				           FontWeight="SemiBold"
+				           TextTrimming="CharacterEllipsis" />
+				<TextBlock Text="{Binding Session.UpdatedAt, StringFormat={}{0:g}}"
+				           FontSize="11"
+				           Opacity="0.65"
+				           TextTrimming="CharacterEllipsis" />
+			</StackPanel>
+		</DataTemplate>
+
+		<DataTemplate x:Key="ToolCallTemplate">
+			<Expander Margin="0,4,0,0" Header="{Binding Name}">
+				<StackPanel Margin="12,4,0,4">
+					<TextBlock Text="{Binding Status}" FontWeight="SemiBold" Opacity="0.7" />
+					<TextBox Text="{Binding Input}"
+					         IsReadOnly="True"
+					         TextWrapping="Wrap"
+					         MaxHeight="140"
+					         VerticalScrollBarVisibility="Auto"
+					         Margin="0,4,0,0" />
+					<TextBox Text="{Binding Output}"
+					         IsReadOnly="True"
+					         TextWrapping="Wrap"
+					         MaxHeight="180"
+					         VerticalScrollBarVisibility="Auto"
+					         Margin="0,4,0,0" />
+				</StackPanel>
+			</Expander>
+		</DataTemplate>
+
+		<DataTemplate x:Key="MessageTemplate">
+			<Border BorderBrush="#18000000" BorderThickness="0,0,0,1" Padding="6,4">
+				<StackPanel>
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<StackPanel Grid.Column="0" Orientation="Horizontal">
+							<TextBlock Text="{Binding Role}"
+							           FontWeight="Bold"
+							           Opacity="0.7"
+							           FontSize="11" />
+							<TextBlock Text="{Binding Timestamp, StringFormat={}{0:g}}"
+							           FontSize="11"
+							           Opacity="0.5"
+							           Margin="8,0,0,0" />
+						</StackPanel>
+						<Button Grid.Column="1"
+						        Content="Copy"
+						        Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+						        CommandParameter="{Binding}"
+						        ToolTip="Copy this message as Markdown"
+						        FontSize="10"
+						        Padding="6,0"
+						        Margin="8,0,0,0"
+						        VerticalAlignment="Center" />
+					</Grid>
+					<FlowDocumentScrollViewer Document="{Binding Text, Converter={StaticResource MarkdownConverter}}"
+					                         IsToolBarVisible="False"
+					                         VerticalScrollBarVisibility="Disabled"
+					                         HorizontalScrollBarVisibility="Disabled"
+					                         Background="Transparent"
+					                         BorderThickness="0"
+					                         Padding="0"
+					                         Margin="0,2,0,0" />
+					<ItemsControl ItemsSource="{Binding ToolCalls}"
+					              ItemTemplate="{StaticResource ToolCallTemplate}" />
+				</StackPanel>
+			</Border>
+		</DataTemplate>
+	</UserControl.Resources>
+
+	<Grid Margin="8">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<Grid Grid.Row="0" Margin="0,0,0,6">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="160" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0" Text="Provider" VerticalAlignment="Center" Margin="0,0,6,0" />
+			<ComboBox Grid.Column="1"
+			          ItemsSource="{Binding Providers}"
+			          SelectedItem="{Binding SelectedProvider}">
+				<ComboBox.ItemTemplate>
+					<DataTemplate>
+						<StackPanel Orientation="Horizontal">
+							<TextBlock Text="{Binding DisplayName}" />
+							<TextBlock Text="{Binding AvailabilityText}"
+							           Opacity="0.6"
+							           FontSize="11"
+							           Margin="6,0,0,0"
+							           VerticalAlignment="Center" />
+						</StackPanel>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
+			<TextBlock Grid.Column="2" Text="Workspace" VerticalAlignment="Center" Margin="12,0,6,0" />
+			<TextBox Grid.Column="3"
+			         Text="{Binding WorkspaceDirectory}"
+			         IsReadOnly="True"
+			         VerticalContentAlignment="Center" />
+			<CheckBox Grid.Column="4"
+			          Content="All projects"
+			          IsChecked="{Binding AllProjects}"
+			          IsEnabled="{Binding CanListAllProjects}"
+			          VerticalAlignment="Center"
+			          Margin="8,0,0,0" />
+			<Button Grid.Column="5"
+			        Content="New Project"
+			        Command="{Binding NewProjectCommand}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+			<Button Grid.Column="6"
+			        Content="New Conversation"
+			        Command="{Binding NewConversationCommand}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+			<Button Grid.Column="7"
+			        Content="Refresh"
+			        Command="{Binding RefreshCommand}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+			<ProgressBar Grid.Column="8"
+			             Width="48"
+			             Height="6"
+			             IsIndeterminate="True"
+			             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+			             Margin="8,0,0,0"
+			             VerticalAlignment="Center" />
+		</Grid>
+
+		<Grid Grid.Row="1">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="280" MinWidth="180" />
+				<ColumnDefinition Width="4" />
+				<ColumnDefinition Width="*" MinWidth="240" />
+			</Grid.ColumnDefinitions>
+
+			<Grid Grid.Column="0">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
+				<TextBox Grid.Row="0"
+				         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+				         ToolTip="Filter sessions by title, project, or path"
+				         Margin="0,0,0,4" />
+				<ListBox Grid.Row="1"
+				         ItemsSource="{Binding GroupedSessions}"
+				         SelectedItem="{Binding SelectedSessionItem}"
+				         ItemTemplate="{StaticResource SessionTemplate}"
+				         HorizontalContentAlignment="Stretch"
+				         MouseDoubleClick="SessionListMouseDoubleClick">
+				<ListBox.GroupStyle>
+					<GroupStyle>
+						<GroupStyle.ContainerStyle>
+							<Style TargetType="{x:Type GroupItem}">
+								<Setter Property="Template">
+									<Setter.Value>
+										<ControlTemplate TargetType="{x:Type GroupItem}">
+											<Expander IsExpanded="True"
+											          Margin="0,2,0,4"
+											          ToolTip="{Binding Name.WorkspaceDirectory}">
+												<Expander.Header>
+													<StackPanel Orientation="Horizontal">
+														<TextBlock Text="{Binding Name.DisplayName}"
+														           FontWeight="SemiBold"
+														           TextTrimming="CharacterEllipsis" />
+														<TextBlock Text="{Binding ItemCount, StringFormat=({0})}"
+														           Opacity="0.6"
+														           Margin="6,0,0,0" />
+														<Button Content="+"
+														        Command="{Binding DataContext.NewConversationInProjectCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+														        CommandParameter="{Binding Name}"
+														        ToolTip="New conversation in this project"
+														        Focusable="False"
+														        Padding="4,0"
+														        Margin="6,0,0,0" />
+													</StackPanel>
+												</Expander.Header>
+												<ItemsPresenter />
+											</Expander>
+										</ControlTemplate>
+									</Setter.Value>
+								</Setter>
+							</Style>
+						</GroupStyle.ContainerStyle>
+					</GroupStyle>
+				</ListBox.GroupStyle>
+				</ListBox>
+			</Grid>
+
+			<GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" />
+
+			<Grid Grid.Column="2" Margin="8,0,0,0">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
+				<DockPanel Grid.Row="0" Margin="0,0,0,6">
+					<StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+						<TextBox Width="180"
+						         Text="{Binding TranscriptSearchText, UpdateSourceTrigger=PropertyChanged}"
+						         ToolTip="Search this transcript"
+						         VerticalContentAlignment="Center" />
+						<Button Content="Show earlier"
+						        Command="{Binding ShowEarlierCommand}"
+						        Visibility="{Binding HasEarlierMessages, Converter={StaticResource BoolToVisibility}}"
+						        Padding="8,2"
+						        Margin="8,0,0,0"
+						        VerticalAlignment="Center" />
+					</StackPanel>
+					<TextBlock Text="{Binding SelectedSession.Title}"
+					           FontSize="15"
+					           FontWeight="SemiBold"
+					           TextTrimming="CharacterEllipsis"
+					           VerticalAlignment="Center" />
+				</DockPanel>
+				<ListBox x:Name="TranscriptList"
+				         Grid.Row="1"
+				         ItemsSource="{Binding Messages}"
+				         ItemTemplate="{StaticResource MessageTemplate}"
+				         BorderThickness="0"
+				         Background="Transparent"
+				         HorizontalContentAlignment="Stretch"
+				         ScrollViewer.CanContentScroll="True"
+				         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+				         ScrollViewer.VerticalScrollBarVisibility="Auto"
+				         VirtualizingPanel.IsVirtualizing="True"
+				         VirtualizingPanel.VirtualizationMode="Recycling"
+				         VirtualizingPanel.ScrollUnit="Pixel">
+					<ListBox.ItemsPanel>
+						<ItemsPanelTemplate>
+							<VirtualizingStackPanel />
+						</ItemsPanelTemplate>
+					</ListBox.ItemsPanel>
+					<ListBox.ItemContainerStyle>
+						<Style TargetType="{x:Type ListBoxItem}">
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="Padding" Value="0" />
+						</Style>
+					</ListBox.ItemContainerStyle>
+				</ListBox>
+				<Border Grid.Row="2"
+				        Visibility="{Binding HasLiveResponse, Converter={StaticResource BoolToVisibility}}"
+				        BorderBrush="#22000000"
+				        BorderThickness="1"
+				        Padding="6"
+				        Margin="0,6,0,0">
+					<DockPanel>
+						<TextBlock DockPanel.Dock="Top"
+						           Text="{Binding LiveResponseHeader}"
+						           FontSize="11"
+						           FontWeight="SemiBold"
+						           Opacity="0.65"
+						           Margin="0,0,0,4" />
+						<Border DockPanel.Dock="Top"
+						        Visibility="{Binding HasPendingPermission, Converter={StaticResource BoolToVisibility}}"
+						        BorderBrush="#50000000"
+						        BorderThickness="1"
+						        Padding="6"
+						        Margin="0,0,0,6"
+						        Background="#14FFB300">
+							<StackPanel>
+								<TextBlock Text="{Binding PendingPermission.Title}"
+								           FontWeight="SemiBold" />
+								<TextBox Text="{Binding PendingPermission.Detail, Mode=OneWay}"
+								         IsReadOnly="True"
+								         TextWrapping="Wrap"
+								         BorderThickness="0"
+								         Background="Transparent"
+								         MaxHeight="80"
+								         VerticalScrollBarVisibility="Auto"
+								         FontFamily="Consolas"
+								         FontSize="11"
+								         Margin="0,2,0,0" />
+								<TextBlock Text="{Binding PendingPermission.Reason}"
+								           Opacity="0.7"
+								           FontSize="11"
+								           TextWrapping="Wrap"
+								           Margin="0,2,0,0" />
+								<StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+									<Button Content="Allow"
+									        Command="{Binding AllowPermissionCommand}"
+									        Padding="10,2" />
+									<Button Content="Deny"
+									        Command="{Binding DenyPermissionCommand}"
+									        Padding="10,2"
+									        Margin="6,0,0,0" />
+								</StackPanel>
+							</StackPanel>
+						</Border>
+						<Expander DockPanel.Dock="Top"
+						          Header="Thinking"
+						          IsExpanded="False"
+						          Visibility="{Binding HasStreamingReasoning, Converter={StaticResource BoolToVisibility}}"
+						          Margin="0,0,0,4">
+							<TextBox x:Name="LiveReasoningText"
+							         Text="{Binding StreamingReasoning, Mode=OneWay}"
+							         IsReadOnly="True"
+							         TextWrapping="Wrap"
+							         BorderThickness="0"
+							         Background="Transparent"
+							         MaxHeight="120"
+							         VerticalScrollBarVisibility="Auto"
+							         FontSize="11"
+							         Opacity="0.8" />
+						</Expander>
+						<ScrollViewer x:Name="LiveActivityScroll"
+						              DockPanel.Dock="Top"
+						              MaxHeight="60"
+						              VerticalScrollBarVisibility="Auto"
+						              Visibility="{Binding HasStreamingActivity, Converter={StaticResource BoolToVisibility}}"
+						              Margin="0,0,0,4">
+							<TextBlock Text="{Binding StreamingActivity}"
+							           FontSize="11"
+							           Opacity="0.7"
+							           TextWrapping="Wrap" />
+						</ScrollViewer>
+						<TextBox x:Name="LiveResponseText"
+						         Text="{Binding StreamingText, Mode=OneWay}"
+						         IsReadOnly="True"
+						         TextWrapping="Wrap"
+						         BorderThickness="0"
+						         Background="Transparent"
+						         MaxHeight="180"
+						         VerticalScrollBarVisibility="Auto" />
+					</DockPanel>
+				</Border>
+				<Grid Grid.Row="3" Margin="0,6,0,0">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<TextBox Grid.Column="0"
+					         Text="{Binding PromptText, UpdateSourceTrigger=PropertyChanged}"
+					         AcceptsReturn="True"
+					         IsReadOnly="{Binding IsBusy}"
+					         MinHeight="52"
+					         MaxHeight="140"
+					         TextWrapping="Wrap"
+					         VerticalScrollBarVisibility="Auto"
+					         ToolTip="Send a prompt to the selected session (Ctrl+Enter)">
+						<TextBox.InputBindings>
+							<KeyBinding Key="Enter"
+							            Modifiers="Control"
+							            Command="{Binding SendPromptCommand}" />
+						</TextBox.InputBindings>
+					</TextBox>
+					<Button Grid.Column="1"
+					        Content="Send"
+					        Command="{Binding SendPromptCommand}"
+					        Padding="12,2"
+					        Margin="8,0,0,0"
+					        VerticalAlignment="Bottom" />
+					<Button Grid.Column="2"
+					        Content="Cancel"
+					        Command="{Binding CancelCommand}"
+					        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+					        Padding="10,2"
+					        Margin="8,0,0,0"
+					        VerticalAlignment="Bottom" />
+				</Grid>
+			</Grid>
+		</Grid>
+
+		<Grid Grid.Row="2" Margin="0,6,0,0">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0"
+			           Text="{Binding StatusText}"
+			           VerticalAlignment="Center"
+			           TextTrimming="CharacterEllipsis"
+			           Opacity="0.75" />
+			<Button Grid.Column="1"
+			        Content="Copy Transcript"
+			        Command="{Binding CopyTranscriptCommand}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+			<Button Grid.Column="2"
+			        Content="Open Folder"
+			        Command="{Binding OpenFolderCommand}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+			<Button Grid.Column="3"
+			        Content="Open in Terminal"
+			        Command="{Binding OpenInTerminalCommand}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+			<Button Grid.Column="4"
+			        Content="Copy Resume Command"
+			        Command="{Binding CopyResumeCommand}"
+			        ToolTip="{Binding ResumeCommandText}"
+			        Padding="10,2"
+			        Margin="8,0,0,0" />
+		</Grid>
+	</Grid>
+</UserControl>
