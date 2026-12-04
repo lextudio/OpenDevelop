@@ -51,7 +51,8 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 		try {
 			foreach (var file in session.BreakpointFiles())
 				await session.SyncFileAsync(file).ConfigureAwait(false);
-			ExternalDebugSessions.Register(session);
+			// Registration notifies debugger pads, which must be refreshed on the UI thread.
+			SD.MainThread.InvokeIfRequired(() => ExternalDebugSessions.Register(session));
 			if (client.IsPaused) session.OnPauseStateChanged();
 			return session;
 		} catch {
@@ -211,13 +212,13 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 	{
 		if (System.Threading.Interlocked.Exchange(ref disposed, 1) != 0)
 			return;
-		ExternalDebugSessions.Unregister(this);
 		client.Paused -= OnPaused;
 		client.PauseStateChanged -= OnPauseStateChanged;
 		client.Resumed -= OnResumed;
-		// Disposal also runs while the IDE exits, when the UI thread may no longer pump: never wait for it here. The registration
-		// above and the client below are what must not be left behind; the bookmark handlers and the line marker die with the process.
+		// Disposal also runs while the IDE exits, when the UI thread may no longer pump: never wait for it here.
+		// Registry notifications and bookmark cleanup belong on the UI thread; they are no longer needed after process exit.
 		SD.MainThread.InvokeAsyncAndForget(() => {
+			ExternalDebugSessions.Unregister(this);
 			SD.BookmarkManager.BookmarkAdded -= OnBookmarkAdded;
 			SD.BookmarkManager.BookmarkRemoved -= OnBookmarkRemoved;
 			foreach (var bookmark in SD.BookmarkManager.Bookmarks.Where(b => b is IBreakpointBookmark))
