@@ -19,7 +19,7 @@
 	<Path name = "/SharpDevelop/Workbench/Pads">
 		<Pad id       = "TerminalPad"
 		     category = "Terminal"
-		     title    = "Terminal"
+		     title    = "${res:Terminal.View.Show}"
 		     icon     = "Icons.16x16.Console"
 		     class    = "OpenDevelop.Terminal.TerminalPad"
 		     defaultPosition = "Bottom, Hidden" />

@@ -123,7 +123,7 @@ namespace OpenDevelop.Terminal
 		public TerminalPaneModel()
 		{
 			Instance = this; // The toolbar's custom items look the model up while the toolbar is being created.
-			Title = "Terminal";
+			Title = ICSharpCode.Core.StringParser.Parse("${res:Terminal.View.Show}");
 			ContentId = "TerminalPad";
 			IsVisible = false;
 			IsCloseable = true;
