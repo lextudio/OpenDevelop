@@ -8,6 +8,7 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class ChatSessionProviderTests
 {
 	[Fact]
@@ -334,7 +335,7 @@ public sealed class ChatSessionProviderTests
 		}
 	}
 
-	[Fact]
+	[UIFact]
 	public void MarkdownRendererBuildsHeadingsCodeAndTables()
 	{
 		var document = ChatMarkdownRenderer.Render("""

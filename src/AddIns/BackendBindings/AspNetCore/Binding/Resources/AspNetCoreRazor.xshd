@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <SyntaxDefinition xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008"
-                  name="ASP.NET Core Razor" extensions=".razor">
+                  name="ASP.NET Core Razor" extensions=".razor;.cshtml">
   <Color name="RazorMarker" foreground="DarkGoldenrod" fontWeight="bold" />
   <Color name="Directive" foreground="DarkMagenta" fontWeight="bold" />
   <Color name="Comment" foreground="Green" />
