@@ -49,6 +49,9 @@
     <Project Path="src/AddIns/Debugger/Debugger.AddIn/Debugger.AddIn.csproj" />
   </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/" />
+  <Folder Name="/src/AddIns/Misc/Chat/Project/">
+    <Project Path="src/AddIns/Misc/Chat/Project/OpenDevelop.Chat.csproj" />
+  </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/AvalonEdit.AddIn/">
     <Project Path="src/AddIns/DisplayBindings/AvalonEdit.AddIn/AvalonEdit.AddIn.csproj" />
   </Folder>
