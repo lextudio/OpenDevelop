@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Loaded into every program the debugger starts suspended (DOTNET_STARTUP_HOOKS), never into the IDE.
+       The debugger holds the program at startup with DOTNET_DefaultDiagnosticPortSuspend=1; this hook removes
+       that variable before Main, so the program's own child processes (the Blazor debug proxy of an
+       ASP.NET Core server, worker processes, tools it runs) start normally instead of waiting forever for a
+       diagnostics resume no one sends. -->
+  <PropertyGroup>
+    <!-- A startup hook must not need a newer runtime than the program it is loaded into: net6.0 is the oldest the IDE debugs. -->
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>OpenDevelop.Debugger.StartupHook</AssemblyName>
+    <RootNamespace />
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- A plain copy beside Debugger.AddIn.dll, where DapSession looks for it. -->
+  <Target Name="DeployStartupHookToAddIn" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFolder="$(MSBuildThisFileDirectory)..\..\..\..\AddIns\Debugger\" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

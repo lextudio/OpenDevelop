@@ -485,12 +485,21 @@ verification above was manual.
 was the debuggee, and the server it spawned inherited `DOTNET_DefaultDiagnosticPortSuspend=1`, waited for a diagnostics
 resume that never came and never listened. `AspNetCoreLaunchCommand.Create(..., debugAssembly:)` now names the built
 assembly with the launch profile's arguments and variables (`ASPNETCORE_URLS` from `applicationUrl`), and SharpDbg runs
-it as `dotnet <assembly>`. Verified with a hosted Blazor Web App (server plus `.Client`): the server listens and its
-a managed breakpoint on the server's `Program.cs` is hit. **Still open:** browser debugging of such a hosted app. With an `inspectUri` in the
-server's profile the IDE reaches `/_framework/debug/ws-proxy`, but the server's own `UseWebAssemblyDebugging` starts the
-proxy as a child that inherits the same suspend variable, so it times out after 10 seconds (HTTP 500). The standalone
-WebAssembly path avoids this by running its dev server without the debugger; a hosted server needs the debuggee not to
-leak the variable to its children, or the IDE to start the proxy itself.
+it as `dotnet <assembly>`. Verified with a hosted Blazor Web App (server plus `.Client`): the server listens and
+a managed breakpoint on the server's `Program.cs` is hit.
+
+**Children of a debuggee.** The suspend variable is process-wide, so the debuggee's own .NET child processes inherited
+it and waited forever (the hosted server's `UseWebAssemblyDebugging` proxy timed out after 10 seconds with HTTP 500).
+`DapSession` now adds `OpenDevelop.Debugger.StartupHook.dll` (`src/AddIns/Debugger/Debugger.StartupHook`, net6.0,
+deployed beside `Debugger.AddIn.dll`) to the debuggee's `DOTNET_STARTUP_HOOKS`, first and once, keeping a Hot Reload
+agent's hooks. It runs after the debugger has resumed the process and before `Main`, removes the suspend variable and
+itself from the managed environment that `Process.Start` hands to children. Verified with the hosted Blazor Web App
+(an `inspectUri` added to the server profile and `app.UseWebAssemblyDebugging()` in Development): the browser session
+attaches, a breakpoint on the `.Client` project's `Counter.razor` line 16 is hit, the Call Stack shows
+`IncrementCount:16` and the console evaluates `currentCount + 41` to 41; Stop leaves no process behind. Limits: a
+program with startup hooks disabled (`System.StartupHookProvider.IsSupported=false`, for example trimmed) keeps the old
+behaviour; a child started from native code through the C environment still inherits the variable; SharpDbg's own
+"launch" request (native hosts) sets the variable too and is not covered.
 
 JavaScript debugging is a separate optional package and release line. A future
 `OpenDevelop.BrowserDebug.JsAdapter` may host `vscode-js-debug` or another

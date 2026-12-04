@@ -47,6 +47,7 @@
   </Folder>
   <Folder Name="/src/AddIns/Debugger/">
     <Project Path="src/AddIns/Debugger/Debugger.AddIn/Debugger.AddIn.csproj" />
+    <Project Path="src/AddIns/Debugger/Debugger.StartupHook/Debugger.StartupHook.csproj" />
   </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/" />
   <Folder Name="/src/AddIns/Misc/Chat/Project/">

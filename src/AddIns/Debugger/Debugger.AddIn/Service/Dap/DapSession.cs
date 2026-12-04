@@ -458,6 +458,20 @@ namespace Debugger.AddIn.Service.Dap
 			}, cancellationToken).ConfigureAwait(false);
 		}
 
+		const string StartupHooksVariable = "DOTNET_STARTUP_HOOKS";
+
+		/// <summary>The hook that clears the suspend variable in a debuggee (Debugger.StartupHook), deployed beside this add-in.</summary>
+		public static string StartupHookPath =>
+			Path.Combine(Path.GetDirectoryName(typeof(DapSession).Assembly.Location) ?? string.Empty, "OpenDevelop.Debugger.StartupHook.dll");
+
+		/// <summary>The startup hook list <paramref name="hooks"/> with <paramref name="hookPath"/> first, added once.</summary>
+		public static string WithStartupHook(string hooks, string hookPath)
+		{
+			var entries = (hooks ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+				.Where(entry => !string.Equals(entry, hookPath, StringComparison.OrdinalIgnoreCase));
+			return string.Join(Path.PathSeparator, new[] { hookPath }.Concat(entries));
+		}
+
 		Process LaunchDebuggeeSuspended(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
 			IEnumerable<KeyValuePair<string, string>> launchEnvironment)
 		{
@@ -496,6 +510,13 @@ namespace Debugger.AddIn.Service.Dap
 				foreach (var variable in launchEnvironment) {
 					processStartInfo.Environment[variable.Key] = variable.Value;
 				}
+			}
+			// The suspend variable is for this process alone, but children inherit it and then wait forever at startup (the Blazor
+			// debug proxy an ASP.NET Core server starts, worker processes, tools it runs). A startup hook removes it before Main.
+			// Added after the per-launch values so a Hot Reload agent's hook list is kept, not replaced.
+			if (File.Exists(StartupHookPath)) {
+				processStartInfo.Environment.TryGetValue(StartupHooksVariable, out var hooks);
+				processStartInfo.Environment[StartupHooksVariable] = WithStartupHook(hooks, StartupHookPath);
 			}
 
 			var process = new Process { StartInfo = processStartInfo, EnableRaisingEvents = true };
