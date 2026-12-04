@@ -432,12 +432,9 @@ support is not a complete Blazor `.razor` implementation and it would duplicate
 OpenDevelop's existing C# Roslyn backend. It is therefore not the selected
 architecture.
 
-3. Complete IDE-owned Blazor WebAssembly breakpoint debugging. The development
-   server and its `inspectUri`/`_framework/debug/ws-proxy` endpoint are now
-   launched correctly, but OpenDevelop's bundled SharpDbg adapter is a managed
-   process DAP adapter, not a Chromium/Blazor DAP client. A compatible browser
-   debug adapter must launch Chromium with an isolated remote-debugging profile,
-   substitute `browserInspectUri` into the profile template, and connect DAP to
-   the Blazor CDP proxy. Until that adapter is integrated, the browser's Blazor
-   developer-tools workflow can use the running proxy, while OpenDevelop F5
-   cannot yet bind client-side WebAssembly breakpoints.
+3. Complete IDE-owned Blazor WebAssembly breakpoint debugging. F5 on a standalone project now
+   starts the development server without a managed debugger, launches Chromium with an isolated
+   profile, substitutes `browserInspectUri` into the profile template and attaches a CDP session
+   through the Blazor proxy (see `razor-blazor-ide.md`, B0). Still open: mapping IDE breakpoints
+   to the proxy, pause events and stepping, and hosted Blazor projects whose server runs under
+   the managed debugger.

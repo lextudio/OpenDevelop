@@ -430,11 +430,33 @@ CDP connection and cleanup. The CDP layer also supports explicit page-target
 creation through `/json/new` and page-level WebSocket attachment for
 `Page`/`Runtime`/`Debugger` commands; the browser-level connection remains the
 endpoint used by the Blazor proxy. `AspNetCoreProjectBehavior` invokes this path for a
-debug launch when the selected profile has `browserInspectUri`; normal launches
-retain the existing browser behavior. `BrowserDebugPortAllocator` supplies a
-loopback ephemeral port for each session; the package must not reserve or assume
-a global `9222` port. A fixture with a real Chromium process, Blazor proxy and
-managed breakpoint is still required before claiming full B0.
+debug launch whose selected profile has `inspectUri` and `launchBrowser: true`, that resolves a
+browser URL (`launchUrl`, or `applicationUrl` alone), and for which a Chromium-family browser
+is installed; normal launches retain the existing browser behavior.
+`BrowserDebugPortAllocator` supplies a loopback ephemeral port for each session; the package must
+not reserve or assume a global `9222` port.
+
+**Standalone WebAssembly sessions run the server without a managed debugger.** The development
+server is only a static file host and the launcher of the debug proxy (`BrowserDebugHost`); it has
+no server-side code to debug. Under SharpDbg the debuggee gets `DOTNET_DefaultDiagnosticPortSuspend=1`,
+the proxy child inherits it, pauses at startup and never listens, so the browser connection fails
+with HTTP 500 after ten seconds. `BlazorWasmDebugSession` therefore starts the server as a plain
+process (output goes to the Debug pad) together with the isolated browser, as one session. It ends
+when the server exits, the browser is closed, the solution closes, the IDE exits, or a new session
+replaces it; each ending stops the other half and deletes the throw-away profile. A standalone
+project with `inspectUri` that misses any of the other conditions runs undebugged; the default
+browser opens only when `launchBrowser` is true and a browser URL resolves.
+Hosted Blazor projects (server code under SharpDbg) still take the lifecycle path in
+`BrowserDebugLifecycle` and still hit the proxy suspend problem; they need the proxy started
+outside the debuggee's environment.
+
+**Verified:** real IDE run through DevFlow: the server and proxy carry no suspend variable, the
+browser attaches through the proxy, and closing the browser removes server, proxy and profile.
+**Not implemented:** binding an IDE breakpoint in a `.razor` or C# file to the proxy
+(`Debugger.setBreakpointByUrl` exists in `BrowserCdpDomains` but nothing calls it), delivering
+pause events to the IDE debugger UI, stepping and variables. B1 is therefore not complete: F5
+launches and attaches, but a managed client-side breakpoint is not yet bound or hit. The fixture
+with a real Chromium process, Blazor proxy and managed breakpoint is still required.
 
 JavaScript debugging is a separate optional package and release line. A future
 `OpenDevelop.BrowserDebug.JsAdapter` may host `vscode-js-debug` or another
@@ -445,8 +467,7 @@ The browser adapter spike now has an isolated payload boundary for the
 standalone `vscode-js-debug` distribution. `BrowserDebugAdapterPayload` locates
 `dapDebugServer.js` under either `out/src` (published payload) or `src` (source
 checkout), then creates a Node stdio `ProcessStartInfo`. It remains separate
-from the SharpDbg adapter until the DAP session abstraction can select an
-adapter explicitly; browser attach is not wired yet.
+from the SharpDbg adapter. It is unused: the Blazor path talks CDP to the proxy directly.
 
 `BlazorWebAssemblyDevServer` already starts the SDK-defined server and exposes
 the framework debug proxy. The bundled SharpDbg adapter is for managed processes
