@@ -1111,7 +1111,7 @@ namespace ICSharpCode.FormsDesigner
 					LoggingService.Error(exception);
 					// The canvas shows only the first line; the Output pad keeps the full exception (type, message
 					// and stack) so a failed load can be diagnosed without the log file.
-					OutputChannel.Write("WinForms", "Design host failed to start for " + PrimaryFile.FileName + ": " + exception);
+					OutputChannel.WriteResource("WinForms", "Output.WinForms.HostFailed", "Design host failed to start for {0}: {1}", PrimaryFile.FileName, exception);
 					loadingCanvas.SetLoading(false);
 					loadingCanvas.ShowStatusBar = true;
 					loadingCanvas.StatusText = string.Format(ResourceService.GetString("FormsDesigner.DesignerStartupFailed"), exception.Message);
@@ -1128,14 +1128,14 @@ namespace ICSharpCode.FormsDesigner
 				}
 				if (!state.Accepted) {
 					// Not "opened": the host answered but rejected the document, and says why.
-					OutputChannel.Write("WinForms", "Design host rejected " + PrimaryFile.FileName + ": " + state.Error);
+					OutputChannel.WriteResource("WinForms", "Output.WinForms.HostRejected", "Design host rejected {0}: {1}", PrimaryFile.FileName, state.Error);
 					client.Dispose();
 					loadingCanvas.SetLoading(false);
 					loadingCanvas.ShowStatusBar = true;
 					loadingCanvas.StatusText = string.Format(ResourceService.GetString("FormsDesigner.LoadDesignerFailed"), state.Error);
 					return;
 				}
-				OutputChannel.Write("WinForms", "Design host opened for " + PrimaryFile.FileName);
+				OutputChannel.WriteResource("WinForms", "Output.WinForms.HostOpened", "Design host opened for {0}", PrimaryFile.FileName);
 				remoteClient = client;
 				remoteClient.HostExited += RemoteHostExited;
 				remoteClient.Recovered += RemoteHostRecovered;
@@ -1301,7 +1301,7 @@ namespace ICSharpCode.FormsDesigner
 				remoteControl = null;
 				base.UserContent = null;
 			}
-			OutputChannel.Write("WinForms", "Design host disposed");
+			OutputChannel.WriteResource("WinForms", "Output.WinForms.HostDisposed", "Design host disposed");
 			remoteClient?.Dispose();
 			remoteClient = null;
 			inFlightDocuments = null;
@@ -1329,7 +1329,7 @@ namespace ICSharpCode.FormsDesigner
 				}
 				remoteControl.Show(state);
 				UpdateOutline(state);
-				OutputChannel.Write("WinForms", "Design host recovered for " + PrimaryFile.FileName);
+				OutputChannel.WriteResource("WinForms", "Output.WinForms.HostRecovered", "Design host recovered for {0}", PrimaryFile.FileName);
 			});
 		}
 

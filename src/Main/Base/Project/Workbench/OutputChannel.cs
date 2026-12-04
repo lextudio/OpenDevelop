@@ -30,6 +30,29 @@ public static class OutputChannel
 		category.AppendText(message + Environment.NewLine);
 	}
 
+	/// <summary>
+	/// Writes a localized line: <paramref name="resourceKey"/> is looked up in the string resources
+	/// (so the line follows the UI language) and <paramref name="englishFallback"/> is used when the
+	/// key is missing. Both are <c>string.Format</c> templates for <paramref name="args"/>.
+	/// </summary>
+	public static void WriteResource(string categoryName, string resourceKey, string englishFallback, params object[] args)
+	{
+		string template = null;
+		try {
+			template = ResourceService.GetString(resourceKey);
+		} catch (Exception) {
+		}
+		if (string.IsNullOrEmpty(template))
+			template = englishFallback;
+		string message;
+		try {
+			message = string.Format(System.Globalization.CultureInfo.InvariantCulture, template, args);
+		} catch (FormatException) {
+			message = string.Format(System.Globalization.CultureInfo.InvariantCulture, englishFallback, args);
+		}
+		Write(categoryName, message);
+	}
+
 	/// <summary>Formats and writes a line to the named output category.</summary>
 	public static void Write(string categoryName, string format, params object[] args)
 	{

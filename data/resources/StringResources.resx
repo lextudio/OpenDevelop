@@ -11568,4 +11568,52 @@ Trust the folder only if you know where it came from.</value>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>This option is available on macOS only.</value>
   </data>
+  <data name="Output.Restore.Skipped" xml:space="preserve">
+    <value>Restore skipped: {0}</value>
+  </data>
+  <data name="Output.Restore.BackgroundStarted" xml:space="preserve">
+    <value>Background restore started: {0}</value>
+  </data>
+  <data name="Output.Restore.RequestedStarted" xml:space="preserve">
+    <value>Requested restore started: {0}</value>
+  </data>
+  <data name="Output.Restore.Failed" xml:space="preserve">
+    <value>Restore failed: {0}</value>
+  </data>
+  <data name="Output.Restore.Completed" xml:space="preserve">
+    <value>Restore completed: {0}</value>
+  </data>
+  <data name="Output.CodeCoverage.Building" xml:space="preserve">
+    <value>Building {0}...</value>
+  </data>
+  <data name="Output.CodeCoverage.Instrumenting" xml:space="preserve">
+    <value>Instrumenting {0}...</value>
+  </data>
+  <data name="Output.UnitTesting.Running" xml:space="preserve">
+    <value>Running {0} tests...</value>
+  </data>
+  <data name="Output.GtkDesigner.HostStarted" xml:space="preserve">
+    <value>Host started for {0}</value>
+  </data>
+  <data name="Output.GtkDesigner.HostRecovered" xml:space="preserve">
+    <value>Host recovered</value>
+  </data>
+  <data name="Output.GtkDesigner.ViewDisposed" xml:space="preserve">
+    <value>Designer view disposed</value>
+  </data>
+  <data name="Output.WinForms.HostFailed" xml:space="preserve">
+    <value>Design host failed to start for {0}: {1}</value>
+  </data>
+  <data name="Output.WinForms.HostRejected" xml:space="preserve">
+    <value>Design host rejected {0}: {1}</value>
+  </data>
+  <data name="Output.WinForms.HostOpened" xml:space="preserve">
+    <value>Design host opened for {0}</value>
+  </data>
+  <data name="Output.WinForms.HostDisposed" xml:space="preserve">
+    <value>Design host disposed</value>
+  </data>
+  <data name="Output.WinForms.HostRecovered" xml:space="preserve">
+    <value>Design host recovered for {0}</value>
+  </data>
 </root>

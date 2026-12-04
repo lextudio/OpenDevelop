@@ -71,7 +71,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (disposed)
 				return;
 			if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild)) {
-				OutputChannel.Write(OutputChannelName, "Restore skipped: " + WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				OutputChannel.WriteResource(OutputChannelName, "Output.Restore.Skipped", "Restore skipped: {0}", WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
 				return;
 			}
 			CancelRestore();
@@ -110,17 +110,17 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (engine == null)
 					return;
 				string target = (project?.FileName ?? solution.FileName).ToString();
-				OutputChannel.Write(OutputChannelName, (automatic ? "Background" : "Requested") + " restore started: " + target);
+				OutputChannel.WriteResource(OutputChannelName, automatic ? "Output.Restore.BackgroundStarted" : "Output.Restore.RequestedStarted", (automatic ? "Background" : "Requested") + " restore started: {0}", target);
 				var feedback = new RestoreFeedbackSink(SD.OutputPad.GetOrCreateCategory(OutputChannelName));
 				bool restored = await engine.RestoreAsync(target, new ProjectBuildOptions(BuildTarget.Build), feedback, cancellationToken).ConfigureAwait(false);
 				if (!restored || !IsCurrent(solution, requestGeneration) || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild)) {
 					if (!cancellationToken.IsCancellationRequested)
-						OutputChannel.Write(OutputChannelName, "Restore failed: " + target);
+						OutputChannel.WriteResource(OutputChannelName, "Output.Restore.Failed", "Restore failed: {0}", target);
 					return;
 				}
 
 				await SD.MainThread.InvokeAsync(() => ReloadProjectsAfterRestore(solution, project, requestGeneration)).ConfigureAwait(false);
-				OutputChannel.Write(OutputChannelName, "Restore completed: " + target);
+				OutputChannel.WriteResource(OutputChannelName, "Output.Restore.Completed", "Restore completed: {0}", target);
 			} catch (OperationCanceledException) {
 				// Replaced by a newer solution/trust request or application shutdown.
 			} catch (Exception ex) {

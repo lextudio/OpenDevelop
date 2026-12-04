@@ -41,7 +41,7 @@ namespace ICSharpCode.CodeCoverage
 				}
 
 				log.Add("Building " + project.Name);
-				OutputChannel.Write("CodeCoverage", "Building " + project.Name + "...");
+				OutputChannel.WriteResource("CodeCoverage", "Output.CodeCoverage.Building", "Building {0}...", project.Name);
 				bool buildSucceeded = await buildProjectAsync(project, cancellationToken);
 				if (!buildSucceeded) {
 					log.Add("Build failed for " + project.Name);
@@ -50,7 +50,7 @@ namespace ICSharpCode.CodeCoverage
 
 				AltCoverApplication application = CreateAltCoverApplication(project);
 				log.Add("AltCover: " + application.FileName);
-				OutputChannel.Write("CodeCoverage", "Instrumenting " + project.Name + "...");
+				OutputChannel.WriteResource("CodeCoverage", "Output.CodeCoverage.Instrumenting", "Instrumenting {0}...", project.Name);
 				RestoreSavedOutput(project, log);
 
 				var prepare = await CodeCoverageProcessRunner.RunAsync(application.GetPrepareProcessStartInfo(), cancellationToken);

@@ -72,7 +72,7 @@ namespace ICSharpCode.UnitTesting.Frameworks
 			ClearTasks();
 			ShowUnitTestsPad();
 			ShowOutputPad();
-			OutputChannel.Write("UnitTesting", $"Running {selectedTests.Count()} tests...");
+			OutputChannel.WriteResource("UnitTesting", "Output.UnitTesting.Running", "Running {0} tests...", selectedTests.Count());
 			StartUnitTestsPadStatus();
 			
 			ResetTestResults();

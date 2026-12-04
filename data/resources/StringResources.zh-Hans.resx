@@ -11151,4 +11151,52 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>此选项仅在 macOS 上可用。</value>
   </data>
+  <data name="Output.Restore.Skipped" xml:space="preserve">
+    <value>已跳过还原：{0}</value>
+  </data>
+  <data name="Output.Restore.BackgroundStarted" xml:space="preserve">
+    <value>后台还原已开始：{0}</value>
+  </data>
+  <data name="Output.Restore.RequestedStarted" xml:space="preserve">
+    <value>请求的还原已开始：{0}</value>
+  </data>
+  <data name="Output.Restore.Failed" xml:space="preserve">
+    <value>还原失败：{0}</value>
+  </data>
+  <data name="Output.Restore.Completed" xml:space="preserve">
+    <value>还原完成：{0}</value>
+  </data>
+  <data name="Output.CodeCoverage.Building" xml:space="preserve">
+    <value>正在生成 {0}...</value>
+  </data>
+  <data name="Output.CodeCoverage.Instrumenting" xml:space="preserve">
+    <value>正在对 {0} 插桩...</value>
+  </data>
+  <data name="Output.UnitTesting.Running" xml:space="preserve">
+    <value>正在运行 {0} 个测试...</value>
+  </data>
+  <data name="Output.GtkDesigner.HostStarted" xml:space="preserve">
+    <value>已为 {0} 启动宿主</value>
+  </data>
+  <data name="Output.GtkDesigner.HostRecovered" xml:space="preserve">
+    <value>宿主已恢复</value>
+  </data>
+  <data name="Output.GtkDesigner.ViewDisposed" xml:space="preserve">
+    <value>设计器视图已释放</value>
+  </data>
+  <data name="Output.WinForms.HostFailed" xml:space="preserve">
+    <value>未能为 {0} 启动设计宿主：{1}</value>
+  </data>
+  <data name="Output.WinForms.HostRejected" xml:space="preserve">
+    <value>设计宿主拒绝了 {0}：{1}</value>
+  </data>
+  <data name="Output.WinForms.HostOpened" xml:space="preserve">
+    <value>已为 {0} 打开设计宿主</value>
+  </data>
+  <data name="Output.WinForms.HostDisposed" xml:space="preserve">
+    <value>设计宿主已释放</value>
+  </data>
+  <data name="Output.WinForms.HostRecovered" xml:space="preserve">
+    <value>已为 {0} 恢复设计宿主</value>
+  </data>
 </root>
