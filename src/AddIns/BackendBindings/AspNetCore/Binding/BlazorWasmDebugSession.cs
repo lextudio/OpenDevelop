@@ -30,12 +30,14 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 	readonly Process server;
 	int serverProcessId;
 	readonly BrowserDebugLifecycle browser = new();
+	readonly IProjectService projectService;
 	readonly TaskCompletionSource stoppedSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	int stopped;
 
-	BlazorWasmDebugSession(Process server)
+	BlazorWasmDebugSession(Process server, IProjectService projectService)
 	{
 		this.server = server;
+		this.projectService = projectService;
 	}
 
 
@@ -44,7 +46,8 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 
 	/// <summary>Starts the server and, in the background, the browser. Replaces any session still running.</summary>
 	/// <param name="output">Receives the server's console output and status lines (the Debug output channel).</param>
-	public static BlazorWasmDebugSession Start(ProcessStartInfo serverStartInfo, AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output)
+	/// <param name="projectService">Whose SolutionClosing ends the session; the IDE's project service when null.</param>
+	public static BlazorWasmDebugSession Start(ProcessStartInfo serverStartInfo, AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, IProjectService projectService = null)
 	{
 		if (serverStartInfo is null)
 			throw new ArgumentNullException(nameof(serverStartInfo));
@@ -59,7 +62,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 		serverStartInfo.RedirectStandardError = true;
 		serverStartInfo.CreateNoWindow = true;
 		var process = new Process { StartInfo = serverStartInfo, EnableRaisingEvents = true };
-		var session = new BlazorWasmDebugSession(process);
+		var session = new BlazorWasmDebugSession(process, projectService ?? SD.ProjectService);
 		void Print(object sender, DataReceivedEventArgs e) { if (e.Data != null) output(e.Data + "\n"); }
 		process.OutputDataReceived += Print;
 		process.ErrorDataReceived += Print;
@@ -72,7 +75,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 
 		lock (currentGate)
 			current = session;
-		SD.ProjectService.SolutionClosing += session.OnSolutionClosing;
+		session.projectService.SolutionClosing += session.OnSolutionClosing;
 		AppDomain.CurrentDomain.ProcessExit += session.OnProcessExit;
 		_ = session.StartBrowserAsync(profile, browserExecutable, output);
 		return session;
@@ -126,7 +129,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 			return;
 		}
 		try {
-			SD.ProjectService.SolutionClosing -= OnSolutionClosing;
+			projectService.SolutionClosing -= OnSolutionClosing;
 			AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
 			lock (currentGate) {
 				if (ReferenceEquals(current, this))
@@ -146,7 +149,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 	void OnSolutionClosing(object sender, SolutionClosingEventArgs e) => StopAsync().GetAwaiter().GetResult();
 
 	/// <summary>IDE exit: tear both halves down (browser, profile directory, server) before the process ends, within a bounded wait.</summary>
-	void OnProcessExit(object sender, EventArgs e)
+	internal void OnProcessExit(object sender, EventArgs e)
 	{
 		try { Task.Run(StopAsync).Wait(TimeSpan.FromSeconds(10)); }
 		catch (Exception ex) { LoggingService.Warn("Unable to stop the Blazor debug session on exit: " + ex.Message); }

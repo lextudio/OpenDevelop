@@ -26,8 +26,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		public override void Start(bool withDebugging)
 		{
 			var profile = GetProfile();
-			if (withDebugging && profile.LaunchBrowser && !string.IsNullOrWhiteSpace(profile.InspectUri)
-				&& profile.GetBrowserUrl() is { Length: > 0 } && ChromiumExecutableLocator.FindInstalled() is { Length: > 0 } browser) {
+			if (withDebugging && !string.IsNullOrWhiteSpace(profile.InspectUri)) {
 				ProcessStartInfo devServer;
 				try {
 					devServer = CreateBlazorDevServerStartInfo(profile);
@@ -35,13 +34,31 @@ namespace ICSharpCode.AspNetCore.AddIn
 					ReportStartFailure(ex.Message);
 					return;
 				}
-				if (devServer != null)
+				var browserUrl = profile.GetBrowserUrl();
+				var browser = profile.LaunchBrowser && browserUrl.Length > 0 ? ChromiumExecutableLocator.FindInstalled() : null;
+				if (devServer != null && !string.IsNullOrEmpty(browser)) {
 					StartStandaloneBlazorSession(devServer, profile, browser);
-				else
+					return;
+				}
+				// A standalone Blazor WebAssembly server has nothing managed to debug, and under the debugger its proxy never starts:
+				// without a debug browser it simply runs undebugged.
+				if (devServer != null) {
+					RunWithoutDebugger(profile);
+					return;
+				}
+				if (!string.IsNullOrEmpty(browser)) {
 					StartWithBlazorBrowserDebugging(profile, browser);
-				return;
+					return;
+				}
 			}
 			base.Start(withDebugging);
+			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
+				_ = OpenBrowserWhenReadyAsync(url);
+		}
+
+		void RunWithoutDebugger(AspNetCoreLaunchProfile profile)
+		{
+			base.Start(withDebugging: false);
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
 				_ = OpenBrowserWhenReadyAsync(url);
 		}
