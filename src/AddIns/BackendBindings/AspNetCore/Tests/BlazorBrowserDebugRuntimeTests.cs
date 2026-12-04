@@ -163,6 +163,27 @@ public sealed class BlazorBrowserDebugRuntimeTests
 	}
 
 	[Fact]
+	public async Task BlazorStartTimesOutAndKillsTheBrowserWhenTheAppPageNeverAppears()
+	{
+		using var server = new FakeBrowserServer { EmptyListings = int.MaxValue };
+		using var browser = new FakeBrowserProcess();
+		await Assert.ThrowsAsync<TimeoutException>(() => BlazorBrowserDebugRuntime.StartBlazorAsync(browser.StartInfo, server.Http, BlazorProfile(server.Port), TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+		Assert.Empty(server.ProxyRequests);
+		browser.AssertStopped();
+	}
+
+	[Fact]
+	public async Task OnlyAPageOnTheAppsOriginQualifiesNotOneWhosePortMerelySharesThePrefix()
+	{
+		using var server = new FakeBrowserServer();
+		var http = server.Http;
+		var shorterPort = $"http://127.0.0.1:{server.Port / 10}"; // 5123 is a string prefix of 51234 but another origin
+		var found = await ChromiumDevToolsEndpoint.GetPageWebSocketAsync(http, urlPrefix: $"http://127.0.0.1:{server.Port}/", cancellationToken: TestContext.Current.CancellationToken);
+		Assert.Equal($"/devtools/page/app", found.AbsolutePath);
+		await Assert.ThrowsAsync<InvalidOperationException>(() => ChromiumDevToolsEndpoint.GetPageWebSocketAsync(http, urlPrefix: shorterPort, cancellationToken: TestContext.Current.CancellationToken));
+	}
+
+	[Fact]
 	public async Task ClosedCompletesWhenTheBrowserSideConnectionEnds()
 	{
 		var server = new FakeBrowserServer();

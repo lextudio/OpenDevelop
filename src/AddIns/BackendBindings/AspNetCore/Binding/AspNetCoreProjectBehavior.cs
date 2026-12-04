@@ -76,7 +76,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			}
 			BaseDebuggerService.ActivateDebugCategory();
 			try {
-				BlazorWasmDebugSession.Start(devServer, profile, browser, BaseDebuggerService.PrintDebugMessage);
+				BlazorWasmDebugSession.Start(devServer, profile, browser, BaseDebuggerService.PrintDebugMessage, projectDirectory: Project.Directory.ToString());
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) {
 				ReportStartFailure("Unable to start the Blazor development server: " + ex.Message);
 			}

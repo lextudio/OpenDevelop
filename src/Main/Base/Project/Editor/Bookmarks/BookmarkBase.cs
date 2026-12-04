@@ -220,4 +220,10 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 	{
 		bool IsEnabled { get; set; }
 	}
+
+	/// <summary>Marks a bookmark that is a breakpoint, so a debugger that lives outside the debugger add-in can find the breakpoints.</summary>
+	public interface IBreakpointBookmark : IHaveStateEnabled
+	{
+		event EventHandler IsEnabledChanged;
+	}
 }

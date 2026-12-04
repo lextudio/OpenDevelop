@@ -47,7 +47,8 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 	/// <summary>Starts the server and, in the background, the browser. Replaces any session still running.</summary>
 	/// <param name="output">Receives the server's console output and status lines (the Debug output channel).</param>
 	/// <param name="projectService">Whose SolutionClosing ends the session; the IDE's project service when null.</param>
-	public static BlazorWasmDebugSession Start(ProcessStartInfo serverStartInfo, AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, IProjectService projectService = null)
+	/// <param name="projectDirectory">The project's directory; breakpoints in files below it are bound in the browser. Null: no IDE debugging, only the browser.</param>
+	public static BlazorWasmDebugSession Start(ProcessStartInfo serverStartInfo, AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, IProjectService projectService = null, string projectDirectory = null)
 	{
 		if (serverStartInfo is null)
 			throw new ArgumentNullException(nameof(serverStartInfo));
@@ -77,7 +78,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 			current = session;
 		session.projectService.SolutionClosing += session.OnSolutionClosing;
 		AppDomain.CurrentDomain.ProcessExit += session.OnProcessExit;
-		_ = session.StartBrowserAsync(profile, browserExecutable, output);
+		_ = session.StartBrowserAsync(profile, browserExecutable, output, projectDirectory);
 		return session;
 	}
 
@@ -90,7 +91,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 		return session?.StopAsync() ?? Task.CompletedTask;
 	}
 
-	async Task StartBrowserAsync(AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output)
+	async Task StartBrowserAsync(AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, string projectDirectory)
 	{
 		try {
 			await browser.StartAsync(async cancellationToken => {
@@ -102,6 +103,15 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 						throw new InvalidOperationException("Unable to prepare the browser launch.");
 					var runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, new Uri("http://127.0.0.1:" + port), profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
 					var isolated = new IsolatedBrowserSession(runtime, profileDirectory);
+					if (projectDirectory != null) {
+						try {
+							var client = await BlazorDebugClient.AttachAsync(runtime.Session, cancellationToken).ConfigureAwait(false);
+							isolated.Debugger = await BlazorIdeDebugSession.StartAsync(client, projectDirectory, () => _ = StopAsync()).ConfigureAwait(false);
+						} catch {
+							await isolated.DisposeAsync().ConfigureAwait(false);
+							throw;
+						}
+					}
 					// Closing the browser window is how the user ends the session; it also ends when we dispose the browser ourselves,
 					// which StopAsync tolerates because it is idempotent.
 					_ = isolated.Closed.ContinueWith(_ => StopAsync(), TaskScheduler.Default);
@@ -111,7 +121,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 					throw;
 				}
 			}).ConfigureAwait(false);
-			output("> Browser attached through the Blazor debug proxy. Close the browser to stop.\n");
+			output("> Browser attached through the Blazor debug proxy; breakpoints in the project's files are active. Close the browser or Stop to end.\n");
 		} catch (OperationCanceledException) {
 			// Stopped while starting: nothing to report.
 		} catch (Exception ex) {
@@ -151,6 +161,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 	/// <summary>IDE exit: tear both halves down (browser, profile directory, server) before the process ends, within a bounded wait.</summary>
 	internal void OnProcessExit(object sender, EventArgs e)
 	{
+		LoggingService.Info("The IDE is exiting: stopping the Blazor debug session.");
 		try { Task.Run(StopAsync).Wait(TimeSpan.FromSeconds(10)); }
 		catch (Exception ex) { LoggingService.Warn("Unable to stop the Blazor debug session on exit: " + ex.Message); }
 		KillServer();

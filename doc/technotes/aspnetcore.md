@@ -435,6 +435,6 @@ architecture.
 3. Complete IDE-owned Blazor WebAssembly breakpoint debugging. F5 on a standalone project now
    starts the development server without a managed debugger, launches Chromium with an isolated
    profile, substitutes `browserInspectUri` into the profile template and attaches a CDP session
-   through the Blazor proxy (see `razor-blazor-ide.md`, B0). Still open: mapping IDE breakpoints
-   to the proxy, pause events and stepping, and hosted Blazor projects whose server runs under
-   the managed debugger.
+   through the Blazor proxy (see `razor-blazor-ide.md`, B0 and B1). IDE breakpoints in the project's files
+   bind, a hit shows the line in the editor, and Continue, Step and Stop work. Still open: call stack,
+   locals and evaluation, and hosted Blazor projects whose server runs under the managed debugger.

@@ -54,6 +54,29 @@ namespace ICSharpCode.AspNetCore.AddIn
 			return JsonSerializer.Serialize(new { success = true, stopped });
 		}
 
+		[DevFlowAction("od.aspnetcore.debug-status", Description = "Report whether a browser (Blazor WebAssembly) debug session is running and whether it is paused")]
+		public static string DebugStatus()
+		{
+			var session = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current;
+			return JsonSerializer.Serialize(new { active = session != null, paused = session?.IsPaused ?? false });
+		}
+
+		[DevFlowAction("od.aspnetcore.debug-command", Description = "Run the Continue, Step Over, Step Into, Step Out or Stop debug command (continue, stepover, stepinto, stepout, stop): the same command objects F5, F10, F11, Shift+F11 and Shift+F5 run")]
+		public static string DebugCommand(string command)
+		{
+			ICSharpCode.Core.AbstractMenuCommand debugCommand;
+			switch ((command ?? string.Empty).ToLowerInvariant()) {
+				case "continue": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand(); break;
+				case "stepover": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepDebuggingCommand(); break;
+				case "stepinto": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepIntoDebuggingCommand(); break;
+				case "stepout": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepOutDebuggingCommand(); break;
+				case "stop": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand(); break;
+				default: return JsonSerializer.Serialize(new { success = false, error = "unknown command" });
+			}
+			debugCommand.Run();
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		static ICSharpCode.SharpDevelop.Project.AbstractProject FindProject(string name)
 		{
 			var projects = SD.ProjectService.CurrentSolution?.Projects;

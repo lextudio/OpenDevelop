@@ -16,7 +16,7 @@ public static class ChromiumDevToolsEndpoint
 
 	/// <summary>
 	/// Returns the first page target WebSocket, suitable for Page/Runtime/Debugger domains. With <paramref name="urlPrefix"/> only a page
-	/// currently showing a URL that starts with it qualifies (extension pages and other tabs do not).
+	/// currently showing a URL on the same origin (scheme, host, port) as it qualifies (extension pages and other tabs do not).
 	/// </summary>
 	public static Task<Uri> GetPageWebSocketAsync(Uri httpEndpoint, HttpClient client = null, CancellationToken cancellationToken = default, string urlPrefix = null) =>
 		RequestAsync(httpEndpoint, HttpMethod.Get, "/json/list", client, targets => {
@@ -26,8 +26,7 @@ public static class ChromiumDevToolsEndpoint
 				if (target.ValueKind == JsonValueKind.Object && target.TryGetProperty("type", out var type) && type.GetString() != "page")
 					continue;
 				if (!string.IsNullOrEmpty(urlPrefix)
-					&& !(target.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String
-						&& url.GetString()!.StartsWith(urlPrefix, StringComparison.OrdinalIgnoreCase)))
+					&& !(target.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String && IsUnder(url.GetString()!, urlPrefix)))
 					continue;
 				if (WebSocketOf(target) is { } websocket)
 					return websocket;
@@ -64,6 +63,20 @@ public static class ChromiumDevToolsEndpoint
 			if (ownsClient)
 				client.Dispose();
 		}
+	}
+
+	/// <summary>
+	/// Whether <paramref name="url"/> is on the origin (scheme, host and port) of <paramref name="origin"/>. A plain string prefix would
+	/// let port 5000 match a page on port 50001.
+	/// </summary>
+	static bool IsUnder(string url, string origin)
+	{
+		if (!Uri.TryCreate(origin, UriKind.Absolute, out var expected))
+			return url.StartsWith(origin, StringComparison.OrdinalIgnoreCase);
+		return Uri.TryCreate(url, UriKind.Absolute, out var actual)
+			&& string.Equals(actual.Scheme, expected.Scheme, StringComparison.OrdinalIgnoreCase)
+			&& string.Equals(actual.Host, expected.Host, StringComparison.OrdinalIgnoreCase)
+			&& actual.Port == expected.Port;
 	}
 
 	/// <summary>The <c>webSocketDebuggerUrl</c> of a target object when it is an absolute ws/wss URI, otherwise null.</summary>

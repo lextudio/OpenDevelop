@@ -27,13 +27,13 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 		this.session = session;
 	}
 
-	/// <summary>True between a managed pause and the next resume.</summary>
+	/// <summary>True between a pause of the debuggee (whether or not it is in a source file) and the next resume.</summary>
 	public bool IsPaused => Volatile.Read(ref paused) != 0;
 
 	/// <summary>Raised when the debuggee stops in a source file the IDE can show.</summary>
 	public event Action<BlazorPauseLocation> Paused;
 
-	/// <summary>Raised when the debuggee runs again.</summary>
+	/// <summary>Raised when the debuggee runs again after a pause.</summary>
 	public event Action Resumed;
 
 	/// <summary>Enables the Runtime and Debugger domains and starts listening for pauses.</summary>
@@ -104,6 +104,9 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	void OnEvent(string method, JsonElement parameters)
 	{
 		if (method == "Debugger.paused") {
+			// Any pause stops the app, even one with no managed frame (a JavaScript debugger statement, a WebAssembly trap): the IDE
+			// must offer Continue for it. Only a pause in a source file the IDE can show also raises Paused.
+			Volatile.Write(ref paused, 1);
 			// The top frames can be WebAssembly or JavaScript; the first frame with a source file is the managed one to show.
 			if (parameters.TryGetProperty("callFrames", out var frames) && frames.ValueKind == JsonValueKind.Array) {
 				foreach (var frame in frames.EnumerateArray()) {
@@ -112,7 +115,6 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 						continue;
 					var line = location.TryGetProperty("lineNumber", out var l) ? l.GetInt32() + 1 : 1;
 					var column = location.TryGetProperty("columnNumber", out var c) ? c.GetInt32() + 1 : 1;
-					Volatile.Write(ref paused, 1);
 					Paused?.Invoke(new BlazorPauseLocation(file, line, column));
 					return;
 				}

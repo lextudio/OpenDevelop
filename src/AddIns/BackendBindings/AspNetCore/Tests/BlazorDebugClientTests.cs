@@ -144,7 +144,7 @@ public sealed class BlazorDebugClientTests
 	}
 
 	[Fact]
-	public async Task APauseWithoutASourceFileIsIgnored()
+	public async Task APauseWithoutASourceFileStillCountsAsPausedButShowsNoLocation()
 	{
 		var (proxy, session, client) = await AttachAsync();
 		using var _ = proxy;
@@ -152,12 +152,18 @@ public sealed class BlazorDebugClientTests
 		await using var ___ = client;
 		var raised = 0;
 		client.Paused += _ => Interlocked.Increment(ref raised);
+		var resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		client.Resumed += () => resumed.TrySetResult();
 
 		await proxy.PushAsync("""{"method":"Debugger.paused","params":{"callFrames":[{"functionName":"$f","url":"","location":{"scriptId":"1","lineNumber":0}}],"reason":"other"}}""");
 		// A command round trip proves the event before it has been processed (one receive loop, in order).
-		await client.ResumeAsync(TestContext.Current.CancellationToken).WaitAsync(Wait);
+		await client.StepOverAsync(TestContext.Current.CancellationToken).WaitAsync(Wait);
 
 		Assert.Equal(0, raised);
+		Assert.True(client.IsPaused);
+
+		await proxy.PushAsync("""{"method":"Debugger.resumed","params":{}}""");
+		await resumed.Task.WaitAsync(Wait);
 		Assert.False(client.IsPaused);
 	}
 

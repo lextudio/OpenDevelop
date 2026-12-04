@@ -33,7 +33,7 @@ using ICSharpCode.SharpDevelop.Editor;
 
 namespace Debugger.AddIn.Breakpoints
 {
-	public class BreakpointBookmark : SDMarkerBookmark, IHaveStateEnabled
+	public class BreakpointBookmark : SDMarkerBookmark, IBreakpointBookmark
 	{
 		bool isHealthy = true;
 		bool isEnabled = true;

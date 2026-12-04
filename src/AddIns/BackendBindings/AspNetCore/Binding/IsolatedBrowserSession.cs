@@ -19,10 +19,19 @@ internal sealed class IsolatedBrowserSession : IAsyncDisposable
 	/// <summary>Completes when the browser's DevTools connection ends, for example because the user closed the browser.</summary>
 	public Task Closed => runtime.Closed;
 
+	/// <summary>The IDE side of the debug session (breakpoints, pause display); released before the browser goes away.</summary>
+	public IAsyncDisposable Debugger { get; set; }
+
+	/// <summary>The page connection the debugger runs on.</summary>
+	public BrowserDebugSession Session => runtime.Session;
+
 	public async ValueTask DisposeAsync()
 	{
-		try { await runtime.DisposeAsync().ConfigureAwait(false); }
-		finally { DeleteProfile(profileDirectory); }
+		try {
+			if (Debugger is { } debugger)
+				try { await debugger.DisposeAsync().ConfigureAwait(false); } catch { }
+			await runtime.DisposeAsync().ConfigureAwait(false);
+		} finally { DeleteProfile(profileDirectory); }
 	}
 
 	public static void DeleteProfile(string directory)

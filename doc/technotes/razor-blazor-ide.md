@@ -450,13 +450,29 @@ Hosted Blazor projects (server code under SharpDbg) still take the lifecycle pat
 `BrowserDebugLifecycle` and still hit the proxy suspend problem; they need the proxy started
 outside the debuggee's environment.
 
-**Verified:** real IDE run through DevFlow: the server and proxy carry no suspend variable, the
-browser attaches through the proxy, and closing the browser removes server, proxy and profile.
-**Not implemented:** binding an IDE breakpoint in a `.razor` or C# file to the proxy
-(`Debugger.setBreakpointByUrl` exists in `BrowserCdpDomains` but nothing calls it), delivering
-pause events to the IDE debugger UI, stepping and variables. B1 is therefore not complete: F5
-launches and attaches, but a managed client-side breakpoint is not yet bound or hit. The fixture
-with a real Chromium process, Blazor proxy and managed breakpoint is still required.
+**Breakpoints (B1).** The Blazor proxy debugs one page: `{browserInspectUri}` must be the WebSocket of the
+page target showing the app (from `/json/list`), not the browser endpoint from `/json/version`; with the
+browser endpoint the connection is accepted but `Debugger` commands are never answered. The proxy
+(`BrowserDebugHost`) is reached through a 302 from the dev server's `ws-proxy` endpoint and then speaks
+CDP with Mono-debugger semantics: `Debugger.setBreakpointByUrl` with a `urlRegex` matched against the
+document's `file://` URL (a plain `dotnet://` URL did not resolve) and zero-based lines, `breakpointResolved`,
+`Debugger.paused` whose first managed frame carries the `file://` URL and location (earlier frames are
+WebAssembly), `Debugger.resume`/`stepOver`/`stepInto`/`stepOut`. `BlazorDebugClient` implements that in the
+pure-.NET package. The IDE side is `BlazorIdeDebugSession` (`IExternalDebugSession`, registered in
+`ExternalDebugSessions`): it keeps the browser's breakpoints equal to the enabled `IBreakpointBookmark`s of
+files below the project directory (initially and on bookmark add, remove and enable changes), shows a pause
+with `SD.Debugger.JumpToCurrentLine`, and the Run/Continue, Step and Stop commands drive it while it is
+registered. `SD.Debugger` itself is not involved: `IsDebugging` stays false for a browser session.
+
+**Verified:** real IDE run through DevFlow (`od.aspnetcore.debug-status`, `od.aspnetcore.debug-command`): the
+server and proxy carry no suspend variable, a breakpoint on `Counter.razor` line 16 is hit when the button is
+clicked, the editor opens the file with the caret on that line, step over and continue work, a breakpoint added
+while running binds and one removed no longer stops, and Stop while paused removes server, proxy and profile.
+**Not implemented:** call stack, locals, watch and evaluate, conditions, hit counts and logpoints on browser
+breakpoints, exception breakpoints, pause-on-start, and JavaScript. Breakpoints are bound by source path only:
+a file that the proxy cannot map (not in the built assembly's PDB) stays unbound and is not marked unhealthy.
+A fixture with a real Chromium process, proxy and managed breakpoint that runs in CI is still missing; the
+verification above was manual.
 
 JavaScript debugging is a separate optional package and release line. A future
 `OpenDevelop.BrowserDebug.JsAdapter` may host `vscode-js-debug` or another

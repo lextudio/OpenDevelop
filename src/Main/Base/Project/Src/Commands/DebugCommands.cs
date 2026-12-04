@@ -93,13 +93,19 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	{
 		// When not debugging this starts Execute, which builds first.
 		public override bool IsEnabled {
-			get { return SD.Debugger.IsDebugging || !SD.BuildService.IsBuilding; }
+			get { return ExternalDebugSessions.Current != null || SD.Debugger.IsDebugging || !SD.BuildService.IsBuilding; }
 			set { }
 		}
 
 		public override void Run()
 		{
-			if (SD.Debugger.IsDebugging) {
+			var external = ExternalDebugSessions.Current;
+			if (external != null) {
+				// Run while a browser session is live must not start a second one; it only resumes a paused one.
+				SD.Log.Info("Debugger Command: Continue (external session)");
+				if (external.IsPaused)
+					external.Continue();
+			} else if (SD.Debugger.IsDebugging) {
 				SD.Log.Info("Debugger Command: Continue");
 				SD.Debugger.Continue();
 			} else {
@@ -123,7 +129,11 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override void Run()
 		{
 			SD.Log.Info("Debugger Command: Stop");
-			SD.Debugger.Stop();
+			var external = ExternalDebugSessions.Current;
+			if (external != null)
+				external.Stop();
+			else
+				SD.Debugger.Stop();
 		}
 	}
 	
@@ -132,7 +142,11 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override void Run()
 		{
 			SD.Log.Info("Debugger Command: StepOver");
-			if (!SD.Debugger.IsDebugging) {
+			var external = ExternalDebugSessions.Current;
+			if (external != null) {
+				if (external.IsPaused)
+					external.StepOver();
+			} else if (!SD.Debugger.IsDebugging) {
 				SD.Debugger.BreakAtBeginning = true;
 				new Execute().Run();
 			} else {
@@ -146,7 +160,11 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override void Run()
 		{
 			SD.Log.Info("Debugger Command: StepInto");
-			if (!SD.Debugger.IsDebugging) {
+			var external = ExternalDebugSessions.Current;
+			if (external != null) {
+				if (external.IsPaused)
+					external.StepInto();
+			} else if (!SD.Debugger.IsDebugging) {
 				SD.Debugger.BreakAtBeginning = true;
 				new Execute().Run();
 			} else {
@@ -160,7 +178,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override void Run()
 		{
 			SD.Log.Info("Debugger Command: StepOut");
-			SD.Debugger.StepOut();
+			var external = ExternalDebugSessions.Current;
+			if (external != null) {
+				if (external.IsPaused)
+					external.StepOut();
+			} else {
+				SD.Debugger.StepOut();
+			}
 		}
 	}
 	
