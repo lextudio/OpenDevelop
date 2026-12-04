@@ -46,6 +46,52 @@ public sealed class LaunchProfileTests : IDisposable
 	}
 
 	[Fact]
+	public void DebuggerLaunchRunsTheBuiltAssemblyWithTheProfileInsteadOfDotnetRun()
+	{
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		File.WriteAllText(Path.Combine(directory, "Properties", "launchSettings.json"), """
+		{ "profiles": { "Web": { "commandName": "Project", "commandLineArgs": "--seed \"two words\"",
+		  "applicationUrl": "http://localhost:7000", "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" } } } }
+		""");
+		var provider = new AspNetCoreLaunchProfileProvider(directory, "Web");
+		provider.LoadLaunchSettings();
+		var assembly = Path.Combine(directory, "bin", "Debug", "Web.dll");
+
+		var command = AspNetCoreLaunchCommand.Create(Path.Combine(directory, "Web.csproj"), provider.GetProfile()!, debugAssembly: assembly);
+
+		Assert.Equal(assembly, command.FileName);
+		Assert.Equal(directory, command.WorkingDirectory);
+		Assert.Equal(new[] { "--seed", "two words" }, command.ArgumentList);
+		Assert.Equal("Development", command.Environment["ASPNETCORE_ENVIRONMENT"]);
+		Assert.Equal("http://localhost:7000", command.Environment["ASPNETCORE_URLS"]);
+	}
+
+	[Fact]
+	public void CreateForLaunchPicksTheAssemblyOnlyUnderTheDebugger()
+	{
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		File.WriteAllText(Path.Combine(directory, "Properties", "launchSettings.json"),
+			"{ \"profiles\": { \"Web\": { \"commandName\": \"Project\", \"applicationUrl\": \"http://localhost:7000\" } } }");
+		var provider = new AspNetCoreLaunchProfileProvider(directory, "Web");
+		provider.LoadLaunchSettings();
+		var profile = provider.GetProfile()!;
+		var project = Path.Combine(directory, "Web.csproj");
+		var assembly = Path.Combine(directory, "Web.dll");
+		File.WriteAllText(assembly, "");
+
+		var debug = AspNetCoreLaunchCommand.CreateForLaunch(project, profile, assembly, underDebugger: true);
+		var run = AspNetCoreLaunchCommand.CreateForLaunch(project, profile, assembly, underDebugger: false);
+
+		Assert.Equal(assembly, debug.FileName);
+		Assert.Equal(ExpectedDotnetHost(), run.FileName);
+		Assert.Equal("run", run.ArgumentList[0]);
+		File.Delete(assembly);
+		var missing = Assert.Throws<InvalidOperationException>(() => AspNetCoreLaunchCommand.CreateForLaunch(project, profile, assembly, underDebugger: true));
+		Assert.Contains("build the project", missing.Message);
+		Assert.Equal(ExpectedDotnetHost(), AspNetCoreLaunchCommand.CreateForLaunch(project, profile, null, underDebugger: false).FileName);
+	}
+
+	[Fact]
 	public void SavePreservesGlobalSettingsAndUnknownProfileSettings()
 	{
 		Directory.CreateDirectory(Path.Combine(directory, "Properties"));

@@ -24,6 +24,17 @@ namespace ICSharpCode.AspNetCore.AddIn
 
 		public override bool IsStartable => true;
 
+		// True only while Start runs a debugger launch: CreateStartInfo then names the built assembly instead of `dotnet run`. It is
+		// scoped to that call, so other callers of CreateStartInfo (Run Without Debugging, profiler, coverage) keep `dotnet run`.
+		bool launchingUnderDebugger;
+
+		void StartBase(bool withDebugging)
+		{
+			launchingUnderDebugger = withDebugging;
+			try { base.Start(withDebugging); }
+			finally { launchingUnderDebugger = false; }
+		}
+
 		public override void Start(bool withDebugging)
 		{
 			var profile = GetProfile();
@@ -52,14 +63,14 @@ namespace ICSharpCode.AspNetCore.AddIn
 					return;
 				}
 			}
-			base.Start(withDebugging);
+			StartBase(withDebugging);
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
 				_ = OpenBrowserWhenReadyAsync(url);
 		}
 
 		void RunWithoutDebugger(AspNetCoreLaunchProfile profile)
 		{
-			base.Start(withDebugging: false);
+			StartBase(withDebugging: false);
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
 				_ = OpenBrowserWhenReadyAsync(url);
 		}
@@ -101,7 +112,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			void OnDebugStarting(object sender, EventArgs args) => debugStarting = true;
 			SD.Debugger.DebugStarting += OnDebugStarting;
 			try {
-				base.Start(withDebugging: true);
+				StartBase(withDebugging: true);
 			} catch {
 				UnsubscribeIfCurrent(generation);
 				throw;
@@ -200,7 +211,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 			try
 			{
 				var profile = GetProfile();
-				return CreateBlazorDevServerStartInfo(profile) ?? AspNetCoreLaunchCommand.Create(Project.FileName.ToString(), profile);
+				var devServer = CreateBlazorDevServerStartInfo(profile);
+				if (devServer != null)
+					return devServer;
+				return AspNetCoreLaunchCommand.CreateForLaunch(Project.FileName.ToString(), profile, Project.OutputAssemblyFullPath?.ToString(), launchingUnderDebugger);
 			}
 			catch (ProjectStartException)
 			{

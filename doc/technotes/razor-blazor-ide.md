@@ -481,6 +481,17 @@ a file that the proxy cannot map (not in the built assembly's PDB) stays unbound
 A fixture with a real Chromium process, proxy and managed breakpoint that runs in CI is still missing; the
 verification above was manual.
 
+**Server projects under the managed debugger.** A debugger launch no longer goes through `dotnet run`: the SDK launcher
+was the debuggee, and the server it spawned inherited `DOTNET_DefaultDiagnosticPortSuspend=1`, waited for a diagnostics
+resume that never came and never listened. `AspNetCoreLaunchCommand.Create(..., debugAssembly:)` now names the built
+assembly with the launch profile's arguments and variables (`ASPNETCORE_URLS` from `applicationUrl`), and SharpDbg runs
+it as `dotnet <assembly>`. Verified with a hosted Blazor Web App (server plus `.Client`): the server listens and its
+a managed breakpoint on the server's `Program.cs` is hit. **Still open:** browser debugging of such a hosted app. With an `inspectUri` in the
+server's profile the IDE reaches `/_framework/debug/ws-proxy`, but the server's own `UseWebAssemblyDebugging` starts the
+proxy as a child that inherits the same suspend variable, so it times out after 10 seconds (HTTP 500). The standalone
+WebAssembly path avoids this by running its dev server without the debugger; a hosted server needs the debuggee not to
+leak the variable to its children, or the IDE to start the proxy itself.
+
 JavaScript debugging is a separate optional package and release line. A future
 `OpenDevelop.BrowserDebug.JsAdapter` may host `vscode-js-debug` or another
 implementation, but its Node runtime, RID payload, notices, SBOM and upgrade
