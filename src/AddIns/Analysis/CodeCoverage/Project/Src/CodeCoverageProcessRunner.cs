@@ -11,6 +11,7 @@ namespace ICSharpCode.CodeCoverage
 	{
 		public static async Task<CodeCoverageProcessResult> RunAsync(ProcessStartInfo startInfo, CancellationToken cancellationToken)
 		{
+			ICSharpCode.SharpDevelop.WorkspaceTrust.ThrowIfDenied(ICSharpCode.SharpDevelop.TrustCapability.RunProgram);
 			var lines = new List<string> { "> " + FormatCommandLine(startInfo) };
 			startInfo.UseShellExecute = false;
 			startInfo.RedirectStandardOutput = true;

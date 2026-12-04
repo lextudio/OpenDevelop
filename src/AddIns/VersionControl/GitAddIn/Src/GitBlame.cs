@@ -83,6 +83,9 @@ namespace ICSharpCode.GitAddIn
 				UseShellExecute = false,
 				CreateNoWindow = true,
 			};
+			// core.fsmonitor in a cloned repository's config names a command git runs; force it off.
+			startInfo.ArgumentList.Add("-c");
+			startInfo.ArgumentList.Add("core.fsmonitor=false");
 			startInfo.ArgumentList.Add("blame");
 			startInfo.ArgumentList.Add("--porcelain");
 			startInfo.ArgumentList.Add("-L");

@@ -16,6 +16,11 @@ namespace ICSharpCode.AspNetCore.AddIn
 		{
 			var project = ProjectService.CurrentProject;
 			if (project == null) return;
+			// dotnet publish builds the project: it runs the project's own MSBuild targets and tasks.
+			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild)) {
+				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				return;
+			}
 			var profile = PublishProfileDialog.Select(project.Directory);
 			if (profile == null) return;
 			try {

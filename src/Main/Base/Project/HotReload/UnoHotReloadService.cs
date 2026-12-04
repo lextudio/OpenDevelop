@@ -100,6 +100,7 @@ public static class UnoHotReloadService
 		if (host == null)
 			throw new InvalidOperationException("Uno.WinUI.DevServer was not found in the NuGet package cache.");
 
+		WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
 		var port = AllocatePort();
 		var info = new ProcessStartInfo("dotnet") {
 			UseShellExecute = false,

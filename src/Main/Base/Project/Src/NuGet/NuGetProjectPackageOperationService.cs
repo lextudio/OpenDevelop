@@ -117,7 +117,7 @@ namespace ICSharpCode.SharpDevelop.NuGet
 
 			var editor = new SdkStylePackageReferenceEditor(projectFileName);
 			var changed = operation(editor);
-			if (!changed || !restore)
+			if (!changed || !restore || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
 				return new NuGetProjectPackageOperationResult(changed, false, null, string.Empty, string.Empty);
 
 			var restoreResult = await restoreRunner(projectFileName, cancellationToken).ConfigureAwait(false);

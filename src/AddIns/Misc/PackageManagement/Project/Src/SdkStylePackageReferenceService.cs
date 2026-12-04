@@ -243,6 +243,8 @@ namespace ICSharpCode.PackageManagement
 					logger?.Log(MessageLevel.Warning, noSdk);
 					return noSdk;
 				}
+				if (!ICSharpCode.SharpDevelop.WorkspaceTrust.Demand(ICSharpCode.SharpDevelop.TrustCapability.ExecuteBuild))
+					return ICSharpCode.SharpDevelop.WorkspaceTrust.DescribeDenial(ICSharpCode.SharpDevelop.TrustCapability.ExecuteBuild);
 				ProcessStartInfo startInfo = RestoreStartInfo.Create(choice, project.FileName.ToString());
 				// No --source: dotnet restore uses the sources NuGet defines for this project (nuget.config in
 				// the solution's directory and above, the user's and the machine's), the ones the dialog lists.

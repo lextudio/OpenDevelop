@@ -270,6 +270,10 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			DapSession session = null;
 			try {
+				// Lowest launch point for run/debug/run-without-debugging; every project behavior ends here.
+				// Thrown inside the try so the failure path below runs SessionExited and the debugger leaves
+				// the "starting" state that Start() already announced.
+				WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
 				PrintDebugMessage("> Starting debug adapter...\n");
 
 				session = new DapSession();

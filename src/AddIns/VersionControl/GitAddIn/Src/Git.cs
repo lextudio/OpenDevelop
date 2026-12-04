@@ -18,6 +18,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -104,7 +105,9 @@ namespace ICSharpCode.GitAddIn
 			try {
 				ProcessRunner p = new ProcessRunner();
 				p.WorkingDirectory = workingDir;
-				return await p.RunInOutputPadAsync(GitMessageView.Category, git, arguments);
+				// core.fsmonitor in a cloned repository's config names a command git runs (see workspace-trust.md).
+				string[] hardened = new[] { "-c", "core.fsmonitor=false" }.Concat(arguments).ToArray();
+				return await p.RunInOutputPadAsync(GitMessageView.Category, git, hardened);
 			} finally {
 				gitMutex.Release();
 			}

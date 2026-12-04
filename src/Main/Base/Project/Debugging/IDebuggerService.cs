@@ -332,6 +332,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		
 		public override void StartWithoutDebugging(ProcessStartInfo processStartInfo)
 		{
+			WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
 			Process.Start(processStartInfo);
 		}
 		
