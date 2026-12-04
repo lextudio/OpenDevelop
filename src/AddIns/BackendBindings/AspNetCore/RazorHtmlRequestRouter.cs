@@ -26,7 +26,8 @@ public sealed class RazorHtmlRequestRouter
 			|| !parameters.TryGetProperty("text", out var text) || text.ValueKind != JsonValueKind.String)
 			return false;
 		try {
-			documents.Update(uri, checksum, text.GetString());
+		documents.Update(uri, checksum, text.GetString(),
+			parameters.TryGetProperty("sourceText", out var source) && source.ValueKind == JsonValueKind.String ? source.GetString() : null);
 			return true;
 		} catch (ArgumentException) {
 			return false;
@@ -68,8 +69,14 @@ public sealed class RazorHtmlRequestRouter
 
 	static void Rewrite(JsonNode node, string projectionUri, string physicalUri)
 	{
+		if (node == null) return;
 		if (node is JsonObject obj) {
 			foreach (var property in obj.ToArray()) {
+				if (string.Equals(property.Key, projectionUri, StringComparison.Ordinal)) {
+					obj.Remove(property.Key);
+					obj[physicalUri] = property.Value;
+					continue;
+				}
 				if ((property.Key == "uri" || property.Key == "targetUri") && property.Value is JsonValue value
 					&& value.TryGetValue<string>(out var uri) && string.Equals(uri, projectionUri, StringComparison.Ordinal))
 					obj[property.Key] = physicalUri;

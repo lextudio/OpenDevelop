@@ -53,6 +53,18 @@ namespace ICSharpCode.AspNetCore
 				return string.Empty;
 			return Uri.TryCreate(baseUri, LaunchUrl ?? string.Empty, out var combined) ? combined.AbsoluteUri : string.Empty;
 		}
+
+		/// <summary>Expands the Blazor launchSettings inspectUri template against the resolved app URL.</summary>
+		public string GetInspectUri(string browserInspectUri)
+		{
+			if (string.IsNullOrWhiteSpace(InspectUri) || !Uri.TryCreate(GetBrowserUrl(), UriKind.Absolute, out var url))
+				return string.Empty;
+			return InspectUri
+				.Replace("{wsProtocol}", string.Equals(url.Scheme, "https", StringComparison.OrdinalIgnoreCase) ? "wss" : "ws", StringComparison.Ordinal)
+				.Replace("{url.hostname}", url.Host, StringComparison.Ordinal)
+				.Replace("{url.port}", url.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+				.Replace("{browserInspectUri}", browserInspectUri ?? string.Empty, StringComparison.Ordinal);
+		}
 	}
 
 	/// <summary>IDE-neutral port of MonoDevelop.AspNetCore's LaunchProfileProvider.</summary>

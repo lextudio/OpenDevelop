@@ -208,10 +208,16 @@ public sealed class LaunchProfileTests : IDisposable
 		provider.LoadLaunchSettings();
 		var profile = provider.GetProfile()!;
 		Assert.Contains("/_framework/debug/ws-proxy", profile.InspectUri);
+		Assert.Equal("ws://localhost:5149/_framework/debug/ws-proxy?browser=ws://127.0.0.1:9222/devtools/browser/test", profile.GetInspectUri("ws://127.0.0.1:9222/devtools/browser/test"));
 		Assert.True(BlazorWebAssemblyDevServer.TryCreate(Path.Combine(directory, "Client.csproj"), applicationPath, profile, out var command));
 		Assert.Equal(ExpectedDotnetHost(), command.FileName);
 		Assert.Equal(new[] { serverPath, "--applicationpath", applicationPath }, command.ArgumentList);
 		Assert.Equal("http://localhost:5149", command.Environment["ASPNETCORE_URLS"]);
+		var settingsPath = Path.Combine(directory, "Properties", "launchSettings.json");
+		File.WriteAllText(settingsPath, File.ReadAllText(settingsPath).Replace("http://localhost:5149", "https://localhost:7150", StringComparison.Ordinal));
+		var httpsProvider = new AspNetCoreLaunchProfileProvider(directory, "Client");
+		httpsProvider.LoadLaunchSettings();
+		Assert.Equal("wss://localhost:7150/_framework/debug/ws-proxy?browser=ws://127.0.0.1:9222/devtools/browser/test", httpsProvider.GetProfile()!.GetInspectUri("ws://127.0.0.1:9222/devtools/browser/test"));
 	}
 
 	[Fact]
