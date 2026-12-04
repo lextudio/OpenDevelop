@@ -1,0 +1,6 @@
+<AddIn name="Chat" author="LeXtudio" description="Chat and external tool integration foundation" addInManagerHidden="true">
+  <Manifest>
+    <Identity name="OpenDevelop.Chat" />
+    <Dependency addin="SharpDevelop" />
+  </Manifest>
+</AddIn>
