@@ -5185,6 +5185,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.OutputWindow.DebugCategory" xml:space="preserve">
     <value>调试</value>
   </data>
+  <data name="MainWindow.Windows.OutputWindow.RestoreCategory" xml:space="preserve">
+    <value>还原</value>
+  </data>
   <data name="MainWindow.Windows.ProjectScoutLabel" xml:space="preserve">
     <value>项目</value>
   </data>

@@ -5942,6 +5942,9 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.OutputWindow.DebugCategory" xml:space="preserve">
     <value>Debug</value>
   </data>
+  <data name="MainWindow.Windows.OutputWindow.RestoreCategory" xml:space="preserve">
+    <value>Restore</value>
+  </data>
   <data name="MainWindow.Windows.ProjectScoutLabel" xml:space="preserve">
     <value>Projects</value>
   </data>

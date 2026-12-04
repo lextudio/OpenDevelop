@@ -87,7 +87,10 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
             if (cat.DisplayCategory == displayName || cat.Category == displayName)
                 return cat;
         }
-        var newcat = new MessageViewCategory(displayName, displayName);
+        var displayCategory = displayName == "Restore"
+            ? "${res:MainWindow.Windows.OutputWindow.RestoreCategory}"
+            : displayName;
+        var newcat = new MessageViewCategory(displayName, displayCategory);
         AddCategory(newcat);
         return newcat;
     }
