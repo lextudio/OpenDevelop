@@ -29,7 +29,8 @@ public sealed class BrowserCdpClient : IAsyncDisposable
 		if (endpoint is null)
 			throw new ArgumentNullException(nameof(endpoint));
 		await socket.ConnectAsync(endpoint, cancellationToken).ConfigureAwait(false);
-		receiveCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		// The receive loop must outlive the token that bounded the handshake; only DisposeAsync stops it.
+		receiveCancellation = new CancellationTokenSource();
 		receiveTask = ReceiveLoopAsync(receiveCancellation.Token);
 	}
 
@@ -48,7 +49,9 @@ public sealed class BrowserCdpClient : IAsyncDisposable
 		var message = parameters == null ? JsonSerializer.SerializeToUtf8Bytes(new { id, method }) : JsonSerializer.SerializeToUtf8Bytes(new { id, method, @params = parameters });
 		try {
 			await sendGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-			try { await socket.SendAsync(message, WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false); }
+			// ClientWebSocket aborts the whole socket when a send is cancelled, so a caller's token must not reach it;
+			// disposal (receiveCancellation) is the only thing allowed to interrupt a send.
+			try { await socket.SendAsync(message, WebSocketMessageType.Text, true, receiveCancellation.Token).ConfigureAwait(false); }
 			finally { sendGate.Release(); }
 			using var registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
 			return await completion.Task.ConfigureAwait(false);
