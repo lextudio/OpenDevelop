@@ -826,7 +826,19 @@ public sealed class GtkDesignerViewContent : AbstractViewContentHandlingLoadErro
 			} else RefreshPreview();
 		}
 	}
-	public void RestartDesignHost() { if (host == null) return; state = host.RestartPoolAsync().GetAwaiter().GetResult(); canvas.SetTheme(host.PreviewTheme); loadedText = host.FlushAsync(state.Version).GetAwaiter().GetResult().Files[0].Text; Rebuild(); }
+	public void RestartDesignHost()
+	{
+		if (host == null) return;
+		state = host.RestartPoolAsync().GetAwaiter().GetResult();
+		canvas.SetTheme(host.PreviewTheme);
+		try {
+			loadedText = host.FlushAsync(state.Version).GetAwaiter().GetResult().Files[0].Text;
+		} catch (Exception ex) {
+			Console.Error.WriteLine($"[gtk-recovery] flush failed document={host.DocumentId} session={host.SessionId} pid={host.ProcessId} alive={host.IsAlive} version={state.Version} recoveryCount={host.RecoveryCount}: {ex}\nhost: {host.ChildLog}");
+			throw;
+		}
+		Rebuild();
+	}
 	public void TerminateDesignHost() { if (host == null) return; state = host.TerminateAndRecoverAsync().GetAwaiter().GetResult(); canvas.SetTheme(host.PreviewTheme); requestedRenderRevision = renderedRevision = state.Render?.Sequence ?? 0; Rebuild(); }
 	public void ShowSource() { var window = WorkbenchWindow; if (window == null) return; for (var i = 0; i < window.ViewContents.Count; i++) if (!ReferenceEquals(window.ViewContents[i], this)) { window.SwitchView(i); return; } }
 	bool Mutate(Func<DesignerSessionState> action)

@@ -107,6 +107,9 @@ public sealed class WinUIHotReloadEndToEndTests
 				Assert.Equal("Newer", await QueryAgentAsync(pipeName, "Added.Text"));
 
 				Assert.False(app.HasExited);
+			} catch {
+				Console.Error.WriteLine($"WinUI Hot Reload fixture {platform}, pid {app.Id}, exited {app.HasExited}; agent log:\n{ReadLog(session)}");
+				throw;
 			} finally {
 				if (!app.HasExited) {
 					app.Kill(entireProcessTree: true);

@@ -7,7 +7,7 @@
 $ErrorActionPreference = 'Stop'
 $script = Join-Path $PSScriptRoot '../run-test-plan.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$null, [ref]$null)
-foreach ($name in 'Get-TestTotal', 'Get-TestSkipped', 'Test-SkipsForbidden') {
+foreach ($name in 'Get-TestTotal', 'Get-TestSkipped', 'Test-SkipsForbidden', 'Save-FailureDiagnostics') {
     $function = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true)
     if (-not $function) { throw "$name not found in run-test-plan.ps1" }
     . ([scriptblock]::Create($function.Extent.Text))
@@ -32,3 +32,24 @@ if (Test-SkipsForbidden $strict 0) { throw 'A noSkips entry with no skipped case
 if (Test-SkipsForbidden $entry 5) { throw 'An entry without noSkips must tolerate skips.' }
 if (Test-SkipsForbidden $strict -1) { throw 'A missing summary (-1) is the no-total rule, not a skip.' }
 Write-Host "The test summary parsing matches xUnit's real format ($($cases.Count) summaries checked)."
+$tempDiagnostics = Join-Path ([IO.Path]::GetTempPath()) ("od-diagnostic-test-" + [guid]::NewGuid().ToString('N'))
+$savedLogDirectory = $env:OD_TEST_LOG_DIR
+try {
+    $source = Join-Path $tempDiagnostics 'source'
+    $results = Join-Path $tempDiagnostics 'results'
+    New-Item -ItemType Directory -Force -Path $source, $results | Out-Null
+    $env:OD_TEST_LOG_DIR = $source
+    $log = Join-Path ([IO.Path]::GetTempPath()) ("od-winui-hotreload-" + [guid]::NewGuid().ToString('N') + '.log')
+    $since = (Get-Date).AddSeconds(-2)
+    Set-Content -LiteralPath $log -Value 'WinUI diagnostic marker'
+    Save-FailureDiagnostics 'base-tests' $since $results
+    $copy = Join-Path $results ('base-tests-diagnostics/' + (Split-Path $log -Leaf))
+    if (-not (Test-Path -LiteralPath $copy) -or (Get-Content -LiteralPath $copy -Raw) -notmatch 'WinUI diagnostic marker') {
+        throw 'WinUI hot-reload log was not retained in the failure diagnostics.'
+    }
+    Write-Host 'WinUI hot-reload failure log collection passed.'
+} finally {
+    $env:OD_TEST_LOG_DIR = $savedLogDirectory
+    if ($log) { Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue }
+    Remove-Item -LiteralPath $tempDiagnostics -Recurse -Force -ErrorAction SilentlyContinue
+}

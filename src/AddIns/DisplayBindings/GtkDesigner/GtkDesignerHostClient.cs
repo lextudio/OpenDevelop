@@ -156,8 +156,16 @@ sealed class GtkDesignerHostClient : RecoverableDesignerDocumentHostClient, IDes
 
 	public async Task<DesignerSessionState> RestartPoolAsync(CancellationToken token = default)
 	{
-		await recovery.RecoverAllAsync(connection, true, token).ConfigureAwait(false);
-		return recoveredState ?? throw new IOException("GTK designer document was not recovered.");
+		var original = connection;
+		Console.Error.WriteLine($"[gtk-recovery] restart begin document={DocumentId} session={original.SessionId} pid={original.ProcessId} alive={original.IsAlive} version={RecoverySnapshot?.Version} recoveryCount={RecoveryCount}");
+		try {
+			await recovery.RecoverAllAsync(original, true, token).ConfigureAwait(false);
+			Console.Error.WriteLine($"[gtk-recovery] restart returned document={DocumentId} session={connection.SessionId} pid={connection.ProcessId} alive={connection.IsAlive} sameConnection={ReferenceEquals(original, connection)} recoveredVersion={recoveredState?.Version} recoveryCount={RecoveryCount}");
+			return recoveredState ?? throw new IOException("GTK designer document was not recovered.");
+		} catch (Exception ex) {
+			Console.Error.WriteLine($"[gtk-recovery] restart failed document={DocumentId}: {ex}\nold host: {original.ChildLog}\ncurrent host: {connection.ChildLog}");
+			throw;
+		}
 	}
 	public async Task<DesignerSessionState> TerminateAndRecoverAsync(CancellationToken token = default)
 	{
@@ -205,7 +213,11 @@ sealed class GtkDesignerHostClient : RecoverableDesignerDocumentHostClient, IDes
 		_ = recovery.RecoverAllAsync(connection, false, CancellationToken.None);
 	}
 
-	void OnRecoveryFailed(Exception exception) => RecoveryFailed?.Invoke(this, exception);
+	void OnRecoveryFailed(Exception exception)
+	{
+		Console.Error.WriteLine($"[gtk-recovery] restore failed document={DocumentId} session={connection.SessionId} pid={connection.ProcessId} alive={connection.IsAlive}: {exception}\nhost: {connection.ChildLog}");
+		RecoveryFailed?.Invoke(this, exception);
+	}
 
 	sealed class GtkDesignerHostConnection : DesignerHostProcessClient
 	{

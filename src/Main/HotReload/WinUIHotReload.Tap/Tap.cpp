@@ -332,19 +332,27 @@ extern "C" HRESULT WINAPI WinUIHR_GetStringProperty(UINT64 handle, LPCWSTR prope
     HRESULT hr = RunOnUiThread([tree, diagnostics, handle, property, result]() -> HRESULT {
         unsigned int index = 0;
         HRESULT h = tree->GetPropertyIndex(static_cast<InstanceHandle>(handle), property.c_str(), &index);
+        if (FAILED(h)) Log(L"GetStringProperty handle=%llu property=%s GetPropertyIndex hr=0x%08x", handle, property.c_str(), h);
         InstanceHandle valueHandle = 0;
-        if (SUCCEEDED(h))
+        if (SUCCEEDED(h)) {
             h = tree->GetProperty(static_cast<InstanceHandle>(handle), index, &valueHandle);
+            if (FAILED(h)) Log(L"GetStringProperty handle=%llu property=%s index=%u GetProperty hr=0x%08x", handle, property.c_str(), index, h);
+        }
         if (FAILED(h) || !valueHandle)
             return h;
         ComPtr<IInspectable> boxed;
         h = diagnostics->GetIInspectableFromHandle(valueHandle, &boxed);
+        if (FAILED(h)) Log(L"GetStringProperty handle=%llu valueHandle=%llu GetIInspectableFromHandle hr=0x%08x", handle, static_cast<UINT64>(valueHandle), h);
         ComPtr<ABI::Windows::Foundation::IPropertyValue> propertyValue;
-        if (SUCCEEDED(h))
+        if (SUCCEEDED(h)) {
             h = boxed.As(&propertyValue);
+            if (FAILED(h)) Log(L"GetStringProperty handle=%llu IPropertyValue hr=0x%08x", handle, h);
+        }
         HSTRING text = nullptr;
-        if (SUCCEEDED(h))
+        if (SUCCEEDED(h)) {
             h = propertyValue->GetString(&text);
+            if (FAILED(h)) Log(L"GetStringProperty handle=%llu GetString hr=0x%08x", handle, h);
+        }
         if (SUCCEEDED(h)) {
             UINT32 length = 0;
             PCWSTR raw = WindowsGetStringRawBuffer(text, &length);
@@ -353,6 +361,7 @@ extern "C" HRESULT WINAPI WinUIHR_GetStringProperty(UINT64 handle, LPCWSTR prope
         }
         return h;
     });
+    if (FAILED(hr)) Log(L"GetStringProperty handle=%llu property=%s overall hr=0x%08x", handle, property.c_str(), hr);
     if (SUCCEEDED(hr))
         *value = SysAllocStringLen(result->c_str(), static_cast<UINT>(result->size()));
     return hr;

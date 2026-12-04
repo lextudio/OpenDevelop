@@ -158,7 +158,7 @@ function Save-FailureDiagnostics([string]$entryId, [datetime]$since, [string]$di
         $files = @(foreach ($root in $roots) {
             $inLogDirectory = $env:OD_TEST_LOG_DIR -and ((Resolve-Path -LiteralPath $env:OD_TEST_LOG_DIR -ErrorAction SilentlyContinue).Path -eq $root)
             Get-ChildItem -Path $root -File -ErrorAction SilentlyContinue |
-                Where-Object { $_.LastWriteTime -ge $since -and ($inLogDirectory -and $_.Extension -eq '.log' -or $_.Name -like 'OpenDevelop*.log' -or $_.Name -like '*host*.log' -or $_.Name -like 'opendevelop-*.log') }
+                Where-Object { $_.LastWriteTime -ge $since -and ($inLogDirectory -and $_.Extension -eq '.log' -or $_.Name -like 'OpenDevelop*.log' -or $_.Name -like '*host*.log' -or $_.Name -like 'opendevelop-*.log' -or $_.Name -like 'od-winui-hotreload-*.log') }
         }) | Sort-Object FullName -Unique
         Write-Host "::group::diagnostics for failed entry $entryId ($($files.Count) log file(s) written since it started, from $temp)"
         foreach ($file in $files) {
