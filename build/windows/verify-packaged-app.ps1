@@ -163,6 +163,13 @@ try {
 
     Write-Host '==> Checking the hosted ILSpy add-in...'
     if (-not (Invoke-DevFlow 'od.ilspy.open-assembly' @((Join-Path $payload 'OpenDevelop.dll'))).opened) { Fail 'ILSpy could not open the packaged assembly' }
+
+    # OpenDevelop.Extensibility extensions run out of process by default, in the add-in host SharpDevelop.csproj publishes
+    # to ExtensibilityHost/ (mirrors verify_extensibility_host in build/verify-packaged-common.sh).
+    Write-Host '==> Checking the OpenDevelop.Extensibility add-in host...'
+    foreach ($file in @('OpenDevelop.Extensibility.AddInHost.dll', 'OpenDevelop.Extensibility.AddInHost.runtimeconfig.json', 'OpenDevelop.Extensibility.AddInHost.deps.json', 'OpenDevelop.Extensibility.Remoting.dll', 'OpenDevelop.Extensibility.dll', 'StreamJsonRpc.dll')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $payload "ExtensibilityHost/$file"))) { Fail "the add-in host is missing $file (expected in ExtensibilityHost/)" }
+    }
     $ilspy = Invoke-DevFlow 'od.ilspy.status'
     if (@($ilspy.loadedAssemblies) -notcontains 'OpenDevelop' -or @($ilspy.panes).Count -lt 3) { Fail "ILSpy panes or decompiler dependencies are unavailable: $($ilspy | ConvertTo-Json -Compress)" }
 

@@ -130,6 +130,18 @@ verify_terminal() {
   invoke od.terminal.list | jq -e '.sessions | length >= 3' >/dev/null || fail 'terminal splits did not create three sessions'
 }
 
+# verify_extensibility_host <the folder holding OpenDevelop.dll>.  OpenDevelop.Extensibility extensions run out of
+# process by default, in the add-in host that SharpDevelop.csproj publishes to ExtensibilityHost/ next to the IDE
+# (SDExtensibilityHost.TryResolveAddInHostPath). Without it extensions silently fall back to running in process.
+verify_extensibility_host() {
+  echo '==> Checking the OpenDevelop.Extensibility add-in host...'
+  local host_dir="$1/ExtensibilityHost"
+  for file in OpenDevelop.Extensibility.AddInHost.dll OpenDevelop.Extensibility.AddInHost.runtimeconfig.json \
+      OpenDevelop.Extensibility.AddInHost.deps.json OpenDevelop.Extensibility.Remoting.dll OpenDevelop.Extensibility.dll StreamJsonRpc.dll; do
+    [[ -f "$host_dir/$file" ]] || fail "the add-in host is missing $file (expected in $host_dir)"
+  done
+}
+
 # verify_ilspy <path to the packaged OpenDevelop.dll>
 verify_ilspy() {
   echo '==> Checking the hosted ILSpy add-in...'

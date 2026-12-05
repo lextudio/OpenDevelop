@@ -102,6 +102,7 @@ verify_solution_build
 verify_roslyn
 verify_terminal
 verify_ilspy "$payload/OpenDevelop.dll"
+verify_extensibility_host "$payload"
 verify_wpf_designer
 verify_debugger "$payload/AddIns/Debugger" "${OD_VERIFY_REQUIRE_DEBUGGER:-0}"
 

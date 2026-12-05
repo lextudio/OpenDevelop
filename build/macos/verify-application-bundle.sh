@@ -138,6 +138,7 @@ verify_solution_build
 verify_roslyn
 verify_terminal
 verify_ilspy "$app_path/Contents/MacOS/OpenDevelop.dll"
+verify_extensibility_host "$app_path/Contents/MacOS"
 verify_wpf_designer
 
 # macOS 27 presently regresses CoreCLR's debugger-startup semaphore handshake, so a developer on that host only gets the
