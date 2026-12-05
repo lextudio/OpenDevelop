@@ -124,6 +124,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
 			=> Call(() => server.WriteSettingAsync(id, value, cancellationToken));
 
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken)
+			=> Call(() => server.GetRecentSolutionsAsync(cancellationToken));
+
+		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken)
+			=> Call(() => server.OpenSolutionAsync(path, cancellationToken));
+
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken)
 			=> Call(() => server.GetSolutionAsync(cancellationToken));
 

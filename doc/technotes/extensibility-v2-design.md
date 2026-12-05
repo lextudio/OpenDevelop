@@ -304,6 +304,12 @@ listener.
 `WorkbenchTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
 insert, a rejected stale batch, and a restoring delete.
 
+`Workspaces().GetRecentSolutionsAsync()` lists the recently opened solutions and projects (most recent first) and
+`OpenSolutionAsync(path)` opens one in place of the open solution, returning whether it opened; the host starts the
+load on the main thread through `SD.JoinableTaskFactory`. The load posts its own main-thread work, so a caller that
+blocks the main thread on the command never sees it finish: `WorkbenchTests.ExtensionCommand_OpensTheMostRecentSolution`
+starts the sample's command with `od.menu.start-path`, as a menu click does, not `od.menu.invoke-path`.
+
 `Workspaces().SubscribeAsync(ISolutionEventsListener)` reports a solution opened or closed and a project added to or
 removed from the open solution (`SolutionEventArgs`: kind, solution path, project path). The host follows
 `SD.ProjectService.CurrentSolutionChanged` and the current solution's `Projects` collection on the main thread; the

@@ -295,6 +295,8 @@ public class ExtensionToolWindowTests
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => Task.FromResult<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?>(null);
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken) => Task.CompletedTask;

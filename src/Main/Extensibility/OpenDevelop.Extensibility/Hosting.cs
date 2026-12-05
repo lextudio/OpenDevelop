@@ -49,6 +49,12 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Stores the text of an extension setting.</summary>
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
 
+		/// <summary>The recently opened solutions and projects, most recent first.</summary>
+		Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken);
+
+		/// <summary>Opens a solution or project file (a full path) in place of the open one; whether it opened.</summary>
+		Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken);
+
 		/// <summary>A snapshot of the open solution, or null when none is open.</summary>
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 

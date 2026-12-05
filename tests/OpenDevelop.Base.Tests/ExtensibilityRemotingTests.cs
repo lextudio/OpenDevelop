@@ -91,6 +91,16 @@ public class ExtensibilityRemotingTests
 
 		public Action<SolutionEventKind, string, string?>? SolutionSink;
 		public Action<string>? TextSink;
+		public readonly List<string> Opened = new();
+
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) =>
+			Task.FromResult<IReadOnlyList<string>>(new[] { Full("recent.sln"), Full("older.csproj") });
+
+		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken)
+		{
+			lock (Opened) Opened.Add(path);
+			return Task.FromResult(path == Full("recent.sln"));
+		}
 
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
 		{
@@ -355,6 +365,21 @@ public class ExtensibilityRemotingTests
 
 		subscription.Dispose();
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task RecentSolutions_AndOpeningOne_WorkOverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		Assert.Equal(new[] { Full("recent.sln"), Full("older.csproj") }, await extensibility.Workspaces().GetRecentSolutionsAsync(ct));
+		Assert.True(await extensibility.Workspaces().OpenSolutionAsync(Full("recent.sln"), ct));
+		Assert.False(await extensibility.Workspaces().OpenSolutionAsync(Full("other.sln"), ct));
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Workspaces().OpenSolutionAsync("relative.sln", ct); });
+		lock (host.Opened)
+			Assert.Equal(new[] { Full("recent.sln"), Full("other.sln") }, host.Opened);
 		remote.Dispose();
 		server.Dispose();
 	}

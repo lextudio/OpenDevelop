@@ -46,6 +46,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => Run(() => inner.ApplyEditsAsync(edits, cancellationToken));
 		public Task<string> ReadSettingAsync(string id, CancellationToken cancellationToken) => Run(() => inner.ReadSettingAsync(id, cancellationToken));
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Run(() => inner.WriteSettingAsync(id, value, cancellationToken));
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => Run(() => inner.GetRecentSolutionsAsync(cancellationToken));
+		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenSolutionAsync(path, cancellationToken));
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken) => Run(() => inner.GetSolutionAsync(cancellationToken));
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeDocumentEventsAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeTextChangesAsync(sink, cancellationToken));

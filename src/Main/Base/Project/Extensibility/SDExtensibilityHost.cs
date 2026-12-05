@@ -83,6 +83,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync<IReadOnlyList<string>>(
+				() => SD.FileService.RecentOpen.RecentProjects.Select(f => f.ToString()).ToArray(),
+				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public async Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken)
+		{
+			// The project service needs the main thread, and the load continues on it. Switching through the joinable task
+			// factory (not a dispatcher callback) keeps those continuations in this joinable task, so a caller that blocks
+			// the main thread on the command (JoinableTaskFactory.Run) still lets the load finish.
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			return await SD.ProjectService.OpenSolutionOrProjectAsync(FileName.Create(path), cancellationToken);
+		}
+
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken)
 		{
 			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.

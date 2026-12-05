@@ -32,6 +32,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken);
 		Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken);
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
+		Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken);
+		Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken);
 		Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 		/// <summary>The extension chooses <paramref name="subscriptionId"/> and registers its sink first, so no event is lost.</summary>
 		Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken);

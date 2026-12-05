@@ -65,6 +65,26 @@ namespace OpenDevelop.Extensibility.Workspaces
 			return extensibility.Host.GetSolutionAsync(cancellationToken);
 		}
 
+		/// <summary>The solutions and projects the user opened recently, most recent first (full paths; a file may be gone).</summary>
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetRecentSolutionsAsync(cancellationToken);
+		}
+
+		/// <summary>
+		/// Opens a solution or project file in place of the open solution, as File &gt; Open &gt; Solution does (the IDE
+		/// may ask the user to save first). Returns whether it opened.
+		/// </summary>
+		/// <exception cref="ArgumentException">The path is not fully qualified.</exception>
+		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
+				throw new ArgumentException("The solution path must be fully qualified: " + path, nameof(path));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.OpenSolutionAsync(path, cancellationToken);
+		}
+
 		/// <summary>
 		/// Subscribes <paramref name="listener"/> to solution events: a solution opened or closed, a project added to or
 		/// removed from the open solution. Dispose the result to stop. Take a new snapshot to see the solution as it is.

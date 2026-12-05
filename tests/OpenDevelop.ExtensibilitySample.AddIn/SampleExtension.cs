@@ -485,3 +485,20 @@ public sealed class SampleWatchTextCommand : Command
 			=> channel.Writer.WriteLineAsync("text changed: " + e.FilePath + " now " + (e.After == null ? "closed" : "starts with " + e.After.Document.Text.Split('\n')[0]));
 	}
 }
+
+// Opens the most recent solution and reports what it opened on the Output pad.
+[Contribution]
+public sealed class SampleOpenRecentCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: open the most recent solution") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var recent = await Extensibility.Workspaces().GetRecentSolutionsAsync(cancellationToken);
+		bool opened = recent.Count > 0 && await Extensibility.Workspaces().OpenSolutionAsync(recent[0], cancellationToken);
+		var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync("recent: " + (recent.Count > 0 ? recent[0] : "none") + " opened: " + opened);
+	}
+}

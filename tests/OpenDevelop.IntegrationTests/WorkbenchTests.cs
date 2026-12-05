@@ -501,6 +501,29 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Workspaces().GetRecentSolutionsAsync / OpenSolutionAsync: after the solution is closed, the sample reopens the most
+    // recent one, which is the fixture solution it just closed.
+    [Fact]
+    public async Task ExtensionCommand_OpensTheMostRecentSolution()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        var closed = await _app.InvokeAsync("od.close-solution");
+        Assert.True(closed.GetProperty("success").GetBoolean(), "Close failed: " + closed);
+
+        // Started, not run: the solution load posts its own main-thread work, which od.menu.invoke-path (blocking the main
+        // thread in JoinableTaskFactory.Run) would never let run. A menu click does not block.
+        var started = await _app.InvokeAsync("od.menu.start-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleOpenRecentCommand");
+        Assert.True(started.GetProperty("success").GetBoolean() && started.GetProperty("started").GetBoolean(), "The sample command did not start: " + started);
+        string solution = System.Text.RegularExpressions.Regex.Escape(System.IO.Path.ChangeExtension(System.IO.Path.GetFullPath(_app.SolutionExplorerFixturePath), null)) + @"\.slnx?";
+        var expected = new System.Text.RegularExpressions.Regex("recent: " + solution + " opened: True");
+        string output = "";
+        for (int i = 0; i < 100 && !expected.IsMatch(output); i++) {
+            output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        }
+        Assert.True(expected.IsMatch(output), "Expected the fixture to be reopened; output:\n" + output);
+    }
+
     // Unloading a project replaces it in the solution with a placeholder, and reloading puts the project back: the
     // listener sees it removed, then added (the solution's Projects collection), with the project's file.
     [Fact]
