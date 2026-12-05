@@ -106,6 +106,12 @@ namespace OpenDevelop.Extensibility.Remoting
 			remove => server.DataContextCollectionChanged -= value;
 		}
 
+		/// <inheritdoc cref="ExtensibilityHostServer.DialogDataContextFactory"/>
+		public Func<RemoteToolWindowContent, (object DataContext, IDisposable Lifetime)>? DialogDataContextFactory {
+			get => server.DialogDataContextFactory;
+			set => server.DialogDataContextFactory = value;
+		}
+
 		/// <inheritdoc cref="ExtensibilityHostServer.DataContextCommandChanged"/>
 		public event Action<int, int, string, bool>? DataContextCommandChanged {
 			add => server.DataContextCommandChanged += value;

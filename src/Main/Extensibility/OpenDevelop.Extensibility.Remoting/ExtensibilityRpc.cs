@@ -18,6 +18,11 @@ namespace OpenDevelop.Extensibility.Remoting
 	public interface IExtensibilityHostRpc
 	{
 		Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken);
+		/// <summary>
+		/// The extension shows a dialog; its data context stays in the extension process under <c>content.Id</c> (as a tool
+		/// window's does), and the call ends when the dialog closes.
+		/// </summary>
+		Task<DialogResult> ShowDialogAsync(RemoteToolWindowContent content, string title, DialogOption options, CancellationToken cancellationToken);
 		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
 		Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken);
 		Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken);

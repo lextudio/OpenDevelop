@@ -49,7 +49,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly OpenDevelopExtensibility extensibility;
 		readonly Lazy<IServiceProvider> provider;
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
-		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow Window, ToolWindows.RemoteUserControl Content, DataContextMirror Mirror)> toolWindows = new();
+		// Tool windows, and dialogs (without a window or content of their own: the extension owns a dialog's content).
+		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow? Window, ToolWindows.RemoteUserControl? Content, DataContextMirror Mirror)> toolWindows = new();
 		JsonRpc? rpc;
 		int nextToolWindowId;
 
@@ -67,7 +68,10 @@ namespace OpenDevelop.Extensibility.Remoting
 			ArgumentNullException.ThrowIfNull(assembly);
 			var rpc = new JsonRpc(stream);
 			var host = new RemoteExtensibilityHost(rpc);
-			rpc.AddLocalRpcTarget<IExtensionProcessRpc>(new ExtensionProcess(assembly, host) { rpc = rpc }, null);
+			var process = new ExtensionProcess(assembly, host) { rpc = rpc };
+			host.RegisterDialog = process.RegisterDialog;
+			host.CloseDialog = process.CloseToolWindow;
+			rpc.AddLocalRpcTarget<IExtensionProcessRpc>(process, null);
 			rpc.StartListening();
 			return rpc.Completion;
 		}
@@ -107,6 +111,20 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
+		RemoteToolWindowContent RegisterDialog(object dataContext, string xaml)
+		{
+			int id = Interlocked.Increment(ref nextToolWindowId);
+			var mirror = new DataContextMirror(dataContext, new Sink(this, id));
+			try {
+				RemoteToolWindowContent content = mirror.Describe(id, xaml);
+				toolWindows[id] = (null, null, mirror);
+				return content;
+			} catch {
+				mirror.Dispose();
+				throw;
+			}
+		}
+
 		void Notify(string method, params object?[] arguments)
 		{
 			try {
@@ -142,8 +160,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (toolWindows.TryRemove(id, out var entry)) {
 				entry.Mirror.Dispose();
-				entry.Content.Dispose();
-				entry.Window.Dispose();
+				entry.Content?.Dispose();
+				entry.Window?.Dispose();
 			}
 		}
 

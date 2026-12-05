@@ -334,6 +334,49 @@ public sealed class SampleToolWindowDetails : OpenDevelop.Extensibility.ToolWind
 	}
 }
 
+// Asks for a name in a dialog (Shell().ShowDialogAsync) and writes the result to the Output pad. The dialog's data
+// context stays here; its "Upper" button runs here too.
+[Contribution]
+public sealed class SampleDialogCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: dialog") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var data = new SampleDialogData();
+		using var content = new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(data, """
+			<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="8">
+			  <TextBlock x:Name="PromptText" Text="Your name:" />
+			  <TextBox x:Name="DialogNameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+			  <Button x:Name="UpperButton" Content="Upper case" Command="{Binding Upper}" />
+			</StackPanel>
+			""");
+		var result = await Extensibility.Shell().ShowDialogAsync(content, "Extensibility sample dialog", OpenDevelop.Extensibility.Shell.DialogOption.OKCancel, cancellationToken);
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync($"dialog: {result}; name: {data.Name}");
+	}
+}
+
+public sealed class SampleDialogData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	string name = "";
+
+	public SampleDialogData() => Upper = new OpenDevelop.Extensibility.ToolWindows.AsyncCommand((_, _) => {
+		Name = Name.ToUpperInvariant();
+		return Task.CompletedTask;
+	});
+
+	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand Upper { get; }
+
+	public string Name {
+		get => name;
+		set => SetProperty(ref name, value);
+	}
+}
+
 // Shows the sample tool window.
 [Contribution]
 public sealed class SampleShowToolWindowCommand : Command

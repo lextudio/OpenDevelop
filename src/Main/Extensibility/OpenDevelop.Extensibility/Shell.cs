@@ -13,6 +13,23 @@ namespace OpenDevelop.Extensibility.Shell
 		OKCancel,
 	}
 
+	/// <summary>The buttons of a dialog.</summary>
+	public enum DialogOption
+	{
+		/// <summary>A Close button; the result is <see cref="DialogResult.None"/>.</summary>
+		Close,
+		/// <summary>OK and Cancel; closing the window counts as Cancel.</summary>
+		OKCancel,
+	}
+
+	/// <summary>How the user closed a dialog.</summary>
+	public enum DialogResult
+	{
+		None,
+		OK,
+		Cancel,
+	}
+
 	/// <summary>The shell area: prompts and other IDE-wide UI.</summary>
 	public sealed class ShellExtensibility
 	{
@@ -30,6 +47,19 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentNullException(nameof(message));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.ShowPromptAsync(message, options, cancellationToken);
+		}
+
+		/// <summary>
+		/// Shows a modal dialog owned by the IDE whose body is <paramref name="content"/> (rendered and bound like a tool
+		/// window's, in or out of process) and returns how the user closed it. The caller keeps ownership of the content.
+		/// Cancelling the token closes the dialog.
+		/// </summary>
+		public Task<DialogResult> ShowDialogAsync(ToolWindows.RemoteUserControl content, string title, DialogOption options, CancellationToken cancellationToken)
+		{
+			if (content == null)
+				throw new ArgumentNullException(nameof(content));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowDialogAsync(content.DataContext, content.Xaml, title ?? "", options, cancellationToken);
 		}
 
 		/// <summary>Shows the extension tool window whose type has this full name (see <c>ShowToolWindowAsync&lt;T&gt;</c>).</summary>

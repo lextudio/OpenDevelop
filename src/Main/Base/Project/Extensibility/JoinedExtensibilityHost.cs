@@ -37,6 +37,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		Task<T> Run<T>(Func<Task<T>> call) => factory.RunAsync(call).Task;
 
 		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken) => Run(() => inner.ShowPromptAsync(message, options, cancellationToken));
+		public Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken) => Run(() => inner.ShowDialogAsync(dataContext, xaml, title, options, cancellationToken));
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenDocumentAsync(path, cancellationToken));
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetDocumentTextAsync(path, cancellationToken));
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Run(() => inner.GetOpenDocumentsAsync(cancellationToken));

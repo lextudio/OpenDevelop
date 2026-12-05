@@ -173,10 +173,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					if (!usable) {
 						if (process is { IsCompletedSuccessfully: true })
 							process.Result.Dispose();
-						process = factory.startExtensionProcess(assembly, factory.host, CancellationToken.None);
+						process = StartAsync();
 					}
 					return process;
 				}
+			}
+
+			async Task<ExtensionProcessHost> StartAsync()
+			{
+				ExtensionProcessHost started = await factory.startExtensionProcess(assembly, factory.host, CancellationToken.None).ConfigureAwait(false);
+				// A dialog's data context is mirrored like a tool window's; the dialog's end releases it. Bindings need the
+				// main thread, so without postToMainThread the connection shows no dialogs.
+				if (factory.postToMainThread != null)
+					started.DialogDataContextFactory = content => {
+						var dataContext = new RemoteDataContext(started, content, factory.postToMainThread, factory.reportError);
+						return (dataContext.Object, dataContext);
+					};
+				return started;
 			}
 
 			public async Task ExecuteAsync(string commandType, IClientContext context)

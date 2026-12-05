@@ -282,6 +282,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public void Write(string text) => category.AppendText(text);
 		}
 
+		public async Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			return ExtensionDialog.Show(dataContext, xaml, title, options, cancellationToken);
+		}
+
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

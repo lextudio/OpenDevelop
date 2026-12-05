@@ -64,6 +64,23 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
 			=> Call(() => server.ShowPromptAsync(message, options, cancellationToken));
 
+		/// <summary>Set by <see cref="ExtensionProcess"/>: mirrors a dialog's data context and returns its description.</summary>
+		internal Func<object, string, RemoteToolWindowContent>? RegisterDialog;
+		/// <summary>Set by <see cref="ExtensionProcess"/>: releases what <see cref="RegisterDialog"/> created.</summary>
+		internal Action<int>? CloseDialog;
+
+		public async Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken)
+		{
+			if (RegisterDialog is null || CloseDialog is null)
+				throw new NotSupportedException("This connection cannot show dialogs.");
+			RemoteToolWindowContent content = RegisterDialog(dataContext, xaml);
+			try {
+				return await Call(() => server.ShowDialogAsync(content, title, options, cancellationToken)).ConfigureAwait(false);
+			} finally {
+				CloseDialog(content.Id);
+			}
+		}
+
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => server.OpenDocumentAsync(path, cancellationToken));
 

@@ -384,6 +384,15 @@ error instead. The new tool window starts from a fresh data context: state the o
 parameter crosses as a `RemoteValue`: a plain value, or an object or collection of the data context by id, which the
 command receives as the extension's own instance (`CommandParameter="{Binding Details}"`); anything else, such as a UI
 element, arrives as null.
+Dialogs use the same rendering: `Shell().ShowDialogAsync(content, title, DialogOption, ct)` returns a `DialogResult`
+(`OKCancel`: OK, or Cancel when the window is closed; `Close`: None). `ExtensionDialog` is a modal window owned by the
+main window with the extension's XAML above the dialog's own buttons (`OKButton`, `CancelButton`, `CloseButton`).
+Out of process the extension's data context stays in the add-in host: `RemoteExtensibilityHost` mirrors it under a new
+id, sends its description with the `ShowDialogAsync` call, and releases it when the call returns; the IDE binds a
+`RemoteDataContext` that `ExtensionCommandFactory` installs as the connection's `DialogDataContextFactory`.
+`WorkbenchTests.ExtensionCommand_ShowsADialog` starts the sample's dialog command without waiting for it
+(`od.menu.start-path`), types into the dialog, runs a data context command and clicks OK through DevFlow
+(`od.extension-dialog.read/click/set-text`), then reads the result from the Output pad.
 `WorkbenchTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
 (checking a nested object and a list it updates), types into its text box, checks that Reset is enabled only while the
 count is not 0, passes a nested object as a command parameter, then ends the add-in host and checks that a fresh tool window

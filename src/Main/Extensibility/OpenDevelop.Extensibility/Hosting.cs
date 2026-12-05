@@ -15,6 +15,13 @@ namespace OpenDevelop.Extensibility.Hosting
 	{
 		Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Shows a modal dialog whose body is <paramref name="xaml"/> bound to <paramref name="dataContext"/> and returns
+		/// how the user closed it; cancelling the token closes it.
+		/// </summary>
+		Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot show dialogs.");
+
 		/// <summary>Opens a file (full path) in its default editor and activates it.</summary>
 		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
 

@@ -54,6 +54,11 @@ public class ExtensionProcessHostTests
 		}
 
 		public void ReportError(Exception exception) { }
+
+		public Func<object, string, string, DialogOption, Task<DialogResult>>? Dialog;
+
+		public Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken)
+			=> Dialog?.Invoke(dataContext, xaml, title, options) ?? throw new NotSupportedException();
 	}
 
 	static string Full(string name) => Path.Combine(Path.GetTempPath(), name);
@@ -167,6 +172,43 @@ public class ExtensionProcessHostTests
 
 	// Remote UI protocol against the real process: the sample tool window's content and values come over, the IDE's
 	// write and command invocation reach the extension, and its resulting changes come back as notifications.
+	[Fact]
+	public async Task SampleDialog_IsShownByTheIde_WithItsDataContextLeftInTheExtension()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		int released = 0;
+		process.DialogDataContextFactory = content => (content, new Releaser(() => Interlocked.Increment(ref released)));
+		RemoteToolWindowContent? shown = null;
+		host.Dialog = async (dataContext, xaml, title, options) => {
+			shown = (RemoteToolWindowContent)dataContext;
+			Assert.Equal(("Extensibility sample dialog", DialogOption.OKCancel), (title, options));
+			Assert.Contains("x:Name=\"DialogNameBox\"", xaml);
+			// What the IDE's bindings and buttons do while the dialog is open.
+			await process.SetDataContextValueAsync(shown.Id, shown.Root.Id, "Name", "ada", ct);
+			await process.InvokeDataContextCommandAsync(shown.Id, shown.Root.Id, "Upper", null, ct);
+			return DialogResult.OK;
+		};
+
+		await process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", null, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		lock (host.Written)
+			Assert.Contains(host.Written, w => w.Contains("dialog: OK; name: ADA"));
+		Assert.Equal(1, released);
+		// The extension released the dialog's data context when the call returned.
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.SetDataContextValueAsync(shown!.Id, shown.Root.Id, "Name", "x", ct));
+
+		// Without a factory the IDE refuses dialogs, and the extension sees the error.
+		process.DialogDataContextFactory = null;
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", null, null, ct));
+	}
+
+	sealed class Releaser(Action release) : IDisposable
+	{
+		public void Dispose() => release();
+	}
+
 	[Fact]
 	public async Task SampleToolWindow_SyncsItsDataContextAcrossTheProcessBoundary()
 	{

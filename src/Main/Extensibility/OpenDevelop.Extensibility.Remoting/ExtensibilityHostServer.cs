@@ -69,6 +69,23 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
 			=> Call(() => host.ShowPromptAsync(message, options, cancellationToken));
 
+		/// <summary>
+		/// Turns a dialog's described data context into the object its XAML binds to in the IDE, and something that
+		/// releases it when the dialog closes. Without it, dialogs are not supported on this connection.
+		/// </summary>
+		public Func<RemoteToolWindowContent, (object DataContext, IDisposable Lifetime)>? DialogDataContextFactory { get; set; }
+
+		public Task<DialogResult> ShowDialogAsync(RemoteToolWindowContent content, string title, DialogOption options, CancellationToken cancellationToken)
+			=> Call(async () => {
+				var factory = DialogDataContextFactory ?? throw new NotSupportedException("This IDE connection cannot show dialogs.");
+				var (dataContext, lifetime) = factory(content);
+				try {
+					return await host.ShowDialogAsync(dataContext, content.Xaml, title, options, cancellationToken).ConfigureAwait(false);
+				} finally {
+					lifetime.Dispose();
+				}
+			});
+
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => host.OpenDocumentAsync(path, cancellationToken));
 

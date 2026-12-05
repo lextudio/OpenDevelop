@@ -334,6 +334,48 @@ public sealed class WorkbenchTests
         await ReadUntilAsync("CountText", "Count: 1");
     }
 
+    // Shell().ShowDialogAsync: the sample's dialog shows the extension's XAML bound to a data context that stays in the
+    // add-in host; typing, a command of the data context and the dialog's OK button all reach the extension.
+    [Fact]
+    public async Task ExtensionCommand_ShowsADialog()
+    {
+        var started = await _app.InvokeAsync("od.menu.start-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleDialogCommand");
+        Assert.True(started.GetProperty("success").GetBoolean() && started.GetProperty("started").GetBoolean(), "The sample command did not start: " + started);
+
+        System.Text.Json.JsonElement read = default;
+        for (int i = 0; i < 300; i++) {
+            read = await _app.InvokeAsync("od.extension-dialog.read", "PromptText");
+            if (read.GetProperty("success").GetBoolean() && read.GetProperty("shown").GetBoolean())
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.True(read.GetProperty("shown").GetBoolean(), "The dialog never showed: " + read);
+        Assert.Equal("Extensibility sample dialog", read.GetProperty("title").GetString());
+
+        var typed = await _app.InvokeAsync("od.extension-dialog.set-text", "DialogNameBox", "ada");
+        Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+        var clicked = await _app.InvokeAsync("od.extension-dialog.click", "UpperButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Upper did not execute: " + clicked);
+        for (int i = 0; i < 100; i++) {
+            read = await _app.InvokeAsync("od.extension-dialog.read", "DialogNameBox");
+            if (read.GetProperty("text").GetString() == "ADA")
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.Equal("ADA", read.GetProperty("text").GetString());
+
+        clicked = await _app.InvokeAsync("od.extension-dialog.click", "OKButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "OK did not execute: " + clicked);
+        string output = "";
+        for (int i = 0; i < 100 && !output.Contains("dialog: OK; name: ADA"); i++) {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString() ?? "";
+        }
+        Assert.Contains("dialog: OK; name: ADA", output);
+        read = await _app.InvokeAsync("od.extension-dialog.read", "PromptText");
+        Assert.False(read.GetProperty("shown").GetBoolean(), "The dialog is still shown: " + read);
+    }
+
     // Change subscriptions (phase 2): the sample subscribes to document events, then a scratch C# file is opened,
     // saved and closed through the IDE, and the listener reports the three events in that order.
     [Fact]

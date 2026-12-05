@@ -39,6 +39,83 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.menu.start-path", Description = "Start the MenuItem with this id under this AddInTree path like od.menu.invoke-path, but return as soon as an extension command is started instead of waiting for it, for commands that show a modal dialog")]
+		public static string StartMenuItem(string path, string id)
+		{
+			try {
+				Codon codon = SD.AddInTree.GetTreeNode(path, throwOnNotFound: false)?.Codons.FirstOrDefault(c => c.Id == id);
+				if (codon == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No codon '" + id + "' under " + path });
+				ConditionFailedAction failed = Condition.GetFailedAction(codon.Conditions, null);
+				if (failed != ConditionFailedAction.Nothing)
+					return JsonSerializer.Serialize(new { success = true, started = false, failedAction = failed.ToString() });
+				if (CommandWrapper.Unwrap(CommandWrapper.CreateLazyCommand(codon, codon.Conditions)) is not ExtensionCommandAdapter adapter)
+					return JsonSerializer.Serialize(new { success = false, error = id + " is not an extension command." });
+				_ = adapter.ExecuteAsync();
+				return JsonSerializer.Serialize(new { success = true, started = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		static System.Windows.FrameworkElement DialogElement(string elementName)
+		{
+			ExtensionDialog dialog = ExtensionDialog.Current ?? throw new InvalidOperationException("No extension dialog is shown.");
+			return dialog.FindElement(elementName) ?? throw new ArgumentException("No element named " + elementName + " in the dialog " + dialog.Title);
+		}
+
+		[DevFlowAction("od.extension-dialog.read", Description = "Read the shown OpenDevelop.Extensibility dialog: its title, and the text of the element with this x:Name (TextBlock/TextBox text, otherwise the content as a string); shown=false when there is none")]
+		public static string ReadDialogElement(string elementName)
+		{
+			try {
+				if (ExtensionDialog.Current == null)
+					return JsonSerializer.Serialize(new { success = true, shown = false });
+				string text = DialogElement(elementName) switch {
+					System.Windows.Controls.TextBlock block => block.Text,
+					System.Windows.Controls.TextBox box => box.Text,
+					System.Windows.Controls.ContentControl content => content.Content?.ToString(),
+					_ => null,
+				};
+				return JsonSerializer.Serialize(new { success = true, shown = true, title = ExtensionDialog.Current.Title, text });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.extension-dialog.click", Description = "Click the button with this x:Name in the shown OpenDevelop.Extensibility dialog (OKButton, CancelButton and CloseButton are the dialog's own); a bound command runs if it can execute. Returns once it is started")]
+		public static string ClickDialogElement(string elementName)
+		{
+			try {
+				var button = DialogElement(elementName) as System.Windows.Controls.Button
+					?? throw new ArgumentException(elementName + " is not a button.");
+				if (!button.IsEnabled || (button.Command != null && !button.Command.CanExecute(button.CommandParameter)))
+					return JsonSerializer.Serialize(new { success = true, executed = false });
+				// Raise Click asynchronously: the dialog's own buttons close the window, which ends its modal loop, and that
+				// must not happen inside this call.
+				button.Dispatcher.BeginInvoke(new Action(() => {
+					button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+					if (button.Command != null && button.Command.CanExecute(button.CommandParameter))
+						button.Command.Execute(button.CommandParameter);
+				}));
+				return JsonSerializer.Serialize(new { success = true, executed = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.extension-dialog.set-text", Description = "Set the text of the TextBox with this x:Name in the shown OpenDevelop.Extensibility dialog, as typing would")]
+		public static string SetDialogText(string elementName, string text)
+		{
+			try {
+				var box = DialogElement(elementName) as System.Windows.Controls.TextBox
+					?? throw new ArgumentException(elementName + " is not a TextBox.");
+				box.Text = text;
+				return JsonSerializer.Serialize(new { success = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		static System.Windows.FrameworkElement ToolWindowElement(string toolWindowType, string elementName, out ExtensionToolWindowPad pad)
 		{
 			PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType) ?? throw new ArgumentException("No pad " + toolWindowType);
