@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The add-in host process (doc/technotes/extensibility-v2-design.md, phase 3): loads one extension assembly and
+       serves it to the IDE over the named pipe the IDE passes (ExtensionProcessHost starts it). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OpenDevelop.Extensibility.Remoting/OpenDevelop.Extensibility.Remoting.csproj" />
+  </ItemGroup>
+</Project>

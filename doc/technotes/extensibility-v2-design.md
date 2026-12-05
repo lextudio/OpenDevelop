@@ -328,9 +328,18 @@ document subscription uses an id the extension picks and registers first, events
 notification, and the IDE disposes every subscription when the connection drops. The documented exceptions
 (`DocumentChangedException`, `FileNotFoundException`, `NotSupportedException`, `ArgumentException`) travel as error
 code -32050 with an `ExtensibilityRpcFault` and are thrown again as the same type; cancellation uses StreamJsonRpc's
-own. `ExtensibilityRemotingTests` runs the areas across an in-memory duplex stream. Still to come in this phase: the
-add-in host process that loads an extension and connects over a pipe, and IDE-side activation of a remote extension's
-commands.
+own. `ExtensibilityRemotingTests` runs the areas across an in-memory duplex stream.
+
+The add-in host process: `ExtensionProcessHost.StartAsync(hostExecutable, extensionAssembly, host)` creates a
+current-user named pipe, starts `OpenDevelop.Extensibility.AddInHost --pipe <name> --assembly <path>`, and serves the
+IDE's host on the connection (a process that exits before connecting fails the start with its exit code). The process
+loads the extension into the default load context, so it shares the host's copy of the contracts, and
+`ExtensionProcess` serves `IExtensionProcessRpc.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath)` on
+the same connection: one service provider from the assembly's `Extension`, each command created through it once and
+initialized before its first run, and a client context of the values the IDE captured at invocation. A crash ends
+`Completion` and fails pending calls without touching the IDE. `ExtensionProcessHostTests` starts the real process on
+the sample extension. Still to come in this phase: activating a remote extension's commands from the AddInTree (an
+opt-in in the generated manifest) and restarting a crashed process.
 
 ## Open questions
 

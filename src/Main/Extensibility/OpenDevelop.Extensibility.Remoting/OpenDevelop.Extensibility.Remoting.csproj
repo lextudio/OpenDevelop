@@ -11,5 +11,6 @@
   <ItemGroup>
     <ProjectReference Include="../OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
     <PackageReference Include="StreamJsonRpc" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 </Project>

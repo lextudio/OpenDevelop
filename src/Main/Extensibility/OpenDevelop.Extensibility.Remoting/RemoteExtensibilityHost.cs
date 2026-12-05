@@ -25,16 +25,17 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string>> sinks = new();
 		int nextSubscriptionId;
 
-		RemoteExtensibilityHost(Stream stream)
+		/// <summary>Uses <paramref name="rpc"/>, which the caller starts listening on (after adding its own targets).</summary>
+		internal RemoteExtensibilityHost(JsonRpc rpc)
 		{
-			rpc = new JsonRpc(stream);
+			this.rpc = rpc;
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string>(OnDocumentEvent));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
 
 		public static RemoteExtensibilityHost Connect(Stream stream)
 		{
-			var host = new RemoteExtensibilityHost(stream ?? throw new ArgumentNullException(nameof(stream)));
+			var host = new RemoteExtensibilityHost(new JsonRpc(stream ?? throw new ArgumentNullException(nameof(stream))));
 			host.rpc.StartListening();
 			return host;
 		}

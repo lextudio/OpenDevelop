@@ -24,6 +24,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, IOutputChannelSink> channels = new();
 		readonly ConcurrentDictionary<int, IDisposable> subscriptions = new();
 		int nextId;
+		bool disconnected;
 
 		ExtensibilityHostServer(IExtensibilityHost host, Stream stream)
 		{
@@ -39,6 +40,14 @@ namespace OpenDevelop.Extensibility.Remoting
 			server.rpc.StartListening();
 			return server;
 		}
+
+		/// <summary>
+		/// Runs the extension's command <paramref name="commandType"/> (its full type name) in the extension process with
+		/// a client context captured by the IDE. The command's own exception comes back as a
+		/// <see cref="RemoteInvocationException"/>.
+		/// </summary>
+		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ExecuteCommandAsync), new object?[] { commandType, activeDocumentPath, selectedPath }, cancellationToken);
 
 		/// <summary>Completes when the extension process disconnects.</summary>
 		public Task Completion => rpc.Completion;
@@ -103,6 +112,9 @@ namespace OpenDevelop.Extensibility.Remoting
 					subscription.Dispose();
 					throw new ArgumentException("Subscription id " + subscriptionId + " is already in use.");
 				}
+				// The connection may have dropped while the host subscribed; DisposeResources has run by then.
+				if (Volatile.Read(ref disconnected))
+					Unsubscribe(subscriptionId);
 			});
 
 		async Task NotifyAsync(int id, Documents.DocumentEventKind kind, string path)
@@ -127,6 +139,7 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		void DisposeResources()
 		{
+			Volatile.Write(ref disconnected, true);
 			foreach (int id in subscriptions.Keys)
 				Unsubscribe(id);
 			channels.Clear();
