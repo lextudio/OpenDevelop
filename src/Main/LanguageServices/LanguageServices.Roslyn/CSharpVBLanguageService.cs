@@ -1962,6 +1962,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 if (member is not INamedTypeSymbol type || !type.Locations.Any(location => location.SourceTree == syntaxTree))
                     continue;
 
+                // The compiler-generated Program of a top-level-statements file is located at its first statement but
+                // nobody wrote it: it has no declaration to hang a lens on, and would show "0 references" at the file's top.
+                // Roslyn does not mark it implicitly declared; its only declaring syntax is the compilation unit itself (the root
+                // node), whereas a type someone wrote is declared by a node that has a parent. Documents are always parsed as regular
+                // source (never SourceCodeKind.Script, so .csx takes the same path as .cs): no synthesized script class is dropped here.
+                if (type.IsImplicitlyDeclared
+                    || (type.DeclaringSyntaxReferences.Length > 0 && type.DeclaringSyntaxReferences.All(reference => reference.GetSyntax().Parent is null)))
+                    continue;
+
                 var members = type.GetMembers()
                     .Where(m => !m.IsImplicitlyDeclared
                         && m is not INamedTypeSymbol
