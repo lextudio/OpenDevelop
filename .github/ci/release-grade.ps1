@@ -16,15 +16,15 @@ if ($env:NARROWED -eq 'true') { $problems += 'a dispatch narrowed by through_bat
 $focus = $plan.PSObject.Properties['focus'] -and $plan.focus
 if ($focus -and $env:OD_CI_FULL -ne 'true') { $problems += 'the plan is in focus mode and this run did not set full=true, so the required entries were skipped' }
 
-# plan and build must have run and passed. The lane jobs may be skipped (no lane scheduled), never failed.
-foreach ($job in 'plan', 'build') {
-    $result = $needs.$job.result
-    if ($result -ne 'success') { $problems += "$job finished as '$result'" }
+# plan must have passed. Every other need is a ci-platform.yml caller (one per packaging unit: its build and its lane jobs):
+# a unit that ran must have passed, and a unit the plan does not schedule is skipped. At least one unit must have run, so a run
+# whose callers were all skipped (plan output wiring broken) cannot vouch for anything.
+if ($needs.plan.result -ne 'success') { $problems += "plan finished as '$($needs.plan.result)'" }
+$units = @($needs.PSObject.Properties | Where-Object { $_.Name -ne 'plan' })
+foreach ($unit in $units) {
+    if ($unit.Value.result -notin 'success', 'skipped') { $problems += "$($unit.Name) finished as '$($unit.Value.result)'" }
 }
-foreach ($job in 'test') {
-    $result = $needs.$job.result
-    if ($result -notin 'success', 'skipped') { $problems += "$job finished as '$result'" }
-}
+if (@($units | Where-Object { $_.Value.result -eq 'success' }).Count -eq 0) { $problems += 'no platform unit ran' }
 
 $summary = $env:GITHUB_STEP_SUMMARY
 if ($problems.Count -eq 0) {

@@ -10,7 +10,23 @@ $ci = Join-Path $PSScriptRoot '..'
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('od-marker-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
-    $env:NEEDS = '{"plan":{"result":"success"},"build":{"result":"success"},"test":{"result":"success"}}'
+    # The gate itself: plan must pass, every unit that ran must pass, a skipped unit is fine, and at least one unit must have run.
+    $env:NARROWED = 'false'; $env:OD_CI_FULL = 'true'; $env:GITHUB_SHA = 'abc'; $env:GITHUB_RUN_ID = '7'; Remove-Item Env:SKIPPED -ErrorAction SilentlyContinue
+    $gateCases = @(
+        @('{"plan":{"result":"success"},"windows":{"result":"success"},"macos":{"result":"skipped"}}', $true),
+        @('{"plan":{"result":"success"},"windows":{"result":"success"},"macos":{"result":"failure"}}', $false),
+        @('{"plan":{"result":"success"},"windows":{"result":"cancelled"}}', $false),
+        @('{"plan":{"result":"success"},"windows":{"result":"skipped"},"macos":{"result":"skipped"}}', $false),
+        @('{"plan":{"result":"failure"},"windows":{"result":"skipped"}}', $false)
+    )
+    foreach ($gateCase in $gateCases) {
+        $env:NEEDS = $gateCase[0]
+        $gateMarker = Join-Path $tmp 'gate.txt'
+        Remove-Item -LiteralPath $gateMarker -ErrorAction SilentlyContinue
+        & (Join-Path $ci 'release-grade.ps1') -Output $gateMarker | Out-Null
+        if ((Test-Path -LiteralPath $gateMarker) -ne $gateCase[1]) { throw "release-grade.ps1 with NEEDS=$($gateCase[0]) should qualify: $($gateCase[1])" }
+    }
+    $env:NEEDS = '{"plan":{"result":"success"},"windows":{"result":"success"},"linux-x64":{"result":"success"}}'
     $env:NARROWED = 'false'; $env:OD_CI_FULL = 'true'; $env:GITHUB_SHA = 'abc'; $env:GITHUB_RUN_ID = '7'
     $cases = @(@($null, ''), @(',', ''), @(',macos-arm64,', 'macos-arm64'), @('macos-arm64 linux-x64,macos-arm64', 'linux-x64,macos-arm64'))
     foreach ($case in $cases) {
@@ -46,7 +62,7 @@ try {
     if ($python) {
         & $python.Source -c 'import yaml' 2>$null
         if ($LASTEXITCODE -eq 0) {
-            foreach ($workflow in 'release.yml', 'ci.yml') {
+            foreach ($workflow in 'release.yml', 'ci.yml', 'ci-platform.yml') {
                 & $python.Source -c "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" (Join-Path $ci "../workflows/$workflow")
                 if ($LASTEXITCODE -ne 0) { throw "$workflow is not valid YAML" }
             }
@@ -54,6 +70,6 @@ try {
         }
     }
     if (-not $yamlChecked) { Write-Host '::warning::PyYAML is not available here; the workflow files were not parsed.' }
-    Write-Host "The release-grade marker contract holds ($($cases.Count) writer cases, $($checks.Count) gate cases$(if ($yamlChecked) { ', workflows parse' }))."
+    Write-Host "The release-grade marker contract holds ($($gateCases.Count) gate-result cases, $($cases.Count) writer cases, $($checks.Count) gate cases$(if ($yamlChecked) { ', workflows parse' }))."
 }
 finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }

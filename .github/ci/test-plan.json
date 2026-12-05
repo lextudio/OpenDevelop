@@ -83,11 +83,19 @@
     },
     "integration-designer": {
       "job": "designer",
-      "timeoutMinutes": 100,
+      "timeoutMinutes": 65,
+      "entryTimeoutMinutes": 5,
+      "needsNuGetCache": true,
+      "note": "The LibreWPF and LibreWinForms designer journeys; the GTK ones are integration-designer-2. Entries in a lane run serially, so the LibreWPF journeys that edit src/Samples still never share the sample with a concurrent test. Until 2026-12-05 both halves were one lane of 100 minutes, which on Windows took 52 minutes of tests in one job (run 47501451095: librewpf-designer-editing 1418-1430 s, librewinforms-designer-editor 83-88 s, winforms-menu-editing 293-296 s, then the GTK entries 1270-1300 s), the longest job of the run. Windows: ~10 minutes preparation, 24-28 minutes of LibreWPF editing."
+    },
+    "integration-designer-2": {
+      "job": "designer-2",
+      "jobOn": { "macos-arm64": "designer", "linux-x64": "designer", "linux-arm64": "designer" },
+      "timeoutMinutes": 45,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
       "needsGtk": true,
-      "note": "All designer journeys (LibreWPF, LibreWinForms, MewUI, GTK) in one lane. Entries in a lane run serially, so the LibreWPF journeys that edit src/Samples still never share the sample with a concurrent test. Windows: ~15 minutes preparation, 3.5 minutes GTK install, 24-28 minutes of LibreWPF editing. macOS runs it as its own 'designer' job, like Windows and Linux."
+      "note": "The GTK designer journeys, split out of integration-designer on 2026-12-05. On Windows they are their own job 'designer-2' (about 21 minutes of tests plus preparation and the 2-3 minute GTK install), so the two designer halves run in parallel instead of 52 minutes in one job; on macOS and Linux, where the whole designer lane took about 10 minutes, 'jobOn' keeps them in the 'designer' job after integration-designer, so those platforms pay no second archive preparation. Only this lane needs GTK, so the Windows 'designer' job no longer installs it."
     },
     "mobile-ios": {
       "job": "mobile-ios",
@@ -108,6 +116,14 @@
       "deviceClasses": { "AndroidDebuggingIntegrationTests": "linux" },
       "allowAllFailures": true,
       "note": "The Android debugging journey (Debugger.AddIn's AndroidDebugProjectBehavior) against a headless emulator on the hosted ubuntu-latest runner, the only runner image family with KVM (macOS arm64 and ubuntu-26.04-arm have no nested virtualisation). The job enables /dev/kvm, installs the android workload next to the SDK 11 it puts in ~/.dotnet, and boots one google_apis x86_64 AVD, whose ABI the archive's AddIns/Debugger/android/x86_64 agent covers. allowAllFailures is the bootstrap exception (a lane whose only entry failed fails the lane): drop it and promote the entry to required after two green runs. A runner whose host exposes no usable /dev/kvm skips the emulator and this lane with a warning instead of failing the job."
+    },
+    "integration-web": {
+      "job": "designer",
+      "jobOn": { "windows-x64": "designer-2", "windows-arm64": "designer-2" },
+      "timeoutMinutes": 30,
+      "entryTimeoutMinutes": 10,
+      "needsNuGetCache": true,
+      "note": "The script and web debugging journeys (Node, TypeScript, browser page, Blazor), moved out of integration-stable on 2026-12-05: on Windows the stable job was among the longest of the run (about 50 minutes of tests), and these entries took 9.5 and 7.7 minutes there on Windows ARM64 (run 47501451095, both failing, observe). They join the job with the most room on each platform: the GTK half 'designer-2' on Windows (about 22 minutes of tests) and 'designer' on macOS and Linux (about 10). The lane runs after the designer lanes of that job, so a leftover browser or IDE window cannot sit in front of a designer drag."
     },
     "integration-unstable": {
       "job": "fast",
@@ -1126,7 +1142,7 @@
     {
       "id": "gtk-designer-journeys",
       "batch": 4,
-      "lane": "integration-designer",
+      "lane": "integration-designer-2",
       "measuredSeconds": 1250,
       "timeoutMinutes": 28,
       "kind": "xunit-exe",
@@ -1141,7 +1157,7 @@
     {
       "id": "gtk-designer-nested-journey",
       "batch": 4,
-      "lane": "integration-designer",
+      "lane": "integration-designer-2",
       "measuredSeconds": 27,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -1421,7 +1437,7 @@
     {
       "id": "script-debugging-node",
       "batch": 5,
-      "lane": "integration-stable",
+      "lane": "integration-web",
       "measuredSeconds": 90,
       "timeoutMinutes": 20,
       "kind": "xunit-exe",
@@ -1452,7 +1468,7 @@
     {
       "id": "script-debugging-browser",
       "batch": 5,
-      "lane": "integration-stable",
+      "lane": "integration-web",
       "measuredSeconds": 120,
       "timeoutMinutes": 20,
       "kind": "xunit-exe",

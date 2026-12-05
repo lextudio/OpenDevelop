@@ -2,8 +2,7 @@
 #
 #   pwsh .github/ci/plan-matrix.ps1 [-ThroughBatch 3] [-Platforms windows-x64,windows-arm64]
 #
-# -Platforms limits the run to the named platforms (comma separated; empty = all). The jobs of every platform wait for
-# one build matrix, so a platform whose runners are unavailable would otherwise hold the results of the others back.
+# -Platforms limits the run to the named platforms (comma separated; empty = all).
 #
 # build_matrix : one include per platform that has an enabled entry (the job compiles once there).
 # lane_matrix  : one include per (platform, job): the lanes of a platform that share a 'job' in the plan (the unit suites and
@@ -19,6 +18,15 @@
 #                job hosts an iOS Simulator. A lane may also name 'runner': the device lanes need an image their platform's
 #                default runner is not (the iOS Simulator lane needs Xcode 27), so the job runs there instead. Lanes that
 #                share a job must name the same runner, because a job runs on one machine.
+#
+# Besides the two whole-run matrices, the outputs repeat them per packaging unit (a platform without 'buildFrom', with every
+# platform that builds from it): run_<unit>, build_matrix_<unit> and lane_matrix_<unit>, where <unit> is the build platform's
+# name with '-' as '_' (windows_x64, macos_arm64, linux_x64, linux_arm64). ci.yml calls ci-platform.yml once per unit, so a
+# unit's lanes wait only for that unit's build; run_<unit> is 'false' (and its matrices empty) for a unit with nothing to run.
+#
+# A lane may name 'jobOn' (platform -> job): on those platforms it runs in that job instead of its 'job'. That is how a long
+# lane is its own job only where it is long: integration-designer-2 (the GTK journeys) is job 'designer-2' on Windows, where
+# the designer journeys took 52 minutes in one job, and joins 'designer' on macOS and Linux, where they took about 10.
 #
 # The outputs are written as JSON ('{"include":[...]}') to $GITHUB_OUTPUT. A plan that enables nothing fails.
 param(
@@ -96,9 +104,12 @@ foreach ($platformName in @($enabled | ForEach-Object { Resolve-BuildPlatform $_
 }
 
 # The job a lane runs in: its 'job' when the plan names one, else the lane itself.
-function Get-LaneJob([string]$laneName) {
+function Get-LaneJob([string]$laneName, [string]$platformName = '') {
     $lane = $plan.lanes.PSObject.Properties[$laneName]
     if ($null -eq $lane) { throw "Lane '$laneName' is used by an entry but not defined under 'lanes'." }
+    if ($platformName -and $lane.Value.PSObject.Properties['jobOn'] -and $lane.Value.jobOn.PSObject.Properties[$platformName]) {
+        return [string]$lane.Value.jobOn.$platformName
+    }
     if ($lane.Value.PSObject.Properties['job'] -and $lane.Value.job) { return [string]$lane.Value.job }
     return $laneName
 }
@@ -128,10 +139,10 @@ function Test-LaneStandalone([string]$laneName) {
     return [bool]($lane.PSObject.Properties['standalone'] -and $lane.standalone)
 }
 function Get-EffectiveJob([string]$platformName, [string]$laneName) {
-    if (Test-LaneStandalone $laneName) { return Get-LaneJob $laneName }
+    if (Test-LaneStandalone $laneName) { return Get-LaneJob $laneName $platformName }
     $single = Get-PlatformSingleJob $platformName
     if ($single) { return $single }
-    return Get-LaneJob $laneName
+    return Get-LaneJob $laneName $platformName
 }
 $laneOrder = @($plan.lanes.PSObject.Properties.Name)
 
@@ -175,7 +186,18 @@ $laneJson = (@{ include = $lanes } | ConvertTo-Json -Compress -Depth 5)
 Write-Host "ThroughBatch=$ThroughBatch RunStatuses=$($runStatuses -join ',') Platforms=$(if ($onlyPlatforms.Count -gt 0) { $onlyPlatforms -join ',' } else { 'all' }) Skipped=$(if ($skipPlatformList.Count -gt 0) { $skipPlatformList -join ',' } else { 'none' })"
 Write-Host "build_matrix=$buildJson"
 Write-Host "lane_matrix=$laneJson"
+$unitLines = @()
+foreach ($unit in @($plan.platforms.PSObject.Properties | Where-Object { -not ($_.Value.PSObject.Properties['buildFrom'] -and $_.Value.buildFrom) } | ForEach-Object { $_.Name })) {
+    $key = $unit -replace '-', '_'
+    $unitBuild = @($build | Where-Object { $_.name -eq $unit })
+    $unitLanes = @($lanes | Where-Object { $_.build_platform -eq $unit })
+    $unitLines += "run_$key=$(if ($unitBuild.Count -gt 0) { 'true' } else { 'false' })"
+    $unitLines += "build_matrix_$key=$(ConvertTo-Json -InputObject @{ include = $unitBuild } -Compress -Depth 5)"
+    $unitLines += "lane_matrix_$key=$(ConvertTo-Json -InputObject @{ include = $unitLanes } -Compress -Depth 5)"
+}
+$unitLines | ForEach-Object { Write-Host $_ }
 if ($env:GITHUB_OUTPUT) {
     Add-Content -Path $env:GITHUB_OUTPUT -Value "build_matrix=$buildJson"
     Add-Content -Path $env:GITHUB_OUTPUT -Value "lane_matrix=$laneJson"
+    $unitLines | ForEach-Object { Add-Content -Path $env:GITHUB_OUTPUT -Value $_ }
 }

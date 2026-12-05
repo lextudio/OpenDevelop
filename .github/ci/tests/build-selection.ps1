@@ -21,7 +21,8 @@ try {
     "long": { "job": "slow", "timeoutMinutes": 60, "needsGtk": true },
     "alone": { "timeoutMinutes": 5 },
     "device": { "timeoutMinutes": 20, "runner": "xcode-27" },
-    "solo": { "timeoutMinutes": 7, "standalone": true }
+    "solo": { "timeoutMinutes": 7, "standalone": true },
+    "split": { "job": "own", "jobOn": { "macos-arm64": "slow" }, "timeoutMinutes": 9 }
   },
   "entries": [
     { "id": "early", "batch": 1, "lane": "archive", "project": "early.csproj", "platforms": { "windows-x64": "required" } },
@@ -35,7 +36,8 @@ try {
     { "id": "mac-alone", "batch": 4, "lane": "alone", "project": "mac-alone.csproj", "platforms": { "macos-arm64": "observe" } },
     { "id": "merged-unit", "batch": 1, "lane": "unit", "project": "merged-unit.csproj", "platforms": { "merged": "observe" } },
     { "id": "merged-device", "batch": 1, "lane": "device", "project": "merged-device.csproj", "platforms": { "merged": "observe" } },
-    { "id": "merged-solo", "batch": 1, "lane": "solo", "project": "merged-solo.csproj", "platforms": { "merged": "observe" } }
+    { "id": "merged-solo", "batch": 1, "lane": "solo", "project": "merged-solo.csproj", "platforms": { "merged": "observe" } },
+    { "id": "split-both", "batch": 4, "lane": "split", "project": "split.csproj", "platforms": { "windows-x64": "observe", "macos-arm64": "observe" } }
   ]
 }
 '@ | Set-Content -LiteralPath $planPath
@@ -78,6 +80,28 @@ try {
     if (-not $fast.needs_nuget_cache -or $fast.needs_gtk) { throw 'The fast job takes needsNuGetCache from archive and has no GTK need.' }
     $slow = $mac | Where-Object { $_.job -eq 'slow' }
     if (-not $slow.needs_gtk -or $slow.needs_nuget_cache) { throw 'The slow job takes needsGtk from its lane only.' }
+    # 'jobOn' moves a lane into another job on the named platforms only: split joins slow on macOS, after long, and keeps its
+    # own job 'own' elsewhere.
+    if (($slow.lanes -join ',') -ne 'long,split' -or $slow.timeout -ne 99) { throw "jobOn must put split into the macOS slow job after long (timeout 60+9+30), got: $($slow.lanes -join ',') / $($slow.timeout)" }
+    $own = @($lanes.include | Where-Object { $_.job -eq 'own' })
+    if ($own.Count -ne 1 -or $own[0].platform -ne 'windows-x64' -or ($own[0].lanes -join ',') -ne 'split') { throw 'Without a jobOn entry for the platform, a lane keeps its own job.' }
+    # Per packaging unit (a platform without buildFrom): its build and every lane job whose archive it builds, so ci.yml can start a
+    # unit's lanes as soon as that unit's build is done. The units' lane matrices partition the whole one.
+    $unitLaneCount = 0
+    foreach ($unit in @('windows-x64', 'macos-arm64', 'merged')) {
+        $key = $unit -replace '-', '_'
+        if ([regex]::Match($plannerOutput, "(?m)^run_$key=(.+)$").Groups[1].Value -ne 'true') { throw "Unit $unit must be marked to run." }
+        $unitBuild = @(([regex]::Match($plannerOutput, "(?m)^build_matrix_$key=(\{.*\})$").Groups[1].Value | ConvertFrom-Json).include)
+        if (($unitBuild | ForEach-Object { $_.name }) -join ',' -ne $unit) { throw "Unit $unit must build only itself, got: $(($unitBuild | ForEach-Object { $_.name }) -join ',')" }
+        $unitLanes = @(([regex]::Match($plannerOutput, "(?m)^lane_matrix_$key=(\{.*\})$").Groups[1].Value | ConvertFrom-Json).include)
+        if (@($unitLanes | Where-Object { $_.build_platform -ne $unit }).Count -gt 0) { throw "Unit $unit carries a lane job of another unit's archive." }
+        $unitLaneCount += $unitLanes.Count
+    }
+    if ($unitLaneCount -ne @($lanes.include).Count) { throw "The units' lane matrices ($unitLaneCount jobs) must partition the whole lane matrix ($(@($lanes.include).Count))." }
+    if (@(([regex]::Match($plannerOutput, '(?m)^lane_matrix_windows_x64=(\{.*\})$').Groups[1].Value | ConvertFrom-Json).include | Where-Object { $_.platform -eq 'consumer' }).Count -eq 0) {
+        throw 'A transitive buildFrom platform belongs to its provider unit.'
+    }
+    if ($plannerOutput -match '(?m)^run_windows_arm64=') { throw 'A buildFrom platform is not a unit of its own.' }
     $alone = $mac | Where-Object { $_.job -eq 'alone' }
     if (($alone.lanes -join ',') -ne 'alone' -or $alone.timeout -ne 35) { throw 'A lane without a job is a job of its own.' }
     # A platform's jobs never mix: Windows x64 has only the 'fast' job's lanes it enables.
@@ -187,11 +211,25 @@ try {
     $noSkipsIds = @($realPlan.entries | Where-Object { $_.PSObject.Properties['noSkips'] -and $_.noSkips -eq $true } | ForEach-Object { $_.id } | Sort-Object)
     $expectedNoSkips = @('winui-gallery-abstract-root', 'winui-gallery-basics', 'winui-gallery-render')
     if (($noSkipsIds -join ',') -ne ($expectedNoSkips -join ',')) { throw "noSkips must be set on exactly $($expectedNoSkips -join ', '), got: $($noSkipsIds -join ', ')" }
-    $workflow = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../workflows/ci.yml') -Raw
+    $workflow = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../workflows/ci-platform.yml') -Raw
     $plannedJobs = @($realJobs | ForEach-Object { $_.job } | Sort-Object -Unique)
     foreach ($name in @([regex]::Matches($workflow, "matrix\.job\s*[!=]=\s*'([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)) {
-        if ($name -notin $plannedJobs) { throw "ci.yml tests matrix.job against '$name', which no lane of the plan names (planned jobs: $($plannedJobs -join ', '))." }
+        if ($name -notin $plannedJobs) { throw "ci-platform.yml tests matrix.job against '$name', which no lane of the plan names (planned jobs: $($plannedJobs -join ', '))." }
     }
+    # ci.yml calls ci-platform.yml once per packaging unit: a unit of the real plan without a caller would build and test nothing, and
+    # Release grade must wait for every caller.
+    $caller = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../workflows/ci.yml') -Raw
+    foreach ($key in @([regex]::Matches($realOutput, '(?m)^run_([a-z0-9_]+)=') | ForEach-Object { $_.Groups[1].Value })) {
+        foreach ($needle in "needs.plan.outputs.run_$key == 'true'", "needs.plan.outputs.build_matrix_$key }}", "needs.plan.outputs.lane_matrix_$key }}", "run_$($key): `${{ steps.matrix.outputs.run_$key }}") {
+            if (-not $caller.Contains($needle)) { throw "ci.yml has no caller wiring for unit $key (missing: $needle)." }
+        }
+    }
+    $gate = [regex]::Match($caller, '(?m)^  release-grade:\s*\n(?:.*\n)*?    needs: \[([^\]]+)\]').Groups[1].Value
+    $callerJobs = @([regex]::Matches($caller, '(?m)^  ([a-z0-9-]+):\s*\n(?:    .*\n)*?    uses: \./\.github/workflows/ci-platform\.yml') | ForEach-Object { $_.Groups[1].Value })
+    foreach ($job in @('plan') + $callerJobs) {
+        if ($job -notin @($gate -split '[,\s]+' | Where-Object { $_ })) { throw "Release grade must need '$job' (needs: $gate)." }
+    }
+    if ($callerJobs.Count -ne @([regex]::Matches($realOutput, '(?m)^run_')).Count) { throw "ci.yml must have one ci-platform.yml caller per unit (callers: $($callerJobs -join ', '))." }
     Write-Host 'Build selection checks passed.'
 } finally {
     Remove-Item -LiteralPath $directory -Recurse -Force
