@@ -19,7 +19,7 @@ public class AddInManifestGeneratorTests
 	public sealed class ConstrainedCommand : Command
 	{
 		public override CommandConfiguration CommandConfiguration => new("Constrained") {
-			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu, CommandPlacement.KnownPlacements.StandardToolBar],
 			EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$")
 				& ActivationConstraint.SolutionState(SolutionState.Exists),
 			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.designer\.cs$"),
@@ -133,6 +133,22 @@ public class AddInManifestGeneratorTests
 		Assert.Null(plain.Attribute("icon"));
 		Assert.Throws<ArgumentException>(() => new CommandShortcut(ModifierKey.Control, "Ctrl+R"));
 		Assert.Equal("Alt|F8", new CommandShortcut(ModifierKey.Alt, "F8").ToString());
+	}
+
+	[Fact]
+	public void Manifest_PlacesAToolBarCommandAsAToolbarItem_WithItsIconAndConditions()
+	{
+		XElement addIn = Generate();
+		var path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/ToolBar/Standard");
+		XElement button = Assert.Single(path.Descendants("ToolbarItem"));
+		Assert.Equal(typeof(ConstrainedCommand).FullName, (string?)button.Attribute("class"));
+		Assert.Equal("Constrained", (string?)button.Attribute("tooltip"));
+		Assert.Equal("Icons.16x16.FindIcon", (string?)button.Attribute("icon"));
+		// Only the first placement (the menu item) carries the shortcut.
+		Assert.Null(button.Attribute("shortcut"));
+		Assert.NotNull(addIn.Descendants("MenuItem").Single(i => (string?)i.Attribute("class") == typeof(ConstrainedCommand).FullName).Attribute("shortcut"));
+		// The same conditions wrap it.
+		Assert.Equal(new[] { "Disable", "Exclude" }, button.Ancestors("ComplexCondition").Select(c => (string)c.Attribute("action")!).ToArray());
 	}
 
 	[Fact]

@@ -3108,6 +3108,36 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, identity, suspended = addIn.Suspended });
 		}
 
+		[DevFlowAction("od.toolbar.click", Description = "Click a main-window toolbar button by its AddIn tree id (the ToolbarItem codon's id): reports whether it was found, enabled and visible, and clicks it as the user would")]
+		public static string ClickToolBarButton(string id)
+		{
+			var window = System.Windows.Application.Current?.MainWindow;
+			if (window == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No main window" });
+			// ToolBarButton is internal to ICSharpCode.Core.Presentation; its codon is the only identity it keeps.
+			var buttons = new List<System.Windows.Controls.Button>();
+			void Walk(System.Windows.DependencyObject node)
+			{
+				if (node is System.Windows.Controls.Button b && b.GetType().Name == "ToolBarButton")
+					buttons.Add(b);
+				for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(node); i++)
+					Walk(System.Windows.Media.VisualTreeHelper.GetChild(node, i));
+			}
+			Walk(window);
+			var codonField = typeof(ICSharpCode.Core.Presentation.MenuService).Assembly
+				.GetType("ICSharpCode.Core.Presentation.ToolBarButton")?
+				.GetField("codon", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+			if (codonField == null)
+				return JsonSerializer.Serialize(new { success = false, error = "ToolBarButton.codon not found" });
+			var button = buttons.FirstOrDefault(b => ((ICSharpCode.Core.Codon)codonField.GetValue(b)).Id == id);
+			if (button == null)
+				return JsonSerializer.Serialize(new { success = true, found = false, buttons = buttons.Count });
+			bool visible = button.IsVisible, enabled = button.IsEnabled;
+			if (visible && enabled)
+				((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(button).GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)).Invoke();
+			return JsonSerializer.Serialize(new { success = true, found = true, visible, enabled, clicked = visible && enabled, tooltip = button.ToolTip?.ToString() });
+		}
+
 		[DevFlowAction("od.keybindings.bindings", Description = "List the keyboard bindings installed on the main window: the gesture (display text, key, modifiers) and the type of the command each runs")]
 		public static string KeyBindingsOfTheMainWindow()
 		{

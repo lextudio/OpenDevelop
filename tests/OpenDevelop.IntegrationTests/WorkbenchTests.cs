@@ -73,6 +73,30 @@ public sealed class WorkbenchTests
         Assert.Equal("Sample prompt accepted: False", dialogs[1]);
     }
 
+    // KnownPlacements.StandardToolBar makes the command a Standard toolbar button (icon, display name as tooltip),
+    // and clicking it runs the extension command out of process.
+    [Fact]
+    public async Task ExtensionCommand_RunsFromItsToolbarButton()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+        await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+
+        var clicked = await _app.InvokeAsync("od.toolbar.click", "OpenDevelop.ExtensibilitySample.SampleCommand");
+        Assert.True(clicked.GetProperty("found").GetBoolean() && clicked.GetProperty("clicked").GetBoolean(), "The toolbar button did not run: " + clicked);
+        Assert.StartsWith("Extensibility sample", clicked.GetProperty("tooltip").GetString());
+        string[] dialogs = [];
+        for (int i = 0; i < 100 && dialogs.Length < 2; i++) {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            dialogs = dialogs.Concat((await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs")
+                .EnumerateArray().Select(d => d.GetString()!)).ToArray();
+        }
+        Assert.True(dialogs.Length == 2, "Expected the sample's two prompts, got: " + string.Join(" | ", dialogs));
+        Assert.Equal("Hello from an OpenDevelop.Extensibility command; active document: " + file, dialogs[0]);
+    }
+
     // CommandConfiguration.Shortcut becomes the menu item's shortcut, so the main window's input binding runs the
     // extension command (out of process) as a key press would.
     [Fact]

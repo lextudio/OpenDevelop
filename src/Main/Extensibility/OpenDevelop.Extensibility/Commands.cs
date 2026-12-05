@@ -115,16 +115,23 @@ namespace OpenDevelop.Extensibility.Commands
 		}
 	}
 
-	/// <summary>A place in the IDE's menus where a command appears.</summary>
+	/// <summary>A place in the IDE's menus or toolbars where a command appears.</summary>
 	public sealed class CommandPlacement
 	{
-		CommandPlacement(string addInTreePath)
+		CommandPlacement(string addInTreePath, bool isToolBar = false)
 		{
 			AddInTreePath = addInTreePath;
+			IsToolBar = isToolBar;
 		}
 
 		/// <summary>The AddInTree path this placement stands for.</summary>
 		public string AddInTreePath { get; }
+
+		/// <summary>
+		/// Whether the placement is a toolbar: the command is a button showing its <see cref="CommandConfiguration.Icon"/>
+		/// (required) with its display name as the tooltip.
+		/// </summary>
+		public bool IsToolBar { get; }
 
 		public static class KnownPlacements
 		{
@@ -142,6 +149,9 @@ namespace OpenDevelop.Extensibility.Commands
 
 			/// <summary>The Tools menu.</summary>
 			public static CommandPlacement ToolsMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Tools");
+
+			/// <summary>The main window's Standard toolbar.</summary>
+			public static CommandPlacement StandardToolBar { get; } = new CommandPlacement("/SharpDevelop/Workbench/ToolBar/Standard", isToolBar: true);
 
 			/// <summary>The Help menu.</summary>
 			public static CommandPlacement HelpMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Help");

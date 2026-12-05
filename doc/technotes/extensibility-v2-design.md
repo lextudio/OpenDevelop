@@ -218,7 +218,11 @@ still loads the extension lazily from that manifest. `CommandConfiguration.Short
 and a WPF `Key` name, optionally a second stroke for a chord) and `Icon` (an IDE image resource name) become the
 MenuItem's `shortcut` (`Control|Shift|R, Control|C`) and `icon` attributes, so the shortcut is bound, shown in the menu
 and listed under Tools > Options > Keyboard Shortcuts like a built-in command's
-(`WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut`). `$(OpenDevelopAddInAttributes)` (`name=value;...`) adds
+(`WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut`). A placement whose `IsToolBar` is true
+(`KnownPlacements.StandardToolBar`) becomes a `ToolbarItem` with the icon (required) and the display name as its
+tooltip; toolbar buttons create their command through the same `CommandWrapper` hook, so it runs out of process too
+(`ExtensionCommand_RunsFromItsToolbarButton`, through the new `od.toolbar.click`). Only the first placement carries
+the shortcut, so a command has one key binding. `$(OpenDevelopAddInAttributes)` (`name=value;...`) adds
 attributes to the root `AddIn` element, such as `addInManagerHidden=preinstalled` for a shipped add-in.
 
 The in-repo proof is RegExpTk (`src/AddIns/Misc/RegExpTk`): a `[Contribution]` Tools menu command opens a floating

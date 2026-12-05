@@ -35,7 +35,8 @@ public sealed class SampleCommand : Command
 	public SampleCommand(Greeter greeter) => this.greeter = greeter;
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample") {
-		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		// WorkbenchTests.ExtensionCommand_RunsFromItsToolbarButton clicks the button.
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu, CommandPlacement.KnownPlacements.StandardToolBar],
 		// WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut presses it.
 		Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F11"),
 		Icon = "Icons.16x16.FindIcon",
