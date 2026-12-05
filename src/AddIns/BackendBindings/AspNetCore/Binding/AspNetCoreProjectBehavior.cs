@@ -35,6 +35,19 @@ namespace ICSharpCode.AspNetCore.AddIn
 			finally { launchingUnderDebugger = false; }
 		}
 
+		// F5 starts through Hot Reload whenever it is enabled; that path reads CreateStartInfo() too, so it needs the same debugger-launch scope.
+		public override void StartWithHotReload(bool withDebugging)
+		{
+			// A page with JavaScript breakpoints needs the second (browser) session, which only Start sets up.
+			if (withDebugging && BrowserDebug.Starter != null && HasScriptBreakpoints()) {
+				Start(true);
+				return;
+			}
+			launchingUnderDebugger = withDebugging;
+			try { base.StartWithHotReload(withDebugging); }
+			finally { launchingUnderDebugger = false; }
+		}
+
 		public override void Start(bool withDebugging)
 		{
 			var profile = GetProfile();

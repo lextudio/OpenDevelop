@@ -36,6 +36,7 @@ public sealed class BehaviorLaunchTests : IDisposable
 		public Func<ProcessStartInfo> CreateInfo = () => null;
 		public readonly List<(bool Debugging, ProcessStartInfo Info)> Starts = new();
 		public override void Start(bool withDebugging) => Starts.Add((withDebugging, CreateInfo()));
+		public override void StartWithHotReload(bool withDebugging) => Starts.Add((withDebugging, CreateInfo()));
 	}
 
 	readonly string directory = Path.Combine(Path.GetTempPath(), "od-behavior-launch-" + Guid.NewGuid().ToString("N"));
@@ -73,6 +74,17 @@ public sealed class BehaviorLaunchTests : IDisposable
 		Assert.False(recorder.Starts[1].Debugging);
 		Assert.Contains("run", recorder.Starts[1].Info.ArgumentList);
 		// After a debugger launch, direct callers (Run Without Debugging, profiler, coverage) still get `dotnet run`.
+		Assert.Contains("run", behavior.CreateStartInfo().ArgumentList);
+	}
+
+	[Fact]
+	public void F5ThroughHotReloadAlsoLaunchesTheBuiltAssemblyUnderTheDebugger()
+	{
+		behavior.StartWithHotReload(withDebugging: true);
+		behavior.StartWithHotReload(withDebugging: false);
+
+		Assert.Equal(assembly, recorder.Starts[0].Info.FileName);
+		Assert.Contains("run", recorder.Starts[1].Info.ArgumentList);
 		Assert.Contains("run", behavior.CreateStartInfo().ArgumentList);
 	}
 
