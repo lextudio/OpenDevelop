@@ -438,6 +438,36 @@ id, sends its description with the `ShowDialogAsync` call, and releases it when 
 count is not 0, passes a nested object as a command parameter, then ends the add-in host and checks that a fresh tool window
 replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
 
+## Migrating every legacy add-in (decided 2026-12-05)
+
+The owner decided that all legacy add-ins move to `OpenDevelop.Extensibility`. RegExpTk is done. The inventory
+below (2026-12-05) counts the AddIn-tree codons each manifest declares; it decides the order, because an add-in can
+move only when the API covers every extension point it uses.
+
+**Scope.** 36 manifests belong to add-ins that `OpenDevelop.Mvp.slnx` builds. 18 more are in `src/AddIns` but not
+built (CodeAnalysis, MachineSpecifications, the Profiler front end, SourceAnalysis, AspNet.Mvc, CppBinding, VBBinding,
+WixBinding, DesignerCanvas, HexEditor, ResourceEditor, AddinScout, AndroidDeviceManager, AndroidSdkManager,
+FiletypeRegisterer, HelpViewer, Reporting, UsageDataCollector). The owner decided to leave those alone: they are
+neither migrated nor deleted, and the migration covers the 36 built (modernized) add-ins.
+
+**Extension points the API lacks**, each a new area (VisualStudio.Extensibility's counterpart in brackets):
+
+| Codon | Used by | Plan |
+|---|---|---|
+| `Class` under `/Autostart`, `Service` | DeviceManager, Terminal, Debugger, UnitTesting, ... | activation on startup or on an event (`ActivationConstraint` on the extension) |
+| `OptionPanel` with custom UI | most | Remote UI options pages; `Settings()` already covers plain values |
+| `Pad` with native controls | Terminal, Debugger, Chat, ContainerManager | Remote UI where the content is data; in-process hosting with a native control otherwise |
+| `DisplayBinding` (custom editors) | designers, ILSpy, IconEditor, SettingsEditor, ClassDiagram | an editor provider contribution (VS: custom editors are in-process only) |
+| `LanguageBinding`, `ProjectBinding`, `Parser`, `CodeCompletionBinding`, `TextEditorExtension`, `SyntaxMode` | CSharp, Xaml, Xml, Css, Html, TypeScript, Blueprint, FSharp bindings | `LanguageServerProvider` (VS: LSP) for language features; syntax modes and TextMate grammars as declarative contributions |
+| `FileFilter`, `TemplateFile`, `CustomTool`, `TestFramework`, `BrowserSchemeExtension`, `SchemaFileAssociation` | several | declarative contributions, one at a time |
+
+**Order.** (1) Add-ins that need only commands, tool windows, dialogs and settings: StartPage, CodeQuality,
+SearchAndReplace's commands, Chat, ContainerManager. (2) Autostart/activation, then DeviceManager and the Android
+managers' successors. (3) Options pages with Remote UI. (4) Language servers: the small bindings (Css, Html,
+TypeScript, Blueprint) first. (5) Editor providers and in-process hosting for the designers, ILSpy, AvalonEdit,
+CSharpBinding, Debugger and UnitTesting, which are the IDE's own features and stay in process
+(`RequiresInProcessHosting`). Each step ports one add-in in a reviewed commit with its tests, as RegExpTk did.
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
