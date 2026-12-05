@@ -1,30 +1,26 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Start Page, written against OpenDevelop.Extensibility: its manifest is generated from the [Contribution]
+       classes, it runs in the add-in host process, and the page is a Remote UI tool window in the document area
+       (doc/technotes/extensibility-v2-design.md). -->
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>ICSharpCode.StartPage</RootNamespace>
     <AssemblyName>StartPage</AssemblyName>
+    <Nullable>enable</Nullable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <UseWPF>true</UseWPF>
-    <OutputType>Library</OutputType>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\..\..\..\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
     <OutputPath>..\..\..\..\..\AddIns\Misc\StartPage\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Shipped with the IDE: the Add-in Manager lists it as preinstalled, as the hand-written manifest did. -->
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
-    <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
-    <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
+    <!-- The host provides the contracts; the add-in must not carry its own copy. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <!-- Builds the generator that writes StartPage.addin from [Contribution]. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Resources\**\*" />
-    <!-- CopyToOutputDirectory content propagates through the full transitive project-reference
-         closure. SharpDevelop references StartPage and AvalonEdit.AddIn references SharpDevelop,
-         so the manifest was also copied into AddIns/DisplayBindings/AvalonEdit and registered the
-         ICSharpCode.StartPage identity twice. Keep it as a normal project item and explicitly copy
-         it only to StartPage's own output directory. -->
-    <None Include="StartPage.addin" />
+    <!-- The banner: the IDE renders the page, on the same machine, from these files' full paths. -->
+    <None Include="Resources\*.gif" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

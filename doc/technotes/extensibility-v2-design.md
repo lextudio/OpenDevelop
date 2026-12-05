@@ -452,7 +452,7 @@ replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
 
 ## Migrating every legacy add-in (decided 2026-12-05)
 
-The owner decided that all legacy add-ins move to `OpenDevelop.Extensibility`. RegExpTk is done. The inventory
+The owner decided that all legacy add-ins move to `OpenDevelop.Extensibility`. RegExpTk and StartPage are done. The inventory
 below (2026-12-05) counts the AddIn-tree codons each manifest declares; it decides the order, because an add-in can
 move only when the API covers every extension point it uses.
 
@@ -479,6 +479,19 @@ managers' successors. (3) Options pages with Remote UI. (4) Language servers: th
 TypeScript, Blueprint) first. (5) Editor providers and in-process hosting for the designers, ILSpy, AvalonEdit,
 CSharpBinding, Debugger and UnitTesting, which are the IDE's own features and stay in process
 (`RequiresInProcessHosting`). Each step ports one add-in in a reviewed commit with its tests, as RegExpTk did.
+
+**StartPage (done).** The page is a `ToolWindowPlacement.Document` tool window. View > Start Page is a command with
+`RunWhenNothingIsLoaded`, which the IDE also runs at startup when nothing opens. The page's solution listener closes
+it through `Shell().CloseToolWindowAsync` when a solution opens. Open/New Solution go through
+`Shell().ExecuteCommandAsync`, a recent entry is forgotten through `Workspaces().RemoveRecentSolutionAsync`, and the
+containing folder opens in the system file manager from the add-in host. Images an extension ships work in Remote UI:
+the data context gives each one as a `file:///` URI of a file next to the add-in, and the IDE on the same machine loads
+it. It must be a URI, not a path: on macOS and Linux a path such as `/Users/...` is taken as a relative URI into the
+IDE's own resources and shows nothing. Differences from the legacy page:
+- the menu item is placed at the end of the View menu, with no separator (the generator has no `insertafter`);
+- the unbuilt UsageDataCollector's `/SharpDevelop/ViewContent/StartPage/Items` extension path is gone;
+- the recent list's columns are not sortable;
+- recent names are not links: an entry opens on double-click or Enter.
 
 ## Open questions
 

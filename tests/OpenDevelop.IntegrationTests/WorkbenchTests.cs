@@ -530,6 +530,40 @@ public sealed class WorkbenchTests
         await ReadUntilAsync("Count: 1"); // one view: the second show selected the first
     }
 
+    // The Start Page, ported to OpenDevelop.Extensibility: View > Start Page shows it in the document area with the
+    // product version and its banner, and opening a solution closes it (its solution listener calls Shell().CloseToolWindowAsync).
+    [Fact]
+    public async Task StartPage_ShowsTheVersion_AndClosesWhenASolutionOpens()
+    {
+        const string window = "ICSharpCode.StartPage.StartPageToolWindow";
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        var closed = await _app.InvokeAsync("od.close-solution");
+        Assert.True(closed.GetProperty("success").GetBoolean(), "Close failed: " + closed);
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "ICSharpCode.StartPage.ShowStartPageCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The Start Page command did not run: " + ran);
+        System.Text.Json.JsonElement read = default;
+        for (int i = 0; i < 100; i++) {
+            read = await _app.InvokeAsync("od.extension-tool-window.read", window, "VersionText");
+            if (read.GetProperty("success").GetBoolean() && (read.GetProperty("text").GetString() ?? "").StartsWith("OpenDevelop ", StringComparison.Ordinal))
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.True(read.GetProperty("success").GetBoolean() && read.GetProperty("document").GetBoolean(), "Expected the Start Page in the document area: " + read);
+        Assert.StartsWith("OpenDevelop ", read.GetProperty("text").GetString());
+        // The banner image ships beside the add-in and the IDE loads it from its full path.
+        var banner = await _app.InvokeAsync("od.extension-tool-window.read", window, "BannerLeftImage");
+        Assert.Matches(@"^\d+x\d+$", banner.GetProperty("text").GetString() ?? "(no image) " + banner);
+
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        for (int i = 0; i < 100; i++) {
+            read = await _app.InvokeAsync("od.extension-tool-window.read", window, "VersionText");
+            if (!read.GetProperty("success").GetBoolean())
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.False(read.GetProperty("success").GetBoolean(), "The Start Page stayed open after the solution opened: " + read);
+    }
+
     // Workspaces().GetRecentSolutionsAsync / OpenSolutionAsync: after the solution is closed, the sample reopens the most
     // recent one, which is the fixture solution it just closed.
     [Fact]

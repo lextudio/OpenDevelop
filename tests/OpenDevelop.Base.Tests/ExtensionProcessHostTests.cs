@@ -45,16 +45,28 @@ public class ExtensionProcessHostTests
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+		public IReadOnlyList<string> Recent = Array.Empty<string>();
+		public readonly System.Collections.Concurrent.ConcurrentQueue<string> Calls = new();
+		public Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?>? SolutionSink;
+		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => Task.FromResult(Recent);
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
+		{
+			SolutionSink = sink;
+			return Task.FromResult<IDisposable>(new Releaser(() => SolutionSink = null));
+		}
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Task.CompletedTask;
 		public readonly List<string> ShownToolWindows = new();
-		public Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken) { Calls.Enqueue("command " + command); return Task.CompletedTask; }
+		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { Calls.Enqueue("close " + toolWindowType); return Task.CompletedTask; }
+		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
+		{
+			Calls.Enqueue("forget " + path);
+			Recent = Recent.Where(r => r != path).ToArray();
+			return Task.CompletedTask;
+		}
+		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("OpenDevelop", "9.9.9", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);
@@ -216,6 +228,53 @@ public class ExtensionProcessHostTests
 		// Without a factory the IDE refuses dialogs, and the extension sees the error.
 		process.DialogDataContextFactory = null;
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", null, null, ct));
+	}
+
+	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
+	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
+	[Fact]
+	public async Task StartPage_ListsRecentSolutions_AndClosesWhenASolutionOpens_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, _) = Paths();
+		string startPage = Path.Combine(RepositoryRoot(), "AddIns", "Misc", "StartPage", "net11.0", "StartPage.dll");
+		Assert.True(File.Exists(startPage), "StartPage not built: " + startPage);
+		string folder = Path.Combine(Path.GetTempPath(), "od-startpage-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(folder);
+		try {
+			string first = Path.Combine(folder, "First.sln"), second = Path.Combine(folder, "Second.slnx");
+			File.WriteAllText(first, "");
+			File.WriteAllText(second, "");
+			var host = new Host { Recent = new[] { first, Path.Combine(folder, "Missing.sln"), second } };
+			using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, startPage, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			var removed = new System.Collections.Concurrent.ConcurrentQueue<int>();
+			process.DataContextCollectionChanged += (id, collectionId, change) => {
+				if (change.Action != RemoteCollectionChange.Add)
+					removed.Enqueue(0);
+			};
+
+			var content = await process.CreateToolWindowAsync("ICSharpCode.StartPage.StartPageToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			int root = content.Root.Id;
+			Assert.Equal("OpenDevelop 9.9.9", content.Root.Properties["Version"].Value);
+			Assert.Equal(true, content.Root.Properties["HasRecent"].Value);
+			string banner = (string)content.Root.Properties["BannerLeft"].Value!;
+			Assert.StartsWith("file:///", banner);
+			Assert.True(File.Exists(new Uri(banner).LocalPath), "Banner not deployed: " + banner);
+			var rows = content.Root.Properties["Recent"].Collection!.Items;
+			Assert.Equal(new[] { "First", "Second" }, rows.Select(r => (string?)r.Object!.Properties["Name"].Value));
+
+			await process.InvokeDataContextCommandAsync(content.Id, root, "Remove", rows[0], ct);
+			await process.InvokeDataContextCommandAsync(content.Id, root, "NewSolution", null, ct);
+			for (int i = 0; i < 200 && host.SolutionSink == null; i++)
+				await Task.Delay(25, ct);
+			host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opened, second, null);
+			for (int i = 0; i < 200 && host.Calls.Count < 3; i++)
+				await Task.Delay(25, ct);
+			Assert.Equal(new[] { "forget " + first, "command NewSolution", "close ICSharpCode.StartPage.StartPageToolWindow" }, host.Calls);
+			Assert.NotEmpty(removed); // the list was rebuilt without the forgotten entry
+		} finally {
+			Directory.Delete(folder, true);
+		}
 	}
 
 	[Fact]

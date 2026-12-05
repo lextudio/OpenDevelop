@@ -182,7 +182,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				?? throw new ArgumentException("No element named " + elementName + " in " + toolWindowType);
 		}
 
-		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an ItemsControl's items joined with |, otherwise the content as a string), failing while the content is still loading; also reports whether the pad is floating and how often its content was created again after its add-in host process ended")]
+		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an Image's pixel size, an ItemsControl's items joined with |, otherwise the content as a string), failing while the content is still loading; also reports whether the pad is floating and how often its content was created again after its add-in host process ended")]
 		public static string ReadToolWindowElement(string toolWindowType, string elementName)
 		{
 			try {
@@ -190,6 +190,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				string text = element switch {
 					System.Windows.Controls.TextBlock block => block.Text,
 					System.Windows.Controls.TextBox box => box.Text,
+					// An image: its loaded size, so a missing source reads as null.
+					System.Windows.Controls.Image image => image.Source is System.Windows.Media.Imaging.BitmapSource bitmap ? bitmap.PixelWidth + "x" + bitmap.PixelHeight : null,
 					System.Windows.Controls.ContentControl content => content.Content?.ToString(),
 					System.Windows.Controls.ItemsControl items => string.Join("|", items.Items.Cast<object>()),
 					_ => null,
