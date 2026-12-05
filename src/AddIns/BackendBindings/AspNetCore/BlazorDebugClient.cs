@@ -88,8 +88,9 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	/// <summary>
 	/// Makes <paramref name="oneBasedLines"/> the breakpoints of <paramref name="file"/>, replacing the ones set before for that file.
 	/// </summary>
+	/// <param name="urlRegex">A ready pattern for the script URL, instead of the one the factory builds (a page script of the app, served over http).</param>
 	/// <param name="scriptFile">The file the breakpoints are set in when it is not <paramref name="file"/>: the generated script of a source-mapped original.</param>
-	public async Task SetBreakpointsAsync(string file, IEnumerable<int> oneBasedLines, CancellationToken cancellationToken = default, string scriptFile = null)
+	public async Task SetBreakpointsAsync(string file, IEnumerable<int> oneBasedLines, CancellationToken cancellationToken = default, string scriptFile = null, string urlRegex = null)
 	{
 		if (string.IsNullOrWhiteSpace(file))
 			throw new ArgumentException("A source file is required.", nameof(file));
@@ -100,7 +101,7 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 				foreach (var id in previous)
 					await session.Domains.RemoveBreakpointAsync(id, cancellationToken).ConfigureAwait(false);
 			}
-			var regex = UrlPatternFactory(scriptFile ?? file);
+			var regex = urlRegex ?? UrlPatternFactory(scriptFile ?? file);
 			var ids = new List<string>();
 			foreach (var line in lines) {
 				var result = await session.Domains.SetBreakpointByUrlRegexAsync(regex, line - 1, cancellationToken).ConfigureAwait(false);

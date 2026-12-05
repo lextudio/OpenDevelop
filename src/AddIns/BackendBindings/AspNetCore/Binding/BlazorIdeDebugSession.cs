@@ -153,10 +153,26 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 				.Where(b => b is IBreakpointBookmark { IsEnabled: true } && b.FileName != null && string.Equals(b.FileName.ToString(), file, StringComparison.OrdinalIgnoreCase))
 				.Select(b => b.LineNumber)
 				.ToList());
-			await client.SetBreakpointsAsync(file, lines).ConfigureAwait(false);
+			// A script of the app (JS interop) is served over http: the proxy knows .NET sources by their full path, the page's scripts by URL.
+			string urlRegex = IsPageScript(file) ? BlazorDebugClient.WebSourceUrlPattern(file, WebRootOf(file)) : null;
+			await client.SetBreakpointsAsync(file, lines, default, null, urlRegex).ConfigureAwait(false);
 		} finally {
 			syncGate.Release();
 		}
+	}
+
+	internal static bool IsPageScript(string file) =>
+		file != null && (file.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase));
+
+	// The folder a page's URLs start at: wwwroot of the project that holds the file, else the project folder.
+	string WebRootOf(string file)
+	{
+		foreach (string directory in projectDirectories) {
+			string wwwroot = Path.Combine(directory, "wwwroot");
+			if (file.StartsWith(wwwroot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+				return wwwroot;
+		}
+		return projectDirectories.FirstOrDefault(directory => file.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) ?? Path.GetDirectoryName(file);
 	}
 
 	void SyncSoon(string file)

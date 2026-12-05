@@ -63,9 +63,63 @@ namespace ICSharpCode.AspNetCore.AddIn
 					return;
 				}
 			}
+			// JavaScript breakpoints in a server-rendered app (MVC, Razor Pages, Blazor Server): the managed debugger runs the server,
+			// and a second session debugs the page it serves in an isolated browser.
+			if (withDebugging && profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } pageUrl
+				&& BrowserDebug.Starter is { } pageStarter && HasScriptBreakpoints()) {
+				StartWithPageDebugging(pageUrl, pageStarter);
+				return;
+			}
 			StartBase(withDebugging);
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
 				_ = OpenBrowserWhenReadyAsync(url);
+		}
+
+		static readonly string[] ScriptExtensions = { ".js", ".mjs", ".jsx", ".ts", ".tsx" };
+
+		bool HasScriptBreakpoints()
+		{
+			string directory = Project.Directory.ToString().TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+			return SD.MainThread.InvokeIfRequired(() => SD.BookmarkManager.Bookmarks.Any(b => b is ICSharpCode.SharpDevelop.Editor.Bookmarks.IBreakpointBookmark { IsEnabled: true }
+				&& b.FileName != null && b.FileName.ToString().StartsWith(directory, StringComparison.OrdinalIgnoreCase)
+				&& ScriptExtensions.Contains(Path.GetExtension(b.FileName.ToString()), StringComparer.OrdinalIgnoreCase)));
+		}
+
+		void StartWithPageDebugging(string url, Func<LaunchConfiguration, string, Task> starter)
+		{
+			var debugStarting = false;
+			void OnDebugStarting(object sender, EventArgs args) => debugStarting = true;
+			SD.Debugger.DebugStarting += OnDebugStarting;
+			try {
+				StartBase(withDebugging: true);
+			} finally {
+				SD.Debugger.DebugStarting -= OnDebugStarting;
+			}
+			if (!debugStarting) {
+				_ = OpenBrowserWhenReadyAsync(url);
+				return;
+			}
+			SD.Debugger.DebugStopped -= OnPageDebugStopped;
+			SD.Debugger.DebugStopped += OnPageDebugStopped;
+			string directory = Project.Directory.ToString();
+			var configuration = new LaunchConfiguration(Project.Name + " (browser)", "chrome", "launch", null, Array.Empty<string>(), Array.Empty<string>(),
+				null, new Dictionary<string, string>(), url, null, Path.Combine(directory, "wwwroot"), 0);
+			_ = Task.Run(async () => {
+				try {
+					await UrlReadiness.WaitAsync(url, CancellationToken.None).ConfigureAwait(false);
+					await starter(configuration, directory).ConfigureAwait(false);
+				} catch (Exception ex) {
+					LoggingService.Warn("Unable to start the page debugger: " + ex.Message);
+					BaseDebuggerService.PrintDebugMessage("Unable to attach the browser debugger: " + ex.Message + "\n");
+				}
+			});
+		}
+
+		// The page belongs to the run of the server: stopping the managed debugger ends it.
+		static void OnPageDebugStopped(object sender, EventArgs e)
+		{
+			SD.Debugger.DebugStopped -= OnPageDebugStopped;
+			SD.MainThread.InvokeAsyncAndForget(() => ExternalDebugSessions.Current?.Stop());
 		}
 
 		void RunWithoutDebugger(AspNetCoreLaunchProfile profile)
