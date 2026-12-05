@@ -193,8 +193,14 @@ public class ExtensionProcessHostTests
 		};
 
 		await process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", null, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
-		lock (host.Written)
-			Assert.Contains(host.Written, w => w.Contains("dialog: OK; name: ADA"));
+		// Output is a notification and may arrive in pieces after the command returns.
+		string Written()
+		{
+			lock (host.Written) return string.Concat(host.Written);
+		}
+		for (int i = 0; i < 200 && !Written().Contains("dialog: OK; name: ADA"); i++)
+			await Task.Delay(25, ct);
+		Assert.Contains("dialog: OK; name: ADA", Written());
 		Assert.Equal(1, released);
 		// The extension released the dialog's data context when the call returned.
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.SetDataContextValueAsync(shown!.Id, shown.Root.Id, "Name", "x", ct));

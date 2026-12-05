@@ -39,6 +39,32 @@ public class AddInManifestGeneratorTests
 	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
 
 	[Fact]
+	public void Manifest_DependsOnTheContractVersion_ThatTheIdeDeclares()
+	{
+		XElement dependency = Assert.Single(Generate().Element("Manifest")!.Elements("Dependency"));
+		Assert.Equal((ExtensibilityContract.AddInIdentity, "1.0-1.2147483647"), ((string?)dependency.Attribute("addin"), (string?)dependency.Attribute("version")));
+
+		// The IDE's own manifest declares the same contract version.
+		string root = AppContext.BaseDirectory;
+		while (!File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx")))
+			root = Path.GetDirectoryName(root)!;
+		XElement ide = XDocument.Load(Path.Combine(root, "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin")).Root!;
+		XElement identity = Assert.Single(ide.Element("Manifest")!.Elements("Identity"), i => (string?)i.Attribute("name") == ExtensibilityContract.AddInIdentity);
+		Assert.Equal(ExtensibilityContract.Version, Version.Parse((string)identity.Attribute("version")!));
+
+		// The add-in manager's own check: same major, at least the minor built against.
+		var properties = new ICSharpCode.Core.Properties();
+		properties.Set("addin", ExtensibilityContract.AddInIdentity);
+		properties.Set("version", "1.2-1.2147483647");
+		var reference = ICSharpCode.Core.AddInReference.Create(properties, root);
+		bool Runs(string ide) => reference.Check(new System.Collections.Generic.Dictionary<string, Version> { [ExtensibilityContract.AddInIdentity] = Version.Parse(ide) }, out _);
+		Assert.False(Runs("1.1"));
+		Assert.True(Runs("1.2"));
+		Assert.True(Runs("1.9"));
+		Assert.False(Runs("2.0"));
+	}
+
+	[Fact]
 	public void Settings_BecomeOneOptionsPage_ThatTheIdePanelReadsBack()
 	{
 		XElement options = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Dialogs/OptionsDialog");

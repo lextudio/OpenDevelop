@@ -7,6 +7,8 @@
 	
 	<Manifest>
 		<Identity name = "SharpDevelop" version = "@SharpDevelopCoreVersion"/>
+		<!-- The OpenDevelop.Extensibility contract version (ExtensibilityContract.Version); extensions depend on it. -->
+		<Identity name = "OpenDevelop.Extensibility" version = "1.0"/>
 	</Manifest>
 	
 	<Runtime>

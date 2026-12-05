@@ -44,7 +44,11 @@ namespace OpenDevelop.Extensibility.Build
 				new XElement("Manifest",
 					new XElement("Identity",
 						new XAttribute("name", metadata?.Id ?? assemblyName),
-						new XAttribute("version", (metadata?.Version ?? new Version(1, 0)).ToString()))),
+						new XAttribute("version", (metadata?.Version ?? new Version(1, 0)).ToString())),
+					// The contract this extension was built against; the IDE declares the contract it implements.
+					new XElement("Dependency",
+						new XAttribute("addin", ExtensibilityContract.AddInIdentity),
+						new XAttribute("version", ExtensibilityContract.DependencyRange))),
 				new XElement("Runtime",
 					new XElement("Import", new XAttribute("assembly", assemblyName + ".dll"))));
 

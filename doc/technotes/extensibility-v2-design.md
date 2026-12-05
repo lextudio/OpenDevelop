@@ -410,7 +410,15 @@ replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
   and add projection later? Decided 2026-12-05: fixed snapshot DTOs first (`Workspaces().GetSolutionAsync`).
 - Contract versioning: `ServiceMoniker` carries a version; decide the compatibility rule for add-ins built
-  against an older contract.
+  against an older contract. Decided 2026-12-05 (Claude, pending the owner's confirmation): the API has its own
+  version, `ExtensibilityContract.Version` (1.0), separate from the product version the assembly carries. A minor
+  version only adds API; a major version may remove or change it. The IDE declares it as the add-in identity
+  `OpenDevelop.Extensibility` in `ICSharpCode.SharpDevelop.addin`, and every generated manifest declares
+  `<Dependency addin="OpenDevelop.Extensibility" version="<major>.<minor>-<major>.2147483647"/>` (the add-in manager
+  parses both ends as `System.Version`, so the upper end needs a minor part). An extension built against a newer
+  minor or another major is therefore disabled by the add-in manager's existing dependency check, with its message,
+  before any of its code loads. The generator's incremental inputs include the contracts, so a version bump
+  regenerates every manifest.
 - Do we want source compatibility with VisualStudio.Extensibility extensions? Matching the shape does not give
   it, and aiming for it would tie us to a proprietary API's evolution. Current answer: no, shape only.
 - How a legacy add-in and a new-API add-in share state (for example, both listening to solution changes) during

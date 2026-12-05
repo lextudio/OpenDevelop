@@ -7,6 +7,9 @@
   <Target Name="_OpenDevelopAddInManifestPaths">
     <PropertyGroup>
       <OpenDevelopExtensibilityBuildTool>$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.Build.dll</OpenDevelopExtensibilityBuildTool>
+      <!-- The contracts the tool loads: the manifest carries their version (ExtensibilityContract), so a contracts change
+           alone must regenerate it. -->
+      <OpenDevelopExtensibilityBuildContracts>$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.dll</OpenDevelopExtensibilityBuildContracts>
       <OpenDevelopAddInManifest>$(TargetDir)$(AssemblyName).addin</OpenDevelopAddInManifest>
     </PropertyGroup>
   </Target>
@@ -14,7 +17,7 @@
   <Target Name="GenerateOpenDevelopAddInManifest"
           AfterTargets="Build"
           DependsOnTargets="_OpenDevelopAddInManifestPaths"
-          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool)"
+          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool);$(OpenDevelopExtensibilityBuildContracts)"
           Outputs="$(OpenDevelopAddInManifest)">
     <Error Condition="!Exists('$(OpenDevelopExtensibilityBuildTool)')"
            Text="The add-in manifest generator is missing: $(OpenDevelopExtensibilityBuildTool). Reference OpenDevelop.Extensibility.Build.csproj with ReferenceOutputAssembly=&quot;false&quot;." />
