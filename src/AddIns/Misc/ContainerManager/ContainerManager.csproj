@@ -1,0 +1,39 @@
+<Project Sdk="LibreWPF.Sdk">
+  <PropertyGroup>
+    <OpenDevelopAddin>true</OpenDevelopAddin>
+    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RootNamespace>ICSharpCode.ContainerManager</RootNamespace>
+    <AssemblyName>ContainerManager</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Library</OutputType>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\..\..\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
+    <OutputPath>..\..\..\..\AddIns\Misc\ContainerManager\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
+    <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- Only its native wslcsdk.dll is used (P/Invoke, WslcNative.cs); the managed projection targets a Windows SDK TFM this add-in does not use. -->
+    <PackageReference Include="Microsoft.WSL.Containers" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(PkgMicrosoft_WSL_Containers)\runtimes\win-x64\native\wslcsdk.dll" Link="x64\wslcsdk.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(PkgMicrosoft_WSL_Containers)\runtimes\win-x64\native\wslcsdk.dll')" />
+    <None Include="$(PkgMicrosoft_WSL_Containers)\runtimes\win-arm64\native\wslcsdk.dll" Link="arm64\wslcsdk.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(PkgMicrosoft_WSL_Containers)\runtimes\win-arm64\native\wslcsdk.dll')" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Tests\**" />
+    <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Tests\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ContainerManager.addin" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

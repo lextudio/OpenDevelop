@@ -1,0 +1,54 @@
+<AddIn name="Container Manager"
+       author="OpenDevelop"
+       description="Runs and manages Linux containers with the macOS-native `container` tool: containers, images, run and build, with shells and logs in the integrated Terminal."
+       addInManagerHidden="preinstalled">
+
+	<Manifest>
+		<Identity name="ICSharpCode.ContainerManager" version="@ContainerManager.dll" />
+	</Manifest>
+
+	<Runtime>
+		<Import assembly="ContainerManager.dll"/>
+	</Runtime>
+
+	<Path name="/SharpDevelop/Workbench/Pads">
+		<Pad id       = "ContainerPad"
+		     category = "Main"
+		     title    = "Containers"
+		     icon     = "Icons.16x16.Container"
+		     class    = "ICSharpCode.ContainerManager.ContainerPad"
+		     defaultPosition = "Bottom, Hidden" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ContainerPad/ToolBar">
+		<ToolbarItem loadclasslazy="false" id="Refresh" tooltip="Refresh" icon="Icons.16x16.Refresh" class="ICSharpCode.ContainerManager.RefreshContainersCommand"/>
+		<ToolbarItem type="Separator"/>
+		<ToolbarItem loadclasslazy="false" id="New" tooltip="New Container..." icon="Icons.16x16.NewItem" class="ICSharpCode.ContainerManager.NewContainerCommand"/>
+		<ToolbarItem loadclasslazy="false" id="Start" tooltip="Start" icon="Icons.16x16.Run" class="ICSharpCode.ContainerManager.StartContainerCommand"/>
+		<ToolbarItem loadclasslazy="false" id="Stop" tooltip="Stop" icon="Icons.16x16.StopProcess" class="ICSharpCode.ContainerManager.StopContainerCommand"/>
+		<ToolbarItem loadclasslazy="false" id="Delete" tooltip="Delete" icon="Icons.16x16.Delete" class="ICSharpCode.ContainerManager.DeleteContainerCommand"/>
+		<ToolbarItem type="Separator"/>
+		<ToolbarItem loadclasslazy="false" id="Shell" tooltip="Open Shell in Terminal" icon="Icons.16x16.Console" class="ICSharpCode.ContainerManager.ContainerShellCommand"/>
+		<ToolbarItem loadclasslazy="false" id="Logs" tooltip="Follow Logs in Terminal" icon="Icons.16x16.Log" class="ICSharpCode.ContainerManager.ContainerLogsCommand"/>
+		<ToolbarItem loadclasslazy="false" id="Inspect" tooltip="Inspect" icon="Icons.16x16.Output" class="ICSharpCode.ContainerManager.InspectContainerCommand"/>
+		<ToolbarItem type="Separator"/>
+		<ToolbarItem loadclasslazy="false" id="Pull" tooltip="Pull Image..." icon="Icons.16x16.Download" class="ICSharpCode.ContainerManager.PullImageCommand"/>
+		<ToolbarItem loadclasslazy="false" id="Build" tooltip="Build Image..." icon="Icons.16x16.BuildSolution" class="ICSharpCode.ContainerManager.BuildImageCommand"/>
+		<ToolbarItem loadclasslazy="false" id="DeleteImage" tooltip="Delete Image" icon="Icons.16x16.Delete" class="ICSharpCode.ContainerManager.DeleteImageCommand"/>
+		<ToolbarItem type="Separator"/>
+		<ToolbarItem loadclasslazy="false" id="ToggleDetails" tooltip="Show or Hide Details" icon="Icons.16x16.Panel" class="ICSharpCode.ContainerManager.ToggleDetailsCommand"/>
+		<ToolbarItem loadclasslazy="false" id="StopService" tooltip="Stop Container Service" icon="Icons.16x16.Pause" class="ICSharpCode.ContainerManager.StopServiceCommand"/>
+	</Path>
+
+	<Path name="/SharpDevelop/Workbench/Tools">
+		<MenuItem id="ShowContainerManager"
+		          label="Container Manager..."
+		          class="ICSharpCode.ContainerManager.ShowContainerPadCommand"/>
+	</Path>
+
+	<!-- Autostart so DevFlow can discover od.containers.* actions without a menu click first -->
+	<Path name="/SharpDevelop/Autostart">
+		<Class id="ContainerManagerRegisterDevFlowActionsCommand"
+		       class="ICSharpCode.ContainerManager.RegisterDevFlowActionsCommand"/>
+	</Path>
+</AddIn>

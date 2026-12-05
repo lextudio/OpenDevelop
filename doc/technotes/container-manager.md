@@ -1,0 +1,151 @@
+# Container Manager add-in
+
+## Why
+
+macOS 26 ships the Containerization framework, and Apple's open-source `container` tool
+(github.com/apple/container) runs each Linux container in its own lightweight VM on Apple silicon, with OCI
+image support. OpenDevelop users who build ASP.NET Core, Node or other server projects need to run those
+projects' dependencies (databases, brokers) and sometimes the projects themselves in Linux. The Container
+Manager add-in is the IDE surface for that runtime. It does not bundle a runtime and does not talk to a
+daemon over a private protocol.
+
+## Decisions
+
+| Question | Decision | Reason |
+|---|---|---|
+| How do we reach the runtime? | Spawn the `container` CLI with an argument list (never a shell string) and parse `--format json`. | The framework is Swift-only and its XPC service is private. The CLI is the supported, versioned surface and is what users already type. |
+| Which runtimes? | Apple `container` on macOS and WSL Containers on Windows, both behind `IContainerRuntime`. | One pad and one service for every platform; a backend is one class. |
+| Where does it load? | In-process add-in `ICSharpCode.ContainerManager`, under `src/AddIns/Misc/ContainerManager`, preinstalled, hidden from the Add-In Manager like DeviceManager. | Same shape as DeviceManager and Terminal. Needs no out-of-process host: it only starts child processes. |
+| Interactive shells and logs | Delegated to the Terminal add-in through `ITerminalHost.OpenTerminalAsync(TerminalLaunchRequest)`. | A PTY is already solved there. `container exec -it <id> sh` and `container logs -f <id>` are plain executables with arguments. |
+| Non-macOS hosts | The add-in loads everywhere; the runtime reports `Unavailable` (with reason) when `container` is not found or the OS is not macOS. | The same product payload ships on Windows and Linux; the pad must say why it is empty instead of failing. |
+| Unverified CLI output | JSON parsing is tolerant (case-insensitive keys, several candidate names, missing fields become null). | The CLI is young and its JSON is not a documented contract. See "Risks". |
+
+## Scope
+
+### v1 (this change)
+
+1. System: detect the `container` binary and version; show `container system status`; start and stop the
+   system service (`container system start|stop`).
+2. Containers: list (all, including stopped), start, stop, kill, delete, inspect (raw JSON), logs
+   (follow, in a Terminal tab), open a shell (exec, in a Terminal tab).
+3. Images: list, pull, delete (with a confirmation), tag reference and size.
+4. Run: a form that builds a `container run -d` command from image, name, published ports, environment
+   variables, volume mounts and CPU and memory limits, with the exact command line shown before it runs.
+5. Build: `container build` for a Containerfile or Dockerfile chosen from the project tree (Project Browser
+   context-menu entry is a follow-up; v1 has the pad button and the DevFlow action), output streamed to
+   the Output pad category.
+6. Surfaces: `View > Containers` pad (bottom, hidden by default), `Tools > Container Manager...` menu item that
+   shows the pad, and `od.containers.*` DevFlow actions (list, refresh, system-status, run, stop, delete) so
+   the integration suites can drive it.
+
+### Later, in this order
+
+1. Project integration: a "Run in container" launch profile for ASP.NET Core and Node projects, and port
+   discovery that feeds the Blazor and script debuggers.
+2. Dev containers: read `.devcontainer/devcontainer.json` and open the solution's tools in the container.
+3. Networks and volumes, `container builder` management, registry login.
+4. A Docker/Podman `IContainerRuntime` for Windows and Linux.
+5. An Options page (CLI path override, default CPU and memory).
+
+Non-goals: a Compose engine, Kubernetes, bundling or installing the runtime, GPU passthrough.
+
+## Windows: WSL Containers
+
+Windows uses the `Microsoft.WSL.Containers` package (microsoft/WSL, "WSL Containers SDK", 3.0.5 when this was written) plus the `wslc`
+CLI that ships with WSL.
+
+What the package is: a native library (`wslcsdk.dll`, C API in `wslcsdk.h`, x64 and ARM64) with a WinRT surface
+and a C#/WinRT projection (`wslcsdkcs.dll`, built for `net8.0-windows10.0.19041.0`). It is session-based: a `Session` (name plus
+storage path) owns containers and images. Containers are opened by name, id or id prefix, whoever created them.
+It has no call that lists containers (only images and networks).
+
+Design, implemented in `WslcRuntime` over the `IWslcSdk` seam:
+
+- The SDK does lifecycle (start, stop, kill, delete, inspect), run, pull, delete image and list images.
+- The CLI, pointed at the SDK's session with `--session <name>`, lists containers, builds images, and provides the shell and log
+  commands the Terminal pad runs (the SDK cannot hand the Terminal an executable).
+- `wslc` also works alone: with no SDK binding supplied, every operation goes through the CLI.
+- CPU and memory are session settings in the SDK, so New Container rejects them rather than ignoring them.
+- `wslc`'s own default session is named `wslc-cli`; containers in it appear only if the IDE's session is set to that name
+  (not wired yet, see open items).
+
+Open items, all needing a Windows machine:
+
+1. The real binding is `WslcSdkBinding` over `WslcNative` (source-generated `LibraryImport`, so it is AOT friendly, in the main assembly; the C#/WinRT projection is not
+   used, so no separate `net11.0-windows10.0.19041.0` assembly is needed). `wslcsdk.dll` ships as `x64\` and `arm64\` beside the add-in and a
+   `DllImportResolver` picks the architecture. It is written from `wslcsdk.h` and has never run against a real WSL: the settings-struct
+   sizes, the `key_value` environment format and init-process behaviour need a Windows check. Port and volume parsing is unit-tested.
+2. Whether `WslcCreateSession` with the name and storage of `wslc`'s default session attaches to it or fails because it exists.
+3. The CLI JSON samples are shaped from microsoft/WSL's sources (`ToContainerOutput`, `ToImageOutput`), not captured live.
+
+## Layering
+
+```
+ContainerPad (WPF, code-built)      Tools menu / View pad commands      DevFlow actions
+        |                                   |                                |
+        +--------------- ContainerService (UI-neutral facade, snapshot + change events)
+                                |
+                         IContainerRuntime  <---- AppleContainerRuntime
+                                                         |
+                                         ICommandRunner (process spawn; fake in tests)
+                                                         |
+                                                  `container ...`
+```
+
+- `ContainerCliLocator`: `OD_CONTAINER_CLI` override, then `PATH`, then `/usr/local/bin/container` (the
+  installer's location) and `/opt/homebrew/bin/container`. It returns null off macOS. It never uses Homebrew's
+  .NET or any dotnet; this is unrelated to the SDK roles in `AGENTS.md`.
+- `ICommandRunner.RunAsync(exe, args, cancellationToken)` returns exit code, stdout and stderr. Arguments are an
+  `IReadOnlyList<string>`, so image names, paths and environment values cannot inject shell syntax.
+- `AppleContainerRuntime` maps each operation to one command line and parses the result. Every failure
+  (non-zero exit, unparseable JSON) becomes a `ContainerOperationException` carrying stderr; nothing is
+  swallowed and the pad shows it.
+- `RunOptions.ToArguments()` is the single place that turns the Run form into arguments, and the same
+  list is shown to the user and executed.
+
+### Identifiers
+
+Containers are addressed by the CLI's container id (its name when `--name` was given). The pad, the DevFlow
+actions and the Terminal launch use that same id; images are addressed by their full reference
+(`docker.io/library/alpine:latest`). Do not display a shortened form as an argument.
+
+## Commands used
+
+| Operation | Command |
+|---|---|
+| version | `container --version` |
+| system status | `container system status` |
+| start / stop system | `container system start` / `container system stop` |
+| list containers | `container list --all --format json` |
+| start / stop / kill / delete | `container start <id>` / `stop <id>` / `kill <id>` / `delete <id>` |
+| inspect | `container inspect <id>` |
+| logs (follow) | `container logs -f <id>` (Terminal tab) |
+| shell | `container exec -it <id> sh` (Terminal tab) |
+| list / pull / delete images | `container image list --format json` / `image pull <ref>` / `image delete <ref>` |
+| run | `container run -d [--name n] [-p h:c]... [-e K=V]... [-v h:c]... [-c cpus] [-m mem] <image> [cmd...]` |
+| build | `container build -t <tag> -f <file> <context>` |
+
+## Risks
+
+- The parsers were checked against real output of `container` 1.7.1 on macOS 27 (arm64): the state is
+  `status.state`, the address `status.networks[].ipv4Address`, an image's name `configuration.name` and its size
+  `variants[0].size`. `RealCliSampleTests` holds those samples. Other versions may differ; the parsers stay
+  tolerant. Not yet exercised against the live CLI: the pad itself, shell/logs through the Terminal pad, and build.
+- The CLI is pre-1.0; flags may change. All command lines live in `AppleContainerRuntime` only, so a flag
+  change is a one-file fix.
+- Requires macOS 26 and Apple silicon. Everything else degrades to the "unavailable" state.
+- Long-running `pull` and `build` must not block the UI thread; they run through the async runner and report
+  completion through the service's change event.
+
+## Tests
+
+`src/AddIns/Misc/ContainerManager/Tests` (xunit v3, fake `ICommandRunner`): JSON parsing of containers and images,
+tolerance of missing fields, `RunOptions.ToArguments` ordering and injection safety, command mapping per
+operation, locator precedence, and unavailable-state reporting. Run:
+
+```bash
+dotnet test --project src/AddIns/Misc/ContainerManager/Tests/ContainerManager.Tests.csproj -c Debug
+```
+
+The pad and the live CLI are not covered by unit tests; they need a Mac with the tool, driven through the
+`od.containers.*` DevFlow actions.
