@@ -89,6 +89,11 @@ public sealed class WorkbenchTests
         string output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
         int lines = System.IO.File.ReadAllText(file).Split('\n').Length;
         Assert.Contains($"active: {file}; open: True; lines: {lines}", output);
+
+        // The same command is also placed in the text editor's context menu (CommandPlacement.KnownPlacements.EditorContextMenu).
+        var fromContextMenu = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/ViewContent/AvalonEdit/ContextMenu", "OpenDevelop.ExtensibilitySample.SampleDocumentsCommand");
+        Assert.True(fromContextMenu.GetProperty("ran").GetBoolean(), "Not run from the editor context menu: " + fromContextMenu);
+        Assert.Equal("OpenDevelop.ExtensibilitySample.SampleDocumentsCommand", fromContextMenu.GetProperty("type").GetString());
     }
 
     // EnabledWhen of the same API: the build turns it into a native AddInTree condition (ExtensionClientContext),

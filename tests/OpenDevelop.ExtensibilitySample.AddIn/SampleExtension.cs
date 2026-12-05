@@ -50,7 +50,7 @@ public sealed class SampleDocumentsCommand : Command
 	public const string ChannelName = "Extensibility Sample";
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: documents") {
-		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu, CommandPlacement.KnownPlacements.EditorContextMenu],
 		EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$"),
 	};
 

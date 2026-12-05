@@ -237,6 +237,11 @@ pattern=".."/>` (a new evaluator in Base, case-insensitive regex, unknown keys n
 requery applies. `WorkbenchTests.ExtensionCommand_EnabledWhenDecidesFromTheActiveEditor` checks that a `.vb`-only
 command is disabled and does not run while a `.cs` file is active.
 
+Placements: `CommandPlacement.KnownPlacements` covers the File, Edit, View, Project, Tools and Help menus, the text
+editor's context menu (`/SharpDevelop/ViewContent/AvalonEdit/ContextMenu`, the one `CodeEditor` builds), the document
+tab's context menu and the Solution Explorer file and project node menus. `AddInManifestGeneratorTests` checks that
+every one names a path the IDE's own manifests define (including menus nested as `MenuItem type="Menu"`).
+
 ## Phase 2 progress (2026-12-05): snapshots and batches
 
 `Editor()` follows VisualStudio.Extensibility's editor model in a reduced form:

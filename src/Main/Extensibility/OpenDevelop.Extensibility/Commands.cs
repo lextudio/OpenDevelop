@@ -52,8 +52,35 @@ namespace OpenDevelop.Extensibility.Commands
 
 		public static class KnownPlacements
 		{
+			/// <summary>The File menu.</summary>
+			public static CommandPlacement FileMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/File");
+
+			/// <summary>The Edit menu.</summary>
+			public static CommandPlacement EditMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Edit");
+
+			/// <summary>The View menu.</summary>
+			public static CommandPlacement ViewMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/View");
+
+			/// <summary>The Project menu.</summary>
+			public static CommandPlacement ProjectMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Project");
+
 			/// <summary>The Tools menu.</summary>
 			public static CommandPlacement ToolsMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Tools");
+
+			/// <summary>The Help menu.</summary>
+			public static CommandPlacement HelpMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Help");
+
+			/// <summary>The text editor's context menu.</summary>
+			public static CommandPlacement EditorContextMenu { get; } = new CommandPlacement("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu");
+
+			/// <summary>The context menu of a document tab.</summary>
+			public static CommandPlacement DocumentTabContextMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/OpenFileTab/ContextMenu");
+
+			/// <summary>The Solution Explorer context menu of a file.</summary>
+			public static CommandPlacement SolutionExplorerFileContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode");
+
+			/// <summary>The Solution Explorer context menu of a project.</summary>
+			public static CommandPlacement SolutionExplorerProjectContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode");
 		}
 	}
 

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Xml.Linq;
@@ -99,5 +100,34 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.Matches(ClientContextKey.Shell.ActiveEditorFileName, pattern,
 			key => key == ClientContextKey.Shell.ActiveEditorFileName ? activeFile : null));
 		Assert.False(ExtensionClientContextConditionEvaluator.Matches("Shell.Unknown", ".*", _ => null));
+	}
+
+	// A <Path> defines its own name and, for each nested MenuItem type="Menu" (through conditions), "<path>/<id>".
+	static IEnumerable<string> DefinedPaths(string path, XElement element)
+	{
+		yield return path;
+		foreach (XElement menu in element.Descendants("MenuItem").Where(m => (string?)m.Attribute("type") == "Menu"
+			&& m.Ancestors().TakeWhile(a => a != element).All(a => a.Name.LocalName != "MenuItem")))
+			foreach (string nested in DefinedPaths(path + "/" + (string)menu.Attribute("id")!, menu))
+				yield return nested;
+	}
+
+	// Every known placement names an AddInTree path that the IDE's own manifests populate, so a command placed there
+	// shows up in a menu that is actually built (a typo would create an orphan path no menu reads).
+	[Fact]
+	public void KnownPlacements_NameMenuPathsTheIdeDefines()
+	{
+		string root = AppContext.BaseDirectory;
+		while (!File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx")))
+			root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("Repository root not found from " + AppContext.BaseDirectory);
+		var definedPaths = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.addin", SearchOption.AllDirectories)
+			.Where(f => !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+			.SelectMany(f => XDocument.Load(f).Descendants("Path").SelectMany(p => DefinedPaths((string)p.Attribute("name")!, p)))
+			.ToHashSet(StringComparer.Ordinal);
+
+		var placements = typeof(CommandPlacement.KnownPlacements).GetProperties()
+			.Select(p => (p.Name, ((CommandPlacement)p.GetValue(null)!).AddInTreePath)).ToArray();
+		Assert.True(placements.Length >= 10, "Expected the known placements, got " + placements.Length);
+		Assert.All(placements, p => Assert.True(definedPaths.Contains(p.AddInTreePath), $"{p.Name}: no manifest under src/ defines {p.AddInTreePath}"));
 	}
 }
