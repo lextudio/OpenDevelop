@@ -334,6 +334,12 @@ Spending runs:
 - **No runners for a platform (macOS quota):** set the repository variable `CI_SKIP_PLATFORMS` (for example `macos-arm64`; `gh variable set CI_SKIP_PLATFORMS --body macos-arm64`) and every push and PR skips that platform's build and test jobs; delete it (`gh variable delete CI_SKIP_PLATFORMS`) to restore. A dispatch can add `skip_platforms`. Such a run is release-grade only for a release that skips the same platforms (the marker records them; `release.yml` skips the macOS jobs and the DMG under the same variable, and the draft notes say macOS is missing). A platform another kept platform builds from (`windows-x64` for ARM64) cannot be skipped alone.
 - **One hypothesis, one run.** Batch related edits, read the result, then act. Cancel a superseded run
   (`gh run cancel <id>`) instead of letting it finish.
+- **Save the GitHub API quota.** The `gh` CLI shares one 5000-requests-per-hour REST quota with everything else on
+  the account, and it has been exhausted before. Watch a run with one watcher only:
+  `gh run watch <id> -i 900` (15 minutes; a full run takes 1.5-2 hours). Never use the 3-second default or a
+  short interval, never run two watchers, and stop a run's watcher before you cancel that run. Never poll jobs,
+  annotations or logs in a loop. After the run ends, list its jobs once, then fetch logs only for the failed jobs,
+  and use `--log-failed` rather than the full log.
 - Read the lane's job summary table (`| Entry | Mode | Result | Seconds | Tests |`), not the console tail. `observe`
   entries do not fail the job by themselves, but `run-test-plan.ps1` now fails an `xunit-exe` entry that reports no test
   total or 0 tests, and fails a lane in which every entry failed - so a green lane does mean it ran something.
