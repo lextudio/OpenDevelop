@@ -4,9 +4,8 @@ How to build OpenDevelop from this checkout, and how to reuse the release script
 (`dist.windows.bat` / `dist.macos.sh`, and `dist.ps1` underneath them) while developing and testing -
 not just when cutting a release.
 
-Everything here also applies to the automated test suite; for the authoritative command list and the
-rules for running it, see [integration-testing.md](integration-testing.md). The two documents are
-kept in sync deliberately: **when a build command changes, update both.**
+For integration-test prerequisites and the authoritative runner command, see
+[tests/OpenDevelop.IntegrationTests/TESTING.md](../../tests/OpenDevelop.IntegrationTests/TESTING.md).
 
 ## The scripts at a glance
 
@@ -21,9 +20,8 @@ locate `pwsh` and translate POSIX-style flags (`--skip-publish` → `-SkipPublis
 | `launch.ps1` / `launch.sh` | Build the whole solution and run the app; `-NoBuild`, `-BuildOnly`, `-Configuration`, files to open. |
 | `dist.ps1` | The publish/packaging pipeline, split into selectable phases. Also the fastest way to refresh a payload after a one-project change. |
 | `dist.windows.bat` / `dist.macos.sh` | Release entry points; wrappers around `dist.ps1` that also set up the local toolchain (macOS pins `SDKROOT` when the default `cc` cannot link). Repeated macOS payload runs use `rsync --delete --delete-excluded` to update `OpenDevelop.app` incrementally while removing stale files; AddIn exclusions are derived only from the current host publish, never a prior bundle. |
-| `rebuild-all.sh` | macOS: repack LibreWPF → restore → build → run in one command (`--fast`, `--no-repack`, `--build-only`). |
-| `repack-librewpf.ps1` / `repack-librewpf.sh` | Build + pack the local LibreWPF/ProGPU packages into the feed and clear the stale `~/.nuget/packages` copies. Only needed when changing the LibreWPF fork itself. |
-| `release.macos.ps1` / `release.macos.sh` | Cuts a macOS DMG release (draft GitHub release); bundles the Addin SDK. See [addin-sdk.md](addin-sdk.md). |
+| `sync-openavalon-feed.ps1` | Download the pinned GitHub Packages closure into `artifacts/openavalon-feed` for local restores. |
+| `release.macos.ps1` / `release.macos.sh` | Legacy manual macOS release helper; can publish a GitHub release. The current release workflow is `.github/workflows/release.yml`. |
 
 Ignored on purpose: `debugbuild.bat`, `releasebuild.bat`, `clean.bat`, `buildSetupAndRunTests.bat`
 and the repo-root `SharpDevelop.sln` are pre-`.slnx` legacy (hard-coded MSBuild 12.0 / `SharpDevelop.sln`)
@@ -33,7 +31,10 @@ and no longer describe this tree. Use the `.slnx` and the scripts above.
 
 - **.NET 11 SDK.** `global.json` pins the SDK band (11.0.100) and the `LibreWPF.Sdk` MSBuild SDK version;
   build with the `dotnet` that resolves through it (the scripts call `Find-DotNetHost` for exactly this),
-  not with an arbitrary host on `PATH`. .NET 10 alone does not build this tree.
+  not with an arbitrary host on `PATH`. .NET 10 alone does not build this tree. On macOS, do not use
+  Homebrew's .NET SDK: set `DOTNET_ROOT=/usr/local/share/dotnet` for the system SDK, or to another
+  explicitly selected non-Homebrew SDK root. `Find-DotNetHost` otherwise checks Homebrew before
+  `/usr/local/share/dotnet`. Invoke that selected root's `dotnet` directly for manual commands.
 - **Submodules.** `git submodule update --init --recursive`. `externals/*` (WpfDesigner, cps,
   XamlToCSharpGenerator, ...) are compiled sources; nothing builds without them.
 - **Windows: Visual Studio with the MSBuild component.** Projects whose path contains `MicrosoftHost`
@@ -51,20 +52,33 @@ and no longer describe this tree. Use the `.slnx` and the scripts above.
   synchronization fails with `401 (Unauthorized)` from `nuget.pkg.github.com/lextudio` (see
   "Troubleshooting a 401" below). It downloads the
   required GitHub Packages closure into `artifacts/openavalon-feed` without writing a token to disk. The
-  closure is the OpenAvalon packages (LibreWPF, LibreWinForms, ProGPU), LibGhostty.Net, the AvalonEdit and
-  AvalonDock forks, the Toolkit for WPF fork (`LeXtudio.Wpf.Toolkit`), the VS editor contract packages
-  (`Microsoft.VisualStudio.Text.*`/`CoreUtility`, the vs-editor-api fork) and the two DevFlow agent packages: all of them are copied from lextudio GitHub Packages
-  into the local feed first and consumed from there. The script keeps a verified package as it is, so a
-  package that was republished under the same version number (GitHub Packages allows that, and it happened to
-  the whole preview.69 closure and AvalonDock 5.0.1 on 2026-10-28) is only replaced by
-  `pwsh ./sync-openavalon-feed.ps1 -Force`. Whenever the script copies a package it also deletes that version's
-  extracted folder under `artifacts/nuget-packages`, because NuGet does not re-extract a version it already has.
-  `NuGet.config` keeps all restores in this checkout's `artifacts/nuget-packages` cache, including
-  direct `dotnet test --project` commands, so its same-version LibGhostty.Net fork cannot be confused
-  with a user-wide nuget.org cache entry.
+  closure includes LibreWPF, LibreWinForms, ProGPU, AvalonEdit/AvalonDock, DevFlow, LibGhostty.Net,
+  SharpDbg, and the other pinned lextudio packages listed in the script. Local builds use this feed;
+  do not configure GitHub Packages credentials in `NuGet.config` or `NuGetPackageSourceCredentials_*`.
+  CI restores directly from GitHub Packages with its own token. OpenAvalon publishes unique versions
+  per run, so update all pins and sync to take a newer publish. For a same-version republish of another
+  dependency, use `pwsh ./sync-openavalon-feed.ps1 -Force`; synchronization clears the corresponding
+  extracted copies in `artifacts/nuget-packages`.
 - **macOS:** `rsync` (the bundle script requires it), plus a working C toolchain. `LibreWPF.Sdk`
   compiles a native Win32-compat shim with `cc -dynamiclib`; `dist.macos.sh` probes for a linkable
   macOS SDK and pins `SDKROOT` if the default one is too old for the linker.
+
+## First checkout
+
+```bash
+git clone --recurse-submodules https://github.com/lextudio/OpenDevelop.git
+cd OpenDevelop
+# For an existing clone instead: git submodule update --init --recursive
+gh auth login
+gh auth refresh -h github.com -s read:packages
+pwsh ./sync-openavalon-feed.ps1
+pwsh ./launch.ps1 -BuildOnly
+```
+
+Without `gh`, provide a token with `read:packages` through `OD_GITHUB_TOKEN` before the sync.
+The token is for synchronization only. For macOS, set `DOTNET_ROOT` as described above before
+running the build, and avoid inherited `DOTNET_HOST_PATH` and `MSBuildSDKsPath` from another SDK.
+For normal builds, omit `-BuildOnly` to launch the IDE after the build.
 
 ## Troubleshooting a 401 from `nuget.pkg.github.com/lextudio`
 
@@ -78,10 +92,9 @@ A restore that fails this way is almost always one of two things:
    `gh auth refresh -h github.com -s read:packages`; with a token, create one with that scope and set
    `OD_GITHUB_TOKEN`.
 
-NuGet's own message ("Please ensure your access token is valid and has the appropriate scopes") does not
-say this, and even a correctly synchronized checkout may log the same 401 as a warning: `NuGet.config`
-maps the private closure to both the local folder and `lextudio_github`, so NuGet asks the private feed
-when the local folder cannot answer. A warning with a successful restore is harmless.
+`NuGet.config` also maps these packages to GitHub Packages for CI. Local restore must use the
+synchronized feed, not a token in NuGet configuration. Check the sync output and the requested package
+and version when restore cannot find a package; other public sources may still be needed.
 
 ## Why not a bare `dotnet build` - the three traps
 
@@ -254,24 +267,24 @@ launcher the user double-clicks. `Build-Launchers` publishes `src/Main/OpenDevel
 Windows RID, producing `OpenDevelop.exe` (win-x64) and `OpenDevelopARM64.exe` (win-arm64) plus the
 shared `OpenDevelop.Bootstrap.*` companion files. macOS packages `OpenDevelop.app` and then the DMG.
 
-## Local LibreWPF packages (only when changing the fork)
+## Trying and shipping a LibreWPF change
 
-OpenDevelop consumes LibreWPF as NuGet packages from the sibling
-`../openavalon/artifacts/local-feed` feed (`NuGet.config` maps every `LibreWPF.*`, `LibreWinForms.*`,
-`ProGPU.*` and `LeXtudio.*` id there). The packages are produced from the `openavalon` checkout,
-whose `LibreWPF` submodule is the fork of dotnet/wpf. Only when you change that fork (the SDK, the
-transport package layout, or the ProGPU packages) do you need to repack and re-restore:
+The sibling `../openavalon` checkout owns LibreWPF source. OpenDevelop normally consumes the pinned
+GitHub Packages closure from `artifacts/openavalon-feed`; do not rebuild that closure locally with
+`rebuild-all.sh`, `repack-librewpf.*`, or `openavalon/dist.local.sh`.
+
+To try a change, use the supported helper in `../openavalon`; it builds only the named assembly:
 
 ```bash
-pwsh ./repack-librewpf.ps1            # Windows
-pwsh ./repack-librewpf.ps1 -Fast      # ProGPU-only; do NOT use if src/Microsoft.DotNet.Wpf/src changed
-./repack-librewpf.sh             # macOS
-./rebuild-all.sh                 # macOS: repack, restore, build, run in one step
+../openavalon/dev-overlay.sh <OpenDevelop-bin-dir> <Assembly>  # overwritten by the next build
+../openavalon/dev-patch-feed.sh <Assembly>                    # patch the synchronized package
+../openavalon/dev-patch-feed.sh --restore                     # restore original packages
 ```
 
-Because the repacked packages keep the *published* id and version (routed to the local feed by
-`NuGet.config`'s `packageSourceMapping`), the matching `~/.nuget/packages/<id>/<version>` entries
-must be deleted or restore just reuses the previously extracted copy; the scripts do that clearing.
+To ship the change, publish the closure from `openavalon`, update `LibreWPF.Sdk` in `global.json`,
+`ProGpuWpfLibreWinFormsPackageVersion` and `ProGpuPackageVersion` in `Directory.Build.props`, and
+`ProGPU.System.Drawing.Common` in `Directory.Packages.props` to the same published version, then
+run `pwsh ./sync-openavalon-feed.ps1`. The sibling repository's `AGENTS.md` owns publishing details.
 
 ## Release (brief)
 
@@ -293,39 +306,16 @@ must be deleted or restore just reuses the previously extracted copy; the script
   compresses the rest. Both formats exist because the same dependency closure sits in the
   application root and in every out-of-process child host; a ZIP stored 63-64% of each payload more
   than once.
-- **macOS:** `release.macos.ps1` / `release.macos.sh --version <v>` cuts a draft GitHub release,
-  uploads the DMG, then publishes the draft. The Addin SDK ships inside the bundle rather than on
-  NuGet.org - see [addin-sdk.md](addin-sdk.md).
+- **macOS:** the release workflow builds and checks the DMG. The Addin SDK ships inside the bundle
+  rather than on NuGet.org - see [addin-sdk.md](addin-sdk.md). The older `release.macos.*` helper can
+  publish directly and is not the current release workflow.
 
 ## Building before running the integration suite
 
-[integration-testing.md](integration-testing.md) is the authoritative source for the suite's
-prerequisites and invocation; the summary here must stay identical to its "Prerequisites" and
-"Running the suite" sections.
-
-The suite drives the **real** app as a child process, so it needs a runnable development tree, not a
-distribution:
-
-```bash
-pwsh ./launch.ps1 -BuildOnly                                                    # app + shared assemblies
-dotnet build tests/fixtures/SampleTestProject/SampleTestProject.csproj     # baseline fixture
-pwsh ./dist.ps1 -Phase designer-hosts                                           # Windows: Microsoft backends
-```
-
-Some test classes need their own fixture built first (for example `IlSpyAddInTests` needs
-`tests/fixtures/DebugTestApp/DebugTestApp.csproj`), and the WinUI/WPF Gallery corpora need their
-external checkouts built (`OD_WINUI_GALLERY_ROOT`, `OD_WPF_GALLERY_ROOT`, and the opt-in
-`OD_*_GALLERY_BUILD=1`); each test file documents its own prerequisites at the top.
-
-Run it with the xunit v3 / Microsoft.Testing.Platform runner flags, **never** `dotnet test
---filter`:
-
-```bash
-dotnet run --project tests/OpenDevelop.IntegrationTests --no-build -- -class "OpenDevelop.IntegrationTests.GitAddInTests"
-dotnet run --project tests/OpenDevelop.IntegrationTests --no-build -- -method "OpenDevelop.IntegrationTests.GitAddInTests.AddInsList_ContainsGitAddIn"
-```
-
-Never run two invocations concurrently - they share one app instance and one DevFlow port.
+Follow [the integration test guide](../../tests/OpenDevelop.IntegrationTests/TESTING.md) for the
+required build, fixtures and xUnit v3 runner. Do not use `dotnet test` for this suite, run the full
+suite only when needed, and do not build alongside a running integration suite. The separate
+[integration-testing technote](integration-testing.md) describes its architecture and DevFlow probes.
 
 ## Troubleshooting
 
@@ -338,14 +328,14 @@ Never run two invocations concurrently - they share one app instance and one Dev
 | `MSB3202` project file not found | You used the stale root `SharpDevelop.sln`; use `OpenDevelop.Mvp.slnx` / the `.slnx`. |
 | `MSB4062` `Microsoft.Build.Packaging.Pri.Tasks.dll` | You ran `dotnet build` on a `MicrosoftHost` project; use VS MSBuild (`build.ps1`/`dist.ps1` do this). |
 | Payload validator: *"contains build-only or foreign assets"* | The AddIn was rebuilt without `-ForDistribution` (or the `runtimes/` tree was hand-edited). Rebuild with `-ForDistribution`, then `pwsh ./dist.ps1 -Phase payload`. |
-| `NU1301` / "No packages exist with this id in source(s): librewpf-local" | The sibling `openavalon/artifacts/local-feed` is missing or empty (and the feed path must use forward slashes - a backslash is not a path separator on macOS). Run `repack-librewpf`. |
+| A pinned lextudio package is missing from restore | Synchronize `artifacts/openavalon-feed` with `pwsh ./sync-openavalon-feed.ps1`; verify the pinned version and package access. |
 | Full parallel build races (`MC1000` on `ICSharpCode.Core.Presentation.dll`, `CS0006` on `ICSharpCode.Data.Core.dll`) | Build those two projects first, or build with `-m:1` (the scripts do). |
 | 12-byte corrupt `.g.resources` crashing at boot | Clear `src/Main/ICSharpCode.Core.Presentation/{obj,bin}` and rebuild (what `dist.ps1`'s host phase does). |
 
 ## Related
 
-- [integration-testing.md](integration-testing.md) - the automated suite, its fixture model, and how
-  to run one test (kept in sync with this document).
+- [Integration test guide](../../tests/OpenDevelop.IntegrationTests/TESTING.md) - authoritative build and runner instructions.
+- [integration-testing.md](integration-testing.md) - the suite architecture and fixture model.
 - [addin-sdk.md](addin-sdk.md) - AddIn deployment/trimming rules, the AnyCPU rule, and release
   packaging of the SDK.
 - [devflow.md](devflow.md) - the DevFlow agent the tests drive.

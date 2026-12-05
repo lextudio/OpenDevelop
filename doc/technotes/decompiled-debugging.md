@@ -10,6 +10,11 @@ Related notes: [`debugging.md`](debugging.md) ("External-frame decompilation", t
 SharpDbg bundling) and [`ilspy.md`](ilspy.md) (the decompiler host and its sequence points). This
 note builds on both and does not repeat them.
 
+The broader aim is for dependency stepping, stack-frame navigation and assembly exploration to
+converge on a consistent source representation. Actual source and symbols, including Source Link
+or embedded source when available, are preferable to decompilation; the scope and verified behavior
+of this implementation are narrower than that long-term goal, as described below.
+
 ## Goal
 
 Match Visual Studio's "decompile source to symbol files": when execution reaches code that has no

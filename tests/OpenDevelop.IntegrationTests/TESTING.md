@@ -53,9 +53,7 @@ dotnet build src/Main/SharpDevelop/SharpDevelop.csproj -c Debug --no-restore
 dotnet run --project tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj -- -class OpenDevelop.IntegrationTests.DebuggerIntegrationTests -parallel none
 ```
 
-Do not use `dotnet test` for this .NET 10 project.
-
-Do not use `dotnet test` for this .NET 10 project.
+Do not use `dotnet test` for this project.
 
 A test that needs an add-in's contributions **absent** does not restart anything: the DevFlow action `od.addin.suspend <identity> [false]` suspends (or resumes) an
 add-in at run time (`AddInManager.Suspend`/`Resume`, `AddIn.Suspended`). Nothing is unloaded: `Codon.BuildItem`, through which everything in the AddIn tree is built,

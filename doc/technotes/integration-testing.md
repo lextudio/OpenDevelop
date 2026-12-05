@@ -484,42 +484,9 @@ parent id to reach the icon `Grid` and its child `Image`s.
 
 ## Running the suite
 
-The project builds to a self-testing executable (`OutputType=Exe`,
-`TestingPlatformDotnetTestSupport=true`), so both of these work:
-
-```bash
-# MTP-native (fastest path; args after "--" go to the xunit v3 runner, not dotnet)
-dotnet run --project tests/OpenDevelop.IntegrationTests --no-build
-
-# Also works (shells out to the same MTP executable)
-dotnet test tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj -c Debug
-```
-
-### Running a single test class or method
-
-**Don't use `dotnet test --filter "FullyQualifiedName~Foo"`** - that's VSTest filter syntax, and
-this MTP/xunit3 project doesn't honor it the same way; it silently runs the *entire* suite instead
-of just matching tests. Use the xunit v3 runner's own filter flags, passed after `--`:
-
-```bash
-# One test class
-dotnet run --project tests/OpenDevelop.IntegrationTests --no-build -- -class "OpenDevelop.IntegrationTests.GitAddInTests"
-
-# One test method (fully qualified: Namespace.Class.Method)
-dotnet run --project tests/OpenDevelop.IntegrationTests --no-build -- -method "OpenDevelop.IntegrationTests.GitAddInTests.AddInsList_ContainsGitAddIn"
-
-# Or invoke the built exe directly, equivalently:
-dotnet tests/OpenDevelop.IntegrationTests/bin/Debug/net10.0/OpenDevelop.IntegrationTests.dll -class "OpenDevelop.IntegrationTests.GitAddInTests"
-```
-
-Other useful runner flags (see `-- -help` for the full list): `-namespace "name"`, `-trait
-"name=value"`, `-list tests` (enumerate available tests without running them), `-verbose`
-(reporter with per-test progress). Wildcards (`*`) are supported at the start/end of `-class`/
-`-method`/`-namespace` filter values.
-
-Because of the shared single-app-instance collection, never run two invocations of this project
-concurrently - they'll both try to bind the same DevFlow port (9299, override via
-`DEVFLOW_AGENT_PORT`) and one will lose.
+Follow [TESTING.md](../../tests/OpenDevelop.IntegrationTests/TESTING.md) for the current build,
+fixture and xUnit v3 runner instructions. Do not run this suite with `dotnet test`, build alongside
+it, or run two invocations concurrently: they share an app instance and DevFlow port.
 
 ## Code coverage
 

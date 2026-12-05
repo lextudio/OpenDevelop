@@ -1,5 +1,10 @@
 # Common Designer Out-of-Process Protocol (DDP)
 
+The shared design aims to isolate framework-specific design hosts from the IDE and make their
+protocol reusable by other editor clients. XAML Studio informed an earlier in-process WinUI renderer;
+that profile was retired, and the current WinUI designs use out-of-process Uno and Microsoft hosts.
+The protocol and parity tables below distinguish implemented behavior from the broader target.
+
 This technote is the home for the unified, runtime-neutral architecture that the five OpenDevelop
 visual designers — WinForms, WPF, WinUI/Uno, MewUI, and GTK 4 — converge on. It covers three things:
 

@@ -33,7 +33,7 @@ runtime the program can find. The rest of this page lists what usually goes wron
 Missing .NET Runtime
 --------------------
 
-The payload is framework-dependent and needs the **.NET 10 runtime**. Check what is installed with
+Current builds are framework-dependent and need the **.NET 11 runtime**; check the release notes for older releases. Check what is installed with
 `dotnet --info`, then run the app directly to see which locations it searched:
 
 ``` sh
@@ -42,11 +42,11 @@ You must install .NET to run this application.
 
 App: /home/user/Downloads/OpenDevelop-linux-x64/OpenDevelop.dll
 Architecture: x64
-App host version: 10.0.1
+App host version: 11.0.0
 .NET location: Not found
 ```
 
-Install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0, or point the app at it:
+Install the runtime from https://dotnet.microsoft.com/download/dotnet/11.0, or point the app at it:
 
 ``` sh
 export DOTNET_ROOT="$HOME/.dotnet"
@@ -61,7 +61,7 @@ avoids that:
 ``` sh
 curl -sSL https://dot.net/v1/dotnet-install.sh -o ~/dotnet-install.sh
 chmod +x ~/dotnet-install.sh
-~/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir ~/.dotnet
+~/dotnet-install.sh --channel 11.0 --runtime dotnet --install-dir ~/.dotnet
 
 ~/.dotnet/dotnet --info
 ~/.dotnet/dotnet ~/Downloads/OpenDevelop-linux-x64/OpenDevelop.dll

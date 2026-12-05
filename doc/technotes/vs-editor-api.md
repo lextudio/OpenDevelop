@@ -5,6 +5,10 @@
 **Prepared:** 2026-08-20  
 **Primary goal:** make code written against the public `Microsoft.VisualStudio.Text.*` editor model usable inside OpenDevelop while keeping AvalonEdit as the actual editor control and text engine.
 
+This note began as a design proposal; implementation has since progressed. For the measured contract
+surface and remaining differences, see [vs-editor-api-gap.md](vs-editor-api-gap.md). OpenDevelop
+adapts AvalonEdit to the editor abstractions; it does not embed or require the Visual Studio editor.
+
 ---
 
 ## 1. Executive summary
