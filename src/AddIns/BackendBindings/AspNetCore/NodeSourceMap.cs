@@ -39,7 +39,11 @@ public sealed class NodeSourceMap
 		}
 	}
 
-	public static NodeSourceMap Parse(string json, string mapDirectory, string generatedFile)
+	public static NodeSourceMap Parse(string json, string mapDirectory, string generatedFile) =>
+		Parse(json, (sourceRoot, source) => ToPath(mapDirectory, sourceRoot, source), generatedFile);
+
+	/// <param name="resolveSource">Turns a map's sourceRoot and one source entry into the local file path of that source.</param>
+	public static NodeSourceMap Parse(string json, Func<string, string, string> resolveSource, string generatedFile)
 	{
 		using var document = JsonDocument.Parse(json);
 		var root = document.RootElement;
@@ -48,7 +52,7 @@ public sealed class NodeSourceMap
 			return null;
 		string sourceRoot = root.TryGetProperty("sourceRoot", out var rootValue) && rootValue.ValueKind == JsonValueKind.String ? rootValue.GetString() : "";
 		var sources = sourceList.EnumerateArray()
-			.Select(item => ToPath(mapDirectory, sourceRoot, item.ValueKind == JsonValueKind.String ? item.GetString() : ""))
+			.Select(item => resolveSource(sourceRoot, item.ValueKind == JsonValueKind.String ? item.GetString() : ""))
 			.ToArray();
 
 		var list = new List<Segment>();

@@ -51,7 +51,12 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 	readonly BrowserDebugSession cdp;
 	readonly BlazorDebugClient client;
 	readonly string root;
-	readonly IReadOnlyList<NodeSourceMap> maps;
+	readonly List<NodeSourceMap> maps;
+	readonly object mapsGate = new();
+	readonly string webRoot;
+	readonly Dictionary<string, Task> loadingMaps = new();
+
+	IReadOnlyList<NodeSourceMap> Maps { get { lock (mapsGate) return maps.ToArray(); } }
 	readonly long trustEpoch;
 	readonly SemaphoreSlim syncGate = new(1, 1);
 	int ended;
@@ -60,7 +65,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 	int entryPending;
 	bool suppressEntryLocation;
 
-	ScriptDebugSession(IDebugTarget process, bool isNode, BrowserDebugSession cdp, BlazorDebugClient client, string root, long trustEpoch)
+	ScriptDebugSession(IDebugTarget process, bool isNode, BrowserDebugSession cdp, BlazorDebugClient client, string root, long trustEpoch, string webRoot = null)
 	{
 		this.process = process;
 		this.isNode = isNode;
@@ -69,7 +74,8 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 		this.client = client;
 		this.root = Path.GetFullPath(root);
 		// Compiled TypeScript carries .js.map files: breakpoints and stops are translated through them.
-		maps = NodeSourceMap.Discover(this.root);
+		maps = new List<NodeSourceMap>(NodeSourceMap.Discover(this.root));
+		this.webRoot = webRoot;
 		this.trustEpoch = trustEpoch;
 	}
 
@@ -138,14 +144,17 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 		ScriptDebugSession session = null;
 		try {
 			client = await BlazorDebugClient.AttachAsync(runtime.Session).ConfigureAwait(false);
-			client.UrlPatternFactory = file => BlazorDebugClient.WebSourceUrlPattern(file, webRoot);
-			session = new ScriptDebugSession(new BrowserTarget(runtime), false, runtime.Session, client, workspaceRoot, epoch);
+			client.UrlPatternFactory = file => file.Contains("://") ? BlazorDebugClient.ExactUrlPattern(file) : BlazorDebugClient.WebSourceUrlPattern(file, webRoot);
+			session = new ScriptDebugSession(new BrowserTarget(runtime), false, runtime.Session, client, workspaceRoot, epoch, webRoot);
+			client.UrlToFile = session.ScriptFile;
 			session.Hook();
+			client.ScriptAboutToRun += session.OnScriptAboutToRun;
 			foreach (var file in session.BreakpointFiles())
 				await session.SyncFileAsync(file).ConfigureAwait(false);
 			if (WorkspaceTrust.CaptureEpoch() != epoch)
 				throw new OperationCanceledException("The workspace changed while the debugger was starting.");
 			SD.MainThread.InvokeIfRequired(() => ExternalDebugSessions.Register(session));
+			await runtime.Session.Domains.SetScriptInstrumentationBreakpointAsync().ConfigureAwait(false);
 			await runtime.Session.Domains.NavigateAsync(url).ConfigureAwait(false);
 		} catch {
 			if (session != null)
@@ -178,8 +187,103 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 		});
 	}
 
+	// The local file a page's script URL stands for: a file URL's own path, or the URL path below the web root.
+	string ScriptFile(string url)
+	{
+		if (BlazorDebugClient.LocalPathOf(url) is { } local)
+			return local;
+		return Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == "http" || uri.Scheme == "https") && webRoot != null
+			? Path.GetFullPath(Path.Combine(webRoot, Uri.UnescapeDataString(uri.AbsolutePath).TrimStart('/')))
+			: null;
+	}
+
+	// A page script announces its source map (a data: URL of a dev server, or a .map next to it): load it so breakpoints and stops translate.
+	void OnScriptParsed(JsonElement parameters)
+	{
+		string url = parameters.TryGetProperty("url", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString() : null;
+		string mapUrl = parameters.TryGetProperty("sourceMapURL", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() : null;
+		if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(mapUrl) || ScriptFile(url) is not { } generated)
+			return;
+		lock (mapsGate) {
+			if (loadingMaps.ContainsKey(url))
+				return;
+			loadingMaps[url] = null;
+		}
+		var loading = Task.Run(async () => {
+			try {
+				string json = await ReadMapAsync(url, mapUrl).ConfigureAwait(false);
+				if (json == null)
+					return;
+				var map = NodeSourceMap.Parse(json, (sourceRoot, source) => ResolveWebSource(url, sourceRoot, source), generated);
+				if (map == null)
+					return;
+				lock (mapsGate) {
+					maps.RemoveAll(existing => NodeSourceMap.SamePath(existing.GeneratedFile, generated));
+					maps.Add(map);
+				}
+				// Breakpoints already set in the original files move to this script.
+				foreach (string source in map.Sources.Where(File.Exists))
+					await SyncFileAsync(source).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Unable to load the source map of '" + url + "': " + ex.Message);
+			}
+		});
+		// Kept after it finishes: a script that runs again (a reload) must not wait for, or reload, a map it already has.
+		lock (mapsGate) loadingMaps[url] = loading;
+	}
+
+	// The page is stopped before a script runs: let its source map arrive and its breakpoints be set, then run it.
+	void OnScriptAboutToRun(string scriptId)
+	{
+		Task.Run(async () => {
+			try {
+				string url = client.UrlOfScript(scriptId);
+				Task loading;
+				lock (mapsGate) loading = url != null && loadingMaps.TryGetValue(url, out var task) ? task : null;
+				if (loading != null)
+					await Task.WhenAny(loading, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Waiting for a source map failed: " + ex.Message);
+			}
+			try { await client.ResumeAsync().ConfigureAwait(false); }
+			catch (Exception) { /* the page went away */ }
+		});
+	}
+
+	static async Task<string> ReadMapAsync(string scriptUrl, string mapUrl)
+	{
+		if (mapUrl.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) {
+			int comma = mapUrl.IndexOf(',');
+			if (comma < 0)
+				return null;
+			string payload = mapUrl.Substring(comma + 1);
+			return mapUrl.Substring(0, comma).EndsWith(";base64", StringComparison.OrdinalIgnoreCase)
+				? System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(payload))
+				: Uri.UnescapeDataString(payload);
+		}
+		if (!Uri.TryCreate(new Uri(scriptUrl), mapUrl, out var resolved))
+			return null;
+		if (resolved.IsFile)
+			return File.Exists(resolved.LocalPath) ? File.ReadAllText(resolved.LocalPath) : null;
+		using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+		return await http.GetStringAsync(resolved).ConfigureAwait(false);
+	}
+
+	// A source entry of a page's map is a URL below the page, an absolute file path or a path relative to the script.
+	string ResolveWebSource(string scriptUrl, string sourceRoot, string source)
+	{
+		string combined = string.IsNullOrEmpty(sourceRoot) ? source : sourceRoot.TrimEnd('/') + "/" + source;
+		if (Path.IsPathRooted(combined) && File.Exists(combined))
+			return combined;
+		if (Uri.TryCreate(new Uri(scriptUrl), combined, out var uri))
+			return uri.IsFile ? uri.LocalPath : ScriptFile(uri.AbsoluteUri) ?? combined;
+		return combined;
+	}
+
 	void OnCdpEvent(string method, JsonElement parameters)
 	{
+		if (!isNode && method == "Debugger.scriptParsed")
+			OnScriptParsed(parameters);
 		if (isNode && method == "Runtime.executionContextDestroyed")
 			_ = EndAsync();
 	}
@@ -205,7 +309,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 	public IReadOnlyList<ExternalStackFrame> GetStackFrames() => client.GetPausedCallFrames().EnumerateArray()
 		.Select(frame => {
 			var location = frame.TryGetProperty("location", out var value) ? value : default;
-			string file = BlazorDebugClient.LocalPathOf(client.UrlOf(frame));
+			string file = client.UrlToFile(client.UrlOf(frame));
 			int line = ReadNumber(location, "lineNumber"), column = ReadNumber(location, "columnNumber");
 			var shown = ToOriginal(file, line, column);
 			return new ExternalStackFrame(ReadString(frame, "callFrameId"), ReadString(frame, "functionName"), shown.File, shown.Line + 1, shown.Column + 1);
@@ -298,7 +402,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 				.Select(b => b.LineNumber)
 				.ToList());
 			// An original TypeScript file: its lines move to the generated script a source map names.
-			var map = maps.FirstOrDefault(m => m.HasSource(file));
+			var map = Maps.FirstOrDefault(m => m.HasSource(file));
 			if (map == null) {
 				await client.SetBreakpointsAsync(file, lines).ConfigureAwait(false);
 				return;
@@ -347,7 +451,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 	{
 		if (file == null)
 			return (file, line, column);
-		var map = maps.FirstOrDefault(m => NodeSourceMap.SamePath(m.GeneratedFile, file));
+		var map = Maps.FirstOrDefault(m => NodeSourceMap.SamePath(m.GeneratedFile, file));
 		return map != null && map.TryGetOriginal(line, column, out string original, out int originalLine, out int originalColumn)
 			? (original, originalLine, originalColumn)
 			: (file, line, column);

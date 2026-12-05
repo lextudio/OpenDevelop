@@ -164,10 +164,26 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	}
 
 	/// <summary>The local file path of a <c>file://</c> source URL, or null for anything else (JavaScript, WebAssembly, dotnet:// modules).</summary>
+	public Func<string, string> UrlToFile { get; set; } = LocalPathOf;
+
+	/// <summary>A pattern matching exactly one script URL.</summary>
+	public static string ExactUrlPattern(string url)
+	{
+		var pattern = new System.Text.StringBuilder("^");
+		foreach (char c in url)
+			pattern.Append(EscapeForV8(c));
+		return pattern.Append('$').ToString();
+	}
+
 	public static string LocalPathOf(string url) =>
 		Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.IsFile ? uri.LocalPath : null;
 
 	readonly ConcurrentDictionary<string, string> scriptUrls = new();
+
+	/// <summary>Raised with the script id when an instrumentation pause (see SetScriptInstrumentationBreakpointAsync) stops before a script runs.</summary>
+	public event Action<string> ScriptAboutToRun;
+
+	public string UrlOfScript(string scriptId) => scriptId != null && scriptUrls.TryGetValue(scriptId, out var url) ? url : null;
 
 	/// <summary>The script URL of a paused call frame: its own url, else the one its location's script was announced with.</summary>
 	public string UrlOf(JsonElement frame)
@@ -185,6 +201,11 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 			if (parameters.TryGetProperty("scriptId", out var parsedId) && parsedId.GetString() is { Length: > 0 } scriptId
 				&& parameters.TryGetProperty("url", out var parsedUrl) && parsedUrl.ValueKind == JsonValueKind.String)
 				scriptUrls[scriptId] = parsedUrl.GetString();
+		} else if (method == "Debugger.paused" && parameters.TryGetProperty("reason", out var reason) && reason.GetString() == "instrumentation") {
+			// Not a stop for the user: the script is about to run. The owner of the instrumentation breakpoint resumes it.
+			string scriptId = parameters.TryGetProperty("callFrames", out var instrumented) && instrumented.ValueKind == JsonValueKind.Array && instrumented.GetArrayLength() > 0
+				&& instrumented[0].TryGetProperty("location", out var where) && where.TryGetProperty("scriptId", out var id) ? id.GetString() : null;
+			ScriptAboutToRun?.Invoke(scriptId);
 		} else if (method == "Debugger.paused") {
 			Interlocked.Increment(ref pauseVersion);
 			// Any pause stops the app, even one with no managed frame (a JavaScript debugger statement, a WebAssembly trap): the IDE
@@ -195,7 +216,7 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 			// The top frames can be WebAssembly or JavaScript; the first frame with a source file is the managed one to show.
 			if (parameters.TryGetProperty("callFrames", out var frames) && frames.ValueKind == JsonValueKind.Array) {
 				foreach (var frame in frames.EnumerateArray()) {
-					var file = LocalPathOf(UrlOf(frame));
+					var file = UrlToFile(UrlOf(frame));
 					if (file is null || !frame.TryGetProperty("location", out var location))
 						continue;
 					var line = location.TryGetProperty("lineNumber", out var l) ? l.GetInt32() + 1 : 1;

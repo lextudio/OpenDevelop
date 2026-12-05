@@ -62,6 +62,10 @@ public sealed class BrowserCdpDomains
 		return client.SendCommandAsync("Debugger.setBreakpointByUrl", new { urlRegex, lineNumber }, cancellationToken);
 	}
 
+	/// <summary>Pauses before every script runs (reason "instrumentation"): time to load its source map and set breakpoints in it.</summary>
+	public Task<JsonElement> SetScriptInstrumentationBreakpointAsync(CancellationToken cancellationToken = default) =>
+		client.SendCommandAsync("Debugger.setInstrumentationBreakpoint", new { instrumentation = "beforeScriptExecution" }, cancellationToken);
+
 	public Task<JsonElement> RemoveBreakpointAsync(string breakpointId, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(breakpointId))
