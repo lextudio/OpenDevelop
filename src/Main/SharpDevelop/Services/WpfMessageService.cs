@@ -44,7 +44,14 @@ sealed class WpfMessageService : IMessageService
 			try { return Task.FromResult(action()); }
 			catch (Exception ex) { return Task.FromException<T>(ex); }
 		}
+		// The IDE's main loop runs the callback as a joinable task (JoinableTaskFactory.Run can wait for it);
+		// only a dispatcher other than the IDE's falls back to a plain dispatcher operation.
+		var mainLoop = SD.GetService<IMessageLoop>();
+		if (mainLoop != null && mainLoop.Dispatcher == dispatcher)
+			return mainLoop.InvokeAsync(action);
+#pragma warning disable VSTHRD001 // a dispatcher other than the IDE's main loop has no joinable context
 		return dispatcher.InvokeAsync(action).Task;
+#pragma warning restore VSTHRD001
 	}
 
 	public Task<bool> AskQuestionAsync(string question, string caption = null) =>

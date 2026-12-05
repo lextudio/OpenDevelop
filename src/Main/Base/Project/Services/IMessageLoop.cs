@@ -97,8 +97,23 @@ namespace ICSharpCode.SharpDevelop
 		/// <returns>Returns a task that is signalled when the execution of the callback is completed.</returns>
 		/// <remarks>
 		/// If the callback method causes an exception; the exception gets stored in the task object.
+		/// The callback is always queued, even when called on the message loop's thread.
+		/// In the IDE, the overloads without a priority and those with <see cref="DispatcherPriority.Normal"/> run as
+		/// joinable tasks of <see cref="JoinableTaskContext"/>, so <c>JoinableTaskFactory.Run</c> on the main thread may
+		/// wait for them; other priorities are plain dispatcher operations and must not be waited for that way.
 		/// </remarks>
 		Task InvokeAsync(Action callback);
+
+		/// <summary>
+		/// The IDE's single <see cref="Microsoft.VisualStudio.Threading.JoinableTaskContext"/>, bound to this message
+		/// loop's thread. Use its factory (<see cref="SD.JoinableTaskFactory"/>) to switch to the main thread
+		/// (<c>SwitchToMainThreadAsync</c>) and, where a synchronous wait on async work cannot be avoided, to wait
+		/// without deadlocking the main thread (<c>Run</c>).
+		/// </summary>
+		/// <exception cref="NotSupportedException">This message loop has no joinable task context (test fakes).</exception>
+		Microsoft.VisualStudio.Threading.JoinableTaskContext JoinableTaskContext
+			=> throw new NotSupportedException("This message loop has no JoinableTaskContext.");
+
 		/// <inheritdoc see="InvokeAsync(Action)"/>
 		Task InvokeAsync(Action callback, DispatcherPriority priority);
 		/// <inheritdoc see="InvokeAsync(Action)"/>

@@ -22,17 +22,29 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 
+// This class is the dispatcher adapter behind IMessageLoop: calling the WPF Dispatcher is its job, so the
+// "use SwitchToMainThreadAsync" analyzer rule does not apply here. Callers go through IMessageLoop/SD.JoinableTaskFactory.
+#pragma warning disable VSTHRD001
+
 namespace ICSharpCode.SharpDevelop
 {
 	sealed class DispatcherMessageLoop : IMessageLoop, ISynchronizeInvoke
 	{
 		readonly Dispatcher dispatcher;
 		readonly SynchronizationContext synchronizationContext;
+		readonly Microsoft.VisualStudio.Threading.JoinableTaskContext joinableTaskContext;
 		
 		public DispatcherMessageLoop(Dispatcher dispatcher, SynchronizationContext synchronizationContext)
 		{
 			this.dispatcher = dispatcher;
 			this.synchronizationContext = synchronizationContext;
+			// One context for the whole IDE, bound to the dispatcher thread. Main-thread switches post through
+			// the dispatcher's synchronization context (normal priority), like Dispatcher.InvokeAsync does.
+			this.joinableTaskContext = new Microsoft.VisualStudio.Threading.JoinableTaskContext(dispatcher.Thread, synchronizationContext);
+		}
+
+		public Microsoft.VisualStudio.Threading.JoinableTaskContext JoinableTaskContext {
+			get { return joinableTaskContext; }
 		}
 		
 		public Thread Thread {
@@ -113,33 +125,67 @@ namespace ICSharpCode.SharpDevelop
 				return dispatcher.Invoke(callback, priority, cancellationToken);
 		}
 		
+		// The overloads without a priority run as joinable tasks, so a JoinableTaskFactory.Run on the main thread
+		// that waits for them does not deadlock. alwaysYield keeps Dispatcher.InvokeAsync's ordering: the callback
+		// is queued even when the caller is already on the main thread.
 		public Task InvokeAsync(Action callback)
 		{
-			return dispatcher.InvokeAsync(callback).Task;
+			return RunJoinableAsync(callback, CancellationToken.None);
+		}
+
+		// JoinableTaskFactory posts through the dispatcher's synchronization context, which runs at Normal priority.
+		// A request for Normal priority is therefore served as a joinable task; any other priority keeps the plain
+		// dispatcher operation, which JoinableTaskFactory.Run cannot help with (documented on IMessageLoop).
+		static bool IsJoinablePriority(DispatcherPriority priority) => priority == DispatcherPriority.Normal;
+
+		Task<T> RunJoinableAsync<T>(Func<T> callback, CancellationToken cancellationToken)
+		{
+			var factory = joinableTaskContext.Factory;
+			return factory.RunAsync(async () => {
+				await factory.SwitchToMainThreadAsync(alwaysYield: true, cancellationToken);
+				return callback();
+			}).Task;
+		}
+
+		Task RunJoinableAsync(Action callback, CancellationToken cancellationToken)
+		{
+			var factory = joinableTaskContext.Factory;
+			return factory.RunAsync(async () => {
+				await factory.SwitchToMainThreadAsync(alwaysYield: true, cancellationToken);
+				callback();
+			}).Task;
 		}
 		
 		public Task InvokeAsync(Action callback, DispatcherPriority priority)
 		{
+			if (IsJoinablePriority(priority))
+				return RunJoinableAsync(callback, CancellationToken.None);
 			return dispatcher.InvokeAsync(callback, priority).Task;
 		}
 		
 		public Task InvokeAsync(Action callback, DispatcherPriority priority, CancellationToken cancellationToken)
 		{
+			if (IsJoinablePriority(priority))
+				return RunJoinableAsync(callback, cancellationToken);
 			return dispatcher.InvokeAsync(callback, priority, cancellationToken).Task;
 		}
 		
 		public Task<T> InvokeAsync<T>(Func<T> callback)
 		{
-			return dispatcher.InvokeAsync(callback).Task;
+			return RunJoinableAsync(callback, CancellationToken.None);
 		}
 		
 		public Task<T> InvokeAsync<T>(Func<T> callback, DispatcherPriority priority)
 		{
+			if (IsJoinablePriority(priority))
+				return RunJoinableAsync(callback, CancellationToken.None);
 			return dispatcher.InvokeAsync(callback, priority).Task;
 		}
 		
 		public Task<T> InvokeAsync<T>(Func<T> callback, DispatcherPriority priority, CancellationToken cancellationToken)
 		{
+			if (IsJoinablePriority(priority))
+				return RunJoinableAsync(callback, cancellationToken);
 			return dispatcher.InvokeAsync(callback, priority, cancellationToken).Task;
 		}
 		

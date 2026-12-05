@@ -1,0 +1,217 @@
+# OpenDevelop.Extensibility: an async add-in API modelled on VisualStudio.Extensibility
+
+Status: design draft (2026-12-05). Nothing here is implemented yet.
+Related: `addin-api-async.md` (the async twins already added to the `SD.*` services).
+
+## Goal
+
+Give add-ins an API that is async by construction, works the same in process and out of process, and never
+hands an add-in a live IDE object. Follow the shape of Microsoft's second-generation Visual Studio extension
+model (VisualStudio.Extensibility, VS 2022 17.9 and later) closely, so its design decisions and its lessons carry
+over, while owning our own implementation and namespace.
+
+## What we may and may not reuse
+
+| Component | Licence | Use |
+|---|---|---|
+| `Microsoft.VisualStudio.Extensibility*` SDK packages | Microsoft proprietary ("Visual Studio Add-ons and Extensions"): use only with Visual Studio / VS Code | **Not usable.** No source is published; the binaries may not be shipped or used with another IDE. |
+| `microsoft/VSExtensibility` repository | MIT | Docs pointers and ~200 samples only (no SDK source). Reference for API *shape*. Do not copy doc text into our XML docs. |
+| `Microsoft.VisualStudio.Threading` (`microsoft/vs-threading`) | MIT | Use as a package. Already pinned (`Directory.Packages.props`, 17.13.2), not yet used in code. |
+| `StreamJsonRpc` (`microsoft/vs-streamjsonrpc`) | MIT | Use as a package. Already pinned (2.25.29). |
+| `Microsoft.ServiceHub.Framework` (`microsoft/vs-servicehub`) | MIT | Use as a package: `ServiceMoniker`, `ServiceRpcDescriptor`, `IServiceBroker` are the brokered-service layer the VS model is built on. |
+
+### Submodule or package?
+
+Experiment (scratchpad, 2026-12-05), answer: **package, not submodule.**
+
+- Compiling `vs-servicehub/src/Microsoft.ServiceHub.Framework` from source still needs the same packages
+  (vs-threading, StreamJsonRpc, Nerdbank.Streams, VS Composition) plus its build plumbing: the CsWin32 source
+  generator (`NativeMethods.txt`), a `Strings.resx`, PolySharp, its own analyzer project, OptProf targets and SDK
+  11.0.100. A submodule adds all of that and buys nothing the MIT package does not already give.
+- A submodule is only worth it if we must patch one of these libraries; then fork it and publish to the lextudio
+  feed, the same route as AvalonEdit.
+- Building the cloned repository in place was not run: executing a downloaded repository's MSBuild targets was
+  refused by the session's safety policy. The conclusion rests on reading its sources and project files.
+
+Package experiment (a small console app of our own, `net11.0`, macOS arm64, `Microsoft.ServiceHub.Framework`
+4.11.183 and `Microsoft.VisualStudio.Threading` 18.12.1), all observed:
+
+1. A brokered-service contract (`ServiceJsonRpcDescriptor`, async methods, `CancellationToken` last) works over a
+   duplex pipe: the call returns its result.
+2. Cancelling the client token cancels the server call across RPC (`OperationCanceledException` at the caller).
+3. `JoinableTaskFactory.Run` on a "main thread" whose dispatcher is never pumped completes, including a
+   `SwitchToMainThreadAsync` back to that thread.
+4. Control: the same wait written as `.GetAwaiter().GetResult()` deadlocks.
+
+## The second-generation model, and what each part becomes here
+
+Observed from the MIT samples in `microsoft/VSExtensibility` (`New_Extensibility_Model/Samples`).
+
+### 1. Extension entry point
+
+VS: one class deriving from `Extension`, marked `[VisualStudioContribution]`, returning `ExtensionConfiguration`
+(id, version, publisher, display name). `InitializeServices(IServiceCollection)` registers the extension's own
+services for constructor injection.
+
+OpenDevelop: `OpenDevelop.Extensibility.Extension` with the same shape. Dependency injection through
+`Microsoft.Extensions.DependencyInjection`. Replaces `SD.GetService` and static access inside new add-ins.
+
+### 2. Contributions declared in code, compiled to metadata
+
+VS: commands, tool windows, settings and so on are classes or static properties marked
+`[VisualStudioContribution]`. The build turns them into static metadata so the IDE can show menus and evaluate
+visibility **without loading the extension**.
+
+OpenDevelop: the same attributes, and a build step in `OpenDevelop.Addin.Sdk` that writes the `.addin` manifest
+(AddInTree codons) from them. The AddInTree stays the runtime registry, so lazy loading keeps working and legacy
+add-ins coexist. This is the piece that makes "async by construction" pay off at startup.
+
+### 3. Commands
+
+VS: `Command` with `CommandConfiguration` (display name, `Placements`, `Icon`, `VisibleWhen`/`EnabledWhen` as
+`ActivationConstraint`) and `Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)`.
+
+OpenDevelop: the same. `ActivationConstraint` must be data the host evaluates (client-context keys, settings,
+solution state), not code from the add-in, so it maps onto declarative AddInTree conditions. Today's
+`ICommand.Run()` and code-based condition evaluators stay for legacy add-ins.
+
+### 4. One entry object, area accessors
+
+VS: `this.Extensibility` (`VisualStudioExtensibility`) with extension-method accessors per area:
+`.Shell()`, `.Editor()`, `.Workspaces()`, `.Settings()`.
+
+OpenDevelop: `this.Extensibility` (`OpenDevelopExtensibility`) with `.Shell()`, `.Editor()`, `.Workspaces()`,
+`.Settings()`, `.Build()`, `.Debugger()`. No statics. Areas are extension methods so new areas ship without
+changing the core type.
+
+### 5. Async only, snapshots in, batches out
+
+This is the core rule and the biggest change from today's API.
+
+- Every member is `async`, takes `CancellationToken` last, and has no synchronous twin.
+- Reads return **snapshots** chosen by a query, never live objects:
+  `Workspaces().QueryProjectsAsync(p => p.Where(...).With(p => p.Path).With(p => p.Files.With(f => f.Path)), ct)`
+  returns `IQueryResults<IProjectSnapshot>` containing only the requested properties.
+- Writes are **batches** applied by the host:
+  `Editor().EditAsync(batch => document.AsEditable(batch).Replace(range, text), ct)`,
+  `Workspaces().UpdateProjectsAsync(query, project => project.AddFile(...), ct)`,
+  `Settings().WriteAsync(batch => batch.WriteSetting(setting, value), description, ct)`.
+  The host checks versions, so an edit based on a stale snapshot fails instead of corrupting state.
+- Changes are delivered as subscriptions/events carrying new snapshots.
+
+Because of this rule, the same API works over RPC. Today's `IProject`, `ISolution` and `IDocument` are live,
+mutable, thread-affine objects; they are not exposed through the new API.
+
+### 6. Client context
+
+VS: `IClientContext`, passed to commands, gives the invocation's context (active text view, selection, document
+content type) as async accessors, e.g. `context.GetActiveTextViewAsync(ct)`.
+
+OpenDevelop: same. It replaces reading `SD.Workbench.ActiveViewContent` and similar globals inside a command.
+
+### 7. UI
+
+VS: a `ToolWindow` returns `Task<IRemoteUserControl> GetContentAsync(ct)`. The control is XAML plus a
+`[DataContract]` data context (`NotifyPropertyChangedObject`, `IAsyncCommand`); the IDE renders the XAML in its
+own process and binds to the data context over RPC. Prompts and dialogs are `Shell().ShowPromptAsync(...)`.
+
+OpenDevelop: same pattern, rendered by LibreWPF in the IDE process. In-process add-ins may keep native WPF views
+during the transition. Dialogs move to `Shell().ShowPromptAsync`/`ShowDialogAsync`, which subsume the
+`IMessageService.*Async` twins.
+
+### 8. Settings
+
+VS: settings and categories declared as `[VisualStudioContribution]` static properties (`Setting.Boolean`,
+`Setting.Enum`, ...), with an optional generated observer class; reads and writes are async; constraints can
+reference settings.
+
+OpenDevelop: same; backed by the property service, which then gets a documented threading contract (the reason
+`IPropertyService` has no async twin today).
+
+### 9. Hosting: one API, in process or out
+
+VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt
+into in-process hosting with the same API.
+
+OpenDevelop:
+
+- **In process first.** The API ships in process, implemented over the existing services. This is the migration
+  path and needs no new process.
+- **Out of process next.** The same contracts exposed as brokered services (`Microsoft.ServiceHub.Framework` +
+  `StreamJsonRpc`, proven by the experiment above) to an add-in host process, alongside the designer child
+  processes we already run. An add-in crash then no longer takes the IDE down.
+
+### 10. Threading foundation
+
+VS relies on vs-threading throughout. OpenDevelop adopts it in the host:
+
+- One `JoinableTaskContext` bound to the UI thread, exposed to host code as `SD.JoinableTaskFactory`.
+- `SD.MainThread.InvokeAsync` reimplemented on `SwitchToMainThreadAsync`; new code never calls
+  `Dispatcher.Invoke`.
+- `JoinableTaskFactory.Run` is the only allowed synchronous wait on async work; the VSTHRD analyzers (already on,
+  ~230 warnings today) become errors for new projects.
+- New-API add-ins never see JTF: they are async end to end and get no main-thread access, which is what makes
+  out-of-process hosting possible.
+
+## Relation to the async twins already added
+
+The `*Async` members added to `SD.*` services (`addin-api-async.md`) are the equivalent of Visual Studio's
+first-generation async work: they make the legacy in-process API less blocking. They stay, as the layer the new
+API is implemented on in process, and remain supported for legacy add-ins. Their `Task.Run` and
+`Dispatcher.InvokeAsync` implementations move to JTF in phase 0.
+
+## Phase 0 (done 2026-12-05)
+
+- One vs-threading assembly: `Microsoft.VisualStudio.Threading` moved from 17.13.2 to 17.14.15, the version of the
+  `Microsoft.VisualStudio.Threading.Only` package StreamJsonRpc and Nerdbank.Streams already brought in. Before,
+  two packages shipped an assembly with the same name.
+- `IMessageLoop.JoinableTaskContext` (default member that throws, so fakes keep compiling) and
+  `SD.JoinableTaskFactory`. `DispatcherMessageLoop` creates the single context on the dispatcher thread.
+- `DispatcherMessageLoop.InvokeAsync`: the overloads without a priority and those with `DispatcherPriority.Normal`
+  run as joinable tasks (`SwitchToMainThreadAsync(alwaysYield: true, token)`, so the callback is still queued when
+  the caller is on the main thread, as `Dispatcher.InvokeAsync` did). JTF posts through the dispatcher's
+  synchronization context at Normal priority, so other priorities stay plain dispatcher operations; the
+  `IMessageLoop` docs say those must not be waited for with `JoinableTaskFactory.Run`.
+- `FileService.GetFileContentAsync` switches with `SwitchToMainThreadAsync` and back with
+  `await TaskScheduler.Default`; `WpfMessageService`'s async dialogs go through `IMessageLoop.InvokeAsync` (joinable)
+  when their dispatcher is the IDE's.
+- VSTHRD analyzers on for Base (full package reference): 77 findings in existing code, left as warnings.
+  `DispatcherMessageLoop` disables VSTHRD001 file-wide: it is the dispatcher adapter.
+
+Verified: SharpDevelop builds with 0 errors; `AsyncDefaultMembersTests` pass; the IDE started in test mode on
+macOS, opened `tests/fixtures/DebugTestApp` (background solution load), opened `Program.cs` and read output
+through DevFlow, with no exception in the log. Not verified: whether 17.14.15 reports more VSTHRD001 findings in
+`SharpDevelop.csproj` than 17.13.2 did (no baseline build without submodules); a `JoinableTaskFactory.Run` wait on
+`InvokeAsync` on the real dispatcher (shown only for the library, in the scratchpad experiment).
+
+## Phases
+
+0. **Threading foundation.** `JoinableTaskContext` in the host, `SD.JoinableTaskFactory`, `SD.MainThread` on JTF,
+   VSTHRD errors for new code. Re-base the async twins on it.
+1. **In-process `OpenDevelop.Extensibility`.** `Extension`, DI, `[Contribution]` attributes and manifest
+   generation in `OpenDevelop.Addin.Sdk`, `Command` + `ActivationConstraint`, `Shell()` prompts, `Settings()`.
+   Port one small in-repo add-in as the proof.
+2. **Snapshots and batches.** `Workspaces()` query/update API over the project service; `Editor()` edit batches
+   with version checks; change subscriptions.
+3. **Out-of-process host.** Brokered-service contracts for phases 1-2, an add-in host process, crash isolation.
+4. **Remote UI.** Tool windows as XAML plus a data context rendered by the IDE.
+
+## Open questions
+
+- Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
+  and add projection later?
+- Contract versioning: `ServiceMoniker` carries a version; decide the compatibility rule for add-ins built
+  against an older contract.
+- Do we want source compatibility with VisualStudio.Extensibility extensions? Matching the shape does not give
+  it, and aiming for it would tie us to a proprietary API's evolution. Current answer: no, shape only.
+- How a legacy add-in and a new-API add-in share state (for example, both listening to solution changes) during
+  the transition.
+
+## References
+
+- VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility
+- Samples (MIT): https://github.com/microsoft/VSExtensibility (`New_Extensibility_Model/Samples`)
+- vs-threading (MIT): https://github.com/microsoft/vs-threading
+- vs-streamjsonrpc (MIT): https://github.com/microsoft/vs-streamjsonrpc
+- vs-servicehub (MIT): https://github.com/microsoft/vs-servicehub
+- Announcement: https://devblogs.microsoft.com/visualstudio/visualstudio-extensibility-17-9/

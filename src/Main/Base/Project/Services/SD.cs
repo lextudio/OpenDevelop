@@ -154,6 +154,16 @@ namespace ICSharpCode.SharpDevelop
 			get { return GetRequiredService<IMessageLoop>(); }
 		}
 		
+		/// <summary>
+		/// The factory of the IDE's <see cref="IMessageLoop.JoinableTaskContext"/>. Host code switches to the main
+		/// thread with <c>await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken)</c> and back to the
+		/// thread pool with <c>await TaskScheduler.Default</c>. <c>SD.JoinableTaskFactory.Run</c> is the only
+		/// allowed synchronous wait on async work.
+		/// </summary>
+		public static Microsoft.VisualStudio.Threading.JoinableTaskFactory JoinableTaskFactory {
+			get { return MainThread.JoinableTaskContext.Factory; }
+		}
+
 		/// <inheritdoc see="IStatusBarService"/>
 		public static IStatusBarService StatusBar {
 			get { return GetRequiredService<IStatusBarService>(); }

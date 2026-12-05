@@ -27,6 +27,7 @@ using System.Threading.Tasks;
 using ICSharpCode.AvalonEdit.Utils;
 using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
+using Microsoft.VisualStudio.Threading;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
@@ -159,7 +160,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public async Task<ITextSource> GetFileContentAsync(FileName fileName, CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			ITextSource open = await SD.MainThread.InvokeAsync(() => GetFileContentForOpenFile(fileName), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			var factory = SD.JoinableTaskFactory;
+			ITextSource open = await factory.RunAsync(async () => {
+				await factory.SwitchToMainThreadAsync(cancellationToken);
+				return GetFileContentForOpenFile(fileName);
+			});
+			// The disk read must not hold the main thread.
+			await TaskScheduler.Default;
 			return open ?? await GetFileContentFromDiskAsync(fileName, cancellationToken).ConfigureAwait(false);
 		}
 

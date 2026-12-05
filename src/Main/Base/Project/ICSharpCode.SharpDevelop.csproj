@@ -46,6 +46,9 @@
   </ItemGroup>
   <ItemGroup>
     <!-- For NuGetPackageSearchEngine.cs (doc/technotes/nuget.md) -->
+    <!-- JoinableTaskContext/Factory are part of the public IMessageLoop/SD surface. The full package also turns the
+         VSTHRD analyzers on for Base, as for the shell (doc/technotes/extensibility-v2-design.md, phase 0). -->
+    <PackageReference Include="Microsoft.VisualStudio.Threading" />
     <PackageReference Include="NuGet.Protocol" />
     <PackageReference Include="NuGet.ProjectModel" />
     <PackageReference Include="Microsoft.Build" />
