@@ -96,7 +96,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			DockPanel.SetDock(cursorStatusBarPanel, Dock.Right);
 			DockPanel.SetDock(statusProgressBarItem, Dock.Right);
 			DockPanel.SetDock(jobNamePanel, Dock.Right);
-			DockPanel.SetDock(trustStatusBarPanel, Dock.Right);
+			DockPanel.SetDock(trustStatusBarPanel, Dock.Left);
 			
 			Items.Add(modeStatusBarPanel);
 			Items.Add(selectionStatusBarPanel);
