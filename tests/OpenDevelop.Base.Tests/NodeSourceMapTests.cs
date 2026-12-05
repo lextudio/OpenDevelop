@@ -63,6 +63,8 @@ public sealed class WebSourceUrlPatternTests
 	[InlineData("http://localhost:5173/other/src/main.ts", true)]
 	[InlineData("http://localhost:5173/src/main.tsx", false)]
 	[InlineData("http://localhost:5173/src/xmain.ts", false)]
+	[InlineData("http://localhost:5160/src/main.jd2kvrdqnz.ts", true)]
+	[InlineData("http://localhost:5160/src/main.min.ts", false)]
 	public void ScriptUrl_MatchesTheFilePathBelowTheWebRoot(string scriptUrl, bool expected)
 	{
 		string root = Path.Combine(Path.GetTempPath(), "web");

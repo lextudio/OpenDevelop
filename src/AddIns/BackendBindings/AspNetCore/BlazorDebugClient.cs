@@ -151,8 +151,16 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 		string relative = Path.GetRelativePath(webRoot, file);
 		if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
 			relative = Path.GetFileName(file);
+		relative = relative.Replace('\\', '/');
+		// ASP.NET Core static web assets serve "site.js" as "site.<fingerprint>.js": the fingerprint is optional in the match.
+		string extension = Path.GetExtension(relative);
+		string stem = relative.Substring(0, relative.Length - extension.Length);
 		var pattern = new System.Text.StringBuilder(".*/");
-		foreach (char c in relative.Replace('\\', '/'))
+		foreach (char c in stem)
+			pattern.Append(EscapeForV8(c));
+		if (extension.Length > 0)
+			pattern.Append("(\\.[a-z0-9]{8,16})?");
+		foreach (char c in extension)
 			pattern.Append(EscapeForV8(c));
 		return pattern.Append("(\\?.*)?$").ToString();
 	}

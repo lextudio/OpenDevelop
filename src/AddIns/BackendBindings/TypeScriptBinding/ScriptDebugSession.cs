@@ -192,9 +192,14 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 	{
 		if (BlazorDebugClient.LocalPathOf(url) is { } local)
 			return local;
-		return Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == "http" || uri.Scheme == "https") && webRoot != null
-			? Path.GetFullPath(Path.Combine(webRoot, Uri.UnescapeDataString(uri.AbsolutePath).TrimStart('/')))
-			: null;
+		if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https") || webRoot == null)
+			return null;
+		string path = Path.GetFullPath(Path.Combine(webRoot, Uri.UnescapeDataString(uri.AbsolutePath).TrimStart('/')));
+		if (File.Exists(path))
+			return path;
+		// A fingerprinted static web asset ("site.<hash>.js") is the file without the fingerprint.
+		string unfingerprinted = System.Text.RegularExpressions.Regex.Replace(path, @"\.[a-z0-9]{8,16}(?=\.[^./\\]+$)", "");
+		return File.Exists(unfingerprinted) ? unfingerprinted : path;
 	}
 
 	// A page script announces its source map (a data: URL of a dev server, or a .map next to it): load it so breakpoints and stops translate.
