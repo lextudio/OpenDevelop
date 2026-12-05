@@ -55,6 +55,16 @@ public class ExtensionToolWindowTests
 		public override void Dispose() => Interlocked.Increment(ref Disposed);
 	}
 
+	// Placed in the document area: a DocumentWindow codon, not a pad (AddInManifestGeneratorTests).
+	[Contribution]
+	public sealed class ReportToolWindow : ToolWindow
+	{
+		public override ToolWindowConfiguration ToolWindowConfiguration => new("Report") { Placement = ToolWindowPlacement.Document };
+
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(new CounterData(), "<StackPanel/>"));
+	}
+
 	public sealed class Child : NotifyPropertyChangedObject
 	{
 		string label = "a";

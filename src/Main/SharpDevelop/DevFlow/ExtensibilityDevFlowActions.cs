@@ -167,8 +167,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 		static System.Windows.FrameworkElement ToolWindowElement(string toolWindowType, string elementName, out ExtensionToolWindowPad pad)
 		{
-			PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType) ?? throw new ArgumentException("No pad " + toolWindowType);
-			pad = descriptor.PadContent as ExtensionToolWindowPad ?? throw new InvalidOperationException(toolWindowType + " is not shown as an extension tool window.");
+			PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType);
+			// A document-area tool window renders through the same pad content, owned by its view.
+			pad = descriptor != null
+				? descriptor.PadContent as ExtensionToolWindowPad ?? throw new InvalidOperationException(toolWindowType + " is not shown as an extension tool window.")
+				: ExtensionDocumentView.Find(toolWindowType)?.Content ?? throw new ArgumentException("No pad or open document window " + toolWindowType);
 			// The content loads asynchronously and its creation may need the main thread (the add-in host calls back into
 			// the IDE), so never block on it here: report "still loading" and let the caller ask again.
 			if (!pad.Loaded.IsCompleted)
@@ -192,8 +195,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					_ => null,
 				};
 				// The layout's own state: the pad's anchorable is in a floating window.
-				bool? floating = ((SD.Workbench as Workbench.WpfWorkbench)?.WorkbenchLayout as Workbench.AvalonDockLayout)?.IsPadFloating(SD.Workbench.GetPad(toolWindowType));
-				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true, restarts = pad.Restarts });
+				PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType);
+				bool? floating = descriptor == null ? false : ((SD.Workbench as Workbench.WpfWorkbench)?.WorkbenchLayout as Workbench.AvalonDockLayout)?.IsPadFloating(descriptor);
+				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true, document = descriptor == null, restarts = pad.Restarts });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}

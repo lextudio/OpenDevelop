@@ -430,6 +430,12 @@ error instead. The new tool window starts from a fresh data context: state the o
 parameter crosses as a `RemoteValue`: a plain value, or an object or collection of the data context by id, which the
 command receives as the extension's own instance (`CommandParameter="{Binding Details}"`); anything else, such as a UI
 element, arrives as null.
+`ToolWindowPlacement.Document` puts a tool window in the document area, as a tab beside the open files (the Start
+Page's place). The generator lists it as a `DocumentWindow` codon under `/OpenDevelop/Extensibility/DocumentWindows`
+instead of a pad; `ShowToolWindowAsync` falls back to that list and opens an `ExtensionDocumentView` (selecting the
+open one if there is one), a view content that owns an `ExtensionToolWindowPad` as its renderer, so the content,
+commands, restart and the DevFlow actions are the same (`od.extension-tool-window.read` reports `document`).
+`WorkbenchTests.ExtensionCommand_ShowsADocumentWindow` shows the sample's page twice and runs its command.
 Dialogs use the same rendering: `Shell().ShowDialogAsync(content, title, DialogOption, ct)` returns a `DialogResult`
 (`OKCancel`: OK, or Cancel when the window is closed; `Close`: None). `ExtensionDialog` is a modal window owned by the
 main window with the extension's XAML above the dialog's own buttons (`OKButton`, `CancelButton`, `CloseButton`).

@@ -16,6 +16,8 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		Bottom,
 		/// <summary>In its own floating window; docking it again puts it on the right.</summary>
 		Floating,
+		/// <summary>In the document area, as a tab beside the open files (a start page, a report).</summary>
+		Document,
 	}
 
 	/// <summary>Describes a <see cref="ToolWindow"/>; read at build time from an uninitialized instance.</summary>

@@ -501,6 +501,35 @@ public sealed class WorkbenchTests
         }
     }
 
+    // ToolWindowPlacement.Document: the tool window opens as a view in the document area (not a pad), renders the same
+    // Remote UI, runs its commands out of process, and is selected again rather than opened twice.
+    [Fact]
+    public async Task ExtensionCommand_ShowsADocumentWindow()
+    {
+        const string window = "OpenDevelop.ExtensibilitySample.SampleDocumentWindow";
+        async Task<System.Text.Json.JsonElement> ReadUntilAsync(string expected)
+        {
+            System.Text.Json.JsonElement read = default;
+            for (int i = 0; i < 100; i++) {
+                read = await _app.InvokeAsync("od.extension-tool-window.read", window, "CountText");
+                if (read.GetProperty("success").GetBoolean() && read.GetProperty("text").GetString() == expected)
+                    return read;
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.Fail($"CountText never showed '{expected}': {read}");
+            return read;
+        }
+        for (int run = 0; run < 2; run++) {
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleShowDocumentWindowCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+        }
+        var read = await ReadUntilAsync("Count: 0");
+        Assert.True(read.GetProperty("document").GetBoolean(), "Expected a document-area view: " + read);
+        var clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "IncrementButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Increment did not execute: " + clicked);
+        await ReadUntilAsync("Count: 1"); // one view: the second show selected the first
+    }
+
     // Workspaces().GetRecentSolutionsAsync / OpenSolutionAsync: after the solution is closed, the sample reopens the most
     // recent one, which is the fixture solution it just closed.
     [Fact]

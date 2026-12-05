@@ -167,6 +167,18 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void Manifest_ListsADocumentToolWindow_WhereTheIdeLooksForIt_NotAsAPad()
+	{
+		XElement addIn = Generate();
+		Assert.Equal(ICSharpCode.SharpDevelop.Extensibility.ExtensionDocumentView.DocumentWindowsPath, AddInManifestGenerator.DocumentWindowsPath);
+		XElement documents = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == AddInManifestGenerator.DocumentWindowsPath);
+		XElement window = Assert.Single(documents.Elements("DocumentWindow"));
+		string type = typeof(ExtensionToolWindowTests.ReportToolWindow).FullName!;
+		Assert.Equal((type, type, "Report"), ((string?)window.Attribute("id"), (string?)window.Attribute("class"), (string?)window.Attribute("title")));
+		Assert.DoesNotContain(addIn.Descendants("Pad"), p => (string?)p.Attribute("id") == type);
+	}
+
+	[Fact]
 	public void Manifest_TurnsEnabledWhenAndVisibleWhenIntoNativeConditions()
 	{
 		XElement item = Item<ConstrainedCommand>(Generate());

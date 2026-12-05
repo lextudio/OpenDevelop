@@ -404,8 +404,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {
-				PadDescriptor pad = SD.Workbench.GetPad(toolWindowType)
-					?? throw new ArgumentException("No tool window " + toolWindowType + " is registered.");
+				PadDescriptor pad = SD.Workbench.GetPad(toolWindowType);
+				if (pad == null) {
+					// A tool window placed in the document area is a view, not a pad.
+					if (!ExtensionDocumentView.Show(toolWindowType))
+						throw new ArgumentException("No tool window " + toolWindowType + " is registered.");
+					return;
+				}
 				// The workbench has no "show without activating", so the pad is always brought to the front.
 				pad.BringPadToFront();
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);

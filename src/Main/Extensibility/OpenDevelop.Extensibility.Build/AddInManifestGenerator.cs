@@ -20,6 +20,9 @@ namespace OpenDevelop.Extensibility.Build
 	/// </remarks>
 	public static class AddInManifestGenerator
 	{
+		/// <summary>Where the manifest lists the tool windows placed in the document area.</summary>
+		public const string DocumentWindowsPath = "/OpenDevelop/Extensibility/DocumentWindows";
+
 		/// <summary>Parses <c>name=value;name=value</c>; empty entries are skipped.</summary>
 		public static IReadOnlyList<KeyValuePair<string, string>> ParseAttributes(string text)
 		{
@@ -108,10 +111,19 @@ namespace OpenDevelop.Extensibility.Build
 			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)).ToArray();
 			if (toolWindows.Length > 0) {
 				var pads = new XElement("Path", new XAttribute("name", "/SharpDevelop/Workbench/Pads"));
+				var documents = new XElement("Path", new XAttribute("name", DocumentWindowsPath));
 				foreach (Type type in toolWindows) {
 					var window = (ToolWindows.ToolWindow)RuntimeHelpers.GetUninitializedObject(type);
 					ToolWindows.ToolWindowConfiguration configuration = window.ToolWindowConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration returned null.");
+					if (configuration.Placement == ToolWindows.ToolWindowPlacement.Document) {
+						// Not a pad: the IDE opens it as a view in the document area when it is shown.
+						documents.Add(new XElement("DocumentWindow",
+							new XAttribute("id", type.FullName!),
+							new XAttribute("title", configuration.Title),
+							new XAttribute("class", type.FullName!)));
+						continue;
+					}
 					pads.Add(new XElement("Pad",
 						new XAttribute("id", type.FullName!),
 						new XAttribute("category", "Main"),
@@ -120,7 +132,10 @@ namespace OpenDevelop.Extensibility.Build
 						// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on the right when re-docked.
 						new XAttribute("defaultPosition", configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating" : configuration.Placement.ToString())));
 				}
-				paths.Add(("/SharpDevelop/Workbench/Pads", pads));
+				if (pads.HasElements)
+					paths.Add(("/SharpDevelop/Workbench/Pads", pads));
+				if (documents.HasElements)
+					paths.Add((DocumentWindowsPath, documents));
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = GetLoadableTypes(assembly)

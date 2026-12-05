@@ -262,6 +262,37 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 		""";
 }
 
+// The same kind of content placed in the document area, as a tab beside the open files.
+[Contribution]
+public sealed class SampleDocumentWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+{
+	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Extensibility Sample Page") {
+		Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Document,
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleToolWindowData(), Xaml));
+
+	const string Xaml = """
+		<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="8">
+		  <TextBlock x:Name="CountText" Text="{Binding Message}" />
+		  <Button x:Name="IncrementButton" Content="Increment" Command="{Binding Increment}" />
+		</StackPanel>
+		""";
+}
+
+[Contribution]
+public sealed class SampleShowDocumentWindowCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: show the page") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		=> OpenDevelop.Extensibility.ToolWindows.ToolWindowsShellExtensions.ShowToolWindowAsync<SampleDocumentWindow>(Extensibility.Shell(), activate: true, cancellationToken);
+}
+
 public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 {
 	int count;
