@@ -177,12 +177,15 @@ public class ExtensionProcessHostTests
 		process.DataContextChanged += (id, objectId, name, value) => changes.Enqueue((id, name, value.Value));
 		var collectionChanges = new System.Collections.Concurrent.ConcurrentQueue<RemoteCollectionChange>();
 		process.DataContextCollectionChanged += (id, collectionId, change) => collectionChanges.Enqueue(change);
+		var commandChanges = new System.Collections.Concurrent.ConcurrentQueue<(int ObjectId, string Name, bool CanExecute)>();
+		process.DataContextCommandChanged += (id, objectId, name, canExecute) => commandChanges.Enqueue((objectId, name, canExecute));
 
 		var content = await process.CreateToolWindowAsync("OpenDevelop.ExtensibilitySample.SampleToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		Assert.Contains("x:Name=\"CountText\"", content.Xaml);
 		Assert.Equal("Count: 0", content.Root.Properties["Message"].Value);
 		Assert.Equal("Hello, nobody", content.Root.Properties["Greeting"].Value);
-		Assert.Equal(new[] { "ExitHost", "Increment" }, content.Root.Commands);
+		Assert.Equal(new[] { "ExitHost", "Increment", "Reset" }, content.Root.Commands);
+		Assert.Equal(new[] { "Reset" }, content.Root.DisabledCommands);
 		Assert.Equal(RemoteValue.CollectionKind, content.Root.Properties["History"].Kind);
 		Assert.Equal("Last: never", content.Root.Properties["Details"].Object!.Properties["LastIncrement"].Value);
 
@@ -196,6 +199,8 @@ public class ExtensionProcessHostTests
 		var added = Assert.Single(collectionChanges);
 		Assert.Equal((RemoteCollectionChange.Add, 0, "Count: 1"), (added.Action, added.Index, added.Items[0].Value));
 		Assert.DoesNotContain(changes, c => c.Name == "Name"); // the IDE's own write is not echoed
+		// Reset follows Count; it is reported once, though Increment's own running state changed twice.
+		Assert.Equal(new[] { (content.Root.Id, "Reset", true) }, commandChanges);
 
 		process.CloseToolWindow(content.Id);
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeDataContextCommandAsync(content.Id, content.Root.Id, "Increment", null, ct));

@@ -122,6 +122,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 			public void CollectionChanged(int collectionId, RemoteCollectionChange change)
 				=> owner.Notify(ExtensibilityRpcNames.DataContextCollectionChanged, toolWindowId, collectionId, change);
+
+			public void CommandChanged(int objectId, string name, bool canExecute)
+				=> owner.Notify(ExtensibilityRpcNames.DataContextCommandChanged, toolWindowId, objectId, name, canExecute);
 		}
 
 		DataContextMirror Mirror(int id) => toolWindows.TryGetValue(id, out var entry) ? entry.Mirror : throw new ArgumentException("No tool window " + id + ".");

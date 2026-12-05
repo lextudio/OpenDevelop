@@ -72,6 +72,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			root = MaterializeObject(content.Root);
 			process.DataContextChanged += OnRemoteChange;
 			process.DataContextCollectionChanged += OnRemoteCollectionChange;
+			process.DataContextCommandChanged += OnRemoteCommandChange;
 		}
 
 		/// <summary>The object the XAML binds to.</summary>
@@ -104,7 +105,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			foreach (var pair in description.Properties)
 				remote.Define(pair.Key, Materialize(pair.Value), writable: pair.Value.Kind == RemoteValue.ValueKind);
 			foreach (string command in description.Commands)
-				remote.Define(command, new RemoteCommand(this, description.Id, command), writable: false);
+				remote.Define(command, new RemoteCommand(this, description.Id, command, !description.DisabledCommands.Contains(command)), writable: false);
 			remote.PropertyChanged += OnLocalChange;
 			return remote;
 		}
@@ -122,6 +123,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				} finally {
 					applying = null;
 				}
+			});
+		}
+
+		void OnRemoteCommandChange(int changedId, int objectId, string name, bool canExecute)
+		{
+			if (changedId != id)
+				return;
+			postToMainThread(() => {
+				if (objects.TryGetValue(objectId, out RemoteObject target) && target.Has(name) && target.Get(name) is RemoteCommand command)
+					command.SetCanExecute(canExecute);
 			});
 		}
 
@@ -189,6 +200,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			process.DataContextChanged -= OnRemoteChange;
 			process.DataContextCollectionChanged -= OnRemoteCollectionChange;
+			process.DataContextCommandChanged -= OnRemoteCommandChange;
 			foreach (RemoteObject remote in objects.Values)
 				remote.PropertyChanged -= OnLocalChange;
 			process.CloseToolWindow(id);
@@ -271,17 +283,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			readonly int objectId;
 			readonly string name;
 			int running;
+			bool enabled;
 
-			internal RemoteCommand(RemoteDataContext owner, int objectId, string name)
+			internal RemoteCommand(RemoteDataContext owner, int objectId, string name, bool canExecute)
 			{
 				this.owner = owner;
 				this.objectId = objectId;
 				this.name = name;
+				enabled = canExecute;
 			}
 
 			public event EventHandler CanExecuteChanged;
 
-			public bool CanExecute(object parameter) => Volatile.Read(ref running) == 0;
+			/// <summary>False while the extension's command is disabled or an execution of it runs.</summary>
+			public bool CanExecute(object parameter) => Volatile.Read(ref enabled) && Volatile.Read(ref running) == 0;
+
+			// On the main thread.
+			internal void SetCanExecute(bool canExecute)
+			{
+				if (Volatile.Read(ref enabled) == canExecute)
+					return;
+				Volatile.Write(ref enabled, canExecute);
+				CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+			}
 
 			public void Execute(object parameter) => _ = ExecuteAsync(parameter);
 

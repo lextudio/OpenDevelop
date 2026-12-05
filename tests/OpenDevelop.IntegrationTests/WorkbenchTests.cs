@@ -298,6 +298,18 @@ public sealed class WorkbenchTests
         Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
         await ReadUntilAsync("GreetingText", "Hello, Ada");
 
+        // Reset is enabled by the extension only while Count is not 0 (AsyncCommand.CanExecute crosses the process).
+        clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "ResetButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Reset should be enabled at Count 2: " + clicked);
+        await ReadUntilAsync("CountText", "Count: 0");
+        for (int i = 0; i < 50; i++) {
+            clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "ResetButton");
+            if (!clicked.GetProperty("executed").GetBoolean())
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.False(clicked.GetProperty("executed").GetBoolean(), "Reset should be disabled at Count 0: " + clicked);
+
         // The add-in host process ends: the pad starts it again and shows a fresh tool window.
         clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "ExitButton");
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "ExitHost did not execute: " + clicked);

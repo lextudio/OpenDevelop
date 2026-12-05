@@ -33,6 +33,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcTarget<IExtensibilityHostRpc>(this, null);
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextChanged, new Action<int, int, string, RemoteValue>(OnDataContextChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCollectionChanged, new Action<int, int, RemoteCollectionChange>(OnDataContextCollectionChanged));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCommandChanged, new Action<int, int, string, bool>(OnDataContextCommandChanged));
 			rpc.Disconnected += (_, _) => DisposeResources();
 		}
 
@@ -149,6 +150,11 @@ namespace OpenDevelop.Extensibility.Remoting
 		void OnDataContextChanged(int id, int objectId, string name, RemoteValue value) => DataContextChanged?.Invoke(id, objectId, name, value);
 
 		void OnDataContextCollectionChanged(int id, int collectionId, RemoteCollectionChange change) => DataContextCollectionChanged?.Invoke(id, collectionId, change);
+
+		/// <summary>Raised (on an RPC thread): (tool window id, object id, command name, can execute).</summary>
+		public event Action<int, int, string, bool>? DataContextCommandChanged;
+
+		void OnDataContextCommandChanged(int id, int objectId, string name, bool canExecute) => DataContextCommandChanged?.Invoke(id, objectId, name, canExecute);
 
 		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateToolWindowAsync), new object?[] { toolWindowType }, cancellationToken);

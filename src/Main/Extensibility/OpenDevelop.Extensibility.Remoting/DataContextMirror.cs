@@ -43,6 +43,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Dictionary<string, RemoteValue> Properties { get; set; } = new();
 		/// <summary>The names of the object's <see cref="AsyncCommand"/> properties.</summary>
 		public List<string> Commands { get; set; } = new();
+		/// <summary>The commands whose <see cref="AsyncCommand.CanExecute"/> is false.</summary>
+		public List<string> DisabledCommands { get; set; } = new();
 	}
 
 	public sealed class RemoteCollectionDescription
@@ -72,6 +74,7 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		void PropertyChanged(int objectId, string name, RemoteValue value);
 		void CollectionChanged(int collectionId, RemoteCollectionChange change);
+		void CommandChanged(int objectId, string name, bool canExecute);
 	}
 
 	/// <summary>
@@ -94,6 +97,9 @@ namespace OpenDevelop.Extensibility.Remoting
 			public Dictionary<string, AsyncCommand> Commands = new(StringComparer.Ordinal);
 			public PropertyChangedEventHandler? PropertyHandler;
 			public NotifyCollectionChangedEventHandler? CollectionHandler;
+			public List<(AsyncCommand Command, EventHandler Handler)> CommandHandlers = new();
+			// The CanExecute last sent for each command; CanExecuteChanged also fires when an execution starts and ends.
+			public Dictionary<string, bool> SentCanExecute = new(StringComparer.Ordinal);
 		}
 
 		readonly IDataContextChangeSink sink;
@@ -149,8 +155,15 @@ namespace OpenDevelop.Extensibility.Remoting
 					continue;
 				if (typeof(AsyncCommand).IsAssignableFrom(property.PropertyType)) {
 					if (property.GetValue(target) is AsyncCommand command) {
-						node.Commands[property.Name] = command;
-						description.Commands.Add(property.Name);
+						string name = property.Name;
+						node.Commands[name] = command;
+						description.Commands.Add(name);
+						node.SentCanExecute[name] = command.CanExecute;
+						if (!command.CanExecute)
+							description.DisabledCommands.Add(name);
+						EventHandler handler = (_, _) => OnCommandChanged(node, name, command);
+						command.CanExecuteChanged += handler;
+						node.CommandHandlers.Add((command, handler));
 					}
 					continue;
 				}
@@ -160,6 +173,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				description.Properties[property.Name] = ToRemote(property.GetValue(target));
 			}
 			description.Commands.Sort(StringComparer.Ordinal);
+			description.DisabledCommands.Sort(StringComparer.Ordinal);
 			node.PropertyHandler = (_, e) => OnPropertyChanged(node, e.PropertyName);
 			target.PropertyChanged += node.PropertyHandler;
 			return description;
@@ -194,6 +208,18 @@ namespace OpenDevelop.Extensibility.Remoting
 			lock (gate)
 				value = ToRemote(property.GetValue(node.Target));
 			sink.PropertyChanged(node.Id, name, value);
+		}
+
+		void OnCommandChanged(Node node, string name, AsyncCommand command)
+		{
+			bool canExecute;
+			lock (gate) {
+				canExecute = command.CanExecute;
+				if (node.SentCanExecute.TryGetValue(name, out bool sent) && sent == canExecute)
+					return;
+				node.SentCanExecute[name] = canExecute;
+			}
+			sink.CommandChanged(node.Id, name, canExecute);
 		}
 
 		void OnCollectionChanged(Node node, IList list, NotifyCollectionChangedEventArgs e)
@@ -254,6 +280,8 @@ namespace OpenDevelop.Extensibility.Remoting
 						((INotifyPropertyChanged)node.Target).PropertyChanged -= node.PropertyHandler;
 					if (node.CollectionHandler != null)
 						((INotifyCollectionChanged)node.Target).CollectionChanged -= node.CollectionHandler;
+					foreach (var (command, handler) in node.CommandHandlers)
+						command.CanExecuteChanged -= handler;
 				}
 				nodesById.Clear();
 				nodesByTarget.Clear();

@@ -90,13 +90,15 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	}
 
 	/// <summary>
-	/// A command of a data context. It runs one execution at a time; while one runs, <see cref="CanExecute"/> is false.
-	/// Exceptions are passed to <see cref="Faulted"/> (the host reports them).
+	/// A command of a data context. It runs one execution at a time, and only while <see cref="CanExecute"/> is true; a
+	/// button bound to it is disabled otherwise and while an execution runs. Exceptions are passed to
+	/// <see cref="Faulted"/> (the host reports them).
 	/// </summary>
 	public sealed class AsyncCommand : ICommand
 	{
 		readonly Func<object?, CancellationToken, Task> execute;
 		int running;
+		volatile bool canExecute = true;
 
 		public AsyncCommand(Func<object?, CancellationToken, Task> execute)
 		{
@@ -108,14 +110,28 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>Receives an exception an execution threw.</summary>
 		public event Action<Exception>? Faulted;
 
-		public bool CanExecute(object? parameter) => Volatile.Read(ref running) == 0;
+		/// <summary>Whether the command can run: set it to false to disable it. True by default.</summary>
+		public bool CanExecute {
+			get => canExecute;
+			set {
+				if (canExecute == value)
+					return;
+				canExecute = value;
+				CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
 
-		public void Execute(object? parameter) => _ = ExecuteAsync(parameter, CancellationToken.None);
+		bool ICommand.CanExecute(object? parameter) => canExecute && Volatile.Read(ref running) == 0;
 
-		/// <summary>Runs the command; returns at once, doing nothing, while another execution runs.</summary>
+		void ICommand.Execute(object? parameter) => _ = ExecuteAsync(parameter, CancellationToken.None);
+
+		/// <summary>
+		/// Runs the command; returns at once, doing nothing, while another execution runs or while
+		/// <see cref="CanExecute"/> is false.
+		/// </summary>
 		public async Task ExecuteAsync(object? parameter, CancellationToken cancellationToken)
 		{
-			if (Interlocked.Exchange(ref running, 1) != 0)
+			if (!canExecute || Interlocked.Exchange(ref running, 1) != 0)
 				return;
 			CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 			try {

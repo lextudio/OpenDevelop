@@ -85,6 +85,8 @@ public class ExtensionToolWindowTests
 
 		public void PropertyChanged(int objectId, string name, RemoteValue value) => Properties.Add((objectId, name, value));
 		public void CollectionChanged(int collectionId, RemoteCollectionChange change) => Collections.Add((collectionId, change));
+		public readonly List<(int Object, string Name, bool CanExecute)> Commands = new();
+		public void CommandChanged(int objectId, string name, bool canExecute) => Commands.Add((objectId, name, canExecute));
 	}
 
 	[Fact]
@@ -167,6 +169,41 @@ public class ExtensionToolWindowTests
 		Assert.Equal(replaced.Object.Id, changes[4].Items[0].Object!.Id);
 		Assert.Empty(changes[4].Items[0].Object!.Properties);
 		Assert.Empty(changes[5].Items);
+	}
+
+	[Fact]
+	public async Task AsyncCommand_RunsOnlyWhileItCanExecute_AndTheMirrorReportsOnlyThatState()
+	{
+		var data = new CounterData();
+		System.Windows.Input.ICommand wpf = data.Increment;
+		int raised = 0;
+		data.Increment.CanExecuteChanged += (_, _) => raised++;
+		var sink = new RecordingSink();
+		using var mirror = new DataContextMirror(data, sink);
+		var root = mirror.Describe(1, "").Root;
+		Assert.Empty(root.DisabledCommands);
+		var disabled = new CounterData();
+		disabled.Increment.CanExecute = false;
+		using (var other = new DataContextMirror(disabled, new RecordingSink()))
+			Assert.Equal(new[] { "Increment" }, other.Describe(2, "").Root.DisabledCommands);
+
+		data.Increment.CanExecute = false;
+		data.Increment.CanExecute = false;
+		Assert.Equal(1, raised);
+		Assert.False(wpf.CanExecute(null));
+		await data.Increment.ExecuteAsync(null, CancellationToken.None);
+		Assert.Equal(0, data.Count); // a disabled command does not run
+
+		data.Increment.CanExecute = true;
+		await data.Increment.ExecuteAsync(null, CancellationToken.None);
+		Assert.Equal(1, data.Count);
+		Assert.True(wpf.CanExecute(null));
+		// Running raised CanExecuteChanged twice more, but the state the extension set changed only twice.
+		Assert.Equal(new[] { (root.Id, "Increment", false), (root.Id, "Increment", true) }, sink.Commands);
+
+		mirror.Dispose();
+		data.Increment.CanExecute = false;
+		Assert.Equal(2, sink.Commands.Count);
 	}
 
 	[Fact]

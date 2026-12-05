@@ -49,6 +49,12 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Extension to IDE: <c>(int toolWindowId, int collectionId, RemoteCollectionChange change)</c>.</summary>
 		public const string DataContextCollectionChanged = "dataContextCollectionChanged";
+
+		/// <summary>
+		/// Extension to IDE: <c>(int toolWindowId, int objectId, string command, bool canExecute)</c>, the extension set a
+		/// command's <c>AsyncCommand.CanExecute</c>.
+		/// </summary>
+		public const string DataContextCommandChanged = "dataContextCommandChanged";
 	}
 
 	/// <summary>

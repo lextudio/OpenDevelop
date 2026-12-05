@@ -106,6 +106,12 @@ namespace OpenDevelop.Extensibility.Remoting
 			remove => server.DataContextCollectionChanged -= value;
 		}
 
+		/// <inheritdoc cref="ExtensibilityHostServer.DataContextCommandChanged"/>
+		public event Action<int, int, string, bool>? DataContextCommandChanged {
+			add => server.DataContextCommandChanged += value;
+			remove => server.DataContextCommandChanged -= value;
+		}
+
 		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 			=> server.CreateToolWindowAsync(toolWindowType, cancellationToken);
 
