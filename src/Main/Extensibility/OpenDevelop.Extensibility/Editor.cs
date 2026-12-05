@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Commands;
@@ -94,6 +95,50 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>
+	/// A change of a text view's text: the file, and a snapshot taken after the change (null when the file is no longer
+	/// open in a text editor). A burst of edits (typing, one batch) is reported once; the snapshot may include later edits.
+	/// </summary>
+	public sealed record TextViewChangedArgs(string FilePath, TextViewSnapshot? After);
+
+	/// <summary>
+	/// Receives text changes of open text views, after VisualStudio.Extensibility's ITextViewChangedListener. Calls arrive
+	/// on a background thread, one at a time per subscription, in the order the IDE reported the changes.
+	/// </summary>
+	public interface ITextViewChangedListener
+	{
+		Task TextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken);
+	}
+
+	internal sealed class TextViewChangedSubscription : OrderedEventSubscription<string>
+	{
+		readonly Hosting.IExtensibilityHost host;
+		readonly ITextViewChangedListener listener;
+		readonly Regex? filter;
+
+		internal TextViewChangedSubscription(Hosting.IExtensibilityHost host, ITextViewChangedListener listener, string? filterRegex)
+			: base(host)
+		{
+			this.host = host;
+			this.listener = listener;
+			filter = filterRegex == null ? null : new Regex(filterRegex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+		}
+
+		/// <summary>Called by the host, on any thread, for each changed file; returns at once.</summary>
+		internal void Post(string filePath)
+		{
+			if (filePath != null && (filter == null || filter.IsMatch(filePath)))
+				Enqueue(filePath);
+		}
+
+		// The snapshot is taken when the change is delivered, so only paths cross the process for every burst of edits.
+		protected override async Task DeliverAsync(string filePath, CancellationToken cancellationToken)
+		{
+			TextViewSnapshot? after = await host.GetTextViewAsync(filePath, cancellationToken).ConfigureAwait(false);
+			await listener.TextViewChangedAsync(new TextViewChangedArgs(filePath, after), cancellationToken).ConfigureAwait(false);
+		}
+	}
+
+	/// <summary>
 	/// The editor area: snapshots of text views and batches of edits. A batch is applied atomically, as one undo step
 	/// per document, and only if every document still has its snapshot's text.
 	/// </summary>
@@ -118,6 +163,20 @@ namespace OpenDevelop.Extensibility.Editor
 			if (path == null)
 				return null;
 			return await extensibility.Host.GetTextViewAsync(path, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// Subscribes <paramref name="listener"/> to text changes of open text views whose full path matches
+		/// <paramref name="filterRegex"/> (case-insensitive; null for every file). Dispose the result to stop.
+		/// </summary>
+		public async Task<IDisposable> SubscribeAsync(ITextViewChangedListener listener, string? filterRegex, CancellationToken cancellationToken)
+		{
+			if (listener == null)
+				throw new ArgumentNullException(nameof(listener));
+			cancellationToken.ThrowIfCancellationRequested();
+			var subscription = new TextViewChangedSubscription(extensibility.Host, listener, filterRegex);
+			subscription.Attach(await extensibility.Host.SubscribeTextChangesAsync(subscription.Post, cancellationToken).ConfigureAwait(false));
+			return subscription;
 		}
 
 		/// <summary>

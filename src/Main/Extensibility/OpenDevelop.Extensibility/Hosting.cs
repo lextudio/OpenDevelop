@@ -59,6 +59,12 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the full path of an open text editor's
+		/// file after its text changed, once per burst of changes, until the result is disposed.
+		/// </summary>
+		Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken);
+
+		/// <summary>
 		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the solution path and, for a project
 		/// event, the project path, for each solution opened or closed and project added or removed, until the result
 		/// is disposed.

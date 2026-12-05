@@ -292,6 +292,15 @@ dialog does), saves a new count there (`od.options.extension-page-save`) and see
   checks on the main thread that every document still has its snapshot's text before changing any, throws
   `DocumentChangedException` otherwise, and applies each document's edits in descending order as one undo group.
 
+`Editor().SubscribeAsync(ITextViewChangedListener, filterRegex)` reports text changes of open text editors
+(VisualStudio.Extensibility's ITextViewChangedListener, reduced): the IDE watches every text editor's document on the
+main thread and reports each file once per burst of changes (the notification is posted at background priority, so
+typing or one edit batch becomes one), with only the path crossing the process (`textChanged`). The extension side
+takes a `TextViewSnapshot` when it delivers the change (`TextViewChangedArgs.After`, null once the file is closed),
+so a snapshot may already include later edits; the listener compares it with what it saw before. It reports no
+edit ranges. `WorkbenchTests.ExtensionCommand_ReceivesTextChanges` types into a scratch file under the sample's
+listener.
+
 `WorkbenchTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
 insert, a rejected stale batch, and a restoring delete.
 

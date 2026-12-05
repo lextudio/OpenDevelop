@@ -460,3 +460,28 @@ public sealed class SampleWatchSolutionCommand : Command
 		public Task ProjectRemovedAsync(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs e, CancellationToken cancellationToken) => Write("ProjectRemoved " + e.ProjectPath);
 	}
 }
+
+// Starts (or restarts) a subscription to text changes of .cs files and reports each one on the Output pad.
+[Contribution]
+public sealed class SampleWatchTextCommand : Command
+{
+	static System.IDisposable? subscription;
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: watch text changes") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		var next = await Extensibility.Editor().SubscribeAsync(new Listener(channel), @"\.cs$", cancellationToken);
+		Interlocked.Exchange(ref subscription, next)?.Dispose();
+		await channel.Writer.WriteLineAsync("watching text changes");
+	}
+
+	sealed class Listener(OpenDevelop.Extensibility.Views.OutputChannel channel) : OpenDevelop.Extensibility.Editor.ITextViewChangedListener
+	{
+		public Task TextViewChangedAsync(OpenDevelop.Extensibility.Editor.TextViewChangedArgs e, CancellationToken cancellationToken)
+			=> channel.Writer.WriteLineAsync("text changed: " + e.FilePath + " now " + (e.After == null ? "closed" : "starts with " + e.After.Document.Text.Split('\n')[0]));
+	}
+}

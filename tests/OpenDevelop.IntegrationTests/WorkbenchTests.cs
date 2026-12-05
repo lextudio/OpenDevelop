@@ -501,6 +501,35 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Editor().SubscribeAsync: typing into an open editor reaches the out-of-process listener with a fresh snapshot.
+    [Fact]
+    public async Task ExtensionCommand_ReceivesTextChanges()
+    {
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleWatchTextCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-text-" + Guid.NewGuid().ToString("N") + ".cs");
+        System.IO.File.WriteAllText(file, "class Typed {}\n");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+            var typed = await _app.InvokeAsync("od.editor.type-text", "// hi\n", 0);
+            Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+
+            string expected = "text changed: " + file + " now starts with // hi";
+            string output = "";
+            for (int i = 0; i < 100 && !output.Contains(expected); i++) {
+                output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+                await Task.Delay(200, TestContext.Current.CancellationToken);
+            }
+            Assert.True(output.Contains(expected), "Expected the typed line in a snapshot; output:\n" + output);
+            await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+            await _app.InvokeAsync("od.close-active-view");
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
     // Workspaces().SubscribeAsync: closing and opening a solution in the IDE reaches the out-of-process listener in order.
     [Fact]
     public async Task ExtensionCommand_ReceivesSolutionEvents()

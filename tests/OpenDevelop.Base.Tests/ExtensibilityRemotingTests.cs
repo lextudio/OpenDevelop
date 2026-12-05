@@ -90,6 +90,13 @@ public class ExtensibilityRemotingTests
 		}
 
 		public Action<SolutionEventKind, string, string?>? SolutionSink;
+		public Action<string>? TextSink;
+
+		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			TextSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
+		}
 
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
 		{
@@ -310,6 +317,44 @@ public class ExtensibilityRemotingTests
 		await Task.Delay(200, ct);
 		lock (listener.Events)
 			Assert.Equal(3, listener.Events.Count);
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	sealed class TextListener : ITextViewChangedListener
+	{
+		public readonly List<string> Events = new();
+		public readonly TaskCompletionSource<bool> Saw = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public int Expected;
+
+		public Task TextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken)
+		{
+			lock (Events) {
+				Events.Add(Path.GetFileName(e.FilePath) + ":" + (e.After?.Document.Text ?? "closed"));
+				if (Events.Count == Expected)
+					Saw.TrySetResult(true);
+			}
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public async Task TextChanges_CrossAsPaths_AndArriveWithASnapshotTakenOnDelivery()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+
+		var listener = new TextListener { Expected = 2 };
+		var subscription = await extensibility.Editor().SubscribeAsync(listener, @"\.cs$", ct);
+		host.TextSink!(Full("a.cs"));
+		host.TextSink!(Full("notes.txt")); // filtered out
+		host.TextSink!(Full("gone.cs"));   // no longer open: the snapshot is null
+		Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (listener.Events)
+			Assert.Equal(new[] { "a.cs:0123456789", "gone.cs:closed" }, listener.Events);
+
+		subscription.Dispose();
+		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
 		remote.Dispose();
 		server.Dispose();
 	}

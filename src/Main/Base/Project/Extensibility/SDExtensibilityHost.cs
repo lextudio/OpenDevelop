@@ -123,6 +123,55 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			});
 		}
 
+		public async Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
+			// All on the main thread: editors, their documents and the workbench events belong to it.
+			var attached = new Dictionary<IViewContent, Action>(); // view -> detach
+			var pending = new HashSet<ITextEditor>();
+			bool stopped = false;
+			void Attach(IViewContent view)
+			{
+				ITextEditor editor = view?.GetService<ITextEditor>();
+				if (editor == null || attached.ContainsKey(view))
+					return;
+				void Changed(object sender, EventArgs e)
+				{
+					// A burst of changes (typing, one edit batch) is reported once, after it, at background priority.
+					if (!pending.Add(editor))
+						return;
+					SD.MainThread.InvokeAsyncAndForget(() => {
+						pending.Remove(editor);
+						if (!stopped && editor.FileName != null)
+							sink(editor.FileName.ToString());
+					}, System.Windows.Threading.DispatcherPriority.Background);
+				}
+				editor.Document.TextChanged += Changed;
+				attached[view] = () => editor.Document.TextChanged -= Changed;
+			}
+			void Detach(IViewContent view)
+			{
+				if (view != null && attached.Remove(view, out Action detach))
+					detach();
+			}
+			EventHandler<ViewContentEventArgs> opened = (sender, e) => Attach(e.Content);
+			EventHandler<ViewContentEventArgs> closed = (sender, e) => Detach(e.Content);
+			await SD.MainThread.InvokeAsync(() => {
+				foreach (IViewContent view in SD.Workbench.ViewContentCollection)
+					Attach(view);
+				SD.Workbench.ViewOpened += opened;
+				SD.Workbench.ViewClosed += closed;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
+				stopped = true;
+				SD.Workbench.ViewOpened -= opened;
+				SD.Workbench.ViewClosed -= closed;
+				foreach (IViewContent view in attached.Keys.ToArray())
+					Detach(view);
+			}));
+		}
+
 		public async Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string> sink, CancellationToken cancellationToken)
 		{
 			if (sink == null)

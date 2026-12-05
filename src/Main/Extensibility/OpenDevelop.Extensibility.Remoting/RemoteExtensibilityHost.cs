@@ -24,6 +24,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly IExtensibilityHostRpc server;
 		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string>> sinks = new();
 		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
+		readonly ConcurrentDictionary<int, Action<string>> textSinks = new();
 		int nextSubscriptionId;
 
 		/// <summary>Uses <paramref name="rpc"/>, which the caller starts listening on (after adding its own targets).</summary>
@@ -31,6 +32,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			this.rpc = rpc;
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string>(OnDocumentEvent));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.TextChanged, new Action<int, string>(OnTextChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
@@ -49,6 +51,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (sinks.TryGetValue(subscriptionId, out var sink))
 				sink(kind, path);
+		}
+
+		void OnTextChanged(int subscriptionId, string path)
+		{
+			if (textSinks.TryGetValue(subscriptionId, out var sink))
+				sink(path);
 		}
 
 		void OnSolutionEvent(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)
@@ -134,6 +142,20 @@ namespace OpenDevelop.Extensibility.Remoting
 			return new Subscription(this, id);
 		}
 
+		public async Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			textSinks[id] = sink;
+			try {
+				await Call(() => server.SubscribeTextChangesAsync(id, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				textSinks.TryRemove(id, out _);
+				throw;
+			}
+			return new Subscription(this, id);
+		}
+
 		public async Task<IDisposable> SubscribeSolutionEventsAsync(Action<SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(sink);
@@ -187,6 +209,7 @@ namespace OpenDevelop.Extensibility.Remoting
 					return;
 				owner.sinks.TryRemove(id, out _);
 				owner.solutionSinks.TryRemove(id, out _);
+				owner.textSinks.TryRemove(id, out _);
 				Notify(() => owner.server.Unsubscribe(id));
 			}
 		}
