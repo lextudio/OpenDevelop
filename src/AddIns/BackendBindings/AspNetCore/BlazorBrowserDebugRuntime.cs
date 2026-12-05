@@ -30,6 +30,14 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 			(httpClient, token) => BrowserDebugSession.ConnectViaDevToolsAsync(devToolsEndpoint, httpClient, token)).ConfigureAwait(false);
 	}
 
+	/// <summary>Starts the browser and connects to its first page: the Runtime, Debugger and Page domains of that page.</summary>
+	public static async Task<BlazorBrowserDebugRuntime> StartPageAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
+	{
+		Validate(browserStartInfo, devToolsEndpoint, readinessTimeout);
+		return await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (httpClient, token) =>
+			await BrowserDebugSession.ConnectAsync(await WaitForPageAsync(devToolsEndpoint, httpClient, "", token).ConfigureAwait(false), token).ConfigureAwait(false)).ConfigureAwait(false);
+	}
+
 	/// <summary>Starts the browser and connects through the Blazor debug proxy named by the launch profile's inspect URI.</summary>
 	public static async Task<BlazorBrowserDebugRuntime> StartBlazorAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, AspNetCoreLaunchProfile profile, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
 	{

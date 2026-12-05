@@ -14,14 +14,40 @@ using ICSharpCode.SharpDevelop.Project;
 
 namespace TypeScriptBinding;
 
-/// <summary>
-/// Debugs a Node program: starts it under <c>--inspect-brk</c>, keeps the inspector's breakpoints equal to the IDE's breakpoint
-/// bookmarks for files of the workspace, shows where the program stops and lets the Continue, Step and Stop commands drive it.
-/// It uses the same CDP client and pause model as the Blazor browser session; only the launch and the ending differ.
-/// </summary>
-internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugInspection, IAsyncDisposable
+/// <summary>What a script debug session runs: a Node process or a browser. It ends when the target exits.</summary>
+internal interface IDebugTarget
 {
-	readonly NodeInspectorProcess process;
+	Task Exited { get; }
+	string ExitText { get; }
+	void Kill();
+	ValueTask DisposeAsync();
+}
+
+sealed class NodeTarget(NodeInspectorProcess process) : IDebugTarget
+{
+	public Task Exited => process.Exited;
+	public string ExitText => "Exited with code " + (process.Exited.IsCompleted ? process.Exited.Result.ToString() : "?");
+	public void Kill() => process.Kill();
+	public ValueTask DisposeAsync() => process.DisposeAsync();
+}
+
+sealed class BrowserTarget(BlazorBrowserDebugRuntime runtime) : IDebugTarget
+{
+	public Task Exited => runtime.Closed;
+	public string ExitText => "Browser closed.";
+	public void Kill() => _ = runtime.DisposeAsync().AsTask();
+	public ValueTask DisposeAsync() => runtime.DisposeAsync();
+}
+
+/// <summary>
+/// Debugs a script program over CDP: a Node program started under <c>--inspect-brk</c>, or a page in an isolated browser. It keeps the
+/// inspector's breakpoints equal to the IDE's breakpoint bookmarks for files of the workspace, shows where the program stops and
+/// lets the Continue, Step and Stop commands drive it. It uses the same CDP client and pause model as the Blazor browser session.
+/// </summary>
+internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebugInspection, IAsyncDisposable
+{
+	readonly IDebugTarget process;
+	readonly bool isNode;
 	readonly BrowserDebugSession cdp;
 	readonly BlazorDebugClient client;
 	readonly string root;
@@ -31,12 +57,14 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 	int ended;
 	// --inspect-brk stops before the program's first statement. That pause is how the IDE gets to set its breakpoints, not
 	// something to show: the first pause is resumed silently.
-	int entryPending = 1;
+	int entryPending;
 	bool suppressEntryLocation;
 
-	NodeDebugSession(NodeInspectorProcess process, BrowserDebugSession cdp, BlazorDebugClient client, string root, long trustEpoch)
+	ScriptDebugSession(IDebugTarget process, bool isNode, BrowserDebugSession cdp, BlazorDebugClient client, string root, long trustEpoch)
 	{
 		this.process = process;
+		this.isNode = isNode;
+		entryPending = isNode ? 1 : 0;
 		this.cdp = cdp;
 		this.client = client;
 		this.root = Path.GetFullPath(root);
@@ -53,16 +81,16 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 			throw new InvalidOperationException("A debug session is already running. Stop it first.");
 		long epoch = WorkspaceTrust.CaptureEpoch();
 		TaskService.BuildMessageViewCategory.AppendLine("> " + request.Description + " (debugging)");
-		var process = await NodeInspectorLauncher.LaunchAsync(request.NodeExecutable, request.Arguments, request.WorkingDirectory,
-			line => TaskService.BuildMessageViewCategory.AppendLine(line)).ConfigureAwait(false);
+		var launched = await NodeInspectorLauncher.LaunchAsync(request.NodeExecutable, request.Arguments, request.WorkingDirectory,
+			line => TaskService.BuildMessageViewCategory.AppendLine(line), environment: request.Environment).ConfigureAwait(false);
 		BrowserDebugSession cdp = null;
 		BlazorDebugClient client = null;
-		NodeDebugSession session = null;
+		ScriptDebugSession session = null;
 		try {
-			cdp = await BrowserDebugSession.ConnectAsync(process.InspectUri).ConfigureAwait(false);
+			cdp = await BrowserDebugSession.ConnectAsync(launched.InspectUri).ConfigureAwait(false);
 			client = await BlazorDebugClient.AttachAsync(cdp).ConfigureAwait(false);
 			client.UrlPatternFactory = BlazorDebugClient.V8SourceUrlPattern;
-			session = new NodeDebugSession(process, cdp, client, request.Root, epoch);
+			session = new ScriptDebugSession(new NodeTarget(launched), true, cdp, client, request.Root, epoch);
 			session.Hook();
 			foreach (var file in session.BreakpointFiles())
 				await session.SyncFileAsync(file).ConfigureAwait(false);
@@ -77,7 +105,54 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 			else {
 				if (client != null) await client.DisposeAsync().ConfigureAwait(false);
 				if (cdp != null) await cdp.DisposeAsync().ConfigureAwait(false);
-				await process.DisposeAsync().ConfigureAwait(false);
+				await launched.DisposeAsync().ConfigureAwait(false);
+			}
+			throw;
+		}
+	}
+
+	/// <summary>Registered with <see cref="BrowserDebug.Starter"/>: opens the configuration's page in an isolated Chromium and debugs it.</summary>
+	public static async Task StartBrowserAsync(LaunchConfiguration configuration, string workspaceRoot)
+	{
+		WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
+		if (ExternalDebugSessions.Current != null)
+			throw new InvalidOperationException("A debug session is already running. Stop it first.");
+		string url = configuration.Url;
+		if (string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(configuration.File))
+			url = new Uri(Path.GetFullPath(configuration.File, workspaceRoot)).AbsoluteUri;
+		if (string.IsNullOrEmpty(url))
+			throw new InvalidOperationException("The configuration needs a \"url\" or a \"file\".");
+		string browser = ChromiumExecutableLocator.FindInstalled();
+		if (browser == null)
+			throw new InvalidOperationException("No Chrome, Edge or Chromium was found.");
+		long epoch = WorkspaceTrust.CaptureEpoch();
+		int port = BrowserDebugPortAllocator.FindFreePort();
+		string profile = Path.Combine(Path.GetTempPath(), "OpenDevelop-js-debug-" + Guid.NewGuid().ToString("N"));
+		// Start on a blank page: breakpoints are set first, then the page is opened, so its first scripts can stop.
+		if (!BlazorBrowserDebugLauncher.TryCreate(browser, "about:blank", profile, port, out var startInfo))
+			throw new InvalidOperationException("Could not start the browser.");
+		TaskService.BuildMessageViewCategory.AppendLine("> " + configuration.Name + " (debugging " + url + ")");
+		string webRoot = string.IsNullOrEmpty(configuration.WebRoot) ? workspaceRoot : Path.GetFullPath(configuration.WebRoot, workspaceRoot);
+		var runtime = await BlazorBrowserDebugRuntime.StartPageAsync(startInfo, new Uri("http://127.0.0.1:" + port), TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+		BlazorDebugClient client = null;
+		ScriptDebugSession session = null;
+		try {
+			client = await BlazorDebugClient.AttachAsync(runtime.Session).ConfigureAwait(false);
+			client.UrlPatternFactory = file => BlazorDebugClient.WebSourceUrlPattern(file, webRoot);
+			session = new ScriptDebugSession(new BrowserTarget(runtime), false, runtime.Session, client, workspaceRoot, epoch);
+			session.Hook();
+			foreach (var file in session.BreakpointFiles())
+				await session.SyncFileAsync(file).ConfigureAwait(false);
+			if (WorkspaceTrust.CaptureEpoch() != epoch)
+				throw new OperationCanceledException("The workspace changed while the debugger was starting.");
+			SD.MainThread.InvokeIfRequired(() => ExternalDebugSessions.Register(session));
+			await runtime.Session.Domains.NavigateAsync(url).ConfigureAwait(false);
+		} catch {
+			if (session != null)
+				await session.EndAsync().ConfigureAwait(false);
+			else {
+				if (client != null) await client.DisposeAsync().ConfigureAwait(false);
+				await runtime.DisposeAsync().ConfigureAwait(false);
 			}
 			throw;
 		}
@@ -105,7 +180,7 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 
 	void OnCdpEvent(string method, JsonElement parameters)
 	{
-		if (method == "Runtime.executionContextDestroyed")
+		if (isNode && method == "Runtime.executionContextDestroyed")
 			_ = EndAsync();
 	}
 
@@ -352,7 +427,7 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 			if (finished != process.Exited)
 				process.Kill();
 		}
-		TaskService.BuildMessageViewCategory.AppendLine("Exited with code " + (process.Exited.IsCompleted ? process.Exited.Result.ToString() : "?"));
+		TaskService.BuildMessageViewCategory.AppendLine(process.ExitText);
 		await process.DisposeAsync().ConfigureAwait(false);
 	}
 

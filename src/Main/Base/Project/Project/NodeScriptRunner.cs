@@ -13,7 +13,8 @@ namespace ICSharpCode.SharpDevelop.Project
 	public sealed record NodeCommand(string Program, IReadOnlyList<string> Arguments, string WorkingDirectory, string Description);
 
 	/// <summary>A Node program to debug: <c>node &lt;Arguments&gt;</c> in <see cref="WorkingDirectory"/>, with its inspector attached.</summary>
-	public sealed record NodeDebugRequest(string Root, string NodeExecutable, IReadOnlyList<string> Arguments, string WorkingDirectory, string Description);
+	public sealed record NodeDebugRequest(string Root, string NodeExecutable, IReadOnlyList<string> Arguments, string WorkingDirectory, string Description,
+		IReadOnlyDictionary<string, string> Environment = null);
 
 	/// <summary>
 	/// The debugger for Node programs. The debugging add-in sets <see cref="Starter"/>; without one F5 only runs the program.
@@ -106,6 +107,19 @@ namespace ICSharpCode.SharpDevelop.Project
 			var arguments = new List<string> { full };
 			arguments.AddRange(extra);
 			return new NodeDebugRequest(project.Root, node, arguments, project.Root, "node " + Path.GetRelativePath(project.Root, full));
+		}
+
+		/// <summary>The debug request of a node "launch" configuration of launch.json; null without Node or a program.</summary>
+		public static NodeDebugRequest CreateLaunchRequest(NodeProject project, LaunchConfiguration configuration, string nodeExecutable = null)
+		{
+			string node = nodeExecutable ?? NodeRuntimeLocator.TryFindNode();
+			if (project == null || configuration == null || node == null || string.IsNullOrEmpty(configuration.Program))
+				return null;
+			string cwd = string.IsNullOrEmpty(configuration.Cwd) ? project.Root : Path.GetFullPath(configuration.Cwd, project.Root);
+			string program = Path.GetFullPath(configuration.Program, cwd);
+			var arguments = new List<string>(configuration.RuntimeArgs) { program };
+			arguments.AddRange(configuration.Args);
+			return new NodeDebugRequest(project.Root, node, arguments, cwd, configuration.Name, configuration.Env);
 		}
 
 		// "node server.js --port 3000": words separated by spaces, nothing a shell would interpret.
@@ -204,13 +218,32 @@ namespace ICSharpCode.SharpDevelop.Project
 				return false;
 			}
 			var starter = NodeDebug.Starter;
-			var request = starter == null ? null : CreateDebugRequest(project);
+			// A launch.json (VS Code's file) says what to debug; without a usable configuration the main file or start script does.
+			var configurations = LaunchConfigurations.Load(root, out string launchError);
+			if (launchError != null)
+				OutputChannel.Write("Build", launchError);
+			var chosen = LaunchConfigurations.Choose(configurations);
+			if (chosen != null && chosen.IsBrowser && BrowserDebug.Starter is { } browserStarter) {
+				_ = StartBrowserAndReportAsync(browserStarter, chosen, root);
+				return true;
+			}
+			var request = starter == null ? null : chosen != null && chosen.IsNode ? CreateLaunchRequest(project, chosen) : CreateDebugRequest(project);
 			if (request == null) {
 				OutputChannel.Write("Build", "Nothing to debug here (needs a package.json \"main\" file or a plain \"node <file>\" start script, and Node on PATH): running without the debugger.");
 				return TryRun(root);
 			}
 			_ = StartDebugAndReportAsync(starter, request);
 			return true;
+		}
+
+		static async Task StartBrowserAndReportAsync(Func<LaunchConfiguration, string, Task> starter, LaunchConfiguration configuration, string root)
+		{
+			try {
+				await starter(configuration, root).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not debug '" + configuration.Name + "'.", ex);
+				SD.MainThread.InvokeAsync(() => MessageService.ShowError("Could not debug '" + configuration.Name + "': " + ex.Message)).FireAndForget();
+			}
 		}
 
 		static async Task StartDebugAndReportAsync(Func<NodeDebugRequest, Task> starter, NodeDebugRequest request)

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -138,6 +139,21 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 		var segments = file.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
 		var path = string.Join("/", segments.Select(segment => string.Concat(segment.Select(EscapeForV8)).Replace(" ", "(?: |%20)")));
 		return ".*/" + path + "$";
+	}
+
+	/// <summary>
+	/// A source URL pattern for a page: the script URL ends with the file's path below <paramref name="webRoot"/>, whatever the
+	/// origin (a dev server, file://). A file outside the web root matches by its name alone.
+	/// </summary>
+	public static string WebSourceUrlPattern(string file, string webRoot)
+	{
+		string relative = Path.GetRelativePath(webRoot, file);
+		if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+			relative = Path.GetFileName(file);
+		var pattern = new System.Text.StringBuilder(".*/");
+		foreach (char c in relative.Replace('\\', '/'))
+			pattern.Append(EscapeForV8(c));
+		return pattern.Append("(\\?.*)?$").ToString();
 	}
 
 	static string EscapeForV8(char c)

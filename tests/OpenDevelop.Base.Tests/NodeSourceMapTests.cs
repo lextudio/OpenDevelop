@@ -53,3 +53,27 @@ public sealed class NodeSourceMapTests
 		Assert.Null(NodeSourceMap.Parse("{\"version\":3}", Directory_, "x.js"));
 	}
 }
+
+public sealed class WebSourceUrlPatternTests
+{
+	[Theory]
+	[InlineData("http://localhost:5173/src/main.ts", true)]
+	[InlineData("http://localhost:5173/src/main.ts?t=1700000000", true)]
+	[InlineData("file:///work/app/src/main.ts", true)]
+	[InlineData("http://localhost:5173/other/src/main.ts", true)]
+	[InlineData("http://localhost:5173/src/main.tsx", false)]
+	[InlineData("http://localhost:5173/src/xmain.ts", false)]
+	public void ScriptUrl_MatchesTheFilePathBelowTheWebRoot(string scriptUrl, bool expected)
+	{
+		string root = Path.Combine(Path.GetTempPath(), "web");
+		string pattern = BlazorDebugClient.WebSourceUrlPattern(Path.Combine(root, "src", "main.ts"), root);
+		Assert.Equal(expected, System.Text.RegularExpressions.Regex.IsMatch(scriptUrl, pattern));
+	}
+
+	[Fact]
+	public void FileOutsideTheWebRoot_MatchesByName()
+	{
+		string pattern = BlazorDebugClient.WebSourceUrlPattern(Path.Combine(Path.GetTempPath(), "elsewhere", "lib.js"), Path.Combine(Path.GetTempPath(), "web"));
+		Assert.Matches(pattern, "http://localhost:3000/assets/lib.js");
+	}
+}

@@ -64,7 +64,8 @@ public static class NodeInspectorLauncher
 	/// <param name="output">Receives every line the program writes to stdout or stderr (Node's own inspector banner excluded).</param>
 	/// <exception cref="TimeoutException">Node did not report its inspector endpoint in time.</exception>
 	public static async Task<NodeInspectorProcess> LaunchAsync(string nodeExecutable, IEnumerable<string> arguments, string workingDirectory,
-		Action<string> output, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+		Action<string> output, TimeSpan? timeout = null, CancellationToken cancellationToken = default,
+		IReadOnlyDictionary<string, string> environment = null)
 	{
 		if (string.IsNullOrWhiteSpace(nodeExecutable))
 			throw new ArgumentException("A Node executable is required.", nameof(nodeExecutable));
@@ -75,6 +76,9 @@ public static class NodeInspectorLauncher
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 		};
+		if (environment != null)
+			foreach (var pair in environment)
+				startInfo.Environment[pair.Key] = pair.Value;
 		startInfo.ArgumentList.Add("--inspect-brk=127.0.0.1:0");
 		foreach (var argument in arguments)
 			startInfo.ArgumentList.Add(argument);
