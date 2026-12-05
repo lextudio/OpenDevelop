@@ -23,6 +23,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly JsonRpc rpc;
 		readonly IExtensibilityHostRpc server;
 		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string>> sinks = new();
+		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
 		int nextSubscriptionId;
 
 		/// <summary>Uses <paramref name="rpc"/>, which the caller starts listening on (after adding its own targets).</summary>
@@ -30,6 +31,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			this.rpc = rpc;
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string>(OnDocumentEvent));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
 
@@ -47,6 +49,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (sinks.TryGetValue(subscriptionId, out var sink))
 				sink(kind, path);
+		}
+
+		void OnSolutionEvent(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)
+		{
+			if (solutionSinks.TryGetValue(subscriptionId, out var sink))
+				sink(kind, solutionPath, projectPath);
 		}
 
 		static async Task<T> Call<T>(Func<Task<T>> call)
@@ -126,6 +134,21 @@ namespace OpenDevelop.Extensibility.Remoting
 			return new Subscription(this, id);
 		}
 
+		public async Task<IDisposable> SubscribeSolutionEventsAsync(Action<SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			// One id space with the document subscriptions, so Unsubscribe needs no kind.
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			solutionSinks[id] = sink;
+			try {
+				await Call(() => server.SubscribeSolutionEventsAsync(id, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				solutionSinks.TryRemove(id, out _);
+				throw;
+			}
+			return new Subscription(this, id);
+		}
+
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 			=> Call(() => server.UpdateWorkspaceAsync(changes, cancellationToken));
 
@@ -163,6 +186,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				if (Interlocked.Exchange(ref disposed, 1) != 0)
 					return;
 				owner.sinks.TryRemove(id, out _);
+				owner.solutionSinks.TryRemove(id, out _);
 				Notify(() => owner.server.Unsubscribe(id));
 			}
 		}

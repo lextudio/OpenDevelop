@@ -501,6 +501,30 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Workspaces().SubscribeAsync: closing and opening a solution in the IDE reaches the out-of-process listener in order.
+    [Fact]
+    public async Task ExtensionCommand_ReceivesSolutionEvents()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleWatchSolutionCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+
+        var closed = await _app.InvokeAsync("od.close-solution");
+        Assert.True(closed.GetProperty("success").GetBoolean(), "Close failed: " + closed);
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+
+        // The IDE opens the fixture's .slnx next to the .sln the fixture names, and reports the file it opened.
+        string solution = System.Text.RegularExpressions.Regex.Escape(System.IO.Path.ChangeExtension(System.IO.Path.GetFullPath(_app.SolutionExplorerFixturePath), null)) + @"\.slnx?";
+        // The listener's lines carry its whole history: the pad loses the text written before the close.
+        var expected = new System.Text.RegularExpressions.Regex("solution events: Closed " + solution + @" \| Opened " + solution);
+        string output = "";
+        for (int i = 0; i < 100 && !expected.IsMatch(output); i++) {
+            output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        }
+        Assert.True(expected.IsMatch(output), "Expected closed, then opened; output:\n" + output);
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {

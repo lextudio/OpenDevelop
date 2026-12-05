@@ -58,6 +58,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// </summary>
 		Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the solution path and, for a project
+		/// event, the project path, for each solution opened or closed and project added or removed, until the result
+		/// is disposed.
+		/// </summary>
+		Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken);
+
 		/// <summary>Applies project changes all or none (see <c>WorkspacesExtensibility.UpdateAsync</c>).</summary>
 		Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken);
 

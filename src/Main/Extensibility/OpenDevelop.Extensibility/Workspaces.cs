@@ -66,6 +66,19 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>
+		/// Subscribes <paramref name="listener"/> to solution events: a solution opened or closed, a project added to or
+		/// removed from the open solution. Dispose the result to stop. Take a new snapshot to see the solution as it is.
+		/// </summary>
+		public async Task<IDisposable> SubscribeAsync(ISolutionEventsListener listener, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(listener);
+			cancellationToken.ThrowIfCancellationRequested();
+			var subscription = new SolutionEventsSubscription(extensibility.Host, listener);
+			subscription.Attach(await extensibility.Host.SubscribeSolutionEventsAsync(subscription.Post, cancellationToken).ConfigureAwait(false));
+			return subscription;
+		}
+
+		/// <summary>
 		/// Applies the project changes <paramref name="buildBatch"/> adds, all or none: every change is checked before the
 		/// first is made, and each changed project is saved once.
 		/// </summary>
@@ -84,6 +97,58 @@ namespace OpenDevelop.Extensibility.Workspaces
 			buildBatch(batch);
 			return batch.Changes.Count == 0 ? Task.CompletedTask : extensibility.Host.UpdateWorkspaceAsync(batch.Changes, cancellationToken);
 		}
+	}
+
+	/// <summary>The kinds of solution event a listener receives.</summary>
+	public enum SolutionEventKind
+	{
+		Opened,
+		Closed,
+		ProjectAdded,
+		ProjectRemoved,
+	}
+
+	/// <summary>
+	/// A solution event: the solution's file and, for a project added or removed, the project's file (else null).
+	/// </summary>
+	public sealed record SolutionEventArgs(SolutionEventKind Kind, string SolutionPath, string? ProjectPath);
+
+	/// <summary>
+	/// Receives solution events. Implement the members you need; the others do nothing. Calls arrive on a background
+	/// thread, one at a time per subscription, in the order the IDE raised the events.
+	/// </summary>
+	public interface ISolutionEventsListener
+	{
+		Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task ProjectRemovedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	internal sealed class SolutionEventsSubscription : OrderedEventSubscription<SolutionEventArgs>
+	{
+		readonly ISolutionEventsListener listener;
+
+		internal SolutionEventsSubscription(Hosting.IExtensibilityHost host, ISolutionEventsListener listener)
+			: base(host)
+		{
+			this.listener = listener;
+		}
+
+		/// <summary>Called by the host, on any thread, for every event; returns at once.</summary>
+		internal void Post(SolutionEventKind kind, string solutionPath, string? projectPath)
+		{
+			if (solutionPath != null)
+				Enqueue(new SolutionEventArgs(kind, solutionPath, projectPath));
+		}
+
+		protected override Task DeliverAsync(SolutionEventArgs e, CancellationToken cancellationToken) => e.Kind switch {
+			SolutionEventKind.Opened => listener.OpenedAsync(e, cancellationToken),
+			SolutionEventKind.Closed => listener.ClosedAsync(e, cancellationToken),
+			SolutionEventKind.ProjectAdded => listener.ProjectAddedAsync(e, cancellationToken),
+			SolutionEventKind.ProjectRemoved => listener.ProjectRemovedAsync(e, cancellationToken),
+			_ => Task.CompletedTask,
+		};
 	}
 
 	/// <summary>The kinds of change in a <see cref="WorkspaceUpdateBatch"/>.</summary>

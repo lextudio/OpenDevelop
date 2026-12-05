@@ -29,25 +29,53 @@ namespace OpenDevelop.Extensibility.Documents
 		Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
-	/// <summary>
-	/// One subscription: queues the host's events and delivers them to the listener in order on the thread pool.
-	/// An exception from the listener is reported to the host and does not stop later events.
-	/// </summary>
-	internal sealed class DocumentEventsSubscription : IDisposable
+	/// <summary>A document subscription: <see cref="OrderedEventSubscription{TArgs}"/> with the path filter.</summary>
+	internal sealed class DocumentEventsSubscription : OrderedEventSubscription<DocumentEventArgs>
 	{
-		readonly IExtensibilityHost host;
 		readonly IDocumentEventsListener listener;
 		readonly Regex? filter;
+
+		internal DocumentEventsSubscription(IExtensibilityHost host, IDocumentEventsListener listener, string? filterRegex)
+			: base(host)
+		{
+			this.listener = listener;
+			filter = filterRegex == null ? null : new Regex(filterRegex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+		}
+
+		/// <summary>Called by the host, on any thread, for every event; returns at once.</summary>
+		internal void Post(DocumentEventKind kind, string filePath)
+		{
+			if (filePath == null || (filter != null && !filter.IsMatch(filePath)))
+				return;
+			Enqueue(new DocumentEventArgs(kind, filePath));
+		}
+
+		protected override Task DeliverAsync(DocumentEventArgs e, CancellationToken cancellationToken) => e.Kind switch {
+			DocumentEventKind.Opened => listener.OpenedAsync(e, cancellationToken),
+			DocumentEventKind.Closed => listener.ClosedAsync(e, cancellationToken),
+			DocumentEventKind.Saved => listener.SavedAsync(e, cancellationToken),
+			_ => Task.CompletedTask,
+		};
+	}
+}
+
+namespace OpenDevelop.Extensibility
+{
+	/// <summary>
+	/// One event subscription: queues the host's events and delivers them to the listener in order on the thread pool.
+	/// An exception from the listener is reported to the host and does not stop later events.
+	/// </summary>
+	internal abstract class OrderedEventSubscription<TArgs> : IDisposable
+	{
+		readonly IExtensibilityHost host;
 		readonly CancellationTokenSource disposed = new();
 		readonly object gate = new();
 		Task last = Task.CompletedTask;
 		IDisposable? hostSubscription;
 
-		internal DocumentEventsSubscription(IExtensibilityHost host, IDocumentEventsListener listener, string? filterRegex)
+		protected OrderedEventSubscription(IExtensibilityHost host)
 		{
 			this.host = host;
-			this.listener = listener;
-			filter = filterRegex == null ? null : new Regex(filterRegex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 		}
 
 		internal void Attach(IDisposable subscription)
@@ -62,36 +90,24 @@ namespace OpenDevelop.Extensibility.Documents
 				subscription.Dispose();
 		}
 
-		/// <summary>Called by the host, on any thread, for every event; returns at once.</summary>
-		internal void Post(DocumentEventKind kind, string filePath)
+		protected void Enqueue(TArgs e)
 		{
-			if (filePath == null || (filter != null && !filter.IsMatch(filePath)))
-				return;
-			var e = new DocumentEventArgs(kind, filePath);
 			lock (gate) {
 				if (disposed.IsCancellationRequested)
 					return;
-				last = last.ContinueWith(_ => DeliverAsync(e), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+				last = last.ContinueWith(_ => RunAsync(e), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
 			}
 		}
 
-		async Task DeliverAsync(DocumentEventArgs e)
+		protected abstract Task DeliverAsync(TArgs e, CancellationToken cancellationToken);
+
+		async Task RunAsync(TArgs e)
 		{
 			CancellationToken token = disposed.Token;
 			if (token.IsCancellationRequested)
 				return;
 			try {
-				switch (e.Kind) {
-					case DocumentEventKind.Opened:
-						await listener.OpenedAsync(e, token).ConfigureAwait(false);
-						break;
-					case DocumentEventKind.Closed:
-						await listener.ClosedAsync(e, token).ConfigureAwait(false);
-						break;
-					case DocumentEventKind.Saved:
-						await listener.SavedAsync(e, token).ConfigureAwait(false);
-						break;
-				}
+				await DeliverAsync(e, token).ConfigureAwait(false);
 			} catch (OperationCanceledException) when (token.IsCancellationRequested) {
 			} catch (Exception ex) {
 				host.ReportError(ex);

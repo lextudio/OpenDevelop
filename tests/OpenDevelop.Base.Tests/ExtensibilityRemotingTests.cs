@@ -89,6 +89,14 @@ public class ExtensibilityRemotingTests
 			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
 		}
 
+		public Action<SolutionEventKind, string, string?>? SolutionSink;
+
+		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
+		{
+			SolutionSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
+		}
+
 		public async Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 		{
 			await Fault();
@@ -131,6 +139,28 @@ public class ExtensibilityRemotingTests
 
 		public Task OpenedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Opened " + e.FilePath);
 		public Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Saved " + e.FilePath);
+	}
+
+	sealed class SolutionListener : ISolutionEventsListener
+	{
+		public readonly List<string> Events = new();
+		public readonly TaskCompletionSource<bool> Saw = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public int Expected;
+
+		Task Add(string e)
+		{
+			lock (Events) {
+				Events.Add(e);
+				if (Events.Count == Expected)
+					Saw.TrySetResult(true);
+			}
+			return Task.CompletedTask;
+		}
+
+		public Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Opened " + e.SolutionPath);
+		public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Closed " + e.SolutionPath);
+		public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Added " + e.ProjectPath + " to " + e.SolutionPath);
+		// ProjectRemovedAsync keeps its default: the event is delivered and ignored.
 	}
 
 	static string Full(string name) => Path.Combine(Path.GetTempPath(), name);
@@ -256,5 +286,31 @@ public class ExtensibilityRemotingTests
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 2);
 		server.Dispose();
 		Assert.Equal(2, Volatile.Read(ref host.Disposals));
+	}
+
+	[Fact]
+	public async Task SolutionEvents_ArriveInOrder_OverTheWire_AndStopOnDispose()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+
+		var listener = new SolutionListener { Expected = 3 };
+		var subscription = await extensibility.Workspaces().SubscribeAsync(listener, ct);
+		host.SolutionSink!(SolutionEventKind.Opened, Full("a.sln"), null);
+		host.SolutionSink!(SolutionEventKind.ProjectRemoved, Full("a.sln"), Full("old.csproj")); // default member: ignored
+		host.SolutionSink!(SolutionEventKind.ProjectAdded, Full("a.sln"), Full("p.csproj"));
+		host.SolutionSink!(SolutionEventKind.Closed, Full("a.sln"), null);
+		Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (listener.Events)
+			Assert.Equal(new[] { "Opened " + Full("a.sln"), "Added " + Full("p.csproj") + " to " + Full("a.sln"), "Closed " + Full("a.sln") }, listener.Events);
+
+		subscription.Dispose();
+		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
+		host.SolutionSink!(SolutionEventKind.Opened, Full("late.sln"), null);
+		await Task.Delay(200, ct);
+		lock (listener.Events)
+			Assert.Equal(3, listener.Events.Count);
+		remote.Dispose();
+		server.Dispose();
 	}
 }

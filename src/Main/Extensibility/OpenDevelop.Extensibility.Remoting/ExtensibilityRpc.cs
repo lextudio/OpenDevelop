@@ -35,6 +35,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 		/// <summary>The extension chooses <paramref name="subscriptionId"/> and registers its sink first, so no event is lost.</summary>
 		Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken);
+		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; events come back as <see cref="ExtensibilityRpcNames.SolutionEvent"/>.</summary>
+		Task SubscribeSolutionEventsAsync(int subscriptionId, CancellationToken cancellationToken);
 		void Unsubscribe(int subscriptionId);
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
@@ -45,6 +47,9 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		/// <summary>Server to client: <c>(int subscriptionId, DocumentEventKind kind, string path)</c>.</summary>
 		public const string DocumentEvent = "documentEvent";
+
+		/// <summary>Server to client: <c>(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)</c>.</summary>
+		public const string SolutionEvent = "solutionEvent";
 
 		/// <summary>
 		/// Extension to IDE: <c>(int toolWindowId, int objectId, string property, RemoteValue value)</c>, a property of an

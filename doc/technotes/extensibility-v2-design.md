@@ -295,6 +295,14 @@ dialog does), saves a new count there (`od.options.extension-page-save`) and see
 `WorkbenchTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
 insert, a rejected stale batch, and a restoring delete.
 
+`Workspaces().SubscribeAsync(ISolutionEventsListener)` reports a solution opened or closed and a project added to or
+removed from the open solution (`SolutionEventArgs`: kind, solution path, project path). The host follows
+`SD.ProjectService.CurrentSolutionChanged` and the current solution's `Projects` collection on the main thread; the
+events are delivered in order on the thread pool by the same queue as document events (`OrderedEventSubscription`),
+and cross the process as the `solutionEvent` notification. A listener takes a new snapshot to see the solution as it
+is. `WorkbenchTests.ExtensionCommand_ReceivesSolutionEvents` closes and reopens the fixture solution under the
+sample's listener; project added/removed is covered over the wire by `ExtensibilityRemotingTests` only.
+
 `Workspaces().GetSolutionAsync()` returns a `SolutionSnapshot` (file path and `ProjectSnapshot`s with name, file
 path, language, assembly name and file items with their MSBuild item type), copied on the main thread from
 `SD.ProjectService.CurrentSolution`, or null without a solution. This settles the query-API open question for now:
@@ -437,7 +445,10 @@ replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
 - Do we want source compatibility with VisualStudio.Extensibility extensions? Matching the shape does not give
   it, and aiming for it would tie us to a proprietary API's evolution. Current answer: no, shape only.
 - How a legacy add-in and a new-API add-in share state (for example, both listening to solution changes) during
-  the transition.
+  the transition. Current answer: through the IDE, not each other. Both observe the same IDE state (the new API's events and
+  snapshots are views of `SD.ProjectService`, `SD.Workbench` and the property service, and settings use the same
+  stored keys), so neither needs the other's objects; a legacy add-in that must offer data to new extensions does it
+  by changing IDE state the API already exposes.
 
 ## References
 

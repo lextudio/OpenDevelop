@@ -53,6 +53,15 @@ public class ExtensibilityAreasTests
 			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref SinkDisposals)));
 		}
 
+		public Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?>? SolutionSink;
+		public int SolutionSinkDisposals;
+
+		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
+		{
+			SolutionSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref SolutionSinkDisposals)));
+		}
+
 		public readonly List<OpenDevelop.Extensibility.Workspaces.ProjectChange> WorkspaceChanges = new();
 
 		public Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken)

@@ -424,3 +424,39 @@ public sealed class SampleWatchDocumentsCommand : Command
 		public Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Saved " + e.FilePath);
 	}
 }
+
+// Starts (or restarts) a subscription to solution events and reports each one on the Output pad.
+[Contribution]
+public sealed class SampleWatchSolutionCommand : Command
+{
+	static System.IDisposable? subscription;
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: watch the solution") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		var next = await Extensibility.Workspaces().SubscribeAsync(new Listener(channel), cancellationToken);
+		Interlocked.Exchange(ref subscription, next)?.Dispose();
+		await channel.Writer.WriteLineAsync("watching the solution");
+	}
+
+	// The Output pad clears its text when a solution closes, so every line repeats the events seen so far.
+	sealed class Listener(OpenDevelop.Extensibility.Views.OutputChannel channel) : OpenDevelop.Extensibility.Workspaces.ISolutionEventsListener
+	{
+		readonly System.Collections.Generic.List<string> history = new();
+
+		Task Write(string e)
+		{
+			history.Add(e); // listener calls arrive one at a time
+			return channel.Writer.WriteLineAsync("solution events: " + string.Join(" | ", history));
+		}
+
+		public Task OpenedAsync(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs e, CancellationToken cancellationToken) => Write("Opened " + e.SolutionPath);
+		public Task ClosedAsync(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs e, CancellationToken cancellationToken) => Write("Closed " + e.SolutionPath);
+		public Task ProjectAddedAsync(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs e, CancellationToken cancellationToken) => Write("ProjectAdded " + e.ProjectPath);
+		public Task ProjectRemovedAsync(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs e, CancellationToken cancellationToken) => Write("ProjectRemoved " + e.ProjectPath);
+	}
+}

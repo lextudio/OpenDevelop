@@ -123,6 +123,48 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			});
 		}
 
+		public async Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string> sink, CancellationToken cancellationToken)
+		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
+			// Everything here runs on the main thread: the project service raises its events there, and the observed
+			// solution is only read and replaced there.
+			ISolution observed = null;
+			ICSharpCode.SharpDevelop.Dom.ModelCollectionChangedEventHandler<IProject> projectsChanged = (removed, added) => {
+				ISolution solution = observed;
+				if (solution == null)
+					return;
+				string path = solution.FileName.ToString();
+				foreach (IProject project in removed)
+					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.ProjectRemoved, path, project.FileName?.ToString());
+				foreach (IProject project in added)
+					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.ProjectAdded, path, project.FileName?.ToString());
+			};
+			PropertyChangedEventHandler<ISolution> solutionChanged = (sender, e) => {
+				if (observed != null) {
+					observed.Projects.CollectionChanged -= projectsChanged;
+					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Closed, observed.FileName.ToString(), null);
+				}
+				observed = e.NewValue;
+				if (observed != null) {
+					observed.Projects.CollectionChanged += projectsChanged;
+					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opened, observed.FileName.ToString(), null);
+				}
+			};
+			await SD.MainThread.InvokeAsync(() => {
+				observed = SD.ProjectService.CurrentSolution;
+				if (observed != null)
+					observed.Projects.CollectionChanged += projectsChanged;
+				SD.ProjectService.CurrentSolutionChanged += solutionChanged;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
+				SD.ProjectService.CurrentSolutionChanged -= solutionChanged;
+				if (observed != null)
+					observed.Projects.CollectionChanged -= projectsChanged;
+				observed = null;
+			}));
+		}
+
 		static void Post(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, OpenDevelop.Extensibility.Documents.DocumentEventKind kind, FileName file)
 		{
 			if (file != null)
