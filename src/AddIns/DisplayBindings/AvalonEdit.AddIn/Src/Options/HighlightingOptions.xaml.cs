@@ -502,12 +502,13 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					ITextMarker marker = textMarkerService.Create(0, ta.Document.TextLength);
 					marker.Tag = (Action<IHighlightingItem, ITextMarker>)delegate(IHighlightingItem item, ITextMarker m) {
 						m.BackgroundColor = item.Background;
-						m.ForegroundColor = item.Foreground;
+						m.ForegroundColor = item.UseDefaultForeground ? null : item.Foreground;
 					};
 				})
 			{
 				Background = BookmarkBase.BreakpointDefaultBackground,
-				Foreground = BookmarkBase.BreakpointDefaultForeground
+				Foreground = BookmarkBase.BreakpointDefaultForeground,
+				UseDefaultForeground = true
 			};
 			breakpointMarker = new CustomizedHighlightingItem(customizationList, breakpointMarker, language, canSetFont: false);
 			breakpointMarker.PropertyChanged += item_PropertyChanged;

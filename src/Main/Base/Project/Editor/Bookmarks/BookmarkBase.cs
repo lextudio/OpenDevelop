@@ -207,7 +207,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		
 		public const string BreakpointMarkerName = "Breakpoint";
 		
-		public static readonly Color BreakpointDefaultBackground = Color.FromRgb(180, 38, 38);
+		public static Color BreakpointDefaultBackground => SD.PropertyService.Get("SharpDevelop.IdeTheme", "Light") == "Dark"
+			? Color.FromRgb(0x40, 0x28, 0x28) : Color.FromRgb(0xFB, 0xE9, 0xE9);
+		public static readonly Color BreakpointScrollBarColor = Color.FromRgb(180, 38, 38);
 		public static readonly Color BreakpointDefaultForeground = Colors.White;
 		
 		public const string CurrentLineBookmarkName = "Current statement";

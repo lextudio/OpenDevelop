@@ -168,16 +168,15 @@ namespace Debugger.AddIn.Breakpoints
 			ITextMarker marker = markerService.Create(line.Offset, line.Length);
 			IHighlighter highlighter = this.Document.GetService(typeof(IHighlighter)) as IHighlighter;
 			marker.BackgroundColor = BookmarkBase.BreakpointDefaultBackground;
-			marker.ForegroundColor = BookmarkBase.BreakpointDefaultForeground;
-			marker.MarkerColor = BookmarkBase.BreakpointDefaultBackground;
+			marker.MarkerColor = BookmarkBase.BreakpointScrollBarColor;
 			marker.MarkerTypes = TextMarkerTypes.CircleInScrollBar;
 			
 			if (highlighter != null) {
 				var color = highlighter.GetNamedColor(BookmarkBase.BreakpointMarkerName);
 				if (color != null) {
-					marker.BackgroundColor = color.Background.GetColor(null);
-					marker.MarkerColor = color.Background.GetColor(null) ?? BookmarkBase.BreakpointDefaultForeground;
-					marker.ForegroundColor = color.Foreground.GetColor(null);
+					marker.BackgroundColor = color.Background?.GetColor(null) ?? BookmarkBase.BreakpointDefaultBackground;
+					marker.MarkerColor = color.Background?.GetColor(null) ?? BookmarkBase.BreakpointScrollBarColor;
+					marker.ForegroundColor = color.Foreground?.GetColor(null);
 				}
 			}
 			return marker;

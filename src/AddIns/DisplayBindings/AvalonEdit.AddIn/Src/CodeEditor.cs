@@ -340,8 +340,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			// the dark fallback with the new theme. Definitions that already carry ILSpy's
 			// applied theme colors keep them until they are re-resolved - the same behavior as
 			// ILSpy's own decompiled views.
-			if (fileName != null)
+			if (fileName != null) {
 				UpdateSyntaxHighlighting(fileName);
+				foreach (var bookmark in SD.BookmarkManager.GetBookmarks(fileName).OfType<SDMarkerBookmark>())
+					bookmark.SetMarker();
+			}
 		}
 		
 		/// <summary>

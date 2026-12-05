@@ -126,7 +126,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					IBookmark bm;
 					if (bookmarkDict.TryGetValue(lineNumber, out bm)) {
 						double lineMiddle = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextMiddle) - textView.VerticalOffset;
-						Rect rect = new Rect(0, PixelSnapHelpers.Round(lineMiddle - 8, pixelSize.Height), 16, 16);
+						double iconSize = bm is IBreakpointBookmark ? 14 : 16;
+						Rect rect = new Rect((16 - iconSize) / 2, PixelSnapHelpers.Round(lineMiddle - iconSize / 2, pixelSize.Height), iconSize, iconSize);
 						if (dragDropBookmark == bm && dragStarted)
 							drawingContext.PushOpacity(0.5);
 						drawingContext.DrawImage((bm.Image ?? BookmarkBase.DefaultBookmarkImage).ImageSource, rect);
@@ -135,7 +136,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					}
 				}
 				if (dragDropBookmark != null && dragStarted) {
-					Rect rect = new Rect(0, PixelSnapHelpers.Round(dragDropCurrentPoint - 8, pixelSize.Height), 16, 16);
+					double iconSize = dragDropBookmark is IBreakpointBookmark ? 14 : 16;
+					Rect rect = new Rect((16 - iconSize) / 2, PixelSnapHelpers.Round(dragDropCurrentPoint - iconSize / 2, pixelSize.Height), iconSize, iconSize);
 					drawingContext.DrawImage((dragDropBookmark.Image ?? BookmarkBase.DefaultBookmarkImage).ImageSource, rect);
 				}
 			}

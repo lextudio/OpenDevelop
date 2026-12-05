@@ -121,7 +121,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return;
 			int lineStart = line.Offset;
 			int lineEnd = lineStart + line.Length;
-			foreach (TextMarker marker in markers.FindOverlappingSegments(lineStart, line.Length)) {
+			foreach (TextMarker marker in markers.FindOverlappingSegments(lineStart, line.Length).OrderBy(m => (m.MarkerTypes & TextMarkerTypes.CircleInScrollBar) == 0)) {
 				Brush foregroundBrush = null;
 				if (marker.ForegroundColor != null) {
 					foregroundBrush = new SolidColorBrush(marker.ForegroundColor.Value);
@@ -168,12 +168,26 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return;
 			int viewStart = visualLines.First().FirstDocumentLine.Offset;
 			int viewEnd = visualLines.Last().LastDocumentLine.EndOffset;
-			foreach (TextMarker marker in markers.FindOverlappingSegments(viewStart, viewEnd - viewStart)) {
+			foreach (TextMarker marker in markers.FindOverlappingSegments(viewStart, viewEnd - viewStart).OrderBy(m => (m.MarkerTypes & TextMarkerTypes.CircleInScrollBar) == 0)) {
 				if (marker.BackgroundColor != null) {
 					BackgroundGeometryBuilder geoBuilder = new BackgroundGeometryBuilder();
 					geoBuilder.AlignToWholePixels = true;
 					geoBuilder.CornerRadius = 3;
-					geoBuilder.AddSegment(textView, marker);
+					if ((marker.MarkerTypes & TextMarkerTypes.CircleInScrollBar) != 0) {
+						// A breakpoint covers a whole document line. Text formatting can split that line into
+						// several bounds; round the union for each wrapped visual row, not every text run.
+						foreach (var row in BackgroundGeometryBuilder.GetRectsForSegment(textView, marker)
+							.Where(rect => !rect.IsEmpty)
+							.GroupBy(rect => (rect.Top, rect.Bottom))) {
+							var bounds = row.First();
+							foreach (var rect in row.Skip(1))
+								bounds.Union(rect);
+							geoBuilder.AddRectangle(textView, bounds);
+							geoBuilder.CloseFigure();
+						}
+					} else {
+						geoBuilder.AddSegment(textView, marker);
+					}
 					Geometry geometry = geoBuilder.CreateGeometry();
 					if (geometry != null) {
 						Color color = marker.BackgroundColor.Value;
