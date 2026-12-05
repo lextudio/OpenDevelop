@@ -48,7 +48,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 	/// <param name="output">Receives the server's console output and status lines (the Debug output channel).</param>
 	/// <param name="projectService">Whose SolutionClosing ends the session; the IDE's project service when null.</param>
 	/// <param name="projectDirectory">The project's directory; breakpoints in files below it are bound in the browser. Null: no IDE debugging, only the browser.</param>
-	public static BlazorWasmDebugSession Start(ProcessStartInfo serverStartInfo, AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, IProjectService projectService = null, string projectDirectory = null)
+	public static BlazorWasmDebugSession Start(ProcessStartInfo serverStartInfo, AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, IProjectService projectService = null, string projectDirectory = null, string proxyAssembly = null)
 	{
 		if (serverStartInfo is null)
 			throw new ArgumentNullException(nameof(serverStartInfo));
@@ -78,7 +78,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 			current = session;
 		session.projectService.SolutionClosing += session.OnSolutionClosing;
 		AppDomain.CurrentDomain.ProcessExit += session.OnProcessExit;
-		_ = session.StartBrowserAsync(profile, browserExecutable, output, projectDirectory);
+		_ = session.StartBrowserAsync(profile, browserExecutable, output, projectDirectory, serverStartInfo.FileName, proxyAssembly);
 		return session;
 	}
 
@@ -91,7 +91,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 		return session?.StopAsync() ?? Task.CompletedTask;
 	}
 
-	async Task StartBrowserAsync(AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, string projectDirectory)
+	async Task StartBrowserAsync(AspNetCoreLaunchProfile profile, string browserExecutable, Action<string> output, string projectDirectory, string dotnet, string proxyAssembly)
 	{
 		try {
 			await browser.StartAsync(async cancellationToken => {
@@ -99,19 +99,19 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 				try {
 					await UrlReadiness.WaitAsync(profile.GetBrowserUrl(), cancellationToken).ConfigureAwait(false);
 					var port = BrowserDebugPortAllocator.FindFreePort();
-					if (!BlazorBrowserDebugLauncher.TryCreate(browserExecutable, profile.GetBrowserUrl(), profileDirectory, port, out var startInfo))
+					if (!BlazorBrowserDebugLauncher.TryCreate(browserExecutable, proxyAssembly == null ? profile.GetBrowserUrl() : "about:blank", profileDirectory, port, out var startInfo))
 						throw new InvalidOperationException("Unable to prepare the browser launch.");
+					var endpoint = new Uri("http://127.0.0.1:" + port);
 					BlazorBrowserDebugRuntime runtime;
-					string navigateAfterAttach = null;
+					bool navigate = proxyAssembly != null;
 					try {
-						runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, new Uri("http://127.0.0.1:" + port), profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
-					} catch (Exception ex) when (ex is System.Net.WebSockets.WebSocketException or System.Net.Http.HttpRequestException && projectDirectory != null) {
-						// The dev server of SDK 10+ has no Mono debug proxy (the ws-proxy URL answers with the page): debug the page itself,
-						// which still stops at JavaScript breakpoints.
+						runtime = proxyAssembly == null
+							? await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, endpoint, profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false)
+							: await BlazorBrowserDebugRuntime.StartDirectBlazorAsync(startInfo, endpoint, dotnet, proxyAssembly, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+					} catch (Exception ex) when (proxyAssembly == null && projectDirectory != null && (ex is System.Net.WebSockets.WebSocketException or System.Net.Http.HttpRequestException)) {
 						output("> The development server offers no .NET debug proxy (" + ex.Message + "); debugging the page's JavaScript only.\n");
 						port = BrowserDebugPortAllocator.FindFreePort();
-						// Start blank so the breakpoints are in place before the page's scripts run, then open the page.
-						navigateAfterAttach = profile.GetBrowserUrl();
+						navigate = true;
 						if (!BlazorBrowserDebugLauncher.TryCreate(browserExecutable, "about:blank", profileDirectory, port, out startInfo))
 							throw new InvalidOperationException("Unable to prepare the browser launch.");
 						runtime = await BlazorBrowserDebugRuntime.StartPageAsync(startInfo, new Uri("http://127.0.0.1:" + port), TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
@@ -121,8 +121,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 						try {
 							var client = await BlazorDebugClient.AttachAsync(runtime.Session, cancellationToken).ConfigureAwait(false);
 							isolated.Debugger = await BlazorIdeDebugSession.StartAsync(client, projectDirectory, () => _ = StopAsync()).ConfigureAwait(false);
-							if (navigateAfterAttach != null)
-								await runtime.Session.Domains.NavigateAsync(navigateAfterAttach).ConfigureAwait(false);
+							if (navigate) await runtime.Session.Domains.NavigateAsync(profile.GetBrowserUrl()).ConfigureAwait(false);
 						} catch {
 							await isolated.DisposeAsync().ConfigureAwait(false);
 							throw;

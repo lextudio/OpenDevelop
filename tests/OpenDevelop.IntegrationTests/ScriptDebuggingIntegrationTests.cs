@@ -180,57 +180,12 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     public async Task AspNetCorePage_F5_RunsManagedDebuggerOnTheDll_HitsFingerprintedScriptBreakpoint_AndOneStopEndsAll()
     {
         string browser = RequireBrowser();
-        string folder = Path.Combine(root, "WebPage");
-        Directory.CreateDirectory(Path.Combine(folder, "wwwroot", "js"));
-        Directory.CreateDirectory(Path.Combine(folder, "Properties"));
+        string folder = Path.Combine(root, "WebPageFixture");
         int port = FreePort();
-        File.WriteAllText(Path.Combine(folder, "WebPage.csproj"), """
-            <Project Sdk="Microsoft.NET.Sdk.Web">
-              <PropertyGroup>
-                <TargetFramework>net11.0</TargetFramework>
-                <Nullable>enable</Nullable>
-                <ImplicitUsings>enable</ImplicitUsings>
-              </PropertyGroup>
-            </Project>
-            """);
-        // MapStaticAssets serves the script under its fingerprinted name (js/site.<hash>.js); the page links that name,
-        // as @Assets[...] would, so the browser session must map the fingerprinted URL back to wwwroot/js/site.js.
-        File.WriteAllText(Path.Combine(folder, "Program.cs"), """
-            using Microsoft.AspNetCore.Routing;
-
-            var app = WebApplication.CreateBuilder(args).Build();
-            app.MapStaticAssets();
-            app.MapGet("/", (EndpointDataSource endpoints) =>
-            {
-                var script = endpoints.Endpoints.OfType<RouteEndpoint>()
-                    .Select(e => e.RoutePattern.RawText ?? "")
-                    .First(p => p.StartsWith("js/site.", StringComparison.Ordinal) && p.EndsWith(".js", StringComparison.Ordinal) && p != "js/site.js");
-                return Results.Content("<!DOCTYPE html><html><head><title>page</title></head><body><script src=\"/" + script + "\"></script></body></html>", "text/html");
-            });
-            app.MapGet("/script-url", (EndpointDataSource endpoints) => string.Join("\n", endpoints.Endpoints.OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText)));
-            app.Run();
-            """);
+        CopyFixture("WebPageFixture", folder);
+        SetPort(folder, port);
         string script = Path.Combine(folder, "wwwroot", "js", "site.js");
-        File.WriteAllText(script, string.Join("\n",
-            "function pageTotal(left, right) {",
-            "  const sum = left + right;",   // 2: breakpoint
-            "  return sum;",
-            "}",
-            "setInterval(() => { document.title = 'total ' + pageTotal(2, 3); }, 500);",
-            ""));
-        File.WriteAllText(Path.Combine(folder, "Properties", "launchSettings.json"), $$"""
-            {
-              "profiles": {
-                "http": {
-                  "commandName": "Project",
-                  "launchBrowser": true,
-                  "applicationUrl": "http://localhost:{{port}}",
-                  "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
-                }
-              }
-            }
-            """);
-        string solution = WriteSolution(folder, "WebPage.csproj");
+        string solution = WriteSolution(folder, "WebPageFixture.csproj");
 
         var before = Snapshot();
         await StartIdeAsync(folder);
@@ -243,7 +198,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
         var debugger = await ide!.InvokeAsync("od.debug.service-info");
         Assert.True(debugger.GetProperty("isDebugging").GetBoolean(), "The managed debugger is not running the server: " + debugger);
-        string dll = Path.Combine(folder, "bin", "Debug", "net11.0", "WebPage.dll");
+        string dll = Path.Combine(folder, "bin", "Debug", "net11.0", "WebPageFixture.dll");
         var started = NewProcesses(before);
         Assert.Contains(started, p => p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(started, p => IsDotnetRun(p.CommandLine, folder));
@@ -263,96 +218,256 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             () => "One Stop left the server, SharpDbg or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
 
+    /// <summary>Copies a checked-in fixture project (without build output) below the fact's real temp path.</summary>
+    static void CopyFixture(string name, string target)
+    {
+        string? dir = AppContext.BaseDirectory;
+        while (dir != null && !Directory.Exists(Path.Combine(dir, "tests", "fixtures", name))) dir = Path.GetDirectoryName(dir);
+        if (dir == null) throw new DirectoryNotFoundException("Could not locate tests/fixtures/" + name + " above " + AppContext.BaseDirectory);
+        string source = Path.Combine(dir, "tests", "fixtures", name);
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)) {
+            var relative = Path.GetRelativePath(source, file);
+            if (relative.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(target, relative))!);
+            File.Copy(file, Path.Combine(target, relative));
+        }
+    }
+
+    static void Substitute(string file, Dictionary<string, string> values)
+    {
+        string text = File.ReadAllText(file);
+        foreach (var (token, value) in values) text = text.Replace(token, value);
+        File.WriteAllText(file, text);
+    }
+
+    /// <summary>The checked-in launch profile carries the placeholder port 5000; every fact needs its own.</summary>
+    static void SetPort(string folder, int port) =>
+        Substitute(Path.Combine(folder, "Properties", "launchSettings.json"), new() { ["localhost:5000"] = "localhost:" + port });
+
+    // ---- 4b. Blazor Server component -----------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task BlazorServerComponent_F5_HitsBreakpointInRazorFile_AndStopEndsTheDebugger()
+    {
+        string folder = Path.Combine(root, "RazorServerFixture");
+        int port = FreePort();
+        CopyFixture("RazorServerFixture", folder);
+        SetPort(folder, port);
+        string razor = Path.Combine(folder, "Components", "Home.razor");
+        string solution = WriteSolution(folder, "RazorServerFixture.csproj");
+        int line = Array.FindIndex(File.ReadAllLines(razor), l => l.Contains("total = left + 3", StringComparison.Ordinal)) + 1;
+        Assert.True(line > 0);
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        await SetBreakpointAsync(razor, line);
+        await InvokeCommandAsync("Execute");
+
+        // The component renders only on a request; keep asking until the server is up and the request pauses at the breakpoint.
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        using var stopRequests = new CancellationTokenSource();
+        var requests = Task.Run(async () => {
+            while (!stopRequests.IsCancellationRequested) {
+                try { await http.GetStringAsync($"http://localhost:{port}/", stopRequests.Token); return; }
+                catch (HttpRequestException ex) when (ex.StatusCode is null) { await Task.Delay(500, CancellationToken.None); }
+                catch (HttpRequestException ex) { throw new InvalidOperationException("The Razor page answered " + ex.StatusCode, ex); }
+                catch (OperationCanceledException) { return; }
+            }
+        }, CancellationToken.None);
+        try {
+            var frame = await WaitForTopFrameAsync(razor, line, BreakTimeout + TimeSpan.FromMinutes(2));
+            Assert.Contains("OnInitialized", Text(frame, "Name"));
+            Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+            var debugger = await ide!.InvokeAsync("od.debug.service-info");
+            Assert.True(debugger.GetProperty("isDebugging").GetBoolean(), "The managed debugger is not running the server: " + debugger);
+            await InvokeCommandAsync("ContinueDebuggingCommand");
+            await requests.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+        } finally {
+            stopRequests.Cancel();
+        }
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(async () => !(await ide!.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+            TimeSpan.FromSeconds(60), () => "The managed debugger is still running after one Stop");
+    }
+
+    [Fact]
+    public async Task RazorPagesView_F5_HitsBreakpointInCshtmlFile_AndStopEndsTheDebugger()
+    {
+        string folder = Path.Combine(root, "RazorPagesFixture");
+        int port = FreePort();
+        CopyFixture("RazorPagesFixture", folder);
+        SetPort(folder, port);
+        string razor = Path.Combine(folder, "Pages", "Index.cshtml");
+        string solution = WriteSolution(folder, "RazorPagesFixture.csproj");
+        int line = Array.FindIndex(File.ReadAllLines(razor), l => l.Contains("int total = left + 3", StringComparison.Ordinal)) + 1;
+        Assert.True(line > 0);
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        await SetBreakpointAsync(razor, line);
+        await InvokeCommandAsync("Execute");
+
+        // The component renders only on a request; keep asking until the server is up and the request pauses at the breakpoint.
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        using var stopRequests = new CancellationTokenSource();
+        var requests = Task.Run(async () => {
+            while (!stopRequests.IsCancellationRequested) {
+                try { await http.GetStringAsync($"http://localhost:{port}/", stopRequests.Token); return; }
+                catch (HttpRequestException ex) when (ex.StatusCode is null) { await Task.Delay(500, CancellationToken.None); }
+                catch (HttpRequestException ex) { throw new InvalidOperationException("The Razor page answered " + ex.StatusCode, ex); }
+                catch (OperationCanceledException) { return; }
+            }
+        }, CancellationToken.None);
+        try {
+            var frame = await WaitForTopFrameAsync(razor, line, BreakTimeout + TimeSpan.FromMinutes(2));
+            Assert.False(string.IsNullOrEmpty(Text(frame, "Name")));
+            Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+            var debugger = await ide!.InvokeAsync("od.debug.service-info");
+            Assert.True(debugger.GetProperty("isDebugging").GetBoolean(), "The managed debugger is not running the server: " + debugger);
+            await InvokeCommandAsync("ContinueDebuggingCommand");
+            await requests.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+        } finally {
+            stopRequests.Cancel();
+        }
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(async () => !(await ide!.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+            TimeSpan.FromSeconds(60), () => "The managed debugger is still running after one Stop");
+    }
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task BlazorServerInteractive_ClickInTheBrowser_HitsBreakpointInTheRazorEventHandler()
+    {
+        string browser = RequireBrowser();
+        string folder = Path.Combine(root, "BlazorInteractiveFixture");
+        int port = FreePort();
+        CopyFixture("BlazorInteractiveFixture", folder);
+        SetPort(folder, port);
+        string razor = Path.Combine(folder, "Components", "Pages", "Counter.razor");
+        string solution = WriteSolution(folder, "BlazorInteractiveFixture.csproj");
+        int line = Array.FindIndex(File.ReadAllLines(razor), l => l.Contains("count += step", StringComparison.Ordinal)) + 1;
+        Assert.True(line > 0);
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        await SetBreakpointAsync(razor, line);
+        await InvokeCommandAsync("Execute");
+
+        // The IDE opens no debug browser for a server-rendered Blazor app, so drive one over CDP: load the page, then click the
+        // button until the circuit is connected and the handler runs on the server, under the managed debugger.
+        int cdpPort = FreePort();
+        string profile = Path.Combine(root, "cdp-browser-profile");
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        await WaitUntilAsync(async () => {
+            try { return (await http.GetAsync($"http://localhost:{port}/", TestContext.Current.CancellationToken)).IsSuccessStatusCode; }
+            catch (HttpRequestException) { return false; }
+            catch (TaskCanceledException) { return false; }
+        }, TimeSpan.FromMinutes(3), () => "The Blazor Server app never answered on port " + port);
+        var chrome = Process.Start(new ProcessStartInfo(browser) {
+            ArgumentList = { "--headless=new", "--remote-debugging-port=" + cdpPort, "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", $"http://localhost:{port}/" },
+            UseShellExecute = false,
+        })!;
+        using var stopClicks = new CancellationTokenSource();
+        try {
+            var clicker = Task.Run(async () => {
+                while (!stopClicks.IsCancellationRequested) {
+                    try {
+                        var targets = JsonDocument.Parse(await http.GetStringAsync($"http://127.0.0.1:{cdpPort}/json/list", stopClicks.Token)).RootElement;
+                        foreach (var target in targets.EnumerateArray())
+                            if (target.GetProperty("type").GetString() == "page" && target.GetProperty("url").GetString()!.Contains($":{port}/", StringComparison.Ordinal))
+                                await EvaluateInPageAsync(target.GetProperty("webSocketDebuggerUrl").GetString()!, "document.getElementById('inc')?.click()", stopClicks.Token);
+                    } catch (Exception ex) when (ex is HttpRequestException or System.Net.WebSockets.WebSocketException or TaskCanceledException or OperationCanceledException or IOException) { }
+                    try { await Task.Delay(2000, stopClicks.Token); } catch (OperationCanceledException) { }
+                }
+            }, CancellationToken.None);
+
+            var frame = await WaitForTopFrameAsync(razor, line, BreakTimeout + TimeSpan.FromMinutes(2));
+            Assert.Contains("Increment", Text(frame, "Name"));
+            Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "step" && Text(l, "Value") == "2");
+            stopClicks.Cancel();
+            await clicker;
+        } finally {
+            stopClicks.Cancel();
+            try { if (!chrome.HasExited) chrome.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+            chrome.Dispose();
+            try { Directory.Delete(profile, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+
+        await InvokeCommandAsync("ContinueDebuggingCommand");
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(async () => !(await ide!.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+            TimeSpan.FromSeconds(60), () => "The managed debugger is still running after one Stop");
+    }
+
+    static async Task EvaluateInPageAsync(string webSocketUrl, string expression, CancellationToken cancellationToken)
+    {
+        using var socket = new System.Net.WebSockets.ClientWebSocket();
+        await socket.ConnectAsync(new Uri(webSocketUrl), cancellationToken);
+        var request = System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { id = 1, method = "Runtime.evaluate", @params = new { expression } }));
+        await socket.SendAsync(request, System.Net.WebSockets.WebSocketMessageType.Text, true, cancellationToken);
+        var buffer = new byte[16 * 1024];
+        await socket.ReceiveAsync(buffer, cancellationToken);
+        try { await socket.CloseAsync(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, null, CancellationToken.None); } catch (System.Net.WebSockets.WebSocketException) { }
+    }
+
     // ---- 5. Standalone Blazor WebAssembly ----------------------------------------------------------------------------
 
     [Fact]
     [Trait("Category", "Browser")]
-    public async Task StandaloneBlazorWasm_F5_StartsWithDotnetRun_AndHitsJsInteropBreakpointInAppJs()
+    public Task StandaloneBlazorWasm_F5_StartsWithDotnetRun_AndHitsJsInteropBreakpointInAppJs() => RunStandaloneBlazorAsync(11);
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public Task StandaloneBlazorWasm_Net10_HitsManagedAndJavaScriptBreakpoints() => RunStandaloneBlazorAsync(10);
+
+    async Task RunStandaloneBlazorAsync(int major)
     {
         string browser = RequireBrowser();
-        string folder = Path.Combine(root, "WasmApp");
-        Directory.CreateDirectory(Path.Combine(folder, "wwwroot"));
-        Directory.CreateDirectory(Path.Combine(folder, "Properties"));
+        string folder = Path.Combine(root, "BlazorWasmFixture");
         int port = FreePort();
-        string version = InstalledAspNetCoreVersion(11);
-        Assert.SkipWhen(version.Length == 0, "No .NET 11 ASP.NET Core runtime is installed (the standalone app's WebAssembly package follows it).");
-        // SDK 11 serves a standalone app with "dotnet run" itself: no Microsoft.AspNetCore.Components.WebAssembly.DevServer package.
-        File.WriteAllText(Path.Combine(folder, "WasmApp.csproj"), $$"""
-            <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
-              <PropertyGroup>
-                <TargetFramework>net11.0</TargetFramework>
-                <Nullable>enable</Nullable>
-                <ImplicitUsings>enable</ImplicitUsings>
-              </PropertyGroup>
-              <ItemGroup>
-                <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="{{version}}" />
-              </ItemGroup>
-            </Project>
-            """);
-        File.WriteAllText(Path.Combine(folder, "Program.cs"), """
-            using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-            using Microsoft.JSInterop;
-
-            var host = WebAssemblyHostBuilder.CreateDefault(args).Build();
-            var js = host.Services.GetRequiredService<IJSRuntime>();
-            _ = Tick(js);
-            await host.RunAsync();
-
-            static async Task Tick(IJSRuntime js)
-            {
-                while (true)
-                {
-                    await js.InvokeVoidAsync("appTick", 2, 3);
-                    await Task.Delay(500);
-                }
-            }
-            """);
-        File.WriteAllText(Path.Combine(folder, "wwwroot", "index.html"), """
-            <!DOCTYPE html>
-            <html>
-            <head><meta charset="utf-8" /><title>wasm</title><base href="/" /></head>
-            <body>
-              <script src="app.js"></script>
-              <script src="_framework/blazor.webassembly.js"></script>
-            </body>
-            </html>
-            """);
+        string version = InstalledAspNetCoreVersion(major);
+        Assert.SkipWhen(version.Length == 0, $"No .NET {major} ASP.NET Core runtime is installed.");
+        CopyFixture("BlazorWasmFixture", folder);
+        Substitute(Path.Combine(folder, "BlazorWasmFixture.csproj"), new() {
+            ["__TFM__"] = $"net{major}.0",
+            ["__VERSION__"] = version,
+            ["__SERVER_PACKAGE__"] = major == 11 ? "Gateway" : "WebAssembly.DevServer",
+        });
+        // .NET 10's dev server still hosts the Mono debug proxy, which the launch profile points the browser at.
+        Substitute(Path.Combine(folder, "Properties", "launchSettings.json"), new() {
+            ["__INSPECT__"] = major == 10 ? "\"inspectUri\": \"{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}\"," : "",
+        });
+        SetPort(folder, port);
         string appJs = Path.Combine(folder, "wwwroot", "app.js");
-        File.WriteAllText(appJs, string.Join("\n",
-            "window.appTick = function (left, right) {",
-            "  const sum = left + right;",   // 2: breakpoint
-            "  document.title = 'total ' + sum;",
-            "};",
-            ""));
-        File.WriteAllText(Path.Combine(folder, "Properties", "launchSettings.json"), $$"""
-            {
-              "profiles": {
-                "http": {
-                  "commandName": "Project",
-                  "launchBrowser": true,
-                  "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
-                  "applicationUrl": "http://localhost:{{port}}",
-                  "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
-                }
-              }
-            }
-            """);
-        string solution = WriteSolution(folder, "WasmApp.csproj");
+        string solution = WriteSolution(folder, "BlazorWasmFixture.csproj");
 
         var before = Snapshot();
         await StartIdeAsync(folder);
         await OpenSolutionAsync(solution);
         await SetBreakpointAsync(appJs, 2);
+        string program = Path.Combine(folder, "Program.cs");
+        int managedLine = Array.FindIndex(File.ReadAllLines(program), line => line.Contains("await js.InvokeVoidAsync", StringComparison.Ordinal)) + 1;
+        Assert.True(managedLine > 0);
+        await SetBreakpointAsync(program, managedLine);
         await InvokeCommandAsync("Execute");
 
+        await WaitForTopFrameAsync(program, managedLine, BreakTimeout + TimeSpan.FromMinutes(4));
+        await InvokeCommandAsync("ContinueDebuggingCommand");
         await WaitForTopFrameAsync(appJs, 2, BreakTimeout + TimeSpan.FromMinutes(4));
         Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
         var started = NewProcesses(before);
-        Assert.Contains(started, p => IsDotnetRun(p.CommandLine, folder));
+        Assert.Contains(started, p => major == 11 ? IsDotnetRun(p.CommandLine, folder)
+            : p.CommandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
 
         await InvokeCommandAsync("StopDebuggingCommand");
-        await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, folder) || IsBrowser(p.CommandLine, browser))),
+        await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, folder)
+            || p.CommandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase) || IsBrowser(p.CommandLine, browser))),
             TimeSpan.FromSeconds(60),
             () => "Stop left the dev server or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
@@ -425,8 +540,11 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         var deadline = DateTime.UtcNow + timeout;
         while (true)
         {
-            if (await condition())
-                return;
+            try {
+                if (await condition()) return;
+            } catch (HttpRequestException ex) {
+                Assert.Fail("The IDE connection failed: " + ex.Message + "\n" + (ide?.Output ?? ""));
+            }
             if (DateTime.UtcNow > deadline)
                 Assert.Fail(describe() + "\n" + await DiagnosticsAsync());
             await Task.Delay(500);
@@ -465,6 +583,54 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         string solution = Path.Combine(folder, Path.GetFileNameWithoutExtension(project) + ".slnx");
         File.WriteAllText(solution, $"<Solution>\n  <Project Path=\"{project}\" />\n</Solution>\n");
         return solution;
+    }
+
+    // ---- 6. Hosted Blazor WebAssembly: a net11 server hosting a net10 client ---------------------------------------------
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task HostedBlazorWasm_Net11ServerWithNet10Client_HitsClientManagedAndJavaScriptBreakpoints()
+    {
+        string browser = RequireBrowser();
+        string version = InstalledAspNetCoreVersion(10);
+        Assert.SkipWhen(version.Length == 0, "No .NET 10 ASP.NET Core runtime is installed.");
+        string folder = Path.Combine(root, "HostedBlazorFixture");
+        int port = FreePort();
+        CopyFixture("HostedBlazorFixture", folder);
+        Substitute(Path.Combine(folder, "Server", "Server.csproj"), new() { ["__VERSION__"] = version });
+        Substitute(Path.Combine(folder, "Client", "Client.csproj"), new() { ["__VERSION__"] = version });
+        SetPort(Path.Combine(folder, "Server"), port);
+        string appJs = Path.Combine(folder, "Client", "wwwroot", "app.js");
+        string program = Path.Combine(folder, "Client", "Program.cs");
+        int managedLine = Array.FindIndex(File.ReadAllLines(program), line => line.Contains("await js.InvokeVoidAsync", StringComparison.Ordinal)) + 1;
+        Assert.True(managedLine > 0);
+        // The server is listed first, which makes it the startup project; the client comes along as its project reference.
+        string solution = Path.Combine(folder, "HostedBlazorFixture.slnx");
+        File.WriteAllText(solution, "<Solution>\n  <Project Path=\"Server/Server.csproj\" />\n  <Project Path=\"Client/Client.csproj\" />\n</Solution>\n");
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        await SetBreakpointAsync(appJs, 2);
+        await SetBreakpointAsync(program, managedLine);
+        await InvokeCommandAsync("Execute");
+
+        await WaitForTopFrameAsync(program, managedLine, BreakTimeout + TimeSpan.FromMinutes(4));
+        await InvokeCommandAsync("ContinueDebuggingCommand");
+        await WaitForTopFrameAsync(appJs, 2, BreakTimeout + TimeSpan.FromMinutes(4));
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+        string dll = Path.Combine(folder, "Server", "bin", "Debug", "net11.0", "Server.dll");
+        var started = NewProcesses(before);
+        Assert.Contains(started, p => p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(async () => !(await ide!.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+            TimeSpan.FromSeconds(60), () => "The managed debugger is still running after one Stop");
+        await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p =>
+                p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase) || IsBrowser(p.CommandLine, browser))),
+            TimeSpan.FromSeconds(60),
+            () => "Stop left the server or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
 
     // ---- Prerequisites -----------------------------------------------------------------------------------------------

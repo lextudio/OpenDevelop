@@ -25,6 +25,7 @@ public sealed class BehaviorLaunchTests : IDisposable
 			switch (targetMethod.Name) {
 				case "get_FileName": return FileName.Create(ProjectFile);
 				case "get_OutputAssemblyFullPath": return FileName.Create(Assembly);
+				case "GetItemsOfType": return new List<ProjectItem>();
 			}
 			return targetMethod.ReturnType.IsValueType && targetMethod.ReturnType != typeof(void) ? Activator.CreateInstance(targetMethod.ReturnType) : null;
 		}

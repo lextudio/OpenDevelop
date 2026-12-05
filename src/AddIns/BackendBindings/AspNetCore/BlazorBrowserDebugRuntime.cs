@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ namespace ICSharpCode.AspNetCore;
 public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 {
 	private readonly BlazorBrowserProcess browser;
+	private Process proxy;
 
 	private BlazorBrowserDebugRuntime(BlazorBrowserProcess browser, BrowserDebugSession session)
 	{
@@ -21,6 +23,53 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 
 	/// <summary>Completes when the DevTools connection ends, which is what closing the browser window does.</summary>
 	public Task Closed => Session.Closed;
+
+	/// <summary>Launches the .NET 11 debug proxy alongside the browser and attaches to its page.</summary>
+	public static async Task<BlazorBrowserDebugRuntime> StartDirectBlazorAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, string dotnet, string proxyAssembly, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
+	{
+		Validate(browserStartInfo, devToolsEndpoint, readinessTimeout);
+		var proxyPort = BrowserDebugPortAllocator.FindFreePort();
+		var info = new ProcessStartInfo { FileName = dotnet, UseShellExecute = false, CreateNoWindow = true };
+		info.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(Path.GetFullPath(dotnet));
+		info.Environment.Remove("DOTNET_HOST_PATH");
+		info.Environment.Remove("MSBuildSDKsPath");
+		info.ArgumentList.Add(proxyAssembly);
+		info.ArgumentList.Add("--DevToolsUrl"); info.ArgumentList.Add(devToolsEndpoint.ToString());
+		info.ArgumentList.Add("--DevToolsProxyPort"); info.ArgumentList.Add(proxyPort.ToString());
+		info.ArgumentList.Add("--OwnerPid"); info.ArgumentList.Add(Environment.ProcessId.ToString());
+		var proxy = Process.Start(info) ?? throw new InvalidOperationException("Unable to start the .NET browser debug proxy.");
+		try {
+			var runtime = await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (http, token) => {
+				var page = await PageOrNewTabAsync(devToolsEndpoint, http, token).ConfigureAwait(false);
+				if (proxy.HasExited) throw new InvalidOperationException("The .NET browser debug proxy exited before connecting.");
+				using var response = await http.GetAsync($"http://127.0.0.1:{proxyPort}/json/version", token).ConfigureAwait(false);
+				response.EnsureSuccessStatusCode();
+				var address = new UriBuilder(page) { Host = "127.0.0.1", Port = proxyPort }.Uri;
+				var session = await BrowserDebugSession.ConnectAsync(address, token).ConfigureAwait(false);
+				try {
+					// The proxy installs its runtime bootstrap on the first CDP command. Page must be enabled
+					// before navigation or Chromium does not run that bootstrap in the new document.
+					await session.Domains.EnablePageAsync(token).ConfigureAwait(false);
+					return session;
+				} catch {
+					await session.DisposeAsync().ConfigureAwait(false);
+					throw;
+				}
+			}).ConfigureAwait(false);
+			runtime.proxy = proxy;
+			return runtime;
+		} catch {
+			StopProxy(proxy);
+			throw;
+		}
+	}
+
+	static void StopProxy(Process process)
+	{
+		try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+		catch (InvalidOperationException) { }
+		finally { process.Dispose(); }
+	}
 
 	/// <summary>Starts the browser and connects to its browser-level DevTools endpoint.</summary>
 	public static async Task<BlazorBrowserDebugRuntime> StartAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
@@ -130,6 +179,9 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 	public async ValueTask DisposeAsync()
 	{
 		try { await Session.DisposeAsync().ConfigureAwait(false); }
-		finally { await browser.DisposeAsync().ConfigureAwait(false); }
+		finally {
+			try { await browser.DisposeAsync().ConfigureAwait(false); }
+			finally { if (proxy != null) StopProxy(proxy); }
+		}
 	}
 }

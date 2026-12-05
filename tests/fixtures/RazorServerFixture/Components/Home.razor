@@ -1,0 +1,11 @@
+@page "/"
+<p>Total: @total</p>
+
+@code {
+    int total;
+    protected override void OnInitialized()
+    {
+        int left = 2;
+        total = left + 3;   // the integration test breaks on this line
+    }
+}

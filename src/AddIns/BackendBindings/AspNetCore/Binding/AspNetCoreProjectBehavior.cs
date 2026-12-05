@@ -39,7 +39,9 @@ namespace ICSharpCode.AspNetCore.AddIn
 		public override void StartWithHotReload(bool withDebugging)
 		{
 			// A page with JavaScript breakpoints needs the second (browser) session, which only Start sets up.
-			if (withDebugging && BrowserDebug.Starter != null && HasScriptBreakpoints()) {
+			if (withDebugging && (BlazorWebAssemblyDevServer.IsStandaloneWebAssemblyProject(Project.FileName.ToString())
+				|| GetReferencedProjects(Project).Any(project => BlazorDebugProxy.TargetMajor(project.Directory.ToString(), ProjectTargetFrameworkService.GetActiveTargetFramework(project)) != 0)
+				|| BrowserDebug.Starter != null && HasScriptBreakpoints())) {
 				Start(true);
 				return;
 			}
@@ -51,7 +53,22 @@ namespace ICSharpCode.AspNetCore.AddIn
 		public override void Start(bool withDebugging)
 		{
 			var profile = GetProfile();
-			if (withDebugging && !string.IsNullOrWhiteSpace(profile.InspectUri)) {
+			bool standalone = BlazorWebAssemblyDevServer.IsStandaloneWebAssemblyProject(Project.FileName.ToString());
+			var projects = withDebugging ? GetReferencedProjects(Project) : Array.Empty<IProject>();
+			var wasmProject = projects.FirstOrDefault(project => BlazorDebugProxy.TargetMajor(project.Directory.ToString(), ProjectTargetFrameworkService.GetActiveTargetFramework(project)) != 0);
+			string wasmDirectory = wasmProject?.Directory.ToString();
+			int targetMajor = wasmProject == null ? 0 : BlazorDebugProxy.TargetMajor(wasmDirectory, ProjectTargetFrameworkService.GetActiveTargetFramework(wasmProject));
+			string proxy = targetMajor == 11 ? BlazorDebugProxy.Resolve(wasmDirectory) : null;
+			var route = BlazorDebugProxy.Choose(standalone, targetMajor, proxy, !string.IsNullOrWhiteSpace(profile.InspectUri));
+			if (withDebugging && route != BlazorDebugProxy.Route.NotBlazor) {
+				if (route == BlazorDebugProxy.Route.UnsupportedStandalone) {
+					ReportStartFailure("Blazor browser debugging requires a restored .NET 10 or .NET 11 WebAssembly project.");
+					return;
+				}
+				if (route == BlazorDebugProxy.Route.ProxyMissing) {
+					ReportStartFailure("The restored .NET 11 WebAssembly debug proxy was not found.");
+					return;
+				}
 				ProcessStartInfo devServer;
 				try {
 					devServer = CreateBlazorDevServerStartInfo(profile);
@@ -62,7 +79,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				var browserUrl = profile.GetBrowserUrl();
 				var browser = profile.LaunchBrowser && browserUrl.Length > 0 ? ChromiumExecutableLocator.FindInstalled() : null;
 				if (devServer != null && !string.IsNullOrEmpty(browser)) {
-					StartStandaloneBlazorSession(devServer, profile, browser);
+					StartStandaloneBlazorSession(devServer, profile, browser, proxy);
 					return;
 				}
 				// A standalone Blazor WebAssembly server has nothing managed to debug, and under the debugger its proxy never starts:
@@ -72,7 +89,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 					return;
 				}
 				if (!string.IsNullOrEmpty(browser)) {
-					StartWithBlazorBrowserDebugging(profile, browser);
+					StartWithBlazorBrowserDebugging(profile, browser, proxy);
 					return;
 				}
 			}
@@ -147,7 +164,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		/// managed debugger breaks the debug proxy it launches (the proxy inherits the debugger's pause-at-startup setting). So it
 		/// runs without a debugger, together with the isolated browser, as one session.
 		/// </summary>
-		void StartStandaloneBlazorSession(ProcessStartInfo devServer, AspNetCoreLaunchProfile profile, string browser)
+		void StartStandaloneBlazorSession(ProcessStartInfo devServer, AspNetCoreLaunchProfile profile, string browser, string proxy)
 		{
 			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
 				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
@@ -155,7 +172,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			}
 			BaseDebuggerService.ActivateDebugCategory();
 			try {
-				BlazorWasmDebugSession.Start(devServer, profile, browser, BaseDebuggerService.PrintDebugMessage, projectDirectory: Project.Directory.ToString());
+				BlazorWasmDebugSession.Start(devServer, profile, browser, BaseDebuggerService.PrintDebugMessage, projectDirectory: Project.Directory.ToString(), proxyAssembly: proxy);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) {
 				ReportStartFailure("Unable to start the Blazor development server: " + ex.Message);
 			}
@@ -168,7 +185,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			BaseDebuggerService.ActivateDebugCategory();
 		}
 
-		void StartWithBlazorBrowserDebugging(AspNetCoreLaunchProfile profile, string browser)
+		void StartWithBlazorBrowserDebugging(AspNetCoreLaunchProfile profile, string browser, string proxy)
 		{
 			// Only the newest start may unsubscribe the shared handler; an older start that fails late must not orphan a newer browser.
 			var generation = Interlocked.Increment(ref blazorStartGeneration);
@@ -201,7 +218,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				return;
 			}
 			if (generation == Volatile.Read(ref blazorStartGeneration))
-				_ = StartBlazorBrowserAsync(profile, browser, generation, projectDirectories);
+				_ = StartBlazorBrowserAsync(profile, browser, generation, projectDirectories, proxy, GetSelectedDotnet());
 		}
 
 		void UnsubscribeIfCurrent(int generation)
@@ -210,7 +227,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				SD.Debugger.DebugStopped -= OnDebugStopped;
 		}
 
-		async Task StartBlazorBrowserAsync(AspNetCoreLaunchProfile profile, string browser, int generation, string[] projectDirectories)
+		async Task StartBlazorBrowserAsync(AspNetCoreLaunchProfile profile, string browser, int generation, string[] projectDirectories, string proxy, string dotnet)
 		{
 			try {
 				await blazorDebug.StartAsync(async cancellationToken => {
@@ -220,13 +237,17 @@ namespace ICSharpCode.AspNetCore.AddIn
 					try {
 						await UrlReadiness.WaitAsync(profile.GetBrowserUrl(), cancellationToken).ConfigureAwait(false);
 						var port = BrowserDebugPortAllocator.FindFreePort();
-						if (!BlazorBrowserDebugLauncher.TryCreate(browser, profile.GetBrowserUrl(), profileDirectory, port, out var startInfo))
+						if (!BlazorBrowserDebugLauncher.TryCreate(browser, proxy == null ? profile.GetBrowserUrl() : "about:blank", profileDirectory, port, out var startInfo))
 							throw new InvalidOperationException("Unable to prepare the Blazor browser launch.");
-						var runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, new Uri("http://127.0.0.1:" + port), profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+						var endpoint = new Uri("http://127.0.0.1:" + port);
+						var runtime = proxy == null
+							? await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, endpoint, profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false)
+							: await BlazorBrowserDebugRuntime.StartDirectBlazorAsync(startInfo, endpoint, dotnet, proxy, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
 						var isolated = new IsolatedBrowserSession(runtime, profileDirectory);
 						try {
 							var client = await BlazorDebugClient.AttachAsync(runtime.Session, cancellationToken).ConfigureAwait(false);
 							isolated.Debugger = await BlazorIdeDebugSession.StartAsync(client, projectDirectories, () => SD.MainThread.InvokeAsyncAndForget(() => SD.Debugger.Stop())).ConfigureAwait(false);
+							if (proxy != null) await runtime.Session.Domains.NavigateAsync(profile.GetBrowserUrl()).ConfigureAwait(false);
 							_ = isolated.Closed.ContinueWith(_ => SD.MainThread.InvokeAsyncAndForget(() => {
 								if (generation == Volatile.Read(ref blazorStartGeneration) && SD.Debugger.IsDebugging) SD.Debugger.Stop();
 							}), TaskScheduler.Default);
@@ -249,20 +270,21 @@ namespace ICSharpCode.AspNetCore.AddIn
 			}
 		}
 
-		static string[] GetReferencedProjectDirectories(IProject root)
+		static string[] GetReferencedProjectDirectories(IProject root) => GetReferencedProjects(root)
+			.Where(project => project.Directory != null).Select(project => project.Directory.ToString()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+		static IProject[] GetReferencedProjects(IProject root)
 		{
 			var visited = new HashSet<IProject>();
 			var pending = new Stack<IProject>();
-			var directories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			pending.Push(root);
 			while (pending.Count > 0) {
 				var project = pending.Pop();
 				if (!visited.Add(project)) continue;
-				if (project.Directory != null) directories.Add(project.Directory.ToString());
 				foreach (var reference in project.GetItemsOfType(ItemType.ProjectReference).OfType<ProjectReferenceProjectItem>())
 					if (reference.ReferencedProject is { } referenced) pending.Push(referenced);
 			}
-			return directories.ToArray();
+			return visited.Where(project => project.Directory != null).ToArray();
 		}
 
 		async void OnDebugStopped(object sender, EventArgs e)
@@ -299,14 +321,24 @@ namespace ICSharpCode.AspNetCore.AddIn
 			if (!BlazorWebAssemblyDevServer.TryCreate(Project.FileName.ToString(), Project.OutputAssemblyFullPath.ToString(), profile, out var startInfo))
 				return null;
 			// Tools > Options decides the SDK; the startup SDK is the only fallback, never an inherited DOTNET_HOST_PATH or PATH dotnet.
+			startInfo.FileName = GetSelectedDotnet();
+			var root = Path.GetDirectoryName(startInfo.FileName);
+			startInfo.Environment["DOTNET_ROOT"] = root;
+			startInfo.Environment["PATH"] = root + Path.PathSeparator + (startInfo.Environment.TryGetValue("PATH", out var path) ? path : "");
+			startInfo.Environment.Remove("DOTNET_HOST_PATH");
+			startInfo.Environment.Remove("MSBuildSDKsPath");
+			return startInfo;
+		}
+
+		static string GetSelectedDotnet()
+		{
 			var sdkRoot = DotNetSdkService.SelectedSdkRootPath;
 			var selectedDotnet = string.IsNullOrWhiteSpace(sdkRoot)
 				? DotNetSdkService.ResolveStartupSdkForInProcessHosting()?.DotnetExecutablePath
 				: Path.Combine(sdkRoot, "dotnet" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
 			if (string.IsNullOrWhiteSpace(selectedDotnet) || !File.Exists(selectedDotnet))
 				throw new ProjectStartException("The .NET SDK selected in Tools > Options was not found (" + (selectedDotnet ?? "no SDK selected") + "). Choose an installed SDK there.");
-			startInfo.FileName = selectedDotnet;
-			return startInfo;
+			return selectedDotnet;
 		}
 
 		AspNetCoreLaunchProfile GetProfile()

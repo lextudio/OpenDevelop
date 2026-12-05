@@ -1,0 +1,13 @@
+@page "/"
+
+<button id="inc" @onclick="Increment">Count: @count</button>
+
+@code {
+    int count;
+
+    void Increment()
+    {
+        int step = 2;
+        count += step;   // the integration test breaks on this line
+    }
+}

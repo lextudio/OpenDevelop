@@ -4,7 +4,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,9 +26,8 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	public long PauseVersion => Interlocked.Read(ref pauseVersion);
 
 	/// <summary>
-	/// Builds the URL pattern a source file's breakpoints are set with. The default suits the Blazor debug proxy (.NET regular
-	/// expressions); a V8 target such as Node or Chrome needs <see cref="V8SourceUrlPattern"/>, because JavaScript has no inline
-	/// <c>(?i)</c> flag and would never match it.
+	/// Builds the URL pattern for a source file. Blazor forwards breakpoint expressions to Chromium as well as matching them
+	/// against managed sources, so the pattern must be accepted by both regex engines.
 	/// </summary>
 	public Func<string, string> UrlPatternFactory { get; set; } = SourceUrlPattern;
 	JsonElement pausedFrames;
@@ -126,9 +124,12 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	/// </summary>
 	public static string SourceUrlPattern(string file)
 	{
+		bool ignoreCase = OperatingSystem.IsWindows() || (file.Length > 1 && char.IsLetter(file[0]) && file[1] == ':');
 		var segments = file.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
-		var path = string.Join("/", segments.Select(segment => Regex.Escape(segment).Replace("\\ ", "(?: |%20)")));
-		return "(?i).*/" + path + "$";
+		var path = string.Join("/", segments.Select(segment => string.Concat(segment.Select(c =>
+			ignoreCase && char.IsLetter(c) && char.ToLowerInvariant(c) != char.ToUpperInvariant(c)
+				? "[" + char.ToLowerInvariant(c) + char.ToUpperInvariant(c) + "]" : EscapeForV8(c))).Replace(" ", "(?: |%20)")));
+		return ".*/" + path + "$";
 	}
 
 	/// <summary>
