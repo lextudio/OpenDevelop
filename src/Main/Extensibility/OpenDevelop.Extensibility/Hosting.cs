@@ -51,6 +51,9 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// </summary>
 		Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken);
 
+		/// <summary>Applies project changes all or none (see <c>WorkspacesExtensibility.UpdateAsync</c>).</summary>
+		Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken);
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}

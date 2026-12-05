@@ -278,7 +278,16 @@ path, language, assembly name and file items with their MSBuild item type), copi
 `SD.ProjectService.CurrentSolution`, or null without a solution. This settles the query-API open question for now:
 fixed snapshot DTOs first; an expression-based projection like VisualStudio.Extensibility's project query can be added
 later on top without breaking them. `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` lists the fixture
-solution's project. Still to come in this phase: workspace updates (add or remove items) as batches.
+solution's project.
+
+Workspace updates: `Workspaces().UpdateAsync(batch => batch.AddFile(project, file, itemType).RemoveFile(project, file), ct)`
+takes full paths. The host (`SDExtensibilityHost.UpdateWorkspaceAsync`) validates the whole batch before changing
+anything (`PlanWorkspaceChanges`: unknown project, a missing file to add, and the removal of a file an SDK-style
+project's implicit globs include - any file under its directory - all throw; no-ops are dropped), then adds or removes
+the items on the main thread and saves each touched project once. Removing an explicit item outside an SDK-style
+project's directory works; writing a `Remove` directive for a globbed file is not supported.
+`WorkbenchTests.ExtensionCommand_UpdatesTheWorkspaceThroughBatches` adds and removes a file on an isolated copy of the
+sample app and checks a globbed removal is rejected.
 
 Change subscriptions: `Documents().SubscribeAsync(IDocumentEventsListener, filterRegex)` (VisualStudio.Extensibility's
 listener shape, reduced to opened, closed and saved, with default interface members so a listener implements only

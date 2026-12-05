@@ -64,6 +64,82 @@ namespace OpenDevelop.Extensibility.Workspaces
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetSolutionAsync(cancellationToken);
 		}
+
+		/// <summary>
+		/// Applies the project changes <paramref name="buildBatch"/> adds, all or none: every change is checked before the
+		/// first is made, and each changed project is saved once.
+		/// </summary>
+		/// <exception cref="ArgumentException">A project of the batch is not in the open solution.</exception>
+		/// <exception cref="System.IO.FileNotFoundException">A file to add does not exist.</exception>
+		/// <exception cref="NotSupportedException">
+		/// A file is to be removed that an SDK-style project's implicit globs include (a file under its directory): the globs
+		/// would keep including it. Explicit items outside the directory can be removed.
+		/// </exception>
+		public Task UpdateAsync(Action<WorkspaceUpdateBatch> buildBatch, CancellationToken cancellationToken)
+		{
+			if (buildBatch == null)
+				throw new ArgumentNullException(nameof(buildBatch));
+			cancellationToken.ThrowIfCancellationRequested();
+			var batch = new WorkspaceUpdateBatch();
+			buildBatch(batch);
+			return batch.Changes.Count == 0 ? Task.CompletedTask : extensibility.Host.UpdateWorkspaceAsync(batch.Changes, cancellationToken);
+		}
+	}
+
+	/// <summary>The kinds of change in a <see cref="WorkspaceUpdateBatch"/>.</summary>
+	public enum ProjectChangeKind
+	{
+		AddFile,
+		RemoveFile,
+	}
+
+	/// <summary>One change of a batch. <see cref="ItemType"/> is null for the project's default item type.</summary>
+	public sealed record ProjectChange(ProjectChangeKind Kind, string ProjectPath, string FilePath, string? ItemType);
+
+	/// <summary>Collects the changes of one <see cref="WorkspacesExtensibility.UpdateAsync"/> call.</summary>
+	public sealed class WorkspaceUpdateBatch
+	{
+		readonly List<ProjectChange> changes = new();
+
+		internal WorkspaceUpdateBatch()
+		{
+		}
+
+		internal IReadOnlyList<ProjectChange> Changes => changes;
+
+		/// <summary>
+		/// Adds an existing file to the project as an item of <paramref name="itemType"/> (null: the project's default
+		/// for the file). A file the project already contains, explicitly or through a glob, is left as it is.
+		/// </summary>
+		public WorkspaceUpdateBatch AddFile(string projectPath, string filePath, string? itemType = null)
+		{
+			Add(ProjectChangeKind.AddFile, projectPath, filePath, itemType);
+			return this;
+		}
+
+		/// <summary>Removes a file's item from the project (the file stays on disk). A file not in the project is ignored.</summary>
+		public WorkspaceUpdateBatch RemoveFile(string projectPath, string filePath)
+		{
+			Add(ProjectChangeKind.RemoveFile, projectPath, filePath, null);
+			return this;
+		}
+
+		void Add(ProjectChangeKind kind, string projectPath, string filePath, string? itemType)
+		{
+			CheckPath(projectPath, nameof(projectPath));
+			CheckPath(filePath, nameof(filePath));
+			if (itemType != null && itemType.Length == 0)
+				throw new ArgumentException("An item type cannot be empty; pass null for the default.", nameof(itemType));
+			changes.Add(new ProjectChange(kind, projectPath, filePath, itemType));
+		}
+
+		static void CheckPath(string path, string name)
+		{
+			if (path == null)
+				throw new ArgumentNullException(name);
+			if (!System.IO.Path.IsPathFullyQualified(path))
+				throw new ArgumentException("A full path is required: " + path, name);
+		}
 	}
 }
 

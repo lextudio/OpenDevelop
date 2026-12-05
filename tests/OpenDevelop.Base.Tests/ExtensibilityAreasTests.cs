@@ -53,6 +53,14 @@ public class ExtensibilityAreasTests
 			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref SinkDisposals)));
 		}
 
+		public readonly List<OpenDevelop.Extensibility.Workspaces.ProjectChange> WorkspaceChanges = new();
+
+		public Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken)
+		{
+			WorkspaceChanges.AddRange(changes);
+			return Task.CompletedTask;
+		}
+
 		public void ReportError(Exception exception)
 		{
 			lock (Errors) Errors.Add(exception);
@@ -325,5 +333,56 @@ public class ExtensibilityAreasTests
 		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("late.cs"));
 		Assert.False(await listener.Arrived.WaitAsync(TimeSpan.FromMilliseconds(200)));
 		Assert.Equal(3, listener.Seen.Count);
+	}
+
+	[Fact]
+	public async Task Workspaces_UpdateAsync_ValidatesPathsAndSendsTheBatch()
+	{
+		var host = new Host();
+		var workspaces = ExtensibilityHosting.CreateExtensibility(host).Workspaces();
+		await workspaces.UpdateAsync(b => b.AddFile(Full("p.csproj"), Full("a.cs")).RemoveFile(Full("p.csproj"), Full("b.cs")), CancellationToken.None);
+		Assert.Equal(new[] {
+			new OpenDevelop.Extensibility.Workspaces.ProjectChange(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddFile, Full("p.csproj"), Full("a.cs"), null),
+			new OpenDevelop.Extensibility.Workspaces.ProjectChange(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.RemoveFile, Full("p.csproj"), Full("b.cs"), null),
+		}, host.WorkspaceChanges);
+
+		await Assert.ThrowsAsync<ArgumentException>(() => workspaces.UpdateAsync(b => b.AddFile("p.csproj", Full("a.cs")), CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => workspaces.UpdateAsync(b => b.AddFile(Full("p.csproj"), Full("a.cs"), ""), CancellationToken.None));
+		Assert.Equal(2, host.WorkspaceChanges.Count);
+	}
+
+	// Globbed: the files the project's implicit globs include.
+	sealed record FakeProject(string Path, HashSet<string> Globbed, HashSet<string> Files);
+
+	static List<(FakeProject Project, OpenDevelop.Extensibility.Workspaces.ProjectChange Change)> Plan(FakeProject[] projects, HashSet<string> onDisk, params OpenDevelop.Extensibility.Workspaces.ProjectChange[] changes) =>
+		ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanWorkspaceChanges(changes,
+			path => projects.FirstOrDefault(p => p.Path == path)!, (p, f) => p.Globbed.Contains(f), (p, f) => p.Files.Contains(f) || p.Globbed.Contains(f), onDisk.Contains);
+
+	static OpenDevelop.Extensibility.Workspaces.ProjectChange AddChange(string project, string file) => new(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddFile, Full(project), Full(file), null);
+	static OpenDevelop.Extensibility.Workspaces.ProjectChange RemoveChange(string project, string file) => new(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.RemoveFile, Full(project), Full(file), null);
+
+	[Fact]
+	public void Host_PlanWorkspaceChanges_DropsNoOps_AndRejectsBeforeAnyChange()
+	{
+		var legacy = new FakeProject(Full("legacy.csproj"), new HashSet<string>(), new HashSet<string> { Full("in.cs") });
+		var sdk = new FakeProject(Full("sdk.csproj"), new HashSet<string> { Full("globbed.cs") }, new HashSet<string> { Full("linked.cs") });
+		var projects = new[] { legacy, sdk };
+		var disk = new HashSet<string> { Full("in.cs"), Full("new.cs"), Full("globbed.cs"), Full("linked.cs") };
+
+		// Adding what the project has (explicitly or by glob) and removing what it lacks do nothing.
+		var plan = Plan(projects, disk, AddChange("legacy.csproj", "in.cs"), AddChange("sdk.csproj", "globbed.cs"), RemoveChange("legacy.csproj", "absent.cs"),
+			AddChange("legacy.csproj", "new.cs"), RemoveChange("legacy.csproj", "in.cs"));
+		Assert.Equal(new[] { "AddFile new.cs", "RemoveFile in.cs" }, plan.Select(p => p.Change.Kind + " " + Path.GetFileName(p.Change.FilePath)));
+		Assert.All(plan, p => Assert.Same(legacy, p.Project));
+
+		// A later change sees the earlier ones: add then remove is two changes; adding twice is one.
+		Assert.Equal(2, Plan(projects, disk, AddChange("legacy.csproj", "new.cs"), RemoveChange("legacy.csproj", "new.cs")).Count);
+		Assert.Single(Plan(projects, disk, AddChange("legacy.csproj", "new.cs"), AddChange("legacy.csproj", "new.cs")));
+
+		Assert.Throws<ArgumentException>(() => Plan(projects, disk, AddChange("other.csproj", "new.cs")));
+		Assert.Throws<FileNotFoundException>(() => Plan(projects, disk, AddChange("legacy.csproj", "missing.cs")));
+		Assert.Throws<NotSupportedException>(() => Plan(projects, disk, AddChange("legacy.csproj", "new.cs"), RemoveChange("sdk.csproj", "globbed.cs")));
+		// An explicit item of an SDK-style project (outside its globs) can be removed.
+		Assert.Single(Plan(projects, disk, RemoveChange("sdk.csproj", "linked.cs")));
 	}
 }

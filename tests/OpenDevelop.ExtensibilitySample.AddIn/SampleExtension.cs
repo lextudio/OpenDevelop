@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -177,6 +178,49 @@ public sealed class SampleWorkspaceCommand : Command
 		}
 		foreach (var project in solution.Projects)
 			await channel.Writer.WriteLineAsync($"workspace: {project.Name} [{project.Language}] {project.FilePath}; compile: {string.Join(",", project.Files.Where(f => f.ItemType == "Compile").Select(f => System.IO.Path.GetFileName(f.FilePath)).OrderBy(n => n))}");
+	}
+}
+
+// Toggles ExtensibilityLinked.cs (next to the solution, outside the first project's directory) in the first project
+// through a Workspaces() update batch, then tries to remove a file the project's implicit globs include, which the
+// host must reject before changing anything.
+[Contribution]
+public sealed class SampleWorkspaceUpdateCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: workspace update") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		EnabledWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
+		var project = solution?.Projects.FirstOrDefault();
+		if (solution is null || project is null) {
+			await channel.Writer.WriteLineAsync("workspace update: no project");
+			return;
+		}
+		string linked = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(solution.FilePath)!, "ExtensibilityLinked.cs");
+		bool present = project.Files.Any(f => string.Equals(f.FilePath, linked, StringComparison.OrdinalIgnoreCase));
+		await Extensibility.Workspaces().UpdateAsync(batch => {
+			if (present)
+				batch.RemoveFile(project.FilePath, linked);
+			else
+				batch.AddFile(project.FilePath, linked);
+		}, cancellationToken);
+		await channel.Writer.WriteLineAsync("workspace update: " + (present ? "removed " : "added ") + linked);
+
+		string? globbed = project.Files.Select(f => f.FilePath)
+			.FirstOrDefault(f => f.StartsWith(System.IO.Path.GetDirectoryName(project.FilePath)! + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+		if (globbed is null)
+			return;
+		try {
+			await Extensibility.Workspaces().UpdateAsync(batch => batch.RemoveFile(project.FilePath, globbed), cancellationToken);
+			await channel.Writer.WriteLineAsync("workspace update: removed globbed " + globbed);
+		} catch (NotSupportedException) {
+			await channel.Writer.WriteLineAsync("workspace update: rejected globbed " + globbed);
+		}
 	}
 }
 

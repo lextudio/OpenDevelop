@@ -212,6 +212,38 @@ public sealed class WorkbenchTests
         Assert.Contains("Program.cs", line);
     }
 
+    // Update batches (phase 2): on an isolated copy of the sample app, the sample adds a file outside the SDK-style
+    // project's directory, removes it again on the second run, and has the removal of a glob-included file rejected.
+    [Fact]
+    public async Task ExtensionCommand_UpdatesTheWorkspaceThroughBatches()
+    {
+        var sample = await OpenIsolatedSampleAppCopyAsync();
+        try {
+            string linked = Path.Combine(Path.GetDirectoryName(sample.SolutionPath)!, "ExtensibilityLinked.cs");
+            File.WriteAllText(linked, "class Linked {}\n");
+
+            async Task<string> RunAsync()
+            {
+                var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleWorkspaceUpdateCommand");
+                Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+                return (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            }
+
+            string output = await RunAsync();
+            Assert.Contains("workspace update: added " + linked, output);
+            Assert.Contains("ExtensibilityLinked.cs", File.ReadAllText(sample.ProjectFilePath));
+            Assert.Contains("workspace update: rejected globbed ", output);
+            Assert.DoesNotContain("workspace update: removed globbed ", output);
+
+            output = await RunAsync();
+            Assert.Contains("workspace update: removed " + linked, output);
+            Assert.DoesNotContain("ExtensibilityLinked.cs", File.ReadAllText(sample.ProjectFilePath));
+            Assert.True(File.Exists(linked), "Removing the item must keep the file on disk.");
+        } finally {
+            DeleteIsolatedSampleApp(sample);
+        }
+    }
+
     // Change subscriptions (phase 2): the sample subscribes to document events, then a scratch C# file is opened,
     // saved and closed through the IDE, and the listener reports the three events in that order.
     [Fact]
