@@ -42,9 +42,12 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override void Run()
 		{
 			// A Node/TypeScript folder workspace has no MSBuild solution: F5 runs its start script or main file.
-			// (Debugging it is a later step; for now both Run and Run Without Debugging start the process.)
+			// F5 debugs the main file (or a plain "node <file>" start script); Ctrl+F5 and everything else runs the start script.
 			if (ProjectService.OpenSolution == null && JavaScriptFolderWorkspace.Root is { } folderRoot) {
-				NodeScriptRunner.TryRun(folderRoot);
+				if (withDebugger)
+					NodeScriptRunner.TryDebug(folderRoot);
+				else
+					NodeScriptRunner.TryRun(folderRoot);
 				return;
 			}
 			Build build = new BuildBeforeExecute();

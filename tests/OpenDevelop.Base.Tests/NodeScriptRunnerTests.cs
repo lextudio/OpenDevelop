@@ -89,4 +89,37 @@ public sealed class NodeScriptRunnerTests : IDisposable
 
 		Assert.False(File.Exists(marker));
 	}
+
+	[Fact]
+	public void DebugRequest_PrefersMain_ThenAPlainNodeStartScript()
+	{
+		var main = NodeScriptRunner.CreateDebugRequest(Project("{\"main\":\"dist/index.js\",\"scripts\":{\"start\":\"node other.js\"}}"), "/bin/node");
+		Assert.Equal(new[] { Path.Combine(root, "dist", "index.js") }, main.Arguments.ToArray());
+		Assert.Equal(root, main.WorkingDirectory);
+
+		var script = NodeScriptRunner.CreateDebugRequest(Project("{\"scripts\":{\"start\":\"node server.js --port 3000\"}}"), "/bin/node");
+		Assert.Equal(new[] { Path.Combine(root, "server.js"), "--port", "3000" }, script.Arguments.ToArray());
+		Assert.Equal("node server.js", script.Description);
+	}
+
+	[Theory]
+	[InlineData("tsx watch src/index.ts")]
+	[InlineData("node --require ts-node/register server.js")]
+	[InlineData("node server.js && echo done")]
+	[InlineData("node server.js $PORT")]
+	[InlineData("cross-env NODE_ENV=dev node server.js")]
+	[InlineData("node")]
+	public void DebugRequest_IsNullForAScriptThatIsNotPlainNode(string command)
+	{
+		var project = Project("{\"scripts\":{\"start\":" + System.Text.Json.JsonSerializer.Serialize(command) + "}}");
+		Assert.Null(NodeScriptRunner.CreateDebugRequest(project, "/bin/node"));
+	}
+
+	[Fact]
+	public void DebugRequest_IsNullWithoutAProject()
+	{
+		var project = Project("{\"main\":\"a.js\"}");
+		Assert.NotNull(NodeScriptRunner.CreateDebugRequest(project, "/bin/node"));
+		Assert.Null(NodeScriptRunner.CreateDebugRequest(null, "/bin/node"));
+	}
 }

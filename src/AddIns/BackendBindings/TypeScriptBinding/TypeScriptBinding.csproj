@@ -20,5 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <!-- The plain CDP client and pause model the Blazor browser debugger uses; Node speaks the same protocol. -->
+    <ProjectReference Include="..\AspNetCore\AspNetCore.csproj" />
   </ItemGroup>
 </Project>

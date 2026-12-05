@@ -33,6 +33,8 @@ namespace TypeScriptBinding
 
 		public override void Run()
 		{
+			// F5 in a Node/TypeScript folder workspace debugs through this add-in's CDP session.
+			ICSharpCode.SharpDevelop.Project.NodeDebug.Starter = NodeDebugSession.StartAsync;
 			var tsGo = TryFindTypeScriptGoBinary();
 			if (tsGo != null)
 			{
@@ -54,6 +56,8 @@ namespace TypeScriptBinding
 
 		public void Dispose()
 		{
+			if (ICSharpCode.SharpDevelop.Project.NodeDebug.Starter == (Func<ICSharpCode.SharpDevelop.Project.NodeDebugRequest, System.Threading.Tasks.Task>)NodeDebugSession.StartAsync)
+				ICSharpCode.SharpDevelop.Project.NodeDebug.Starter = null;
 			tsRegistration?.Dispose();
 			tsxRegistration?.Dispose();
 			jsRegistration?.Dispose();

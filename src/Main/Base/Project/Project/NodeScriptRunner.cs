@@ -4,12 +4,25 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>The program and arguments that start a Node script or entry file.</summary>
 	public sealed record NodeCommand(string Program, IReadOnlyList<string> Arguments, string WorkingDirectory, string Description);
+
+	/// <summary>A Node program to debug: <c>node &lt;Arguments&gt;</c> in <see cref="WorkingDirectory"/>, with its inspector attached.</summary>
+	public sealed record NodeDebugRequest(string Root, string NodeExecutable, IReadOnlyList<string> Arguments, string WorkingDirectory, string Description);
+
+	/// <summary>
+	/// The debugger for Node programs. The debugging add-in sets <see cref="Starter"/>; without one F5 only runs the program.
+	/// The starter must demand <see cref="TrustCapability.RunProgram"/> itself, like every launch point.
+	/// </summary>
+	public static class NodeDebug
+	{
+		public static Func<NodeDebugRequest, Task> Starter { get; set; }
+	}
 
 	/// <summary>
 	/// Runs the scripts and entry file of a <see cref="NodeProject"/>. Building the command is pure; running it executes
@@ -63,6 +76,51 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (!string.IsNullOrEmpty(project.Main))
 				return CreateFileCommand(project, project.Main, nodeExecutable);
 			return null;
+		}
+
+		/// <summary>
+		/// What F5 debugs: the package.json "main" file, else the "start" or "dev" script when it is plainly
+		/// <c>node &lt;file&gt; [arguments]</c>. A script that goes through a shell, a package manager or another tool cannot be
+		/// attached to without guessing which child is the program, so it is not debuggable; null then.
+		/// </summary>
+		public static NodeDebugRequest CreateDebugRequest(NodeProject project, string nodeExecutable = null)
+		{
+			if (project == null)
+				return null;
+			string node = nodeExecutable ?? NodeRuntimeLocator.TryFindNode();
+			if (node == null)
+				return null;
+			string file = project.Main;
+			var extra = new List<string>();
+			if (string.IsNullOrEmpty(file)) {
+				foreach (string name in DefaultScriptNames) {
+					string command = project.Scripts.FirstOrDefault(s => s.Name == name)?.Command;
+					if (command != null && TrySplitPlainNodeCommand(command, out file, out extra))
+						break;
+					file = null;
+				}
+			}
+			if (string.IsNullOrEmpty(file))
+				return null;
+			string full = Path.GetFullPath(file, project.Root);
+			var arguments = new List<string> { full };
+			arguments.AddRange(extra);
+			return new NodeDebugRequest(project.Root, node, arguments, project.Root, "node " + Path.GetRelativePath(project.Root, full));
+		}
+
+		// "node server.js --port 3000": words separated by spaces, nothing a shell would interpret.
+		static bool TrySplitPlainNodeCommand(string command, out string file, out List<string> arguments)
+		{
+			file = null;
+			arguments = new List<string>();
+			var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			if (words.Length < 2 || words[0] != "node" || command.IndexOfAny("\\\"'`$&|;<>()*?~%".ToCharArray()) >= 0)
+				return false;
+			if (words[1].StartsWith("-"))
+				return false; // node options (--require, --inspect, ...) change how the program starts: leave those to a plain run
+			file = words[1];
+			arguments = words.Skip(2).ToList();
+			return true;
 		}
 
 		// A .cmd shim (npm on Windows) is not an executable CreateProcess can start directly.
@@ -130,6 +188,39 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			_ = RunAndReportAsync(command);
 			return true;
+		}
+
+		/// <summary>
+		/// F5 with the debugger: starts the main file or plain <c>node</c> start script under the inspector. Falls back to a plain
+		/// run, saying so, when no debugger add-in is installed or the target cannot be debugged.
+		/// </summary>
+		public static bool TryDebug(string root)
+		{
+			var project = NodeProject.Load(root);
+			if (project == null)
+				return false;
+			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
+				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				return false;
+			}
+			var starter = NodeDebug.Starter;
+			var request = starter == null ? null : CreateDebugRequest(project);
+			if (request == null) {
+				OutputChannel.Write("Build", "Nothing to debug here (needs a package.json \"main\" file or a plain \"node <file>\" start script, and Node on PATH): running without the debugger.");
+				return TryRun(root);
+			}
+			_ = StartDebugAndReportAsync(starter, request);
+			return true;
+		}
+
+		static async Task StartDebugAndReportAsync(Func<NodeDebugRequest, Task> starter, NodeDebugRequest request)
+		{
+			try {
+				await starter(request).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not debug '" + request.Description + "'.", ex);
+				SD.MainThread.InvokeAsync(() => MessageService.ShowError("Could not debug '" + request.Description + "': " + ex.Message)).FireAndForget();
+			}
 		}
 
 		static async Task RunAndReportAsync(NodeCommand command)
