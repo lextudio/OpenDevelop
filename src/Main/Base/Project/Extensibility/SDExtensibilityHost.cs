@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Hosting;
@@ -24,6 +27,43 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				default:
 					throw new ArgumentOutOfRangeException(nameof(options), options, null);
 			}
+		}
+
+		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => { SD.FileService.OpenFile(FileName.Create(path)); }, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public async Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken)
+		{
+			var content = await SD.FileService.GetFileContentAsync(FileName.Create(path), cancellationToken).ConfigureAwait(false);
+			return content.Text;
+		}
+
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync<IReadOnlyList<string>>(
+				() => SD.FileService.OpenedFiles.Where(f => !f.IsUntitled).Select(f => f.FileName.ToString()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public async Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken)
+		{
+			// The pad is created on the main thread; its categories are thread-safe afterwards.
+			IOutputCategory category = await SD.MainThread.InvokeAsync(() => SD.OutputPad.GetOrCreateCategory(displayName), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return new OutputCategorySink(category);
+		}
+
+		sealed class OutputCategorySink : IOutputChannelSink
+		{
+			readonly IOutputCategory category;
+
+			public OutputCategorySink(IOutputCategory category)
+			{
+				this.category = category;
+			}
+
+			public void Write(string text) => category.AppendText(text);
 		}
 
 		/// <summary>

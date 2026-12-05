@@ -216,6 +216,17 @@ name and `label` to `CommandConfiguration.DisplayName`. As in VisualStudio.Exten
 are read from an uninitialized instance, so they must not depend on constructor state or injected services. The IDE
 still loads the extension lazily from that manifest.
 
+API areas beyond `Shell()`, following VisualStudio.Extensibility's names:
+
+- `Documents()`: `OpenDocumentAsync(path)`, `GetOpenDocumentsAsync()` (full paths, untitled documents excluded) and
+  `GetDocumentTextAsync(path)`, a string snapshot of the editor text (unsaved changes included) or else the file on
+  disk. Paths must be fully qualified; no live document or buffer object is handed out.
+- `Views().Output.CreateOutputChannelAsync(displayName)`: an `OutputChannel` whose `Writer` (a `TextWriter`, any
+  thread, in order) appends to the Output pad category of that name; disposing it stops writes and keeps the text.
+
+The host implements them in `SDExtensibilityHost` over `SD.FileService` and `SD.OutputPad`.
+`WorkbenchTests.ExtensionCommand_ReadsDocumentsAndWritesToTheOutputPad` runs the sample's second command end to end.
+
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.
 End to end: `tests/OpenDevelop.ExtensibilitySample.AddIn` is a test-only add-in on the new API (one `Extension`

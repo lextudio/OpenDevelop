@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Shell;
@@ -12,6 +13,24 @@ namespace OpenDevelop.Extensibility.Hosting
 	public interface IExtensibilityHost
 	{
 		Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken);
+
+		/// <summary>Opens a file (full path) in its default editor and activates it.</summary>
+		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
+
+		/// <summary>The editor text of an open file, otherwise the file on disk.</summary>
+		Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken);
+
+		/// <summary>The full paths of the open files, untitled ones excluded.</summary>
+		Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken);
+
+		/// <summary>Gets or creates the Output pad category <paramref name="displayName"/>.</summary>
+		Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken);
+	}
+
+	/// <summary>Implemented by the IDE: where an output channel's text goes. <see cref="Write"/> is called from any thread.</summary>
+	public interface IOutputChannelSink
+	{
+		void Write(string text);
 	}
 
 	/// <summary>For the IDE: creates the objects extensions see.</summary>

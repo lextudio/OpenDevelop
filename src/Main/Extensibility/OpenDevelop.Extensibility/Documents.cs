@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace OpenDevelop.Extensibility.Documents
+{
+	/// <summary>
+	/// The documents area: open documents and read their text. Documents are named by their full path; text is
+	/// returned as a snapshot (a string), never as a live buffer.
+	/// </summary>
+	public sealed class DocumentsExtensibility
+	{
+		readonly OpenDevelopExtensibility extensibility;
+
+		internal DocumentsExtensibility(OpenDevelopExtensibility extensibility)
+		{
+			this.extensibility = extensibility;
+		}
+
+		/// <summary>Opens the file in its default editor and makes it the active document.</summary>
+		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.OpenDocumentAsync(path, cancellationToken);
+		}
+
+		/// <summary>
+		/// A snapshot of the document's text: the editor's current text when the file is open (including unsaved
+		/// changes), otherwise the file on disk.
+		/// </summary>
+		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetDocumentTextAsync(path, cancellationToken);
+		}
+
+		/// <summary>The full paths of the files open in the IDE, untitled documents excluded.</summary>
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetOpenDocumentsAsync(cancellationToken);
+		}
+
+		static void CheckPath(string path)
+		{
+			if (path == null)
+				throw new ArgumentNullException(nameof(path));
+			if (!System.IO.Path.IsPathFullyQualified(path))
+				throw new ArgumentException("A full path is required: " + path, nameof(path));
+		}
+	}
+}
+
+namespace OpenDevelop.Extensibility
+{
+	using OpenDevelop.Extensibility.Documents;
+
+	public static class DocumentsExtensibilityExtensions
+	{
+		/// <summary>The documents area of the IDE API.</summary>
+		public static DocumentsExtensibility Documents(this OpenDevelopExtensibility extensibility)
+		{
+			if (extensibility == null)
+				throw new ArgumentNullException(nameof(extensibility));
+			return new DocumentsExtensibility(extensibility);
+		}
+	}
+}

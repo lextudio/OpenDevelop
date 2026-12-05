@@ -63,6 +63,10 @@ public class ExtensionCommandFactoryTests
 			lock (Prompts) Prompts.Add(options + ":" + message);
 			return Task.FromResult(true);
 		}
+		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => throw new NotSupportedException();
 	}
 
 	sealed class Context(string? path) : IClientContext

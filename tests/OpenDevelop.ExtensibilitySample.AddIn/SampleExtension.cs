@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
+using System.Linq;
 
 namespace OpenDevelop.ExtensibilitySample;
 
@@ -38,5 +39,30 @@ public sealed class SampleCommand : Command
 		string? document = await context.GetActiveDocumentPathAsync(cancellationToken);
 		bool accepted = await Extensibility.Shell().ShowPromptAsync(greeter.Greeting + "; active document: " + (document ?? "(none)"), PromptOptions.OKCancel, cancellationToken);
 		await Extensibility.Shell().ShowPromptAsync("Sample prompt accepted: " + accepted, PromptOptions.OK, cancellationToken);
+	}
+}
+
+// Reads the active document through Documents() and reports it on an Output pad channel (Views().Output).
+[Contribution]
+public sealed class SampleDocumentsCommand : Command
+{
+	public const string ChannelName = "Extensibility Sample";
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: documents") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(ChannelName, cancellationToken);
+		string? active = await context.GetActiveDocumentPathAsync(cancellationToken);
+		if (active is null) {
+			await channel.Writer.WriteLineAsync("no active document");
+			return;
+		}
+		await Extensibility.Documents().OpenDocumentAsync(active, cancellationToken);
+		var open = await Extensibility.Documents().GetOpenDocumentsAsync(cancellationToken);
+		string text = await Extensibility.Documents().GetDocumentTextAsync(active, cancellationToken);
+		await channel.Writer.WriteLineAsync($"active: {active}; open: {open.Contains(active)}; lines: {text.Split('\n').Length}");
 	}
 }
