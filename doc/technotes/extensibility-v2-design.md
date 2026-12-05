@@ -227,6 +227,16 @@ API areas beyond `Shell()`, following VisualStudio.Extensibility's names:
 The host implements them in `SDExtensibilityHost` over `SD.FileService` and `SD.OutputPad`.
 `WorkbenchTests.ExtensionCommand_ReadsDocumentsAndWritesToTheOutputPad` runs the sample's second command end to end.
 
+Command state: `CommandConfiguration.EnabledWhen` and `VisibleWhen` take an `ActivationConstraint`, data rather than
+code as in VisualStudio.Extensibility: `ClientContext(ClientContextKey.Shell.ActiveEditorFileName, regex)`,
+`SolutionState(SolutionState.Exists)`, and `And`/`Or`/`Not` (also `&`, `|`, `!`). The generator writes them into
+the manifest as native AddInTree conditions around the `MenuItem`: `<ComplexCondition action="Disable">` for
+`EnabledWhen`, `action="Exclude"` for `VisibleWhen`, with `<Condition name="ExtensionClientContext" key=".."
+pattern=".."/>` (a new evaluator in Base, case-insensitive regex, unknown keys never match) and the existing
+`SolutionOpen`. The IDE therefore decides a command's state without loading the extension, and the menu's usual
+requery applies. `WorkbenchTests.ExtensionCommand_EnabledWhenDecidesFromTheActiveEditor` checks that a `.vb`-only
+command is disabled and does not run while a `.cs` file is active.
+
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.
 End to end: `tests/OpenDevelop.ExtensibilitySample.AddIn` is a test-only add-in on the new API (one `Extension`

@@ -31,6 +31,12 @@ namespace OpenDevelop.Extensibility.Commands
 
 		/// <summary>Where the command appears.</summary>
 		public IReadOnlyList<CommandPlacement> Placements { get; init; } = Array.Empty<CommandPlacement>();
+
+		/// <summary>When set, the command is disabled while the constraint is false.</summary>
+		public ActivationConstraint? EnabledWhen { get; init; }
+
+		/// <summary>When set, the command is hidden while the constraint is false.</summary>
+		public ActivationConstraint? VisibleWhen { get; init; }
 	}
 
 	/// <summary>A place in the IDE's menus where a command appears.</summary>

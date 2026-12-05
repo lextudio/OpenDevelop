@@ -91,6 +91,29 @@ public sealed class WorkbenchTests
         Assert.Contains($"active: {file}; open: True; lines: {lines}", output);
     }
 
+    // EnabledWhen of the same API: the build turns it into a native AddInTree condition (ExtensionClientContext),
+    // so with Program.cs active the C#-only command runs and the Visual Basic-only one is disabled and never runs.
+    [Fact]
+    public async Task ExtensionCommand_EnabledWhenDecidesFromTheActiveEditor()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+        await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+
+        var disabled = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleVisualBasicCommand");
+        Assert.True(disabled.GetProperty("success").GetBoolean(), disabled.ToString());
+        Assert.False(disabled.GetProperty("ran").GetBoolean(), disabled.ToString());
+        Assert.Equal("Disable", disabled.GetProperty("failedAction").GetString());
+
+        var enabled = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleDocumentsCommand");
+        Assert.True(enabled.GetProperty("ran").GetBoolean(), enabled.ToString());
+
+        var dialogs = (await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs");
+        Assert.DoesNotContain(dialogs.EnumerateArray(), d => d.GetString() == "The Visual Basic command ran");
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {

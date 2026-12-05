@@ -60,16 +60,42 @@ namespace OpenDevelop.Extensibility.Build
 						path = new XElement("Path", new XAttribute("name", placement.AddInTreePath));
 						paths.Add((placement.AddInTreePath, path));
 					}
-					path.Add(new XElement("MenuItem",
+					XElement item = new XElement("MenuItem",
 						new XAttribute("id", type.FullName!),
 						new XAttribute("label", configuration.DisplayName),
-						new XAttribute("class", type.FullName!)));
+						new XAttribute("class", type.FullName!));
+					// Constraints become native AddInTree conditions, evaluated by the IDE without loading the extension.
+					item = Constrain(item, configuration.EnabledWhen, "Disable");
+					item = Constrain(item, configuration.VisibleWhen, "Exclude");
+					path.Add(item);
 				}
 			}
 			foreach (var (_, element) in paths)
 				addIn.Add(element);
 			return new XDocument(addIn);
 		}
+
+		static XElement Constrain(XElement item, ActivationConstraint? constraint, string action)
+		{
+			if (constraint is null)
+				return item;
+			// A ComplexCondition must start with <And>, <Or> or <Not>.
+			return new XElement("ComplexCondition", new XAttribute("action", action),
+				new XElement("And", ToCondition(constraint)),
+				item);
+		}
+
+		static XElement ToCondition(ActivationConstraint constraint) => constraint.Kind switch {
+			ActivationConstraintKind.ClientContext => new XElement("Condition",
+				new XAttribute("name", "ExtensionClientContext"),
+				new XAttribute("key", constraint.Key!),
+				new XAttribute("pattern", constraint.Pattern!)),
+			ActivationConstraintKind.SolutionExists => new XElement("Condition", new XAttribute("name", "SolutionOpen")),
+			ActivationConstraintKind.And => new XElement("And", constraint.Operands.Select(ToCondition)),
+			ActivationConstraintKind.Or => new XElement("Or", constraint.Operands.Select(ToCondition)),
+			ActivationConstraintKind.Not => new XElement("Not", ToCondition(constraint.Operands[0])),
+			_ => throw new NotSupportedException("Unknown activation constraint " + constraint.Kind),
+		};
 
 		static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
 		{

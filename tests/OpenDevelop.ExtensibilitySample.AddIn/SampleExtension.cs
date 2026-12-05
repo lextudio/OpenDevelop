@@ -50,6 +50,7 @@ public sealed class SampleDocumentsCommand : Command
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: documents") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$"),
 	};
 
 	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
@@ -65,4 +66,18 @@ public sealed class SampleDocumentsCommand : Command
 		string text = await Extensibility.Documents().GetDocumentTextAsync(active, cancellationToken);
 		await channel.Writer.WriteLineAsync($"active: {active}; open: {open.Contains(active)}; lines: {text.Split('\n').Length}");
 	}
+}
+
+// Enabled only for a Visual Basic file: with a C# file active the IDE disables it from its generated condition,
+// without loading this assembly's command.
+[Contribution]
+public sealed class SampleVisualBasicCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: Visual Basic only") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.vb$"),
+	};
+
+	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) =>
+		Extensibility.Shell().ShowPromptAsync("The Visual Basic command ran", PromptOptions.OK, cancellationToken);
 }

@@ -1,15 +1,36 @@
 using System.Linq;
+using System.Threading;
 using System.Xml.Linq;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Build;
+using OpenDevelop.Extensibility.Commands;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-// The generator runs over this test assembly, whose only [Contribution] command is
-// ExtensionCommandFactoryTests.RecordingCommand (placed in the Tools menu) and which has no [Contribution] Extension.
+// The generator runs over this test assembly, whose [Contribution] commands are
+// ExtensionCommandFactoryTests.RecordingCommand and ConstrainedCommand below (both in the Tools menu) and which has no
+// [Contribution] Extension.
 public class AddInManifestGeneratorTests
 {
+	[Contribution]
+	public sealed class ConstrainedCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Constrained") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+			EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$")
+				& ActivationConstraint.SolutionState(SolutionState.Exists),
+			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.designer\.cs$"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
 	static XElement Generate() => AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly).Root!;
+
+	static XElement Item<T>(XElement addIn) =>
+		addIn.Descendants("MenuItem").Single(i => (string?)i.Attribute("class") == typeof(T).FullName);
 
 	[Fact]
 	public void Manifest_ImportsTheAssembly_AndFallsBackToItsNameWithoutExtensionMetadata()
@@ -25,14 +46,58 @@ public class AddInManifestGeneratorTests
 	public void Manifest_PlacesEachContributedCommandAsAMenuItem_OnlyForContributions()
 	{
 		XElement addIn = Generate();
-		var items = addIn.Elements("Path").SelectMany(p => p.Elements("MenuItem").Select(i => (Path: (string?)p.Attribute("name"), Item: i))).ToArray();
-		var (path, item) = Assert.Single(items);
-		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Tools", path);
+		var path = Assert.Single(addIn.Elements("Path"));
+		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Tools", (string?)path.Attribute("name"));
+		Assert.Equal(2, path.Descendants("MenuItem").Count());
+
+		XElement item = Item<ExtensionCommandFactoryTests.RecordingCommand>(addIn);
 		string type = typeof(ExtensionCommandFactoryTests.RecordingCommand).FullName!;
-		Assert.Equal(type, (string?)item.Attribute("class"));
 		Assert.Equal(type, (string?)item.Attribute("id"));
 		Assert.Equal("Record", (string?)item.Attribute("label"));
+		Assert.Same(path, item.Parent); // no constraints, no condition around it
 		// ThrowingCommand has no [Contribution] and must not appear.
-		Assert.DoesNotContain(items, i => ((string?)i.Item.Attribute("class"))!.EndsWith("ThrowingCommand"));
+		Assert.DoesNotContain(addIn.Descendants("MenuItem"), i => ((string?)i.Attribute("class"))!.EndsWith("ThrowingCommand"));
+	}
+
+	[Fact]
+	public void Manifest_TurnsEnabledWhenAndVisibleWhenIntoNativeConditions()
+	{
+		XElement item = Item<ConstrainedCommand>(Generate());
+
+		// EnabledWhen is the innermost condition (Disable), VisibleWhen wraps it (Exclude).
+		XElement enabled = item.Parent!;
+		Assert.Equal("ComplexCondition", enabled.Name.LocalName);
+		Assert.Equal("Disable", (string?)enabled.Attribute("action"));
+		Assert.Equal(
+			"<And><And><Condition name=\"ExtensionClientContext\" key=\"Shell.ActiveEditorFileName\" pattern=\"\\.cs$\" /><Condition name=\"SolutionOpen\" /></And></And>",
+			enabled.Element("And")!.ToString(SaveOptions.DisableFormatting));
+
+		XElement visible = enabled.Parent!;
+		Assert.Equal("ComplexCondition", visible.Name.LocalName);
+		Assert.Equal("Exclude", (string?)visible.Attribute("action"));
+		Assert.Equal(
+			"<And><Not><Condition name=\"ExtensionClientContext\" key=\"Shell.ActiveEditorFileName\" pattern=\"\\.designer\\.cs$\" /></Not></And>",
+			visible.Element("And")!.ToString(SaveOptions.DisableFormatting));
+		Assert.Equal("Path", visible.Parent!.Name.LocalName);
+	}
+
+	[Fact]
+	public void Constraints_RejectInvalidDeclarations()
+	{
+		Assert.ThrowsAny<ArgumentException>(() => ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, "(")); // RegexParseException
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.ClientContext("", "x"));
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.And());
+	}
+
+	[Theory]
+	[InlineData(@"C:\src\a.cs", @"\.cs$", true)]
+	[InlineData("/src/A.CS", @"\.cs$", true)]
+	[InlineData("/src/a.vb", @"\.cs$", false)]
+	[InlineData("", @"\.cs$", false)]
+	public void ClientContextEvaluator_MatchesTheKeysValueCaseInsensitively(string activeFile, string pattern, bool expected)
+	{
+		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.Matches(ClientContextKey.Shell.ActiveEditorFileName, pattern,
+			key => key == ClientContextKey.Shell.ActiveEditorFileName ? activeFile : null));
+		Assert.False(ExtensionClientContextConditionEvaluator.Matches("Shell.Unknown", ".*", _ => null));
 	}
 }

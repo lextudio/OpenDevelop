@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpenDevelop.Extensibility
+{
+	/// <summary>
+	/// A condition on the IDE's state that decides whether a contribution is enabled or visible
+	/// (<see cref="Commands.CommandConfiguration.EnabledWhen"/>, <see cref="Commands.CommandConfiguration.VisibleWhen"/>).
+	/// Like VisualStudio.Extensibility's constraints it is data, not code: the build writes it into the extension's
+	/// manifest and the IDE evaluates it without loading the extension.
+	/// </summary>
+	public sealed class ActivationConstraint
+	{
+		ActivationConstraint(ActivationConstraintKind kind, string? key, string? pattern, IReadOnlyList<ActivationConstraint> operands)
+		{
+			Kind = kind;
+			Key = key;
+			Pattern = pattern;
+			Operands = operands;
+		}
+
+		public ActivationConstraintKind Kind { get; }
+
+		/// <summary>For <see cref="ActivationConstraintKind.ClientContext"/>: the <see cref="ClientContextKey"/>.</summary>
+		public string? Key { get; }
+
+		/// <summary>For <see cref="ActivationConstraintKind.ClientContext"/>: the regular expression the key's value must match.</summary>
+		public string? Pattern { get; }
+
+		/// <summary>For And, Or and Not: the constraints combined.</summary>
+		public IReadOnlyList<ActivationConstraint> Operands { get; }
+
+		/// <summary>True when the value of <paramref name="key"/> matches <paramref name="pattern"/> (case-insensitive).</summary>
+		public static ActivationConstraint ClientContext(string key, string pattern)
+		{
+			if (string.IsNullOrEmpty(key))
+				throw new ArgumentException("A client context key is required.", nameof(key));
+			if (pattern == null)
+				throw new ArgumentNullException(nameof(pattern));
+			_ = new System.Text.RegularExpressions.Regex(pattern); // fail at the declaration, not in the IDE
+			return new ActivationConstraint(ActivationConstraintKind.ClientContext, key, pattern, Array.Empty<ActivationConstraint>());
+		}
+
+		/// <summary>True when the solution is in <paramref name="state"/>.</summary>
+		public static ActivationConstraint SolutionState(SolutionState state)
+		{
+			if (state != Extensibility.SolutionState.Exists)
+				throw new ArgumentOutOfRangeException(nameof(state));
+			return new ActivationConstraint(ActivationConstraintKind.SolutionExists, null, null, Array.Empty<ActivationConstraint>());
+		}
+
+		public static ActivationConstraint And(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.And, constraints);
+
+		public static ActivationConstraint Or(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.Or, constraints);
+
+		public static ActivationConstraint Not(ActivationConstraint constraint) =>
+			new ActivationConstraint(ActivationConstraintKind.Not, null, null, new[] { constraint ?? throw new ArgumentNullException(nameof(constraint)) });
+
+		public static ActivationConstraint operator &(ActivationConstraint left, ActivationConstraint right) => And(left, right);
+
+		public static ActivationConstraint operator |(ActivationConstraint left, ActivationConstraint right) => Or(left, right);
+
+		public static ActivationConstraint operator !(ActivationConstraint constraint) => Not(constraint);
+
+		static ActivationConstraint Combine(ActivationConstraintKind kind, ActivationConstraint[] constraints)
+		{
+			if (constraints == null || constraints.Length == 0)
+				throw new ArgumentException("At least one constraint is required.", nameof(constraints));
+			foreach (var c in constraints)
+				if (c == null)
+					throw new ArgumentNullException(nameof(constraints));
+			return new ActivationConstraint(kind, null, null, (ActivationConstraint[])constraints.Clone());
+		}
+	}
+
+	public enum ActivationConstraintKind
+	{
+		ClientContext,
+		SolutionExists,
+		And,
+		Or,
+		Not,
+	}
+
+	/// <summary>Solution states for <see cref="ActivationConstraint.SolutionState"/>.</summary>
+	public enum SolutionState
+	{
+		/// <summary>A solution is open.</summary>
+		Exists,
+	}
+
+	/// <summary>Keys for <see cref="ActivationConstraint.ClientContext"/>.</summary>
+	public static class ClientContextKey
+	{
+		public static class Shell
+		{
+			/// <summary>The full path of the active editor's file; empty when no file is active.</summary>
+			public const string ActiveEditorFileName = "Shell.ActiveEditorFileName";
+		}
+	}
+}
