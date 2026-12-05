@@ -26,8 +26,26 @@ namespace ICSharpCode.AspNetCore
 				return false;
 
 			var server = ResolveServer(assetsFile);
-			if (server == null)
-				return false;
+			if (server == null) {
+				// SDK 10 and later: a standalone WebAssembly project has no DevServer package; `dotnet run` itself serves the built app.
+				if (!IsStandaloneWebAssemblyProject(projectFileName))
+					return false;
+				var runInfo = new ProcessStartInfo {
+					FileName = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } runHost ? runHost : "dotnet",
+					WorkingDirectory = projectDirectory,
+					UseShellExecute = false
+				};
+				runInfo.ArgumentList.Add("run");
+				runInfo.ArgumentList.Add("--no-build");
+				runInfo.ArgumentList.Add("--project");
+				runInfo.ArgumentList.Add(Path.GetFullPath(projectFileName));
+				foreach (var variable in profile.EnvironmentVariables)
+					runInfo.Environment[variable.Key] = variable.Value;
+				if (!runInfo.Environment.ContainsKey("ASPNETCORE_URLS") && !string.IsNullOrWhiteSpace(profile.ApplicationUrl))
+					runInfo.Environment["ASPNETCORE_URLS"] = profile.ApplicationUrl;
+				startInfo = runInfo;
+				return true;
+			}
 
 			var applicationAssembly = ResolveApplicationAssembly(applicationPath)
 				?? throw new InvalidOperationException($"The Blazor WebAssembly application has not been built: '{applicationPath}'.");
@@ -59,6 +77,17 @@ namespace ICSharpCode.AspNetCore
 				: string.Equals(extension, ".exe", StringComparison.OrdinalIgnoreCase) ? Path.ChangeExtension(applicationPath, ".dll")
 				: applicationPath + ".dll";
 			return File.Exists(assembly) ? assembly : null;
+		}
+
+		/// <summary>True when the project file's SDK is <c>Microsoft.NET.Sdk.BlazorWebAssembly</c> (a standalone app, not a hosted client).</summary>
+		public static bool IsStandaloneWebAssemblyProject(string projectFileName)
+		{
+			try {
+				var text = File.ReadAllText(projectFileName);
+				return text.Contains("Microsoft.NET.Sdk.BlazorWebAssembly", StringComparison.OrdinalIgnoreCase);
+			} catch (IOException) {
+				return false;
+			}
 		}
 
 		public static string ResolveServer(string assetsFile)

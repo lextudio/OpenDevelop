@@ -101,12 +101,28 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 					var port = BrowserDebugPortAllocator.FindFreePort();
 					if (!BlazorBrowserDebugLauncher.TryCreate(browserExecutable, profile.GetBrowserUrl(), profileDirectory, port, out var startInfo))
 						throw new InvalidOperationException("Unable to prepare the browser launch.");
-					var runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, new Uri("http://127.0.0.1:" + port), profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+					BlazorBrowserDebugRuntime runtime;
+					string navigateAfterAttach = null;
+					try {
+						runtime = await BlazorBrowserDebugRuntime.StartBlazorAsync(startInfo, new Uri("http://127.0.0.1:" + port), profile, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+					} catch (Exception ex) when (ex is System.Net.WebSockets.WebSocketException or System.Net.Http.HttpRequestException && projectDirectory != null) {
+						// The dev server of SDK 10+ has no Mono debug proxy (the ws-proxy URL answers with the page): debug the page itself,
+						// which still stops at JavaScript breakpoints.
+						output("> The development server offers no .NET debug proxy (" + ex.Message + "); debugging the page's JavaScript only.\n");
+						port = BrowserDebugPortAllocator.FindFreePort();
+						// Start blank so the breakpoints are in place before the page's scripts run, then open the page.
+						navigateAfterAttach = profile.GetBrowserUrl();
+						if (!BlazorBrowserDebugLauncher.TryCreate(browserExecutable, "about:blank", profileDirectory, port, out startInfo))
+							throw new InvalidOperationException("Unable to prepare the browser launch.");
+						runtime = await BlazorBrowserDebugRuntime.StartPageAsync(startInfo, new Uri("http://127.0.0.1:" + port), TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+					}
 					var isolated = new IsolatedBrowserSession(runtime, profileDirectory);
 					if (projectDirectory != null) {
 						try {
 							var client = await BlazorDebugClient.AttachAsync(runtime.Session, cancellationToken).ConfigureAwait(false);
 							isolated.Debugger = await BlazorIdeDebugSession.StartAsync(client, projectDirectory, () => _ = StopAsync()).ConfigureAwait(false);
+							if (navigateAfterAttach != null)
+								await runtime.Session.Domains.NavigateAsync(navigateAfterAttach).ConfigureAwait(false);
 						} catch {
 							await isolated.DisposeAsync().ConfigureAwait(false);
 							throw;

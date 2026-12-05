@@ -39,6 +39,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 	public static async Task<BlazorIdeDebugSession> StartAsync(BlazorDebugClient client, IEnumerable<string> projectDirectories, Action stop)
 	{
 		var session = new BlazorIdeDebugSession(client, projectDirectories, stop);
+		client.UrlToFile = url => BlazorDebugClient.LocalPathOf(url) ?? session.WebUrlToProjectFile(url);
 		client.Paused += session.OnPaused;
 		client.PauseStateChanged += session.OnPauseStateChanged;
 		client.Resumed += session.OnResumed;
@@ -73,7 +74,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 		.Select(frame => {
 			var location = frame.TryGetProperty("location", out var value) ? value : default;
 			return new ExternalStackFrame(ReadString(frame, "callFrameId"), ReadString(frame, "functionName"),
-				BlazorDebugClient.LocalPathOf(ReadString(frame, "url")), ReadNumber(location, "lineNumber") + 1, ReadNumber(location, "columnNumber") + 1);
+				client.UrlToFile(client.UrlOf(frame)), ReadNumber(location, "lineNumber") + 1, ReadNumber(location, "columnNumber") + 1);
 		}).ToArray();
 
 	public async Task<IReadOnlyList<ExternalDebugValue>> GetLocalsAsync(string frameId, CancellationToken cancellationToken)
@@ -159,6 +160,17 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 		} finally {
 			syncGate.Release();
 		}
+	}
+
+	// The file of the project's wwwroot that a page script URL serves, or null when no project holds it.
+	string WebUrlToProjectFile(string url)
+	{
+		foreach (string directory in projectDirectories) {
+			string file = BlazorDebugClient.WebUrlToFile(url, Path.Combine(directory, "wwwroot"));
+			if (file != null && File.Exists(file))
+				return file;
+		}
+		return null;
 	}
 
 	internal static bool IsPageScript(string file) =>

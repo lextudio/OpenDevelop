@@ -266,6 +266,30 @@ public sealed class LaunchProfileTests : IDisposable
 		Assert.Equal("wss://localhost:7150/_framework/debug/ws-proxy?browser=ws://127.0.0.1:9222/devtools/browser/test", httpsProvider.GetProfile()!.GetInspectUri("ws://127.0.0.1:9222/devtools/browser/test"));
 	}
 
+	[Fact]
+	public void StandaloneWebAssemblyProjectWithoutDevServerPackageRunsThroughDotnetRun()
+	{
+		// SDK 10+: no DevServer package in the assets; `dotnet run` serves the built app, which only an SDK-style WebAssembly project does.
+		Directory.CreateDirectory(Path.Combine(directory, "obj"));
+		File.WriteAllText(Path.Combine(directory, "obj", "project.assets.json"), "{ \"libraries\": {}, \"packageFolders\": {} }");
+		var projectFile = Path.Combine(directory, "Client.csproj");
+		File.WriteAllText(projectFile, "<Project Sdk=\"Microsoft.NET.Sdk.BlazorWebAssembly\"></Project>");
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		File.WriteAllText(Path.Combine(directory, "Properties", "launchSettings.json"),
+			"{ \"profiles\": { \"Client\": { \"commandName\": \"Project\", \"applicationUrl\": \"http://localhost:5138\" } } }");
+		var provider = new AspNetCoreLaunchProfileProvider(directory, "Client");
+		provider.LoadLaunchSettings();
+		var profile = provider.GetProfile()!;
+
+		Assert.True(BlazorWebAssemblyDevServer.TryCreate(projectFile, Path.Combine(directory, "bin", "Client"), profile, out var command));
+		Assert.Equal(new[] { "run", "--no-build", "--project", projectFile }, command.ArgumentList);
+		Assert.Equal("http://localhost:5138", command.Environment["ASPNETCORE_URLS"]);
+
+		// A server project (Web SDK) with no DevServer package is not a standalone WebAssembly app.
+		File.WriteAllText(projectFile, "<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>");
+		Assert.False(BlazorWebAssemblyDevServer.TryCreate(projectFile, Path.Combine(directory, "bin", "Client"), profile, out _));
+	}
+
 	[Theory]
 	[InlineData("Client")]
 	[InlineData("Client.exe")]

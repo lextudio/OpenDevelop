@@ -192,6 +192,21 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	/// <summary>Raised with the script id when an instrumentation pause (see SetScriptInstrumentationBreakpointAsync) stops before a script runs.</summary>
 	public event Action<string> ScriptAboutToRun;
 
+	/// <summary>
+	/// The file below <paramref name="webRoot"/> that an http(s) script URL serves (the file without its static-web-asset
+	/// fingerprint when only that exists), or null for another URL. The returned path may not exist.
+	/// </summary>
+	public static string WebUrlToFile(string url, string webRoot)
+	{
+		if (webRoot == null || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https"))
+			return null;
+		string path = Path.GetFullPath(Path.Combine(webRoot, Uri.UnescapeDataString(uri.AbsolutePath).TrimStart('/')));
+		if (File.Exists(path))
+			return path;
+		string unfingerprinted = System.Text.RegularExpressions.Regex.Replace(path, @"\.[a-z0-9]{8,16}(?=\.[^./\\]+$)", "");
+		return File.Exists(unfingerprinted) ? unfingerprinted : path;
+	}
+
 	public string UrlOfScript(string scriptId) => scriptId != null && scriptUrls.TryGetValue(scriptId, out var url) ? url : null;
 
 	/// <summary>The script URL of a paused call frame: its own url, else the one its location's script was announced with.</summary>
