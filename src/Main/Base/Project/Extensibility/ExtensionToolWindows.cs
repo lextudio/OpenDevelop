@@ -18,12 +18,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Action dispose;
 		int disposed;
 
-		public ToolWindowSession(string xaml, object dataContext, Action dispose)
+		public ToolWindowSession(string xaml, object dataContext, Action dispose, Task ended = null)
 		{
 			Xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
 			DataContext = dataContext ?? throw new ArgumentNullException(nameof(dataContext));
 			this.dispose = dispose ?? throw new ArgumentNullException(nameof(dispose));
+			Ended = ended ?? new TaskCompletionSource<bool>().Task;
 		}
+
+		/// <summary>
+		/// Completes when the content stops working on its own: the extension's add-in host process exited or crashed.
+		/// Never completes in process.
+		/// </summary>
+		public Task Ended { get; }
 
 		public string Xaml { get; }
 

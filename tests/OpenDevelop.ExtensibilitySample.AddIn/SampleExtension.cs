@@ -245,6 +245,7 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 		  <TextBlock x:Name="GreetingText" Text="{Binding Greeting}" />
 		  <TextBlock x:Name="LastText" Text="{Binding Details.LastIncrement}" />
 		  <ItemsControl x:Name="HistoryList" ItemsSource="{Binding History}" />
+		  <Button x:Name="ExitButton" Content="End the add-in host" Command="{Binding ExitHost}" />
 		</StackPanel>
 		""";
 }
@@ -263,7 +264,19 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 			Details.LastIncrement = "Last: " + Count;
 			return Task.CompletedTask;
 		});
+		// Ends the add-in host process shortly after the command returns, so the IDE recreates the tool window.
+		// In process it does nothing: it must never end the IDE.
+		ExitHost = new OpenDevelop.Extensibility.ToolWindows.AsyncCommand((_, _) => {
+			if (Array.IndexOf(Environment.GetCommandLineArgs(), "--pipe") >= 0)
+				_ = Task.Run(async () => {
+					await Task.Delay(200);
+					Environment.Exit(3);
+				});
+			return Task.CompletedTask;
+		});
 	}
+
+	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand ExitHost { get; }
 
 	// A collection and a nested object: out of process the IDE follows both.
 	public System.Collections.ObjectModel.ObservableCollection<string> History { get; } = new();

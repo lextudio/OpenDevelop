@@ -17,16 +17,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	public sealed class ExtensionToolWindowPad : IPadContent
 	{
+		/// <summary>How many times in a row the content is created again after its process ended quickly, before giving up.</summary>
+		public const int MaxRestarts = 3;
+
+		/// <summary>A render that lasts this long before its process ends resets the count of restarts in a row.</summary>
+		public static readonly TimeSpan StableAfter = TimeSpan.FromSeconds(30);
+
 		readonly ContentControl control = new ContentControl();
+		readonly Func<CancellationToken, Task<ToolWindowSession>> createSession;
 		ToolWindowSession session;
 		bool disposed;
 
 		public ExtensionToolWindowPad(Type toolWindowType, Func<CancellationToken, Task<ToolWindowSession>> createSession)
 		{
 			ToolWindowType = toolWindowType ?? throw new ArgumentNullException(nameof(toolWindowType));
-			if (createSession == null)
-				throw new ArgumentNullException(nameof(createSession));
-			Loaded = SD.JoinableTaskFactory.RunAsync(async () => {
+			this.createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
+			Loaded = LoadAsync(0);
+		}
+
+		// Creates the session off the UI thread, renders it, and when its add-in host process ends, renders a new one
+		// (the host is started again), up to MaxRestarts times in a row while each render ends within StableAfter.
+		Task LoadAsync(int restarts)
+		{
+			return SD.JoinableTaskFactory.RunAsync(async () => {
 				await TaskScheduler.Default;
 				ToolWindowSession created;
 				try {
@@ -49,8 +62,35 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					control.Content = root;
 				} catch (Exception ex) {
 					ShowError(ex);
+					return;
 				}
+				_ = RestartWhenEndedAsync(created, restarts, System.Diagnostics.Stopwatch.StartNew());
 			}).Task;
+		}
+
+		async Task RestartWhenEndedAsync(ToolWindowSession ended, int restarts, System.Diagnostics.Stopwatch rendered)
+		{
+			try {
+				await ended.Ended.ConfigureAwait(false);
+			} catch {
+				// A crash faults the task; either way the content is gone.
+			}
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
+			if (disposed || session != ended)
+				return;
+			session = null;
+			ended.Dispose();
+			Root = null;
+			if (rendered.Elapsed >= StableAfter)
+				restarts = 0;
+			if (restarts >= MaxRestarts) {
+				ShowError(new InvalidOperationException("The extension's process ended " + (restarts + 1) + " times in a row."));
+				return;
+			}
+			LoggingService.Warn("Extension tool window " + ToolWindowType.FullName + " lost its process; creating it again.");
+			Restarts++;
+			control.Content = new TextBlock { Text = "Restarting the extension...", Margin = new Thickness(8) };
+			Loaded = LoadAsync(restarts + 1);
 		}
 
 		void ShowError(Exception ex)
@@ -61,8 +101,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public Type ToolWindowType { get; }
 
-		/// <summary>Completes when the content was rendered or its failure shown.</summary>
-		public Task Loaded { get; }
+		/// <summary>Completes when the latest content was rendered or its failure shown.</summary>
+		public Task Loaded { get; private set; }
+
+		/// <summary>How many times the content was created again after its process ended.</summary>
+		public int Restarts { get; private set; }
 
 		/// <summary>The parsed XAML root, or null until it is rendered (or when loading failed).</summary>
 		public FrameworkElement Root { get; private set; }

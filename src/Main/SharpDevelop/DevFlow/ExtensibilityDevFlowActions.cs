@@ -43,16 +43,17 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		{
 			PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType) ?? throw new ArgumentException("No pad " + toolWindowType);
 			pad = descriptor.PadContent as ExtensionToolWindowPad ?? throw new InvalidOperationException(toolWindowType + " is not shown as an extension tool window.");
-			ExtensionToolWindowPad loading = pad;
-			// The content loads asynchronously; wait for it without blocking the main thread's message pump.
-			SD.JoinableTaskFactory.Run(() => loading.Loaded.WaitAsync(TimeSpan.FromSeconds(30)));
+			// The content loads asynchronously and its creation may need the main thread (the add-in host calls back into
+			// the IDE), so never block on it here: report "still loading" and let the caller ask again.
+			if (!pad.Loaded.IsCompleted)
+				throw new InvalidOperationException(toolWindowType + " is still loading.");
 			if (pad.Root == null)
 				throw new InvalidOperationException(toolWindowType + " did not render.");
 			return pad.Root.FindName(elementName) as System.Windows.FrameworkElement
 				?? throw new ArgumentException("No element named " + elementName + " in " + toolWindowType);
 		}
 
-		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an ItemsControl's items joined with |, otherwise the content as a string), waiting for the content to render; also reports whether the pad is floating")]
+		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an ItemsControl's items joined with |, otherwise the content as a string), failing while the content is still loading; also reports whether the pad is floating and how often its content was created again after its add-in host process ended")]
 		public static string ReadToolWindowElement(string toolWindowType, string elementName)
 		{
 			try {
@@ -66,7 +67,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				};
 				// The layout's own state: the pad's anchorable is in a floating window.
 				bool? floating = ((SD.Workbench as Workbench.WpfWorkbench)?.WorkbenchLayout as Workbench.AvalonDockLayout)?.IsPadFloating(SD.Workbench.GetPad(toolWindowType));
-				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true });
+				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true, restarts = pad.Restarts });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}

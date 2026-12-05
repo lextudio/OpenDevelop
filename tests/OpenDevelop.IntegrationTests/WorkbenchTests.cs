@@ -297,6 +297,24 @@ public sealed class WorkbenchTests
         var typed = await _app.InvokeAsync("od.extension-tool-window.set-text", window, "NameBox", "Ada");
         Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
         await ReadUntilAsync("GreetingText", "Hello, Ada");
+
+        // The add-in host process ends: the pad starts it again and shows a fresh tool window.
+        clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "ExitButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "ExitHost did not execute: " + clicked);
+        System.Text.Json.JsonElement restarted = default;
+        for (int i = 0; i < 300; i++) {
+            restarted = await _app.InvokeAsync("od.extension-tool-window.read", window, "GreetingText");
+            if (restarted.GetProperty("success").GetBoolean() && restarted.GetProperty("restarts").GetInt32() == 1
+                && restarted.GetProperty("text").GetString() == "Hello, nobody")
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.True(restarted.GetProperty("success").GetBoolean() && restarted.GetProperty("restarts").GetInt32() == 1
+            && restarted.GetProperty("text").GetString() == "Hello, nobody", "The tool window was not recreated: " + restarted);
+        await ReadUntilAsync("CountText", "Count: 0");
+        clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "IncrementButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Increment did not execute after the restart: " + clicked);
+        await ReadUntilAsync("CountText", "Count: 1");
     }
 
     // Change subscriptions (phase 2): the sample subscribes to document events, then a scratch C# file is opened,

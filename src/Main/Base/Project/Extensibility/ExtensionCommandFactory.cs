@@ -80,7 +80,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					content = await process.CreateToolWindowAsync(type.FullName, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
-				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
 			}
 			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 			var window = (OpenDevelop.Extensibility.ToolWindows.ToolWindow)ActivatorUtilities.CreateInstance(provider, type);

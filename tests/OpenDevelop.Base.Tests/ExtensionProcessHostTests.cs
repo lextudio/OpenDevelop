@@ -182,7 +182,7 @@ public class ExtensionProcessHostTests
 		Assert.Contains("x:Name=\"CountText\"", content.Xaml);
 		Assert.Equal("Count: 0", content.Root.Properties["Message"].Value);
 		Assert.Equal("Hello, nobody", content.Root.Properties["Greeting"].Value);
-		Assert.Equal(new[] { "Increment" }, content.Root.Commands);
+		Assert.Equal(new[] { "ExitHost", "Increment" }, content.Root.Commands);
 		Assert.Equal(RemoteValue.CollectionKind, content.Root.Properties["History"].Kind);
 		Assert.Equal("Last: never", content.Root.Properties["Details"].Object!.Properties["LastIncrement"].Value);
 

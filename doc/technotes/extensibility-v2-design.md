@@ -375,11 +375,14 @@ property, with a full description of a replacing object; `dataContextCollectionC
 move or reset). The IDE binds to `RemoteDataContext.RemoteObject`s, property bags exposed through
 `ICustomTypeDescriptor`, and to `ObservableCollection`s it keeps in step. Not an `ExpandoObject`: WPF binds to dynamic
 objects only through its optional PresentationFramework-SystemCore assembly, which the LibreWPF payload does not ship,
-so such bindings render empty without an error. Closing the pad closes the remote tool window. Not yet supported:
-command parameters other than simple values, `CanExecute` beyond "not already running", and recreating a tool window
-whose process crashed.
+so such bindings render empty without an error. Closing the pad closes the remote tool window. When the add-in host
+process ends (`ToolWindowSession.Ended`), the pad creates the tool window again, which starts a new host; after
+`ExtensionToolWindowPad.MaxRestarts` restarts in a row, each within `StableAfter` (30 s) of rendering, it shows an
+error instead. The new tool window starts from a fresh data context: state the old process held is lost. Not yet
+supported: command parameters other than simple values, and `CanExecute` beyond "not already running".
 `WorkbenchTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
-(checking a nested object and a list it updates) and types into its text box through DevFlow (`od.extension-tool-window.read/click/set-text`).
+(checking a nested object and a list it updates) and types into its text box, then ends the add-in host and checks that a fresh tool window
+replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
 
 ## Open questions
 
