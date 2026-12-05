@@ -44,6 +44,15 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		/// <summary>A snapshot of the open solution, or null when none is open.</summary>
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
+
+		/// <summary>
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) for each document opened, closed or saved
+		/// until the result is disposed.
+		/// </summary>
+		Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken);
+
+		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
+		void ReportError(Exception exception);
 	}
 
 	/// <summary>One edit of a batch: <see cref="Range"/> of <see cref="Document"/>'s snapshot text becomes <see cref="NewText"/>.</summary>

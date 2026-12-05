@@ -43,6 +43,25 @@ public class ExtensibilityAreasTests
 			Task.FromResult(Settings.TryGetValue(id, out string? value) ? value : null);
 
 		public OpenDevelop.Extensibility.Workspaces.SolutionSnapshot? Solution;
+		public Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string>? Sink;
+		public int SinkDisposals;
+		public readonly List<Exception> Errors = new();
+
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		{
+			Sink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref SinkDisposals)));
+		}
+
+		public void ReportError(Exception exception)
+		{
+			lock (Errors) Errors.Add(exception);
+		}
+
+		sealed class Disposal(Action action) : IDisposable
+		{
+			public void Dispose() => action();
+		}
 
 		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => Task.FromResult(Solution);
 
@@ -245,5 +264,66 @@ public class ExtensibilityAreasTests
 		Assert.Equal("", project.Language); // null normalized
 		Assert.Equal(file, Assert.Single(project.Files));
 		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => workspaces.GetSolutionAsync(new CancellationToken(true)));
+	}
+
+	sealed class RecordingListener : OpenDevelop.Extensibility.Documents.IDocumentEventsListener
+	{
+		public readonly List<string> Seen = new();
+		public readonly SemaphoreSlim Arrived = new(0);
+		public bool ThrowOnSave;
+
+		Task Record(OpenDevelop.Extensibility.Documents.DocumentEventArgs e)
+		{
+			lock (Seen) Seen.Add(e.Kind + ":" + Path.GetFileName(e.FilePath));
+			Arrived.Release();
+			return Task.CompletedTask;
+		}
+
+		public async Task OpenedAsync(OpenDevelop.Extensibility.Documents.DocumentEventArgs e, CancellationToken cancellationToken)
+		{
+			await Task.Delay(e.FilePath.EndsWith("slow.cs") ? 50 : 0, cancellationToken); // a slow handler must not be overtaken
+			await Record(e);
+		}
+
+		public Task SavedAsync(OpenDevelop.Extensibility.Documents.DocumentEventArgs e, CancellationToken cancellationToken)
+		{
+			Record(e);
+			if (ThrowOnSave)
+				throw new InvalidOperationException("listener failed");
+			return Task.CompletedTask;
+		}
+		// ClosedAsync keeps the interface's default (does nothing).
+	}
+
+	static async Task WaitForAsync(SemaphoreSlim arrived, int count)
+	{
+		for (int i = 0; i < count; i++)
+			Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10)), "event " + (i + 1) + " of " + count + " did not arrive");
+	}
+
+	[Fact]
+	public async Task DocumentEvents_ArriveInOrder_Filtered_SurviveListenerErrors_AndStopOnDispose()
+	{
+		var host = new Host();
+		var listener = new RecordingListener { ThrowOnSave = true };
+		IDisposable subscription = await ExtensibilityHosting.CreateExtensibility(host).Documents().SubscribeAsync(listener, @"\.cs$", CancellationToken.None);
+		var post = host.Sink!;
+
+		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("slow.cs"));
+		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("b.txt")); // filtered out
+		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Saved, Full("c.CS"));  // filter is case-insensitive; throws
+		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Closed, Full("d.cs")); // default member: nothing
+		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("e.cs"));
+		await WaitForAsync(listener.Arrived, 3);
+
+		Assert.Equal(new[] { "Opened:slow.cs", "Saved:c.CS", "Opened:e.cs" }, listener.Seen);
+		Assert.Equal("listener failed", Assert.Single(host.Errors).Message);
+
+		subscription.Dispose();
+		subscription.Dispose();
+		Assert.Equal(1, host.SinkDisposals);
+		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("late.cs"));
+		Assert.False(await listener.Arrived.WaitAsync(TimeSpan.FromMilliseconds(200)));
+		Assert.Equal(3, listener.Seen.Count);
 	}
 }

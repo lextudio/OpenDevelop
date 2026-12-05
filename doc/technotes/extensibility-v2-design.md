@@ -278,7 +278,15 @@ path, language, assembly name and file items with their MSBuild item type), copi
 `SD.ProjectService.CurrentSolution`, or null without a solution. This settles the query-API open question for now:
 fixed snapshot DTOs first; an expression-based projection like VisualStudio.Extensibility's project query can be added
 later on top without breaking them. `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` lists the fixture
-solution's project. Still to come in this phase: updates (add or remove items) as batches, and change subscriptions.
+solution's project. Still to come in this phase: workspace updates (add or remove items) as batches.
+
+Change subscriptions: `Documents().SubscribeAsync(IDocumentEventsListener, filterRegex)` (VisualStudio.Extensibility's
+listener shape, reduced to opened, closed and saved, with default interface members so a listener implements only
+what it needs) returns an `IDisposable`. The host forwards `Workbench.ViewOpened`/`ViewClosed` and
+`FileUtility.FileSaved` to a sink without waiting; the contracts filter (case-insensitive regex on the full path),
+queue and deliver them on the thread pool one at a time per subscription, in order, and hand a listener's exception to
+`IExtensibilityHost.ReportError` (logged) without dropping later events. `WorkbenchTests.ExtensionCommand_ReceivesDocumentEvents`
+opens, saves and closes a scratch file and checks the three events arrive in that order.
 
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.

@@ -44,6 +44,20 @@ namespace OpenDevelop.Extensibility.Documents
 			return extensibility.Host.GetOpenDocumentsAsync(cancellationToken);
 		}
 
+		/// <summary>
+		/// Subscribes <paramref name="listener"/> to document events (opened, closed, saved) of files whose full path
+		/// matches <paramref name="filterRegex"/> (case-insensitive; null for every file). Dispose the result to stop.
+		/// </summary>
+		public async Task<IDisposable> SubscribeAsync(IDocumentEventsListener listener, string? filterRegex, CancellationToken cancellationToken)
+		{
+			if (listener == null)
+				throw new ArgumentNullException(nameof(listener));
+			cancellationToken.ThrowIfCancellationRequested();
+			var subscription = new DocumentEventsSubscription(extensibility.Host, listener, filterRegex);
+			subscription.Attach(await extensibility.Host.SubscribeDocumentEventsAsync(subscription.Post, cancellationToken).ConfigureAwait(false));
+			return subscription;
+		}
+
 		static void CheckPath(string path)
 		{
 			if (path == null)

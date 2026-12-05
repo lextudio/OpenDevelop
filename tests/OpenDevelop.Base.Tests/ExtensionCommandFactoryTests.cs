@@ -72,6 +72,8 @@ public class ExtensionCommandFactoryTests
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public void ReportError(Exception exception) => throw new NotSupportedException();
 	}
 
 	sealed class Context(string? path) : IClientContext

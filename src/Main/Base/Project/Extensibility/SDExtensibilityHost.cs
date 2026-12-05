@@ -102,6 +102,49 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public async Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		{
+			EventHandler<ViewContentEventArgs> opened = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, e.Content?.PrimaryFileName);
+			EventHandler<ViewContentEventArgs> closed = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Closed, e.Content?.PrimaryFileName);
+			EventHandler<FileNameEventArgs> saved = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Saved, e.FileName);
+			// The workbench events belong to the main thread; FileUtility.FileSaved is static and may fire anywhere.
+			await SD.MainThread.InvokeAsync(() => {
+				SD.Workbench.ViewOpened += opened;
+				SD.Workbench.ViewClosed += closed;
+				FileUtility.FileSaved += saved;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return new DelegateDisposable(() => {
+				FileUtility.FileSaved -= saved;
+				SD.MainThread.InvokeAsyncAndForget(() => {
+					SD.Workbench.ViewOpened -= opened;
+					SD.Workbench.ViewClosed -= closed;
+				});
+			});
+		}
+
+		static void Post(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, OpenDevelop.Extensibility.Documents.DocumentEventKind kind, FileName file)
+		{
+			if (file != null)
+				sink(kind, file.ToString());
+		}
+
+		sealed class DelegateDisposable : IDisposable
+		{
+			Action dispose;
+
+			public DelegateDisposable(Action dispose)
+			{
+				this.dispose = dispose;
+			}
+
+			public void Dispose() => Interlocked.Exchange(ref dispose, null)?.Invoke();
+		}
+
+		public void ReportError(Exception exception)
+		{
+			LoggingService.Error("An OpenDevelop.Extensibility extension failed", exception);
+		}
+
 		/// <summary>The PropertyService key an extension setting is stored under.</summary>
 		public static string SettingKey(string id) => "OpenDevelop.Extensibility.Settings." + id;
 

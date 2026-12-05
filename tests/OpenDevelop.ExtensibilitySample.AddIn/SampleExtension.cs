@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Settings;
 using OpenDevelop.Extensibility.Shell;
@@ -176,5 +177,31 @@ public sealed class SampleWorkspaceCommand : Command
 		}
 		foreach (var project in solution.Projects)
 			await channel.Writer.WriteLineAsync($"workspace: {project.Name} [{project.Language}] {project.FilePath}; compile: {string.Join(",", project.Files.Where(f => f.ItemType == "Compile").Select(f => System.IO.Path.GetFileName(f.FilePath)).OrderBy(n => n))}");
+	}
+}
+
+// Starts (or restarts) a subscription to document events and reports each one on the Output pad.
+[Contribution]
+public sealed class SampleWatchDocumentsCommand : Command
+{
+	static System.IDisposable? subscription;
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: watch documents") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		var next = await Extensibility.Documents().SubscribeAsync(new Listener(channel), @"\.cs$", cancellationToken);
+		Interlocked.Exchange(ref subscription, next)?.Dispose();
+		await channel.Writer.WriteLineAsync("watching documents");
+	}
+
+	sealed class Listener(OpenDevelop.Extensibility.Views.OutputChannel channel) : IDocumentEventsListener
+	{
+		public Task OpenedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Opened " + e.FilePath);
+		public Task ClosedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Closed " + e.FilePath);
+		public Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Saved " + e.FilePath);
 	}
 }

@@ -212,6 +212,40 @@ public sealed class WorkbenchTests
         Assert.Contains("Program.cs", line);
     }
 
+    // Change subscriptions (phase 2): the sample subscribes to document events, then a scratch C# file is opened,
+    // saved and closed through the IDE, and the listener reports the three events in that order.
+    [Fact]
+    public async Task ExtensionCommand_ReceivesDocumentEvents()
+    {
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleWatchDocumentsCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-events-" + Guid.NewGuid().ToString("N") + ".cs");
+        System.IO.File.WriteAllText(file, "class Watched {}\n");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+            var saved = await _app.InvokeAsync("od.file.save", file);
+            Assert.True(saved.GetProperty("success").GetBoolean(), "Save failed: " + saved);
+            var closed = await _app.InvokeAsync("od.close-active-view");
+            Assert.True(closed.GetProperty("success").GetBoolean(), "Close failed: " + closed);
+
+            string[] expected = { "event: Opened " + file, "event: Saved " + file, "event: Closed " + file };
+            string output = "";
+            for (int i = 0; i < 100; i++) {
+                output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+                if (output.Contains(expected[2]))
+                    break;
+                await Task.Delay(200, TestContext.Current.CancellationToken);
+            }
+            int[] positions = expected.Select(line => output.IndexOf(line, StringComparison.Ordinal)).ToArray();
+            Assert.True(positions.All(p => p >= 0) && positions[0] < positions[1] && positions[1] < positions[2],
+                "Expected opened, saved, closed in order; output:\n" + output);
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {
