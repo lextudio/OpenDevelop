@@ -273,6 +273,13 @@ bindings. The settings do not appear in Tools > Options yet: that needs declarat
 `WorkbenchTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
 insert, a rejected stale batch, and a restoring delete.
 
+`Workspaces().GetSolutionAsync()` returns a `SolutionSnapshot` (file path and `ProjectSnapshot`s with name, file
+path, language, assembly name and file items with their MSBuild item type), copied on the main thread from
+`SD.ProjectService.CurrentSolution`, or null without a solution. This settles the query-API open question for now:
+fixed snapshot DTOs first; an expression-based projection like VisualStudio.Extensibility's project query can be added
+later on top without breaking them. `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` lists the fixture
+solution's project. Still to come in this phase: updates (add or remove items) as batches, and change subscriptions.
+
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.
 End to end: `tests/OpenDevelop.ExtensibilitySample.AddIn` is a test-only add-in on the new API (one `Extension`
@@ -297,7 +304,7 @@ the menu item (the run used the same command creation, not the WPF menu).
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
-  and add projection later?
+  and add projection later? Decided 2026-12-05: fixed snapshot DTOs first (`Workspaces().GetSolutionAsync`).
 - Contract versioning: `ServiceMoniker` carries a version; decide the compatibility rule for add-ins built
   against an older contract.
 - Do we want source compatibility with VisualStudio.Extensibility extensions? Matching the shape does not give

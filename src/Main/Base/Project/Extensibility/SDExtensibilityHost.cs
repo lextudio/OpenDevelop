@@ -5,12 +5,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
@@ -77,6 +79,26 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							editor.Document.Replace(edit.Range.Start, edit.Range.Length, edit.NewText);
 					}
 				}
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken)
+		{
+			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.
+			return SD.MainThread.InvokeAsync(() => {
+				ISolution solution = SD.ProjectService.CurrentSolution;
+				if (solution == null)
+					return null;
+				var projects = solution.Projects.Select(project => new ProjectSnapshot(
+					project.Name,
+					project.FileName?.ToString() ?? string.Empty,
+					project.Language,
+					project.AssemblyName,
+					project.Items.OfType<FileProjectItem>()
+						.Where(item => item.FileName != null)
+						.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
+						.ToArray())).ToArray();
+				return new SolutionSnapshot(solution.FileName.ToString(), projects);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 

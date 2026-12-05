@@ -42,6 +42,10 @@ public class ExtensibilityAreasTests
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) =>
 			Task.FromResult(Settings.TryGetValue(id, out string? value) ? value : null);
 
+		public OpenDevelop.Extensibility.Workspaces.SolutionSnapshot? Solution;
+
+		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => Task.FromResult(Solution);
+
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
 		{
 			Settings[id] = value;
@@ -223,5 +227,23 @@ public class ExtensibilityAreasTests
 
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Boolean("noDot", "x", false));
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Boolean("a..b", "x", false));
+	}
+
+	[Fact]
+	public async Task Workspaces_ReturnsTheHostsSnapshot_OrNullWithoutASolution()
+	{
+		var host = new Host();
+		var workspaces = ExtensibilityHosting.CreateExtensibility(host).Workspaces();
+		Assert.Null(await workspaces.GetSolutionAsync(CancellationToken.None));
+
+		var file = new OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot(Full("a.cs"), "Compile");
+		host.Solution = new OpenDevelop.Extensibility.Workspaces.SolutionSnapshot(Full("s.sln"), new[] {
+			new OpenDevelop.Extensibility.Workspaces.ProjectSnapshot("P", Full("p.csproj"), null!, null!, new[] { file }),
+		});
+		var solution = await workspaces.GetSolutionAsync(CancellationToken.None);
+		var project = Assert.Single(solution!.Projects);
+		Assert.Equal("", project.Language); // null normalized
+		Assert.Equal(file, Assert.Single(project.Files));
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => workspaces.GetSolutionAsync(new CancellationToken(true)));
 	}
 }

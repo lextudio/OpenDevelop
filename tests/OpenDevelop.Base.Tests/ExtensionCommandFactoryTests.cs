@@ -71,6 +71,7 @@ public class ExtensionCommandFactoryTests
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 	}
 
 	sealed class Context(string? path) : IClientContext

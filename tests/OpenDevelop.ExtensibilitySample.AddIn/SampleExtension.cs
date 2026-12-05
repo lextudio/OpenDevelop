@@ -156,3 +156,25 @@ public sealed class SampleSettingsCommand : Command
 		await channel.Writer.WriteLineAsync($"run count: {count}; stored: {await Extensibility.Settings().ReadEffectiveValueAsync(RunCount, cancellationToken)}");
 	}
 }
+
+// Lists the solution's projects from a Workspaces() snapshot.
+[Contribution]
+public sealed class SampleWorkspaceCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: workspace") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		EnabledWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
+		if (solution is null) {
+			await channel.Writer.WriteLineAsync("workspace: no solution");
+			return;
+		}
+		foreach (var project in solution.Projects)
+			await channel.Writer.WriteLineAsync($"workspace: {project.Name} [{project.Language}] {project.FilePath}; compile: {string.Join(",", project.Files.Where(f => f.ItemType == "Compile").Select(f => System.IO.Path.GetFileName(f.FilePath)).OrderBy(n => n))}");
+	}
+}

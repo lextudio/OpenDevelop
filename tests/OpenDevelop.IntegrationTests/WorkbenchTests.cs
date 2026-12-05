@@ -194,6 +194,24 @@ public sealed class WorkbenchTests
         Assert.Equal(first + 1, second);
     }
 
+    // Workspaces() of the same API (phase 2): the sample lists the open solution's projects from a snapshot; its
+    // EnabledWhen is SolutionState.Exists, generated as the existing SolutionOpen condition.
+    [Fact]
+    public async Task ExtensionCommand_ReadsTheSolutionSnapshot()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string projectFile = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, ProjectName + ".csproj");
+
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleWorkspaceCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+
+        string output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+        string line = output.Split('\n').LastOrDefault(l => l.StartsWith("workspace: " + ProjectName + " ", StringComparison.Ordinal)) ?? "";
+        Assert.True(line.Length > 0, "No workspace line for " + ProjectName + " in: " + output);
+        Assert.Contains("[C#] " + projectFile + ";", line);
+        Assert.Contains("Program.cs", line);
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {

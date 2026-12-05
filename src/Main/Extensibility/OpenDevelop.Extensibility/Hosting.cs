@@ -41,6 +41,9 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		/// <summary>Stores the text of an extension setting.</summary>
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
+
+		/// <summary>A snapshot of the open solution, or null when none is open.</summary>
+		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 	}
 
 	/// <summary>One edit of a batch: <see cref="Range"/> of <see cref="Document"/>'s snapshot text becomes <see cref="NewText"/>.</summary>
