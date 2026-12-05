@@ -23,6 +23,12 @@ public class SurfaceProvisionerRunnerTests
 		}
 	}
 
+	[Theory]
+	[InlineData(System.Runtime.InteropServices.Architecture.Arm64, "ARM64", "win-arm64")]
+	[InlineData(System.Runtime.InteropServices.Architecture.X64, "x64", "win-x64")]
+	public void The_host_platform_follows_the_requested_architecture(System.Runtime.InteropServices.Architecture architecture, string platform, string rid)
+		=> Assert.Equal(new[] { "--platform", platform, "--rid", rid }, SurfaceProvisionerRunner.PlatformArguments(architecture));
+
 	/// <summary>
 	/// Runs the real provisioner from an unpacked LeXtudio.WinUISurface package. Needs OD_SURFACE_HOST_SDK (the package's
 	/// HostSDK folder) and OD_SURFACE_PROJECT (a project that references the Windows App SDK); the cache is the short

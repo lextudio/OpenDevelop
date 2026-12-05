@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace ICSharpCode.WinUIXamlDesigner.SurfaceHost;
 
@@ -13,13 +14,23 @@ namespace ICSharpCode.WinUIXamlDesigner.SurfaceHost;
 /// <param name="DotnetExecutable">The <c>dotnet</c> the provisioner builds with; it otherwise uses the first one on PATH.
 /// Pass the SDK the user selected, so the provisioner does not choose another one.</param>
 /// <param name="Timeout">Defaults to 15 minutes (a cold build took about 2-4).</param>
+/// <param name="Architecture">The architecture of the host to build; defaults to this process's, so Windows ARM64 gets a native ARM64
+/// host (the provisioner itself defaults to x64).</param>
 public sealed record SurfaceProvisionRequest(
 	string HostSdkDirectory, string ProjectFile, string CacheDirectory, string StagingDirectory,
-	string? DotnetExecutable = null, TimeSpan? Timeout = null);
+	string? DotnetExecutable = null, TimeSpan? Timeout = null, Architecture? Architecture = null);
 
 /// <summary>Runs the upstream SurfaceProvisioner CLI and parses its one-object-on-stdout result.</summary>
 public static class SurfaceProvisionerRunner
 {
+	/// <summary>
+	/// The provisioner's --platform and --rid for a host of <paramref name="architecture"/>. Without them it builds an x64 host,
+	/// which on Windows ARM64 runs under emulation and cannot load the user's ARM64 build. It supports only these two.
+	/// </summary>
+	public static string[] PlatformArguments(Architecture architecture) => architecture == System.Runtime.InteropServices.Architecture.Arm64
+		? new[] { "--platform", "ARM64", "--rid", "win-arm64" }
+		: new[] { "--platform", "x64", "--rid", "win-x64" };
+
 	public static async Task<SurfaceProvisionResult> RunAsync(
 		SurfaceProvisionRequest request, Action<string>? log = null, CancellationToken cancellationToken = default)
 	{
@@ -65,6 +76,8 @@ public static class SurfaceProvisionerRunner
 			"--cache", request.CacheDirectory, "--staging-root", request.StagingDirectory,
 			"--engine-stamp", File.ReadAllText(stampFile).Trim(),
 		})
+			psi.ArgumentList.Add(argument);
+		foreach (string argument in PlatformArguments(request.Architecture ?? RuntimeInformation.ProcessArchitecture))
 			psi.ArgumentList.Add(argument);
 		if (request.DotnetExecutable != null) {
 			// The provisioner runs a bare "dotnet"; make it the one the user chose.
