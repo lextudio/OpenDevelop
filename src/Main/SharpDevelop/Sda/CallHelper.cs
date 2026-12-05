@@ -127,7 +127,10 @@ namespace ICSharpCode.SharpDevelop.Sda
 			CommandWrapper.WellKnownCommandCreator = Core.Presentation.MenuService.GetKnownCommand;
 			var extensionCommandFactory = new Lazy<ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory>(
 				ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.CreateCommandFactory);
-			CommandWrapper.AddInTypeCommandCreator = type => extensionCommandFactory.Value.Create(type);
+			// Asked for every non-ICommand type a menu item or Class codon names (layout templates are built before the
+			// main thread's message loop exists): the factory is created only for an extension command.
+			CommandWrapper.AddInTypeCommandCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCommand(type)
+				? extensionCommandFactory.Value.Create(type) : null;
 			ICSharpCode.SharpDevelop.PadDescriptor.AddInTypePadCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsToolWindow(type)
 				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad(type, cancellationToken => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken))
 				: null;

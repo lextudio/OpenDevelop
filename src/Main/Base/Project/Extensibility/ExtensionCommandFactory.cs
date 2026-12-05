@@ -59,6 +59,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.postToMainThread = postToMainThread ?? (action => action());
 		}
 
+		/// <summary>Whether <paramref name="type"/> is an extension command this factory creates.</summary>
+		public static bool IsCommand(Type type)
+			=> type != null && typeof(Command).IsAssignableFrom(type) && !type.IsAbstract;
+
 		/// <summary>True when <paramref name="type"/> is an extension tool window.</summary>
 		public static bool IsToolWindow(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.ToolWindows.ToolWindow).IsAssignableFrom(type) && !type.IsAbstract;
@@ -105,7 +109,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (type == null)
 				throw new ArgumentNullException(nameof(type));
-			if (!typeof(Command).IsAssignableFrom(type) || type.IsAbstract)
+			if (!IsCommand(type))
 				return null;
 			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
