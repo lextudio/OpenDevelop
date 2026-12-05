@@ -31,7 +31,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken);
 
 		/// <summary>The IDE invoked a command of an object of the data context; the call ends when the command does.</summary>
-		Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken);
+		Task InvokeDataContextCommandAsync(int id, int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken);
 
 		/// <summary>The IDE closed the tool window: its part and content are disposed.</summary>
 		void CloseToolWindow(int id);
@@ -135,7 +135,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			return Task.CompletedTask;
 		}
 
-		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken)
+		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken)
 			=> Mirror(id).InvokeCommandAsync(objectId, name, parameter, cancellationToken);
 
 		public void CloseToolWindow(int id)

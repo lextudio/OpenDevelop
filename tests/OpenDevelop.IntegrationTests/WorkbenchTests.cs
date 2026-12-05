@@ -310,6 +310,11 @@ public sealed class WorkbenchTests
         }
         Assert.False(clicked.GetProperty("executed").GetBoolean(), "Reset should be disabled at Count 0: " + clicked);
 
+        // A command parameter bound to an object of the data context reaches the extension as its own instance.
+        clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "DescribeButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Describe did not execute: " + clicked);
+        await ReadUntilAsync("LastText", "Described: own details");
+
         // The add-in host process ends: the pad starts it again and shows a fresh tool window.
         clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "ExitButton");
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "ExitHost did not execute: " + clicked);

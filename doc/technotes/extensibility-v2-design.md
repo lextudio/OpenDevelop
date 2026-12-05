@@ -380,11 +380,13 @@ objects only through its optional PresentationFramework-SystemCore assembly, whi
 so such bindings render empty without an error. Closing the pad closes the remote tool window. When the add-in host
 process ends (`ToolWindowSession.Ended`), the pad creates the tool window again, which starts a new host; after
 `ExtensionToolWindowPad.MaxRestarts` restarts in a row, each within `StableAfter` (30 s) of rendering, it shows an
-error instead. The new tool window starts from a fresh data context: state the old process held is lost. Not yet
-supported: command parameters other than simple values.
+error instead. The new tool window starts from a fresh data context: state the old process held is lost. A command
+parameter crosses as a `RemoteValue`: a plain value, or an object or collection of the data context by id, which the
+command receives as the extension's own instance (`CommandParameter="{Binding Details}"`); anything else, such as a UI
+element, arrives as null.
 `WorkbenchTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
 (checking a nested object and a list it updates), types into its text box, checks that Reset is enabled only while the
-count is not 0, then ends the add-in host and checks that a fresh tool window
+count is not 0, passes a nested object as a command parameter, then ends the add-in host and checks that a fresh tool window
 replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
 
 ## Open questions

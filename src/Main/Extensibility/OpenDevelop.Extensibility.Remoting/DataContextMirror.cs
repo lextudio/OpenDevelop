@@ -264,12 +264,29 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		public Task InvokeCommandAsync(int objectId, string name, object? parameter, CancellationToken cancellationToken)
+		/// <summary>
+		/// Runs a command. The parameter is a plain value, or an object or collection of this data context named by its
+		/// id, which the command receives as the extension's own instance.
+		/// </summary>
+		public Task InvokeCommandAsync(int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken)
 		{
 			Node node = Object(objectId);
 			if (!node.Commands.TryGetValue(name, out AsyncCommand? command))
 				throw new ArgumentException($"{node.Target.GetType().Name} has no command {name}.");
-			return command.ExecuteAsync(parameter, cancellationToken);
+			return command.ExecuteAsync(Resolve(parameter), cancellationToken);
+		}
+
+		object? Resolve(RemoteValue? value)
+		{
+			int? id = value?.Kind switch {
+				RemoteValue.ObjectKind => value.Object?.Id,
+				RemoteValue.CollectionKind => value.Collection?.Id,
+				_ => null,
+			};
+			if (id is null)
+				return value?.Value;
+			lock (gate)
+				return nodesById.TryGetValue(id.Value, out Node? node) ? node.Target : throw new ArgumentException("No object or collection " + id + " in this data context.");
 		}
 
 		public void Dispose()

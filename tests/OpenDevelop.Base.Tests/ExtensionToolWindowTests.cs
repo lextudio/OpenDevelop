@@ -105,7 +105,7 @@ public class ExtensionToolWindowTests
 		Assert.Equal(new[] { "Increment" }, content.Root.Commands);
 
 		// A JSON number arrives as long; it is converted to the property's type.
-		await mirror.InvokeCommandAsync(root, "Increment", 2L, CancellationToken.None);
+		await mirror.InvokeCommandAsync(root, "Increment", new RemoteValue { Value = 2L }, CancellationToken.None);
 		Assert.Equal(2, data.Count);
 		Assert.Equal(new[] { (root, "Count", (object?)2) }, sink.Properties.Select(p => (p.Object, p.Name, p.Value.Value)));
 
@@ -169,6 +169,42 @@ public class ExtensionToolWindowTests
 		Assert.Equal(replaced.Object.Id, changes[4].Items[0].Object!.Id);
 		Assert.Empty(changes[4].Items[0].Object!.Properties);
 		Assert.Empty(changes[5].Items);
+	}
+
+	public sealed class ParameterData : NotifyPropertyChangedObject
+	{
+		public ParameterData() => Take = new AsyncCommand((parameter, _) => {
+			Received.Add(parameter);
+			return Task.CompletedTask;
+		});
+
+		public readonly List<object?> Received = new();
+		public AsyncCommand Take { get; }
+		public Child Child { get; } = new();
+		public System.Collections.ObjectModel.ObservableCollection<string> Items { get; } = new();
+	}
+
+	[Fact]
+	public async Task Mirror_PassesValuesAndItsOwnObjectsAsCommandParameters()
+	{
+		var data = new ParameterData();
+		using var mirror = new DataContextMirror(data, new RecordingSink());
+		var root = mirror.Describe(1, "").Root;
+		int child = root.Properties["Child"].Object!.Id, items = root.Properties["Items"].Collection!.Id;
+
+		await mirror.InvokeCommandAsync(root.Id, "Take", null, CancellationToken.None);
+		await mirror.InvokeCommandAsync(root.Id, "Take", new RemoteValue { Value = "text" }, CancellationToken.None);
+		await mirror.InvokeCommandAsync(root.Id, "Take", new RemoteValue { Kind = RemoteValue.ObjectKind, Object = new RemoteObjectDescription { Id = child } }, CancellationToken.None);
+		await mirror.InvokeCommandAsync(root.Id, "Take", new RemoteValue { Kind = RemoteValue.CollectionKind, Collection = new RemoteCollectionDescription { Id = items } }, CancellationToken.None);
+		Assert.Equal(4, data.Received.Count);
+		Assert.Null(data.Received[0]);
+		Assert.Equal("text", data.Received[1]);
+		Assert.Same(data.Child, data.Received[2]);
+		Assert.Same(data.Items, data.Received[3]);
+
+		await Assert.ThrowsAsync<ArgumentException>(() => mirror.InvokeCommandAsync(root.Id, "Take",
+			new RemoteValue { Kind = RemoteValue.ObjectKind, Object = new RemoteObjectDescription { Id = 999 } }, CancellationToken.None));
+		Assert.Equal(4, data.Received.Count);
 	}
 
 	[Fact]

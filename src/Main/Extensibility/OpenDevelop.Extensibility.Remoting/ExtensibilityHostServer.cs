@@ -162,7 +162,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.SetDataContextValueAsync), new object?[] { id, objectId, name, value }, cancellationToken);
 
-		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken)
+		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeDataContextCommandAsync), new object?[] { id, objectId, name, parameter }, cancellationToken);
 
 		public void CloseToolWindow(int id)

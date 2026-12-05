@@ -242,6 +242,7 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 		  <TextBlock x:Name="CountText" Text="{Binding Message}" />
 		  <Button x:Name="IncrementButton" Content="Increment" Command="{Binding Increment}" />
 		  <Button x:Name="ResetButton" Content="Reset" Command="{Binding Reset}" />
+		  <Button x:Name="DescribeButton" Content="Describe" Command="{Binding Describe}" CommandParameter="{Binding Details}" />
 		  <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
 		  <TextBlock x:Name="GreetingText" Text="{Binding Greeting}" />
 		  <TextBlock x:Name="LastText" Text="{Binding Details.LastIncrement}" />
@@ -265,6 +266,11 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 			Details.LastIncrement = "Last: " + Count;
 			return Task.CompletedTask;
 		});
+		// Receives the Details object the IDE's button names as its parameter, as this process's own instance.
+		Describe = new OpenDevelop.Extensibility.ToolWindows.AsyncCommand((parameter, _) => {
+			Details.LastIncrement = ReferenceEquals(parameter, Details) ? "Described: own details" : "Described: " + (parameter ?? "null");
+			return Task.CompletedTask;
+		});
 		// Enabled only while there is something to reset: CanExecute follows Count.
 		Reset = new OpenDevelop.Extensibility.ToolWindows.AsyncCommand((_, _) => {
 			Count = 0;
@@ -284,6 +290,7 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 
 	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand ExitHost { get; }
 	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand Reset { get; }
+	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand Describe { get; }
 
 	// A collection and a nested object: out of process the IDE follows both.
 	public System.Collections.ObjectModel.ObservableCollection<string> History { get; } = new();

@@ -126,6 +126,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			});
 		}
 
+		// A command parameter: a plain value, or an object or collection of this data context by id (the extension gets
+		// its own instance). Anything else, such as a UI element, cannot cross and is sent as null.
+		internal RemoteValue ToWire(object parameter)
+		{
+			switch (parameter) {
+				case null:
+					return null;
+				case string or bool or int or long or double or float or decimal:
+					return new RemoteValue { Value = parameter };
+				case RemoteObject remote when objects.TryGetValue(remote.Id, out RemoteObject known) && known == remote:
+					return new RemoteValue { Kind = RemoteValue.ObjectKind, Object = new RemoteObjectDescription { Id = remote.Id } };
+			}
+			foreach (var pair in collections) {
+				if (ReferenceEquals(pair.Value, parameter))
+					return new RemoteValue { Kind = RemoteValue.CollectionKind, Collection = new RemoteCollectionDescription { Id = pair.Key } };
+			}
+			return null;
+		}
+
 		void OnRemoteCommandChange(int changedId, int objectId, string name, bool canExecute)
 		{
 			if (changedId != id)
@@ -316,8 +335,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return;
 				CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 				try {
-					// Only simple parameters cross the wire; a binding's element or object parameter is dropped.
-					object wireParameter = parameter is string or bool or int or long or double ? parameter : null;
+					RemoteValue wireParameter = owner.ToWire(parameter);
 					await owner.process.InvokeDataContextCommandAsync(owner.id, objectId, name, wireParameter, CancellationToken.None).ConfigureAwait(false);
 				} catch (Exception ex) {
 					owner.reportError(ex);
