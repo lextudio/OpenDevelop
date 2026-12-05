@@ -330,6 +330,17 @@ internal sealed class SetStartupProjectProjectBrowserCommand : ProjectBrowserCom
     public override void Run() => Controller.SetStartupProject(OwnerNode);
 }
 
+internal sealed class ConfigureStartupProjectsCommand : AbstractMenuCommand
+{
+    public override bool IsEnabled => SD.ProjectService.CurrentSolution is not null;
+
+    public override void Run()
+    {
+        if (SD.ProjectService.CurrentSolution is { } solution)
+            new StartupProjectsDialog(solution).ShowDialog();
+    }
+}
+
 internal sealed class CutProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
     public override bool IsEnabled => Controller.CanCutOrCopy(OwnerNode);

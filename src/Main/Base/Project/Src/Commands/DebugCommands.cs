@@ -53,25 +53,59 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Build build = new BuildBeforeExecute();
 			build.BuildComplete += delegate {
 				if (build.LastBuildResults.ErrorCount == 0) {
-					IProject startupProject = ProjectService.OpenSolution.StartupProject;
+					var solution = ProjectService.OpenSolution;
+					if (solution.HasMultipleStartupProjects) {
+						StartMultiple(solution);
+						return;
+					}
+					StartupRun.End();
+					IProject startupProject = solution.StartupProject;
 					if (startupProject != null) {
-						LoggingService.Info("Debugger Command: Start (withDebugger=" + withDebugger + ")");
-						// F5 is the normal Visual Studio XAML Hot Reload journey. Keep the
-						// explicit command for users who want to opt in from the menu, but
-						// automatically configure the supported Uno launch adapter here so
-						// the actual F5 command, build-before-run and debugger lifecycle are
-						// all part of the same session.
-						bool useHotReload = withHotReload || (HotReloadService.IsEnabled && HotReloadService.IsSupported(startupProject, withDebugger));
-						if (useHotReload)
-							startupProject.StartWithHotReload(withDebugger);
-						else
-							startupProject.Start(withDebugger);
+						StartProject(startupProject, withDebugger);
 					} else {
 						MessageService.ShowError("${res:BackendBindings.ExecutionManager.CantExecuteDLLError}");
 					}
 				}
 			};
 			build.Run();
+		}
+
+		void StartProject(IProject project, bool debug)
+		{
+			LoggingService.Info("Debugger Command: Start (withDebugger=" + debug + ")");
+			// F5 is the normal Visual Studio XAML Hot Reload journey. Keep the
+			// explicit command for users who want to opt in from the menu, but
+			// automatically configure the supported Uno launch adapter here so
+			// the actual F5 command, build-before-run and debugger lifecycle are
+			// all part of the same session.
+			bool useHotReload = withHotReload || (HotReloadService.IsEnabled && HotReloadService.IsSupported(project, debug));
+			if (useHotReload)
+				project.StartWithHotReload(debug);
+			else
+				project.Start(debug);
+		}
+
+		// Multiple startup projects: at most one project runs under the managed debugger (started last, because the
+		// debugger service refuses a run-without-debugging start while it debugs); the others run without it.
+		void StartMultiple(ISolution solution)
+		{
+			var steps = StartupRun.Plan(solution.StartupEntries, forceWithoutDebugging: !withDebugger);
+			if (steps.Count == 0) {
+				MessageService.ShowError("No startup project is set to start. Use Configure Startup Projects in the solution context menu.");
+				return;
+			}
+			if (solution.StartupEntries.Count(e => e.Action == StartupAction.Start) > 1 && withDebugger)
+				SD.Log.Info("Multiple startup projects: only the first project asking for debugging runs under the debugger.");
+			StartupRun.Begin();
+			foreach (var step in steps) {
+				try {
+					StartProject(step.Project, step.WithDebugging);
+				} catch (Exception ex) {
+					// One failing project must not keep the others from starting.
+					SD.Log.Warn("Unable to start " + step.Project.Name + ": " + ex.Message);
+					MessageService.ShowError("Unable to start " + step.Project.Name + ": " + ex.Message);
+				}
+			}
 		}
 	}
 	
@@ -144,6 +178,8 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				external.Stop();
 			if (external == null || SD.Debugger.IsDebugging)
 				SD.Debugger.Stop();
+			// Projects of a multiple-startup run that were started without the debugger stop together with it.
+			StartupRun.StopAll();
 		}
 	}
 	

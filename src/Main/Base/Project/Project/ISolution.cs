@@ -74,6 +74,21 @@ namespace ICSharpCode.SharpDevelop.Project
 		event EventHandler StartupProjectChanged;
 		
 		/// <summary>
+		/// True when several startup projects are configured (Visual Studio "Multiple startup projects").
+		/// Setting <see cref="StartupProject"/> switches back to a single startup project.
+		/// </summary>
+		bool HasMultipleStartupProjects { get; }
+
+		/// <summary>
+		/// The projects started by F5. With a single startup project this is one <see cref="StartupAction.Start"/> entry
+		/// for <see cref="StartupProject"/> (or empty when there is none).
+		/// </summary>
+		IReadOnlyList<StartupEntry> StartupEntries { get; }
+
+		/// <summary>Configures multiple startup projects; raises <see cref="StartupProjectChanged"/>.</summary>
+		void SetStartupEntries(IEnumerable<StartupEntry> entries);
+
+		/// <summary>
 		/// Gets all projects in the solution.
 		/// </summary>
 		IModelCollection<IProject> Projects { get; }

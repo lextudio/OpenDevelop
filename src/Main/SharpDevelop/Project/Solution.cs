@@ -182,14 +182,58 @@ namespace ICSharpCode.SharpDevelop.Project
 			set {
 				if (value == null || value.ParentSolution != this)
 					throw new ArgumentException();
+				bool wasMultiple = HasMultipleStartupProjects;
+				if (wasMultiple)
+					preferences.SetList(StartupEntriesKey, new List<string>());
 				if (startupProject != value) {
 					startupProject = value;
 					preferences.Set("StartupProject", value.IdGuid.ToString());
 					StartupProjectChanged(this, EventArgs.Empty);
+				} else if (wasMultiple) {
+					StartupProjectChanged(this, EventArgs.Empty);
 				}
 			}
 		}
+
+		const string StartupEntriesKey = "StartupEntries";
+
+		public bool HasMultipleStartupProjects {
+			get { return preferences.GetList<string>(StartupEntriesKey).Count > 0; }
+		}
+
+		public IReadOnlyList<StartupEntry> StartupEntries {
+			get {
+				if (!HasMultipleStartupProjects) {
+					var single = StartupProject;
+					return single == null ? Array.Empty<StartupEntry>() : new[] { new StartupEntry(single, StartupAction.Start) };
+				}
+				var result = new List<StartupEntry>();
+				foreach (string text in preferences.GetList<string>(StartupEntriesKey)) {
+					int bar = text.IndexOf('|');
+					if (bar < 0 || !Guid.TryParse(text.Substring(0, bar), out Guid id)
+						|| !Enum.TryParse(text.Substring(bar + 1), out StartupAction action))
+						continue;
+					var project = projects.FirstOrDefault(p => p.IdGuid == id);
+					if (project != null)
+						result.Add(new StartupEntry(project, action));
+				}
+				return result;
+			}
+		}
 		
+		public void SetStartupEntries(IEnumerable<StartupEntry> entries)
+		{
+			if (entries == null)
+				throw new ArgumentNullException("entries");
+			var list = entries.ToList();
+			if (list.Any(e => e.Project == null || e.Project.ParentSolution != this))
+				throw new ArgumentException("Every startup project must belong to this solution.", "entries");
+			// Keep solution order, one entry per project (as Visual Studio does).
+			var ordered = projects.Select(p => list.LastOrDefault(e => e.Project == p)).Where(e => e != null).ToList();
+			preferences.SetList(StartupEntriesKey, ordered.Select(e => e.Project.IdGuid + "|" + e.Action).ToList());
+			StartupProjectChanged(this, EventArgs.Empty);
+		}
+
 		IProject AutoDetectStartupProject()
 		{
 			string startupProjectGuidText = preferences.Get("StartupProject", string.Empty);
@@ -238,6 +282,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				// must be used to prevent the project from being disposed.
 				foreach (var project in removedItems)
 					project.Dispose();
+				if (!startupProjectWasRemoved && removedItems.Count > 0 && solution.HasMultipleStartupProjects)
+					solution.StartupProjectChanged(solution, EventArgs.Empty);
 				if (startupProjectWasRemoved || (solution.startupProject == null && addedItems.Contains(solution.AutoDetectStartupProject())))
 					solution.StartupProjectChanged(solution, EventArgs.Empty);
 			}

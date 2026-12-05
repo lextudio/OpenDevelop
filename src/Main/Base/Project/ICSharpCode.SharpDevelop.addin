@@ -295,6 +295,9 @@
 		          label = "${res:XML.MainMenu.BuildMenu.CleanSolution}"
 		          class = "ICSharpCode.SharpDevelop.Project.Commands.Clean"/>
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
+		<MenuItem id    = "ConfigureStartupProjects"
+		          label = "Configure Startup Projects..."
+		          class = "ICSharpCode.SharpDevelop.Commands.ConfigureStartupProjectsCommand"/>
 		
 		<!-- MVP: removed - CombineAddMenu (AddNewProjectToSolution, AddExistingProjectToSolution, AddExistingItemToSolution, AddNewSolutionFolderToSolution): SolutionNodeCommands.cs is excluded from compilation; New Project is superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node.
 		<Condition name="WriteableSolution" action="Disable">

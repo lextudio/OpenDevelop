@@ -868,6 +868,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			LastProcessStartedWithoutDebugging = null;
 			try {
 				LastProcessStartedWithoutDebugging = Process.Start(CreateStartWithoutDebuggingInfo(processStartInfo));
+				ICSharpCode.SharpDevelop.Project.StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
 				MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
 			}
