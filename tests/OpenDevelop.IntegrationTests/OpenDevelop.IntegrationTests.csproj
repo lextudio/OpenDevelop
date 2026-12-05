@@ -206,6 +206,10 @@
     <_CoreAddinProject Include="../../src/AddIns/Misc/AndroidSdkManager/Project/AndroidSdkManager.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/Misc/PackageManagement/Project/PackageManagement.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/BackendBindings/AspNetCore/Binding/AspNetCore.AddIn.csproj" />
+    <!-- TypeScriptBinding registers NodeDebug.Starter and BrowserDebug.Starter at startup. Undeployed (as in every CI run
+         until 2026-12-05), F5 on a Node folder printed "Nothing to debug here" and ran without the debugger, and an
+         ASP.NET Core page never got its browser debug session, so ScriptDebuggingIntegrationTests failed on every platform. -->
+    <_CoreAddinProject Include="../../src/AddIns/BackendBindings/TypeScriptBinding/TypeScriptBinding.csproj" />
     <!-- XamlBinding owns od.xaml-outline.status (XamlOutlineDevFlowActions) and the XAML outline
          the WPF/XAML tests inspect; undeployed, that action 404s rather than failing an
          assertion. -->

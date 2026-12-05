@@ -89,10 +89,14 @@ public sealed class TypographyRenderingChildTests
 	static void RenderCjk()
 	{
 		var folder = FontDirectory("OpenMono");
-		var family = new FontFamily(new Uri(folder + Path.DirectorySeparatorChar), "./#OpenMono");
-		var typeface = new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
-		Assert.True(typeface.TryGetGlyphTypeface(out var glyphs));
+		// Render through the chain the IDE draws with (OpenMono, then the bundled Maple Mono CN), not bare OpenMono: a bare
+		// family falls back to whatever CJK font the OS has, and a hosted Linux runner has none, so the check measured the
+		// machine instead of the product. Application fonts must be added before the first font lookup.
+		ApplicationFonts.AddDirectory(Directory.GetParent(folder)!.FullName);
+		var openMono = new Typeface(new FontFamily(new Uri(folder + Path.DirectorySeparatorChar), "./#OpenMono"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+		Assert.True(openMono.TryGetGlyphTypeface(out var glyphs));
 		Assert.False(glyphs.CharacterToGlyphMap.ContainsKey('中'));
+		var typeface = new Typeface(new FontFamily(FontService.RenderingFamilyName(FontService.OpenMonoFamily)), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
 		byte[] Render(string text)
 		{
