@@ -47,8 +47,7 @@ public class AddInManifestGeneratorTests
 	public void Manifest_PlacesEachContributedCommandAsAMenuItem_OnlyForContributions()
 	{
 		XElement addIn = Generate();
-		var path = Assert.Single(addIn.Elements("Path"));
-		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Tools", (string?)path.Attribute("name"));
+		var path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/MainMenu/Tools");
 		Assert.Equal(2, path.Descendants("MenuItem").Count());
 
 		XElement item = Item<ExtensionCommandFactoryTests.RecordingCommand>(addIn);
@@ -58,6 +57,21 @@ public class AddInManifestGeneratorTests
 		Assert.Same(path, item.Parent); // no constraints, no condition around it
 		// ThrowingCommand has no [Contribution] and must not appear.
 		Assert.DoesNotContain(addIn.Descendants("MenuItem"), i => ((string?)i.Attribute("class"))!.EndsWith("ThrowingCommand"));
+	}
+
+	[Fact]
+	public void Manifest_DeclaresEachToolWindowAsAPad()
+	{
+		XElement pads = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/Pads");
+		XElement pad = Assert.Single(pads.Elements("Pad"));
+		string type = typeof(ExtensionToolWindowTests.CounterToolWindow).FullName!;
+		Assert.Equal(type, (string?)pad.Attribute("id"));
+		Assert.Equal(type, (string?)pad.Attribute("class"));
+		Assert.Equal("Counter", (string?)pad.Attribute("title"));
+		// Floating keeps a docking side for when the user docks it again; PadDescriptor parses the flags form.
+		Assert.Equal("Right, Floating", (string?)pad.Attribute("defaultPosition"));
+		Assert.Equal(ICSharpCode.SharpDevelop.DefaultPadPositions.Right | ICSharpCode.SharpDevelop.DefaultPadPositions.Floating,
+			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>((string)pad.Attribute("defaultPosition")!));
 	}
 
 	[Fact]

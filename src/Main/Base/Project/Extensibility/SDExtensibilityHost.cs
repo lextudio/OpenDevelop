@@ -282,6 +282,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public void Write(string text) => category.AppendText(text);
 		}
 
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				PadDescriptor pad = SD.Workbench.GetPad(toolWindowType)
+					?? throw new ArgumentException("No tool window " + toolWindowType + " is registered.");
+				// The workbench has no "show without activating", so the pad is always brought to the front.
+				pad.BringPadToFront();
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		/// <summary>
 		/// Creates the factory the IDE installs as <see cref="CommandWrapper.AddInTypeCommandCreator"/>: commands run as
 		/// joinable tasks on the thread pool, and their exceptions are shown to the user. Extensions that do not require
@@ -307,7 +317,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.StartAsync(
 						OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime(), hostAssembly, assembly.Location, remoteHost, cancellationToken);
 				},
-				() => remoteHost.Collection.Join());
+				() => remoteHost.Collection.Join(),
+				action => SD.MainThread.InvokeAsyncAndForget(action));
 		}
 
 		/// <summary>The add-in host deployed by SharpDevelop.csproj (DeployExtensibilityHostRuntime), or null.</summary>

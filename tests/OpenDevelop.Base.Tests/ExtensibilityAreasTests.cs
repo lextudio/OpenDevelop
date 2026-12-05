@@ -61,6 +61,13 @@ public class ExtensibilityAreasTests
 			return Task.CompletedTask;
 		}
 
+		public readonly List<string> ShownToolWindows = new();
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+		{
+			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);
+			return Task.CompletedTask;
+		}
+
 		public void ReportError(Exception exception)
 		{
 			lock (Errors) Errors.Add(exception);

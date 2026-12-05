@@ -31,6 +31,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			this.host = host;
 			rpc = new JsonRpc(stream);
 			rpc.AddLocalRpcTarget<IExtensibilityHostRpc>(this, null);
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextChanged, new Action<int, string, object?>(OnDataContextChanged));
 			rpc.Disconnected += (_, _) => DisposeResources();
 		}
 
@@ -134,6 +135,31 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 			=> Call(() => host.UpdateWorkspaceAsync(changes, cancellationToken));
+
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+			=> Call(() => host.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
+
+		/// <summary>Raised (on an RPC thread) when a remote tool window's data context changes a value.</summary>
+		public event Action<int, string, object?>? DataContextChanged;
+
+		void OnDataContextChanged(int id, string name, object? value) => DataContextChanged?.Invoke(id, name, value);
+
+		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateToolWindowAsync), new object?[] { toolWindowType }, cancellationToken);
+
+		public Task SetDataContextValueAsync(int id, string name, object? value, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.SetDataContextValueAsync), new object?[] { id, name, value }, cancellationToken);
+
+		public Task InvokeDataContextCommandAsync(int id, string name, object? parameter, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeDataContextCommandAsync), new object?[] { id, name, parameter }, cancellationToken);
+
+		public void CloseToolWindow(int id)
+		{
+			try {
+				_ = rpc.NotifyAsync(nameof(IExtensionProcessRpc.CloseToolWindow), id);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
 
 		public void ReportError(string exceptionText) => host.ReportError(new RemoteExtensionException(exceptionText));
 

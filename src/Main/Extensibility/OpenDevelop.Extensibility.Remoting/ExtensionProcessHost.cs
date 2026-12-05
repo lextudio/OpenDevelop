@@ -94,6 +94,23 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath, cancellationToken);
 
+		/// <summary>Raised (on an RPC thread) when a remote tool window's data context changes a value.</summary>
+		public event Action<int, string, object?>? DataContextChanged {
+			add => server.DataContextChanged += value;
+			remove => server.DataContextChanged -= value;
+		}
+
+		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+			=> server.CreateToolWindowAsync(toolWindowType, cancellationToken);
+
+		public Task SetDataContextValueAsync(int id, string name, object? value, CancellationToken cancellationToken)
+			=> server.SetDataContextValueAsync(id, name, value, cancellationToken);
+
+		public Task InvokeDataContextCommandAsync(int id, string name, object? parameter, CancellationToken cancellationToken)
+			=> server.InvokeDataContextCommandAsync(id, name, parameter, cancellationToken);
+
+		public void CloseToolWindow(int id) => server.CloseToolWindow(id);
+
 		public void Dispose()
 		{
 			server.Dispose();

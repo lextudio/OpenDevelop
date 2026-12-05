@@ -231,6 +231,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 		
 		Dictionary<PadDescriptor, AvalonPadContent> pads = new Dictionary<PadDescriptor, AvalonPadContent>();
+
+		/// <summary>Whether the pad's anchorable is in a floating window; null when the pad was never shown.</summary>
+		internal bool? IsPadFloating(PadDescriptor padDescriptor)
+			=> pads.TryGetValue(padDescriptor, out AvalonPadContent pad) ? pad.IsFloating : null;
 		Dictionary<string, AvalonPadContent> padsByClass = new Dictionary<string, AvalonPadContent>();
 		
 		public void ShowPad(PadDescriptor padDescriptor)

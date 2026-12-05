@@ -73,6 +73,13 @@ public class ExtensionCommandFactoryTests
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public readonly List<string> ShownToolWindows = new();
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+		{
+			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);
+			return Task.CompletedTask;
+		}
+
 		public void ReportError(Exception exception) => throw new NotSupportedException();
 		public Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken) => throw new NotSupportedException();
 	}

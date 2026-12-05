@@ -35,7 +35,9 @@ namespace ICSharpCode.SharpDevelop
 		Left = 2,
 		Bottom = 4,
 		Top = 8,
-		Hidden = 16
+		Hidden = 16,
+		/// <summary>Shown in its own floating window the first time (combined with a docking side it returns to).</summary>
+		Floating = 32
 	}
 	
 	/// <summary>
@@ -193,6 +195,12 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
+		/// <summary>
+		/// Creates the content of a pad whose class is an AddIn type, or returns null to let the class be instantiated
+		/// as usual. The IDE installs the OpenDevelop.Extensibility tool window hook here.
+		/// </summary>
+		public static Func<Type, IPadContent> AddInTypePadCreator { get; set; }
+
 		public void CreatePad()
 		{
 			if (SD.MainThread.InvokeRequired) {
@@ -203,7 +211,8 @@ namespace ICSharpCode.SharpDevelop
 				try {
 					if (addIn != null) {
 						LoggingService.Debug("Creating pad " + Class + "...");
-						padContent = (IPadContent)addIn.CreateObject(Class);
+						Type type = AddInTypePadCreator != null ? addIn.FindType(Class) : null;
+						padContent = (type != null ? AddInTypePadCreator(type) : null) ?? (IPadContent)addIn.CreateObject(Class);
 					} else {
 						padContent = (IPadContent)Activator.CreateInstance(padType);
 					}

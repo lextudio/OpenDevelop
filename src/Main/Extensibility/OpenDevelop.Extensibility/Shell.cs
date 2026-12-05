@@ -31,6 +31,15 @@ namespace OpenDevelop.Extensibility.Shell
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.ShowPromptAsync(message, options, cancellationToken);
 		}
+
+		/// <summary>Shows the extension tool window whose type has this full name (see <c>ShowToolWindowAsync&lt;T&gt;</c>).</summary>
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(toolWindowType))
+				throw new ArgumentException("A tool window type name is required.", nameof(toolWindowType));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowToolWindowAsync(toolWindowType, activate, cancellationToken);
+		}
 	}
 }
 

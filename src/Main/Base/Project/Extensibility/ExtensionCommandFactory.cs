@@ -30,6 +30,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Action<Exception> reportError;
 		readonly Func<Assembly, IExtensibilityHost, CancellationToken, Task<ExtensionProcessHost>> startExtensionProcess;
 		readonly Func<IDisposable> joinRemoteHostCalls;
+		readonly Action<Action> postToMainThread;
 		readonly ConcurrentDictionary<Assembly, Lazy<IServiceProvider>> providers = new ConcurrentDictionary<Assembly, Lazy<IServiceProvider>>();
 		readonly ConcurrentDictionary<Assembly, RemoteExtension> remotes = new ConcurrentDictionary<Assembly, RemoteExtension>();
 
@@ -45,7 +46,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// the add-in host process makes (<see cref="JoinedExtensibilityHost"/>).
 		/// </param>
 		public ExtensionCommandFactory(IExtensibilityHost host, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError,
-			Func<Assembly, IExtensibilityHost, CancellationToken, Task<ExtensionProcessHost>> startExtensionProcess = null, Func<IDisposable> joinRemoteHostCalls = null)
+			Func<Assembly, IExtensibilityHost, CancellationToken, Task<ExtensionProcessHost>> startExtensionProcess = null, Func<IDisposable> joinRemoteHostCalls = null,
+			Action<Action> postToMainThread = null)
 		{
 			this.host = host ?? throw new ArgumentNullException(nameof(host));
 			this.extensibility = ExtensibilityHosting.CreateExtensibility(host);
@@ -54,6 +56,46 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.reportError = reportError ?? throw new ArgumentNullException(nameof(reportError));
 			this.startExtensionProcess = startExtensionProcess;
 			this.joinRemoteHostCalls = joinRemoteHostCalls;
+			this.postToMainThread = postToMainThread ?? (action => action());
+		}
+
+		/// <summary>True when <paramref name="type"/> is an extension tool window.</summary>
+		public static bool IsToolWindow(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.ToolWindows.ToolWindow).IsAssignableFrom(type) && !type.IsAbstract;
+
+		/// <summary>
+		/// Creates a new instance of the tool window <paramref name="type"/> and its content: in process, the extension's
+		/// own data context; out of process, a <see cref="RemoteDataContext"/> bound to the add-in host's copy.
+		/// </summary>
+		public async Task<ToolWindowSession> CreateToolWindowAsync(Type type, CancellationToken cancellationToken)
+		{
+			if (!IsToolWindow(type))
+				throw new ArgumentException(type + " is not an extension tool window.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process;
+				RemoteToolWindowContent content;
+				using (joinRemoteHostCalls?.Invoke()) {
+					process = await remote.GetProcessAsync().ConfigureAwait(false);
+					content = await process.CreateToolWindowAsync(type.FullName, cancellationToken).ConfigureAwait(false);
+				}
+				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose);
+			}
+			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+			var window = (OpenDevelop.Extensibility.ToolWindows.ToolWindow)ActivatorUtilities.CreateInstance(provider, type);
+			ExtensibilityHosting.AttachPart(window, extensibility);
+			try {
+				await window.InitializeAsync(cancellationToken).ConfigureAwait(false);
+				var control = await window.GetContentAsync(cancellationToken).ConfigureAwait(false);
+				return new ToolWindowSession(control.Xaml, control.DataContext, () => {
+					control.Dispose();
+					window.Dispose();
+				});
+			} catch {
+				window.Dispose();
+				throw;
+			}
 		}
 
 		/// <summary>
@@ -123,7 +165,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				this.assembly = assembly;
 			}
 
-			Task<ExtensionProcessHost> GetProcessAsync()
+			public Task<ExtensionProcessHost> GetProcessAsync()
 			{
 				lock (gate) {
 					bool usable = process != null && !process.IsFaulted && !process.IsCanceled

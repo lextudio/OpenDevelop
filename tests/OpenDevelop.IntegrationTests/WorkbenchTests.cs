@@ -246,6 +246,46 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Remote UI (phase 4): the sample's command shows its tool window, which the IDE renders from XAML in a floating
+    // pad and binds to a copy of the data context living in the add-in host process. A button runs the extension's
+    // command (the count comes back), and typing in a TextBox reaches the extension (its greeting comes back).
+    [Fact]
+    public async Task ExtensionCommand_ShowsARemoteUiToolWindow()
+    {
+        const string window = "OpenDevelop.ExtensibilitySample.SampleToolWindow";
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleShowToolWindowCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+
+        async Task<System.Text.Json.JsonElement> ReadUntilAsync(string element, string expected)
+        {
+            System.Text.Json.JsonElement read = default;
+            for (int i = 0; i < 100; i++) {
+                read = await _app.InvokeAsync("od.extension-tool-window.read", window, element);
+                if (read.GetProperty("success").GetBoolean() && read.GetProperty("text").GetString() == expected)
+                    return read;
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.Fail($"{element} never showed '{expected}': {read}");
+            return read;
+        }
+
+        var initial = await ReadUntilAsync("CountText", "Count: 0");
+        // AvalonDock creates the floating window asynchronously after the pad is docked.
+        for (int i = 0; i < 50 && !initial.GetProperty("floating").GetBoolean(); i++) {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            initial = await _app.InvokeAsync("od.extension-tool-window.read", window, "CountText");
+        }
+        Assert.True(initial.GetProperty("floating").GetBoolean(), "The tool window should open floating: " + initial);
+
+        var clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "IncrementButton");
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Increment did not execute: " + clicked);
+        await ReadUntilAsync("CountText", "Count: 1");
+
+        var typed = await _app.InvokeAsync("od.extension-tool-window.set-text", window, "NameBox", "Ada");
+        Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+        await ReadUntilAsync("GreetingText", "Hello, Ada");
+    }
+
     // Change subscriptions (phase 2): the sample subscribes to document events, then a scratch C# file is opened,
     // saved and closed through the IDE, and the listener reports the three events in that order.
     [Fact]

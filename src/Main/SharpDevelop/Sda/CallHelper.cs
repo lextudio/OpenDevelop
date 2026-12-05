@@ -128,6 +128,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 			var extensionCommandFactory = new Lazy<ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory>(
 				ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.CreateCommandFactory);
 			CommandWrapper.AddInTypeCommandCreator = type => extensionCommandFactory.Value.Create(type);
+			ICSharpCode.SharpDevelop.PadDescriptor.AddInTypePadCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsToolWindow(type)
+				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad(type, cancellationToken => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken))
+				: null;
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());

@@ -353,6 +353,30 @@ a caller that blocks the main thread on the command (DevFlow's `od.menu.invoke-p
 would otherwise deadlock on the first call that needs the main thread. The sample now runs out of process, so every
 `ExtensionCommand_*` integration test exercises this path; `od.menu.invoke-path` reports `hosting`.
 
+## Phase 4 progress (2026-12-05): Remote UI tool windows
+
+A `[Contribution]` `ToolWindow` (VisualStudio.Extensibility's shape) has a `ToolWindowConfiguration` (title and a
+`ToolWindowPlacement`: Left, Right, Bottom or Floating) and returns a `RemoteUserControl`: a XAML string plus a data
+context. The generator turns each tool window into a `<Pad>` codon (a floating one gets `defaultPosition="Right,
+Floating"`; `DefaultPadPositions.Floating` is new and makes `AvalonPadContent` float the pad after docking it, so it
+returns to the right when docked again). `PadDescriptor.AddInTypePadCreator` lets the IDE create the pad's content:
+`ExtensionToolWindowPad` asks `ExtensionCommandFactory.CreateToolWindowAsync` for a session off the UI thread, then
+parses the XAML with the IDE's own XAML reader (so only framework types are allowed and no extension code is loaded)
+and binds it. `Shell().ShowToolWindowAsync<T>()` shows it; the workbench cannot show a pad without activating it.
+
+Data contexts are `NotifyPropertyChangedObject`s with `AsyncCommand`s; the contracts stay free of WPF
+(`INotifyPropertyChanged`, `ICommand`). In process, the XAML binds to the extension's object. Out of process,
+`DataContextMirror` in the add-in host copies the value properties (strings, numbers, booleans) and command names
+(`CreateToolWindowAsync`), applies the IDE's writes without echoing them (`SetDataContextValueAsync`), runs commands
+(`InvokeDataContextCommandAsync`) and reports the extension's own changes (`dataContextChanged` notification); the
+IDE binds to `RemoteDataContext.RemoteObject`, a property bag exposed through `ICustomTypeDescriptor`. Not an
+`ExpandoObject`: WPF binds to dynamic objects only through its optional PresentationFramework-SystemCore assembly,
+which the LibreWPF payload does not ship, so such bindings render empty without an error. Closing the pad closes the
+remote tool window. Not yet supported: nested objects and collections in a data context, command parameters other
+than simple values, `CanExecute` beyond "not already running", and recreating a tool window whose process crashed.
+`WorkbenchTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
+and types into its text box through DevFlow (`od.extension-tool-window.read/click/set-text`).
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs

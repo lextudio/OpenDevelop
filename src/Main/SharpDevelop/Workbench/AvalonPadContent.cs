@@ -96,6 +96,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			AddToLayout(layout.DockingManager, GetShowStrategy());
 			if ((descriptor.DefaultPosition & DefaultPadPositions.Hidden) != 0)
 				Hide();
+			else if ((descriptor.DefaultPosition & DefaultPadPositions.Floating) != 0)
+				Float();
 		}
 
 		void AvalonPadContent_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)

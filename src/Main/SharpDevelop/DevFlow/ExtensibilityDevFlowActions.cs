@@ -8,6 +8,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Extensibility;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
+using Microsoft.VisualStudio.Threading;
 
 namespace ICSharpCode.SharpDevelop.DevFlow
 {
@@ -33,6 +34,66 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				}
 				command.Execute(null);
 				return JsonSerializer.Serialize(new { success = true, ran = true, kind = "legacy", type = CommandWrapper.Unwrap(command)?.GetType().FullName });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		static System.Windows.FrameworkElement ToolWindowElement(string toolWindowType, string elementName, out ExtensionToolWindowPad pad)
+		{
+			PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType) ?? throw new ArgumentException("No pad " + toolWindowType);
+			pad = descriptor.PadContent as ExtensionToolWindowPad ?? throw new InvalidOperationException(toolWindowType + " is not shown as an extension tool window.");
+			ExtensionToolWindowPad loading = pad;
+			// The content loads asynchronously; wait for it without blocking the main thread's message pump.
+			SD.JoinableTaskFactory.Run(() => loading.Loaded.WaitAsync(TimeSpan.FromSeconds(30)));
+			if (pad.Root == null)
+				throw new InvalidOperationException(toolWindowType + " did not render.");
+			return pad.Root.FindName(elementName) as System.Windows.FrameworkElement
+				?? throw new ArgumentException("No element named " + elementName + " in " + toolWindowType);
+		}
+
+		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, otherwise the content as a string), waiting for the content to render; also reports whether the pad is floating")]
+		public static string ReadToolWindowElement(string toolWindowType, string elementName)
+		{
+			try {
+				var element = ToolWindowElement(toolWindowType, elementName, out var pad);
+				string text = element switch {
+					System.Windows.Controls.TextBlock block => block.Text,
+					System.Windows.Controls.TextBox box => box.Text,
+					System.Windows.Controls.ContentControl content => content.Content?.ToString(),
+					_ => null,
+				};
+				// The layout's own state: the pad's anchorable is in a floating window.
+				bool? floating = ((SD.Workbench as Workbench.WpfWorkbench)?.WorkbenchLayout as Workbench.AvalonDockLayout)?.IsPadFloating(SD.Workbench.GetPad(toolWindowType));
+				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.extension-tool-window.click", Description = "Execute the Command of the button with this x:Name in a shown OpenDevelop.Extensibility tool window, as a click would; returns once it is started")]
+		public static string ClickToolWindowElement(string toolWindowType, string elementName)
+		{
+			try {
+				var button = ToolWindowElement(toolWindowType, elementName, out _) as System.Windows.Controls.Primitives.ButtonBase
+					?? throw new ArgumentException(elementName + " is not a button.");
+				if (button.Command == null || !button.Command.CanExecute(button.CommandParameter))
+					return JsonSerializer.Serialize(new { success = true, executed = false });
+				button.Command.Execute(button.CommandParameter);
+				return JsonSerializer.Serialize(new { success = true, executed = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.extension-tool-window.set-text", Description = "Set the text of the TextBox with this x:Name in a shown OpenDevelop.Extensibility tool window, as typing would")]
+		public static string SetToolWindowText(string toolWindowType, string elementName, string text)
+		{
+			try {
+				var box = ToolWindowElement(toolWindowType, elementName, out _) as System.Windows.Controls.TextBox
+					?? throw new ArgumentException(elementName + " is not a TextBox.");
+				box.Text = text;
+				return JsonSerializer.Serialize(new { success = true });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}

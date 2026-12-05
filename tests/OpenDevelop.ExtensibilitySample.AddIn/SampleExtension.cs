@@ -224,6 +224,81 @@ public sealed class SampleWorkspaceUpdateCommand : Command
 	}
 }
 
+// A tool window (phase 4, Remote UI): XAML plus a data context. The IDE renders it in a floating pad and, out of
+// process, binds to a copy of the data context: Count and Name are synchronized both ways, Increment runs here.
+[Contribution]
+public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+{
+	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Extensibility Sample") {
+		Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Floating,
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleToolWindowData(), Xaml));
+
+	const string Xaml = """
+		<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="8">
+		  <TextBlock x:Name="CountText" Text="{Binding Message}" />
+		  <Button x:Name="IncrementButton" Content="Increment" Command="{Binding Increment}" />
+		  <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+		  <TextBlock x:Name="GreetingText" Text="{Binding Greeting}" />
+		</StackPanel>
+		""";
+}
+
+public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	int count;
+	string name = "";
+	string greeting = "Hello, nobody";
+
+	public SampleToolWindowData()
+	{
+		Increment = new OpenDevelop.Extensibility.ToolWindows.AsyncCommand((_, _) => {
+			Count++;
+			return Task.CompletedTask;
+		});
+	}
+
+	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand Increment { get; }
+
+	public int Count {
+		get => count;
+		set {
+			if (SetProperty(ref count, value))
+				RaiseNotifyPropertyChangedEvent(nameof(Message));
+		}
+	}
+
+	public string Message => "Count: " + count;
+
+	public string Name {
+		get => name;
+		set {
+			if (SetProperty(ref name, value))
+				Greeting = "Hello, " + (value.Length == 0 ? "nobody" : value);
+		}
+	}
+
+	public string Greeting {
+		get => greeting;
+		private set => SetProperty(ref greeting, value);
+	}
+}
+
+// Shows the sample tool window.
+[Contribution]
+public sealed class SampleShowToolWindowCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: tool window") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		=> OpenDevelop.Extensibility.ToolWindows.ToolWindowsShellExtensions.ShowToolWindowAsync<SampleToolWindow>(Extensibility.Shell(), activate: true, cancellationToken);
+}
+
 // Starts (or restarts) a subscription to document events and reports each one on the Output pad.
 [Contribution]
 public sealed class SampleWatchDocumentsCommand : Command

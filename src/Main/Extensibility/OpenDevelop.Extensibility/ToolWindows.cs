@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
+
+namespace OpenDevelop.Extensibility.ToolWindows
+{
+	/// <summary>Where a tool window first docks.</summary>
+	public enum ToolWindowPlacement
+	{
+		Left,
+		Right,
+		Bottom,
+		/// <summary>In its own floating window; docking it again puts it on the right.</summary>
+		Floating,
+	}
+
+	/// <summary>Describes a <see cref="ToolWindow"/>; read at build time from an uninitialized instance.</summary>
+	public sealed class ToolWindowConfiguration
+	{
+		public ToolWindowConfiguration(string title)
+		{
+			Title = title ?? throw new ArgumentNullException(nameof(title));
+		}
+
+		public string Title { get; }
+		public ToolWindowPlacement Placement { get; init; } = ToolWindowPlacement.Right;
+	}
+
+	/// <summary>
+	/// A tool window an extension contributes ([Contribution]): the IDE creates it the first time it is shown and
+	/// renders the <see cref="RemoteUserControl"/> it returns. Mirrors VisualStudio.Extensibility's ToolWindow.
+	/// </summary>
+	public abstract class ToolWindow : ExtensionPart, IDisposable
+	{
+		public abstract ToolWindowConfiguration ToolWindowConfiguration { get; }
+
+		/// <summary>The content, created once per tool window instance.</summary>
+		public abstract Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken);
+
+		public virtual void Dispose()
+		{
+		}
+	}
+
+	/// <summary>
+	/// UI described as data: XAML the IDE parses and a data context it binds to. The XAML may use only the IDE's UI
+	/// framework types and bindings; it never loads code from the extension. Out of process the IDE binds to a copy
+	/// of the data context: public properties of <see cref="NotifyPropertyChangedObject"/> types whose values are
+	/// strings, numbers or booleans, kept in sync both ways, and <see cref="AsyncCommand"/> properties, which run in
+	/// the extension.
+	/// </summary>
+	public class RemoteUserControl : IDisposable
+	{
+		public RemoteUserControl(object dataContext, string xaml)
+		{
+			DataContext = dataContext ?? throw new ArgumentNullException(nameof(dataContext));
+			Xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
+		}
+
+		public object DataContext { get; }
+		public string Xaml { get; }
+
+		public virtual void Dispose()
+		{
+		}
+	}
+
+	/// <summary>A data context base class with <see cref="INotifyPropertyChanged"/>.</summary>
+	public abstract class NotifyPropertyChangedObject : INotifyPropertyChanged
+	{
+		public event PropertyChangedEventHandler? PropertyChanged;
+
+		protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+		{
+			if (EqualityComparer<T>.Default.Equals(field, value))
+				return false;
+			field = value;
+			RaiseNotifyPropertyChangedEvent(propertyName);
+			return true;
+		}
+
+		protected void RaiseNotifyPropertyChangedEvent([CallerMemberName] string? propertyName = null)
+			=> PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+	}
+
+	/// <summary>
+	/// A command of a data context. It runs one execution at a time; while one runs, <see cref="CanExecute"/> is false.
+	/// Exceptions are passed to <see cref="Faulted"/> (the host reports them).
+	/// </summary>
+	public sealed class AsyncCommand : ICommand
+	{
+		readonly Func<object?, CancellationToken, Task> execute;
+		int running;
+
+		public AsyncCommand(Func<object?, CancellationToken, Task> execute)
+		{
+			this.execute = execute ?? throw new ArgumentNullException(nameof(execute));
+		}
+
+		public event EventHandler? CanExecuteChanged;
+
+		/// <summary>Receives an exception an execution threw.</summary>
+		public event Action<Exception>? Faulted;
+
+		public bool CanExecute(object? parameter) => Volatile.Read(ref running) == 0;
+
+		public void Execute(object? parameter) => _ = ExecuteAsync(parameter, CancellationToken.None);
+
+		/// <summary>Runs the command; returns at once, doing nothing, while another execution runs.</summary>
+		public async Task ExecuteAsync(object? parameter, CancellationToken cancellationToken)
+		{
+			if (Interlocked.Exchange(ref running, 1) != 0)
+				return;
+			CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+			try {
+				await execute(parameter, cancellationToken).ConfigureAwait(false);
+			} catch (Exception ex) {
+				if (Faulted is null)
+					throw;
+				Faulted(ex);
+			} finally {
+				Volatile.Write(ref running, 0);
+				CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+	}
+
+	public static class ToolWindowsShellExtensions
+	{
+		/// <summary>Shows the tool window of type <typeparamref name="T"/>, creating it the first time.</summary>
+		public static Task ShowToolWindowAsync<T>(this Shell.ShellExtensibility shell, bool activate, CancellationToken cancellationToken) where T : ToolWindow
+		{
+			if (shell == null)
+				throw new ArgumentNullException(nameof(shell));
+			return shell.ShowToolWindowAsync(typeof(T).FullName!, activate, cancellationToken);
+		}
+	}
+}

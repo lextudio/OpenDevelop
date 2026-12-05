@@ -32,6 +32,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken);
 		void Unsubscribe(int subscriptionId);
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
+		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 	}
 
@@ -39,6 +40,9 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		/// <summary>Server to client: <c>(int subscriptionId, DocumentEventKind kind, string path)</c>.</summary>
 		public const string DocumentEvent = "documentEvent";
+
+		/// <summary>Extension to IDE: <c>(int toolWindowId, string property, object? value)</c>, a data context change.</summary>
+		public const string DataContextChanged = "dataContextChanged";
 	}
 
 	/// <summary>

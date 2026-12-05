@@ -112,6 +112,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 			=> Call(() => server.UpdateWorkspaceAsync(changes, cancellationToken));
 
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+			=> Call(() => server.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
+
 		public void ReportError(Exception exception)
 		{
 			ArgumentNullException.ThrowIfNull(exception);

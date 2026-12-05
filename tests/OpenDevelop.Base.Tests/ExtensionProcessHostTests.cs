@@ -46,6 +46,13 @@ public class ExtensionProcessHostTests
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Task.CompletedTask;
+		public readonly List<string> ShownToolWindows = new();
+		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
+		{
+			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);
+			return Task.CompletedTask;
+		}
+
 		public void ReportError(Exception exception) { }
 	}
 
@@ -156,6 +163,35 @@ public class ExtensionProcessHostTests
 	{
 		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
 		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+	}
+
+	// Remote UI protocol against the real process: the sample tool window's content and values come over, the IDE's
+	// write and command invocation reach the extension, and its resulting changes come back as notifications.
+	[Fact]
+	public async Task SampleToolWindow_SyncsItsDataContextAcrossTheProcessBoundary()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var changes = new System.Collections.Concurrent.ConcurrentQueue<(int Id, string Name, object? Value)>();
+		process.DataContextChanged += (id, name, value) => changes.Enqueue((id, name, value));
+
+		var content = await process.CreateToolWindowAsync("OpenDevelop.ExtensibilitySample.SampleToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Contains("x:Name=\"CountText\"", content.Xaml);
+		Assert.Equal("Count: 0", content.Properties["Message"]);
+		Assert.Equal("Hello, nobody", content.Properties["Greeting"]);
+		Assert.Equal(new[] { "Increment" }, content.Commands);
+
+		await process.InvokeDataContextCommandAsync(content.Id, "Increment", null, ct);
+		await process.SetDataContextValueAsync(content.Id, "Name", "Ada", ct);
+		for (int i = 0; i < 200 && !changes.Any(c => c.Name == "Greeting"); i++)
+			await Task.Delay(25, ct);
+		Assert.Contains((content.Id, "Message", (object?)"Count: 1"), changes);
+		Assert.Contains((content.Id, "Greeting", (object?)"Hello, Ada"), changes);
+		Assert.DoesNotContain(changes, c => c.Name == "Name"); // the IDE's own write is not echoed
+
+		process.CloseToolWindow(content.Id);
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeDataContextCommandAsync(content.Id, "Increment", null, ct));
 	}
 
 	[Fact]

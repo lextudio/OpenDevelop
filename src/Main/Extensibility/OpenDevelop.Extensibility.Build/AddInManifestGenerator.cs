@@ -70,6 +70,24 @@ namespace OpenDevelop.Extensibility.Build
 					path.Add(item);
 				}
 			}
+			// Tool windows become pads; the IDE creates their content through its extension pad hook.
+			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)).ToArray();
+			if (toolWindows.Length > 0) {
+				var pads = new XElement("Path", new XAttribute("name", "/SharpDevelop/Workbench/Pads"));
+				foreach (Type type in toolWindows) {
+					var window = (ToolWindows.ToolWindow)RuntimeHelpers.GetUninitializedObject(type);
+					ToolWindows.ToolWindowConfiguration configuration = window.ToolWindowConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration returned null.");
+					pads.Add(new XElement("Pad",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("category", "Main"),
+						new XAttribute("title", configuration.Title),
+						new XAttribute("class", type.FullName!),
+						// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on the right when re-docked.
+						new XAttribute("defaultPosition", configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating" : configuration.Placement.ToString())));
+				}
+				paths.Add(("/SharpDevelop/Workbench/Pads", pads));
+			}
 			foreach (var (_, element) in paths)
 				addIn.Add(element);
 			return new XDocument(addIn);

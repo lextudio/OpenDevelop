@@ -54,6 +54,9 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Applies project changes all or none (see <c>WorkspacesExtensibility.UpdateAsync</c>).</summary>
 		Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken);
 
+		/// <summary>Shows (creating it the first time) the tool window whose type has this full name.</summary>
+		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}
