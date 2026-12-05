@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../../LanguageServices/LanguageServices.Contracts/LanguageServices.Contracts.csproj" />
     <ProjectReference Include="../../Extensibility/OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
+    <ProjectReference Include="../../Extensibility/OpenDevelop.Extensibility.Remoting/OpenDevelop.Extensibility.Remoting.csproj" />
     <ProjectReference Include="../../LanguageServices/LanguageServices.Roslyn/LanguageServices.Roslyn.csproj" />
   </ItemGroup>
   <PropertyGroup>

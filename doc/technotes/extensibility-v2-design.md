@@ -338,8 +338,20 @@ loads the extension into the default load context, so it shares the host's copy 
 the same connection: one service provider from the assembly's `Extension`, each command created through it once and
 initialized before its first run, and a client context of the values the IDE captured at invocation. A crash ends
 `Completion` and fails pending calls without touching the IDE. `ExtensionProcessHostTests` starts the real process on
-the sample extension. Still to come in this phase: activating a remote extension's commands from the AddInTree (an
-opt-in in the generated manifest) and restarting a crashed process.
+the sample extension.
+
+Activation: like VisualStudio.Extensibility, an extension runs out of process unless its
+`ExtensionConfiguration.RequiresInProcessHosting` is true (read from an uninitialized instance, so deciding runs none
+of its code). The IDE still resolves the command's type from the generated manifest, but `ExtensionCommandFactory`
+then hands an out-of-process command to the add-in host: one process per extension assembly, started on its first
+command with the running runtime's `dotnet` and started again on the next command after it exits or crashes; the
+client context is captured as values at invocation. `SharpDevelop.csproj` deploys the host to `ExtensibilityHost/`
+next to the IDE, as it does `RoslynHost/`; without it extensions run in process and the log says so.
+The host calls a remote command makes arrive on JSON-RPC threads, outside the command's joinable task, so the IDE runs
+them through `JoinedExtensibilityHost` (a `JoinableTaskCollection`) and joins that collection while the command runs:
+a caller that blocks the main thread on the command (DevFlow's `od.menu.invoke-path` uses `JoinableTaskFactory.Run`)
+would otherwise deadlock on the first call that needs the main thread. The sample now runs out of process, so every
+`ExtensionCommand_*` integration test exercises this path; `od.menu.invoke-path` reports `hosting`.
 
 ## Open questions
 

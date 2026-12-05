@@ -33,6 +33,13 @@ namespace OpenDevelop.Extensibility
 	public sealed class ExtensionConfiguration
 	{
 		public ExtensionMetadata? Metadata { get; init; }
+
+		/// <summary>
+		/// False (the default): the IDE runs the extension in an add-in host process, so a crash or a hang there
+		/// cannot take the IDE down. True: the extension is loaded into the IDE process. Read from an uninitialized
+		/// instance, like the rest of the configuration.
+		/// </summary>
+		public bool RequiresInProcessHosting { get; init; }
 	}
 
 	/// <summary>Identity and description of an extension.</summary>

@@ -284,10 +284,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>
 		/// Creates the factory the IDE installs as <see cref="CommandWrapper.AddInTypeCommandCreator"/>: commands run as
-		/// joinable tasks on the thread pool, and their exceptions are shown to the user.
+		/// joinable tasks on the thread pool, and their exceptions are shown to the user. Extensions that do not require
+		/// in-process hosting run in the add-in host deployed next to the IDE (ExtensibilityHost/), started with the
+		/// running runtime's dotnet; when it was not deployed they run in process, with a warning in the log.
 		/// </summary>
 		public static ExtensionCommandFactory CreateCommandFactory()
 		{
+			string hostAssembly = TryResolveAddInHostPath();
+			if (hostAssembly == null)
+				LoggingService.Warn("OpenDevelop.Extensibility add-in host not deployed next to the IDE; extensions run in process.");
+			var remoteHost = new JoinedExtensibilityHost(new SDExtensibilityHost(), SD.MainThread.JoinableTaskContext);
 			return new ExtensionCommandFactory(
 				new SDExtensibilityHost(),
 				caller => new ClientContext(SD.Workbench?.ActiveViewContent?.PrimaryFileName, caller),
@@ -295,7 +301,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					await TaskScheduler.Default;
 					await work();
 				}).Task,
-				ex => SD.MessageService.ShowException(ex));
+				ex => SD.MessageService.ShowException(ex),
+				hostAssembly == null ? null : (assembly, host, cancellationToken) => {
+					LoggingService.Info("Starting the add-in host for " + assembly.Location);
+					return OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.StartAsync(
+						OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime(), hostAssembly, assembly.Location, remoteHost, cancellationToken);
+				},
+				() => remoteHost.Collection.Join());
+		}
+
+		/// <summary>The add-in host deployed by SharpDevelop.csproj (DeployExtensibilityHostRuntime), or null.</summary>
+		public static string TryResolveAddInHostPath()
+		{
+			string directory = Path.GetDirectoryName(typeof(SDExtensibilityHost).Assembly.Location);
+			if (string.IsNullOrEmpty(directory))
+				return null;
+			string candidate = Path.Combine(directory, "ExtensibilityHost", "OpenDevelop.Extensibility.AddInHost.dll");
+			return File.Exists(candidate) ? candidate : null;
 		}
 
 		/// <summary>

@@ -310,4 +310,28 @@
           DestinationFiles="@(_RoslynHostRuntime->'$(PublishDir)RoslynHost\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
+  <!-- The OpenDevelop.Extensibility add-in host process (doc/technotes/extensibility-v2-design.md, phase 3), deployed
+       like RoslynHost: SDExtensibilityHost.TryResolveAddInHostPath looks for ExtensibilityHost/ next to the IDE. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Extensibility\OpenDevelop.Extensibility.AddInHost\OpenDevelop.Extensibility.AddInHost.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CollectExtensibilityHostRuntime" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="..\Extensibility\OpenDevelop.Extensibility.AddInHost\OpenDevelop.Extensibility.AddInHost.csproj"
+             Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ExtensibilityHostAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <_ExtensibilityHostRuntime Include="%(_ExtensibilityHostAssembly.RootDir)%(_ExtensibilityHostAssembly.Directory)**\*" />
+    </ItemGroup>
+  </Target>
+  <Target Name="DeployExtensibilityHostRuntime" AfterTargets="Build" DependsOnTargets="CollectExtensibilityHostRuntime">
+    <Copy SourceFiles="@(_ExtensibilityHostRuntime)"
+          DestinationFiles="@(_ExtensibilityHostRuntime->'$(TargetDir)ExtensibilityHost\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishExtensibilityHostRuntime" AfterTargets="Publish" DependsOnTargets="CollectExtensibilityHostRuntime">
+    <Copy SourceFiles="@(_ExtensibilityHostRuntime)"
+          DestinationFiles="@(_ExtensibilityHostRuntime->'$(PublishDir)ExtensibilityHost\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

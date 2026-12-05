@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.Threading;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Hosting;
+using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	/// <summary>
+	/// The host an add-in host process talks to. Its calls arrive on JSON-RPC threads, outside the joinable task of the
+	/// command that caused them, so each one runs as a joinable task of <see cref="Collection"/>; the IDE joins that
+	/// collection while it waits for a remote command. A caller that blocks the main thread on the command
+	/// (<c>SD.JoinableTaskFactory.Run</c>, as DevFlow's od.menu.invoke-path does) then still lets these calls switch to
+	/// the main thread instead of deadlocking.
+	/// </summary>
+	public sealed class JoinedExtensibilityHost : IExtensibilityHost
+	{
+		readonly IExtensibilityHost inner;
+		readonly JoinableTaskFactory factory;
+
+		public JoinedExtensibilityHost(IExtensibilityHost inner, JoinableTaskContext context)
+		{
+			this.inner = inner ?? throw new ArgumentNullException(nameof(inner));
+			Collection = (context ?? throw new ArgumentNullException(nameof(context))).CreateCollection();
+			factory = context.CreateFactory(Collection);
+		}
+
+		/// <summary>The joinable tasks of the calls in flight; join it while waiting for a remote command.</summary>
+		public JoinableTaskCollection Collection { get; }
+
+		Task Run(Func<Task> call) => factory.RunAsync(call).Task;
+		Task<T> Run<T>(Func<Task<T>> call) => factory.RunAsync(call).Task;
+
+		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken) => Run(() => inner.ShowPromptAsync(message, options, cancellationToken));
+		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenDocumentAsync(path, cancellationToken));
+		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetDocumentTextAsync(path, cancellationToken));
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Run(() => inner.GetOpenDocumentsAsync(cancellationToken));
+		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => Run(() => inner.CreateOutputChannelAsync(displayName, cancellationToken));
+		public Task<TextViewSnapshot> GetTextViewAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetTextViewAsync(path, cancellationToken));
+		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => Run(() => inner.ApplyEditsAsync(edits, cancellationToken));
+		public Task<string> ReadSettingAsync(string id, CancellationToken cancellationToken) => Run(() => inner.ReadSettingAsync(id, cancellationToken));
+		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Run(() => inner.WriteSettingAsync(id, value, cancellationToken));
+		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken) => Run(() => inner.GetSolutionAsync(cancellationToken));
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeDocumentEventsAsync(sink, cancellationToken));
+		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Run(() => inner.UpdateWorkspaceAsync(changes, cancellationToken));
+		public void ReportError(Exception exception) => inner.ReportError(exception);
+	}
+}

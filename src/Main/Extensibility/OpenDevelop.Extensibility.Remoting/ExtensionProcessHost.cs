@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.IO.Pipes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,23 +24,39 @@ namespace OpenDevelop.Extensibility.Remoting
 			this.server = server;
 		}
 
-		/// <param name="hostExecutable">The add-in host's apphost (OpenDevelop.Extensibility.AddInHost).</param>
-		/// <param name="extensionAssembly">The full path of the extension assembly to load.</param>
-		public static async Task<ExtensionProcessHost> StartAsync(string hostExecutable, string extensionAssembly, IExtensibilityHost host, CancellationToken cancellationToken)
+		/// <summary>The <c>dotnet</c> muxer of the runtime this process runs on, which starts the add-in host.</summary>
+		public static string DotnetOfRunningRuntime()
 		{
-			ArgumentException.ThrowIfNullOrEmpty(hostExecutable);
+			// <root>/shared/Microsoft.NETCore.App/<version>/
+			string runtimeDirectory = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+			string root = Path.GetFullPath(Path.Combine(runtimeDirectory, "..", "..", ".."));
+			string dotnet = Path.Combine(root, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+			if (!File.Exists(dotnet))
+				throw new FileNotFoundException("No dotnet host next to the running runtime " + runtimeDirectory, dotnet);
+			return dotnet;
+		}
+
+		/// <param name="dotnet">The <c>dotnet</c> muxer that runs the add-in host (see <see cref="DotnetOfRunningRuntime"/>).</param>
+		/// <param name="hostAssembly">OpenDevelop.Extensibility.AddInHost.dll.</param>
+		/// <param name="extensionAssembly">The full path of the extension assembly to load.</param>
+		public static async Task<ExtensionProcessHost> StartAsync(string dotnet, string hostAssembly, string extensionAssembly, IExtensibilityHost host, CancellationToken cancellationToken)
+		{
+			ArgumentException.ThrowIfNullOrEmpty(dotnet);
+			ArgumentException.ThrowIfNullOrEmpty(hostAssembly);
 			ArgumentException.ThrowIfNullOrEmpty(extensionAssembly);
 			ArgumentNullException.ThrowIfNull(host);
 			string pipeName = "od-ext-" + Guid.NewGuid().ToString("N");
 			var pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 			Process? process = null;
 			try {
-				var startInfo = new ProcessStartInfo(hostExecutable) { UseShellExecute = false };
+				var startInfo = new ProcessStartInfo(dotnet) { UseShellExecute = false };
+				startInfo.ArgumentList.Add("exec");
+				startInfo.ArgumentList.Add(hostAssembly);
 				startInfo.ArgumentList.Add("--pipe");
 				startInfo.ArgumentList.Add(pipeName);
 				startInfo.ArgumentList.Add("--assembly");
 				startInfo.ArgumentList.Add(extensionAssembly);
-				process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start " + hostExecutable);
+				process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start " + hostAssembly);
 				process.EnableRaisingEvents = true;
 
 				// Stop waiting when the process exits before it connects (a bad assembly path, a missing runtime).

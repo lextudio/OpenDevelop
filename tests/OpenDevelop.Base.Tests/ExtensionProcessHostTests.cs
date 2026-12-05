@@ -60,25 +60,25 @@ public class ExtensionProcessHostTests
 	}
 
 	// The test project builds both (ReferenceOutputAssembly="false"), in the same configuration as itself.
-	static (string HostExecutable, string SampleAssembly) Paths()
+	static (string Dotnet, string HostAssembly, string SampleAssembly) Paths()
 	{
 		string root = RepositoryRoot();
 		string configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
 		string host = Path.Combine(root, "src", "Main", "Extensibility", "OpenDevelop.Extensibility.AddInHost", "bin", configuration, "net11.0",
-			"OpenDevelop.Extensibility.AddInHost" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+			"OpenDevelop.Extensibility.AddInHost.dll");
 		string sample = Path.Combine(root, "tests", "OpenDevelop.ExtensibilitySample.AddIn", "bin", configuration, "net11.0", "OpenDevelop.ExtensibilitySample.AddIn.dll");
 		Assert.True(File.Exists(host), "Add-in host not built: " + host);
 		Assert.True(File.Exists(sample), "Sample extension not built: " + sample);
-		return (host, sample);
+		return (ExtensionProcessHost.DotnetOfRunningRuntime(), host, sample);
 	}
 
 	[Fact]
 	public async Task SampleCommands_RunInTheAddInHostProcess()
 	{
 		var ct = TestContext.Current.CancellationToken;
-		var (hostExecutable, sample) = Paths();
+		var (dotnet, hostAssembly, sample) = Paths();
 		var host = new Host();
-		using var process = await ExtensionProcessHost.StartAsync(hostExecutable, sample, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		Assert.NotEqual(Environment.ProcessId, process.ProcessId);
 
 		// SampleCommand gets its Greeter from the extension's services and the active document from the client context.
@@ -105,13 +105,66 @@ public class ExtensionProcessHostTests
 		}
 	}
 
+	// The IDE's command factory: the sample's extension does not ask for in-process hosting, so its commands run in an
+	// add-in host process, started on the first command and again after it crashes. The IDE never creates the command.
+	[Fact]
+	public async Task Factory_RunsOutOfProcessExtensions_InTheAddInHost_AndRestartsItAfterACrash()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		var errors = new List<Exception>();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(Full("Program.cs")), work => Task.Run(work), ex => { lock (errors) errors.Add(ex); },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		var assembly = System.Reflection.Assembly.LoadFrom(sample);
+		var adapter = factory.Create(assembly.GetType("OpenDevelop.ExtensibilitySample.SampleCommand", throwOnError: true)!)!;
+		Assert.True(adapter.IsOutOfProcess);
+		Assert.Null(adapter.Command);
+
+		try {
+			await adapter.ExecuteAsync().WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Empty(errors);
+			lock (host.Prompts)
+				Assert.Contains("Hello from an OpenDevelop.Extensibility command; active document: " + Full("Program.cs"), host.Prompts);
+			Assert.Single(started);
+
+			// A second command of the same assembly shares the process.
+			await factory.Create(assembly.GetType("OpenDevelop.ExtensibilitySample.SampleWorkspaceCommand", throwOnError: true)!)!.ExecuteAsync().WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Single(started);
+
+			System.Diagnostics.Process.GetProcessById(started[0].ProcessId).Kill();
+			await started[0].Completion.ContinueWith(_ => { }, ct).WaitAsync(TimeSpan.FromSeconds(30), ct);
+			lock (host.Prompts) host.Prompts.Clear();
+			await adapter.ExecuteAsync().WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Empty(errors);
+			Assert.Equal(2, started.Count);
+			lock (host.Prompts)
+				Assert.Equal(2, host.Prompts.Count);
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
+	sealed class Context(string? path) : OpenDevelop.Extensibility.Commands.IClientContext
+	{
+		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+	}
+
 	[Fact]
 	public async Task AStartThatCannotConnect_FailsWithTheExitCode()
 	{
 		var ct = TestContext.Current.CancellationToken;
-		var (hostExecutable, _) = Paths();
+		var (dotnet, hostAssembly, _) = Paths();
 		var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-			ExtensionProcessHost.StartAsync(hostExecutable, Full("missing-extension.dll"), new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+			ExtensionProcessHost.StartAsync(dotnet, hostAssembly, Full("missing-extension.dll"), new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
 		Assert.Contains("exited with code 3", error.Message);
 	}
 
@@ -119,8 +172,8 @@ public class ExtensionProcessHostTests
 	public async Task AProcessCrash_EndsCompletion_AndFailsTheCall()
 	{
 		var ct = TestContext.Current.CancellationToken;
-		var (hostExecutable, sample) = Paths();
-		using var process = await ExtensionProcessHost.StartAsync(hostExecutable, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		System.Diagnostics.Process.GetProcessById(process.ProcessId).Kill();
 		await process.Completion.ContinueWith(_ => { }, ct).WaitAsync(TimeSpan.FromSeconds(30), ct);
 		await Assert.ThrowsAnyAsync<Exception>(() => process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleCommand", null, null, ct));

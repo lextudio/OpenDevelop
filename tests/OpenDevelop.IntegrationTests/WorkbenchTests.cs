@@ -63,6 +63,8 @@ public sealed class WorkbenchTests
         Assert.True(ran.GetProperty("success").GetBoolean(), "The sample command did not run: " + ran);
         Assert.Equal("extension", ran.GetProperty("kind").GetString());
         Assert.Equal("OpenDevelop.ExtensibilitySample.SampleCommand", ran.GetProperty("type").GetString());
+        // The sample does not ask for in-process hosting, so it ran in the add-in host process (phase 3).
+        Assert.Equal("out-of-process", ran.GetProperty("hosting").GetString());
 
         var dialogs = (await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs")
             .EnumerateArray().Select(d => d.GetString()!).ToArray();

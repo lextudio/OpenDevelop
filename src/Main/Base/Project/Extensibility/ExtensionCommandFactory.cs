@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,32 +10,50 @@ using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Hosting;
+using OpenDevelop.Extensibility.Remoting;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
 	/// <summary>
 	/// Creates the AddInTree command for a <see cref="Command"/> of the OpenDevelop.Extensibility API
-	/// (doc/technotes/extensibility-v2-design.md, phase 1). Each extension assembly gets one service provider, built from
-	/// its single <see cref="Extension"/> class; commands are created through it, so they get constructor injection.
+	/// (doc/technotes/extensibility-v2-design.md, phases 1 and 3). An extension whose configuration does not ask for
+	/// in-process hosting runs in an add-in host process when the factory can start one; otherwise each extension
+	/// assembly gets one service provider here, built from its single <see cref="Extension"/> class, and its commands
+	/// are created through it, so they get constructor injection.
 	/// </summary>
 	public sealed class ExtensionCommandFactory
 	{
+		readonly IExtensibilityHost host;
 		readonly OpenDevelopExtensibility extensibility;
 		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;
 		readonly Action<Exception> reportError;
+		readonly Func<Assembly, IExtensibilityHost, CancellationToken, Task<ExtensionProcessHost>> startExtensionProcess;
+		readonly Func<IDisposable> joinRemoteHostCalls;
 		readonly ConcurrentDictionary<Assembly, Lazy<IServiceProvider>> providers = new ConcurrentDictionary<Assembly, Lazy<IServiceProvider>>();
+		readonly ConcurrentDictionary<Assembly, RemoteExtension> remotes = new ConcurrentDictionary<Assembly, RemoteExtension>();
 
 		/// <param name="host">The IDE services the API is built on.</param>
 		/// <param name="clientContextFactory">Captures the context of one command invocation (on the UI thread) from the menu's caller.</param>
 		/// <param name="runInBackground">Starts a command's work; the IDE passes a joinable task on the thread pool.</param>
 		/// <param name="reportError">Reports an exception thrown by a command.</param>
-		public ExtensionCommandFactory(IExtensibilityHost host, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError)
+		/// <param name="startExtensionProcess">
+		/// Starts the add-in host process for an extension assembly; null runs every extension in process.
+		/// </param>
+		/// <param name="joinRemoteHostCalls">
+		/// Called while a remote command runs; disposed when it ends. The IDE joins the joinable tasks of the host calls
+		/// the add-in host process makes (<see cref="JoinedExtensibilityHost"/>).
+		/// </param>
+		public ExtensionCommandFactory(IExtensibilityHost host, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError,
+			Func<Assembly, IExtensibilityHost, CancellationToken, Task<ExtensionProcessHost>> startExtensionProcess = null, Func<IDisposable> joinRemoteHostCalls = null)
 		{
-			this.extensibility = ExtensibilityHosting.CreateExtensibility(host ?? throw new ArgumentNullException(nameof(host)));
+			this.host = host ?? throw new ArgumentNullException(nameof(host));
+			this.extensibility = ExtensibilityHosting.CreateExtensibility(host);
 			this.clientContextFactory = clientContextFactory ?? throw new ArgumentNullException(nameof(clientContextFactory));
 			this.runInBackground = runInBackground ?? throw new ArgumentNullException(nameof(runInBackground));
 			this.reportError = reportError ?? throw new ArgumentNullException(nameof(reportError));
+			this.startExtensionProcess = startExtensionProcess;
+			this.joinRemoteHostCalls = joinRemoteHostCalls;
 		}
 
 		/// <summary>
@@ -46,52 +65,119 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				throw new ArgumentNullException(nameof(type));
 			if (!typeof(Command).IsAssignableFrom(type) || type.IsAbstract)
 				return null;
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
+					context => remote.ExecuteAsync(type.FullName, context));
+			}
 			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 			var command = (Command)ActivatorUtilities.CreateInstance(provider, type);
 			ExtensibilityHosting.AttachPart(command, extensibility);
-			return new ExtensionCommandAdapter(command, clientContextFactory, runInBackground, reportError);
+			// No JoinableTaskFactory: initialization runs on the thread pool and never needs the UI thread.
+			var initialization = new AsyncLazy<bool>(async () => {
+				await command.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+				return true;
+			}, null);
+			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async context => {
+				await initialization.GetValueAsync().ConfigureAwait(false);
+				await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
+			});
 		}
 
-		IServiceProvider BuildProvider(Assembly assembly)
+		static Type ExtensionType(Assembly assembly)
 		{
 			var extensionTypes = assembly.GetTypes().Where(t => typeof(Extension).IsAssignableFrom(t) && !t.IsAbstract).ToArray();
 			if (extensionTypes.Length != 1)
 				throw new InvalidOperationException($"Extension assembly '{assembly.GetName().Name}' must contain exactly one class deriving from {typeof(Extension).FullName}; found {extensionTypes.Length}.");
-			var extension = (Extension)Activator.CreateInstance(extensionTypes[0]);
+			return extensionTypes[0];
+		}
+
+		// Read like the manifest generator reads it: from an uninitialized instance, so deciding where to run the
+		// extension runs none of its code in the IDE.
+		static bool RequiresInProcessHosting(Assembly assembly)
+			=> ((Extension)RuntimeHelpers.GetUninitializedObject(ExtensionType(assembly))).ExtensionConfiguration?.RequiresInProcessHosting == true;
+
+		IServiceProvider BuildProvider(Assembly assembly)
+		{
+			var extension = (Extension)Activator.CreateInstance(ExtensionType(assembly));
 			var services = new ServiceCollection();
 			services.AddSingleton(extensibility);
 			ExtensibilityHosting.InitializeServices(extension, services);
 			return services.BuildServiceProvider();
 		}
+
+		/// <summary>
+		/// The add-in host process of one extension assembly: started on the first command, started again on the next
+		/// command after it exits or crashes.
+		/// </summary>
+		sealed class RemoteExtension
+		{
+			readonly ExtensionCommandFactory factory;
+			readonly Assembly assembly;
+			readonly object gate = new object();
+			Task<ExtensionProcessHost> process;
+
+			public RemoteExtension(ExtensionCommandFactory factory, Assembly assembly)
+			{
+				this.factory = factory;
+				this.assembly = assembly;
+			}
+
+			Task<ExtensionProcessHost> GetProcessAsync()
+			{
+				lock (gate) {
+					bool usable = process != null && !process.IsFaulted && !process.IsCanceled
+						&& !(process.IsCompletedSuccessfully && process.Result.Completion.IsCompleted);
+					if (!usable) {
+						if (process is { IsCompletedSuccessfully: true })
+							process.Result.Dispose();
+						process = factory.startExtensionProcess(assembly, factory.host, CancellationToken.None);
+					}
+					return process;
+				}
+			}
+
+			public async Task ExecuteAsync(string commandType, IClientContext context)
+			{
+				string activeDocument = await context.GetActiveDocumentPathAsync(CancellationToken.None).ConfigureAwait(false);
+				string selectedPath = await context.GetSelectedPathAsync(CancellationToken.None).ConfigureAwait(false);
+				using (factory.joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost host = await GetProcessAsync().ConfigureAwait(false);
+					await host.ExecuteCommandAsync(commandType, activeDocument, selectedPath, CancellationToken.None).ConfigureAwait(false);
+				}
+			}
+		}
 	}
 
 	/// <summary>
 	/// The AddInTree side of an extension <see cref="Command"/>: a WPF command whose execution captures the client
-	/// context and runs <see cref="Command.ExecuteCommandAsync"/> off the UI thread.
+	/// context and runs the command off the UI thread, in process or in the extension's add-in host process.
 	/// </summary>
 	public sealed class ExtensionCommandAdapter : System.Windows.Input.ICommand
 	{
-		readonly Command command;
 		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;
 		readonly Action<Exception> reportError;
-		readonly AsyncLazy<bool> initialization;
+		readonly Func<IClientContext, Task> execute;
 
-		internal ExtensionCommandAdapter(Command command, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError)
+		internal ExtensionCommandAdapter(Type commandType, Command command, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError,
+			Func<IClientContext, Task> execute)
 		{
-			this.command = command;
+			this.CommandType = commandType;
+			this.Command = command;
 			this.clientContextFactory = clientContextFactory;
 			this.runInBackground = runInBackground;
 			this.reportError = reportError;
-			// No JoinableTaskFactory: initialization runs on the thread pool and never needs the UI thread.
-			this.initialization = new AsyncLazy<bool>(async () => {
-				await command.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
-				return true;
-			}, null);
+			this.execute = execute;
 		}
 
-		/// <summary>The extension command this adapter runs.</summary>
-		public Command Command => command;
+		/// <summary>The extension command's type.</summary>
+		public Type CommandType { get; }
+
+		/// <summary>The extension command this adapter runs in process; null when it runs in an add-in host process.</summary>
+		public Command Command { get; }
+
+		public bool IsOutOfProcess => Command == null;
 
 		event EventHandler System.Windows.Input.ICommand.CanExecuteChanged { add { } remove { } }
 
@@ -108,8 +194,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			IClientContext context = clientContextFactory(parameter);
 			return runInBackground(async () => {
 				try {
-					await initialization.GetValueAsync().ConfigureAwait(false);
-					await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
+					await execute(context).ConfigureAwait(false);
 				} catch (Exception ex) {
 					reportError(ex);
 				}

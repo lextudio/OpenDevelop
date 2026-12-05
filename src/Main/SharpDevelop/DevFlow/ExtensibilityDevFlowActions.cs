@@ -29,7 +29,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				System.Windows.Input.ICommand command = CommandWrapper.CreateLazyCommand(codon, codon.Conditions);
 				if (CommandWrapper.Unwrap(command) is ExtensionCommandAdapter adapter) {
 					SD.JoinableTaskFactory.Run(() => adapter.ExecuteAsync());
-					return JsonSerializer.Serialize(new { success = true, ran = true, kind = "extension", type = adapter.Command.GetType().FullName });
+					return JsonSerializer.Serialize(new { success = true, ran = true, kind = "extension", type = adapter.CommandType.FullName, hosting = adapter.IsOutOfProcess ? "out-of-process" : "in-process" });
 				}
 				command.Execute(null);
 				return JsonSerializer.Serialize(new { success = true, ran = true, kind = "legacy", type = CommandWrapper.Unwrap(command)?.GetType().FullName });
