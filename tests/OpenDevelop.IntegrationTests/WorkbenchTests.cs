@@ -143,6 +143,36 @@ public sealed class WorkbenchTests
         }
     }
 
+    // IClientContext.GetSelectedPathAsync: the sample's selection command, placed by CommandPlacement.KnownPlacements
+    // .SolutionExplorerFileContextMenu, is clicked in the real Solution Explorer context menu of Program.cs (with a
+    // different document active) and reports the node's path, which the menu passes as the caller.
+    [Fact]
+    public async Task ExtensionCommand_SeesTheSolutionExplorerNodeItWasInvokedOn()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string projectDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName);
+        string program = System.IO.Path.Combine(projectDir, "Program.cs");
+        string scratch = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-selection-" + Guid.NewGuid().ToString("N") + ".cs");
+        System.IO.File.WriteAllText(scratch, "class Other {}\n");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", scratch);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+
+            var started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "File", "OpenDevelop.ExtensibilitySample.SampleSelectionCommand", "Program.cs");
+            Assert.True(started.GetProperty("started").GetBoolean(), "The context-menu item did not start: " + started);
+
+            string expected = "selected: " + program;
+            string output = "";
+            for (int i = 0; i < 100 && !output.Contains(expected); i++) {
+                await Task.Delay(200, TestContext.Current.CancellationToken);
+                output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            }
+            Assert.Contains(expected, output);
+        } finally {
+            System.IO.File.Delete(scratch);
+        }
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {

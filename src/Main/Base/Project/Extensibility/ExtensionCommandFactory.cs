@@ -20,16 +20,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	public sealed class ExtensionCommandFactory
 	{
 		readonly OpenDevelopExtensibility extensibility;
-		readonly Func<IClientContext> clientContextFactory;
+		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;
 		readonly Action<Exception> reportError;
 		readonly ConcurrentDictionary<Assembly, Lazy<IServiceProvider>> providers = new ConcurrentDictionary<Assembly, Lazy<IServiceProvider>>();
 
 		/// <param name="host">The IDE services the API is built on.</param>
-		/// <param name="clientContextFactory">Captures the context of one command invocation (on the UI thread).</param>
+		/// <param name="clientContextFactory">Captures the context of one command invocation (on the UI thread) from the menu's caller.</param>
 		/// <param name="runInBackground">Starts a command's work; the IDE passes a joinable task on the thread pool.</param>
 		/// <param name="reportError">Reports an exception thrown by a command.</param>
-		public ExtensionCommandFactory(IExtensibilityHost host, Func<IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError)
+		public ExtensionCommandFactory(IExtensibilityHost host, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError)
 		{
 			this.extensibility = ExtensibilityHosting.CreateExtensibility(host ?? throw new ArgumentNullException(nameof(host)));
 			this.clientContextFactory = clientContextFactory ?? throw new ArgumentNullException(nameof(clientContextFactory));
@@ -72,12 +72,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	public sealed class ExtensionCommandAdapter : System.Windows.Input.ICommand
 	{
 		readonly Command command;
-		readonly Func<IClientContext> clientContextFactory;
+		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;
 		readonly Action<Exception> reportError;
 		readonly AsyncLazy<bool> initialization;
 
-		internal ExtensionCommandAdapter(Command command, Func<IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError)
+		internal ExtensionCommandAdapter(Command command, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError)
 		{
 			this.command = command;
 			this.clientContextFactory = clientContextFactory;
@@ -97,14 +97,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public bool CanExecute(object parameter) => true;
 
-		public void Execute(object parameter) => _ = ExecuteAsync();
+		public void Execute(object parameter) => _ = ExecuteAsync(parameter);
 
 		/// <summary>
 		/// Runs the command once. Exceptions are reported, not thrown, as they would be from a menu click.
 		/// </summary>
-		public Task ExecuteAsync()
+		/// <param name="parameter">The menu's caller (the Solution Explorer node, the text editor, ...), or null.</param>
+		public Task ExecuteAsync(object parameter = null)
 		{
-			IClientContext context = clientContextFactory();
+			IClientContext context = clientContextFactory(parameter);
 			return runInBackground(async () => {
 				try {
 					await initialization.GetValueAsync().ConfigureAwait(false);

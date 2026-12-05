@@ -74,10 +74,11 @@ public class ExtensionCommandFactoryTests
 	sealed class Context(string? path) : IClientContext
 	{
 		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
 	}
 
 	static ExtensionCommandFactory Factory(Host host, List<Exception> errors, string? activePath = "/src/a.cs") =>
-		new(host, () => new Context(activePath), work => Task.Run(work), ex => { lock (errors) errors.Add(ex); });
+		new(host, _ => new Context(activePath), work => Task.Run(work), ex => { lock (errors) errors.Add(ex); });
 
 	[Fact]
 	public void Create_ReturnsNullForTypesThatAreNotExtensionCommands()
@@ -130,5 +131,29 @@ public class ExtensionCommandFactoryTests
 	{
 		var command = new ThrowingCommand();
 		Assert.Throws<InvalidOperationException>(() => command.Extensibility);
+	}
+
+	sealed class Node(string path) : ISelectedPathSource
+	{
+		public string SelectedPath => path;
+	}
+
+	[Fact]
+	public void SelectedPathOf_TakesTheMenuCallersPath_AndNothingFromOtherCallers()
+	{
+		Assert.Equal("/src/b.cs", SDExtensibilityHost.SelectedPathOf(new Node("/src/b.cs")));
+		Assert.Null(SDExtensibilityHost.SelectedPathOf(new Node("")));
+		Assert.Null(SDExtensibilityHost.SelectedPathOf(null));
+		Assert.Null(SDExtensibilityHost.SelectedPathOf("a string caller"));
+	}
+
+	[Fact]
+	public async Task Execute_PassesTheMenuCallerToTheClientContextFactory()
+	{
+		object? seen = "unset";
+		var factory = new ExtensionCommandFactory(new Host(), caller => { seen = caller; return new Context("/src/a.cs"); }, work => Task.Run(work), _ => { });
+		var node = new Node("/src/b.cs");
+		await factory.Create(typeof(RecordingCommand))!.ExecuteAsync(node);
+		Assert.Same(node, seen);
 	}
 }

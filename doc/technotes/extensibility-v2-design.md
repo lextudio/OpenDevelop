@@ -242,6 +242,13 @@ editor's context menu (`/SharpDevelop/ViewContent/AvalonEdit/ContextMenu`, the o
 tab's context menu and the Solution Explorer file and project node menus. `AddInManifestGeneratorTests` checks that
 every one names a path the IDE's own manifests define (including menus nested as `MenuItem type="Menu"`).
 
+`IClientContext.GetSelectedPathAsync` (VisualStudio.Extensibility has the same member) returns the item a command
+was invoked on. The menu passes its caller as the command parameter; `ExtensionCommandAdapter` hands it to the client
+context factory on the UI thread, and `SDExtensibilityHost.SelectedPathOf` maps a Solution Explorer node (which
+implements Base's `ISelectedPathSource`) to its path and a text editor to its file; any other caller falls back to the
+active document. `WorkbenchTests.ExtensionCommand_SeesTheSolutionExplorerNodeItWasInvokedOn` clicks the sample's
+command in the real Solution Explorer context menu of Program.cs while another file is active.
+
 ## Phase 2 progress (2026-12-05): snapshots and batches
 
 `Editor()` follows VisualStudio.Extensibility's editor model in a reduced form:

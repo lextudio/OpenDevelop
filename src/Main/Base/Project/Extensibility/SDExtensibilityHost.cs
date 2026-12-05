@@ -139,7 +139,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			return new ExtensionCommandFactory(
 				new SDExtensibilityHost(),
-				() => new ClientContext(SD.Workbench?.ActiveViewContent?.PrimaryFileName),
+				caller => new ClientContext(SD.Workbench?.ActiveViewContent?.PrimaryFileName, caller),
 				work => SD.JoinableTaskFactory.RunAsync(async () => {
 					await TaskScheduler.Default;
 					await work();
@@ -147,17 +147,37 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ex => SD.MessageService.ShowException(ex));
 		}
 
+		/// <summary>
+		/// The path a menu's caller stands for: a Solution Explorer node (<see cref="ISelectedPathSource"/>) or a text
+		/// editor; null for any other caller, where the selection is the active document.
+		/// </summary>
+		public static string SelectedPathOf(object caller)
+		{
+			switch (caller) {
+				case ISelectedPathSource source:
+					return string.IsNullOrEmpty(source.SelectedPath) ? null : source.SelectedPath;
+				case ITextEditor editor:
+					return editor.FileName?.ToString();
+				default:
+					return null;
+			}
+		}
+
 		/// <summary>The context captured on the UI thread when the command was invoked.</summary>
 		sealed class ClientContext : IClientContext
 		{
 			readonly string activeDocumentPath;
+			readonly string selectedPath;
 
-			public ClientContext(FileName activeDocument)
+			public ClientContext(FileName activeDocument, object caller)
 			{
 				activeDocumentPath = activeDocument?.ToString();
+				selectedPath = SelectedPathOf(caller) ?? activeDocumentPath;
 			}
 
 			public Task<string> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(activeDocumentPath);
+
+			public Task<string> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(selectedPath);
 		}
 	}
 }

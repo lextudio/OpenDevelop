@@ -94,8 +94,11 @@ internal sealed record ProjectBrowserNodeContext(
     IProjectTree? BoundProjectTree = null,
     string? ProjectPathHint = null,
     string? IncludeHint = null,
-    GitFileStatus GitStatus = GitFileStatus.None) : ICSharpCode.Core.IOwnerState, IProjectBrowserPackageReferenceContext
+    GitFileStatus GitStatus = GitFileStatus.None) : ICSharpCode.Core.IOwnerState, IProjectBrowserPackageReferenceContext, ICSharpCode.SharpDevelop.Extensibility.ISelectedPathSource
 {
+    /// <summary>The node's path for an OpenDevelop.Extensibility command run from its context menu.</summary>
+    public string SelectedPath => FullPath;
+
 
     // CPS exposes a package node's FilePath/IncludeHint as the resolved package asset path,
     // not the PackageReference Include value. The visible node name is intentionally rendered

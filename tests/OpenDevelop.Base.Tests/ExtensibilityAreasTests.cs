@@ -92,6 +92,7 @@ public class ExtensibilityAreasTests
 	sealed class Context(string? path) : IClientContext
 	{
 		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
 	}
 
 	[Fact]

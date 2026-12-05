@@ -121,3 +121,18 @@ public sealed class SampleEditCommand : Command
 		await channel.Writer.WriteLineAsync($"edit: inserted: {inserted}; stale rejected: {staleRejected}; restored: {restored.Document.Text == original.Document.Text}");
 	}
 }
+
+// Reports the item it was invoked on (IClientContext.GetSelectedPathAsync): placed in the Solution Explorer file menu.
+[Contribution]
+public sealed class SampleSelectionCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: selection") {
+		Placements = [CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync("selected: " + (await context.GetSelectedPathAsync(cancellationToken) ?? "(none)"));
+	}
+}

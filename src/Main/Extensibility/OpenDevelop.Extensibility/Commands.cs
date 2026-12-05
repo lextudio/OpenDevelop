@@ -89,5 +89,11 @@ namespace OpenDevelop.Extensibility.Commands
 	{
 		/// <summary>The full path of the active document, or <c>null</c> when no document is active.</summary>
 		Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken);
+
+		/// <summary>
+		/// The full path of the item the command was invoked on: the Solution Explorer node for its context menus, the
+		/// editor's document for the editor's context menu, otherwise the active document; <c>null</c> when there is none.
+		/// </summary>
+		Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken);
 	}
 }
