@@ -23,6 +23,8 @@ public class AddInManifestGeneratorTests
 			EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$")
 				& ActivationConstraint.SolutionState(SolutionState.Exists),
 			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.designer\.cs$"),
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "K", ModifierKey.Control, "D8"),
+			Icon = "Icons.16x16.FindIcon",
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -110,6 +112,27 @@ public class AddInManifestGeneratorTests
 		Assert.Same(path, item.Parent); // no constraints, no condition around it
 		// ThrowingCommand has no [Contribution] and must not appear.
 		Assert.DoesNotContain(addIn.Descendants("MenuItem"), i => ((string?)i.Attribute("class"))!.EndsWith("ThrowingCommand"));
+	}
+
+	[Fact]
+	public void Manifest_CarriesShortcutAndIcon_InTheFormTheIdeParses()
+	{
+		XElement addIn = Generate();
+		XElement constrained = Item<ConstrainedCommand>(addIn);
+		string shortcut = (string)constrained.Attribute("shortcut")!;
+		Assert.Equal("Control|Shift|K, Control|D8", shortcut);
+		Assert.True(ICSharpCode.Core.Presentation.ShortcutGesture.TryParse(shortcut, out var gesture));
+		Assert.True(gesture.IsChord);
+		Assert.Equal((System.Windows.Input.Key.K, System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift),
+			(gesture.First.Key, gesture.First.Modifiers));
+		Assert.Equal((System.Windows.Input.Key.D8, System.Windows.Input.ModifierKeys.Control), (gesture.Second.Key, gesture.Second.Modifiers));
+		Assert.Equal("Icons.16x16.FindIcon", (string?)constrained.Attribute("icon"));
+		// Neither attribute is written when not configured.
+		XElement plain = Item<ExtensionCommandFactoryTests.RecordingCommand>(addIn);
+		Assert.Null(plain.Attribute("shortcut"));
+		Assert.Null(plain.Attribute("icon"));
+		Assert.Throws<ArgumentException>(() => new CommandShortcut(ModifierKey.Control, "Ctrl+R"));
+		Assert.Equal("Alt|F8", new CommandShortcut(ModifierKey.Alt, "F8").ToString());
 	}
 
 	[Fact]

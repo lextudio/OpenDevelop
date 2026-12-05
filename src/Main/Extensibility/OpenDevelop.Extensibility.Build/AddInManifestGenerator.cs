@@ -82,6 +82,11 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", type.FullName!),
 						new XAttribute("label", configuration.DisplayName),
 						new XAttribute("class", type.FullName!));
+					// The IDE's menu and keyboard services read these codon properties as they do for built-in commands.
+					if (configuration.Shortcut != null)
+						item.Add(new XAttribute("shortcut", configuration.Shortcut.ToString()));
+					if (!string.IsNullOrEmpty(configuration.Icon))
+						item.Add(new XAttribute("icon", configuration.Icon));
 					// Constraints become native AddInTree conditions, evaluated by the IDE without loading the extension.
 					item = Constrain(item, configuration.EnabledWhen, "Disable");
 					item = Constrain(item, configuration.VisibleWhen, "Exclude");

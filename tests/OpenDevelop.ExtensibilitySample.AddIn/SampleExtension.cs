@@ -36,6 +36,9 @@ public sealed class SampleCommand : Command
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		// WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut presses it.
+		Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F11"),
+		Icon = "Icons.16x16.FindIcon",
 	};
 
 	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)

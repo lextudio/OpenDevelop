@@ -37,6 +37,82 @@ namespace OpenDevelop.Extensibility.Commands
 
 		/// <summary>When set, the command is hidden while the constraint is false.</summary>
 		public ActivationConstraint? VisibleWhen { get; init; }
+
+		/// <summary>
+		/// The command's default keyboard shortcut. The user can change it under Tools &gt; Options &gt; Keyboard Shortcuts,
+		/// like any other command's.
+		/// </summary>
+		public CommandShortcut? Shortcut { get; init; }
+
+		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
+		public string? Icon { get; init; }
+	}
+
+	/// <summary>Modifier keys of a <see cref="CommandShortcut"/> stroke.</summary>
+	[Flags]
+	public enum ModifierKey
+	{
+		None = 0,
+		Control = 1,
+		Shift = 2,
+		Alt = 4,
+	}
+
+	/// <summary>A keyboard shortcut: one key stroke, or a chord of two (<c>Ctrl+K, Ctrl+C</c>).</summary>
+	public sealed class CommandShortcut
+	{
+		/// <param name="key">A key name as WPF's <c>Key</c> enumeration spells it: <c>R</c>, <c>F8</c>, <c>D1</c>, <c>OemPlus</c>.</param>
+		public CommandShortcut(ModifierKey modifiers, string key)
+		{
+			Modifiers = modifiers;
+			Key = CheckKey(key, nameof(key));
+		}
+
+		/// <summary>A chord: the first stroke, then the second.</summary>
+		public CommandShortcut(ModifierKey modifiers, string key, ModifierKey secondModifiers, string secondKey)
+			: this(modifiers, key)
+		{
+			SecondModifiers = secondModifiers;
+			SecondKey = CheckKey(secondKey, nameof(secondKey));
+		}
+
+		public ModifierKey Modifiers { get; }
+
+		public string Key { get; }
+
+		public ModifierKey SecondModifiers { get; }
+
+		/// <summary>The second stroke's key, or null for a single stroke.</summary>
+		public string? SecondKey { get; }
+
+		/// <summary>The form of the AddInTree <c>shortcut</c> attribute: <c>Control|Shift|R</c>, strokes separated by a comma.</summary>
+		public override string ToString()
+		{
+			string first = Stroke(Modifiers, Key);
+			return SecondKey is null ? first : first + ", " + Stroke(SecondModifiers, SecondKey);
+		}
+
+		static string Stroke(ModifierKey modifiers, string key)
+		{
+			var parts = new List<string>();
+			foreach (ModifierKey modifier in new[] { ModifierKey.Control, ModifierKey.Shift, ModifierKey.Alt }) {
+				if ((modifiers & modifier) != 0)
+					parts.Add(modifier.ToString());
+			}
+			parts.Add(key);
+			return string.Join("|", parts);
+		}
+
+		static string CheckKey(string key, string parameter)
+		{
+			if (string.IsNullOrEmpty(key))
+				throw new ArgumentException("A shortcut needs a key.", parameter);
+			foreach (char c in key) {
+				if (!char.IsAsciiLetterOrDigit(c))
+					throw new ArgumentException("A key is a WPF Key name such as R, F8 or OemPlus: " + key, parameter);
+			}
+			return key;
+		}
 	}
 
 	/// <summary>A place in the IDE's menus where a command appears.</summary>

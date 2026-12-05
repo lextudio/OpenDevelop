@@ -214,7 +214,11 @@ the `[Contribution]` `Extension`'s `ExtensionMetadata` (the assembly name withou
 assembly, and one `MenuItem` per `[Contribution]` `Command` placement, with `id` and `class` set to the type's full
 name and `label` to `CommandConfiguration.DisplayName`. As in VisualStudio.Extensibility, the configuration properties
 are read from an uninitialized instance, so they must not depend on constructor state or injected services. The IDE
-still loads the extension lazily from that manifest. `$(OpenDevelopAddInAttributes)` (`name=value;...`) adds
+still loads the extension lazily from that manifest. `CommandConfiguration.Shortcut` (a `CommandShortcut`: modifiers
+and a WPF `Key` name, optionally a second stroke for a chord) and `Icon` (an IDE image resource name) become the
+MenuItem's `shortcut` (`Control|Shift|R, Control|C`) and `icon` attributes, so the shortcut is bound, shown in the menu
+and listed under Tools > Options > Keyboard Shortcuts like a built-in command's
+(`WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut`). `$(OpenDevelopAddInAttributes)` (`name=value;...`) adds
 attributes to the root `AddIn` element, such as `addInManagerHidden=preinstalled` for a shipped add-in.
 
 The in-repo proof is RegExpTk (`src/AddIns/Misc/RegExpTk`): a `[Contribution]` Tools menu command opens a floating

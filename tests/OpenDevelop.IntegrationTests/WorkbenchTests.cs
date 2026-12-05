@@ -73,6 +73,29 @@ public sealed class WorkbenchTests
         Assert.Equal("Sample prompt accepted: False", dialogs[1]);
     }
 
+    // CommandConfiguration.Shortcut becomes the menu item's shortcut, so the main window's input binding runs the
+    // extension command (out of process) as a key press would.
+    [Fact]
+    public async Task ExtensionCommand_RunsFromItsKeyboardShortcut()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+        await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+
+        var pressed = await _app.InvokeAsync("od.keybindings.invoke", "Ctrl+Alt+Shift+F11");
+        Assert.True(pressed.GetProperty("executed").GetBoolean(), "The shortcut did not run a command: " + pressed);
+        string[] dialogs = [];
+        for (int i = 0; i < 100 && dialogs.Length < 2; i++) {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            dialogs = dialogs.Concat((await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs")
+                .EnumerateArray().Select(d => d.GetString()!)).ToArray();
+        }
+        Assert.True(dialogs.Length == 2, "Expected the sample's two prompts, got: " + string.Join(" | ", dialogs));
+        Assert.Equal("Hello from an OpenDevelop.Extensibility command; active document: " + file, dialogs[0]);
+    }
+
     // The Documents() and Views().Output areas of the same API: the sample's second command opens the active
     // document, lists the open documents, reads the editor text snapshot and writes the result to its own Output
     // pad category, read back through od.output-text.
