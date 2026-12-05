@@ -25,6 +25,7 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 	readonly BrowserDebugSession cdp;
 	readonly BlazorDebugClient client;
 	readonly string root;
+	readonly IReadOnlyList<NodeSourceMap> maps;
 	readonly long trustEpoch;
 	readonly SemaphoreSlim syncGate = new(1, 1);
 	int ended;
@@ -39,6 +40,8 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 		this.cdp = cdp;
 		this.client = client;
 		this.root = Path.GetFullPath(root);
+		// Compiled TypeScript carries .js.map files: breakpoints and stops are translated through them.
+		maps = NodeSourceMap.Discover(this.root);
 		this.trustEpoch = trustEpoch;
 	}
 
@@ -127,8 +130,10 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 	public IReadOnlyList<ExternalStackFrame> GetStackFrames() => client.GetPausedCallFrames().EnumerateArray()
 		.Select(frame => {
 			var location = frame.TryGetProperty("location", out var value) ? value : default;
-			return new ExternalStackFrame(ReadString(frame, "callFrameId"), ReadString(frame, "functionName"),
-				BlazorDebugClient.LocalPathOf(ReadString(frame, "url")), ReadNumber(location, "lineNumber") + 1, ReadNumber(location, "columnNumber") + 1);
+			string file = BlazorDebugClient.LocalPathOf(client.UrlOf(frame));
+			int line = ReadNumber(location, "lineNumber"), column = ReadNumber(location, "columnNumber");
+			var shown = ToOriginal(file, line, column);
+			return new ExternalStackFrame(ReadString(frame, "callFrameId"), ReadString(frame, "functionName"), shown.File, shown.Line + 1, shown.Column + 1);
 		}).ToArray();
 
 	public async Task<IReadOnlyList<ExternalDebugValue>> GetLocalsAsync(string frameId, CancellationToken cancellationToken)
@@ -217,7 +222,17 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 				.Where(b => b is IBreakpointBookmark { IsEnabled: true } && b.FileName != null && string.Equals(b.FileName.ToString(), file, StringComparison.OrdinalIgnoreCase))
 				.Select(b => b.LineNumber)
 				.ToList());
-			await client.SetBreakpointsAsync(file, lines).ConfigureAwait(false);
+			// An original TypeScript file: its lines move to the generated script a source map names.
+			var map = maps.FirstOrDefault(m => m.HasSource(file));
+			if (map == null) {
+				await client.SetBreakpointsAsync(file, lines).ConfigureAwait(false);
+				return;
+			}
+			var generated = new List<int>();
+			foreach (int line in lines)
+				if (map.TryGetGeneratedLine(file, line - 1, out int generatedLine, out _))
+					generated.Add(generatedLine + 1);
+			await client.SetBreakpointsAsync(file, generated, default, map.GeneratedFile).ConfigureAwait(false);
 		} finally {
 			syncGate.Release();
 		}
@@ -252,8 +267,21 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 
 	void OnEnabledChanged(object sender, EventArgs e) => SyncSoon((sender as SDBookmark)?.FileName?.ToString());
 
+	// A position in a generated script becomes the TypeScript position its map names; anything unmapped stays as it is.
+	(string File, int Line, int Column) ToOriginal(string file, int line, int column)
+	{
+		if (file == null)
+			return (file, line, column);
+		var map = maps.FirstOrDefault(m => NodeSourceMap.SamePath(m.GeneratedFile, file));
+		return map != null && map.TryGetOriginal(line, column, out string original, out int originalLine, out int originalColumn)
+			? (original, originalLine, originalColumn)
+			: (file, line, column);
+	}
+
 	void OnPaused(BlazorPauseLocation location)
 	{
+		var shown = ToOriginal(location.File, location.Line - 1, location.Column - 1);
+		location = new BlazorPauseLocation(shown.File, shown.Line + 1, shown.Column + 1);
 		if (suppressEntryLocation) {
 			suppressEntryLocation = false;
 			return;

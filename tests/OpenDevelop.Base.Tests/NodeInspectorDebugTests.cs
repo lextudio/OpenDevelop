@@ -149,4 +149,36 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		Assert.EndsWith("$", pattern);
 		Assert.StartsWith(".*/", pattern);
 	}
+
+	[Fact]
+	public async Task BreakpointInTypeScript_StopsInTheCompiledScript_AndMapsBackToTheOriginalLine()
+	{
+		string node = NodeRuntimeLocator.TryFindNode();
+		Assert.SkipUnless(node != null, "Node is not installed.");
+		Directory.CreateDirectory(Path.Combine(root, "src"));
+		Directory.CreateDirectory(Path.Combine(root, "dist"));
+		string source = Path.Combine(root, "src", "app.ts");
+		string generated = Path.Combine(root, "dist", "app.js");
+		File.WriteAllText(source, "interface Pair { a: number; b: number }\n\nfunction add(p: Pair): number {\n  const sum = p.a + p.b;\n  return sum;\n}\n\nconsole.log(add({ a: 1, b: 2 }));\n");
+		File.WriteAllText(generated, "\"use strict\";\nfunction add(p) {\n    const sum = p.a + p.b;\n    return sum;\n}\nconsole.log(add({ a: 1, b: 2 }));\n//# sourceMappingURL=app.js.map");
+		File.WriteAllText(generated + ".map", "{\"version\":3,\"file\":\"app.js\",\"sourceRoot\":\"\",\"sources\":[\"../src/app.ts\"],\"names\":[],\"mappings\":\";AAEA,SAAS,GAAG,CAAC,CAAO;IAClB,MAAM,GAAG,GAAG,CAAC,CAAC,CAAC,GAAG,CAAC,CAAC,CAAC,CAAC;IACtB,OAAO,GAAG,CAAC;AACb,CAAC;AAED,OAAO,CAAC,GAAG,CAAC,GAAG,CAAC,EAAE,CAAC,EAAE,CAAC,EAAE,CAAC,EAAE,CAAC,EAAE,CAAC,CAAC,CAAC\"}");
+		var map = Assert.Single(NodeSourceMap.Discover(root));
+		Assert.True(map.TryGetGeneratedLine(source, 3, out int generatedLine, out _));
+
+		var lines = new ConcurrentQueue<string>();
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { generated }, root, lines.Enqueue);
+		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
+		await using var client = await AttachAsync(session);
+		await client.SetBreakpointsAsync(source, new[] { generatedLine + 1 }, default, map.GeneratedFile);
+		await session.Domains.RunIfWaitingForDebuggerAsync();
+		var start = await NextPauseAsync(client, 0);
+		await client.ResumeAsync();
+		var hit = await NextPauseAsync(client, start.Version);
+
+		Assert.Equal(generatedLine + 1, hit.Line);
+		Assert.True(map.TryGetOriginal(hit.Line - 1, 0, out string file, out int originalLine, out _));
+		Assert.Equal(source, file);
+		Assert.Equal(4, originalLine + 1);
+		await client.ResumeAsync();
+	}
 }

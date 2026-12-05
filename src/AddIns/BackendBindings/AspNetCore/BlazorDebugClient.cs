@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -86,7 +87,8 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	/// <summary>
 	/// Makes <paramref name="oneBasedLines"/> the breakpoints of <paramref name="file"/>, replacing the ones set before for that file.
 	/// </summary>
-	public async Task SetBreakpointsAsync(string file, IEnumerable<int> oneBasedLines, CancellationToken cancellationToken = default)
+	/// <param name="scriptFile">The file the breakpoints are set in when it is not <paramref name="file"/>: the generated script of a source-mapped original.</param>
+	public async Task SetBreakpointsAsync(string file, IEnumerable<int> oneBasedLines, CancellationToken cancellationToken = default, string scriptFile = null)
 	{
 		if (string.IsNullOrWhiteSpace(file))
 			throw new ArgumentException("A source file is required.", nameof(file));
@@ -97,7 +99,7 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 				foreach (var id in previous)
 					await session.Domains.RemoveBreakpointAsync(id, cancellationToken).ConfigureAwait(false);
 			}
-			var regex = UrlPatternFactory(file);
+			var regex = UrlPatternFactory(scriptFile ?? file);
 			var ids = new List<string>();
 			foreach (var line in lines) {
 				var result = await session.Domains.SetBreakpointByUrlRegexAsync(regex, line - 1, cancellationToken).ConfigureAwait(false);
@@ -149,9 +151,25 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	public static string LocalPathOf(string url) =>
 		Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.IsFile ? uri.LocalPath : null;
 
+	readonly ConcurrentDictionary<string, string> scriptUrls = new();
+
+	/// <summary>The script URL of a paused call frame: its own url, else the one its location's script was announced with.</summary>
+	public string UrlOf(JsonElement frame)
+	{
+		if (frame.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String && url.GetString() is { Length: > 0 } own)
+			return own;
+		return frame.TryGetProperty("location", out var location) && location.TryGetProperty("scriptId", out var id)
+			&& id.GetString() is { } scriptId && scriptUrls.TryGetValue(scriptId, out var known) ? known : null;
+	}
+
 	void OnEvent(string method, JsonElement parameters)
 	{
-		if (method == "Debugger.paused") {
+		if (method == "Debugger.scriptParsed") {
+			// A call frame's own url is deprecated and empty in current V8 (Node 22): scripts are resolved by their id.
+			if (parameters.TryGetProperty("scriptId", out var parsedId) && parsedId.GetString() is { Length: > 0 } scriptId
+				&& parameters.TryGetProperty("url", out var parsedUrl) && parsedUrl.ValueKind == JsonValueKind.String)
+				scriptUrls[scriptId] = parsedUrl.GetString();
+		} else if (method == "Debugger.paused") {
 			Interlocked.Increment(ref pauseVersion);
 			// Any pause stops the app, even one with no managed frame (a JavaScript debugger statement, a WebAssembly trap): the IDE
 			// must offer Continue for it. Only a pause in a source file the IDE can show also raises Paused.
@@ -161,7 +179,7 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 			// The top frames can be WebAssembly or JavaScript; the first frame with a source file is the managed one to show.
 			if (parameters.TryGetProperty("callFrames", out var frames) && frames.ValueKind == JsonValueKind.Array) {
 				foreach (var frame in frames.EnumerateArray()) {
-					var file = frame.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String ? LocalPathOf(url.GetString()) : null;
+					var file = LocalPathOf(UrlOf(frame));
 					if (file is null || !frame.TryGetProperty("location", out var location))
 						continue;
 					var line = location.TryGetProperty("lineNumber", out var l) ? l.GetInt32() + 1 : 1;
