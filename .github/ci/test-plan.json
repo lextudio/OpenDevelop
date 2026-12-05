@@ -1406,6 +1406,66 @@
       "platforms": { "linux-x64": "observe", "linux-arm64": "excluded" },
       "reason": "linux-arm64: the Android emulator needs KVM, which only the hosted Linux x86_64 runners provide (ubuntu-26.04-arm has no nested virtualisation; see the Enable KVM for the Android emulator step of ci.yml).",
       "note": "Builds a net11.0-android app with the SDK 11 the lane installed, deploys it to the headless emulator through adb, stops at a breakpoint, steps, evaluates and checks that the session leaves no debug-app setting or adb forward behind; then repeats the session. The journey skips when adb or exactly one connected device is missing, and xUnit counts a skip in the total (run-test-plan.ps1 records an entry whose every test skipped as failed, but this allowAllFailures lane stays green around it), so read the entry's own result rather than the lane's colour."
+    },
+    {
+      "id": "script-debugging-node",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 90,
+      "timeoutMinutes": 20,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-method",
+        "OpenDevelop.IntegrationTests.ScriptDebuggingIntegrationTests.NodeFolder_F5_HitsBreakpoint_ShowsFrameAndLocals_Steps_AndStopEndsNode",
+        "-method",
+        "OpenDevelop.IntegrationTests.ScriptDebuggingIntegrationTests.TypeScriptFolder_F5_HitsBreakpointAtTheOriginalTypeScriptLine",
+        "-method",
+        "OpenDevelop.IntegrationTests.ScriptDebuggingIntegrationTests.NodeFolder_LaunchJsonNodeConfiguration_DrivesF5",
+        "-parallel",
+        "none"
+      ],
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "Isolated, pre-trusted IDEs debug generated Node folder workspaces over CDP through the real F5, Step and Stop commands and the Callstack and Local variables pads: a package.json main file, TypeScript with on-disk source maps (compiled by tsc at test time) and a .vscode/launch.json node configuration. Each fact skips when node (or, for TypeScript, tsc) is not on PATH. Run one method at a time locally on macOS ARM64: 38, 28 and 23 seconds."
+    },
+    {
+      "id": "script-debugging-browser",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 120,
+      "timeoutMinutes": 20,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-method",
+        "OpenDevelop.IntegrationTests.ScriptDebuggingIntegrationTests.AspNetCorePage_F5_RunsManagedDebuggerOnTheDll_HitsFingerprintedScriptBreakpoint_AndOneStopEndsAll",
+        "-method",
+        "OpenDevelop.IntegrationTests.ScriptDebuggingIntegrationTests.StandaloneBlazorWasm_F5_StartsWithDotnetRun_AndHitsJsInteropBreakpointInAppJs",
+        "-parallel",
+        "none"
+      ],
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "Browser page debugging ([Trait(\"Category\", \"Browser\")]): an ASP.NET Core app with a MapStaticAssets fingerprinted script runs under the managed debugger on its built dll while a page breakpoint is hit, and one Stop ends the server, SharpDbg and the debug browser; a standalone Blazor WebAssembly app (SDK 11, no DevServer package, restores Microsoft.AspNetCore.Components.WebAssembly from nuget.org) starts with dotnet run and stops at a JS interop breakpoint in wwwroot/app.js. Needs an installed Chrome, Edge or Chromium (Arc on macOS) and skips with the reason otherwise; xUnit counts a skip in the total, so read the entry's own result. Keep observe: it depends on the runner's browser. Run one method at a time locally on macOS ARM64 with Arc: about 40 and 45 seconds (the first ASP.NET Core run on a cold machine once timed out before the page loaded its script)."
     }
   ]
 }

@@ -104,6 +104,15 @@ only root and requires the project to build and run to completion on the .NET 11
 `RuntimeUpgradeIntegrationTests` retargets a net10.0 project to net11.0 and checks it builds and
 debugs on both sides.
 
+`ScriptDebuggingIntegrationTests` covers JavaScript/TypeScript debugging over CDP, each fact in its own IDE with
+`OD_WORKSPACE_TRUST=1` and the generated fixture pre-trusted in that config directory's `workspace-trust.json`: a Node
+folder workspace (main file, TypeScript source maps compiled by `tsc`, a `.vscode/launch.json` node configuration), an
+ASP.NET Core page with a fingerprinted `MapStaticAssets` script under the managed debugger, and a standalone Blazor
+WebAssembly app started with `dotnet run`. Fixtures are written under the real temp path (macOS `/var` and `/tmp` are
+links into `/private`, which breaks Razor namespaces and file mapping). The two browser facts carry
+`[Trait("Category", "Browser")]`, need an installed Chrome, Edge, Chromium or Arc, and skip otherwise; they kill every
+debug browser they started, because a leftover single-instance Arc makes the next attach fail.
+
 Tests carrying `[Trait("DesignerBackend", "Microsoft")]` exercise the Microsoft WinForms/WPF/WinUI
 backends, which only exist on Windows. They skip themselves elsewhere (see
 `AddInTests.MicrosoftDesignerBackendsAvailable`), so an unfiltered run is correct on every

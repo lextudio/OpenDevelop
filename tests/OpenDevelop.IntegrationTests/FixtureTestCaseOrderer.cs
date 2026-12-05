@@ -72,6 +72,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("SdkAnalyzerIntegrationTests", StringComparison.Ordinal)) return 89;
         // Isolated IDE with workspace trust enabled, so a classic .sln opens without migration.
         if (testName.Contains("ClassicSolutionUnloadIntegrationTests", StringComparison.Ordinal)) return 84;
+        // Isolated IDE per fact with a pre-trusted, generated JS/TS/ASP.NET Core workspace: F5 debugging over CDP.
+        if (testName.Contains("ScriptDebuggingIntegrationTests", StringComparison.Ordinal)) return 90;
         return 1000;
     }
 

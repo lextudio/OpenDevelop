@@ -1,0 +1,647 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Text.Json;
+using Xunit;
+
+namespace OpenDevelop.IntegrationTests;
+
+/// <summary>
+/// JavaScript and TypeScript debugging over the Chrome DevTools Protocol, through the real F5, Step and Stop commands
+/// (<c>ICSharpCode.SharpDevelop.Project.Commands.*</c>) and the Callstack and Local variables pads:
+/// a Node folder workspace (package.json "main", on-disk TypeScript source maps, a VS Code <c>.vscode/launch.json</c>),
+/// an ASP.NET Core server-rendered app whose page script is debugged next to the managed debugger, and a standalone
+/// Blazor WebAssembly app started with <c>dotnet run</c>.
+///
+/// Every fact starts its own IDE (own config directory, own DevFlow port) with workspace trust enabled and the
+/// fixture folder pre-trusted in that config directory's <c>workspace-trust.json</c>, so killing the IDE's process
+/// tree at the end also ends whatever node, server, adapter or browser it started. The fixtures are written at
+/// test time under a real (not symlinked) temporary path: on macOS <c>/var</c> and <c>/tmp</c> are links into
+/// <c>/private</c>, which breaks Razor's namespace generation and the debugger's file mapping.
+///
+/// The browser facts need an installed Chromium-family browser (Chrome, Edge, Chromium or, on macOS, Arc) and skip
+/// with the reason otherwise; they carry <c>[Trait("Category", "Browser")]</c> so a CI plan can keep them observe.
+/// Arc is single-instance: a debug Arc left by a killed IDE makes the next attach fail, so these facts kill every
+/// browser process that appeared while they ran.
+/// </summary>
+[Collection("90 Script debugging (isolated IDE)")]
+public sealed class ScriptDebuggingIntegrationTests : IDisposable
+{
+    const string Commands = "ICSharpCode.SharpDevelop.Project.Commands.";
+    static readonly TimeSpan BreakTimeout = TimeSpan.FromMinutes(4);
+
+    readonly string root = Path.Combine(RealPath(Path.GetTempPath()), "od-script-debug-" + Guid.NewGuid().ToString("N")[..8]);
+    readonly string configDir;
+    IsolatedIde? ide;
+    // Processes that ran before this fact: never killed by its cleanup.
+    readonly HashSet<int> preexisting = Snapshot();
+
+    public ScriptDebuggingIntegrationTests()
+    {
+        Directory.CreateDirectory(root);
+        configDir = Path.Combine(root, "config");
+        Directory.CreateDirectory(configDir);
+    }
+
+    // ---- 1. Node folder workspace: package.json "main" -------------------------------------------------------------
+
+    [Fact]
+    public async Task NodeFolder_F5_HitsBreakpoint_ShowsFrameAndLocals_Steps_AndStopEndsNode()
+    {
+        RequireNode();
+        string folder = Path.Combine(root, "node-app");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{ \"name\": \"node-app\", \"main\": \"main.js\" }\n");
+        string main = Path.Combine(folder, "main.js");
+        File.WriteAllText(main, string.Join("\n",
+            "function add(left, right) {",
+            "  const sum = left + right;",   // 2: breakpoint
+            "  return sum;",                 // 3: after one Step
+            "}",
+            "const total = add(2, 3);",
+            "console.log('total=' + total);",
+            ""));
+
+        await StartIdeAsync(folder);
+        await OpenFolderAsync(folder);
+        await SetBreakpointAsync(main, 2);
+        await InvokeCommandAsync("Execute");
+
+        var frame = await WaitForTopFrameAsync(main, 2);
+        Assert.Contains("add", Text(frame, "Name"));
+        var locals = await LocalsAsync();
+        Assert.Contains(locals, l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+        Assert.Contains(locals, l => Text(l, "Name") == "right" && Text(l, "Value") == "3");
+        Assert.True(NodeProcessesFor(main).Count > 0, "The paused node process for " + main + " is not running.\n" + await DiagnosticsAsync());
+
+        await InvokeCommandAsync("StepDebuggingCommand");
+        await WaitForTopFrameAsync(main, 3);
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "sum" && Text(l, "Value") == "5");
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(main).Count == 0), TimeSpan.FromSeconds(30),
+            () => "Stop did not end the node process of " + main);
+        await WaitUntilAsync(async () => (await CallStackAsync()).Count == 0, TimeSpan.FromSeconds(30), () => "The Callstack pad still shows frames after Stop");
+    }
+
+    // ---- 2. TypeScript with on-disk source maps ----------------------------------------------------------------------
+
+    [Fact]
+    public async Task TypeScriptFolder_F5_HitsBreakpointAtTheOriginalTypeScriptLine()
+    {
+        RequireNode();
+        string tsc = FindOnPath("tsc") ?? "";
+        Assert.SkipWhen(tsc.Length == 0, "The TypeScript compiler (tsc) is not on PATH; it compiles the fixture's source maps.");
+        string folder = Path.Combine(root, "ts-app");
+        Directory.CreateDirectory(Path.Combine(folder, "src"));
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{ \"name\": \"ts-app\", \"main\": \"dist/main.js\" }\n");
+        File.WriteAllText(Path.Combine(folder, "tsconfig.json"),
+            "{ \"compilerOptions\": { \"target\": \"es2020\", \"module\": \"commonjs\", \"sourceMap\": true, \"outDir\": \"dist\", \"rootDir\": \"src\", \"strict\": true } }\n");
+        string source = Path.Combine(folder, "src", "main.ts");
+        File.WriteAllText(source, string.Join("\n",
+            "interface Pair {",
+            "  left: number;",
+            "  right: number;",
+            "}",
+            "function add(pair: Pair): number {",
+            "  const sum = pair.left + pair.right;",   // 6 in TypeScript, 3 in the emitted JavaScript (after "use strict" and the function line)
+            "  return sum;",
+            "}",
+            "const total = add({ left: 2, right: 3 });",
+            "console.log(`total=${total}`);",
+            ""));
+        var compile = RunTool(tsc, folder, "-p", folder);
+        Assert.True(compile.ExitCode == 0, "tsc failed: " + compile.Output);
+        string emitted = Path.Combine(folder, "dist", "main.js");
+        Assert.True(File.Exists(emitted + ".map"), "tsc wrote no source map next to " + emitted);
+        Assert.Equal("const sum = pair.left + pair.right;", File.ReadAllLines(emitted)[2].Trim());
+
+        await StartIdeAsync(folder);
+        await OpenFolderAsync(folder);
+        await SetBreakpointAsync(source, 6);
+        await InvokeCommandAsync("Execute");
+
+        await WaitForTopFrameAsync(source, 6);
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "pair");
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(emitted).Count == 0), TimeSpan.FromSeconds(30),
+            () => "Stop did not end the node process of " + emitted);
+    }
+
+    // ---- 3. .vscode/launch.json "node" configuration -----------------------------------------------------------------
+
+    [Fact]
+    public async Task NodeFolder_LaunchJsonNodeConfiguration_DrivesF5()
+    {
+        RequireNode();
+        string folder = Path.Combine(root, "launch-app");
+        Directory.CreateDirectory(Path.Combine(folder, ".vscode"));
+        Directory.CreateDirectory(Path.Combine(folder, "tools"));
+        // No "main" and no start script: only launch.json says what F5 debugs, and its args reach the program.
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{ \"name\": \"launch-app\" }\n");
+        File.WriteAllText(Path.Combine(folder, ".vscode", "launch.json"), """
+            {
+              // VS Code accepts comments here.
+              "version": "0.2.0",
+              "configurations": [
+                {
+                  "type": "node",
+                  "request": "launch",
+                  "name": "Run the tool",
+                  "program": "${workspaceFolder}/tools/tool.js",
+                  "args": ["from-launch-json"]
+                }
+              ]
+            }
+            """);
+        string tool = Path.Combine(folder, "tools", "tool.js");
+        File.WriteAllText(tool, string.Join("\n",
+            "const argument = process.argv[2];",
+            "const message = 'argument=' + argument;",   // 2: breakpoint
+            "console.log(message);",
+            ""));
+
+        await StartIdeAsync(folder);
+        await OpenFolderAsync(folder);
+        await SetBreakpointAsync(tool, 2);
+        await InvokeCommandAsync("Execute");
+
+        await WaitForTopFrameAsync(tool, 2);
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "argument" && Text(l, "Value").Contains("from-launch-json"));
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(tool).Count == 0), TimeSpan.FromSeconds(30),
+            () => "Stop did not end the node process of " + tool);
+    }
+
+    // ---- 4. ASP.NET Core server-rendered page ------------------------------------------------------------------------
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task AspNetCorePage_F5_RunsManagedDebuggerOnTheDll_HitsFingerprintedScriptBreakpoint_AndOneStopEndsAll()
+    {
+        string browser = RequireBrowser();
+        string folder = Path.Combine(root, "WebPage");
+        Directory.CreateDirectory(Path.Combine(folder, "wwwroot", "js"));
+        Directory.CreateDirectory(Path.Combine(folder, "Properties"));
+        int port = FreePort();
+        File.WriteAllText(Path.Combine(folder, "WebPage.csproj"), """
+            <Project Sdk="Microsoft.NET.Sdk.Web">
+              <PropertyGroup>
+                <TargetFramework>net11.0</TargetFramework>
+                <Nullable>enable</Nullable>
+                <ImplicitUsings>enable</ImplicitUsings>
+              </PropertyGroup>
+            </Project>
+            """);
+        // MapStaticAssets serves the script under its fingerprinted name (js/site.<hash>.js); the page links that name,
+        // as @Assets[...] would, so the browser session must map the fingerprinted URL back to wwwroot/js/site.js.
+        File.WriteAllText(Path.Combine(folder, "Program.cs"), """
+            using Microsoft.AspNetCore.Routing;
+
+            var app = WebApplication.CreateBuilder(args).Build();
+            app.MapStaticAssets();
+            app.MapGet("/", (EndpointDataSource endpoints) =>
+            {
+                var script = endpoints.Endpoints.OfType<RouteEndpoint>()
+                    .Select(e => e.RoutePattern.RawText ?? "")
+                    .First(p => p.StartsWith("js/site.", StringComparison.Ordinal) && p.EndsWith(".js", StringComparison.Ordinal) && p != "js/site.js");
+                return Results.Content("<!DOCTYPE html><html><head><title>page</title></head><body><script src=\"/" + script + "\"></script></body></html>", "text/html");
+            });
+            app.MapGet("/script-url", (EndpointDataSource endpoints) => string.Join("\n", endpoints.Endpoints.OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText)));
+            app.Run();
+            """);
+        string script = Path.Combine(folder, "wwwroot", "js", "site.js");
+        File.WriteAllText(script, string.Join("\n",
+            "function pageTotal(left, right) {",
+            "  const sum = left + right;",   // 2: breakpoint
+            "  return sum;",
+            "}",
+            "setInterval(() => { document.title = 'total ' + pageTotal(2, 3); }, 500);",
+            ""));
+        File.WriteAllText(Path.Combine(folder, "Properties", "launchSettings.json"), $$"""
+            {
+              "profiles": {
+                "http": {
+                  "commandName": "Project",
+                  "launchBrowser": true,
+                  "applicationUrl": "http://localhost:{{port}}",
+                  "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+                }
+              }
+            }
+            """);
+        string solution = WriteSolution(folder, "WebPage.csproj");
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        await SetBreakpointAsync(script, 2);
+        await InvokeCommandAsync("Execute");
+
+        var frame = await WaitForTopFrameAsync(script, 2, BreakTimeout + TimeSpan.FromMinutes(2));
+        Assert.Contains("pageTotal", Text(frame, "Name"));
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+        var debugger = await ide!.InvokeAsync("od.debug.service-info");
+        Assert.True(debugger.GetProperty("isDebugging").GetBoolean(), "The managed debugger is not running the server: " + debugger);
+        string dll = Path.Combine(folder, "bin", "Debug", "net11.0", "WebPage.dll");
+        var started = NewProcesses(before);
+        Assert.Contains(started, p => p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(started, p => IsDotnetRun(p.CommandLine, folder));
+        Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
+        using var http = new HttpClient();
+        var page = await http.GetStringAsync($"http://localhost:{port}/", TestContext.Current.CancellationToken);
+        Assert.Matches(@"/js/site\.[a-z0-9]+\.js", page);
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(async () => !(await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+            TimeSpan.FromSeconds(60), () => "The managed debugger is still running after one Stop");
+        await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p =>
+                p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase)
+                || p.CommandLine.Contains("SharpDbg", StringComparison.OrdinalIgnoreCase)
+                || IsBrowser(p.CommandLine, browser))),
+            TimeSpan.FromSeconds(60),
+            () => "One Stop left the server, SharpDbg or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
+    }
+
+    // ---- 5. Standalone Blazor WebAssembly ----------------------------------------------------------------------------
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task StandaloneBlazorWasm_F5_StartsWithDotnetRun_AndHitsJsInteropBreakpointInAppJs()
+    {
+        string browser = RequireBrowser();
+        string folder = Path.Combine(root, "WasmApp");
+        Directory.CreateDirectory(Path.Combine(folder, "wwwroot"));
+        Directory.CreateDirectory(Path.Combine(folder, "Properties"));
+        int port = FreePort();
+        string version = InstalledAspNetCoreVersion(11);
+        Assert.SkipWhen(version.Length == 0, "No .NET 11 ASP.NET Core runtime is installed (the standalone app's WebAssembly package follows it).");
+        // SDK 11 serves a standalone app with "dotnet run" itself: no Microsoft.AspNetCore.Components.WebAssembly.DevServer package.
+        File.WriteAllText(Path.Combine(folder, "WasmApp.csproj"), $$"""
+            <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+              <PropertyGroup>
+                <TargetFramework>net11.0</TargetFramework>
+                <Nullable>enable</Nullable>
+                <ImplicitUsings>enable</ImplicitUsings>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="{{version}}" />
+              </ItemGroup>
+            </Project>
+            """);
+        File.WriteAllText(Path.Combine(folder, "Program.cs"), """
+            using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+            using Microsoft.JSInterop;
+
+            var host = WebAssemblyHostBuilder.CreateDefault(args).Build();
+            var js = host.Services.GetRequiredService<IJSRuntime>();
+            _ = Tick(js);
+            await host.RunAsync();
+
+            static async Task Tick(IJSRuntime js)
+            {
+                while (true)
+                {
+                    await js.InvokeVoidAsync("appTick", 2, 3);
+                    await Task.Delay(500);
+                }
+            }
+            """);
+        File.WriteAllText(Path.Combine(folder, "wwwroot", "index.html"), """
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset="utf-8" /><title>wasm</title><base href="/" /></head>
+            <body>
+              <script src="app.js"></script>
+              <script src="_framework/blazor.webassembly.js"></script>
+            </body>
+            </html>
+            """);
+        string appJs = Path.Combine(folder, "wwwroot", "app.js");
+        File.WriteAllText(appJs, string.Join("\n",
+            "window.appTick = function (left, right) {",
+            "  const sum = left + right;",   // 2: breakpoint
+            "  document.title = 'total ' + sum;",
+            "};",
+            ""));
+        File.WriteAllText(Path.Combine(folder, "Properties", "launchSettings.json"), $$"""
+            {
+              "profiles": {
+                "http": {
+                  "commandName": "Project",
+                  "launchBrowser": true,
+                  "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
+                  "applicationUrl": "http://localhost:{{port}}",
+                  "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+                }
+              }
+            }
+            """);
+        string solution = WriteSolution(folder, "WasmApp.csproj");
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        await SetBreakpointAsync(appJs, 2);
+        await InvokeCommandAsync("Execute");
+
+        await WaitForTopFrameAsync(appJs, 2, BreakTimeout + TimeSpan.FromMinutes(4));
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+        var started = NewProcesses(before);
+        Assert.Contains(started, p => IsDotnetRun(p.CommandLine, folder));
+        Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, folder) || IsBrowser(p.CommandLine, browser))),
+            TimeSpan.FromSeconds(60),
+            () => "Stop left the dev server or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
+    }
+
+    // ---- IDE plumbing ------------------------------------------------------------------------------------------------
+
+    async Task StartIdeAsync(string trustedFolder)
+    {
+        File.WriteAllText(Path.Combine(configDir, "workspace-trust.json"), JsonSerializer.Serialize(new
+        {
+            version = 1,
+            trusted = new[] { new { path = trustedFolder, trustedAt = DateTime.UtcNow, source = "integration-test" } },
+        }));
+        ide = await IsolatedIde.StartAsync(configDir, new Dictionary<string, string?> { ["OD_WORKSPACE_TRUST"] = "1" });
+    }
+
+    async Task OpenFolderAsync(string folder)
+    {
+        var queued = await ide!.InvokeAsync("od.test.queue-dialog-answer", "folder", JsonSerializer.Serialize(new[] { folder }));
+        Assert.True(queued.GetProperty("success").GetBoolean(), queued.ToString());
+        var opened = await ide.InvokeAsync("od.main-menu.invoke-id", "Open", "JavaScriptFolder");
+        Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+        await WaitUntilAsync(async () => (await ide.InvokeAsync("od.project-browser.node", "WorkspaceFolder", Path.GetFileName(folder))).GetProperty("found").GetBoolean(),
+            TimeSpan.FromSeconds(30), () => "The folder workspace " + folder + " did not open");
+    }
+
+    async Task OpenSolutionAsync(string solution)
+    {
+        var opened = await ide!.InvokeAsync("od.open-solution", solution);
+        Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+    }
+
+    async Task SetBreakpointAsync(string file, int line)
+    {
+        var set = await ide!.InvokeAsync("od.debug.set-breakpoint", file, line);
+        Assert.True(set.GetProperty("success").GetBoolean(), set.ToString());
+        Assert.Contains(set.GetProperty("lines").EnumerateArray(), l => l.GetInt32() == line);
+    }
+
+    async Task InvokeCommandAsync(string command)
+    {
+        var result = await ide!.InvokeAsync("od.menu.invoke", Commands + command);
+        Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+    }
+
+    async Task<List<JsonElement>> CallStackAsync()
+        => (await ide!.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToList();
+
+    async Task<List<JsonElement>> LocalsAsync()
+        => (await ide!.InvokeAsync("od.debug.pad-snapshot", "LocalVarPad")).GetProperty("items").EnumerateArray().ToList();
+
+    /// <summary>Waits until the Callstack pad's top frame is <paramref name="file"/>:<paramref name="line"/> and returns it.</summary>
+    async Task<JsonElement> WaitForTopFrameAsync(string file, int line, TimeSpan? timeout = null)
+    {
+        JsonElement top = default;
+        List<JsonElement> last = new();
+        await WaitUntilAsync(async () =>
+        {
+            last = await CallStackAsync();
+            if (last.Count == 0)
+                return false;
+            top = last[0];
+            return SamePath(Text(top, "FilePath"), file) && top.GetProperty("Line").GetInt32() == line;
+        }, timeout ?? BreakTimeout, () => $"The debugger did not stop at {file}:{line}. Callstack: [{string.Join(", ", last.Select(f => f.ToString()))}]");
+        return top;
+    }
+
+    async Task WaitUntilAsync(Func<Task<bool>> condition, TimeSpan timeout, Func<string> describe)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (true)
+        {
+            if (await condition())
+                return;
+            if (DateTime.UtcNow > deadline)
+                Assert.Fail(describe() + "\n" + await DiagnosticsAsync());
+            await Task.Delay(500);
+        }
+    }
+
+    async Task<string> DiagnosticsAsync()
+    {
+        if (ide is null)
+            return "";
+        string Channel(JsonElement e) => e.TryGetProperty("text", out var t) ? t.GetString() ?? "" : "";
+        string Tail(string s) => s.Length > 6000 ? s[^6000..] : s;
+        try
+        {
+            return "--- Debug output ---\n" + Tail(Channel(await ide.InvokeAsync("od.output-text", "Debug")))
+                + "\n--- Build output ---\n" + Tail(Channel(await ide.InvokeAsync("od.output-text", "Build")))
+                + "\n--- Processes started by this fact ---\n" + string.Join("\n", NewProcesses(preexisting).Select(p => p.Pid + " " + p.CommandLine))
+                + "\n--- IDE log (without language-server chatter) ---\n"
+                + Tail(string.Join("\n", ide.Output.Split('\n').Where(l => !l.Contains("LSP server log", StringComparison.Ordinal))));
+        }
+        catch (Exception ex)
+        {
+            return "(diagnostics unavailable: " + ex.Message + ")\n" + Tail(ide.Output);
+        }
+    }
+
+    static string Text(JsonElement element, string property)
+        => element.TryGetProperty(property, out var value) ? value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : value.ToString() : "";
+
+    static bool SamePath(string actual, string expected)
+        => actual.Length > 0 && string.Equals(Path.GetFullPath(actual), Path.GetFullPath(expected),
+            OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+
+    static string WriteSolution(string folder, string project)
+    {
+        string solution = Path.Combine(folder, Path.GetFileNameWithoutExtension(project) + ".slnx");
+        File.WriteAllText(solution, $"<Solution>\n  <Project Path=\"{project}\" />\n</Solution>\n");
+        return solution;
+    }
+
+    // ---- Prerequisites -----------------------------------------------------------------------------------------------
+
+    static void RequireNode() => Assert.SkipWhen(FindOnPath("node") is null, "Node.js is not on PATH.");
+
+    /// <summary>The browser the IDE itself will pick (same candidates as ChromiumExecutableLocator.FindInstalled).</summary>
+    static string RequireBrowser()
+    {
+        string? found = BrowserCandidates().FirstOrDefault(File.Exists);
+        Assert.SkipWhen(found is null, "No Chromium-family browser (Chrome, Edge, Chromium, or Arc on macOS) is installed; the page debug session needs one.");
+        return found!;
+    }
+
+    static IEnumerable<string> BrowserCandidates()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var dir in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.LocalApplicationData })
+            {
+                string path = Environment.GetFolderPath(dir);
+                if (path.Length == 0)
+                    continue;
+                yield return Path.Combine(path, "Google", "Chrome", "Application", "chrome.exe");
+                yield return Path.Combine(path, "Microsoft", "Edge", "Application", "msedge.exe");
+            }
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            yield return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+            yield return "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge";
+            yield return "/Applications/Chromium.app/Contents/MacOS/Chromium";
+            yield return "/Applications/Arc.app/Contents/MacOS/Arc";
+        }
+        else
+        {
+            foreach (var name in new[] { "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge" })
+                yield return "/usr/bin/" + name;
+            yield return "/snap/bin/chromium";
+        }
+    }
+
+    static string InstalledAspNetCoreVersion(int major)
+    {
+        var result = RunTool(OpenDevelopAppFixture.ResolveDotNetHost(), Environment.CurrentDirectory, "--list-runtimes");
+        return result.Output.Split('\n')
+            .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(p => p.Length >= 2 && p[0] == "Microsoft.AspNetCore.App" && p[1].StartsWith(major + ".", StringComparison.Ordinal) && !p[1].Contains('-'))
+            .Select(p => p[1])
+            .LastOrDefault() ?? "";
+    }
+
+    static string? FindOnPath(string tool)
+    {
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            foreach (var name in OperatingSystem.IsWindows() ? new[] { tool + ".exe", tool + ".cmd" } : new[] { tool })
+            {
+                string candidate = Path.Combine(dir, name);
+                if (File.Exists(candidate))
+                    return candidate;
+            }
+        }
+        return null;
+    }
+
+    static (int ExitCode, string Output) RunTool(string file, string workingDirectory, params string[] args)
+    {
+        var psi = new ProcessStartInfo(file) { WorkingDirectory = workingDirectory, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (var arg in args)
+            psi.ArgumentList.Add(arg);
+        using var process = Process.Start(psi)!;
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(120_000))
+        {
+            process.Kill(entireProcessTree: true);
+            return (-1, "timed out");
+        }
+        return (process.ExitCode, stdout.Result + stderr.Result);
+    }
+
+    /// <summary>A path without links in any of its directories (macOS: /var and /tmp live under /private).</summary>
+    static string RealPath(string path)
+    {
+        string full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar);
+        string? rootPart = Path.GetPathRoot(full);
+        string current = rootPart ?? "";
+        foreach (var part in full[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, part);
+            if (new DirectoryInfo(current).ResolveLinkTarget(returnFinalTarget: true) is { } target)
+                current = target.FullName;
+        }
+        return current;
+    }
+
+    static int FreePort()
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try { return ((IPEndPoint)listener.LocalEndpoint).Port; }
+        finally { listener.Stop(); }
+    }
+
+    // ---- Processes ---------------------------------------------------------------------------------------------------
+
+    sealed record ProcessInfo(int Pid, string CommandLine);
+
+    static List<ProcessInfo> Processes()
+    {
+        var list = new List<ProcessInfo>();
+        if (OperatingSystem.IsWindows())
+        {
+            var result = RunTool("powershell", Environment.CurrentDirectory, "-NoProfile", "-Command",
+                "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }");
+            foreach (var line in result.Output.Split('\n'))
+            {
+                var parts = line.TrimEnd('\r').Split('\t', 2);
+                if (parts.Length == 2 && int.TryParse(parts[0], out int pid))
+                    list.Add(new ProcessInfo(pid, parts[1]));
+            }
+        }
+        else
+        {
+            var result = RunTool("/bin/ps", "/", "-axww", "-o", "pid=", "-o", "command=");
+            foreach (var line in result.Output.Split('\n'))
+            {
+                var trimmed = line.Trim();
+                int space = trimmed.IndexOf(' ');
+                if (space > 0 && int.TryParse(trimmed[..space], out int pid))
+                    list.Add(new ProcessInfo(pid, trimmed[(space + 1)..]));
+            }
+        }
+        return list;
+    }
+
+    static HashSet<int> Snapshot() => Processes().Select(p => p.Pid).ToHashSet();
+
+    static List<ProcessInfo> NewProcesses(HashSet<int> before) => Processes().Where(p => !before.Contains(p.Pid)).ToList();
+
+    static List<ProcessInfo> NodeProcessesFor(string script)
+        => Processes().Where(p => p.CommandLine.Contains(script, StringComparison.OrdinalIgnoreCase) && p.CommandLine.Contains("node", StringComparison.OrdinalIgnoreCase)).ToList();
+
+    static bool IsDotnetRun(string commandLine, string folder)
+        => commandLine.Contains("dotnet", StringComparison.OrdinalIgnoreCase)
+            && System.Text.RegularExpressions.Regex.IsMatch(commandLine, @"(^|\s)run(\s|$)")
+            && commandLine.Contains(folder, StringComparison.OrdinalIgnoreCase);
+
+    static bool IsBrowser(string commandLine, string browser)
+    {
+        // Helper processes run from the app bundle's Frameworks folder, so match the bundle (or install folder), not the executable.
+        string bundle = browser.Contains(".app/", StringComparison.Ordinal) ? browser[..(browser.IndexOf(".app/", StringComparison.Ordinal) + 4)] : Path.GetDirectoryName(browser)!;
+        return commandLine.Contains(bundle, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public void Dispose()
+    {
+        // Everything this IDE started (node, the server, SharpDbg, the adapter, the browser) is in its process tree...
+        ide?.Dispose();
+        // ...except what re-parented itself: a debug browser (single-instance Arc hands its window to the running app, and a
+        // leftover debug Arc makes the next attach fail) or a server started from the fixture folder.
+        var browsers = BrowserCandidates().Where(File.Exists).ToList();
+        foreach (var p in NewProcesses(preexisting))
+        {
+            bool debugBrowser = browsers.Any(b => IsBrowser(p.CommandLine, b))
+                && (p.CommandLine.Contains("--remote-debugging-port", StringComparison.Ordinal) || p.CommandLine.Contains("OpenDevelop-blazor-", StringComparison.Ordinal));
+            if (debugBrowser || p.CommandLine.Contains(root, StringComparison.OrdinalIgnoreCase))
+            {
+                try { using var process = Process.GetProcessById(p.Pid); process.Kill(entireProcessTree: true); }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            }
+        }
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            try { Directory.Delete(root, true); break; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Thread.Sleep(1000); }
+        }
+    }
+}
