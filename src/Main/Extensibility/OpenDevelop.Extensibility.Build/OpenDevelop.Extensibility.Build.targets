@@ -17,12 +17,13 @@
   <Target Name="GenerateOpenDevelopAddInManifest"
           AfterTargets="Build"
           DependsOnTargets="_OpenDevelopAddInManifestPaths"
-          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool);$(OpenDevelopExtensibilityBuildContracts)"
+          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool);$(OpenDevelopExtensibilityBuildContracts);$(MSBuildProjectFullPath)"
           Outputs="$(OpenDevelopAddInManifest)">
     <Error Condition="!Exists('$(OpenDevelopExtensibilityBuildTool)')"
            Text="The add-in manifest generator is missing: $(OpenDevelopExtensibilityBuildTool). Reference OpenDevelop.Extensibility.Build.csproj with ReferenceOutputAssembly=&quot;false&quot;." />
     <!-- The same dotnet that runs this build, never one from PATH. -->
-    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;$(OpenDevelopExtensibilityBuildTool)&quot; &quot;$(TargetPath)&quot; &quot;$(OpenDevelopAddInManifest)&quot;" />
+    <!-- $(OpenDevelopAddInAttributes), "name=value;...", adds attributes to the root AddIn element. -->
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;$(OpenDevelopExtensibilityBuildTool)&quot; &quot;$(TargetPath)&quot; &quot;$(OpenDevelopAddInManifest)&quot; &quot;$(OpenDevelopAddInAttributes)&quot;" />
     <Touch Files="$(OpenDevelopAddInManifest)" />
     <ItemGroup>
       <FileWrites Include="$(OpenDevelopAddInManifest)" />

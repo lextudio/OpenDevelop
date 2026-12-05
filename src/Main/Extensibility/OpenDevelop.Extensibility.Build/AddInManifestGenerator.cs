@@ -20,7 +20,21 @@ namespace OpenDevelop.Extensibility.Build
 	/// </remarks>
 	public static class AddInManifestGenerator
 	{
-		public static XDocument Generate(Assembly assembly)
+		/// <summary>Parses <c>name=value;name=value</c>; empty entries are skipped.</summary>
+		public static IReadOnlyList<KeyValuePair<string, string>> ParseAttributes(string text)
+		{
+			var result = new List<KeyValuePair<string, string>>();
+			foreach (string entry in (text ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+				int equals = entry.IndexOf('=');
+				if (equals <= 0)
+					throw new ArgumentException("An add-in attribute is name=value: " + entry);
+				result.Add(new(entry[..equals].Trim(), entry[(equals + 1)..].Trim()));
+			}
+			return result;
+		}
+
+		/// <param name="extraAttributes">Attributes added to the root <c>AddIn</c> element, or replacing a generated one.</param>
+		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null)
 		{
 			ArgumentNullException.ThrowIfNull(assembly);
 			Type[] contributions = GetLoadableTypes(assembly)
@@ -111,6 +125,8 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			foreach (var (_, element) in paths)
 				addIn.Add(element);
+			foreach (var (name, value) in extraAttributes ?? Array.Empty<KeyValuePair<string, string>>())
+				addIn.SetAttributeValue(name, value);
 			return new XDocument(addIn);
 		}
 

@@ -214,7 +214,14 @@ the `[Contribution]` `Extension`'s `ExtensionMetadata` (the assembly name withou
 assembly, and one `MenuItem` per `[Contribution]` `Command` placement, with `id` and `class` set to the type's full
 name and `label` to `CommandConfiguration.DisplayName`. As in VisualStudio.Extensibility, the configuration properties
 are read from an uninitialized instance, so they must not depend on constructor state or injected services. The IDE
-still loads the extension lazily from that manifest.
+still loads the extension lazily from that manifest. `$(OpenDevelopAddInAttributes)` (`name=value;...`) adds
+attributes to the root `AddIn` element, such as `addInManagerHidden=preinstalled` for a shipped add-in.
+
+The in-repo proof is RegExpTk (`src/AddIns/Misc/RegExpTk`): a `[Contribution]` Tools menu command opens a floating
+Remote UI tool window (pattern, options, input, replacement, a quick-insert menu and a match list), and Show Groups
+opens a dialog through `Shell().ShowDialogAsync`. Its `.addin` is generated, its code runs in the add-in host, and the
+portable `RegexToolkitEvaluator` is unchanged. One Remote UI limit it found: `{core:Localize}` produces a binding, so
+it cannot be a `TargetNullValue`; use a style trigger instead.
 
 API areas beyond `Shell()`, following VisualStudio.Extensibility's names:
 
@@ -319,7 +326,7 @@ the menu item (the run used the same command creation, not the WPF menu).
    VSTHRD errors for new code. Re-base the async twins on it.
 1. **In-process `OpenDevelop.Extensibility`.** `Extension`, DI, `[Contribution]` attributes and manifest
    generation in `OpenDevelop.Addin.Sdk`, `Command` + `ActivationConstraint`, `Shell()` prompts, `Settings()`.
-   Port one small in-repo add-in as the proof.
+   Port one small in-repo add-in as the proof. (Done: RegExpTk.)
 2. **Snapshots and batches.** `Workspaces()` query/update API over the project service; `Editor()` edit batches
    with version checks; change subscriptions.
 3. **Out-of-process host.** Brokered-service contracts for phases 1-2, an add-in host process, crash isolation.

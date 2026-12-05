@@ -6,21 +6,24 @@ using System.Runtime.Loader;
 namespace OpenDevelop.Extensibility.Build
 {
 	/// <summary>
-	/// <c>OpenDevelop.Extensibility.Build &lt;extension assembly&gt; &lt;output .addin&gt;</c>: run after the extension's
-	/// build by OpenDevelop.Extensibility.Build.targets.
+	/// <c>OpenDevelop.Extensibility.Build &lt;extension assembly&gt; &lt;output .addin&gt; [name=value;...]</c>: run after the
+	/// extension's build by OpenDevelop.Extensibility.Build.targets. The optional third argument adds attributes to the
+	/// root <c>AddIn</c> element (<c>$(OpenDevelopAddInAttributes)</c>), such as a built-in add-in's
+	/// <c>addInManagerHidden="preinstalled"</c>.
 	/// </summary>
 	static class Program
 	{
 		static int Main(string[] args)
 		{
-			if (args.Length != 2) {
-				Console.Error.WriteLine("usage: OpenDevelop.Extensibility.Build <extension assembly> <output .addin>");
+			if (args.Length is < 2 or > 3) {
+				Console.Error.WriteLine("usage: OpenDevelop.Extensibility.Build <extension assembly> <output .addin> [name=value;...]");
 				return 2;
 			}
 			try {
 				string assemblyPath = Path.GetFullPath(args[0]);
 				var context = new ExtensionLoadContext(assemblyPath);
-				var document = AddInManifestGenerator.Generate(context.LoadFromAssemblyPath(assemblyPath));
+				var document = AddInManifestGenerator.Generate(context.LoadFromAssemblyPath(assemblyPath),
+					args.Length == 3 ? AddInManifestGenerator.ParseAttributes(args[2]) : null);
 				string output = Path.GetFullPath(args[1]);
 				Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 				string text = document.ToString() + Environment.NewLine;

@@ -1,27 +1,22 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Regular Expressions Toolkit, written against OpenDevelop.Extensibility: its manifest is generated from the
+       [Contribution] classes, it runs in the add-in host process, and its window is a Remote UI tool window the IDE
+       renders (doc/technotes/extensibility-v2-design.md). -->
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
-    <TargetFramework>net11.0-windows</TargetFramework>
-    <RootNamespace>Plugins.RegExpTk</RootNamespace>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>ICSharpCode.RegExpTk</RootNamespace>
     <AssemblyName>RegExpTk</AssemblyName>
+    <Nullable>enable</Nullable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <OutputPath>..\..\..\..\..\AddIns\Misc\RegExpTk\</OutputPath>
-    <UseWPF>true</UseWPF>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+    <!-- Shipped with the IDE: the Add-in Manager lists it as preinstalled, as the hand-written manifest did. -->
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
-    <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" />
-    <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" />
+    <!-- The host provides the contracts; the add-in must not carry its own copy. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <!-- Builds the generator that writes RegExpTk.addin from [Contribution]. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
-  <ItemGroup>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="RegExpTk.addin">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

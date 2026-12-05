@@ -210,6 +210,64 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", null, null, ct));
 	}
 
+	[Fact]
+	public async Task RegExpTk_FindsMatchesAndShowsGroups_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, _) = Paths();
+		string regExpTk = Path.Combine(RepositoryRoot(), "AddIns", "Misc", "RegExpTk", "net11.0", "RegExpTk.dll");
+		Assert.True(File.Exists(regExpTk), "RegExpTk not built: " + regExpTk);
+		var host = new Host();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, regExpTk, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var properties = new System.Collections.Concurrent.ConcurrentQueue<(string Name, object? Value)>();
+		process.DataContextChanged += (id, objectId, name, value) => properties.Enqueue((name, value.Value));
+		var added = new System.Collections.Concurrent.ConcurrentQueue<RemoteValue>();
+		process.DataContextCollectionChanged += (id, collectionId, change) => {
+			if (change.Action == RemoteCollectionChange.Add)
+				foreach (RemoteValue item in change.Items)
+					added.Enqueue(item);
+		};
+		var commands = new System.Collections.Concurrent.ConcurrentQueue<(string Name, bool CanExecute)>();
+		process.DataContextCommandChanged += (id, objectId, name, canExecute) => commands.Enqueue((name, canExecute));
+
+		var content = await process.CreateToolWindowAsync("ICSharpCode.RegExpTk.RegExpTkToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		int root = content.Root.Id;
+		Assert.Contains("{core:Localize RegExpTk.Find}", content.Xaml);
+		Assert.Equal(new[] { "ShowGroups" }, content.Root.DisabledCommands);
+		Assert.Equal(8, content.Root.Properties["QuickInserts"].Collection!.Items.Count);
+
+		await process.SetDataContextValueAsync(content.Id, root, "Pattern", "a(b)", ct);
+		await process.SetDataContextValueAsync(content.Id, root, "Input", "ab xab", ct);
+		await process.InvokeDataContextCommandAsync(content.Id, root, "Find", null, ct);
+		for (int i = 0; i < 200 && !properties.Any(p => p.Name == "Status"); i++)
+			await Task.Delay(25, ct);
+		Assert.Contains(("Status", (object?)"2 matches"), properties);
+		Assert.Contains(("ShowGroups", true), commands);
+		RemoteValue first = added.First();
+		Assert.Equal(("ab", 0, 2), ((string?)first.Object!.Properties["Value"].Value, Convert.ToInt32(first.Object.Properties["Index"].Value), Convert.ToInt32(first.Object.Properties["End"].Value)));
+
+		// ShowGroups gets the selected row (by id) and asks the IDE for a dialog listing its groups.
+		RemoteToolWindowContent? dialog = null;
+		process.DialogDataContextFactory = c => (c, new Releaser(() => { }));
+		host.Dialog = (dataContext, xaml, title, options) => {
+			dialog = (RemoteToolWindowContent)dataContext;
+			Assert.Equal(("${res:RegExpTk.GroupForm.Title}", DialogOption.Close), (title, options));
+			return Task.FromResult(DialogResult.None);
+		};
+		await process.InvokeDataContextCommandAsync(content.Id, root, "ShowGroups",
+			new RemoteValue { Kind = RemoteValue.ObjectKind, Object = new RemoteObjectDescription { Id = first.Object.Id } }, ct);
+		Assert.NotNull(dialog);
+		var groups = dialog!.Root.Properties["Groups"].Collection!.Items.Select(g => (string?)g.Object!.Properties["Value"].Value).ToArray();
+		Assert.Equal(new[] { "ab", "b" }, groups);
+
+		// A bad pattern reports its error instead of matches.
+		await process.SetDataContextValueAsync(content.Id, root, "Pattern", "(", ct);
+		await process.InvokeDataContextCommandAsync(content.Id, root, "Find", null, ct);
+		for (int i = 0; i < 200 && !properties.Any(p => p.Name == "Status" && p.Value is string s && s.Contains("Not enough )")); i++)
+			await Task.Delay(25, ct);
+		Assert.Contains(properties, p => p.Name == "Status" && p.Value is string s && s.Contains("Not enough )"));
+	}
+
 	sealed class Releaser(Action release) : IDisposable
 	{
 		public void Dispose() => release();
