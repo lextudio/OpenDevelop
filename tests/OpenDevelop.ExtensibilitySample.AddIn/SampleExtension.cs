@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Shell;
 using System.Linq;
 
@@ -80,4 +81,43 @@ public sealed class SampleVisualBasicCommand : Command
 
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) =>
 		Extensibility.Shell().ShowPromptAsync("The Visual Basic command ran", PromptOptions.OK, cancellationToken);
+}
+
+// Edits the active editor through snapshots and batches (Editor()): inserts a line, shows that a batch against the
+// now stale snapshot is rejected, removes the line again and reports on the Output pad.
+[Contribution]
+public sealed class SampleEditCommand : Command
+{
+	const string Line = "// inserted by the extensibility sample\n";
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: edit") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$"),
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		var editor = Extensibility.Editor();
+		TextViewSnapshot? original = await editor.GetActiveTextViewAsync(context, cancellationToken);
+		if (original is null) {
+			await channel.Writer.WriteLineAsync("edit: no text editor");
+			return;
+		}
+
+		await editor.EditAsync(batch => batch.Insert(original.Document, 0, Line), cancellationToken);
+		TextViewSnapshot edited = (await editor.GetActiveTextViewAsync(context, cancellationToken))!;
+		bool inserted = edited.Document.Text == Line + original.Document.Text;
+
+		bool staleRejected = false;
+		try {
+			await editor.EditAsync(batch => batch.Insert(original.Document, 0, "stale"), cancellationToken);
+		} catch (DocumentChangedException) {
+			staleRejected = true;
+		}
+
+		await editor.EditAsync(batch => batch.Delete(edited.Document, new TextRange(0, Line.Length)), cancellationToken);
+		TextViewSnapshot restored = (await editor.GetActiveTextViewAsync(context, cancellationToken))!;
+		await channel.Writer.WriteLineAsync($"edit: inserted: {inserted}; stale rejected: {staleRejected}; restored: {restored.Document.Text == original.Document.Text}");
+	}
 }

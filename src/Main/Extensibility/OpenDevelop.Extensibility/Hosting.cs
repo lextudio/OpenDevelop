@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Shell;
 
 namespace OpenDevelop.Extensibility.Hosting
@@ -25,7 +26,19 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		/// <summary>Gets or creates the Output pad category <paramref name="displayName"/>.</summary>
 		Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken);
+
+		/// <summary>A snapshot of the text editor showing the file (full path), or null when none does.</summary>
+		Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken);
+
+		/// <summary>
+		/// Applies non-overlapping edits made against snapshots: all of them, one undo step per document, or none,
+		/// throwing <see cref="DocumentChangedException"/> when a document no longer has its snapshot's text.
+		/// </summary>
+		Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken);
 	}
+
+	/// <summary>One edit of a batch: <see cref="Range"/> of <see cref="Document"/>'s snapshot text becomes <see cref="NewText"/>.</summary>
+	public sealed record DocumentEdit(TextDocumentSnapshot Document, TextRange Range, string NewText);
 
 	/// <summary>Implemented by the IDE: where an output channel's text goes. <see cref="Write"/> is called from any thread.</summary>
 	public interface IOutputChannelSink

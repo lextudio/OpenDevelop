@@ -1,5 +1,7 @@
 using System.Threading;
 using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Shell;
 using Xunit;
@@ -32,6 +34,17 @@ public class ExtensibilityAreasTests
 		{
 			Calls.Add("channel:" + displayName);
 			return Task.FromResult<IOutputChannelSink>(this);
+		}
+
+		public readonly List<DocumentEdit> Applied = new();
+
+		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
+			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5) : null);
+
+		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
+		{
+			Applied.AddRange(edits);
+			return Task.CompletedTask;
 		}
 
 		public void Write(string text)
@@ -74,5 +87,102 @@ public class ExtensibilityAreasTests
 		channel.Dispose();
 		Assert.Throws<ObjectDisposedException>(() => channel.Writer.Write("d"));
 		await Assert.ThrowsAsync<ArgumentException>(() => ExtensibilityHosting.CreateExtensibility(host).Views().Output.CreateOutputChannelAsync(" ", CancellationToken.None));
+	}
+
+	sealed class Context(string? path) : IClientContext
+	{
+		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+	}
+
+	[Fact]
+	public async Task Editor_ActiveTextView_IsTheSnapshotOfTheInvocationDocument()
+	{
+		var editor = ExtensibilityHosting.CreateExtensibility(new Host()).Editor();
+		TextViewSnapshot? view = await editor.GetActiveTextViewAsync(new Context(Full("a.cs")), CancellationToken.None);
+		Assert.NotNull(view);
+		Assert.Equal("0123456789", view!.Document.Text);
+		Assert.Equal(new TextRange(2, 3), view.Selection);
+		Assert.Equal(5, view.CaretOffset);
+		Assert.Null(await editor.GetActiveTextViewAsync(new Context(null), CancellationToken.None));
+		Assert.Null(await editor.GetActiveTextViewAsync(new Context(Full("other.cs")), CancellationToken.None));
+	}
+
+	[Fact]
+	public async Task Editor_EditAsync_SendsTheBatch_AndRejectsInvalidEdits()
+	{
+		var host = new Host();
+		var editor = ExtensibilityHosting.CreateExtensibility(host).Editor();
+		var doc = new TextDocumentSnapshot(Full("a.cs"), "0123456789");
+
+		await editor.EditAsync(b => b.Insert(doc, 0, "x").Replace(doc, new TextRange(4, 2), "yy").Delete(doc, new TextRange(9, 1)), CancellationToken.None);
+		Assert.Equal(3, host.Applied.Count);
+		Assert.All(host.Applied, e => Assert.Same(doc, e.Document));
+
+		host.Applied.Clear();
+		await editor.EditAsync(_ => { }, CancellationToken.None);
+		Assert.Empty(host.Applied);
+
+		// Overlapping ranges, two insertions at one offset, ranges outside the snapshot, two snapshots of one file.
+		await Assert.ThrowsAsync<ArgumentException>(() => editor.EditAsync(b => b.Replace(doc, new TextRange(1, 3), "a").Replace(doc, new TextRange(3, 1), "b"), CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => editor.EditAsync(b => b.Insert(doc, 2, "a").Insert(doc, 2, "b"), CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => editor.EditAsync(b => b.Delete(doc, new TextRange(8, 3)), CancellationToken.None));
+		var other = new TextDocumentSnapshot(Full("a.cs"), "0123456789");
+		await Assert.ThrowsAsync<ArgumentException>(() => editor.EditAsync(b => b.Insert(doc, 0, "a").Insert(other, 5, "b"), CancellationToken.None));
+		Assert.Empty(host.Applied);
+
+		// Adjacent edits (one ends where the next starts) are fine.
+		await editor.EditAsync(b => b.Replace(doc, new TextRange(0, 2), "a").Replace(doc, new TextRange(2, 2), "b"), CancellationToken.None);
+		Assert.Equal(2, host.Applied.Count);
+	}
+
+	// The host applies a document's edits in SDExtensibilityHost.OrderForApplication order against the live text;
+	// applying them to a string the same way must give the result the snapshot offsets describe.
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void Host_AppliesAnInsertionAndAReplacementAtOneOffsetAsTheSnapshotDescribes(bool insertFirst)
+	{
+		var doc = new TextDocumentSnapshot(Full("a.cs"), "0123456789");
+		var insert = new DocumentEdit(doc, new TextRange(3, 0), "a");
+		var replace = new DocumentEdit(doc, new TextRange(3, 2), "b");
+		var later = new DocumentEdit(doc, new TextRange(7, 1), "c");
+		DocumentEdit[] added = insertFirst ? new[] { insert, replace, later } : new[] { later, replace, insert };
+
+		string text = doc.Text;
+		foreach (DocumentEdit edit in ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.OrderForApplication(added))
+			text = text.Remove(edit.Range.Start, edit.Range.Length).Insert(edit.Range.Start, edit.NewText);
+
+		Assert.Equal("012ab56c89", text);
+	}
+
+	// SDExtensibilityHost.PlanEdits is the check ApplyEditsAsync runs on the main thread before changing anything.
+	sealed class FakeEditor(string text)
+	{
+		public string Text = text;
+	}
+
+	[Fact]
+	public void Host_PlanEdits_RejectsStaleSnapshots_AndOneFileUnderTwoSpellings()
+	{
+		var editor = new FakeEditor("0123456789");
+		// A case-insensitive file system: both spellings open the same editor.
+		FakeEditor? Find(string path) => string.Equals(path, Full("a.cs"), StringComparison.OrdinalIgnoreCase) ? editor : null;
+		var upper = new TextDocumentSnapshot(Full("A.cs"), "0123456789");
+		var lower = new TextDocumentSnapshot(Full("a.cs"), "0123456789");
+
+		var plan = ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanEdits(
+			new[] { new DocumentEdit(lower, new TextRange(0, 1), "x"), new DocumentEdit(lower, new TextRange(5, 1), "y") }, Find, e => e.Text);
+		var (planned, plannedEdits) = Assert.Single(plan);
+		Assert.Same(editor, planned);
+		Assert.Equal(new[] { 5, 0 }, plannedEdits.Select(e => e.Range.Start));
+
+		Assert.Throws<ArgumentException>(() => ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanEdits(
+			new[] { new DocumentEdit(upper, new TextRange(0, 1), "x"), new DocumentEdit(lower, new TextRange(0, 2), "y") }, Find, e => e.Text));
+
+		editor.Text = "changed";
+		Assert.Throws<DocumentChangedException>(() => ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanEdits(
+			new[] { new DocumentEdit(lower, new TextRange(0, 1), "x") }, Find, e => e.Text));
+		Assert.Throws<DocumentChangedException>(() => ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanEdits(
+			new[] { new DocumentEdit(new TextDocumentSnapshot(Full("b.cs"), ""), new TextRange(0, 0), "x") }, Find, e => e.Text));
 	}
 }

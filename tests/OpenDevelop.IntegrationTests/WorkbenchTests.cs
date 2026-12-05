@@ -114,6 +114,30 @@ public sealed class WorkbenchTests
         Assert.DoesNotContain(dialogs.EnumerateArray(), d => d.GetString() == "The Visual Basic command ran");
     }
 
+    // Editor() of the same API, phase 2 of the design: the sample edits a scratch C# file through a snapshot and an
+    // edit batch, checks that a batch against the stale snapshot throws DocumentChangedException without applying,
+    // and removes its edit again. The file on disk is never saved.
+    [Fact]
+    public async Task ExtensionCommand_EditsThroughSnapshotsAndBatches()
+    {
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-edit-" + Guid.NewGuid().ToString("N") + ".cs");
+        const string content = "class Scratch\n{\n}\n";
+        System.IO.File.WriteAllText(file, content);
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleEditCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+
+            string output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            Assert.Contains("edit: inserted: True; stale rejected: True; restored: True", output);
+            Assert.Equal(content, System.IO.File.ReadAllText(file));
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {

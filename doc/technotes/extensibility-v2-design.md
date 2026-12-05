@@ -237,6 +237,23 @@ pattern=".."/>` (a new evaluator in Base, case-insensitive regex, unknown keys n
 requery applies. `WorkbenchTests.ExtensionCommand_EnabledWhenDecidesFromTheActiveEditor` checks that a `.vb`-only
 command is disabled and does not run while a `.cs` file is active.
 
+## Phase 2 progress (2026-12-05): snapshots and batches
+
+`Editor()` follows VisualStudio.Extensibility's editor model in a reduced form:
+
+- `GetActiveTextViewAsync(IClientContext)` returns a `TextViewSnapshot` of the editor showing the document that was
+  active when the command was invoked (not whatever is active by the time the command asks): an immutable
+  `TextDocumentSnapshot` (path and text), the selection (`TextRange`) and the caret offset; null when that document
+  is not open in a text editor.
+- `EditAsync(batch => ...)` collects `Replace`/`Insert`/`Delete` edits whose offsets refer to their snapshot, so they
+  need no adjusting for each other. The contracts reject overlapping ranges, two insertions at one offset, ranges
+  outside the snapshot and two snapshots of one file in a batch. The host (`SDExtensibilityHost.ApplyEditsAsync`)
+  checks on the main thread that every document still has its snapshot's text before changing any, throws
+  `DocumentChangedException` otherwise, and applies each document's edits in descending order as one undo group.
+
+`WorkbenchTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
+insert, a rejected stale batch, and a restoring delete.
+
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.
 End to end: `tests/OpenDevelop.ExtensibilitySample.AddIn` is a test-only add-in on the new API (one `Extension`

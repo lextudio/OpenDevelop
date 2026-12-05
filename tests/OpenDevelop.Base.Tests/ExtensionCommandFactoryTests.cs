@@ -67,6 +67,8 @@ public class ExtensionCommandFactoryTests
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<OpenDevelop.Extensibility.Editor.TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => throw new NotSupportedException();
 	}
 
 	sealed class Context(string? path) : IClientContext

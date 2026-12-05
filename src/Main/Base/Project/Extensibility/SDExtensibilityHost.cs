@@ -4,9 +4,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Shell;
 
@@ -52,6 +54,69 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// The pad is created on the main thread; its categories are thread-safe afterwards.
 			IOutputCategory category = await SD.MainThread.InvokeAsync(() => SD.OutputPad.GetOrCreateCategory(displayName), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
 			return new OutputCategorySink(category);
+		}
+
+		public Task<TextViewSnapshot> GetTextViewAsync(string path, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				ITextEditor editor = FindEditor(path);
+				if (editor == null)
+					return null;
+				var document = new TextDocumentSnapshot(path, editor.Document.Text);
+				return new TextViewSnapshot(document, new TextRange(editor.SelectionStart, editor.SelectionLength), editor.Caret.Offset);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				var targets = PlanEdits(edits, FindEditor, editor => editor.Document.Text);
+				foreach (var (editor, documentEdits) in targets) {
+					using (editor.Document.OpenUndoGroup()) {
+						foreach (DocumentEdit edit in documentEdits)
+							editor.Document.Replace(edit.Range.Start, edit.Range.Length, edit.NewText);
+					}
+				}
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		/// <summary>
+		/// Checks a batch before anything changes, so it is applied whole or not at all: every file must be open in an
+		/// editor whose text is still its snapshot's (else <see cref="DocumentChangedException"/>), and no editor may be
+		/// reached under two paths (else <see cref="ArgumentException"/>). Files are grouped by their exact path, as
+		/// the contracts validate them; two spellings of one file (A.cs and a.cs on a case-insensitive file system)
+		/// resolve to one editor and are rejected rather than applied with offsets the other made stale.
+		/// Returns each editor with its edits in <see cref="OrderForApplication"/> order.
+		/// </summary>
+		public static List<(TEditor Editor, DocumentEdit[] Edits)> PlanEdits<TEditor>(IReadOnlyList<DocumentEdit> edits, Func<string, TEditor> findEditor, Func<TEditor, string> textOf) where TEditor : class
+		{
+			var targets = new List<(TEditor Editor, DocumentEdit[] Edits)>();
+			foreach (var group in edits.GroupBy(e => e.Document.FilePath, StringComparer.Ordinal)) {
+				TEditor editor = findEditor(group.Key);
+				TextDocumentSnapshot snapshot = group.First().Document;
+				if (editor == null || !string.Equals(textOf(editor), snapshot.Text, StringComparison.Ordinal))
+					throw new DocumentChangedException(group.Key);
+				if (targets.Any(t => ReferenceEquals(t.Editor, editor)))
+					throw new ArgumentException("A batch edits " + group.Key + " under two paths.", nameof(edits));
+				targets.Add((editor, OrderForApplication(group)));
+			}
+			return targets;
+		}
+
+		/// <summary>
+		/// The order in which one document's non-overlapping edits are applied: descending start, so each edit leaves the
+		/// offsets of the ones still to come unchanged; at one start the longer range first, so a replacement of
+		/// [X, X+n) is applied before an insertion at X, which then lands in front of the replacement text.
+		/// </summary>
+		public static DocumentEdit[] OrderForApplication(IEnumerable<DocumentEdit> edits)
+		{
+			return edits.OrderByDescending(e => e.Range.Start).ThenByDescending(e => e.Range.Length).ToArray();
+		}
+
+		/// <summary>The text editor showing the file, or null. Main thread only.</summary>
+		static ITextEditor FindEditor(string path)
+		{
+			return SD.FileService.GetOpenFile(FileName.Create(path))?.GetService<ITextEditor>();
 		}
 
 		sealed class OutputCategorySink : IOutputChannelSink
