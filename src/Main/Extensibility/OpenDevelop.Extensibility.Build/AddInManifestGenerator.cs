@@ -23,6 +23,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Where the manifest lists the tool windows placed in the document area.</summary>
 		public const string DocumentWindowsPath = "/OpenDevelop/Extensibility/DocumentWindows";
 
+		/// <summary>The IDE runs the commands under this path at startup when it opens no solution or file.</summary>
+		public const string NothingLoadedPath = "/SharpDevelop/Workbench/AutostartNothingLoaded";
+
 		/// <summary>Parses <c>name=value;name=value</c>; empty entries are skipped.</summary>
 		public static IReadOnlyList<KeyValuePair<string, string>> ParseAttributes(string text)
 		{
@@ -107,6 +110,18 @@ namespace OpenDevelop.Extensibility.Build
 					path.Add(item);
 				}
 			}
+			// Commands to run at startup when nothing is loaded: Class codons, which the IDE creates through the same
+			// extension command factory as menu items.
+			XElement? startup = null;
+			foreach (Type type in contributions.Where(t => typeof(Command).IsAssignableFrom(t))) {
+				var command = (Command)RuntimeHelpers.GetUninitializedObject(type);
+				if (command.CommandConfiguration?.RunWhenNothingIsLoaded != true)
+					continue;
+				startup ??= new XElement("Path", new XAttribute("name", NothingLoadedPath));
+				startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
+			}
+			if (startup != null)
+				paths.Add((NothingLoadedPath, startup));
 			// Tool windows become pads; the IDE creates their content through its extension pad hook.
 			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)).ToArray();
 			if (toolWindows.Length > 0) {

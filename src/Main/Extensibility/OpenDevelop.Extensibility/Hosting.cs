@@ -83,6 +83,15 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Shows (creating it the first time) the tool window whose type has this full name.</summary>
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 
+		/// <summary>Runs an IDE command; completes when it is done.</summary>
+		Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken);
+
+		/// <summary>Closes a document-area extension tool window if it is open.</summary>
+		Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
+
+		/// <summary>Removes a path from the recent solutions.</summary>
+		Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken);
+
 		/// <summary>The IDE's name, version and copyright notice.</summary>
 		Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
 

@@ -47,7 +47,18 @@ namespace ICSharpCode.Core
 		public object BuildItem(BuildItemArgs args)
 		{
 			Codon codon = args.Codon;
-			return codon.AddIn.CreateObject(codon.Properties["class"]);
+			string className = codon.Properties["class"];
+			// An OpenDevelop.Extensibility command (not an ICommand) is created by the IDE's extension command factory, as
+			// a menu item's is (CommandWrapper.CreateCommand), so a Class codon can run it at startup.
+			if (CommandWrapper.AddInTypeCommandCreator != null) {
+				Type type = codon.AddIn.FindType(className);
+				if (type != null && !typeof(System.Windows.Input.ICommand).IsAssignableFrom(type)) {
+					object command = CommandWrapper.AddInTypeCommandCreator(type);
+					if (command != null)
+						return command;
+				}
+			}
+			return codon.AddIn.CreateObject(className);
 		}
 	}
 }

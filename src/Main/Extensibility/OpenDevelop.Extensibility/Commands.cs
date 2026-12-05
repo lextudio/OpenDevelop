@@ -44,6 +44,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// </summary>
 		public CommandShortcut? Shortcut { get; init; }
 
+		/// <summary>
+		/// Whether the IDE runs the command once at startup when it opens no solution or file (as the Start Page does).
+		/// The command's context then has no active document or selection.
+		/// </summary>
+		public bool RunWhenNothingIsLoaded { get; init; }
+
 		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
 		public string? Icon { get; init; }
 	}

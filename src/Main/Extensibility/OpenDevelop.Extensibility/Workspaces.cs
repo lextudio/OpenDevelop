@@ -72,6 +72,15 @@ namespace OpenDevelop.Extensibility.Workspaces
 			return extensibility.Host.GetRecentSolutionsAsync(cancellationToken);
 		}
 
+		/// <summary>Removes a solution or project from the recent list (the file is not touched).</summary>
+		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
+				throw new ArgumentException("The solution path must be fully qualified: " + path, nameof(path));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.RemoveRecentSolutionAsync(path, cancellationToken);
+		}
+
 		/// <summary>
 		/// Opens a solution or project file in place of the open solution, as File &gt; Open &gt; Solution does (the IDE
 		/// may ask the user to save first). Returns whether it opened.

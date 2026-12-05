@@ -18,7 +18,7 @@ public class ExtensibilityRemotingTests
 {
 	sealed class Host : IExtensibilityHost, IOutputChannelSink
 	{
-		public readonly List<string> Calls = new();
+		public readonly List<string> IdeCalls = new();
 		public readonly List<string> Written = new();
 		public readonly Dictionary<string, string> Settings = new();
 		public readonly List<DocumentEdit> Applied = new();
@@ -121,6 +121,10 @@ public class ExtensibilityRemotingTests
 		}
 
 		public readonly List<string> ShownToolWindows = new();
+		public readonly List<string> Calls = new();
+		public Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("command " + command); return Task.CompletedTask; }
+		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("close " + toolWindowType); return Task.CompletedTask; }
+		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
 		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
@@ -382,6 +386,12 @@ public class ExtensibilityRemotingTests
 		lock (host.Opened)
 			Assert.Equal(new[] { Full("recent.sln"), Full("other.sln") }, host.Opened);
 		Assert.Equal(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"), await extensibility.Shell().GetProductInfoAsync(ct));
+		await extensibility.Shell().ExecuteCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand.NewSolution, ct);
+		await extensibility.Shell().CloseToolWindowAsync("A.Page", ct);
+		await extensibility.Workspaces().RemoveRecentSolutionAsync(Full("older.csproj"), ct);
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().ExecuteCommandAsync((OpenDevelop.Extensibility.Shell.IdeCommand)42, ct); });
+		lock (host.IdeCalls)
+			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj") }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

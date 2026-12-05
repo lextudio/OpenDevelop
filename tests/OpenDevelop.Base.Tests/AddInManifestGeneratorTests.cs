@@ -25,6 +25,7 @@ public class AddInManifestGeneratorTests
 			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.designer\.cs$"),
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "K", ModifierKey.Control, "D8"),
 			Icon = "Icons.16x16.FindIcon",
+			RunWhenNothingIsLoaded = true,
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -164,6 +165,15 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("Right, Floating", (string?)pad.Attribute("defaultPosition"));
 		Assert.Equal(ICSharpCode.SharpDevelop.DefaultPadPositions.Right | ICSharpCode.SharpDevelop.DefaultPadPositions.Floating,
 			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>((string)pad.Attribute("defaultPosition")!));
+	}
+
+	[Fact]
+	public void Manifest_ListsCommandsToRunWhenNothingIsLoaded_AsClassCodons()
+	{
+		XElement addIn = Generate();
+		XElement path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/AutostartNothingLoaded");
+		XElement item = Assert.Single(path.Elements("Class"));
+		Assert.Equal(typeof(ConstrainedCommand).FullName, (string?)item.Attribute("class"));
 	}
 
 	[Fact]

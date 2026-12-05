@@ -30,6 +30,15 @@ namespace OpenDevelop.Extensibility.Shell
 		Cancel,
 	}
 
+	/// <summary>IDE commands an extension can run, each as its menu item does.</summary>
+	public enum IdeCommand
+	{
+		/// <summary>File &gt; Open &gt; Solution: asks the user for a solution and opens it.</summary>
+		OpenSolution,
+		/// <summary>File &gt; New &gt; Solution: the new-solution dialog.</summary>
+		NewSolution,
+	}
+
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
 	public sealed record ProductInfo(string Name, string Version, string Copyright);
 
@@ -63,6 +72,27 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentNullException(nameof(content));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.ShowDialogAsync(content.DataContext, content.Xaml, title ?? "", options, cancellationToken);
+		}
+
+		/// <summary>Runs an IDE command as its menu item does; completes when the command (and any dialog it shows) is done.</summary>
+		public Task ExecuteCommandAsync(IdeCommand command, CancellationToken cancellationToken)
+		{
+			if (!Enum.IsDefined(command))
+				throw new ArgumentOutOfRangeException(nameof(command));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ExecuteIdeCommandAsync(command, cancellationToken);
+		}
+
+		/// <summary>
+		/// Closes the extension tool window whose type has this full name, if it is open in the document area
+		/// (<c>ToolWindowPlacement.Document</c>). A pad cannot be closed this way: <see cref="NotSupportedException"/>.
+		/// </summary>
+		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(toolWindowType))
+				throw new ArgumentException("A tool window type name is required.", nameof(toolWindowType));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.CloseToolWindowAsync(toolWindowType, cancellationToken);
 		}
 
 		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>

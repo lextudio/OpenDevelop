@@ -395,6 +395,38 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return ExtensionDialog.Show(dataContext, xaml, title, options, cancellationToken);
 		}
 
+		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken)
+		{
+			// The menu commands show modal dialogs; the task completes when they close.
+			return SD.MainThread.InvokeAsync(() => {
+				switch (command) {
+					case IdeCommand.OpenSolution:
+						new ICSharpCode.SharpDevelop.Project.Commands.LoadSolution().Run();
+						break;
+					case IdeCommand.NewSolution:
+						new ICSharpCode.SharpDevelop.Project.Commands.CreateNewSolution().Run();
+						break;
+					default:
+						throw new ArgumentOutOfRangeException(nameof(command));
+				}
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				if (SD.Workbench.GetPad(toolWindowType) != null)
+					throw new NotSupportedException("A pad cannot be closed: " + toolWindowType);
+				ExtensionDocumentView.Find(toolWindowType)?.WorkbenchWindow?.CloseWindow(true);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => SD.FileService.RecentOpen.RemoveRecentProject(FileName.Create(path)),
+				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
