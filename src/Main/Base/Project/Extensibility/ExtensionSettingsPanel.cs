@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	/// <summary>
+	/// The Tools &gt; Options page of an OpenDevelop.Extensibility extension: one row per <c>[Contribution]</c> setting the
+	/// manifest generator listed (<c>extensionSettings</c> on the <c>OptionPanel</c> codon). It reads and writes the same
+	/// stored text as <c>Settings()</c> (<see cref="SDExtensibilityHost.SettingKey"/>), formatted the same way, and needs
+	/// none of the extension's code.
+	/// </summary>
+	public sealed class ExtensionSettingsPanel : IOptionPanel
+	{
+		/// <summary>One setting, as the manifest describes it.</summary>
+		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default);
+
+		public const string BooleanKind = "Boolean", IntegerKind = "Integer", StringKind = "String";
+
+		readonly Func<string, string> read;
+		readonly Action<string, string> write;
+		readonly Action<string> warn;
+		readonly Grid grid = new Grid { Margin = new Thickness(8) };
+		readonly Dictionary<string, (SettingDescription Setting, Control Editor)> editors = new Dictionary<string, (SettingDescription, Control)>(StringComparer.Ordinal);
+
+		/// <summary>Uses the IDE's property service.</summary>
+		public ExtensionSettingsPanel(string settingsJson)
+			: this(settingsJson,
+				id => SD.PropertyService.Get<string>(SDExtensibilityHost.SettingKey(id), null),
+				(id, value) => SD.PropertyService.Set(SDExtensibilityHost.SettingKey(id), value),
+				message => SD.MessageService.ShowWarning(message))
+		{
+		}
+
+		/// <param name="settingsJson">The <c>extensionSettings</c> attribute: a JSON array of <see cref="SettingDescription"/>.</param>
+		/// <param name="read">Returns the stored text of a setting id, or null.</param>
+		/// <param name="write">Stores the text of a setting id.</param>
+		/// <param name="warn">Tells the user why the page cannot be saved.</param>
+		public ExtensionSettingsPanel(string settingsJson, Func<string, string> read, Action<string, string> write, Action<string> warn)
+		{
+			this.read = read ?? throw new ArgumentNullException(nameof(read));
+			this.write = write ?? throw new ArgumentNullException(nameof(write));
+			this.warn = warn ?? throw new ArgumentNullException(nameof(warn));
+			Settings = JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>();
+			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+			foreach (SettingDescription setting in Settings) {
+				int row = grid.RowDefinitions.Count;
+				grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+				Control editor;
+				if (setting.Kind == BooleanKind) {
+					editor = new CheckBox { Content = setting.DisplayName, Margin = new Thickness(0, 4, 0, 4) };
+					Grid.SetColumnSpan(editor, 2);
+				} else {
+					var label = new Label { Content = setting.DisplayName + ":", Padding = new Thickness(0, 4, 8, 4) };
+					Grid.SetRow(label, row);
+					grid.Children.Add(label);
+					editor = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
+					Grid.SetColumn(editor, 1);
+				}
+				editor.Name = ElementName(setting.Id);
+				Grid.SetRow(editor, row);
+				grid.Children.Add(editor);
+				editors[setting.Id] = (setting, editor);
+			}
+		}
+
+		/// <summary>The x:Name of a setting's editor: its id with the dots replaced.</summary>
+		public static string ElementName(string settingId) => "Setting_" + settingId.Replace('.', '_');
+
+		public IReadOnlyList<SettingDescription> Settings { get; }
+
+		public object Owner { get; set; }
+
+		public object Control => grid;
+
+		/// <summary>The editor of a setting: a CheckBox for a Boolean, otherwise a TextBox.</summary>
+		public Control Editor(string settingId) => editors[settingId].Editor;
+
+		public void LoadOptions()
+		{
+			foreach (var (setting, editor) in editors.Values) {
+				string value = Effective(setting, read(setting.Id));
+				if (editor is CheckBox box)
+					box.IsChecked = value == "True";
+				else
+					((TextBox)editor).Text = value;
+			}
+		}
+
+		// The stored text when it is valid for the kind, else the default: what Settings() reads.
+		static string Effective(SettingDescription setting, string stored)
+		{
+			switch (setting.Kind) {
+				case BooleanKind:
+					return bool.TryParse(stored, out bool b) ? (b ? "True" : "False") : setting.Default;
+				case IntegerKind:
+					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
+				default:
+					return stored ?? setting.Default;
+			}
+		}
+
+		/// <summary>Writes every setting; refuses (and writes nothing) while an integer field holds no integer.</summary>
+		public bool SaveOptions()
+		{
+			var values = new List<(string Id, string Value)>();
+			foreach (var (setting, editor) in editors.Values) {
+				switch (editor) {
+					case CheckBox box:
+						values.Add((setting.Id, box.IsChecked == true ? "True" : "False"));
+						break;
+					case TextBox text when setting.Kind == IntegerKind:
+						if (!int.TryParse(text.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)) {
+							warn(setting.DisplayName + ": \"" + text.Text + "\" is not a whole number.");
+							return false;
+						}
+						values.Add((setting.Id, number.ToString(CultureInfo.InvariantCulture)));
+						break;
+					case TextBox text:
+						values.Add((setting.Id, text.Text));
+						break;
+				}
+			}
+			// Unchanged values are not written, so an untouched setting keeps following its default.
+			foreach (var (id, value) in values) {
+				if (value != Effective(editors[id].Setting, read(id)) || read(id) != null)
+					write(id, value);
+			}
+			return true;
+		}
+	}
+}

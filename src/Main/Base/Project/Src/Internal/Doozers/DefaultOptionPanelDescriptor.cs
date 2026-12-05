@@ -47,8 +47,14 @@ namespace ICSharpCode.SharpDevelop
 		object owner;
 		string optionPanelPath;
 		
+		Func<IOptionPanel> createPanel;
+
 		public IOptionPanel OptionPanel {
 			get {
+				if (createPanel != null) {
+					optionPanel = createPanel();
+					createPanel = null;
+				}
 				if (optionPanelPath != null) {
 					if (optionPanel == null) {
 						optionPanel = (IOptionPanel)addin.CreateObject(optionPanelPath);
@@ -65,8 +71,14 @@ namespace ICSharpCode.SharpDevelop
 		
 		public bool HasOptionPanel {
 			get {
-				return optionPanelPath != null;
+				return optionPanelPath != null || createPanel != null;
 			}
+		}
+
+		/// <summary>A descriptor whose panel the IDE creates itself, on first use.</summary>
+		public DefaultOptionPanelDescriptor(string id, string label, Func<IOptionPanel> createPanel) : this(id, label)
+		{
+			this.createPanel = createPanel ?? throw new ArgumentNullException(nameof(createPanel));
 		}
 		
 		public DefaultOptionPanelDescriptor(string id, string label)

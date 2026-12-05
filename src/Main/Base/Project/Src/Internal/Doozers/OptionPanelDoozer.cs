@@ -64,6 +64,12 @@ namespace ICSharpCode.SharpDevelop
 			
 			var subItems = args.BuildSubItems<IOptionPanelDescriptor>();
 			if (subItems.Count == 0) {
+				// An OpenDevelop.Extensibility extension's settings page: generated from its [Contribution] settings and
+				// rendered by the IDE, so the extension's assembly is not loaded to show it.
+				if (args.Codon.Properties.Contains("extensionSettings")) {
+					string settings = args.Codon["extensionSettings"];
+					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings));
+				}
 				if (args.Codon.Properties.Contains("class")) {
 					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), args.AddIn, args.Parameter, args.Codon["class"]);
 				} else {

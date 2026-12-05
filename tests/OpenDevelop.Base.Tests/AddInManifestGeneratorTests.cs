@@ -28,6 +28,33 @@ public class AddInManifestGeneratorTests
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
+	// Listed on the assembly's options page, ordered by declaring type and property name.
+	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<bool> FlagSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Boolean("generatorTests.flag", "A flag", true);
+	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<int> LimitSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.limit", "A limit", 7);
+	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<string> NameSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.String("generatorTests.name", "A name", "x");
+	// Not a contribution: not listed.
+	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
+
+	[Fact]
+	public void Settings_BecomeOneOptionsPage_ThatTheIdePanelReadsBack()
+	{
+		XElement options = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Dialogs/OptionsDialog");
+		XElement panel = Assert.Single(options.Elements("OptionPanel"));
+		string name = typeof(AddInManifestGeneratorTests).Assembly.GetName().Name!;
+		Assert.Equal((name + ".Settings", name), ((string?)panel.Attribute("id"), (string?)panel.Attribute("label")));
+		Assert.Null(panel.Attribute("class"));
+
+		var settings = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)panel.Attribute("extensionSettings")!)!;
+		Assert.Equal(new[] {
+			new ExtensionSettingsPanel.SettingDescription("generatorTests.flag", ExtensionSettingsPanel.BooleanKind, "A flag", "True"),
+			new ExtensionSettingsPanel.SettingDescription("generatorTests.limit", ExtensionSettingsPanel.IntegerKind, "A limit", "7"),
+			new ExtensionSettingsPanel.SettingDescription("generatorTests.name", ExtensionSettingsPanel.StringKind, "A name", "x"),
+		}, settings);
+	}
+
 	static XElement Generate() => AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly).Root!;
 
 	static XElement Item<T>(XElement addIn) =>

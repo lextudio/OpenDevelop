@@ -144,7 +144,13 @@ public sealed class SampleSelectionCommand : Command
 [Contribution]
 public sealed class SampleSettingsCommand : Command
 {
+	// [Contribution] settings appear on the extension's Tools > Options page.
+	[Contribution]
 	public static Setting<int> RunCount { get; } = Setting.Integer("extensibilitySample.runCount", "Sample run count", 0);
+	[Contribution]
+	public static Setting<bool> Verbose { get; } = Setting.Boolean("extensibilitySample.verbose", "Verbose sample output", false);
+	[Contribution]
+	public static Setting<string> Greeting { get; } = Setting.String("extensibilitySample.greeting", "Sample greeting", "Hello");
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: settings") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],

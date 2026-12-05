@@ -194,6 +194,26 @@ public sealed class WorkbenchTests
         int second = await RunAsync();
         Assert.True(first >= 1, "first count " + first);
         Assert.Equal(first + 1, second);
+
+        // The [Contribution] settings get a generated Tools > Options page that the IDE renders from the manifest; it
+        // shows what the extension stored, and what it saves is what the extension reads next.
+        const string page = "OpenDevelop.ExtensibilitySample.Settings";
+        var shown = await _app.InvokeAsync("od.options.extension-page", page);
+        Assert.True(shown.GetProperty("success").GetBoolean(), "The settings page did not load: " + shown);
+        var values = shown.GetProperty("values");
+        Assert.Equal(second.ToString(System.Globalization.CultureInfo.InvariantCulture), values.GetProperty("extensibilitySample.runCount").GetString());
+        Assert.Equal("Hello", values.GetProperty("extensibilitySample.greeting").GetString());
+        Assert.Equal("False", values.GetProperty("extensibilitySample.verbose").GetString());
+
+        var saved = await _app.InvokeAsync("od.options.extension-page-save", page, "extensibilitySample.runCount", "40");
+        Assert.True(saved.GetProperty("success").GetBoolean() && saved.GetProperty("saved").GetBoolean(), "The settings page did not save: " + saved);
+        Assert.Equal(41, await RunAsync());
+        await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+        var refused = await _app.InvokeAsync("od.options.extension-page-save", page, "extensibilitySample.runCount", "many");
+        Assert.False(refused.GetProperty("saved").GetBoolean(), "A non-number was saved: " + refused);
+        Assert.Equal("41", refused.GetProperty("values").GetProperty("extensibilitySample.runCount").GetString());
+        string warnings = (await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs").ToString();
+        Assert.Contains("is not a whole number", warnings);
     }
 
     // Workspaces() of the same API (phase 2): the sample lists the open solution's projects from a snapshot; its

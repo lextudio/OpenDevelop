@@ -88,9 +88,43 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				paths.Add(("/SharpDevelop/Workbench/Pads", pads));
 			}
+			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
+			var settings = GetLoadableTypes(assembly)
+				.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+				.Where(p => p.IsDefined(typeof(ContributionAttribute), inherit: false))
+				.OrderBy(p => p.DeclaringType!.FullName, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal)
+				.Select(DescribeSetting)
+				.ToArray();
+			if (settings.Length > 0) {
+				var duplicate = settings.GroupBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+				if (duplicate != null)
+					throw new InvalidOperationException($"Setting id {duplicate.Key} is declared more than once.");
+				paths.Add(("/SharpDevelop/Dialogs/OptionsDialog", new XElement("Path", new XAttribute("name", "/SharpDevelop/Dialogs/OptionsDialog"),
+					new XElement("OptionPanel",
+						new XAttribute("id", (metadata?.Id ?? assemblyName) + ".Settings"),
+						new XAttribute("label", metadata?.DisplayName ?? assemblyName),
+						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(settings))))));
+			}
 			foreach (var (_, element) in paths)
 				addIn.Add(element);
 			return new XDocument(addIn);
+		}
+
+		/// <summary>A setting as the IDE's options page reads it from the manifest.</summary>
+		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default);
+
+		static SettingDescription DescribeSetting(PropertyInfo property)
+		{
+			if (!typeof(Settings.Setting).IsAssignableFrom(property.PropertyType) || property.GetIndexParameters().Length != 0)
+				throw new InvalidOperationException($"[Contribution] property {property.DeclaringType!.FullName}.{property.Name} must be a static Setting.");
+			object? value = property.GetValue(null);
+			return value switch {
+				Settings.Setting<bool> b => new SettingDescription(b.Id, "Boolean", b.DisplayName, b.DefaultValue ? "True" : "False"),
+				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", i.DisplayName, i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+				Settings.Setting<string> s => new SettingDescription(s.Id, "String", s.DisplayName, s.DefaultValue),
+				null => throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name} returned null."),
+				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
+			};
 		}
 
 		static XElement Constrain(XElement item, ActivationConstraint? constraint, string action)

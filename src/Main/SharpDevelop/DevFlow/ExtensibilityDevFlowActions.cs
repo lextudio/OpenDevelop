@@ -58,6 +58,55 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		// Builds the Tools > Options page with this id from the AddInTree, as the options dialog does, and loads it.
+		static ExtensionSettingsPanel LoadSettingsPage(string panelId)
+		{
+			var descriptors = SD.AddInTree.BuildItems<IOptionPanelDescriptor>("/SharpDevelop/Dialogs/OptionsDialog", null, false);
+			IOptionPanelDescriptor descriptor = descriptors.FirstOrDefault(d => d.ID == panelId)
+				?? throw new ArgumentException("No options page " + panelId);
+			var panel = descriptor.OptionPanel as ExtensionSettingsPanel
+				?? throw new InvalidOperationException(panelId + " is not an extension settings page.");
+			panel.LoadOptions();
+			return panel;
+		}
+
+		static object PageValues(ExtensionSettingsPanel panel) => panel.Settings.ToDictionary(s => s.Id, s => panel.Editor(s.Id) switch {
+			System.Windows.Controls.CheckBox box => box.IsChecked == true ? "True" : "False",
+			System.Windows.Controls.TextBox text => text.Text,
+			_ => null,
+		});
+
+		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind and shown value, without showing the dialog")]
+		public static string ReadSettingsPage(string panelId)
+		{
+			try {
+				ExtensionSettingsPanel panel = LoadSettingsPage(panelId);
+				return JsonSerializer.Serialize(new { success = true, settings = panel.Settings.Select(s => new { s.Id, s.Kind, s.DisplayName }), values = PageValues(panel) });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.options.extension-page-save", Description = "Load the extension settings page with this id (see od.options.extension-page), enter this text for one setting (True/False for a check box) and save the page as its OK button would; returns saved=false when the page refuses the input")]
+		public static string SaveSettingsPage(string panelId, string settingId, string value)
+		{
+			try {
+				ExtensionSettingsPanel panel = LoadSettingsPage(panelId);
+				switch (panel.Editor(settingId)) {
+					case System.Windows.Controls.CheckBox box:
+						box.IsChecked = bool.Parse(value);
+						break;
+					case System.Windows.Controls.TextBox text:
+						text.Text = value;
+						break;
+				}
+				bool saved = panel.SaveOptions();
+				return JsonSerializer.Serialize(new { success = true, saved, values = PageValues(LoadSettingsPage(panelId)) });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		static System.Windows.FrameworkElement DialogElement(string elementName)
 		{
 			ExtensionDialog dialog = ExtensionDialog.Current ?? throw new InvalidOperationException("No extension dialog is shown.");

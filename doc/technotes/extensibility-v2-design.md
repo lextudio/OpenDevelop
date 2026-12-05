@@ -253,8 +253,15 @@ command in the real Solution Explorer context menu of Program.cs while another f
 prefixes with its own name, and reads (`ReadEffectiveValueAsync`, the default when nothing or nothing parseable is
 stored) and writes (`WriteValueAsync`) it. The host stores the invariant text in the PropertyService under
 `OpenDevelop.Extensibility.Settings.<id>`, writing on the main thread because PropertyChanged listeners include WPF
-bindings. The settings do not appear in Tools > Options yet: that needs declarative UI (phase 4).
-`WorkbenchTests.ExtensionCommand_ReadsAndWritesItsSettings` runs the sample's run counter twice.
+bindings. Settings declared as `[Contribution]` static properties (as in VisualStudio.Extensibility) get one Tools >
+Options page per extension: the generator writes an `OptionPanel` codon (`<id>.Settings`, labelled with the
+extension's display name) whose `extensionSettings` attribute lists each setting's id, kind, display name and
+default, and `OptionPanelDoozer` turns it into an `ExtensionSettingsPanel` the IDE renders itself (a check box for a
+Boolean, a text box otherwise), so the extension is not loaded to show the page. The page shows and saves the same
+stored text `Settings()` reads, leaves untouched defaults unstored, and refuses to save an integer field that holds
+no whole number. `WorkbenchTests.ExtensionCommand_ReadsAndWritesItsSettings` runs the sample's run counter twice,
+reads the count on the sample's page (`od.options.extension-page`, which builds the page from the AddInTree as the
+dialog does), saves a new count there (`od.options.extension-page-save`) and sees the extension continue from it.
 
 ## Phase 2 progress (2026-12-05): snapshots and batches
 
