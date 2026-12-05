@@ -51,6 +51,8 @@
     <!-- JoinableTaskContext/Factory are part of the public IMessageLoop/SD surface. The full package also turns the
          VSTHRD analyzers on for Base, as for the shell (doc/technotes/extensibility-v2-design.md, phase 0). -->
     <PackageReference Include="Microsoft.VisualStudio.Threading" />
+    <!-- MarkdownRenderer / {core:MarkdownConverter}. -->
+    <PackageReference Include="Markdig.Signed" />
     <!-- Builds each OpenDevelop.Extensibility extension's service provider (Extensibility/ExtensionCommandFactory.cs). -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="NuGet.Protocol" />

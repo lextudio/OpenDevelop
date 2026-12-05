@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Diagnostics;
 using System.Linq;
@@ -15,9 +16,14 @@ using MarkdownTable = Markdig.Extensions.Tables.Table;
 using MarkdownTableCell = Markdig.Extensions.Tables.TableCell;
 using MarkdownTableRow = Markdig.Extensions.Tables.TableRow;
 
-namespace OpenDevelop.Chat.Rendering;
+namespace ICSharpCode.SharpDevelop;
 
-public static class ChatMarkdownRenderer
+/// <summary>
+/// Renders Markdown (CommonMark with the advanced extensions) as a WPF <see cref="FlowDocument"/>: headings, code blocks
+/// in the IDE's code font, tables and links.
+/// </summary>
+
+public static class MarkdownRenderer
 {
 	static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
 		.UseAdvancedExtensions()
@@ -302,4 +308,18 @@ public static class ChatMarkdownRenderer
 			return new FontFamily(OperatingSystem.IsMacOS() ? "Menlo" : "Consolas");
 		}
 	}
+}
+
+/// <summary>
+/// Converts a Markdown string into a <see cref="FlowDocument"/> (<see cref="MarkdownRenderer"/>). XAML, Remote UI
+/// included, uses it as <c>{core:MarkdownConverter}</c>, for example as the <c>Document</c> of a
+/// <c>FlowDocumentScrollViewer</c>.
+/// </summary>
+public sealed class MarkdownConverter : System.Windows.Data.IValueConverter
+{
+	public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+		=> MarkdownRenderer.Render(value as string);
+
+	public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+		=> throw new NotSupportedException();
 }

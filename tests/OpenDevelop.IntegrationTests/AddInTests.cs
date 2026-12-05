@@ -462,6 +462,17 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Null(FindTest(tree.GetProperty("tests")[0], "NotPartOfTheBuiltTestAssembly"));
     }
 
+    // The Chat pad's view uses the IDE's {core:MarkdownConverter} as a resource: the pad must still build.
+    [Fact]
+    public async Task ChatPad_Opens_WithTheIdesMarkdownConverter()
+    {
+        var showPad = await _app.InvokeAsync("od.show-pad", "OpenDevelop.Chat.ChatPad");
+        Assert.True(showPad.GetProperty("found").GetBoolean(), "Chat pad not registered: " + showPad);
+        Assert.False(showPad.TryGetProperty("success", out var success) && !success.GetBoolean(), "Chat pad failed to open: " + showPad);
+        var pads = await _app.InvokeAsync("od.pads");
+        Assert.Contains("OpenDevelop.Chat.ChatPad", pads.ToString());
+    }
+
     [Fact]
     public async Task UnitTestingTree_RefreshesWhenPadIsOpenedBeforeSolution()
     {

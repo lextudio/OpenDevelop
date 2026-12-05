@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Windows.Documents;
 using OpenDevelop.Chat.Providers;
-using OpenDevelop.Chat.Rendering;
 using OpenDevelop.Chat.Sessions;
 using OpenDevelop.Chat.ViewModels;
 using Xunit;
@@ -338,7 +337,7 @@ public sealed class ChatSessionProviderTests
 	[UIFact]
 	public void MarkdownRendererBuildsHeadingsCodeAndTables()
 	{
-		var document = ChatMarkdownRenderer.Render("""
+		var document = ICSharpCode.SharpDevelop.MarkdownRenderer.Render("""
 		# Heading
 
 		```csharp

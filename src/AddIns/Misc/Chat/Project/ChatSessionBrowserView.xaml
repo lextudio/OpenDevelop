@@ -3,12 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:views="clr-namespace:OpenDevelop.Chat.Views"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
 	<UserControl.Resources>
 		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-		<views:ChatMarkdownConverter x:Key="MarkdownConverter" />
+		<core:MarkdownConverter x:Key="MarkdownConverter" />
 
 		<DataTemplate x:Key="SessionTemplate">
 			<StackPanel Margin="4,3">
