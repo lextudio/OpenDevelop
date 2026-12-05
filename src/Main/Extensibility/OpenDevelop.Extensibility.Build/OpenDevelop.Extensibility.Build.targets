@@ -1,0 +1,28 @@
+<Project>
+  <!-- Import from an extension project written against OpenDevelop.Extensibility. After the build it writes
+       $(TargetDir)$(AssemblyName).addin from the assembly's [Contribution] classes, so the extension needs no
+       hand-written .addin. The project also references OpenDevelop.Extensibility.Build.csproj with
+       ReferenceOutputAssembly="false", which builds the generator first. -->
+  <!-- Imported before Microsoft.NET.Sdk.targets defines TargetDir, so the paths are set in a target. -->
+  <Target Name="_OpenDevelopAddInManifestPaths">
+    <PropertyGroup>
+      <OpenDevelopExtensibilityBuildTool>$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.Build.dll</OpenDevelopExtensibilityBuildTool>
+      <OpenDevelopAddInManifest>$(TargetDir)$(AssemblyName).addin</OpenDevelopAddInManifest>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="GenerateOpenDevelopAddInManifest"
+          AfterTargets="Build"
+          DependsOnTargets="_OpenDevelopAddInManifestPaths"
+          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool)"
+          Outputs="$(OpenDevelopAddInManifest)">
+    <Error Condition="!Exists('$(OpenDevelopExtensibilityBuildTool)')"
+           Text="The add-in manifest generator is missing: $(OpenDevelopExtensibilityBuildTool). Reference OpenDevelop.Extensibility.Build.csproj with ReferenceOutputAssembly=&quot;false&quot;." />
+    <!-- The same dotnet that runs this build, never one from PATH. -->
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;$(OpenDevelopExtensibilityBuildTool)&quot; &quot;$(TargetPath)&quot; &quot;$(OpenDevelopAddInManifest)&quot;" />
+    <Touch Files="$(OpenDevelopAddInManifest)" />
+    <ItemGroup>
+      <FileWrites Include="$(OpenDevelopAddInManifest)" />
+    </ItemGroup>
+  </Target>
+</Project>

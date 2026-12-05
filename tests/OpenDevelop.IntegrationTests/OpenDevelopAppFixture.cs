@@ -421,7 +421,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		psi.ArgumentList.Add("-configdir:" + _configDirectory);
 		// The test-only add-in written against the OpenDevelop.Extensibility API (not shipped, so not in AddIns/).
 		string extensibilitySample = Path.Combine(FindRepoRoot(), "tests", "OpenDevelop.ExtensibilitySample.AddIn", "bin", "Debug", "net11.0");
-		if (File.Exists(Path.Combine(extensibilitySample, "ExtensibilitySample.addin")))
+		if (File.Exists(Path.Combine(extensibilitySample, "OpenDevelop.ExtensibilitySample.AddIn.addin")))
 			psi.ArgumentList.Add("-addindir:" + extensibilitySample);
         // Tells the app it is being driven by the integration-test agent: the main window shows
         // without activating (ShowActivated=false), so a test run never steals focus from whatever

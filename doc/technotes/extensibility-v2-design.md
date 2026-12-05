@@ -206,8 +206,15 @@ First slice, in process:
   factory, so lazy loading, conditions, shortcuts and analytics of the existing menu system apply unchanged.
   `CallHelper` installs it.
 
-Contributions are still declared in the `.addin` (a `MenuItem` codon whose `class` is the `Command`); generating
-those codons from `[Contribution]` and `CommandConfiguration` at build time is the next step.
+Contributions are generated, not hand-written: `src/Main/Extensibility/OpenDevelop.Extensibility.Build` is a small
+tool that an extension project runs after its build by importing `OpenDevelop.Extensibility.Build.targets` (and
+referencing the tool project with `ReferenceOutputAssembly="false"`). It loads the built assembly in its own
+`AssemblyLoadContext` (sharing the contracts), and writes `$(TargetDir)$(AssemblyName).addin`: identity and name from
+the `[Contribution]` `Extension`'s `ExtensionMetadata` (the assembly name without one), a `<Runtime>` import of the
+assembly, and one `MenuItem` per `[Contribution]` `Command` placement, with `id` and `class` set to the type's full
+name and `label` to `CommandConfiguration.DisplayName`. As in VisualStudio.Extensibility, the configuration properties
+are read from an uninitialized instance, so they must not depend on constructor state or injected services. The IDE
+still loads the extension lazily from that manifest.
 
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.

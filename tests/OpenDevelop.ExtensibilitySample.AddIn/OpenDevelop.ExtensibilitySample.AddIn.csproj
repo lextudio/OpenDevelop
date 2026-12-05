@@ -9,8 +9,8 @@
   <ItemGroup>
     <!-- The host provides the contracts; the add-in must not carry its own copy. -->
     <ProjectReference Include="../../src/Main/Extensibility/OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" Private="false" />
+    <!-- Builds the generator that writes OpenDevelop.ExtensibilitySample.AddIn.addin from [Contribution]. -->
+    <ProjectReference Include="../../src/Main/Extensibility/OpenDevelop.Extensibility.Build/OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="ExtensibilitySample.addin" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+  <Import Project="../../src/Main/Extensibility/OpenDevelop.Extensibility.Build/OpenDevelop.Extensibility.Build.targets" />
 </Project>

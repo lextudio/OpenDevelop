@@ -59,7 +59,7 @@ public sealed class WorkbenchTests
         Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
         await _app.InvokeAsync("od.test.suppressed-dialogs", true);
 
-        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "ExtensibilitySampleCommand");
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleCommand"); // the id generated from [Contribution]
         Assert.True(ran.GetProperty("success").GetBoolean(), "The sample command did not run: " + ran);
         Assert.Equal("extension", ran.GetProperty("kind").GetString());
         Assert.Equal("OpenDevelop.ExtensibilitySample.SampleCommand", ran.GetProperty("type").GetString());

@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
+using OpenDevelop.Extensibility.Commands;
+
+namespace OpenDevelop.Extensibility.Build
+{
+	/// <summary>
+	/// Builds the <c>.addin</c> manifest of an extension assembly from its <see cref="ContributionAttribute"/> classes,
+	/// the way VisualStudio.Extensibility derives its extension.json at build time: the IDE keeps loading the
+	/// assembly lazily, from the manifest, and the extension author writes only C#.
+	/// </summary>
+	/// <remarks>
+	/// Configuration properties (<see cref="Extension.ExtensionConfiguration"/>, <see cref="Command.CommandConfiguration"/>)
+	/// are read from an uninitialized instance: they must describe the contribution without constructor state or
+	/// injected services, which the build cannot supply.
+	/// </remarks>
+	public static class AddInManifestGenerator
+	{
+		public static XDocument Generate(Assembly assembly)
+		{
+			ArgumentNullException.ThrowIfNull(assembly);
+			Type[] contributions = GetLoadableTypes(assembly)
+				.Where(t => t.IsClass && !t.IsAbstract && t.IsDefined(typeof(ContributionAttribute), inherit: false))
+				.OrderBy(t => t.FullName, StringComparer.Ordinal)
+				.ToArray();
+
+			Type[] extensions = contributions.Where(t => typeof(Extension).IsAssignableFrom(t)).ToArray();
+			if (extensions.Length > 1)
+				throw new InvalidOperationException($"{assembly.GetName().Name} has more than one [Contribution] Extension: {string.Join(", ", extensions.Select(t => t.FullName))}.");
+			ExtensionMetadata? metadata = extensions.Length == 1
+				? ((Extension)RuntimeHelpers.GetUninitializedObject(extensions[0])).ExtensionConfiguration?.Metadata
+				: null;
+
+			string assemblyName = assembly.GetName().Name!;
+			var addIn = new XElement("AddIn",
+				new XAttribute("name", metadata?.DisplayName ?? assemblyName),
+				new XAttribute("author", metadata?.PublisherName ?? ""),
+				new XAttribute("description", metadata?.Description ?? ""),
+				new XComment(" Generated from the assembly's [Contribution] classes by OpenDevelop.Extensibility.Build; do not edit. "),
+				new XElement("Manifest",
+					new XElement("Identity",
+						new XAttribute("name", metadata?.Id ?? assemblyName),
+						new XAttribute("version", (metadata?.Version ?? new Version(1, 0)).ToString()))),
+				new XElement("Runtime",
+					new XElement("Import", new XAttribute("assembly", assemblyName + ".dll"))));
+
+			// One <Path> per placement, in first-seen order; items keep the type order within a path.
+			var paths = new List<(string Path, XElement Element)>();
+			foreach (Type type in contributions.Where(t => typeof(Command).IsAssignableFrom(t))) {
+				var command = (Command)RuntimeHelpers.GetUninitializedObject(type);
+				CommandConfiguration configuration = command.CommandConfiguration
+					?? throw new InvalidOperationException($"{type.FullName}.CommandConfiguration returned null.");
+				foreach (CommandPlacement placement in configuration.Placements) {
+					XElement? path = paths.FirstOrDefault(p => p.Path == placement.AddInTreePath).Element;
+					if (path is null) {
+						path = new XElement("Path", new XAttribute("name", placement.AddInTreePath));
+						paths.Add((placement.AddInTreePath, path));
+					}
+					path.Add(new XElement("MenuItem",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("label", configuration.DisplayName),
+						new XAttribute("class", type.FullName!)));
+				}
+			}
+			foreach (var (_, element) in paths)
+				addIn.Add(element);
+			return new XDocument(addIn);
+		}
+
+		static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
+		{
+			try {
+				return assembly.GetTypes();
+			} catch (ReflectionTypeLoadException ex) {
+				throw new InvalidOperationException($"Cannot load the types of {assembly.GetName().Name}: " + string.Join("; ", ex.LoaderExceptions.Select(e => e?.Message).Distinct()), ex);
+			}
+		}
+	}
+}

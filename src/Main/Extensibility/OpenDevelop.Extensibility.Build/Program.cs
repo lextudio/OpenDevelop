@@ -1,0 +1,61 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Runtime.Loader;
+
+namespace OpenDevelop.Extensibility.Build
+{
+	/// <summary>
+	/// <c>OpenDevelop.Extensibility.Build &lt;extension assembly&gt; &lt;output .addin&gt;</c>: run after the extension's
+	/// build by OpenDevelop.Extensibility.Build.targets.
+	/// </summary>
+	static class Program
+	{
+		static int Main(string[] args)
+		{
+			if (args.Length != 2) {
+				Console.Error.WriteLine("usage: OpenDevelop.Extensibility.Build <extension assembly> <output .addin>");
+				return 2;
+			}
+			try {
+				string assemblyPath = Path.GetFullPath(args[0]);
+				var context = new ExtensionLoadContext(assemblyPath);
+				var document = AddInManifestGenerator.Generate(context.LoadFromAssemblyPath(assemblyPath));
+				string output = Path.GetFullPath(args[1]);
+				Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+				string text = document.ToString() + Environment.NewLine;
+				// Leave an unchanged file alone so incremental builds and file watchers see no change.
+				if (!File.Exists(output) || File.ReadAllText(output) != text)
+					File.WriteAllText(output, text);
+				return 0;
+			} catch (Exception ex) {
+				// MSBuild shows "error XXX:" lines from Exec as build errors.
+				Console.Error.WriteLine("error ODEXT001: " + ex.Message);
+				return 1;
+			}
+		}
+
+		/// <summary>
+		/// Loads the extension and its private dependencies from its output folder, but shares the contracts (and
+		/// anything else this tool already has) with the default context, so the extension's types derive from the
+		/// same <see cref="Extension"/> and <see cref="Commands.Command"/> the generator inspects.
+		/// </summary>
+		sealed class ExtensionLoadContext(string assemblyPath) : AssemblyLoadContext(isCollectible: true)
+		{
+			readonly AssemblyDependencyResolver resolver = new(assemblyPath);
+			readonly string directory = Path.GetDirectoryName(assemblyPath)!;
+
+			protected override Assembly? Load(AssemblyName assemblyName)
+			{
+				if (File.Exists(Path.Combine(AppContext.BaseDirectory, assemblyName.Name + ".dll")))
+					return null;
+				string? path = resolver.ResolveAssemblyToPath(assemblyName);
+				if (path is null) {
+					string local = Path.Combine(directory, assemblyName.Name + ".dll");
+					path = File.Exists(local) ? local : null;
+				}
+				return path is null ? null : LoadFromAssemblyPath(path);
+			}
+		}
+	}
+}
