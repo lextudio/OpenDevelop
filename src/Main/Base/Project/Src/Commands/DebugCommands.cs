@@ -139,9 +139,10 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			SD.Log.Info("Debugger Command: Stop");
 			var external = ExternalDebugSessions.Current;
+			// A page session runs next to the managed debugger of its server: one Stop ends both.
 			if (external != null)
 				external.Stop();
-			else
+			if (external == null || SD.Debugger.IsDebugging)
 				SD.Debugger.Stop();
 		}
 	}
