@@ -176,6 +176,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             Host?.ShowPropertiesForNode(target);
             return;
         }
+        if (target?.Kind == ProjectBrowserNodeKind.NpmScript)
+        {
+            // Double-click runs the script (trust-gated inside); the package.json is one click away on the group.
+            NodeScriptRunner.TryRun(Path.GetDirectoryName(target.FullPath)!, target.Name);
+            return;
+        }
         if (target is null || !target.IsFileNode || target.Kind == ProjectBrowserNodeKind.MissingFile)
         {
             return;

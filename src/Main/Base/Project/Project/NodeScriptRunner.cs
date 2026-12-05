@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+
+namespace ICSharpCode.SharpDevelop.Project
+{
+	/// <summary>The program and arguments that start a Node script or entry file.</summary>
+	public sealed record NodeCommand(string Program, IReadOnlyList<string> Arguments, string WorkingDirectory, string Description);
+
+	/// <summary>
+	/// Runs the scripts and entry file of a <see cref="NodeProject"/>. Building the command is pure; running it executes
+	/// workspace code (an npm script is an arbitrary shell command), so <see cref="RunAsync"/> demands
+	/// <see cref="TrustCapability.RunProgram"/> before it starts a process.
+	/// </summary>
+	public static class NodeScriptRunner
+	{
+		/// <summary>The script F5 runs when none was chosen, in this order.</summary>
+		public static readonly string[] DefaultScriptNames = { "start", "dev" };
+
+		/// <summary>
+		/// <c>&lt;package manager&gt; run &lt;script&gt;</c> in the project folder. Null when the package manager's executable
+		/// cannot be found.
+		/// </summary>
+		public static NodeCommand CreateScriptCommand(NodeProject project, string scriptName, Func<string, string> findExecutable = null)
+		{
+			if (project == null)
+				throw new ArgumentNullException(nameof(project));
+			if (string.IsNullOrWhiteSpace(scriptName) || project.Scripts.All(s => s.Name != scriptName))
+				throw new ArgumentException("The project has no script named '" + scriptName + "'.", nameof(scriptName));
+			string manager = project.PackageManager;
+			string program = (findExecutable ?? FindPackageManager)(manager);
+			if (program == null)
+				return null;
+			return Wrap(program, new[] { "run", scriptName }, project.Root, manager + " run " + scriptName);
+		}
+
+		/// <summary><c>node &lt;file&gt;</c> in the project folder; null when Node cannot be found.</summary>
+		public static NodeCommand CreateFileCommand(NodeProject project, string file, string nodeExecutable = null)
+		{
+			if (project == null)
+				throw new ArgumentNullException(nameof(project));
+			if (string.IsNullOrWhiteSpace(file))
+				throw new ArgumentException("A file is required.", nameof(file));
+			string node = nodeExecutable ?? NodeRuntimeLocator.TryFindNode();
+			if (node == null)
+				return null;
+			string full = Path.GetFullPath(file, project.Root);
+			return new NodeCommand(node, new[] { full }, project.Root, "node " + Path.GetRelativePath(project.Root, full));
+		}
+
+		/// <summary>What F5 starts: the "start" or "dev" script, else the package.json "main" file, else null.</summary>
+		public static NodeCommand CreateDefaultCommand(NodeProject project, Func<string, string> findExecutable = null, string nodeExecutable = null)
+		{
+			if (project == null)
+				return null;
+			foreach (string name in DefaultScriptNames)
+				if (project.Scripts.Any(s => s.Name == name))
+					return CreateScriptCommand(project, name, findExecutable);
+			if (!string.IsNullOrEmpty(project.Main))
+				return CreateFileCommand(project, project.Main, nodeExecutable);
+			return null;
+		}
+
+		// A .cmd shim (npm on Windows) is not an executable CreateProcess can start directly.
+		static NodeCommand Wrap(string program, string[] arguments, string workingDirectory, string description)
+		{
+			if (OperatingSystem.IsWindows() && program.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))
+				return new NodeCommand("cmd.exe", new[] { "/c", program }.Concat(arguments).ToArray(), workingDirectory, description);
+			return new NodeCommand(program, arguments, workingDirectory, description);
+		}
+
+		static string FindPackageManager(string manager)
+		{
+			string name = OperatingSystem.IsWindows() ? manager + (manager == "bun" ? ".exe" : ".cmd") : manager;
+			foreach (string directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator)) {
+				if (string.IsNullOrEmpty(directory))
+					continue;
+				string candidate = Path.Combine(directory, name);
+				if (File.Exists(candidate))
+					return candidate;
+			}
+			// npm sits next to node when only node's own folder is known (nvm, a Homebrew keg, an unpacked archive).
+			string node = NodeRuntimeLocator.TryFindNode();
+			string beside = node == null ? null : Path.Combine(Path.GetDirectoryName(node), name);
+			return beside != null && File.Exists(beside) ? beside : null;
+		}
+
+		/// <summary>
+		/// Starts <paramref name="command"/> and writes its output to the Build output category. Throws
+		/// <see cref="WorkspaceNotTrustedException"/> in Restricted Mode, before any process exists.
+		/// </summary>
+		public static async Task<int> RunAsync(NodeCommand command)
+		{
+			if (command == null)
+				throw new ArgumentNullException(nameof(command));
+			WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
+			using var runner = new ProcessRunner { WorkingDirectory = command.WorkingDirectory };
+			return await runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, command.Program, command.Arguments.ToArray());
+		}
+
+		/// <summary>
+		/// F5 / double-click entry for the open folder workspace: tells the user why when nothing can run, and when the
+		/// workspace is restricted. Returns false when nothing was started.
+		/// </summary>
+		public static bool TryRun(string root, string scriptName = null)
+		{
+			var project = NodeProject.Load(root);
+			if (project == null)
+				return false;
+			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
+				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				return false;
+			}
+			NodeCommand command;
+			try {
+				command = scriptName != null ? CreateScriptCommand(project, scriptName) : CreateDefaultCommand(project);
+			} catch (ArgumentException ex) {
+				MessageService.ShowError(ex.Message);
+				return false;
+			}
+			if (command == null) {
+				MessageService.ShowError(scriptName != null || project.Scripts.Count > 0 || !string.IsNullOrEmpty(project.Main)
+					? "Node or the package manager (" + project.PackageManager + ") was not found. Put it on PATH or set OD_NODE_BIN."
+					: "package.json has no \"start\" or \"dev\" script and no \"main\" file to run.");
+				return false;
+			}
+			_ = RunAndReportAsync(command);
+			return true;
+		}
+
+		static async Task RunAndReportAsync(NodeCommand command)
+		{
+			try {
+				await RunAsync(command).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not run '" + command.Description + "'.", ex);
+				SD.MainThread.InvokeAsync(() => MessageService.ShowError("Could not run '" + command.Description + "': " + ex.Message)).FireAndForget();
+			}
+		}
+	}
+}
