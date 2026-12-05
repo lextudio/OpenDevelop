@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Threading.Tasks;
 using ICSharpCode.Core.Implementation;
 
 namespace ICSharpCode.Core
@@ -118,6 +119,39 @@ namespace ICSharpCode.Core
 		/// and allow him to retry/save under alternative name.
 		/// </summary>
 		ChooseSaveErrorResult ChooseSaveError(FileName fileName, string message, string dialogName, Exception exceptionGot, bool chooseLocationEnabled);
+
+		// Asynchronous counterparts of the members that wait for the user. The defaults call the synchronous
+		// member on the caller's thread and return a completed task; an implementation that owns a UI thread
+		// overrides them so the caller is not blocked while the dialog is open. The synchronous members remain supported.
+
+		/// <summary>Asynchronous counterpart of <see cref="AskQuestion"/>.</summary>
+		Task<bool> AskQuestionAsync(string question, string caption = null)
+			=> MessageServiceAsync.Complete(() => AskQuestion(question, caption));
+
+		/// <summary>Asynchronous counterpart of <see cref="ShowCustomDialog"/>.</summary>
+		Task<int> ShowCustomDialogAsync(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts)
+			=> MessageServiceAsync.Complete(() => ShowCustomDialog(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts));
+
+		/// <summary>Asynchronous counterpart of <see cref="ShowInputBox"/>. The result is <c>null</c> when cancelled.</summary>
+		Task<string> ShowInputBoxAsync(string caption, string dialogText, string defaultValue)
+			=> MessageServiceAsync.Complete(() => ShowInputBox(caption, dialogText, defaultValue));
+
+		/// <summary>Asynchronous counterpart of <see cref="ChooseSaveError"/>.</summary>
+		Task<ChooseSaveErrorResult> ChooseSaveErrorAsync(FileName fileName, string message, string dialogName, Exception exceptionGot, bool chooseLocationEnabled)
+			=> MessageServiceAsync.Complete(() => ChooseSaveError(fileName, message, dialogName, exceptionGot, chooseLocationEnabled));
+	}
+
+	/// <summary>Runs a synchronous member inline and reports its exception through the returned task.</summary>
+	static class MessageServiceAsync
+	{
+		public static Task<T> Complete<T>(Func<T> synchronousMember)
+		{
+			try {
+				return Task.FromResult(synchronousMember());
+			} catch (Exception ex) {
+				return Task.FromException<T>(ex);
+			}
+		}
 	}
 	
 	sealed class FallbackMessageService : TextWriterMessageService

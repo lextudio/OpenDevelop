@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 using ICSharpCode.Core;
 using ICSharpCode.TypeSystem;
@@ -86,6 +87,24 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// This method never returns null.
 		/// </remarks>
 		ITextSource GetFileContentFromDisk(FileName fileName, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="GetFileContent(FileName)"/>: the content of an open file
+		/// (read on the main thread) or else the file on disk (read without blocking the caller).
+		/// </summary>
+		/// <remarks>
+		/// This method is thread-safe. It never returns a null result. The synchronous member remains supported.
+		/// </remarks>
+		Task<ITextSource> GetFileContentAsync(FileName fileName, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="GetFileContentFromDisk"/>: reads the file from disk with
+		/// asynchronous I/O, ignoring open files.
+		/// </summary>
+		/// <remarks>
+		/// This method is thread-safe. It never returns a null result. The synchronous member remains supported.
+		/// </remarks>
+		Task<ITextSource> GetFileContentFromDiskAsync(FileName fileName, CancellationToken cancellationToken = default(CancellationToken));
 		#endregion
 		
 		#region BrowseForFolder

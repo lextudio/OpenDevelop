@@ -43,6 +43,14 @@ namespace ICSharpCode.SharpDevelop.Parser
 		IUnresolvedAssembly GetAssembly(FileName fileName, bool includeInternalMembers = false, CancellationToken cancellationToken = default(CancellationToken));
 		
 		/// <summary>
+		/// Asynchronous counterpart of <see cref="GetAssembly"/>: loads the assembly on a background thread.
+		/// <see cref="GetAssembly"/> is already called from background threads and takes a cancellation token.
+		/// The synchronous member remains supported.
+		/// </summary>
+		Task<IUnresolvedAssembly> GetAssemblyAsync(FileName fileName, bool includeInternalMembers = false, CancellationToken cancellationToken = default(CancellationToken))
+			=> Task.Run(() => GetAssembly(fileName, includeInternalMembers, cancellationToken), cancellationToken);
+
+		/// <summary>
 		/// <code>using (AssemblyParserService.AvoidRedundantChecks())</code>
 		/// Within the using block, the AssemblyParserService will only check once per assembly if the
 		/// existing cached project content (if any) is up to date.

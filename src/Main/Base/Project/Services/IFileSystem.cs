@@ -17,6 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Threading.Tasks;
+using System.Threading;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -42,6 +44,24 @@ namespace ICSharpCode.SharpDevelop
 		
 		/// <inheritdoc cref="System.IO.File.OpenWrite"/>
 		Stream OpenWrite(FileName fileName);
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="Delete"/>. The synchronous member remains supported.
+		/// </summary>
+		Task DeleteAsync(FileName path, CancellationToken cancellationToken = default)
+			=> Task.Run(() => Delete(path), cancellationToken);
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="CopyFile"/>. The synchronous member remains supported.
+		/// </summary>
+		Task CopyFileAsync(FileName source, FileName destination, bool overwrite = false, CancellationToken cancellationToken = default)
+			=> Task.Run(() => CopyFile(source, destination, overwrite), cancellationToken);
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="CreateDirectory"/>. The synchronous member remains supported.
+		/// </summary>
+		Task CreateDirectoryAsync(DirectoryName path, CancellationToken cancellationToken = default)
+			=> Task.Run(() => CreateDirectory(path), cancellationToken);
 	}
 	
 	public interface IReadOnlyFileSystem
@@ -96,6 +116,15 @@ namespace ICSharpCode.SharpDevelop
 		{
 			using (var reader = fileSystem.OpenText(fileName)) {
 				return reader.ReadToEnd();
+			}
+		}
+
+		/// <summary>Asynchronous counterpart of <see cref="ReadAllText"/>.</summary>
+		public static async Task<string> ReadAllTextAsync(this IReadOnlyFileSystem fileSystem, FileName fileName, CancellationToken cancellationToken = default)
+		{
+			using (var reader = fileSystem.OpenText(fileName)) {
+				cancellationToken.ThrowIfCancellationRequested();
+				return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
 			}
 		}
 	}

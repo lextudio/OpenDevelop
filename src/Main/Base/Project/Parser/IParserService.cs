@@ -59,6 +59,12 @@ namespace ICSharpCode.SharpDevelop.Parser
 		ICompilation GetCompilation(IProject project);
 		
 		/// <summary>
+		/// Asynchronous counterpart of <see cref="GetCompilation"/>. The synchronous member remains supported.
+		/// </summary>
+		Task<ICompilation> GetCompilationAsync(IProject project, System.Threading.CancellationToken cancellationToken = default)
+			=> Task.Run(() => GetCompilation(project), cancellationToken);
+
+		/// <summary>
 		/// Gets or creates a compilation for the project that contains the specified file.
 		/// </summary>
 		/// <remarks>
@@ -67,6 +73,12 @@ namespace ICSharpCode.SharpDevelop.Parser
 		/// </remarks>
 		ICompilation GetCompilationForFile(FileName fileName);
 		
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="GetCompilationForFile"/>. The synchronous member remains supported.
+		/// </summary>
+		Task<ICompilation> GetCompilationForFileAsync(FileName fileName, System.Threading.CancellationToken cancellationToken = default)
+			=> Task.Run(() => GetCompilationForFile(fileName), cancellationToken);
+
 		/// <summary>
 		/// Gets a snapshot of the current compilations
 		/// This method is useful when a consistent snapshot across multiple compilations is needed.

@@ -219,6 +219,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// This method is thread-safe.
 		/// </remarks>
 		ISolution LoadSolutionFile(FileName fileName, IProgressMonitor progress);
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="LoadSolutionFile"/>: loads the solution file on a background
+		/// thread, so the caller (typically the main thread) stays responsive.
+		/// </summary>
+		/// <remarks>
+		/// The returned task faults with <see cref="ProjectLoadException"/> like the synchronous member throws it.
+		/// The synchronous member remains supported.
+		/// </remarks>
+		System.Threading.Tasks.Task<ISolution> LoadSolutionFileAsync(FileName fileName, IProgressMonitor progress, System.Threading.CancellationToken cancellationToken = default)
+			=> System.Threading.Tasks.Task.Run(() => LoadSolutionFile(fileName, progress), cancellationToken);
 		
 		/// <summary>
 		/// Creates a new, empty solution without opening it in the IDE.
@@ -265,6 +276,14 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// will be used instead.
 		/// </remarks>
 		IProject LoadProject(ProjectLoadInformation info);
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="LoadProject"/>: evaluates and loads the project on a background
+		/// thread (the thread <see cref="OpenSolutionOrProjectAsync"/> already loads projects on).
+		/// </summary>
+		/// <remarks>The synchronous member remains supported.</remarks>
+		System.Threading.Tasks.Task<IProject> LoadProjectAsync(ProjectLoadInformation info, System.Threading.CancellationToken cancellationToken = default)
+			=> System.Threading.Tasks.Task.Run(() => LoadProject(info), cancellationToken);
 	}
 	
 	public interface IProjectServiceRaiseEvents

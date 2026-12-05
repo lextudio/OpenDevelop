@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 using ICSharpCode.AvalonEdit.Utils;
 using ICSharpCode.Core;
@@ -152,6 +153,25 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			cancellationToken.ThrowIfCancellationRequested();
 			string text = FileReader.ReadFileContent(fileName, DefaultFileEncoding);
 			DateTime lastWriteTime = File.GetLastWriteTimeUtc(fileName);
+			return new StringTextSource(text, new OnDiskTextSourceVersion(lastWriteTime));
+		}
+
+		public async Task<ITextSource> GetFileContentAsync(FileName fileName, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			ITextSource open = await SD.MainThread.InvokeAsync(() => GetFileContentForOpenFile(fileName), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return open ?? await GetFileContentFromDiskAsync(fileName, cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task<ITextSource> GetFileContentFromDiskAsync(FileName fileName, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			byte[] bytes = await File.ReadAllBytesAsync(fileName, cancellationToken).ConfigureAwait(false);
+			DateTime lastWriteTime = File.GetLastWriteTimeUtc(fileName);
+			string text;
+			using (var stream = new MemoryStream(bytes, false)) {
+				text = FileReader.ReadFileContent(stream, DefaultFileEncoding);
+			}
 			return new StringTextSource(text, new OnDiskTextSourceVersion(lastWriteTime));
 		}
 		#endregion

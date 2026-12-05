@@ -53,6 +53,13 @@ namespace ICSharpCode.SharpDevelop
 		FileTemplateResult ShowNewFileDialog(IProject project, DirectoryName directory, IEnumerable<TemplateCategory> templates = null);
 		
 		/// <summary>
+		/// Asynchronous counterpart of <see cref="ShowNewFileDialog"/>: the dialog is shown on the main thread,
+		/// so this can be called from any thread. The synchronous member remains supported.
+		/// </summary>
+		System.Threading.Tasks.Task<FileTemplateResult> ShowNewFileDialogAsync(IProject project, DirectoryName directory, IEnumerable<TemplateCategory> templates = null)
+			=> SD.MainThread.InvokeAsync(() => ShowNewFileDialog(project, directory, templates));
+
+		/// <summary>
 		/// Show the 'New Project' dialog.
 		/// </summary>
 		/// <param name="solutionFolder">The parent solution folder to which the new project should be added.
@@ -61,5 +68,12 @@ namespace ICSharpCode.SharpDevelop
 		/// Pass <c>null</c> to use the default list (<see cref="ITemplateService.TemplateCategories"/>)</param>
 		/// <returns>Returns a <see cref="ProjectTemplateResult"/>; or null if no project was created.</returns>
 		ProjectTemplateResult ShowNewProjectDialog(ISolutionFolder solutionFolder, IEnumerable<TemplateCategory> templates = null);
+
+		/// <summary>
+		/// Asynchronous counterpart of <see cref="ShowNewProjectDialog"/>: the dialog is shown on the main thread,
+		/// so this can be called from any thread. The synchronous member remains supported.
+		/// </summary>
+		System.Threading.Tasks.Task<ProjectTemplateResult> ShowNewProjectDialogAsync(ISolutionFolder solutionFolder, IEnumerable<TemplateCategory> templates = null)
+			=> SD.MainThread.InvokeAsync(() => ShowNewProjectDialog(solutionFolder, templates));
 	}
 }

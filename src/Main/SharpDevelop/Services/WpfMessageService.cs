@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -36,6 +37,27 @@ sealed class WpfMessageService : IMessageService
 		else
 			dispatcher.Invoke(action);
 	}
+
+	Task<T> InvokeAsync<T>(Func<T> action)
+	{
+		if (dispatcher == null || dispatcher.CheckAccess()) {
+			try { return Task.FromResult(action()); }
+			catch (Exception ex) { return Task.FromException<T>(ex); }
+		}
+		return dispatcher.InvokeAsync(action).Task;
+	}
+
+	public Task<bool> AskQuestionAsync(string question, string caption = null) =>
+		InvokeAsync(() => AskQuestion(question, caption));
+
+	public Task<int> ShowCustomDialogAsync(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts) =>
+		InvokeAsync(() => ShowCustomDialog(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts));
+
+	public Task<string> ShowInputBoxAsync(string caption, string dialogText, string defaultValue) =>
+		InvokeAsync(() => ShowInputBox(caption, dialogText, defaultValue));
+
+	public Task<ChooseSaveErrorResult> ChooseSaveErrorAsync(FileName fileName, string message, string dialogName, Exception exceptionGot, bool chooseLocationEnabled) =>
+		InvokeAsync(() => ChooseSaveError(fileName, message, dialogName, exceptionGot, chooseLocationEnabled));
 
 	static MessageBoxResult DefaultResult(MessageBoxButton buttons) => buttons switch {
 		MessageBoxButton.OK => MessageBoxResult.OK,
