@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Hosting;
+using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
+
+namespace OpenDevelop.Extensibility.Remoting
+{
+	/// <summary>
+	/// The wire contract of <see cref="IExtensibilityHost"/>: the same members, with the live objects (output channel
+	/// sinks, event subscriptions) replaced by ids. Output text and unsubscribes are notifications; document events
+	/// travel back as the <see cref="ExtensibilityRpcNames.DocumentEvent"/> notification.
+	/// </summary>
+	public interface IExtensibilityHostRpc
+	{
+		Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken);
+		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
+		Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken);
+		Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken);
+		Task<int> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken);
+		void WriteOutput(int channelId, string text);
+		Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken);
+		Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken);
+		Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken);
+		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
+		Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
+		/// <summary>The extension chooses <paramref name="subscriptionId"/> and registers its sink first, so no event is lost.</summary>
+		Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken);
+		void Unsubscribe(int subscriptionId);
+		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
+		void ReportError(string exceptionText);
+	}
+
+	public static class ExtensibilityRpcNames
+	{
+		/// <summary>Server to client: <c>(int subscriptionId, DocumentEventKind kind, string path)</c>.</summary>
+		public const string DocumentEvent = "documentEvent";
+	}
+
+	/// <summary>
+	/// The exceptions the host documents (<see cref="DocumentChangedException"/>, <see cref="FileNotFoundException"/>,
+	/// <see cref="NotSupportedException"/>, <see cref="ArgumentException"/>, <see cref="OperationCanceledException"/>)
+	/// cross the wire as an error code plus data and are thrown again, as the same type, on the extension side.
+	/// </summary>
+	public sealed class ExtensibilityRpcFault
+	{
+		public string Kind { get; set; } = "";
+		public string Message { get; set; } = "";
+		/// <summary>The file of a <see cref="DocumentChangedException"/> or <see cref="FileNotFoundException"/>.</summary>
+		public string? FilePath { get; set; }
+
+		public const int ErrorCode = -32050;
+
+		public static ExtensibilityRpcFault? From(Exception exception) => exception switch {
+			DocumentChangedException e => new() { Kind = nameof(DocumentChangedException), Message = e.Message, FilePath = e.FilePath },
+			FileNotFoundException e => new() { Kind = nameof(FileNotFoundException), Message = e.Message, FilePath = e.FileName },
+			NotSupportedException e => new() { Kind = nameof(NotSupportedException), Message = e.Message },
+			ArgumentException e => new() { Kind = nameof(ArgumentException), Message = e.Message },
+			_ => null,
+		};
+
+		public Exception ToException() => Kind switch {
+			nameof(DocumentChangedException) => new DocumentChangedException(FilePath ?? ""),
+			nameof(FileNotFoundException) => new FileNotFoundException(Message, FilePath),
+			nameof(NotSupportedException) => new NotSupportedException(Message),
+			nameof(ArgumentException) => new ArgumentException(Message),
+			_ => new InvalidOperationException(Message),
+		};
+	}
+}

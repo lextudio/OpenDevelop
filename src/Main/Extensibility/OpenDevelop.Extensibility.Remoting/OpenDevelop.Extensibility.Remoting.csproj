@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phase 3 of doc/technotes/extensibility-v2-design.md: serves IExtensibilityHost over JSON-RPC, so an
+       extension can run in an add-in host process. ExtensibilityHostServer runs in the IDE next to the real host;
+       RemoteExtensibilityHost is the IExtensibilityHost the extension process sees. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>../../ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
+    <PackageReference Include="StreamJsonRpc" />
+  </ItemGroup>
+</Project>

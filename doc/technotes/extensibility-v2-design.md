@@ -318,6 +318,20 @@ the menu item (the run used the same command creation, not the WPF menu).
 3. **Out-of-process host.** Brokered-service contracts for phases 1-2, an add-in host process, crash isolation.
 4. **Remote UI.** Tool windows as XAML plus a data context rendered by the IDE.
 
+## Phase 3 progress (2026-12-05): the transport
+
+`OpenDevelop.Extensibility.Remoting` serves `IExtensibilityHost` over StreamJsonRpc. In the IDE,
+`ExtensibilityHostServer.Start(host, stream)` exposes the real host through `IExtensibilityHostRpc`; in the extension
+process, `RemoteExtensibilityHost.Connect(stream)` is an `IExtensibilityHost` that forwards every call, so the API
+areas run unchanged. Live objects become ids: an output channel is an id plus one-way `WriteOutput` notifications; a
+document subscription uses an id the extension picks and registers first, events come back as the `documentEvent`
+notification, and the IDE disposes every subscription when the connection drops. The documented exceptions
+(`DocumentChangedException`, `FileNotFoundException`, `NotSupportedException`, `ArgumentException`) travel as error
+code -32050 with an `ExtensibilityRpcFault` and are thrown again as the same type; cancellation uses StreamJsonRpc's
+own. `ExtensibilityRemotingTests` runs the areas across an in-memory duplex stream. Still to come in this phase: the
+add-in host process that loads an extension and connects over a pipe, and IDE-side activation of a remote extension's
+commands.
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs

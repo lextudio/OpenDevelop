@@ -30,6 +30,7 @@
     <Project Path="src/Main/LanguageServices/LanguageServices.Contracts/LanguageServices.Contracts.csproj" />
     <Project Path="src/Main/Extensibility/OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
     <Project Path="src/Main/Extensibility/OpenDevelop.Extensibility.Build/OpenDevelop.Extensibility.Build.csproj" />
+    <Project Path="src/Main/Extensibility/OpenDevelop.Extensibility.Remoting/OpenDevelop.Extensibility.Remoting.csproj" />
     <Project Path="src/Main/LanguageServices/LanguageServices.Roslyn/LanguageServices.Roslyn.csproj" />
     <Project Path="src/Main/Designer/Designer.Presentation/Designer.Presentation.csproj" />
     <Project Path="src/Main/ICSharpCode.Core.Presentation/ICSharpCode.Core.Presentation.csproj" />

@@ -1,0 +1,253 @@
+using System.Threading;
+using Nerdbank.Streams;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Hosting;
+using OpenDevelop.Extensibility.Remoting;
+using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+// Phase 3 transport: the API areas run over RemoteExtensibilityHost, which talks JSON-RPC to an ExtensibilityHostServer
+// wrapping the real host, here across an in-memory duplex stream. Calls, snapshots, output, events and the documented
+// exceptions must arrive as they do in process.
+public class ExtensibilityRemotingTests
+{
+	sealed class Host : IExtensibilityHost, IOutputChannelSink
+	{
+		public readonly List<string> Calls = new();
+		public readonly List<string> Written = new();
+		public readonly Dictionary<string, string> Settings = new();
+		public readonly List<DocumentEdit> Applied = new();
+		public readonly List<ProjectChange> Changes = new();
+		public readonly List<Exception> Errors = new();
+		public Action<DocumentEventKind, string>? Sink;
+		public int Disposals;
+		public Exception? NextFault;
+
+		Task Fault() => NextFault is { } fault ? Task.FromException(fault) : Task.CompletedTask;
+
+		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("prompt:" + message + ":" + options);
+			return Task.FromResult(options == PromptOptions.OKCancel);
+		}
+
+		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("open:" + path);
+			return Fault();
+		}
+
+		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Task.FromResult("text of " + path);
+
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) =>
+			Task.FromResult<IReadOnlyList<string>>(new[] { Full("a.cs"), Full("b.cs") });
+
+		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("channel:" + displayName);
+			return Task.FromResult<IOutputChannelSink>(this);
+		}
+
+		public void Write(string text)
+		{
+			lock (Written) Written.Add(text);
+		}
+
+		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
+			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5) : null);
+
+		public async Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
+		{
+			await Fault();
+			Applied.AddRange(edits);
+		}
+
+		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) =>
+			Task.FromResult(Settings.TryGetValue(id, out string? value) ? value : null);
+
+		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
+		{
+			Settings[id] = value;
+			return Task.CompletedTask;
+		}
+
+		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) =>
+			Task.FromResult<SolutionSnapshot?>(new SolutionSnapshot(Full("s.sln"), new[] {
+				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") }),
+			}));
+
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		{
+			Sink = sink;
+			// An event raised before the subscription call returns must still reach the extension.
+			sink(DocumentEventKind.Opened, Full("early.cs"));
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
+		}
+
+		public async Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
+		{
+			await Fault();
+			Changes.AddRange(changes);
+		}
+
+		public void ReportError(Exception exception)
+		{
+			lock (Errors) Errors.Add(exception);
+		}
+
+		sealed class Disposal(Action action) : IDisposable
+		{
+			public void Dispose() => action();
+		}
+	}
+
+	sealed class Listener : IDocumentEventsListener
+	{
+		public readonly List<string> Events = new();
+		public readonly TaskCompletionSource<bool> Saw = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public int Expected;
+
+		Task Add(string e)
+		{
+			lock (Events) {
+				Events.Add(e);
+				if (Events.Count == Expected)
+					Saw.TrySetResult(true);
+			}
+			return Task.CompletedTask;
+		}
+
+		public Task OpenedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Opened " + e.FilePath);
+		public Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Saved " + e.FilePath);
+	}
+
+	static string Full(string name) => Path.Combine(Path.GetTempPath(), name);
+
+	static (Host Host, ExtensibilityHostServer Server, RemoteExtensibilityHost Remote, OpenDevelopExtensibility Extensibility) Connect()
+	{
+		var (ide, extension) = FullDuplexStream.CreatePair();
+		var host = new Host();
+		var server = ExtensibilityHostServer.Start(host, ide);
+		var remote = RemoteExtensibilityHost.Connect(extension);
+		return (host, server, remote, ExtensibilityHosting.CreateExtensibility(remote));
+	}
+
+	static async Task Eventually(Func<bool> condition)
+	{
+		for (int i = 0; i < 200 && !condition(); i++)
+			await Task.Delay(25, TestContext.Current.CancellationToken);
+		Assert.True(condition());
+	}
+
+	[Fact]
+	public async Task Areas_WorkOverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var _ = server;
+		using var __ = remote;
+		var ct = TestContext.Current.CancellationToken;
+
+		Assert.True(await extensibility.Shell().ShowPromptAsync("Go?", PromptOptions.OKCancel, ct));
+		await extensibility.Documents().OpenDocumentAsync(Full("a.cs"), ct);
+		Assert.Equal("text of " + Full("a.cs"), await extensibility.Documents().GetDocumentTextAsync(Full("a.cs"), ct));
+		Assert.Equal(new[] { Full("a.cs"), Full("b.cs") }, await extensibility.Documents().GetOpenDocumentsAsync(ct));
+		Assert.Contains("prompt:Go?:OKCancel", host.Calls);
+		Assert.Contains("open:" + Full("a.cs"), host.Calls);
+
+		// Snapshots arrive whole; an edit batch made against one goes back intact.
+		var view = await remote.GetTextViewAsync(Full("a.cs"), ct);
+		Assert.NotNull(view);
+		Assert.Equal("0123456789", view!.Document.Text);
+		Assert.Equal(new TextRange(2, 3), view.Selection);
+		Assert.Equal(5, view.CaretOffset);
+		Assert.Null(await remote.GetTextViewAsync(Full("none.cs"), ct));
+		await extensibility.Editor().EditAsync(batch => batch.Replace(view.Document, new TextRange(0, 1), "X"), ct);
+		var edit = Assert.Single(host.Applied);
+		Assert.Equal(Full("a.cs"), edit.Document.FilePath);
+		Assert.Equal("0123456789", edit.Document.Text);
+		Assert.Equal((new TextRange(0, 1), "X"), (edit.Range, edit.NewText));
+
+		var solution = await extensibility.Workspaces().GetSolutionAsync(ct);
+		var project = Assert.Single(solution!.Projects);
+		Assert.Equal(("P", "C#", "PAssembly"), (project.Name, project.Language, project.AssemblyName));
+		Assert.Equal(new ProjectFileSnapshot(Full("a.cs"), "Compile"), Assert.Single(project.Files));
+		await extensibility.Workspaces().UpdateAsync(batch => batch.AddFile(Full("P.csproj"), Full("n.cs"), "None"), ct);
+		Assert.Equal(new ProjectChange(ProjectChangeKind.AddFile, Full("P.csproj"), Full("n.cs"), "None"), Assert.Single(host.Changes));
+
+		await remote.WriteSettingAsync("k", "v", ct);
+		Assert.Equal("v", await remote.ReadSettingAsync("k", ct));
+		Assert.Null(await remote.ReadSettingAsync("missing", ct));
+
+		// Output is one-way and ordered.
+		using (var channel = await extensibility.Views().Output.CreateOutputChannelAsync("Remote", ct)) {
+			await channel.Writer.WriteLineAsync("one");
+			await channel.Writer.WriteLineAsync("two");
+		}
+		Assert.Contains("channel:Remote", host.Calls);
+		await Eventually(() => { lock (host.Written) return string.Concat(host.Written).Contains("two"); });
+		string written;
+		lock (host.Written) written = string.Concat(host.Written);
+		Assert.True(written.IndexOf("one", StringComparison.Ordinal) < written.IndexOf("two", StringComparison.Ordinal), written);
+
+		remote.ReportError(new InvalidOperationException("listener broke"));
+		await Eventually(() => { lock (host.Errors) return host.Errors.Count == 1; });
+		Assert.Contains("listener broke", host.Errors[0].Message);
+	}
+
+	[Fact]
+	public async Task DocumentedExceptions_AreThrownAgainOnTheExtensionSide()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var _ = server;
+		using var __ = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var document = new TextDocumentSnapshot(Full("a.cs"), "abc");
+
+		host.NextFault = new DocumentChangedException(Full("a.cs"));
+		var changed = await Assert.ThrowsAsync<DocumentChangedException>(() => extensibility.Editor().EditAsync(b => b.Insert(document, 0, "x"), ct));
+		Assert.Equal(Full("a.cs"), changed.FilePath);
+
+		host.NextFault = new FileNotFoundException("gone", Full("n.cs"));
+		var missing = await Assert.ThrowsAsync<FileNotFoundException>(() => extensibility.Workspaces().UpdateAsync(b => b.AddFile(Full("P.csproj"), Full("n.cs")), ct));
+		Assert.Equal(Full("n.cs"), missing.FileName);
+
+		host.NextFault = new NotSupportedException("globbed");
+		Assert.Equal("globbed", (await Assert.ThrowsAsync<NotSupportedException>(() => extensibility.Workspaces().UpdateAsync(b => b.RemoveFile(Full("P.csproj"), Full("a.cs")), ct))).Message);
+
+		host.NextFault = new ArgumentException("unknown project");
+		await Assert.ThrowsAsync<ArgumentException>(() => extensibility.Documents().OpenDocumentAsync(Full("a.cs"), ct));
+
+		Assert.Empty(host.Applied);
+		Assert.Empty(host.Changes);
+	}
+
+	[Fact]
+	public async Task DocumentEvents_ArriveInOrder_AndStopOnDisposeOrDisconnect()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+
+		var listener = new Listener { Expected = 2 };
+		var subscription = await extensibility.Documents().SubscribeAsync(listener, null, ct);
+		host.Sink!(DocumentEventKind.Saved, Full("a.cs"));
+		Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (listener.Events)
+			Assert.Equal(new[] { "Opened " + Full("early.cs"), "Saved " + Full("a.cs") }, listener.Events);
+
+		subscription.Dispose();
+		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
+
+		// A second subscription is closed by the IDE side when the extension process goes away.
+		var host2Listener = new Listener { Expected = 1 };
+		await extensibility.Documents().SubscribeAsync(host2Listener, null, ct);
+		remote.Dispose();
+		await Eventually(() => Volatile.Read(ref host.Disposals) == 2);
+		server.Dispose();
+		Assert.Equal(2, Volatile.Read(ref host.Disposals));
+	}
+}

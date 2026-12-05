@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Hosting;
+using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
+using StreamJsonRpc;
+
+namespace OpenDevelop.Extensibility.Remoting
+{
+	/// <summary>
+	/// Runs in the extension process: the <see cref="IExtensibilityHost"/> that forwards every call to the IDE's
+	/// <see cref="ExtensibilityHostServer"/>, so the API areas work unchanged out of process.
+	/// </summary>
+	public sealed class RemoteExtensibilityHost : IExtensibilityHost, IDisposable
+	{
+		readonly JsonRpc rpc;
+		readonly IExtensibilityHostRpc server;
+		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string>> sinks = new();
+		int nextSubscriptionId;
+
+		RemoteExtensibilityHost(Stream stream)
+		{
+			rpc = new JsonRpc(stream);
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string>(OnDocumentEvent));
+			server = rpc.Attach<IExtensibilityHostRpc>();
+		}
+
+		public static RemoteExtensibilityHost Connect(Stream stream)
+		{
+			var host = new RemoteExtensibilityHost(stream ?? throw new ArgumentNullException(nameof(stream)));
+			host.rpc.StartListening();
+			return host;
+		}
+
+		/// <summary>Completes when the IDE disconnects.</summary>
+		public Task Completion => rpc.Completion;
+
+		void OnDocumentEvent(int subscriptionId, DocumentEventKind kind, string path)
+		{
+			if (sinks.TryGetValue(subscriptionId, out var sink))
+				sink(kind, path);
+		}
+
+		static async Task<T> Call<T>(Func<Task<T>> call)
+		{
+			try {
+				return await call().ConfigureAwait(false);
+			} catch (RemoteInvocationException ex) when (ex.ErrorCode == ExtensibilityRpcFault.ErrorCode && ex.ErrorData is JToken data
+				&& data.ToObject<ExtensibilityRpcFault>() is { } fault) {
+				throw fault.ToException();
+			}
+		}
+
+		static Task Call(Func<Task> call) => Call(async () => { await call().ConfigureAwait(false); return true; });
+
+		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+			=> Call(() => server.ShowPromptAsync(message, options, cancellationToken));
+
+		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
+			=> Call(() => server.OpenDocumentAsync(path, cancellationToken));
+
+		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken)
+			=> Call(() => server.GetDocumentTextAsync(path, cancellationToken));
+
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken)
+			=> Call(() => server.GetOpenDocumentsAsync(cancellationToken));
+
+		public async Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken)
+		{
+			int id = await Call(() => server.CreateOutputChannelAsync(displayName, cancellationToken)).ConfigureAwait(false);
+			return new ChannelSink(this, id);
+		}
+
+		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken)
+			=> Call(() => server.GetTextViewAsync(path, cancellationToken));
+
+		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
+			=> Call(() => server.ApplyEditsAsync(edits, cancellationToken));
+
+		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken)
+			=> Call(() => server.ReadSettingAsync(id, cancellationToken));
+
+		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
+			=> Call(() => server.WriteSettingAsync(id, value, cancellationToken));
+
+		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken)
+			=> Call(() => server.GetSolutionAsync(cancellationToken));
+
+		public async Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			// Register before asking, so an event the server sends right away finds its sink.
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			sinks[id] = sink;
+			try {
+				await Call(() => server.SubscribeDocumentEventsAsync(id, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				sinks.TryRemove(id, out _);
+				throw;
+			}
+			return new Subscription(this, id);
+		}
+
+		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
+			=> Call(() => server.UpdateWorkspaceAsync(changes, cancellationToken));
+
+		public void ReportError(Exception exception)
+		{
+			ArgumentNullException.ThrowIfNull(exception);
+			Notify(() => server.ReportError(exception.ToString()));
+		}
+
+		// One-way calls: a lost connection must not surface in an extension's output write or Dispose.
+		static void Notify(Action send)
+		{
+			try {
+				send();
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
+
+		public void Dispose() => rpc.Dispose();
+
+		sealed class ChannelSink(RemoteExtensibilityHost owner, int id) : IOutputChannelSink
+		{
+			public void Write(string text) => Notify(() => owner.server.WriteOutput(id, text));
+		}
+
+		sealed class Subscription(RemoteExtensibilityHost owner, int id) : IDisposable
+		{
+			int disposed;
+
+			public void Dispose()
+			{
+				if (Interlocked.Exchange(ref disposed, 1) != 0)
+					return;
+				owner.sinks.TryRemove(id, out _);
+				Notify(() => owner.server.Unsubscribe(id));
+			}
+		}
+	}
+}
