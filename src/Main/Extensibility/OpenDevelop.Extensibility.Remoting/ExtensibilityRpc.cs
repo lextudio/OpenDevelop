@@ -41,8 +41,14 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Server to client: <c>(int subscriptionId, DocumentEventKind kind, string path)</c>.</summary>
 		public const string DocumentEvent = "documentEvent";
 
-		/// <summary>Extension to IDE: <c>(int toolWindowId, string property, object? value)</c>, a data context change.</summary>
+		/// <summary>
+		/// Extension to IDE: <c>(int toolWindowId, int objectId, string property, RemoteValue value)</c>, a property of an
+		/// object of a tool window's data context changed.
+		/// </summary>
 		public const string DataContextChanged = "dataContextChanged";
+
+		/// <summary>Extension to IDE: <c>(int toolWindowId, int collectionId, RemoteCollectionChange change)</c>.</summary>
+		public const string DataContextCollectionChanged = "dataContextCollectionChanged";
 	}
 
 	/// <summary>

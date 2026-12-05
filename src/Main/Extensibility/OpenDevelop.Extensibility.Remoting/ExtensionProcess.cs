@@ -27,11 +27,11 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// </summary>
 		Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 
-		/// <summary>A two-way binding in the IDE wrote a value property.</summary>
-		Task SetDataContextValueAsync(int id, string name, object? value, CancellationToken cancellationToken);
+		/// <summary>A two-way binding in the IDE wrote a value property of an object of the data context.</summary>
+		Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken);
 
-		/// <summary>The IDE invoked a command of the data context; the call ends when the command does.</summary>
-		Task InvokeDataContextCommandAsync(int id, string name, object? parameter, CancellationToken cancellationToken);
+		/// <summary>The IDE invoked a command of an object of the data context; the call ends when the command does.</summary>
+		Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken);
 
 		/// <summary>The IDE closed the tool window: its part and content are disposed.</summary>
 		void CloseToolWindow(int id);
@@ -98,7 +98,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				await window.InitializeAsync(cancellationToken).ConfigureAwait(false);
 				ToolWindows.RemoteUserControl content = await window.GetContentAsync(cancellationToken).ConfigureAwait(false);
 				int id = Interlocked.Increment(ref nextToolWindowId);
-				var mirror = new DataContextMirror(content.DataContext, (name, value) => Notify(id, name, value));
+				var mirror = new DataContextMirror(content.DataContext, new Sink(this, id));
 				toolWindows[id] = (window, content, mirror);
 				return mirror.Describe(id, content.Xaml);
 			} catch {
@@ -107,24 +107,33 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		void Notify(int id, string name, object? value)
+		void Notify(string method, params object?[] arguments)
 		{
 			try {
-				_ = rpc!.NotifyAsync(ExtensibilityRpcNames.DataContextChanged, id, name, value);
+				_ = rpc!.NotifyAsync(method, arguments);
 			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
 			}
 		}
 
+		sealed class Sink(ExtensionProcess owner, int toolWindowId) : IDataContextChangeSink
+		{
+			public void PropertyChanged(int objectId, string name, RemoteValue value)
+				=> owner.Notify(ExtensibilityRpcNames.DataContextChanged, toolWindowId, objectId, name, value);
+
+			public void CollectionChanged(int collectionId, RemoteCollectionChange change)
+				=> owner.Notify(ExtensibilityRpcNames.DataContextCollectionChanged, toolWindowId, collectionId, change);
+		}
+
 		DataContextMirror Mirror(int id) => toolWindows.TryGetValue(id, out var entry) ? entry.Mirror : throw new ArgumentException("No tool window " + id + ".");
 
-		public Task SetDataContextValueAsync(int id, string name, object? value, CancellationToken cancellationToken)
+		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 		{
-			Mirror(id).SetValue(name, value);
+			Mirror(id).SetValue(objectId, name, value);
 			return Task.CompletedTask;
 		}
 
-		public Task InvokeDataContextCommandAsync(int id, string name, object? parameter, CancellationToken cancellationToken)
-			=> Mirror(id).InvokeCommandAsync(name, parameter, cancellationToken);
+		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken)
+			=> Mirror(id).InvokeCommandAsync(objectId, name, parameter, cancellationToken);
 
 		public void CloseToolWindow(int id)
 		{

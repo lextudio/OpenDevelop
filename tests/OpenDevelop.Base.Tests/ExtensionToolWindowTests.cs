@@ -55,44 +55,137 @@ public class ExtensionToolWindowTests
 		public override void Dispose() => Interlocked.Increment(ref Disposed);
 	}
 
+	public sealed class Child : NotifyPropertyChangedObject
+	{
+		string label = "a";
+
+		public string Label {
+			get => label;
+			set => SetProperty(ref label, value);
+		}
+	}
+
+	public sealed class GraphData : NotifyPropertyChangedObject
+	{
+		Child child = new();
+
+		public Child Child {
+			get => child;
+			set => SetProperty(ref child, value);
+		}
+
+		public System.Collections.ObjectModel.ObservableCollection<object> Items { get; } = new() { "x", 1 };
+		public Uri Link { get; } = new("https://example.invalid/");
+	}
+
+	sealed class RecordingSink : IDataContextChangeSink
+	{
+		public readonly List<(int Object, string Name, RemoteValue Value)> Properties = new();
+		public readonly List<(int Collection, RemoteCollectionChange Change)> Collections = new();
+
+		public void PropertyChanged(int objectId, string name, RemoteValue value) => Properties.Add((objectId, name, value));
+		public void CollectionChanged(int collectionId, RemoteCollectionChange change) => Collections.Add((collectionId, change));
+	}
+
 	[Fact]
 	public async Task Mirror_CopiesValuesAndCommands_AppliesWrites_AndReportsOnlyTheExtensionsOwnChanges()
 	{
 		var data = new CounterData();
-		var changes = new List<(string, object?)>();
-		using var mirror = new DataContextMirror(data, (name, value) => changes.Add((name, value)));
+		var sink = new RecordingSink();
+		using var mirror = new DataContextMirror(data, sink);
 
 		var content = mirror.Describe(7, "<Grid/>");
 		Assert.Equal((7, "<Grid/>"), (content.Id, content.Xaml));
-		Assert.Equal(new Dictionary<string, object?> { ["Count"] = 0, ["Name"] = "" }, content.Properties);
-		Assert.Equal(new[] { "Increment" }, content.Commands);
+		int root = content.Root.Id;
+		Assert.Equal(new[] { "Count", "Ignored", "Name" }, content.Root.Properties.Keys.OrderBy(k => k));
+		Assert.Equal(0, content.Root.Properties["Count"].Value);
+		Assert.Equal(RemoteValue.ValueKind, content.Root.Properties["Ignored"].Kind); // an unsupported object goes as text
+		Assert.Equal(new[] { "Increment" }, content.Root.Commands);
 
 		// A JSON number arrives as long; it is converted to the property's type.
-		await mirror.InvokeCommandAsync("Increment", 2L, CancellationToken.None);
+		await mirror.InvokeCommandAsync(root, "Increment", 2L, CancellationToken.None);
 		Assert.Equal(2, data.Count);
-		Assert.Equal(new[] { ("Count", (object?)2) }, changes);
+		Assert.Equal(new[] { (root, "Count", (object?)2) }, sink.Properties.Select(p => (p.Object, p.Name, p.Value.Value)));
 
 		// The IDE's write is applied but not echoed; the change it causes is reported.
-		changes.Clear();
-		mirror.SetValue("Name", "abc");
+		sink.Properties.Clear();
+		mirror.SetValue(root, "Name", "abc");
 		Assert.Equal("abc", data.Name);
-		Assert.Equal(new[] { ("Count", (object?)3) }, changes);
+		Assert.Equal(new[] { (root, "Count", (object?)3) }, sink.Properties.Select(p => (p.Object, p.Name, p.Value.Value)));
 
-		Assert.Throws<ArgumentException>(() => mirror.SetValue("Ignored", 1));
-		await Assert.ThrowsAsync<ArgumentException>(() => mirror.InvokeCommandAsync("Missing", null, CancellationToken.None));
+		Assert.Throws<ArgumentException>(() => mirror.SetValue(root, "Ignored", 1));
+		Assert.Throws<ArgumentException>(() => mirror.SetValue(root + 100, "Name", "x"));
+		await Assert.ThrowsAsync<ArgumentException>(() => mirror.InvokeCommandAsync(root, "Missing", null, CancellationToken.None));
+	}
+
+	[Fact]
+	public void Mirror_DescribesNestedObjectsAndCollections_AndReportsTheirChanges()
+	{
+		var data = new GraphData();
+		var sink = new RecordingSink();
+		using var mirror = new DataContextMirror(data, sink);
+		var root = mirror.Describe(1, "").Root;
+
+		RemoteValue child = root.Properties["Child"];
+		Assert.Equal(RemoteValue.ObjectKind, child.Kind);
+		Assert.Equal("a", child.Object!.Properties["Label"].Value);
+		RemoteValue items = root.Properties["Items"];
+		Assert.Equal(RemoteValue.CollectionKind, items.Kind);
+		Assert.Equal(new object?[] { "x", 1 }, items.Collection!.Items.Select(i => i.Value));
+		Assert.Equal("https://example.invalid/", root.Properties["Link"].Value);
+
+		// A nested object's change is reported against its own id, and it accepts the IDE's writes.
+		data.Child.Label = "b";
+		Assert.Equal((child.Object.Id, "Label", (object?)"b"), (sink.Properties[0].Object, sink.Properties[0].Name, sink.Properties[0].Value.Value));
+		mirror.SetValue(child.Object.Id, "Label", "c");
+		Assert.Equal("c", data.Child.Label);
+		Assert.Single(sink.Properties);
+
+		// Replacing the object sends a full description of the new one.
+		data.Child = new Child { Label = "d" };
+		RemoteValue replaced = sink.Properties[^1].Value;
+		Assert.Equal((root.Id, "Child", RemoteValue.ObjectKind), (sink.Properties[^1].Object, sink.Properties[^1].Name, replaced.Kind));
+		Assert.NotEqual(child.Object.Id, replaced.Object!.Id);
+		Assert.Equal("d", replaced.Object.Properties["Label"].Value);
+
+		// Collection changes keep their positions; a known object is sent by id only.
+		int collection = items.Collection.Id;
+		data.Items.Insert(1, "y");
+		data.Items.RemoveAt(0);
+		data.Items[0] = "z";
+		data.Items.Move(0, 1);
+		data.Items.Add(data.Child);
+		data.Items.Clear();
+		Assert.All(sink.Collections, c => Assert.Equal(collection, c.Collection));
+		var changes = sink.Collections.Select(c => c.Change).ToArray();
+		Assert.Equal(new[] { RemoteCollectionChange.Add, RemoteCollectionChange.Remove, RemoteCollectionChange.Replace, RemoteCollectionChange.Move, RemoteCollectionChange.Add, RemoteCollectionChange.Reset },
+			changes.Select(c => c.Action));
+		Assert.Equal((1, "y"), (changes[0].Index, changes[0].Items[0].Value));
+		Assert.Equal((0, 1), (changes[1].Index, changes[1].Count));
+		Assert.Equal((0, "z"), (changes[2].Index, changes[2].Items[0].Value));
+		Assert.Equal((0, 1, 1), (changes[3].OldIndex, changes[3].Index, changes[3].Count));
+		Assert.Equal(replaced.Object.Id, changes[4].Items[0].Object!.Id);
+		Assert.Empty(changes[4].Items[0].Object!.Properties);
+		Assert.Empty(changes[5].Items);
 	}
 
 	[Fact]
 	public void RemoteObject_ExposesItsValuesToBindingThroughTypeDescriptor()
 	{
-		var remote = new RemoteDataContext.RemoteObject();
-		typeof(RemoteDataContext.RemoteObject).GetMethod("Define", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-			.Invoke(remote, new object?[] { "Name", "a", true });
+		var remote = (RemoteDataContext.RemoteObject)Activator.CreateInstance(typeof(RemoteDataContext.RemoteObject),
+			System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null, new object[] { 5 }, null)!;
+		var define = typeof(RemoteDataContext.RemoteObject).GetMethod("Define", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+		define.Invoke(remote, new object?[] { "Name", "a", true });
+		define.Invoke(remote, new object?[] { "Child", new object(), false });
 		var changed = new List<string?>();
 		remote.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
+		Assert.Equal(5, remote.Id);
+		Assert.True(remote.IsWritable("Name"));
+		Assert.False(remote.IsWritable("Child"));
 		PropertyDescriptor descriptor = TypeDescriptor.GetProperties(remote)["Name"]!;
 		Assert.NotNull(descriptor);
+		Assert.True(TypeDescriptor.GetProperties(remote)["Child"]!.IsReadOnly);
 		Assert.Equal("a", descriptor.GetValue(remote));
 		descriptor.SetValue(remote, "b");
 		descriptor.SetValue(remote, "b");

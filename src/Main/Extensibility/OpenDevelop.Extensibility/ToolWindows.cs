@@ -49,9 +49,11 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	/// <summary>
 	/// UI described as data: XAML the IDE parses and a data context it binds to. The XAML may use only the IDE's UI
 	/// framework types and bindings; it never loads code from the extension. Out of process the IDE binds to a copy
-	/// of the data context: public properties of <see cref="NotifyPropertyChangedObject"/> types whose values are
-	/// strings, numbers or booleans, kept in sync both ways, and <see cref="AsyncCommand"/> properties, which run in
-	/// the extension.
+	/// of the data context's object graph: objects implementing <see cref="INotifyPropertyChanged"/> (such as
+	/// <see cref="NotifyPropertyChangedObject"/>), lists implementing <see cref="System.Collections.Specialized.INotifyCollectionChanged"/>
+	/// (such as <c>ObservableCollection&lt;T&gt;</c>), plain values (strings, numbers, booleans; anything else as its
+	/// text) and <see cref="AsyncCommand"/> properties, which run in the extension. Value properties are kept in sync
+	/// both ways; objects and collections follow the extension's changes.
 	/// </summary>
 	public class RemoteUserControl : IDisposable
 	{

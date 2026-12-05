@@ -94,20 +94,26 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath, cancellationToken);
 
-		/// <summary>Raised (on an RPC thread) when a remote tool window's data context changes a value.</summary>
-		public event Action<int, string, object?>? DataContextChanged {
+		/// <inheritdoc cref="ExtensibilityHostServer.DataContextChanged"/>
+		public event Action<int, int, string, RemoteValue>? DataContextChanged {
 			add => server.DataContextChanged += value;
 			remove => server.DataContextChanged -= value;
+		}
+
+		/// <inheritdoc cref="ExtensibilityHostServer.DataContextCollectionChanged"/>
+		public event Action<int, int, RemoteCollectionChange>? DataContextCollectionChanged {
+			add => server.DataContextCollectionChanged += value;
+			remove => server.DataContextCollectionChanged -= value;
 		}
 
 		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 			=> server.CreateToolWindowAsync(toolWindowType, cancellationToken);
 
-		public Task SetDataContextValueAsync(int id, string name, object? value, CancellationToken cancellationToken)
-			=> server.SetDataContextValueAsync(id, name, value, cancellationToken);
+		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
+			=> server.SetDataContextValueAsync(id, objectId, name, value, cancellationToken);
 
-		public Task InvokeDataContextCommandAsync(int id, string name, object? parameter, CancellationToken cancellationToken)
-			=> server.InvokeDataContextCommandAsync(id, name, parameter, cancellationToken);
+		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken)
+			=> server.InvokeDataContextCommandAsync(id, objectId, name, parameter, cancellationToken);
 
 		public void CloseToolWindow(int id) => server.CloseToolWindow(id);
 

@@ -243,6 +243,8 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 		  <Button x:Name="IncrementButton" Content="Increment" Command="{Binding Increment}" />
 		  <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
 		  <TextBlock x:Name="GreetingText" Text="{Binding Greeting}" />
+		  <TextBlock x:Name="LastText" Text="{Binding Details.LastIncrement}" />
+		  <ItemsControl x:Name="HistoryList" ItemsSource="{Binding History}" />
 		</StackPanel>
 		""";
 }
@@ -257,9 +259,15 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 	{
 		Increment = new OpenDevelop.Extensibility.ToolWindows.AsyncCommand((_, _) => {
 			Count++;
+			History.Insert(0, "Count: " + Count);
+			Details.LastIncrement = "Last: " + Count;
 			return Task.CompletedTask;
 		});
 	}
+
+	// A collection and a nested object: out of process the IDE follows both.
+	public System.Collections.ObjectModel.ObservableCollection<string> History { get; } = new();
+	public SampleToolWindowDetails Details { get; } = new();
 
 	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand Increment { get; }
 
@@ -284,6 +292,16 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 	public string Greeting {
 		get => greeting;
 		private set => SetProperty(ref greeting, value);
+	}
+}
+
+public sealed class SampleToolWindowDetails : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	string lastIncrement = "Last: never";
+
+	public string LastIncrement {
+		get => lastIncrement;
+		set => SetProperty(ref lastIncrement, value);
 	}
 }
 

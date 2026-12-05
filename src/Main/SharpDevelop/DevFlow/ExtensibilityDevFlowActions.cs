@@ -52,7 +52,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				?? throw new ArgumentException("No element named " + elementName + " in " + toolWindowType);
 		}
 
-		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, otherwise the content as a string), waiting for the content to render; also reports whether the pad is floating")]
+		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an ItemsControl's items joined with |, otherwise the content as a string), waiting for the content to render; also reports whether the pad is floating")]
 		public static string ReadToolWindowElement(string toolWindowType, string elementName)
 		{
 			try {
@@ -61,6 +61,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					System.Windows.Controls.TextBlock block => block.Text,
 					System.Windows.Controls.TextBox box => box.Text,
 					System.Windows.Controls.ContentControl content => content.Content?.ToString(),
+					System.Windows.Controls.ItemsControl items => string.Join("|", items.Items.Cast<object>()),
 					_ => null,
 				};
 				// The layout's own state: the pad's anchorable is in a floating window.

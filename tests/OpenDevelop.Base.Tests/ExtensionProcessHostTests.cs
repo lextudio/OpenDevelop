@@ -174,24 +174,31 @@ public class ExtensionProcessHostTests
 		var (dotnet, hostAssembly, sample) = Paths();
 		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		var changes = new System.Collections.Concurrent.ConcurrentQueue<(int Id, string Name, object? Value)>();
-		process.DataContextChanged += (id, name, value) => changes.Enqueue((id, name, value));
+		process.DataContextChanged += (id, objectId, name, value) => changes.Enqueue((id, name, value.Value));
+		var collectionChanges = new System.Collections.Concurrent.ConcurrentQueue<RemoteCollectionChange>();
+		process.DataContextCollectionChanged += (id, collectionId, change) => collectionChanges.Enqueue(change);
 
 		var content = await process.CreateToolWindowAsync("OpenDevelop.ExtensibilitySample.SampleToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		Assert.Contains("x:Name=\"CountText\"", content.Xaml);
-		Assert.Equal("Count: 0", content.Properties["Message"]);
-		Assert.Equal("Hello, nobody", content.Properties["Greeting"]);
-		Assert.Equal(new[] { "Increment" }, content.Commands);
+		Assert.Equal("Count: 0", content.Root.Properties["Message"].Value);
+		Assert.Equal("Hello, nobody", content.Root.Properties["Greeting"].Value);
+		Assert.Equal(new[] { "Increment" }, content.Root.Commands);
+		Assert.Equal(RemoteValue.CollectionKind, content.Root.Properties["History"].Kind);
+		Assert.Equal("Last: never", content.Root.Properties["Details"].Object!.Properties["LastIncrement"].Value);
 
-		await process.InvokeDataContextCommandAsync(content.Id, "Increment", null, ct);
-		await process.SetDataContextValueAsync(content.Id, "Name", "Ada", ct);
+		await process.InvokeDataContextCommandAsync(content.Id, content.Root.Id, "Increment", null, ct);
+		await process.SetDataContextValueAsync(content.Id, content.Root.Id, "Name", "Ada", ct);
 		for (int i = 0; i < 200 && !changes.Any(c => c.Name == "Greeting"); i++)
 			await Task.Delay(25, ct);
 		Assert.Contains((content.Id, "Message", (object?)"Count: 1"), changes);
 		Assert.Contains((content.Id, "Greeting", (object?)"Hello, Ada"), changes);
+		Assert.Contains((content.Id, "LastIncrement", (object?)"Last: 1"), changes);
+		var added = Assert.Single(collectionChanges);
+		Assert.Equal((RemoteCollectionChange.Add, 0, "Count: 1"), (added.Action, added.Index, added.Items[0].Value));
 		Assert.DoesNotContain(changes, c => c.Name == "Name"); // the IDE's own write is not echoed
 
 		process.CloseToolWindow(content.Id);
-		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeDataContextCommandAsync(content.Id, "Increment", null, ct));
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeDataContextCommandAsync(content.Id, content.Root.Id, "Increment", null, ct));
 	}
 
 	[Fact]

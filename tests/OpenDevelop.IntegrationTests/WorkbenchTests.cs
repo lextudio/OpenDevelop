@@ -248,7 +248,8 @@ public sealed class WorkbenchTests
 
     // Remote UI (phase 4): the sample's command shows its tool window, which the IDE renders from XAML in a floating
     // pad and binds to a copy of the data context living in the add-in host process. A button runs the extension's
-    // command (the count comes back), and typing in a TextBox reaches the extension (its greeting comes back).
+    // command (the count, a nested object's text and a list come back), and typing in a TextBox reaches the extension
+    // (its greeting comes back).
     [Fact]
     public async Task ExtensionCommand_ShowsARemoteUiToolWindow()
     {
@@ -280,6 +281,18 @@ public sealed class WorkbenchTests
         var clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "IncrementButton");
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "Increment did not execute: " + clicked);
         await ReadUntilAsync("CountText", "Count: 1");
+        // A nested object's property and a collection follow the extension too.
+        await ReadUntilAsync("LastText", "Last: 1");
+        await ReadUntilAsync("HistoryList", "Count: 1");
+        // The first execution may still be finishing (CanExecute is false until its call returns).
+        for (int i = 0; i < 50; i++) {
+            clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "IncrementButton");
+            if (clicked.GetProperty("executed").GetBoolean())
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.True(clicked.GetProperty("executed").GetBoolean(), "Increment did not execute again: " + clicked);
+        await ReadUntilAsync("HistoryList", "Count: 2|Count: 1");
 
         var typed = await _app.InvokeAsync("od.extension-tool-window.set-text", window, "NameBox", "Ada");
         Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);

@@ -1,9 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.ToolWindows;
@@ -15,86 +18,246 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		public int Id { get; set; }
 		public string Xaml { get; set; } = "";
-		/// <summary>The data context's value properties (strings, numbers, booleans) and their current values.</summary>
-		public Dictionary<string, object?> Properties { get; set; } = new();
-		/// <summary>The names of the data context's <see cref="AsyncCommand"/> properties.</summary>
-		public List<string> Commands { get; set; } = new();
+		public RemoteObjectDescription Root { get; set; } = new();
 	}
 
 	/// <summary>
-	/// The extension-process side of a remote data context: reads the values the IDE copies, applies the IDE's writes,
-	/// runs its commands, and reports its own changes through <c>onChanged</c>. A value the IDE wrote is not echoed back.
+	/// One value of a remote data context: a plain value (string, number, boolean or null), an object with its own
+	/// properties, or a collection. An object or collection is described in full the first time it is sent; later
+	/// references carry its id again and the IDE reuses its copy.
+	/// </summary>
+	public sealed class RemoteValue
+	{
+		public const string ValueKind = "value", ObjectKind = "object", CollectionKind = "collection";
+
+		public string Kind { get; set; } = ValueKind;
+		public object? Value { get; set; }
+		public RemoteObjectDescription? Object { get; set; }
+		public RemoteCollectionDescription? Collection { get; set; }
+	}
+
+	public sealed class RemoteObjectDescription
+	{
+		public int Id { get; set; }
+		/// <summary>Value, object and collection properties.</summary>
+		public Dictionary<string, RemoteValue> Properties { get; set; } = new();
+		/// <summary>The names of the object's <see cref="AsyncCommand"/> properties.</summary>
+		public List<string> Commands { get; set; } = new();
+	}
+
+	public sealed class RemoteCollectionDescription
+	{
+		public int Id { get; set; }
+		public List<RemoteValue> Items { get; set; } = new();
+	}
+
+	/// <summary>A change of a remote collection, in <see cref="NotifyCollectionChangedAction"/> terms.</summary>
+	public sealed class RemoteCollectionChange
+	{
+		public const string Add = "add", Remove = "remove", Replace = "replace", Move = "move", Reset = "reset";
+
+		public string Action { get; set; } = Reset;
+		/// <summary>Where the items are added, removed or replaced, or moved to.</summary>
+		public int Index { get; set; }
+		/// <summary>Where the items are moved from.</summary>
+		public int OldIndex { get; set; }
+		/// <summary>How many items are removed.</summary>
+		public int Count { get; set; }
+		/// <summary>The new items (add, replace), the moved items, or every item (reset).</summary>
+		public List<RemoteValue> Items { get; set; } = new();
+	}
+
+	/// <summary>Where a <see cref="DataContextMirror"/> sends the extension's own changes.</summary>
+	public interface IDataContextChangeSink
+	{
+		void PropertyChanged(int objectId, string name, RemoteValue value);
+		void CollectionChanged(int collectionId, RemoteCollectionChange change);
+	}
+
+	/// <summary>
+	/// The extension-process side of a remote data context: describes the object graph the IDE copies (objects that
+	/// implement <see cref="INotifyPropertyChanged"/>, lists that implement <see cref="INotifyCollectionChanged"/>, plain
+	/// values and <see cref="AsyncCommand"/>s), applies the IDE's writes to value properties without echoing them, runs
+	/// commands, and reports the extension's own changes to the sink. Values of other types are sent as their text.
 	/// </summary>
 	public sealed class DataContextMirror : IDisposable
 	{
-		static readonly HashSet<Type> ValueTypes = new() {
+		static readonly HashSet<Type> PlainTypes = new() {
 			typeof(string), typeof(bool), typeof(int), typeof(long), typeof(double), typeof(float), typeof(decimal),
 		};
 
-		readonly object dataContext;
-		readonly Dictionary<string, PropertyInfo> values;
-		readonly Dictionary<string, AsyncCommand> commands;
-		readonly Action<string, object?> onChanged;
-		readonly AsyncLocal<string?> applying = new();
-
-		public DataContextMirror(object dataContext, Action<string, object?> onChanged)
+		sealed class Node
 		{
-			this.dataContext = dataContext ?? throw new ArgumentNullException(nameof(dataContext));
-			this.onChanged = onChanged ?? throw new ArgumentNullException(nameof(onChanged));
-			PropertyInfo[] properties = dataContext.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-				.Where(p => p.GetIndexParameters().Length == 0 && p.CanRead).ToArray();
-			values = properties.Where(p => ValueTypes.Contains(Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType))
-				.ToDictionary(p => p.Name, StringComparer.Ordinal);
-			commands = properties.Where(p => typeof(AsyncCommand).IsAssignableFrom(p.PropertyType))
-				.Select(p => (p.Name, Command: (AsyncCommand?)p.GetValue(dataContext)))
-				.Where(c => c.Command != null)
-				.ToDictionary(c => c.Name, c => c.Command!, StringComparer.Ordinal);
-			if (dataContext is INotifyPropertyChanged notifying)
-				notifying.PropertyChanged += OnPropertyChanged;
+			public int Id;
+			public object Target = null!;
+			public Dictionary<string, PropertyInfo> Properties = new(StringComparer.Ordinal);
+			public Dictionary<string, AsyncCommand> Commands = new(StringComparer.Ordinal);
+			public PropertyChangedEventHandler? PropertyHandler;
+			public NotifyCollectionChangedEventHandler? CollectionHandler;
 		}
 
-		public RemoteToolWindowContent Describe(int id, string xaml) => new() {
-			Id = id,
-			Xaml = xaml,
-			Properties = values.ToDictionary(p => p.Key, p => p.Value.GetValue(dataContext), StringComparer.Ordinal),
-			Commands = commands.Keys.OrderBy(n => n, StringComparer.Ordinal).ToList(),
-		};
+		readonly IDataContextChangeSink sink;
+		readonly object gate = new();
+		readonly Dictionary<object, Node> nodesByTarget = new(ReferenceEqualityComparer.Instance);
+		readonly Dictionary<int, Node> nodesById = new();
+		readonly AsyncLocal<(int, string)?> applying = new();
+		int nextId;
 
-		void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+		public DataContextMirror(object dataContext, IDataContextChangeSink sink)
 		{
-			if (e.PropertyName is null || !values.TryGetValue(e.PropertyName, out PropertyInfo? property))
-				return;
-			if (applying.Value == e.PropertyName)
-				return;
-			onChanged(e.PropertyName, property.GetValue(dataContext));
+			DataContext = dataContext ?? throw new ArgumentNullException(nameof(dataContext));
+			this.sink = sink ?? throw new ArgumentNullException(nameof(sink));
 		}
 
-		/// <summary>Applies a value the IDE's binding wrote, converted to the property's type.</summary>
-		public void SetValue(string name, object? value)
+		public object DataContext { get; }
+
+		public RemoteToolWindowContent Describe(int id, string xaml)
 		{
-			if (!values.TryGetValue(name, out PropertyInfo? property) || !property.CanWrite)
-				throw new ArgumentException($"{dataContext.GetType().Name} has no writable value property {name}.");
+			lock (gate) {
+				RemoteValue root = ToRemote(DataContext);
+				if (root.Object is null)
+					throw new ArgumentException("A remote data context must implement INotifyPropertyChanged: " + DataContext.GetType().FullName);
+				return new RemoteToolWindowContent { Id = id, Xaml = xaml, Root = root.Object };
+			}
+		}
+
+		static bool IsPlain(Type type) => PlainTypes.Contains(Nullable.GetUnderlyingType(type) ?? type);
+
+		// Called under the gate.
+		RemoteValue ToRemote(object? value)
+		{
+			if (value is null || IsPlain(value.GetType()))
+				return new RemoteValue { Value = value };
+			if (nodesByTarget.TryGetValue(value, out Node? known)) {
+				return known.CollectionHandler != null
+					? new RemoteValue { Kind = RemoteValue.CollectionKind, Collection = new RemoteCollectionDescription { Id = known.Id } }
+					: new RemoteValue { Kind = RemoteValue.ObjectKind, Object = new RemoteObjectDescription { Id = known.Id } };
+			}
+			if (value is INotifyCollectionChanged notifyingList && value is IList list)
+				return new RemoteValue { Kind = RemoteValue.CollectionKind, Collection = DescribeCollection(notifyingList, list) };
+			if (value is INotifyPropertyChanged notifying)
+				return new RemoteValue { Kind = RemoteValue.ObjectKind, Object = DescribeObject(notifying) };
+			return new RemoteValue { Value = Convert.ToString(value, CultureInfo.InvariantCulture) };
+		}
+
+		RemoteObjectDescription DescribeObject(INotifyPropertyChanged target)
+		{
+			var node = Register(target);
+			var description = new RemoteObjectDescription { Id = node.Id };
+			foreach (PropertyInfo property in target.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
+				if (property.GetIndexParameters().Length != 0 || !property.CanRead)
+					continue;
+				if (typeof(AsyncCommand).IsAssignableFrom(property.PropertyType)) {
+					if (property.GetValue(target) is AsyncCommand command) {
+						node.Commands[property.Name] = command;
+						description.Commands.Add(property.Name);
+					}
+					continue;
+				}
+				if (typeof(System.Windows.Input.ICommand).IsAssignableFrom(property.PropertyType))
+					continue;
+				node.Properties[property.Name] = property;
+				description.Properties[property.Name] = ToRemote(property.GetValue(target));
+			}
+			description.Commands.Sort(StringComparer.Ordinal);
+			node.PropertyHandler = (_, e) => OnPropertyChanged(node, e.PropertyName);
+			target.PropertyChanged += node.PropertyHandler;
+			return description;
+		}
+
+		RemoteCollectionDescription DescribeCollection(INotifyCollectionChanged target, IList list)
+		{
+			var node = Register(target);
+			var description = new RemoteCollectionDescription { Id = node.Id };
+			foreach (object? item in list)
+				description.Items.Add(ToRemote(item));
+			node.CollectionHandler = (_, e) => OnCollectionChanged(node, list, e);
+			target.CollectionChanged += node.CollectionHandler;
+			return description;
+		}
+
+		Node Register(object target)
+		{
+			var node = new Node { Id = ++nextId, Target = target };
+			nodesByTarget[target] = node;
+			nodesById[node.Id] = node;
+			return node;
+		}
+
+		void OnPropertyChanged(Node node, string? name)
+		{
+			if (name is null || !node.Properties.TryGetValue(name, out PropertyInfo? property))
+				return;
+			if (applying.Value == (node.Id, name))
+				return;
+			RemoteValue value;
+			lock (gate)
+				value = ToRemote(property.GetValue(node.Target));
+			sink.PropertyChanged(node.Id, name, value);
+		}
+
+		void OnCollectionChanged(Node node, IList list, NotifyCollectionChangedEventArgs e)
+		{
+			RemoteCollectionChange change;
+			lock (gate) {
+				change = e.Action switch {
+					NotifyCollectionChangedAction.Add when e.NewStartingIndex >= 0 && e.NewItems != null
+						=> new RemoteCollectionChange { Action = RemoteCollectionChange.Add, Index = e.NewStartingIndex, Items = e.NewItems.Cast<object?>().Select(ToRemote).ToList() },
+					NotifyCollectionChangedAction.Remove when e.OldStartingIndex >= 0 && e.OldItems != null
+						=> new RemoteCollectionChange { Action = RemoteCollectionChange.Remove, Index = e.OldStartingIndex, Count = e.OldItems.Count },
+					NotifyCollectionChangedAction.Replace when e.NewStartingIndex >= 0 && e.NewItems != null
+						=> new RemoteCollectionChange { Action = RemoteCollectionChange.Replace, Index = e.NewStartingIndex, Items = e.NewItems.Cast<object?>().Select(ToRemote).ToList() },
+					NotifyCollectionChangedAction.Move when e.OldStartingIndex >= 0 && e.NewStartingIndex >= 0 && e.NewItems != null
+						=> new RemoteCollectionChange { Action = RemoteCollectionChange.Move, OldIndex = e.OldStartingIndex, Index = e.NewStartingIndex, Count = e.NewItems.Count },
+					// A reset, or a change without indexes: send every item.
+					_ => new RemoteCollectionChange { Action = RemoteCollectionChange.Reset, Items = list.Cast<object?>().Select(ToRemote).ToList() },
+				};
+			}
+			sink.CollectionChanged(node.Id, change);
+		}
+
+		Node Object(int objectId)
+		{
+			lock (gate)
+				return nodesById.TryGetValue(objectId, out Node? node) && node.PropertyHandler != null ? node : throw new ArgumentException("No object " + objectId + " in this data context.");
+		}
+
+		/// <summary>Applies a value the IDE's binding wrote to a plain value property, converted to its type.</summary>
+		public void SetValue(int objectId, string name, object? value)
+		{
+			Node node = Object(objectId);
+			if (!node.Properties.TryGetValue(name, out PropertyInfo? property) || !property.CanWrite || !IsPlain(property.PropertyType))
+				throw new ArgumentException($"{node.Target.GetType().Name} has no writable value property {name}.");
 			Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
 			object? converted = value is null ? null : Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
-			applying.Value = name;
+			applying.Value = (objectId, name);
 			try {
-				property.SetValue(dataContext, converted);
+				property.SetValue(node.Target, converted);
 			} finally {
 				applying.Value = null;
 			}
 		}
 
-		public Task InvokeCommandAsync(string name, object? parameter, CancellationToken cancellationToken)
+		public Task InvokeCommandAsync(int objectId, string name, object? parameter, CancellationToken cancellationToken)
 		{
-			if (!commands.TryGetValue(name, out AsyncCommand? command))
-				throw new ArgumentException($"{dataContext.GetType().Name} has no command {name}.");
+			Node node = Object(objectId);
+			if (!node.Commands.TryGetValue(name, out AsyncCommand? command))
+				throw new ArgumentException($"{node.Target.GetType().Name} has no command {name}.");
 			return command.ExecuteAsync(parameter, cancellationToken);
 		}
 
 		public void Dispose()
 		{
-			if (dataContext is INotifyPropertyChanged notifying)
-				notifying.PropertyChanged -= OnPropertyChanged;
+			lock (gate) {
+				foreach (Node node in nodesById.Values) {
+					if (node.PropertyHandler != null)
+						((INotifyPropertyChanged)node.Target).PropertyChanged -= node.PropertyHandler;
+					if (node.CollectionHandler != null)
+						((INotifyCollectionChanged)node.Target).CollectionChanged -= node.CollectionHandler;
+				}
+				nodesById.Clear();
+				nodesByTarget.Clear();
+			}
 		}
 	}
 }

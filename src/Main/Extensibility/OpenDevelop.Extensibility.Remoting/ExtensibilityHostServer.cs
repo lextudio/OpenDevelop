@@ -31,7 +31,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			this.host = host;
 			rpc = new JsonRpc(stream);
 			rpc.AddLocalRpcTarget<IExtensibilityHostRpc>(this, null);
-			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextChanged, new Action<int, string, object?>(OnDataContextChanged));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextChanged, new Action<int, int, string, RemoteValue>(OnDataContextChanged));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCollectionChanged, new Action<int, int, RemoteCollectionChange>(OnDataContextCollectionChanged));
 			rpc.Disconnected += (_, _) => DisposeResources();
 		}
 
@@ -139,19 +140,24 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 			=> Call(() => host.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
 
-		/// <summary>Raised (on an RPC thread) when a remote tool window's data context changes a value.</summary>
-		public event Action<int, string, object?>? DataContextChanged;
+		/// <summary>Raised (on an RPC thread): (tool window id, object id, property, value).</summary>
+		public event Action<int, int, string, RemoteValue>? DataContextChanged;
 
-		void OnDataContextChanged(int id, string name, object? value) => DataContextChanged?.Invoke(id, name, value);
+		/// <summary>Raised (on an RPC thread): (tool window id, collection id, change).</summary>
+		public event Action<int, int, RemoteCollectionChange>? DataContextCollectionChanged;
+
+		void OnDataContextChanged(int id, int objectId, string name, RemoteValue value) => DataContextChanged?.Invoke(id, objectId, name, value);
+
+		void OnDataContextCollectionChanged(int id, int collectionId, RemoteCollectionChange change) => DataContextCollectionChanged?.Invoke(id, collectionId, change);
 
 		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateToolWindowAsync), new object?[] { toolWindowType }, cancellationToken);
 
-		public Task SetDataContextValueAsync(int id, string name, object? value, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.SetDataContextValueAsync), new object?[] { id, name, value }, cancellationToken);
+		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.SetDataContextValueAsync), new object?[] { id, objectId, name, value }, cancellationToken);
 
-		public Task InvokeDataContextCommandAsync(int id, string name, object? parameter, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeDataContextCommandAsync), new object?[] { id, name, parameter }, cancellationToken);
+		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, object? parameter, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeDataContextCommandAsync), new object?[] { id, objectId, name, parameter }, cancellationToken);
 
 		public void CloseToolWindow(int id)
 		{

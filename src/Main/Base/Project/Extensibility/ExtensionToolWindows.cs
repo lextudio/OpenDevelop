@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Dynamic;
 using System.Threading;
@@ -37,20 +38,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	}
 
 	/// <summary>
-	/// The IDE's copy of an out-of-process data context, as a <see cref="RemoteObject"/> the XAML binds to: value
-	/// properties hold the extension's values and are written back when a binding changes them; commands are
-	/// <see cref="RemoteCommand"/>s that run the extension's command. The extension's changes arrive through
-	/// <c>postToMainThread</c>, so bindings only ever see the main thread.
+	/// The IDE's copy of an out-of-process data context: each remote object is a <see cref="RemoteObject"/> the XAML binds
+	/// to, each remote collection an <see cref="ObservableCollection{T}"/>. Plain value properties are written back when
+	/// a binding changes them; commands are <see cref="RemoteCommand"/>s that run the extension's command. The
+	/// extension's changes arrive through <c>postToMainThread</c>, so bindings only ever see the main thread.
 	/// </summary>
 	public sealed class RemoteDataContext : IDisposable
 	{
 		readonly ExtensionProcessHost process;
 		readonly int id;
-		readonly RemoteObject remote = new RemoteObject();
-		readonly HashSet<string> valueNames;
+		readonly Dictionary<int, RemoteObject> objects = new Dictionary<int, RemoteObject>();
+		readonly Dictionary<int, ObservableCollection<object>> collections = new Dictionary<int, ObservableCollection<object>>();
 		readonly Action<Action> postToMainThread;
 		readonly Action<Exception> reportError;
-		string applying;
+		readonly RemoteObject root;
+		(int, string)? applying;
 
 		public RemoteDataContext(ExtensionProcessHost process, RemoteToolWindowContent content, Action<Action> postToMainThread, Action<Exception> reportError)
 		{
@@ -60,38 +62,111 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.postToMainThread = postToMainThread ?? throw new ArgumentNullException(nameof(postToMainThread));
 			this.reportError = reportError ?? throw new ArgumentNullException(nameof(reportError));
 			id = content.Id;
-			valueNames = new HashSet<string>(content.Properties.Keys, StringComparer.Ordinal);
-			foreach (var pair in content.Properties)
-				remote.Define(pair.Key, pair.Value, writable: true);
-			foreach (string command in content.Commands)
-				remote.Define(command, new RemoteCommand(this, command), writable: false);
-			remote.PropertyChanged += OnLocalChange;
+			root = MaterializeObject(content.Root);
 			process.DataContextChanged += OnRemoteChange;
+			process.DataContextCollectionChanged += OnRemoteCollectionChange;
 		}
 
 		/// <summary>The object the XAML binds to.</summary>
-		public object Object => remote;
+		public object Object => root;
 
-		void OnRemoteChange(int changedId, string name, object value)
+		object Materialize(RemoteValue value)
 		{
-			if (changedId != id || !valueNames.Contains(name))
+			switch (value?.Kind) {
+				case RemoteValue.ObjectKind when value.Object != null:
+					return MaterializeObject(value.Object);
+				case RemoteValue.CollectionKind when value.Collection != null:
+					if (collections.TryGetValue(value.Collection.Id, out var known))
+						return known;
+					var collection = new ObservableCollection<object>();
+					collections[value.Collection.Id] = collection;
+					foreach (RemoteValue item in value.Collection.Items)
+						collection.Add(Materialize(item));
+					return collection;
+				default:
+					return value?.Value;
+			}
+		}
+
+		RemoteObject MaterializeObject(RemoteObjectDescription description)
+		{
+			if (objects.TryGetValue(description.Id, out RemoteObject known))
+				return known;
+			var remote = new RemoteObject(description.Id);
+			objects[description.Id] = remote;
+			foreach (var pair in description.Properties)
+				remote.Define(pair.Key, Materialize(pair.Value), writable: pair.Value.Kind == RemoteValue.ValueKind);
+			foreach (string command in description.Commands)
+				remote.Define(command, new RemoteCommand(this, description.Id, command), writable: false);
+			remote.PropertyChanged += OnLocalChange;
+			return remote;
+		}
+
+		void OnRemoteChange(int changedId, int objectId, string name, RemoteValue value)
+		{
+			if (changedId != id)
 				return;
 			postToMainThread(() => {
-				applying = name;
+				if (!objects.TryGetValue(objectId, out RemoteObject target) || !target.Has(name))
+					return;
+				applying = (objectId, name);
 				try {
-					remote.Set(name, value);
+					target.Set(name, Materialize(value));
 				} finally {
 					applying = null;
 				}
 			});
 		}
 
+		void OnRemoteCollectionChange(int changedId, int collectionId, RemoteCollectionChange change)
+		{
+			if (changedId != id)
+				return;
+			postToMainThread(() => {
+				if (!collections.TryGetValue(collectionId, out var collection))
+					return;
+				try {
+					Apply(collection, change);
+				} catch (ArgumentOutOfRangeException ex) {
+					reportError(new InvalidOperationException("A remote collection change did not fit the IDE's copy.", ex));
+				}
+			});
+		}
+
+		void Apply(ObservableCollection<object> collection, RemoteCollectionChange change)
+		{
+			switch (change.Action) {
+				case RemoteCollectionChange.Add:
+					for (int i = 0; i < change.Items.Count; i++)
+						collection.Insert(change.Index + i, Materialize(change.Items[i]));
+					break;
+				case RemoteCollectionChange.Remove:
+					for (int i = 0; i < change.Count; i++)
+						collection.RemoveAt(change.Index);
+					break;
+				case RemoteCollectionChange.Replace:
+					for (int i = 0; i < change.Items.Count; i++)
+						collection[change.Index + i] = Materialize(change.Items[i]);
+					break;
+				case RemoteCollectionChange.Move:
+					for (int i = 0; i < Math.Max(1, change.Count); i++)
+						collection.Move(change.OldIndex + i, change.Index + i);
+					break;
+				default:
+					collection.Clear();
+					foreach (RemoteValue item in change.Items)
+						collection.Add(Materialize(item));
+					break;
+			}
+		}
+
 		void OnLocalChange(object sender, PropertyChangedEventArgs e)
 		{
+			var target = (RemoteObject)sender;
 			string name = e.PropertyName;
-			if (name == null || name == applying || !valueNames.Contains(name))
+			if (name == null || applying == (target.Id, name) || !target.IsWritable(name))
 				return;
-			Report(process.SetDataContextValueAsync(id, name, remote.Get(name), CancellationToken.None));
+			Report(process.SetDataContextValueAsync(id, target.Id, name, target.Get(name), CancellationToken.None));
 		}
 
 		async void Report(Task task)
@@ -106,7 +181,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public void Dispose()
 		{
 			process.DataContextChanged -= OnRemoteChange;
-			remote.PropertyChanged -= OnLocalChange;
+			process.DataContextCollectionChanged -= OnRemoteCollectionChange;
+			foreach (RemoteObject remote in objects.Values)
+				remote.PropertyChanged -= OnLocalChange;
 			process.CloseToolWindow(id);
 		}
 
@@ -118,15 +195,31 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public sealed class RemoteObject : CustomTypeDescriptor, INotifyPropertyChanged
 		{
 			readonly Dictionary<string, object> values = new Dictionary<string, object>(StringComparer.Ordinal);
+			readonly HashSet<string> writable = new HashSet<string>(StringComparer.Ordinal);
 			readonly List<PropertyDescriptor> descriptors = new List<PropertyDescriptor>();
+
+			internal RemoteObject(int id)
+			{
+				Id = id;
+			}
+
+			/// <summary>The extension's id of the object this copies.</summary>
+			public int Id { get; }
 
 			public event PropertyChangedEventHandler PropertyChanged;
 
 			internal void Define(string name, object value, bool writable)
 			{
 				values[name] = value;
+				if (writable)
+					this.writable.Add(name);
 				descriptors.Add(new ValueDescriptor(name, writable));
 			}
+
+			public bool Has(string name) => values.ContainsKey(name);
+
+			/// <summary>Whether a binding may write the property: a plain value, not an object, collection or command.</summary>
+			public bool IsWritable(string name) => writable.Contains(name);
 
 			public object Get(string name) => values.TryGetValue(name, out object value) ? value : null;
 
@@ -168,12 +261,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public sealed class RemoteCommand : System.Windows.Input.ICommand
 		{
 			readonly RemoteDataContext owner;
+			readonly int objectId;
 			readonly string name;
 			int running;
 
-			internal RemoteCommand(RemoteDataContext owner, string name)
+			internal RemoteCommand(RemoteDataContext owner, int objectId, string name)
 			{
 				this.owner = owner;
+				this.objectId = objectId;
 				this.name = name;
 			}
 
@@ -192,7 +287,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				try {
 					// Only simple parameters cross the wire; a binding's element or object parameter is dropped.
 					object wireParameter = parameter is string or bool or int or long or double ? parameter : null;
-					await owner.process.InvokeDataContextCommandAsync(owner.id, name, wireParameter, CancellationToken.None).ConfigureAwait(false);
+					await owner.process.InvokeDataContextCommandAsync(owner.id, objectId, name, wireParameter, CancellationToken.None).ConfigureAwait(false);
 				} catch (Exception ex) {
 					owner.reportError(ex);
 				} finally {

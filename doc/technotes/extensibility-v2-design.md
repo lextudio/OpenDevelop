@@ -366,16 +366,20 @@ and binds it. `Shell().ShowToolWindowAsync<T>()` shows it; the workbench cannot 
 
 Data contexts are `NotifyPropertyChangedObject`s with `AsyncCommand`s; the contracts stay free of WPF
 (`INotifyPropertyChanged`, `ICommand`). In process, the XAML binds to the extension's object. Out of process,
-`DataContextMirror` in the add-in host copies the value properties (strings, numbers, booleans) and command names
-(`CreateToolWindowAsync`), applies the IDE's writes without echoing them (`SetDataContextValueAsync`), runs commands
-(`InvokeDataContextCommandAsync`) and reports the extension's own changes (`dataContextChanged` notification); the
-IDE binds to `RemoteDataContext.RemoteObject`, a property bag exposed through `ICustomTypeDescriptor`. Not an
-`ExpandoObject`: WPF binds to dynamic objects only through its optional PresentationFramework-SystemCore assembly,
-which the LibreWPF payload does not ship, so such bindings render empty without an error. Closing the pad closes the
-remote tool window. Not yet supported: nested objects and collections in a data context, command parameters other
-than simple values, `CanExecute` beyond "not already running", and recreating a tool window whose process crashed.
+`DataContextMirror` in the add-in host copies the data context as an object graph (`CreateToolWindowAsync`): value
+properties (strings, numbers, booleans), nested `INotifyPropertyChanged` objects, `INotifyCollectionChanged` lists and
+command names, each object and collection under its own id (a later reference to a known one sends only the id). It
+applies the IDE's writes to an object's value properties without echoing them (`SetDataContextValueAsync`), runs
+commands (`InvokeDataContextCommandAsync`) and reports the extension's own changes (`dataContextChanged` for a
+property, with a full description of a replacing object; `dataContextCollectionChanged` for an add, remove, replace,
+move or reset). The IDE binds to `RemoteDataContext.RemoteObject`s, property bags exposed through
+`ICustomTypeDescriptor`, and to `ObservableCollection`s it keeps in step. Not an `ExpandoObject`: WPF binds to dynamic
+objects only through its optional PresentationFramework-SystemCore assembly, which the LibreWPF payload does not ship,
+so such bindings render empty without an error. Closing the pad closes the remote tool window. Not yet supported:
+command parameters other than simple values, `CanExecute` beyond "not already running", and recreating a tool window
+whose process crashed.
 `WorkbenchTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
-and types into its text box through DevFlow (`od.extension-tool-window.read/click/set-text`).
+(checking a nested object and a list it updates) and types into its text box through DevFlow (`od.extension-tool-window.read/click/set-text`).
 
 ## Open questions
 
