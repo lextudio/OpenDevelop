@@ -23,6 +23,13 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 	int paused;
 	long pauseVersion;
 	public long PauseVersion => Interlocked.Read(ref pauseVersion);
+
+	/// <summary>
+	/// Builds the URL pattern a source file's breakpoints are set with. The default suits the Blazor debug proxy (.NET regular
+	/// expressions); a V8 target such as Node or Chrome needs <see cref="V8SourceUrlPattern"/>, because JavaScript has no inline
+	/// <c>(?i)</c> flag and would never match it.
+	/// </summary>
+	public Func<string, string> UrlPatternFactory { get; set; } = SourceUrlPattern;
 	JsonElement pausedFrames;
 	readonly object pauseGate = new();
 
@@ -90,7 +97,7 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 				foreach (var id in previous)
 					await session.Domains.RemoveBreakpointAsync(id, cancellationToken).ConfigureAwait(false);
 			}
-			var regex = SourceUrlPattern(file);
+			var regex = UrlPatternFactory(file);
 			var ids = new List<string>();
 			foreach (var line in lines) {
 				var result = await session.Domains.SetBreakpointByUrlRegexAsync(regex, line - 1, cancellationToken).ConfigureAwait(false);
@@ -118,6 +125,24 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 		var segments = file.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
 		var path = string.Join("/", segments.Select(segment => Regex.Escape(segment).Replace("\\ ", "(?: |%20)")));
 		return "(?i).*/" + path + "$";
+	}
+
+	/// <summary>
+	/// <see cref="SourceUrlPattern"/> for V8's JavaScript regular expressions: anchored on the whole path too, with letters written as
+	/// <c>[aA]</c> classes on Windows, where paths are case-insensitive, instead of the unsupported <c>(?i)</c>.
+	/// </summary>
+	public static string V8SourceUrlPattern(string file)
+	{
+		var segments = file.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+		var path = string.Join("/", segments.Select(segment => string.Concat(segment.Select(EscapeForV8)).Replace(" ", "(?: |%20)")));
+		return ".*/" + path + "$";
+	}
+
+	static string EscapeForV8(char c)
+	{
+		if (OperatingSystem.IsWindows() && char.IsLetter(c) && char.ToLowerInvariant(c) != char.ToUpperInvariant(c))
+			return "[" + char.ToLowerInvariant(c) + char.ToUpperInvariant(c) + "]";
+		return "\\^$.*+?()[]{}|/-".Contains(c) ? "\\" + c : c.ToString();
 	}
 
 	/// <summary>The local file path of a <c>file://</c> source URL, or null for anything else (JavaScript, WebAssembly, dotnet:// modules).</summary>

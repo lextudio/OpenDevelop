@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
+using ICSharpCode.AspNetCore;
+using ICSharpCode.SharpDevelop.Project;
+
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>Debugs a real Node process through its inspector with the CDP client the Blazor session already uses.</summary>
+public sealed class NodeInspectorDebugTests : IDisposable
+{
+	static readonly TimeSpan Wait = TimeSpan.FromSeconds(30);
+	readonly string root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "NodeDebug-" + Guid.NewGuid().ToString("N")));
+
+	public NodeInspectorDebugTests() => Directory.CreateDirectory(root);
+
+	public void Dispose()
+	{
+		try { Directory.Delete(root, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+	}
+
+	string WriteScript()
+	{
+		string file = Path.Combine(root, "app.js");
+		File.WriteAllText(file, string.Join("\n",
+			"function add(a, b) {",
+			"  const sum = a + b;",
+			"  return sum;",
+			"}",
+			"console.log('result ' + add(2, 3));",
+			""));
+		return file;
+	}
+
+	/// <summary>
+	/// Waits for the next pause after <paramref name="afterVersion"/> and returns its top frame's line. Polls the client's
+	/// state rather than listening for the event: with --inspect-brk the first pause can arrive while attaching, before any
+	/// handler of the test could be subscribed.
+	/// </summary>
+	static async Task<(int Line, long Version)> NextPauseAsync(BlazorDebugClient client, long afterVersion)
+	{
+		var deadline = DateTime.UtcNow + Wait;
+		while (DateTime.UtcNow < deadline) {
+			if (client.IsPaused && client.PauseVersion > afterVersion) {
+				var top = client.GetPausedCallFrames().EnumerateArray().First();
+				return (top.GetProperty("location").GetProperty("lineNumber").GetInt32() + 1, client.PauseVersion);
+			}
+			await Task.Delay(25);
+		}
+		throw new TimeoutException("The script did not pause.");
+	}
+
+	static async Task<BlazorDebugClient> AttachAsync(BrowserDebugSession session)
+	{
+		var client = await BlazorDebugClient.AttachAsync(session);
+		client.UrlPatternFactory = BlazorDebugClient.V8SourceUrlPattern;
+		return client;
+	}
+
+	[Fact]
+	public async Task BreakpointStopsTheScript_ShowsItsLocals_AndContinueRunsItToTheEnd()
+	{
+		string node = NodeRuntimeLocator.TryFindNode();
+		Assert.SkipUnless(node != null, "Node is not installed.");
+		string file = WriteScript();
+		var laps = new System.Text.StringBuilder();
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		void Lap(string name) => laps.Append(name).Append('=').Append(watch.ElapsedMilliseconds).Append("ms ");
+		var lines = new ConcurrentQueue<string>();
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, lines.Enqueue);
+		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
+		await using var client = await AttachAsync(session);
+		Lap("attached");
+
+		await client.SetBreakpointsAsync(file, new[] { 3 });
+		await session.Domains.RunIfWaitingForDebuggerAsync();
+		Lap("run");
+
+		// --inspect-brk stops before the first statement of the program (a function declaration is not one), ahead of any breakpoint.
+		var start = await NextPauseAsync(client, 0);
+		Assert.Equal(5, start.Line);
+		await client.ResumeAsync();
+
+		var hit = await NextPauseAsync(client, start.Version);
+		Assert.Equal(3, hit.Line);
+
+		string frameId = client.GetPausedCallFrames().EnumerateArray().First().GetProperty("callFrameId").GetString();
+		var evaluated = await client.EvaluateOnCallFrameAsync(frameId, "sum");
+		Assert.Equal(5, evaluated.GetProperty("result").GetProperty("value").GetInt32());
+
+		Lap("hit");
+		// Node does not exit while a debugger is attached: it waits for the disconnect once the program is done, and says
+		// so with Runtime.executionContextDestroyed. A session ends the connection on that event.
+		var contextDestroyed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		session.EventReceived += (method, _) => { if (method == "Runtime.executionContextDestroyed") contextDestroyed.TrySetResult(); };
+		await client.ResumeAsync();
+		Lap("resumed");
+		await contextDestroyed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await session.DisposeAsync();
+		Assert.Equal(0, await process.Exited.WaitAsync(Wait));
+		Lap("exited");
+		Assert.Contains("result 5", lines);
+		Assert.True(watch.ElapsedMilliseconds < 15000, laps.ToString());
+	}
+
+	[Fact]
+	public async Task StepOver_MovesToTheNextLine()
+	{
+		string node = NodeRuntimeLocator.TryFindNode();
+		Assert.SkipUnless(node != null, "Node is not installed.");
+		string file = WriteScript();
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, _ => { });
+		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
+		await using var client = await AttachAsync(session);
+		await client.SetBreakpointsAsync(file, new[] { 2 });
+		await session.Domains.RunIfWaitingForDebuggerAsync();
+		var start = await NextPauseAsync(client, 0);
+		await client.ResumeAsync();
+		var hit = await NextPauseAsync(client, start.Version);
+		Assert.Equal(2, hit.Line);
+
+		await client.StepOverAsync();
+
+		var next = await NextPauseAsync(client, hit.Version);
+		Assert.Equal(3, next.Line);
+		process.Kill();
+	}
+
+	[Fact]
+	public async Task Launch_WithABadOption_FailsInsteadOfHanging()
+	{
+		string node = NodeRuntimeLocator.TryFindNode();
+		Assert.SkipUnless(node != null, "Node is not installed.");
+		await Assert.ThrowsAnyAsync<Exception>(() => NodeInspectorLauncher.LaunchAsync(node, new[] { "--definitely-not-an-option" }, root, _ => { }, TimeSpan.FromSeconds(10)));
+	}
+
+	[Theory]
+	[InlineData("/home/me/my app/a.js")]
+	[InlineData("C:\\work\\a-b.js")]
+	public void V8Pattern_IsAValidJavaScriptRegex_AnchoredOnTheWholePath(string file)
+	{
+		string pattern = BlazorDebugClient.V8SourceUrlPattern(file);
+		Assert.DoesNotContain("(?i)", pattern);
+		Assert.EndsWith("$", pattern);
+		Assert.StartsWith(".*/", pattern);
+	}
+}

@@ -32,6 +32,10 @@ public sealed class BrowserCdpDomains
 		return client.SendCommandAsync("Page.navigate", new { url }, cancellationToken);
 	}
 
+	/// <summary>Lets a process that was started with <c>--inspect-brk</c> run the program; it waits for this after the debugger attached.</summary>
+	public Task<JsonElement> RunIfWaitingForDebuggerAsync(CancellationToken cancellationToken = default) =>
+		client.SendCommandAsync("Runtime.runIfWaitingForDebugger", cancellationToken: cancellationToken);
+
 	public Task<JsonElement> ResumeAsync(CancellationToken cancellationToken = default) =>
 		client.SendCommandAsync("Debugger.resume", cancellationToken: cancellationToken);
 
