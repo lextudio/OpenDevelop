@@ -40,6 +40,33 @@ public sealed class WorkbenchTests
         _app = app;
     }
 
+    // The host's JoinableTaskContext (doc/technotes/extensibility-v2-design.md, phase 0): on the real WPF
+    // dispatcher, a synchronous JoinableTaskFactory.Run on the UI thread waits for work that goes to the thread
+    // pool and back to the UI thread through SD.MainThread.InvokeAsync and SD.FileService.GetFileContentAsync.
+    // Before phase 0 those were plain dispatcher operations and this wait deadlocked the IDE, which the timeout
+    // below turns into a failure instead of a hung run.
+    [Fact]
+    public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+
+        Task<JsonElement> probe = _app.InvokeAsync("od.threading.jtf-run-probe", file);
+        Task finished = await Task.WhenAny(probe, Task.Delay(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken));
+        Assert.True(finished == probe, "od.threading.jtf-run-probe did not return within 60 s: JoinableTaskFactory.Run on the UI thread deadlocked.");
+
+        JsonElement result = await probe;
+        Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+        Assert.True(result.GetProperty("startedOnMainThread").GetBoolean(), result.ToString());
+        Assert.True(result.GetProperty("leftMainThread").GetBoolean(), result.ToString());
+        Assert.True(result.GetProperty("invokeAsyncRanOnMainThread").GetBoolean(), result.ToString());
+        Assert.True(result.GetProperty("invokeAsyncNormalRanOnMainThread").GetBoolean(), result.ToString());
+        Assert.True(result.GetProperty("invokeAsyncNormalTokenRanOnMainThread").GetBoolean(), result.ToString());
+        Assert.Equal(System.IO.File.ReadAllText(file).Length, result.GetProperty("fileContentLength").GetInt32());
+    }
+
     // Merged: BuildSolution_FixtureProjectBuildsSuccessfully, BuildSolution_OutputPadCapturesRealBuildLog,
     // BuildSolution_OutputPadIsActuallyShownNotJustPopulated, BuildSolution_UnknownProjectNameReturnsError
     // and ErrorList_IsEmptyAfterCleanBuild all open the same SolutionExplorerFixturePath and only read

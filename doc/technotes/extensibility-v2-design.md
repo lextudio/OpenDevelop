@@ -180,9 +180,13 @@ API is implemented on in process, and remain supported for legacy add-ins. Their
 
 Verified: SharpDevelop builds with 0 errors; `AsyncDefaultMembersTests` pass; the IDE started in test mode on
 macOS, opened `tests/fixtures/DebugTestApp` (background solution load), opened `Program.cs` and read output
-through DevFlow, with no exception in the log. Not verified: whether 17.14.15 reports more VSTHRD001 findings in
-`SharpDevelop.csproj` than 17.13.2 did (no baseline build without submodules); a `JoinableTaskFactory.Run` wait on
-`InvokeAsync` on the real dispatcher (shown only for the library, in the scratchpad experiment).
+through DevFlow, with no exception in the log. On the real dispatcher: the DevFlow probe `od.threading.jtf-run-probe` runs
+`SD.JoinableTaskFactory.Run` on the UI thread over work that goes to the thread pool and back through
+`SD.MainThread.InvokeAsync` (no priority, Normal, Normal with a token) and `SD.FileService.GetFileContentAsync`;
+`WorkbenchTests.MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock` asserts it returns within
+60 s with every hop on the expected thread (passed, macOS). Not verified: that the same probe deadlocks on the
+pre-phase-0 code (no in-place revert was made to show it); whether 17.14.15 reports more VSTHRD001 findings in
+`SharpDevelop.csproj` than 17.13.2 did (no baseline build without submodules).
 
 ## Phases
 
