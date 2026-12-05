@@ -188,6 +188,36 @@ through DevFlow, with no exception in the log. On the real dispatcher: the DevFl
 pre-phase-0 code (no in-place revert was made to show it); whether 17.14.15 reports more VSTHRD001 findings in
 `SharpDevelop.csproj` than 17.13.2 did (no baseline build without submodules).
 
+## Phase 1 progress (2026-12-05)
+
+First slice, in process:
+
+- `src/Main/Extensibility/OpenDevelop.Extensibility` (net11.0, no IDE or UI reference): `Extension`
+  (+ `ExtensionConfiguration`, `ExtensionMetadata`, `InitializeServices`), `[Contribution]`, `ExtensionPart`
+  (`Extensibility`, `InitializeAsync`), `Commands.Command` (`CommandConfiguration`, `CommandPlacement.KnownPlacements`,
+  `ExecuteCommandAsync(IClientContext, CancellationToken)`), `OpenDevelopExtensibility` with the `Shell()` area
+  (`ShowPromptAsync` with `PromptOptions.OK`/`OKCancel`), and `Hosting.IExtensibilityHost` for the IDE side.
+- Host (`src/Main/Base/Project/Extensibility`): `ExtensionCommandFactory` builds one service provider per extension
+  assembly from its single `Extension` class and creates commands with constructor injection;
+  `ExtensionCommandAdapter` is the WPF command the AddInTree menu runs: it captures the client context on the UI
+  thread and runs `ExecuteCommandAsync` as a joinable task on the thread pool, reporting exceptions.
+  `SDExtensibilityHost` implements the host over `SD.MessageService`.
+- `CommandWrapper.AddInTypeCommandCreator`: a `MenuItem` codon whose `class` is not an `ICommand` is handed to the
+  factory, so lazy loading, conditions, shortcuts and analytics of the existing menu system apply unchanged.
+  `CallHelper` installs it.
+
+Contributions are still declared in the `.addin` (a `MenuItem` codon whose `class` is the `Command`); generating
+those codons from `[Contribution]` and `CommandConfiguration` at build time is the next step.
+
+Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
+injection, single initialization, client context, prompt through the host, exception reported, WPF command path.
+End to end: `tests/OpenDevelop.ExtensibilitySample.AddIn` is a test-only add-in on the new API (one `Extension`
+with a service, one `Command` that reads the active document and shows two prompts), loaded by the integration
+fixture with `-addindir`. `WorkbenchTests.ExtensionCommand_RunsFromTheMenuThroughTheNewApi` runs its `MenuItem`
+through `CommandWrapper` (DevFlow `od.menu.invoke-path`, which waits with `JoinableTaskFactory.Run` on the UI thread)
+and checks the recorded prompts (`od.test.suppressed-dialogs`): passed on macOS. Not covered: a real mouse click on
+the menu item (the run used the same command creation, not the WPF menu).
+
 ## Phases
 
 0. **Threading foundation.** `JoinableTaskContext` in the host, `SD.JoinableTaskFactory`, `SD.MainThread` on JTF,

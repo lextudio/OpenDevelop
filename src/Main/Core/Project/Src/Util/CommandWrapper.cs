@@ -36,6 +36,13 @@ namespace ICSharpCode.Core
 		/// </summary>
 		public static Func<string, ICommand> WellKnownCommandCreator { get; set; }
 		
+		/// <summary>
+		/// A delegate that is set by the host application, and creates the command for a codon whose
+		/// <c>class</c> is not an <see cref="ICommand"/> (a command of the OpenDevelop.Extensibility API).
+		/// Returns null when it does not handle the type.
+		/// </summary>
+		public static Func<Type, ICommand> AddInTypeCommandCreator { get; set; }
+
 		public static Action<EventHandler> RegisterConditionRequerySuggestedHandler { get; set; }
 		public static Action<EventHandler> UnregisterConditionRequerySuggestedHandler { get; set; }
 		
@@ -100,7 +107,12 @@ namespace ICSharpCode.Core
 					throw new NotSupportedException("MenuCommand.LinkCommandCreator is not set, cannot create LinkCommands.");
 				command = LinkCommandCreator(codon.Properties["link"]);
 			} else {
-				command = (ICommand)codon.AddIn.CreateObject(codon.Properties["class"]);
+				string className = codon.Properties["class"];
+				Type type = AddInTypeCommandCreator != null ? codon.AddIn.FindType(className) : null;
+				if (type != null && !typeof(ICommand).IsAssignableFrom(type))
+					command = AddInTypeCommandCreator(type);
+				if (command == null)
+					command = (ICommand)codon.AddIn.CreateObject(className);
 			}
 			return command;
 		}

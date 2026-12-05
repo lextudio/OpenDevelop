@@ -80,6 +80,7 @@ sealed class WpfMessageService : IMessageService
 			if (buttons == MessageBoxButton.YesNo && TestDialogAnswers.TryDequeue(TestDialogAnswers.Question, out var answer) && answer.Length > 0)
 				result = string.Equals(answer[0], "yes", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
 			LoggingService.Info($"OD_TEST_MODE: suppressed dialog \"{StringParser.Parse(caption)}\" ({StringParser.Parse(message)}), auto-answered {result}");
+			TestDialogAnswers.RecordSuppressed(StringParser.Parse(message));
 			return result;
 		}
 		return Invoke(() => GetDialogOwner() is Window owner
@@ -159,6 +160,7 @@ sealed class WpfMessageService : IMessageService
 	{
 		if (IsTestMode) {
 			LoggingService.Info($"OD_TEST_MODE: suppressed exception dialog ({StringParser.Parse(message ?? "")})");
+			TestDialogAnswers.RecordSuppressed("exception: " + (ex?.Message ?? message));
 			return;
 		}
 		string caption = string.IsNullOrEmpty(message) ? "Error" : StringParser.Parse(message);
@@ -189,6 +191,7 @@ sealed class WpfMessageService : IMessageService
 	{
 		if (IsTestMode) {
 			LoggingService.Info($"OD_TEST_MODE: suppressed custom dialog \"{StringParser.Parse(caption)}\" ({StringParser.Parse(dialogText)}), auto-answered {cancelButtonIndex}");
+			TestDialogAnswers.RecordSuppressed(StringParser.Parse(dialogText));
 			return cancelButtonIndex;
 		}
 		return Invoke(() => ShowButtonDialog(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts));

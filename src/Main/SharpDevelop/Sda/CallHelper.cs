@@ -125,6 +125,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 			
 			CommandWrapper.LinkCommandCreator = (link => new LinkCommand(link));
 			CommandWrapper.WellKnownCommandCreator = Core.Presentation.MenuService.GetKnownCommand;
+			var extensionCommandFactory = new Lazy<ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory>(
+				ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.CreateCommandFactory);
+			CommandWrapper.AddInTypeCommandCreator = type => extensionCommandFactory.Value.Create(type);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());

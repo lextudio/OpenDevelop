@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The add-in API modelled on VisualStudio.Extensibility (doc/technotes/extensibility-v2-design.md).
+       It references no IDE assembly and no UI framework, so the same contracts can later be served
+       out of process. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Extensibility</RootNamespace>
+    <Nullable>enable</Nullable>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>../../ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+</Project>

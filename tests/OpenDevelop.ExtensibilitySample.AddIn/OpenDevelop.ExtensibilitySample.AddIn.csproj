@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The smallest add-in written against the OpenDevelop.Extensibility API. Not shipped: the integration
+       fixture loads it with -addindir (WorkbenchTests.ExtensionCommand_RunsFromTheMenuThroughTheNewApi). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The host provides the contracts; the add-in must not carry its own copy. -->
+    <ProjectReference Include="../../src/Main/Extensibility/OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ExtensibilitySample.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

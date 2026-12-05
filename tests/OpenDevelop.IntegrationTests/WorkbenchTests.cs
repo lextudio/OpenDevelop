@@ -45,6 +45,32 @@ public sealed class WorkbenchTests
     // pool and back to the UI thread through SD.MainThread.InvokeAsync and SD.FileService.GetFileContentAsync.
     // Before phase 0 those were plain dispatcher operations and this wait deadlocked the IDE, which the timeout
     // below turns into a failure instead of a hung run.
+    // A command written against the OpenDevelop.Extensibility API (tests/OpenDevelop.ExtensibilitySample.AddIn)
+    // runs from its .addin MenuItem through the menu's own command creation: CommandWrapper hands the non-ICommand
+    // class to ExtensionCommandFactory, which injects the extension's services, captures the active document on the
+    // UI thread and runs ExecuteCommandAsync off it; its Shell().ShowPromptAsync calls reach the IDE's message service
+    // (suppressed and recorded in test mode, where an OK/Cancel prompt answers Cancel).
+    [Fact]
+    public async Task ExtensionCommand_RunsFromTheMenuThroughTheNewApi()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+        await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "ExtensibilitySampleCommand");
+        Assert.True(ran.GetProperty("success").GetBoolean(), "The sample command did not run: " + ran);
+        Assert.Equal("extension", ran.GetProperty("kind").GetString());
+        Assert.Equal("OpenDevelop.ExtensibilitySample.SampleCommand", ran.GetProperty("type").GetString());
+
+        var dialogs = (await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs")
+            .EnumerateArray().Select(d => d.GetString()!).ToArray();
+        Assert.True(dialogs.Length == 2, "Expected the sample's two prompts, got: " + string.Join(" | ", dialogs));
+        Assert.Equal("Hello from an OpenDevelop.Extensibility command; active document: " + file, dialogs[0]);
+        Assert.Equal("Sample prompt accepted: False", dialogs[1]);
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {

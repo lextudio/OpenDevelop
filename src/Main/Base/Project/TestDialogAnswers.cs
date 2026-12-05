@@ -61,6 +61,31 @@ namespace ICSharpCode.SharpDevelop
 				answers.Clear();
 		}
 
+		static readonly List<string> suppressed = new List<string>();
+
+		/// <summary>
+		/// Records the text of a prompt that test mode suppressed, so a test can assert that a command showed it
+		/// (the <c>od.test.suppressed-dialogs</c> DevFlow action). Does nothing outside test mode.
+		/// </summary>
+		public static void RecordSuppressed(string text)
+		{
+			if (!TestMode.IsActive)
+				return;
+			lock (gate)
+				suppressed.Add(text ?? string.Empty);
+		}
+
+		/// <summary>The suppressed prompts recorded so far, oldest first; <paramref name="clear"/> empties the record.</summary>
+		public static string[] GetSuppressed(bool clear)
+		{
+			lock (gate) {
+				string[] result = suppressed.ToArray();
+				if (clear)
+					suppressed.Clear();
+				return result;
+			}
+		}
+
 		static bool IsKnownKind(string kind) =>
 			string.Equals(kind, Files, StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(kind, Folder, StringComparison.OrdinalIgnoreCase)

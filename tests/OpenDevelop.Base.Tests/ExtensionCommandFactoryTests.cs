@@ -1,0 +1,128 @@
+using System.Threading;
+using ICSharpCode.SharpDevelop.Extensibility;
+using Microsoft.Extensions.DependencyInjection;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Hosting;
+using OpenDevelop.Extensibility.Shell;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+// The single Extension of this test assembly: ExtensionCommandFactory builds one service provider per extension
+// assembly from exactly one Extension class.
+public sealed class TestExtension : Extension
+{
+	protected override void InitializeServices(IServiceCollection serviceCollection)
+	{
+		serviceCollection.AddSingleton(new ExtensionCommandFactoryTests.Greeting("hello"));
+	}
+}
+
+public class ExtensionCommandFactoryTests
+{
+	public sealed record Greeting(string Text);
+
+	[Contribution]
+	public sealed class RecordingCommand : Command
+	{
+		public static readonly List<string> Log = new();
+		readonly Greeting greeting;
+
+		public RecordingCommand(Greeting greeting) => this.greeting = greeting;
+
+		public override CommandConfiguration CommandConfiguration => new("Record") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		};
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			lock (Log) Log.Add("init");
+			return Task.CompletedTask;
+		}
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			string? path = await context.GetActiveDocumentPathAsync(cancellationToken);
+			bool accepted = await Extensibility.Shell().ShowPromptAsync(greeting.Text + " " + path, PromptOptions.OKCancel, cancellationToken);
+			lock (Log) Log.Add("run:" + accepted);
+		}
+	}
+
+	public sealed class ThrowingCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Throw");
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => throw new InvalidOperationException("boom");
+	}
+
+	sealed class Host : IExtensibilityHost
+	{
+		public readonly List<string> Prompts = new();
+		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		{
+			lock (Prompts) Prompts.Add(options + ":" + message);
+			return Task.FromResult(true);
+		}
+	}
+
+	sealed class Context(string? path) : IClientContext
+	{
+		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
+	}
+
+	static ExtensionCommandFactory Factory(Host host, List<Exception> errors, string? activePath = "/src/a.cs") =>
+		new(host, () => new Context(activePath), work => Task.Run(work), ex => { lock (errors) errors.Add(ex); });
+
+	[Fact]
+	public void Create_ReturnsNullForTypesThatAreNotExtensionCommands()
+	{
+		var factory = Factory(new Host(), new List<Exception>());
+		Assert.Null(factory.Create(typeof(string)));
+		Assert.Null(factory.Create(typeof(Command)));
+	}
+
+	[Fact]
+	public async Task Execute_InjectsServices_InitializesOnce_PassesContext_AndPromptsThroughTheHost()
+	{
+		lock (RecordingCommand.Log) RecordingCommand.Log.Clear();
+		var host = new Host();
+		var errors = new List<Exception>();
+		var adapter = Factory(host, errors).Create(typeof(RecordingCommand));
+		Assert.NotNull(adapter);
+		Assert.IsType<RecordingCommand>(adapter!.Command);
+
+		await adapter.ExecuteAsync();
+		await adapter.ExecuteAsync();
+
+		Assert.Empty(errors);
+		Assert.Equal(new[] { "init", "run:True", "run:True" }, RecordingCommand.Log);
+		Assert.Equal(new[] { "OKCancel:hello /src/a.cs", "OKCancel:hello /src/a.cs" }, host.Prompts);
+	}
+
+	[Fact]
+	public async Task Execute_ReportsTheCommandsException_InsteadOfThrowing()
+	{
+		var errors = new List<Exception>();
+		var adapter = Factory(new Host(), errors).Create(typeof(ThrowingCommand))!;
+		await adapter.ExecuteAsync();
+		var error = Assert.Single(errors);
+		Assert.Equal("boom", error.Message);
+	}
+
+	[Fact]
+	public void AsWpfCommand_IsExecutableAndRunsTheCommand()
+	{
+		lock (RecordingCommand.Log) RecordingCommand.Log.Clear();
+		System.Windows.Input.ICommand command = Factory(new Host(), new List<Exception>()).Create(typeof(RecordingCommand))!;
+		Assert.True(command.CanExecute(null));
+		command.Execute(null);
+		Assert.True(SpinWait.SpinUntil(() => { lock (RecordingCommand.Log) return RecordingCommand.Log.Contains("run:True"); }, TimeSpan.FromSeconds(10)));
+	}
+
+	[Fact]
+	public void Part_BeforeAttach_HasNoExtensibility()
+	{
+		var command = new ThrowingCommand();
+		Assert.Throws<InvalidOperationException>(() => command.Extensibility);
+	}
+}

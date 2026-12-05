@@ -419,6 +419,10 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		// Keep a test run independent from the developer's persisted layout and UI language.
 		// ResourceService otherwise prefers CoreProperties.UILanguage from that profile over LANG.
 		psi.ArgumentList.Add("-configdir:" + _configDirectory);
+		// The test-only add-in written against the OpenDevelop.Extensibility API (not shipped, so not in AddIns/).
+		string extensibilitySample = Path.Combine(FindRepoRoot(), "tests", "OpenDevelop.ExtensibilitySample.AddIn", "bin", "Debug", "net11.0");
+		if (File.Exists(Path.Combine(extensibilitySample, "ExtensibilitySample.addin")))
+			psi.ArgumentList.Add("-addindir:" + extensibilitySample);
         // Tells the app it is being driven by the integration-test agent: the main window shows
         // without activating (ShowActivated=false), so a test run never steals focus from whatever
         // the user is doing on the machine (measured annoyance - the WPF window grabs activation on

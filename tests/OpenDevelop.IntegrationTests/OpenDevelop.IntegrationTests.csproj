@@ -235,6 +235,8 @@
     <_CoreAddinProject Include="../../src/AddIns/Misc/Chat/Project/OpenDevelop.Chat.csproj" />
     <!-- The Profiler: ProfilerIntegrationTests capture a real process and read the report it opens. -->
     <_CoreAddinProject Include="../../src/AddIns/Analysis/Profiler/AddIn/Profiler.AddIn.csproj" />
+    <!-- Test-only add-in on the OpenDevelop.Extensibility API; the fixture loads it with -addindir. -->
+    <_CoreAddinProject Include="../OpenDevelop.ExtensibilitySample.AddIn/OpenDevelop.ExtensibilitySample.AddIn.csproj" />
   </ItemGroup>
   <!-- Runtime-discovered addins are intentionally not ProjectReferences of SharpDevelop, so the
        integration runner owns their preparation graph.  Restore the complete graph here, before

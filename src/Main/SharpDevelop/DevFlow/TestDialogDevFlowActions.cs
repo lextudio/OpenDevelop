@@ -26,6 +26,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.test.suppressed-dialogs", Description = "The texts of the prompts OD_TEST_MODE suppressed so far (message, custom and exception dialogs), oldest first; clear=true empties the record")]
+		public static string SuppressedDialogs(bool clear = false)
+		{
+			return JsonSerializer.Serialize(new { success = true, dialogs = TestDialogAnswers.GetSuppressed(clear) });
+		}
+
 		[DevFlowAction("od.test.clear-dialog-answers", Description = "Drop every queued prompt answer (OD_TEST_MODE only)")]
 		public static string ClearDialogAnswers()
 		{

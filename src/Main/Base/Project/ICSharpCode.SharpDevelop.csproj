@@ -1,6 +1,7 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../LanguageServices/LanguageServices.Contracts/LanguageServices.Contracts.csproj" />
+    <ProjectReference Include="../../Extensibility/OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
     <ProjectReference Include="../../LanguageServices/LanguageServices.Roslyn/LanguageServices.Roslyn.csproj" />
   </ItemGroup>
   <PropertyGroup>
@@ -49,6 +50,8 @@
     <!-- JoinableTaskContext/Factory are part of the public IMessageLoop/SD surface. The full package also turns the
          VSTHRD analyzers on for Base, as for the shell (doc/technotes/extensibility-v2-design.md, phase 0). -->
     <PackageReference Include="Microsoft.VisualStudio.Threading" />
+    <!-- Builds each OpenDevelop.Extensibility extension's service provider (Extensibility/ExtensionCommandFactory.cs). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="NuGet.Protocol" />
     <PackageReference Include="NuGet.ProjectModel" />
     <PackageReference Include="Microsoft.Build" />
