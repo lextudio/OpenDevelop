@@ -310,7 +310,8 @@ removed from the open solution (`SolutionEventArgs`: kind, solution path, projec
 events are delivered in order on the thread pool by the same queue as document events (`OrderedEventSubscription`),
 and cross the process as the `solutionEvent` notification. A listener takes a new snapshot to see the solution as it
 is. `WorkbenchTests.ExtensionCommand_ReceivesSolutionEvents` closes and reopens the fixture solution under the
-sample's listener; project added/removed is covered over the wire by `ExtensibilityRemotingTests` only.
+sample's listener; `ExtensionCommand_ReceivesProjectRemovedAndAdded` unloads and reloads the fixture project, which replaces it in the
+solution's `Projects` collection, and sees it removed, then added.
 
 `Workspaces().GetSolutionAsync()` returns a `SolutionSnapshot` (file path and `ProjectSnapshot`s with name, file
 path, language, assembly name and file items with their MSBuild item type), copied on the main thread from

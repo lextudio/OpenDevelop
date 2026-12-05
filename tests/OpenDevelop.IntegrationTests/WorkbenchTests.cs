@@ -501,6 +501,31 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Unloading a project replaces it in the solution with a placeholder, and reloading puts the project back: the
+    // listener sees it removed, then added (the solution's Projects collection), with the project's file.
+    [Fact]
+    public async Task ExtensionCommand_ReceivesProjectRemovedAndAdded()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string project = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, ProjectName + ".csproj");
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleWatchSolutionCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+        try {
+            var unloaded = await _app.InvokeAsync("od.project.unload", project);
+            Assert.True(unloaded.GetProperty("success").GetBoolean(), "Unload failed: " + unloaded);
+        } finally {
+            var reloaded = await _app.InvokeAsync("od.project.reload", project);
+            Assert.True(reloaded.GetProperty("success").GetBoolean(), "Reload failed: " + reloaded);
+        }
+        string expected = "ProjectRemoved " + project + " | ProjectAdded " + project;
+        string output = "";
+        for (int i = 0; i < 100 && !output.Contains(expected); i++) {
+            output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        }
+        Assert.True(output.Contains(expected), "Expected removed, then added; output:\n" + output);
+    }
+
     // Editor().SubscribeAsync: typing into an open editor reaches the out-of-process listener with a fresh snapshot.
     [Fact]
     public async Task ExtensionCommand_ReceivesTextChanges()
