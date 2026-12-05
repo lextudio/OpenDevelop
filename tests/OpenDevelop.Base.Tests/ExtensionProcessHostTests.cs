@@ -51,6 +51,7 @@ public class ExtensionProcessHostTests
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Task.CompletedTask;
 		public readonly List<string> ShownToolWindows = new();
+		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);

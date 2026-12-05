@@ -180,6 +180,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 			=> Call(() => server.UpdateWorkspaceAsync(changes, cancellationToken));
 
+		public Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
+			=> Call(() => server.GetProductInfoAsync(cancellationToken));
+
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 			=> Call(() => server.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
 

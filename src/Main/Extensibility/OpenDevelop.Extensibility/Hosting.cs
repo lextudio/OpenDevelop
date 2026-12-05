@@ -83,6 +83,9 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Shows (creating it the first time) the tool window whose type has this full name.</summary>
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 
+		/// <summary>The IDE's name, version and copyright notice.</summary>
+		Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}

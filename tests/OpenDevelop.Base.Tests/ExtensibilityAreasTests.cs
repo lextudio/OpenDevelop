@@ -75,6 +75,7 @@ public class ExtensibilityAreasTests
 		}
 
 		public readonly List<string> ShownToolWindows = new();
+		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);

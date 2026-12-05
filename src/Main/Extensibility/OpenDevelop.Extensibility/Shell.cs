@@ -30,6 +30,9 @@ namespace OpenDevelop.Extensibility.Shell
 		Cancel,
 	}
 
+	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
+	public sealed record ProductInfo(string Name, string Version, string Copyright);
+
 	/// <summary>The shell area: prompts and other IDE-wide UI.</summary>
 	public sealed class ShellExtensibility
 	{
@@ -60,6 +63,13 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentNullException(nameof(content));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.ShowDialogAsync(content.DataContext, content.Xaml, title ?? "", options, cancellationToken);
+		}
+
+		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>
+		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetProductInfoAsync(cancellationToken);
 		}
 
 		/// <summary>Shows the extension tool window whose type has this full name (see <c>ShowToolWindowAsync&lt;T&gt;</c>).</summary>

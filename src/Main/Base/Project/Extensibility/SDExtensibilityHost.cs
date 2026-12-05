@@ -395,6 +395,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return ExtensionDialog.Show(dataContext, xaml, title, options, cancellationToken);
 		}
 
+		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return Task.FromResult(new ProductInfo("OpenDevelop", RevisionClass.FullVersion, ProductCopyright.Notice));
+		}
+
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

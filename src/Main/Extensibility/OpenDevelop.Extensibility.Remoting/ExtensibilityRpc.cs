@@ -44,6 +44,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		void Unsubscribe(int subscriptionId);
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
+		Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 	}
 

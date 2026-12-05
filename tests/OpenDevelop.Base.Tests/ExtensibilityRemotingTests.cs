@@ -121,6 +121,7 @@ public class ExtensibilityRemotingTests
 		}
 
 		public readonly List<string> ShownToolWindows = new();
+		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
 			lock (ShownToolWindows) ShownToolWindows.Add(toolWindowType);
@@ -380,6 +381,7 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Workspaces().OpenSolutionAsync("relative.sln", ct); });
 		lock (host.Opened)
 			Assert.Equal(new[] { Full("recent.sln"), Full("other.sln") }, host.Opened);
+		Assert.Equal(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"), await extensibility.Shell().GetProductInfoAsync(ct));
 		remote.Dispose();
 		server.Dispose();
 	}
