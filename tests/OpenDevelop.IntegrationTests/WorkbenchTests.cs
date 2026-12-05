@@ -530,6 +530,19 @@ public sealed class WorkbenchTests
         await ReadUntilAsync("Count: 1"); // one view: the second show selected the first
     }
 
+    // CommandConfiguration.RunAtStartup: the IDE ran the sample's startup command once its main window rendered.
+    [Fact]
+    public async Task ExtensionCommand_RunsAtStartup()
+    {
+        string output = "";
+        for (int i = 0; i < 100 && !output.Contains("activated at startup"); i++) {
+            var read = await _app.InvokeAsync("od.output-text", "Extensibility Sample");
+            output = read.TryGetProperty("text", out var text) ? text.GetString() ?? "" : "";
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        }
+        Assert.Contains("activated at startup", output);
+    }
+
     // The Start Page, ported to OpenDevelop.Extensibility: View > Start Page shows it in the document area with the
     // product version and its banner, and opening a solution closes it (its solution listener calls Shell().CloseToolWindowAsync).
     [Fact]

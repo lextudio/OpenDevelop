@@ -26,6 +26,7 @@ public class AddInManifestGeneratorTests
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "K", ModifierKey.Control, "D8"),
 			Icon = "Icons.16x16.FindIcon",
 			RunWhenNothingIsLoaded = true,
+			RunAtStartup = true,
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -174,6 +175,16 @@ public class AddInManifestGeneratorTests
 		XElement path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/AutostartNothingLoaded");
 		XElement item = Assert.Single(path.Elements("Class"));
 		Assert.Equal(typeof(ConstrainedCommand).FullName, (string?)item.Attribute("class"));
+	}
+
+	[Fact]
+	public void Manifest_ListsCommandsToRunAtStartup_WhereTheIdeRunsThemAfterTheWindowRenders()
+	{
+		XElement addIn = Generate();
+		XElement path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/OpenDevelop/Extensibility/Startup");
+		XElement item = Assert.Single(path.Elements("Class"));
+		Assert.Equal(typeof(ConstrainedCommand).FullName, (string?)item.Attribute("class"));
+		Assert.DoesNotContain(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Autostart");
 	}
 
 	[Fact]

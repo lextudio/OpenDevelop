@@ -50,6 +50,13 @@ namespace OpenDevelop.Extensibility.Commands
 		/// </summary>
 		public bool RunWhenNothingIsLoaded { get; init; }
 
+		/// <summary>
+		/// Whether the IDE runs the command once at every startup, after its main window has rendered (whether or not a
+		/// solution opens): an extension's activation, as a legacy add-in's <c>/SharpDevelop/Autostart</c> codon was. The
+		/// command's context has no active document.
+		/// </summary>
+		public bool RunAtStartup { get; init; }
+
 		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
 		public string? Icon { get; init; }
 	}

@@ -76,6 +76,21 @@ public sealed class SampleDocumentsCommand : Command
 	}
 }
 
+// Activation: the IDE runs this once at every startup, after the main window has rendered; it has no menu item.
+[Contribution]
+public sealed class SampleStartupCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: startup") {
+		RunAtStartup = true,
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync("activated at startup");
+	}
+}
+
 // Enabled only for a Visual Basic file: with a C# file active the IDE disables it from its generated condition,
 // without loading this assembly's command.
 [Contribution]

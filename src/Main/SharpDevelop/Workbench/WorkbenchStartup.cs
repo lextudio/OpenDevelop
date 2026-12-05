@@ -200,6 +200,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 #pragma warning restore VSTHRD100
 		{
 			SD.Workbench.MainWindow.ContentRendered -= OnMainWindowFirstRender;
+			RunExtensionStartup();
 			if (startupFiles.Count == 0)
 				return;
 			await OpenStartupFilesAsync(startupFiles);
@@ -207,6 +208,21 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// still gets the start page. (Files named on the command line count as loaded either way, as before.)
 			if (startupIsPreviousSolution && SD.ProjectService.CurrentSolution == null)
 				RunNothingLoadedAutostart();
+		}
+
+		/// <summary>
+		/// The OpenDevelop.Extensibility commands marked RunAtStartup (their extensions' activation). They run once the
+		/// main window has rendered, when the extension command factory's main-thread context exists.
+		/// </summary>
+		static void RunExtensionStartup()
+		{
+			foreach (ICommand command in AddInTree.BuildItems<ICommand>("/OpenDevelop/Extensibility/Startup", null, false)) {
+				try {
+					command.Execute(null);
+				} catch (Exception ex) {
+					MessageService.ShowException(ex);
+				}
+			}
 		}
 
 		/// <summary>The /SharpDevelop/Workbench/AutostartNothingLoaded commands (the start page) and the preload.</summary>

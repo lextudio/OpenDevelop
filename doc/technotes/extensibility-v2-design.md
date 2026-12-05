@@ -493,6 +493,21 @@ IDE's own resources and shows nothing. Differences from the legacy page:
 - the recent list's columns are not sortable;
 - recent names are not links: an entry opens on double-click or Enter.
 
+**Startup activation (step 2).** `CommandConfiguration.RunAtStartup` runs a command once at every startup. It stands
+in for a legacy `/SharpDevelop/Autostart` codon. The generator lists the command under
+`/OpenDevelop/Extensibility/Startup`, and `WorkbenchStartup` runs that path once the main window has rendered. It is
+not `/SharpDevelop/Autostart` itself, because that path runs in `CoreStartup` before the workbench and its main-thread
+message loop exist, and the extension command factory needs both. `RunWhenNothingIsLoaded` (the Start Page) is the
+same mechanism under `/SharpDevelop/Workbench/AutostartNothingLoaded`.
+
+**After the Start Page, step 1 has no add-in left.** The other candidates turned out to need more than commands and
+Remote UI windows:
+- Chat, ContainerManager and SearchAndReplace each have an `/SharpDevelop/Autostart` class, which step 2 now covers.
+- Chat and ContainerManager have native pads, and ContainerManager has 17 pad toolbar items.
+- SearchAndReplace adds result-pad factories and text editor extensions.
+- CodeQuality draws its dependency matrix itself (`OnRender`, `IScrollInfo`) and uses `SharpTreeView`, which is step 5
+  (in-process hosting with native controls).
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs

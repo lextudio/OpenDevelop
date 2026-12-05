@@ -26,6 +26,12 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The IDE runs the commands under this path at startup when it opens no solution or file.</summary>
 		public const string NothingLoadedPath = "/SharpDevelop/Workbench/AutostartNothingLoaded";
 
+		/// <summary>
+		/// The IDE runs the commands under this path at every startup, once the main window has rendered. Not
+		/// /SharpDevelop/Autostart, which runs before the workbench and its main-thread message loop exist.
+		/// </summary>
+		public const string StartupPath = "/OpenDevelop/Extensibility/Startup";
+
 		/// <summary>Parses <c>name=value;name=value</c>; empty entries are skipped.</summary>
 		public static IReadOnlyList<KeyValuePair<string, string>> ParseAttributes(string text)
 		{
@@ -110,18 +116,23 @@ namespace OpenDevelop.Extensibility.Build
 					path.Add(item);
 				}
 			}
-			// Commands to run at startup when nothing is loaded: Class codons, which the IDE creates through the same
-			// extension command factory as menu items.
-			XElement? startup = null;
-			foreach (Type type in contributions.Where(t => typeof(Command).IsAssignableFrom(t))) {
-				var command = (Command)RuntimeHelpers.GetUninitializedObject(type);
-				if (command.CommandConfiguration?.RunWhenNothingIsLoaded != true)
-					continue;
-				startup ??= new XElement("Path", new XAttribute("name", NothingLoadedPath));
-				startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
+			// Commands to run at startup (always, or when nothing is loaded): Class codons, which the IDE creates through the
+			// same extension command factory as menu items.
+			foreach (var (startupPath, runs) in new (string, Func<CommandConfiguration, bool>)[] {
+				(StartupPath, c => c.RunAtStartup),
+				(NothingLoadedPath, c => c.RunWhenNothingIsLoaded),
+			}) {
+				XElement? startup = null;
+				foreach (Type type in contributions.Where(t => typeof(Command).IsAssignableFrom(t))) {
+					var command = (Command)RuntimeHelpers.GetUninitializedObject(type);
+					if (command.CommandConfiguration is not { } configuration || !runs(configuration))
+						continue;
+					startup ??= new XElement("Path", new XAttribute("name", startupPath));
+					startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
+				}
+				if (startup != null)
+					paths.Add((startupPath, startup));
 			}
-			if (startup != null)
-				paths.Add((NothingLoadedPath, startup));
 			// Tool windows become pads; the IDE creates their content through its extension pad hook.
 			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)).ToArray();
 			if (toolWindows.Length > 0) {
