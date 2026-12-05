@@ -37,6 +37,16 @@ public class ExtensibilityAreasTests
 		}
 
 		public readonly List<DocumentEdit> Applied = new();
+		public readonly Dictionary<string, string> Settings = new();
+
+		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) =>
+			Task.FromResult(Settings.TryGetValue(id, out string? value) ? value : null);
+
+		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
+		{
+			Settings[id] = value;
+			return Task.CompletedTask;
+		}
 
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
 			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5) : null);
@@ -185,5 +195,33 @@ public class ExtensibilityAreasTests
 			new[] { new DocumentEdit(lower, new TextRange(0, 1), "x") }, Find, e => e.Text));
 		Assert.Throws<DocumentChangedException>(() => ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanEdits(
 			new[] { new DocumentEdit(new TextDocumentSnapshot(Full("b.cs"), ""), new TextRange(0, 0), "x") }, Find, e => e.Text));
+	}
+
+	[Fact]
+	public async Task Settings_ReadDefaults_RoundTripValues_AndFallBackOnUnreadableText()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var flag = OpenDevelop.Extensibility.Settings.Setting.Boolean("sample.flag", "Flag", true);
+		var count = OpenDevelop.Extensibility.Settings.Setting.Integer("sample.count", "Count", 3);
+		var name = OpenDevelop.Extensibility.Settings.Setting.String("sample.name", "Name", "x");
+
+		Assert.True(await settings.ReadEffectiveValueAsync(flag, CancellationToken.None));
+		Assert.Equal(3, await settings.ReadEffectiveValueAsync(count, CancellationToken.None));
+		Assert.Equal("x", await settings.ReadEffectiveValueAsync(name, CancellationToken.None));
+
+		await settings.WriteValueAsync(flag, false, CancellationToken.None);
+		await settings.WriteValueAsync(count, -42, CancellationToken.None);
+		await settings.WriteValueAsync(name, "hello", CancellationToken.None);
+		Assert.Equal(new Dictionary<string, string> { ["sample.flag"] = "False", ["sample.count"] = "-42", ["sample.name"] = "hello" }, host.Settings);
+		Assert.False(await settings.ReadEffectiveValueAsync(flag, CancellationToken.None));
+		Assert.Equal(-42, await settings.ReadEffectiveValueAsync(count, CancellationToken.None));
+		Assert.Equal("hello", await settings.ReadEffectiveValueAsync(name, CancellationToken.None));
+
+		host.Settings["sample.count"] = "not a number";
+		Assert.Equal(3, await settings.ReadEffectiveValueAsync(count, CancellationToken.None));
+
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Boolean("noDot", "x", false));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Boolean("a..b", "x", false));
 	}
 }

@@ -80,6 +80,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		/// <summary>The PropertyService key an extension setting is stored under.</summary>
+		public static string SettingKey(string id) => "OpenDevelop.Extensibility.Settings." + id;
+
+		public Task<string> ReadSettingAsync(string id, CancellationToken cancellationToken)
+		{
+			// Properties is thread-safe; a missing key reads as null.
+			return Task.FromResult(SD.PropertyService.Get<string>(SettingKey(id), null));
+		}
+
+		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
+		{
+			// PropertyChanged is raised on the writing thread, and its listeners include WPF bindings.
+			return SD.MainThread.InvokeAsync(() => SD.PropertyService.Set(SettingKey(id), value), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		/// <summary>
 		/// Checks a batch before anything changes, so it is applied whole or not at all: every file must be open in an
 		/// editor whose text is still its snapshot's (else <see cref="DocumentChangedException"/>), and no editor may be

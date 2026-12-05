@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Settings;
 using OpenDevelop.Extensibility.Shell;
 using System.Linq;
 
@@ -134,5 +135,24 @@ public sealed class SampleSelectionCommand : Command
 	{
 		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
 		await channel.Writer.WriteLineAsync("selected: " + (await context.GetSelectedPathAsync(cancellationToken) ?? "(none)"));
+	}
+}
+
+// Counts its own runs in an extension setting (Settings()), so each run reports one more than the last.
+[Contribution]
+public sealed class SampleSettingsCommand : Command
+{
+	public static Setting<int> RunCount { get; } = Setting.Integer("extensibilitySample.runCount", "Sample run count", 0);
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: settings") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		int count = await Extensibility.Settings().ReadEffectiveValueAsync(RunCount, cancellationToken) + 1;
+		await Extensibility.Settings().WriteValueAsync(RunCount, count, cancellationToken);
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync($"run count: {count}; stored: {await Extensibility.Settings().ReadEffectiveValueAsync(RunCount, cancellationToken)}");
 	}
 }

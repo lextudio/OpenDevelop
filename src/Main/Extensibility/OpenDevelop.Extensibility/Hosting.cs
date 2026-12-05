@@ -35,6 +35,12 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// throwing <see cref="DocumentChangedException"/> when a document no longer has its snapshot's text.
 		/// </summary>
 		Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken);
+
+		/// <summary>The stored text of an extension setting, or null when none is stored.</summary>
+		Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken);
+
+		/// <summary>Stores the text of an extension setting.</summary>
+		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
 	}
 
 	/// <summary>One edit of a batch: <see cref="Range"/> of <see cref="Document"/>'s snapshot text becomes <see cref="NewText"/>.</summary>

@@ -249,6 +249,13 @@ implements Base's `ISelectedPathSource`) to its path and a text editor to its fi
 active document. `WorkbenchTests.ExtensionCommand_SeesTheSolutionExplorerNodeItWasInvokedOn` clicks the sample's
 command in the real Solution Explorer context menu of Program.cs while another file is active.
 
+`Settings()`: an extension declares `Setting.Boolean`, `Setting.String` or `Setting.Integer` with a dotted id it
+prefixes with its own name, and reads (`ReadEffectiveValueAsync`, the default when nothing or nothing parseable is
+stored) and writes (`WriteValueAsync`) it. The host stores the invariant text in the PropertyService under
+`OpenDevelop.Extensibility.Settings.<id>`, writing on the main thread because PropertyChanged listeners include WPF
+bindings. The settings do not appear in Tools > Options yet: that needs declarative UI (phase 4).
+`WorkbenchTests.ExtensionCommand_ReadsAndWritesItsSettings` runs the sample's run counter twice.
+
 ## Phase 2 progress (2026-12-05): snapshots and batches
 
 `Editor()` follows VisualStudio.Extensibility's editor model in a reduced form:

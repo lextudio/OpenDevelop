@@ -173,6 +173,27 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Settings() of the same API: the sample counts its runs in an Integer setting stored in the IDE's
+    // PropertyService, so two runs report consecutive counts (whatever the starting value in this profile).
+    [Fact]
+    public async Task ExtensionCommand_ReadsAndWritesItsSettings()
+    {
+        async Task<int> RunAsync()
+        {
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleSettingsCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+            string output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+            var match = System.Text.RegularExpressions.Regex.Matches(output, @"run count: (\d+); stored: (\d+)").Last();
+            Assert.Equal(match.Groups[1].Value, match.Groups[2].Value);
+            return int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        int first = await RunAsync();
+        int second = await RunAsync();
+        Assert.True(first >= 1, "first count " + first);
+        Assert.Equal(first + 1, second);
+    }
+
     [Fact]
     public async Task MainThread_JoinableTaskFactoryRunWaitsForMainThreadWorkWithoutDeadlock()
     {
