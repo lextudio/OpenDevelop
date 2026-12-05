@@ -18,6 +18,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Project.Dialogs;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
@@ -304,6 +305,33 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return JsonSerializer.Serialize(new {
 					success = string.Equals(startup, name, StringComparison.OrdinalIgnoreCase),
 					startupProject = startup
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.solution.set-startup-projects", Description = "Configure multiple startup projects, the same ISolution.SetStartupEntries call the Configure Startup Projects dialog makes. spec: 'Name=Start;Other=StartWithoutDebugging' (projects not named get None)")]
+		public static string SetStartupProjects(string spec)
+		{
+			try {
+				var solution = SD.ProjectService.CurrentSolution;
+				if (solution == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No solution is open." });
+				var actions = new Dictionary<string, StartupAction>(StringComparer.OrdinalIgnoreCase);
+				foreach (var pair in spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+					var parts = pair.Split('=', 2, StringSplitOptions.TrimEntries);
+					if (parts.Length != 2 || !Enum.TryParse<StartupAction>(parts[1], true, out var action))
+						return JsonSerializer.Serialize(new { success = false, error = "Bad entry '" + pair + "'." });
+					if (!solution.Projects.Any(p => string.Equals(p.Name, parts[0], StringComparison.OrdinalIgnoreCase)))
+						return JsonSerializer.Serialize(new { success = false, error = "No project named '" + parts[0] + "'." });
+					actions[parts[0]] = action;
+				}
+				solution.SetStartupEntries(solution.Projects.Select(p =>
+					new StartupEntry(p, actions.TryGetValue(p.Name, out var a) ? a : StartupAction.None)));
+				return JsonSerializer.Serialize(new {
+					success = solution.HasMultipleStartupProjects,
+					entries = solution.StartupEntries.Select(e => e.Project.Name + "=" + e.Action).ToArray()
 				});
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });

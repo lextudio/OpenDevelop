@@ -430,19 +430,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         string browser = RequireBrowser();
         string folder = Path.Combine(root, "BlazorWasmFixture");
         int port = FreePort();
-        string version = InstalledAspNetCoreVersion(major);
-        Assert.SkipWhen(version.Length == 0, $"No .NET {major} ASP.NET Core runtime is installed.");
-        CopyFixture("BlazorWasmFixture", folder);
-        Substitute(Path.Combine(folder, "BlazorWasmFixture.csproj"), new() {
-            ["__TFM__"] = $"net{major}.0",
-            ["__VERSION__"] = version,
-            ["__SERVER_PACKAGE__"] = major == 11 ? "Gateway" : "WebAssembly.DevServer",
-        });
-        // .NET 10's dev server still hosts the Mono debug proxy, which the launch profile points the browser at.
-        Substitute(Path.Combine(folder, "Properties", "launchSettings.json"), new() {
-            ["__INSPECT__"] = major == 10 ? "\"inspectUri\": \"{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}\"," : "",
-        });
-        SetPort(folder, port);
+        PrepareWasm(folder, major, port, "BlazorWasmFixture");
         string appJs = Path.Combine(folder, "wwwroot", "app.js");
         string solution = WriteSolution(folder, "BlazorWasmFixture.csproj");
 
@@ -470,6 +458,167 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             || p.CommandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase) || IsBrowser(p.CommandLine, browser))),
             TimeSpan.FromSeconds(60),
             () => "Stop left the dev server or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
+    }
+
+    /// <summary>
+    /// Copies the standalone WebAssembly fixture to <paramref name="folder"/> as <paramref name="projectName"/>.csproj, restored
+    /// for .NET <paramref name="major"/> and served on <paramref name="port"/>; skips the fact when that runtime is missing.
+    /// </summary>
+    static string PrepareWasm(string folder, int major, int port, string projectName)
+    {
+        string version = InstalledAspNetCoreVersion(major);
+        Assert.SkipWhen(version.Length == 0, $"No .NET {major} ASP.NET Core runtime is installed.");
+        CopyFixture("BlazorWasmFixture", folder);
+        string project = Path.Combine(folder, projectName + ".csproj");
+        if (projectName != "BlazorWasmFixture")
+            File.Move(Path.Combine(folder, "BlazorWasmFixture.csproj"), project);
+        Substitute(project, new() {
+            ["__TFM__"] = $"net{major}.0",
+            ["__VERSION__"] = version,
+            ["__SERVER_PACKAGE__"] = major == 11 ? "Gateway" : "WebAssembly.DevServer",
+        });
+        // .NET 10's dev server still hosts the Mono debug proxy, which the launch profile points the browser at.
+        Substitute(Path.Combine(folder, "Properties", "launchSettings.json"), new() {
+            ["__INSPECT__"] = major == 10 ? "\"inspectUri\": \"{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}\"," : "",
+        });
+        SetPort(folder, port);
+        return project;
+    }
+
+    // ---- 7. Two standalone WebAssembly projects of different majors in one solution ----------------------------------
+
+    /// <summary>Writes Wasm10 (net10) and Wasm11 (net11) side by side and a solution listing both.</summary>
+    string PrepareTwoMajors(out int port10, out int port11)
+    {
+        string folder = Path.Combine(root, "TwoMajors");
+        port10 = FreePort();
+        port11 = FreePort();
+        while (port11 == port10) port11 = FreePort();
+        PrepareWasm(Path.Combine(folder, "Wasm10"), 10, port10, "Wasm10");
+        PrepareWasm(Path.Combine(folder, "Wasm11"), 11, port11, "Wasm11");
+        string solution = Path.Combine(folder, "TwoMajors.slnx");
+        File.WriteAllText(solution, "<Solution>\n  <Project Path=\"Wasm10/Wasm10.csproj\" />\n  <Project Path=\"Wasm11/Wasm11.csproj\" />\n</Solution>\n");
+        return solution;
+    }
+
+    static int ManagedLine(string program)
+    {
+        int line = Array.FindIndex(File.ReadAllLines(program), l => l.Contains("await js.InvokeVoidAsync", StringComparison.Ordinal)) + 1;
+        Assert.True(line > 0);
+        return line;
+    }
+
+    /// <summary>The .NET 11 SDK's own debug proxy (WasmAppHost/BrowserDebugHost.dll from the WebAssembly pack).</summary>
+    static bool IsSdkProxy(string commandLine)
+        => commandLine.Contains("BrowserDebugHost.dll", StringComparison.OrdinalIgnoreCase)
+            && commandLine.Contains("webassembly.pack", StringComparison.OrdinalIgnoreCase);
+
+    static bool IsDevServer(string commandLine, string folder)
+        => commandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase)
+            && commandLine.Contains(folder, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// One solution, two WebAssembly projects restored for different majors: each F5 must take the route of the startup
+    /// project itself (net10: the dev server's ws-proxy; net11: the SDK's BrowserDebugHost), not of the other project.
+    /// </summary>
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task TwoWasmProjectsOfDifferentMajors_EachStartupProjectTakesItsOwnRoute()
+    {
+        string browser = RequireBrowser();
+        string solution = PrepareTwoMajors(out _, out _);
+        string folder = Path.GetDirectoryName(solution)!;
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        foreach (var (name, major) in new[] { ("Wasm10", 10), ("Wasm11", 11), ("Wasm10", 10) }) {
+            string project = Path.Combine(folder, name);
+            string program = Path.Combine(project, "Program.cs");
+            string appJs = Path.Combine(project, "wwwroot", "app.js");
+            int managedLine = ManagedLine(program);
+            var startup = await ide!.InvokeAsync("od.project-browser.set-startup-project", name);
+            Assert.True(startup.GetProperty("success").GetBoolean(), startup.ToString());
+            await ide.InvokeAsync("od.debug.clear-breakpoints");
+            await SetBreakpointAsync(program, managedLine);
+            await SetBreakpointAsync(appJs, 2);
+            var round = Snapshot();
+            await InvokeCommandAsync("Execute");
+
+            await WaitForTopFrameAsync(program, managedLine, BreakTimeout + TimeSpan.FromMinutes(4));
+            await InvokeCommandAsync("ContinueDebuggingCommand");
+            await WaitForTopFrameAsync(appJs, 2, BreakTimeout + TimeSpan.FromMinutes(4));
+            Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+            var started = NewProcesses(round);
+            if (major == 11) {
+                Assert.Contains(started, p => IsDotnetRun(p.CommandLine, project));
+                Assert.Contains(started, p => IsSdkProxy(p.CommandLine));
+            } else {
+                // The net10 dev server starts its own BrowserDebugHost from the DevServer package; the SDK 11 proxy must not run.
+                Assert.Contains(started, p => IsDevServer(p.CommandLine, project));
+                Assert.DoesNotContain(started, p => IsSdkProxy(p.CommandLine));
+            }
+            // Neither project's server may run for the other one.
+            string other = Path.Combine(folder, name == "Wasm10" ? "Wasm11" : "Wasm10");
+            Assert.DoesNotContain(started, p => IsDotnetRun(p.CommandLine, other) || IsDevServer(p.CommandLine, other));
+
+            await InvokeCommandAsync("StopDebuggingCommand");
+            await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, project)
+                    || IsDevServer(p.CommandLine, project) || IsBrowser(p.CommandLine, browser)
+                    || p.CommandLine.Contains("BrowserDebugHost.dll", StringComparison.OrdinalIgnoreCase))),
+                TimeSpan.FromSeconds(60),
+                () => $"Stop of {name} left processes running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
+        }
+    }
+
+    /// <summary>
+    /// Multiple startup projects (Phase 1: one debugged project): Wasm11 is debugged, Wasm10 starts without debugging. The
+    /// net11 breakpoints hit, the net10 app is served on its own port, and one Stop ends both.
+    /// </summary>
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task TwoWasmProjectsOfDifferentMajors_MultipleStartup_DebugsOneServesTheOther_AndOneStopEndsBoth()
+    {
+        string browser = RequireBrowser();
+        string solution = PrepareTwoMajors(out int port10, out _);
+        string folder = Path.GetDirectoryName(solution)!;
+        string wasm10 = Path.Combine(folder, "Wasm10");
+        string wasm11 = Path.Combine(folder, "Wasm11");
+        string program = Path.Combine(wasm11, "Program.cs");
+        string appJs = Path.Combine(wasm11, "wwwroot", "app.js");
+        int managedLine = ManagedLine(program);
+
+        var before = Snapshot();
+        await StartIdeAsync(folder);
+        await OpenSolutionAsync(solution);
+        var configured = await ide!.InvokeAsync("od.solution.set-startup-projects", "Wasm11=Start;Wasm10=StartWithoutDebugging");
+        Assert.True(configured.GetProperty("success").GetBoolean(), configured.ToString());
+        await SetBreakpointAsync(program, managedLine);
+        await SetBreakpointAsync(appJs, 2);
+        // A breakpoint in the undebugged project must not stop anything.
+        await SetBreakpointAsync(Path.Combine(wasm10, "wwwroot", "app.js"), 2);
+        await InvokeCommandAsync("Execute");
+
+        await WaitForTopFrameAsync(program, managedLine, BreakTimeout + TimeSpan.FromMinutes(4));
+        await InvokeCommandAsync("ContinueDebuggingCommand");
+        await WaitForTopFrameAsync(appJs, 2, BreakTimeout + TimeSpan.FromMinutes(4));
+        using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) }) {
+            string page = "";
+            await WaitUntilAsync(async () => {
+                try { page = await http.GetStringAsync($"http://localhost:{port10}/"); } catch (HttpRequestException) { return false; }
+                return page.Contains("blazor.webassembly.js", StringComparison.Ordinal);
+            }, TimeSpan.FromMinutes(3), () => $"The undebugged net10 project is not served on port {port10}: {page}");
+        }
+        var started = NewProcesses(before);
+        Assert.Contains(started, p => IsDotnetRun(p.CommandLine, wasm11));
+        Assert.Contains(started, p => IsDotnetRun(p.CommandLine, wasm10) || IsDevServer(p.CommandLine, wasm10));
+
+        await InvokeCommandAsync("StopDebuggingCommand");
+        await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, wasm11)
+                || IsDotnetRun(p.CommandLine, wasm10) || IsDevServer(p.CommandLine, wasm10) || IsBrowser(p.CommandLine, browser)
+                || p.CommandLine.Contains("BrowserDebugHost.dll", StringComparison.OrdinalIgnoreCase))),
+            TimeSpan.FromSeconds(60),
+            () => "One Stop left a project running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
 
     // ---- IDE plumbing ------------------------------------------------------------------------------------------------

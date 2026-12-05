@@ -76,4 +76,35 @@ public sealed class BlazorDebugProxyTests
 			Assert.Equal(10, BlazorDebugProxy.TargetMajor(root));
 		} finally { Directory.Delete(root, true); }
 	}
+
+	[Theory]
+	[InlineData("")]                                   // truncated to nothing by an interrupted restore
+	[InlineData("{\"targets\": {\"net11.0\": {}")]     // cut off mid-write
+	[InlineData("not json")]
+	[InlineData("[]")]                                  // valid JSON, wrong root kind
+	[InlineData("{\"targets\": [], \"libraries\": {\"Microsoft.NET.Sdk.WebAssembly.Pack/11.0.0\": {}}, \"packageFolders\": {}}")]
+	public void ACorruptAssetsFileIsTreatedAsNotRestored(string content)
+	{
+		var root = Path.Combine(Path.GetTempPath(), "blazor-proxy-test-" + Guid.NewGuid().ToString("N"));
+		try {
+			Directory.CreateDirectory(Path.Combine(root, "obj"));
+			File.WriteAllText(Path.Combine(root, "obj", "project.assets.json"), content);
+			Assert.Equal(0, BlazorDebugProxy.TargetMajor(root));
+			Assert.Equal(0, BlazorDebugProxy.TargetMajor(root, "net11.0"));
+			Assert.Null(BlazorDebugProxy.Resolve(root));
+		} finally { Directory.Delete(root, true); }
+	}
+
+	[Fact]
+	public void AWrongKindOfPackagePathResolvesNoProxyButKeepsTheTarget()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "blazor-proxy-test-" + Guid.NewGuid().ToString("N"));
+		try {
+			Directory.CreateDirectory(Path.Combine(root, "obj"));
+			File.WriteAllText(Path.Combine(root, "obj", "project.assets.json"),
+				"{\"targets\": {\"net11.0\": {}}, \"libraries\": {\"Microsoft.NET.Sdk.WebAssembly.Pack/11.0.0\": {\"path\": 5}}, \"packageFolders\": {\"/x\": {}}}");
+			Assert.Equal(11, BlazorDebugProxy.TargetMajor(root));
+			Assert.Null(BlazorDebugProxy.Resolve(root)); // reported to the user as a missing .NET 11 proxy
+		} finally { Directory.Delete(root, true); }
+	}
 }

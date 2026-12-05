@@ -35,10 +35,17 @@ public static class BlazorDebugProxy
 	/// <summary>Returns the restored WebAssembly target's supported major version, or zero.</summary>
 	public static int TargetMajor(string projectDirectory, string targetFramework = null)
 	{
-		var assets = Path.Combine(projectDirectory, "obj", "project.assets.json");
-		if (!File.Exists(assets)) return 0;
-		using var document = JsonDocument.Parse(File.ReadAllText(assets));
-		var root = document.RootElement;
+		using var document = ReadAssets(projectDirectory);
+		if (document == null) return 0;
+		try {
+			return TargetMajor(document.RootElement, targetFramework);
+		} catch (InvalidOperationException) {
+			return 0; // a property of the wrong JSON kind: not a usable restore
+		}
+	}
+
+	static int TargetMajor(JsonElement root, string targetFramework)
+	{
 		if (!root.TryGetProperty("targets", out var targets) || !root.TryGetProperty("libraries", out var libraries)
 			|| !libraries.EnumerateObject().Any(p => p.Name.StartsWith("Microsoft.NET.Sdk.WebAssembly.Pack/", StringComparison.OrdinalIgnoreCase)
 				|| p.Name.StartsWith("Microsoft.AspNetCore.Components.WebAssembly.DevServer/", StringComparison.OrdinalIgnoreCase))) return 0;
@@ -55,10 +62,32 @@ public static class BlazorDebugProxy
 
 	public static string Resolve(string projectDirectory)
 	{
+		using var document = ReadAssets(projectDirectory);
+		if (document == null) return null;
+		try {
+			return Resolve(document.RootElement);
+		} catch (InvalidOperationException) {
+			return null;
+		}
+	}
+
+	/// <summary>
+	/// Parses obj/project.assets.json, or returns null when it is missing, unreadable or not valid JSON (a restore that was
+	/// interrupted or is being rewritten): the project is then treated as not restored instead of failing F5 with an exception.
+	/// </summary>
+	static JsonDocument ReadAssets(string projectDirectory)
+	{
 		var assets = Path.Combine(projectDirectory, "obj", "project.assets.json");
 		if (!File.Exists(assets)) return null;
-		using var document = JsonDocument.Parse(File.ReadAllText(assets));
-		var root = document.RootElement;
+		try {
+			return JsonDocument.Parse(File.ReadAllText(assets));
+		} catch (Exception ex) when (ex is JsonException || ex is IOException || ex is UnauthorizedAccessException) {
+			return null;
+		}
+	}
+
+	static string Resolve(JsonElement root)
+	{
 		if (!root.TryGetProperty("targets", out var targets) || !targets.EnumerateObject().Any(t => t.Name == "net11.0" || t.Name.StartsWith("net11.0/", StringComparison.OrdinalIgnoreCase))
 			|| !root.TryGetProperty("libraries", out var libraries) || !root.TryGetProperty("packageFolders", out var folders)) return null;
 		var package = libraries.EnumerateObject().FirstOrDefault(p => p.Name.StartsWith("Microsoft.NET.Sdk.WebAssembly.Pack/11.", StringComparison.OrdinalIgnoreCase));

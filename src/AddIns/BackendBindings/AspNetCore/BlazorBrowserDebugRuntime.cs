@@ -24,6 +24,9 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 	/// <summary>Completes when the DevTools connection ends, which is what closing the browser window does.</summary>
 	public Task Closed => Session.Closed;
 
+	/// <summary>How long one connect-and-enable attempt through the .NET debug proxy may take before it is retried.</summary>
+	internal static TimeSpan ProxyAttemptTimeout = TimeSpan.FromSeconds(8);
+
 	/// <summary>Launches the .NET 11 debug proxy alongside the browser and attaches to its page.</summary>
 	public static async Task<BlazorBrowserDebugRuntime> StartDirectBlazorAsync(ProcessStartInfo browserStartInfo, Uri devToolsEndpoint, string dotnet, string proxyAssembly, TimeSpan readinessTimeout, CancellationToken cancellationToken = default)
 	{
@@ -38,18 +41,34 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 		info.ArgumentList.Add("--DevToolsProxyPort"); info.ArgumentList.Add(proxyPort.ToString());
 		info.ArgumentList.Add("--OwnerPid"); info.ArgumentList.Add(Environment.ProcessId.ToString());
 		var proxy = Process.Start(info) ?? throw new InvalidOperationException("Unable to start the .NET browser debug proxy.");
+		// The stage the readiness loop last reached, so a timeout says which side never answered.
+		string stage = "waiting for the browser's page";
 		try {
 			var runtime = await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (http, token) => {
+				stage = "waiting for the browser's page";
 				var page = await PageOrNewTabAsync(devToolsEndpoint, http, token).ConfigureAwait(false);
 				if (proxy.HasExited) throw new InvalidOperationException("The .NET browser debug proxy exited before connecting.");
+				stage = $"waiting for the .NET debug proxy on port {proxyPort}";
 				using var response = await http.GetAsync($"http://127.0.0.1:{proxyPort}/json/version", token).ConfigureAwait(false);
 				response.EnsureSuccessStatusCode();
 				var address = new UriBuilder(page) { Host = "127.0.0.1", Port = proxyPort }.Uri;
-				var session = await BrowserDebugSession.ConnectAsync(address, token).ConfigureAwait(false);
+				// One attempt may not hang the whole readiness window: a proxy that is still starting can accept the WebSocket and
+				// leave the first command unanswered (seen when another project's dev server starts at the same time). Bound the
+				// attempt; its cancellation is an OperationCanceledException the readiness loop retries on a fresh connection.
+				using var attempt = CancellationTokenSource.CreateLinkedTokenSource(token);
+				attempt.CancelAfter(ProxyAttemptTimeout);
+				stage = "connecting to the page through the .NET debug proxy";
+				BrowserDebugSession session;
+				try {
+					session = await BrowserDebugSession.ConnectAsync(address, attempt.Token).ConfigureAwait(false);
+				} catch (System.Net.WebSockets.WebSocketException ex) when (attempt.IsCancellationRequested && !token.IsCancellationRequested) {
+					throw new OperationCanceledException("The .NET debug proxy did not complete the WebSocket handshake in time.", ex);
+				}
 				try {
 					// The proxy installs its runtime bootstrap on the first CDP command. Page must be enabled
 					// before navigation or Chromium does not run that bootstrap in the new document.
-					await session.Domains.EnablePageAsync(token).ConfigureAwait(false);
+					stage = "enabling the Page domain through the .NET debug proxy";
+					await session.Domains.EnablePageAsync(attempt.Token).ConfigureAwait(false);
 					return session;
 				} catch {
 					await session.DisposeAsync().ConfigureAwait(false);
@@ -58,6 +77,9 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 			}).ConfigureAwait(false);
 			runtime.proxy = proxy;
 			return runtime;
+		} catch (TimeoutException ex) {
+			StopProxy(proxy);
+			throw new TimeoutException(ex.Message + " Last step: " + stage + ".", ex.InnerException);
 		} catch {
 			StopProxy(proxy);
 			throw;
