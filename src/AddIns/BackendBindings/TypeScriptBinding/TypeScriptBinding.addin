@@ -6,9 +6,11 @@
 
 	<Manifest>
 		<Identity name = "ICSharpCode.TypeScriptBinding"/>
+		<Dependency addin="ICSharpCode.AspNetCore" requirePreload="true" />
 	</Manifest>
 
 	<Runtime>
+		<Import assembly="$ICSharpCode.AspNetCore/ICSharpCode.AspNetCore.dll"/>
 		<Import assembly = "TypeScriptBinding.dll"/>
 		<Import assembly = ":ICSharpCode.SharpDevelop"/>
 	</Runtime>

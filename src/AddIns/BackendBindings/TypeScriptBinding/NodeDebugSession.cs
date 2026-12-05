@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -261,6 +261,7 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 		SD.MainThread.InvokeAsyncAndForget(() => {
 			if (!ReferenceEquals(ExternalDebugSessions.Current, this) || !client.IsPaused)
 				return;
+			ExternalDebugSessions.FocusBrowser();
 			ExternalDebugSessions.SelectedFrameId = GetStackFrames().FirstOrDefault(frame => !string.IsNullOrEmpty(frame.FilePath))?.Id;
 			SD.Debugger.JumpToCurrentLine(location.File, location.Line, location.Column, location.Line, location.Column + 1);
 			ExternalDebugSessions.NotifyChanged();
@@ -280,6 +281,8 @@ internal sealed class NodeDebugSession : IExternalDebugSession, IExternalDebugIn
 	void ShowPauseState() => SD.MainThread.InvokeAsyncAndForget(() => {
 		if (!ReferenceEquals(ExternalDebugSessions.Current, this) || !client.IsPaused)
 			return;
+		// The Callstack, Locals, Watch and Console pads read an external session only while it has the focus.
+		ExternalDebugSessions.FocusBrowser();
 		ExternalDebugSessions.SelectedFrameId = GetStackFrames().FirstOrDefault(frame => !string.IsNullOrEmpty(frame.FilePath))?.Id;
 		ExternalDebugSessions.NotifyChanged();
 	});
