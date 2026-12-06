@@ -180,6 +180,12 @@ namespace OpenDevelop.Extensibility.Commands
 
 			/// <summary>The Solution Explorer context menu of a project.</summary>
 			public static CommandPlacement SolutionExplorerProjectContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode");
+
+			/// <summary>The Solution Explorer context menu of a folder.</summary>
+			public static CommandPlacement SolutionExplorerFolderContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode");
+
+			/// <summary>The Solution Explorer context menu of the solution.</summary>
+			public static CommandPlacement SolutionExplorerSolutionContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode");
 		}
 	}
 

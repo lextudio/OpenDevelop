@@ -17,49 +17,36 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility.Settings;
 
 namespace ICSharpCode.GitAddIn
 {
+	/// <summary>The Git settings, shown on their Tools &gt; Options page; read synchronously here (in process).</summary>
 	public static class AddInOptions
 	{
-		public static readonly string OptionsProperty = "ICSharpCode.Git.Options";
-		
-		static readonly Properties properties;
-		
-		static AddInOptions()
-		{
-			properties = SD.PropertyService.NestedProperties(OptionsProperty);
-		}
-		
-		#region Properties
-		public static bool AutomaticallyAddFiles {
-			get {
-				return properties.Get("AutomaticallyAddFiles", true);
-			}
-			set {
-				properties.Set("AutomaticallyAddFiles", value);
-			}
-		}
-		
-		public static bool AutomaticallyDeleteFiles {
-			get {
-				return properties.Get("AutomaticallyDeleteFiles", true);
-			}
-			set {
-				properties.Set("AutomaticallyDeleteFiles", value);
-			}
-		}
-		
+		[OpenDevelop.Extensibility.Contribution]
+		public static Setting<bool> AutomaticallyAddFilesSetting { get; } = Setting.Boolean("ICSharpCode.Git.AutomaticallyAddFiles", "Automatically add new files to Git", true);
+
+		[OpenDevelop.Extensibility.Contribution]
+		public static Setting<bool> AutomaticallyDeleteFilesSetting { get; } = Setting.Boolean("ICSharpCode.Git.AutomaticallyDeleteFiles", "Automatically remove deleted files from Git", true);
+
+		[OpenDevelop.Extensibility.Contribution]
+		public static Setting<string> PathToGitSetting { get; } = Setting.String("ICSharpCode.Git.PathToGit", "Path to git (empty: find it)", "");
+
+		static T Read<T>(Setting<T> setting) => setting.Parse(SD.PropertyService.Get<string>(SDExtensibilityHost.SettingKey(setting.Id), null));
+
+		public static bool AutomaticallyAddFiles => Read(AutomaticallyAddFilesSetting);
+
+		public static bool AutomaticallyDeleteFiles => Read(AutomaticallyDeleteFilesSetting);
+
+		/// <summary>The configured git executable, or <c>null</c> to find it.</summary>
 		public static string PathToGit {
 			get {
-				return properties.Get("PathToGit", (string)null);
-			}
-			set {
-				properties.Set("PathToGit", value);
+				string path = Read(PathToGitSetting);
+				return string.IsNullOrWhiteSpace(path) ? null : path.Trim();
 			}
 		}
-		#endregion
 	}
 }

@@ -58,7 +58,7 @@ namespace OpenDevelop.Extensibility.Settings
 		internal string Format(T value) => format(value);
 
 		/// <summary>The stored text as a value; the default when nothing (or nothing readable) is stored.</summary>
-		internal T Parse(string? stored) => stored != null && parse(stored) is T value ? value : DefaultValue;
+		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : DefaultValue;
 	}
 
 	/// <summary>The settings area: reads and writes <see cref="Setting{T}"/> values.</summary>
