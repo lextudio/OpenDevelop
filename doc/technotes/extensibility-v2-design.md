@@ -154,6 +154,11 @@ DevFlow actions are served by the IDE), it declares `.blp` as a `FileType` with 
 `UsesLanguageServer`, and a `RunAtStartup` command registers `blueprint-compiler lsp` once the compiler is found. The
 generated manifest also adds a "Blueprint Files" filter to the file dialogs, which the legacy one did not have.
 
+**Other add-ins' assemblies.** An in-process extension that uses an assembly another add-in ships (referenced with
+`Private="false"`) names it in `$(OpenDevelopAddInImports)` as `AddInIdentity/Assembly.dll;...`. The generator then adds
+a preloaded `Dependency` on that add-in and imports its copy (`$AddInIdentity/Assembly.dll`) ahead of the extension's
+own assembly, as the hand-written manifests did, so one assembly identity is loaded once.
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

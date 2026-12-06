@@ -24,8 +24,12 @@ namespace OpenDevelop.Extensibility.Build
 			try {
 				string assemblyPath = Path.GetFullPath(args[0]);
 				var context = new ExtensionLoadContext(assemblyPath);
+				// $(OpenDevelopAddInImports), passed by the build targets: other add-ins' assemblies this one uses.
+				string[] imports = (Environment.GetEnvironmentVariable("OPENDEVELOP_ADDIN_IMPORTS") ?? string.Empty)
+					// '|'-separated: MSBuild's Exec separates its environment variables with ';'.
+					.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 				var document = AddInManifestGenerator.Generate(context.LoadFromAssemblyPath(assemblyPath),
-					args.Length == 3 ? AddInManifestGenerator.ParseAttributes(args[2]) : null);
+					args.Length == 3 ? AddInManifestGenerator.ParseAttributes(args[2]) : null, imports);
 				string output = Path.GetFullPath(args[1]);
 				Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 				string text = document.ToString() + Environment.NewLine;

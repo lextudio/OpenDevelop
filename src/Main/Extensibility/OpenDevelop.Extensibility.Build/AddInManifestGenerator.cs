@@ -61,7 +61,11 @@ namespace OpenDevelop.Extensibility.Build
 		}
 
 		/// <param name="extraAttributes">Attributes added to the root <c>AddIn</c> element, or replacing a generated one.</param>
-		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null)
+		/// <param name="addInImports">
+		/// Assemblies of other add-ins an in-process extension uses, as <c>AddInIdentity/Assembly.dll</c>: each becomes a
+		/// preloaded dependency and an import of that add-in's copy, so one assembly identity is loaded once.
+		/// </param>
+		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null, IReadOnlyList<string>? addInImports = null)
 		{
 			ArgumentNullException.ThrowIfNull(assembly);
 			Type[] contributions = GetLoadableTypes(assembly)
@@ -257,6 +261,23 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			foreach (var (_, element) in paths)
 				addIn.Add(element);
+			XElement? lastImport = null;
+			foreach (string import in addInImports ?? Array.Empty<string>()) {
+				int slash = import.IndexOf('/');
+				if (slash <= 0 || slash == import.Length - 1 || !import.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+					throw new InvalidOperationException($"An add-in import is AddInIdentity/Assembly.dll: {import}");
+				string addInId = import.Substring(0, slash);
+				var manifest = addIn.Element("Manifest")!;
+				if (!manifest.Elements("Dependency").Any(d => (string?)d.Attribute("addin") == addInId))
+					manifest.Add(new XElement("Dependency", new XAttribute("addin", addInId), new XAttribute("requirePreload", "true")));
+				// Before the extension's own assembly, in the order given.
+				var element = new XElement("Import", new XAttribute("assembly", "$" + import));
+				if (lastImport == null)
+					addIn.Element("Runtime")!.AddFirst(element);
+				else
+					lastImport.AddAfterSelf(element);
+				lastImport = element;
+			}
 			foreach (var (name, value) in extraAttributes ?? Array.Empty<KeyValuePair<string, string>>())
 				addIn.SetAttributeValue(name, value);
 			return new XDocument(addIn);

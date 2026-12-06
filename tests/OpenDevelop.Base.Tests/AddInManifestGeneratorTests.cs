@@ -105,6 +105,19 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void AddInImports_BecomePreloadedDependenciesAndImportsOfTheirCopies()
+	{
+		XElement addIn = AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly, null,
+			new[] { "ICSharpCode.AspNetCore/ICSharpCode.AspNetCore.dll", "Other.AddIn/Other.dll" }).Root!;
+		Assert.Equal(new[] { (ExtensibilityContract.AddInIdentity, (string?)null), ("ICSharpCode.AspNetCore", "true"), ("Other.AddIn", "true") },
+			addIn.Element("Manifest")!.Elements("Dependency").Select(d => ((string)d.Attribute("addin")!, (string?)d.Attribute("requirePreload"))).ToArray());
+		// The other add-ins' assemblies come first, in the order given, so their identity is bound before the extension's.
+		string[] imports = addIn.Element("Runtime")!.Elements("Import").Select(i => (string)i.Attribute("assembly")!).ToArray();
+		Assert.Equal(new[] { "$ICSharpCode.AspNetCore/ICSharpCode.AspNetCore.dll", "$Other.AddIn/Other.dll", typeof(AddInManifestGeneratorTests).Assembly.GetName().Name + ".dll" }, imports.Take(3));
+		Assert.Throws<InvalidOperationException>(() => AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly, null, new[] { "NoSlash.dll" }));
+	}
+
+	[Fact]
 	public void Manifest_DependsOnTheContractVersion_ThatTheIdeDeclares()
 	{
 		XElement dependency = Assert.Single(Generate().Element("Manifest")!.Elements("Dependency"));
