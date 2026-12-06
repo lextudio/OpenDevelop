@@ -17,54 +17,60 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Languages;
 
 namespace TypeScriptBinding
 {
-	public sealed class RegisterTypeScriptLanguageServiceCommand : AbstractCommand, IDisposable
+	[Contribution]
+	public sealed class TypeScriptExtension : Extension
 	{
-		IDisposable tsRegistration;
-		IDisposable tsxRegistration;
-		IDisposable jsRegistration;
-		IDisposable jsxRegistration;
+		public override ExtensionConfiguration ExtensionConfiguration => new() {
+			Metadata = new ExtensionMetadata("ICSharpCode.TypeScriptBinding", new Version(1, 0), "LeXtudio", "TypeScript Binding",
+				"TypeScript/JavaScript syntax highlighting and LSP language service (TypeScript 7 Go), see doc/technotes/typescript.md"),
+			// The Node and browser debug sessions plug into the IDE's debugger and the AspNetCore add-in's CDP client.
+			RequiresInProcessHosting = true,
+		};
 
-		public override void Run()
+		/// <summary>TypeScript and JavaScript: highlighted, and served by the TypeScript 7 (Go) server once it is found.</summary>
+		[Contribution]
+		public static FileType Scripts { get; } = new("TypeScript", "TypeScript and JavaScript Files", ".ts", ".tsx", ".js", ".jsx") {
+			SyntaxHighlighting = new("TypeScript", "TypeScriptBinding.Resources.TypeScript.xshd"),
+			UsesLanguageServer = true,
+		};
+	}
+
+	/// <summary>
+	/// At startup: plugs the Node and browser debug sessions into F5, and registers the TypeScript 7 (Go) server for
+	/// TS/JS when npm installed it (it is never replaced by the old Node-based shim).
+	/// </summary>
+	[Contribution]
+	public sealed class RegisterTypeScriptLanguageServiceCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Register the TypeScript language service") {
+			RunAtStartup = true,
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			// F5 in a Node/TypeScript folder workspace debugs through this add-in's CDP session.
 			ICSharpCode.SharpDevelop.Project.NodeDebug.Starter = ScriptDebugSession.StartAsync;
 			ICSharpCode.SharpDevelop.Project.BrowserDebug.Starter = ScriptDebugSession.StartBrowserAsync;
 			var tsGo = TryFindTypeScriptGoBinary();
-			if (tsGo != null)
-			{
-				var typescript = new LspServerLaunchSpec("typescript", tsGo, null, "--lsp", "--stdio");
-				LspServiceManager.RegisterExtension(".ts", typescript);
-				LspServiceManager.RegisterExtension(".tsx", typescript);
-				var javascript = new LspServerLaunchSpec("javascript", tsGo, null, "--lsp", "--stdio");
-				LspServiceManager.RegisterExtension(".js", javascript);
-				LspServiceManager.RegisterExtension(".jsx", javascript);
+			if (tsGo == null) {
+				LoggingService.Info("TypeScript: the TypeScript 7 (Go) server was not found (set OD_TSGO_BIN or install @typescript/native-preview); TS/JS files are highlighted only.");
+				return;
 			}
-
-			var registry = SD.GetRequiredService<LanguageServiceRegistry>();
-			tsRegistration = registry.RegisterExtension(".ts", LspServiceManager.GetService);
-			tsxRegistration = registry.RegisterExtension(".tsx", LspServiceManager.GetService);
-			jsRegistration = registry.RegisterExtension(".js", LspServiceManager.GetService);
-			jsxRegistration = registry.RegisterExtension(".jsx", LspServiceManager.GetService);
+			var languages = Extensibility.Languages();
+			await languages.RegisterLanguageServerAsync(new LanguageServerRegistration("typescript", new[] { ".ts", ".tsx" }, tsGo, new[] { "--lsp", "--stdio" }), cancellationToken);
+			await languages.RegisterLanguageServerAsync(new LanguageServerRegistration("javascript", new[] { ".js", ".jsx" }, tsGo, new[] { "--lsp", "--stdio" }), cancellationToken);
 			LoggingService.Debug("Registered TS/JS extensions with LanguageServiceRegistry.");
-		}
-
-		public void Dispose()
-		{
-			if (ICSharpCode.SharpDevelop.Project.NodeDebug.Starter == (Func<ICSharpCode.SharpDevelop.Project.NodeDebugRequest, System.Threading.Tasks.Task>)ScriptDebugSession.StartAsync) {
-				ICSharpCode.SharpDevelop.Project.NodeDebug.Starter = null;
-				ICSharpCode.SharpDevelop.Project.BrowserDebug.Starter = null;
-			}
-			tsRegistration?.Dispose();
-			tsxRegistration?.Dispose();
-			jsRegistration?.Dispose();
-			jsxRegistration?.Dispose();
 		}
 
 		/// <summary>
