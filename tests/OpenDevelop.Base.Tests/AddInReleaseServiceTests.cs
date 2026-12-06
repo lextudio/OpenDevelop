@@ -59,6 +59,20 @@ public class AddInReleaseServiceTests : IDisposable
 	// ---- trusted repositories -----------------------------------------------------------------------------
 
 	[Fact]
+	public void TrustedRepositories_DefaultToLeXtudiosAddInsUntilTheListIsSaved()
+	{
+		var h = NewHarness();
+		h.Settings.TrustedRepositories = null; // never saved
+		Assert.Equal(new[] { "lextudio/opendevelop-addins" }, NewService(h).TrustedRepositories.Select(r => r.FullName));
+
+		h.Settings.TrustedRepositories = new string[0]; // the user removed it
+		Assert.Empty(NewService(h).TrustedRepositories);
+	}
+
+	static AddInReleaseService NewService(ReleaseHarness h)
+		=> new AddInReleaseService(h.Source, h.Settings, h.Events, h.Setup, h.Management);
+
+	[Fact]
 	public void AddTrustedRepository_StoresItInTheSettingsAndRaisesTheEvent()
 	{
 		var h = NewHarness();

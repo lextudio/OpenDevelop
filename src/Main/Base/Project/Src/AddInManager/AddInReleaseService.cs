@@ -152,6 +152,12 @@ namespace ICSharpCode.AddInManager2.Model
 			this.management = management ?? throw new ArgumentNullException(nameof(management));
 		}
 
+		/// <summary>
+		/// Trusted until the user changes the list: LeXtudio's add-ins that are not shipped with the IDE. Once the
+		/// list has been saved (even empty) the stored list wins, so a removed default stays removed.
+		/// </summary>
+		public static readonly IReadOnlyList<string> DefaultTrustedRepositories = new[] { "lextudio/opendevelop-addins" };
+
 		public event EventHandler TrustedRepositoriesChanged;
 		public event EventHandler ReleasesRefreshed;
 
@@ -168,7 +174,7 @@ namespace ICSharpCode.AddInManager2.Model
 		{
 			if (trusted == null) {
 				trusted = new List<RepositoryReference>();
-				foreach (string entry in settings.TrustedRepositories ?? Array.Empty<string>()) {
+				foreach (string entry in settings.TrustedRepositories ?? DefaultTrustedRepositories) {
 					// A stored entry that is no longer valid is dropped rather than trusted.
 					if (RepositoryReference.TryParse(entry, out RepositoryReference repository, out string error) && !trusted.Contains(repository))
 						trusted.Add(repository);

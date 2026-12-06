@@ -234,7 +234,7 @@ Reuse the PropertyService pattern of `AddInManagerSettings`:
 
 | Key | Value |
 |---|---|
-| `AddInManager2.TrustedRepositories` | `string[]` of `owner/repo` |
+| `AddInManager2.TrustedRepositories` | `string[]` of `owner/repo`; while unset, `lextudio/opendevelop-addins` (`AddInReleaseService.DefaultTrustedRepositories`), and once saved, even empty, the stored list |
 | `AddInManager2.ShowPrereleases`, `AutoSearchForUpdates`, `ShowPreinstalledAddIns` | unchanged |
 
 The old `AddInManager2.PackageRepositories` key is ignored once the NuGet path is removed; no
