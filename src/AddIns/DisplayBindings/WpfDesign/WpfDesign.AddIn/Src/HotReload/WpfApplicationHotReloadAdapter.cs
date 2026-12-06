@@ -17,7 +17,7 @@ namespace ICSharpCode.WpfDesign.AddIn.HotReload
 	/// The agent is injected with DOTNET_STARTUP_HOOKS and applies changes in the target process
 	/// using WPF's diagnostic APIs; OpenDevelop only sends XAML over a private pipe and never
 	/// touches the running application's visual tree itself. Contributed by this addin to
-	/// /SharpDevelop/HotReload/Adapters (WpfDesign.addin), so disabling the addin disables it.
+	/// /SharpDevelop/HotReload/Adapters (WpfDesignExtension.HotReload), so disabling the addin disables it.
 	/// </summary>
 	public sealed class WpfApplicationHotReloadAdapter : IApplicationHotReloadAdapter
 	{

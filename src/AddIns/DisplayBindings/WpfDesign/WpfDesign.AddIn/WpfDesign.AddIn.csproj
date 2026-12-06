@@ -4,8 +4,9 @@
          enabled for those annotations to be legal, without turning the warning context on for
          legacy files that were never audited. -->
     <Nullable>annotations</Nullable>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
+    <!-- The shared design canvas is the ICSharpCode.DesignerCanvas extension's assembly, loaded once. -->
+    <OpenDevelopAddInImports>ICSharpCode.DesignerCanvas/ICSharpCode.DesignerCanvas.dll</OpenDevelopAddInImports>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.WpfDesign.AddIn</RootNamespace>
     <AssemblyName>ICSharpCode.WpfDesign.AddIn</AssemblyName>
@@ -27,7 +28,7 @@
          presentation helpers and the out-of-process host client, mirroring how FormsDesigner/
          WinUIXamlDesigner reference their own equivalents. -->
     <!-- The shared design canvas and the Presentation assembly it ships are loaded from the
-         ICSharpCode.DesignerCanvas addin (see WpfDesign.addin), never from a private copy: two
+         ICSharpCode.DesignerCanvas extension (see OpenDevelopAddInImports), never from a private copy: two
          copies would give the canvas's types two identities. -->
     <ProjectReference Include="..\..\DesignerCanvas\ICSharpCode.DesignerCanvas.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Designer\Designer.Presentation\Designer.Presentation.csproj" Private="false" />
@@ -57,18 +58,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Intentionally NOT CopyToOutputDirectory="Always": MSBuild propagates a project's own
-         <None CopyToOutputDirectory> content items into every downstream consumer's own
-         OutputPath (via GetCopyToOutputDirectoryItems walking the full transitive P2P closure),
-         regardless of Private="false" on intermediate ProjectReference edges (Private only
-         suppresses copying this project's own compiled assembly, not its content items). Since
-         several unrelated addins (ILSpyAddIn, PackageManagement, CodeCoverage) transitively
-         reference this project (e.g. via AvalonEdit.AddIn, which genuinely needs the WpfDesign.*
-         assemblies at compile time), that propagation was duplicating "WpfDesign.addin" - and the
-         AddInTree assemblies it pulls in - into their output folders too, each registering a
-         conflicting duplicate "ICSharpCode.WpfDesigner" AddInTree identity at startup. The
-         explicit AfterTargets="Build" copy below achieves the same "copy the manifest into this
-         project's own output" result without exposing it as a propagating content item. -->
-    <None Include="WpfDesign.addin" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes into this project's own output (not a content item, so it does not propagate to the
+         add-ins that reference this project), and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>
