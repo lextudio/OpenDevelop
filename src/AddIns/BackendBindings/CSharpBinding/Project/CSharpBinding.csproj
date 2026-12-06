@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>CSharpBinding</RootNamespace>
     <AssemblyName>CSharpBinding</AssemblyName>
@@ -14,6 +12,7 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
 
   <!-- Minimal ownership-correct slice (doc/technotes/csharp-vb-binding.md Phase 0). Everything else
@@ -21,6 +20,7 @@
        CSharpTextEditorExtension, FormsDesigner, OptionPanels) is NRefactory-based and excluded here,
        not deleted - it's deferred to later migration phases. -->
   <ItemGroup>
+    <Compile Include="Src\CSharpExtension.cs" />
     <Compile Include="Src\CSharpLanguageBinding.cs" />
     <Compile Include="Src\CSharpProjectBinding.cs" />
     <Compile Include="Src\RegisterCSharpLanguageServiceCommand.cs" />
@@ -29,7 +29,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="CSharpBinding.addin" CopyToOutputDirectory="Always" />
     <EmbeddedResource Include="Resources\CSharp-Semantic.xshd" />
   </ItemGroup>
 
@@ -37,5 +36,10 @@
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Libraries\ICSharpCode.TypeSystem.Abstractions\ICSharpCode.TypeSystem.Abstractions.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

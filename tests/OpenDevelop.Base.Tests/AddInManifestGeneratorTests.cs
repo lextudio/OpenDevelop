@@ -277,6 +277,9 @@ public class AddInManifestGeneratorTests
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", guid, "fsproj", typeof(HostClass), ".fs"));
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", guid, ".fsproj", typeof(HostClass)));
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", guid, ".fsproj", typeof(Command), ".fs"));
+		var subcategory = new OpenDevelop.Extensibility.Projects.TemplateSubcategory("${res:Templates.File.Categories.WindowsApplications}", 10);
+		Assert.Equal(("${res:Templates.File.Categories.WindowsApplications}", 10), (subcategory.Name, subcategory.SortOrder));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.TemplateSubcategory(" ", 1));
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectOptionsTab(typeof(HostClass), " "));
 		// The IDE's ProjectActive condition and this key both read IProject.Language.
 		Assert.Equal("Project.Language", ClientContextKey.Project.Language);

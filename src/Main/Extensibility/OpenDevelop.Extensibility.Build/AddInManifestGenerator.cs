@@ -568,6 +568,12 @@ namespace OpenDevelop.Extensibility.Build
 						PathOf(BackendTemplatesPath).Add(new XElement("TemplateFile",
 							new XAttribute("id", language.Id),
 							new XAttribute("resourceNamespace", language.TemplatesResourceNamespace)));
+					if (language.TemplateSubcategories.Count > 0)
+						PathOf(BackendTemplatesPath).Add(new XElement("TemplateCategory",
+							new XAttribute("id", language.Id),
+							language.TemplateSubcategories.Select(c => new XElement("TemplateCategory",
+								new XAttribute("id", c.Name),
+								new XAttribute("sortOrder", c.SortOrder.ToString(System.Globalization.CultureInfo.InvariantCulture))))));
 					var options = PathOf(ProjectOptionsRootPath + "/" + language.Id);
 					foreach (Projects.ProjectOptionsTab tab in language.OptionsTabs) {
 						options.Add(new XElement("OptionPanel",

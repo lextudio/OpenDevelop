@@ -26,7 +26,7 @@ using ICSharpCode.TypeSystem;
 namespace CSharpBinding
 {
 	// Minimal ownership-correct registration (doc/technotes/csharp-vb-binding.md Phase 0): completion
-	// itself is driven by RoslynCodeCompletionBinding, registered separately in CSharpBinding.addin, not
+	// itself is driven by RoslynCodeCompletionBinding, registered separately (CSharpExtension.CSharpSource), not
 	// through CreateCompletionBinding here. The pre-Roslyn dot-completion-context-stub machinery this
 	// class used to carry (NRefactory-based partial-class AST synthesis) is retired, not ported -
 	// FormattingStrategy/BracketSearcher/CodeGenerator stay generic until their own migration phase.

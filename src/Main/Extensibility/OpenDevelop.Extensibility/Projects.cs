@@ -89,6 +89,29 @@ namespace OpenDevelop.Extensibility.Projects
 		/// <see cref="TemplateOutputExtensions"/>.
 		/// </summary>
 		public string? TemplateSyntaxHighlighting { get; init; }
+
+		/// <summary>
+		/// The order of subcategories of the language's category in the New File and New Project dialogs (the
+		/// <c>subcategory</c> templates name); the others follow, by name.
+		/// </summary>
+		public IReadOnlyList<TemplateSubcategory> TemplateSubcategories { get; init; } = Array.Empty<TemplateSubcategory>();
+	}
+
+	/// <summary>A subcategory of a language's templates and where it is listed.</summary>
+	public sealed class TemplateSubcategory
+	{
+		/// <param name="name">The subcategory the templates name, such as <c>${res:Templates.File.Categories.WindowsApplications}</c>.</param>
+		/// <param name="sortOrder">Higher values are listed first; subcategories with equal values are sorted by name.</param>
+		public TemplateSubcategory(string name, int sortOrder)
+		{
+			if (string.IsNullOrWhiteSpace(name))
+				throw new ArgumentException("A template subcategory needs a name.", nameof(name));
+			Name = name;
+			SortOrder = sortOrder;
+		}
+
+		public string Name { get; }
+		public int SortOrder { get; }
 	}
 
 	/// <summary>A tab of Project Options: a class deriving from the IDE's <c>ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectOptionPanel</c>.</summary>
