@@ -74,23 +74,6 @@ namespace OpenDevelop.Extensibility.Projects
 		public IReadOnlyList<ProjectOptionsTab> OptionsTabs { get; init; } = Array.Empty<ProjectOptionsTab>();
 
 		/// <summary>
-		/// The language ids T4 templates name for this language's output (in their <c>language</c> directive), such as
-		/// <c>C#</c> and <c>CSharp</c>; with <see cref="TemplateOutputExtensions"/>, a text template whose output is this
-		/// language is highlighted with its source files' highlighting.
-		/// </summary>
-		public IReadOnlyList<string> TemplateLanguages { get; init; } = Array.Empty<string>();
-
-		/// <summary>The output extensions of T4 templates that generate this language's code, such as <c>.cs</c>.</summary>
-		public IReadOnlyList<string> TemplateOutputExtensions { get; init; } = Array.Empty<string>();
-
-		/// <summary>
-		/// The name of the syntax highlighting T4 templates use for this language's output: the
-		/// <see cref="Documents.SyntaxHighlighting.Name"/> of its source file type. Required with
-		/// <see cref="TemplateOutputExtensions"/>.
-		/// </summary>
-		public string? TemplateSyntaxHighlighting { get; init; }
-
-		/// <summary>
 		/// The order of subcategories of the language's category in the New File and New Project dialogs (the
 		/// <c>subcategory</c> templates name); the others follow, by name.
 		/// </summary>

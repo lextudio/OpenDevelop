@@ -11,10 +11,8 @@
 		<Import assembly = ":ICSharpCode.AvalonEdit"/>
 		<Import assembly = ":ICSharpCode.SharpDevelop"/>
 		<Import assembly = "ICSharpCode.AvalonEdit.AddIn.dll">
-			<Doozer name="SyntaxMode" class="ICSharpCode.AvalonEdit.AddIn.SyntaxModeDoozer"/>
 			<Doozer name="ContextActionOptionPanel" class="ICSharpCode.AvalonEdit.AddIn.ContextActions.ContextActionOptionPanelDoozer"/>
 			<Doozer name="Highlighter" class="ICSharpCode.AvalonEdit.AddIn.HighlighterDoozer"/>
-			<Doozer name="T4SyntaxMode" class="ICSharpCode.AvalonEdit.AddIn.T4SyntaxModeDoozer"/>
 			<Doozer name="TextMateGrammar" class="ICSharpCode.AvalonEdit.AddIn.TextMateGrammarDoozer"/>
 		</Import>
 	</Runtime>

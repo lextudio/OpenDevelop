@@ -95,9 +95,6 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Project Options of one language: this path plus "/" plus the language id (from a ProjectLanguage).</summary>
 		public const string ProjectOptionsRootPath = "/SharpDevelop/BackendBindings/ProjectOptions";
 
-		/// <summary>T4 output highlighting (T4SyntaxMode codons, from a ProjectLanguage).</summary>
-		public const string T4SyntaxModesPath = "/SharpDevelop/ViewContent/AvalonEdit/T4SyntaxModes";
-
 		/// <summary>The workbench's pads (Pad codons).</summary>
 		public const string PadsPath = "/SharpDevelop/Workbench/Pads";
 
@@ -133,9 +130,6 @@ namespace OpenDevelop.Extensibility.Build
 
 		/// <summary>Project Options tabs of managed projects (HostContributionKind.ProjectOptionsPanel).</summary>
 		public const string ProjectOptionsPath = "/SharpDevelop/BackendBindings/ProjectOptions/AllManaged";
-
-		/// <summary>The text editor's syntax highlighting definitions (SyntaxMode codons).</summary>
-		public const string SyntaxModesPath = "/SharpDevelop/ViewContent/AvalonEdit/SyntaxModes";
 
 		/// <summary>Parses <c>name=value;name=value</c>; empty entries are skipped.</summary>
 		public static IReadOnlyList<KeyValuePair<string, string>> ParseAttributes(string text)
@@ -384,7 +378,6 @@ namespace OpenDevelop.Extensibility.Build
 					throw new InvalidOperationException($"File type id {duplicate.Key} is declared more than once.");
 				var filters = new XElement("Path", new XAttribute("name", FileFilterPath));
 				var icons = new XElement("Path", new XAttribute("name", FileIconsPath));
-				var syntaxModes = new XElement("Path", new XAttribute("name", SyntaxModesPath));
 				var completion = new XElement("Path", new XAttribute("name", CodeCompletionPath));
 				var editorExtensions = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
 				var parsers = new XElement("Path", new XAttribute("name", ParsersPath));
@@ -403,15 +396,6 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("id", fileType.Id + ".Icon"),
 							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
 							new XAttribute("resource", fileType.Icon)));
-					if (fileType.SyntaxHighlighting is { } highlighting) {
-						if (assembly.GetManifestResourceInfo(highlighting.Resource) == null)
-							throw new InvalidOperationException($"File type {fileType.Id}: the assembly has no resource {highlighting.Resource}.");
-						syntaxModes.Add(new XElement("SyntaxMode",
-							new XAttribute("id", fileType.Id + ".SyntaxMode"),
-							new XAttribute("name", highlighting.Name),
-							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
-							new XAttribute("resource", highlighting.Resource)));
-					}
 					if (fileType.UsesRoslyn) {
 						if (fileType.UsesLanguageServer)
 							throw new InvalidOperationException($"File type {fileType.Id} uses both Roslyn and a language server.");
@@ -447,7 +431,7 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("extensions", served)));
 					}
 				}
-				foreach (XElement path in new[] { filters, icons, syntaxModes, completion, editorExtensions, parsers }.Where(p => p.HasElements))
+				foreach (XElement path in new[] { filters, icons, completion, editorExtensions, parsers }.Where(p => p.HasElements))
 					paths.Add(((string)path.Attribute("name")!, path));
 				// The language-server codons name IDE classes, which AddIn.FindType looks for only in the add-in's own imports.
 				if (completion.HasElements)
@@ -636,17 +620,6 @@ namespace OpenDevelop.Extensibility.Build
 							hostImports.Add(panelAssembly);
 					}
 					options.Add(new XElement("Include", new XAttribute("id", "AllManaged"), new XAttribute("path", ProjectOptionsPath)));
-					if (language.TemplateOutputExtensions.Count > 0) {
-						if (string.IsNullOrEmpty(language.TemplateSyntaxHighlighting))
-							throw new InvalidOperationException($"Project language {language.Id} names T4 output extensions without its TemplateSyntaxHighlighting.");
-						var mode = new XElement("T4SyntaxMode",
-							new XAttribute("id", language.Id),
-							new XAttribute("outputExtensions", string.Join(";", language.TemplateOutputExtensions)),
-							new XAttribute("syntaxMode", language.TemplateSyntaxHighlighting));
-						if (language.TemplateLanguages.Count > 0)
-							mode.Add(new XAttribute("language", string.Join(";", language.TemplateLanguages)));
-						PathOf(T4SyntaxModesPath).Add(mode);
-					}
 				}
 				XElement runtime = addIn.Element("Runtime")!;
 				foreach (string host in hostImports) {

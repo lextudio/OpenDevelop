@@ -45,9 +45,6 @@ namespace CSharpBinding
 			],
 			// The data/templates C# templates name this subcategory; list it first.
 			TemplateSubcategories = [new("${res:Templates.File.Categories.WindowsApplications}", 10)],
-			TemplateLanguages = ["C#", "C#v3.5", "CSharp"],
-			TemplateOutputExtensions = [".cs"],
-			TemplateSyntaxHighlighting = "C#",
 		};
 
 		[Contribution]

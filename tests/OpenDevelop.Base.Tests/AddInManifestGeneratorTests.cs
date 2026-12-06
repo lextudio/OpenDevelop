@@ -44,7 +44,6 @@ public class AddInManifestGeneratorTests
 	public static OpenDevelop.Extensibility.Documents.FileType Highlighted { get; } = new("generatorTests.highlighted", "Generator Test Files", ".gt1", ".gt2") {
 		MimeType = "text/plain",
 		Icon = "Icons.16x16.TextFileIcon",
-		SyntaxHighlighting = new("GeneratorTests", "GeneratorTests.xshd"),
 		UsesLanguageServer = true,
 	};
 	[Contribution]
@@ -63,7 +62,7 @@ public class AddInManifestGeneratorTests
 	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
 
 	[Fact]
-	public void FileTypes_BecomeFiltersIconsAndSyntaxModes()
+	public void FileTypes_BecomeFiltersIconsAndLanguageBindings()
 	{
 		XElement addIn = Generate();
 		XElement[] filters = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.FileFilterPath).Elements("FileFilter").ToArray();
@@ -77,14 +76,6 @@ public class AddInManifestGeneratorTests
 
 		XElement icon = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.FileIconsPath).Elements("Icon"));
 		Assert.Equal((".gt1;.gt2", "Icons.16x16.TextFileIcon"), ((string?)icon.Attribute("extensions"), (string?)icon.Attribute("resource")));
-
-		// The IDE's SyntaxModeDoozer requires the .xshd's own name and extensions to match the codon's.
-		XElement mode = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.SyntaxModesPath).Elements("SyntaxMode"));
-		Assert.Equal(("GeneratorTests", ".gt1;.gt2", "GeneratorTests.xshd"),
-			((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions"), (string?)mode.Attribute("resource")));
-		using var stream = typeof(AddInManifestGeneratorTests).Assembly.GetManifestResourceStream("GeneratorTests.xshd")!;
-		XElement xshd = XDocument.Load(stream).Root!;
-		Assert.Equal(((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions")), ((string?)xshd.Attribute("name"), (string?)xshd.Attribute("extensions")));
 
 		// A language-server file type gets the IDE's LSP completion and outline, resolved through an import of the IDE assembly.
 		XElement[] bindings = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CodeCompletionPath).Elements("CodeCompletionBinding")

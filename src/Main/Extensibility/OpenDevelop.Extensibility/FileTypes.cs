@@ -74,13 +74,10 @@ namespace OpenDevelop.Extensibility.Documents
 		/// <summary>The name of an IDE image resource shown for these files in the project browser, such as <c>Icons.16x16.TextFileIcon</c>.</summary>
 		public string? Icon { get; init; }
 
-		/// <summary>The editor's highlighting for these files, if any.</summary>
-		public SyntaxHighlighting? SyntaxHighlighting { get; init; }
-
 		/// <summary>
 		/// Whether the editor asks a language server for these files' completion and outline. The extension registers the
 		/// server itself, with <c>Languages().RegisterLanguageServerAsync</c>; until it does (or when it finds no server
-		/// program), the files open with their highlighting only.
+		/// program), the files open with their TextMate highlighting only.
 		/// </summary>
 		public bool UsesLanguageServer { get; init; }
 
@@ -103,12 +100,4 @@ namespace OpenDevelop.Extensibility.Documents
 		public bool UsesRoslyn { get; init; }
 	}
 
-	/// <summary>
-	/// An AvalonEdit highlighting definition (.xshd) embedded in the extension assembly. The IDE loads it only when such a
-	/// file is opened. The definition's own name must be <paramref name="Name"/>, and its extensions those of the
-	/// <see cref="FileType"/>, in the same order.
-	/// </summary>
-	/// <param name="Name">The highlighting name, as in the .xshd file.</param>
-	/// <param name="Resource">The manifest resource name of the .xshd file.</param>
-	public sealed record SyntaxHighlighting(string Name, string Resource);
 }

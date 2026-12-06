@@ -45,8 +45,6 @@ namespace FSharpBinding
 			],
 			// T4 has no F# template language: only the template body (outside <# #>) uses F#; control blocks follow the
 			// template's C# or VB language.
-			TemplateOutputExtensions = [".fs", ".fsi", ".fsx"],
-			TemplateSyntaxHighlighting = "F#",
 		};
 
 		[Contribution]

@@ -45,10 +45,7 @@ Public NotInheritable Class VBExtension
 			New ProjectOptionsTab(GetType(BuildEvents), "${res:Dialog.ProjectOptions.BuildEvents}"),
 			New ProjectOptionsTab(GetType(OptionPanels.BuildOptions), "${res:Dialog.ProjectOptions.BuildOptions}"),
 			New ProjectOptionsTab(GetType(DebugOptions), "${res:Dialog.ProjectOptions.DebugOptions}")
-		},
-		.TemplateLanguages = New String() {"VB", "VBv3.5", "VisualBasic"},
-		.TemplateOutputExtensions = New String() {".vb"},
-		.TemplateSyntaxHighlighting = "VB"
+		}
 	}
 
 	''' <summary>Fixes the encoding of vbc's messages while it runs.</summary>
