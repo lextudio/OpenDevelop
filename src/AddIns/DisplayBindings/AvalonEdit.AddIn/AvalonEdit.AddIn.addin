@@ -45,6 +45,24 @@
 		     regex-only XSHD modes cannot (@code blocks, @if/@foreach, attribute values, @(...)). The XSHD
 		     modes stay registered as the fallback if tokenization fails. -->
 		<TextMateGrammar id="Razor" language="razor" extensions=".razor;.cshtml" />
+		<!-- Languages that previously used an XSHD mode and have a grammar in TextMateSharp's built-in
+		     package. The language ids are the ones that package declares in contributes.languages; the
+		     extensions are the ones the replaced XSHD mode claimed. Without a registration here an
+		     extension is not colored by TextMate, whatever the built-in package supports. -->
+		<TextMateGrammar id="CSharp" language="csharp" extensions=".cs;.cstemp" />
+		<TextMateGrammar id="TypeScript" language="typescript" extensions=".ts" />
+		<TextMateGrammar id="TypeScriptReact" language="typescriptreact" extensions=".tsx" />
+		<TextMateGrammar id="JavaScript" language="javascript" extensions=".js" />
+		<TextMateGrammar id="JavaScriptReact" language="javascriptreact" extensions=".jsx" />
+		<TextMateGrammar id="Css" language="css" extensions=".css" />
+		<TextMateGrammar id="Scss" language="scss" extensions=".scss" />
+		<TextMateGrammar id="Less" language="less" extensions=".less" />
+		<TextMateGrammar id="FSharp" language="fsharp" extensions=".fs;.fsi;.fsx" />
+		<TextMateGrammar id="Html" language="html" extensions=".htm;.html" />
+		<TextMateGrammar id="Xsl" language="xsl" extensions=".xsl;.xslt" />
+		<!-- GTK .ui files are XML. -->
+		<TextMateGrammar id="Xml" language="xml" extensions=".xml;.xsd;.manifest;.config;.addin;.xshd;.wxs;.wxi;.wxl;.proj;.csproj;.vbproj;.ilproj;.booproj;.build;.xfrm;.targets;.xaml;.xpt;.xft;.map;.wsdl;.disco;.ps1xml;.nuspec;.ui" />
+		<TextMateGrammar id="X86Asm" language="x86asm" extensions=".asm;.s" />
 		<TextMateGrammar id="IntegrationFixture" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".odtm" />
 		<TextMateGrammar id="IntegrationFixtureMalformed" path="Resources/TextMate/IntegrationFixtureMalformed" language="opendevelop-textmate-malformed" extensions=".odtmbad" />
 		<TextMateGrammar id="IntegrationFixtureXshd" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".patch" />

@@ -38,6 +38,47 @@ public sealed class TextMateGrammarIntegrationTests
         finally { File.Delete(file); }
     }
 
+	// Languages that used to be colored by an XSHD mode only: the AddIn now registers a built-in grammar for each.
+	[Theory]
+	[InlineData(".cs", "class")]
+	[InlineData(".ts", "const")]
+	[InlineData(".js", "const")]
+	[InlineData(".css", "color")]
+	[InlineData(".fs", "let")]
+	[InlineData(".html", "div")]
+	[InlineData(".xml", "root")]
+	[InlineData(".xaml", "Grid")]
+	public async Task FormerXshdLanguages_UseTextMateWithColouredTokens(string extension, string token)
+	{
+		string text = extension switch {
+			".cs" => "class C { }",
+			".ts" or ".js" => "const x = 1;",
+			".css" => "p { color: red; }",
+			".fs" => "let x = 1",
+			".html" => "<div></div>",
+			".xaml" => "<Grid></Grid>",
+			_ => "<root></root>"
+		};
+		var file = Path.Combine(Path.GetTempPath(), "opendevelop-textmate-" + Guid.NewGuid().ToString("N") + extension);
+		await File.WriteAllTextAsync(file, text);
+		try {
+			var opened = await _app.InvokeAsync("od.open-file", file);
+			Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+			// The previously active editor can still be reported right after open-file, so wait for this
+			// document's own coloured token instead of the first TextMate state.
+			JsonElement state = default;
+			bool coloured = false;
+			for (int i = 0; i < 40 && !coloured; i++) {
+				state = await _app.InvokeAsync("od.active-editor.textmate");
+				coloured = state.GetProperty("usesTextMate").GetBoolean() && state.GetProperty("tokens").EnumerateArray().Any(t =>
+					(t.GetProperty("text").GetString() ?? "").Trim() == token && !string.IsNullOrEmpty(t.GetProperty("foreground").GetString()));
+				if (!coloured) await Task.Delay(250);
+			}
+			Assert.True(coloured, extension + ": " + state);
+		}
+		finally { File.Delete(file); }
+	}
+
 	[Fact]
 	public async Task UnregisteredExtension_FallsBackWithoutTextMate()
 	{
