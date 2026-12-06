@@ -2,6 +2,7 @@
 // This code is distributed under the GNU LGPL (for details please see \doc\license.txt)
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using ICSharpCode.Core;
@@ -75,6 +76,61 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			System.Windows.Controls.TextBox text => text.Text,
 			_ => null,
 		});
+
+		static IOptionPanelDescriptor FindOptionsPage(IEnumerable<IOptionPanelDescriptor> descriptors, string panelId)
+		{
+			foreach (IOptionPanelDescriptor descriptor in descriptors) {
+				if (descriptor.ID == panelId)
+					return descriptor;
+				IOptionPanelDescriptor child = FindOptionsPage(descriptor.ChildOptionPanelDescriptors ?? Enumerable.Empty<IOptionPanelDescriptor>(), panelId);
+				if (child != null)
+					return child;
+			}
+			return null;
+		}
+
+		[DevFlowAction("od.options.extension-options-page", Description = "Build the Tools > Options page with this id (an OpenDevelop.Extensibility OptionsPage, found at any depth) as the options dialog does, wait for its content, and return the text or check state of the element with this x:Name; with a value, set that element (a TextBox's text, a CheckBox's True/False) first and save the page as the dialog's OK button would")]
+		public static string ExtensionOptionsPage(string panelId, string elementName, string value)
+		{
+			ExtensionOptionsPanel panel = null;
+			try {
+				var descriptors = SD.AddInTree.BuildItems<IOptionPanelDescriptor>("/SharpDevelop/Dialogs/OptionsDialog", null, false);
+				IOptionPanelDescriptor descriptor = FindOptionsPage(descriptors, panelId) ?? throw new ArgumentException("No options page " + panelId);
+				panel = descriptor.OptionPanel as ExtensionOptionsPanel
+					?? throw new InvalidOperationException(panelId + " is not an extension options page.");
+				panel.LoadOptions();
+				// The content is created asynchronously: let the dispatcher run until it is there.
+				var deadline = DateTime.UtcNow.AddSeconds(10);
+				while (panel.Content.Root == null && DateTime.UtcNow < deadline) {
+					var frame = new System.Windows.Threading.DispatcherFrame();
+					System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => frame.Continue = false);
+					System.Windows.Threading.Dispatcher.PushFrame(frame);
+				}
+				var root = panel.Content.Root ?? throw new TimeoutException("The options page did not render.");
+				var element = System.Windows.LogicalTreeHelper.FindLogicalNode(root, elementName)
+					?? throw new ArgumentException("No element named " + elementName + " on " + panelId);
+				bool saved = false;
+				if (!string.IsNullOrEmpty(value)) {
+					switch (element) {
+						case System.Windows.Controls.CheckBox box: box.IsChecked = bool.Parse(value); break;
+						case System.Windows.Controls.TextBox text: text.Text = value; break;
+						default: throw new ArgumentException(elementName + " is neither a TextBox nor a CheckBox.");
+					}
+					saved = panel.SaveOptions();
+				}
+				string shown = element switch {
+					System.Windows.Controls.CheckBox box => box.IsChecked == true ? "True" : "False",
+					System.Windows.Controls.TextBox text => text.Text,
+					System.Windows.Controls.TextBlock block => block.Text,
+					_ => element.ToString(),
+				};
+				return JsonSerializer.Serialize(new { success = true, saved, value = shown });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			} finally {
+				panel?.Dispose();
+			}
+		}
 
 		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind and shown value, without showing the dialog")]
 		public static string ReadSettingsPage(string panelId)

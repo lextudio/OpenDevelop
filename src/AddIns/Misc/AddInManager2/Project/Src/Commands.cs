@@ -17,36 +17,122 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using ICSharpCode.SharpDevelop;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.AddInManager2.View;
+using ICSharpCode.AddInManager2.ViewModel;
+using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Settings;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.AddInManager2
 {
-	public class ShowAddInManagerCommand : SimpleCommand
+	[Contribution]
+	public sealed class AddInManagerExtension : Extension
 	{
-		public override void Execute(object parameter)
-		{
-			// Open AddInManager2 main dialog
-			using (AddInManagerView view = AddInManagerView.Create())
-			{
-				view.ShowDialog();
-			}
-		}
+		public override ExtensionConfiguration ExtensionConfiguration => new() {
+			Metadata = new ExtensionMetadata("ICSharpCode.AddInManager2", typeof(AddInManagerExtension).Assembly.GetName().Version ?? new Version(1, 0),
+				"Andreas Weizel", "AddInManager 2nd Generation", "Allows installing and updating SharpDevelop AddIns."),
+			// The manager works on the IDE's own add-in tree.
+			RequiresInProcessHosting = true,
+		};
 	}
-	
-	public class AddInManagerVisualInitializationCommand : SimpleCommand
+
+	/// <summary>Tools &gt; AddIn Manager.</summary>
+	[Contribution]
+	public sealed class ShowAddInManagerCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:AddInManager.Title}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				using (AddInManagerView view = AddInManagerView.Create())
+					view.ShowDialog();
+			});
+	}
+
+	/// <summary>At startup (which also loads the DevFlow probes): looks for add-in updates when the option is on.</summary>
+	[Contribution]
+	public sealed class AddInManagerStartupCommand : Command
 	{
 		static UpdateNotifier updateNotifier;
 
-		public override void Execute(object parameter)
+		public override CommandConfiguration CommandConfiguration => new("Look for add-in updates") {
+			RunAtStartup = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			if (!AddInManagerServices.Settings.AutoSearchForUpdates) {
-				return;
-			}
+			if (!AddInManagerServices.Settings.AutoSearchForUpdates)
+				return Task.CompletedTask;
 			// The lookup is an optional convenience that starts on its own during every startup; it reads the
 			// release lists of the trusted repositories (from the cache when recent) and never throws.
-			updateNotifier = new UpdateNotifier();
-			_ = updateNotifier.StartUpdateLookupAsync();
+			return SD.MainThread.InvokeAsync(() => {
+				updateNotifier = new UpdateNotifier();
+				_ = updateNotifier.StartUpdateLookupAsync();
+			});
 		}
+	}
+
+	/// <summary>Tools &gt; Options &gt; AddIns &gt; General.</summary>
+	[Contribution]
+	public sealed class GeneralOptionsPage : OptionsPage
+	{
+		public override OptionsPageConfiguration OptionsPageConfiguration => new("${res:AddInManager2.OptionPanel.Tree.General}") {
+			Category = "${res:AddInManager2.OptionPanel.Tree.AddIns}",
+		};
+
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(new GeneralOptionsModel(), """
+				<ContentControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				                xmlns:v="clr-namespace:ICSharpCode.AddInManager2.View;assembly=ICSharpCode.AddInManager2">
+				  <v:PackageOptionsView DataContext="{Binding ViewModel}" />
+				</ContentControl>
+				"""));
+	}
+
+	/// <summary>The General page's options, loaded when the page is created and stored when the dialog is accepted.</summary>
+	public sealed class GeneralOptionsModel : OptionsPageModel
+	{
+		public GeneralOptionsModel()
+		{
+			ViewModel.Load();
+			Saved += delegate { ViewModel.Save(); };
+		}
+
+		public PackageOptionsViewModel ViewModel { get; } = new PackageOptionsViewModel();
+	}
+
+	/// <summary>Tools &gt; Options &gt; AddIns &gt; Trusted Repositories.</summary>
+	[Contribution]
+	public sealed class TrustedRepositoriesOptionsPage : OptionsPage
+	{
+		public override OptionsPageConfiguration OptionsPageConfiguration => new("${res:AddInManager2.OptionPanel.Tree.TrustedRepositories}") {
+			Category = "${res:AddInManager2.OptionPanel.Tree.AddIns}",
+		};
+
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(new TrustedRepositoriesOptionsModel(), """
+				<ContentControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				                xmlns:v="clr-namespace:ICSharpCode.AddInManager2.View;assembly=ICSharpCode.AddInManager2">
+				  <v:TrustedRepositoriesView DataContext="{Binding ViewModel}" />
+				</ContentControl>
+				"""));
+	}
+
+	/// <summary>The Trusted Repositories page's list, loaded when the page is created and stored when the dialog is accepted.</summary>
+	public sealed class TrustedRepositoriesOptionsModel : OptionsPageModel
+	{
+		public TrustedRepositoriesOptionsModel()
+		{
+			ViewModel.Load();
+			Saved += delegate { ViewModel.Save(); };
+		}
+
+		public TrustedRepositoriesViewModel ViewModel { get; } = new TrustedRepositoriesViewModel();
 	}
 }

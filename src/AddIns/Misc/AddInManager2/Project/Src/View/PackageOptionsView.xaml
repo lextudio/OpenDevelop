@@ -19,6 +19,7 @@
 	
 	<Grid Margin="5,5,5,5">
 		<CheckBox
+			x:Name="autoSearchForUpdatesCheckBox"
 			IsChecked="{Binding AutoSearchForUpdates}"
 			Content="{core:Localize AddInManager2.OptionPanel.AutoCheckForUpdates}" />
 	</Grid>

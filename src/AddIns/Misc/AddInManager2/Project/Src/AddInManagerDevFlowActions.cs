@@ -14,11 +14,6 @@ using Microsoft.Maui.DevFlow.Agent.Core;
 
 namespace ICSharpCode.AddInManager2
 {
-	/// <summary>Loads this add-in before DevFlow's one-time action discovery.</summary>
-	public sealed class RegisterDevFlowActionsCommand : DevFlowActionRegistrationCommand
-	{
-	}
-
 	[DevFlowUIThread]
 	public static class AddInManagerDevFlowActions
 	{

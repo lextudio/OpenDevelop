@@ -211,7 +211,8 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				paths.Add((CustomToolsPath, tools));
 			}
-			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t) && !typeof(Documents.DocumentEditor).IsAssignableFrom(t)).ToArray();
+			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)
+				&& !typeof(Documents.DocumentEditor).IsAssignableFrom(t) && !typeof(Settings.OptionsPage).IsAssignableFrom(t)).ToArray();
 			if (toolWindows.Length > 0) {
 				var pads = new XElement("Path", new XAttribute("name", "/SharpDevelop/Workbench/Pads"));
 				var documents = new XElement("Path", new XAttribute("name", DocumentWindowsPath));
@@ -335,6 +336,39 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", (metadata?.Id ?? assemblyName) + ".Settings"),
 						new XAttribute("label", metadata?.DisplayName ?? assemblyName),
 						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(settings))))));
+			}
+			// [Contribution] OptionsPage classes: Tools > Options pages with the extension's own content, under their category.
+			Type[] optionsPages = contributions.Where(t => typeof(Settings.OptionsPage).IsAssignableFrom(t)).ToArray();
+			if (optionsPages.Length > 0) {
+				// One Path element: the settings page, when there is one, is already in it.
+				XElement? dialog = paths.Where(p => p.Item1 == "/SharpDevelop/Dialogs/OptionsDialog").Select(p => p.Item2).FirstOrDefault();
+				if (dialog == null) {
+					dialog = new XElement("Path", new XAttribute("name", "/SharpDevelop/Dialogs/OptionsDialog"));
+					paths.Add(("/SharpDevelop/Dialogs/OptionsDialog", dialog));
+				}
+				foreach (Type type in optionsPages) {
+					var page = (Settings.OptionsPage)RuntimeHelpers.GetUninitializedObject(type);
+					Settings.OptionsPageConfiguration configuration = page.OptionsPageConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.OptionsPageConfiguration returned null.");
+					var panel = new XElement("OptionPanel",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("label", configuration.Title),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("extensionOptionsPage", "true"));
+					if (configuration.Category == null) {
+						dialog.Add(panel);
+						continue;
+					}
+					// The category may be a ${res:...} label: its id keeps only letters, digits and dots.
+					string categoryId = (metadata?.Id ?? assemblyName) + ".Options."
+						+ new string(configuration.Category.Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_').ToArray()).Trim('_');
+					XElement? category = dialog.Elements("OptionPanel").FirstOrDefault(e => (string?)e.Attribute("id") == categoryId);
+					if (category == null) {
+						category = new XElement("OptionPanel", new XAttribute("id", categoryId), new XAttribute("label", configuration.Category));
+						dialog.Add(category);
+					}
+					category.Add(panel);
+				}
 			}
 			foreach (var (_, element) in paths)
 				addIn.Add(element);

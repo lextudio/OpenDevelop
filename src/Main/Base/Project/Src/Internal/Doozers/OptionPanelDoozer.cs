@@ -70,6 +70,13 @@ namespace ICSharpCode.SharpDevelop
 					string settings = args.Codon["extensionSettings"];
 					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings));
 				}
+				// An extension's own options page (OptionsPage): its content is rendered like an extension tool window's.
+				if (args.Codon.Properties.Contains("extensionOptionsPage")) {
+					AddIn addIn = args.AddIn;
+					string className = args.Codon["class"];
+					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionOptionsPanel(
+						addIn.FindType(className) ?? throw new InvalidOperationException("Cannot find the options page " + className)));
+				}
 				if (args.Codon.Properties.Contains("class")) {
 					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), args.AddIn, args.Parameter, args.Codon["class"]);
 				} else {

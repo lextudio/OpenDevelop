@@ -281,7 +281,7 @@ public class AddInManifestGeneratorTests
 	public void Settings_BecomeOneOptionsPage_ThatTheIdePanelReadsBack()
 	{
 		XElement options = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Dialogs/OptionsDialog");
-		XElement panel = Assert.Single(options.Elements("OptionPanel"));
+		XElement panel = Assert.Single(options.Elements("OptionPanel"), e => e.Attribute("extensionSettings") != null);
 		string name = typeof(AddInManifestGeneratorTests).Assembly.GetName().Name!;
 		Assert.Equal((name + ".Settings", name), ((string?)panel.Attribute("id"), (string?)panel.Attribute("label")));
 		Assert.Null(panel.Attribute("class"));
@@ -292,6 +292,51 @@ public class AddInManifestGeneratorTests
 			new ExtensionSettingsPanel.SettingDescription("generatorTests.limit", ExtensionSettingsPanel.IntegerKind, "A limit", "7"),
 			new ExtensionSettingsPanel.SettingDescription("generatorTests.name", ExtensionSettingsPanel.StringKind, "A name", "x"),
 		}, settings);
+	}
+
+	// Options pages with the extension's own content: one at the top level, two under a shared category.
+	[Contribution]
+	public sealed class TopOptionsPage : OpenDevelop.Extensibility.Settings.OptionsPage
+	{
+		public override OpenDevelop.Extensibility.Settings.OptionsPageConfiguration OptionsPageConfiguration => new("Top Page");
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Contribution]
+	public sealed class FirstCategoryPage : OpenDevelop.Extensibility.Settings.OptionsPage
+	{
+		public override OpenDevelop.Extensibility.Settings.OptionsPageConfiguration OptionsPageConfiguration => new("First") { Category = "${res:Some.Category}" };
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Contribution]
+	public sealed class SecondCategoryPage : OpenDevelop.Extensibility.Settings.OptionsPage
+	{
+		public override OpenDevelop.Extensibility.Settings.OptionsPageConfiguration OptionsPageConfiguration => new("Second") { Category = "${res:Some.Category}" };
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void OptionsPages_BecomeExtensionOptionPanels_GroupedByCategory_AndAreNotPads()
+	{
+		XElement addIn = Generate();
+		XElement options = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Dialogs/OptionsDialog");
+		XElement top = Assert.Single(options.Elements("OptionPanel"), e => (string?)e.Attribute("class") == typeof(TopOptionsPage).FullName);
+		Assert.Equal(("Top Page", "true"), ((string?)top.Attribute("label"), (string?)top.Attribute("extensionOptionsPage")));
+		XElement category = Assert.Single(options.Elements("OptionPanel"), e => (string?)e.Attribute("label") == "${res:Some.Category}");
+		string name = typeof(AddInManifestGeneratorTests).Assembly.GetName().Name!;
+		Assert.Equal(name + ".Options.res_Some.Category", (string?)category.Attribute("id"));
+		Assert.Null(category.Attribute("class"));
+		Assert.Equal(new[] { typeof(FirstCategoryPage).FullName, typeof(SecondCategoryPage).FullName },
+			category.Elements("OptionPanel").Select(e => (string?)e.Attribute("class")).OrderBy(c => c, StringComparer.Ordinal).ToArray());
+		Assert.DoesNotContain(addIn.Descendants("Pad"), p => ((string?)p.Attribute("class") ?? "").EndsWith("Page", StringComparison.Ordinal));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Settings.OptionsPageConfiguration(" "));
 	}
 
 	static XElement Generate() => AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly).Root!;

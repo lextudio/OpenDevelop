@@ -517,6 +517,29 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
     }
 
     [Fact]
+    public async Task AddInManagerOptionsPage_LoadsAndSavesThroughTheExtensionOptionsPage()
+    {
+        // AddInManager2's Tools > Options > AddIns > General page is an OpenDevelop.Extensibility OptionsPage: its content is
+        // the add-in's own view, loaded when the page is created and saved when the dialog is accepted.
+        const string page = "ICSharpCode.AddInManager2.GeneralOptionsPage";
+        var before = await _app.InvokeAsync("od.options.extension-options-page", page, "autoSearchForUpdatesCheckBox", "");
+        Assert.True(before.GetProperty("success").GetBoolean(), before.ToString());
+        string original = before.GetProperty("value").GetString()!;
+        string toggled = original == "True" ? "False" : "True";
+        try {
+            var saved = await _app.InvokeAsync("od.options.extension-options-page", page, "autoSearchForUpdatesCheckBox", toggled);
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            // A new page loads what was saved.
+            var after = await _app.InvokeAsync("od.options.extension-options-page", page, "autoSearchForUpdatesCheckBox", "");
+            Assert.Equal(toggled, after.GetProperty("value").GetString());
+        } finally {
+            await _app.InvokeAsync("od.options.extension-options-page", page, "autoSearchForUpdatesCheckBox", original);
+        }
+        var repositories = await _app.InvokeAsync("od.options.extension-options-page", "ICSharpCode.AddInManager2.TrustedRepositoriesOptionsPage", "newRepositoryTextBox", "");
+        Assert.True(repositories.GetProperty("success").GetBoolean(), repositories.ToString());
+    }
+
+    [Fact]
     public async Task DatabaseExplorer_ShowsAsAnExtensionToolWindow()
     {
         // The Data add-in is an in-process OpenDevelop.Extensibility extension: its Database Explorer is an extension
