@@ -1,93 +1,180 @@
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace OpenDevelop.Terminal
 {
-	abstract class TerminalCommand : AbstractMenuCommand
+	/// <summary>A button of the Terminal pad's toolbar, acting on the pad's active terminal.</summary>
+	public abstract class TerminalToolBarCommand : Command
 	{
-		protected TerminalPaneModel Pad => Owner as TerminalPaneModel ?? TerminalPaneModel.Instance;
+		private protected abstract void Run(TerminalPaneModel pad);
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				if (TerminalPaneModel.Instance is { } pad)
+					Run(pad);
+			});
 	}
 
-	sealed class NewTerminalCommand : TerminalCommand
+	[Contribution]
+	public sealed class NewTerminalCommand : TerminalToolBarCommand
 	{
-		public override void Run() => Pad?.NewSessionAsync().FireAndForget();
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.New}") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.Add",
+			Order = 1,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.NewSessionAsync().FireAndForget();
 	}
 
-	sealed class TerminalSettingsCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class SplitTerminalCommand : TerminalToolBarCommand
 	{
-		public override void Run()
-			=> ICSharpCode.SharpDevelop.Commands.OptionsCommand.ShowTreeOptions("Options", AddInTree.GetTreeNode("/SharpDevelop/Dialogs/OptionsDialog"));
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.Toolbar.Split}") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.SplitWindowHorizontal",
+			Order = 2,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.SplitActiveAsync().FireAndForget();
+	}
+
+	[Contribution]
+	public sealed class SplitTerminalVerticalCommand : TerminalToolBarCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Split Terminal Above and Below") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.SplitScreenVertically",
+			Order = 3,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.SplitActiveAsync(TerminalSplitOrientation.Vertical).FireAndForget();
+	}
+
+	[Contribution]
+	public sealed class KillTerminalCommand : TerminalToolBarCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Kill Terminal") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.Delete",
+			Order = 4,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.KillActive();
+	}
+
+	[Contribution]
+	public sealed class ClearTerminalCommand : TerminalToolBarCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Clear") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.ClearWindowContent",
+			Order = 5,
+			SeparatorBefore = true,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.ClearActive();
+	}
+
+	[Contribution]
+	public sealed class FindTerminalCommand : TerminalToolBarCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Find in Terminal (Cmd+F, Ctrl+Shift+F)") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.Search",
+			Order = 6,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.ShowFind();
+	}
+
+	[Contribution]
+	public sealed class CopyTerminalCommand : TerminalToolBarCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Copy") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.Copy",
+			Order = 7,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.CopySelection();
+	}
+
+	[Contribution]
+	public sealed class PasteTerminalCommand : TerminalToolBarCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Paste") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.Paste",
+			Order = 8,
+		};
+
+		private protected override void Run(TerminalPaneModel pad) => pad.Paste();
+	}
+
+	/// <summary>Opens Tools &gt; Options (where the Terminal page is).</summary>
+	[Contribution]
+	public sealed class TerminalSettingsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Terminal Options") {
+			Placements = [TerminalExtension.ToolBar],
+			Icon = "Icons.16x16.Settings",
+			Order = 9,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => ICSharpCode.SharpDevelop.Commands.OptionsCommand.ShowTreeOptions("Options", AddInTree.GetTreeNode("/SharpDevelop/Dialogs/OptionsDialog")));
 	}
 
 	/// <summary>Edit menu and editor context menu: run the selection (or the caret's line) in the active terminal.</summary>
-	sealed class SendToTerminalCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class SendToTerminalCommand : Command
 	{
-		public override void Run() => TerminalEditorBridge.SendActiveEditorTextAsync().FireAndForget();
+		public override CommandConfiguration CommandConfiguration => new("${res:Terminal.SendTo}") {
+			Placements = [CommandPlacement.KnownPlacements.EditMenu, CommandPlacement.KnownPlacements.EditorContextMenu],
+			// Enabled while a document is active; the command itself does nothing without a text editor.
+			EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, ".+"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => TerminalEditorBridge.SendActiveEditorTextAsync().FireAndForget());
 	}
 
-	sealed class NextTerminalCommand : AbstractMenuCommand
+	/// <summary>A View menu command, above the pad list.</summary>
+	public abstract class TerminalViewMenuCommand : Command
 	{
-		public override void Run() => TerminalPaneModel.Instance?.ActivateRelative(1);
-	}
+		protected abstract string DisplayName { get; }
+		protected virtual CommandShortcut? Shortcut => null;
+		protected virtual string? Icon => null;
+		protected abstract int Order { get; }
+		protected abstract void Run();
 
-	sealed class PreviousTerminalCommand : AbstractMenuCommand
-	{
-		public override void Run() => TerminalPaneModel.Instance?.ActivateRelative(-1);
-	}
+		public override CommandConfiguration CommandConfiguration => new(DisplayName) {
+			Placements = [CommandPlacement.KnownPlacements.ViewMenu],
+			InsertBefore = "ViewItemsSeparator",
+			Shortcut = Shortcut,
+			Icon = Icon,
+			Order = Order,
+		};
 
-	sealed class RenameTerminalCommand : AbstractMenuCommand
-	{
-		public override void Run()
-		{
-			var pad = TerminalPaneModel.Instance;
-			if (pad?.ActivePane == null)
-				return;
-			var name = MessageService.ShowInputBox("Rename Terminal", "Name for this terminal (empty restores the shell's title):", TerminalPaneModel.Name(pad.ActivePane));
-			if (name != null)
-				pad.RenameActive(name);
-		}
-	}
-
-	sealed class FindTerminalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.ShowFind();
-	}
-
-	sealed class SplitTerminalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.SplitActiveAsync().FireAndForget();
-	}
-
-	sealed class SplitTerminalVerticalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.SplitActiveAsync(TerminalSplitOrientation.Vertical).FireAndForget();
-	}
-
-	sealed class KillTerminalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.KillActive();
-	}
-
-	sealed class ClearTerminalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.ClearActive();
-	}
-
-	sealed class CopyTerminalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.CopySelection();
-	}
-
-	sealed class PasteTerminalCommand : TerminalCommand
-	{
-		public override void Run() => Pad?.Paste();
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(Run);
 	}
 
 	/// <summary>View &gt; Terminal (Ctrl+`): shows the pad and puts the keyboard in the active terminal.</summary>
-	sealed class ShowTerminalCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class ShowTerminalCommand : TerminalViewMenuCommand
 	{
-		public override void Run()
+		protected override string DisplayName => "${res:Terminal.View.Show}";
+		protected override CommandShortcut? Shortcut => new(ModifierKey.Control, "OemTilde");
+		protected override string? Icon => "Icons.16x16.Console";
+		protected override int Order => 11;
+
+		protected override void Run()
 		{
 			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
 			TerminalPaneModel.Instance?.View?.Focus();
@@ -95,12 +182,50 @@ namespace OpenDevelop.Terminal
 	}
 
 	/// <summary>View &gt; New Terminal (Ctrl+Shift+`).</summary>
-	sealed class NewTerminalFromMenuCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class NewTerminalFromMenuCommand : TerminalViewMenuCommand
 	{
-		public override void Run()
+		protected override string DisplayName => "${res:Terminal.View.New}";
+		protected override CommandShortcut? Shortcut => new(ModifierKey.Control | ModifierKey.Shift, "OemTilde");
+		protected override int Order => 12;
+
+		protected override void Run()
 		{
 			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
 			TerminalPaneModel.Instance?.NewSessionAsync().FireAndForget();
+		}
+	}
+
+	[Contribution]
+	public sealed class NextTerminalCommand : TerminalViewMenuCommand
+	{
+		protected override string DisplayName => "${res:Terminal.View.Next}";
+		protected override int Order => 13;
+		protected override void Run() => TerminalPaneModel.Instance?.ActivateRelative(1);
+	}
+
+	[Contribution]
+	public sealed class PreviousTerminalCommand : TerminalViewMenuCommand
+	{
+		protected override string DisplayName => "${res:Terminal.View.Previous}";
+		protected override int Order => 14;
+		protected override void Run() => TerminalPaneModel.Instance?.ActivateRelative(-1);
+	}
+
+	[Contribution]
+	public sealed class RenameTerminalCommand : TerminalViewMenuCommand
+	{
+		protected override string DisplayName => "${res:Terminal.View.Rename}";
+		protected override int Order => 15;
+
+		protected override void Run()
+		{
+			var pad = TerminalPaneModel.Instance;
+			if (pad?.ActivePane == null)
+				return;
+			var name = MessageService.ShowInputBox("Rename Terminal", "Name for this terminal (empty restores the shell's title):", TerminalPaneModel.Name(pad.ActivePane));
+			if (name != null)
+				pad.RenameActive(name);
 		}
 	}
 
@@ -147,7 +272,4 @@ namespace OpenDevelop.Terminal
 		public override void Run() => SD.Services.AddService(typeof(ITerminalHost), new TerminalHost());
 	}
 
-	public sealed class RegisterDevFlowActionsCommand : DevFlowActionRegistrationCommand
-	{
-	}
 }

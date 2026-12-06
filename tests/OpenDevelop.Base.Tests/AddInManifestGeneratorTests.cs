@@ -206,6 +206,26 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(new[] { ".xaml", ".xml" }, language.Extensions);
 		Assert.Throws<ArgumentException>(() => HostContribution.LanguageBinding(typeof(HostClass)));
 		Assert.Throws<ArgumentException>(() => HostContribution.LanguageBinding(typeof(HostClass), "xaml"));
+
+		var pad = HostContribution.Pad(typeof(HostClass), "Pad", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Bottom, "Icons.16x16.Console", "Tools", hidden: true);
+		Assert.Equal(("Pad", "Tools", "Icons.16x16.Console", true), (pad.DisplayName, pad.Category, pad.Icon, pad.Hidden));
+		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Bottom));
+		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "Pad", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Document));
+		// The generated "Bottom, Hidden" is the flags form PadDescriptor parses.
+		Assert.Equal(ICSharpCode.SharpDevelop.DefaultPadPositions.Bottom | ICSharpCode.SharpDevelop.DefaultPadPositions.Hidden,
+			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>("Bottom, Hidden"));
+
+		Assert.Equal(OptionsCategory.Tools, HostContribution.OptionsPanel(typeof(HostClass), "Panel", OptionsCategory.Tools).OptionsCategory);
+		Assert.Throws<ArgumentException>(() => HostContribution.OptionsPanel(typeof(HostClass), " ", OptionsCategory.General));
+		// The nodes the IDE's own manifests define.
+		Assert.Equal("/SharpDevelop/Dialogs/OptionsDialog/UIOptions", AddInManifestGenerator.OptionsPath(OptionsCategory.General));
+		Assert.Equal("/SharpDevelop/Dialogs/OptionsDialog/TextEditorOptions", AddInManifestGenerator.OptionsPath(OptionsCategory.TextEditor));
+
+		var control = HostContribution.ToolBarControl(typeof(HostClass), CommandPlacement.PadToolBar("TerminalPad"), insertBefore: "X");
+		Assert.Equal("/SharpDevelop/Pads/TerminalPad/ToolBar", control.ToolBar!.AddInTreePath);
+		Assert.Equal("X", control.InsertBefore);
+		Assert.Throws<ArgumentException>(() => HostContribution.ToolBarControl(typeof(HostClass), CommandPlacement.KnownPlacements.ToolsMenu));
+		Assert.Throws<ArgumentException>(() => CommandPlacement.PadToolBar("a/b"));
 	}
 
 	[Fact]

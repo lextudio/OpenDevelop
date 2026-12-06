@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>OpenDevelop.Terminal</RootNamespace>
     <AssemblyName>OpenDevelop.Terminal</AssemblyName>
@@ -16,6 +14,7 @@
     <!-- Porta.Pty's transitive target cannot distinguish LibGhostty.Net's conpty.dll from the
          official package's. Stage LibGhostty's matching host explicitly below instead. -->
     <PortaPtyStageConPtyHost>false</PortaPtyStageConPtyHost>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
     <!-- The WPF SDK removes System.IO (and System.Net.Http) from the implicit usings to avoid clashes with WPF types.
@@ -27,6 +26,10 @@
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
     <!-- Its VT surface is used alongside Porta.Pty. -->
     <PackageReference Include="LibGhostty.Net" GeneratePathProperty="true" />
@@ -62,7 +65,5 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Terminal.addin" CopyToOutputDirectory="Always" />
-  </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

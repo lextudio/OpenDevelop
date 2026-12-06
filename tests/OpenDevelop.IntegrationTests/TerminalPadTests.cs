@@ -363,7 +363,7 @@ public sealed class TerminalPadTests
 
 		// View > New Terminal.
 		var before = (await app.InvokeAsync("od.terminal.list")).GetProperty("sessions").GetArrayLength();
-		var viaMenu = await app.InvokeAsync("od.menu.invoke", "OpenDevelop.Terminal.NewTerminalFromMenuCommand");
+		var viaMenu = await app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "OpenDevelop.Terminal.NewTerminalFromMenuCommand");
 		Assert.True(viaMenu.GetProperty("success").GetBoolean(), viaMenu.ToString());
 		await WaitForSessionCountAsync(before + 1);
 		await app.InvokeAsync("od.terminal.kill");
@@ -496,9 +496,9 @@ public sealed class TerminalPadTests
 
 		// View > Next/Previous Terminal walk the session list and wrap around at both ends.
 		Assert.Equal(secondIndex, await ActiveIndexAsync());
-		Assert.True((await app.InvokeAsync("od.menu.invoke", "OpenDevelop.Terminal.NextTerminalCommand")).GetProperty("success").GetBoolean());
+		Assert.True((await app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "OpenDevelop.Terminal.NextTerminalCommand")).GetProperty("success").GetBoolean());
 		Assert.Equal(0, await ActiveIndexAsync());
-		Assert.True((await app.InvokeAsync("od.menu.invoke", "OpenDevelop.Terminal.PreviousTerminalCommand")).GetProperty("success").GetBoolean());
+		Assert.True((await app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "OpenDevelop.Terminal.PreviousTerminalCommand")).GetProperty("success").GetBoolean());
 		Assert.Equal(secondIndex, await ActiveIndexAsync());
 
 		// A name replaces the shell's title in the list; an empty name restores it.

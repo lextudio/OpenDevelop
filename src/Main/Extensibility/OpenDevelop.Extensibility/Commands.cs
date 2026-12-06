@@ -61,11 +61,11 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
 		public string? Icon { get; init; }
 
-		/// <summary>Whether a separator line comes before the command in each menu it is placed in (not on toolbars).</summary>
+		/// <summary>Whether a separator line comes before the command in each menu or toolbar it is placed in.</summary>
 		public bool SeparatorBefore { get; init; }
 
 		/// <summary>
-		/// Where the command comes among the extension's commands in a menu: lower first, then by type name. Use it to
+		/// Where the command comes among the extension's commands in a menu or toolbar: lower first, then by type name. Use it to
 		/// group commands under <see cref="SeparatorBefore"/> lines.
 		/// </summary>
 		public int Order { get; init; }
@@ -195,6 +195,18 @@ namespace OpenDevelop.Extensibility.Commands
 			if (string.IsNullOrEmpty(id) || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '.' && c != '_'))
 				throw new ArgumentException("A toolbar id is letters, digits, '.' and '_': " + id, nameof(id));
 			return new CommandPlacement("/SharpDevelop/Workbench/ToolBar/" + id, isToolBar: true);
+		}
+
+		/// <summary>
+		/// The toolbar of a pad that builds it from the AddInTree path <c>/SharpDevelop/Pads/{padId}/ToolBar</c>, such as one
+		/// an extension's own <see cref="HostContributionKind.Pad"/> creates with the IDE's <c>ToolBarService</c>.
+		/// </summary>
+		/// <param name="padId">The pad's toolbar id, letters, digits, '.' and '_'.</param>
+		public static CommandPlacement PadToolBar(string padId)
+		{
+			if (string.IsNullOrEmpty(padId) || padId.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '.' && c != '_'))
+				throw new ArgumentException("A pad toolbar id is letters, digits, '.' and '_': " + padId, nameof(padId));
+			return new CommandPlacement("/SharpDevelop/Pads/" + padId + "/ToolBar", isToolBar: true);
 		}
 
 		/// <summary>For a <see cref="Submenu"/>: the menu it is in; otherwise <c>null</c>.</summary>

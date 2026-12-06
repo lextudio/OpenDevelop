@@ -59,6 +59,18 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Language bindings (HostContributionKind.LanguageBinding).</summary>
 		public const string LanguageBindingsPath = "/SharpDevelop/Workbench/LanguageBindings";
 
+		/// <summary>The workbench's pads (Pad codons).</summary>
+		public const string PadsPath = "/SharpDevelop/Workbench/Pads";
+
+		/// <summary>The Tools &gt; Options node of an <see cref="OptionsCategory"/> (HostContributionKind.OptionsPanel).</summary>
+		public static string OptionsPath(OptionsCategory category) => "/SharpDevelop/Dialogs/OptionsDialog/" + category switch {
+			OptionsCategory.General => "UIOptions",
+			OptionsCategory.Coding => "CodingOptions",
+			OptionsCategory.TextEditor => "TextEditorOptions",
+			OptionsCategory.Tools => "ToolsOptions",
+			_ => throw new NotSupportedException("Unknown options category " + category),
+		};
+
 		/// <summary>Project Options tabs of managed projects (HostContributionKind.ProjectOptionsPanel).</summary>
 		public const string ProjectOptionsPath = "/SharpDevelop/BackendBindings/ProjectOptions/AllManaged";
 
@@ -149,8 +161,8 @@ namespace OpenDevelop.Extensibility.Build
 			foreach (var (type, configuration) in commands) {
 				foreach (CommandPlacement placement in configuration.Placements) {
 					XElement path = Container(paths, placement);
-					if (configuration.SeparatorBefore && !placement.IsToolBar)
-						path.Add(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
+					if (configuration.SeparatorBefore)
+						path.Add(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
 							string.IsNullOrEmpty(configuration.InsertBefore) ? null : new XAttribute("insertbefore", configuration.InsertBefore)));
 					XElement item;
 					if (placement.IsToolBar) {
@@ -387,19 +399,35 @@ namespace OpenDevelop.Extensibility.Build
 			if (hostContributions.Length > 0) {
 				if (metadata == null || !IsInProcess(extensions[0]))
 					throw new InvalidOperationException($"{assemblyName} contributes host classes ({string.Join(", ", hostContributions.Select(h => h.Type.FullName))}), which need an Extension with RequiresInProcessHosting.");
-				foreach (var group in hostContributions.GroupBy(h => h.Kind)) {
-					string pathName = group.Key switch {
+				foreach (HostContribution contribution in hostContributions) {
+					if (contribution.Type.Assembly != assembly)
+						throw new InvalidOperationException($"Host contribution {contribution.Type.FullName} is not in {assemblyName}.");
+				}
+				// Toolbar controls join their toolbar's <Path>, among the commands placed on it.
+				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind == HostContributionKind.ToolBarControl)) {
+					var item = new XElement("ToolbarItem",
+						new XAttribute("id", contribution.Type.FullName!),
+						new XAttribute("type", "Custom"),
+						new XAttribute("class", contribution.Type.FullName!));
+					if (!string.IsNullOrEmpty(contribution.InsertBefore))
+						item.Add(new XAttribute("insertbefore", contribution.InsertBefore));
+					if (!string.IsNullOrEmpty(contribution.InsertAfter))
+						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
+					Container(paths, contribution.ToolBar!).Add(item);
+				}
+				foreach (var group in hostContributions.Where(h => h.Kind != HostContributionKind.ToolBarControl).GroupBy(h => h.Kind == HostContributionKind.OptionsPanel ? OptionsPath(h.OptionsCategory) : null)) {
+					HostContributionKind kind = group.First().Kind;
+					string pathName = group.Key ?? kind switch {
 						HostContributionKind.ProjectBehavior => ProjectBehaviorsPath,
 						HostContributionKind.ProjectOptionsPanel => ProjectOptionsPath,
 						HostContributionKind.LanguageBinding => LanguageBindingsPath,
-						_ => throw new NotSupportedException("Unknown host contribution " + group.Key),
+						HostContributionKind.Pad => PadsPath,
+						_ => throw new NotSupportedException("Unknown host contribution " + kind),
 					};
 					var path = new XElement("Path", new XAttribute("name", pathName));
 					foreach (HostContribution contribution in group) {
-						if (contribution.Type.Assembly != assembly)
-							throw new InvalidOperationException($"Host contribution {contribution.Type.FullName} is not in {assemblyName}.");
 						XElement item = contribution.Kind switch {
-							HostContributionKind.ProjectOptionsPanel => new XElement("OptionPanel",
+							HostContributionKind.ProjectOptionsPanel or HostContributionKind.OptionsPanel => new XElement("OptionPanel",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("label", contribution.DisplayName!),
 								new XAttribute("class", contribution.Type.FullName!)),
@@ -407,6 +435,14 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
+							HostContributionKind.Pad => new XElement("Pad",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("category", contribution.Category!),
+								new XAttribute("title", contribution.DisplayName!),
+								contribution.Icon is { Length: > 0 } icon ? new XAttribute("icon", icon) : null,
+								new XAttribute("class", contribution.Type.FullName!),
+								new XAttribute("defaultPosition", contribution.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating"
+									: contribution.Placement + (contribution.Hidden ? ", Hidden" : ""))),
 							_ => new XElement("Class",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!)),
