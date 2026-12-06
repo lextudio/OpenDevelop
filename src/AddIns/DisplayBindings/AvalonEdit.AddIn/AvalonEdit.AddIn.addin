@@ -67,6 +67,8 @@
 		     carries its LICENSE and the upstream URL in package.json). -->
 		<TextMateGrammar id="Po" path="Resources/TextMate/Po" language="po" extensions=".po;.pot;.potx" />
 		<TextMateGrammar id="Blueprint" path="Resources/TextMate/Blueprint" language="blueprint" extensions=".blp" />
+		<TextMateGrammar id="IL" path="Resources/TextMate/IL" language="il" extensions=".il" />
+		<TextMateGrammar id="T4" path="Resources/TextMate/T4" language="t4" extensions=".tt;.t4;.ttinclude" />
 		<TextMateGrammar id="IntegrationFixture" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".odtm" />
 		<TextMateGrammar id="IntegrationFixtureMalformed" path="Resources/TextMate/IntegrationFixtureMalformed" language="opendevelop-textmate-malformed" extensions=".odtmbad" />
 		<TextMateGrammar id="IntegrationFixtureXshd" path="Resources/TextMate/IntegrationFixture" language="opendevelop-textmate-integration" extensions=".patch" />

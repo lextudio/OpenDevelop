@@ -1,0 +1,8 @@
+{
+  "name": "il",
+  "description": "CIL assembly (ILAsm) grammar written for OpenDevelop; word lists derived from ILAsm-Mode.xshd.",
+  "contributes": {
+    "languages": [{ "id": "il", "extensions": [".il"] }],
+    "grammars": [{ "language": "il", "scopeName": "source.il", "path": "./syntaxes/il.tmLanguage.json" }]
+  }
+}

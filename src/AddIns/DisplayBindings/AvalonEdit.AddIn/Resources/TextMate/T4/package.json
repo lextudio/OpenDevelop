@@ -1,0 +1,8 @@
+{
+  "name": "t4",
+  "description": "T4 text template grammar written for OpenDevelop; control blocks embed C# or VB and the text after an output directive embeds the output language.",
+  "contributes": {
+    "languages": [{ "id": "t4", "extensions": [".tt", ".t4", ".ttinclude"] }],
+    "grammars": [{ "language": "t4", "scopeName": "source.t4", "path": "./syntaxes/t4.tmLanguage.json" }]
+  }
+}

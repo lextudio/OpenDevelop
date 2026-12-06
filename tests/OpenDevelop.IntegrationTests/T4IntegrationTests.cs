@@ -25,12 +25,9 @@ public sealed class T4IntegrationTests
             Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
             var editor = await _app.InvokeAsync("od.open-file", templatePath);
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
-            var highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.True(highlighting.GetProperty("success").GetBoolean(), highlighting.ToString());
-            Assert.Equal("TextTemplating (code: C#, output: C#)", highlighting.GetProperty("definition").GetString());
-            AssertColored(highlighting, "class");
-            AssertColored(highlighting, "int");
-            AssertColored(highlighting, "<#");
+            await AssertColouredAsync(3, "class");
+            await AssertColouredAsync(4, "int");
+            await AssertColouredAsync(4, "<#");
 
             var generated = Path.Combine(directory, "Generated.cs");
             // Tools > Process T4 Templates, an extension command that runs each template's custom tool in the add-in host.
@@ -44,34 +41,26 @@ public sealed class T4IntegrationTests
             File.WriteAllText(Path.Combine(directory, "Plain.tt"), "<#@ template language=\"C#\" #>\n<#@ output extension=\".txt\" #>\nclass is literal output text\n<# int answer = 42; #>\n");
             editor = await _app.InvokeAsync("od.open-file", Path.Combine(directory, "Plain.tt"));
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
-            highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.True(highlighting.GetProperty("success").GetBoolean(), highlighting.ToString());
-            Assert.Equal("TextTemplating (code: C#, output: none)", highlighting.GetProperty("definition").GetString());
-            AssertColored(highlighting, "int");
-            Assert.DoesNotContain(highlighting.GetProperty("sections").EnumerateArray(), section =>
-                section.GetProperty("text").GetString() == "class");
+            // A .txt output has no output grammar: the literal text stays uncoloured, the control block is C#.
+            await AssertColouredAsync(4, "int");
+            await AssertColouredAsync(3, "class", expected: false);
 
             var replaced = await _app.InvokeAsync("od.file.replace-text", Path.Combine(directory, "Plain.tt"),
                 "extension=\".txt\"", "extension=\".cs\"");
             Assert.True(replaced.GetProperty("success").GetBoolean(), replaced.ToString());
-            highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.Equal("TextTemplating (code: C#, output: C#)", highlighting.GetProperty("definition").GetString());
-            AssertColored(highlighting, "class");
+            await AssertColouredAsync(3, "class");
 
             var unregisteredPath = Path.Combine(directory, "Unregistered.tt");
             File.WriteAllText(unregisteredPath, "<#@ template language=\"Unregistered\" #>\n<#@ output extension=\".cs\" #>\npublic class OutputOnly { }\n");
             editor = await _app.InvokeAsync("od.open-file", unregisteredPath);
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
-            highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.Equal("TextTemplating (code: none, output: C#)", highlighting.GetProperty("definition").GetString());
-            AssertColored(highlighting, "class");
+            await AssertColouredAsync(3, "class");
 
             var neutralPath = Path.Combine(directory, "Neutral.tt");
             File.WriteAllText(neutralPath, "<#@ template language=\"Unregistered\" #>\n<#@ output extension=\".unknown\" #>\nclass remains template text\n");
             editor = await _app.InvokeAsync("od.open-file", neutralPath);
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
-            highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.Equal("TextTemplating", highlighting.GetProperty("definition").GetString());
+            await AssertColouredAsync(3, "class", expected: false);
         }
         finally
         {
@@ -96,28 +85,18 @@ public sealed class T4IntegrationTests
             File.WriteAllText(vbPath, "<#@ template language=\"VB\" #>\n<#@ output extension=\".vb\" #>\nPublic Class Generated\nEnd Class\n<# Dim answer As Integer = 42 #>\n");
             var editor = await _app.InvokeAsync("od.open-file", vbPath);
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
-            var highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.True(highlighting.GetProperty("success").GetBoolean(), highlighting.ToString());
-            Assert.Equal("TextTemplating (code: VB, output: VB)", highlighting.GetProperty("definition").GetString());
-            AssertColored(highlighting, "Class");
-            AssertColored(highlighting, "Dim");
+            await AssertColouredAsync(3, "Class");
+            await AssertColouredAsync(5, "Dim");
 
             // T4 has no F# template language: C# control blocks generating an F# file.
             var fsPath = Path.Combine(directory, "Generated.fs.tt");
             File.WriteAllText(fsPath, "<#@ template language=\"C#\" #>\n<#@ output extension=\".fs\" #>\nlet answer = 42\n<# int count = 1; #>\n");
             editor = await _app.InvokeAsync("od.open-file", fsPath);
             Assert.True(editor.GetProperty("opened").GetBoolean(), editor.ToString());
-            highlighting = await _app.InvokeAsync("od.t4.highlighting");
-            Assert.True(highlighting.GetProperty("success").GetBoolean(), highlighting.ToString());
-            Assert.Equal("TextTemplating (code: C#, output: F#)", highlighting.GetProperty("definition").GetString());
-            // FS-Mode.xshd is a v1 definition whose colors are unnamed, so check the token itself.
-            Assert.Contains(highlighting.GetProperty("sections").EnumerateArray(), section =>
-                section.GetProperty("text").GetString() == "let");
-            AssertColored(highlighting, "int");
-            // The control block ends at "#>": C#'s "#" preprocessor span must not swallow it.
-            Assert.Contains(highlighting.GetProperty("sections").EnumerateArray(), section =>
-                section.GetProperty("text").GetString() == "#>"
-                && section.GetProperty("color").GetString() == "TemplateBlockStartEndTags");
+            await AssertColouredAsync(3, "let");
+            await AssertColouredAsync(4, "int");
+            // The control block ends at "#>": it must close even though C# would otherwise still be inside a statement.
+            await AssertColouredAsync(4, "#>");
         }
         finally
         {
@@ -126,9 +105,30 @@ public sealed class T4IntegrationTests
         }
     }
 
-    static void AssertColored(JsonElement highlighting, string token)
-        => Assert.True(highlighting.GetProperty("sections").EnumerateArray().Any(section =>
-                section.GetProperty("text").GetString()?.Contains(token, StringComparison.Ordinal) == true
-                && !string.IsNullOrEmpty(section.GetProperty("color").GetString())),
-            $"'{token}' is not colored. Sections: {highlighting.GetProperty("sections")}");
+    // Waits until the TextMate tokens of a line contain the text, then checks whether that text is coloured. A
+    // negative check settles briefly first so that a not-yet-run tokenizer is not mistaken for "uncoloured".
+    async Task AssertColouredAsync(int line, string text, bool expected = true)
+    {
+        JsonElement state = default;
+        bool present = false, coloured = false;
+        for (int i = 0; i < 60; i++) {
+            state = await _app.InvokeAsync("od.active-editor.textmate", line);
+            var tokens = state.TryGetProperty("tokens", out var array) && array.ValueKind == JsonValueKind.Array
+                ? array.EnumerateArray().ToArray() : Array.Empty<JsonElement>();
+            var matching = tokens.Where(token => token.GetProperty("text").GetString()?.Contains(text, StringComparison.Ordinal) == true).ToArray();
+            present = state.GetProperty("usesTextMate").GetBoolean() && matching.Length > 0;
+            coloured = matching.Any(token => !string.IsNullOrEmpty(token.GetProperty("foreground").GetString()));
+            if (present && coloured == expected) {
+                if (expected) return;
+                await Task.Delay(500);
+                state = await _app.InvokeAsync("od.active-editor.textmate", line);
+                coloured = state.GetProperty("tokens").EnumerateArray().Any(token =>
+                    token.GetProperty("text").GetString()?.Contains(text, StringComparison.Ordinal) == true
+                    && !string.IsNullOrEmpty(token.GetProperty("foreground").GetString()));
+                if (!coloured) return;
+            }
+            await Task.Delay(250);
+        }
+        Assert.Fail($"'{text}' on line {line} is {(expected ? "not coloured" : "coloured")} (present: {present}). State: {state}");
+    }
 }

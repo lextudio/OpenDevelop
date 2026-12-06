@@ -50,6 +50,7 @@ public sealed class TextMateGrammarIntegrationTests
 	[InlineData(".xaml", "Grid")]
 	[InlineData(".po", "msgid")]
 	[InlineData(".blp", "using")]
+	[InlineData(".il", ".class")]
 	public async Task FormerXshdLanguages_UseTextMateWithColouredTokens(string extension, string token)
 	{
 		string text = extension switch {
@@ -61,6 +62,7 @@ public sealed class TextMateGrammarIntegrationTests
 			".xaml" => "<Grid></Grid>",
 			".po" => "msgid \"hello\"\nmsgstr \"\"",
 			".blp" => "using Gtk 4.0;\n\ntemplate $App : Gtk.Window { }",
+			".il" => ".class public auto ansi beforefieldinit C\n{\n  IL_0000: ldarg.0\n  ret\n}",
 			_ => "<root></root>"
 		};
 		var file = Path.Combine(Path.GetTempPath(), "opendevelop-textmate-" + Guid.NewGuid().ToString("N") + extension);
@@ -261,8 +263,8 @@ public sealed class TextMateGrammarIntegrationTests
 		finally { File.Delete(file); }
 	}
 
-	// T4 keeps the XSHD engine (its template language and output type vary per document, which a single TextMate
-	// grammar cannot follow). What matters is that BOTH halves of the template are coloured: the control blocks
+	// The T4 grammar embeds the template language in control blocks and, after the output directive, the output
+	// language chosen by its extension. What matters is that BOTH halves of the template are coloured: the control blocks
 	// by the template language and the surrounding output text by the output type, including types such as
 	// .html that no language AddIn registers a T4SyntaxMode for.
 	[Theory]
@@ -288,17 +290,19 @@ public sealed class TextMateGrammarIntegrationTests
 		try {
 			var opened = await _app.InvokeAsync("od.open-file", file);
 			Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
-			await Task.Delay(1500);
-			var state = await _app.InvokeAsync("od.active-editor.textmate");
-			Assert.True(state.GetProperty("active").GetBoolean(), state.ToString());
-			Assert.False(state.GetProperty("usesTextMate").GetBoolean(), state.ToString());
-			Assert.True(state.GetProperty("usesXshd").GetBoolean(), state.ToString());
+			var state = await WaitForTextMateAsync();
+			Assert.True(state.GetProperty("usesTextMate").GetBoolean(), state.ToString());
 
 			async Task<(string Text, string Foreground)[]> RunsAsync(int line)
 			{
-				var r = await _app.InvokeAsync("od.active-editor.highlight-runs", line);
-				return r.GetProperty("runs").EnumerateArray()
-					.Select(t => (Text: t.GetProperty("text").GetString() ?? "", Foreground: t.GetProperty("foreground").GetString() ?? "")).ToArray();
+				for (int i = 0; i < 40; i++) {
+					var s = await _app.InvokeAsync("od.active-editor.textmate", line);
+					var tokens = s.GetProperty("tokens").EnumerateArray()
+						.Select(t => (Text: t.GetProperty("text").GetString() ?? "", Foreground: t.GetProperty("foreground").GetString() ?? "")).ToArray();
+					if (tokens.Length > 0) return tokens;
+					await Task.Delay(250);
+				}
+				return Array.Empty<(string, string)>();
 			}
 			bool Coloured((string Text, string Foreground)[] runs, string text) =>
 				runs.Any(run => run.Text.Contains(text) && !string.IsNullOrEmpty(run.Foreground));

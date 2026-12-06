@@ -1,0 +1,763 @@
+{
+  "name": "T4",
+  "scopeName": "source.t4",
+  "comment": "T4 text template grammar written for OpenDevelop (MIT). Control blocks embed the template language (C# or VB); once an <#@ output extension=... #> directive is seen, the rest of the file embeds that output language, chosen per extension. The embedded-block rules are injected so that <# #> still works inside the output language's own rules.",
+  "patterns": [
+    {
+      "begin": "(?i)(?=<#@\\s*template\\b[^#]*?\\blanguage\\s*=\\s*[\"']vb)",
+      "end": "\\z",
+      "name": "meta.template.t4.vb",
+      "patterns": [
+        {
+          "include": "#body-vb"
+        }
+      ]
+    },
+    {
+      "include": "#body-cs"
+    }
+  ],
+  "injections": {
+    "L:meta.output.t4.cs -meta.embedded.block.t4": {
+      "patterns": [
+        {
+          "include": "#block-cs"
+        }
+      ]
+    },
+    "L:meta.output.t4.vb -meta.embedded.block.t4": {
+      "patterns": [
+        {
+          "include": "#block-vb"
+        }
+      ]
+    },
+    "L:source.embedded.t4.statement.cs": {
+      "patterns": [
+        {
+          "name": "punctuation.section.block.t4",
+          "match": "[{}]"
+        }
+      ]
+    }
+  },
+  "repository": {
+    "directive": {
+      "name": "meta.preprocessor.directive.t4",
+      "begin": "<#@",
+      "end": "#>",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.t4"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.t4"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\G\\s*(\\w+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.t4"
+            }
+          }
+        },
+        {
+          "match": "[\\w\\-.:]+(?=\\s*=)",
+          "name": "entity.other.attribute-name.t4"
+        },
+        {
+          "name": "string.quoted.double.t4",
+          "begin": "\"",
+          "end": "\""
+        },
+        {
+          "name": "string.quoted.single.t4",
+          "begin": "'",
+          "end": "'"
+        }
+      ]
+    },
+    "block-cs": {
+      "patterns": [
+        {
+          "name": "meta.embedded.block.t4",
+          "begin": "(<#)(\\+)",
+          "end": "(#>)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.begin.t4"
+            },
+            "2": {
+              "name": "keyword.operator.t4"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.end.t4"
+            }
+          },
+          "contentName": "source.embedded.t4.members.cs",
+          "patterns": [
+            {
+              "include": "source.cs#class-or-struct-members"
+            }
+          ]
+        },
+        {
+          "name": "meta.embedded.block.t4",
+          "begin": "(<#)(=)",
+          "end": "(#>)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.begin.t4"
+            },
+            "2": {
+              "name": "keyword.operator.t4"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.end.t4"
+            }
+          },
+          "contentName": "source.embedded.t4.expression.cs",
+          "patterns": [
+            {
+              "include": "source.cs#expression"
+            }
+          ]
+        },
+        {
+          "name": "meta.embedded.block.t4",
+          "begin": "(<#)(?![@=+])()",
+          "end": "(#>)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.begin.t4"
+            },
+            "2": {
+              "name": "keyword.operator.t4"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.end.t4"
+            }
+          },
+          "contentName": "source.embedded.t4.statement.cs",
+          "patterns": [
+            {
+              "include": "source.cs#statement"
+            }
+          ]
+        }
+      ]
+    },
+    "outputs-cs": {
+      "patterns": [
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:cs)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.cs"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:vb)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.asp.vb.net"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:fs)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.fsharp"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:html?|xhtml)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "text.html.basic"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:xml|config|xaml|axaml|xsd|svg|resx|nuspec|csproj|vbproj|fsproj|props|targets|xslt?)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "text.xml"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:js|mjs)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.js"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:ts)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.ts"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:css)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.css"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:json)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.json"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:sql)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.sql"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:py)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.python"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:ya?ml)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.yaml"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:md|markdown)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "text.html.markdown"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:cpp|cc|cxx|hpp|hh|h)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.cpp"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:c)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.c"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:ps1|psm1)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.powershell"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.cs",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:sh|bash)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-cs"
+            },
+            {
+              "include": "source.shell"
+            }
+          ]
+        }
+      ]
+    },
+    "body-cs": {
+      "patterns": [
+        {
+          "include": "#outputs-cs"
+        },
+        {
+          "include": "#directive"
+        },
+        {
+          "include": "#block-cs"
+        }
+      ]
+    },
+    "block-vb": {
+      "name": "meta.embedded.block.t4",
+      "begin": "(<#)(?!@)([=+])?",
+      "end": "(#>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.section.embedded.begin.t4"
+        },
+        "2": {
+          "name": "keyword.operator.t4"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.embedded.end.t4"
+        }
+      },
+      "contentName": "source.embedded.t4.vb",
+      "patterns": [
+        {
+          "include": "source.asp.vb.net"
+        }
+      ]
+    },
+    "outputs-vb": {
+      "patterns": [
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:cs)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.cs"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:vb)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.asp.vb.net"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:fs)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.fsharp"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:html?|xhtml)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "text.html.basic"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:xml|config|xaml|axaml|xsd|svg|resx|nuspec|csproj|vbproj|fsproj|props|targets|xslt?)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "text.xml"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:js|mjs)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.js"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:ts)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.ts"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:css)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.css"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:json)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.json"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:sql)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.sql"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:py)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.python"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:ya?ml)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.yaml"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:md|markdown)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "text.html.markdown"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:cpp|cc|cxx|hpp|hh|h)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.cpp"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:c)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.c"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:ps1|psm1)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.powershell"
+            }
+          ]
+        },
+        {
+          "name": "meta.output.t4.vb",
+          "begin": "(?i)(?=<#@\\s*output\\b[^#]*?\\bextension\\s*=\\s*[\"']\\.?(?:sh|bash)[\"'])",
+          "end": "\\z",
+          "patterns": [
+            {
+              "include": "#directive"
+            },
+            {
+              "include": "#block-vb"
+            },
+            {
+              "include": "source.shell"
+            }
+          ]
+        }
+      ]
+    },
+    "body-vb": {
+      "patterns": [
+        {
+          "include": "#outputs-vb"
+        },
+        {
+          "include": "#directive"
+        },
+        {
+          "include": "#block-vb"
+        }
+      ]
+    }
+  }
+}
