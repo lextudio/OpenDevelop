@@ -269,8 +269,10 @@ public class AddInManifestGeneratorTests
 		// The IDE routes these names to its own commands (MenuCommand's "command" attribute); each one's label and icon
 		// are the Edit menu's.
 		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
-		foreach (HostCommand known in Enum.GetValues<HostCommand>())
+		foreach (HostCommand known in Enum.GetValues<HostCommand>().Where(c => c != HostCommand.ToggleBreakpoint))
 			Assert.Contains("command = \"" + known + "\"", ide.Replace("command=\"", "command = \""));
+		// Toggle Breakpoint is the Debug menu's item, included where it is placed.
+		Assert.Matches(@"id\s*=\s*""Toggle Breakpoint""", ide);
 		// On a toolbar a command is a button, so it needs an icon; enabledWhen and the insert ids are kept.
 		var toolBar = CommandPlacement.PadToolBar("GeneratorTests");
 		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), "X", toolBar));
@@ -330,6 +332,10 @@ public class AddInManifestGeneratorTests
 		// A display binding keeps the id others insert before (the text editor's "Text").
 		var text = HostContribution.DisplayBinding(typeof(HostClass), ".*", secondary: false, id: "Text", insertBefore: "ShellExecute");
 		Assert.Equal(("Text", "ShellExecute"), (text.Id, text.InsertBefore));
+		// The path the IDE's launch target drop-down reads its device sources from.
+		Assert.Equal(AddInManifestGenerator.LaunchTargetDeviceSourcesPath, AddInManifestGenerator.HostContributionPath(HostContribution.LaunchTargetDeviceSource(typeof(HostClass))));
+		Assert.Contains("\"" + AddInManifestGenerator.LaunchTargetDeviceSourcesPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "Src", "Project", "Behaviors", "LaunchTargetDevices.cs")));
+		Assert.Equal(HostCommand.ToggleBreakpoint, HostContribution.HostCommandItem(HostCommand.ToggleBreakpoint, CommandPlacement.KnownPlacements.TextEditorContextMenu).Command);
 	}
 
 	[Fact]
@@ -876,6 +882,8 @@ public class AddInManifestGeneratorTests
 				"\"" + CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath] = (Path.Combine(unitTesting, "Commands", "TestMenuBuilders.cs"),
 				"CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath"),
+			[CommandPlacement.KnownPlacements.ClassBrowserToolBar.AddInTreePath] = (Path.Combine("src", "Main", "SharpDevelop", "Dom", "ClassBrowser", "ClassBrowserPad.cs"),
+				"\"" + CommandPlacement.KnownPlacements.ClassBrowserToolBar.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.TestMenu.AddInTreePath] = (Path.Combine(unitTesting, "UnitTestingExtension.cs"),
 				"CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, \"Test\","),
 		};

@@ -22,6 +22,49 @@ public sealed class DebuggerFeatureIntegrationTests
         _app = app;
     }
 
+    // The debugger extension's text editor context menu items come from its generated manifest: Insert Logpoint and the
+    // Debug menu's Toggle Breakpoint always, Enable or Disable breakpoint by Debugger.BreakpointAtCaret, and Run to cursor
+    // only while debugging.
+    [Fact]
+    public async Task EditorContextMenu_ShowsTheBreakpointItemsForTheCaretLine()
+    {
+        var program = ProgramPath;
+        var line = FindLine(program, "var message = ComputeGreeting(\"World\");");
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        try
+        {
+            async Task<string[]> Headers()
+            {
+                var menu = await _app.InvokeAsync("od.editor.context-menu", program, line, 1);
+                Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+                return menu.GetProperty("headers").EnumerateArray().Select(h => h.GetString()!).ToArray();
+            }
+
+            var headers = await Headers();
+            Assert.Contains("Insert Logpoint", headers);
+            Assert.DoesNotContain("Disable breakpoint", headers);
+            Assert.DoesNotContain("Enable breakpoint", headers);
+            Assert.DoesNotContain("Run to cursor", headers);
+
+            await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
+            headers = await Headers();
+            Assert.Contains("Disable breakpoint", headers);
+            Assert.DoesNotContain("Enable breakpoint", headers);
+
+            await _app.InvokeAsync("od.debug.set-all-breakpoints-enabled", false);
+            headers = await Headers();
+            Assert.Contains("Enable breakpoint", headers);
+            Assert.DoesNotContain("Disable breakpoint", headers);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
     [Fact]
     public async Task SetNextStatement_MovesTheInstructionPointer()
     {

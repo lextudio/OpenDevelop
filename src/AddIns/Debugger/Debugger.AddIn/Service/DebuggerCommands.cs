@@ -204,22 +204,6 @@ namespace Debugger.AddIn
 		}
 	}
 	
-	public class IsActiveBreakpointCondition : IConditionEvaluator
-	{
-		public bool IsValid(object caller, Condition condition)
-		{
-			return BreakpointUtil.BreakpointsOnCaret.Any(bp => bp.IsEnabled);
-		}
-	}
-	
-	public class IsBreakpointCondition : IConditionEvaluator
-	{
-		public bool IsValid(object caller, Condition condition)
-		{
-			return BreakpointUtil.BreakpointsOnCaret.Any();
-		}
-	}
-	
 	public class DebugExecutableMenuCommand : AbstractMenuCommand
 	{
 		public override void Run()

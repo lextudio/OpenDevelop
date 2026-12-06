@@ -80,6 +80,9 @@ namespace OpenDevelop.Extensibility.Build
 			_ => throw new ArgumentOutOfRangeException(nameof(service)),
 		};
 
+		/// <summary>The launch target drop-down's device sources (<c>LaunchTargetDeviceSources.AddInPath</c>).</summary>
+		public const string LaunchTargetDeviceSourcesPath = "/SharpDevelop/Workbench/LaunchTargetDeviceSources";
+
 		/// <summary>The IDE's services (Service codons, from a <see cref="HostContributionKind.ServiceContract"/>).</summary>
 		public const string ServicesPath = "/SharpDevelop/Services";
 
@@ -136,6 +139,7 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.MSBuildLoggerFilter => MSBuildLoggerFiltersPath,
 			HostContributionKind.ServiceContract => ServicesPath,
 			HostContributionKind.TreeNodeFactory => TreeNodeFactoriesPath,
+			HostContributionKind.LaunchTargetDeviceSource => LaunchTargetDeviceSourcesPath,
 			HostContributionKind.TextEditorToolTipProvider => TextEditorToolTipsPath,
 			HostContributionKind.ContractImplementation => HostContribution.ContractImplementationsPath(contribution.Contract!),
 			_ => throw new NotSupportedException("Unknown host contribution " + contribution.Kind),
@@ -834,6 +838,9 @@ namespace OpenDevelop.Extensibility.Build
 		// The IDE's own Edit commands, as its Edit menu shows them (ICSharpCode.SharpDevelop.addin).
 		static XElement HostCommandItem(string id, HostCommand command)
 		{
+			// The Debug menu's item, with its label, icon, shortcut and condition.
+			if (command == HostCommand.ToggleBreakpoint)
+				return new XElement("Include", new XAttribute("id", id), new XAttribute("item", "/SharpDevelop/Workbench/MainMenu/Debug/Toggle Breakpoint"));
 			(string label, string icon) = command switch {
 				HostCommand.Cut => ("${res:XML.MainMenu.EditMenu.Cut}", "Icons.16x16.CutIcon"),
 				HostCommand.Copy => ("${res:XML.MainMenu.EditMenu.Copy}", "Icons.16x16.CopyIcon"),

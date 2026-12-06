@@ -1,7 +1,6 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>Debugger.AddIn</RootNamespace>
     <AssemblyName>Debugger.AddIn</AssemblyName>
@@ -38,6 +37,10 @@
     <!-- Lets the loaded debugger add-in expose narrow, production-path DevFlow probes for
          integration tests. The probes are discovered after the add-in itself is loaded. -->
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,7 +50,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Debugger.AddIn.addin" CopyToOutputDirectory="Always" />
     <!-- Local in-process expression evaluation against Debugger.Core.Value is superseded by the DAP
          "evaluate" request (handled by the SharpDbg adapter). Kept on disk for reference, not compiled. -->
     <Compile Remove="NRefactory\ExpressionEvaluationVisitor.cs" />
@@ -166,4 +168,5 @@
           DestinationFiles="@(AndroidDebugAgentFiles->'$(OutputPath)android\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

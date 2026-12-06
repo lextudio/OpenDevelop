@@ -74,7 +74,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		ToolBar BuildToolBar(ConsoleControl console)
 		{
-			return ToolBarService.CreateToolBar(console, this, "/SharpDevelop/Pads/ConsolePad/ToolBar");
+			return ToolBarService.CreateToolBar(console, this, "/SharpDevelop/Pads/CommonConsole/ToolBar");
 		}
 
 		bool AcceptCommand(string command)

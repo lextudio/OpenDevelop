@@ -117,6 +117,28 @@ namespace OpenDevelop.Extensibility
 			/// <c>member</c>, <c>namespace</c> or <c>local</c>; empty when there is none.
 			/// </summary>
 			public const string SymbolKindAtCaret = "Shell.SymbolKindAtCaret";
+
+			/// <summary><c>true</c> while the active text editor has a selection, else <c>false</c>.</summary>
+			public const string IsTextSelected = "Shell.IsTextSelected";
+
+			/// <summary>The operating system the IDE runs on: <c>windows</c>, <c>macos</c> or <c>linux</c>.</summary>
+			public const string OperatingSystem = "Shell.OperatingSystem";
+		}
+
+		/// <summary>Keys of the debugger.</summary>
+		public static class Debugger
+		{
+			/// <summary><c>true</c> while a debugging session is going, else <c>false</c>.</summary>
+			public const string IsDebugging = "Debugger.IsDebugging";
+
+			/// <summary><c>true</c> while the debuggee runs (it is not paused), else <c>false</c>.</summary>
+			public const string IsProcessRunning = "Debugger.IsProcessRunning";
+
+			/// <summary>
+			/// The breakpoint on the active text editor's caret line: <c>enabled</c> when one there is enabled, else
+			/// <c>disabled</c>; empty when there is none.
+			/// </summary>
+			public const string BreakpointAtCaret = "Debugger.BreakpointAtCaret";
 		}
 
 		/// <summary>
@@ -136,12 +158,18 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary><c>true</c> when the project cannot be changed, <c>false</c> when it can; empty without a project.</summary>
 			public const string IsReadOnly = "Project.IsReadOnly";
+
+			/// <summary>The project's target frameworks (such as <c>net11.0-ios</c>), separated by ';'.</summary>
+			public const string TargetFrameworks = "Project.TargetFrameworks";
 		}
 
 		public static class Solution
 		{
 			/// <summary><c>true</c> when the open solution cannot be changed, <c>false</c> when it can; empty without one.</summary>
 			public const string IsReadOnly = "Solution.IsReadOnly";
+
+			/// <summary>The startup project's target frameworks, separated by ';'; empty without one.</summary>
+			public const string StartupProjectTargetFrameworks = "Solution.StartupProjectTargetFrameworks";
 		}
 	}
 }

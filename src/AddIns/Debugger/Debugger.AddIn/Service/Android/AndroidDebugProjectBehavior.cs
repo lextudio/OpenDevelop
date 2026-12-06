@@ -139,22 +139,4 @@ namespace Debugger.AddIn.Android
 			}
 		}
 	}
-
-	public sealed class AndroidDebugProjectCondition : IConditionEvaluator
-	{
-		public bool IsValid(object owner, Condition condition)
-		{
-			var project = owner as IProject ?? ProjectService.CurrentProject;
-			return project != null && ProjectTargetFrameworkService.GetTargetFrameworks(project).Any(AndroidDebugSupport.IsDebuggableTargetFramework);
-		}
-	}
-
-	public sealed class AndroidDebugStartupProjectCondition : IConditionEvaluator
-	{
-		public bool IsValid(object owner, Condition condition)
-		{
-			var project = SD.ProjectService.CurrentSolution?.StartupProject;
-			return project != null && ProjectTargetFrameworkService.GetTargetFrameworks(project).Any(AndroidDebugSupport.IsDebuggableTargetFramework);
-		}
-	}
 }

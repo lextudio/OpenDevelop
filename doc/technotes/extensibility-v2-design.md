@@ -720,9 +720,9 @@ The migration follows that design:
    an extension would undo what the API is for.
 2. **Add-ins that provide deep IDE extension points stayed legacy at first.** These were Debugger, XmlEditor and
    AvalonEdit.AddIn, the counterpart of VS keeping MEF for the editor. A closer look found that nothing else extended
-   their paths, so ResourceToolkit, XmlEditor and AvalonEdit.AddIn were ported on 2026-12-06; their paths became lists
-   in their code, context menus they own, or a service contract where other extensions are meant to contribute. The
-   Debugger is next.
+   their paths, so ResourceToolkit, XmlEditor, AvalonEdit.AddIn and the Debugger were ported on 2026-12-06; their paths
+   became lists in their code, context menus they own, or a service contract where other extensions are meant to
+   contribute.
 3. **Collaboration between add-ins becomes an in-process service contract.** One example is a test framework
    contributed to UnitTesting:
    - the owner publishes an interface;
@@ -839,6 +839,28 @@ Differences from the legacy add-in:
 - Find Derived and Find Base on the entity context menu now hide for a local or namespace, as the condition did, through
   `Shell.SymbolKindAtCaret`.
 - `WorkbenchTests.AvalonEdit_EditMenus_EnableTheirCommandsInATextEditor` covers the Folding and Format menus.
+
+**The Debugger is an in-process extension (2026-12-06).** It keeps its identity `ICSharpCode.Debugger`. Its own paths
+became code: the visualizers are a list (`VisualizerDescriptors`), the Call Stack menu and the value tooltips' menus are
+owned `CommandPlacement.ContextMenu`s, and the console pad reads the IDE's common console toolbar directly. Its six
+condition evaluators became keys. The port added:
+- `ClientContextKey.Debugger.IsDebugging`, `IsProcessRunning` (the `IsProcessRunning` condition) and
+  `BreakpointAtCaret` (`enabled`, `disabled` or empty; the `IsBreakpointSet` and `IsBreakpointActive` conditions).
+- `ClientContextKey.Shell.IsTextSelected`, `Shell.OperatingSystem`, `Project.TargetFrameworks` and
+  `Solution.StartupProjectTargetFrameworks`. The iOS and Android conditions are regexes over the target frameworks
+  (.NET 11 or later, iOS on macOS only).
+- `HostContribution.LaunchTargetDeviceSource(type)`.
+- `HostCommand.ToggleBreakpoint`: the Debug menu's Toggle Breakpoint, included in another menu.
+- `KnownPlacements.DebugMenu`, `BreakpointsPadToolBar` and `ClassBrowserToolBar`.
+
+Differences from the legacy add-in:
+- The pads' ids are their class names; their tool pane `ContentId`s (`BreakPointsPad`, ...) are unchanged.
+- Tools > Options > Debugging is an extension options group, listed after the IDE's nodes rather than before Text Editor.
+- The text editor menu shows one separator before Insert Logpoint, also while debugging (the legacy menu had a second
+  one after Run to cursor).
+- `DebuggerFeatureIntegrationTests.EditorContextMenu_ShowsTheBreakpointItemsForTheCaretLine` covers the breakpoint
+  items. The iOS and Android menus and project behaviors have no integration test here; their constraints were checked
+  only against sample target framework lists.
 
 ## Open questions
 

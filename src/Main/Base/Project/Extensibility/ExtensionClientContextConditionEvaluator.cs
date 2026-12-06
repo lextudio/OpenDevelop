@@ -44,6 +44,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>() != null);
 				case ClientContextKey.Shell.SymbolKindAtCaret:
 					return ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator.SymbolKindOf(parameter);
+				case ClientContextKey.Shell.IsTextSelected:
+					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>()?.SelectionLength > 0);
+				case ClientContextKey.Shell.OperatingSystem:
+					return OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
+				case ClientContextKey.Debugger.IsDebugging:
+					return Flag(SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging);
+				case ClientContextKey.Debugger.IsProcessRunning:
+					return Flag(SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsProcessRunning);
+				case ClientContextKey.Debugger.BreakpointAtCaret: {
+					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
+					if (editor == null)
+						return string.Empty;
+					var onCaret = SD.BookmarkManager.Bookmarks
+						.Where(b => b is ICSharpCode.SharpDevelop.Editor.Bookmarks.IBreakpointBookmark && b.FileName == editor.FileName && b.LineNumber == editor.Caret.Line)
+						.Cast<ICSharpCode.SharpDevelop.Editor.Bookmarks.IBreakpointBookmark>().ToArray();
+					return onCaret.Length == 0 ? string.Empty : onCaret.Any(b => b.IsEnabled) ? "enabled" : "disabled";
+				}
+				case ClientContextKey.Project.TargetFrameworks:
+					return TargetFrameworksOf(ProjectOf(parameter));
+				case ClientContextKey.Solution.StartupProjectTargetFrameworks:
+					return TargetFrameworksOf(SD.ProjectService.CurrentSolution?.StartupProject);
 				case ClientContextKey.Project.Sdks:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:
@@ -58,6 +79,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return null;
 			}
 		}
+
+		static string TargetFrameworksOf(IProject project)
+			=> project == null ? string.Empty : string.Join(";", ProjectTargetFrameworkService.GetTargetFrameworks(project));
 
 		static string Flag(bool? value) => value == null ? string.Empty : value.Value ? "true" : "false";
 

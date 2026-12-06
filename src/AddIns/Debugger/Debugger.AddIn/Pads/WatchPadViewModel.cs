@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 			panel = new Grid();
 
-			toolBar = ToolBarService.CreateToolBar(panel, this, "/SharpDevelop/Pads/WatchPad/ToolBar");
+			toolBar = ToolBarService.CreateToolBar(panel, this, global::Debugger.AddIn.DebuggerExtension.WatchToolBar.AddInTreePath);
 			panel.Children.Add(toolBar);
 
 			tree = new SharpTreeView();

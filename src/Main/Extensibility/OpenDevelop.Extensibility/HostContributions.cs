@@ -104,6 +104,10 @@ namespace OpenDevelop.Extensibility
 		/// nodes of the IDE's model trees for the objects it knows (such as tests).</summary>
 		TreeNodeFactory,
 
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Project.ILaunchTargetDeviceSource</c>: the
+		/// devices (simulators, phones) the launch target drop-down lists for a platform.</summary>
+		LaunchTargetDeviceSource,
+
 		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Editor.ITextAreaToolTipProvider</c>: asked, in
 		/// order, for the tooltip at the mouse in a text editor; the first that handles the request wins.</summary>
 		TextEditorToolTipProvider,
@@ -116,6 +120,8 @@ namespace OpenDevelop.Extensibility
 		Copy,
 		Paste,
 		Delete,
+		/// <summary>Debug &gt; Toggle Breakpoint, on the active editor's caret line.</summary>
+		ToggleBreakpoint,
 	}
 
 	/// <summary>The IDE services a <see cref="HostContributionKind.ServiceProvider"/> implements.</summary>
@@ -320,6 +326,9 @@ namespace OpenDevelop.Extensibility
 
 		public static HostContribution TreeNodeFactory(Type type)
 			=> new(HostContributionKind.TreeNodeFactory, type, null, null);
+
+		public static HostContribution LaunchTargetDeviceSource(Type type)
+			=> new(HostContributionKind.LaunchTargetDeviceSource, type, null, null);
 
 		/// <param name="type">The tooltip provider.</param>
 		/// <param name="insertAfter">The id of a provider asked before this one, such as the debugger's

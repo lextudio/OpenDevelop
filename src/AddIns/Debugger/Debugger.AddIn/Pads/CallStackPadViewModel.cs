@@ -76,7 +76,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		void listView_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
 		{
-			MenuService.ShowContextMenu(listView, this, "/SharpDevelop/Services/DebuggerService/CallStackContextMenu");
+			MenuService.ShowContextMenu(listView, this, global::Debugger.AddIn.DebuggerExtension.CallStackMenu.AddInTreePath);
 			e.Handled = true;
 		}
 

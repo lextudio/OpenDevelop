@@ -31,7 +31,8 @@ namespace Debugger.AddIn.Visualizers
 	{
 		static IList<IVisualizerDescriptor> CreateAllDescriptors()
 		{
-			return AddInTree.BuildItems<IVisualizerDescriptor>("/SharpDevelop/Services/DebuggerService/Visualizers", null);
+			// The debugger's own visualizers; the AddIn tree path they were listed in had no other contributors.
+			return new List<IVisualizerDescriptor> { new TextVisualizerDescriptor(), new XmlVisualizerDescriptor(), new GridVisualizerDescriptor() };
 		}
 		
 		static ReadOnlyCollection<IVisualizerDescriptor> descriptors;

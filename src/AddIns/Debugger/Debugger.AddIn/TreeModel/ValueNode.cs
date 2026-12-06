@@ -52,7 +52,7 @@ namespace Debugger.AddIn.TreeModel
 		{
 			this.variablesReference = variable.VariablesReference;
 			this.evaluateExpression = !string.IsNullOrEmpty(variable.EvaluateName) ? variable.EvaluateName : variable.Name;
-			this.ContextMenuAddInTreeEntry = "/AddIns/Debugger/Tooltips/ContextMenu/ValueNode";
+			this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 			if (variablesReference > 0) {
 				this.GetChildren = LoadChildren;
 			}
@@ -90,7 +90,7 @@ namespace Debugger.AddIn.TreeModel
 					this.variablesReference = 0;
 					this.GetChildren = null;
 					this.ErrorMessage = null;
-					this.ContextMenuAddInTreeEntry = "/AddIns/Debugger/Tooltips/ContextMenu/ValueNode";
+					this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 					// Visualizers read the managed adapter's variables; a browser value has none, and a node refreshed across pauses must not keep old ones.
 					this.VisualizerCommands = new List<IVisualizerCommand>();
 					return;
@@ -101,14 +101,14 @@ namespace Debugger.AddIn.TreeModel
 				this.variablesReference = result.VariablesReference;
 				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
 				this.ErrorMessage = null;
-				this.ContextMenuAddInTreeEntry = "/AddIns/Debugger/Tooltips/ContextMenu/ValueNode";
+				this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 				UpdateVisualizerCommands();
 			} catch (System.Exception ex) {
 				this.ErrorMessage = ex.Message;
 				this.Value = ex.Message;
 				this.Type = string.Empty;
 				this.GetChildren = null;
-				this.ContextMenuAddInTreeEntry = "/AddIns/Debugger/Tooltips/ContextMenu/ErrorNode";
+				this.ContextMenuAddInTreeEntry = DebuggerExtension.ErrorNodeMenu.AddInTreePath;
 			}
 		}
 

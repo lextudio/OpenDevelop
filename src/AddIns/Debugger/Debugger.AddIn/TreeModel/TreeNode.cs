@@ -97,7 +97,7 @@ namespace Debugger.AddIn.TreeModel
 			}
 		}
 		
-		string contextMenuAddInTreeEntry = "/AddIns/Debugger/Tooltips/ContextMenu/TreeNode";
+		string contextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 		public string ContextMenuAddInTreeEntry {
 			get { return contextMenuAddInTreeEntry; }
 			set {
