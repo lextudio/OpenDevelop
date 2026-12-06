@@ -232,6 +232,12 @@ namespace OpenDevelop.Extensibility.Commands
 			/// <summary>The File menu.</summary>
 			public static CommandPlacement FileMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/File");
 
+			/// <summary>File &gt; Open.</summary>
+			public static CommandPlacement FileOpenMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/File/Open");
+
+			/// <summary>The context menu of a module in the debugger's Loaded Modules pad; the selected path is the module's file.</summary>
+			public static CommandPlacement DebuggerModuleContextMenu { get; } = new CommandPlacement("/SharpDevelop/Services/DebuggerService/ModuleContextMenu");
+
 			/// <summary>The Edit menu.</summary>
 			public static CommandPlacement EditMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Edit");
 

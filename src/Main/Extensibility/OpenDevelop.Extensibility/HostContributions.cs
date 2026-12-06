@@ -46,6 +46,27 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Project.IMSBuildLoggerFilter</c>, which sees a
 		/// build's events while the MSBuild task <see cref="HostContribution.TaskName"/> runs (to fix up a compiler's output, say).</summary>
 		MSBuildLoggerFilter,
+
+		/// <summary>A class implementing the interface of one of the IDE's services that add-ins provide
+		/// (<see cref="HostContribution.Service"/>), such as navigating to a decompiled entity.</summary>
+		ServiceProvider,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Parser.IParser</c>, for the files whose names
+		/// match <see cref="HostContribution.FileNamePattern"/>.</summary>
+		Parser,
+	}
+
+	/// <summary>The IDE services a <see cref="HostContributionKind.ServiceProvider"/> implements.</summary>
+	public enum HostService
+	{
+		/// <summary><c>ICSharpCode.SharpDevelop.INavigateToEntityService</c>: opens an entity that has no source file.</summary>
+		NavigateToEntity,
+		/// <summary><c>ICSharpCode.SharpDevelop.Debugging.IDecompiledSourceNavigator</c>: shows the debugger's position in decompiled code.</summary>
+		DecompiledSourceNavigator,
+		/// <summary><c>ICSharpCode.SharpDevelop.Debugging.IDecompiledSymbolProvider</c>: decompiled sources and symbols for modules without them.</summary>
+		DecompiledSymbolProvider,
+		/// <summary><c>ICSharpCode.SharpDevelop.Workbench.ILayoutTemplateProvider</c>: named window layouts.</summary>
+		LayoutTemplate,
 	}
 
 	/// <summary>The top-level nodes of Tools &gt; Options a <see cref="HostContribution.OptionsPanel"/> is listed under.</summary>
@@ -117,14 +138,17 @@ namespace OpenDevelop.Extensibility
 		/// <param name="toolBar">A toolbar placement, such as <see cref="Commands.CommandPlacement.PadToolBar"/>.</param>
 		/// <param name="insertBefore">The id of an item the control comes before (a command's id is its type's full name).</param>
 		/// <param name="insertAfter">The id of an item the control comes after.</param>
-		public static HostContribution ToolBarControl(Type type, Commands.CommandPlacement toolBar, string? insertBefore = null, string? insertAfter = null)
+		/// <param name="separatorBefore">Whether a separator line precedes the control.</param>
+		/// <param name="order">Its place on the toolbar among the extension's own items, sorted with the
+		/// <see cref="Commands.CommandConfiguration.Order"/> of its commands there (lower first).</param>
+		public static HostContribution ToolBarControl(Type type, Commands.CommandPlacement toolBar, string? insertBefore = null, string? insertAfter = null, bool separatorBefore = false, int order = 0)
 		{
 			if (toolBar == null)
 				throw new ArgumentNullException(nameof(toolBar));
 			if (!toolBar.IsToolBar)
 				throw new ArgumentException("A toolbar control goes on a toolbar: " + toolBar.AddInTreePath, nameof(toolBar));
 			return new(HostContributionKind.ToolBarControl, type, null, null) {
-				ToolBar = toolBar, InsertBefore = insertBefore, InsertAfter = insertAfter,
+				ToolBar = toolBar, InsertBefore = insertBefore, InsertAfter = insertAfter, SeparatorBefore = separatorBefore, Order = order,
 			};
 		}
 
@@ -138,12 +162,28 @@ namespace OpenDevelop.Extensibility
 
 		/// <param name="fileNamePattern">A regular expression the file name must match, such as <c>\.ui$</c>.</param>
 		/// <param name="secondary">Whether it adds a view (a designer tab) to files another binding opens.</param>
-		public static HostContribution DisplayBinding(Type type, string fileNamePattern, bool secondary)
+		/// <param name="title">Its name in the Open With dialog; the class name when omitted.</param>
+		public static HostContribution DisplayBinding(Type type, string fileNamePattern, bool secondary, string? title = null)
+			=> new(HostContributionKind.DisplayBinding, type, title, null) { FileNamePattern = CheckPattern(fileNamePattern), Secondary = secondary };
+
+		/// <summary>A display binding for documents named by a URL rather than a file, such as <c>ilspy://</c> ones.</summary>
+		/// <param name="urlPattern">A regular expression the URL must match, such as <c>^ilspy://</c>.</param>
+		public static HostContribution UrlDisplayBinding(Type type, string urlPattern, string? title = null)
+			=> new(HostContributionKind.DisplayBinding, type, title, null) { FileNamePattern = CheckPattern(urlPattern), UrlBased = true };
+
+		/// <param name="fileNamePattern">A regular expression the file name (or URL) must match, such as <c>^ilspy://</c>.</param>
+		public static HostContribution Parser(Type type, string fileNamePattern)
+			=> new(HostContributionKind.Parser, type, null, null) { FileNamePattern = CheckPattern(fileNamePattern) };
+
+		public static HostContribution Service(Type type, HostService service)
+			=> new(HostContributionKind.ServiceProvider, type, null, null) { ProvidedService = service };
+
+		static string CheckPattern(string pattern)
 		{
-			if (string.IsNullOrEmpty(fileNamePattern))
-				throw new ArgumentException("A display binding needs a file name pattern.", nameof(fileNamePattern));
-			_ = new System.Text.RegularExpressions.Regex(fileNamePattern); // reject an invalid pattern at build time
-			return new(HostContributionKind.DisplayBinding, type, null, null) { FileNamePattern = fileNamePattern, Secondary = secondary };
+			if (string.IsNullOrEmpty(pattern))
+				throw new ArgumentException("A file name pattern is required.", nameof(pattern));
+			_ = new System.Text.RegularExpressions.Regex(pattern); // reject an invalid pattern at build time
+			return pattern;
 		}
 
 		/// <param name="extensions">The file name extensions, with their dot, such as ".ui".</param>
@@ -173,7 +213,19 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.MSBuildLoggerFilter"/>: the MSBuild task it is bound to.</summary>
 		public string? TaskName { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: the file names it serves.</summary>
+		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: whether it opens URLs rather than files.</summary>
+		public bool UrlBased { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.ServiceProvider"/>: the service it implements.</summary>
+		public HostService ProvidedService { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: its order among the extension's toolbar items.</summary>
+		public int Order { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: whether a separator precedes it.</summary>
+		public bool SeparatorBefore { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/> and a <see cref="HostContributionKind.Parser"/>: the file names it serves.</summary>
 		public string? FileNamePattern { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: whether it is a secondary binding.</summary>
@@ -210,8 +262,8 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes after, if any.</summary>
 		public string? InsertAfter { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.ProjectOptionsPanel"/>, a <see cref="HostContributionKind.Pad"/> and an
-		/// <see cref="HostContributionKind.OptionsPanel"/>: its title.</summary>
+		/// <summary>For a <see cref="HostContributionKind.ProjectOptionsPanel"/>, a <see cref="HostContributionKind.Pad"/>, an
+		/// <see cref="HostContributionKind.OptionsPanel"/> and a <see cref="HostContributionKind.DisplayBinding"/>: its title.</summary>
 		public string? DisplayName { get; }
 
 		/// <summary>

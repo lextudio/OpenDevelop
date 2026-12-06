@@ -261,6 +261,26 @@ public class AddInManifestGeneratorTests
 		var filter = HostContribution.MSBuildLoggerFilter(typeof(HostClass), "vbc");
 		Assert.Equal((HostContributionKind.MSBuildLoggerFilter, "vbc"), (filter.Kind, filter.TaskName));
 		Assert.Throws<ArgumentException>(() => HostContribution.MSBuildLoggerFilter(typeof(HostClass), " "));
+
+		var url = HostContribution.UrlDisplayBinding(typeof(HostClass), "^ilspy://", "Decompiler");
+		Assert.Equal((true, "Decompiler"), (url.UrlBased, url.DisplayName));
+		Assert.Equal(AddInManifestGenerator.UrlDisplayBindingsPath, AddInManifestGenerator.HostContributionPath(url));
+		Assert.Equal(AddInManifestGenerator.ParsersPath, AddInManifestGenerator.HostContributionPath(HostContribution.Parser(typeof(HostClass), "^ilspy://")));
+		Assert.ThrowsAny<ArgumentException>(() => HostContribution.Parser(typeof(HostClass), "("));
+		Assert.True(HostContribution.ToolBarControl(typeof(HostClass), CommandPlacement.ToolBar("X"), separatorBefore: true).SeparatorBefore);
+		// Each service's path is the one the IDE reads its providers from.
+		string Source(params string[] parts) => File.ReadAllText(Path.Combine(new[] { RepositoryRoot(), "src", "Main" }.Concat(parts).ToArray()));
+		foreach (var (service, source) in new[] {
+			(HostService.NavigateToEntity, Source("Base", "Project", "Src", "Services", "NavigationService", "NavigationService.cs")),
+			(HostService.DecompiledSourceNavigator, Source("Base", "Project", "Debugging", "IDecompiledSourceNavigator.cs")),
+			(HostService.DecompiledSymbolProvider, Source("Base", "Project", "Debugging", "IDecompiledSymbolProvider.cs")),
+			(HostService.LayoutTemplate, Source("SharpDevelop", "Workbench", "LayoutConfiguration.cs")),
+		}) {
+			var provider = HostContribution.Service(typeof(HostClass), service);
+			Assert.Equal(AddInManifestGenerator.ServicePath(service), AddInManifestGenerator.HostContributionPath(provider));
+			Assert.Contains("\"" + AddInManifestGenerator.ServicePath(service) + "\"", source);
+		}
+		Assert.Contains("\"" + AddInManifestGenerator.UrlDisplayBindingsPath + "\"", Source("SharpDevelop", "Workbench", "DisplayBinding", "DisplayBindingService.cs"));
 		// The path the IDE's MSBuild engine reads its logger filters from.
 		Assert.Equal(AddInManifestGenerator.MSBuildLoggerFiltersPath, AddInManifestGenerator.HostContributionPath(filter));
 		Assert.Contains("\"" + AddInManifestGenerator.MSBuildLoggerFiltersPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Project", "Build", "MSBuildEngine", "MSBuildEngine.cs")));
@@ -713,6 +733,13 @@ public class AddInManifestGeneratorTests
 		var placements = typeof(CommandPlacement.KnownPlacements).GetProperties()
 			.Select(p => (p.Name, ((CommandPlacement)p.GetValue(null)!).AddInTreePath)).ToArray();
 		Assert.True(placements.Length >= 10, "Expected the known placements, got " + placements.Length);
-		Assert.All(placements, p => Assert.True(definedPaths.Contains(p.AddInTreePath), $"{p.Name}: no manifest under src/ defines {p.AddInTreePath}"));
+		// A context menu that only code builds (no manifest item comes with it) names the file that shows it.
+		var shownByCode = new Dictionary<string, string>(StringComparer.Ordinal) {
+			[CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath] = Path.Combine("src", "AddIns", "Debugger", "Debugger.AddIn", "Pads", "LoadedModulesPadViewModel.cs"),
+		};
+		foreach (var (path, file) in shownByCode)
+			Assert.Contains("\"" + path + "\"", File.ReadAllText(Path.Combine(root, file)));
+		Assert.All(placements.Where(p => !shownByCode.ContainsKey(p.AddInTreePath)),
+			p => Assert.True(definedPaths.Contains(p.AddInTreePath), $"{p.Name}: no manifest under src/ defines {p.AddInTreePath}"));
 	}
 }

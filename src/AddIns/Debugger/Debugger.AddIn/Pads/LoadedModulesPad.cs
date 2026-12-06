@@ -59,11 +59,13 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 	}
 
-	public class ModuleItem
+	public class ModuleItem : ICSharpCode.SharpDevelop.Extensibility.ISelectedPathSource
 	{
 		public string Name { get; private set; }
 		public string Address { get { return string.Empty; } }
 		public string Path { get; private set; }
+		// The module's file is what extension commands in its context menu act on.
+		string ICSharpCode.SharpDevelop.Extensibility.ISelectedPathSource.SelectedPath => Path;
 		public string Order { get { return string.Empty; } }
 		public string Symbols { get; private set; }
 

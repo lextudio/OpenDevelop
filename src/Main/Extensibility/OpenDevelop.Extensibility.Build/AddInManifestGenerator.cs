@@ -68,6 +68,18 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The parsers of the IDE's Roslyn workspace (FileType.UsesRoslyn).</summary>
 		public const string ParsersPath = "/SharpDevelop/Parser";
 
+		/// <summary>Display bindings for URLs (HostContribution.UrlDisplayBinding).</summary>
+		public const string UrlDisplayBindingsPath = "/SharpDevelop/Workbench/DisplayBindings/UrlBased";
+
+		/// <summary>Where the IDE looks for the providers of a <see cref="HostService"/>.</summary>
+		public static string ServicePath(HostService service) => service switch {
+			HostService.NavigateToEntity => "/SharpDevelop/Services/NavigateToEntityService",
+			HostService.DecompiledSourceNavigator => "/SharpDevelop/Services/DecompiledSourceNavigator",
+			HostService.DecompiledSymbolProvider => "/SharpDevelop/Services/DecompiledSymbolProvider",
+			HostService.LayoutTemplate => "/SharpDevelop/Workbench/LayoutTemplates",
+			_ => throw new ArgumentOutOfRangeException(nameof(service)),
+		};
+
 		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
 		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
 
@@ -105,7 +117,9 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.LanguageBinding => LanguageBindingsPath,
 			HostContributionKind.Pad => PadsPath,
 			HostContributionKind.OptionsPanel => OptionsPath(contribution.OptionsCategory),
-			HostContributionKind.DisplayBinding => DisplayBindingsPath,
+			HostContributionKind.DisplayBinding => contribution.UrlBased ? UrlDisplayBindingsPath : DisplayBindingsPath,
+			HostContributionKind.ServiceProvider => ServicePath(contribution.ProvidedService),
+			HostContributionKind.Parser => ParsersPath,
 			HostContributionKind.CodeCompletionBinding => CodeCompletionPath,
 			HostContributionKind.HotReloadAdapter => HotReloadAdaptersPath,
 			HostContributionKind.MSBuildLoggerFilter => MSBuildLoggerFiltersPath,
@@ -203,8 +217,8 @@ namespace OpenDevelop.Extensibility.Build
 				foreach (CommandPlacement placement in configuration.Placements) {
 					XElement path = Container(paths, placement);
 					if (configuration.SeparatorBefore)
-						path.Add(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
-							string.IsNullOrEmpty(configuration.InsertBefore) ? null : new XAttribute("insertbefore", configuration.InsertBefore)));
+						path.Add(Ordered(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
+							string.IsNullOrEmpty(configuration.InsertBefore) ? null : new XAttribute("insertbefore", configuration.InsertBefore)), configuration.Order));
 					XElement item;
 					if (placement.IsToolBar) {
 						if (string.IsNullOrEmpty(configuration.Icon))
@@ -232,7 +246,7 @@ namespace OpenDevelop.Extensibility.Build
 					// Constraints become native AddInTree conditions, evaluated by the IDE without loading the extension.
 					item = Constrain(item, configuration.EnabledWhen, "Disable");
 					item = Constrain(item, configuration.VisibleWhen, "Exclude");
-					path.Add(item);
+					path.Add(Ordered(item, configuration.Order));
 				}
 			}
 			// Commands to run at startup (always, or when nothing is loaded): Class codons, which the IDE creates through the
@@ -465,6 +479,12 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				// Toolbar controls join their toolbar's <Path>, among the commands placed on it.
 				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind == HostContributionKind.ToolBarControl)) {
+					if (contribution.SeparatorBefore)
+						Container(paths, contribution.ToolBar!).Add(Ordered(new XElement("ToolbarItem",
+							new XAttribute("id", contribution.Type.FullName + ".Separator"),
+							new XAttribute("type", "Separator"),
+							string.IsNullOrEmpty(contribution.InsertBefore) ? null : new XAttribute("insertbefore", contribution.InsertBefore),
+							string.IsNullOrEmpty(contribution.InsertAfter) ? null : new XAttribute("insertafter", contribution.InsertAfter)), contribution.Order));
 					var item = new XElement("ToolbarItem",
 						new XAttribute("id", contribution.Type.FullName!),
 						new XAttribute("type", "Custom"),
@@ -473,7 +493,16 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("insertbefore", contribution.InsertBefore));
 					if (!string.IsNullOrEmpty(contribution.InsertAfter))
 						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
-					Container(paths, contribution.ToolBar!).Add(item);
+					Container(paths, contribution.ToolBar!).Add(Ordered(item, contribution.Order));
+				}
+				// The IDE keeps a path's items in manifest order (each follows the one before it), so a toolbar lists the
+				// extension's commands and controls by their Order; a separator stays just before its item.
+				foreach (var (_, element) in paths) {
+					if (element.Elements().Any(e => e.Annotation<ToolBarOrder>() != null)) {
+						var items = element.Elements().ToList();
+						element.RemoveNodes();
+						element.Add(items.OrderBy(e => e.Annotation<ToolBarOrder>()?.Value ?? 0));
+					}
 				}
 				foreach (var group in hostContributions.Where(h => h.Kind != HostContributionKind.ToolBarControl).GroupBy(HostContributionPath)) {
 					string pathName = group.Key;
@@ -495,7 +524,12 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								contribution.Secondary ? new XAttribute("type", "Secondary") : null,
 								new XAttribute("class", contribution.Type.FullName!),
-								new XAttribute("fileNamePattern", contribution.FileNamePattern!)),
+								new XAttribute("fileNamePattern", contribution.FileNamePattern!),
+								contribution.DisplayName is { Length: > 0 } title ? new XAttribute("title", title) : null),
+							HostContributionKind.Parser => new XElement("Parser",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("supportedfilenamepattern", contribution.FileNamePattern!),
+								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.CodeCompletionBinding => new XElement("CodeCompletionBinding",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("extensions", string.Join(";", contribution.Extensions)),
@@ -695,6 +729,15 @@ namespace OpenDevelop.Extensibility.Build
 
 		static bool IsInProcess(Type extensionType)
 			=> ((Extension)RuntimeHelpers.GetUninitializedObject(extensionType)).ExtensionConfiguration?.RequiresInProcessHosting == true;
+
+		sealed record ToolBarOrder(int Value);
+
+		/// <summary>Marks a toolbar item with its order; menu items keep the order they were added in.</summary>
+		static XElement Ordered(XElement item, int order)
+		{
+			item.AddAnnotation(new ToolBarOrder(order));
+			return item;
+		}
 
 		static XElement Constrain(XElement item, ActivationConstraint? constraint, string action)
 		{

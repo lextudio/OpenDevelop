@@ -13,37 +13,17 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using System.Reflection;
-
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.ILSpyAddIn
 {
-	public sealed class OpenLoadedModuleInILSpyCommand : AbstractMenuCommand
+	/// <summary>Opens a module of the debugged process in ILSpy (OpenLoadedModuleInILSpyExtensionCommand).</summary>
+	static class OpenLoadedModuleInILSpyCommand
 	{
-		public override bool IsEnabled {
-			get { return !string.IsNullOrEmpty(GetModulePath(Owner)); }
-			set { }
-		}
-		
-		public override void Run()
+		public static void Open(string path)
 		{
-			string path = GetModulePath(Owner);
-			if (string.IsNullOrEmpty(path))
-				return;
-			
 			SD.FileService.OpenFile(new DecompiledTypeReference(FileName.Create(path), default(ICSharpCode.TypeSystem.TopLevelTypeName)).ToFileName());
-		}
-		
-		static string GetModulePath(object owner)
-		{
-			if (owner == null)
-				return null;
-			
-			PropertyInfo pathProperty = owner.GetType().GetProperty("Path", BindingFlags.Instance | BindingFlags.Public);
-			return pathProperty != null ? pathProperty.GetValue(owner, null) as string : null;
 		}
 	}
 }

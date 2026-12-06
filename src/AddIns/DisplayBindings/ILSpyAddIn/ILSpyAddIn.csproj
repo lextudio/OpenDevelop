@@ -4,8 +4,7 @@
          enabled for those annotations to be legal, without turning the warning context on for
          legacy files that were never audited. -->
     <Nullable>annotations</Nullable>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.ILSpyAddIn</RootNamespace>
     <AssemblyName>ILSpyAddIn</AssemblyName>
@@ -65,6 +64,10 @@
          project referenced above despite the similar name. -->
     <ProjectReference Include="..\..\..\Main\SharpDevelop\SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\AvalonEdit.AddIn\AvalonEdit.AddIn.csproj" Private="false" />
 
     <!-- DevFlow actions (od.ilspy.*) so tests/OpenDevelop.IntegrationTests can drive/inspect the
@@ -326,7 +329,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="ILSpyAddIn.addin" CopyToOutputDirectory="Always" />
     <!-- The "ILSpy" named layout template (IlSpyLayoutTemplateProvider resolves it next to this
          assembly) - without this the AddIn-contributed layout row has no file to restore. -->
     <None Include="Layouts\ILSpy.xml" CopyToOutputDirectory="PreserveNewest" />
@@ -357,4 +359,5 @@
            Condition="'@(_ILSpyLinkedDirMissing)' != ''" />
   </Target>
 
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>
