@@ -59,6 +59,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Language bindings (HostContributionKind.LanguageBinding).</summary>
 		public const string LanguageBindingsPath = "/SharpDevelop/Workbench/LanguageBindings";
 
+		/// <summary>The Hot Reload adapters (Class codons, HostContributionKind.HotReloadAdapter).</summary>
+		public const string HotReloadAdaptersPath = "/SharpDevelop/HotReload/Adapters";
+
 		/// <summary>The workbench's pads (Pad codons).</summary>
 		public const string PadsPath = "/SharpDevelop/Workbench/Pads";
 
@@ -80,6 +83,7 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.OptionsPanel => OptionsPath(contribution.OptionsCategory),
 			HostContributionKind.DisplayBinding => DisplayBindingsPath,
 			HostContributionKind.CodeCompletionBinding => CodeCompletionPath,
+			HostContributionKind.HotReloadAdapter => HotReloadAdaptersPath,
 			_ => throw new NotSupportedException("Unknown host contribution " + contribution.Kind),
 		};
 

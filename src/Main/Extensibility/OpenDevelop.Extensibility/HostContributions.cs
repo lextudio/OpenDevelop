@@ -38,6 +38,10 @@ namespace OpenDevelop.Extensibility
 		/// for the files with <see cref="HostContribution.Extensions"/>: completion from the extension's own code rather than
 		/// a language server.</summary>
 		CodeCompletionBinding,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.HotReload.IApplicationHotReloadAdapter</c>: Hot
+		/// Reload for the applications of one UI framework while they run under the debugger.</summary>
+		HotReloadAdapter,
 	}
 
 	/// <summary>The top-level nodes of Tools &gt; Options a <see cref="HostContribution.OptionsPanel"/> is listed under.</summary>
@@ -148,6 +152,9 @@ namespace OpenDevelop.Extensibility
 				throw new ArgumentException("File name extensions start with a dot, such as \".xaml\".", nameof(extensions));
 			return (string[])extensions.Clone();
 		}
+
+		public static HostContribution HotReloadAdapter(Type type)
+			=> new(HostContributionKind.HotReloadAdapter, type, null, null);
 
 		public HostContributionKind Kind { get; }
 

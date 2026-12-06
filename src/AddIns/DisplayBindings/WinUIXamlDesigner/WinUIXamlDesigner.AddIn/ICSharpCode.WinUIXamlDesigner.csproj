@@ -4,8 +4,9 @@
          enabled for those annotations to be legal, without turning the warning context on for
          legacy files that were never audited. -->
     <Nullable>annotations</Nullable>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
+    <!-- The shared design canvas is the ICSharpCode.DesignerCanvas extension's assembly, loaded once. -->
+    <OpenDevelopAddInImports>ICSharpCode.DesignerCanvas/ICSharpCode.DesignerCanvas.dll</OpenDevelopAddInImports>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.WinUIXamlDesigner</RootNamespace>
     <AssemblyName>ICSharpCode.WinUIXamlDesigner</AssemblyName>
@@ -44,9 +45,14 @@
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
-  <ItemGroup><None Include="WinUIXamlDesigner.addin" /></ItemGroup>
-  <!-- ICSharpCode.Designer.Presentation.dll comes from the ICSharpCode.DesignerCanvas addin (see
-       WinUIXamlDesigner.addin). Private="false" stops only the direct reference; a transitive one
+  <ItemGroup>
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
+  <!-- ICSharpCode.Designer.Presentation.dll comes from the host (see the DesignerCanvas extension). Private="false" stops only the direct reference; a transitive one
        still copies it here, and a second copy gives the canvas's types two identities. -->
   <Target Name="DropPrivateDesignerPresentationCopy" AfterTargets="Build">
     <Delete Files="$(OutDir)ICSharpCode.Designer.Presentation.dll;$(OutDir)ICSharpCode.Designer.Presentation.pdb" />

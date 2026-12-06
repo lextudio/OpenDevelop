@@ -239,6 +239,7 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(AddInManifestGenerator.ProjectBehaviorsPath, AddInManifestGenerator.HostContributionPath(behavior));
 		Assert.Equal(AddInManifestGenerator.ProjectOptionsPath, AddInManifestGenerator.HostContributionPath(HostContribution.ProjectOptionsPanel(typeof(HostClass), "Launch")));
 		Assert.Equal(AddInManifestGenerator.PadsPath, AddInManifestGenerator.HostContributionPath(pad));
+		Assert.Equal("/SharpDevelop/HotReload/Adapters", AddInManifestGenerator.HostContributionPath(HostContribution.HotReloadAdapter(typeof(HostClass))));
 	}
 
 	[Fact]

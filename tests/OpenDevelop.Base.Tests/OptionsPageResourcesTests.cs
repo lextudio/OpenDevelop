@@ -24,7 +24,7 @@ public sealed class OptionsPageResourcesTests
 		"src/AddIns/DisplayBindings/FormsDesigner/Project/FormsDesigner.addin",
 		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/Gui/OptionPanels/LocalizationModelOptionsPanel.xaml",
 		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/RegisterDevFlowActionsCommand.cs",
-		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/WinUIXamlDesigner.addin",
+		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/WinUIXamlDesignerExtension.cs",
 		"src/Main/Base/Project/ICSharpCode.SharpDevelop.addin",
 		"src/Main/SharpDevelop/OptionPanels/IdeThemeOptions.xaml",
 		"src/Main/SharpDevelop/OptionPanels/UpdatesOptions.xaml",
