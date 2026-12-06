@@ -168,7 +168,7 @@ public class AddInReleaseSourceTests : IDisposable
 		string good = Sha256Of(new byte[4]);
 		yield return new object[] { "no asset", Json(Release("v1.0.0")), "no .odaddin asset" };
 		yield return new object[] { "only another asset", Json(Release("v1.0.0", assets: Asset("notes.txt", good))), "no .odaddin asset" };
-		yield return new object[] { "two packages", Json(Release("v1.0.0", assets: new[] { Asset("A.odaddin", good), Asset("B.odaddin", good) })), "2 .odaddin assets" };
+		yield return new object[] { "two packages with one name", Json(Release("v1.0.0", assets: new[] { Asset("A.odaddin", good), Asset("a.ODADDIN", good) })), "more than one asset is named" };
 		yield return new object[] { "tag without v", Json(Release("1.0.0", assets: Asset("A.odaddin", good))), "not a v followed by a Semantic Version" };
 		yield return new object[] { "tag not a version", Json(Release("vNext", assets: Asset("A.odaddin", good))), "not a v followed by a Semantic Version" };
 		yield return new object[] { "tag with one number", Json(Release("v1", assets: Asset("A.odaddin", good))), "not a v followed by a Semantic Version" };
@@ -195,7 +195,44 @@ public class AddInReleaseSourceTests : IDisposable
 		var (releases, skipped) = GitHubReleaseParser.Parse(json, Repo(), DownloadBase);
 
 		Assert.True(releases.Count == 0, label);
-		Assert.Contains(reason, Assert.Single(skipped));
+		Assert.NotEmpty(skipped);
+		Assert.All(skipped, s => Assert.Contains(reason, s)); // two assets of one name are both skipped
+	}
+
+	[Fact]
+	public void Parser_ReadsEveryPackageOfAReleaseThatCarriesSeveralAddIns()
+	{
+		string json = Json(Release("v2.0.0", assets: new[]
+		{
+			Asset("Hex Editor.odaddin", Sha256Of(new byte[] { 1 }), tag: "v2.0.0"),
+			Asset("notes.txt", Sha256Of(new byte[] { 2 }), tag: "v2.0.0"),
+			Asset("Workflow.odaddin", Sha256Of(new byte[] { 3 }), tag: "v2.0.0"),
+		}));
+
+		var (releases, skipped) = GitHubReleaseParser.Parse(json, Repo(), DownloadBase);
+
+		Assert.Empty(skipped);
+		Assert.Equal(new[] { "Hex Editor", "Workflow" }, releases.Select(r => r.DisplayName));
+		Assert.All(releases, r => Assert.Equal("v2.0.0", r.Tag));
+		Assert.Equal(Sha256Of(new byte[] { 3 }), "sha256:" + releases[1].Sha256);
+	}
+
+	[Fact]
+	public void Parser_SkipsOnlyTheBadPackageOfAMultiPackageRelease()
+	{
+		string json = Json(Release("v2.0.0", assets: new[]
+		{
+			Asset("Good.odaddin", Sha256Of(new byte[] { 1 }), tag: "v2.0.0"),
+			Asset("Unverified.odaddin", null, tag: "v2.0.0"),
+		}));
+
+		var (releases, skipped) = GitHubReleaseParser.Parse(json, Repo(), DownloadBase);
+
+		Assert.Equal("Good", Assert.Single(releases).DisplayName);
+		string reason = Assert.Single(skipped);
+		Assert.Contains("v2.0.0", reason);
+		Assert.Contains("Unverified.odaddin", reason);
+		Assert.Contains("no SHA-256 digest", reason);
 	}
 
 	[Fact]

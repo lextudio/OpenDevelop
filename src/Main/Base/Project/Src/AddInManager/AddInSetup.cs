@@ -263,10 +263,12 @@ namespace ICSharpCode.AddInManager2.Model
 				// Also set the properties of the loaded AddIn object, which was read before the manifest was rewritten.
 				addIn.Properties.Remove(OdAddinPackage.RepositoryManifestAttribute);
 				addIn.Properties.Remove(OdAddinPackage.ReleaseManifestAttribute);
+				addIn.Properties.Remove(OdAddinPackage.PackageManifestAttribute);
 				if (source != null)
 				{
 					addIn.Properties.Set(OdAddinPackage.RepositoryManifestAttribute, source.Repository.FullName);
 					addIn.Properties.Set(OdAddinPackage.ReleaseManifestAttribute, source.Tag);
+					addIn.Properties.Set(OdAddinPackage.PackageManifestAttribute, source.DisplayName);
 				}
 				return true;
 			}

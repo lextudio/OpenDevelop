@@ -73,11 +73,11 @@ static class AddInTestSupport
 		return path;
 	}
 
-	public static AddInRelease Release(string repo = "owner/my-addin", string tag = "v1.2.3", bool prerelease = false)
+	public static AddInRelease Release(string repo = "owner/my-addin", string tag = "v1.2.3", bool prerelease = false, string asset = "Sample.odaddin")
 	{
 		SemanticVersion semVer = SemanticVersion.Parse(tag.TrimStart('v'));
-		return new(RepositoryReference.Parse(repo), tag, semVer, prerelease || semVer.IsPrerelease, "Sample.odaddin",
-			new Uri($"https://github.com/{repo}/releases/download/{tag}/Sample.odaddin"), 4, new string('a', 64), "", null, null);
+		return new(RepositoryReference.Parse(repo), tag, semVer, prerelease || semVer.IsPrerelease, asset,
+			new Uri($"https://github.com/{repo}/releases/download/{tag}/{asset}"), 4, new string('a', 64), "", null, null);
 	}
 
 	/// <summary>An AddIn read from manifest text, as the add-in tree would.</summary>

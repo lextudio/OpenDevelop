@@ -40,23 +40,29 @@ namespace ICSharpCode.AddInManager2.Model
 					string label = GetString(element, "tag_name") ?? "(release without a tag)";
 					if (GetBool(element, "draft"))
 						continue;
-					string reason = TryParseRelease(element, repository, downloadBase, out AddInRelease release);
-					if (release != null)
-						releases.Add(release);
-					else
+					string reason = TryParseRelease(element, repository, downloadBase, releases, skipped);
+					if (reason != null)
 						skipped.Add(label + ": " + reason);
 				}
 			}
 			releases.Sort((a, b) => {
 				int byVersion = VersionComparer.Default.Compare(b.SemanticVersion, a.SemanticVersion);
-				return byVersion != 0 ? byVersion : a.IsPrerelease.CompareTo(b.IsPrerelease);
+				if (byVersion != 0)
+					return byVersion;
+				int byFlag = a.IsPrerelease.CompareTo(b.IsPrerelease);
+				return byFlag != 0 ? byFlag : StringComparer.OrdinalIgnoreCase.Compare(a.AssetName, b.AssetName);
 			});
 			return (releases, skipped);
 		}
 
-		static string TryParseRelease(JsonElement element, RepositoryReference repository, Uri downloadBase, out AddInRelease release)
+		/// <summary>
+		/// Adds one <see cref="AddInRelease"/> per valid <c>.odaddin</c> asset of the release: a release may carry several
+		/// add-ins. An asset that cannot be installed safely is reported on its own; the other assets still count.
+		/// Returns why the whole release was left out, or null.
+		/// </summary>
+		static string TryParseRelease(JsonElement element, RepositoryReference repository, Uri downloadBase,
+			List<AddInRelease> releases, List<string> skipped)
 		{
-			release = null;
 			string tag = GetString(element, "tag_name");
 			if (tag == null)
 				return "no tag name";
@@ -75,10 +81,45 @@ namespace ICSharpCode.AddInManager2.Model
 			}
 			if (packages.Count == 0)
 				return "no " + AddInRelease.PackageExtension + " asset";
-			if (packages.Count > 1)
-				return packages.Count + " " + AddInRelease.PackageExtension + " assets; exactly one is required";
 
-			JsonElement package = packages[0];
+			DateTimeOffset? published = null;
+			string publishedText = GetString(element, "published_at");
+			if (publishedText != null && DateTimeOffset.TryParse(publishedText, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset parsed))
+				published = parsed;
+			Uri pageUrl = null;
+			string pageText = GetString(element, "html_url");
+			if (pageText != null && Uri.TryCreate(pageText, UriKind.Absolute, out Uri page)
+				&& (page.Scheme == Uri.UriSchemeHttps || page.Scheme == Uri.UriSchemeHttp))
+				pageUrl = page;
+			string notes = GetString(element, "body");
+
+			// The asset name is the add-in's key within the repository, so two assets differing only in case are ambiguous.
+			var duplicates = packages.GroupBy(p => GetString(p, "name"), StringComparer.OrdinalIgnoreCase)
+				.Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			foreach (JsonElement package in packages) {
+				string assetName = GetString(package, "name");
+				long size = 0;
+				Uri assetUrl = null;
+				string sha256 = null;
+				string reason = duplicates.Contains(assetName)
+					? "more than one asset is named '" + assetName + "'"
+					: TryParseAsset(package, repository, downloadBase, out size, out assetUrl, out sha256);
+				if (reason != null) {
+					skipped.Add(tag + ": " + assetName + ": " + reason);
+					continue;
+				}
+				releases.Add(new AddInRelease(
+					repository, tag, version, isPrerelease, assetName, assetUrl, size, sha256, notes, published, pageUrl));
+			}
+			return null;
+		}
+
+		static string TryParseAsset(JsonElement package, RepositoryReference repository, Uri downloadBase,
+			out long size, out Uri assetUrl, out string sha256)
+		{
+			size = 0;
+			assetUrl = null;
+			sha256 = null;
 			string assetName = GetString(package, "name");
 			if (!AssetNamePattern.IsMatch(assetName))
 				return "the asset name '" + assetName + "' is not a plain file name";
@@ -91,28 +132,15 @@ namespace ICSharpCode.AddInManager2.Model
 			if (!digestMatch.Success)
 				return "GitHub reports no SHA-256 digest for the asset, so it cannot be verified";
 
-			if (!package.TryGetProperty("size", out JsonElement sizeElement) || !sizeElement.TryGetInt64(out long size) || size <= 0)
+			if (!package.TryGetProperty("size", out JsonElement sizeElement) || !sizeElement.TryGetInt64(out size) || size <= 0)
 				return "the asset has no valid size";
 
 			string urlText = GetString(package, "browser_download_url");
-			if (!Uri.TryCreate(urlText, UriKind.Absolute, out Uri assetUrl))
+			if (!Uri.TryCreate(urlText, UriKind.Absolute, out assetUrl))
 				return "the asset has no download URL";
 			if (!IsAssetUrlAllowed(assetUrl, repository, downloadBase))
 				return "the asset URL is not a download of this repository";
-
-			DateTimeOffset? published = null;
-			string publishedText = GetString(element, "published_at");
-			if (publishedText != null && DateTimeOffset.TryParse(publishedText, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset parsed))
-				published = parsed;
-			Uri pageUrl = null;
-			string pageText = GetString(element, "html_url");
-			if (pageText != null && Uri.TryCreate(pageText, UriKind.Absolute, out Uri page)
-				&& (page.Scheme == Uri.UriSchemeHttps || page.Scheme == Uri.UriSchemeHttp))
-				pageUrl = page;
-
-			release = new AddInRelease(
-				repository, tag, version, isPrerelease, assetName, assetUrl, size,
-				digestMatch.Groups["hex"].Value.ToLowerInvariant(), GetString(element, "body"), published, pageUrl);
+			sha256 = digestMatch.Groups["hex"].Value.ToLowerInvariant();
 			return null;
 		}
 

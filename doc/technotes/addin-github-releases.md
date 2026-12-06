@@ -20,7 +20,14 @@ GitHub Releases of the repositories the user trusts; `PackOdAddin` in the Addin 
 
 1. Each add-in author owns a GitHub repository.
 2. Each version is a GitHub **Release** whose tag is `v` followed by a [Semantic Version 2.0.0](https://semver.org/spec/v2.0.0.html)
-   (`vMAJOR.MINOR.PATCH[-prerelease][+build]`) and whose assets include exactly one `*.odaddin` file.
+   (`vMAJOR.MINOR.PATCH[-prerelease][+build]`) and whose assets include one or more `*.odaddin` files.
+   Each `.odaddin` asset is one add-in, so one repository can publish several add-ins in one release
+   (all at the release's version). An add-in is identified within its repository by its asset name
+   without `.odaddin`, which must stay the same across releases; two assets whose names differ only
+   in case are ambiguous and both are skipped. A bad asset (no digest, wrong URL, ...) is skipped on
+   its own; the release's other assets are still offered. The install records the repository, tag
+   and package name (`__odRepository`, `__odRelease`, `__odPackage` on the manifest root); an older
+   install with no package name matches only while its repository publishes a single add-in.
 3. A user keeps a list of **trusted repositories** (`owner/repo`) in Tools > Options.
 4. The AddIn Manager lists the add-ins published by those repositories, offers *Install* for new
    ones and *Update* when a newer release exists for an installed add-in.

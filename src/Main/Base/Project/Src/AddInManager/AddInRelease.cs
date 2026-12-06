@@ -7,8 +7,9 @@ using NuGet.Versioning;
 namespace ICSharpCode.AddInManager2.Model
 {
 	/// <summary>
-	/// One installable release of an add-in: a GitHub Release whose tag is <c>vMAJOR.MINOR.PATCH[-suffix]</c>
-	/// and which carries exactly one <c>*.odaddin</c> asset (doc/technotes/addin-github-releases.md).
+	/// One installable add-in package of a GitHub Release: the release's tag is <c>vMAJOR.MINOR.PATCH[-suffix]</c>,
+	/// and each <c>*.odaddin</c> asset it carries is one <see cref="AddInRelease"/> (doc/technotes/addin-github-releases.md).
+	/// Within a repository an add-in is identified by its asset name (<see cref="DisplayName"/>), which stays the same across releases.
 	/// </summary>
 	public sealed class AddInRelease
 	{
@@ -109,10 +110,10 @@ namespace ICSharpCode.AddInManager2.Model
 		public RepositoryReference Repository { get; }
 		public ReleaseListStatus Status { get; }
 
-		/// <summary>The installable releases, newest first.</summary>
+		/// <summary>The installable packages, newest release first; a release carrying several add-ins appears once per package.</summary>
 		public IReadOnlyList<AddInRelease> Releases { get; }
 
-		/// <summary>Why releases that exist were left out (no/duplicate asset, bad tag, no digest, ...).</summary>
+		/// <summary>Why releases that exist were left out (no asset, bad tag, ...) and, per asset, packages left out (no digest, bad URL, duplicate name, ...).</summary>
 		public IReadOnlyList<string> Skipped { get; }
 
 		/// <summary>A user-presentable explanation for <see cref="ReleaseListStatus.Stale"/>, <see cref="ReleaseListStatus.RateLimited"/> and <see cref="ReleaseListStatus.Failed"/>.</summary>

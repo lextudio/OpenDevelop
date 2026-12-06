@@ -37,7 +37,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 		private ManagedAddIn FindManaged()
 		{
 			return AddInManager.Setup.AddInsWithMarkedForInstallation
-				.FirstOrDefault(m => _entry.Repository.Equals(m.InstalledFromRepository));
+				.FirstOrDefault(_entry.Matches);
 		}
 
 		public override void UpdateInstallationState()

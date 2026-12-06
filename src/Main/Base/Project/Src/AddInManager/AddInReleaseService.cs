@@ -10,12 +10,20 @@ using NuGet.Versioning;
 
 namespace ICSharpCode.AddInManager2.Model
 {
-	/// <summary>One add-in of a trusted repository, as the AddIn Manager lists it.</summary>
+	/// <summary>One add-in of a trusted repository, as the AddIn Manager lists it; a repository may publish several.</summary>
 	public sealed class AddInCatalogEntry
 	{
 		public AddInCatalogEntry(RepositoryReference repository, ReleaseListResult list, AddInRelease latest, ManagedAddIn installed, bool hasUpdate)
+			: this(repository, latest?.DisplayName, true, list, latest, installed, hasUpdate)
+		{
+		}
+
+		public AddInCatalogEntry(RepositoryReference repository, string package, bool isSolePackage, ReleaseListResult list,
+			AddInRelease latest, ManagedAddIn installed, bool hasUpdate)
 		{
 			Repository = repository;
+			Package = package;
+			IsSolePackage = isSolePackage;
 			List = list;
 			Latest = latest;
 			Installed = installed;
@@ -24,13 +32,35 @@ namespace ICSharpCode.AddInManager2.Model
 
 		public RepositoryReference Repository { get; }
 
+		/// <summary>The package name (asset name without <c>.odaddin</c>) that identifies this add-in in its repository; null when the repository offers none.</summary>
+		public string Package { get; }
+
+		/// <summary>True when the repository offers only this add-in, so an install that recorded no package name is this one.</summary>
+		public bool IsSolePackage { get; }
+
+		/// <summary>Whether <paramref name="managed"/> was installed from this entry's repository and package.</summary>
+		public bool Matches(ManagedAddIn managed)
+		{
+			return managed != null && Matches(Repository, Package, IsSolePackage, managed.InstalledFromRepository, managed.InstalledFromPackage);
+		}
+
+		public static bool Matches(RepositoryReference repository, string package, bool isSolePackage,
+			RepositoryReference installedRepository, string installedPackage)
+		{
+			if (repository == null || !repository.Equals(installedRepository))
+				return false;
+			if (installedPackage == null || package == null)
+				return isSolePackage; // installed before packages were recorded, or the repository lists nothing now
+			return string.Equals(package, installedPackage, StringComparison.OrdinalIgnoreCase);
+		}
+
 		/// <summary>How the repository's releases were obtained (status, message, skipped releases).</summary>
 		public ReleaseListResult List { get; }
 
 		/// <summary>The newest release the user may install (pre-releases only when they asked for them); null when there is none.</summary>
 		public AddInRelease Latest { get; }
 
-		/// <summary>The add-in installed from this repository, or null.</summary>
+		/// <summary>The add-in installed from this repository and package, or null.</summary>
 		public ManagedAddIn Installed { get; }
 
 		public bool IsInstalled
@@ -43,7 +73,7 @@ namespace ICSharpCode.AddInManager2.Model
 
 		public string Name
 		{
-			get { return Latest != null ? Latest.DisplayName : Repository.Name; }
+			get { return Latest != null ? Latest.DisplayName : Package ?? Repository.Name; }
 		}
 	}
 
@@ -107,7 +137,7 @@ namespace ICSharpCode.AddInManager2.Model
 		readonly IAddInSetup setup;
 		readonly ISDAddInManagement management;
 		readonly object gate = new object();
-		readonly HashSet<RepositoryReference> installing = new HashSet<RepositoryReference>();
+		readonly HashSet<string> installing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		List<RepositoryReference> trusted;
 		IReadOnlyList<ReleaseListResult> lastResults = Array.Empty<ReleaseListResult>();
 
@@ -221,10 +251,24 @@ namespace ICSharpCode.AddInManager2.Model
 			foreach (ReleaseListResult result in results) {
 				if (!stillTrusted.Contains(result.Repository))
 					continue; // removed since the last refresh
-				AddInRelease latest = ReleaseVersioning.Latest(result.Releases, includePrereleases);
-				ManagedAddIn managed = installed.FirstOrDefault(m => result.Repository.Equals(m.InstalledFromRepository));
-				bool hasUpdate = managed != null && ReleaseVersioning.IsNewer(managed.AddIn, latest);
-				entries.Add(new AddInCatalogEntry(result.Repository, result, latest, managed, hasUpdate));
+				// One entry per package: a release may carry several add-ins, each identified by its asset name.
+				var packages = result.Releases
+					.GroupBy(r => r.DisplayName, StringComparer.OrdinalIgnoreCase)
+					.ToList();
+				bool sole = packages.Count <= 1;
+				if (packages.Count == 0) {
+					// Nothing installable: still list the repository, so its status and skipped releases are shown.
+					ManagedAddIn onlyManaged = installed.FirstOrDefault(m => AddInCatalogEntry.Matches(result.Repository, null, true, m.InstalledFromRepository, m.InstalledFromPackage));
+					entries.Add(new AddInCatalogEntry(result.Repository, null, true, result, null, onlyManaged, false));
+					continue;
+				}
+				foreach (var package in packages) {
+					AddInRelease latest = ReleaseVersioning.Latest(package, includePrereleases);
+					string name = latest != null ? latest.DisplayName : package.First().DisplayName;
+					ManagedAddIn managed = installed.FirstOrDefault(m => AddInCatalogEntry.Matches(result.Repository, name, sole, m.InstalledFromRepository, m.InstalledFromPackage));
+					bool hasUpdate = managed != null && ReleaseVersioning.IsNewer(managed.AddIn, latest);
+					entries.Add(new AddInCatalogEntry(result.Repository, name, sole, result, latest, managed, hasUpdate));
+				}
 			}
 			return entries;
 		}
@@ -238,11 +282,12 @@ namespace ICSharpCode.AddInManager2.Model
 		{
 			if (release == null)
 				throw new ArgumentNullException(nameof(release));
-			// One installation per repository at a time, whichever list or window asked: two would unpack into
+			// One installation per add-in at a time, whichever list or window asked: two would unpack into
 			// the same add-in folder. The view models also grey out their button, but they are rebuilt freely.
+			string key = release.Repository.FullName + "/" + release.DisplayName;
 			lock (gate) {
-				if (!installing.Add(release.Repository)) {
-					Fail(release, release.Repository + " is already being installed.");
+				if (!installing.Add(key)) {
+					Fail(release, release.DisplayName + " from " + release.Repository + " is already being installed.");
 					return null;
 				}
 			}
@@ -267,7 +312,7 @@ namespace ICSharpCode.AddInManager2.Model
 				return null;
 			} finally {
 				lock (gate)
-					installing.Remove(release.Repository);
+					installing.Remove(key);
 				TryDeleteDirectory(workDirectory);
 			}
 		}

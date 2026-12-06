@@ -21,6 +21,12 @@ namespace ICSharpCode.AddInManager2.Model
 		/// <summary>Manifest attribute recording the release tag an add-in was installed from.</summary>
 		public const string ReleaseManifestAttribute = "__odRelease";
 
+		/// <summary>
+		/// Manifest attribute recording the package (the asset name without <c>.odaddin</c>) an add-in was installed from:
+		/// a repository may publish several add-ins, and this tells them apart.
+		/// </summary>
+		public const string PackageManifestAttribute = "__odPackage";
+
 		/// <summary>The most an unpacked package may occupy.</summary>
 		public const long MaxUncompressedBytes = 2L << 30;
 
@@ -172,7 +178,7 @@ namespace ICSharpCode.AddInManager2.Model
 
 		/// <summary>
 		/// Rewrites the manifest's source attributes. The package cannot be allowed to claim a source: any
-		/// <see cref="RepositoryManifestAttribute"/>/<see cref="ReleaseManifestAttribute"/> it carries is removed,
+		/// source attribute it carries is removed,
 		/// and the real ones are written only when <paramref name="release"/> says where it was downloaded from.
 		/// </summary>
 		public static void PatchSourceAttributes(string manifestFile, AddInRelease release)
@@ -184,9 +190,11 @@ namespace ICSharpCode.AddInManager2.Model
 			XmlElement root = document.DocumentElement ?? throw new InvalidDataException("The manifest has no root element.");
 			root.RemoveAttribute(RepositoryManifestAttribute);
 			root.RemoveAttribute(ReleaseManifestAttribute);
+			root.RemoveAttribute(PackageManifestAttribute);
 			if (release != null) {
 				root.SetAttribute(RepositoryManifestAttribute, release.Repository.FullName);
 				root.SetAttribute(ReleaseManifestAttribute, release.Tag);
+				root.SetAttribute(PackageManifestAttribute, release.DisplayName);
 			}
 			document.Save(manifestFile);
 		}

@@ -94,6 +94,23 @@ namespace ICSharpCode.AddInManager2.Model
 			}
 		}
 
+		/// <summary>
+		/// The package (asset name without <c>.odaddin</c>) the add-in was installed from, or null, also for an add-in
+		/// installed before packages were recorded.
+		/// </summary>
+		public string InstalledFromPackage
+		{
+			get
+			{
+				if ((_addIn != null) && _addIn.Properties.Contains(OdAddinPackage.PackageManifestAttribute))
+				{
+					string package = _addIn.Properties[OdAddinPackage.PackageManifestAttribute];
+					return string.IsNullOrEmpty(package) ? null : package;
+				}
+				return null;
+			}
+		}
+
 		/// <summary>The release tag (for example v1.2.3) the add-in was installed from, or null.</summary>
 		public string InstalledFromReleaseTag
 		{

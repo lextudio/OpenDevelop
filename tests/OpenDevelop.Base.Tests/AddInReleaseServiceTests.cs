@@ -252,6 +252,44 @@ public class AddInReleaseServiceTests : IDisposable
 	}
 
 	[Fact]
+	public async Task GetEntries_ListsEachPackageOfARepositoryAsItsOwnAddIn()
+	{
+		var h = NewHarness("owner/suite");
+		h.InstallLocally(Manifest(version: "1.0.0", extraAttributes: "__odRepository=\"owner/suite\" __odPackage=\"Beta\""));
+		h.Offer("owner/suite",
+			Release("owner/suite", "v1.1.0", asset: "Alpha.odaddin"), Release("owner/suite", "v1.1.0", asset: "Beta.odaddin"),
+			Release("owner/suite", "v1.0.0", asset: "Alpha.odaddin"), Release("owner/suite", "v1.0.0", asset: "Beta.odaddin"));
+		await h.Service.RefreshAsync(false, default);
+
+		var entries = h.Service.GetEntries().OrderBy(e => e.Name).ToList();
+
+		Assert.Equal(new[] { "Alpha", "Beta" }, entries.Select(e => e.Name));
+		Assert.All(entries, e => Assert.Equal("v1.1.0", e.Latest!.Tag));
+		Assert.False(entries[0].IsInstalled);
+		Assert.True(entries[1].IsInstalled);
+		Assert.True(entries[1].HasUpdate);
+		Assert.Equal("Beta", Assert.Single(h.Service.GetUpdates()).Package);
+	}
+
+	[Fact]
+	public async Task GetEntries_AnInstallWithoutARecordedPackageMatchesOnlyASinglePackageRepository()
+	{
+		var single = NewHarness("owner/my-addin");
+		single.InstallLocally(Manifest(version: "1.0.0", extraAttributes: "__odRepository=\"owner/my-addin\""));
+		single.Offer("owner/my-addin", Release(tag: "v1.1.0"));
+		await single.Service.RefreshAsync(false, default);
+		Assert.True(Assert.Single(single.Service.GetEntries()).IsInstalled);
+
+		SD.TearDownForUnitTests();
+		InitializeServices();
+		var several = NewHarness("owner/suite");
+		several.InstallLocally(Manifest(version: "1.0.0", extraAttributes: "__odRepository=\"owner/suite\""));
+		several.Offer("owner/suite", Release("owner/suite", "v1.1.0", asset: "Alpha.odaddin"), Release("owner/suite", "v1.1.0", asset: "Beta.odaddin"));
+		await several.Service.RefreshAsync(false, default);
+		Assert.All(several.Service.GetEntries(), e => Assert.False(e.IsInstalled));
+	}
+
+	[Fact]
 	public async Task GetEntries_AnUpdatePendingRestartIsNotOfferedAgain()
 	{
 		var h = NewHarness("owner/my-addin");
@@ -283,6 +321,7 @@ public class AddInReleaseServiceTests : IDisposable
 		Assert.Equal(1, h.OperationsStarted);
 		Assert.Equal("Owner/My-Addin", addIn.Properties[OdAddinPackage.RepositoryManifestAttribute]);
 		Assert.Equal("v1.2.3", addIn.Properties[OdAddinPackage.ReleaseManifestAttribute]);
+		Assert.Equal("Sample", addIn.Properties[OdAddinPackage.PackageManifestAttribute]);
 		Assert.True(File.Exists(Path.Combine(h.Management.Temp, "Vendor.Sample", "Sample.dll")));
 		string downloaded = Assert.Single(h.Source.DownloadedTo);
 		Assert.Equal("Sample.odaddin", Path.GetFileName(downloaded));
