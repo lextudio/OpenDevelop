@@ -134,6 +134,10 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.SharpDevelop.PadDescriptor.AddInTypePadCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsToolWindow(type)
 				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad(type, cancellationToken => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken))
 				: null;
+			// Extension document editors are display bindings whose views render the editor like a document window.
+			ICSharpCode.SharpDevelop.Workbench.DisplayBindingDescriptor.AddInTypeBindingCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionDisplayBinding.IsDocumentEditor(type)
+				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionDisplayBinding(type, (editorType, cancellationToken) => extensionCommandFactory.Value.CreateToolWindowAsync(editorType, cancellationToken))
+				: null;
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionDocumentView.SessionFactory =
 				(type, cancellationToken) => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);

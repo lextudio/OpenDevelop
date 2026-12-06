@@ -88,6 +88,32 @@ public class AddInManifestGeneratorTests
 		Assert.Contains("\"" + AddInManifestGenerator.FileFilterPath + "\"", ide);
 	}
 
+	// A custom editor: a display binding, not a pad.
+	[Contribution]
+	public sealed class TestDocumentEditor : OpenDevelop.Extensibility.Documents.DocumentEditor
+	{
+		public override OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration DocumentEditorConfiguration => new("Test Editor", ".gt4", ".g+t");
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void DocumentEditors_BecomeDisplayBindings()
+	{
+		XElement addIn = Generate();
+		XElement binding = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DisplayBindingsPath).Elements("DisplayBinding"));
+		string type = typeof(TestDocumentEditor).FullName!;
+		Assert.Equal((type, "Test Editor", type, @"\.(gt4|g\+t)$"),
+			((string?)binding.Attribute("id"), (string?)binding.Attribute("title"), (string?)binding.Attribute("class"), (string?)binding.Attribute("fileNamePattern")));
+		Assert.Matches((string)binding.Attribute("fileNamePattern")!, "a.g+t");
+		Assert.DoesNotMatch((string)binding.Attribute("fileNamePattern")!, "a.ggt");
+		// Not also a pad.
+		Assert.DoesNotContain(addIn.Descendants(), e => (string?)e.Attribute("class") == type && e.Name.LocalName != "DisplayBinding");
+		Assert.True(ExtensionDisplayBinding.IsDocumentEditor(typeof(TestDocumentEditor)));
+		Assert.False(ExtensionDisplayBinding.IsDocumentEditor(typeof(ConstrainedCommand)));
+	}
+
 	[Fact]
 	public void FileType_RejectsInvalidDeclarations()
 	{

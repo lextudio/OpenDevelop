@@ -320,6 +320,25 @@ public sealed class SampleDocumentWindow : OpenDevelop.Extensibility.ToolWindows
 		""";
 }
 
+// A custom editor: opening a .odsample file shows this view; the IDE loads and saves the file and keeps the model's
+// Text in step with it, so typing makes the document dirty.
+[Contribution]
+public sealed class SampleDocumentEditor : DocumentEditor
+{
+	public override DocumentEditorConfiguration DocumentEditorConfiguration => new("Extensibility Sample Editor", ".odsample");
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new TextDocumentModel(), Xaml));
+
+	const string Xaml = """
+		<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="8">
+		  <TextBlock x:Name="PathText" Text="{Binding FilePath}" />
+		  <TextBox x:Name="EditorBox" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" />
+		</StackPanel>
+		""";
+}
+
 [Contribution]
 public sealed class SampleShowDocumentWindowCommand : Command
 {

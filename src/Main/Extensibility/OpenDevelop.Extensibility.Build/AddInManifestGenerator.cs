@@ -32,6 +32,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// </summary>
 		public const string StartupPath = "/OpenDevelop/Extensibility/Startup";
 
+		/// <summary>The editors files open in (DisplayBinding codons).</summary>
+		public const string DisplayBindingsPath = "/SharpDevelop/Workbench/DisplayBindings";
+
 		/// <summary>The file dialogs' filters (FileFilter codons).</summary>
 		public const string FileFilterPath = "/SharpDevelop/Workbench/FileFilter";
 
@@ -153,7 +156,24 @@ namespace OpenDevelop.Extensibility.Build
 					paths.Add((startupPath, startup));
 			}
 			// Tool windows become pads; the IDE creates their content through its extension pad hook.
-			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)).ToArray();
+			// Document editors become display bindings for their extensions; the IDE opens the file in one through its
+			// extension display binding hook, which renders the editor like a document window.
+			Type[] editors = contributions.Where(t => typeof(Documents.DocumentEditor).IsAssignableFrom(t)).ToArray();
+			if (editors.Length > 0) {
+				var bindings = new XElement("Path", new XAttribute("name", DisplayBindingsPath));
+				foreach (Type type in editors) {
+					var editor = (Documents.DocumentEditor)RuntimeHelpers.GetUninitializedObject(type);
+					Documents.DocumentEditorConfiguration configuration = editor.DocumentEditorConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.DocumentEditorConfiguration returned null.");
+					bindings.Add(new XElement("DisplayBinding",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("title", configuration.DisplayName),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$")));
+				}
+				paths.Add((DisplayBindingsPath, bindings));
+			}
+			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t) && !typeof(Documents.DocumentEditor).IsAssignableFrom(t)).ToArray();
 			if (toolWindows.Length > 0) {
 				var pads = new XElement("Path", new XAttribute("name", "/SharpDevelop/Workbench/Pads"));
 				var documents = new XElement("Path", new XAttribute("name", DocumentWindowsPath));

@@ -538,6 +538,51 @@ public sealed class WorkbenchTests
         await ReadUntilAsync("Count: 1"); // one view: the second show selected the first
     }
 
+    // DocumentEditor: opening a .odsample file shows the sample's custom editor with the file's text; typing in it
+    // makes the file dirty, and saving writes the edited text.
+    [Fact]
+    public async Task ExtensionDocumentEditor_OpensEditsAndSavesAFile()
+    {
+        const string editor = "OpenDevelop.ExtensibilitySample.SampleDocumentEditor";
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-editor-" + Guid.NewGuid().ToString("N") + ".odsample");
+        await System.IO.File.WriteAllTextAsync(file, "first", TestContext.Current.CancellationToken);
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.Equal("ICSharpCode.SharpDevelop.Extensibility.ExtensionEditorView", opened.GetProperty("viewContentType").GetString());
+            async Task ReadUntilAsync(string element, string expected)
+            {
+                System.Text.Json.JsonElement read = default;
+                for (int i = 0; i < 100; i++) {
+                    read = await _app.InvokeAsync("od.extension-tool-window.read", editor, element);
+                    if (read.GetProperty("success").GetBoolean() && read.GetProperty("text").GetString() == expected)
+                        return;
+                    await Task.Delay(100, TestContext.Current.CancellationToken);
+                }
+                Assert.Fail($"{element} never showed '{expected}': {read}");
+            }
+            await ReadUntilAsync("EditorBox", "first");
+            await ReadUntilAsync("PathText", file);
+            Assert.False((await _app.InvokeAsync("od.file.is-dirty", file)).GetProperty("isDirty").GetBoolean());
+
+            var typed = await _app.InvokeAsync("od.extension-tool-window.set-text", editor, "EditorBox", "second");
+            Assert.True(typed.GetProperty("success").GetBoolean(), "set-text failed: " + typed);
+            bool dirty = false;
+            for (int i = 0; i < 100 && !dirty; i++) {
+                dirty = (await _app.InvokeAsync("od.file.is-dirty", file)).GetProperty("isDirty").GetBoolean();
+                if (!dirty)
+                    await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.True(dirty, "Typing in the custom editor did not make the file dirty.");
+
+            var saved = await _app.InvokeAsync("od.file.save", file);
+            Assert.True(saved.GetProperty("success").GetBoolean() && !saved.GetProperty("isDirty").GetBoolean(), "Save failed: " + saved);
+            Assert.Equal("second", await System.IO.File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
+        } finally {
+            await _app.InvokeAsync("od.close-all-document-views");
+            System.IO.File.Delete(file);
+        }
+    }
+
     // Shell().OpenTerminalAsync: the sample starts a titled program in the integrated terminal (after asking
     // Workspaces().IsTrustedForAsync, which it reports).
     [Fact]

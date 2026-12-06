@@ -159,6 +159,21 @@ generated manifest also adds a "Blueprint Files" filter to the file dialogs, whi
 a preloaded `Dependency` on that add-in and imports its copy (`$AddInIdentity/Assembly.dll`) ahead of the extension's
 own assembly, as the hand-written manifests did, so one assembly identity is loaded once.
 
+### 8b. Custom editors
+
+VS: an extension can contribute a custom editor for a file type, shown in place of the text editor.
+
+OpenDevelop: a `[Contribution]` `DocumentEditor` (`OpenDevelop.Extensibility.Documents`) is a document-area tool window
+whose `DocumentEditorConfiguration` names a display name and the extensions it edits. The generator writes a
+`DisplayBinding` codon (`/SharpDevelop/Workbench/DisplayBindings`, `fileNamePattern` built from the extensions) instead of
+a pad. The IDE resolves the codon's class to an `ExtensionDisplayBinding` (`DisplayBindingDescriptor.AddInTypeBindingCreator`,
+set at startup), which opens the file in an `ExtensionEditorView`: the IDE keeps owning the file (load with its
+encoding, dirty state, save), and the editor's content is created like any tool window's, in process or in the add-in
+host. When the content's data context has string `FilePath`/`Text` properties (`TextDocumentModel` is the ready-made
+one) the view sets them on load and rename, and a change of `Text` from the editor's side makes the file dirty; saving
+writes that text. The sample's `.odsample` editor is exercised by
+`WorkbenchTests.ExtensionDocumentEditor_OpensEditsAndSavesAFile`.
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

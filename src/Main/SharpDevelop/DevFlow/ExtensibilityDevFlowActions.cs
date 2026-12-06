@@ -171,7 +171,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			// A document-area tool window renders through the same pad content, owned by its view.
 			pad = descriptor != null
 				? descriptor.PadContent as ExtensionToolWindowPad ?? throw new InvalidOperationException(toolWindowType + " is not shown as an extension tool window.")
-				: ExtensionDocumentView.Find(toolWindowType)?.Content ?? throw new ArgumentException("No pad or open document window " + toolWindowType);
+				: ExtensionDocumentView.Find(toolWindowType)?.Content
+					?? SD.Workbench.ViewContentCollection.OfType<ExtensionEditorView>().FirstOrDefault(v => v.Content.ToolWindowType.FullName == toolWindowType)?.Content
+					?? throw new ArgumentException("No pad, open document window or custom editor " + toolWindowType);
 			// The content loads asynchronously and its creation may need the main thread (the add-in host calls back into
 			// the IDE), so never block on it here: report "still loading" and let the caller ask again.
 			if (!pad.Loaded.IsCompleted)

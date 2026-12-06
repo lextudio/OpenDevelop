@@ -60,6 +60,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					root.DataContext = created.DataContext;
 					Root = root;
 					control.Content = root;
+					RootChanged?.Invoke(this, EventArgs.Empty);
 				} catch (Exception ex) {
 					ShowError(ex);
 					return;
@@ -109,6 +110,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>The parsed XAML root, or null until it is rendered (or when loading failed).</summary>
 		public FrameworkElement Root { get; private set; }
+
+		/// <summary>Raised on the main thread each time content is rendered: the first time and after a restart.</summary>
+		public event EventHandler RootChanged;
 
 		public object Control => control;
 

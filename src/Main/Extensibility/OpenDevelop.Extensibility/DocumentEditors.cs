@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using OpenDevelop.Extensibility.ToolWindows;
+
+namespace OpenDevelop.Extensibility.Documents
+{
+	/// <summary>Describes a <see cref="DocumentEditor"/>; read at build time from an uninitialized instance.</summary>
+	public sealed class DocumentEditorConfiguration
+	{
+		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
+
+		/// <param name="displayName">The editor's name, shown in Open With.</param>
+		/// <param name="extensions">The file name extensions it opens, with their dot, such as ".settings".</param>
+		public DocumentEditorConfiguration(string displayName, params string[] extensions)
+		{
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A document editor needs a display name.", nameof(displayName));
+			if (extensions == null || extensions.Length == 0 || extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))
+				throw new ArgumentException("A document editor needs file name extensions that start with a dot, such as \".settings\".", nameof(extensions));
+			DisplayName = displayName;
+			Extensions = extensions.ToArray();
+		}
+
+		public string DisplayName { get; }
+
+		public IReadOnlyList<string> Extensions { get; }
+	}
+
+	/// <summary>
+	/// An editor for a kind of text file ([Contribution]): the IDE opens such files in it, in the document area, instead
+	/// of the text editor (the text editor stays available under Open With). Like a tool window it returns a
+	/// <see cref="RemoteUserControl"/>, whose data context must be a <see cref="TextDocumentModel"/>: the IDE reads and
+	/// writes the file and keeps the model's <see cref="TextDocumentModel.Text"/> in step with it, so the editor only
+	/// parses that text and writes it back when the user edits. The file is dirty while the text differs from what was
+	/// last loaded or saved.
+	/// </summary>
+	public abstract class DocumentEditor : ToolWindow
+	{
+		public abstract DocumentEditorConfiguration DocumentEditorConfiguration { get; }
+
+		/// <summary>A document editor is shown only for a file, in the document area.</summary>
+		public sealed override ToolWindowConfiguration ToolWindowConfiguration => new(DocumentEditorConfiguration.DisplayName) {
+			Placement = ToolWindowPlacement.Document,
+		};
+	}
+
+	/// <summary>
+	/// The data context of a <see cref="DocumentEditor"/>'s content. The IDE sets <see cref="FilePath"/> and
+	/// <see cref="Text"/> when the file is opened, loaded again or renamed, and saves <see cref="Text"/>; the editor
+	/// sets <see cref="Text"/> when the user changes the document. Derive from it to add the editor's own properties.
+	/// </summary>
+	public class TextDocumentModel : NotifyPropertyChangedObject
+	{
+		string filePath = string.Empty;
+		string text = string.Empty;
+
+		/// <summary>The file's full path.</summary>
+		public string FilePath {
+			get => filePath;
+			set => SetProperty(ref filePath, value ?? string.Empty);
+		}
+
+		/// <summary>The document's text.</summary>
+		public string Text {
+			get => text;
+			set => SetProperty(ref text, value ?? string.Empty);
+		}
+	}
+}

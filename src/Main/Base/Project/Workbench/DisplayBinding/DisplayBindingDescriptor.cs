@@ -37,10 +37,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return binding;
 		}
 		
+		/// <summary>
+		/// Asked for the type a primary display binding codon names before it is created as an object: returns the
+		/// binding for an OpenDevelop.Extensibility document editor, or null for an ordinary display binding class.
+		/// </summary>
+		public static Func<Type, IDisplayBinding> AddInTypeBindingCreator { get; set; }
+
 		public IDisplayBinding Binding {
 			get {
 				if (codon != null && binding == null) {
-					binding = codon.AddIn.CreateObject(codon.Properties["class"]);
+					var creator = AddInTypeBindingCreator;
+					Type type = creator != null ? codon.AddIn.FindType(codon.Properties["class"]) : null;
+					binding = (type != null ? creator(type) : null) ?? codon.AddIn.CreateObject(codon.Properties["class"]);
 				}
 				return binding as IDisplayBinding;
 			}
