@@ -149,6 +149,11 @@ typically from a `RunAtStartup` command; the IDE registers the launch with the s
 service registry for the rest of the session. The registration is plain data, so it crosses the add-in host connection
 unchanged and an out-of-process extension can register a server too.
 
+**Blueprint is the first language extension.** In process (its commands save the active editor and its `od.blueprint.*`
+DevFlow actions are served by the IDE), it declares `.blp` as a `FileType` with its highlighting and
+`UsesLanguageServer`, and a `RunAtStartup` command registers `blueprint-compiler lsp` once the compiler is found. The
+generated manifest also adds a "Blueprint Files" filter to the file dialogs, which the legacy one did not have.
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

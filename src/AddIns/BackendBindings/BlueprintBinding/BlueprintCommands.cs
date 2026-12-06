@@ -2,14 +2,63 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Languages;
 
 namespace BlueprintBinding
 {
-	public sealed class RegisterDevFlowActionsCommand : DevFlowActionRegistrationCommand { }
+	/// <summary>
+	/// Blueprint, written against OpenDevelop.Extensibility. It runs in the IDE process: its commands save and read the
+	/// active editor and its DevFlow actions are served by the IDE.
+	/// </summary>
+	[Contribution]
+	public sealed class BlueprintExtension : Extension
+	{
+		public override ExtensionConfiguration ExtensionConfiguration => new() {
+			Metadata = new ExtensionMetadata("ICSharpCode.BlueprintBinding", new Version(1, 0), "LeXtudio", "Blueprint Binding",
+				"Blueprint (.blp) syntax highlighting, the blueprint-compiler language server, and Compile / Convert commands (see doc/technotes/blueprint.md)"),
+			RequiresInProcessHosting = true,
+		};
+
+		/// <summary>.blp files: highlighted, and served by <c>blueprint-compiler lsp</c> once it is found.</summary>
+		[Contribution]
+		public static FileType BlueprintFiles { get; } = new("Blueprint", "Blueprint Files", ".blp") {
+			SyntaxHighlighting = new("Blueprint", "BlueprintBinding.Resources.Blueprint.xshd"),
+			UsesLanguageServer = true,
+		};
+	}
+
+	/// <summary>
+	/// Registers the ".blp" language server at startup: the Blueprint compiler is its own language server
+	/// (<c>blueprint-compiler lsp</c>). With no compiler installed nothing is registered and .blp opens as highlighted text,
+	/// rather than pretending to be served. Loading the assembly also lets DevFlow find the od.blueprint.* actions.
+	/// </summary>
+	[Contribution]
+	public sealed class RegisterBlueprintLanguageServerCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Register the Blueprint language server") {
+			RunAtStartup = true,
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			var compiler = BlueprintCompilerLocator.Find();
+			if (compiler == null) {
+				LoggingService.Info("Blueprint: blueprint-compiler was not found (set " + BlueprintCompilerLocator.EnvironmentVariable + " or put it on the PATH); .blp files are highlighted only.");
+				return;
+			}
+			await Extensibility.Languages().RegisterLanguageServerAsync(new LanguageServerRegistration("blueprint", new[] { ".blp" }, compiler, new[] { "lsp" }), cancellationToken);
+			LoggingService.Debug("Blueprint: registered .blp with the language service registry (" + compiler + ").");
+		}
+	}
 
 	/// <summary>The IDE end of <see cref="BlueprintCompiler"/>: the active file, the located compiler and the message shown.</summary>
 	static class BlueprintActions
@@ -38,15 +87,28 @@ namespace BlueprintBinding
 	}
 
 	/// <summary>Tools &gt; Compile Blueprint: writes the active .blp's GtkBuilder .ui beside it.</summary>
-	public sealed class CompileBlueprintCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class CompileBlueprintCommand : Command
 	{
-		public override void Run() => BlueprintActions.Run(".blp", (compiler, file) => BlueprintCompiler.Compile(compiler, file), "Compile");
+		public override CommandConfiguration CommandConfiguration => new("${res:Blueprint.Menu.Compile}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		};
+
+		// The active editor (and saving it) belongs to the main thread, as the legacy menu command ran.
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => BlueprintActions.Run(".blp", (compiler, file) => BlueprintCompiler.Compile(compiler, file), "Compile"));
 	}
 
 	/// <summary>Tools &gt; Convert .ui to Blueprint: writes the active .ui's Blueprint beside it (never over an existing .blp).</summary>
-	public sealed class DecompileToBlueprintCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class DecompileToBlueprintCommand : Command
 	{
-		public override void Run() => BlueprintActions.Run(".ui", (compiler, file) => BlueprintCompiler.Decompile(compiler, file), "Convert");
+		public override CommandConfiguration CommandConfiguration => new("${res:Blueprint.Menu.Decompile}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => BlueprintActions.Run(".ui", (compiler, file) => BlueprintCompiler.Decompile(compiler, file), "Convert"));
 	}
 
 	[DevFlowUIThread]
