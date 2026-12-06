@@ -54,6 +54,10 @@ public class AddInManifestGeneratorTests
 		UsesLanguageServerOutline = false, // draws its own outline
 	};
 	[Contribution]
+	public static OpenDevelop.Extensibility.Documents.FileType Roslyn { get; } = new("generatorTests.roslyn", "Roslyn Test Files", ".gt7", ".g+7") {
+		UsesRoslyn = true,
+	};
+	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.FileType Plain { get; } = new("generatorTests.plain", "Plain Test Files", ".gt3");
 	// Not a contribution: not listed.
 	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
@@ -66,6 +70,7 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(new[] {
 			("generatorTests.highlighted", "AllFiles", "Generator Test Files (*.gt1;*.gt2)", "*.gt1;*.gt2", "text/plain"),
 			("generatorTests.plain", "AllFiles", "Plain Test Files (*.gt3)", "*.gt3", (string?)null),
+			("generatorTests.roslyn", "AllFiles", "Roslyn Test Files (*.gt7;*.g+7)", "*.gt7;*.g+7", (string?)null),
 			("generatorTests.triggered", "AllFiles", "Triggered Test Files (*.gt5)", "*.gt5", (string?)null),
 		}, filters.Select(f => ((string?)f.Attribute("id"), (string?)f.Attribute("insertbefore"), (string?)f.Attribute("name"),
 			(string?)f.Attribute("extensions"), (string?)f.Attribute("mimeType"))).ToArray());
@@ -82,7 +87,8 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions")), ((string?)xshd.Attribute("name"), (string?)xshd.Attribute("extensions")));
 
 		// A language-server file type gets the IDE's LSP completion and outline, resolved through an import of the IDE assembly.
-		XElement[] bindings = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CodeCompletionPath).Elements("CodeCompletionBinding").ToArray();
+		XElement[] bindings = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CodeCompletionPath).Elements("CodeCompletionBinding")
+			.Where(b => (string?)b.Attribute("class") == typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName).ToArray();
 		Assert.Equal(new[] {
 			(".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, (string?)null),
 			// A file type's own completion trigger characters ride on its codon.
@@ -94,6 +100,18 @@ public class AddInManifestGeneratorTests
 		// A file type that draws its own outline gets completion only.
 		Assert.DoesNotContain(addIn.Descendants("TextEditorExtension"), e => (string?)e.Attribute("extensions") == ".gt5");
 		Assert.Contains(":ICSharpCode.SharpDevelop", addIn.Element("Runtime")!.Elements("Import").Select(i => (string?)i.Attribute("assembly")));
+
+		// A Roslyn file type gets the IDE's Roslyn parser, completion and code actions, as the C# and VB bindings had them.
+		XElement parser = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.ParsersPath).Elements("Parser"));
+		Assert.Equal(typeof(ICSharpCode.SharpDevelop.Roslyn.RoslynParser).FullName, (string?)parser.Attribute("class"));
+		var pattern = new System.Text.RegularExpressions.Regex((string)parser.Attribute("supportedfilenamepattern")!, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+		Assert.True(pattern.IsMatch("a.GT7") && pattern.IsMatch("a.g+7"));
+		Assert.False(pattern.IsMatch("a.gt7x") || pattern.IsMatch("a.gg7"));
+		Assert.Contains(addIn.Descendants("CodeCompletionBinding"), b => (string?)b.Attribute("extensions") == ".gt7;.g+7"
+			&& (string?)b.Attribute("class") == typeof(ICSharpCode.SharpDevelop.Roslyn.RoslynCodeCompletionBinding).FullName);
+		Assert.Contains(addIn.Descendants("TextEditorExtension"), e => (string?)e.Attribute("extensions") == ".gt7;.g+7"
+			&& (string?)e.Attribute("class") == typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceContextActionsExtension).FullName);
+		Assert.Contains("\"" + AddInManifestGenerator.ParsersPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Parser", "ParserService.cs")));
 
 		// The paths are ones the IDE's own manifests read.
 		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
@@ -240,6 +258,12 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(AddInManifestGenerator.ProjectOptionsPath, AddInManifestGenerator.HostContributionPath(HostContribution.ProjectOptionsPanel(typeof(HostClass), "Launch")));
 		Assert.Equal(AddInManifestGenerator.PadsPath, AddInManifestGenerator.HostContributionPath(pad));
 		Assert.Equal("/SharpDevelop/HotReload/Adapters", AddInManifestGenerator.HostContributionPath(HostContribution.HotReloadAdapter(typeof(HostClass))));
+		var filter = HostContribution.MSBuildLoggerFilter(typeof(HostClass), "vbc");
+		Assert.Equal((HostContributionKind.MSBuildLoggerFilter, "vbc"), (filter.Kind, filter.TaskName));
+		Assert.Throws<ArgumentException>(() => HostContribution.MSBuildLoggerFilter(typeof(HostClass), " "));
+		// The path the IDE's MSBuild engine reads its logger filters from.
+		Assert.Equal(AddInManifestGenerator.MSBuildLoggerFiltersPath, AddInManifestGenerator.HostContributionPath(filter));
+		Assert.Contains("\"" + AddInManifestGenerator.MSBuildLoggerFiltersPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Project", "Build", "MSBuildEngine", "MSBuildEngine.cs")));
 	}
 
 	[Fact]

@@ -42,6 +42,10 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.HotReload.IApplicationHotReloadAdapter</c>: Hot
 		/// Reload for the applications of one UI framework while they run under the debugger.</summary>
 		HotReloadAdapter,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Project.IMSBuildLoggerFilter</c>, which sees a
+		/// build's events while the MSBuild task <see cref="HostContribution.TaskName"/> runs (to fix up a compiler's output, say).</summary>
+		MSBuildLoggerFilter,
 	}
 
 	/// <summary>The top-level nodes of Tools &gt; Options a <see cref="HostContribution.OptionsPanel"/> is listed under.</summary>
@@ -156,7 +160,18 @@ namespace OpenDevelop.Extensibility
 		public static HostContribution HotReloadAdapter(Type type)
 			=> new(HostContributionKind.HotReloadAdapter, type, null, null);
 
+		/// <param name="taskName">The MSBuild task while which the filter sees the build's events, such as <c>vbc</c>.</param>
+		public static HostContribution MSBuildLoggerFilter(Type type, string taskName)
+		{
+			if (string.IsNullOrWhiteSpace(taskName))
+				throw new ArgumentException("A logger filter needs its MSBuild task's name.", nameof(taskName));
+			return new(HostContributionKind.MSBuildLoggerFilter, type, null, null) { TaskName = taskName };
+		}
+
 		public HostContributionKind Kind { get; }
+
+		/// <summary>For a <see cref="HostContributionKind.MSBuildLoggerFilter"/>: the MSBuild task it is bound to.</summary>
+		public string? TaskName { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: the file names it serves.</summary>
 		public string? FileNamePattern { get; private init; }

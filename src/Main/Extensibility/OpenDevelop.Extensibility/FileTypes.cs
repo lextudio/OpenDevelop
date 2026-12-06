@@ -95,6 +95,12 @@ namespace OpenDevelop.Extensibility.Documents
 		/// language service for completion. Null: the language-server defaults (<c>&lt; . : =</c>).
 		/// </summary>
 		public string? CompletionTriggerCharacters { get; init; }
+
+		/// <summary>
+		/// Whether the IDE's own Roslyn workspace serves these files (C# and Visual Basic source): its parser, completion and
+		/// code actions. The extension registers the language service for the extensions itself.
+		/// </summary>
+		public bool UsesRoslyn { get; init; }
 	}
 
 	/// <summary>

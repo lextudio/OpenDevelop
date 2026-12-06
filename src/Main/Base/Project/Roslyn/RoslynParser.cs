@@ -4,7 +4,7 @@
 // IEntity/IType (GoToDefinition, DefinitionViewPad, DeclaringTypeSubMenuBuilder,
 // SymbolTypeAtCaretConditionEvaluator, EditorRefactoringContext, ...), instead of always null.
 //
-// Also registered for .vb (VBBinding.addin, see doc/technotes/roslyn.md) - nothing in this class is
+// Also registered for .vb (the VB binding's UsesRoslyn file type, see doc/technotes/roslyn.md) - nothing in this class is
 // C#-specific (it talks to Microsoft.CodeAnalysis.ISymbol/Compilation, not
 // Microsoft.CodeAnalysis.CSharp syntax), so the same class serves both languages; only
 // RoslynWorkspaceHelper needs to know which Roslyn language a given project is.

@@ -68,7 +68,7 @@ namespace ICSharpCode.SharpDevelop.Roslyn
 
 			// Supported Roslyn-backed project types today: C# and VB.NET - see doc/technotes/roslyn.md
 			// and doc/technotes/csharp-vb-binding.md. Driven by which ProjectBinding is actually
-			// registered (CSharpBinding.addin/VBBinding.addin), not a hardcoded ".csproj"/".vbproj"
+			// registered (CSharpBinding.addin, the VB binding), not a hardcoded ".csproj"/".vbproj"
 			// check, so disabling either binding addin also stops its projects from getting a Roslyn
 			// workspace project. Each project is a single language (unlike a hypothetical
 			// mixed-language project), so the language is picked once per project, not per file.

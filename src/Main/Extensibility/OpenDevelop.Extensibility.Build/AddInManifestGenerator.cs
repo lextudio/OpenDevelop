@@ -62,6 +62,12 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The Hot Reload adapters (Class codons, HostContributionKind.HotReloadAdapter).</summary>
 		public const string HotReloadAdaptersPath = "/SharpDevelop/HotReload/Adapters";
 
+		/// <summary>MSBuild logger filters bound to a task (HostContributionKind.MSBuildLoggerFilter).</summary>
+		public const string MSBuildLoggerFiltersPath = "/SharpDevelop/MSBuildEngine/LoggerFilters";
+
+		/// <summary>The parsers of the IDE's Roslyn workspace (FileType.UsesRoslyn).</summary>
+		public const string ParsersPath = "/SharpDevelop/Parser";
+
 		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
 		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
 
@@ -102,6 +108,7 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.DisplayBinding => DisplayBindingsPath,
 			HostContributionKind.CodeCompletionBinding => CodeCompletionPath,
 			HostContributionKind.HotReloadAdapter => HotReloadAdaptersPath,
+			HostContributionKind.MSBuildLoggerFilter => MSBuildLoggerFiltersPath,
 			_ => throw new NotSupportedException("Unknown host contribution " + contribution.Kind),
 		};
 
@@ -361,6 +368,7 @@ namespace OpenDevelop.Extensibility.Build
 				var syntaxModes = new XElement("Path", new XAttribute("name", SyntaxModesPath));
 				var completion = new XElement("Path", new XAttribute("name", CodeCompletionPath));
 				var editorExtensions = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
+				var parsers = new XElement("Path", new XAttribute("name", ParsersPath));
 				foreach (Documents.FileType fileType in fileTypes) {
 					string patterns = string.Join(";", fileType.Extensions.Select(e => "*" + e));
 					var filter = new XElement("FileFilter",
@@ -385,6 +393,24 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
 							new XAttribute("resource", highlighting.Resource)));
 					}
+					if (fileType.UsesRoslyn) {
+						if (fileType.UsesLanguageServer)
+							throw new InvalidOperationException($"File type {fileType.Id} uses both Roslyn and a language server.");
+						// The IDE's Roslyn workspace, as the legacy C# and VB bindings wired it.
+						string served = string.Join(";", fileType.Extensions);
+						parsers.Add(new XElement("Parser",
+							new XAttribute("id", fileType.Id + ".Roslyn"),
+							new XAttribute("supportedfilenamepattern", "(" + string.Join("|", fileType.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e))) + ")$"),
+							new XAttribute("class", "ICSharpCode.SharpDevelop.Roslyn.RoslynParser")));
+						completion.Add(new XElement("CodeCompletionBinding",
+							new XAttribute("id", fileType.Id + ".Roslyn"),
+							new XAttribute("extensions", served),
+							new XAttribute("class", "ICSharpCode.SharpDevelop.Roslyn.RoslynCodeCompletionBinding")));
+						editorExtensions.Add(new XElement("TextEditorExtension",
+							new XAttribute("id", fileType.Id + ".CodeActions"),
+							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceContextActionsExtension"),
+							new XAttribute("extensions", served)));
+					}
 					if (fileType.UsesLanguageServer) {
 						// The IDE's shared LSP client, as the legacy language add-ins wired it.
 						string served = string.Join(";", fileType.Extensions);
@@ -402,7 +428,7 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("extensions", served)));
 					}
 				}
-				foreach (XElement path in new[] { filters, icons, syntaxModes, completion, editorExtensions }.Where(p => p.HasElements))
+				foreach (XElement path in new[] { filters, icons, syntaxModes, completion, editorExtensions, parsers }.Where(p => p.HasElements))
 					paths.Add(((string)path.Attribute("name")!, path));
 				// The language-server codons name IDE classes, which AddIn.FindType looks for only in the add-in's own imports.
 				if (completion.HasElements)
@@ -482,6 +508,10 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("defaultPosition", contribution.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating"
 									: contribution.Placement + (contribution.Hidden ? ", Hidden" : ""))),
+							HostContributionKind.MSBuildLoggerFilter => new XElement("TaskBoundLoggerFilter",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("taskname", contribution.TaskName!),
+								new XAttribute("class", contribution.Type.FullName!)),
 							_ => new XElement("Class",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!)),
