@@ -1,15 +1,11 @@
-<UserControl x:Class="OpenDevelop.Chat.Views.ChatSessionBrowserView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
-             mc:Ignorable="d"
-             d:DesignHeight="600" d:DesignWidth="900">
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core">
 	<!--
 		Laid out like a VS Code chat view: a tool bar of icon buttons on top, an optional session history on the
 		left, the conversation in the middle, and the prompt box with its send/stop button at the bottom.
-		Everything binds to data (no code-behind state), so the view can also run as Remote UI.
+		It is Remote UI: the add-in host sends this XAML to the IDE, which binds it to a mirror of ChatSessionBrowserViewModel,
+		so it has no code-behind and uses only the IDE's own converters and behaviors.
 	-->
 	<UserControl.Resources>
 		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -132,7 +128,8 @@
 		<!-- Tool bar: provider, conversation actions, view toggles, session actions. -->
 		<ToolBarTray DockPanel.Dock="Top" IsLocked="True">
 			<ToolBar>
-				<ComboBox Width="150"
+				<ComboBox x:Name="ProviderList"
+				          Width="150"
 				          ItemsSource="{Binding Providers}"
 				          SelectedItem="{Binding SelectedProvider}"
 				          ToolTip="Chat provider">
@@ -157,7 +154,7 @@
 					<Image Source="{core:GetBitmap Icons.16x16.ProjectFolderOpen}" Style="{StaticResource Icon}" />
 				</Button>
 				<Separator />
-				<ToggleButton Style="{StaticResource IconButton}" IsChecked="{Binding ShowSessions}" ToolTip="Show the session history">
+				<ToggleButton x:Name="HistoryButton" Style="{StaticResource IconButton}" IsChecked="{Binding ShowSessions}" ToolTip="Show the session history">
 					<Image Source="{core:GetBitmap Icons.16x16.TaskList}" Style="{StaticResource Icon}" />
 				</ToggleButton>
 				<ToggleButton Style="{StaticResource IconButton}"
@@ -193,7 +190,8 @@
 			             IsIndeterminate="True"
 			             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
 			             VerticalAlignment="Center" />
-			<TextBlock Text="{Binding StatusText}"
+			<TextBlock x:Name="StatusText"
+			           Text="{Binding StatusText}"
 			           FontSize="11"
 			           Opacity="0.7"
 			           TextTrimming="CharacterEllipsis" />
@@ -227,8 +225,11 @@
 				         BorderThickness="0"
 				         HorizontalContentAlignment="Stretch"
 				         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-				         ToolTip="Double-click to open the session in Terminal"
-				         MouseDoubleClick="SessionListMouseDoubleClick">
+				         x:Name="SessionList"
+				         ToolTip="Double-click to open the session in Terminal">
+					<ListBox.InputBindings>
+						<MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenInTerminalCommand}" />
+					</ListBox.InputBindings>
 					<ListBox.GroupStyle>
 						<GroupStyle>
 							<GroupStyle.ContainerStyle>

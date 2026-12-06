@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -26,34 +27,39 @@ internal static class ChatProcessRunner
 		if (timeout <= TimeSpan.Zero)
 			throw new ArgumentOutOfRangeException(nameof(timeout));
 
-		using var runner = new ICSharpCode.SharpDevelop.ProcessRunner {
+		var startInfo = new ProcessStartInfo {
+			FileName = executable,
 			WorkingDirectory = string.IsNullOrWhiteSpace(workingDirectory) ? Environment.CurrentDirectory : workingDirectory,
-			CreationFlags = ICSharpCode.SharpDevelop.ProcessCreationFlags.CreateNoWindow,
+			UseShellExecute = false,
+			CreateNoWindow = true,
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 		};
+		foreach (var argument in arguments)
+			startInfo.ArgumentList.Add(argument);
 
 		using var readSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		using var runner = new Process { StartInfo = startInfo };
 		try {
-			runner.Start(executable, arguments.ToArray());
+			runner.Start();
 		} catch (Win32Exception ex) {
 			throw new ChatProviderUnavailableException(
 				$"Could not start '{executable}'. Install it and make sure it is on PATH.",
 				ex);
 		}
 
-		// OpenCode emits UTF-8 JSON. The SDK runner's text helper uses the OEM code page on Windows,
-		// which would corrupt non-ASCII session titles.
-		using var stdoutReader = new StreamReader(runner.StandardOutput, Encoding.UTF8);
-		using var stderrReader = new StreamReader(runner.StandardError, Encoding.UTF8);
+		// OpenCode emits UTF-8 JSON; read the raw streams as UTF-8 rather than the console code page, which on
+		// Windows would corrupt non-ASCII session titles.
+		using var stdoutReader = new StreamReader(runner.StandardOutput.BaseStream, Encoding.UTF8);
+		using var stderrReader = new StreamReader(runner.StandardError.BaseStream, Encoding.UTF8);
 		var stdoutTask = stdoutReader.ReadToEndAsync(readSource.Token);
 		var stderrTask = stderrReader.ReadToEndAsync(readSource.Token);
 		using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		timeoutSource.CancelAfter(timeout);
 		try {
-			await runner.WaitForExitAsync().WaitAsync(timeoutSource.Token).ConfigureAwait(false);
+			await runner.WaitForExitAsync(timeoutSource.Token).ConfigureAwait(false);
 		} catch (OperationCanceledException) {
-			try { runner.Kill(); } catch (InvalidOperationException) { } catch (Win32Exception) { }
+			try { runner.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (Win32Exception) { }
 			readSource.Cancel();
 			if (cancellationToken.IsCancellationRequested)
 				throw;

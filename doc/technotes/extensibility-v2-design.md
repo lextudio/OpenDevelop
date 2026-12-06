@@ -508,11 +508,31 @@ same mechanism under `/SharpDevelop/Workbench/AutostartNothingLoaded`.
 
 **After the Start Page, step 1 has no add-in left.** The other candidates turned out to need more than commands and
 Remote UI windows:
-- Chat, ContainerManager and SearchAndReplace each have an `/SharpDevelop/Autostart` class, which step 2 now covers.
-- Chat and ContainerManager have native pads, and ContainerManager has 17 pad toolbar items.
+- ContainerManager and SearchAndReplace each have an `/SharpDevelop/Autostart` class, which step 2 now covers.
+- ContainerManager has a native pad with 17 pad toolbar items.
 - SearchAndReplace adds result-pad factories and text editor extensions.
 - CodeQuality draws its dependency matrix itself (`OnRender`, `IScrollInfo`) and uses `SharpTreeView`, which is step 5
   (in-process hosting with native controls).
+
+**Chat is an extension.** `src/AddIns/Misc/Chat` is now a `net11.0` extension running in the add-in host, where it
+starts the OpenCode, Codex and Claude Code CLIs. It needed these IDE features first, each added to the API:
+- `{core:MarkdownConverter}` and `core:ScrollBehavior` (StickToEnd, ItemIndex), so the view has no code-behind;
+- clipboard, terminal, folder picker and workspace trust (`Shell()`, `Workspaces().IsTrustedForAsync`);
+- Remote UI selection (above).
+
+The view model holds only mirrorable types: `AsyncCommand`s with `CanExecute` recomputed from predicates,
+INotifyPropertyChanged rows that expose strings, and observable collections. Grouping by project is a
+`CollectionViewSource` in the XAML. The view is laid out like VS Code's chat view (icon tool bar, history hidden until
+toggled, prompt box with send and stop) and ships as an embedded XAML resource. Differences from the legacy pad:
+- its settings moved from `Chat.*` properties to extension settings (`OpenDevelop.Extensibility.Settings.Chat.*`), so
+  the chosen provider and the all-projects choice start from their defaults once;
+- it follows the solution through `ISolutionEventsListener` (Opened, Closed), not `CurrentSolutionChanged`, so a
+  change of the current project alone no longer moves it;
+- the menu item has no `insertbefore` and the pad has no category or default hidden state (the generator has neither);
+- the CLIs start with `System.Diagnostics.Process` instead of the IDE's `ProcessRunner`.
+
+Known issue: showing the history with about a hundred sessions trips a ProGPU PathAtlas overflow in LibreWPF
+0.1.0-preview.69.92.1 (a renderer bug, fixed separately in openavalon).
 
 ## Open questions
 

@@ -464,13 +464,28 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 
     // The Chat pad's view uses the IDE's {core:MarkdownConverter} and core:ScrollBehavior: the pad must still build.
     [Fact]
-    public async Task ChatPad_Opens_WithTheIdesMarkdownConverter()
+    public async Task Chat_Opens_AsAnExtensionToolWindow()
     {
-        var showPad = await _app.InvokeAsync("od.show-pad", "OpenDevelop.Chat.ChatPad");
-        Assert.True(showPad.GetProperty("found").GetBoolean(), "Chat pad not registered: " + showPad);
-        Assert.False(showPad.TryGetProperty("success", out var success) && !success.GetBoolean(), "Chat pad failed to open: " + showPad);
-        var pads = await _app.InvokeAsync("od.pads");
-        Assert.Contains("OpenDevelop.Chat.ChatPad", pads.ToString());
+        // Chat is an OpenDevelop.Extensibility extension: View > Chat shows its Remote UI tool window, whose view model
+        // runs in the add-in host and lists the providers there.
+        const string window = "OpenDevelop.Chat.ChatToolWindow";
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "OpenDevelop.Chat.ShowChatCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The Chat command did not run: " + ran);
+        JsonElement providers = default;
+        for (int i = 0; i < 100; i++) {
+            providers = await _app.InvokeAsync("od.extension-tool-window.read", window, "ProviderList");
+            if (providers.GetProperty("success").GetBoolean() && (providers.GetProperty("text").GetString() ?? "").Split('|').Length == 3)
+                break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+        Assert.True(providers.GetProperty("success").GetBoolean(), "The Chat tool window did not show: " + providers);
+        // OpenCode, Codex and Claude Code.
+        Assert.Equal(3, (providers.GetProperty("text").GetString() ?? "").Split('|').Length);
+        // The session history stays hidden until the tool bar toggles it, as in VS Code.
+        var history = await _app.InvokeAsync("od.extension-tool-window.read", window, "SessionList");
+        Assert.True(history.GetProperty("success").GetBoolean(), "No session list: " + history);
+        var status = await _app.InvokeAsync("od.extension-tool-window.read", window, "StatusText");
+        Assert.False(string.IsNullOrEmpty(status.GetProperty("text").GetString()), "No status line: " + status);
     }
 
     [Fact]

@@ -281,6 +281,31 @@ public class ExtensionProcessHostTests
 		}
 	}
 
+	// Chat in the real add-in host: its whole view model mirrors into the IDE (rows, collections, commands, the
+	// selected provider as a reference) and the session history starts hidden.
+	[Fact]
+	public async Task Chat_MirrorsItsSessionBrowser_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, _) = Paths();
+		string chat = Path.Combine(RepositoryRoot(), "AddIns", "Misc", "Chat", "OpenDevelop.Chat.dll");
+		Assert.True(File.Exists(chat), "Chat not built: " + chat);
+		var host = new Host();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, chat, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+
+		var content = await process.CreateToolWindowAsync("OpenDevelop.Chat.ChatToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var root = content.Root;
+		var providers = root.Properties["Providers"].Collection!.Items;
+		Assert.Equal(new[] { "OpenCode", "Codex", "Claude Code" }, providers.Select(p => (string?)p.Object!.Properties["DisplayName"].Value));
+		Assert.Equal(false, root.Properties["ShowSessions"].Value);
+		Assert.NotNull(root.Properties["VisibleSessions"].Collection);
+		Assert.NotNull(root.Properties["Messages"].Collection);
+		foreach (string command in new[] { "RefreshCommand", "NewConversationCommand", "SendPromptCommand", "CancelCommand", "CopyMessageCommand", "OpenInTerminalCommand" })
+			Assert.Contains(command, root.Commands);
+		Assert.Contains("SendPromptCommand", root.DisabledCommands); // no session and no prompt yet
+		Assert.Contains("SessionList", content.Xaml);
+	}
+
 	[Fact]
 	public async Task RegExpTk_FindsMatchesAndShowsGroups_InTheAddInHost()
 	{

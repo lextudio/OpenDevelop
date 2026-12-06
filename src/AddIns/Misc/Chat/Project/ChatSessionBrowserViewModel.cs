@@ -114,6 +114,7 @@ public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
 	public event PropertyChangedEventHandler? PropertyChanged;
 
 	internal IChatSessionProvider Provider { get; }
+	internal string Id => Provider.Id;
 	public string DisplayName => Provider.DisplayName;
 	public bool? IsAvailable {
 		get => isAvailable;
@@ -143,9 +144,9 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	const int MessagePageSize = 200;
 	readonly IChatProviderRegistry registry;
 	readonly Action<string> copyText;
-	readonly Func<bool>? canUseProviders;
+	readonly Func<Task<bool>>? canUseProviders;
 	readonly Func<ChatSessionLaunchInfo, Task> openInTerminal;
-	readonly Func<string?>? chooseFolder;
+	readonly Func<Task<string?>>? chooseFolder;
 	readonly SynchronizationContext? uiContext = SynchronizationContext.Current;
 	CancellationTokenSource? operationSource;
 	TaskCompletionSource<ChatPermissionDecision>? permissionCompletion;
@@ -181,8 +182,8 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		IChatProviderRegistry registry,
 		Action<string> copyText,
 		Func<ChatSessionLaunchInfo, Task> openInTerminal,
-		Func<bool>? canUseProviders = null,
-		Func<string?>? chooseFolder = null)
+		Func<Task<bool>>? canUseProviders = null,
+		Func<Task<string?>>? chooseFolder = null)
 	{
 		this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
 		this.copyText = copyText ?? throw new ArgumentNullException(nameof(copyText));
@@ -530,7 +531,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			StatusText = "No chat provider is selected.";
 			return;
 		}
-		if (canUseProviders?.Invoke() == false) {
+		if (canUseProviders != null && !await canUseProviders().ConfigureAwait(true)) {
 			StatusText = "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.";
 			return;
 		}
@@ -699,7 +700,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		var prompt = PromptText;
 		if (provider == null || session == null || string.IsNullOrWhiteSpace(prompt))
 			return;
-		if (canUseProviders?.Invoke() == false) {
+		if (canUseProviders != null && !await canUseProviders().ConfigureAwait(true)) {
 			StatusText = "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.";
 			return;
 		}
@@ -1004,7 +1005,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	{
 		if (chooseFolder == null)
 			return;
-		var directory = chooseFolder();
+		var directory = await chooseFolder().ConfigureAwait(true);
 		if (string.IsNullOrWhiteSpace(directory))
 			return;
 		await UseProjectFolderAsync(directory).ConfigureAwait(true);
