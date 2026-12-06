@@ -12,5 +12,9 @@
     <!-- Builds the generator that writes OpenDevelop.ExtensibilitySample.AddIn.addin from [Contribution]. -->
     <ProjectReference Include="../../src/Main/Extensibility/OpenDevelop.Extensibility.Build/OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The dotnet new templates a [Contribution] Templates property declares, beside the assembly. -->
+    <None Include="Templates\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="../../src/Main/Extensibility/OpenDevelop.Extensibility.Build/OpenDevelop.Extensibility.Build.targets" />
 </Project>

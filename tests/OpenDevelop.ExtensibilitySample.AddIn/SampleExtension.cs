@@ -339,6 +339,13 @@ public sealed class SampleDocumentEditor : DocumentEditor
 		""";
 }
 
+// New File > "Extensibility Sample File": a dotnet new item template the IDE installs from the add-in folder.
+public static class SampleTemplates
+{
+	[Contribution]
+	public static Templates Files { get; } = new("OpenDevelop.ExtensibilitySample.Templates", "Templates");
+}
+
 // A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
 // that holds the input's text, in the project's language. It also says which process generated it.
 [Contribution]

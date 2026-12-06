@@ -206,6 +206,41 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
+    // A [Contribution] Templates property of an OpenDevelop.Extensibility extension (the sample): the IDE installs its
+    // dotnet new item template from the add-in folder and the New File dialog lists it.
+    [Fact]
+    public async Task NewFileDialog_ListsAnExtensionsTemplate()
+    {
+        var targetDirectory = Path.Combine(Path.GetTempPath(), "opendevelop-new-file-" + Guid.NewGuid().ToString("N"));
+        const string itemName = "FromExtension";
+        try
+        {
+            Directory.CreateDirectory(targetDirectory);
+            Assert.True((await _app.InvokeAsync("od.new-item-dialog", targetDirectory)).GetProperty("started").GetBoolean());
+            await WaitForWindowAsync("NewItemWindow");
+            await WaitForTemplatesAsync("item");
+            var submitted = await _app.InvokeAsync("od.new-item-dialog.create", "Extensibility Sample File", itemName);
+            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+
+            // The template's file, created by the IDE's template engine. (Its name: the New File dialog does not yet
+            // apply the item name to sourceName templates in the IDE; see the T4 workaround in ProjectBrowserControllerBase.)
+            string? output = null;
+            for (var attempt = 0; attempt < 80 && output is null; attempt++)
+            {
+                output = Directory.EnumerateFiles(targetDirectory, "*.odsample").FirstOrDefault();
+                if (output is null) await Task.Delay(250);
+            }
+            Assert.NotNull(output);
+            Assert.StartsWith("Created from the extensibility sample template: ", await File.ReadAllTextAsync(output));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.new-item-dialog.close");
+            await _app.InvokeAsync("od.close-all-document-views");
+            if (Directory.Exists(targetDirectory)) Directory.Delete(targetDirectory, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task NewSolutionDialog_ConstructsAndExposesTemplatePicker()
     {

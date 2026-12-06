@@ -114,6 +114,23 @@ public class AddInManifestGeneratorTests
 		Assert.False(ExtensionDisplayBinding.IsDocumentEditor(typeof(ConstrainedCommand)));
 	}
 
+	// dotnet new template folders: a Template codon with the folder relative to the add-in folder.
+	[Contribution]
+	public static OpenDevelop.Extensibility.Documents.Templates GeneratorTemplates { get; } = new("generatorTests.templates", @"Templates\Items");
+
+	[Fact]
+	public void Templates_BecomeTemplateCodons()
+	{
+		XElement addIn = Generate();
+		XElement template = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TemplatesPath).Elements("Template"));
+		Assert.Equal(("generatorTests.templates", "Templates/Items"), ((string?)template.Attribute("id"), (string?)template.Attribute("path")));
+		// The path is the one the IDE's template discovery reads.
+		Assert.Equal(AddInManifestGenerator.TemplatesPath, ICSharpCode.SharpDevelop.Templates.TemplateDiscoveryService.ExtensionTemplatesPath);
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.Templates("x", "../outside"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.Templates("x", "/abs"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.Templates(" ", "Templates"));
+	}
+
 	// A custom tool: a CustomTool codon under its generator name.
 	[Contribution]
 	public sealed class TestCustomTool : OpenDevelop.Extensibility.Workspaces.CustomTool

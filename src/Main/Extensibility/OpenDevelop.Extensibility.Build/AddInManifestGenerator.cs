@@ -32,6 +32,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// </summary>
 		public const string StartupPath = "/OpenDevelop/Extensibility/Startup";
 
+		/// <summary>The dotnet new template folders extensions ship (Template codons, path relative to the add-in folder).</summary>
+		public const string TemplatesPath = "/OpenDevelop/Extensibility/Templates";
+
 		/// <summary>The editors files open in (DisplayBinding codons).</summary>
 		public const string DisplayBindingsPath = "/SharpDevelop/Workbench/DisplayBindings";
 
@@ -285,9 +288,25 @@ namespace OpenDevelop.Extensibility.Build
 				if (completion.HasElements)
 					addIn.Element("Runtime")!.Add(new XElement("Import", new XAttribute("assembly", ":ICSharpCode.SharpDevelop")));
 			}
+			// [Contribution] static Templates properties: dotnet new template folders the IDE installs into its template engine.
+			Documents.Templates[] templates = staticContributions
+				.Where(p => p.PropertyType == typeof(Documents.Templates))
+				.Select(p => (Documents.Templates?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (templates.Length > 0) {
+				var duplicate = templates.GroupBy(t => t.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+				if (duplicate != null)
+					throw new InvalidOperationException($"Templates id {duplicate.Key} is declared more than once.");
+				var templateFiles = new XElement("Path", new XAttribute("name", TemplatesPath));
+				foreach (Documents.Templates template in templates)
+					templateFiles.Add(new XElement("Template",
+						new XAttribute("id", template.Id),
+						new XAttribute("path", template.Folder)));
+				paths.Add((TemplatesPath, templateFiles));
+			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = staticContributions
-				.Where(p => p.PropertyType != typeof(Documents.FileType))
+				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates))
 				.Select(DescribeSetting)
 				.ToArray();
 			if (settings.Length > 0) {

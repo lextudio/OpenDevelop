@@ -6,6 +6,35 @@ using System.Text.RegularExpressions;
 namespace OpenDevelop.Extensibility.Documents
 {
 	/// <summary>
+	/// <c>dotnet new</c> templates the extension ships, declared as a <c>[Contribution]</c> static property: the IDE installs
+	/// them into its template engine, so the New File and New Project dialogs list them. Purely declarative, like
+	/// <see cref="FileType"/>: none of the extension's code runs for it.
+	/// </summary>
+	public sealed class Templates
+	{
+		/// <param name="id">Unique among the IDE's template sources; prefix it with the extension's own name.</param>
+		/// <param name="folder">
+		/// A folder relative to the extension's add-in folder (where its .addin and assembly are), such as <c>Templates</c>;
+		/// each folder below it that holds a <c>.template.config/template.json</c> is one template. Copy it to the output.
+		/// </param>
+		public Templates(string id, string folder)
+		{
+			if (string.IsNullOrWhiteSpace(id))
+				throw new ArgumentException("Templates need an id.", nameof(id));
+			if (string.IsNullOrWhiteSpace(folder) || System.IO.Path.IsPathRooted(folder)
+				|| folder.Replace('\\', '/').Split('/').Any(part => part == ".."))
+				throw new ArgumentException("Templates need a folder inside the add-in folder, such as \"Templates\": " + folder, nameof(folder));
+			Id = id;
+			Folder = folder.Replace('\\', '/');
+		}
+
+		public string Id { get; }
+
+		/// <summary>The folder, with <c>/</c> separators.</summary>
+		public string Folder { get; }
+	}
+
+	/// <summary>
 	/// A kind of file the extension teaches the IDE about, declared as a <c>[Contribution]</c> static property. It is
 	/// purely declarative: the manifest generator turns it into the IDE's file dialog filter, project browser icon and
 	/// editor syntax highlighting, so none of the extension's code runs for it.

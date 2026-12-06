@@ -191,6 +191,21 @@ project file that was not generated from the input. The sample's `OdSampleGenera
 by `ExtensionProcessHostTests.Factory_RunsACustomTool_InTheAddInHost` and in the IDE by
 `WorkbenchTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
 
+### 8d. Templates
+
+VS: an extension ships item and project templates that the New Item and New Project dialogs list.
+
+OpenDevelop: the New File and New Project dialogs list only `dotnet new` templates (`TemplateDiscoveryService`, the
+template engine `dotnet new` uses); the legacy `.xft`/`.xpt` `TemplateFile` codons feed nothing they show. So a
+`[Contribution]` static `Templates(id, folder)` property (`OpenDevelop.Extensibility.Documents`) names a folder relative
+to the add-in folder whose subfolders each hold a `.template.config/template.json`; the extension copies it to its
+output. The generator writes a `Template` codon (`/OpenDevelop/Extensibility/Templates`, `path`), and template discovery
+installs every such existing folder into the engine with the SDK's packages, as it does for the bundled T4 template.
+Purely declarative: none of the extension's code runs. The sample's "Extensibility Sample File" item template is
+exercised by `NewProjectDialogIntegrationTests.NewFileDialog_ListsAnExtensionsTemplate`. Known gap, shared with the
+bundled T4 template (which works around it after creation): the New File dialog does not yet apply the item name to a
+template's `sourceName` in the IDE, although the same engine call does outside it and `dotnet new` does.
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

@@ -235,7 +235,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             try
             {
-                var packages = EnumerateSdkTemplatePackages().ToArray();
+                var packages = EnumerateSdkTemplatePackages().Concat(ExtensionTemplateFolders()).ToArray();
                 if (packages.Length == 0)
                     return;
 
@@ -251,6 +251,39 @@ namespace ICSharpCode.SharpDevelop.Templates
             catch
             {
                 // See above: discovery must still return the user's own templates.
+            }
+        }
+
+        /// <summary>
+        /// The add-in tree path of the dotnet new template folders OpenDevelop.Extensibility extensions declare
+        /// (<c>[Contribution] Templates</c>): Template codons whose <c>path</c> is relative to the add-in's folder.
+        /// </summary>
+        public const string ExtensionTemplatesPath = "/OpenDevelop/Extensibility/Templates";
+
+        /// <summary>The existing template folders extensions declare under <see cref="ExtensionTemplatesPath"/>.</summary>
+        public static IEnumerable<string> ExtensionTemplateFolders()
+        {
+            ICSharpCode.Core.AddInTreeNode? node;
+            try
+            {
+                node = ICSharpCode.Core.AddInTree.GetTreeNode(ExtensionTemplatesPath, throwOnNotFound: false);
+            }
+            catch (Exception)
+            {
+                // No add-in tree (a host or test without one): only the SDK's templates.
+                yield break;
+            }
+            if (node is null)
+                yield break;
+            foreach (var codon in node.Codons)
+            {
+                var relative = codon.Properties["path"];
+                var addInFile = codon.AddIn?.FileName;
+                if (string.IsNullOrEmpty(relative) || string.IsNullOrEmpty(addInFile))
+                    continue;
+                var folder = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(addInFile)!, relative));
+                if (Directory.Exists(folder))
+                    yield return folder;
             }
         }
 
