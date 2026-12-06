@@ -42,12 +42,21 @@ namespace OpenDevelop.Extensibility
 		}
 
 		/// <summary>True when the solution is in <paramref name="state"/>.</summary>
-		public static ActivationConstraint SolutionState(SolutionState state)
-		{
-			if (state != Extensibility.SolutionState.Exists)
-				throw new ArgumentOutOfRangeException(nameof(state));
-			return new ActivationConstraint(ActivationConstraintKind.SolutionExists, null, null, Array.Empty<ActivationConstraint>());
-		}
+		public static ActivationConstraint SolutionState(SolutionState state) => state switch {
+			Extensibility.SolutionState.Exists or Extensibility.SolutionState.FullyLoaded =>
+				new ActivationConstraint(ActivationConstraintKind.SolutionExists, null, null, Array.Empty<ActivationConstraint>()),
+			Extensibility.SolutionState.Building => ClientContext(ClientContextKey.Solution.IsBuilding, "^true$"),
+			Extensibility.SolutionState.Empty => ClientContext(ClientContextKey.Solution.ProjectCount, "^0$"),
+			Extensibility.SolutionState.SingleProject => ClientContext(ClientContextKey.Solution.ProjectCount, "^1$"),
+			Extensibility.SolutionState.MultipleProject => ClientContext(ClientContextKey.Solution.ProjectCount, "^([2-9]|[1-9][0-9]+)$"),
+			_ => throw new ArgumentOutOfRangeException(nameof(state)),
+		};
+
+		/// <summary>
+		/// True when the project (as <see cref="ClientContextKey.Project"/> keys pick it) has an item whose full path matches
+		/// <paramref name="pattern"/> (case-insensitive), such as <c>\.xaml$</c>.
+		/// </summary>
+		public static ActivationConstraint ProjectAddedItem(string pattern) => ClientContext(ClientContextKey.Project.ItemPaths, pattern);
 
 		public static ActivationConstraint And(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.And, constraints);
 
@@ -87,6 +96,16 @@ namespace OpenDevelop.Extensibility
 	{
 		/// <summary>A solution is open.</summary>
 		Exists,
+		/// <summary>A solution is open and loaded; the IDE loads a solution before it reports it open, so this is <see cref="Exists"/>.</summary>
+		FullyLoaded,
+		/// <summary>A build is running.</summary>
+		Building,
+		/// <summary>A solution with no projects is open.</summary>
+		Empty,
+		/// <summary>A solution with exactly one project is open.</summary>
+		SingleProject,
+		/// <summary>A solution with more than one project is open.</summary>
+		MultipleProject,
 	}
 
 	/// <summary>Keys for <see cref="ActivationConstraint.ClientContext"/>.</summary>
@@ -104,10 +123,19 @@ namespace OpenDevelop.Extensibility
 			public const string ActiveViewType = "Shell.ActiveViewType";
 
 			/// <summary>
-			/// The language id of the active text editor's document (the TextMate/language service id, such as <c>XML</c> or
-			/// <c>C#</c>); empty when no text editor is active.
+			/// The content type of the active text editor's document: its language id (the TextMate/language service id, such
+			/// as <c>XML</c> or <c>C#</c>); empty when no text editor is active.
 			/// </summary>
-			public const string ActiveEditorLanguage = "Shell.ActiveEditorLanguage";
+			public const string ActiveEditorContentType = "Shell.ActiveEditorContentType";
+
+			/// <summary>
+			/// The full path of the selected item: the Solution Explorer node a context menu was opened on, else the active
+			/// editor's file; empty when there is none.
+			/// </summary>
+			public const string ActiveSelectionPath = "Shell.ActiveSelectionPath";
+
+			/// <summary>The file name (without folder) of <see cref="ActiveSelectionPath"/>; empty when there is none.</summary>
+			public const string ActiveSelectionFileName = "Shell.ActiveSelectionFileName";
 
 			/// <summary><c>true</c> while the active document view is a text editor, else <c>false</c>.</summary>
 			public const string TextEditorActive = "Shell.TextEditorActive";
@@ -161,6 +189,12 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The project's target frameworks (such as <c>net11.0-ios</c>), separated by ';'.</summary>
 			public const string TargetFrameworks = "Project.TargetFrameworks";
+
+			/// <summary>
+			/// The full paths of the project's items. This key has many values: a constraint on it is true when the pattern
+			/// matches any one of them (see <see cref="ActivationConstraint.ProjectAddedItem"/>).
+			/// </summary>
+			public const string ItemPaths = "Project.ItemPaths";
 		}
 
 		public static class Solution
@@ -170,6 +204,12 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The startup project's target frameworks, separated by ';'; empty without one.</summary>
 			public const string StartupProjectTargetFrameworks = "Solution.StartupProjectTargetFrameworks";
+
+			/// <summary><c>true</c> while a build runs, else <c>false</c>.</summary>
+			public const string IsBuilding = "Solution.IsBuilding";
+
+			/// <summary>The number of projects in the open solution; empty without one.</summary>
+			public const string ProjectCount = "Solution.ProjectCount";
 		}
 	}
 }

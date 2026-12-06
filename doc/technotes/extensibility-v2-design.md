@@ -799,7 +799,8 @@ Differences from the legacy add-in:
 **The XML Editor is an in-process extension (2026-12-06).** Its schema associations, file extensions and the XML
 tree's two context menus are its own, so the first two are lists in its code and the menus are owned
 `CommandPlacement.ContextMenu`s. The port added:
-- `ClientContextKey.Shell.ActiveEditorLanguage`: the language id of the active text editor, for the XML menu.
+- `ClientContextKey.Shell.ActiveEditorContentType` (first named `ActiveEditorLanguage`, renamed to VS's key): the
+  language id of the active text editor, for the XML menu.
 - `MenuCommand(..., visibleWhen:, shortcut:)`. `visibleWhen` hides the item (the legacy `action="Exclude"`), while
   `enabledWhen` only disables it.
 - `FileType.InFileDialogs`: false lists the extensions as XML without adding a file dialog filter.
@@ -883,6 +884,23 @@ Differences from the legacy add-in:
   snapshots are views of `SD.ProjectService`, `SD.Workbench` and the property service, and settings use the same
   stored keys), so neither needs the other's objects; a legacy add-in that must offer data to new extensions does it
   by changing IDE state the API already exposes.
+
+**Closer to VisualStudio.Extensibility (2026-12-06).** A comparison with VS's command and constraint API added the
+pieces that map onto IDE state this host already has:
+- `CommandConfiguration.TooltipText`, VS's name; a toolbar button shows it in place of the display name, a menu item
+  as its tooltip. (`Icon` stays an IDE image resource name: there is no `ImageMoniker` catalogue here.)
+- `Shell.ActiveEditorContentType` replaces `Shell.ActiveEditorLanguage`; its values are the IDE's language ids, not
+  VS content type names. New `Shell.ActiveSelectionPath` and `Shell.ActiveSelectionFileName`: the Solution Explorer
+  node a context menu was opened on, else the active editor's file.
+- `SolutionState` gains VS's `FullyLoaded` (the same as `Exists`: a solution is loaded before it is reported open),
+  `Building`, `Empty`, `SingleProject` and `MultipleProject`. Only `Exists` keeps its own manifest condition
+  (`SolutionOpen`); the others are written as client context constraints on the new `Solution.IsBuilding` and
+  `Solution.ProjectCount` keys.
+- `ActivationConstraint.ProjectAddedItem(regex)` over the new `Project.ItemPaths` key, the one key with many values:
+  the constraint holds when any item's full path matches.
+Left out on purpose: VS's `Shortcuts` array (the key binding service, its overrides and the Keyboard Shortcuts page hold
+one shortcut per command), and `ActiveProjectCapability` (the IDE has no project capability set; the `Project.Sdks`,
+`Project.PackageReferences`, `Project.Language` and `Project.TargetFrameworks` keys cover what extensions ask for).
 
 ## References
 

@@ -20,7 +20,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public bool IsValid(object parameter, Condition condition)
 		{
-			return Matches(condition.Properties["key"], condition.Properties["pattern"], key => GetValue(key, parameter));
+			string key = condition.Properties["key"], pattern = condition.Properties["pattern"];
+			if (key == ClientContextKey.Project.ItemPaths) // many values: any one matching is enough
+				return MatchesAny(pattern, ProjectOf(parameter)?.Items.Select(i => i.FileName?.ToString()));
+			return Matches(key, pattern, k => GetValue(k, parameter));
 		}
 
 		/// <summary>
@@ -35,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
 				case ClientContextKey.Shell.ActiveViewType:
 					return SD.Workbench?.ActiveViewContent?.GetType().FullName ?? string.Empty;
-				case ClientContextKey.Shell.ActiveEditorLanguage: {
+				case ClientContextKey.Shell.ActiveEditorContentType: {
 					// As the legacy TextContent condition reads it.
 					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
 					return (editor != null ? SD.EditorControlService.GetLanguageId(editor.Document) : null) ?? string.Empty;
@@ -44,6 +47,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>() != null);
 				case ClientContextKey.Shell.SymbolKindAtCaret:
 					return ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator.SymbolKindOf(parameter);
+				case ClientContextKey.Shell.ActiveSelectionPath:
+					return SelectionPathOf(parameter);
+				case ClientContextKey.Shell.ActiveSelectionFileName: {
+					string path = SelectionPathOf(parameter);
+					return path.Length == 0 ? path : System.IO.Path.GetFileName(path);
+				}
 				case ClientContextKey.Shell.IsTextSelected:
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>()?.SelectionLength > 0);
 				case ClientContextKey.Shell.OperatingSystem:
@@ -73,6 +82,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return ProjectOf(parameter)?.Language ?? string.Empty;
 				case ClientContextKey.Project.IsReadOnly:
 					return Flag(ProjectOf(parameter)?.IsReadOnly);
+				case ClientContextKey.Solution.IsBuilding:
+					return Flag(SD.BuildService.IsBuilding);
+				case ClientContextKey.Solution.ProjectCount: {
+					var solution = SD.ProjectService.CurrentSolution;
+					return solution == null ? string.Empty : solution.Projects.Count().ToString(System.Globalization.CultureInfo.InvariantCulture);
+				}
 				case ClientContextKey.Solution.IsReadOnly:
 					return Flag(SD.ProjectService.CurrentSolution?.IsReadOnly);
 				default:
@@ -82,6 +97,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static string TargetFrameworksOf(IProject project)
 			=> project == null ? string.Empty : string.Join(";", ProjectTargetFrameworkService.GetTargetFrameworks(project));
+
+		static string SelectionPathOf(object parameter)
+			=> SDExtensibilityHost.SelectedPathOf(parameter) ?? SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
 
 		static string Flag(bool? value) => value == null ? string.Empty : value.Value ? "true" : "false";
 
@@ -100,6 +118,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return ProjectService.CurrentProject;
 		}
 
+		/// <summary>True when <paramref name="pattern"/> matches any of <paramref name="values"/>; false without values.</summary>
+		public static bool MatchesAny(string pattern, System.Collections.Generic.IEnumerable<string> values)
+		{
+			if (pattern == null || values == null)
+				return false;
+			Regex regex = RegexOf(pattern);
+			return values.Any(v => v != null && regex.IsMatch(v));
+		}
+
+		static Regex RegexOf(string pattern) => patterns.GetOrAdd(pattern, p => new Regex(p, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+
 		public static bool Matches(string key, string pattern, Func<string, string> valueOf)
 		{
 			if (string.IsNullOrEmpty(key) || pattern == null)
@@ -107,8 +136,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string value = valueOf(key);
 			if (value == null)
 				return false;
-			Regex regex = patterns.GetOrAdd(pattern, p => new Regex(p, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
-			return regex.IsMatch(value);
+			return RegexOf(pattern).IsMatch(value);
 		}
 	}
 

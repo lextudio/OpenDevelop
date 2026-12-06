@@ -38,7 +38,7 @@ namespace ICSharpCode.XmlEditor
 
 		/// <summary>An XML document is active: in its text editor, or in its XML tree view.</summary>
 		static ActivationConstraint XmlActive { get; } =
-			ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorLanguage, "^XML$")
+			ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorContentType, "^XML$")
 			| ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveViewType, @"^ICSharpCode\.XmlEditor\.XmlTreeView$");
 
 		/// <summary>The XML menu, shown while an XML document is active.</summary>

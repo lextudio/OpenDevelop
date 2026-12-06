@@ -25,6 +25,7 @@ public class AddInManifestGeneratorTests
 			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.designer\.cs$"),
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "K", ModifierKey.Control, "D8"),
 			Icon = "Icons.16x16.FindIcon",
+			TooltipText = "Constrained tip",
 			RunWhenNothingIsLoaded = true,
 			RunAtStartup = true,
 		};
@@ -738,6 +739,8 @@ public class AddInManifestGeneratorTests
 		XElement plain = Item<ExtensionCommandFactoryTests.RecordingCommand>(addIn);
 		Assert.Null(plain.Attribute("shortcut"));
 		Assert.Null(plain.Attribute("icon"));
+		Assert.Equal(("Constrained", "Constrained tip"), ((string?)constrained.Attribute("label"), (string?)constrained.Attribute("tooltip")));
+		Assert.Null(plain.Attribute("tooltip"));
 		Assert.Throws<ArgumentException>(() => new CommandShortcut(ModifierKey.Control, "Ctrl+R"));
 		Assert.Equal("Alt|F8", new CommandShortcut(ModifierKey.Alt, "F8").ToString());
 	}
@@ -749,7 +752,7 @@ public class AddInManifestGeneratorTests
 		var path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/ToolBar/Standard");
 		XElement button = Assert.Single(path.Descendants("ToolbarItem"));
 		Assert.Equal(typeof(ConstrainedCommand).FullName, (string?)button.Attribute("class"));
-		Assert.Equal("Constrained", (string?)button.Attribute("tooltip"));
+		Assert.Equal("Constrained tip", (string?)button.Attribute("tooltip"));
 		Assert.Equal("Icons.16x16.FindIcon", (string?)button.Attribute("icon"));
 		// Only the first placement (the menu item) carries the shortcut.
 		Assert.Null(button.Attribute("shortcut"));
@@ -844,6 +847,35 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.Matches(ClientContextKey.Shell.ActiveEditorFileName, pattern,
 			key => key == ClientContextKey.Shell.ActiveEditorFileName ? activeFile : null));
 		Assert.False(ExtensionClientContextConditionEvaluator.Matches("Shell.Unknown", ".*", _ => null));
+	}
+
+	[Fact]
+	public void SolutionStates_MapToTheSolutionOpenConditionOrSolutionKeys()
+	{
+		static (ActivationConstraintKind, string?, string?) Shape(SolutionState state)
+		{
+			var c = ActivationConstraint.SolutionState(state);
+			return (c.Kind, c.Key, c.Pattern);
+		}
+		Assert.Equal((ActivationConstraintKind.SolutionExists, (string?)null, (string?)null), Shape(SolutionState.Exists));
+		Assert.Equal((ActivationConstraintKind.SolutionExists, (string?)null, (string?)null), Shape(SolutionState.FullyLoaded));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.IsBuilding, "^true$"), Shape(SolutionState.Building));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCount, "^0$"), Shape(SolutionState.Empty));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCount, "^1$"), Shape(SolutionState.SingleProject));
+		var multiple = ActivationConstraint.SolutionState(SolutionState.MultipleProject);
+		Assert.Equal(new[] { false, false, false, true, true, true },
+			new[] { "", "0", "1", "2", "10", "123" }.Select(n => ExtensionClientContextConditionEvaluator.Matches(multiple.Key!, multiple.Pattern!, _ => n)).ToArray());
+		Assert.Throws<ArgumentOutOfRangeException>(() => ActivationConstraint.SolutionState((SolutionState)99));
+	}
+
+	[Fact]
+	public void ProjectAddedItem_MatchesAnyItemPath()
+	{
+		var constraint = ActivationConstraint.ProjectAddedItem(@"\.xaml$");
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Project.ItemPaths), (constraint.Kind, constraint.Key));
+		Assert.True(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { "/p/A.cs", null!, "/p/Main.XAML" }));
+		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { "/p/A.cs" }));
+		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, null!));
 	}
 
 	// A <Path> defines its own name and, for each nested MenuItem type="Menu" (through conditions), "<path>/<id>".

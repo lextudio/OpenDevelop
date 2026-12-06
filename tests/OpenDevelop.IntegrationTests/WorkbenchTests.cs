@@ -2525,7 +2525,7 @@ public sealed class WorkbenchTests
     }
 
     // The XML editor is an OpenDevelop.Extensibility extension: its XML menu is shown only while an XML document is
-    // active (the ActiveEditorLanguage client context), with its commands in order.
+    // active (the ActiveEditorContentType client context), with its commands in order.
     [Fact]
     public async Task XmlEditor_XmlMenu_ShowsOnlyForXmlDocuments()
     {

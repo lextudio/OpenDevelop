@@ -61,6 +61,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
 		public string? Icon { get; init; }
 
+		/// <summary>
+		/// The text of the command's tooltip, as VisualStudio.Extensibility's <c>TooltipText</c>: a toolbar button shows it in
+		/// place of <see cref="DisplayName"/>, a menu item as its tooltip.
+		/// </summary>
+		public string? TooltipText { get; init; }
+
 		/// <summary>Whether a separator line comes before the command in each menu or toolbar it is placed in.</summary>
 		public bool SeparatorBefore { get; init; }
 

@@ -65,6 +65,8 @@ namespace ICSharpCode.Core.Presentation
 					this.Icon = image;
 				} catch (ResourceNotFoundException) {}
 			}
+			if (codon.Properties.Contains("tooltip"))
+				this.ToolTip = StringParser.Parse(codon.Properties["tooltip"]);
 			UpdateText();
 		}
 

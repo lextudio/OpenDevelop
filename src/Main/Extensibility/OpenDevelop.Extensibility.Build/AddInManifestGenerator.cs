@@ -260,13 +260,15 @@ namespace OpenDevelop.Extensibility.Build
 							throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({placement.AddInTreePath}) and needs an Icon.");
 						item = new XElement("ToolbarItem",
 							new XAttribute("id", type.FullName!),
-							new XAttribute("tooltip", configuration.DisplayName),
+							new XAttribute("tooltip", configuration.TooltipText ?? configuration.DisplayName),
 							new XAttribute("class", type.FullName!));
 					} else {
 						item = new XElement("MenuItem",
 							new XAttribute("id", type.FullName!),
 							new XAttribute("label", configuration.DisplayName),
 							new XAttribute("class", type.FullName!));
+						if (!string.IsNullOrEmpty(configuration.TooltipText))
+							item.Add(new XAttribute("tooltip", configuration.TooltipText));
 					}
 					// The IDE's menu and keyboard services read these codon properties as they do for built-in commands.
 					// The shortcut goes on the first placement only: one key binding per command, as built-in items have.
