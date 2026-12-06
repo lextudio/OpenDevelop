@@ -70,7 +70,7 @@ namespace TypeScriptBinding
 			var languages = Extensibility.Languages();
 			await languages.RegisterLanguageServerAsync(new LanguageServerRegistration("typescript", new[] { ".ts", ".tsx" }, tsGo, new[] { "--lsp", "--stdio" }), cancellationToken);
 			await languages.RegisterLanguageServerAsync(new LanguageServerRegistration("javascript", new[] { ".js", ".jsx" }, tsGo, new[] { "--lsp", "--stdio" }), cancellationToken);
-			LoggingService.Debug("Registered TS/JS extensions with LanguageServiceRegistry.");
+			LoggingService.Debug("TypeScript: registered the TS/JS language server (" + tsGo + ").");
 		}
 
 		/// <summary>

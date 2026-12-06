@@ -19,7 +19,7 @@
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <!-- The plain CDP client and pause model the Blazor browser debugger uses; Node speaks the same protocol. Loaded from the
-         ICSharpCode.AspNetCore add-in (see TypeScriptBinding.addin), never from a private copy: two copies
+         ICSharpCode.AspNetCore add-in (OpenDevelopAddInImports above), never from a private copy: two copies
          of one assembly identity cannot both bind. -->
     <ProjectReference Include="..\AspNetCore\AspNetCore.csproj" Private="false" />
     <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
