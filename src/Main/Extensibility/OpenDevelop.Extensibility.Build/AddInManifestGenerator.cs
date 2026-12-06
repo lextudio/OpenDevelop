@@ -62,6 +62,24 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The Hot Reload adapters (Class codons, HostContributionKind.HotReloadAdapter).</summary>
 		public const string HotReloadAdaptersPath = "/SharpDevelop/HotReload/Adapters";
 
+		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
+		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
+
+		/// <summary>The Open Solution dialog's filters (FileFilter codons, from a ProjectLanguage).</summary>
+		public const string ProjectFileFilterPath = "/SharpDevelop/Workbench/Combine/FileFilter";
+
+		/// <summary>The MSBuild tasks reported as compiling (String codons, from a ProjectLanguage).</summary>
+		public const string CompileTaskNamesPath = "/SharpDevelop/MSBuildEngine/CompileTaskNames";
+
+		/// <summary>The languages' embedded file templates (TemplateFile codons, from a ProjectLanguage).</summary>
+		public const string BackendTemplatesPath = "/SharpDevelop/BackendBindings/Templates";
+
+		/// <summary>Project Options of one language: this path plus "/" plus the language id (from a ProjectLanguage).</summary>
+		public const string ProjectOptionsRootPath = "/SharpDevelop/BackendBindings/ProjectOptions";
+
+		/// <summary>T4 output highlighting (T4SyntaxMode codons, from a ProjectLanguage).</summary>
+		public const string T4SyntaxModesPath = "/SharpDevelop/ViewContent/AvalonEdit/T4SyntaxModes";
+
 		/// <summary>The workbench's pads (Pad codons).</summary>
 		public const string PadsPath = "/SharpDevelop/Workbench/Pads";
 
@@ -474,9 +492,85 @@ namespace OpenDevelop.Extensibility.Build
 						paths.Add((pathName, path));
 				}
 			}
+			// [Contribution] static ProjectLanguage properties: a language's project binding and how the IDE presents its projects.
+			Projects.ProjectLanguage[] languages = staticContributions
+				.Where(p => p.PropertyType == typeof(Projects.ProjectLanguage))
+				.Select(p => (Projects.ProjectLanguage?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (languages.Length > 0) {
+				if (metadata == null || !IsInProcess(extensions[0]))
+					throw new InvalidOperationException($"{assemblyName} contributes project languages ({string.Join(", ", languages.Select(l => l.Id))}), which need an Extension with RequiresInProcessHosting.");
+				var duplicate = languages.GroupBy(l => l.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+				if (duplicate != null)
+					throw new InvalidOperationException($"Project language {duplicate.Key} is declared more than once.");
+				XElement PathOf(string name)
+				{
+					XElement? existing = paths.FirstOrDefault(p => p.Path == name).Element;
+					if (existing is null) {
+						existing = new XElement("Path", new XAttribute("name", name));
+						paths.Add((name, existing));
+					}
+					return existing;
+				}
+				var hostImports = new List<string>();
+				foreach (Projects.ProjectLanguage language in languages) {
+					if (language.Binding.Assembly != assembly)
+						throw new InvalidOperationException($"Project binding {language.Binding.FullName} is not in {assemblyName}.");
+					PathOf(ProjectBindingsPath).Add(new XElement("ProjectBinding",
+						new XAttribute("id", language.Id),
+						new XAttribute("guid", language.ProjectTypeGuid.ToString("B").ToUpperInvariant()),
+						new XAttribute("supportedextensions", string.Join(";", language.SourceExtensions)),
+						new XAttribute("projectfileextension", language.ProjectFileExtension),
+						new XAttribute("class", language.Binding.FullName!)));
+					PathOf(ProjectFileFilterPath).Add(new XElement("FileFilter",
+						new XAttribute("id", language.Id + ".Project"),
+						new XAttribute("insertbefore", "AllFiles"),
+						new XAttribute("name", $"{language.DisplayName} (*{language.ProjectFileExtension})"),
+						new XAttribute("extensions", "*" + language.ProjectFileExtension)));
+					if (!string.IsNullOrEmpty(language.ProjectIcon))
+						PathOf(FileIconsPath).Add(new XElement("Icon",
+							new XAttribute("id", language.Id + ".ProjectIcon"),
+							new XAttribute("language", language.Id),
+							new XAttribute("resource", language.ProjectIcon)));
+					foreach (string task in language.CompileTaskNames)
+						PathOf(CompileTaskNamesPath).Add(new XElement("String", new XAttribute("id", task), new XAttribute("text", task)));
+					if (!string.IsNullOrEmpty(language.TemplatesResourceNamespace))
+						PathOf(BackendTemplatesPath).Add(new XElement("TemplateFile",
+							new XAttribute("id", language.Id),
+							new XAttribute("resourceNamespace", language.TemplatesResourceNamespace)));
+					var options = PathOf(ProjectOptionsRootPath + "/" + language.Id);
+					foreach (Projects.ProjectOptionsTab tab in language.OptionsTabs) {
+						options.Add(new XElement("OptionPanel",
+							new XAttribute("id", tab.Panel.FullName!),
+							new XAttribute("label", tab.DisplayName),
+							new XAttribute("class", tab.Panel.FullName!)));
+						// AddIn.FindType looks only in the add-in's own imports: an IDE panel needs its assembly imported.
+						string panelAssembly = tab.Panel.Assembly.GetName().Name!;
+						if (tab.Panel.Assembly != assembly && !hostImports.Contains(panelAssembly))
+							hostImports.Add(panelAssembly);
+					}
+					options.Add(new XElement("Include", new XAttribute("id", "AllManaged"), new XAttribute("path", ProjectOptionsPath)));
+					if (language.TemplateOutputExtensions.Count > 0) {
+						if (string.IsNullOrEmpty(language.TemplateSyntaxHighlighting))
+							throw new InvalidOperationException($"Project language {language.Id} names T4 output extensions without its TemplateSyntaxHighlighting.");
+						var mode = new XElement("T4SyntaxMode",
+							new XAttribute("id", language.Id),
+							new XAttribute("outputExtensions", string.Join(";", language.TemplateOutputExtensions)),
+							new XAttribute("syntaxMode", language.TemplateSyntaxHighlighting));
+						if (language.TemplateLanguages.Count > 0)
+							mode.Add(new XAttribute("language", string.Join(";", language.TemplateLanguages)));
+						PathOf(T4SyntaxModesPath).Add(mode);
+					}
+				}
+				XElement runtime = addIn.Element("Runtime")!;
+				foreach (string host in hostImports) {
+					if (!runtime.Elements("Import").Any(i => (string?)i.Attribute("assembly") == ":" + host))
+						runtime.Add(new XElement("Import", new XAttribute("assembly", ":" + host)));
+				}
+			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = staticContributions
-				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution))
+				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(Projects.ProjectLanguage))
 				.Select(DescribeSetting)
 				.ToArray();
 			if (settings.Length > 0) {

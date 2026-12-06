@@ -37,6 +37,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).PackageReferences;
+				case ClientContextKey.Project.Language:
+					return ProjectOf(parameter)?.Language ?? string.Empty;
 				default:
 					return null;
 			}

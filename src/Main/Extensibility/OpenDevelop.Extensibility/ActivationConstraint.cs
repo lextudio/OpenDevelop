@@ -109,6 +109,9 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The ids of the project's <c>PackageReference</c> items, separated by ';'.</summary>
 			public const string PackageReferences = "Project.PackageReferences";
+
+			/// <summary>The project's language, the id of its <see cref="Projects.ProjectLanguage"/> (such as <c>C#</c> or <c>F#</c>).</summary>
+			public const string Language = "Project.Language";
 		}
 	}
 }

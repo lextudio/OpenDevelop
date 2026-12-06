@@ -243,6 +243,22 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void ProjectLanguages_CheckTheirDeclaration()
+	{
+		var guid = new Guid("F2A71F9B-5D33-465A-A702-920D77279786");
+		var language = new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "F# Project Files", guid, ".fsproj", typeof(HostClass), ".fs");
+		Assert.Equal(new[] { ".fs" }, language.SourceExtensions);
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F;#", "x", guid, ".fsproj", typeof(HostClass), ".fs"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", Guid.Empty, ".fsproj", typeof(HostClass), ".fs"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", guid, "fsproj", typeof(HostClass), ".fs"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", guid, ".fsproj", typeof(HostClass)));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectLanguage("F#", "x", guid, ".fsproj", typeof(Command), ".fs"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.ProjectOptionsTab(typeof(HostClass), " "));
+		// The IDE's ProjectActive condition and this key both read IProject.Language.
+		Assert.Equal("Project.Language", ClientContextKey.Project.Language);
+	}
+
+	[Fact]
 	public void ProjectKeys_ReadTheSdksAndPackageReferencesOfAProjectFile()
 	{
 		var facts = ICSharpCode.SharpDevelop.Extensibility.ProjectFileFacts.Parse(XDocument.Parse("""

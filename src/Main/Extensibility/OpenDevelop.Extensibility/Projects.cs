@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OpenDevelop.Extensibility.Projects
+{
+	/// <summary>
+	/// A programming language's projects ([Contribution] on a static property): the project file type the IDE opens and
+	/// creates, the class that loads it, and how the IDE presents it. The binding class implements the IDE's
+	/// <c>ICSharpCode.SharpDevelop.Project.IProjectBinding</c>, so only an extension with
+	/// <see cref="ExtensionConfiguration.RequiresInProcessHosting"/> may contribute one. Its source files' highlighting,
+	/// filter and completion are a <see cref="Documents.FileType"/>.
+	/// </summary>
+	public sealed class ProjectLanguage
+	{
+		/// <param name="id">The language id projects report (<c>IProject.Language</c>), such as <c>C#</c>.</param>
+		/// <param name="displayName">The project files' name in the Open Solution dialog, such as <c>C# Project Files</c>.</param>
+		/// <param name="projectTypeGuid">The project type GUID solutions name the projects with.</param>
+		/// <param name="projectFileExtension">The project file's extension, with its dot, such as <c>.csproj</c>.</param>
+		/// <param name="binding">The class implementing <c>IProjectBinding</c>, in the extension's assembly.</param>
+		/// <param name="sourceExtensions">The source files' extensions, with their dot, such as <c>.cs</c>.</param>
+		public ProjectLanguage(string id, string displayName, Guid projectTypeGuid, string projectFileExtension, Type binding, params string[] sourceExtensions)
+		{
+			if (string.IsNullOrWhiteSpace(id) || id.IndexOfAny(new[] { ';', '/', '"' }) >= 0)
+				throw new ArgumentException("A project language needs an id without ';', '/' or quotes.", nameof(id));
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A project language needs a display name.", nameof(displayName));
+			if (projectTypeGuid == Guid.Empty)
+				throw new ArgumentException("A project language needs its project type GUID.", nameof(projectTypeGuid));
+			CheckExtension(projectFileExtension, nameof(projectFileExtension));
+			if (sourceExtensions == null || sourceExtensions.Length == 0)
+				throw new ArgumentException("A project language needs its source file extensions.", nameof(sourceExtensions));
+			foreach (string extension in sourceExtensions)
+				CheckExtension(extension, nameof(sourceExtensions));
+			Binding = binding ?? throw new ArgumentNullException(nameof(binding));
+			if (binding.IsAbstract || !binding.IsClass)
+				throw new ArgumentException("A project binding is a concrete class: " + binding.FullName, nameof(binding));
+			Id = id;
+			DisplayName = displayName;
+			ProjectTypeGuid = projectTypeGuid;
+			ProjectFileExtension = projectFileExtension;
+			SourceExtensions = (string[])sourceExtensions.Clone();
+		}
+
+		static void CheckExtension(string extension, string parameter)
+		{
+			if (string.IsNullOrEmpty(extension) || extension[0] != '.' || extension.IndexOfAny(new[] { ';', '*', '/', '\\' }) >= 0)
+				throw new ArgumentException("A file name extension starts with a dot, such as \".cs\": " + extension, parameter);
+		}
+
+		public string Id { get; }
+		public string DisplayName { get; }
+		public Guid ProjectTypeGuid { get; }
+		public string ProjectFileExtension { get; }
+		public Type Binding { get; }
+		public IReadOnlyList<string> SourceExtensions { get; }
+
+		/// <summary>The image resource the Projects pad shows for the language's projects, such as <c>C#.ProjectIcon</c>.</summary>
+		public string? ProjectIcon { get; init; }
+
+		/// <summary>
+		/// The names of the MSBuild tasks that compile the language (such as <c>csc</c>): while one runs, the IDE reports
+		/// "Compiling ProjectName...".
+		/// </summary>
+		public IReadOnlyList<string> CompileTaskNames { get; init; } = Array.Empty<string>();
+
+		/// <summary>
+		/// The namespace of the extension's embedded file templates for the language (the IDE's
+		/// <c>/SharpDevelop/BackendBindings/Templates</c>), such as <c>FSharpBinding.Templates</c>.
+		/// </summary>
+		public string? TemplatesResourceNamespace { get; init; }
+
+		/// <summary>The tabs of Project Options for the language's projects, in order, before the tabs every managed project has.</summary>
+		public IReadOnlyList<ProjectOptionsTab> OptionsTabs { get; init; } = Array.Empty<ProjectOptionsTab>();
+
+		/// <summary>
+		/// The language ids T4 templates name for this language's output (in their <c>language</c> directive), such as
+		/// <c>C#</c> and <c>CSharp</c>; with <see cref="TemplateOutputExtensions"/>, a text template whose output is this
+		/// language is highlighted with its source files' highlighting.
+		/// </summary>
+		public IReadOnlyList<string> TemplateLanguages { get; init; } = Array.Empty<string>();
+
+		/// <summary>The output extensions of T4 templates that generate this language's code, such as <c>.cs</c>.</summary>
+		public IReadOnlyList<string> TemplateOutputExtensions { get; init; } = Array.Empty<string>();
+
+		/// <summary>
+		/// The name of the syntax highlighting T4 templates use for this language's output: the
+		/// <see cref="Documents.SyntaxHighlighting.Name"/> of its source file type. Required with
+		/// <see cref="TemplateOutputExtensions"/>.
+		/// </summary>
+		public string? TemplateSyntaxHighlighting { get; init; }
+	}
+
+	/// <summary>A tab of Project Options: a class deriving from the IDE's <c>ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectOptionPanel</c>.</summary>
+	public sealed class ProjectOptionsTab
+	{
+		/// <param name="panel">The panel class, in the extension's assembly or one of the IDE's (such as its Application or Build Events panels).</param>
+		/// <param name="displayName">The tab's title.</param>
+		public ProjectOptionsTab(Type panel, string displayName)
+		{
+			Panel = panel ?? throw new ArgumentNullException(nameof(panel));
+			if (panel.IsAbstract || !panel.IsClass)
+				throw new ArgumentException("A project options panel is a concrete class: " + panel.FullName, nameof(panel));
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A project options tab needs a title.", nameof(displayName));
+			DisplayName = displayName;
+		}
+
+		public Type Panel { get; }
+		public string DisplayName { get; }
+	}
+}
