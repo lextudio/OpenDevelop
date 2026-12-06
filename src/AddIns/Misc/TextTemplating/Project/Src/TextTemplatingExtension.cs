@@ -1,0 +1,181 @@
+using System;
+using System.CodeDom.Compiler;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TextTemplating;
+using Mono.TextTemplating;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Workspaces;
+
+namespace ICSharpCode.TextTemplating
+{
+	[Contribution]
+	public sealed class TextTemplatingExtension : Extension
+	{
+		public override ExtensionConfiguration ExtensionConfiguration => new() {
+			Metadata = new ExtensionMetadata("ICSharpCode.TextTemplating", new Version(1, 0), "Matt Ward", "Text Templating", "Adds support for T4 templates."),
+		};
+
+		/// <summary>.tt/.t4 in the file dialogs; .tt/.t4/.ttinclude with the T4 icon and highlighting (the editor mixes in the template's languages).</summary>
+		[Contribution]
+		public static FileType TextTemplates { get; } = new("ICSharpCode.TextTemplating.TextTemplate", "Text Template Files", ".tt", ".t4", ".ttinclude") {
+			MimeType = "text/plain",
+			Icon = "TextTemplate.ProjectBrowser.File",
+			SyntaxHighlighting = new SyntaxHighlighting("TextTemplating", "ICSharpCode.TextTemplating.Resources.TextTemplating.xshd"),
+		};
+	}
+
+	/// <summary>Tools &gt; Process T4 Templates: runs the custom tool of every .tt/.t4 file in the solution's projects.</summary>
+	[Contribution]
+	public sealed class GenerateT4Command : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:TextTemplating.Menu.Title}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			SolutionSnapshot solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
+			if (solution == null)
+				return;
+			var templates = solution.Projects
+				.SelectMany(project => project.Files.Where(file => TextTemplatingTool.IsTemplate(file.FilePath)).Select(file => (project.FilePath, file.FilePath)))
+				.ToList();
+			if (templates.Count == 0)
+				return;
+			// A template whose item names no Generator is skipped: the IDE gives new templates TextTemplatingFileGenerator.
+			await Extensibility.Workspaces().UpdateAsync(batch => {
+				foreach (var (project, file) in templates)
+					batch.RunCustomTool(project, file);
+			}, cancellationToken);
+		}
+	}
+
+	/// <summary>The TextTemplatingFileGenerator custom tool: runs the template and writes what it outputs.</summary>
+	[Contribution]
+	public sealed class TextTemplatingFileGenerator : CustomTool
+	{
+		public override CustomToolConfiguration CustomToolConfiguration => new("TextTemplatingFileGenerator", ".tt", ".t4") {
+			DefaultForNewFiles = true,
+		};
+
+		public override Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
+			=> TextTemplatingTool.GenerateAsync(input, cancellationToken);
+	}
+
+	/// <summary>The TextTemplatingFilePreprocessor custom tool: writes the template as a class that produces its text at run time.</summary>
+	[Contribution]
+	public sealed class TextTemplatingFilePreprocessor : CustomTool
+	{
+		public override CustomToolConfiguration CustomToolConfiguration => new("TextTemplatingFilePreprocessor", ".tt", ".t4");
+
+		public override Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
+			=> Task.Run(() => TextTemplatingTool.Preprocess(input), cancellationToken);
+	}
+
+	/// <summary>The two custom tools' work, on Mono.TextTemplating; text in, text out, nothing written here.</summary>
+	public static class TextTemplatingTool
+	{
+		public static bool IsTemplate(string fileName) =>
+			fileName.EndsWith(".tt", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".t4", StringComparison.OrdinalIgnoreCase);
+
+		public static async Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
+		{
+			var host = new ProjectTemplatingHost(input);
+			if (!string.IsNullOrEmpty(input.Namespace)) {
+				var sessionHost = (ITextTemplatingSessionHost)host;
+				sessionHost.Session ??= sessionHost.CreateSession();
+				sessionHost.Session["NamespaceHint"] = input.Namespace;
+			}
+			// Without an <#@ output extension #> directive the output takes the project's code file extension.
+			string defaultOutput = Path.ChangeExtension(input.InputFilePath, string.IsNullOrEmpty(input.CodeFileExtension) ? ".cs" : input.CodeFileExtension);
+			var (outputFileName, content, success) = await host.ProcessTemplateAsync(input.InputFilePath, input.InputText, defaultOutput, cancellationToken).ConfigureAwait(false);
+			ThrowOnErrors(host.Errors, success);
+			return new CustomToolOutput(OutputSuffix(outputFileName), content ?? string.Empty);
+		}
+
+		public static CustomToolOutput Preprocess(CustomToolInput input)
+		{
+			var host = new ProjectTemplatingHost(input);
+			ParsedTemplate template = host.ParseTemplate(input.InputFilePath, input.InputText);
+			ThrowOnErrors(template.Errors, true);
+			TemplateSettings settings = TemplatingEngine.GetSettings(host, template);
+			ThrowOnErrors(template.Errors, true);
+			settings.Name = settings.Provider.CreateValidIdentifier(Path.GetFileNameWithoutExtension(input.InputFilePath));
+			settings.Namespace = string.IsNullOrEmpty(input.Namespace) ? "T4Template" : input.Namespace;
+			settings.IncludePreprocessingHelpers = string.IsNullOrEmpty(settings.Inherits);
+			settings.IsPreprocessed = true;
+			string content = host.PreprocessTemplate(template, input.InputFilePath, input.InputText, settings, out _);
+			ThrowOnErrors(template.Errors, content != null);
+			ThrowOnErrors(host.Errors, true);
+			string extension = settings.Provider.FileExtension;
+			return new CustomToolOutput(extension.StartsWith(".", StringComparison.Ordinal) ? extension : "." + extension, content!);
+		}
+
+		/// <summary>The output's suffix: its extension (T4 replaces the input's extension with the output's).</summary>
+		static string OutputSuffix(string outputFileName)
+		{
+			string extension = Path.GetExtension(outputFileName ?? string.Empty);
+			return string.IsNullOrEmpty(extension) ? ".cs" : extension;
+		}
+
+		/// <summary>Fails the run with the template's errors (file, line and column), which the IDE reports.</summary>
+		static void ThrowOnErrors(CompilerErrorCollection errors, bool success)
+		{
+			List<CompilerError> failures = errors.Cast<CompilerError>().Where(e => !e.IsWarning).ToList();
+			if (failures.Count == 0 && success)
+				return;
+			string text = failures.Count == 0 ? "The template could not be processed." : string.Join(Environment.NewLine, failures.Select(Format));
+			throw new InvalidOperationException(text);
+		}
+
+		static string Format(CompilerError error) =>
+			(string.IsNullOrEmpty(error.FileName) ? string.Empty : $"{error.FileName}({error.Line},{error.Column}): ") + "error: " + error.ErrorText;
+	}
+
+	/// <summary>A T4 host for one project item: resolves the Visual Studio project and solution placeholders in its paths.</summary>
+	sealed class ProjectTemplatingHost : UnoTextTemplatingHost
+	{
+		readonly Dictionary<string, string> placeholders;
+
+		public ProjectTemplatingHost(CustomToolInput input)
+		{
+			string projectFile = string.IsNullOrEmpty(input.ProjectFilePath) ? input.InputFilePath : input.ProjectFilePath;
+			string projectDir = Path.GetDirectoryName(projectFile) ?? string.Empty;
+			string projectName = Path.GetFileNameWithoutExtension(projectFile);
+			string solutionFile = string.IsNullOrEmpty(input.SolutionFilePath) ? projectFile : input.SolutionFilePath;
+			placeholders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+				["ProjectDir"] = WithSeparator(projectDir),
+				["ProjectFileName"] = projectFile,
+				["ProjectName"] = projectName,
+				["TargetDir"] = WithSeparator(projectDir),
+				["TargetPath"] = Path.Combine(projectDir, projectName + ".dll"),
+				["SolutionDir"] = WithSeparator(Path.GetDirectoryName(solutionFile) ?? projectDir),
+				["SolutionFileName"] = solutionFile,
+				["SolutionName"] = Path.GetFileNameWithoutExtension(solutionFile),
+				["SolutionExt"] = Path.GetExtension(solutionFile),
+			};
+		}
+
+		// MSBuild's directory properties end with a separator, so "$(ProjectDir)file" works as in Visual Studio.
+		static string WithSeparator(string directory) =>
+			directory.Length == 0 || directory.EndsWith(Path.DirectorySeparatorChar) ? directory : directory + Path.DirectorySeparatorChar;
+
+		protected override string SubstitutePlaceholders(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+				return value;
+			foreach (var (name, replacement) in placeholders)
+				value = value.Replace("$(" + name + ")", replacement, StringComparison.OrdinalIgnoreCase);
+			return value;
+		}
+
+		protected override string ResolveAssemblyReference(string assemblyReference)
+			=> base.ResolveAssemblyReference(SubstitutePlaceholders(assemblyReference));
+	}
+}

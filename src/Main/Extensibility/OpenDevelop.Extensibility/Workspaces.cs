@@ -205,6 +205,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 	{
 		AddFile,
 		RemoveFile,
+		/// <summary>Runs the custom tool the item's <c>Generator</c> metadata names, as "Run custom tool" does.</summary>
+		RunCustomTool,
 	}
 
 	/// <summary>One change of a batch. <see cref="ItemType"/> is null for the project's default item type.</summary>
@@ -235,6 +237,17 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public WorkspaceUpdateBatch RemoveFile(string projectPath, string filePath)
 		{
 			Add(ProjectChangeKind.RemoveFile, projectPath, filePath, null);
+			return this;
+		}
+
+		/// <summary>
+		/// Runs the custom tool (single-file generator) the file's item names in its <c>Generator</c> metadata, as the
+		/// project browser's "Run custom tool" does; the tool writes its output on its own time. A file that is not in the
+		/// project, or whose item names no tool, is ignored.
+		/// </summary>
+		public WorkspaceUpdateBatch RunCustomTool(string projectPath, string filePath)
+		{
+			Add(ProjectChangeKind.RunCustomTool, projectPath, filePath, null);
 			return this;
 		}
 

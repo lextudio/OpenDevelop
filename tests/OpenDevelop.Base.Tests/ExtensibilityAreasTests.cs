@@ -413,5 +413,11 @@ public class ExtensibilityAreasTests
 		Assert.Throws<NotSupportedException>(() => Plan(projects, disk, AddChange("legacy.csproj", "new.cs"), RemoveChange("sdk.csproj", "globbed.cs")));
 		// An explicit item of an SDK-style project (outside its globs) can be removed.
 		Assert.Single(Plan(projects, disk, RemoveChange("sdk.csproj", "linked.cs")));
+
+		// A custom tool runs for a file the project has (also one added earlier in the batch); otherwise it is dropped.
+		static OpenDevelop.Extensibility.Workspaces.ProjectChange RunChange(string project, string file) => new(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.RunCustomTool, Full(project), Full(file), null);
+		Assert.Equal(new[] { "RunCustomTool in.cs", "AddFile new.cs", "RunCustomTool new.cs", "RunCustomTool globbed.cs" },
+			Plan(projects, disk, RunChange("legacy.csproj", "in.cs"), RunChange("legacy.csproj", "absent.cs"), AddChange("legacy.csproj", "new.cs"),
+				RunChange("legacy.csproj", "new.cs"), RunChange("sdk.csproj", "globbed.cs")).Select(p => p.Change.Kind + " " + Path.GetFileName(p.Change.FilePath)));
 	}
 }

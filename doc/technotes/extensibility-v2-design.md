@@ -191,7 +191,11 @@ tool is run, and on the main thread writes the output beside the input (the item
 same suffix), adds it as an auto-generated `DependentUpon` item and records `LastGenOutput`. `CustomToolInput.CustomToolNamespace`
 is the item's own metadata alone (empty when unset), for tools whose output also names the namespace elsewhere (the
 Settings class's app.config section). `CustomToolConfiguration.DefaultForNewFiles` makes the tool the `Generator` of a file
-with its extensions that the New File dialog adds to a project, as Visual Studio's item templates set it. It refuses to overwrite a
+with its extensions that the New File dialog adds to a project, as Visual Studio's item templates set it.
+`CustomToolInput.ProjectFilePath`/`SolutionFilePath` give the tool the paths behind `$(ProjectDir)`-style placeholders. An
+extension asks the IDE to run an item's custom tool itself with `Workspaces().UpdateAsync(batch =>
+batch.RunCustomTool(project, file))`, as the project browser's "Run custom tool" does (a file outside the project, or an
+item naming no tool, is skipped). It refuses to overwrite a
 project file that was not generated from the input. The sample's `OdSampleGenerator` is exercised in the add-in host
 by `ExtensionProcessHostTests.Factory_RunsACustomTool_InTheAddInHost` and in the IDE by
 `WorkbenchTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
@@ -221,6 +225,14 @@ generating C# or VB through CodeDom, and a "Settings File" `dotnet new` item tem
 It stays in process only because CodeDom generation and the settings types it offers (`System.Drawing`) come from the
 host's framework; of the old host it still uses only Base's XML indentation helpers and Core's logging. Covered by `SettingsEditorExtensionTests` and
 `WorkbenchTests.SettingsEditor_AddsASetting_AndGeneratesTheClassAndAppConfig`.
+
+**Text Templating (T4)** followed, out of process: a file type with the T4 highlighting (the editor still mixes in the
+template's languages), the `TextTemplatingFileGenerator` (default for new `.tt`/`.t4` files, replacing the IDE's hard-coded
+default) and `TextTemplatingFilePreprocessor` custom tools, and a Tools menu command that runs every template's custom tool
+through `RunCustomTool`. Templates now compile and run in the add-in host process, so their assemblies no longer stay
+loaded in the IDE (doc/technotes/t4-templating.md). An out-of-process add-in carries every library it needs, including
+ones the IDE also ships (`OpenDevelopAlwaysCopy`): the add-in SDK otherwise trims those, and the add-in host does not load
+from the IDE's folder. Covered by `TextTemplatingExtensionTests` and the two `T4IntegrationTests`.
 
 ### 9. Hosting: one API, in process or out
 

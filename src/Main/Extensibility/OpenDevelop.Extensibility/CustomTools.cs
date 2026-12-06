@@ -45,6 +45,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 	{
 		/// <summary>The item's own <c>CustomToolNamespace</c> metadata; empty when it has none (<see cref="Namespace"/> then falls back).</summary>
 		public string CustomToolNamespace { get; init; } = string.Empty;
+
+		/// <summary>The full path of the project file that contains the input.</summary>
+		public string ProjectFilePath { get; init; } = string.Empty;
+
+		/// <summary>The full path of the open solution's file; empty when the project is not in one.</summary>
+		public string SolutionFilePath { get; init; } = string.Empty;
 	}
 
 	/// <summary>

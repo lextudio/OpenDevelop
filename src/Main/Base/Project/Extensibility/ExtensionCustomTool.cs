@@ -35,6 +35,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var input = new CustomToolInput(item.FileName, File.ReadAllText(item.FileName), context.OutputNamespace ?? string.Empty,
 				context.Project.Language ?? string.Empty, extension) {
 				CustomToolNamespace = item.GetEvaluatedMetadata("CustomToolNamespace") ?? string.Empty,
+				ProjectFilePath = context.Project.FileName?.ToString() ?? string.Empty,
+				SolutionFilePath = context.Project.ParentSolution?.FileName?.ToString() ?? string.Empty,
 			};
 			context.Run(() => {
 				CustomToolOutput output = run(toolType, input, CancellationToken.None).GetAwaiter().GetResult();

@@ -48,9 +48,10 @@ namespace ICSharpCode.TextTemplating
 			return base.ResolvePath(SubstitutePlaceholders(path));
 		}
 
+		/// <summary>Replaces the placeholders a template's paths may use; none by default.</summary>
 		protected virtual string SubstitutePlaceholders(string value)
 		{
-			return ICSharpCode.Core.StringParser.Parse(value);
+			return value;
 		}
 	}
 }

@@ -33,9 +33,10 @@ public sealed class T4IntegrationTests
             AssertColored(highlighting, "<#");
 
             var generated = Path.Combine(directory, "Generated.cs");
-            var command = await _app.InvokeAsync("od.menu.invoke", "ICSharpCode.TextTemplating.GenerateT4Command");
-            Assert.True(command.GetProperty("success").GetBoolean(), command.ToString());
-            for (var attempt = 0; attempt < 50 && !File.Exists(generated); attempt++)
+            // Tools > Process T4 Templates, an extension command that runs each template's custom tool in the add-in host.
+            var command = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "ICSharpCode.TextTemplating.GenerateT4Command");
+            Assert.True(command.GetProperty("ran").GetBoolean(), command.ToString());
+            for (var attempt = 0; attempt < 300 && !File.Exists(generated); attempt++)
                 await Task.Delay(100);
             Assert.True(File.Exists(generated), "T4 command did not generate Generated.cs: " + command);
             Assert.Contains("public class Generated", File.ReadAllText(generated));

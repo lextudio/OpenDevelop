@@ -1,35 +1,33 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- T4 text templates, written against OpenDevelop.Extensibility: its manifest is generated from the [Contribution]
+       classes, and it runs in the add-in host process, so a template's compiled code and the assemblies it references
+       never load into the IDE (doc/technotes/extensibility-v2-design.md, doc/technotes/t4-templating.md). -->
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>ICSharpCode.TextTemplating</RootNamespace>
     <AssemblyName>TextTemplating</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <OutputPath>..\..\..\..\..\AddIns\Misc\TextTemplating\</OutputPath>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+    <!-- Shipped with the IDE: the Add-in Manager lists it as preinstalled, as the hand-written manifest did. -->
+    <!-- The add-in host loads Mono.TextTemplating from the add-in folder. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mono.TextTemplating" />
+    <!-- Mono.TextTemplating needs it; the add-in host runs on the base framework, which does not carry it. -->
+    <PackageReference Include="System.CodeDom" />
+    <!-- The IDE ships its own copy, but the add-in host process does not load from the IDE's folder: keep ours. -->
+    <OpenDevelopAlwaysCopy Include="System.CodeDom.dll" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" />
-    <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" />
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <!-- The host provides the contracts; the add-in must not carry its own copy. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <!-- Builds the generator that writes TextTemplating.addin from [Contribution]. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Resources\TextTemplating.xshd" LogicalName="ICSharpCode.TextTemplating.Resources.TextTemplating.xshd" />
   </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Resources\TextTemplating.xshd" />
-    <None Include="Templates\CSharp.TextTemplate.xft">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Templates\VB.TextTemplate.xft">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="TextTemplating.addin">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

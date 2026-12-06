@@ -269,6 +269,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				var touched = new List<IProject>();
 				foreach (var (project, change) in plan) {
 					var fileName = FileName.Create(change.FilePath);
+					if (change.Kind == ProjectChangeKind.RunCustomTool) {
+						// The tool runs off the main thread and adds its own output; the project is saved then.
+						if (project.FindFile(fileName) is FileProjectItem item && !string.IsNullOrEmpty(item.CustomTool))
+							CustomToolsService.RunCustomTool(item, showMessageBoxOnErrors: false);
+						continue;
+					}
 					if (change.Kind == ProjectChangeKind.AddFile) {
 						var itemType = change.ItemType != null ? new ItemType(change.ItemType) : project.GetDefaultItemType(change.FilePath);
 						project.Items.Add(new FileProjectItem(project, itemType) { FileName = fileName });
@@ -289,7 +295,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <see cref="FileNotFoundException"/>, the removal of a file an SDK-style project's implicit globs include (any
 		/// file under its directory) a <see cref="NotSupportedException"/>: the glob would keep including it, and writing
 		/// a Remove directive is not supported; explicit items outside the directory can be removed. Adding a
-		/// file the project already contains, and removing one it does not, are dropped. A later change sees the effect
+		/// file the project already contains, and removing one it does not, are dropped, as is running the custom tool of
+		/// a file the project does not contain. A later change sees the effect
 		/// of the earlier ones in the same batch.
 		/// </summary>
 		public static List<(TProject Project, ProjectChange Change)> PlanWorkspaceChanges<TProject>(IReadOnlyList<ProjectChange> changes,
@@ -303,6 +310,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				TProject project = findProject(change.ProjectPath) ?? throw new ArgumentException("The project is not in the open solution: " + change.ProjectPath, nameof(changes));
 				string key = FileUtility.NormalizePath(change.FilePath);
 				bool contains = (containsFile(project, change.FilePath) || added.Contains((project, key))) && !removed.Contains((project, key));
+				if (change.Kind == ProjectChangeKind.RunCustomTool) {
+					if (contains)
+						plan.Add((project, change));
+					continue;
+				}
 				if (change.Kind == ProjectChangeKind.AddFile) {
 					if (!fileExists(change.FilePath))
 						throw new FileNotFoundException("The file to add does not exist.", change.FilePath);

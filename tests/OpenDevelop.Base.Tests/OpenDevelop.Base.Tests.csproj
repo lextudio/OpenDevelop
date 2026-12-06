@@ -110,6 +110,7 @@
     <ProjectReference Include="..\..\src\AddIns\Misc\AndroidDeviceManager\Project\AndroidDeviceManager.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\DeviceManager\DeviceManager.csproj" />
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\SettingsEditor\Project\SettingsEditor.csproj" />
+    <ProjectReference Include="..\..\src\AddIns\Misc\TextTemplating\Project\TextTemplating.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\AndroidSdkManager\Project\AndroidSdkManager.csproj" />
   </ItemGroup>
 

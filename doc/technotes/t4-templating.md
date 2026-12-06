@@ -4,18 +4,32 @@ Ported from MonoDevelop's T4 addin (`externals/monodevelop/main/src/addins/TextT
 it's simpler and less AppDomain-dependent than SharpDevelop's own T4 addin
 (`externals/SharpDevelop/src/AddIns/Misc/TextTemplating`, ~40 files, deeply AppDomain-based).
 Both of those hosts use a `TemplatingAppDomainRecycler` (recyclable AppDomain pool); this port
-instead runs entirely in-process through `Mono.TextTemplating.TemplateGenerator` — no AppDomain
-isolation at all, which is the only thing that ever made this genuinely hard. In-process execution
-accepts one trade-off both old hosts avoided: an assembly referenced by a `<#@ assembly #>`
-directive stays loaded for the process lifetime (no unload without restarting OpenDevelop). That's
-the standard modern-T4-host trade-off, not a regression specific to this port.
+instead runs through `Mono.TextTemplating.TemplateGenerator` with no AppDomain isolation at all,
+which is the only thing that ever made this genuinely hard.
+
+The add-in is now an OpenDevelop.Extensibility extension (`Src/TextTemplatingExtension.cs`, manifest
+generated; doc/technotes/extensibility-v2-design.md, section 8e) and runs in the **add-in host
+process**, not the IDE: a template's compiled code and the assemblies its `<#@ assembly #>`
+directives load stay in that process (restarted with the add-in host), and a crashing template no
+longer takes the IDE down. The custom tools get the template's text and return the output text and
+extension; the IDE writes the file, adds it to the project and reports errors (the template's
+errors, with file, line and column, fail the run). `$(ProjectDir)`, `$(SolutionDir)` and the other
+Visual Studio placeholders in include and assembly paths come from the project and solution paths
+the IDE passes in (`CustomToolInput.ProjectFilePath`/`SolutionFilePath`); the old host's
+`${...}` StringParser tags are no longer expanded. The add-in carries its own `Mono.TextTemplating`
+and `System.CodeDom` (`OpenDevelopAlwaysCopy`), since the add-in host does not load from the IDE's
+folder.
 
 ## 1. What's done
 
 - **In-process T4 generation/preprocessing** — `TextTemplatingFileGenerator`/
-  `TextTemplatingFilePreprocessor` (already existed), using `Mono.TextTemplating.TemplateGenerator`
-  directly, no AppDomain.
-- **Project-wide "Process T4 Templates..."** — `GenerateT4Command`, Tools menu.
+  `TextTemplatingFilePreprocessor` custom tools, using `Mono.TextTemplating.TemplateGenerator`
+  directly, no AppDomain, in the add-in host process.
+- **Project-wide "Process T4 Templates..."** — `GenerateT4Command`, Tools menu: an extension
+  command that asks the IDE to run the custom tool of every `.tt`/`.t4` item in the solution
+  (`WorkspaceUpdateBatch.RunCustomTool`). An item without `Generator` metadata is skipped (the
+  old command assumed `TextTemplatingFileGenerator`); new `.tt`/`.t4` files get that generator
+  because the tool declares itself `DefaultForNewFiles`.
 - **Per-file "Run Custom Tool"** — new `RunT4CustomToolSolutionExplorerCommand`, Solution
   Explorer file-node context menu (shown for every file, no-ops for non-`.tt`/`.t4` files — no
   per-extension condition evaluator exists yet to gate menu visibility itself; a real limitation,
@@ -38,13 +52,10 @@ the standard modern-T4-host trade-off, not a regression specific to this port.
     "run custom tools on build" project setting, `customTool/runOnBuild` + `fileNames`
     preferences — no new UI needed, this reads properties the original SharpDevelop project
     options panel already wrote if a project had one, or can be set programmatically).
-  - `TextTemplatingFileGeneratorCustomTool`/`TextTemplatingFilePreprocessorCustomTool` are the
-    two `ICustomTool` implementations registered under `/SharpDevelop/CustomTools` in
-    `TextTemplating.addin`, replacing the old ad-hoc "check `Generator` metadata by
-    hand" dispatch in `T4TemplateRunner` — that now just calls
-    `CustomToolsService.GetCustomTool`/`RunCustomTool`, the same path auto-run-on-save uses, so
-    manual "Run Custom Tool" and automatic save-triggered runs are guaranteed to behave
-    identically (same descriptor lookup, same `ICustomTool.GenerateCode`).
+  - `TextTemplatingFileGenerator`/`TextTemplatingFilePreprocessor` are `[Contribution]`
+    `CustomTool`s; the generated manifest registers them under `/SharpDevelop/CustomTools`, and
+    the IDE runs them through `ExtensionCustomTool`, the same path for auto-run-on-save, "Run
+    Custom Tool" and the Tools menu command.
   - `SD.ParserService.ParseAsync(...)` (upstream's "tell the parser about the newly generated
     file immediately") is dropped — no `IParserService` is registered in this codebase
     (`language-services.md`'s `ILanguageService`/Roslyn replaced that whole system); the next
