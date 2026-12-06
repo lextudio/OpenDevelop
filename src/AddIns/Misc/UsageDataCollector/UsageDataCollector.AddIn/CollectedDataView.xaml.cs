@@ -39,7 +39,7 @@ namespace ICSharpCode.UsageDataCollector
 		{
 			InitializeComponent();
 			textEditor.Text = collectedXml;
-			textEditor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("XML");
+			ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(textEditor, ".xml");
 			FoldingManager foldingManager = FoldingManager.Install(textEditor.TextArea);
 			new XmlFoldingStrategy().UpdateFoldings(foldingManager, textEditor.Document);
 		}

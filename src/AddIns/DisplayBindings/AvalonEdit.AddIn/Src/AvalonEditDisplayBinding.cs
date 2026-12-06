@@ -33,19 +33,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 {
 	public class AvalonEditDisplayBinding : IDisplayBinding
 	{
-		static bool addInHighlightingDefinitionsRegistered;
-		
-		internal static void RegisterAddInHighlightingDefinitions()
-		{
-			SD.MainThread.VerifyAccess();
-			if (!addInHighlightingDefinitionsRegistered) {
-				foreach (AddInTreeSyntaxMode syntaxMode in AddInTree.BuildItems<AddInTreeSyntaxMode>(SyntaxModeDoozer.Path, null, false)) {
-					syntaxMode.Register(HighlightingManager.Instance);
-				}
-				addInHighlightingDefinitionsRegistered = true;
-			}
-		}
-		
 		public bool CanCreateContentForFile(FileName fileName)
 		{
 			return true;

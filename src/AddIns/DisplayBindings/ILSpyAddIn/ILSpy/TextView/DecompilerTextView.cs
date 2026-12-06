@@ -109,8 +109,6 @@ namespace ICSharpCode.ILSpy.TextView
 			languageService = exportProvider.GetExportedValue<LanguageService>();
 			mainWindow = exportProvider.GetExportedValue<MainWindow>();
 
-			RegisterHighlighting();
-
 			InitializeComponent();
 
 			this.referenceElementGenerator = new ReferenceElementGenerator(this.IsLink);
@@ -423,7 +421,7 @@ namespace ICSharpCode.ILSpy.TextView
 			if (segment.Reference is ICSharpCode.Decompiler.Disassembler.OpCodeInfo code)
 			{
 				XmlDocumentationProvider docProvider = XmlDocLoader.MscorlibDocumentation;
-				DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), languageService.Language.SyntaxHighlighting, mainWindow);
+				DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), mainWindow);
 				renderer.AddSignatureBlock($"{code.Name} (0x{code.Code:x})");
 				if (docProvider != null)
 				{
@@ -475,7 +473,7 @@ namespace ICSharpCode.ILSpy.TextView
 		FlowDocument? CreateTooltipForEntity(IEntity resolved)
 		{
 			Language currentLanguage = languageService.Language;
-			DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), currentLanguage.SyntaxHighlighting, mainWindow);
+			DocumentationUIBuilder renderer = new DocumentationUIBuilder(new CSharpAmbience(), mainWindow);
 			RichText richText = currentLanguage.GetRichTextTooltip(resolved);
 			if (richText == null)
 			{
@@ -697,16 +695,16 @@ namespace ICSharpCode.ILSpy.TextView
 			ShowNodes(textOutput, null);
 		}
 
-		public void ShowNode(AvalonEditTextOutput textOutput, ILSpyTreeNode node, IHighlightingDefinition? highlighting = null)
+		public void ShowNode(AvalonEditTextOutput textOutput, ILSpyTreeNode node, string? extension = null)
 		{
-			ShowNodes(textOutput, new[] { node }, highlighting);
+			ShowNodes(textOutput, new[] { node }, extension);
 		}
 
 		/// <summary>
 		/// Shows the given output in the text view.
 		/// Cancels any currently running decompilation tasks.
 		/// </summary>
-		public void ShowNodes(AvalonEditTextOutput textOutput, ILSpyTreeNode[]? nodes, IHighlightingDefinition? highlighting = null)
+		public void ShowNodes(AvalonEditTextOutput textOutput, ILSpyTreeNode[]? nodes, string? extension = null)
 		{
 			// Cancel the decompilation task:
 			if (currentCancellationTokenSource != null)
@@ -727,13 +725,13 @@ namespace ICSharpCode.ILSpy.TextView
 			}
 
 			decompiledNodes = nodes;
-			ShowOutput(textOutput, highlighting);
+			ShowOutput(textOutput, extension);
 		}
 
 		/// <summary>
 		/// Shows the given output in the text view.
 		/// </summary>
-		void ShowOutput(AvalonEditTextOutput textOutput, IHighlightingDefinition? highlighting = null, DecompilerTextViewState? state = null)
+		void ShowOutput(AvalonEditTextOutput textOutput, string? extension = null, DecompilerTextViewState? state = null)
 		{
 			Debug.WriteLine("Showing {0} characters of output", textOutput.TextLength);
 			Stopwatch w = Stopwatch.StartNew();
@@ -750,7 +748,6 @@ namespace ICSharpCode.ILSpy.TextView
 			referenceElementGenerator.References = textOutput.References;
 			references = textOutput.References;
 			definitionLookup = textOutput.DefinitionLookup;
-			textEditor.SyntaxHighlighting = highlighting;
 			textEditor.Options.EnableEmailHyperlinks = textOutput.EnableHyperlinks;
 			textEditor.Options.EnableHyperlinks = textOutput.EnableHyperlinks;
 			activeRichTextModel = null;
@@ -760,7 +757,7 @@ namespace ICSharpCode.ILSpy.TextView
 			{
 				activeRichTextModel = textOutput.HighlightingModel;
 				activeRichTextColorizer = new RichTextColorizer(textOutput.HighlightingModel);
-				textEditor.TextArea.TextView.LineTransformers.Insert(highlighting == null ? 0 : 1, activeRichTextColorizer);
+				textEditor.TextArea.TextView.LineTransformers.Insert(0, activeRichTextColorizer);
 			}
 
 			// Change the set of active element generators:
@@ -779,6 +776,7 @@ namespace ICSharpCode.ILSpy.TextView
 			Debug.WriteLine("  Set-up: {0}", w.Elapsed);
 			w.Restart();
 			textEditor.Document = textOutput.GetDocument();
+			ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(textEditor, extension);
 			Debug.WriteLine("  Assigning document: {0}", w.Elapsed);
 			w.Restart();
 			if (textOutput.Foldings.Count > 0)
@@ -794,7 +792,7 @@ namespace ICSharpCode.ILSpy.TextView
 				Debug.WriteLine("  Updating folding: {0}", w.Elapsed);
 				w.Restart();
 			}
-			else if (highlighting?.Name == "XML")
+			else if (string.Equals(extension, ".xml", StringComparison.OrdinalIgnoreCase))
 			{
 				foldingManager = FoldingManager.Install(textEditor.TextArea);
 				var foldingStrategy = new XmlFoldingStrategy();
@@ -888,10 +886,9 @@ namespace ICSharpCode.ILSpy.TextView
 				})
 			.Then(
 				delegate (AvalonEditTextOutput textOutput) { // handling the result
-					ShowOutput(textOutput, context.Language.SyntaxHighlighting, context.Options.TextViewState);
+					ShowOutput(textOutput, context.Language.SyntaxHighlightingExtension, context.Options.TextViewState);
 				})
 			.Catch<Exception>(exception => {
-				textEditor.SyntaxHighlighting = null;
 				Debug.WriteLine("Decompiler crashed: " + exception.ToString());
 				AvalonEditTextOutput output = new AvalonEditTextOutput();
 				if (exception is OutputLengthExceededException)
@@ -1137,8 +1134,7 @@ namespace ICSharpCode.ILSpy.TextView
 				})
 				.Then(output => ShowOutput(output))
 				.Catch((Exception ex) => {
-					textEditor.SyntaxHighlighting = null;
-					Debug.WriteLine("Decompiler crashed: " + ex.ToString());
+						Debug.WriteLine("Decompiler crashed: " + ex.ToString());
 					// Unpack aggregate exceptions as long as there's only a single exception:
 					// (assembly load errors might produce nested aggregate exceptions)
 					AvalonEditTextOutput output = new AvalonEditTextOutput();
@@ -1322,14 +1318,6 @@ namespace ICSharpCode.ILSpy.TextView
 
 		ViewState? IHaveState.GetState() => GetState();
 
-		public static void RegisterHighlighting()
-		{
-			HighlightingManager.Instance.RegisterHighlighting("ILAsm", new[] { ".il" }, "ILAsm-Mode");
-			HighlightingManager.Instance.RegisterHighlighting("C#", new[] { ".cs" }, "CSharp-Mode");
-			HighlightingManager.Instance.RegisterHighlighting("Asm", new[] { ".s", ".asm" }, "Asm-Mode");
-			HighlightingManager.Instance.RegisterHighlighting("xml", new[] { ".xml", ".baml" }, "XML-Mode");
-		}
-
 		#region Unfold
 		public void UnfoldAndScroll(int lineNumber)
 		{
@@ -1434,37 +1422,6 @@ namespace ICSharpCode.ILSpy.TextView
 		protected override string GetDebuggerDisplay()
 		{
 			return $"{base.GetDebuggerDisplay()}, ExpandMemberDefinitions = {ExpandMemberDefinitions}, VerticalOffset = {VerticalOffset}, HorizontalOffset = {HorizontalOffset}, FoldingsChecksum = {FoldingsChecksum}";
-		}
-	}
-
-	static class ExtensionMethods
-	{
-		public static void RegisterHighlighting(
-			this HighlightingManager manager,
-			string name,
-			string[] extensions,
-			string resourceName)
-		{
-			Stream? resourceStream = typeof(DecompilerTextView).Assembly
-				.GetManifestResourceStream(typeof(DecompilerTextView), resourceName + ".xshd");
-
-			if (resourceStream != null)
-			{
-				IHighlightingDefinition highlightingDefinition;
-
-				using (resourceStream)
-				using (XmlTextReader reader = new XmlTextReader(resourceStream))
-				{
-					highlightingDefinition = HighlightingLoader.Load(reader, manager);
-				}
-
-				manager.RegisterHighlighting(
-				name, extensions,
-				delegate {
-					ThemeManager.Current.ApplyHighlightingColors(highlightingDefinition);
-					return highlightingDefinition;
-				});
-			}
 		}
 	}
 

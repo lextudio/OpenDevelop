@@ -294,7 +294,7 @@ namespace ICSharpCode.CodeCoverage
 				if (!TryLoadFileIntoTextEditor(fileName)) {
 					return;
 				}
-				textEditor.SyntaxHighlighting = GetSyntaxHighlighting(fileName);
+				SD.EditorControlService.ApplySyntaxHighlighting(textEditor, Path.GetExtension(fileName));
 				textEditorFileName = fileName;
 			}
 			textEditor.ScrollToEnd();
@@ -312,11 +312,6 @@ namespace ICSharpCode.CodeCoverage
 
 			textEditor.Load(fileName);
 			return true;
-		}
-
-		IHighlightingDefinition GetSyntaxHighlighting(string fileName)
-		{
-			return HighlightingManager.Instance.GetDefinitionByExtension(Path.GetExtension(fileName));
 		}
 
 		void TextEditorDoubleClick(object sender, MouseButtonEventArgs e)

@@ -45,6 +45,13 @@ namespace ICSharpCode.SharpDevelop.Editor
 		/// "csharp" or "xml"), or null when the document has no file name or no grammar claims its extension.
 		/// </summary>
 		string GetLanguageId(IDocument document);
+
+		/// <summary>
+		/// Colours a standalone AvalonEdit editor with the TextMate grammar registered for the file extension
+		/// (for example ".xml"), replacing any colorizer this method installed before. Does nothing when no grammar
+		/// claims the extension (and returns false). The editor's document must already hold its final text.
+		/// </summary>
+		bool ApplySyntaxHighlighting(TextEditor editor, string extension);
 	}
 	
 	// Fallback if AvalonEdit.AddIn is not available (e.g. some unit tests)
@@ -57,6 +64,11 @@ namespace ICSharpCode.SharpDevelop.Editor
 		public string GetLanguageId(IDocument document)
 		{
 			return null;
+		}
+
+		public bool ApplySyntaxHighlighting(TextEditor editor, string extension)
+		{
+			return false;
 		}
 
 		public ITextEditor CreateEditor(out object control)

@@ -76,47 +76,10 @@ namespace ICSharpCode.ILSpy
 		public CSharpHighlightingTokenWriter(TokenWriter decoratedWriter, ISmartTextOutput textOutput = null, ILocatable locatable = null)
 			: base(decoratedWriter)
 		{
-			var highlighting = HighlightingManager.Instance.GetDefinition("C#");
-
 			this.locatable = locatable;
 			this.textOutput = textOutput;
 
-			this.visibilityKeywordsColor = highlighting.GetNamedColor("Visibility");
-			this.namespaceKeywordsColor = highlighting.GetNamedColor("NamespaceKeywords");
-			this.structureKeywordsColor = highlighting.GetNamedColor("Keywords");
-			this.gotoKeywordsColor = highlighting.GetNamedColor("GotoKeywords");
-			this.queryKeywordsColor = highlighting.GetNamedColor("QueryKeywords");
-			this.exceptionKeywordsColor = highlighting.GetNamedColor("ExceptionKeywords");
-			this.checkedKeywordColor = highlighting.GetNamedColor("CheckedKeyword");
-			this.unsafeKeywordsColor = highlighting.GetNamedColor("UnsafeKeywords");
-			this.valueTypeKeywordsColor = highlighting.GetNamedColor("ValueTypeKeywords");
-			this.referenceTypeKeywordsColor = highlighting.GetNamedColor("ReferenceTypeKeywords");
-			this.operatorKeywordsColor = highlighting.GetNamedColor("OperatorKeywords");
-			this.parameterModifierColor = highlighting.GetNamedColor("ParameterModifiers");
-			this.modifiersColor = highlighting.GetNamedColor("Modifiers");
-			this.accessorKeywordsColor = highlighting.GetNamedColor("GetSetAddRemove");
 
-			this.referenceTypeColor = highlighting.GetNamedColor("ReferenceTypes");
-			this.valueTypeColor = highlighting.GetNamedColor("ValueTypes");
-			this.interfaceTypeColor = highlighting.GetNamedColor("InterfaceTypes");
-			this.enumerationTypeColor = highlighting.GetNamedColor("EnumTypes");
-			this.typeParameterTypeColor = highlighting.GetNamedColor("TypeParameters");
-			this.delegateTypeColor = highlighting.GetNamedColor("DelegateTypes");
-			this.methodDeclarationColor = highlighting.GetNamedColor("MethodDeclaration");
-			this.methodCallColor = highlighting.GetNamedColor("MethodCall");
-			this.fieldDeclarationColor = highlighting.GetNamedColor("FieldDeclaration");
-			this.fieldAccessColor = highlighting.GetNamedColor("FieldAccess");
-			this.propertyDeclarationColor = highlighting.GetNamedColor("PropertyDeclaration");
-			this.propertyAccessColor = highlighting.GetNamedColor("PropertyAccess");
-			this.eventDeclarationColor = highlighting.GetNamedColor("EventDeclaration");
-			this.eventAccessColor = highlighting.GetNamedColor("EventAccess");
-			this.variableColor = highlighting.GetNamedColor("Variable");
-			this.parameterColor = highlighting.GetNamedColor("Parameter");
-			this.valueKeywordColor = highlighting.GetNamedColor("NullOrValueKeywords");
-			this.thisKeywordColor = highlighting.GetNamedColor("ThisOrBaseReference");
-			this.trueKeywordColor = highlighting.GetNamedColor("TrueFalse");
-			this.typeKeywordsColor = highlighting.GetNamedColor("TypeKeywords");
-			this.attributeKeywordsColor = highlighting.GetNamedColor("AttributeKeywords");
 			//this.externAliasKeywordColor = ...;
 		}
 

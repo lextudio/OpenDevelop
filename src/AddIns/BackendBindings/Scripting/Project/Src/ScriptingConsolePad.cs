@@ -31,14 +31,9 @@ namespace ICSharpCode.Scripting
 		public ScriptingConsolePad()
 		{
 			textEditor = TextEditorFactory.CreateTextEditor();
-			textEditor.SyntaxHighlighting = GetSyntaxHighlighting();
+			ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(textEditor, ICSharpCode.SharpDevelop.Editor.HighlightingLanguages.GetExtension(SyntaxHighlightingName));
 			CreateConsoleHost();
 			host.Run();	
-		}
-		
-		IHighlightingDefinition GetSyntaxHighlighting()
-		{
-			return HighlightingManager.Instance.GetDefinition(SyntaxHighlightingName);
 		}
 		
 		protected abstract string SyntaxHighlightingName { get; }

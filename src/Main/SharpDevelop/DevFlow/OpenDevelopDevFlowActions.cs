@@ -1644,8 +1644,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			string syntaxHighlighting = null;
 			if (viewContent.PrimaryFileName != null)
 			{
-				var def = HighlightingManager.Instance.GetDefinitionByExtension(Path.GetExtension(viewContent.PrimaryFileName.ToString()));
-				syntaxHighlighting = def?.Name;
+				syntaxHighlighting = SD.EditorControlService.GetLanguageId(editor?.Document ?? new ICSharpCode.AvalonEdit.Document.TextDocument { FileName = viewContent.PrimaryFileName.ToString() });
 			}
 
 			return JsonSerializer.Serialize(new {

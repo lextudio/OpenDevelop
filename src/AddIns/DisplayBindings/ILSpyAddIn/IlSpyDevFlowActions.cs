@@ -196,11 +196,9 @@ namespace ICSharpCode.ILSpyAddIn
 		[DevFlowAction("od.ilspy.highlighting-status", Description = "Report whether ILAsm/Asm syntax highlighting is actually registered and applied (HighlightingManager.Instance.GetDefinition + the hosted DecompilerTextView's live textEditor.SyntaxHighlighting), used to verify the ILAsm-Mode.xshd/Asm-Mode.xshd resource-embedding fix - DecompilerTextView.RegisterHighlighting()'s own ExtensionMethods.RegisterHighlighting silently no-ops (no exception) when the embedded resource it looks up isn't found, so 'nothing crashed' is not evidence it worked")]
 		public static string HighlightingStatus()
 		{
-			var manager = ICSharpCode.AvalonEdit.Highlighting.HighlightingManager.Instance;
+			var transformers = IlSpyWorkspaceHost.DecompilerTextView.textEditor.TextArea.TextView.LineTransformers;
 			return JsonSerializer.Serialize(new {
-				ilAsmRegistered = manager.GetDefinition("ILAsm") != null,
-				asmRegistered = manager.GetDefinition("Asm") != null,
-				liveSyntaxHighlighting = IlSpyWorkspaceHost.DecompilerTextView.textEditor.SyntaxHighlighting?.Name
+				textMateColorizerInstalled = transformers.OfType<ICSharpCode.AvalonEdit.TextMate.TextMateHighlightingColorizer>().Any()
 			});
 		}
 

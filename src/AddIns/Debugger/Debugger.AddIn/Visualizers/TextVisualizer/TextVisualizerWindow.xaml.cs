@@ -34,7 +34,7 @@ namespace Debugger.AddIn.Visualizers.TextVisualizer
 			Title = title;
 			this.textEditor.Text = text;
 			if (highlighting != null)
-				this.textEditor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension(highlighting);
+				ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(this.textEditor, highlighting);
 		}
 		
 		void CheckBox_CheckedChanged(object sender, RoutedEventArgs e)

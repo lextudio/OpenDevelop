@@ -235,7 +235,7 @@ namespace ICSharpCode.ILSpy
 					break;
 			}
 
-			return new DocumentHighlighter(output.GetDocument(), base.SyntaxHighlighting).HighlightLine(1).ToRichText();
+			return new RichText(output.GetDocument().Text);
 		}
 	}
 }

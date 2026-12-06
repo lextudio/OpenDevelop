@@ -73,9 +73,9 @@ namespace ICSharpCode.ILSpy
 		/// <summary>
 		/// Gets the syntax highlighting used for this language.
 		/// </summary>
-		public virtual IHighlightingDefinition SyntaxHighlighting {
+		public virtual string SyntaxHighlightingExtension {
 			get {
-				return HighlightingManager.Instance.GetDefinitionByExtension(FileExtension);
+				return FileExtension;
 			}
 		}
 

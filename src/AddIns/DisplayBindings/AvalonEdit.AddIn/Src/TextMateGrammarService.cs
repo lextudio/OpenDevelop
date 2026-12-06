@@ -73,7 +73,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return colorizer;
 		}
 
-		static TextMateHighlightingColorizer TryCreate(TextDocument document, TextView textView, string extension)
+		public static TextMateHighlightingColorizer TryCreate(TextDocument document, TextView textView, string extension)
 		{
 			try {
 				var allRegistrations = registrations ?? (registrations = LoadRegistrations());

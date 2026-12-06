@@ -55,7 +55,7 @@ namespace ICSharpCode.ILSpy.Xaml
 		public override bool View(TabPageModel tabPage)
 		{
 			AvalonEditTextOutput output = new AvalonEditTextOutput();
-			IHighlightingDefinition highlighting = null;
+			string highlighting = null;
 
 			tabPage.ShowTextView(textView => textView.RunWithCancellation(
 				token => Task.Factory.StartNew(
@@ -78,7 +78,7 @@ namespace ICSharpCode.ILSpy.Xaml
 								}
 							}
 							output.Write(xaml);
-							highlighting = HighlightingManager.Instance.GetDefinitionByExtension(".xml");
+							highlighting = ".xml";
 						}
 						catch (Exception ex)
 						{

@@ -33,7 +33,6 @@ namespace ICSharpCode.ILSpy.Themes
 {
 	public class ThemeManager
 	{
-		private const string _isThemeAwareKey = "ILSpy.IsThemeAware";
 
 		private string? _theme;
 		private readonly ResourceDictionary _themeDictionaryContainer = new();
@@ -85,29 +84,6 @@ namespace ICSharpCode.ILSpy.Themes
 		public Style CreateToolBarToggleButtonStyle()
 		{
 			return new Style(typeof(ToggleButton), (Style)Application.Current.FindResource(ToolBar.ToggleButtonStyleKey));
-		}
-
-		public void ApplyHighlightingColors(IHighlightingDefinition highlightingDefinition)
-		{
-			// Make sure all color values are taken from the theme
-			foreach (var color in highlightingDefinition.NamedHighlightingColors)
-				SyntaxColor.ResetColor(color);
-
-			var prefix = $"SyntaxColor.{highlightingDefinition.Name}.";
-
-			foreach (var (key, syntaxColor) in _syntaxColors)
-			{
-				var color = highlightingDefinition.GetNamedColor(key.Substring(prefix.Length));
-				if (color is not null)
-					syntaxColor.ApplyTo(color);
-			}
-
-			highlightingDefinition.Properties[_isThemeAwareKey] = bool.TrueString;
-		}
-
-		public bool IsThemeAware(IHighlightingDefinition highlightingDefinition)
-		{
-			return highlightingDefinition.Properties.TryGetValue(_isThemeAwareKey, out var value) && value == bool.TrueString;
 		}
 
 		private void UpdateTheme(string? themeName)

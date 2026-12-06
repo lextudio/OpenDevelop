@@ -43,16 +43,14 @@ namespace ICSharpCode.ILSpy.TextView
 	public class DocumentationUIBuilder
 	{
 		readonly IAmbience ambience;
-		readonly IHighlightingDefinition highlightingDefinition;
 		readonly MainWindow mainWindow;
 		readonly FlowDocument document;
 		BlockCollection blockCollection;
 		InlineCollection inlineCollection;
 
-		public DocumentationUIBuilder(IAmbience ambience, IHighlightingDefinition highlightingDefinition, MainWindow mainWindow)
+		public DocumentationUIBuilder(IAmbience ambience, MainWindow mainWindow)
 		{
 			this.ambience = ambience;
-			this.highlightingDefinition = highlightingDefinition;
 			this.mainWindow = mainWindow;
 			this.document = new FlowDocument();
 			this.blockCollection = document.Blocks;
@@ -94,8 +92,7 @@ namespace ICSharpCode.ILSpy.TextView
 		public void AddCodeBlock(string textContent, bool keepLargeMargin = false)
 		{
 			var document = new TextDocument(textContent);
-			var highlighter = new DocumentHighlighter(document, highlightingDefinition);
-			var richText = DocumentPrinter.ConvertTextDocumentToRichText(document, highlighter).ToRichTextModel();
+			var richText = new RichTextModel();
 
 			var block = new Paragraph();
 			block.Inlines.AddRange(richText.CreateRuns(document));
@@ -108,7 +105,7 @@ namespace ICSharpCode.ILSpy.TextView
 		public void AddSignatureBlock(string signature, RichTextModel highlighting = null)
 		{
 			var document = new TextDocument(signature);
-			var richText = highlighting ?? DocumentPrinter.ConvertTextDocumentToRichText(document, new DocumentHighlighter(document, highlightingDefinition)).ToRichTextModel();
+			var richText = highlighting ?? new RichTextModel();
 			var block = new Paragraph();
 			// HACK: measure width of signature using a TextBlock
 			// Paragraph sadly does not support TextWrapping.NoWrap

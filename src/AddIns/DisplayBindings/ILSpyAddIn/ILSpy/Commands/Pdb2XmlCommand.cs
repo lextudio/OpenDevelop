@@ -54,7 +54,7 @@ namespace ICSharpCode.ILSpy
 
 		internal static void Execute(IEnumerable<AssemblyTreeNode> nodes, DockWorkspace dockWorkspace)
 		{
-			var highlighting = HighlightingManager.Instance.GetDefinitionByExtension(".xml");
+			var highlighting = ".xml";
 			var options = PdbToXmlOptions.IncludeEmbeddedSources | PdbToXmlOptions.IncludeMethodSpans | PdbToXmlOptions.IncludeTokens;
 			dockWorkspace.RunWithCancellation(ct => Task<AvalonEditTextOutput>.Factory.StartNew(() => {
 				AvalonEditTextOutput output = new AvalonEditTextOutput();

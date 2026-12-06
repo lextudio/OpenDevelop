@@ -98,7 +98,7 @@ namespace ICSharpCode.ILSpy.TreeNodes
 						ext = ".xml";
 					else
 						ext = Path.GetExtension(WholeProjectDecompiler.SanitizeFileName(Resource.Name));
-					tabPage.ShowTextView(textView => textView.ShowNode(output, this, HighlightingManager.Instance.GetDefinitionByExtension(ext)));
+					tabPage.ShowTextView(textView => textView.ShowNode(output, this, ext));
 					tabPage.SupportsLanguageSwitching = false;
 					return true;
 				}

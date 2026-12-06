@@ -50,27 +50,16 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			int idx = headerChooser.SelectedIndex;
 			if (idx >= 0) {
 				headerTextBox.Text = SelectedHeader.Header;
-				headerTextBox.SyntaxHighlighting = GetHighlightingDefinition(SelectedHeader);
+				SD.EditorControlService.ApplySyntaxHighlighting(headerTextBox, ICSharpCode.SharpDevelop.Editor.HighlightingLanguages.GetExtension(SelectedHeader.ToString()));
 				headerTextBox.IsEnabled = true;
 			} else {
 				headerTextBox.Text = "";
-				headerTextBox.SyntaxHighlighting = null;
+				SD.EditorControlService.ApplySyntaxHighlighting(headerTextBox, null);
 				headerTextBox.IsEnabled = false;
 			}
 			headerTextBox.TextChanged += HeaderTextBox_TextChanged;
 		}
 
-		static IHighlightingDefinition GetHighlightingDefinition(StandardHeader header)
-		{
-			string language = header.ToString();
-			string definitionName = language switch {
-				"VBNET" => "VB",
-				"C++.NET" => "C++",
-				_ => language
-			};
-			return HighlightingManager.Instance.GetDefinition(definitionName);
-		}
-		
 		StandardHeader SelectedHeader {
 			get { return (StandardHeader)headerChooser.SelectedItem; }
 		}

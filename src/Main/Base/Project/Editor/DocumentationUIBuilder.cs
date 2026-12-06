@@ -220,10 +220,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 		public void AddCodeBlock(string textContent, bool keepLargeMargin = false)
 		{
 			var document = new TextDocument(textContent);
-			var highlightingDefinition = HighlightingManager.Instance.GetDefinition("C#");
-			var highlighter = new DocumentHighlighter(document, highlightingDefinition);
-
-			var block = DocumentPrinter.ConvertTextDocumentToBlock(document, highlighter);
+			var block = new Paragraph(new Run(textContent));
 			block.FontFamily = GetCodeFont();
 			if (!keepLargeMargin)
 				block.Margin = new Thickness(0, 6, 0, 6);
@@ -234,10 +231,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 		{
 			ParameterName = currentParameterName;
 			var document = new TextDocument(signature);
-			var highlightingDefinition = HighlightingManager.Instance.GetDefinition("C#");
-			var highlighter = new DocumentHighlighter(document, highlightingDefinition);
-
-			var richText = DocumentPrinter.ConvertTextDocumentToRichText(document, highlighter).ToRichTextModel();
+			var richText = new RichTextModel();
 			richText.SetFontWeight(currentParameterOffset, currentParameterLength, FontWeights.Bold);
 			var block = new Paragraph();
 			block.Inlines.AddRange(richText.CreateRuns(document));

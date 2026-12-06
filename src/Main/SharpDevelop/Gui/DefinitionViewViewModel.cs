@@ -174,6 +174,6 @@ internal sealed class DefinitionViewViewModel : ToolPaneModel, IDisposable
         ctl.Document = new ICSharpCode.AvalonEdit.Document.TextDocument(SD.FileService.GetFileContent(fileName));
         ctl.Document.FileName = fileName;
         currentFileName = fileName;
-        ctl.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension(Path.GetExtension(fileName));
+        SD.EditorControlService.ApplySyntaxHighlighting(ctl, Path.GetExtension(fileName));
     }
 }

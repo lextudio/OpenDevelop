@@ -256,12 +256,14 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 		public void SetHighlighting(string language)
 		{
-			editor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition(language);
+			highlightingName = SD.EditorControlService.ApplySyntaxHighlighting(editor, ICSharpCode.SharpDevelop.Editor.HighlightingLanguages.GetExtension(language)) ? language : null;
 		}
+
+		string highlightingName;
 
 		/// <summary>Name of the highlighting definition attached to the editor, or null when none.</summary>
 		public string HighlightingName {
-			get { return editor.SyntaxHighlighting != null ? editor.SyntaxHighlighting.Name : null; }
+			get { return highlightingName; }
 		}
 
 		public void Append(string text)

@@ -48,9 +48,6 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 	{
 		public HighlightingOptions()
 		{
-			// ensure all definitions from AddIns are registered so that they are available for the example view
-			AvalonEditDisplayBinding.RegisterAddInHighlightingDefinitions();
-			
 			InitializeComponent();
 			textEditor.Document.UndoStack.SizeLimit = 0;
 			CodeEditorOptions.Instance.BindToTextEditor(textEditor);
@@ -165,130 +162,23 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
-		XshdSyntaxDefinition LoadBuiltinXshd(string name)
-		{
-			using (Stream s = typeof(HighlightingManager).Assembly.GetManifestResourceStream(name)) {
-				using (XmlTextReader reader = new XmlTextReader(s)) {
-					return HighlightingLoader.LoadXshd(reader);
-				}
-			}
-		}
-		
-		List<XshdSyntaxDefinition> allSyntaxDefinitions;
-		
 		public override void LoadOptions()
 		{
 			base.LoadOptions();
-			if (allSyntaxDefinitions == null) {
-				var builtins = from name in typeof(HighlightingManager).Assembly.GetManifestResourceNames().AsParallel()
-					where name.StartsWith(typeof(HighlightingManager).Namespace + ".Resources.", StringComparison.OrdinalIgnoreCase)
-					&& name.EndsWith(".xshd", StringComparison.OrdinalIgnoreCase)
-					select LoadBuiltinXshd(name);
-				var extended = ICSharpCode.Core.AddInTree.BuildItems<AddInTreeSyntaxMode>(SyntaxModeDoozer.Path, null, false)
-					.AsParallel()
-					.Select(m => m.LoadXshd());
-				allSyntaxDefinitions = SharpDevelopExtensions.DistinctBy(extended.AsEnumerable().Concat(builtins), def => def.Name)
-					.OrderBy(def => def.Name)
-					.ToList();
-			}
 			customizationList = new List<CustomizedHighlightingColor>(CustomizedHighlightingColor.LoadColors());
 			
 			CreateDefaultEntries(null, out defaultText, defaultEntries);
 			
-			languageComboBox.Items.Clear();
-			languageComboBox.Items.Add(new XshdSyntaxDefinition { Name = "All languages" });
-			foreach (XshdSyntaxDefinition def in allSyntaxDefinitions.Where(d => !d.Name.Equals("XmlDoc", StringComparison.OrdinalIgnoreCase)))
-				languageComboBox.Items.Add(def);
-			if (allSyntaxDefinitions.Count > 0)
-				languageComboBox.SelectedIndex = 0;
+			RebuildItems();
 		}
 		
-		void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		void RebuildItems()
 		{
-			listBox.ItemsSource = null;
-			XshdSyntaxDefinition xshd = (XshdSyntaxDefinition)languageComboBox.SelectedItem;
-			if (xshd != null) {
-				IHighlightingItem defaultText;
-				ObservableCollection<IHighlightingItem> list = new ObservableCollection<IHighlightingItem>();
-				CreateDefaultEntries(languageComboBox.SelectedIndex == 0 ? null : xshd.Name, out defaultText, list);
-				listBox.ItemsSource = list;
-				
-				if (languageComboBox.SelectedIndex > 0) {
-					// Create entries for all customizable colors in the syntax highlighting definition
-					// (but don't do this for the "All languages" pseudo-entry)
-					IHighlightingDefinition def = HighlightingManager.Instance.GetDefinition(xshd.Name);
-					if (def == null) {
-						throw new InvalidOperationException("Expected that all XSHDs are registered in default highlighting manager; but highlighting definition was not found");
-					} else {
-						var visitor = new ColorVisitor(allSyntaxDefinitions);
-						xshd.AcceptElements(visitor);
-						foreach (XshdColor namedColor in visitor.foundColors) {
-							if (namedColor.ExampleText != null) {
-								IHighlightingItem item = new NamedColorHighlightingItem(defaultText, namedColor) { ParentDefinition = def };
-								item = new CustomizedHighlightingItem(customizationList, item, xshd.Name);
-								list.Add(item);
-								item.PropertyChanged += item_PropertyChanged;
-							}
-						}
-					}
-				}
-				if (listBox.Items.Count > 0)
-					listBox.SelectedIndex = 0;
-			}
-		}
-		
-		class ColorVisitor : IXshdVisitor
-		{
-			internal readonly List<XshdColor> foundColors = new List<XshdColor>();
-			readonly HashSet<XshdSyntaxDefinition> visitedDefinitons = new HashSet<XshdSyntaxDefinition>();
-			IList<XshdSyntaxDefinition> allSyntaxDefinitions;
-			
-			public ColorVisitor(IList<XshdSyntaxDefinition> allSyntaxDefinitions)
-			{
-				this.allSyntaxDefinitions = allSyntaxDefinitions;
-			}
-			
-			public object VisitRuleSet(XshdRuleSet ruleSet)
-			{
-				ruleSet.AcceptElements(this);
-				return null;
-			}
-			
-			public object VisitColor(XshdColor color)
-			{
-				foundColors.Add(color);
-				return null;
-			}
-			
-			public object VisitKeywords(XshdKeywords keywords)
-			{
-				return keywords.ColorReference.AcceptVisitor(this);
-			}
-			
-			public object VisitSpan(XshdSpan span)
-			{
-				if (span.RuleSetReference.InlineElement != null)
-					return span.RuleSetReference.AcceptVisitor(this);
-				XshdSyntaxDefinition definition = allSyntaxDefinitions.SingleOrDefault(def => def.Name == span.RuleSetReference.ReferencedDefinition);
-				if (definition != null && visitedDefinitons.Add(definition))
-					foundColors.AddRange(definition.Elements.OfType<XshdColor>());
-				return null;
-			}
-			
-			public object VisitImport(XshdImport import)
-			{
-				if (import.RuleSetReference.InlineElement != null)
-					return import.RuleSetReference.AcceptVisitor(this);
-				XshdSyntaxDefinition definition = allSyntaxDefinitions.SingleOrDefault(def => def.Name == import.RuleSetReference.ReferencedDefinition);
-				if (definition != null && visitedDefinitons.Add(definition))
-					foundColors.AddRange(definition.Elements.OfType<XshdColor>());
-				return null;
-			}
-			
-			public object VisitRule(XshdRule rule)
-			{
-				return rule.ColorReference.AcceptVisitor(this);
-			}
+			ObservableCollection<IHighlightingItem> list = new ObservableCollection<IHighlightingItem>();
+			CreateDefaultEntries(null, out _, list);
+			listBox.ItemsSource = list;
+			if (list.Count > 0)
+				listBox.SelectedIndex = 0;
 		}
 		
 		void CreateDefaultEntries(string language, out IHighlightingItem defaultText, IList<IHighlightingItem> items)
@@ -351,10 +241,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				BracketHighlightRenderer.BracketHighlight,
 				ta => {
 					ta.Document.Text = "(simple) example";
-					XshdSyntaxDefinition xshd = (XshdSyntaxDefinition)languageComboBox.SelectedItem;
-					if (xshd == null)
-						return;
-					var customizationsForCurrentLanguage = customizationList.Where(c => c.Language == null || c.Language == xshd.Name);
+					var customizationsForCurrentLanguage = customizationList.Where(c => c.Language == null);
 					BracketHighlightRenderer.ApplyCustomizationsToRendering(bracketHighlighter, customizationsForCurrentLanguage);
 					bracketHighlighter.SetHighlight(new BracketSearchResult(0, 1, 7, 1));
 				})
@@ -570,38 +457,22 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			UpdatePreview();
 		}
 		
-		HighlightingColorizer colorizer;
-		
 		void UpdatePreview()
 		{
-			XshdSyntaxDefinition xshd = (XshdSyntaxDefinition)languageComboBox.SelectedItem;
-			if (xshd != null) {
-				var customizationsForCurrentLanguage = customizationList.Where(c => c.Language == null || c.Language == xshd.Name);
-				CustomizingHighlighter.ApplyCustomizationsToDefaultElements(textEditor, customizationsForCurrentLanguage);
-				ApplyToRendering(textEditor, customizationsForCurrentLanguage);
-				var item = (IHighlightingItem)listBox.SelectedItem;
-				TextView textView = textEditor.TextArea.TextView;
-				foldingManager.Clear();
-				textMarkerService.RemoveAll(m => true);
-				textView.LineTransformers.Remove(colorizer);
-				colorizer = null;
-				if (item != null) {
-					if (item.ParentDefinition != null) {
-						var highlighter = new CustomizingHighlighter(
-							new DocumentHighlighter(textView.Document, item.ParentDefinition),
-							customizationsForCurrentLanguage
-						);
-						colorizer = new HighlightingColorizer(highlighter);
-						textView.LineTransformers.Add(colorizer);
-					}
-					textEditor.Select(0, 0);
-					bracketHighlighter.SetHighlight(null);
-					textEditor.Options.HighlightCurrentLine = false;
-					item.ShowExample(textEditor.TextArea);
-					ITextMarker m = textMarkerService.TextMarkers.SingleOrDefault();
-					if (m != null && m.Tag != null) {
-						((Action<IHighlightingItem, ITextMarker>)m.Tag)(item, m);
-					}
+			var customizationsForCurrentLanguage = customizationList.Where(c => c.Language == null);
+			CustomizingHighlighter.ApplyCustomizationsToDefaultElements(textEditor, customizationsForCurrentLanguage);
+			ApplyToRendering(textEditor, customizationsForCurrentLanguage);
+			var item = (IHighlightingItem)listBox.SelectedItem;
+			foldingManager.Clear();
+			textMarkerService.RemoveAll(m => true);
+			if (item != null) {
+				textEditor.Select(0, 0);
+				bracketHighlighter.SetHighlight(null);
+				textEditor.Options.HighlightCurrentLine = false;
+				item.ShowExample(textEditor.TextArea);
+				ITextMarker m = textMarkerService.TextMarkers.SingleOrDefault();
+				if (m != null && m.Tag != null) {
+					((Action<IHighlightingItem, ITextMarker>)m.Tag)(item, m);
 				}
 			}
 		}
@@ -657,31 +528,14 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		
 		bool FindSDColor(string sdKey, out IHighlightingItem item)
 		{
-			string language = null;
-			int dot = sdKey.IndexOf('.');
-			if (dot > 0) {
-				language = sdKey.Substring(0, dot);
-				sdKey = sdKey.Substring(dot + 1);
-			}
-			if ((language == null && languageComboBox.SelectedIndex == 0)
-			    || (language == ((XshdSyntaxDefinition)languageComboBox.SelectedItem).Name)) {
-				item = listBox.Items.OfType<IHighlightingItem>().FirstOrDefault(i => i.Name == sdKey);
-			} else if (language == null) {
-				item = defaultEntries.FirstOrDefault(i => i.Name == sdKey);
-			} else {
-				var def = allSyntaxDefinitions.FirstOrDefault(d => d.Name == language);
-				var highlighting = HighlightingManager.Instance.GetDefinition(language);
+			// Per-language colours no longer exist: TextMate themes colour the syntax. Only the language-independent
+			// editor colours (selection, line numbers, brackets, folding, error markers ...) can be imported.
+			if (sdKey.IndexOf('.') > 0) {
 				item = null;
-				if (def != null && highlighting != null) {
-					var visitor = new ColorVisitor(allSyntaxDefinitions);
-					def.AcceptElements(visitor);
-					var color = visitor.foundColors.FirstOrDefault(i => i.Name == sdKey);
-					if (color != null) {
-						item = new NamedColorHighlightingItem(defaultText, color) { ParentDefinition = highlighting };
-						item = new CustomizedHighlightingItem(customizationList, item, language);
-					}
-				}
+				return false;
 			}
+			item = listBox.Items.OfType<IHighlightingItem>().FirstOrDefault(i => i.Name == sdKey)
+				?? defaultEntries.FirstOrDefault(i => i.Name == sdKey);
 			return item != null;
 		}
 		
@@ -890,7 +744,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 			var p = Properties.Load(document.Root);
 			customizationList = p.GetList<CustomizedHighlightingColor>("CustomizedHighlightingRules").ToList();
-			LanguageComboBox_SelectionChanged(null, null);
+			RebuildItems();
 		}
 		#endregion
 
@@ -916,7 +770,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		void ResetAllButtonClick(object sender, RoutedEventArgs e)
 		{
 			customizationList.Clear();
-			LanguageComboBox_SelectionChanged(null, null);
+			RebuildItems();
 			UpdatePreview();
 		}
 	}

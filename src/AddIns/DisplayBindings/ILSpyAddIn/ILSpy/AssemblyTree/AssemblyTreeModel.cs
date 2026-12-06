@@ -88,7 +88,6 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 						break;
 					case nameof(SessionSettings.Theme):
 						// update syntax highlighting and force reload (AvalonEdit does not automatically refresh on highlighting change)
-						DecompilerTextView.RegisterHighlighting();
 						RefreshDecompiledView();
 						break;
 					case nameof(SessionSettings.CurrentCulture):

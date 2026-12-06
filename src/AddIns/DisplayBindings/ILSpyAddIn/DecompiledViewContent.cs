@@ -88,7 +88,6 @@ namespace ICSharpCode.ILSpyAddIn
 			
 			this.codeEditor.FileName = this.DecompiledTypeName.ToFileName();
 			this.codeEditor.ActiveTextEditor.IsReadOnly = true;
-			this.codeEditor.ActiveTextEditor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("C#");
 			
 			this.Services.RemoveService(typeof(IPositionable));
 			this.Services.AddService(typeof(IPositionable), this);

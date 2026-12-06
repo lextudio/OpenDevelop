@@ -63,8 +63,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		public SharpDevelopTextEditor()
 		{
-			AvalonEditDisplayBinding.RegisterAddInHighlightingDefinitions();
-			
 			this.CommandBindings.Add(new CommandBinding(ApplicationCommands.Print, OnPrint));
 			this.CommandBindings.Add(new CommandBinding(ApplicationCommands.PrintPreview, OnPrintPreview));
 			

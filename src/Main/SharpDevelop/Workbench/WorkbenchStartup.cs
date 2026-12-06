@@ -412,8 +412,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				LoggingService.Debug("Preload-Thread MSBuild warm-up failed (non-fatal): " + ex.Message);
 			}
 
-			// warm up the XSHD loader
-			ICSharpCode.AvalonEdit.Highlighting.HighlightingManager.Instance.GetDefinition("C#");
 			// Note: the real NRefactory.CSharp parser/resolver/RedundantUsingDirectiveIssue warm-up
 			// (JIT preloading for responsiveness) was removed - this is a pure performance optimization
 			// depending on the real NRefactory.CSharp parser, which is out of MVP scope

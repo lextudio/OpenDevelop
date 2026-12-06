@@ -51,7 +51,6 @@ namespace ICSharpCode.ILSpyAddIn
 			this.TitleName = "[Selection]";
 			this.codeEditor.FileName = FileName.Create("ilspy://selection.cs");
 			this.codeEditor.ActiveTextEditor.IsReadOnly = true;
-			this.codeEditor.ActiveTextEditor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("C#");
 		}
 
 		public override FileName PrimaryFileName => codeEditor.FileName;
