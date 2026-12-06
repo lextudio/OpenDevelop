@@ -24,21 +24,29 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Xml;
 
+using System.CodeDom.Compiler;
+using System.IO;
 using ICSharpCode.EasyCodeDom;
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Editor;
-using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SettingsEditor
 {
-	public class SettingsCodeGeneratorTool : ICustomTool
+	/// <summary>
+	/// Writes the strongly typed settings class of a .settings file (the SettingsSingleFileGenerator custom tool).
+	/// </summary>
+	public class SettingsCodeGeneratorTool
 	{
-		public void GenerateCode(FileProjectItem item, CustomToolContext context)
+		string indentation = "\t";
+
+		/// <summary>
+		/// Generates the class for <paramref name="settingsXml"/> in <paramref name="language"/> ("C#" or "VB").
+		/// <paramref name="customToolNamespace"/>, when set, replaces the file's GeneratedClassNamespace.
+		/// </summary>
+		public string Generate(string settingsXml, string customToolNamespace, string language, string indentation = "\t")
 		{
+			this.indentation = indentation ?? "\t";
 			XmlDocument doc = new XmlDocument();
-			doc.Load(item.FileName);
+			doc.LoadXml(settingsXml);
 			SettingsDocument setDoc = new SettingsDocument(doc.DocumentElement, DummySettingsEntryHost.Instance);
-			string customToolNamespace = item.GetEvaluatedMetadata("CustomToolNamespace");
 			if (!string.IsNullOrEmpty(customToolNamespace)) {
 				setDoc.GeneratedClassNamespace = customToolNamespace;
 			}
@@ -49,9 +57,22 @@ namespace ICSharpCode.SettingsEditor
 			if (setDoc.UseMySettingsClassName) {
 				ns.Types.Add(CreateMySettingsProperty(setDoc));
 			}
-			context.WriteCodeDomToFile(item, context.GetOutputFileName(item, ".Designer"), ccu);
+			using CodeDomProvider provider = CreateProvider(language);
+			var options = new CodeGeneratorOptions { BlankLinesBetweenMembers = true, BracingStyle = "Block", IndentString = this.indentation };
+			using var writer = new StringWriter();
+			provider.GenerateCodeFromCompileUnit(ccu, writer, options);
+			return writer.ToString();
 		}
 		
+		/// <summary>The file extension, with its dot, of code in <paramref name="language"/>.</summary>
+		public static string GetCodeFileExtension(string language) => IsVisualBasic(language) ? ".vb" : ".cs";
+
+		static bool IsVisualBasic(string language)
+			=> string.Equals(language, "VB", StringComparison.OrdinalIgnoreCase) || string.Equals(language, "VBNet", StringComparison.OrdinalIgnoreCase);
+
+		static CodeDomProvider CreateProvider(string language)
+			=> IsVisualBasic(language) ? new Microsoft.VisualBasic.VBCodeProvider() : new Microsoft.CSharp.CSharpCodeProvider();
+
 		public virtual CodeTypeDeclaration CreateClass(SettingsDocument setDoc)
 		{
 			CodeTypeDeclaration c = new CodeTypeDeclaration(setDoc.GeneratedClassName);
@@ -144,7 +165,7 @@ namespace ICSharpCode.SettingsEditor
 			End If
 		End Sub
 		#End If
-		#End Region".Replace("\t", SD.EditorControlService.GlobalOptions.IndentationString)
+		#End Region".Replace("\t", indentation)
 			));
 			
 			defaultProperty.GetStatements.Insert(0, new CodeSnippetStatement(
@@ -157,7 +178,7 @@ namespace ICSharpCode.SettingsEditor
 						End If
 					End SyncLock
 				End If
-				#End If".Replace("\t", SD.EditorControlService.GlobalOptions.IndentationString)
+				#End If".Replace("\t", indentation)
 			));
 		}
 		

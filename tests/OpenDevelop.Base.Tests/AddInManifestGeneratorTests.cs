@@ -106,6 +106,7 @@ public class AddInManifestGeneratorTests
 		string type = typeof(TestDocumentEditor).FullName!;
 		Assert.Equal((type, "Test Editor", type, @"\.(gt4|g\+t)$"),
 			((string?)binding.Attribute("id"), (string?)binding.Attribute("title"), (string?)binding.Attribute("class"), (string?)binding.Attribute("fileNamePattern")));
+		Assert.Equal("Text", (string?)binding.Attribute("insertbefore"));
 		Assert.Matches((string)binding.Attribute("fileNamePattern")!, "a.g+t");
 		Assert.DoesNotMatch((string)binding.Attribute("fileNamePattern")!, "a.ggt");
 		// Not also a pad.

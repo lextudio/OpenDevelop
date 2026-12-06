@@ -166,7 +166,7 @@ VS: an extension can contribute a custom editor for a file type, shown in place 
 OpenDevelop: a `[Contribution]` `DocumentEditor` (`OpenDevelop.Extensibility.Documents`) is a document-area tool window
 whose `DocumentEditorConfiguration` names a display name and the extensions it edits. The generator writes a
 `DisplayBinding` codon (`/SharpDevelop/Workbench/DisplayBindings`, `fileNamePattern` built from the extensions) instead of
-a pad. The IDE resolves the codon's class to an `ExtensionDisplayBinding` (`DisplayBindingDescriptor.AddInTypeBindingCreator`,
+a pad, inserted before the text editor's binding so the extension's editor is the default for its files. The IDE resolves the codon's class to an `ExtensionDisplayBinding` (`DisplayBindingDescriptor.AddInTypeBindingCreator`,
 set at startup), which opens the file in an `ExtensionEditorView`: the IDE keeps owning the file (load with its
 encoding, dirty state, save), and the editor's content is created like any tool window's, in process or in the add-in
 host. When the content's data context has string `FilePath`/`Text` properties (`TextDocumentModel` is the ready-made
@@ -188,7 +188,10 @@ crosses, so the tool runs the same in process or in the add-in host (`IExtension
 generator writes a `CustomTool` codon (`/SharpDevelop/CustomTools`); the IDE's `CustomToolsService` resolves its class
 through `AddInTypeToolCreator` (set at startup) to an `ExtensionCustomTool`, which runs it when the item is saved or the
 tool is run, and on the main thread writes the output beside the input (the item's `LastGenOutput` when it has the
-same suffix), adds it as an auto-generated `DependentUpon` item and records `LastGenOutput`. It refuses to overwrite a
+same suffix), adds it as an auto-generated `DependentUpon` item and records `LastGenOutput`. `CustomToolInput.CustomToolNamespace`
+is the item's own metadata alone (empty when unset), for tools whose output also names the namespace elsewhere (the
+Settings class's app.config section). `CustomToolConfiguration.DefaultForNewFiles` makes the tool the `Generator` of a file
+with its extensions that the New File dialog adds to a project, as Visual Studio's item templates set it. It refuses to overwrite a
 project file that was not generated from the input. The sample's `OdSampleGenerator` is exercised in the add-in host
 by `ExtensionProcessHostTests.Factory_RunsACustomTool_InTheAddInHost` and in the IDE by
 `WorkbenchTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
@@ -207,6 +210,17 @@ Purely declarative: none of the extension's code runs. The sample's "Extensibili
 exercised by `NewProjectDialogIntegrationTests.NewFileDialog_ListsAnExtensionsTemplate`. Known gap, shared with the
 bundled T4 template (which works around it after creation): the New File dialog does not yet apply the item name to a
 template's `sourceName` in the IDE, although the same engine call does outside it and `dotnet new` does.
+
+### 8e. First port on these: the Settings editor
+
+The legacy Settings editor (`src/AddIns/DisplayBindings/SettingsEditor`) is now an in-process extension using 8a-8d
+together: a `.settings` file type, a `DocumentEditor` (a settings grid with an add/remove toolbar and a details form over
+a `TextDocumentModel`, whose `Saved` handler keeps the project's App.config in step through `Workspaces()`), the
+`SettingsSingleFileGenerator` (default for new `.settings` files) and `PublicSettingsSingleFileGenerator` custom tools,
+generating C# or VB through CodeDom, and a "Settings File" `dotnet new` item template replacing `EmptySettingsFile.xft`.
+It stays in process only because CodeDom generation and the settings types it offers (`System.Drawing`) come from the
+host's framework; of the old host it still uses only Base's XML indentation helpers and Core's logging. Covered by `SettingsEditorExtensionTests` and
+`WorkbenchTests.SettingsEditor_AddsASetting_AndGeneratesTheClassAndAppConfig`.
 
 ### 9. Hosting: one API, in process or out
 

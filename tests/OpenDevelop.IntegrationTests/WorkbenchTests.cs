@@ -645,6 +645,102 @@ public sealed class WorkbenchTests
         }
     }
 
+    // The Settings editor (an in-process extension): opening a project's .settings file shows its settings; a setting
+    // added and filled in there is saved to the file, its SettingsSingleFileGenerator writes Settings.Designer.cs and
+    // the project gets an App.config with the setting's value.
+    [Fact]
+    public async Task SettingsEditor_AddsASetting_AndGeneratesTheClassAndAppConfig()
+    {
+        const string editor = "ICSharpCode.SettingsEditor.SettingsDocumentEditor";
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-settings-editor-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(folder);
+        string project = System.IO.Path.Combine(folder, "P.csproj");
+        string input = System.IO.Path.Combine(folder, "Settings.settings");
+        string output = System.IO.Path.Combine(folder, "Settings.Designer.cs");
+        string appConfig = System.IO.Path.Combine(folder, "App.config");
+        var ct = TestContext.Current.CancellationToken;
+        await System.IO.File.WriteAllTextAsync(project, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                <RootNamespace>P.Root</RootNamespace>
+              </PropertyGroup>
+              <ItemGroup>
+                <None Include="Settings.settings" Generator="SettingsSingleFileGenerator" />
+              </ItemGroup>
+            </Project>
+            """, ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "P.slnx"), "<Solution>\n  <Project Path=\"P.csproj\" />\n</Solution>\n", ct);
+        await System.IO.File.WriteAllTextAsync(input, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="P.Root" GeneratedClassName="Settings">
+              <Profiles />
+              <Settings />
+            </SettingsFile>
+            """, ct);
+        async Task<System.Text.Json.JsonElement> RetryAsync(string action, params string[] args)
+        {
+            System.Text.Json.JsonElement result = default;
+            for (int i = 0; i < 100; i++) {
+                result = await _app.InvokeAsync(action, args);
+                if (result.GetProperty("success").GetBoolean())
+                    return result;
+                await Task.Delay(100, ct);
+            }
+            Assert.Fail(action + " failed: " + result);
+            return result;
+        }
+        try {
+            Assert.True((await _app.InvokeAsync("od.open-solution", System.IO.Path.Combine(folder, "P.slnx"))).GetProperty("success").GetBoolean());
+            var opened = await _app.InvokeAsync("od.open-file", input);
+            Assert.Equal("ICSharpCode.SharpDevelop.Extensibility.ExtensionEditorView", opened.GetProperty("viewContentType").GetString());
+            await RetryAsync("od.extension-tool-window.click", editor, "AddButton");
+            string name = "";
+            for (int i = 0; i < 100 && name != "Setting1"; i++) {
+                name = (await _app.InvokeAsync("od.extension-tool-window.read", editor, "NameBox")).GetProperty("text").GetString() ?? "";
+                if (name != "Setting1")
+                    await Task.Delay(100, ct);
+            }
+            Assert.Equal("Setting1", name);
+            await RetryAsync("od.extension-tool-window.set-text", editor, "NameBox", "Greeting");
+            await RetryAsync("od.extension-tool-window.set-text", editor, "ValueBox", "hello");
+            for (int i = 0; i < 100 && !(await _app.InvokeAsync("od.file.is-dirty", input)).GetProperty("isDirty").GetBoolean(); i++)
+                await Task.Delay(100, ct);
+            Assert.True((await _app.InvokeAsync("od.file.save", input)).GetProperty("success").GetBoolean());
+
+            string settings = await System.IO.File.ReadAllTextAsync(input, ct);
+            Assert.Contains("Name=\"Greeting\"", settings);
+            Assert.Contains("<Value Profile=\"(Default)\">hello</Value>", settings);
+            for (int i = 0; i < 300 && !(System.IO.File.Exists(output) && System.IO.File.Exists(appConfig)); i++)
+                await Task.Delay(100, ct);
+            Assert.True(System.IO.File.Exists(output), "The settings generator wrote no " + output);
+            string generated = await System.IO.File.ReadAllTextAsync(output, ct);
+            Assert.Contains("namespace P.Root", generated);
+            Assert.Contains("public string Greeting", generated);
+            Assert.True(System.IO.File.Exists(appConfig), "No App.config was written");
+            string config = "";
+            for (int i = 0; i < 100 && !config.Contains("<value>hello</value>"); i++) {
+                config = await System.IO.File.ReadAllTextAsync(appConfig, ct);
+                if (!config.Contains("<value>hello</value>"))
+                    await Task.Delay(100, ct);
+            }
+            Assert.Contains("<P.Root.Settings>", config);
+            Assert.Contains("<setting name=\"Greeting\" serializeAs=\"String\">", config);
+            Assert.Contains("<value>hello</value>", config);
+            string saved = "";
+            for (int i = 0; i < 100 && !(saved.Contains("Settings.Designer.cs") && saved.Contains("App.config")); i++) {
+                await Task.Delay(100, ct);
+                saved = await System.IO.File.ReadAllTextAsync(project, ct);
+            }
+            Assert.Contains("<LastGenOutput>Settings.Designer.cs</LastGenOutput>", saved);
+            Assert.Contains("App.config", saved);
+        } finally {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await _app.InvokeAsync("od.close-solution");
+            try { System.IO.Directory.Delete(folder, true); } catch (System.IO.IOException) { }
+        }
+    }
+
     // Shell().OpenTerminalAsync: the sample starts a titled program in the integrated terminal (after asking
     // Workspaces().IsTrustedForAsync, which it reports).
     [Fact]

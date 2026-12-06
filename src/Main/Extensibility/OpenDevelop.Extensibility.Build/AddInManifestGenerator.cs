@@ -175,6 +175,8 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", type.FullName!),
 						new XAttribute("title", configuration.DisplayName),
 						new XAttribute("class", type.FullName!),
+						// Ahead of the text editor, which takes any file: the extension's editor is the default for its files.
+						new XAttribute("insertbefore", "Text"),
 						new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$")));
 				}
 				paths.Add((DisplayBindingsPath, bindings));
@@ -191,6 +193,11 @@ namespace OpenDevelop.Extensibility.Build
 					var codon = new XElement("CustomTool",
 						new XAttribute("id", configuration.Name),
 						new XAttribute("class", type.FullName!));
+					if (configuration.DefaultForNewFiles) {
+						if (configuration.Extensions.Length == 0)
+							throw new InvalidOperationException($"{type.FullName}: a custom tool that is the default for new files needs extensions.");
+						codon.Add(new XAttribute("defaultForNewFiles", "true"));
+					}
 					if (configuration.Extensions.Length > 0)
 						codon.Add(new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$"));
 					tools.Add(codon);

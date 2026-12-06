@@ -271,11 +271,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 }
             }
 
-            // For T4 template files, automatically set the custom tool generator so the template
-            // is processed on save (like the legacy .xft system did).
+            // Set the custom tool generator of a new file so it is processed on save (like the legacy .xft system did):
+            // T4 template files, and files a custom tool declares itself the default for (CustomToolConfiguration.DefaultForNewFiles).
             foreach (var path in primaryOutputPaths)
             {
-                if (!path.EndsWith(".tt", StringComparison.OrdinalIgnoreCase))
+                var generator = path.EndsWith(".tt", StringComparison.OrdinalIgnoreCase)
+                    ? "TextTemplatingFileGenerator"
+                    : ICSharpCode.SharpDevelop.Project.CustomToolsService.GetDefaultCustomToolForNewFile(path);
+                if (generator is null)
                     continue;
 
                 var project = ServiceSingleton.GetRequiredService<IProjectService>()
@@ -293,7 +296,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                     continue;
 
                 if (string.IsNullOrEmpty(item.CustomTool))
-                    item.CustomTool = "TextTemplatingFileGenerator";
+                    item.CustomTool = generator;
             }
 
             if (primaryOutputPaths.Count > 0)

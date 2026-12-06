@@ -266,6 +266,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		/// <summary>Whether a new file the tool can run on gets it as its Generator (the codon's defaultForNewFiles).</summary>
+		public bool DefaultForNewFiles { get; set; }
+
 		public bool CanRunOnFile(string fileName)
 		{
 			if (string.IsNullOrEmpty(fileNamePattern)) // no regex specified
@@ -328,7 +331,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			Codon codon = args.Codon;
 			return new CustomToolDescriptor(codon.Id, codon.Properties["fileNamePattern"],
-			                                codon.Properties["class"], codon.AddIn);
+			                                codon.Properties["class"], codon.AddIn) {
+				DefaultForNewFiles = string.Equals(codon.Properties["defaultForNewFiles"], "true", StringComparison.OrdinalIgnoreCase)
+			};
 		}
 	}
 	#endregion
@@ -400,6 +405,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			                                         });
 		}
 		
+		/// <summary>
+		/// The custom tool a new file named <paramref name="fileName"/> should get as its Generator: the first tool whose
+		/// codon says defaultForNewFiles and whose fileNamePattern matches; null when none does.
+		/// </summary>
+		public static string GetDefaultCustomToolForNewFile(string fileName)
+		{
+			if (customToolList == null || string.IsNullOrEmpty(fileName))
+				return null;
+			return customToolList.FirstOrDefault(desc => desc.DefaultForNewFiles && desc.CanRunOnFile(fileName))?.Name;
+		}
+
 		public static IEnumerable<string> GetCompatibleCustomToolNames(FileProjectItem item)
 		{
 			string fileName = item.FileName;

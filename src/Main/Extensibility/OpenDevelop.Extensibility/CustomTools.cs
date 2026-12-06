@@ -27,6 +27,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public string Name { get; }
 
 		public string[] Extensions { get; }
+
+		/// <summary>
+		/// When set, a file with one of <see cref="Extensions"/> that the New File dialog adds to a project gets this tool as
+		/// its <c>Generator</c> (as Visual Studio's item templates set it). Needs <see cref="Extensions"/>.
+		/// </summary>
+		public bool DefaultForNewFiles { get; init; }
 	}
 
 	/// <summary>What the IDE gives a custom tool: the input file as saved, and where its output goes.</summary>
@@ -35,7 +41,11 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <param name="Namespace">The namespace for generated code: the item's <c>CustomToolNamespace</c>, else the project's default namespace for the file's folder.</param>
 	/// <param name="ProjectLanguage">The project's language as the IDE names it, such as <c>C#</c> or <c>VB</c>.</param>
 	/// <param name="CodeFileExtension">The extension of the project's code files, with its dot, such as <c>.cs</c>.</param>
-	public sealed record CustomToolInput(string InputFilePath, string InputText, string Namespace, string ProjectLanguage, string CodeFileExtension);
+	public sealed record CustomToolInput(string InputFilePath, string InputText, string Namespace, string ProjectLanguage, string CodeFileExtension)
+	{
+		/// <summary>The item's own <c>CustomToolNamespace</c> metadata; empty when it has none (<see cref="Namespace"/> then falls back).</summary>
+		public string CustomToolNamespace { get; init; } = string.Empty;
+	}
 
 	/// <summary>
 	/// What a custom tool generated. The IDE writes it beside the input as <c>input name + FileNameSuffix</c>, adds it to the

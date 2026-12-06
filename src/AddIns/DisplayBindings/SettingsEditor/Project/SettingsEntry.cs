@@ -21,8 +21,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Xml;
 using System.Configuration;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.SettingsEditor
 {
@@ -151,8 +149,7 @@ namespace ICSharpCode.SettingsEditor
 			}
 		}
 		
-		[LocalizedProperty("Name",
-		                   Description="Name of the setting.")]
+		[Description("Name of the setting.")]
 		public string Name {
 			get { return name; }
 			set {
