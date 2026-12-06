@@ -57,7 +57,6 @@
   <Folder Name="/AddIns/Misc/">
     <Project Path="src/AddIns/Misc/AddInManager2/Project/AddInManager2.csproj" />
     <Project Path="src/AddIns/Misc/AddinScout/Project/AddinScout.csproj" />
-    <Project Path="src/AddIns/Misc/AndroidDeviceManager/Project/AndroidDeviceManager.csproj" />
     <Project Path="src/AddIns/Misc/AndroidSdkManager/Project/AndroidSdkManager.csproj" />
     <Project Path="src/AddIns/Misc/FiletypeRegisterer/Project/FiletypeRegisterer.csproj" />
     <Project Path="src/AddIns/Misc/HelpViewer/HelpViewer.csproj" />

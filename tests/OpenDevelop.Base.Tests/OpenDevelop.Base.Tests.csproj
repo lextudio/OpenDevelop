@@ -107,7 +107,6 @@
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\ILSpyAddIn\ILSpyAddIn.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\AddInManager2\Project\AddInManager2.csproj" />
     <!-- AndroidDeviceProvider maps parsed AVDs to the shared Device model. -->
-    <ProjectReference Include="..\..\src\AddIns\Misc\AndroidDeviceManager\Project\AndroidDeviceManager.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\DeviceManager\DeviceManager.csproj" />
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\SettingsEditor\Project\SettingsEditor.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\TextTemplating\Project\TextTemplating.csproj" />

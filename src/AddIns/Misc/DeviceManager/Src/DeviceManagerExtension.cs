@@ -4,7 +4,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.AndroidDeviceManager;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Designer.Devices;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 
@@ -44,5 +46,20 @@ namespace ICSharpCode.DeviceManager
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	/// <summary>Registers the Android provider at startup, so designers see AVDs without the Device Manager window ever being opened.</summary>
+	[Contribution]
+	public sealed class RegisterAndroidDeviceProviderCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Register the Android device provider") {
+			RunAtStartup = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			DeviceService.Default.Register(new AndroidDeviceProvider());
+			return Task.CompletedTask;
+		}
 	}
 }
