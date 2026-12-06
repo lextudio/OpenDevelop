@@ -554,6 +554,9 @@ the manifest generator also resolves assemblies from the project's `ProjectRefer
 targets in `OPENDEVELOP_EXTENSION_REFERENCES`); framework and package reference assemblies are left out, as they
 cannot be loaded for execution. Like Container Manager, its menu item moved to `/SharpDevelop/Workbench/MainMenu/Tools`.
 
+**Android SDK Manager** follows the same pattern: an in-process extension whose Tools command shows its WPF window on
+the main thread, with a `RunAtStartup` command that loads the assembly for the unchanged `od.androidsdk.*` actions.
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
