@@ -45,6 +45,11 @@ namespace OpenDevelop.Extensibility.Remoting
 		public List<string> Commands { get; set; } = new();
 		/// <summary>The commands whose <see cref="AsyncCommand.CanExecute"/> is false.</summary>
 		public List<string> DisabledCommands { get; set; } = new();
+		/// <summary>
+		/// The object properties a binding may set to another object of this data context (or null), such as a list's
+		/// selected item: writable properties whose type is neither a plain value, a list nor a command.
+		/// </summary>
+		public List<string> References { get; set; } = new();
 	}
 
 	public sealed class RemoteCollectionDescription
@@ -171,6 +176,8 @@ namespace OpenDevelop.Extensibility.Remoting
 					continue;
 				node.Properties[property.Name] = property;
 				description.Properties[property.Name] = ToRemote(property.GetValue(target));
+				if (IsReference(property))
+					description.References.Add(property.Name);
 			}
 			description.Commands.Sort(StringComparer.Ordinal);
 			description.DisabledCommands.Sort(StringComparer.Ordinal);
@@ -246,6 +253,30 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			lock (gate)
 				return nodesById.TryGetValue(objectId, out Node? node) && node.PropertyHandler != null ? node : throw new ArgumentException("No object " + objectId + " in this data context.");
+		}
+
+		static bool IsReference(PropertyInfo property)
+			=> property.SetMethod is { IsPublic: true } && !IsPlain(property.PropertyType)
+				&& !typeof(IList).IsAssignableFrom(property.PropertyType) && !typeof(System.Windows.Input.ICommand).IsAssignableFrom(property.PropertyType);
+
+		/// <summary>
+		/// Applies a reference the IDE's binding wrote (a list's selected item, say): the object of this data context with
+		/// id <paramref name="targetObjectId"/>, as the extension's own instance, or null.
+		/// </summary>
+		public void SetReference(int objectId, string name, int? targetObjectId)
+		{
+			Node node = Object(objectId);
+			if (!node.Properties.TryGetValue(name, out PropertyInfo? property) || !IsReference(property))
+				throw new ArgumentException($"{node.Target.GetType().Name} has no writable object property {name}.");
+			object? target = targetObjectId is int id ? Object(id).Target : null;
+			if (target != null && !property.PropertyType.IsInstanceOfType(target))
+				throw new ArgumentException($"{target.GetType().Name} cannot be assigned to {node.Target.GetType().Name}.{name}.");
+			applying.Value = (objectId, name);
+			try {
+				property.SetValue(node.Target, target);
+			} finally {
+				applying.Value = null;
+			}
 		}
 
 		/// <summary>Applies a value the IDE's binding wrote to a plain value property, converted to its type.</summary>

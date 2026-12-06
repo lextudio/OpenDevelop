@@ -379,6 +379,21 @@ public class ExtensionProcessHostTests
 		// Reset follows Count; it is reported once, though Increment's own running state changed twice.
 		Assert.Equal(new[] { (content.Root.Id, "Reset", true) }, commandChanges);
 
+		// Selection: the IDE's RemoteDataContext sets SelectedChoice to the host's own Beta, by id, then to null.
+		Assert.Contains("SelectedChoice", content.Root.References);
+		var dataContext = new ICSharpCode.SharpDevelop.Extensibility.RemoteDataContext(process, content, action => action(), ex => throw ex);
+		var root = (ICSharpCode.SharpDevelop.Extensibility.RemoteDataContext.RemoteObject)dataContext.Object;
+		var choices = (System.Collections.IList)root.Get("Choices");
+		root.Set("SelectedChoice", choices[1]);
+		for (int i = 0; i < 200 && !changes.Any(c => c.Name == "Selection"); i++)
+			await Task.Delay(25, ct);
+		Assert.Contains((content.Id, "Selection", (object?)"Selected: Beta (own)"), changes);
+		root.Set("SelectedChoice", null);
+		for (int i = 0; i < 200 && !changes.Contains((content.Id, "Selection", "Selected: none")); i++)
+			await Task.Delay(25, ct);
+		Assert.Contains((content.Id, "Selection", (object?)"Selected: none"), changes);
+		dataContext.Dispose();
+
 		process.CloseToolWindow(content.Id);
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeDataContextCommandAsync(content.Id, content.Root.Id, "Increment", null, ct));
 	}

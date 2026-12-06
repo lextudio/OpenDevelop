@@ -30,6 +30,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>A two-way binding in the IDE wrote a value property of an object of the data context.</summary>
 		Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken);
 
+		/// <summary>A two-way binding in the IDE set an object property to another object of the data context (by id) or null.</summary>
+		Task SetDataContextReferenceAsync(int id, int objectId, string name, int? targetObjectId, CancellationToken cancellationToken);
+
 		/// <summary>The IDE invoked a command of an object of the data context; the call ends when the command does.</summary>
 		Task InvokeDataContextCommandAsync(int id, int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken);
 
@@ -150,6 +153,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 		{
 			Mirror(id).SetValue(objectId, name, value);
+			return Task.CompletedTask;
+		}
+
+		public Task SetDataContextReferenceAsync(int id, int objectId, string name, int? targetObjectId, CancellationToken cancellationToken)
+		{
+			Mirror(id).SetReference(objectId, name, targetObjectId);
 			return Task.CompletedTask;
 		}
 

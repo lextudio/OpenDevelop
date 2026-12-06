@@ -406,6 +406,14 @@ public sealed class WorkbenchTests
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "Describe did not execute: " + clicked);
         await ReadUntilAsync("LastText", "Described: own details");
 
+        // A list's SelectedItem binding sets the extension's property to its own object, and back to none.
+        var selected = await _app.InvokeAsync("od.extension-tool-window.select", window, "ChoiceList", 1);
+        Assert.True(selected.GetProperty("success").GetBoolean() && selected.GetProperty("selected").GetInt32() == 1, "Selecting failed: " + selected);
+        await ReadUntilAsync("SelectionText", "Selected: Beta (own)");
+        selected = await _app.InvokeAsync("od.extension-tool-window.select", window, "ChoiceList", -1);
+        Assert.True(selected.GetProperty("success").GetBoolean(), "Clearing the selection failed: " + selected);
+        await ReadUntilAsync("SelectionText", "Selected: none");
+
         // The add-in host process ends: the pad starts it again and shows a fresh tool window.
         clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "ExitButton");
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "ExitHost did not execute: " + clicked);

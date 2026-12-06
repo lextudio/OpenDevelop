@@ -124,6 +124,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 			=> server.SetDataContextValueAsync(id, objectId, name, value, cancellationToken);
 
+		public Task SetDataContextReferenceAsync(int id, int objectId, string name, int? targetObjectId, CancellationToken cancellationToken)
+			=> server.SetDataContextReferenceAsync(id, objectId, name, targetObjectId, cancellationToken);
+
 		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken)
 			=> server.InvokeDataContextCommandAsync(id, objectId, name, parameter, cancellationToken);
 

@@ -293,6 +293,8 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 		  <TextBlock x:Name="GreetingText" Text="{Binding Greeting}" />
 		  <TextBlock x:Name="LastText" Text="{Binding Details.LastIncrement}" />
 		  <ItemsControl x:Name="HistoryList" ItemsSource="{Binding History}" />
+		  <ListBox x:Name="ChoiceList" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" DisplayMemberPath="Name" />
+		  <TextBlock x:Name="SelectionText" Text="{Binding Selection}" />
 		  <Button x:Name="ExitButton" Content="End the add-in host" Command="{Binding ExitHost}" />
 		</StackPanel>
 		""";
@@ -373,6 +375,19 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 	public System.Collections.ObjectModel.ObservableCollection<string> History { get; } = new();
 	public SampleToolWindowDetails Details { get; } = new();
 
+	// A list's selection: the IDE's SelectedItem binding sets SelectedChoice to this process's own instance.
+	public System.Collections.ObjectModel.ObservableCollection<SampleChoice> Choices { get; } = new() { new("Alpha"), new("Beta") };
+	SampleChoice? selectedChoice;
+	public SampleChoice? SelectedChoice {
+		get => selectedChoice;
+		set {
+			if (SetProperty(ref selectedChoice, value))
+				Selection = value == null ? "Selected: none" : "Selected: " + value.Name + (Choices.Contains(value) ? " (own)" : "");
+		}
+	}
+	string selection = "Selected: none";
+	public string Selection { get => selection; private set => SetProperty(ref selection, value); }
+
 	public OpenDevelop.Extensibility.ToolWindows.AsyncCommand Increment { get; }
 
 	public int Count {
@@ -399,6 +414,13 @@ public sealed class SampleToolWindowData : OpenDevelop.Extensibility.ToolWindows
 		get => greeting;
 		private set => SetProperty(ref greeting, value);
 	}
+}
+
+public sealed class SampleChoice : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	public SampleChoice(string name) => Name = name;
+
+	public string Name { get; }
 }
 
 public sealed class SampleToolWindowDetails : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject

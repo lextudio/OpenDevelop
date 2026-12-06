@@ -493,6 +493,12 @@ IDE's own resources and shows nothing. Differences from the legacy page:
 - the recent list's columns are not sortable;
 - recent names are not links: an entry opens on double-click or Enter.
 
+**Remote UI selection.** A binding can set an object property of the data context to another of its objects, or to
+null, such as `SelectedItem="{Binding SelectedChoice}"` on a list. The mirror lists such properties in
+`RemoteObjectDescription.References`: writable, and neither a plain value, a list nor a command. The IDE sends the
+chosen object's id (`SetDataContextReferenceAsync`), and the extension receives its own instance. Chat's session list
+needs this.
+
 **Startup activation (step 2).** `CommandConfiguration.RunAtStartup` runs a command once at every startup. It stands
 in for a legacy `/SharpDevelop/Autostart` codon. The generator lists the command under
 `/OpenDevelop/Extensibility/Startup`, and `WorkbenchStartup` runs that path once the main window has rendered. It is

@@ -102,8 +102,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return known;
 			var remote = new RemoteObject(description.Id);
 			objects[description.Id] = remote;
-			foreach (var pair in description.Properties)
-				remote.Define(pair.Key, Materialize(pair.Value), writable: pair.Value.Kind == RemoteValue.ValueKind);
+			foreach (var pair in description.Properties) {
+				if (description.References.Contains(pair.Key))
+					remote.DefineReference(pair.Key, Materialize(pair.Value));
+				else
+					remote.Define(pair.Key, Materialize(pair.Value), writable: pair.Value.Kind == RemoteValue.ValueKind);
+			}
 			foreach (string command in description.Commands)
 				remote.Define(command, new RemoteCommand(this, description.Id, command, !description.DisabledCommands.Contains(command)), writable: false);
 			remote.PropertyChanged += OnLocalChange;
@@ -203,6 +207,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string name = e.PropertyName;
 			if (name == null || applying == (target.Id, name) || !target.IsWritable(name))
 				return;
+			if (target.IsReference(name)) {
+				// An object of this data context (by id) or null; anything else (a UI element, say) cannot cross.
+				object value = target.Get(name);
+				if (value is RemoteObject referenced && objects.TryGetValue(referenced.Id, out RemoteObject known) && known == referenced)
+					Report(process.SetDataContextReferenceAsync(id, target.Id, name, referenced.Id, CancellationToken.None));
+				else if (value == null)
+					Report(process.SetDataContextReferenceAsync(id, target.Id, name, null, CancellationToken.None));
+				else
+					reportError(new InvalidOperationException($"{name} can only be set to an object of the extension's data context."));
+				return;
+			}
 			Report(process.SetDataContextValueAsync(id, target.Id, name, target.Get(name), CancellationToken.None));
 		}
 
@@ -254,9 +269,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				descriptors.Add(new ValueDescriptor(name, writable));
 			}
 
+			readonly HashSet<string> references = new HashSet<string>(StringComparer.Ordinal);
+
+			/// <summary>An object property a binding may set to another object of the data context, or null.</summary>
+			internal void DefineReference(string name, object value)
+			{
+				Define(name, value, writable: true);
+				references.Add(name);
+			}
+
+			public bool IsReference(string name) => references.Contains(name);
+
 			public bool Has(string name) => values.ContainsKey(name);
 
-			/// <summary>Whether a binding may write the property: a plain value, not an object, collection or command.</summary>
+			/// <summary>Whether a binding may write the property: a plain value or a reference, not a collection or command.</summary>
 			public bool IsWritable(string name) => writable.Contains(name);
 
 			public object Get(string name) => values.TryGetValue(name, out object value) ? value : null;

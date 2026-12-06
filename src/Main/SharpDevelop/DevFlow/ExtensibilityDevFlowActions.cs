@@ -220,6 +220,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.extension-tool-window.select", Description = "Select the item at this index (-1: none) of the Selector (ListBox, ComboBox) with this x:Name in a shown OpenDevelop.Extensibility tool window, as a click would")]
+		public static string SelectToolWindowItem(string toolWindowType, string elementName, int index)
+		{
+			try {
+				var selector = ToolWindowElement(toolWindowType, elementName, out _) as System.Windows.Controls.Primitives.Selector
+					?? throw new ArgumentException(elementName + " is not a list.");
+				selector.SelectedIndex = index;
+				return JsonSerializer.Serialize(new { success = true, selected = selector.SelectedIndex, count = selector.Items.Count });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.extension-tool-window.set-text", Description = "Set the text of the TextBox with this x:Name in a shown OpenDevelop.Extensibility tool window, as typing would")]
 		public static string SetToolWindowText(string toolWindowType, string elementName, string text)
 		{

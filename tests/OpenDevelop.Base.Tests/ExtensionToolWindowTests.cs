@@ -194,6 +194,32 @@ public class ExtensionToolWindowTests
 		public System.Collections.ObjectModel.ObservableCollection<string> Items { get; } = new();
 	}
 
+	// A list's selected item: the IDE sets an object property to another object of the data context, by id.
+	[Fact]
+	public void Mirror_SetsAReferencePropertyToItsOwnObject_ByIdOrToNull()
+	{
+		var data = new GraphData();
+		var sink = new RecordingSink();
+		using var mirror = new DataContextMirror(data, sink);
+		var root = mirror.Describe(1, "").Root;
+		Assert.Equal(new[] { "Child" }, root.References); // Link has no setter; Items is a list
+
+		var other = new Child { Label = "o" };
+		data.Items.Add(other);
+		int otherId = sink.Collections[^1].Change.Items[0].Object!.Id;
+		sink.Properties.Clear();
+
+		mirror.SetReference(root.Id, "Child", otherId);
+		Assert.Same(other, data.Child);
+		Assert.Empty(sink.Properties); // the IDE's own write is not echoed
+		mirror.SetReference(root.Id, "Child", null);
+		Assert.Null(data.Child);
+
+		Assert.Throws<ArgumentException>(() => mirror.SetReference(root.Id, "Child", root.Id)); // GraphData is not a Child
+		Assert.Throws<ArgumentException>(() => mirror.SetReference(root.Id, "Link", otherId)); // read-only
+		Assert.Throws<ArgumentException>(() => mirror.SetReference(root.Id, "Child", otherId + 100)); // unknown object
+	}
+
 	[Fact]
 	public async Task Mirror_PassesValuesAndItsOwnObjectsAsCommandParameters()
 	{
