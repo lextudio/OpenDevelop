@@ -18,9 +18,12 @@
 
 #region Usings
 
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.Data.Addin.Commands;
+using ICSharpCode.Data.Core.Interfaces;
+using ICSharpCode.Data.Core.UI.UserControls;
 
 #endregion
 
@@ -38,6 +41,11 @@ namespace ICSharpCode.Data.Addin.Pad
             get { return dockPanel; }
         }
 
+        readonly DatabasesTreeView databasesTreeView;
+
+        /// <summary>The connected databases the explorer shows.</summary>
+        public ObservableCollection<IDatabase> Databases => databasesTreeView.Databases;
+
         #endregion
 
         #region Constructor
@@ -45,6 +53,9 @@ namespace ICSharpCode.Data.Addin.Pad
         public DatabasesTreeViewUserControl()
         {
             InitializeComponent();
+            databasesTreeView = new DatabasesTreeView();
+            DockPanel.SetDock(databasesTreeView, Dock.Top);
+            dockPanel.Children.Add(databasesTreeView);
         }
 
         #endregion

@@ -39,7 +39,8 @@ namespace ICSharpCode.Data.Addin.Commands
             {
                 if (connectionWizardWindow.SelectedDatabase.LoadDatabase())
                 {
-                    DatabasesTreeViewPad.Instance.Databases.Add(connectionWizardWindow.SelectedDatabase);
+                    // Run from the explorer's own Add Connection button, which is the owner.
+                    ((DatabasesTreeViewUserControl)Owner).Databases.Add(connectionWizardWindow.SelectedDatabase);
                     connectionWizardWindow.Close();
                 }
             });
