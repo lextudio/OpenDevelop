@@ -48,6 +48,8 @@ public sealed class TextMateGrammarIntegrationTests
 	[InlineData(".html", "div")]
 	[InlineData(".xml", "root")]
 	[InlineData(".xaml", "Grid")]
+	[InlineData(".po", "msgid")]
+	[InlineData(".blp", "using")]
 	public async Task FormerXshdLanguages_UseTextMateWithColouredTokens(string extension, string token)
 	{
 		string text = extension switch {
@@ -57,6 +59,8 @@ public sealed class TextMateGrammarIntegrationTests
 			".fs" => "let x = 1",
 			".html" => "<div></div>",
 			".xaml" => "<Grid></Grid>",
+			".po" => "msgid \"hello\"\nmsgstr \"\"",
+			".blp" => "using Gtk 4.0;\n\ntemplate $App : Gtk.Window { }",
 			_ => "<root></root>"
 		};
 		var file = Path.Combine(Path.GetTempPath(), "opendevelop-textmate-" + Guid.NewGuid().ToString("N") + extension);

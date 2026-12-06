@@ -1,0 +1,8 @@
+{
+  "name": "blueprint",
+  "description": "GTK Blueprint grammar from https://github.com/kaypes/blueprint-grammar (MIT, see LICENSE); the grammar file is unmodified.",
+  "contributes": {
+    "languages": [{ "id": "blueprint", "extensions": [".blp"] }],
+    "grammars": [{ "language": "blueprint", "scopeName": "source.blueprint", "path": "./syntaxes/blueprint.tmGrammar.json" }]
+  }
+}

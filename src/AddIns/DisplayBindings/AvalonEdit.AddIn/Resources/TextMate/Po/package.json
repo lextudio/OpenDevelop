@@ -1,0 +1,8 @@
+{
+  "name": "po",
+  "description": "Gettext PO grammar from https://github.com/MrOrz/vscode-gettext (MIT, see LICENSE); converted from the upstream plist po.tmLanguage to JSON without other changes.",
+  "contributes": {
+    "languages": [{ "id": "po", "extensions": [".po", ".pot", ".potx"] }],
+    "grammars": [{ "language": "po", "scopeName": "source.po", "path": "./syntaxes/po.tmLanguage.json" }]
+  }
+}
