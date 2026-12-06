@@ -141,6 +141,14 @@ runs; the generator fails when the named .xshd resource is missing. The IDE read
 assembly when such a file is opened, which loads the assembly into the IDE without running its code, also for an
 out-of-process extension. The .xshd's own name and extensions must match the declaration (`SyntaxModeDoozer` checks).
 
+A language served by a language server sets `FileType.UsesLanguageServer`: the generator adds the IDE's own
+`LspCodeCompletionBinding` and `LanguageServiceOutlineExtension` codons for its extensions (and imports
+`:ICSharpCode.SharpDevelop`, where `AddIn.FindType` finds them). The extension finds the server program itself and calls
+`Languages().RegisterLanguageServerAsync(LanguageServerRegistration(languageId, extensions, executable, arguments))`,
+typically from a `RunAtStartup` command; the IDE registers the launch with the shared LSP client and the language
+service registry for the rest of the session. The registration is plain data, so it crosses the add-in host connection
+unchanged and an out-of-process extension can register a server too.
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

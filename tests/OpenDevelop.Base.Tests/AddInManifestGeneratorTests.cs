@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Xml.Linq;
@@ -45,6 +45,7 @@ public class AddInManifestGeneratorTests
 		MimeType = "text/plain",
 		Icon = "Icons.16x16.TextFileIcon",
 		SyntaxHighlighting = new("GeneratorTests", "GeneratorTests.xshd"),
+		UsesLanguageServer = true,
 	};
 	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.FileType Plain { get; } = new("generatorTests.plain", "Plain Test Files", ".gt3");
@@ -72,6 +73,15 @@ public class AddInManifestGeneratorTests
 		using var stream = typeof(AddInManifestGeneratorTests).Assembly.GetManifestResourceStream("GeneratorTests.xshd")!;
 		XElement xshd = XDocument.Load(stream).Root!;
 		Assert.Equal(((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions")), ((string?)xshd.Attribute("name"), (string?)xshd.Attribute("extensions")));
+
+		// A language-server file type gets the IDE's LSP completion and outline, resolved through an import of the IDE assembly.
+		XElement binding = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CodeCompletionPath).Elements("CodeCompletionBinding"));
+		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName),
+			((string?)binding.Attribute("extensions"), (string?)binding.Attribute("class")));
+		XElement outline = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextEditorExtensionsPath).Elements("TextEditorExtension"));
+		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName),
+			((string?)outline.Attribute("extensions"), (string?)outline.Attribute("class")));
+		Assert.Contains(":ICSharpCode.SharpDevelop", addIn.Element("Runtime")!.Elements("Import").Select(i => (string?)i.Attribute("assembly")));
 
 		// The paths are ones the IDE's own manifests read.
 		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));

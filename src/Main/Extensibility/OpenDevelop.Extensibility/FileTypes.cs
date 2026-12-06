@@ -47,6 +47,13 @@ namespace OpenDevelop.Extensibility.Documents
 
 		/// <summary>The editor's highlighting for these files, if any.</summary>
 		public SyntaxHighlighting? SyntaxHighlighting { get; init; }
+
+		/// <summary>
+		/// Whether the editor asks a language server for these files' completion and outline. The extension registers the
+		/// server itself, with <c>Languages().RegisterLanguageServerAsync</c>; until it does (or when it finds no server
+		/// program), the files open with their highlighting only.
+		/// </summary>
+		public bool UsesLanguageServer { get; init; }
 	}
 
 	/// <summary>

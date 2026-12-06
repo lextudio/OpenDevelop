@@ -126,6 +126,11 @@ public class ExtensibilityRemotingTests
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("close " + toolWindowType); return Task.CompletedTask; }
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
+		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}");
+			return Task.CompletedTask;
+		}
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey}");
@@ -405,9 +410,17 @@ public class ExtensibilityRemotingTests
 		Assert.False(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram, ct));
 		Assert.True(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal, ct));
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", Array.Empty<string>(), "relative"), ct); });
+		// The registration crosses the connection as data; invalid ones fail in the extension before any call.
+		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"blueprint", new[] { ".blp" }, Full("bin") + "/blueprint-compiler", new[] { "lsp" }), ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"blueprint", new[] { "blp" }, Full("bin") + "/blueprint-compiler", Array.Empty<string>()), ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"blueprint", new[] { ".blp" }, "blueprint-compiler", Array.Empty<string>()), ct); });
 		lock (host.IdeCalls)
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied",
-				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1" }, host.IdeCalls);
+				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1",
+				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp" }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

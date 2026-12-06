@@ -427,6 +427,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
+		{
+			if (registration == null)
+				throw new ArgumentNullException(nameof(registration));
+			cancellationToken.ThrowIfCancellationRequested();
+			// The same wiring a legacy language add-in did at Autostart: the launch spec for the shared LSP client, and the
+			// registry entry that makes the editor's language features ask it. Both last for the session.
+			var spec = new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, null, registration.Arguments.ToArray());
+			var services = SD.GetRequiredService<ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceRegistry>();
+			foreach (string extension in registration.Extensions) {
+				ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.RegisterExtension(extension, spec);
+				services.RegisterExtension(extension, ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService);
+			}
+			return Task.CompletedTask;
+		}
+
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => SD.Clipboard.SetText(text), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);

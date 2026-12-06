@@ -192,6 +192,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken)
 			=> Call(() => server.SetClipboardTextAsync(text, cancellationToken));
 
+		public Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
+			=> Call(() => server.RegisterLanguageServerAsync(registration, cancellationToken));
+
 		public Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken)
 			=> Call(() => server.OpenTerminalAsync(request, cancellationToken));
 

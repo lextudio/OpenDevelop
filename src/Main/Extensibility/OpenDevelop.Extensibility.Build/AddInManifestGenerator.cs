@@ -38,6 +38,12 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The project browser's file icons (Icon codons).</summary>
 		public const string FileIconsPath = "/Workspace/Icons";
 
+		/// <summary>The text editor's completion bindings (CodeCompletionBinding codons).</summary>
+		public const string CodeCompletionPath = "/SharpDevelop/ViewContent/TextEditor/CodeCompletion";
+
+		/// <summary>The text editor's extensions (TextEditorExtension codons).</summary>
+		public const string TextEditorExtensionsPath = "/SharpDevelop/ViewContent/TextEditor/Extensions";
+
 		/// <summary>The text editor's syntax highlighting definitions (SyntaxMode codons).</summary>
 		public const string SyntaxModesPath = "/SharpDevelop/ViewContent/AvalonEdit/SyntaxModes";
 
@@ -189,6 +195,8 @@ namespace OpenDevelop.Extensibility.Build
 				var filters = new XElement("Path", new XAttribute("name", FileFilterPath));
 				var icons = new XElement("Path", new XAttribute("name", FileIconsPath));
 				var syntaxModes = new XElement("Path", new XAttribute("name", SyntaxModesPath));
+				var completion = new XElement("Path", new XAttribute("name", CodeCompletionPath));
+				var editorExtensions = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
 				foreach (Documents.FileType fileType in fileTypes) {
 					string patterns = string.Join(";", fileType.Extensions.Select(e => "*" + e));
 					var filter = new XElement("FileFilter",
@@ -213,9 +221,24 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
 							new XAttribute("resource", highlighting.Resource)));
 					}
+					if (fileType.UsesLanguageServer) {
+						// The IDE's shared LSP client, as the legacy language add-ins wired it.
+						string served = string.Join(";", fileType.Extensions);
+						completion.Add(new XElement("CodeCompletionBinding",
+							new XAttribute("id", fileType.Id + ".LanguageServer"),
+							new XAttribute("extensions", served),
+							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding")));
+						editorExtensions.Add(new XElement("TextEditorExtension",
+							new XAttribute("id", fileType.Id + ".Outline"),
+							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension"),
+							new XAttribute("extensions", served)));
+					}
 				}
-				foreach (XElement path in new[] { filters, icons, syntaxModes }.Where(p => p.HasElements))
+				foreach (XElement path in new[] { filters, icons, syntaxModes, completion, editorExtensions }.Where(p => p.HasElements))
 					paths.Add(((string)path.Attribute("name")!, path));
+				// The language-server codons name IDE classes, which AddIn.FindType looks for only in the add-in's own imports.
+				if (completion.HasElements)
+					addIn.Element("Runtime")!.Add(new XElement("Import", new XAttribute("assembly", ":ICSharpCode.SharpDevelop")));
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = staticContributions

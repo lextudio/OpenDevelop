@@ -52,6 +52,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task ExecuteIdeCommandAsync(Shell.IdeCommand command, CancellationToken cancellationToken);
 		Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 		Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken);
+		Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 	}
 

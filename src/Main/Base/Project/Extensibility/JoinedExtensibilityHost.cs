@@ -57,6 +57,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.CloseToolWindowAsync(toolWindowType, cancellationToken));
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.RemoveRecentSolutionAsync(path, cancellationToken));
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => Run(() => inner.SetClipboardTextAsync(text, cancellationToken));
+		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => Run(() => inner.RegisterLanguageServerAsync(registration, cancellationToken));
 		public Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken) => Run(() => inner.OpenTerminalAsync(request, cancellationToken));
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken) => Run(() => inner.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Run(() => inner.IsWorkspaceTrustedForAsync(capability, cancellationToken));
