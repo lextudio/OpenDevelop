@@ -33,6 +33,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			switch (key) {
 				case ClientContextKey.Shell.ActiveEditorFileName:
 					return SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
+				case ClientContextKey.Shell.ActiveViewType:
+					return SD.Workbench?.ActiveViewContent?.GetType().FullName ?? string.Empty;
 				case ClientContextKey.Project.Sdks:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:

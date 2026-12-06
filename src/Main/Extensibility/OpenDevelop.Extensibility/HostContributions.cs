@@ -62,6 +62,31 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A class deriving from the IDE's <c>ICSharpCode.Core.AbstractCommand</c> that a project template runs after
 		/// creating its projects (<c>&lt;RunCommand path="..."/&gt;</c>); its owner is the template's result.</summary>
 		ProjectTemplateCommand,
+
+		/// <summary>A class implementing WPF's <c>System.Windows.Input.ICommand</c> (typically deriving from the IDE's
+		/// <c>ICSharpCode.Core.AbstractMenuCommand</c>), shown as a menu item in <see cref="HostContribution.Menu"/>: for a
+		/// command that acts on the IDE's objects and enables itself (<c>CanExecute</c>), such as a designer's alignment
+		/// commands. With <see cref="HostContribution.CheckBox"/> the class implements <c>ICSharpCode.Core.ICheckableMenuCommand</c>
+		/// and the item shows its checked state.</summary>
+		MenuCommand,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.Core.IMenuItemBuilder</c>, whose items are built each time
+		/// <see cref="HostContribution.Menu"/> opens: for menu items known only at run time, such as a designer's verbs.</summary>
+		MenuItemBuilder,
+
+		/// <summary>One of the IDE's own commands (<see cref="HostContribution.Command"/>), such as Cut or Paste, shown in
+		/// <see cref="HostContribution.Menu"/> with the IDE's label, icon and shortcut; it acts on the focused view as the
+		/// IDE's Edit menu does.</summary>
+		HostCommand,
+	}
+
+	/// <summary>The IDE's own commands a <see cref="HostContributionKind.HostCommand"/> item shows.</summary>
+	public enum HostCommand
+	{
+		Cut,
+		Copy,
+		Paste,
+		Delete,
 	}
 
 	/// <summary>The IDE services a <see cref="HostContributionKind.ServiceProvider"/> implements.</summary>
@@ -108,7 +133,7 @@ namespace OpenDevelop.Extensibility
 			Extensions = extensions ?? Array.Empty<string>();
 			Kind = kind;
 			Type = type ?? throw new ArgumentNullException(nameof(type));
-			if (type.IsAbstract || !type.IsClass)
+			if (kind != HostContributionKind.HostCommand && (type.IsAbstract || !type.IsClass))
 				throw new ArgumentException("A host contribution is a concrete class: " + type.FullName, nameof(type));
 			DisplayName = displayName;
 		}
@@ -182,6 +207,53 @@ namespace OpenDevelop.Extensibility
 			return new(HostContributionKind.ToolBarControl, type, null, null) {
 				ToolBar = toolBar, InsertBefore = insertBefore, InsertAfter = insertAfter, SeparatorBefore = separatorBefore, Order = order,
 			};
+		}
+
+		/// <param name="displayName">The item's label (a <c>${res:...}</c> reference is resolved by the IDE).</param>
+		/// <param name="menu">A menu (not a toolbar): an IDE menu, a <see cref="Commands.CommandPlacement.Submenu"/> or the
+		/// extension's own <see cref="Commands.CommandPlacement.ContextMenu"/>.</param>
+		/// <param name="icon">The name of an IDE image resource, such as <c>Icons.16x16.Property</c>.</param>
+		/// <param name="checkBox">Whether the item shows the command's checked state (an <c>ICheckableMenuCommand</c>).</param>
+		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
+		/// <param name="order">Its place among the extension's own items in the menu, sorted with the
+		/// <see cref="Commands.CommandConfiguration.Order"/> of its commands there (lower first).</param>
+		public static HostContribution MenuCommand(Type type, string displayName, Commands.CommandPlacement menu, string? icon = null, bool checkBox = false,
+			bool separatorBefore = false, int order = 0)
+		{
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A menu command needs a label.", nameof(displayName));
+			return new(HostContributionKind.MenuCommand, type, displayName, null) {
+				Menu = CheckMenu(menu), Icon = icon, CheckBox = checkBox, SeparatorBefore = separatorBefore, Order = order,
+			};
+		}
+
+		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
+		/// <param name="separatorBefore">Whether a separator line precedes the built items.</param>
+		/// <param name="order">The built items' place among the extension's own items in the menu.</param>
+		public static HostContribution MenuItemBuilder(Type type, Commands.CommandPlacement menu, bool separatorBefore = false, int order = 0)
+			=> new(HostContributionKind.MenuItemBuilder, type, null, null) { Menu = CheckMenu(menu), SeparatorBefore = separatorBefore, Order = order };
+
+		/// <param name="command">The IDE command.</param>
+		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
+		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
+		/// <param name="order">Its place among the extension's own items in the menu.</param>
+		public static HostContribution HostCommandItem(HostCommand command, Commands.CommandPlacement menu, bool separatorBefore = false, int order = 0)
+		{
+			if (!Enum.IsDefined(command))
+				throw new ArgumentOutOfRangeException(nameof(command));
+			// The item names no class of the extension; Type records the enum so every contribution has one.
+			return new(HostContributionKind.HostCommand, typeof(HostCommand), null, null) {
+				Command = command, Menu = CheckMenu(menu), SeparatorBefore = separatorBefore, Order = order,
+			};
+		}
+
+		static Commands.CommandPlacement CheckMenu(Commands.CommandPlacement menu)
+		{
+			if (menu == null)
+				throw new ArgumentNullException(nameof(menu));
+			if (menu.IsToolBar)
+				throw new ArgumentException("A menu item goes in a menu, not on a toolbar: " + menu.AddInTreePath, nameof(menu));
+			return menu;
 		}
 
 		/// <param name="extensions">The file name extensions, with their dot, such as ".xaml".</param>
@@ -294,6 +366,16 @@ namespace OpenDevelop.Extensibility
 
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: its toolbar.</summary>
 		public Commands.CommandPlacement? ToolBar { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.MenuCommand"/>, <see cref="HostContributionKind.MenuItemBuilder"/>
+		/// or <see cref="HostContributionKind.HostCommand"/>: the menu its items go in.</summary>
+		public Commands.CommandPlacement? Menu { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.MenuCommand"/>: whether it is a check box item.</summary>
+		public bool CheckBox { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.HostCommand"/>: the IDE command.</summary>
+		public HostCommand Command { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes before, if any.</summary>
 		public string? InsertBefore { get; private init; }

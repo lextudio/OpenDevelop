@@ -199,7 +199,79 @@ public class AddInManifestGeneratorTests
 		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBar("a/b"));
 	}
 
+	// A top-level menu shown only for one view, with a nested submenu that comes after a command, and an owned context menu.
+	static CommandPlacement FormatMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.MainMenu, "GeneratorFormat", "Format",
+		insertAfter: "Debug", insertBefore: "Tools",
+		visibleWhen: ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveViewType, "^Generator\\.View$"));
+
+	[Contribution]
+	public sealed class FormatNestedCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Nested") {
+			Placements = [CommandPlacement.Submenu(FormatMenu, "Align", "Align", order: 20, separatorBefore: true)],
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Contribution]
+	public sealed class FormatTopCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Top") {
+			Placements = [FormatMenu, CommandPlacement.ContextMenu("GeneratorTests.Menu")],
+			Order = 10,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Fact]
+	public void Submenus_CanBeTopLevel_Conditional_AndOrdered_AndContextMenusAreOwned()
+	{
+		XElement addIn = Generate();
+		XElement main = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/MainMenu");
+		XElement condition = Assert.Single(main.Elements());
+		Assert.Equal(("ComplexCondition", "Exclude"), (condition.Name.LocalName, (string?)condition.Attribute("action")));
+		Assert.Equal("Shell.ActiveViewType", (string?)condition.Element("And")!.Element("Condition")!.Attribute("key"));
+		XElement format = Assert.Single(condition.Elements("MenuItem"));
+		Assert.Equal(("GeneratorFormat", "Menu", "Debug", "Tools"), ((string?)format.Attribute("id"), (string?)format.Attribute("type"),
+			(string?)format.Attribute("insertafter"), (string?)format.Attribute("insertbefore")));
+		// The nested submenu (order 20) follows the command (order 10) though it was created first, its separator before it.
+		var children = format.Elements().ToList();
+		Assert.Equal(3, children.Count);
+		Assert.Equal(typeof(FormatTopCommand).FullName, (string?)children[0].Attribute("class"));
+		Assert.Equal("Separator", (string?)children[1].Attribute("type"));
+		Assert.Equal(("Align", "Menu"), ((string?)children[2].Attribute("id"), (string?)children[2].Attribute("type")));
+		Assert.Equal(typeof(FormatNestedCommand).FullName, (string?)Assert.Single(children[2].Elements()).Attribute("class"));
+
+		Assert.Equal(CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Menu", CommandPlacement.ContextMenu("GeneratorTests.Menu").AddInTreePath);
+		XElement owned = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Menu");
+		Assert.Equal(typeof(FormatTopCommand).FullName, (string?)Assert.Single(owned.Elements()).Attribute("class"));
+		Assert.Throws<ArgumentException>(() => CommandPlacement.ContextMenu("a/b"));
+	}
+
 	sealed class HostClass { }
+
+	[Fact]
+	public void HostMenuItems_GoInMenus_AndTheIdeCommandsKeepTheIdeLabels()
+	{
+		var menu = CommandPlacement.ContextMenu("GeneratorTests.Host");
+		var command = HostContribution.MenuCommand(typeof(HostClass), "Lock", menu, "Icons.16x16.Lock", checkBox: true, separatorBefore: true, order: 5);
+		Assert.Equal((HostContributionKind.MenuCommand, "Lock", "Icons.16x16.Lock", true, true, 5),
+			(command.Kind, command.DisplayName, command.Icon, command.CheckBox, command.SeparatorBefore, command.Order));
+		Assert.Same(menu, command.Menu);
+		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), " ", menu));
+		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), "X", CommandPlacement.ToolBar("X")));
+		Assert.Equal(HostContributionKind.MenuItemBuilder, HostContribution.MenuItemBuilder(typeof(HostClass), menu).Kind);
+		var paste = HostContribution.HostCommandItem(HostCommand.Paste, menu, order: 3);
+		Assert.Equal((HostContributionKind.HostCommand, HostCommand.Paste, 3), (paste.Kind, paste.Command, paste.Order));
+		Assert.Throws<ArgumentOutOfRangeException>(() => HostContribution.HostCommandItem((HostCommand)99, menu));
+		// The IDE routes these names to its own commands (MenuCommand's "command" attribute); each one's label and icon
+		// are the Edit menu's.
+		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
+		foreach (HostCommand known in Enum.GetValues<HostCommand>())
+			Assert.Contains("command = \"" + known + "\"", ide.Replace("command=\"", "command = \""));
+	}
 
 	[Fact]
 	public void HostContributions_NeedAConcreteClass_AndAPanelTitle_AndRequireAnInProcessExtension()

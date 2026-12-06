@@ -164,6 +164,12 @@ namespace OpenDevelop.Extensibility.Commands
 			AddInTreePath = parent.AddInTreePath + "/" + id;
 		}
 
+		static void CheckId(string id, string what)
+		{
+			if (string.IsNullOrEmpty(id) || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '.' && c != '_'))
+				throw new ArgumentException("A " + what + " id is letters, digits, '.' and '_': " + id, nameof(id));
+		}
+
 		/// <summary>
 		/// A submenu of <paramref name="parent"/>, created by the first command placed in it: every command placed in a
 		/// submenu with the same <paramref name="id"/> shares it. The submenu is labelled with the
@@ -172,18 +178,44 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <param name="parent">A menu (not a toolbar), or another submenu.</param>
 		/// <param name="id">The submenu's id within its parent, letters, digits, '.' and '_'.</param>
 		/// <param name="displayName">The submenu's label.</param>
-		public static CommandPlacement Submenu(CommandPlacement parent, string id, string displayName)
+		/// <param name="insertBefore">The id of an IDE item the submenu comes before in its parent.</param>
+		/// <param name="insertAfter">The id of an IDE item the submenu comes after in its parent.</param>
+		/// <param name="visibleWhen">When set, the submenu and everything in it are hidden while the constraint is false.</param>
+		/// <param name="order">Its place among the extension's own items in its parent, sorted with their
+		/// <see cref="CommandConfiguration.Order"/> (lower first).</param>
+		/// <param name="separatorBefore">Whether a separator line comes before the submenu in its parent.</param>
+		public static CommandPlacement Submenu(CommandPlacement parent, string id, string displayName, string? insertBefore = null, string? insertAfter = null,
+			ActivationConstraint? visibleWhen = null, int order = 0, bool separatorBefore = false)
 		{
 			if (parent == null)
 				throw new ArgumentNullException(nameof(parent));
 			if (parent.IsToolBar)
 				throw new ArgumentException("A toolbar has no submenus.", nameof(parent));
-			if (string.IsNullOrEmpty(id) || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '.' && c != '_'))
-				throw new ArgumentException("A submenu id is letters, digits, '.' and '_': " + id, nameof(id));
+			CheckId(id, "submenu");
 			if (string.IsNullOrWhiteSpace(displayName))
 				throw new ArgumentException("A submenu needs a label.", nameof(displayName));
-			return new CommandPlacement(parent, id, displayName);
+			return new CommandPlacement(parent, id, displayName) {
+				SubmenuInsertBefore = insertBefore, SubmenuInsertAfter = insertAfter, SubmenuVisibleWhen = visibleWhen,
+				SubmenuOrder = order, SubmenuSeparatorBefore = separatorBefore,
+			};
 		}
+
+		/// <summary>
+		/// A context menu the extension owns and shows itself, such as the right-click menu of its own designer view: its
+		/// content is whatever the extension places in it, in <see cref="CommandConfiguration.Order"/>. Like the menus of
+		/// VisualStudio.Extensibility it is not an extension point for other extensions, so qualify <paramref name="id"/>
+		/// with the extension's id. An in-process extension shows it through the IDE's menu service with
+		/// <see cref="AddInTreePath"/>.
+		/// </summary>
+		/// <param name="id">The menu's id, letters, digits, '.' and '_', such as <c>FormsDesigner.SelectionMenu</c>.</param>
+		public static CommandPlacement ContextMenu(string id)
+		{
+			CheckId(id, "context menu");
+			return new CommandPlacement(OwnedContextMenusPath + "/" + id);
+		}
+
+		/// <summary>Where the IDE keeps the menus of <see cref="ContextMenu"/>.</summary>
+		public const string OwnedContextMenusPath = "/OpenDevelop/Extensibility/ContextMenus";
 
 		/// <summary>
 		/// A toolbar of the main window, created by the first command placed on it when the IDE does not have one with that
@@ -218,6 +250,21 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>For a <see cref="Submenu"/>: its label.</summary>
 		public string? SubmenuDisplayName { get; }
 
+		/// <summary>For a <see cref="Submenu"/>: the IDE item it comes before in its parent.</summary>
+		public string? SubmenuInsertBefore { get; private init; }
+
+		/// <summary>For a <see cref="Submenu"/>: the IDE item it comes after in its parent.</summary>
+		public string? SubmenuInsertAfter { get; private init; }
+
+		/// <summary>For a <see cref="Submenu"/>: when it is shown.</summary>
+		public ActivationConstraint? SubmenuVisibleWhen { get; private init; }
+
+		/// <summary>For a <see cref="Submenu"/>: its order among the extension's items in its parent.</summary>
+		public int SubmenuOrder { get; private init; }
+
+		/// <summary>For a <see cref="Submenu"/>: whether a separator comes before it.</summary>
+		public bool SubmenuSeparatorBefore { get; private init; }
+
 		/// <summary>The AddInTree path this placement stands for.</summary>
 		public string AddInTreePath { get; }
 
@@ -229,6 +276,9 @@ namespace OpenDevelop.Extensibility.Commands
 
 		public static class KnownPlacements
 		{
+			/// <summary>The main menu bar itself: a <see cref="Submenu"/> of it is a top-level menu.</summary>
+			public static CommandPlacement MainMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu");
+
 			/// <summary>The File menu.</summary>
 			public static CommandPlacement FileMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/File");
 

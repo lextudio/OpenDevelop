@@ -96,6 +96,12 @@ namespace OpenDevelop.Extensibility
 		{
 			/// <summary>The full path of the active editor's file; empty when no file is active.</summary>
 			public const string ActiveEditorFileName = "Shell.ActiveEditorFileName";
+
+			/// <summary>
+			/// The full type name of the active document view, such as an in-process extension's designer view (one of a
+			/// file's views, a <see cref="HostContributionKind.DisplayBinding"/>'s); empty when no document is active.
+			/// </summary>
+			public const string ActiveViewType = "Shell.ActiveViewType";
 		}
 
 		/// <summary>

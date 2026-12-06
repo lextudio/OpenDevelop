@@ -155,13 +155,20 @@ namespace OpenDevelop.Extensibility.Build
 		{
 			if (placement.Parent is { } parent) {
 				XElement container = Container(paths, parent);
-				XElement? menu = container.Elements("MenuItem").FirstOrDefault(e => (string?)e.Attribute("id") == placement.SubmenuId && (string?)e.Attribute("type") == "Menu");
+				// A submenu with a visibility constraint sits inside its ComplexCondition.
+				XElement? menu = container.Elements("MenuItem").Concat(container.Elements("ComplexCondition").Elements("MenuItem"))
+					.FirstOrDefault(e => (string?)e.Attribute("id") == placement.SubmenuId && (string?)e.Attribute("type") == "Menu");
 				if (menu is null) {
 					menu = new XElement("MenuItem",
 						new XAttribute("id", placement.SubmenuId!),
 						new XAttribute("label", placement.SubmenuDisplayName!),
-						new XAttribute("type", "Menu"));
-					container.Add(menu);
+						new XAttribute("type", "Menu"),
+						string.IsNullOrEmpty(placement.SubmenuInsertBefore) ? null : new XAttribute("insertbefore", placement.SubmenuInsertBefore),
+						string.IsNullOrEmpty(placement.SubmenuInsertAfter) ? null : new XAttribute("insertafter", placement.SubmenuInsertAfter));
+					if (placement.SubmenuSeparatorBefore)
+						container.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"),
+							new XAttribute("id", placement.SubmenuId + ".Separator")), placement.SubmenuOrder));
+					container.Add(Ordered(Constrain(menu, placement.SubmenuVisibleWhen, "Exclude"), placement.SubmenuOrder));
 				}
 				return menu;
 			}
@@ -463,7 +470,7 @@ namespace OpenDevelop.Extensibility.Build
 				if (metadata == null || !IsInProcess(extensions[0]))
 					throw new InvalidOperationException($"{assemblyName} contributes host classes ({string.Join(", ", hostContributions.Select(h => h.Type.FullName))}), which need an Extension with RequiresInProcessHosting.");
 				foreach (HostContribution contribution in hostContributions) {
-					if (contribution.Type.Assembly != assembly)
+					if (contribution.Kind != HostContributionKind.HostCommand && contribution.Type.Assembly != assembly)
 						throw new InvalidOperationException($"Host contribution {contribution.Type.FullName} is not in {assemblyName}.");
 				}
 				// Toolbar controls join their toolbar's <Path>, among the commands placed on it.
@@ -484,16 +491,32 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
 					Container(paths, contribution.ToolBar!).Add(Ordered(item, contribution.Order));
 				}
-				// The IDE keeps a path's items in manifest order (each follows the one before it), so a toolbar lists the
-				// extension's commands and controls by their Order; a separator stays just before its item.
-				foreach (var (_, element) in paths) {
-					if (element.Elements().Any(e => e.Annotation<ToolBarOrder>() != null)) {
-						var items = element.Elements().ToList();
-						element.RemoveNodes();
-						element.Add(items.OrderBy(e => e.Annotation<ToolBarOrder>()?.Value ?? 0));
-					}
+				// Menu items of the IDE's own model join their menu's <Path> (or submenu) among the commands placed there.
+				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.MenuCommand
+					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand)) {
+					string id = contribution.Kind == HostContributionKind.HostCommand
+						? typeof(HostCommand).FullName + "." + contribution.Command
+						: contribution.Type.FullName!;
+					XElement menu = Container(paths, contribution.Menu!);
+					if (contribution.SeparatorBefore)
+						menu.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", id + ".Separator")), contribution.Order));
+					XElement item = contribution.Kind switch {
+						HostContributionKind.MenuCommand => new XElement("MenuItem",
+							new XAttribute("id", id),
+							new XAttribute("label", contribution.DisplayName!),
+							contribution.CheckBox ? new XAttribute("type", "CheckBox") : null,
+							string.IsNullOrEmpty(contribution.Icon) ? null : new XAttribute("icon", contribution.Icon),
+							new XAttribute("class", contribution.Type.FullName!)),
+						HostContributionKind.MenuItemBuilder => new XElement("MenuItem",
+							new XAttribute("id", id),
+							new XAttribute("type", "Builder"),
+							new XAttribute("class", contribution.Type.FullName!)),
+						_ => HostCommandItem(id, contribution.Command),
+					};
+					menu.Add(Ordered(item, contribution.Order));
 				}
-				foreach (var group in hostContributions.Where(h => h.Kind != HostContributionKind.ToolBarControl).GroupBy(HostContributionPath)) {
+				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl or HostContributionKind.MenuCommand
+					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand)).GroupBy(HostContributionPath)) {
 					string pathName = group.Key;
 					// Joins the <Path> other contributions already opened (document editors' display bindings, file types' completion).
 					XElement? path = paths.FirstOrDefault(p => p.Path == pathName).Element;
@@ -667,8 +690,10 @@ namespace OpenDevelop.Extensibility.Build
 					OptionsGroupNode(dialog, metadata?.Id ?? assemblyName, configuration.Category).Add(panel);
 				}
 			}
-			foreach (var (_, element) in paths)
+			foreach (var (_, element) in paths) {
+				SortByOrder(element);
 				addIn.Add(element);
+			}
 			XElement? lastImport = null;
 			foreach (string import in addInImports ?? Array.Empty<string>()) {
 				int slash = import.IndexOf('/');
@@ -722,6 +747,34 @@ namespace OpenDevelop.Extensibility.Build
 				dialog.Add(node);
 			}
 			return node;
+		}
+
+		// The IDE keeps a path's items in manifest order (each follows the one before it), so a menu or toolbar lists the
+		// extension's items by their Order; a separator stays just before its item. Submenus are sorted the same way.
+		static void SortByOrder(XElement element)
+		{
+			if (element.Elements().Any(e => e.Annotation<ToolBarOrder>() != null)) {
+				var items = element.Elements().ToList();
+				element.RemoveNodes();
+				element.Add(items.OrderBy(e => e.Annotation<ToolBarOrder>()?.Value ?? 0));
+			}
+			foreach (XElement menu in element.Elements().SelectMany(e => e.Name == "ComplexCondition" ? e.Elements("MenuItem") : new[] { e })
+				.Where(e => e.Name == "MenuItem" && (string?)e.Attribute("type") == "Menu"))
+				SortByOrder(menu);
+		}
+
+		// The IDE's own Edit commands, as its Edit menu shows them (ICSharpCode.SharpDevelop.addin).
+		static XElement HostCommandItem(string id, HostCommand command)
+		{
+			(string label, string icon) = command switch {
+				HostCommand.Cut => ("${res:XML.MainMenu.EditMenu.Cut}", "Icons.16x16.CutIcon"),
+				HostCommand.Copy => ("${res:XML.MainMenu.EditMenu.Copy}", "Icons.16x16.CopyIcon"),
+				HostCommand.Paste => ("${res:XML.MainMenu.EditMenu.Paste}", "Icons.16x16.PasteIcon"),
+				HostCommand.Delete => ("${res:XML.MainMenu.EditMenu.Delete}", "Icons.16x16.DeleteIcon"),
+				_ => throw new NotSupportedException("Unknown host command " + command),
+			};
+			return new XElement("MenuItem", new XAttribute("id", id), new XAttribute("label", label), new XAttribute("icon", icon),
+				new XAttribute("command", command.ToString()));
 		}
 
 		sealed record ToolBarOrder(int Value);
