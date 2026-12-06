@@ -48,7 +48,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	public sealed class ExtensionEditorView : AbstractViewContent
 	{
-		const string FilePathProperty = "FilePath", TextProperty = "Text";
+		const string FilePathProperty = "FilePath", TextProperty = "Text", SaveStampProperty = "SaveStamp";
+		int saves;
 
 		readonly ExtensionToolWindowPad content;
 		INotifyPropertyChanged model;
@@ -90,6 +91,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			bytes = encoding.GetBytes(text);
 			stream.Write(bytes, 0, bytes.Length);
 			savedText = text;
+			// Optional: an editor whose model has no SaveStamp is not told.
+			if (model != null && TypeDescriptor.GetProperties(model)[SaveStampProperty] != null)
+				Set(SaveStampProperty, (++saves).ToString(System.Globalization.CultureInfo.InvariantCulture));
 		}
 
 		protected override void OnFileNameChanged(OpenedFile file)

@@ -49,12 +49,15 @@ namespace OpenDevelop.Extensibility.Documents
 	/// <summary>
 	/// The data context of a <see cref="DocumentEditor"/>'s content. The IDE sets <see cref="FilePath"/> and
 	/// <see cref="Text"/> when the file is opened, loaded again or renamed, and saves <see cref="Text"/>; the editor
-	/// sets <see cref="Text"/> when the user changes the document. Derive from it to add the editor's own properties.
+	/// sets <see cref="Text"/> when the user changes the document. After each save the IDE sets <see cref="SaveStamp"/>,
+	/// which raises <see cref="Saved"/>: the place to update other files the document drives. Derive from it to add the
+	/// editor's own properties.
 	/// </summary>
 	public class TextDocumentModel : NotifyPropertyChangedObject
 	{
 		string filePath = string.Empty;
 		string text = string.Empty;
+		string saveStamp = string.Empty;
 
 		/// <summary>The file's full path.</summary>
 		public string FilePath {
@@ -67,5 +70,20 @@ namespace OpenDevelop.Extensibility.Documents
 			get => text;
 			set => SetProperty(ref text, value ?? string.Empty);
 		}
+
+		/// <summary>
+		/// Set by the IDE, to a new value, each time it has written <see cref="Text"/> to the file; raises <see cref="Saved"/>.
+		/// The file may still be being written when it is raised: use <see cref="Text"/>, not the file.
+		/// </summary>
+		public string SaveStamp {
+			get => saveStamp;
+			set {
+				if (SetProperty(ref saveStamp, value ?? string.Empty) && saveStamp.Length > 0)
+					Saved?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		/// <summary>Raised after the IDE saved the document (see <see cref="SaveStamp"/>).</summary>
+		public event EventHandler? Saved;
 	}
 }

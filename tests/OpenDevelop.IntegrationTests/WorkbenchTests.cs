@@ -577,6 +577,8 @@ public sealed class WorkbenchTests
             var saved = await _app.InvokeAsync("od.file.save", file);
             Assert.True(saved.GetProperty("success").GetBoolean() && !saved.GetProperty("isDirty").GetBoolean(), "Save failed: " + saved);
             Assert.Equal("second", await System.IO.File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
+            // The editor's model hears about the save (TextDocumentModel.Saved).
+            await ReadUntilAsync("SavedText", "Saved: second");
         } finally {
             await _app.InvokeAsync("od.close-all-document-views");
             System.IO.File.Delete(file);

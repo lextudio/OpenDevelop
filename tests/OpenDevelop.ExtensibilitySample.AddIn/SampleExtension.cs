@@ -328,12 +328,26 @@ public sealed class SampleDocumentEditor : DocumentEditor
 	public override DocumentEditorConfiguration DocumentEditorConfiguration => new("Extensibility Sample Editor", ".odsample");
 
 	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new TextDocumentModel(), Xaml));
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleDocumentModel(), Xaml));
+
+	// Reports each save the IDE tells it about, with the text that was saved.
+	sealed class SampleDocumentModel : TextDocumentModel
+	{
+		string lastSaved = "Not saved";
+
+		public SampleDocumentModel() => Saved += (_, _) => LastSaved = "Saved: " + Text;
+
+		public string LastSaved {
+			get => lastSaved;
+			set => SetProperty(ref lastSaved, value);
+		}
+	}
 
 	const string Xaml = """
 		<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 		            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="8">
 		  <TextBlock x:Name="PathText" Text="{Binding FilePath}" />
+		  <TextBlock x:Name="SavedText" Text="{Binding LastSaved}" />
 		  <TextBox x:Name="EditorBox" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" />
 		</StackPanel>
 		""";
