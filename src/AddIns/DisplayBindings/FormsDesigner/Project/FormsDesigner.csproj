@@ -4,8 +4,9 @@
          enabled for those annotations to be legal, without turning the warning context on for
          legacy files that were never audited. -->
     <Nullable>annotations</Nullable>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
+    <!-- The shared design canvas is the ICSharpCode.DesignerCanvas extension's assembly, loaded once. -->
+    <OpenDevelopAddInImports>ICSharpCode.DesignerCanvas/ICSharpCode.DesignerCanvas.dll</OpenDevelopAddInImports>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.FormsDesigner</RootNamespace>
     <AssemblyName>FormsDesigner</AssemblyName>
@@ -97,13 +98,17 @@
     <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="False" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="False" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
     <!-- Designer.Remote / Designer.Presentation are not part of the app bin (SharpDevelop.csproj
          does not reference them), so they must be copied next to this addin like the WinUI addin's
          deployment does. -->
     <ProjectReference Include="..\..\..\..\Main\Designer\Designer.Remote\Designer.Remote.csproj" />
 	<ProjectReference Include="..\..\..\..\Main\Designer\Designer.Shell\Designer.Shell.csproj" />
     <!-- The shared design canvas and the Presentation assembly it ships are loaded from the
-         ICSharpCode.DesignerCanvas addin (see FormsDesigner.addin), never from a private copy:
+         ICSharpCode.DesignerCanvas addin (see OpenDevelopAddInImports), never from a private copy:
          two copies would give the canvas's types two identities. -->
     <ProjectReference Include="..\..\DesignerCanvas\ICSharpCode.DesignerCanvas.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Designer\Designer.Presentation\Designer.Presentation.csproj" Private="false" />
@@ -136,10 +141,6 @@
   </Target>
 
   <ItemGroup>
-    <None Include="FormsDesigner.addin" />
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- .xfrm resources for the excluded BaseSharpDevelopForm dialogs above; not needed. -->
     <None Remove="Resources\AddSidebarComponentsDialog.xfrm" />
     <None Remove="Resources\ConfigureSidebarDialog.xfrm" />
@@ -157,4 +158,5 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

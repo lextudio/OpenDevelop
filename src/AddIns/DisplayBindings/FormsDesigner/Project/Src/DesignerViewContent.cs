@@ -1596,12 +1596,12 @@ namespace ICSharpCode.FormsDesigner
 		/// Tab/Remove Tab, and whatever any other component's designer exposes) spliced in where
 		/// DesignerVerbSubmenuBuilder sits.
 		///
-		/// The menus at /SharpDevelop/FormsDesigner/ContextMenus/* were declared for the old
+		/// The menus (FormsDesignerExtension's context menus) were declared for the old
 		/// in-process designer and then orphaned by the move out of process - nothing built them any
 		/// more. Building them here rather than assembling a menu by hand is what brings back View
 		/// Code, Bring to Front/Send to Back, Align to Grid, Show Tab Order, Lock Controls,
 		/// Cut/Copy/Paste/Delete and Properties, all of which already have working commands, AND
-		/// restores the extension point: an AddIn can contribute an item by declaring it.
+		/// keeps their content declared in one place, FormsDesignerExtension.
 		///
 		/// Verbs are a Microsoft-backend feature (design/list-verbs answers Accepted=false on the
 		/// portable fork), so on Libre the verb group is simply absent rather than an error.</summary>
@@ -1727,10 +1727,10 @@ namespace ICSharpCode.FormsDesigner
 			var target = DesignerContextMenuPolicy.TargetFor(tray,
 				clicked == null ? null : componentName, clicked?.Parent);
 			return target switch {
-				DesignerContextMenuTarget.SurfaceComponent => "/SharpDevelop/FormsDesigner/ContextMenus/SelectionMenu",
-				DesignerContextMenuTarget.SurfaceRoot => "/SharpDevelop/FormsDesigner/ContextMenus/ContainerMenu",
-				DesignerContextMenuTarget.TrayComponent => "/SharpDevelop/FormsDesigner/ContextMenus/TraySelectionMenu",
-				_ => "/SharpDevelop/FormsDesigner/ContextMenus/ComponentTrayMenu"
+				DesignerContextMenuTarget.SurfaceComponent => FormsDesignerExtension.SelectionMenu.AddInTreePath,
+				DesignerContextMenuTarget.SurfaceRoot => FormsDesignerExtension.ContainerMenu.AddInTreePath,
+				DesignerContextMenuTarget.TrayComponent => FormsDesignerExtension.TraySelectionMenu.AddInTreePath,
+				_ => FormsDesignerExtension.ComponentTrayMenu.AddInTreePath
 			};
 		}
 

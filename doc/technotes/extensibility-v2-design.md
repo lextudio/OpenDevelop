@@ -732,7 +732,30 @@ The migration follows that design:
 4. **Custom conditions become `ClientContextKey`s.** When several add-ins need the same state, the IDE adds a
    `ClientContextKey` for it (as it did for read-only projects). Otherwise the command checks the state when it runs.
 
-Next: FormsDesigner, which owns no extension point; then the service contract and UnitTesting.
+**Forms Designer is an in-process extension (2026-12-06).** Its manifest declared menu paths of its own, but they were
+private: only its designer view showed them. VS has the same split. A menu's content is declared with its owner, and
+commands that act on the IDE's objects stay in process. The port added these:
+- `CommandPlacement.ContextMenu(id)`: a context menu the extension owns and shows itself (under
+  `/OpenDevelop/Extensibility/ContextMenus/<id>`). It is not an extension point for others.
+- `CommandPlacement.KnownPlacements.MainMenu`, and these optional `Submenu` parameters: `insertBefore`,
+  `insertAfter`, `visibleWhen`, `order` and `separatorBefore`. Together they give a top-level menu shown only for
+  one view, such as Format.
+- `ClientContextKey.Shell.ActiveViewType`: the full type name of the active view. It replaces the `WindowActive`
+  condition.
+- `HostContribution.MenuCommand`: a WPF `ICommand` of the IDE's model, so it can enable itself. With `checkBox` it
+  is an `ICheckableMenuCommand`.
+- `HostContribution.MenuItemBuilder`: an `IMenuItemBuilder` whose items are known only at run time, such as
+  designer verbs.
+- `HostContribution.HostCommandItem`: the IDE's own Cut, Copy, Paste and Delete commands in an extension's menu.
+
+The generator now sorts every menu and submenu, not just toolbars, by the items' Order. A submenu takes its own
+`order`.
+
+Differences from the legacy add-in:
+- The side bar's Customize Side Bar item is gone. Its class was already excluded from the build.
+- The options group has no `insertafter`. It is listed with the other extension groups.
+
+Next: the service contract and UnitTesting.
 
 ## Open questions
 
