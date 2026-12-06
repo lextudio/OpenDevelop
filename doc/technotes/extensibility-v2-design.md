@@ -773,7 +773,9 @@ added these:
   menus other extensions add test commands to are known placements, like `UnitTestsContextMenu`.
 
 The `RunningTests` condition became a runtime check. Each test command overrides `IsEnabled` (the
-`RunningTests.IsRunning` helper), and the IDE re-queries it as it did the condition.
+`RunningTests.IsRunning` helper), and the IDE re-queries it as it did the condition. The generator emits every `MenuCommand` with
+`loadclasslazy="false"`: a lazy command reads as enabled until it first runs (`CommandWrapper.CanExecute`), which
+left Stop Tests enabled with no run going.
 
 Differences from the legacy add-ins:
 - The pad's id is its class name. Its tool pane `ContentId` is still `UnitTestingPad`, so saved layouts keep it.

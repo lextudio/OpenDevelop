@@ -530,7 +530,10 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute(toolBar ? "tooltip" : "label", contribution.DisplayName!),
 							contribution.CheckBox ? new XAttribute("type", "CheckBox") : null,
 							string.IsNullOrEmpty(contribution.Icon) ? null : new XAttribute("icon", contribution.Icon),
-							new XAttribute("class", contribution.Type.FullName!)),
+							new XAttribute("class", contribution.Type.FullName!),
+							// The command decides whether it is enabled, and a lazy command reads as enabled until it is
+							// first run (CommandWrapper.CanExecute), so the IDE creates it with its menu.
+							new XAttribute("loadclasslazy", "false")),
 						HostContributionKind.MenuItemBuilder => new XElement("MenuItem",
 							new XAttribute("id", id),
 							new XAttribute("type", "Builder"),

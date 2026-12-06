@@ -55,6 +55,70 @@ public sealed class CodeCoverageTests
             "CodeCoverageService should be available (CodeCoverage addin loaded)");
     }
 
+    static JsonElement Ok(JsonElement result)
+    {
+        Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+        return result;
+    }
+
+    static string[] Headers(JsonElement items) =>
+        items.EnumerateArray().Select(i => i.GetProperty("header").GetString() ?? "").ToArray();
+
+    static JsonElement Entry(JsonElement items, string header) =>
+        items.EnumerateArray().Single(i => i.GetProperty("header").GetString() == header);
+
+    // Analysis > Test is created by the Unit Testing extension; Code Coverage inserts its item after Run All.
+    // With a solution open and no run going, the run commands are enabled and Stop is not.
+    [Fact]
+    public async Task TestMenu_ListsTheRunCommands_WithCodeCoverageAfterRunAll()
+    {
+        await _app.InvokeAsync("od.open-solution", _app.FixtureSolutionPath);
+        await WaitForTestDiscoveryAsync();
+
+        var analysis = Ok(await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Analysis"));
+        var test = Entry(analysis.GetProperty("items"), "_Test");
+        Assert.True(test.GetProperty("visible").GetBoolean(), test.ToString());
+        var items = test.GetProperty("items");
+        Assert.Equal(new[] { "Run all tests", "Run all tests with code coverage", "Run tests in current project", "Stop tests" }, Headers(items));
+        Assert.True(Entry(items, "Run all tests").GetProperty("enabled").GetBoolean(), items.ToString());
+        Assert.True(Entry(items, "Run all tests with code coverage").GetProperty("enabled").GetBoolean(), items.ToString());
+        Assert.False(Entry(items, "Stop tests").GetProperty("enabled").GetBoolean(), items.ToString());
+    }
+
+    // The Code Coverage pad's toolbar: the toggle, then the Display Options drop-down with two check boxes, which
+    // follow the options and flip when clicked.
+    [Fact]
+    public async Task CodeCoveragePad_DisplayOptionsDropDown_TogglesItsCheckBoxes()
+    {
+        const string pad = "ICSharpCode.CodeCoverage.CodeCoveragePad";
+        var toolBar = Ok(await _app.InvokeAsync("od.pad-toolbar.describe", pad)).GetProperty("items");
+        Assert.Equal(new[] { "CheckBox", "Separator", "DropDown" },
+            toolBar.EnumerateArray().Select(i => i.GetProperty("kind").GetString()).ToArray());
+        Assert.Equal("Toggle Code Coverage", toolBar[0].GetProperty("toolTip").GetString());
+        var dropDown = toolBar[2];
+        Assert.Equal("Display Options", dropDown.GetProperty("toolTip").GetString());
+        Assert.True(new[] { "Show Visit Count", "Show Source Code" }.SequenceEqual(Headers(dropDown.GetProperty("items"))), dropDown.ToString());
+
+        bool before = Entry(dropDown.GetProperty("items"), "Show Visit Count").GetProperty("isChecked").GetBoolean();
+        var clicked = Ok(await _app.InvokeAsync("od.pad-toolbar.click-drop-down-item", pad, "Display Options", "Show Visit Count"));
+        try
+        {
+            Assert.True(clicked.GetProperty("executed").GetBoolean(), clicked.ToString());
+            Assert.Equal(!before, clicked.GetProperty("isChecked").GetBoolean());
+            // The menu item follows once the IDE requeries its commands.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                var after = Ok(await _app.InvokeAsync("od.pad-toolbar.describe", pad)).GetProperty("items")[2];
+                return Entry(after.GetProperty("items"), "Show Visit Count").GetProperty("isChecked").GetBoolean() == !before;
+            }, TimeSpan.FromSeconds(10)), "Show Visit Count did not show its new state.");
+        }
+        finally
+        {
+            // Put the option back for the other tests.
+            await _app.InvokeAsync("od.pad-toolbar.click-drop-down-item", pad, "Display Options", "Show Visit Count");
+        }
+    }
+
     [Fact]
     public async Task RunWithCodeCoverage_ProducesModuleResultsAndCanBeCleared()
     {

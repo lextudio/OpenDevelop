@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Extensibility;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
@@ -54,6 +55,117 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					return JsonSerializer.Serialize(new { success = false, error = id + " is not an extension command." });
 				_ = adapter.ExecuteAsync();
 				return JsonSerializer.Serialize(new { success = true, started = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		// One built menu entry: its shown text, state and, for a submenu, its items. Separators read as "-".
+		static object DescribeMenuEntry(object item) => item switch {
+			System.Windows.Controls.Separator => new { header = "-", enabled = false, visible = true, isChecked = false, items = (object[])null },
+			System.Windows.Controls.MenuItem menuItem => new {
+				header = menuItem.Header?.ToString(),
+				enabled = menuItem.IsEnabled && (menuItem.Command == null || menuItem.Command.CanExecute(menuItem.CommandParameter)),
+				visible = menuItem.Visibility == System.Windows.Visibility.Visible,
+				isChecked = menuItem.IsChecked,
+				items = menuItem.Items.Count == 0 ? null : menuItem.Items.Cast<object>().Select(DescribeMenuEntry).ToArray(),
+			},
+			_ => new { header = item?.ToString(), enabled = false, visible = true, isChecked = false, items = (object[])null },
+		};
+
+		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state, recursively into submenus; a separator reads as \"-\"")]
+		public static string DescribeMenuPath(string path)
+		{
+			try {
+				var menu = new System.Windows.Controls.Menu();
+				foreach (object item in MenuService.CreateMenuItems(SD.Workbench.MainWindow, SD.Workbench, path, activationMethod: "MainMenu"))
+					menu.Items.Add(item);
+				// Submenus fill when opened; build them now, then evaluate the conditions as opening the menu does.
+				MenuService.ExpandSubmenus(menu);
+				UpdateStatusDeep(menu.Items);
+				return JsonSerializer.Serialize(new { success = true, items = menu.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		static void UpdateStatusDeep(System.Collections.IEnumerable items)
+		{
+			MenuService.UpdateStatus(items);
+			foreach (var item in items.OfType<System.Windows.Controls.MenuItem>())
+				UpdateStatusDeep(item.Items);
+		}
+
+		static System.Windows.Controls.ToolBar PadToolBar(string padClass)
+		{
+			PadDescriptor descriptor = SD.Workbench.GetPad(padClass) ?? throw new ArgumentException("No pad " + padClass);
+			var root = descriptor.PadContent?.Control as System.Windows.DependencyObject ?? throw new InvalidOperationException(padClass + " has no WPF content.");
+			return FindLogical<System.Windows.Controls.ToolBar>(root) ?? throw new ArgumentException(padClass + " has no toolbar.");
+		}
+
+		static T FindLogical<T>(System.Windows.DependencyObject node) where T : class
+		{
+			if (node is T found)
+				return found;
+			foreach (object child in System.Windows.LogicalTreeHelper.GetChildren(node))
+				if (child is System.Windows.DependencyObject d && FindLogical<T>(d) is T match)
+					return match;
+			return null;
+		}
+
+		// A drop-down's menu builds its items, their text and state when it opens: raise Opened as opening it does, without
+		// showing the popup.
+		static System.Windows.Controls.ContextMenu OpenedMenu(DropDownButton drop)
+		{
+			var menu = drop.DropDownMenu;
+			if (menu == null)
+				return null;
+			menu.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.ContextMenu.OpenedEvent, menu));
+			MenuService.UpdateText(menu.Items);
+			UpdateStatusDeep(menu.Items);
+			return menu;
+		}
+
+		static DropDownButton PadDropDown(string padClass, string toolTip)
+			=> PadToolBar(padClass).Items.OfType<DropDownButton>().FirstOrDefault(b => b.ToolTip?.ToString() == toolTip)
+				?? throw new ArgumentException("No drop-down button '" + toolTip + "' on " + padClass);
+
+		[DevFlowAction("od.pad-toolbar.describe", Description = "The toolbar of the pad with this class (its content's first ToolBar, the pad created if needed): each item's kind (Button, CheckBox, DropDown, Separator), tooltip, enabled and checked state; a drop-down button's menu items are described as od.menu.describe-path does")]
+		public static string DescribePadToolBar(string padClass)
+		{
+			try {
+				var toolBar = PadToolBar(padClass);
+				ToolBarService.UpdateStatus(toolBar.Items);
+				foreach (var drop in toolBar.Items.OfType<DropDownButton>())
+					OpenedMenu(drop);
+				var items = toolBar.Items.Cast<object>().Select(item => item switch {
+					System.Windows.Controls.Separator => new { kind = "Separator", toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
+					DropDownButton drop => new { kind = "DropDown", toolTip = drop.ToolTip?.ToString(), enabled = drop.IsEnabled, isChecked = false,
+						items = drop.DropDownMenu?.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() },
+					System.Windows.Controls.Primitives.ToggleButton toggle => new { kind = "CheckBox", toolTip = toggle.ToolTip?.ToString(), enabled = toggle.IsEnabled, isChecked = toggle.IsChecked == true, items = (object[])null },
+					System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, items = (object[])null },
+					_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
+				}).ToArray();
+				return JsonSerializer.Serialize(new { success = true, items });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.pad-toolbar.click-drop-down-item", Description = "Click the item with this header in the menu of the drop-down button with this tooltip on a pad's toolbar (see od.pad-toolbar.describe), as a click would: its command runs with the item's parameter. Returns the checked state of its command afterwards (the item shows it once commands are requeried)")]
+		public static string ClickPadDropDownItem(string padClass, string toolTip, string header)
+		{
+			try {
+				var menu = OpenedMenu(PadDropDown(padClass, toolTip)) ?? throw new InvalidOperationException("The drop-down button has no menu.");
+				var item = menu.Items.OfType<System.Windows.Controls.MenuItem>().FirstOrDefault(i => i.Header?.ToString() == header)
+					?? throw new ArgumentException("No item '" + header + "' in the drop-down menu.");
+				if (item.Command == null || !item.Command.CanExecute(item.CommandParameter))
+					return JsonSerializer.Serialize(new { success = true, executed = false, isChecked = item.IsChecked });
+				item.Command.Execute(item.CommandParameter);
+				// A real click is input, which makes WPF requery the commands; that is when the item shows the new state.
+				System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+				bool? commandChecked = (CommandWrapper.Unwrap(item.Command) as ICheckableMenuCommand)?.IsChecked(item.CommandParameter);
+				return JsonSerializer.Serialize(new { success = true, executed = true, isChecked = commandChecked ?? item.IsChecked });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
