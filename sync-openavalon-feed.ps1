@@ -109,6 +109,10 @@ $forkPackages = @(
 $devFlowPackages = @(
     'LeXtudio.DevFlow.Agent.Core', 'LeXtudio.DevFlow.Agent.LibreWpf'
 ) | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }
+# The bundled fonts, published by lextudio/fonts.
+$fontPackages = @(
+    'LeXtudio.Fonts.OpenMono', 'LeXtudio.Fonts.OpenMonoNerd', 'LeXtudio.Fonts.MapleMonoCN'
+) | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }
 $wpfHotReloadPackages = @('WpfHotReload.Runtime') | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }
 $sharpDbgPackages = @(
     'LeXtudio.SharpDbg.Cli', 'LeXtudio.SharpDbg.AndroidAgent'
@@ -126,10 +130,10 @@ if (-not [string]::IsNullOrWhiteSpace($roslynLanguageServerVersion)) {
 # Only the OpenAvalon closure carries the openavalon commit; the other packages are published separately.
 $packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $sdkVersion; Closure = $closureCommit } }) +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
-    @($forkPackages + $devFlowPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
+    @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 
 Write-Host "OpenAvalon local feed: $FeedPath"
-Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages"
+Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages"
 if ($Plan) {
     $packages | ForEach-Object { Write-Host "  $($_.Id) $($_.Version)" }
     exit 0

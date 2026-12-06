@@ -8,7 +8,7 @@ $required = @(
         "data/fonts/$family/OFL.txt"
     }
     foreach ($face in 'Regular', 'Bold', 'Italic', 'BoldItalic') { "data/fonts/MapleMonoCN/MapleMono-CN-$face.ttf" }
-    'data/fonts/MapleMonoCN/OFL.txt'
+    'data/fonts/MapleMonoCN/LICENSE.txt'
     'data/fonts/MapleMonoCN/ResourceHanRounded-LICENSE.md'
     'data/fonts/MapleMonoCN/SourceHanSans-LICENSE.txt'
     'SOURCE-LICENSES/MapleMonoCN-OFL.txt'

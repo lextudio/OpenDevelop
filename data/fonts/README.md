@@ -1,40 +1,34 @@
 # Bundled fonts
 
-These fonts ship with OpenDevelop and are registered at startup by
-`FontService.RegisterApplicationFonts` (`src/Main/Base/Project/Services/FontService.cs`). The
-LibreWPF `ApplicationFonts` API adds this directory to the default font lookup, so both
-`Fonts.SystemFontFamilies` and a plain family name resolve them; no OS installation is required.
+The font files are not kept in git. They come from the `LeXtudio.Fonts.*` packages, which
+[lextudio/fonts](https://github.com/lextudio/fonts) builds from the unmodified upstream releases (pinned by
+URL and SHA-256) and publishes to the lextudio GitHub Packages feed. Building the host
+(`src/Main/SharpDevelop/SharpDevelop.csproj`, target `PlaceBundledFonts`) writes them into the
+subdirectories here; `.gitignore` excludes those.
 
-| Directory | Family | Version | Files | Use |
-|---|---|---|---|---|
-| `OpenMono` | `OpenMono` | 1.001 | Regular, Bold, Italic, BoldItalic (Normal width) | code editor, output, decompiler |
-| `OpenMonoNerd` | `OpenMono Nerd` | 1.001 | Regular, Bold, Italic, BoldItalic | terminal |
-| `MapleMonoCN` | `Maple Mono CN` | 7.9 | Regular, Bold, Italic, BoldItalic | CJK fallback for the built-in OpenMono defaults |
+At startup `FontService.RegisterApplicationFonts` (`src/Main/Base/Project/Services/FontService.cs`) adds
+this directory to LibreWPF's default font lookup (`ApplicationFonts`), so both `Fonts.SystemFontFamilies`
+and a plain family name resolve them; no OS installation is required.
 
-Only the Normal width and the four upright/italic faces are vendored. The upstream release also
-contains 90 styles and the Kinky/Condensed widths; they are intentionally not shipped.
+| Directory | Family | Package | Use |
+|---|---|---|---|
+| `OpenMono` | `OpenMono` | `LeXtudio.Fonts.OpenMono` (OpenMono 1.001) | code editor, output, decompiler |
+| `OpenMonoNerd` | `OpenMono Nerd` | `LeXtudio.Fonts.OpenMonoNerd` (OpenMono Nerd 1.001) | terminal |
+| `MapleMonoCN` | `Maple Mono CN` | `LeXtudio.Fonts.MapleMonoCN` (Maple Mono CN 7.9, unhinted, non-Nerd) | CJK fallback for the built-in OpenMono defaults |
 
-Source: <https://github.com/anomalyco/openmono/releases/tag/v1.001> (OpenMono 1.001, 2026-11-28).
-
-Licence: SIL Open Font License 1.1. `OpenMono/OFL.txt` and `OpenMonoNerd/OFL.txt` are the upstream
-copies. `OpenMonoNerd/licenses/` carries the 16 icon-set licences required by the Nerd Fonts
-patches; keep every file with the font.
-
-Maple Mono CN is the unchanged, unhinted, non-Nerd v7.9 release from
-<https://github.com/subframe7536/maple-font/releases/tag/v7.9>; the release ZIP SHA-256 is
-`d41cb72721e99cfe4fbd1a7b0f182a013457de46aa612018f924dd024699d3b9`.
-`MapleMonoCN/OFL.txt` is the release's licence and copyright notice. The CJK source is Resource Han
-Rounded, itself derived from Source Han Sans; their upstream licence and attribution notices are
-also included beside it. The Maple CN font does not supply Korean glyphs.
-The added upstream notice snapshots come from Resource Han Rounded commit
-`be90fee7a031c1297da5a260ccfb91756088d51c` and Source Han Sans commit
-`a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2`; these record the notice sources, not a claim that
-those commits were used to build Maple v7.9.
+Each directory holds the Regular, Bold, Italic and BoldItalic faces and the upstream licence files:
+`OFL.txt` for OpenMono and OpenMono Nerd, the 16 Nerd Fonts icon-set licences in `OpenMonoNerd/licenses/`,
+and for Maple Mono CN its release `LICENSE.txt` plus the Resource Han Rounded and Source Han Sans
+notices. Keep every file with the fonts. Sources, hashes and licence details are in the lextudio/fonts
+README. Maple Mono CN does not supply Korean glyphs.
 
 Rules:
 
+- To take a newer font or package, move its `PackageVersion` in `Directory.Packages.props` and run
+  `sync-openavalon-feed.ps1`. A font package depends on ProGPU.Text at least the version it was built with,
+  so it cannot be newer than `ProGpuPackageVersion`.
 - Do not add a second copy under `LibreWPF/Fonts`; the registration points at this directory.
 - `data/` is mirrored into every payload (`dist.ps1`, `build/macos/build-application-bundle.sh`,
-  `build/linux/build-application-payload.sh`); do not copy these files per AddIn.
+  `build/linux/build-application-payload.sh`) after the host is built; do not copy these files per AddIn.
 - A new AddIn must not hardcode `Consolas`, `Menlo` or `OpenMono`; ask `IFontService` for the role
   default. See `doc/technotes/typography.md`.

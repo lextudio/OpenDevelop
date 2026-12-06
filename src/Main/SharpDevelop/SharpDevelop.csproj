@@ -77,6 +77,11 @@
     <!-- The agent is present in release bundles too. Startup keeps it disabled there unless an
          integration-test launch explicitly sets OD_TEST_MODE=1. -->
     <PackageReference Include="LeXtudio.DevFlow.Agent.LibreWpf" />
+    <!-- Bundled fonts (see the PlaceBundledFonts target). PrivateAssets keeps them, and their copy step, out of the
+         projects that reference the host. -->
+    <PackageReference Include="LeXtudio.Fonts.OpenMono" PrivateAssets="all" />
+    <PackageReference Include="LeXtudio.Fonts.OpenMonoNerd" PrivateAssets="all" />
+    <PackageReference Include="LeXtudio.Fonts.MapleMonoCN" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="NuGet.Core">
@@ -332,6 +337,29 @@
   <Target Name="PublishExtensibilityHostRuntime" AfterTargets="Publish" DependsOnTargets="CollectExtensibilityHostRuntime">
     <Copy SourceFiles="@(_ExtensibilityHostRuntime)"
           DestinationFiles="@(_ExtensibilityHostRuntime->'$(PublishDir)ExtensibilityHost\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!--
+    OpenDevelop finds its fonts in <application root>/data/fonts, and the application root is the repository itself
+    when it runs from a build (FindApplicationRootPath walks up to data/resources). Every payload builder (dist.ps1,
+    build/macos/build-application-bundle.sh, build/linux/build-application-payload.sh) mirrors the repository's data/
+    after building the host. So the font packages do not copy into the output folder; this target writes their files
+    into the repository's data/fonts/<Family>, which .gitignore keeps out of git.
+  -->
+  <PropertyGroup>
+    <LeXtudioFontsCopyToOutput>false</LeXtudioFontsCopyToOutput>
+    <_BundledFontsRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '..', 'data', 'fonts'))</_BundledFontsRoot>
+  </PropertyGroup>
+  <Target Name="PlaceBundledFonts" AfterTargets="Build">
+    <ItemGroup>
+      <_BundledFont Include="$(LeXtudioFonts_OpenMono_Directory)**" Family="OpenMono" />
+      <_BundledFont Include="$(LeXtudioFonts_OpenMonoNerd_Directory)**" Family="OpenMonoNerd" />
+      <_BundledFont Include="$(LeXtudioFonts_MapleMonoCN_Directory)**" Family="MapleMonoCN" />
+    </ItemGroup>
+    <Error Condition="'$(LeXtudioFonts_OpenMono_Directory)' == '' or '$(LeXtudioFonts_OpenMonoNerd_Directory)' == '' or '$(LeXtudioFonts_MapleMonoCN_Directory)' == ''"
+           Text="A LeXtudio.Fonts package did not define its font directory; restore the packages." />
+    <Copy SourceFiles="@(_BundledFont)"
+          DestinationFiles="@(_BundledFont->'$(_BundledFontsRoot)%(Family)/%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
 </Project>

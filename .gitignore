@@ -9,6 +9,8 @@ bin/
 /AddIns/
 /doc/ChangeLog.html
 /data/resources/StringResources.*.resources
+# Written by the host build from the LeXtudio.Fonts.* packages (SharpDevelop.csproj, PlaceBundledFonts).
+/data/fonts/*/
 /src/AddIns/Analysis/Profiler/Controller/Data/UnmanagedCallTreeNode64.cs
 /src/AddIns/Analysis/Profiler/Controller/Profiler64.cs
 /src/AddIns/Analysis/Profiler/Controller/structs64.cs

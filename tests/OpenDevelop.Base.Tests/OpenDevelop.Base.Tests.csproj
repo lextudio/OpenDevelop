@@ -49,11 +49,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The font tests look for data/fonts from AppContext.BaseDirectory first, so copy the
-         product assets there instead of depending on the repo layout a CI archive preserves. -->
-    <None Include="..\..\data\fonts\**\*"
-          Link="data\fonts\%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
+    <!-- The font tests look for data/fonts from AppContext.BaseDirectory first. The font packages copy their files
+         to data/fonts/<Family> in this output folder, so the tests do not depend on the host having been built or
+         on the repo layout a CI archive preserves. -->
+    <PackageReference Include="LeXtudio.Fonts.OpenMono" />
+    <PackageReference Include="LeXtudio.Fonts.OpenMonoNerd" />
+    <PackageReference Include="LeXtudio.Fonts.MapleMonoCN" />
   </ItemGroup>
 
   <ItemGroup>

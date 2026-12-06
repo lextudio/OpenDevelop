@@ -57,13 +57,14 @@ package as `SOURCE-LICENSES/vs-editor-api-MIT.txt`.
 ## Typography
 
 `OpenMono` and `OpenMono Nerd` 1.001 (Anomaly, built on Iosevka) are licensed under the SIL Open
-Font License 1.1. The font files and their upstream `OFL.txt` ship under `data/fonts/`;
+Font License 1.1. The font files and their upstream `OFL.txt` ship under `data/fonts/` (from the
+`LeXtudio.Fonts.*` packages, which carry the unmodified upstream release files);
 `data/fonts/OpenMonoNerd/licenses/` carries the 16 notices for the Nerd Fonts icon sets. Release
 staging copies the two OFL texts and the Nerd icon licences into `SOURCE-LICENSES/` as well.
 
 `Maple Mono CN` 7.9 (Maple Mono Project Authors), used as a CJK fallback, is licensed under SIL
 Open Font License 1.1. Its CJK source is Resource Han Rounded (Cyano Hao), derived from Source Han
-Sans (Adobe). The Maple release's OFL and copyright, plus the upstream Resource Han Rounded and
+Sans (Adobe). The Maple release's OFL and copyright (its `LICENSE.txt`), plus the upstream Resource Han Rounded and
 Source Han Sans licence and copyright notices, ship in `data/fonts/MapleMonoCN/` and
 `SOURCE-LICENSES/`. This is the non-Nerd CN release.
 

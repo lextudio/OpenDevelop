@@ -182,9 +182,10 @@ package was built from.
 
 ### Phase 2 status (OpenDevelop)
 
-- Bundled fonts: `data/fonts/OpenMono` and `data/fonts/OpenMonoNerd` (four faces each, 17 MB
-  total), with the OFL texts and the 16 Nerd icon licences. `data/fonts/README.md` records the
-  version and the rules.
+- Bundled fonts: `data/fonts/OpenMono`, `data/fonts/OpenMonoNerd` and `data/fonts/MapleMonoCN`
+  (four faces each), with their licence texts and the 16 Nerd icon licences. They come from the
+  `LeXtudio.Fonts.*` packages (lextudio/fonts) and are written there by the host build;
+  `data/fonts/README.md` records the rules.
 - `IFontService`/`FontService` (`src/Main/Base/Project/Services`) supply the role defaults,
   validate `TryGetGlyphTypeface`, and treat a stored `Consolas`/`Menlo` as unset. The service is
   registered in `CallHelper` before add-ins load.
