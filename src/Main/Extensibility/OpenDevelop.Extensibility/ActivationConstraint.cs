@@ -102,6 +102,12 @@ namespace OpenDevelop.Extensibility
 			/// file's views, a <see cref="HostContributionKind.DisplayBinding"/>'s); empty when no document is active.
 			/// </summary>
 			public const string ActiveViewType = "Shell.ActiveViewType";
+
+			/// <summary>
+			/// The language id of the active text editor's document (the TextMate/language service id, such as <c>XML</c> or
+			/// <c>C#</c>); empty when no text editor is active.
+			/// </summary>
+			public const string ActiveEditorLanguage = "Shell.ActiveEditorLanguage";
 		}
 
 		/// <summary>

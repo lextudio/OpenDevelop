@@ -35,6 +35,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
 				case ClientContextKey.Shell.ActiveViewType:
 					return SD.Workbench?.ActiveViewContent?.GetType().FullName ?? string.Empty;
+				case ClientContextKey.Shell.ActiveEditorLanguage: {
+					// As the legacy TextContent condition reads it.
+					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
+					return (editor != null ? SD.EditorControlService.GetLanguageId(editor.Document) : null) ?? string.Empty;
+				}
 				case ClientContextKey.Project.Sdks:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:

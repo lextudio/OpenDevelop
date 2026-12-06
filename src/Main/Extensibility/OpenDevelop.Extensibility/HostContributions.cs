@@ -250,10 +250,13 @@ namespace OpenDevelop.Extensibility
 		/// own <c>CanExecute</c> is).</param>
 		/// <param name="insertBefore">The id of an item the command comes before (another extension's command's id is its type's full name).</param>
 		/// <param name="insertAfter">The id of an item the command comes after.</param>
+		/// <param name="visibleWhen">When set, the item is hidden while the constraint is false.</param>
+		/// <param name="shortcut">The item's default keyboard shortcut (the user can change it).</param>
 		/// <remarks>On a toolbar the item is a button showing <paramref name="icon"/> (required) with
 		/// <paramref name="displayName"/> as its tooltip.</remarks>
 		public static HostContribution MenuCommand(Type type, string displayName, Commands.CommandPlacement menu, string? icon = null, bool checkBox = false,
-			bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null, string? insertBefore = null, string? insertAfter = null)
+			bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null, string? insertBefore = null, string? insertAfter = null,
+			ActivationConstraint? visibleWhen = null, Commands.CommandShortcut? shortcut = null)
 		{
 			if (string.IsNullOrWhiteSpace(displayName))
 				throw new ArgumentException("A menu command needs a label.", nameof(displayName));
@@ -263,7 +266,7 @@ namespace OpenDevelop.Extensibility
 				throw new ArgumentException("A toolbar command needs an icon.", nameof(icon));
 			return new(HostContributionKind.MenuCommand, type, displayName, enabledWhen) {
 				Menu = menu, Icon = icon, CheckBox = checkBox, SeparatorBefore = separatorBefore, Order = order,
-				InsertBefore = insertBefore, InsertAfter = insertAfter,
+				InsertBefore = insertBefore, InsertAfter = insertAfter, VisibleWhen = visibleWhen, Shortcut = shortcut,
 			};
 		}
 
@@ -478,6 +481,12 @@ namespace OpenDevelop.Extensibility
 
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes after, if any.</summary>
 		public string? InsertAfter { get; private init; }
+
+		/// <summary>For <see cref="HostContributionKind.MenuCommand"/>: when the item is shown.</summary>
+		public ActivationConstraint? VisibleWhen { get; private init; }
+
+		/// <summary>For <see cref="HostContributionKind.MenuCommand"/>: its default keyboard shortcut.</summary>
+		public Commands.CommandShortcut? Shortcut { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.ProjectOptionsPanel"/>, a <see cref="HostContributionKind.Pad"/>, an
 		/// <see cref="HostContributionKind.OptionsPanel"/> and a <see cref="HostContributionKind.DisplayBinding"/>: its title.</summary>

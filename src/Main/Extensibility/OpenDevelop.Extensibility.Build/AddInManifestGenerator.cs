@@ -422,7 +422,8 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("extensions", patterns));
 					if (!string.IsNullOrEmpty(fileType.MimeType))
 						filter.Add(new XAttribute("mimeType", fileType.MimeType));
-					filters.Add(filter);
+					if (fileType.InFileDialogs)
+						filters.Add(filter);
 					if (!string.IsNullOrEmpty(fileType.Icon))
 						icons.Add(new XElement("Icon",
 							new XAttribute("id", fileType.Id + ".Icon"),
@@ -548,7 +549,10 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("insertbefore", contribution.InsertBefore));
 					if (!string.IsNullOrEmpty(contribution.InsertAfter))
 						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
-					menu.Add(Ordered(Constrain(item, contribution.When, "Disable"), contribution.Order));
+					if (contribution.Shortcut != null)
+						item.Add(new XAttribute("shortcut", contribution.Shortcut.ToString()));
+					// A hidden item is excluded whatever its enabled state.
+					menu.Add(Ordered(Constrain(Constrain(item, contribution.When, "Disable"), contribution.VisibleWhen, "Exclude"), contribution.Order));
 				}
 				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl or HostContributionKind.MenuCommand
 					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand)).GroupBy(HostContributionPath)) {

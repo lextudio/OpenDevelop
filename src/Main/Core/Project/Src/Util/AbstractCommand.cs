@@ -82,6 +82,10 @@ namespace ICSharpCode.Core
 		
 		bool ICommand.CanExecute(object parameter)
 		{
+			// A menu's command parameter is its owner (the caller its conditions were evaluated for); IsEnabled may read it,
+			// as an Ownerstate condition did, so it is set as Execute sets it.
+			if (parameter != null)
+				this.Owner = parameter;
 			return this.IsEnabled;
 		}
 	}

@@ -57,9 +57,9 @@ namespace ICSharpCode.XmlEditor
 
 			AddInTreeNode node = AddInTree.GetTreeNode("/SharpDevelop/Workbench/FileFilter");
 			if (node != null) {
-				string xmlFileFilter = GetFileFilter(node, "Xml");
+				string xmlFileFilter = GetFileFilter(node, XmlEditorExtension.XmlFileType.Id);
 				string allFilesFilter = GetFileFilter(node, "AllFiles");
-				string xslFileFilter = GetFileFilter(node, "Xsl");
+				string xslFileFilter = GetFileFilter(node, XmlEditorExtension.XslFileType.Id);
 
 				dialog.Filter = String.Join("|", xslFileFilter, xmlFileFilter, allFilesFilter);
 				dialog.FilterIndex = 1;

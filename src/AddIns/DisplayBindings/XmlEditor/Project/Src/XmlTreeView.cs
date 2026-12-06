@@ -51,8 +51,8 @@ namespace ICSharpCode.XmlEditor
 			this.TabPageText = "${res:ICSharpCode.XmlEditor.XmlTreeView.Title}";
 			this.treeViewContainer = new XmlTreeViewContainerControl(schemas, defaultSchema);
 			this.treeViewContainer.DirtyChanged += TreeViewContainerDirtyChanged;
-			treeViewContainer.AttributesGrid.ContextMenu = MenuService.CreateContextMenu(treeViewContainer, "/AddIns/XmlEditor/XmlTree/AttributesGrid/ContextMenu");
-			treeViewContainer.TreeView.ContextMenu = MenuService.CreateContextMenu(treeViewContainer, "/AddIns/XmlEditor/XmlTree/ContextMenu");
+			treeViewContainer.AttributesGrid.ContextMenu = MenuService.CreateContextMenu(treeViewContainer, XmlEditorExtension.AttributesMenu.AddInTreePath);
+			treeViewContainer.TreeView.ContextMenu = MenuService.CreateContextMenu(treeViewContainer, XmlEditorExtension.TreeMenu.AddInTreePath);
 		}
 
 		#region IClipboardHandler implementation

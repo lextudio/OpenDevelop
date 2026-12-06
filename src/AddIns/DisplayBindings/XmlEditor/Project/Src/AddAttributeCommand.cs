@@ -26,6 +26,11 @@ namespace ICSharpCode.XmlEditor
 	/// </summary>
 	public class AddAttributeCommand : AbstractMenuCommand
 	{		
+		public override bool IsEnabled {
+			get { return XmlTreeViewContainerControl.OwnerHasSelected(Owner, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.ElementSelected); }
+			set { }
+		}
+
 		public override void Run()
 		{
 			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;

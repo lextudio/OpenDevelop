@@ -28,6 +28,15 @@ namespace ICSharpCode.XmlEditor
 	/// </summary>
 	public class OpenStylesheetCommand : AbstractMenuCommand
 	{
+		// An XML document with a stylesheet assigned is active.
+		public override bool IsEnabled {
+			get {
+				XmlView xmlView = XmlView.ActiveXmlView;
+				return xmlView != null && xmlView.StylesheetFileName != null;
+			}
+			set { }
+		}
+
 		public override void Run()
 		{
 			XmlView xmlView = XmlView.ActiveXmlView;

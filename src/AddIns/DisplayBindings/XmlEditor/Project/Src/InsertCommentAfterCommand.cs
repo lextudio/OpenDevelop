@@ -26,6 +26,11 @@ namespace ICSharpCode.XmlEditor
 	/// </summary>
 	public class InsertCommentAfterCommand : AbstractMenuCommand
 	{		
+		public override bool IsEnabled {
+			get { return XmlTreeViewContainerControl.OwnerHasSelected(Owner, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.TextNodeSelected | XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.ElementSelected | XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.CommentSelected); }
+			set { }
+		}
+
 		public override void Run()
 		{
 			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;

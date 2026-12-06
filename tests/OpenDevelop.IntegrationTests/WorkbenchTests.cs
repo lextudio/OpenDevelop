@@ -2524,6 +2524,44 @@ public sealed class WorkbenchTests
         }
     }
 
+    // The XML editor is an OpenDevelop.Extensibility extension: its XML menu is shown only while an XML document is
+    // active (the ActiveEditorLanguage client context), with its commands in order.
+    [Fact]
+    public async Task XmlEditor_XmlMenu_ShowsOnlyForXmlDocuments()
+    {
+        await OpenSolutionAndFile();
+        async Task<JsonElement?> XmlMenu()
+        {
+            var main = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu");
+            Assert.True(main.GetProperty("success").GetBoolean(), main.ToString());
+            foreach (var item in main.GetProperty("items").EnumerateArray())
+                if (item.GetProperty("header").GetString() == "_XML")
+                    return item;
+            return null;
+        }
+
+        Assert.True((await _app.InvokeAsync("od.open-file", _app.XmlFixtureFilePath)).GetProperty("opened").GetBoolean());
+        JsonElement? xml = null;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            xml = await XmlMenu();
+            return xml?.GetProperty("visible").GetBoolean() == true;
+        }, TimeSpan.FromSeconds(30)), "The XML menu is not shown for an XML file: " + xml);
+        var headers = xml!.Value.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("header").GetString()).ToArray();
+        // Create schema, Validate, Go to definition | Assign, Open, Run XSLT | Hide XPath results, Format.
+        Assert.Equal(10, headers.Length);
+        Assert.Equal("-", headers[3]);
+        Assert.Equal("-", headers[7]);
+
+        var csFile = Path.Combine(Path.GetDirectoryName(_app.FixtureSolutionPath)!, "PassTests.cs");
+        Assert.True((await _app.InvokeAsync("od.open-file", csFile)).GetProperty("opened").GetBoolean());
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            xml = await XmlMenu();
+            return xml?.GetProperty("visible").GetBoolean() != true;
+        }, TimeSpan.FromSeconds(30)), "The XML menu is still shown for a C# file: " + xml);
+    }
+
     // Merged: ErrorList_OnBuildFailure_CapturesRealPerLineCompileErrors and
     // ErrorList_WithoutExplicitClear_StaleEntriesSurviveANewCleanBuild. Both are mutating (write a
     // broken scratch file, build, restore) and both need a genuine fresh od.open-solution for

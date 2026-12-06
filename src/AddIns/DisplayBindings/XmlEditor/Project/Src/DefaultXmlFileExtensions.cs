@@ -24,10 +24,10 @@ namespace ICSharpCode.XmlEditor
 {
 	public class DefaultXmlFileExtensions : List<string>
 	{
+		/// <summary>The files the XML editor's completion serves.</summary>
 		public DefaultXmlFileExtensions()
 		{
-			AddInTreeNode node = AddInTree.GetTreeNode("/SharpDevelop/ViewContent/TextEditor/CodeCompletion", false);
-			GetXmlFileExtensions(node);
+			AddRange(XmlEditorExtension.XmlAndXamlFiles);
 		}
 		
 		public DefaultXmlFileExtensions(AddInTreeNode node)

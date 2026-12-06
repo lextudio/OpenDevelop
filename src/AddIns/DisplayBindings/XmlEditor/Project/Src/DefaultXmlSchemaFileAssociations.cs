@@ -24,10 +24,30 @@ namespace ICSharpCode.XmlEditor
 {
 	public class DefaultXmlSchemaFileAssociations : List<XmlSchemaFileAssociation>
 	{
+		const string MSBuild = "http://schemas.microsoft.com/developer/msbuild/2003";
+
+		/// <summary>The XML editor's default associations of file extensions with schema namespaces.</summary>
 		public DefaultXmlSchemaFileAssociations()
 		{
-			AddInTreeNode node = AddInTree.GetTreeNode("/AddIns/XmlEditor/DefaultSchemaFileAssociations", false);
-			GetDefaultAssociations(node);
+			Add(new XmlSchemaFileAssociation(".addin", "http://www.icsharpcode.net/2005/addin"));
+			Add(new XmlSchemaFileAssociation(".booproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".config", "urn:app-config"));
+			Add(new XmlSchemaFileAssociation(".csproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".fsproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".manifest", "urn:schemas-microsoft-com:asm.v1"));
+			Add(new XmlSchemaFileAssociation(".nuspec", "http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd"));
+			Add(new XmlSchemaFileAssociation(".proj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".pyproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".rbproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".vbproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".vcxproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".wixproj", MSBuild));
+			Add(new XmlSchemaFileAssociation(".wxi", "http://schemas.microsoft.com/wix/2003/01/wi"));
+			Add(new XmlSchemaFileAssociation(".wxl", "http://schemas.microsoft.com/wix/2006/localization"));
+			Add(new XmlSchemaFileAssociation(".wxs", "http://schemas.microsoft.com/wix/2003/01/wi"));
+			Add(new XmlSchemaFileAssociation(".xaml", "http://schemas.microsoft.com/winfx/avalon/2005"));
+			Add(new XmlSchemaFileAssociation(".xsd", "http://www.w3.org/2001/XMLSchema", "xs"));
+			Add(new XmlSchemaFileAssociation(".xsl", "http://www.w3.org/1999/XSL/Transform"));
 		}
 		
 		public DefaultXmlSchemaFileAssociations(AddInTreeNode node)

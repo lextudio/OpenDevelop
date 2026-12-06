@@ -58,6 +58,22 @@ namespace ICSharpCode.XmlEditor
 			CommentSelected     = 16
 		}
 
+		/// <summary>
+		/// Whether the tree view whose context menu runs a command (the command's owner) has a node selected that the
+		/// command acts on: one of <paramref name="any"/>, or an element other than the root when
+		/// <paramref name="nonRootElement"/> is set. This is the test the menu's Ownerstate conditions made.
+		/// </summary>
+		internal static bool OwnerHasSelected(object owner, XmlTreeViewContainerControlStates any, bool nonRootElement = false)
+		{
+			if (owner is not XmlTreeViewContainerControl view)
+				return false;
+			var state = (XmlTreeViewContainerControlStates)view.InternalState;
+			if ((state & any) != 0)
+				return true;
+			return nonRootElement && (state & XmlTreeViewContainerControlStates.ElementSelected) != 0
+				&& (state & XmlTreeViewContainerControlStates.RootElementSelected) == 0;
+		}
+
 		public event EventHandler DirtyChanged;
 
 		public XmlTreeViewContainerControl()

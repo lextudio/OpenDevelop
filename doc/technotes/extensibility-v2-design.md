@@ -718,10 +718,10 @@ VisualStudio.Extensibility has none either. Its documentation shows the followin
 The migration follows that design:
 1. **No API for extension-owned extension points, doozers or condition evaluators.** Using a raw AddIn-tree path in
    an extension would undo what the API is for.
-2. **Add-ins that provide deep IDE extension points stay legacy for now.** These are Debugger, XmlEditor and
-   AvalonEdit.AddIn. (ResourceToolkit was on this list, but nothing else extends its paths; it was ported on
-   2026-12-06.) This is the counterpart of VS keeping MEF for the editor. Their leaf
-   contributions to the IDE may move to an extension later, as long as the paths they own stay in their `.addin`.
+2. **Add-ins that provide deep IDE extension points stayed legacy at first.** These were Debugger, XmlEditor and
+   AvalonEdit.AddIn, the counterpart of VS keeping MEF for the editor. A closer look found that nothing else extended
+   their paths, so ResourceToolkit and XmlEditor were ported on 2026-12-06 and their paths became lists in their code or
+   context menus they own. AvalonEdit.AddIn and the Debugger are next.
 3. **Collaboration between add-ins becomes an in-process service contract.** One example is a test framework
    contributed to UnitTesting:
    - the owner publishes an interface;
@@ -794,6 +794,23 @@ Differences from the legacy add-in:
 - The Unused Resource Keys view builds its one toggle in code. Its custom condition always held, and its list's context
   menu path was never shown, so both are gone.
 - The ProjectActive and WindowOpen/WindowActive conditions became `IsEnabled` checks on the commands.
+
+**The XML Editor is an in-process extension (2026-12-06).** Its schema associations, file extensions and the XML
+tree's two context menus are its own, so the first two are lists in its code and the menus are owned
+`CommandPlacement.ContextMenu`s. The port added:
+- `ClientContextKey.Shell.ActiveEditorLanguage`: the language id of the active text editor, for the XML menu.
+- `MenuCommand(..., visibleWhen:, shortcut:)`. `visibleWhen` hides the item (the legacy `action="Exclude"`), while
+  `enabledWhen` only disables it.
+- `FileType.InFileDialogs`: false lists the extensions as XML without adding a file dialog filter.
+- `KnownPlacements.EditFormatMenu`.
+- `AbstractMenuCommand` now takes the `CanExecute` parameter as its `Owner`, so a context menu command's `IsEnabled`
+  reads the control it was opened on. The tree commands' `Ownerstate` conditions became such checks
+  (`XmlTreeViewContainerControl.OwnerHasSelected`), and `StylesheetAssigned` became `OpenStylesheetCommand.IsEnabled`.
+
+Differences from the legacy add-in:
+- The Edit/Format item no longer names `ShowCodeCoverage` as its neighbour; that item is gone.
+- The XML tree context menu's enablement is not covered by an integration test yet; the XML menu and the tree view
+  are (`WorkbenchTests.XmlEditor_XmlMenu_ShowsOnlyForXmlDocuments`, `FixtureSolutionPath_XmlTreeViewChecks`).
 
 ## Open questions
 
