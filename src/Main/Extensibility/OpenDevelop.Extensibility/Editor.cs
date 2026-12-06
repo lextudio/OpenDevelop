@@ -207,6 +207,41 @@ namespace OpenDevelop.Extensibility.Editor
 			return extensibility.Host.ApplyEditsAsync(edits, cancellationToken);
 		}
 	}
+
+	/// <summary>Describes a <see cref="TextViewExtension"/>; read at build time from an uninitialized instance.</summary>
+	public sealed class TextViewExtensionConfiguration
+	{
+		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
+
+		/// <param name="extensions">The file name extensions, with their dot, of the documents it attaches to; none for every document.</param>
+		public TextViewExtensionConfiguration(params string[] extensions)
+		{
+			if (extensions == null || extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))
+				throw new ArgumentException("A text view extension's file name extensions start with a dot, such as \".cs\".", nameof(extensions));
+			Extensions = extensions.ToArray();
+		}
+
+		public IReadOnlyList<string> Extensions { get; }
+	}
+
+	/// <summary>
+	/// Attached to each text editor the IDE opens (on the documents <see cref="TextViewExtensionConfiguration"/> names), and
+	/// detached when it closes or its file is renamed ([Contribution]). Only for an extension with
+	/// <see cref="OpenDevelop.Extensibility.ExtensionConfiguration.RequiresInProcessHosting"/>: the IDE creates one instance per editor with the
+	/// public parameterless constructor, and hands it the editor as an <see cref="IServiceProvider"/> whose services are the
+	/// IDE's own editor objects (in OpenDevelop, <c>ITextEditor</c> and AvalonEdit's <c>TextArea</c>).
+	/// </summary>
+	public abstract class TextViewExtension
+	{
+		/// <summary>Which documents it attaches to; by default every document.</summary>
+		public virtual TextViewExtensionConfiguration TextViewExtensionConfiguration => new();
+
+		/// <summary>Called on the UI thread when the editor opens.</summary>
+		public abstract void Attach(IServiceProvider textView);
+
+		/// <summary>Called on the UI thread when the editor closes or is reattached for a new file name.</summary>
+		public abstract void Detach();
+	}
 }
 
 namespace OpenDevelop.Extensibility

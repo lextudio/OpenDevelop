@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>SearchAndReplace</RootNamespace>
     <AssemblyName>SearchAndReplace</AssemblyName>
@@ -13,6 +11,7 @@
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
@@ -20,12 +19,10 @@
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" />
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
-  <ItemGroup>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="SearchAndReplace.addin">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

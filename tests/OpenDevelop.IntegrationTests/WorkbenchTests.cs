@@ -2209,6 +2209,34 @@ public sealed class WorkbenchTests
     // PART_EditableTextBox, so typing went nowhere (#42, fixed in db1de25d28), and its Find All
     // handed the matches to nobody. Drive the real dialog - its scope ComboBox, its editable search
     // box and its Find All button - from open to the Search Results pad in both themes.
+    // Search & Replace is an OpenDevelop.Extensibility extension: its Search menu commands come from the generated
+    // manifest (ids are the command types) and its editor search panel from a TextViewExtension contribution, which the
+    // text editor attaches through TextEditorExtensionDoozer's adapter.
+    [Fact]
+    public async Task SearchAndReplace_FindRunsFromTheSearchMenu_AndTheEditorGetsItsSearchPanel()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+
+        var panel = await _app.InvokeAsync("od.search.editor-panel");
+        Assert.True(panel.GetProperty("editor").GetBoolean(), "No active text editor: " + panel);
+        Assert.True(panel.GetProperty("installed").GetBoolean(), "The editor has no search panel: " + panel);
+
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Search", "SearchAndReplace.Find");
+        Assert.True(ran.GetProperty("success").GetBoolean(), "Search > Find did not run: " + ran);
+        Assert.Equal("extension", ran.GetProperty("kind").GetString());
+        // The command runs asynchronously after the menu click: wait for its dialog.
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!(await _app.InvokeAsync("od.search.dialog-status")).GetProperty("open").GetBoolean())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "Search > Find did not open the Find in Files dialog.");
+            await Task.Delay(100);
+        }
+        await _app.InvokeAsync("od.search.dialog-close");
+    }
+
     [Fact]
     public async Task FindInFilesDialog_AcceptsTypedTextAndShowsResultsInBothThemes()
     {

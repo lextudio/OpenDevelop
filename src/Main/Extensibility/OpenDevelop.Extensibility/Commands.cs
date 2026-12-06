@@ -69,6 +69,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// group commands under <see cref="SeparatorBefore"/> lines.
 		/// </summary>
 		public int Order { get; init; }
+
+		/// <summary>
+		/// The id of an IDE item the command comes before in each menu (not toolbar) it is placed in (such as
+		/// <c>SearchSeparator</c>, the line under the Search menu's find commands); otherwise it goes after the IDE's items.
+		/// </summary>
+		public string? InsertBefore { get; init; }
 	}
 
 	/// <summary>Modifier keys of a <see cref="CommandShortcut"/> stroke.</summary>
@@ -176,6 +182,18 @@ namespace OpenDevelop.Extensibility.Commands
 			return new CommandPlacement(parent, id, displayName);
 		}
 
+		/// <summary>
+		/// A toolbar of the main window, created by the first command placed on it when the IDE does not have one with that
+		/// <paramref name="id"/> (such as <c>Search</c>); the IDE's own are <see cref="KnownPlacements.StandardToolBar"/> and others.
+		/// </summary>
+		/// <param name="id">The toolbar's id, letters, digits, '.' and '_'.</param>
+		public static CommandPlacement ToolBar(string id)
+		{
+			if (string.IsNullOrEmpty(id) || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '.' && c != '_'))
+				throw new ArgumentException("A toolbar id is letters, digits, '.' and '_': " + id, nameof(id));
+			return new CommandPlacement("/SharpDevelop/Workbench/ToolBar/" + id, isToolBar: true);
+		}
+
 		/// <summary>For a <see cref="Submenu"/>: the menu it is in; otherwise <c>null</c>.</summary>
 		public CommandPlacement? Parent { get; }
 
@@ -216,6 +234,9 @@ namespace OpenDevelop.Extensibility.Commands
 
 			/// <summary>The main window's Standard toolbar.</summary>
 			public static CommandPlacement StandardToolBar { get; } = new CommandPlacement("/SharpDevelop/Workbench/ToolBar/Standard", isToolBar: true);
+
+			/// <summary>The Search menu.</summary>
+			public static CommandPlacement SearchMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Search");
 
 			/// <summary>The Help menu.</summary>
 			public static CommandPlacement HelpMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Help");

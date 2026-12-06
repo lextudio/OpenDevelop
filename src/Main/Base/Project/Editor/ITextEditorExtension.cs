@@ -67,12 +67,30 @@ namespace ICSharpCode.SharpDevelop.Editor
 			ITextEditor editor = (ITextEditor)args.Parameter;
 			string[] extensions = args.Codon["extensions"].Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 			if (CanAttach(extensions, editor.FileName)) {
-				return args.AddIn.CreateObject(args.Codon["class"]);
+				object item = args.AddIn.CreateObject(args.Codon["class"]);
+				// An OpenDevelop.Extensibility text view extension: attached through the editor as an IServiceProvider.
+				if (item is OpenDevelop.Extensibility.Editor.TextViewExtension viewExtension)
+					return new TextViewExtensionAdapter(viewExtension);
+				return item;
 			} else {
 				return null;
 			}
 		}
 		
+		sealed class TextViewExtensionAdapter : ITextEditorExtension
+		{
+			readonly OpenDevelop.Extensibility.Editor.TextViewExtension extension;
+
+			public TextViewExtensionAdapter(OpenDevelop.Extensibility.Editor.TextViewExtension extension)
+			{
+				this.extension = extension;
+			}
+
+			public void Attach(ITextEditor editor) => extension.Attach(editor);
+
+			public void Detach() => extension.Detach();
+		}
+
 		static bool CanAttach(string[] extensions, string fileName)
 		{
 			// always attach when no extensions were given

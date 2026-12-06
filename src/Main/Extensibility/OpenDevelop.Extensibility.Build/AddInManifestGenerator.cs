@@ -141,7 +141,8 @@ namespace OpenDevelop.Extensibility.Build
 				foreach (CommandPlacement placement in configuration.Placements) {
 					XElement path = Container(paths, placement);
 					if (configuration.SeparatorBefore && !placement.IsToolBar)
-						path.Add(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator")));
+						path.Add(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
+							string.IsNullOrEmpty(configuration.InsertBefore) ? null : new XAttribute("insertbefore", configuration.InsertBefore)));
 					XElement item;
 					if (placement.IsToolBar) {
 						if (string.IsNullOrEmpty(configuration.Icon))
@@ -162,6 +163,8 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("shortcut", configuration.Shortcut.ToString()));
 					if (!string.IsNullOrEmpty(configuration.Icon))
 						item.Add(new XAttribute("icon", configuration.Icon));
+					if (!string.IsNullOrEmpty(configuration.InsertBefore) && !placement.IsToolBar)
+						item.Add(new XAttribute("insertbefore", configuration.InsertBefore));
 					// Constraints become native AddInTree conditions, evaluated by the IDE without loading the extension.
 					item = Constrain(item, configuration.EnabledWhen, "Disable");
 					item = Constrain(item, configuration.VisibleWhen, "Exclude");
@@ -211,6 +214,23 @@ namespace OpenDevelop.Extensibility.Build
 					bindings.Add(binding);
 				}
 				paths.Add((DisplayBindingsPath, bindings));
+			}
+			// Text view extensions become TextEditorExtension codons; the IDE attaches each through its doozer's adapter.
+			Type[] viewExtensions = contributions.Where(t => typeof(Editor.TextViewExtension).IsAssignableFrom(t)).ToArray();
+			if (viewExtensions.Length > 0) {
+				if (metadata == null || !IsInProcess(extensions[0]))
+					throw new InvalidOperationException($"{assemblyName} contributes text view extensions ({string.Join(", ", viewExtensions.Select(t => t.FullName))}), which need an Extension with RequiresInProcessHosting.");
+				var editorExtensionPath = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
+				foreach (Type type in viewExtensions) {
+					var extension = (Editor.TextViewExtension)RuntimeHelpers.GetUninitializedObject(type);
+					Editor.TextViewExtensionConfiguration configuration = extension.TextViewExtensionConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.TextViewExtensionConfiguration returned null.");
+					editorExtensionPath.Add(new XElement("TextEditorExtension",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("extensions", string.Join(";", configuration.Extensions))));
+				}
+				paths.Add((TextEditorExtensionsPath, editorExtensionPath));
 			}
 			// Custom tools become CustomTool codons under their generator name; the IDE runs them through its extension
 			// custom tool hook.
@@ -434,6 +454,9 @@ namespace OpenDevelop.Extensibility.Build
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
 			};
 		}
+
+		static bool IsInProcess(Type extensionType)
+			=> ((Extension)RuntimeHelpers.GetUninitializedObject(extensionType)).ExtensionConfiguration?.RequiresInProcessHosting == true;
 
 		static XElement Constrain(XElement item, ActivationConstraint? constraint, string action)
 		{

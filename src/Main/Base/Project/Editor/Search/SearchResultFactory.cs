@@ -23,6 +23,33 @@ namespace ICSharpCode.SharpDevelop.Editor.Search;
 /// </summary>
 public static class SearchResultFactory
 {
+    static readonly List<ISearchResultFactory> registered = new List<ISearchResultFactory>();
+
+    /// <summary>
+    /// Adds a factory ahead of the AddInTree's <c>/SharpDevelop/Pads/SearchResultPad/Factories</c>: how an in-process
+    /// OpenDevelop.Extensibility extension (which has no hand-written manifest) provides the search results view.
+    /// </summary>
+    public static void Register(ISearchResultFactory factory)
+    {
+        if (factory == null)
+            throw new ArgumentNullException("factory");
+        lock (registered) {
+            if (!registered.Contains(factory))
+                registered.Add(factory);
+        }
+    }
+
+    static IEnumerable<ISearchResultFactory> Factories()
+    {
+        ISearchResultFactory[] first;
+        lock (registered)
+            first = registered.ToArray();
+        foreach (var factory in first)
+            yield return factory;
+        foreach (ISearchResultFactory factory in AddInTree.BuildItems<ISearchResultFactory>("/SharpDevelop/Pads/SearchResultPad/Factories", null, false))
+            yield return factory;
+    }
+
     /// <inheritdoc cref="ISearchResultFactory.CreateSearchResult(string,IEnumerable{SearchResultMatch})"/>
     public static ISearchResult CreateSearchResult(string title, IEnumerable<SearchResultMatch> matches)
     {
@@ -30,7 +57,7 @@ public static class SearchResultFactory
             throw new ArgumentNullException("title");
         if (matches == null)
             throw new ArgumentNullException("matches");
-        foreach (ISearchResultFactory factory in AddInTree.BuildItems<ISearchResultFactory>("/SharpDevelop/Pads/SearchResultPad/Factories", null, false)) {
+        foreach (ISearchResultFactory factory in Factories()) {
             ISearchResult result = factory.CreateSearchResult(title, matches);
             if (result != null)
                 return result;
@@ -45,7 +72,7 @@ public static class SearchResultFactory
             throw new ArgumentNullException("title");
         if (matches == null)
             throw new ArgumentNullException("matches");
-        foreach (ISearchResultFactory factory in AddInTree.BuildItems<ISearchResultFactory>("/SharpDevelop/Pads/SearchResultPad/Factories", null, false)) {
+        foreach (ISearchResultFactory factory in Factories()) {
             ISearchResult result = factory.CreateSearchResult(title, matches);
             if (result != null)
                 return result;

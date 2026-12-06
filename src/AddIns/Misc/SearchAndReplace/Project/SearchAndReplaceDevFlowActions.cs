@@ -28,6 +28,16 @@ namespace SearchAndReplace
 	[DevFlowUIThread]
 	public static class SearchAndReplaceDevFlowActions
 	{
+		[DevFlowAction("od.search.editor-panel", Description = "Whether the active text editor has AvalonEdit's search panel (Ctrl+F) installed by the Search & Replace text view extension")]
+		public static string EditorPanel()
+		{
+			var textArea = SearchManager.GetActiveTextEditor()?.GetService(typeof(ICSharpCode.AvalonEdit.Editing.TextArea)) as ICSharpCode.AvalonEdit.Editing.TextArea;
+			return JsonSerializer.Serialize(new {
+				editor = textArea != null,
+				installed = textArea != null && textArea.DefaultInputHandler.NestedInputHandlers.OfType<SearchInputHandler>().Any(),
+			});
+		}
+
 		[DevFlowAction("od.search.find", Description = "Run a real plain-text search via SearchManager (not Roslyn symbol search - see od.find-references for that) across a scope: 'solution' (WholeSolution), 'open-files' (AllOpenFiles), or 'current-document' (the active editor's file), returning per-file line/column matches")]
 		public static string Find(string pattern, string scope = "solution", bool matchCase = false, bool wholeWord = false, bool useRegex = false, string filter = "*.*")
 		{

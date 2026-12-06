@@ -140,6 +140,7 @@ public class AddInManifestGeneratorTests
 			Placements = [CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "Generator Tests")],
 			Order = 2,
 			SeparatorBefore = true,
+			InsertBefore = "AnalysisEnd",
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -171,10 +172,17 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(typeof(BSubmenuCommand).FullName, (string?)children[0].Element("MenuItem")!.Attribute("class"));
 		Assert.Equal("Separator", (string?)children[1].Attribute("type"));
 		Assert.Equal(typeof(ASubmenuCommand).FullName, (string?)children[2].Attribute("class"));
+		// InsertBefore anchors the item and its separator to an IDE item.
+		Assert.Equal("AnalysisEnd", (string?)children[1].Attribute("insertbefore"));
+		Assert.Equal("AnalysisEnd", (string?)children[2].Attribute("insertbefore"));
+		Assert.Null(children[0].Element("MenuItem")!.Attribute("insertbefore"));
 		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Analysis/GeneratorTests",
 			CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "x").AddInTreePath);
 		Assert.Throws<ArgumentException>(() => CommandPlacement.Submenu(CommandPlacement.KnownPlacements.StandardToolBar, "X", "x"));
 		Assert.Throws<ArgumentException>(() => CommandPlacement.Submenu(CommandPlacement.KnownPlacements.ToolsMenu, "a/b", "x"));
+		Assert.Equal("/SharpDevelop/Workbench/ToolBar/Search", CommandPlacement.ToolBar("Search").AddInTreePath);
+		Assert.True(CommandPlacement.ToolBar("Search").IsToolBar);
+		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBar("a/b"));
 	}
 
 	[Fact]

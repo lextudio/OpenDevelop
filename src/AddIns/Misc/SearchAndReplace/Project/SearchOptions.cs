@@ -171,11 +171,13 @@ namespace SearchAndReplace
 		}
 	}
 	
-	public class SearchAndReplaceTextEditorExtension : ITextEditorExtension
+	/// <summary>Installs AvalonEdit's search panel (Ctrl+F in the editor) in every text editor.</summary>
+	[OpenDevelop.Extensibility.Contribution]
+	public sealed class SearchAndReplaceTextEditorExtension : OpenDevelop.Extensibility.Editor.TextViewExtension
 	{
 		SearchPanel panel;
 		
-		public void Attach(ITextEditor editor)
+		public override void Attach(IServiceProvider editor)
 		{
 			TextArea textArea = editor.GetService(typeof(TextArea)) as TextArea;
 			if (textArea != null) {
@@ -192,7 +194,7 @@ namespace SearchAndReplace
 			SearchOptions.SearchMode = e.UseRegex ? SearchMode.RegEx : SearchMode.Normal;
 		}
 		
-		public void Detach()
+		public override void Detach()
 		{
 			if (panel != null) {
 				panel.SearchOptionsChanged -= SearchOptionsChanged;
