@@ -321,6 +321,15 @@ public class AddInManifestGeneratorTests
 		// A completion binding for every file has no extensions; one for some files must name them.
 		Assert.Empty(HostContribution.CodeCompletionBindingForAllFiles(typeof(HostClass)).Extensions);
 		Assert.Throws<ArgumentException>(() => HostContribution.CodeCompletionBinding(typeof(HostClass)));
+
+		// A routed command item names a static property of a class in any assembly, such as AvalonEdit's commands.
+		var routed = HostContribution.RoutedCommandItem(typeof(System.Windows.Input.ApplicationCommands), nameof(System.Windows.Input.ApplicationCommands.Copy),
+			"Copy", CommandPlacement.KnownPlacements.EditMenu, insertBefore: "Paste");
+		Assert.Equal((HostContributionKind.RoutedCommand, "Copy", "Paste"), (routed.Kind, routed.CommandName, routed.InsertBefore));
+		Assert.Throws<ArgumentException>(() => HostContribution.RoutedCommandItem(typeof(HostClass), "", "Copy", CommandPlacement.KnownPlacements.EditMenu));
+		// A display binding keeps the id others insert before (the text editor's "Text").
+		var text = HostContribution.DisplayBinding(typeof(HostClass), ".*", secondary: false, id: "Text", insertBefore: "ShellExecute");
+		Assert.Equal(("Text", "ShellExecute"), (text.Id, text.InsertBefore));
 	}
 
 	[Fact]

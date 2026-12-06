@@ -720,8 +720,9 @@ The migration follows that design:
    an extension would undo what the API is for.
 2. **Add-ins that provide deep IDE extension points stayed legacy at first.** These were Debugger, XmlEditor and
    AvalonEdit.AddIn, the counterpart of VS keeping MEF for the editor. A closer look found that nothing else extended
-   their paths, so ResourceToolkit and XmlEditor were ported on 2026-12-06 and their paths became lists in their code or
-   context menus they own. AvalonEdit.AddIn and the Debugger are next.
+   their paths, so ResourceToolkit, XmlEditor and AvalonEdit.AddIn were ported on 2026-12-06; their paths became lists
+   in their code, context menus they own, or a service contract where other extensions are meant to contribute. The
+   Debugger is next.
 3. **Collaboration between add-ins becomes an in-process service contract.** One example is a test framework
    contributed to UnitTesting:
    - the owner publishes an interface;
@@ -811,6 +812,33 @@ Differences from the legacy add-in:
 - The Edit/Format item no longer names `ShowCodeCoverage` as its neighbour; that item is gone.
 - The XML tree context menu's enablement is not covered by an integration test yet; the XML menu and the tree view
   are (`WorkbenchTests.XmlEditor_XmlMenu_ShowsOnlyForXmlDocuments`, `FixtureSolutionPath_XmlTreeViewChecks`).
+
+**The text editor (AvalonEdit.AddIn) is an in-process extension (2026-12-06).** It keeps its identity
+`ICSharpCode.AvalonEdit`, which other add-ins import its assembly by, and its display binding ids `Text` and
+`TextWithEncoding`, which other bindings insert before. The port added:
+- `HostContribution.RoutedCommandItem(owner, commandName, ...)`: a menu item running a WPF `RoutedCommand` held in a
+  static property, such as `AvalonEditCommands.ConvertToUppercase` (the legacy `command=` attribute). The generator
+  imports the owner's assembly from the IDE's folder (`:ICSharpCode.AvalonEdit`); it does the same for the interface of a
+  `ServiceContract` that the IDE defines, such as `IEditorControlService`.
+- `DisplayBinding(..., insertBefore:, id:)`.
+- `ClientContextKey.Shell.TextEditorActive` (the `WindowActive activewindow="ITextEditor"` condition) and
+  `Shell.SymbolKindAtCaret` (the `SymbolTypeAtCaret` condition, read through
+  `SymbolTypeAtCaretConditionEvaluator.SymbolKindOf`).
+- `KnownPlacements.EditInsertMenu`.
+- `ITextMateGrammarProvider`, a contract of the editor. Its own grammars are a list in code
+  (`TextMateGrammarRegistrations`); another extension adds grammars by contributing an implementation with
+  `ContractImplementation`. The `TextMateGrammar` doozer and its path are gone.
+
+The IDE now owns two nodes the add-in used to create: the Text Editor page of Tools > Options (`TextEditorOptions`,
+`OptionsCategory.TextEditor`) and the editor's context menu (`KnownPlacements.EditorContextMenu`, which includes the
+default text editor menu). Extensions already placed items in both.
+
+Differences from the legacy add-in:
+- The snippet element providers are a list in code. The `Highlighter` and `ContextActionOptionPanel` doozers had no
+  users and are gone, so `CreateHighlighter` returns a highlighter without add-in highlighters.
+- Find Derived and Find Base on the entity context menu now hide for a local or namespace, as the condition did, through
+  `Shell.SymbolKindAtCaret`.
+- `WorkbenchTests.AvalonEdit_EditMenus_EnableTheirCommandsInATextEditor` covers the Folding and Format menus.
 
 ## Open questions
 

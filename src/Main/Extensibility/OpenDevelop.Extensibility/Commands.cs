@@ -322,6 +322,7 @@ namespace OpenDevelop.Extensibility.Commands
 
 			/// <summary>Edit &gt; Format.</summary>
 			public static CommandPlacement EditFormatMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Edit/Format");
+			public static CommandPlacement EditInsertMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Edit/Insert");
 
 			/// <summary>The View menu.</summary>
 			public static CommandPlacement ViewMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/View");

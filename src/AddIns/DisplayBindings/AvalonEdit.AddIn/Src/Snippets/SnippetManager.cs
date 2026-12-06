@@ -332,7 +332,8 @@ End Property${Caret}",
 		{
 			foreach (var g in defaultSnippets)
 				g.Freeze();
-			snippetElementProviders = AddInTree.BuildItems<ISnippetElementProvider>("/SharpDevelop/ViewContent/AvalonEdit/SnippetElementProviders", null, false);
+			// The editor's own providers; the AddIn tree path they were listed in had no other contributors.
+			snippetElementProviders = new List<ISnippetElementProvider> { new DefaultSnippetElementProvider(), new AnchorSnippetElementProvider() };
 		}
 		
 		/// <summary>

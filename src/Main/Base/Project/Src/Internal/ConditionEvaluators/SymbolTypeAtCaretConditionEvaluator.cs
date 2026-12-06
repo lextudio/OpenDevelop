@@ -164,6 +164,24 @@ namespace ICSharpCode.SharpDevelop.Internal.ConditionEvaluators
 			});
 		}
 
+		/// <summary>
+		/// The kind of symbol <paramref name="parameter"/> (a context menu's owner) names, or the symbol at the active
+		/// editor's caret: <c>type</c>, <c>member</c>, <c>namespace</c>, <c>local</c>, or empty when there is none or it is
+		/// still being computed. The value of the extensibility key <c>Shell.SymbolKindAtCaret</c>.
+		/// </summary>
+		public static string SymbolKindOf(object parameter)
+		{
+			IEntity entity = parameter is IEntityModel model ? model.Resolve() : parameter as IEntity;
+			if (entity != null)
+				return entity is ITypeDefinition ? "type" : entity is IMember ? "member" : string.Empty;
+			if (parameter is IEntityModel)
+				return string.Empty;
+			var kind = parameter is DeclaringTypeMenuContext declaringType ? declaringType.SymbolKind : GetSymbolKindAtCaret(parameter);
+			if (kind == null)
+				return string.Empty;
+			return kind.IsType ? "type" : kind.IsMember ? "member" : kind.IsNamespace ? "namespace" : kind.IsLocal ? "local" : string.Empty;
+		}
+
 		static bool IsValidEntityModel(IEntityModel entityModel, Condition condition)
 		{
 			IEntity entity = entityModel.Resolve();

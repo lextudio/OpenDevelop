@@ -496,7 +496,7 @@ namespace OpenDevelop.Extensibility.Build
 				if (metadata == null || !IsInProcess(extensions[0]))
 					throw new InvalidOperationException($"{assemblyName} contributes host classes ({string.Join(", ", hostContributions.Select(h => h.Type.FullName))}), which need an Extension with RequiresInProcessHosting.");
 				foreach (HostContribution contribution in hostContributions) {
-					if (contribution.Kind != HostContributionKind.HostCommand && contribution.Type.Assembly != assembly)
+					if (contribution.Kind is not (HostContributionKind.HostCommand or HostContributionKind.RoutedCommand) && contribution.Type.Assembly != assembly)
 						throw new InvalidOperationException($"Host contribution {contribution.Type.FullName} is not in {assemblyName}.");
 				}
 				// Toolbar controls join their toolbar's <Path>, among the commands placed on it.
@@ -519,10 +519,12 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				// Menu items of the IDE's own model join their menu's <Path> (or submenu) among the commands placed there.
 				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.MenuCommand
-					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand)) {
-					string id = contribution.Kind == HostContributionKind.HostCommand
-						? typeof(HostCommand).FullName + "." + contribution.Command
-						: contribution.Type.FullName!;
+					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)) {
+					string id = contribution.Kind switch {
+						HostContributionKind.HostCommand => typeof(HostCommand).FullName + "." + contribution.Command,
+						HostContributionKind.RoutedCommand => contribution.Type.FullName + "." + contribution.CommandName,
+						_ => contribution.Type.FullName!,
+					};
 					XElement menu = Container(paths, contribution.Menu!);
 					bool toolBar = contribution.Menu!.IsToolBar;
 					string itemName = toolBar ? "ToolbarItem" : "MenuItem";
@@ -543,6 +545,11 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("id", id),
 							new XAttribute("type", "Builder"),
 							new XAttribute("class", contribution.Type.FullName!)),
+						HostContributionKind.RoutedCommand => new XElement("MenuItem",
+							new XAttribute("id", id),
+							new XAttribute("label", contribution.DisplayName!),
+							string.IsNullOrEmpty(contribution.Icon) ? null : new XAttribute("icon", contribution.Icon),
+							new XAttribute("command", id)),
 						_ => HostCommandItem(id, contribution.Command),
 					};
 					if (!string.IsNullOrEmpty(contribution.InsertBefore))
@@ -555,7 +562,7 @@ namespace OpenDevelop.Extensibility.Build
 					menu.Add(Ordered(Constrain(Constrain(item, contribution.When, "Disable"), contribution.VisibleWhen, "Exclude"), contribution.Order));
 				}
 				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl or HostContributionKind.MenuCommand
-					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand)).GroupBy(HostContributionPath)) {
+					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)).GroupBy(HostContributionPath)) {
 					string pathName = group.Key;
 					// Joins the <Path> other contributions already opened (document editors' display bindings, file types' completion).
 					XElement? path = paths.FirstOrDefault(p => p.Path == pathName).Element;
@@ -572,7 +579,7 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
 							HostContributionKind.DisplayBinding => new XElement("DisplayBinding",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", contribution.Id ?? contribution.Type.FullName!),
 								contribution.Secondary ? new XAttribute("type", "Secondary") : null,
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("fileNamePattern", contribution.FileNamePattern!),
@@ -614,6 +621,8 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!)),
 						};
+						if (contribution.Kind == HostContributionKind.DisplayBinding && !string.IsNullOrEmpty(contribution.InsertBefore))
+							item.Add(new XAttribute("insertbefore", contribution.InsertBefore));
 						if (contribution.Kind == HostContributionKind.TextEditorToolTipProvider && !string.IsNullOrEmpty(contribution.InsertAfter))
 							item.Add(new XAttribute("insertafter", contribution.InsertAfter));
 						if (contribution.OptionsGroup != null) {
@@ -742,6 +751,18 @@ namespace OpenDevelop.Extensibility.Build
 				addIn.Add(element);
 			}
 			XElement? lastImport = null;
+			// A routed command's class, or an IDE service interface, in an assembly the IDE loads (such as
+			// ICSharpCode.AvalonEdit or ICSharpCode.SharpDevelop) is found by name through an import of that assembly from
+			// the IDE's folder.
+			foreach (string hostAssembly in hostContributions
+				.Select(h => h.Kind switch {
+					HostContributionKind.RoutedCommand => h.Type.Assembly,
+					HostContributionKind.ServiceContract => h.Contract!.Assembly,
+					_ => null,
+				})
+				.Where(a => a != null && a != assembly)
+				.Select(a => a!.GetName().Name!).Distinct(StringComparer.Ordinal))
+				addIn.Element("Runtime")!.Add(new XElement("Import", new XAttribute("assembly", ":" + hostAssembly)));
 			foreach (string import in addInImports ?? Array.Empty<string>()) {
 				int slash = import.IndexOf('/');
 				if (slash <= 0 || slash == import.Length - 1 || !import.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))

@@ -29,8 +29,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		static IReadOnlyList<TextMateGrammarRegistration> LoadRegistrations()
 		{
-			var all = AddInTree.BuildItems<TextMateGrammarRegistration>(TextMateGrammarDoozer.Path, null, false).Where(registration => registration != null).ToArray();
-			// The first registration in AddIn-tree order wins an extension; make shadowing visible.
+			var all = TextMateGrammarRegistrations.Create();
+			// The first registration in list order wins an extension; make shadowing visible.
 			var claimed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			foreach (var registration in all) {
 				foreach (var extension in registration.Extensions) {

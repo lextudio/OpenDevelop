@@ -1336,6 +1336,10 @@
 			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.EditStandardHeaderPanel"/>
 		</OptionPanel>
 		
+		<!-- The text editor's settings; its pages come from the AvalonEdit extension (OptionsCategory.TextEditor). -->
+		<OptionPanel id    = "TextEditorOptions"
+		             label = "${res:Dialog.Options.IDEOptions.TextEditorOptionsText}"/>
+
 		<OptionPanel id    = "ToolsOptions"
 		             label = "${res:Dialog.Options.IDEOptions.ToolsOptionsText}">
 			
@@ -2074,6 +2078,12 @@
 		<Include id = "Common" path = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Common"/>
 	</Path>-->
 	
+	<!-- The text editor's context menu (KnownPlacements.EditorContextMenu): the default editor items, then the items
+	     extensions place there. -->
+	<Path name = "/SharpDevelop/ViewContent/AvalonEdit/ContextMenu">
+		<Include id="DefaultEditor" path="/SharpDevelop/ViewContent/TextEditor/ContextMenu"/>
+	</Path>
+
 	<Path name = "/SharpDevelop/ViewContent/TextEditor/ContextMenu">
 		<Condition name="SymbolTypeAtCaret" type="member,type,local" action="Exclude">
 			<Include id="EntityContextMenu" path="/SharpDevelop/EntityContextMenu" />

@@ -2562,6 +2562,38 @@ public sealed class WorkbenchTests
         }, TimeSpan.FromSeconds(30)), "The XML menu is still shown for a C# file: " + xml);
     }
 
+    // The text editor (AvalonEdit) extension's Edit > Folding and Edit > Format items come from its generated manifest:
+    // classes, routed AvalonEditCommands and the Shell.TextEditorActive constraint that enables them in a text editor.
+    [Fact]
+    public async Task AvalonEdit_EditMenus_EnableTheirCommandsInATextEditor()
+    {
+        await OpenSolutionAndFile();
+        var csFile = Path.Combine(Path.GetDirectoryName(_app.FixtureSolutionPath)!, "PassTests.cs");
+        Assert.True((await _app.InvokeAsync("od.open-file", csFile)).GetProperty("opened").GetBoolean());
+
+        JsonElement folding = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            folding = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Edit/Folding");
+            return folding.GetProperty("success").GetBoolean()
+                && folding.GetProperty("items").EnumerateArray().Count() == 3
+                && folding.GetProperty("items").EnumerateArray().All(i => i.GetProperty("enabled").GetBoolean());
+        }, TimeSpan.FromSeconds(30)), "Edit > Folding does not have its three enabled commands: " + folding);
+
+        JsonElement format = default;
+        string[] expected = { "EditorConfig: Show Effective Settings", "EditorConfig: Reload" };
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            format = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Edit/Format");
+            if (!format.GetProperty("success").GetBoolean())
+                return false;
+            var items = format.GetProperty("items").EnumerateArray().ToArray();
+            // The routed commands (upper case ... leading spaces to tabs) and the classes, each enabled.
+            return expected.All(header => items.Any(i => i.GetProperty("header").GetString() == header && i.GetProperty("enabled").GetBoolean()))
+                && items.Count(i => i.GetProperty("header").GetString() != "-" && i.GetProperty("enabled").GetBoolean()) >= 14;
+        }, TimeSpan.FromSeconds(30)), "Edit > Format does not have the editor's enabled commands: " + format);
+    }
+
     // Merged: ErrorList_OnBuildFailure_CapturesRealPerLineCompileErrors and
     // ErrorList_WithoutExplicitClear_StaleEntriesSurviveANewCleanBuild. Both are mutating (write a
     // broken scratch file, build, restore) and both need a genuine fresh od.open-solution for

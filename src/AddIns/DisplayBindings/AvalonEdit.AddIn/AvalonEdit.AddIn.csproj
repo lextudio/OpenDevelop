@@ -1,7 +1,6 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.AvalonEdit.AddIn</RootNamespace>
     <AssemblyName>ICSharpCode.AvalonEdit.AddIn</AssemblyName>
@@ -33,6 +32,10 @@
     <ProjectReference Include="..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="false" />
     <!-- For IdeThemeService (theme-aware editor syntax colors). -->
     <ProjectReference Include="..\..\..\Main\SharpDevelop\SharpDevelop.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- VSEditorViewDevFlowActions.cs: lets tests/OpenDevelop.IntegrationTests verify real
@@ -43,11 +46,11 @@
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="AvalonEdit.AddIn.addin" CopyToOutputDirectory="Always" />
     <EmbeddedResource Include="Resources\IncrementalSearchCursor.cur" />
     <EmbeddedResource Include="Resources\ReverseIncrementalSearchCursor.cur" />
     <None Include="Resources\TextMate\**\*" Exclude="Resources\TextMate\IntegrationFixture*\**\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- Test-only grammars ship in Debug (CI integration) builds only. -->
     <None Include="Resources\TextMate\IntegrationFixture*\**\*" Condition="'$(Configuration)' == 'Debug'" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

@@ -108,6 +108,15 @@ namespace OpenDevelop.Extensibility
 			/// <c>C#</c>); empty when no text editor is active.
 			/// </summary>
 			public const string ActiveEditorLanguage = "Shell.ActiveEditorLanguage";
+
+			/// <summary><c>true</c> while the active document view is a text editor, else <c>false</c>.</summary>
+			public const string TextEditorActive = "Shell.TextEditorActive";
+
+			/// <summary>
+			/// The kind of symbol a context menu was opened on, or the symbol at the active editor's caret: <c>type</c>,
+			/// <c>member</c>, <c>namespace</c> or <c>local</c>; empty when there is none.
+			/// </summary>
+			public const string SymbolKindAtCaret = "Shell.SymbolKindAtCaret";
 		}
 
 		/// <summary>

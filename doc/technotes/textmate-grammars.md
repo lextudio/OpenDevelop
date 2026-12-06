@@ -6,22 +6,31 @@ for an additional language, or intentionally override a bundled grammar for a
 particular extension.
 
 The package directory must contain its `package.json` and every grammar file it
-references. Register it in the AddIn file:
+references. The editor's own registrations are listed in
+`src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/TextMateGrammarRegistrations.cs`. Another in-process extension
+registers a grammar by implementing the editor's `ITextMateGrammarProvider` contract:
 
-```xml
-<Path name="/SharpDevelop/ViewContent/AvalonEdit/TextMateGrammars">
-  <TextMateGrammar id="ExampleLanguage"
-                   path="TextMate/ExampleLanguage"
-                   language="example-language"
-                   extensions=".example;.ex" />
-</Path>
+```csharp
+sealed class ExampleGrammars : ITextMateGrammarProvider
+{
+    public IEnumerable<TextMateGrammarRegistration> Grammars => new[] {
+        new TextMateGrammarRegistration("Example.ExampleLanguage",
+            Path.Combine(Path.GetDirectoryName(typeof(ExampleGrammars).Assembly.Location)!, "TextMate", "ExampleLanguage"),
+            "example-language", new[] { ".example", ".ex" }),
+    };
+}
+
+[Contribution]
+public static HostContribution Grammars { get; } =
+    HostContribution.ContractImplementation(typeof(ITextMateGrammarProvider), typeof(ExampleGrammars));
 ```
 
-`path` is relative to the declaring `.addin` file. `language` must exactly match
-the language id in the package's `contributes.languages` entry. `extensions` is
-the deliberate set of file types claimed by this registration; it is not inferred
+The package directory is an absolute path, or null for a grammar of TextMateSharp's built-in package. The language id
+must exactly match the language id in the package's `contributes.languages` entry. The extensions are
+the deliberate set of file types claimed by this registration; they are not inferred
 from the package. That rule keeps an installed grammar package from unexpectedly
-replacing highlighting for unrelated files.
+replacing highlighting for unrelated files. The editor's own registrations come first, and the first registration to
+claim an extension wins it.
 
 For a registered extension, its AddIn package takes precedence over existing
 AvalonEdit/XSHD highlighting. If the package cannot load, OpenDevelop logs a warning

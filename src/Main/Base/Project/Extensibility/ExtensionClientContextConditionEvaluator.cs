@@ -40,6 +40,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
 					return (editor != null ? SD.EditorControlService.GetLanguageId(editor.Document) : null) ?? string.Empty;
 				}
+				case ClientContextKey.Shell.TextEditorActive:
+					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>() != null);
+				case ClientContextKey.Shell.SymbolKindAtCaret:
+					return ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator.SymbolKindOf(parameter);
 				case ClientContextKey.Project.Sdks:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:

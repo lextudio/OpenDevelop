@@ -79,6 +79,11 @@ namespace OpenDevelop.Extensibility
 		/// IDE's Edit menu does.</summary>
 		HostCommand,
 
+		/// <summary>A menu item running a WPF <c>RoutedCommand</c> held in a public static property of
+		/// <see cref="HostContribution.Type"/> (<see cref="HostContribution.CommandName"/>), such as one of the text editor's
+		/// commands; the command acts on the focused element.</summary>
+		RoutedCommand,
+
 		/// <summary>
 		/// A service the extension offers to other in-process extensions: a public interface of its own
 		/// (<see cref="HostContribution.Contract"/>) and the class implementing it, created once on first use. Others reference the
@@ -157,7 +162,7 @@ namespace OpenDevelop.Extensibility
 			Extensions = extensions ?? Array.Empty<string>();
 			Kind = kind;
 			Type = type ?? throw new ArgumentNullException(nameof(type));
-			if (kind != HostContributionKind.HostCommand && (type.IsAbstract || !type.IsClass))
+			if (kind is not (HostContributionKind.HostCommand or HostContributionKind.RoutedCommand) && (type.IsAbstract || !type.IsClass))
 				throw new ArgumentException("A host contribution is a concrete class: " + type.FullName, nameof(type));
 			DisplayName = displayName;
 		}
@@ -281,7 +286,8 @@ namespace OpenDevelop.Extensibility
 				Menu = CheckMenu(menu), SeparatorBefore = separatorBefore, Order = order, InsertBefore = insertBefore, InsertAfter = insertAfter,
 			};
 
-		/// <param name="contract">The public interface the extension offers, declared in its own assembly.</param>
+		/// <param name="contract">The public interface the extension offers, declared in its own assembly, or an IDE service
+		/// interface the extension implements (such as <c>IEditorControlService</c>).</param>
 		/// <param name="implementation">The class implementing it, with a public parameterless constructor.</param>
 		public static HostContribution ServiceContract(Type contract, Type implementation)
 		{
@@ -321,6 +327,26 @@ namespace OpenDevelop.Extensibility
 		public static HostContribution TextEditorToolTipProvider(Type type, string? insertAfter = null)
 			=> new(HostContributionKind.TextEditorToolTipProvider, type, null, null) { InsertAfter = insertAfter };
 
+		/// <param name="owner">The class holding the command, which may be in an assembly the extension imports (its
+		/// manifest's <c>OpenDevelopAddInImports</c>), such as <c>ICSharpCode.AvalonEdit.AvalonEditCommands</c>.</param>
+		/// <param name="commandName">The name of the public static property or field holding the <c>RoutedCommand</c>.</param>
+		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
+		public static HostContribution RoutedCommandItem(Type owner, string commandName, string displayName, Commands.CommandPlacement menu,
+			string? icon = null, bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null,
+			string? insertBefore = null, string? insertAfter = null, Commands.CommandShortcut? shortcut = null)
+		{
+			if (owner == null)
+				throw new ArgumentNullException(nameof(owner));
+			if (string.IsNullOrWhiteSpace(commandName))
+				throw new ArgumentException("A routed command item needs the command's name.", nameof(commandName));
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A menu command needs a label.", nameof(displayName));
+			return new(HostContributionKind.RoutedCommand, owner, displayName, enabledWhen) {
+				CommandName = commandName, Menu = CheckMenu(menu), Icon = icon, SeparatorBefore = separatorBefore, Order = order,
+				InsertBefore = insertBefore, InsertAfter = insertAfter, Shortcut = shortcut,
+			};
+		}
+
 		/// <param name="command">The IDE command.</param>
 		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
 		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
@@ -355,8 +381,14 @@ namespace OpenDevelop.Extensibility
 		/// <param name="fileNamePattern">A regular expression the file name must match, such as <c>\.ui$</c>.</param>
 		/// <param name="secondary">Whether it adds a view (a designer tab) to files another binding opens.</param>
 		/// <param name="title">Its name in the Open With dialog; the class name when omitted.</param>
-		public static HostContribution DisplayBinding(Type type, string fileNamePattern, bool secondary, string? title = null)
-			=> new(HostContributionKind.DisplayBinding, type, title, null) { FileNamePattern = CheckPattern(fileNamePattern), Secondary = secondary };
+		/// <param name="insertBefore">The id of a binding this one is asked before, such as <c>ShellExecute</c>.</param>
+		/// <param name="id">The binding's id, which other bindings name to be asked before it; its class's full name when
+		/// omitted. The text editor's bindings keep their ids <c>Text</c> and <c>TextWithEncoding</c>.</param>
+		public static HostContribution DisplayBinding(Type type, string fileNamePattern, bool secondary, string? title = null, string? insertBefore = null,
+			string? id = null)
+			=> new(HostContributionKind.DisplayBinding, type, title, null) {
+				FileNamePattern = CheckPattern(fileNamePattern), Secondary = secondary, InsertBefore = insertBefore, Id = id,
+			};
 
 		/// <summary>A display binding for documents named by a URL rather than a file, such as <c>ilspy://</c> ones.</summary>
 		/// <param name="urlPattern">A regular expression the URL must match, such as <c>^ilspy://</c>.</param>
@@ -465,6 +497,12 @@ namespace OpenDevelop.Extensibility
 
 		/// <summary>For a <see cref="HostContributionKind.MenuCommand"/>: whether it is a check box item.</summary>
 		public bool CheckBox { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: its id when not its class's full name.</summary>
+		public string? Id { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.RoutedCommand"/>: the static property holding the command.</summary>
+		public string? CommandName { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.HostCommand"/>: the IDE command.</summary>
 		public HostCommand Command { get; private init; }

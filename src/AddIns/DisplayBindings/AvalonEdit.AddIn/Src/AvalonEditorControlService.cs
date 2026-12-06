@@ -78,30 +78,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		public IHighlighter CreateHighlighter(IDocument document)
 		{
-			// Language colouring comes from TextMate, which has no IHighlighter form; only highlighters contributed
-			// by add-ins (semantic ones) take part, so a plain document yields a highlighter without colours.
-			var highlighters = SD.AddInTree.BuildItems<IHighlighter>(HighlighterDoozer.AddInPath, document, false);
-			return new MultiHighlighter(document, highlighters.ToArray());
+			// Language colouring comes from TextMate, which has no IHighlighter form. The Highlighter doozer that let
+			// add-ins contribute semantic highlighters had no users and went with the generated manifest, so a document
+			// yields a highlighter without colours.
+			return new MultiHighlighter(document, Array.Empty<IHighlighter>());
 		}
 	}
-
-	public class HighlighterDoozer : IDoozer
-	{
-		internal const string AddInPath = "/SharpDevelop/ViewContent/AvalonEdit/Highlighters";
-		
-		public bool HandleConditions {
-			get { return false; }
-		}
-		
-		public object BuildItem(BuildItemArgs args)
-		{
-			if (!(args.Parameter is IDocument))
-				throw new ArgumentException("Caller must be IDocument!");
-			Codon codon = args.Codon;
-			if (!codon.Properties["extensions"].Split(';').Contains(Path.GetExtension(((IDocument)args.Parameter).FileName)))
-				return null;
-			return Activator.CreateInstance(codon.AddIn.FindType(codon.Properties["class"]), args.Parameter);
-		}
-	}
-
 }
