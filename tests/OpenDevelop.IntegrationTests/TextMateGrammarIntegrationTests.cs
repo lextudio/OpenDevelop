@@ -188,31 +188,6 @@ public sealed class TextMateGrammarIntegrationTests
 	}
 
 	[Fact]
-	public async Task TokenizationFailure_RestoresXshdHighlighting()
-	{
-		// .patch has a built-in XSHD definition and is claimed by a test-mode TextMate fixture.
-		var file = Path.Combine(Path.GetTempPath(), "opendevelop-textmate-" + Guid.NewGuid().ToString("N") + ".patch");
-		await File.WriteAllTextAsync(file, "widget \"value\"");
-		try {
-			var opened = await _app.InvokeAsync("od.open-file", file);
-			Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
-			var before = await WaitForTextMateAsync();
-			Assert.True(before.GetProperty("usesTextMate").GetBoolean(), before.ToString());
-			Assert.False(before.GetProperty("usesXshd").GetBoolean(), before.ToString());
-			Assert.True((await _app.InvokeAsync("od.active-editor.textmate-fail")).GetProperty("hadColorizer").GetBoolean());
-			JsonElement state = default;
-			for (int i = 0; i < 20; i++) {
-				state = await _app.InvokeAsync("od.active-editor.textmate");
-				if (state.GetProperty("usesXshd").GetBoolean()) break;
-				await Task.Delay(250);
-			}
-			Assert.False(state.GetProperty("usesTextMate").GetBoolean(), state.ToString());
-			Assert.True(state.GetProperty("usesXshd").GetBoolean(), state.ToString());
-		}
-		finally { File.Delete(file); }
-	}
-
-	[Fact]
 	public async Task LargeFile_TokenizesIncrementallyUntilTheRequestedLine()
 	{
 		// The per-render line cap (512) means a late line is reached over several passes.

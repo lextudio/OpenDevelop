@@ -31,7 +31,7 @@
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="false" />
-    <!-- For IdeThemeService (theme-aware editor syntax colors, see ThemeAwareHighlightingColorizer). -->
+    <!-- For IdeThemeService (theme-aware editor syntax colors). -->
     <ProjectReference Include="..\..\..\Main\SharpDevelop\SharpDevelop.csproj" Private="false" />
   </ItemGroup>
   <ItemGroup>

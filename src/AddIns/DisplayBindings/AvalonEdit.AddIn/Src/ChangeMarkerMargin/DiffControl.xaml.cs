@@ -53,13 +53,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public void CopyEditorSettingsAndHighlighting(TextEditor source)
 		{
 			editor.CopySettingsFrom(source);
-			string language = source.SyntaxHighlighting != null ? source.SyntaxHighlighting.Name : null;
+			// The popup shows the old text of the same file, so it is coloured by the same TextMate grammar.
+			editor.Document.FileName = source.Document.FileName;
 			editor.TextArea.TextView.LineTransformers.RemoveAll(x => x is HighlightingColorizer);
-			var customizedHighlighter = new CustomizingHighlighter(
-				new DocumentHighlighter(editor.Document, source.SyntaxHighlighting),
-				CustomizedHighlightingColor.FetchCustomizations(language)
-			);
-			editor.TextArea.TextView.LineTransformers.Insert(0, new HighlightingColorizer(customizedHighlighter));
+			var textMate = TextMateGrammarService.TryCreate(editor.Document, editor.TextArea.TextView);
+			if (textMate != null)
+				editor.TextArea.TextView.LineTransformers.Insert(0, textMate);
 		}
 	}
 }

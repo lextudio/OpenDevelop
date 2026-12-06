@@ -960,30 +960,6 @@
       "reason": "Observed while validating the all-platform LibGhostty.Net 1.0.2 package; promote after repeated green runs."
     },
     {
-      "id": "razor-highlighting-integration",
-      "batch": 4,
-      "lane": "integration-stable-2",
-      "kind": "xunit-exe",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "platforms": {
-        "windows-x64": "required",
-        "macos-arm64": "required",
-        "windows-arm64": "observe"
-      },
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "args": [
-        "-class",
-        "OpenDevelop.IntegrationTests.RazorHighlightingIntegrationTests",
-        "-parallel",
-        "none"
-      ],
-      "buildArgs": [
-        "-p:BuildIntegrationFixtures=false"
-      ],
-      "measuredSeconds": 28,
-      "note": "First batch-4 cross-platform integration entry. Opens an isolated Razor SDK project and asserts HTML, CSS, JavaScript and C# highlighting through the running IDE. Measured locally on macOS ARM64: 1 test in 28 seconds; keep observe until repeated runner results are stable."
-    },
-    {
       "id": "new-project-dialog-macos",
       "batch": 4,
       "lane": "integration-stable-2",

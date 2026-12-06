@@ -77,10 +77,13 @@ namespace ICSharpCode.AvalonEdit.AddIn.HiddenDefinition
 			popupEditor.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
 			popupEditor.CopySettingsFrom(editor);
 			
-			IHighlighter oldHighlighter = editor.GetRequiredService<IHighlighter>();
-			FixedHighlighter newHighlighter = FixedHighlighter.CreateView(oldHighlighter, firstLine.Offset, lastLine.EndOffset);
-			popupEditor.Document = (TextDocument)newHighlighter.Document;
-			popupEditor.TextArea.TextView.LineTransformers.Add(new HighlightingColorizer(newHighlighter));
+			// A copy of the definition's lines, coloured by the same TextMate grammar as the editor it came from.
+			var snippet = new TextDocument(editor.Document.CreateSnapshot(firstLine.Offset, lastLine.EndOffset - firstLine.Offset));
+			snippet.FileName = editor.Document.FileName;
+			popupEditor.Document = snippet;
+			var textMate = TextMateGrammarService.TryCreate(snippet, popupEditor.TextArea.TextView);
+			if (textMate != null)
+				popupEditor.TextArea.TextView.LineTransformers.Add(textMate);
 			
 			popup = new ExtendedPopup(editor.TextArea);
 			const double borderThickness = 1;

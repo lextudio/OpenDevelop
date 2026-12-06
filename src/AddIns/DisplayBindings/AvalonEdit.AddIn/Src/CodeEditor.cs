@@ -204,34 +204,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void UpdateSyntaxHighlighting(FileName fileName)
 		{
-			var oldHighlighter = primaryTextEditor.GetService<IHighlighter>();
-			
-			var highlighting = AvalonEditorControlService.GetHighlightingDefinition(document);
+			// Colouring comes from the TextMate grammar registered for the file's extension plus the language
+			// service's semantic tokens; there is no XSHD highlighting and no fallback to it. A file without a
+			// grammar (or whose grammar fails) is shown uncolored.
 			var textMateColorizer = TextMateGrammarService.TryCreate(document, primaryTextEditor.TextArea.TextView);
 
-			primaryTextEditor.SyntaxHighlighting = highlighting;
+			primaryTextEditor.SyntaxHighlighting = null;
 			foreach (var colorizer in primaryTextEditor.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>())
 				colorizer.Dispose();
 			primaryTextEditor.TextArea.TextView.LineTransformers.RemoveAll(t => t is HighlightingColorizer || t is TextMateHighlightingColorizer);
-			// A missing highlighting definition (unregistered extension) must not crash file
-			// open - fall back to uncolored text instead of asking the theme-aware colorizer
-			// to dereference a null definition (it reads Definition.Properties in its ctor).
-			if (textMateColorizer != null) {
+			if (textMateColorizer != null)
 				primaryTextEditor.TextArea.TextView.LineTransformers.Insert(0, textMateColorizer);
-				// If TextMate fails while rendering, fall back to the XSHD highlighting that was
-				// bypassed at open (uncolored text when there is none).
-				textMateColorizer.Failed += delegate {
-					if (highlighting == null || primaryTextEditor.SyntaxHighlighting != highlighting)
-						return;
-					var lineTransformers = primaryTextEditor.TextArea.TextView.LineTransformers;
-					if (lineTransformers.OfType<TextMateHighlightingColorizer>().Any() || lineTransformers.OfType<HighlightingColorizer>().Any())
-						return;
-					lineTransformers.Insert(0, new ThemeAwareHighlightingColorizer(SD.EditorControlService.CreateHighlighter(document), highlighting));
-				};
-			} else if (highlighting != null) {
-				var highlighter = SD.EditorControlService.CreateHighlighter(document);
-				primaryTextEditor.TextArea.TextView.LineTransformers.Insert(0, new ThemeAwareHighlightingColorizer(highlighter, highlighting));
-			}
 			if (semanticColorizer != null) {
 				primaryTextEditor.TextArea.TextView.LineTransformers.Remove(semanticColorizer);
 				(semanticColorizer as IDisposable)?.Dispose();
@@ -244,25 +227,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			openLensRenderer = OpenLensRenderer.Create(document, primaryTextEditor.TextArea.TextView, fileName);
 
 			primaryTextEditor.UpdateCustomizedHighlighting();
-
-			// Dispose the old highlighter; necessary to avoid memory leaks as
-			// semantic highlighters might attach to global parser events.
-			if (oldHighlighter != null) {
-				oldHighlighter.Dispose();
-			}
 		}
 
-		void OnDocumentTextChangedForT4Highlighting(object sender, EventArgs e)
-		{
-			if (fileName == null || (fileName.GetExtension().ToLowerInvariant() != ".tt"
-				&& fileName.GetExtension().ToLowerInvariant() != ".t4"
-				&& fileName.GetExtension().ToLowerInvariant() != ".ttinclude"))
-				return;
-			var expected = AvalonEditorControlService.GetHighlightingDefinition(document);
-			if (!ReferenceEquals(primaryTextEditor.SyntaxHighlighting, expected))
-				UpdateSyntaxHighlighting(fileName);
-		}
-		
 		public void Redraw(ISegment segment, DispatcherPriority priority)
 		{
 			primaryTextEditor.TextArea.TextView.Redraw(segment, priority);
@@ -279,7 +245,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			
 			this.FlowDirection = FlowDirection.LeftToRight; // code editing is always left-to-right
 			this.document = new TextDocument();
-			this.document.TextChanged += OnDocumentTextChangedForT4Highlighting;
 			var documentServiceContainer = document.GetRequiredService<IServiceContainer>();
 			
 			textMarkerService = new TextMarkerService(document);
@@ -336,10 +301,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void OnIdeThemeChanged(object sender, string theme)
 		{
-			// Rebuild the highlighting pipeline so ThemeAwareHighlightingColorizer re-evaluates
-			// the dark fallback with the new theme. Definitions that already carry ILSpy's
-			// applied theme colors keep them until they are re-resolved - the same behavior as
-			// ILSpy's own decompiled views.
+			// Rebuild the highlighting pipeline so the TextMate colorizer picks up the new IDE theme.
 			if (fileName != null) {
 				UpdateSyntaxHighlighting(fileName);
 				foreach (var bookmark in SD.BookmarkManager.GetBookmarks(fileName).OfType<SDMarkerBookmark>())
@@ -863,8 +825,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		public void Dispose()
 		{
-			if (document != null)
-				document.TextChanged -= OnDocumentTextChangedForT4Highlighting;
 			foreach (var colorizer in primaryTextEditor.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>())
 				colorizer.Dispose();
 			(semanticColorizer as IDisposable)?.Dispose();

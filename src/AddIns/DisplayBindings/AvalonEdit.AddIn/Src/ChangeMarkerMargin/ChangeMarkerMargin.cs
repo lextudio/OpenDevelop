@@ -241,16 +241,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (oldText == string.Empty) {
 					differ.editor.Visibility = Visibility.Collapsed;
 					differ.copyButton.Visibility = Visibility.Collapsed;
-				} else {
-					if (differ.editor.SyntaxHighlighting != null) {
-						// AvalonEdit's DocumentHighlighter only accepts a live TextDocument (it registers a WeakLineTracker),
-						// so the diff popup's read-only base version has to be materialized as one, not a ReadOnlyDocument.
-						var baseDocument = new TextDocument(changeWatcher.BaseDocument.Text) { FileName = TextView.Document.FileName };
-						var mainHighlighter = new DocumentHighlighter(baseDocument, differ.editor.SyntaxHighlighting);
-						var popupHighlighter = differ.editor.TextArea.GetService(typeof(IHighlighter)) as DocumentHighlighter;
-						
-						popupHighlighter.InitialSpanStack = mainHighlighter.GetSpanStack(currLineInfo.OldStartLineNumber);
-					}
 				}
 				
 				differ.revertButton.Click += delegate {
