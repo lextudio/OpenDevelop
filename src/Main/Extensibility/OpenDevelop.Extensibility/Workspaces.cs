@@ -81,6 +81,15 @@ namespace OpenDevelop.Extensibility.Workspaces
 			return extensibility.Host.RemoveRecentSolutionAsync(path, cancellationToken);
 		}
 
+		/// <summary>Whether the open workspace is trusted for <paramref name="capability"/>; true with no workspace trust service.</summary>
+		public Task<bool> IsTrustedForAsync(WorkspaceCapability capability, CancellationToken cancellationToken)
+		{
+			if (!Enum.IsDefined(capability))
+				throw new ArgumentOutOfRangeException(nameof(capability));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.IsWorkspaceTrustedForAsync(capability, cancellationToken);
+		}
+
 		/// <summary>
 		/// Opens a solution or project file in place of the open solution, as File &gt; Open &gt; Solution does (the IDE
 		/// may ask the user to save first). Returns whether it opened.
@@ -141,6 +150,17 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// A solution event: the solution's file and, for a project added or removed, the project's file (else null).
 	/// </summary>
 	public sealed record SolutionEventArgs(SolutionEventKind Kind, string SolutionPath, string? ProjectPath);
+
+	/// <summary>Things the user's workspace trust decision allows or blocks (Workspace Trust, doc/technotes/workspace-trust.md).</summary>
+	public enum WorkspaceCapability
+	{
+		/// <summary>Running MSBuild targets: restore, build, clean.</summary>
+		ExecuteBuild,
+		/// <summary>Running, debugging or testing the project's output, or other programs on its behalf.</summary>
+		RunProgram,
+		/// <summary>Starting a shell in the workspace folder.</summary>
+		LaunchTerminal,
+	}
 
 	/// <summary>
 	/// Receives solution events. Implement the members you need; the others do nothing. Calls arrive on a background

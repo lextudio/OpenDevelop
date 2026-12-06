@@ -66,6 +66,10 @@ public class ExtensionProcessHostTests
 			Recent = Recent.Where(r => r != path).ToArray();
 			return Task.CompletedTask;
 		}
+		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("OpenDevelop", "9.9.9", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{

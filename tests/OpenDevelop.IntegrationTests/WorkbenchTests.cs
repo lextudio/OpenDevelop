@@ -530,6 +530,23 @@ public sealed class WorkbenchTests
         await ReadUntilAsync("Count: 1"); // one view: the second show selected the first
     }
 
+    // Shell().OpenTerminalAsync: the sample starts a titled program in the integrated terminal (after asking
+    // Workspaces().IsTrustedForAsync, which it reports).
+    [Fact]
+    public async Task ExtensionCommand_OpensATerminal()
+    {
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleTerminalCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
+        string sessions = "";
+        for (int i = 0; i < 100 && !sessions.Contains("Extensibility Sample Terminal"); i++) {
+            sessions = (await _app.InvokeAsync("od.terminal.list")).ToString();
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+        }
+        Assert.Contains("Extensibility Sample Terminal", sessions);
+        string output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+        Assert.Contains("terminal trusted: True", output);
+    }
+
     // CommandConfiguration.RunAtStartup: the IDE ran the sample's startup command once its main window rendered.
     [Fact]
     public async Task ExtensionCommand_RunsAtStartup()

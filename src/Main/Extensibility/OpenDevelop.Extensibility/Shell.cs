@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -38,6 +39,12 @@ namespace OpenDevelop.Extensibility.Shell
 		/// <summary>File &gt; New &gt; Solution: the new-solution dialog.</summary>
 		NewSolution,
 	}
+
+	/// <summary>
+	/// A program to start in the IDE's integrated terminal: its arguments, working directory, the tab's title, and a
+	/// stable key the IDE uses to reuse the same terminal (distinct from the title).
+	/// </summary>
+	public sealed record TerminalRequest(string Executable, IReadOnlyList<string> Arguments, string WorkingDirectory, string? Title = null, string? SessionKey = null);
 
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
 	public sealed record ProductInfo(string Name, string Version, string Copyright);
@@ -93,6 +100,38 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentException("A tool window type name is required.", nameof(toolWindowType));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.CloseToolWindowAsync(toolWindowType, cancellationToken);
+		}
+
+		/// <summary>Puts <paramref name="text"/> on the system clipboard.</summary>
+		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(text);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SetClipboardTextAsync(text, cancellationToken);
+		}
+
+		/// <summary>
+		/// Shows the Terminal pad and starts <paramref name="request"/>'s program in it.
+		/// <see cref="InvalidOperationException"/> when the IDE has no integrated terminal.
+		/// </summary>
+		public Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(request);
+			if (string.IsNullOrEmpty(request.Executable))
+				throw new ArgumentException("An executable is required.", nameof(request));
+			if (string.IsNullOrEmpty(request.WorkingDirectory) || !System.IO.Path.IsPathFullyQualified(request.WorkingDirectory))
+				throw new ArgumentException("The working directory must be fully qualified: " + request.WorkingDirectory, nameof(request));
+			ArgumentNullException.ThrowIfNull(request.Arguments);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.OpenTerminalAsync(request, cancellationToken);
+		}
+
+		/// <summary>Asks the user for a folder; null when they cancel. <paramref name="initialDirectory"/> is optional.</summary>
+		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(title);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowFolderPickerAsync(title, initialDirectory, cancellationToken);
 		}
 
 		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>

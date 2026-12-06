@@ -427,6 +427,46 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => SD.Clipboard.SetText(text), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public async Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			var terminal = SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) as ICSharpCode.SharpDevelop.Gui.ITerminalHost
+				?? throw new InvalidOperationException("The integrated Terminal add-in is unavailable.");
+			await terminal.OpenTerminalAsync(new ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest {
+				Executable = request.Executable,
+				Arguments = request.Arguments,
+				WorkingDirectory = request.WorkingDirectory,
+				Title = request.Title,
+				SessionKey = request.SessionKey,
+			});
+		}
+
+		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				var dialog = new Microsoft.Win32.OpenFolderDialog { Title = title };
+				if (!string.IsNullOrEmpty(initialDirectory) && System.IO.Directory.Exists(initialDirectory))
+					dialog.InitialDirectory = initialDirectory;
+				return dialog.ShowDialog() == true ? dialog.FolderName : null;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
+		{
+			TrustCapability trust = capability switch {
+				OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.ExecuteBuild => TrustCapability.ExecuteBuild,
+				OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram => TrustCapability.RunProgram,
+				OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal => TrustCapability.LaunchTerminal,
+				_ => throw new ArgumentOutOfRangeException(nameof(capability)),
+			};
+			return Task.FromResult(WorkspaceTrust.IsAllowed(trust));
+		}
+
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();

@@ -83,6 +83,11 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Shows (creating it the first time) the tool window whose type has this full name.</summary>
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 
+		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
+		Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken);
+		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
+		Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken);
+
 		/// <summary>Runs an IDE command; completes when it is done.</summary>
 		Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken);
 

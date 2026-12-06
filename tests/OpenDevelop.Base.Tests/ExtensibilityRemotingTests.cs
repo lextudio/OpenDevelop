@@ -125,6 +125,14 @@ public class ExtensibilityRemotingTests
 		public Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("command " + command); return Task.CompletedTask; }
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("close " + toolWindowType); return Task.CompletedTask; }
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
+		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
+		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey}");
+			return Task.CompletedTask;
+		}
+		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => Task.FromResult<string?>(title == "cancel" ? null : initialDirectory + "/picked");
+		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Task.FromResult(capability != OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram);
 		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
@@ -390,8 +398,16 @@ public class ExtensibilityRemotingTests
 		await extensibility.Shell().CloseToolWindowAsync("A.Page", ct);
 		await extensibility.Workspaces().RemoveRecentSolutionAsync(Full("older.csproj"), ct);
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().ExecuteCommandAsync((OpenDevelop.Extensibility.Shell.IdeCommand)42, ct); });
+		await extensibility.Shell().SetClipboardTextAsync("copied", ct);
+		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1"), ct);
+		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowFolderPickerAsync("New Project", Full("work"), ct));
+		Assert.Null(await extensibility.Shell().ShowFolderPickerAsync("cancel", null, ct));
+		Assert.False(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram, ct));
+		Assert.True(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal, ct));
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", Array.Empty<string>(), "relative"), ct); });
 		lock (host.IdeCalls)
-			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj") }, host.IdeCalls);
+			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied",
+				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1" }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

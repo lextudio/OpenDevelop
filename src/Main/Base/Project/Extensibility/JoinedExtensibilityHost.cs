@@ -56,6 +56,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken) => Run(() => inner.ExecuteIdeCommandAsync(command, cancellationToken));
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.CloseToolWindowAsync(toolWindowType, cancellationToken));
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.RemoveRecentSolutionAsync(path, cancellationToken));
+		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => Run(() => inner.SetClipboardTextAsync(text, cancellationToken));
+		public Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken) => Run(() => inner.OpenTerminalAsync(request, cancellationToken));
+		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken) => Run(() => inner.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
+		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Run(() => inner.IsWorkspaceTrustedForAsync(capability, cancellationToken));
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => inner.GetProductInfoAsync(cancellationToken);
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken) => Run(() => inner.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
 		public void ReportError(Exception exception) => inner.ReportError(exception);

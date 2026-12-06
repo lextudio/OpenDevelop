@@ -76,6 +76,27 @@ public sealed class SampleDocumentsCommand : Command
 	}
 }
 
+// Shell().OpenTerminalAsync and Workspaces().IsTrustedForAsync: reports whether the workspace allows a terminal, then
+// starts a short shell command in the integrated terminal.
+[Contribution]
+public sealed class SampleTerminalCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: terminal") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		bool trusted = await Extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal, cancellationToken);
+		await channel.Writer.WriteLineAsync("terminal trusted: " + trusted);
+		string shell = OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh";
+		string[] arguments = OperatingSystem.IsWindows() ? ["/k", "echo sample terminal"] : ["-c", "echo sample terminal; sleep 30"];
+		await Extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest(shell, arguments,
+			System.IO.Path.GetTempPath(), "Extensibility Sample Terminal", "extensibility-sample"), cancellationToken);
+	}
+}
+
 // Activation: the IDE runs this once at every startup, after the main window has rendered; it has no menu item.
 [Contribution]
 public sealed class SampleStartupCommand : Command

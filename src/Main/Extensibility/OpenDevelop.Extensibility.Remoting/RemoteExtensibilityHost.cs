@@ -189,6 +189,18 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => server.RemoveRecentSolutionAsync(path, cancellationToken));
 
+		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken)
+			=> Call(() => server.SetClipboardTextAsync(text, cancellationToken));
+
+		public Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken)
+			=> Call(() => server.OpenTerminalAsync(request, cancellationToken));
+
+		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken)
+			=> Call(() => server.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
+
+		public Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
+			=> Call(() => server.IsWorkspaceTrustedForAsync(capability, cancellationToken));
+
 		public Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 			=> Call(() => server.GetProductInfoAsync(cancellationToken));
 
