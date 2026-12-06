@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
 
@@ -47,6 +49,12 @@ namespace OpenDevelop.Extensibility.Build
 		{
 			readonly AssemblyDependencyResolver resolver = new(assemblyPath);
 			readonly string directory = Path.GetDirectoryName(assemblyPath)!;
+			// The build passes the project's compile references: the IDE assemblies an in-process extension uses
+			// without copying them to its output folder.
+			readonly Dictionary<string, string> references = (Environment.GetEnvironmentVariable("OPENDEVELOP_EXTENSION_REFERENCES") ?? string.Empty)
+				.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+				.GroupBy(Path.GetFileNameWithoutExtension, StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(g => g.Key!, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
 			protected override Assembly? Load(AssemblyName assemblyName)
 			{
@@ -55,7 +63,9 @@ namespace OpenDevelop.Extensibility.Build
 				string? path = resolver.ResolveAssemblyToPath(assemblyName);
 				if (path is null) {
 					string local = Path.Combine(directory, assemblyName.Name + ".dll");
-					path = File.Exists(local) ? local : null;
+					path = File.Exists(local) ? local
+						: references.TryGetValue(assemblyName.Name!, out var reference) && File.Exists(reference) ? reference
+						: null;
 				}
 				return path is null ? null : LoadFromAssemblyPath(path);
 			}

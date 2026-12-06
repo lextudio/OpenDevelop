@@ -545,6 +545,15 @@ live command preview), Inspect is a read-only dialog, and Delete Image asks thro
   longer written to the IDE log;
 - shells and log followers start in the user's home folder.
 
+**Device Manager is the first in-process extension** (`RequiresInProcessHosting = true`). Its dialog is a WPF window
+from Designer.Presentation, owned by the main window, and it shares `DeviceService.Default` with the designers, so it
+stays in the IDE process and keeps its project references (with `Private="false"`). Tools > Device Manager is a
+`Command` that shows the dialog on the main thread, and a `RunAtStartup` command replaces the Autostart codon that
+loaded the assembly so DevFlow finds the `od.devices.*` actions, which are unchanged. To load such an extension's types,
+the manifest generator also resolves assemblies from the project's `ProjectReference` outputs (passed by the build
+targets in `OPENDEVELOP_EXTENSION_REFERENCES`); framework and package reference assemblies are left out, as they
+cannot be loaded for execution. Like Container Manager, its menu item moved to `/SharpDevelop/Workbench/MainMenu/Tools`.
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
