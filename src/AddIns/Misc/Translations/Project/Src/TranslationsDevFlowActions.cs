@@ -1,12 +1,17 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using ICSharpCode.Core;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
+using ICSharpCode.SharpDevelop.Workbench;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 
 namespace ICSharpCode.Translations;
-
-public sealed class RegisterDevFlowActionsCommand : DevFlowActionRegistrationCommand { }
 
 [DevFlowUIThread]
 public static class TranslationsDevFlowActions
@@ -22,7 +27,36 @@ public static class TranslationsDevFlowActions
 		});
 	}
 
-	static TranslatorViewContent? Translator() => TranslatorViewContent.Activate();
+	/// <summary>The open translator (its model and grid), brought forward: the active window's Translator tab, else the first open one.</summary>
+	sealed record TranslatorView(TranslatorEditorModel EditorModel, DataGrid Grid)
+	{
+		public TranslatorModel Model => EditorModel.Model;
+		public int ListedRowCount { get { Grid.UpdateLayout(); return Grid.Items.Count; } }
+		public IReadOnlyList<string> ColumnHeaders => Grid.Columns.Where(c => c.Visibility == Visibility.Visible).Select(c => c.Header as string ?? "").ToList();
+	}
+
+	static TranslatorView? Translator()
+	{
+		IWorkbenchWindow? window = SD.Workbench.ActiveViewContent?.WorkbenchWindow;
+		ExtensionEditorView? view = window?.ViewContents.OfType<ExtensionEditorView>().FirstOrDefault(IsTranslator)
+			?? SD.Workbench.ViewContentCollection.SelectMany(v => v.WorkbenchWindow?.ViewContents ?? (IList<IViewContent>)Array.Empty<IViewContent>())
+				.OfType<ExtensionEditorView>().FirstOrDefault(IsTranslator);
+		if (view?.WorkbenchWindow is not { } viewWindow)
+			return null;
+		viewWindow.SelectWindow();
+		viewWindow.SwitchView(viewWindow.ViewContents.IndexOf(view));
+		// The content is created asynchronously the first time the tab is shown: let the dispatcher run until it is there.
+		var deadline = DateTime.UtcNow.AddSeconds(10);
+		while ((view.Content.Root?.DataContext is not TranslatorEditorModel || view.Content.Root.FindName("TranslatorGrid") is not DataGrid) && DateTime.UtcNow < deadline) {
+			var frame = new DispatcherFrame();
+			Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, () => frame.Continue = false);
+			Dispatcher.PushFrame(frame);
+		}
+		return view.Content.Root is { DataContext: TranslatorEditorModel model } root && root.FindName("TranslatorGrid") is DataGrid grid
+			? new TranslatorView(model, grid) : null;
+	}
+
+	static bool IsTranslator(ExtensionEditorView view) => view.Content.ToolWindowType == typeof(TranslatorEditor);
 
 	[DevFlowAction("od.translator.status", Description = "Inspect the active translator view: language, progress, filter and the listed rows")]
 	public static string TranslatorStatus()
@@ -33,7 +67,7 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new {
 			active = true, language = model.Language, dirty = model.IsDirty, filter = model.Filter.ToString(), search = model.Search,
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
-			obsolete = model.ObsoleteCount, percent = model.PercentComplete, listedRows = view.View.ListedRowCount, columns = view.View.ColumnHeaders,
+			obsolete = model.ObsoleteCount, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
 			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly })
 		});
 	}
@@ -63,7 +97,7 @@ public static class TranslationsDevFlowActions
 	{
 		var view = Translator();
 		if (view == null || !System.Enum.TryParse<TranslationFilter>(filter, true, out var shown)) return JsonSerializer.Serialize(new { success = false });
-		view.View.Show(shown, search);
+		view.EditorModel.Show(shown, search);
 		return JsonSerializer.Serialize(new { success = true, rows = view.Model.VisibleRows.Count });
 	}
 }

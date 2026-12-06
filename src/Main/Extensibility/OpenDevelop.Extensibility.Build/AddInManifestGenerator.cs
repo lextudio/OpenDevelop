@@ -171,13 +171,20 @@ namespace OpenDevelop.Extensibility.Build
 					var editor = (Documents.DocumentEditor)RuntimeHelpers.GetUninitializedObject(type);
 					Documents.DocumentEditorConfiguration configuration = editor.DocumentEditorConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.DocumentEditorConfiguration returned null.");
-					bindings.Add(new XElement("DisplayBinding",
+					var binding = new XElement("DisplayBinding",
 						new XAttribute("id", type.FullName!),
 						new XAttribute("title", configuration.DisplayName),
-						new XAttribute("class", type.FullName!),
+						new XAttribute("class", type.FullName!));
+					if (configuration.Secondary) {
+						// A view beside the file's own editor: the IDE attaches every matching secondary binding.
+						binding.Add(new XAttribute("type", "Secondary"));
+					} else {
 						// Ahead of the text editor, which takes any file: the extension's editor is the default for its files.
-						new XAttribute("insertbefore", "Text"),
-						new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$")));
+						binding.Add(new XAttribute("insertbefore", "Text"));
+					}
+					binding.Add(new XAttribute("fileNamePattern", configuration.FileNamePattern
+						?? @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$"));
+					bindings.Add(binding);
 				}
 				paths.Add((DisplayBindingsPath, bindings));
 			}
@@ -279,10 +286,13 @@ namespace OpenDevelop.Extensibility.Build
 					if (fileType.UsesLanguageServer) {
 						// The IDE's shared LSP client, as the legacy language add-ins wired it.
 						string served = string.Join(";", fileType.Extensions);
-						completion.Add(new XElement("CodeCompletionBinding",
+						var binding = new XElement("CodeCompletionBinding",
 							new XAttribute("id", fileType.Id + ".LanguageServer"),
 							new XAttribute("extensions", served),
-							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding")));
+							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding"));
+						if (fileType.CompletionTriggerCharacters != null)
+							binding.Add(new XAttribute("triggerCharacters", fileType.CompletionTriggerCharacters));
+						completion.Add(binding);
 						editorExtensions.Add(new XElement("TextEditorExtension",
 							new XAttribute("id", fileType.Id + ".Outline"),
 							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension"),

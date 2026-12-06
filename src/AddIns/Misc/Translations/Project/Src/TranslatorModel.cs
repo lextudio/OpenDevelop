@@ -40,6 +40,8 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	public bool IsReadOnly => Entry.Obsolete || IsPlural;
 	public string ExtractedComment => string.Join("\n", Entry.ExtractedComments);
 	public string References => string.Join("  ", Entry.References);
+	/// <summary>The source's own notes and references, one per line, for the translator's Notes column.</summary>
+	public string Notes => string.Join("\n", new[] { ExtractedComment, References }.Where(part => part.Length > 0));
 
 	/// <summary>The translation. A plural entry shows its forms separated by " | " and cannot be set here. Entering text
 	/// in a fuzzy entry confirms it (the fuzzy flag goes), as other PO editors do.</summary>

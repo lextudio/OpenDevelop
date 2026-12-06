@@ -174,7 +174,9 @@ one) the view sets them on load and rename, and a change of `Text` from the edit
 writes that text. After each save the view sets the model's `SaveStamp` to a new value, which raises
 `TextDocumentModel.Saved` in the extension: the place to update files the document drives (the Settings editor's
 app.config). The sample's `.odsample` editor is exercised by
-`WorkbenchTests.ExtensionDocumentEditor_OpensEditsAndSavesAFile`.
+`WorkbenchTests.ExtensionDocumentEditor_OpensEditsAndSavesAFile`. A `Secondary` editor is not the file's editor but a tab
+beside it (codon `type="Secondary"`; `ExtensionDisplayBinding` is also the `ISecondaryDisplayBinding`), sharing the file's
+document; `FileNamePattern` replaces the pattern built from the extensions when an editor wants only some of those files.
 
 ### 8c. Custom tools (single-file generators)
 
@@ -233,6 +235,12 @@ through `RunCustomTool`. Templates now compile and run in the add-in host proces
 loaded in the IDE (doc/technotes/t4-templating.md). An out-of-process add-in carries every library it needs, including
 ones the IDE also ships (`OpenDevelopAlwaysCopy`): the add-in SDK otherwise trims those, and the add-in host does not load
 from the IDE's folder. Covered by `TextTemplatingExtensionTests` and the two `T4IntegrationTests`.
+
+**Translations** followed, in process: the gettext file type (its in-process `PoLanguageService` registered on the IDE's
+registry by a startup command, with `FileType.CompletionTriggerCharacters` for gettext's `#,` flags and quotes), Tools >
+Update Translations, and the translator as a `Secondary` document editor for `.po` and culture `.resx` files
+(`FileNamePattern`). Its DevFlow actions find the translator's tab and read its model and grid. Covered by the four
+translation tests in `GtkDesignerTests`.
 
 ### 9. Hosting: one API, in process or out
 

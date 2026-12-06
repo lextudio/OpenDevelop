@@ -83,6 +83,12 @@ namespace OpenDevelop.Extensibility.Documents
 		/// program), the files open with their highlighting only.
 		/// </summary>
 		public bool UsesLanguageServer { get; init; }
+
+		/// <summary>
+		/// With <see cref="UsesLanguageServer"/>: the characters, besides letters and <c>_</c>, whose typing asks the
+		/// language service for completion. Null: the language-server defaults (<c>&lt; . : =</c>).
+		/// </summary>
+		public string? CompletionTriggerCharacters { get; init; }
 	}
 
 	/// <summary>

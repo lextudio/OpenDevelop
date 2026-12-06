@@ -26,11 +26,35 @@ namespace OpenDevelop.Extensibility.Documents
 		public string DisplayName { get; }
 
 		public IReadOnlyList<string> Extensions { get; }
+
+		/// <summary>
+		/// When set, the editor is not the file's editor but an extra view of it: a tab named <see cref="DisplayName"/>
+		/// beside the file's own editor (as the designers are), sharing its document. Switching tabs hands the current
+		/// text to the other view.
+		/// </summary>
+		public bool Secondary { get; init; }
+
+		/// <summary>
+		/// A regular expression the file's name must match, in place of the one built from <see cref="Extensions"/>, for
+		/// an editor that wants only some of those files (such as culture resource files, <c>Form1.fr.resx</c>). It must
+		/// still match only names that end with one of <see cref="Extensions"/>.
+		/// </summary>
+		public string? FileNamePattern {
+			get => fileNamePattern;
+			init {
+				if (value != null)
+					_ = new Regex(value, RegexOptions.CultureInvariant); // throws on a bad pattern
+				fileNamePattern = value;
+			}
+		}
+
+		string? fileNamePattern;
 	}
 
 	/// <summary>
 	/// An editor for a kind of text file ([Contribution]): the IDE opens such files in it, in the document area, instead
-	/// of the text editor (the text editor stays available under Open With). Like a tool window it returns a
+	/// of the text editor (the text editor stays available under Open With), or, for a
+	/// <see cref="DocumentEditorConfiguration.Secondary"/> editor, beside it as another tab. Like a tool window it returns a
 	/// <see cref="RemoteUserControl"/>, whose data context must be a <see cref="TextDocumentModel"/>: the IDE reads and
 	/// writes the file and keeps the model's <see cref="TextDocumentModel.Text"/> in step with it, so the editor only
 	/// parses that text and writes it back when the user edits. The file is dirty while the text differs from what was

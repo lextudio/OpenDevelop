@@ -48,6 +48,11 @@ public class AddInManifestGeneratorTests
 		UsesLanguageServer = true,
 	};
 	[Contribution]
+	public static OpenDevelop.Extensibility.Documents.FileType Triggered { get; } = new("generatorTests.triggered", "Triggered Test Files", ".gt5") {
+		UsesLanguageServer = true,
+		CompletionTriggerCharacters = ",\"",
+	};
+	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.FileType Plain { get; } = new("generatorTests.plain", "Plain Test Files", ".gt3");
 	// Not a contribution: not listed.
 	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
@@ -60,6 +65,7 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(new[] {
 			("generatorTests.highlighted", "AllFiles", "Generator Test Files (*.gt1;*.gt2)", "*.gt1;*.gt2", "text/plain"),
 			("generatorTests.plain", "AllFiles", "Plain Test Files (*.gt3)", "*.gt3", (string?)null),
+			("generatorTests.triggered", "AllFiles", "Triggered Test Files (*.gt5)", "*.gt5", (string?)null),
 		}, filters.Select(f => ((string?)f.Attribute("id"), (string?)f.Attribute("insertbefore"), (string?)f.Attribute("name"),
 			(string?)f.Attribute("extensions"), (string?)f.Attribute("mimeType"))).ToArray());
 
@@ -75,10 +81,13 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions")), ((string?)xshd.Attribute("name"), (string?)xshd.Attribute("extensions")));
 
 		// A language-server file type gets the IDE's LSP completion and outline, resolved through an import of the IDE assembly.
-		XElement binding = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CodeCompletionPath).Elements("CodeCompletionBinding"));
-		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName),
-			((string?)binding.Attribute("extensions"), (string?)binding.Attribute("class")));
-		XElement outline = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextEditorExtensionsPath).Elements("TextEditorExtension"));
+		XElement[] bindings = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CodeCompletionPath).Elements("CodeCompletionBinding").ToArray();
+		Assert.Equal(new[] {
+			(".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, (string?)null),
+			// A file type's own completion trigger characters ride on its codon.
+			(".gt5", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, ",\""),
+		}, bindings.Select(b => ((string?)b.Attribute("extensions"), (string?)b.Attribute("class"), (string?)b.Attribute("triggerCharacters"))).ToArray());
+		XElement outline = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextEditorExtensionsPath).Elements("TextEditorExtension").First();
 		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName),
 			((string?)outline.Attribute("extensions"), (string?)outline.Attribute("class")));
 		Assert.Contains(":ICSharpCode.SharpDevelop", addIn.Element("Runtime")!.Elements("Import").Select(i => (string?)i.Attribute("assembly")));
@@ -98,11 +107,37 @@ public class AddInManifestGeneratorTests
 			=> throw new NotSupportedException();
 	}
 
+	// A secondary editor with its own file name pattern: a tab beside the file's editor, for some of its extension's files.
+	[Contribution]
+	public sealed class TestSecondaryEditor : OpenDevelop.Extensibility.Documents.DocumentEditor
+	{
+		public override OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration DocumentEditorConfiguration => new("Test View", ".gt6") {
+			Secondary = true,
+			FileNamePattern = @"\.only\.gt6$",
+		};
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void SecondaryDocumentEditors_BecomeSecondaryDisplayBindings()
+	{
+		XElement binding = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DisplayBindingsPath).Elements("DisplayBinding"),
+			b => (string?)b.Attribute("class") == typeof(TestSecondaryEditor).FullName);
+		Assert.Equal(("Test View", "Secondary", @"\.only\.gt6$", (string?)null),
+			((string?)binding.Attribute("title"), (string?)binding.Attribute("type"), (string?)binding.Attribute("fileNamePattern"), (string?)binding.Attribute("insertbefore")));
+		Assert.ThrowsAny<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("Bad", ".x") { FileNamePattern = "(" });
+		// The IDE's binding for an extension editor serves both kinds.
+		Assert.True(typeof(ICSharpCode.SharpDevelop.Workbench.ISecondaryDisplayBinding).IsAssignableFrom(typeof(ExtensionDisplayBinding)));
+	}
+
 	[Fact]
 	public void DocumentEditors_BecomeDisplayBindings()
 	{
 		XElement addIn = Generate();
-		XElement binding = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DisplayBindingsPath).Elements("DisplayBinding"));
+		XElement binding = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DisplayBindingsPath).Elements("DisplayBinding"),
+			b => (string?)b.Attribute("class") == typeof(TestDocumentEditor).FullName);
 		string type = typeof(TestDocumentEditor).FullName!;
 		Assert.Equal((type, "Test Editor", type, @"\.(gt4|g\+t)$"),
 			((string?)binding.Attribute("id"), (string?)binding.Attribute("title"), (string?)binding.Attribute("class"), (string?)binding.Attribute("fileNamePattern")));

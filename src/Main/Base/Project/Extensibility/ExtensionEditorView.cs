@@ -12,9 +12,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>
 	/// The display binding of an OpenDevelop.Extensibility <c>DocumentEditor</c> (installed through
 	/// <see cref="DisplayBindingDescriptor.AddInTypeBindingCreator"/>): the files its codon matches open in an
-	/// <see cref="ExtensionEditorView"/>.
+	/// <see cref="ExtensionEditorView"/>, or, for a secondary editor, get one as a view beside their own editor.
 	/// </summary>
-	public sealed class ExtensionDisplayBinding : IDisplayBinding
+	public sealed class ExtensionDisplayBinding : IDisplayBinding, ISecondaryDisplayBinding
 	{
 		readonly Type editorType;
 		readonly Func<Type, CancellationToken, Task<ToolWindowSession>> createSession;
@@ -38,6 +38,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public IViewContent CreateContentForFile(OpenedFile file)
 			=> new ExtensionEditorView(file, new ExtensionToolWindowPad(editorType, cancellationToken => createSession(editorType, cancellationToken)));
+
+		// Secondary: the codon's fileNamePattern already chose the files; the views share the primary view's file.
+		public bool ReattachWhenParserServiceIsReady => false;
+
+		public bool CanAttachTo(IViewContent content) => content?.PrimaryFile != null;
+
+		public IViewContent[] CreateSecondaryViewContent(IViewContent viewContent)
+		{
+			var view = (ExtensionEditorView)CreateContentForFile(viewContent.PrimaryFile);
+			view.TabPageText = DisplayName(editorType);
+			return new IViewContent[] { view };
+		}
+
+		static string DisplayName(Type editorType)
+		{
+			var editor = (OpenDevelop.Extensibility.Documents.DocumentEditor)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(editorType);
+			return editor.DocumentEditorConfiguration.DisplayName;
+		}
 	}
 
 	/// <summary>

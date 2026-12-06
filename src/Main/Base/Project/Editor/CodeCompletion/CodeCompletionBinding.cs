@@ -141,7 +141,11 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 			foreach (string extension in extensions) {
 				if (ext.Equals(extension, StringComparison.OrdinalIgnoreCase)) {
 					if (binding == null) {
-						binding = (ICodeCompletionBinding)codon.AddIn.CreateObject(codon.Properties["class"]);
+						// An extension file type's own trigger characters (OpenDevelop.Extensibility FileType.CompletionTriggerCharacters).
+						string triggers = codon.Properties["triggerCharacters"];
+						binding = !string.IsNullOrEmpty(triggers) && codon.Properties["class"] == typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName
+							? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding(triggers)
+							: (ICodeCompletionBinding)codon.AddIn.CreateObject(codon.Properties["class"]);
 						if (binding == null)
 							return false;
 					}

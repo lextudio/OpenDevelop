@@ -27,16 +27,3 @@ public static class TranslationsService
 		return TranslationProject.UpdateProject(project.Name, directory, files, TranslatableStringSources.All);
 	}
 }
-
-/// <summary>Tools &gt; Update Translations: regenerates the current project's .pot and merges its .po files.</summary>
-public sealed class UpdateTranslationsCommand : ICSharpCode.Core.AbstractMenuCommand
-{
-	public override void Run()
-	{
-		var result = TranslationsService.Update();
-		if (result == null) { MessageService.ShowMessage("Select a project to update its translations."); return; }
-		MessageService.ShowMessage(result.StringCount == 0
-			? "No translatable strings were found in the project."
-			: $"{result.StringCount} translatable strings in {Path.GetFileName(result.PotPath)}; {result.UpdatedCatalogs.Count} .po file(s) updated.");
-	}
-}
