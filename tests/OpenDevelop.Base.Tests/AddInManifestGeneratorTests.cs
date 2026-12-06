@@ -153,6 +153,7 @@ public class AddInManifestGeneratorTests
 			Placements = [CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "Generator Tests")],
 			Order = 1,
 			EnabledWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+			InsertAfter = "AnalysisStart",
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -176,6 +177,7 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("AnalysisEnd", (string?)children[1].Attribute("insertbefore"));
 		Assert.Equal("AnalysisEnd", (string?)children[2].Attribute("insertbefore"));
 		Assert.Null(children[0].Element("MenuItem")!.Attribute("insertbefore"));
+		Assert.Equal("AnalysisStart", (string?)children[0].Element("MenuItem")!.Attribute("insertafter"));
 		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Analysis/GeneratorTests",
 			CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "x").AddInTreePath);
 		Assert.Throws<ArgumentException>(() => CommandPlacement.Submenu(CommandPlacement.KnownPlacements.StandardToolBar, "X", "x"));
@@ -183,6 +185,38 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("/SharpDevelop/Workbench/ToolBar/Search", CommandPlacement.ToolBar("Search").AddInTreePath);
 		Assert.True(CommandPlacement.ToolBar("Search").IsToolBar);
 		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBar("a/b"));
+	}
+
+	sealed class HostClass { }
+
+	[Fact]
+	public void HostContributions_NeedAConcreteClass_AndAPanelTitle_AndRequireAnInProcessExtension()
+	{
+		var behavior = HostContribution.ProjectBehavior(typeof(HostClass), ActivationConstraint.SolutionState(SolutionState.Exists));
+		Assert.Equal(HostContributionKind.ProjectBehavior, behavior.Kind);
+		Assert.NotNull(behavior.When);
+		Assert.Throws<ArgumentException>(() => HostContribution.ProjectBehavior(typeof(Command)));
+		Assert.Throws<ArgumentException>(() => HostContribution.ProjectOptionsPanel(typeof(HostClass), " "));
+		Assert.Equal("Launch", HostContribution.ProjectOptionsPanel(typeof(HostClass), "Launch").DisplayName);
+	}
+
+	[Fact]
+	public void ProjectKeys_ReadTheSdksAndPackageReferencesOfAProjectFile()
+	{
+		var facts = ICSharpCode.SharpDevelop.Extensibility.ProjectFileFacts.Parse(XDocument.Parse("""
+			<Project Sdk="Microsoft.NET.Sdk.Web">
+			  <Sdk Name="Aspire.AppHost.Sdk" Version="9.0.0" />
+			  <ItemGroup>
+			    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+			    <PackageReference Update="Serilog" />
+			  </ItemGroup>
+			</Project>
+			"""));
+		Assert.Equal("Microsoft.NET.Sdk.Web;Aspire.AppHost.Sdk", facts.Sdks);
+		Assert.Equal("Microsoft.AspNetCore.OpenApi;Serilog", facts.PackageReferences);
+		Assert.True(ICSharpCode.SharpDevelop.Extensibility.ExtensionClientContextConditionEvaluator.Matches(
+			ClientContextKey.Project.Sdks, @"(^|;)Microsoft\.NET\.Sdk\.Web", _ => facts.Sdks));
+		Assert.Equal("", ICSharpCode.SharpDevelop.Extensibility.ProjectFileFacts.Read(null).Sdks);
 	}
 
 	[Fact]

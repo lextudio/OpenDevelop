@@ -373,29 +373,4 @@ namespace ICSharpCode.AspNetCore.AddIn
 			LoggingService.Warn("ASP.NET Core started, but its launch URL did not become reachable: " + url);
 		}
 	}
-
-	/// <summary>Recognizes SDK-style web projects without relying on legacy project-type GUIDs.</summary>
-	public sealed class AspNetCoreProjectCondition : IConditionEvaluator
-	{
-		public bool IsValid(object owner, Condition condition)
-		{
-			var project = owner as IProject ?? ProjectService.CurrentProject;
-			if (project?.FileName == null || !File.Exists(project.FileName.ToString())) return false;
-			try
-			{
-				var root = XDocument.Load(project.FileName.ToString()).Root;
-				if (root == null) return false;
-				var sdk = ((string)root.Attribute("Sdk") ?? string.Empty) + ";" +
-					string.Join(";", root.Elements().Where(e => e.Name.LocalName == "Sdk").Select(e => (string)e.Attribute("Name")));
-				if (sdk.Split(';').Any(s => s.Trim().StartsWith("Microsoft.NET.Sdk.Web", StringComparison.OrdinalIgnoreCase))) return true;
-				return root.Descendants().Where(e => e.Name.LocalName == "PackageReference")
-					.Select(e => (string)e.Attribute("Include") ?? (string)e.Attribute("Update"))
-					.Any(p => p != null && p.StartsWith("Microsoft.AspNetCore.", StringComparison.OrdinalIgnoreCase));
-			}
-			catch
-			{
-				return false;
-			}
-		}
-	}
 }

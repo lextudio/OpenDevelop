@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.AspNetCore.AddIn</RootNamespace>
     <AssemblyName>ICSharpCode.AspNetCore.AddIn</AssemblyName>
@@ -9,6 +7,7 @@
     <OutputType>Library</OutputType>
     <OutputPath>..\..\..\..\..\AddIns\BackendBindings\AspNetCore\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
@@ -17,7 +16,7 @@
   </ItemGroup>
 
   <!--
-    Windows-hosted binding layer: owns the .addin manifest and everything
+    Windows-hosted binding layer: owns the extension (its manifest is generated from the [Contribution] classes) and everything
     that needs ICSharpCode.SharpDevelop/ICSharpCode.Core (project behavior,
     project detection, browser readiness, future options commands).
     Business logic - the launchSettings.json model and
@@ -29,6 +28,8 @@
     <ProjectReference Include="..\AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,7 +37,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="AspNetCore.addin" />
 	<EmbeddedResource Include="Resources\AspNetCoreRazor.xshd" LogicalName="ICSharpCode.AspNetCore.AddIn.Resources.AspNetCoreRazor.xshd" />
   </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

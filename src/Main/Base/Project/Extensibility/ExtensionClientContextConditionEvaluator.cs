@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
@@ -18,18 +20,41 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public bool IsValid(object parameter, Condition condition)
 		{
-			return Matches(condition.Properties["key"], condition.Properties["pattern"], GetValue);
+			return Matches(condition.Properties["key"], condition.Properties["pattern"], key => GetValue(key, parameter));
 		}
 
-		/// <summary>The current value of a client context key, or null when the key is unknown.</summary>
-		static string GetValue(string key)
+		/// <summary>
+		/// The current value of a client context key, or null when the key is unknown. <paramref name="parameter"/> is the
+		/// condition's caller: a project key reads that project (an <see cref="IProject"/>, or the project file a Solution Explorer node names),
+		/// else the current project.
+		/// </summary>
+		static string GetValue(string key, object parameter)
 		{
 			switch (key) {
 				case ClientContextKey.Shell.ActiveEditorFileName:
 					return SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
+				case ClientContextKey.Project.Sdks:
+					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
+				case ClientContextKey.Project.PackageReferences:
+					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).PackageReferences;
 				default:
 					return null;
 			}
+		}
+
+		static IProject ProjectOf(object parameter)
+		{
+			if (parameter is IProject project)
+				return project;
+			// A Solution Explorer node names its project file.
+			string selected = SDExtensibilityHost.SelectedPathOf(parameter);
+			if (!string.IsNullOrEmpty(selected)) {
+				var solution = SD.ProjectService.CurrentSolution;
+				var named = solution?.Projects.FirstOrDefault(p => p.FileName != null && FileUtility.IsEqualFileName(p.FileName.ToString(), selected));
+				if (named != null)
+					return named;
+			}
+			return ProjectService.CurrentProject;
 		}
 
 		public static bool Matches(string key, string pattern, Func<string, string> valueOf)
@@ -41,6 +66,46 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return false;
 			Regex regex = patterns.GetOrAdd(pattern, p => new Regex(p, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
 			return regex.IsMatch(value);
+		}
+	}
+
+	/// <summary>What the project keys read from a project file: its SDKs and package references, each ';'-separated.</summary>
+	public readonly struct ProjectFileFacts
+	{
+		public ProjectFileFacts(string sdks, string packageReferences)
+		{
+			Sdks = sdks;
+			PackageReferences = packageReferences;
+		}
+
+		public string Sdks { get; }
+
+		public string PackageReferences { get; }
+
+		/// <summary>Reads the project file; empty values when there is no file or it cannot be read.</summary>
+		public static ProjectFileFacts Read(string projectFile)
+		{
+			if (string.IsNullOrEmpty(projectFile) || !System.IO.File.Exists(projectFile))
+				return new ProjectFileFacts(string.Empty, string.Empty);
+			try {
+				return Parse(System.Xml.Linq.XDocument.Load(projectFile));
+			} catch (Exception ex) when (ex is System.IO.IOException || ex is System.Xml.XmlException || ex is UnauthorizedAccessException) {
+				return new ProjectFileFacts(string.Empty, string.Empty);
+			}
+		}
+
+		public static ProjectFileFacts Parse(System.Xml.Linq.XDocument project)
+		{
+			var root = project.Root;
+			if (root == null)
+				return new ProjectFileFacts(string.Empty, string.Empty);
+			var sdks = ((string)root.Attribute("Sdk") ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+				.Concat(root.Elements().Where(e => e.Name.LocalName == "Sdk").Select(e => (string)e.Attribute("Name")))
+				.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim());
+			var packages = root.Descendants().Where(e => e.Name.LocalName == "PackageReference")
+				.Select(e => (string)e.Attribute("Include") ?? (string)e.Attribute("Update"))
+				.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim());
+			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages));
 		}
 	}
 }

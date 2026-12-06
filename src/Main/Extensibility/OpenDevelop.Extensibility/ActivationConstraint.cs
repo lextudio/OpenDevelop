@@ -97,5 +97,18 @@ namespace OpenDevelop.Extensibility
 			/// <summary>The full path of the active editor's file; empty when no file is active.</summary>
 			public const string ActiveEditorFileName = "Shell.ActiveEditorFileName";
 		}
+
+		/// <summary>
+		/// Keys of a project: the project a context menu was opened on, the project a <see cref="HostContribution"/> is
+		/// evaluated for, otherwise the current project; empty when there is none.
+		/// </summary>
+		public static class Project
+		{
+			/// <summary>The project's MSBuild SDKs (its <c>Sdk</c> attribute and <c>&lt;Sdk&gt;</c> elements), separated by ';'.</summary>
+			public const string Sdks = "Project.Sdks";
+
+			/// <summary>The ids of the project's <c>PackageReference</c> items, separated by ';'.</summary>
+			public const string PackageReferences = "Project.PackageReferences";
+		}
 	}
 }

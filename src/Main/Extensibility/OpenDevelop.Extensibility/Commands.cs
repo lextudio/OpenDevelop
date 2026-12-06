@@ -75,6 +75,9 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <c>SearchSeparator</c>, the line under the Search menu's find commands); otherwise it goes after the IDE's items.
 		/// </summary>
 		public string? InsertBefore { get; init; }
+
+		/// <summary>The id of an IDE item the command comes after in each menu (not toolbar) it is placed in.</summary>
+		public string? InsertAfter { get; init; }
 	}
 
 	/// <summary>Modifier keys of a <see cref="CommandShortcut"/> stroke.</summary>

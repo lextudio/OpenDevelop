@@ -53,6 +53,12 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The text editor's extensions (TextEditorExtension codons).</summary>
 		public const string TextEditorExtensionsPath = "/SharpDevelop/ViewContent/TextEditor/Extensions";
 
+		/// <summary>Project behaviors (HostContributionKind.ProjectBehavior).</summary>
+		public const string ProjectBehaviorsPath = "/SharpDevelop/Workbench/ProjectBehaviors";
+
+		/// <summary>Project Options tabs of managed projects (HostContributionKind.ProjectOptionsPanel).</summary>
+		public const string ProjectOptionsPath = "/SharpDevelop/BackendBindings/ProjectOptions/AllManaged";
+
 		/// <summary>The text editor's syntax highlighting definitions (SyntaxMode codons).</summary>
 		public const string SyntaxModesPath = "/SharpDevelop/ViewContent/AvalonEdit/SyntaxModes";
 
@@ -165,6 +171,8 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("icon", configuration.Icon));
 					if (!string.IsNullOrEmpty(configuration.InsertBefore) && !placement.IsToolBar)
 						item.Add(new XAttribute("insertbefore", configuration.InsertBefore));
+					if (!string.IsNullOrEmpty(configuration.InsertAfter) && !placement.IsToolBar)
+						item.Add(new XAttribute("insertafter", configuration.InsertAfter));
 					// Constraints become native AddInTree conditions, evaluated by the IDE without loading the extension.
 					item = Constrain(item, configuration.EnabledWhen, "Disable");
 					item = Constrain(item, configuration.VisibleWhen, "Exclude");
@@ -366,9 +374,41 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("path", template.Folder)));
 				paths.Add((TemplatesPath, templateFiles));
 			}
+			// [Contribution] static HostContribution properties: classes of the IDE's own model at a known extension point,
+			// in-process only; conditions become native conditions evaluated for the project concerned.
+			HostContribution[] hostContributions = staticContributions
+				.Where(p => p.PropertyType == typeof(HostContribution))
+				.Select(p => (HostContribution?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (hostContributions.Length > 0) {
+				if (metadata == null || !IsInProcess(extensions[0]))
+					throw new InvalidOperationException($"{assemblyName} contributes host classes ({string.Join(", ", hostContributions.Select(h => h.Type.FullName))}), which need an Extension with RequiresInProcessHosting.");
+				foreach (var group in hostContributions.GroupBy(h => h.Kind)) {
+					string pathName = group.Key switch {
+						HostContributionKind.ProjectBehavior => ProjectBehaviorsPath,
+						HostContributionKind.ProjectOptionsPanel => ProjectOptionsPath,
+						_ => throw new NotSupportedException("Unknown host contribution " + group.Key),
+					};
+					var path = new XElement("Path", new XAttribute("name", pathName));
+					foreach (HostContribution contribution in group) {
+						if (contribution.Type.Assembly != assembly)
+							throw new InvalidOperationException($"Host contribution {contribution.Type.FullName} is not in {assemblyName}.");
+						XElement item = contribution.Kind == HostContributionKind.ProjectOptionsPanel
+							? new XElement("OptionPanel",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("label", contribution.DisplayName!),
+								new XAttribute("class", contribution.Type.FullName!))
+							: new XElement("Class",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("class", contribution.Type.FullName!));
+						path.Add(Constrain(item, contribution.When, "Exclude"));
+					}
+					paths.Add((pathName, path));
+				}
+			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = staticContributions
-				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates))
+				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution))
 				.Select(DescribeSetting)
 				.ToArray();
 			if (settings.Length > 0) {

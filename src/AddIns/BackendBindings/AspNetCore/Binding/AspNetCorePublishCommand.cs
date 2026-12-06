@@ -7,12 +7,26 @@ using ICSharpCode.AspNetCore;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
-	public sealed class AspNetCorePublishToFolderCommand : AbstractMenuCommand
+	/// <summary>An ASP.NET Core project's context menu: Publish to Folder (dotnet publish with a chosen profile).</summary>
+	[Contribution]
+	public sealed class AspNetCorePublishToFolderCommand : Command
 	{
-		public override async void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:AspNetCore.PublishToFolder}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu],
+			VisibleWhen = AspNetCoreExtension.AspNetCoreProject,
+			InsertAfter = "Build",
+			Order = 1,
+		};
+
+		public override System.Threading.Tasks.Task ExecuteCommandAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(Run);
+
+		static async void Run()
 		{
 			var project = ProjectService.CurrentProject;
 			if (project == null) return;

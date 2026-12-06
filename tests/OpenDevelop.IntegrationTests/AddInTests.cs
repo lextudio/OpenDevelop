@@ -150,7 +150,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 	{
 		var addinsResult = await _app.InvokeAsync("od.addins");
 		Assert.Contains(addinsResult.GetProperty("addins").EnumerateArray(),
-			a => a.GetProperty("fileName").GetString()!.Contains("AspNetCore.addin", StringComparison.Ordinal));
+			a => a.GetProperty("fileName").GetString()!.Contains("ICSharpCode.AspNetCore.AddIn.addin", StringComparison.Ordinal)); // generated from its [Contribution]s
 
 		var opened = await _app.ReopenSolutionAsync(_app.AspNetCoreSampleSolutionPath);
 		Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
