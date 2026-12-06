@@ -51,6 +51,7 @@ public class AddInManifestGeneratorTests
 	public static OpenDevelop.Extensibility.Documents.FileType Triggered { get; } = new("generatorTests.triggered", "Triggered Test Files", ".gt5") {
 		UsesLanguageServer = true,
 		CompletionTriggerCharacters = ",\"",
+		UsesLanguageServerOutline = false, // draws its own outline
 	};
 	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.FileType Plain { get; } = new("generatorTests.plain", "Plain Test Files", ".gt3");
@@ -90,6 +91,8 @@ public class AddInManifestGeneratorTests
 		XElement outline = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextEditorExtensionsPath).Elements("TextEditorExtension").First();
 		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName),
 			((string?)outline.Attribute("extensions"), (string?)outline.Attribute("class")));
+		// A file type that draws its own outline gets completion only.
+		Assert.DoesNotContain(addIn.Descendants("TextEditorExtension"), e => (string?)e.Attribute("extensions") == ".gt5");
 		Assert.Contains(":ICSharpCode.SharpDevelop", addIn.Element("Runtime")!.Elements("Import").Select(i => (string?)i.Attribute("assembly")));
 
 		// The paths are ones the IDE's own manifests read.
@@ -198,6 +201,11 @@ public class AddInManifestGeneratorTests
 		Assert.Throws<ArgumentException>(() => HostContribution.ProjectBehavior(typeof(Command)));
 		Assert.Throws<ArgumentException>(() => HostContribution.ProjectOptionsPanel(typeof(HostClass), " "));
 		Assert.Equal("Launch", HostContribution.ProjectOptionsPanel(typeof(HostClass), "Launch").DisplayName);
+		var language = HostContribution.LanguageBinding(typeof(HostClass), ".xaml", ".xml");
+		Assert.Equal(HostContributionKind.LanguageBinding, language.Kind);
+		Assert.Equal(new[] { ".xaml", ".xml" }, language.Extensions);
+		Assert.Throws<ArgumentException>(() => HostContribution.LanguageBinding(typeof(HostClass)));
+		Assert.Throws<ArgumentException>(() => HostContribution.LanguageBinding(typeof(HostClass), "xaml"));
 	}
 
 	[Fact]

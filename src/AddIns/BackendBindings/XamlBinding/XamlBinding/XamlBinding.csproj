@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.XamlBinding</RootNamespace>
     <AssemblyName>ICSharpCode.XamlBinding</AssemblyName>
@@ -15,6 +13,7 @@
     <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +23,10 @@
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="False" />
     <ProjectReference Include="..\..\..\DisplayBindings\XmlEditor\Project\XmlEditor.csproj" Private="False" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,11 +34,6 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Include="XamlBinding.addin">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
 
   <!-- XmlEditor.csproj (referenced above) itself references AvalonEdit.AddIn.csproj, whose own
        AvalonEdit.AddIn.addin (CopyToOutputDirectory=Always) propagates transitively into every
@@ -48,4 +46,5 @@
   <Target Name="RemovePropagatedAvalonEditAddinCopy" AfterTargets="Build">
     <Delete Files="$(OutDir)AvalonEdit.AddIn.addin" Condition="Exists('$(OutDir)AvalonEdit.AddIn.addin')" />
   </Target>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

@@ -12,6 +12,10 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A class deriving from the IDE's <c>ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectOptionPanel</c>, shown as a
 		/// tab of Project Options for the managed projects its <see cref="HostContribution.When"/> holds for.</summary>
 		ProjectOptionsPanel,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.ILanguageBinding</c>, for the files with
+		/// <see cref="HostContribution.Extensions"/> (formatting, bracket search, and the like in the text editor).</summary>
+		LanguageBinding,
 	}
 
 	/// <summary>
@@ -24,9 +28,10 @@ namespace OpenDevelop.Extensibility
 	/// </summary>
 	public sealed class HostContribution
 	{
-		HostContribution(HostContributionKind kind, Type type, string? displayName, ActivationConstraint? when)
+		HostContribution(HostContributionKind kind, Type type, string? displayName, ActivationConstraint? when, string[]? extensions = null)
 		{
 			When = when;
+			Extensions = extensions ?? Array.Empty<string>();
 			Kind = kind;
 			Type = type ?? throw new ArgumentNullException(nameof(type));
 			if (type.IsAbstract || !type.IsClass)
@@ -47,7 +52,18 @@ namespace OpenDevelop.Extensibility
 			return new(HostContributionKind.ProjectOptionsPanel, type, displayName, when);
 		}
 
+		/// <param name="extensions">The file name extensions, with their dot, such as ".xaml".</param>
+		public static HostContribution LanguageBinding(Type type, params string[] extensions)
+		{
+			if (extensions == null || extensions.Length == 0 || Array.Exists(extensions, e => string.IsNullOrEmpty(e) || e[0] != '.' || e.IndexOf(';') >= 0))
+				throw new ArgumentException("A language binding needs file name extensions that start with a dot, such as \".xaml\".", nameof(extensions));
+			return new(HostContributionKind.LanguageBinding, type, null, null, (string[])extensions.Clone());
+		}
+
 		public HostContributionKind Kind { get; }
+
+		/// <summary>For a <see cref="HostContributionKind.LanguageBinding"/>: the file name extensions it serves.</summary>
+		public System.Collections.Generic.IReadOnlyList<string> Extensions { get; }
 
 		/// <summary>The contributed class, in the extension's assembly.</summary>
 		public Type Type { get; }

@@ -56,6 +56,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Project behaviors (HostContributionKind.ProjectBehavior).</summary>
 		public const string ProjectBehaviorsPath = "/SharpDevelop/Workbench/ProjectBehaviors";
 
+		/// <summary>Language bindings (HostContributionKind.LanguageBinding).</summary>
+		public const string LanguageBindingsPath = "/SharpDevelop/Workbench/LanguageBindings";
+
 		/// <summary>Project Options tabs of managed projects (HostContributionKind.ProjectOptionsPanel).</summary>
 		public const string ProjectOptionsPath = "/SharpDevelop/BackendBindings/ProjectOptions/AllManaged";
 
@@ -346,10 +349,11 @@ namespace OpenDevelop.Extensibility.Build
 						if (fileType.CompletionTriggerCharacters != null)
 							binding.Add(new XAttribute("triggerCharacters", fileType.CompletionTriggerCharacters));
 						completion.Add(binding);
-						editorExtensions.Add(new XElement("TextEditorExtension",
-							new XAttribute("id", fileType.Id + ".Outline"),
-							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension"),
-							new XAttribute("extensions", served)));
+						if (fileType.UsesLanguageServerOutline)
+							editorExtensions.Add(new XElement("TextEditorExtension",
+								new XAttribute("id", fileType.Id + ".Outline"),
+								new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension"),
+								new XAttribute("extensions", served)));
 					}
 				}
 				foreach (XElement path in new[] { filters, icons, syntaxModes, completion, editorExtensions }.Where(p => p.HasElements))
@@ -387,20 +391,26 @@ namespace OpenDevelop.Extensibility.Build
 					string pathName = group.Key switch {
 						HostContributionKind.ProjectBehavior => ProjectBehaviorsPath,
 						HostContributionKind.ProjectOptionsPanel => ProjectOptionsPath,
+						HostContributionKind.LanguageBinding => LanguageBindingsPath,
 						_ => throw new NotSupportedException("Unknown host contribution " + group.Key),
 					};
 					var path = new XElement("Path", new XAttribute("name", pathName));
 					foreach (HostContribution contribution in group) {
 						if (contribution.Type.Assembly != assembly)
 							throw new InvalidOperationException($"Host contribution {contribution.Type.FullName} is not in {assemblyName}.");
-						XElement item = contribution.Kind == HostContributionKind.ProjectOptionsPanel
-							? new XElement("OptionPanel",
+						XElement item = contribution.Kind switch {
+							HostContributionKind.ProjectOptionsPanel => new XElement("OptionPanel",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("label", contribution.DisplayName!),
-								new XAttribute("class", contribution.Type.FullName!))
-							: new XElement("Class",
+								new XAttribute("class", contribution.Type.FullName!)),
+							HostContributionKind.LanguageBinding => new XElement("LanguageBinding",
 								new XAttribute("id", contribution.Type.FullName!),
-								new XAttribute("class", contribution.Type.FullName!));
+								new XAttribute("class", contribution.Type.FullName!),
+								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
+							_ => new XElement("Class",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("class", contribution.Type.FullName!)),
+						};
 						path.Add(Constrain(item, contribution.When, "Exclude"));
 					}
 					paths.Add((pathName, path));

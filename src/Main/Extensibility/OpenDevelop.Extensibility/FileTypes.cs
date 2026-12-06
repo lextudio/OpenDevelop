@@ -85,6 +85,12 @@ namespace OpenDevelop.Extensibility.Documents
 		public bool UsesLanguageServer { get; init; }
 
 		/// <summary>
+		/// With <see cref="UsesLanguageServer"/>: whether the language server's document symbols make the editor's outline.
+		/// False for an extension that draws its own outline (with a <c>TextViewExtension</c>).
+		/// </summary>
+		public bool UsesLanguageServerOutline { get; init; } = true;
+
+		/// <summary>
 		/// With <see cref="UsesLanguageServer"/>: the characters, besides letters and <c>_</c>, whose typing asks the
 		/// language service for completion. Null: the language-server defaults (<c>&lt; . : =</c>).
 		/// </summary>

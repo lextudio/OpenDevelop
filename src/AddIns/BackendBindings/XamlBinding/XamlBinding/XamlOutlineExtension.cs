@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using System;
 using System.ComponentModel.Design;
 
 using ICSharpCode.AvalonEdit;
@@ -30,14 +31,21 @@ namespace ICSharpCode.XamlBinding
 	/// by the XAML language server's textDocument/documentSymbol) to every .xaml text editor view,
 	/// so the Outline pad shows the file's element tree without any local XAML parsing.
 	/// </summary>
-	public class XamlOutlineExtension : ITextEditorExtension
+	/// <summary>The outline of an open .xaml file (the Outline pad), from the XAML language server's document symbols.</summary>
+	[OpenDevelop.Extensibility.Contribution]
+	public sealed class XamlOutlineExtension : OpenDevelop.Extensibility.Editor.TextViewExtension
 	{
 		TextEditor textEditor;
 		IServiceContainer services;
 		XamlOutlineContentHost host;
 
-		public void Attach(ITextEditor editor)
+		public override OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration TextViewExtensionConfiguration => new(".xaml");
+
+		public override void Attach(IServiceProvider textView)
 		{
+			// In process the view is the IDE's own editor.
+			if (textView is not ITextEditor editor)
+				return;
 			textEditor = editor.GetService<TextEditor>();
 			if (textEditor == null)
 				return;
@@ -47,7 +55,7 @@ namespace ICSharpCode.XamlBinding
 			services.AddService(typeof(IOutlineContentHost), host);
 		}
 
-		public void Detach()
+		public override void Detach()
 		{
 			services?.RemoveService(typeof(IOutlineContentHost));
 
