@@ -138,6 +138,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.SharpDevelop.Workbench.DisplayBindingDescriptor.AddInTypeBindingCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionDisplayBinding.IsDocumentEditor(type)
 				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionDisplayBinding(type, (editorType, cancellationToken) => extensionCommandFactory.Value.CreateToolWindowAsync(editorType, cancellationToken))
 				: null;
+			ICSharpCode.SharpDevelop.Project.CustomToolsService.AddInTypeToolCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCustomTool.IsCustomTool(type)
+				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionCustomTool(type, (toolType, input, cancellationToken) => extensionCommandFactory.Value.RunCustomToolAsync(toolType, input, cancellationToken))
+				: null;
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionDocumentView.SessionFactory =
 				(type, cancellationToken) => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);

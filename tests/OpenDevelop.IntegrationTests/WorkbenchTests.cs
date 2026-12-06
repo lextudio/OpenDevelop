@@ -583,6 +583,66 @@ public sealed class WorkbenchTests
         }
     }
 
+    // CustomTool: saving a project item whose Generator metadata names the sample's tool writes its output beside it
+    // and adds it to the project as a dependent item; the tool runs in the sample's add-in host process.
+    [Fact]
+    public async Task ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved()
+    {
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-customtool-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(folder);
+        string project = System.IO.Path.Combine(folder, "P.csproj");
+        string input = System.IO.Path.Combine(folder, "Notes.odsample");
+        string output = System.IO.Path.Combine(folder, "Notes.Designer.cs");
+        var ct = TestContext.Current.CancellationToken;
+        await System.IO.File.WriteAllTextAsync(project, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                <RootNamespace>P.Root</RootNamespace>
+              </PropertyGroup>
+              <ItemGroup>
+                <None Include="Notes.odsample" Generator="OdSampleGenerator" />
+              </ItemGroup>
+            </Project>
+            """, ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "P.slnx"), "<Solution>\n  <Project Path=\"P.csproj\" />\n</Solution>\n", ct);
+        await System.IO.File.WriteAllTextAsync(input, "first", ct);
+        try {
+            Assert.True((await _app.InvokeAsync("od.open-solution", System.IO.Path.Combine(folder, "P.slnx"))).GetProperty("success").GetBoolean());
+            await _app.InvokeAsync("od.open-file", input);
+            System.Text.Json.JsonElement typed = default;
+            for (int i = 0; i < 100; i++) {
+                typed = await _app.InvokeAsync("od.extension-tool-window.set-text", "OpenDevelop.ExtensibilitySample.SampleDocumentEditor", "EditorBox", "say \"hi\"");
+                if (typed.GetProperty("success").GetBoolean())
+                    break;
+                await Task.Delay(100, ct);
+            }
+            Assert.True(typed.GetProperty("success").GetBoolean(), "set-text failed: " + typed);
+            for (int i = 0; i < 100 && !(await _app.InvokeAsync("od.file.is-dirty", input)).GetProperty("isDirty").GetBoolean(); i++)
+                await Task.Delay(100, ct);
+            Assert.True((await _app.InvokeAsync("od.file.save", input)).GetProperty("success").GetBoolean());
+
+            for (int i = 0; i < 300 && !System.IO.File.Exists(output); i++)
+                await Task.Delay(100, ct);
+            Assert.True(System.IO.File.Exists(output), "The custom tool wrote no " + output);
+            string generated = await System.IO.File.ReadAllTextAsync(output, ct);
+            Assert.Contains("namespace P.Root", generated);
+            Assert.Contains("public const string Value = \"say \\\"hi\\\"\";", generated);
+            string saved = "";
+            for (int i = 0; i < 100 && !saved.Contains("Notes.Designer.cs"); i++) {
+                await Task.Delay(100, ct);
+                saved = await System.IO.File.ReadAllTextAsync(project, ct);
+            }
+            Assert.Contains("<Compile Include=\"Notes.Designer.cs\"", saved);
+            Assert.Contains("<DependentUpon>Notes.odsample</DependentUpon>", saved);
+            Assert.Contains("<LastGenOutput>Notes.Designer.cs</LastGenOutput>", saved);
+        } finally {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await _app.InvokeAsync("od.close-solution");
+            try { System.IO.Directory.Delete(folder, true); } catch (System.IO.IOException) { }
+        }
+    }
+
     // Shell().OpenTerminalAsync: the sample starts a titled program in the integrated terminal (after asking
     // Workspaces().IsTrustedForAsync, which it reports).
     [Fact]

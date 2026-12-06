@@ -174,6 +174,23 @@ one) the view sets them on load and rename, and a change of `Text` from the edit
 writes that text. The sample's `.odsample` editor is exercised by
 `WorkbenchTests.ExtensionDocumentEditor_OpensEditsAndSavesAFile`.
 
+### 8c. Custom tools (single-file generators)
+
+VS: a project item's `Generator` metadata names a single-file generator that turns it into a dependent code file.
+
+OpenDevelop: a `[Contribution]` `CustomTool` (`OpenDevelop.Extensibility.Workspaces`) names its generator and input
+extensions (`CustomToolConfiguration`) and implements `GenerateAsync(CustomToolInput, ct)`: it gets the input path and
+text, the namespace (`CustomToolNamespace`, else the project's default for the folder), the project language and its
+code file extension, and returns a `CustomToolOutput(FileNameSuffix, Text)`. Text in, text out: no project object
+crosses, so the tool runs the same in process or in the add-in host (`IExtensionProcessRpc.RunCustomToolAsync`). The
+generator writes a `CustomTool` codon (`/SharpDevelop/CustomTools`); the IDE's `CustomToolsService` resolves its class
+through `AddInTypeToolCreator` (set at startup) to an `ExtensionCustomTool`, which runs it when the item is saved or the
+tool is run, and on the main thread writes the output beside the input (the item's `LastGenOutput` when it has the
+same suffix), adds it as an auto-generated `DependentUpon` item and records `LastGenOutput`. It refuses to overwrite a
+project file that was not generated from the input. The sample's `OdSampleGenerator` is exercised in the add-in host
+by `ExtensionProcessHostTests.Factory_RunsACustomTool_InTheAddInHost` and in the IDE by
+`WorkbenchTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

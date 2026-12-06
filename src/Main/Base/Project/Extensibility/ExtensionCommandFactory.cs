@@ -102,6 +102,56 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
+		/// <summary>True when <paramref name="type"/> is an extension custom tool.</summary>
+		public static bool IsCustomTool(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.Workspaces.CustomTool).IsAssignableFrom(type) && !type.IsAbstract;
+
+		readonly ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Workspaces.CustomTool>> customTools = new ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Workspaces.CustomTool>>();
+
+		/// <summary>
+		/// Runs the custom tool <paramref name="type"/> on one input, in process (one instance, initialized once) or in the
+		/// extension's add-in host process, and returns its validated output.
+		/// </summary>
+		public async Task<OpenDevelop.Extensibility.Workspaces.CustomToolOutput> RunCustomToolAsync(Type type, OpenDevelop.Extensibility.Workspaces.CustomToolInput input, CancellationToken cancellationToken)
+		{
+			if (!IsCustomTool(type))
+				throw new ArgumentException(type + " is not an extension custom tool.", nameof(type));
+			if (input == null)
+				throw new ArgumentNullException(nameof(input));
+			OpenDevelop.Extensibility.Workspaces.CustomToolOutput output;
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					output = await process.RunCustomToolAsync(type.FullName, input, cancellationToken).ConfigureAwait(false);
+				}
+			} else {
+				var entry = customTools.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Workspaces.CustomTool>(() => CreateCustomToolAsync(t), null));
+				OpenDevelop.Extensibility.Workspaces.CustomTool tool;
+				try {
+					tool = await entry.GetValueAsync().ConfigureAwait(false);
+				} catch {
+					// A failed creation or initialization is retried on the next run.
+					customTools.TryRemove(new System.Collections.Generic.KeyValuePair<Type, AsyncLazy<OpenDevelop.Extensibility.Workspaces.CustomTool>>(type, entry));
+					throw;
+				}
+				output = await tool.GenerateAsync(input, cancellationToken).ConfigureAwait(false);
+			}
+			if (output == null)
+				throw new InvalidOperationException(type.FullName + " returned no output.");
+			output.Validate();
+			return output;
+		}
+
+		async Task<OpenDevelop.Extensibility.Workspaces.CustomTool> CreateCustomToolAsync(Type type)
+		{
+			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+			var tool = (OpenDevelop.Extensibility.Workspaces.CustomTool)ActivatorUtilities.CreateInstance(provider, type);
+			ExtensibilityHosting.AttachPart(tool, extensibility);
+			await tool.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+			return tool;
+		}
+
 		/// <summary>
 		/// Returns the command for <paramref name="type"/>, or null when it is not an extension <see cref="Command"/>.
 		/// </summary>

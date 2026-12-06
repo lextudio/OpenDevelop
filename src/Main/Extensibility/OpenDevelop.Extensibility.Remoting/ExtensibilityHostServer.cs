@@ -52,6 +52,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ExecuteCommandAsync), new object?[] { commandType, activeDocumentPath, selectedPath }, cancellationToken);
 
+		/// <summary>Runs the extension's custom tool <paramref name="customToolType"/> (its full type name) in the extension process.</summary>
+		public Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<Workspaces.CustomToolOutput>(nameof(IExtensionProcessRpc.RunCustomToolAsync), new object?[] { customToolType, input }, cancellationToken);
+
 		/// <summary>Completes when the extension process disconnects.</summary>
 		public Task Completion => rpc.Completion;
 

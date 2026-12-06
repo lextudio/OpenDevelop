@@ -35,6 +35,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The editors files open in (DisplayBinding codons).</summary>
 		public const string DisplayBindingsPath = "/SharpDevelop/Workbench/DisplayBindings";
 
+		/// <summary>The single-file generators project items name in their Generator metadata (CustomTool codons).</summary>
+		public const string CustomToolsPath = "/SharpDevelop/CustomTools";
+
 		/// <summary>The file dialogs' filters (FileFilter codons).</summary>
 		public const string FileFilterPath = "/SharpDevelop/Workbench/FileFilter";
 
@@ -172,6 +175,24 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$")));
 				}
 				paths.Add((DisplayBindingsPath, bindings));
+			}
+			// Custom tools become CustomTool codons under their generator name; the IDE runs them through its extension
+			// custom tool hook.
+			Type[] customTools = contributions.Where(t => typeof(Workspaces.CustomTool).IsAssignableFrom(t)).ToArray();
+			if (customTools.Length > 0) {
+				var tools = new XElement("Path", new XAttribute("name", CustomToolsPath));
+				foreach (Type type in customTools) {
+					var tool = (Workspaces.CustomTool)RuntimeHelpers.GetUninitializedObject(type);
+					Workspaces.CustomToolConfiguration configuration = tool.CustomToolConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.CustomToolConfiguration returned null.");
+					var codon = new XElement("CustomTool",
+						new XAttribute("id", configuration.Name),
+						new XAttribute("class", type.FullName!));
+					if (configuration.Extensions.Length > 0)
+						codon.Add(new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$"));
+					tools.Add(codon);
+				}
+				paths.Add((CustomToolsPath, tools));
 			}
 			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t) && !typeof(Documents.DocumentEditor).IsAssignableFrom(t)).ToArray();
 			if (toolWindows.Length > 0) {

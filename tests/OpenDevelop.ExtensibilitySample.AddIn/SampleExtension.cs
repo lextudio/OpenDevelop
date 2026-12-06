@@ -339,6 +339,24 @@ public sealed class SampleDocumentEditor : DocumentEditor
 		""";
 }
 
+// A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
+// that holds the input's text, in the project's language. It also says which process generated it.
+[Contribution]
+public sealed class SampleCustomTool : OpenDevelop.Extensibility.Workspaces.CustomTool
+{
+	public override OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration CustomToolConfiguration => new("OdSampleGenerator", ".odsample");
+
+	public override Task<OpenDevelop.Extensibility.Workspaces.CustomToolOutput> GenerateAsync(OpenDevelop.Extensibility.Workspaces.CustomToolInput input, CancellationToken cancellationToken)
+	{
+		string literal = "\"" + input.InputText.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n") + "\"";
+		string name = System.IO.Path.GetFileNameWithoutExtension(input.InputFilePath);
+		string text = input.ProjectLanguage == "VB"
+			? $"' Generated in process {Environment.ProcessId}\nNamespace {input.Namespace}\n  Friend Module {name}Text\n    Public Const Value As String = {literal}\n  End Module\nEnd Namespace\n"
+			: $"// Generated in process {Environment.ProcessId}\nnamespace {input.Namespace}\n{{\n\tstatic class {name}Text\n\t{{\n\t\tpublic const string Value = {literal};\n\t}}\n}}\n";
+		return Task.FromResult(new OpenDevelop.Extensibility.Workspaces.CustomToolOutput(".Designer" + input.CodeFileExtension, text));
+	}
+}
+
 [Contribution]
 public sealed class SampleShowDocumentWindowCommand : Command
 {

@@ -258,7 +258,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		public ICustomTool Tool {
 			get {
 				if (tool == null) {
-					tool = (ICustomTool)addIn.CreateObject(className);
+					var creator = CustomToolsService.AddInTypeToolCreator;
+					Type type = creator != null ? addIn.FindType(className) : null;
+					tool = (type != null ? creator(type) : null) ?? (ICustomTool)addIn.CreateObject(className);
 				}
 				return tool;
 			}
@@ -334,6 +336,12 @@ namespace ICSharpCode.SharpDevelop.Project
 	#region CustomToolsService
 	public static class CustomToolsService
 	{
+		/// <summary>
+		/// Set by the IDE at startup: given the class a CustomTool codon names, returns the tool for an
+		/// OpenDevelop.Extensibility custom tool, or null for an ordinary <see cref="ICustomTool"/> class.
+		/// </summary>
+		public static Func<Type, ICustomTool> AddInTypeToolCreator { get; set; }
+
 		class CustomToolRun {
 			internal CustomToolContext context;
 			internal string file;

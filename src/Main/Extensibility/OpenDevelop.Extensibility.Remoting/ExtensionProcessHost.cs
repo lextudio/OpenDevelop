@@ -90,6 +90,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Completes when the process disconnects (it exited, crashed, or was disposed).</summary>
 		public Task Completion => server.Completion;
 
+		/// <inheritdoc cref="ExtensibilityHostServer.RunCustomToolAsync"/>
+		public Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)
+			=> server.RunCustomToolAsync(customToolType, input, cancellationToken);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.ExecuteCommandAsync"/>
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath, cancellationToken);

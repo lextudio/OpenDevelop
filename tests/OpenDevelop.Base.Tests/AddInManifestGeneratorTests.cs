@@ -114,6 +114,61 @@ public class AddInManifestGeneratorTests
 		Assert.False(ExtensionDisplayBinding.IsDocumentEditor(typeof(ConstrainedCommand)));
 	}
 
+	// A custom tool: a CustomTool codon under its generator name.
+	[Contribution]
+	public sealed class TestCustomTool : OpenDevelop.Extensibility.Workspaces.CustomTool
+	{
+		public override OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration CustomToolConfiguration => new("GeneratorTestsGenerator", ".gt5");
+
+		public override Task<OpenDevelop.Extensibility.Workspaces.CustomToolOutput> GenerateAsync(OpenDevelop.Extensibility.Workspaces.CustomToolInput input, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void CustomTools_BecomeCustomToolCodons()
+	{
+		XElement addIn = Generate();
+		XElement tool = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.CustomToolsPath).Elements("CustomTool"));
+		Assert.Equal(("GeneratorTestsGenerator", typeof(TestCustomTool).FullName, @"\.(gt5)$"),
+			((string?)tool.Attribute("id"), (string?)tool.Attribute("class"), (string?)tool.Attribute("fileNamePattern")));
+		Assert.True(ExtensionCustomTool.IsCustomTool(typeof(TestCustomTool)));
+		Assert.False(ExtensionCustomTool.IsCustomTool(typeof(ConstrainedCommand)));
+		// The path is the one the IDE's custom tool service reads.
+		string service = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "Src", "Project", "CustomTool.cs"));
+		Assert.Contains("\"" + AddInManifestGenerator.CustomToolsPath + "\"", service);
+	}
+
+	[Theory]
+	[InlineData("/p/Settings.settings", "", ".Designer.cs", "/p/Settings.Designer.cs")]
+	[InlineData("/p/Settings.settings", "Settings.Designer.cs", ".Designer.cs", "/p/Settings.Designer.cs")]
+	[InlineData("/p/Settings.settings", "Old.Designer.vb", ".Designer.cs", "/p/Settings.Designer.cs")]
+	[InlineData("/p/a.b.settings", "Custom.Designer.cs", ".Designer.cs", "/p/Custom.Designer.cs")]
+	[InlineData("/p/Settings.settings", "../../etc/Evil.Designer.cs", ".Designer.cs", "/p/Evil.Designer.cs")]
+	[InlineData("/p/Settings.settings", "..\\x\\Evil.Designer.cs", ".Designer.cs", "/p/Evil.Designer.cs")]
+	public void CustomToolOutput_IsWrittenBesideItsInput(string input, string lastGenOutput, string suffix, string expected)
+		=> Assert.Equal(expected.Replace('/', Path.DirectorySeparatorChar), ExtensionCustomTool.GetOutputFileName(input.Replace('/', Path.DirectorySeparatorChar), lastGenOutput, suffix));
+
+	[Theory]
+	[InlineData("/p/P.csproj", null, ".cs")]
+	[InlineData("/p/P.vbproj", "", ".vb")]
+	[InlineData("/p/P.fsproj", null, ".fs")]
+	[InlineData("/p/P.csproj", "vb", ".vb")]
+	[InlineData("/p/P.csproj", ".cs", ".cs")]
+	[InlineData("/p/P.proj", null, "")]
+	[InlineData("/p/P.sln", null, "")]
+	public void CustomToolInput_NamesTheProjectsCodeFileExtension(string project, string? codeDom, string expected)
+		=> Assert.Equal(expected, ExtensionCustomTool.GetCodeFileExtension(project, codeDom!));
+
+	[Fact]
+	public void CustomTool_RejectsInvalidDeclarations()
+	{
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration("Bad Name"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration("Ok", "settings"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.CustomToolOutput("../x.cs", "").Validate());
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.CustomToolOutput(".Designer.cs", null!).Validate());
+		new OpenDevelop.Extensibility.Workspaces.CustomToolOutput(".Designer.cs", "").Validate();
+	}
+
 	[Fact]
 	public void FileType_RejectsInvalidDeclarations()
 	{

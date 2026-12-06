@@ -27,6 +27,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// </summary>
 		Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 
+		/// <summary>Runs the custom tool <paramref name="customToolType"/> (its full type name) on one input file.</summary>
+		Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken);
+
 		/// <summary>A two-way binding in the IDE wrote a value property of an object of the data context.</summary>
 		Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken);
 
@@ -52,6 +55,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly OpenDevelopExtensibility extensibility;
 		readonly Lazy<IServiceProvider> provider;
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
+		readonly ConcurrentDictionary<string, Lazy<Task<Workspaces.CustomTool>>> customTools = new(StringComparer.Ordinal);
 		// Tool windows, and dialogs (without a window or content of their own: the extension owns a dialog's content).
 		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow? Window, ToolWindows.RemoteUserControl? Content, DataContextMirror Mirror)> toolWindows = new();
 		JsonRpc? rpc;
@@ -91,6 +95,35 @@ namespace OpenDevelop.Extensibility.Remoting
 				throw;
 			}
 			await command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(input);
+			Lazy<Task<Workspaces.CustomTool>> entry = customTools.GetOrAdd(customToolType, type => new Lazy<Task<Workspaces.CustomTool>>(() => CreateCustomToolAsync(type)));
+			Workspaces.CustomTool tool;
+			try {
+				tool = await entry.Value.ConfigureAwait(false);
+			} catch {
+				customTools.TryRemove(new(customToolType, entry));
+				throw;
+			}
+			Workspaces.CustomToolOutput output = await tool.GenerateAsync(input, cancellationToken).ConfigureAwait(false)
+				?? throw new InvalidOperationException(customToolType + " returned no output.");
+			output.Validate();
+			return output;
+		}
+
+		async Task<Workspaces.CustomTool> CreateCustomToolAsync(string customToolType)
+		{
+			Type type = assembly.GetType(customToolType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {customToolType}.");
+			if (!typeof(Workspaces.CustomTool).IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(customToolType + " is not an extension custom tool.");
+			var tool = (Workspaces.CustomTool)ActivatorUtilities.CreateInstance(provider.Value, type);
+			ExtensibilityHosting.AttachPart(tool, extensibility);
+			await tool.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+			return tool;
 		}
 
 		public async Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)

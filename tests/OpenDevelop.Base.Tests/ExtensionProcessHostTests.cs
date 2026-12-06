@@ -189,6 +189,42 @@ public class ExtensionProcessHostTests
 		}
 	}
 
+	// A custom tool of an out-of-process extension runs in the add-in host: its input crosses the connection and its
+	// validated output comes back. An unknown tool fails the call, not the process.
+	[Fact]
+	public async Task Factory_RunsACustomTool_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(new Host(),
+			_ => new Context(null), work => Task.Run(work), _ => { },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		var assembly = System.Reflection.Assembly.LoadFrom(sample);
+		Type tool = assembly.GetType("OpenDevelop.ExtensibilitySample.SampleCustomTool", throwOnError: true)!;
+		Assert.True(ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCustomTool(tool));
+		try {
+			var output = await factory.RunCustomToolAsync(tool,
+				new OpenDevelop.Extensibility.Workspaces.CustomToolInput(Full("Notes.odsample"), "say \"hi\"", "P.Data", "C#", ".cs"), ct)
+				.WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Equal(".Designer.cs", output.FileNameSuffix);
+			Assert.Contains("namespace P.Data", output.Text);
+			Assert.Contains("static class NotesText", output.Text);
+			Assert.Contains("public const string Value = \"say \\\"hi\\\"\";", output.Text);
+			Assert.Contains("// Generated in process " + Assert.Single(started).ProcessId, output.Text);
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].RunCustomToolAsync("No.Such.Tool",
+				new OpenDevelop.Extensibility.Workspaces.CustomToolInput(Full("a.odsample"), "", "", "C#", ".cs"), ct));
+			Assert.False(started[0].Completion.IsCompleted);
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
 	sealed class Context(string? path) : OpenDevelop.Extensibility.Commands.IClientContext
 	{
 		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
