@@ -39,6 +39,12 @@ namespace ICSharpCode.SharpDevelop.Editor
 		/// This method never returns null.
 		/// </summary>
 		IHighlighter CreateHighlighter(IDocument document);
+
+		/// <summary>
+		/// The language id of a document (the TextMate language its file extension is registered for, such as
+		/// "csharp" or "xml"), or null when the document has no file name or no grammar claims its extension.
+		/// </summary>
+		string GetLanguageId(IDocument document);
 	}
 	
 	// Fallback if AvalonEdit.AddIn is not available (e.g. some unit tests)
@@ -48,6 +54,11 @@ namespace ICSharpCode.SharpDevelop.Editor
 			get { return this; }
 		}
 		
+		public string GetLanguageId(IDocument document)
+		{
+			return null;
+		}
+
 		public ITextEditor CreateEditor(out object control)
 		{
 			TextEditor avalonedit = new TextEditor();

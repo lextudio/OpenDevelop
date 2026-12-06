@@ -24,10 +24,11 @@ using ICSharpCode.SharpDevelop.Gui;
 namespace ICSharpCode.SharpDevelop.Editor
 {
 	/// <summary>
-	/// Tests the name of the highlighting strategy of the text editor.
+	/// Tests the language id of the text editor's document: the TextMate language its file extension is
+	/// registered for (for example "xml" or "csharp"), compared without regard to case.
 	/// </summary>
 	/// <attribute name="textcontent">
-	/// The name of the highlighting strategy that should be active.
+	/// The language id that should be active.
 	/// </attribute>
 	/// <example title="Test if any XML file is being edited">
 	/// &lt;Condition name = "TextContent" textcontent="XML"&gt;
@@ -37,11 +38,9 @@ namespace ICSharpCode.SharpDevelop.Editor
 		public bool IsValid(object caller, Condition condition)
 		{
 			string textcontent = condition.Properties["textcontent"];
-			var editor = SD.GetActiveViewContentService<ICSharpCode.AvalonEdit.TextEditor>();
-			if (editor != null && editor.SyntaxHighlighting != null) {
-				return string.Equals(textcontent, editor.SyntaxHighlighting.Name, StringComparison.OrdinalIgnoreCase);
-			}
-			return false;
+			var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
+			string languageId = editor != null ? SD.EditorControlService.GetLanguageId(editor.Document) : null;
+			return languageId != null && string.Equals(textcontent, languageId, StringComparison.OrdinalIgnoreCase);
 		}
 	}
 }

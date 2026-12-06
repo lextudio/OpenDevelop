@@ -50,6 +50,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var textEditor = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
 			return JsonSerializer.Serialize(new {
 				active = textEditor != null,
+				languageId = SD.Workbench.ActiveViewContent?.PrimaryFileName is { } activeFile
+					? ICSharpCode.AvalonEdit.AddIn.TextMateGrammarService.GetLanguageId(System.IO.Path.GetExtension(activeFile)) : null,
 				usesTextMate = textEditor?.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>().Any() == true,
 				usesXshd = textEditor?.TextArea.TextView.LineTransformers.OfType<ICSharpCode.AvalonEdit.Highlighting.HighlightingColorizer>().Any() == true,
 				tokens = textEditor?.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>().FirstOrDefault()?.GetTokenColors(line).Select(token => new { text = token.Text, foreground = token.Foreground }).ToArray()

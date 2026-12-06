@@ -74,6 +74,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return new CodeCompletionEditorAdapter(editor);
 		}
 		
+		public string GetLanguageId(IDocument document)
+		{
+			if (document == null || string.IsNullOrEmpty(document.FileName))
+				return null;
+			return TextMateGrammarService.GetLanguageId(Path.GetExtension(document.FileName));
+		}
+
 		public IHighlighter CreateHighlighter(IDocument document)
 		{
 			if (document.FileName == null)

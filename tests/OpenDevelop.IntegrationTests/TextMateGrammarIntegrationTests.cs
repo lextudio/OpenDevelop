@@ -85,6 +85,34 @@ public sealed class TextMateGrammarIntegrationTests
 		finally { File.Delete(file); }
 	}
 
+	// The editor's language identity is the TextMate language id its extension is registered for; it no longer
+	// comes from an XSHD definition's name. The TextContent condition and other consumers read it.
+	[Theory]
+	[InlineData(".xml", "xml")]
+	[InlineData(".cs", "csharp")]
+	[InlineData(".tt", "t4")]
+	[InlineData(".razor", "razor")]
+	[InlineData(".il", "il")]
+	[InlineData(".po", "po")]
+	[InlineData(".unregistered", null)]
+	public async Task EditorLanguageId_FollowsTheTextMateRegistration(string extension, string expected)
+	{
+		var file = Path.Combine(Path.GetTempPath(), "opendevelop-textmate-" + Guid.NewGuid().ToString("N") + extension);
+		await File.WriteAllTextAsync(file, "x");
+		try {
+			var opened = await _app.InvokeAsync("od.open-file", file);
+			Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+			var state = await _app.InvokeAsync("od.active-editor.textmate");
+			Assert.True(state.GetProperty("active").GetBoolean(), state.ToString());
+			var languageId = state.GetProperty("languageId");
+			if (expected == null)
+				Assert.Equal(JsonValueKind.Null, languageId.ValueKind);
+			else
+				Assert.Equal(expected, languageId.GetString());
+		}
+		finally { File.Delete(file); }
+	}
+
 	[Fact]
 	public async Task UnregisteredExtension_FallsBackWithoutTextMate()
 	{

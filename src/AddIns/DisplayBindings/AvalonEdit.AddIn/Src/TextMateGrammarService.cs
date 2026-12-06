@@ -43,6 +43,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return all;
 		}
 
+		/// <summary>
+		/// The TextMate language id registered for a file extension (for example "csharp" for ".cs"), or null when
+		/// no grammar claims it. This is the editor's language identity: it does not depend on any XSHD definition.
+		/// </summary>
+		public static string GetLanguageId(string extension)
+		{
+			if (string.IsNullOrEmpty(extension))
+				return null;
+			try {
+				var allRegistrations = registrations ?? (registrations = LoadRegistrations());
+				bool testMode = Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1";
+				return allRegistrations.FirstOrDefault(registration =>
+					registration.HandlesExtension(extension) && (testMode || !registration.Id.Contains(".IntegrationFixture")))?.LanguageId;
+			} catch (Exception ex) {
+				LoggingService.Warn($"Failed to resolve the language of '{extension}': {ex}");
+				return null;
+			}
+		}
+
 		public static TextMateHighlightingColorizer TryCreate(IDocument document, TextView textView)
 		{
 			if (!(document is TextDocument textDocument) || string.IsNullOrEmpty(document.FileName))
