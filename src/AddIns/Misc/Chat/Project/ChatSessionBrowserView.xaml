@@ -248,6 +248,7 @@
 				<ListBox x:Name="TranscriptList"
 				         Grid.Row="1"
 				         ItemsSource="{Binding Messages}"
+				         core:ScrollBehavior.ItemIndex="{Binding TranscriptScrollIndex}"
 				         ItemTemplate="{StaticResource MessageTemplate}"
 				         BorderThickness="0"
 				         Background="Transparent"
@@ -326,6 +327,7 @@
 						          Margin="0,0,0,4">
 							<TextBox x:Name="LiveReasoningText"
 							         Text="{Binding StreamingReasoning, Mode=OneWay}"
+							         core:ScrollBehavior.StickToEnd="True"
 							         IsReadOnly="True"
 							         TextWrapping="Wrap"
 							         BorderThickness="0"
@@ -337,6 +339,7 @@
 						</Expander>
 						<ScrollViewer x:Name="LiveActivityScroll"
 						              DockPanel.Dock="Top"
+						              core:ScrollBehavior.StickToEnd="True"
 						              MaxHeight="60"
 						              VerticalScrollBarVisibility="Auto"
 						              Visibility="{Binding HasStreamingActivity, Converter={StaticResource BoolToVisibility}}"
@@ -348,6 +351,7 @@
 						</ScrollViewer>
 						<TextBox x:Name="LiveResponseText"
 						         Text="{Binding StreamingText, Mode=OneWay}"
+						         core:ScrollBehavior.StickToEnd="True"
 						         IsReadOnly="True"
 						         TextWrapping="Wrap"
 						         BorderThickness="0"

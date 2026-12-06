@@ -462,7 +462,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Null(FindTest(tree.GetProperty("tests")[0], "NotPartOfTheBuiltTestAssembly"));
     }
 
-    // The Chat pad's view uses the IDE's {core:MarkdownConverter} as a resource: the pad must still build.
+    // The Chat pad's view uses the IDE's {core:MarkdownConverter} and core:ScrollBehavior: the pad must still build.
     [Fact]
     public async Task ChatPad_Opens_WithTheIdesMarkdownConverter()
     {

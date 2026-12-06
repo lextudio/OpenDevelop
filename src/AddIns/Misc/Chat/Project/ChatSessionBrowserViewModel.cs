@@ -107,6 +107,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	ChatSessionListItemViewModel? selectedSessionItem;
 	ChatSessionSummary? selectedSession;
 	IReadOnlyList<ChatTranscriptMessage> allMessages = Array.Empty<ChatTranscriptMessage>();
+	int transcriptScrollIndex = -1;
 	IReadOnlyList<ChatTranscriptMessage> messages = Array.Empty<ChatTranscriptMessage>();
 	int visibleMessageCount;
 	string? resumeCommandText;
@@ -166,6 +167,20 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			((AsyncCommand)CopyTranscriptCommand).RaiseCanExecuteChanged();
 		}
 	}
+	/// <summary>
+	/// The transcript item to keep in view (core:ScrollBehavior.ItemIndex): the first match while searching, the
+	/// previously first message after Show Earlier prepended older ones, otherwise the newest; -1 when empty.
+	/// </summary>
+	public int TranscriptScrollIndex {
+		get => transcriptScrollIndex;
+		private set {
+			if (transcriptScrollIndex == value)
+				return;
+			transcriptScrollIndex = value;
+			OnPropertyChanged(nameof(TranscriptScrollIndex));
+		}
+	}
+
 	public bool HasEarlierMessages => string.IsNullOrWhiteSpace(TranscriptSearchText) && visibleMessageCount < allMessages.Count;
 	public ICollectionView GroupedSessions { get; }
 
@@ -856,13 +871,27 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 
 	void UpdateVisibleMessages()
 	{
+		ChatTranscriptMessage? previousFirst = messages.Count > 0 ? messages[0] : null;
 		if (!string.IsNullOrWhiteSpace(TranscriptSearchText)) {
 			Messages = allMessages.Where(MatchesTranscriptSearch).ToArray();
+			TranscriptScrollIndex = messages.Count > 0 ? 0 : -1;
 			return;
 		}
 		Messages = visibleMessageCount >= allMessages.Count
 			? allMessages
 			: allMessages.Skip(allMessages.Count - visibleMessageCount).ToArray();
+		// Show Earlier prepends messages: keep the previously first one in view instead of jumping to the newest.
+		int anchor = previousFirst == null ? -1 : IndexOf(messages, previousFirst);
+		TranscriptScrollIndex = anchor > 0 ? anchor : messages.Count - 1;
+	}
+
+	static int IndexOf(IReadOnlyList<ChatTranscriptMessage> list, ChatTranscriptMessage item)
+	{
+		for (int i = 0; i < list.Count; i++) {
+			if (ReferenceEquals(list[i], item))
+				return i;
+		}
+		return -1;
 	}
 
 	bool MatchesTranscriptSearch(ChatTranscriptMessage message)

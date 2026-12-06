@@ -429,10 +429,16 @@ public sealed class ChatSessionProviderTests
 		Assert.Equal("message 6", browser.Messages[0].Text);
 		Assert.True(browser.HasEarlierMessages);
 
+		Assert.Equal(199, browser.TranscriptScrollIndex); // the newest message
+
 		await browser.ShowEarlierAsync();
 
 		Assert.Equal(205, browser.Messages.Count);
 		Assert.False(browser.HasEarlierMessages);
+		Assert.Equal(5, browser.TranscriptScrollIndex); // "message 6", the previous first, stays in view
+
+		browser.TranscriptSearchText = "message 20";
+		Assert.Equal(0, browser.TranscriptScrollIndex); // the first match
 	}
 
 	[Fact]
