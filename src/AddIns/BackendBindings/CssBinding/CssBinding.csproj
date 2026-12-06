@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>CssBinding</RootNamespace>
     <AssemblyName>CssBinding</AssemblyName>
@@ -10,15 +8,18 @@
     <UseWPF>true</UseWPF>
     <OutputPath>..\..\..\..\AddIns\BackendBindings\CssBinding\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\Css.xshd" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="CssBinding.addin" CopyToOutputDirectory="Always" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

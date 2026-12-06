@@ -159,6 +159,12 @@ generated manifest also adds a "Blueprint Files" filter to the file dialogs, whi
 a preloaded `Dependency` on that add-in and imports its copy (`$AddInIdentity/Assembly.dll`) ahead of the extension's
 own assembly, as the hand-written manifests did, so one assembly identity is loaded once.
 
+**CSS and HTML** follow it: in process (they find their servers with the IDE's `NpmLanguageServerLocator` and
+`HtmlLanguageServerStatus`), one `FileType` each (`.css;.scss;.less`, `.htm;.html`) and a `RunAtStartup` command that
+registers `vscode-css-language-server` per dialect (each needs its own LSP language id) and
+`vscode-html-language-server`. Differences: the registry entry is made only when the server is found (before, it was
+always made and resolved to nothing), and each gains a file dialog filter.
+
 ### 8b. Custom editors
 
 VS: an extension can contribute a custom editor for a file type, shown in place of the text editor.
