@@ -1,0 +1,178 @@
+<!--
+	Remote UI for the Containers window (ContainersData): an icon tool bar, an info bar when the container service needs
+	attention, Containers and Images lists in icon tabs on the left with context menus, a details panel, and a footer.
+-->
+<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:core="http://icsharpcode.net/sharpdevelop/core">
+	<DockPanel.Resources>
+		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+		<Style x:Key="IconButton" TargetType="{x:Type ButtonBase}">
+			<Setter Property="Padding" Value="3" />
+			<Setter Property="Margin" Value="1,0" />
+			<Setter Property="Focusable" Value="False" />
+			<Style.Triggers>
+				<Trigger Property="IsEnabled" Value="False">
+					<Setter Property="Opacity" Value="0.4" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+		<Style x:Key="Icon" TargetType="{x:Type Image}">
+			<Setter Property="Width" Value="16" />
+			<Setter Property="Height" Value="16" />
+		</Style>
+	</DockPanel.Resources>
+
+	<ToolBarTray DockPanel.Dock="Top" IsLocked="True">
+		<ToolBar>
+			<Button x:Name="RefreshButton" Style="{StaticResource IconButton}" Command="{Binding Refresh}" ToolTip="Refresh">
+				<Image Source="{core:GetBitmap Icons.16x16.Refresh}" Style="{StaticResource Icon}" />
+			</Button>
+			<Separator />
+			<Button x:Name="NewButton" Style="{StaticResource IconButton}" Command="{Binding NewContainer}" ToolTip="New Container...">
+				<Image Source="{core:GetBitmap Icons.16x16.NewItem}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="StartButton" Style="{StaticResource IconButton}" Command="{Binding Start}" ToolTip="Start">
+				<Image Source="{core:GetBitmap Icons.16x16.Run}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="StopButton" Style="{StaticResource IconButton}" Command="{Binding Stop}" ToolTip="Stop">
+				<Image Source="{core:GetBitmap Icons.16x16.StopProcess}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="DeleteButton" Style="{StaticResource IconButton}" Command="{Binding Delete}" ToolTip="Delete">
+				<Image Source="{core:GetBitmap Icons.16x16.Delete}" Style="{StaticResource Icon}" />
+			</Button>
+			<Separator />
+			<Button x:Name="ShellButton" Style="{StaticResource IconButton}" Command="{Binding Shell}" ToolTip="Open Shell in Terminal">
+				<Image Source="{core:GetBitmap Icons.16x16.Console}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="LogsButton" Style="{StaticResource IconButton}" Command="{Binding Logs}" ToolTip="Follow Logs in Terminal">
+				<Image Source="{core:GetBitmap Icons.16x16.Log}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="InspectButton" Style="{StaticResource IconButton}" Command="{Binding Inspect}" ToolTip="Inspect">
+				<Image Source="{core:GetBitmap Icons.16x16.Output}" Style="{StaticResource Icon}" />
+			</Button>
+			<Separator />
+			<Button x:Name="PullButton" Style="{StaticResource IconButton}" Command="{Binding PullImage}" ToolTip="Pull Image...">
+				<Image Source="{core:GetBitmap Icons.16x16.Download}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="BuildButton" Style="{StaticResource IconButton}" Command="{Binding BuildImage}" ToolTip="Build Image...">
+				<Image Source="{core:GetBitmap Icons.16x16.BuildSolution}" Style="{StaticResource Icon}" />
+			</Button>
+			<Button x:Name="DeleteImageButton" Style="{StaticResource IconButton}" Command="{Binding DeleteImage}" ToolTip="Delete Image">
+				<Image Source="{core:GetBitmap Icons.16x16.Delete}" Style="{StaticResource Icon}" />
+			</Button>
+			<Separator />
+			<ToggleButton x:Name="DetailsButton" Style="{StaticResource IconButton}" IsChecked="{Binding ShowDetails}" ToolTip="Show or Hide Details">
+				<Image Source="{core:GetBitmap Icons.16x16.Panel}" Style="{StaticResource Icon}" />
+			</ToggleButton>
+			<Button x:Name="StopServiceButton" Style="{StaticResource IconButton}" Command="{Binding StopService}" ToolTip="Stop Container Service">
+				<Image Source="{core:GetBitmap Icons.16x16.Pause}" Style="{StaticResource Icon}" />
+			</Button>
+		</ToolBar>
+	</ToolBarTray>
+
+	<Border DockPanel.Dock="Top"
+	        Padding="8,4"
+	        Background="{DynamicResource {x:Static SystemColors.InfoBrushKey}}"
+	        Visibility="{Binding InfoVisible, Converter={StaticResource BoolToVisibility}}">
+		<DockPanel>
+			<Button x:Name="StartServiceButton"
+			        DockPanel.Dock="Right"
+			        Content="Start Service"
+			        Command="{Binding StartService}"
+			        Visibility="{Binding CanStartService, Converter={StaticResource BoolToVisibility}}"
+			        Margin="12,0,0,0"
+			        Padding="10,1" />
+			<TextBlock x:Name="InfoText" Text="{Binding InfoText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+		</DockPanel>
+	</Border>
+
+	<TextBlock x:Name="FooterText" DockPanel.Dock="Bottom" Text="{Binding Footer}" Margin="8,3" TextTrimming="CharacterEllipsis">
+		<TextBlock.Style>
+			<Style TargetType="TextBlock">
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+				<Style.Triggers>
+					<DataTrigger Binding="{Binding FooterIsError}" Value="True">
+						<Setter Property="Foreground" Value="Firebrick" />
+					</DataTrigger>
+				</Style.Triggers>
+			</Style>
+		</TextBlock.Style>
+	</TextBlock>
+
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="Auto" />
+		</Grid.ColumnDefinitions>
+		<TabControl x:Name="Tabs" TabStripPlacement="Left" BorderThickness="0,1,0,0" Padding="0" SelectedIndex="{Binding SelectedTab}">
+			<TabItem ToolTip="Containers">
+				<TabItem.Header>
+					<Image Source="{core:GetBitmap Icons.16x16.Container}" Style="{StaticResource Icon}" />
+				</TabItem.Header>
+				<ListView x:Name="ContainerList" ItemsSource="{Binding Containers}" SelectedItem="{Binding SelectedContainer}" BorderThickness="0">
+					<ListView.ContextMenu>
+						<ContextMenu>
+							<MenuItem Header="Start" Command="{Binding Start}" />
+							<MenuItem Header="Stop" Command="{Binding Stop}" />
+							<MenuItem Header="Kill" Command="{Binding Kill}" />
+							<MenuItem Header="Delete" Command="{Binding Delete}" />
+							<Separator />
+							<MenuItem Header="Open Shell in Terminal" Command="{Binding Shell}" />
+							<MenuItem Header="Follow Logs in Terminal" Command="{Binding Logs}" />
+							<MenuItem Header="Inspect" Command="{Binding Inspect}" />
+						</ContextMenu>
+					</ListView.ContextMenu>
+					<ListView.View>
+						<GridView>
+							<GridViewColumn Header="Name" Width="190">
+								<GridViewColumn.CellTemplate>
+									<DataTemplate>
+										<StackPanel Orientation="Horizontal">
+											<Image x:Name="StateIcon" Source="{core:GetBitmap Icons.16x16.StatusStopped}" Style="{StaticResource Icon}" Margin="0,0,6,0" />
+											<TextBlock Text="{Binding Id}" />
+										</StackPanel>
+										<DataTemplate.Triggers>
+											<DataTrigger Binding="{Binding State}" Value="Running">
+												<Setter TargetName="StateIcon" Property="Source" Value="{core:GetBitmap Icons.16x16.StatusRunning}" />
+											</DataTrigger>
+										</DataTemplate.Triggers>
+									</DataTemplate>
+								</GridViewColumn.CellTemplate>
+							</GridViewColumn>
+							<GridViewColumn Header="Image" Width="230" DisplayMemberBinding="{Binding Image}" />
+							<GridViewColumn Header="State" Width="80" DisplayMemberBinding="{Binding State}" />
+							<GridViewColumn Header="Address" Width="120" DisplayMemberBinding="{Binding Address}" />
+							<GridViewColumn Header="Ports" Width="180" DisplayMemberBinding="{Binding PortsText}" />
+						</GridView>
+					</ListView.View>
+				</ListView>
+			</TabItem>
+			<TabItem ToolTip="Images">
+				<TabItem.Header>
+					<Image Source="{core:GetBitmap Icons.16x16.Image}" Style="{StaticResource Icon}" />
+				</TabItem.Header>
+				<ListView x:Name="ImageList" ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}" BorderThickness="0">
+					<ListView.ContextMenu>
+						<ContextMenu>
+							<MenuItem Header="Delete Image" Command="{Binding DeleteImage}" />
+						</ContextMenu>
+					</ListView.ContextMenu>
+					<ListView.View>
+						<GridView>
+							<GridViewColumn Header="Image" Width="380" DisplayMemberBinding="{Binding Reference}" />
+							<GridViewColumn Header="Digest" Width="300" DisplayMemberBinding="{Binding Digest}" />
+							<GridViewColumn Header="Size" Width="80" DisplayMemberBinding="{Binding SizeText}" />
+						</GridView>
+					</ListView.View>
+				</ListView>
+			</TabItem>
+		</TabControl>
+		<DockPanel Grid.Column="1" Width="260" Visibility="{Binding ShowDetails, Converter={StaticResource BoolToVisibility}}">
+			<Border DockPanel.Dock="Left" Width="1" Background="#30808080" />
+			<ScrollViewer VerticalScrollBarVisibility="Auto">
+				<TextBlock x:Name="DetailsText" Text="{Binding Details}" Margin="10" TextWrapping="Wrap" />
+			</ScrollViewer>
+		</DockPanel>
+	</Grid>
+</DockPanel>

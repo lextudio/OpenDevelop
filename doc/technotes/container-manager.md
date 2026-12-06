@@ -15,8 +15,8 @@ daemon over a private protocol.
 |---|---|---|
 | How do we reach the runtime? | Spawn the `container` CLI with an argument list (never a shell string) and parse `--format json`. | The framework is Swift-only and its XPC service is private. The CLI is the supported, versioned surface and is what users already type. |
 | Which runtimes? | Apple `container` on macOS and WSL Containers on Windows, both behind `IContainerRuntime`. | One pad and one service for every platform; a backend is one class. |
-| Where does it load? | In-process add-in `ICSharpCode.ContainerManager`, under `src/AddIns/Misc/ContainerManager`, preinstalled, hidden from the Add-In Manager like DeviceManager. | Same shape as DeviceManager and Terminal. Needs no out-of-process host: it only starts child processes. |
-| Interactive shells and logs | Delegated to the Terminal add-in through `ITerminalHost.OpenTerminalAsync(TerminalLaunchRequest)`. | A PTY is already solved there. `container exec -it <id> sh` and `container logs -f <id>` are plain executables with arguments. |
+| Where does it load? | An OpenDevelop.Extensibility extension `ICSharpCode.ContainerManager`, under `src/AddIns/Misc/ContainerManager`, preinstalled, hidden from the Add-In Manager. It runs in the add-in host process; its window and dialogs are Remote UI (`Views/*.xaml`). | It only starts child processes (or loads the WSL SDK), which the add-in host does as well as the IDE, and a crash there cannot take the IDE down. It was an in-process add-in until the migration to the new API. |
+| Interactive shells and logs | Delegated to the Terminal through `Shell().OpenTerminalAsync(TerminalRequest)`. | A PTY is already solved there. `container exec -it <id> sh` and `container logs -f <id>` are plain executables with arguments. |
 | Non-macOS hosts | The add-in loads everywhere; the runtime reports `Unavailable` (with reason) when `container` is not found or the OS is not macOS. | The same product payload ships on Windows and Linux; the pad must say why it is empty instead of failing. |
 | Unverified CLI output | JSON parsing is tolerant (case-insensitive keys, several candidate names, missing fields become null). | The CLI is young and its JSON is not a documented contract. See "Risks". |
 
@@ -34,9 +34,9 @@ daemon over a private protocol.
 5. Build: `container build` for a Containerfile or Dockerfile chosen from the project tree (Project Browser
    context-menu entry is a follow-up; v1 has the pad button and the DevFlow action), output streamed to
    the Output pad category.
-6. Surfaces: `View > Containers` pad (bottom, hidden by default), `Tools > Container Manager...` menu item that
-   shows the pad, and `od.containers.*` DevFlow actions (list, refresh, system-status, run, stop, delete) so
-   the integration suites can drive it.
+6. Surfaces: the Containers tool window (bottom) and a `Tools > Container Manager...` menu item that shows it.
+   The integration suite drives it with the generic `od.extension-tool-window.*` actions; the in-process
+   `od.containers.*` DevFlow actions went away with the move to the add-in host.
 
 ### Later, in this order
 
@@ -81,8 +81,8 @@ Open items, all needing a Windows machine:
 ## Layering
 
 ```
-ContainerPad (WPF, code-built)      Tools menu / View pad commands      DevFlow actions
-        |                                   |                                |
+ContainersToolWindow (Remote UI: ContainersData + Views/ContainersView.xaml)      Tools menu command
+        |                                                                          |
         +--------------- ContainerService (UI-neutral facade, snapshot + change events)
                                 |
                          IContainerRuntime  <---- AppleContainerRuntime
@@ -105,8 +105,8 @@ ContainerPad (WPF, code-built)      Tools menu / View pad commands      DevFlow 
 
 ### Identifiers
 
-Containers are addressed by the CLI's container id (its name when `--name` was given). The pad, the DevFlow
-actions and the Terminal launch use that same id; images are addressed by their full reference
+Containers are addressed by the CLI's container id (its name when `--name` was given). The window and the
+Terminal launch use that same id; images are addressed by their full reference
 (`docker.io/library/alpine:latest`). Do not display a shortened form as an argument.
 
 ## Commands used
@@ -147,5 +147,6 @@ operation, locator precedence, and unavailable-state reporting. Run:
 dotnet test --project src/AddIns/Misc/ContainerManager/Tests/ContainerManager.Tests.csproj -c Debug
 ```
 
-The pad and the live CLI are not covered by unit tests; they need a Mac with the tool, driven through the
-`od.containers.*` DevFlow actions.
+`ExtensionProcessHostTests.ContainerManager_MirrorsItsWindow_InTheAddInHost` loads the extension in the real add-in
+host and checks what its window mirrors; `AddInTests.ContainerManager_Opens_AsAnExtensionToolWindow` opens it in the
+IDE. The live CLI is not covered by tests; it needs a Mac with the tool.

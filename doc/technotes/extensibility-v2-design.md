@@ -508,8 +508,7 @@ same mechanism under `/SharpDevelop/Workbench/AutostartNothingLoaded`.
 
 **After the Start Page, step 1 has no add-in left.** The other candidates turned out to need more than commands and
 Remote UI windows:
-- ContainerManager and SearchAndReplace each have an `/SharpDevelop/Autostart` class, which step 2 now covers.
-- ContainerManager has a native pad with 17 pad toolbar items.
+- SearchAndReplace has an `/SharpDevelop/Autostart` class, which step 2 now covers.
 - SearchAndReplace adds result-pad factories and text editor extensions.
 - CodeQuality draws its dependency matrix itself (`OnRender`, `IScrollInfo`) and uses `SharpTreeView`, which is step 5
   (in-process hosting with native controls).
@@ -533,6 +532,18 @@ toggled, prompt box with send and stop) and ships as an embedded XAML resource. 
 
 Known issue: showing the history with about a hundred sessions trips a ProGPU PathAtlas overflow in LibreWPF
 0.1.0-preview.69.92.1 (a renderer bug, fixed separately in openavalon).
+
+**Container Manager is an extension.** Its code-built pad became a Remote UI window (`Views/ContainersView.xaml`): the
+pad tool bar is a `ToolBar` of icon buttons bound to `AsyncCommand`s that enable with the selection, the two lists
+are a `TabControl` with icon tabs, the rows' state icon is a `DataTrigger`, and the selected container and image are
+Remote UI references. The New Container, Pull and Build forms are one Remote UI dialog (`FormData`, with the
+live command preview), Inspect is a read-only dialog, and Delete Image asks through `ShowPromptAsync`. Differences:
+- the `od.containers.*` DevFlow actions are gone (they ran in the IDE process); tests use `od.extension-tool-window.*`;
+- the menu item sits in `/SharpDevelop/Workbench/MainMenu/Tools` rather than the included `/SharpDevelop/Workbench/Tools`
+  list, and the window has no hidden-by-default state;
+- Build's context directory starts at the solution's folder, not the current project's, and the build output is no
+  longer written to the IDE log;
+- shells and log followers start in the user's home folder.
 
 ## Open questions
 

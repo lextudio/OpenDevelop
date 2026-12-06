@@ -1,26 +1,24 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Container Manager, written against OpenDevelop.Extensibility: its manifest is generated from the [Contribution]
+       classes, it runs in the add-in host process (where it starts the container CLI or loads the WSL SDK), and its
+       window and dialogs are Remote UI (doc/technotes/extensibility-v2-design.md). -->
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>ICSharpCode.ContainerManager</RootNamespace>
     <AssemblyName>ContainerManager</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <UseWPF>true</UseWPF>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <OutputType>Library</OutputType>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\..\..\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
     <OutputPath>..\..\..\..\AddIns\Misc\ContainerManager\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Shipped with the IDE: the Add-in Manager lists it as preinstalled, as the hand-written manifest did. -->
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
-    <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
-    <ProjectReference Include="..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
-    <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- The host provides the contracts; the add-in must not carry its own copy. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <!-- Builds the generator that writes ContainerManager.addin from [Contribution]. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
     <!-- Only its native wslcsdk.dll is used (P/Invoke, WslcNative.cs); the managed projection targets a Windows SDK TFM this add-in does not use. -->
     <PackageReference Include="Microsoft.WSL.Containers" ExcludeAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
@@ -32,8 +30,8 @@
     <Compile Remove="Tests\**" />
     <EmbeddedResource Remove="Tests\**" />
     <None Remove="Tests\**" />
+    <!-- Remote UI: the XAML is sent to the IDE as text, not compiled here. -->
+    <EmbeddedResource Include="Views\*.xaml" LogicalName="ICSharpCode.ContainerManager.%(Filename)%(Extension)" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="ContainerManager.addin" CopyToOutputDirectory="Always" />
-  </ItemGroup>
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

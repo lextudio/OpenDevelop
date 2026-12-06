@@ -1,0 +1,8 @@
+<!-- Remote UI: the container's inspect JSON, read-only. -->
+<TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         Text="{Binding Json, Mode=OneWay}"
+         IsReadOnly="True"
+         Width="640" Height="440"
+         FontFamily="Menlo, Consolas"
+         HorizontalScrollBarVisibility="Auto"
+         VerticalScrollBarVisibility="Auto" />
