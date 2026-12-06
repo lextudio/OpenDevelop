@@ -5940,9 +5940,14 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         try {
             var openedDiagram = await _app.InvokeAsync("od.open-file", diagramPath);
             Assert.True(openedDiagram.GetProperty("opened").GetBoolean(), openedDiagram.ToString());
-            Assert.Equal("ICSharpCode.ClassDiagram.ClassDiagramViewContent", openedDiagram.GetProperty("viewContentType").GetString());
+            Assert.Equal("ICSharpCode.SharpDevelop.Extensibility.ExtensionEditorView", openedDiagram.GetProperty("viewContentType").GetString());
 
+            // The extension's content renders asynchronously.
             var canvas = await _app.InvokeAsync("od.class-diagram-canvas", diagramPath);
+            for (int i = 0; i < 100 && !(canvas.GetProperty("success").GetBoolean() && canvas.GetProperty("cardCount").GetInt32() > 0 && canvas.GetProperty("routeCount").GetInt32() > 0); i++) {
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+                canvas = await _app.InvokeAsync("od.class-diagram-canvas", diagramPath);
+            }
             Assert.True(canvas.GetProperty("success").GetBoolean(), canvas.TryGetProperty("error", out error) ? error.GetString() : null);
             Assert.True(canvas.GetProperty("cardCount").GetInt32() > 0, canvas.ToString());
             Assert.True(canvas.GetProperty("fitToCanvasAvailable").GetBoolean(), canvas.ToString());

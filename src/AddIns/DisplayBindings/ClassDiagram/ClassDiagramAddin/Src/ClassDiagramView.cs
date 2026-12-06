@@ -15,12 +15,20 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility.Documents;
 using Microsoft.Win32;
 
 namespace ICSharpCode.ClassDiagram;
 
-public sealed class ClassDiagramViewContent : AbstractViewContent
+/// <summary>
+/// The class diagram editor's control: shows the .cd document in its <see cref="TextDocumentModel"/> data context and
+/// writes it back there when the user changes the diagram.
+/// </summary>
+public sealed class ClassDiagramView : ContentControl
 {
+    TextDocumentModel model;
+    string filePath = string.Empty;
+    string shownText;
     readonly Grid root = new Grid();
     readonly Canvas canvas = new Canvas();
     readonly TextBlock status = new TextBlock();
@@ -43,7 +51,7 @@ public sealed class ClassDiagramViewContent : AbstractViewContent
     long refreshVersion;
     bool disposed;
 
-    public ClassDiagramViewContent(OpenedFile file) : base(file)
+    public ClassDiagramView()
     {
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8) };
         var refresh = CreateIconButton("Refresh", "Refresh from source", new Thickness(0));
@@ -104,6 +112,8 @@ public sealed class ClassDiagramViewContent : AbstractViewContent
         root.Children.Add(toolbar);
         root.Children.Add(scroller);
         root.Children.Add(status);
+        Content = root;
+        DataContextChanged += (sender, e) => Attach(e.NewValue as TextDocumentModel);
     }
 
     void FitToCanvas()
@@ -124,11 +134,46 @@ public sealed class ClassDiagramViewContent : AbstractViewContent
         scroller.ScrollToVerticalOffset(0);
     }
 
-    public override object Control => root;
-
-    public override void Load(OpenedFile file, Stream stream)
+    void Attach(TextDocumentModel newModel)
     {
-        document = ClassDiagramDocument.Load(stream, System.IO.Path.GetDirectoryName(file.FileName) ?? string.Empty);
+        if (model is not null)
+            model.PropertyChanged -= OnModelChanged;
+        model = newModel;
+        if (model is null) {
+            StopWatching();
+            return;
+        }
+        model.PropertyChanged += OnModelChanged;
+        ShowModel();
+    }
+
+    void OnModelChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(TextDocumentModel.Text) or nameof(TextDocumentModel.FilePath))
+            _ = Dispatcher.InvokeAsync(ShowModel);
+    }
+
+    // The IDE set the file's path or text (opened, reloaded, renamed); text the view wrote itself is not shown again.
+    void ShowModel()
+    {
+        if (model is null)
+            return;
+        filePath = model.FilePath;
+        if (model.Text == shownText || filePath.Length == 0)
+            return;
+        shownText = model.Text;
+        try {
+            Load(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(shownText), false));
+        } catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException or FormatException) {
+            status.Text = "Cannot read the class diagram: " + ex.Message;
+        }
+    }
+
+    string DiagramDirectory => System.IO.Path.GetDirectoryName(filePath) ?? string.Empty;
+
+    void Load(Stream stream)
+    {
+        document = ClassDiagramDocument.Load(stream, DiagramDirectory);
         if (document.SourceFiles.Count == 0) {
             var project = SD.ProjectService.CurrentProject;
             if (project is not null) {
@@ -148,18 +193,12 @@ public sealed class ClassDiagramViewContent : AbstractViewContent
         StartWatchingSources();
     }
 
-    public override void Save(OpenedFile file, Stream stream) =>
-        document.Save(stream, System.IO.Path.GetDirectoryName(file.FileName) ?? string.Empty);
-
-    public override void Dispose()
+    void StopWatching()
     {
-        disposed = true;
         refreshCancellation?.Cancel();
-        refreshCancellation?.Dispose();
         foreach (var watcher in sourceWatchers)
             watcher.Dispose();
         sourceWatchers.Clear();
-        base.Dispose();
     }
 
     async Task RefreshFromSourcesAsync(bool debounce)
@@ -330,7 +369,7 @@ public sealed class ClassDiagramViewContent : AbstractViewContent
             Filter = "PNG image (*.png)|*.png",
             DefaultExt = ".png",
             AddExtension = true,
-            FileName = System.IO.Path.GetFileNameWithoutExtension(PrimaryFileName) + ".png"
+            FileName = System.IO.Path.GetFileNameWithoutExtension(filePath) + ".png"
         };
         if (dialog.ShowDialog() != true)
             return;
@@ -781,10 +820,17 @@ public sealed class ClassDiagramViewContent : AbstractViewContent
         e.Handled = true;
     }
 
+    // The diagram changed: its document goes back into the model, which marks the file changed.
     void MarkDirty()
     {
-        if (PrimaryFile is not null)
-            PrimaryFile.MakeDirty();
+        if (model is null)
+            return;
+        var stream = new MemoryStream();
+        document.Save(stream, DiagramDirectory);
+        shownText = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        if (shownText.Length > 0 && shownText[0] == '\uFEFF')
+            shownText = shownText.Substring(1);
+        model.Text = shownText;
     }
 
     static string Normalize(string name)

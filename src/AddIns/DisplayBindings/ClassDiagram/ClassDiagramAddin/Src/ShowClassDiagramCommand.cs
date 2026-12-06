@@ -8,18 +8,13 @@ using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.ClassDiagram;
 
-public sealed class ShowClassDiagramCommand : AbstractMenuCommand
+internal static class ClassDiagramProjectSources
 {
-    public override void Run()
+    /// <summary>Writes &lt;Project&gt;.cd for the project's source files, adds it to the project and opens it.</summary>
+    public static void ShowDiagram(IProject project)
     {
-        var project = SD.ProjectService.CurrentProject;
-        if (project is null)
-            return;
-
         var fileName = FileName.Create(Path.Combine(project.Directory, project.Name + ".cd"));
-        var sourceFiles = ClassDiagramProjectSources.GetSourceFiles(project);
-        var document = ClassDiagramDocument.Create(sourceFiles);
-
+        var document = ClassDiagramDocument.Create(GetSourceFiles(project));
         FileUtility.ObservedSave(
             new NamedFileOperationDelegate(target => SaveAndOpen(project, target, document)),
             fileName,
@@ -36,10 +31,7 @@ public sealed class ShowClassDiagramCommand : AbstractMenuCommand
         }
         FileService.OpenFile(fileName);
     }
-}
 
-internal static class ClassDiagramProjectSources
-{
     public static IReadOnlyList<string> GetSourceFiles(IProject project)
     {
         if (project is MSBuildBasedProject msbuildProject && msbuildProject.IsSdkStyleProject) {

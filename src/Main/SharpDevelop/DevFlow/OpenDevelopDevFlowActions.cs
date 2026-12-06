@@ -1068,9 +1068,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			var view = string.IsNullOrEmpty(path)
 				? SD.Workbench.ActiveViewContent
 				: SD.FileService.GetOpenFile(FileName.Create(path));
-			if (view?.GetType().FullName != "ICSharpCode.ClassDiagram.ClassDiagramViewContent")
+			// The Class Diagram extension's document editor; its content renders asynchronously (success=false until then).
+			if (view is not ICSharpCode.SharpDevelop.Extensibility.ExtensionEditorView editorView
+				|| editorView.Content.ToolWindowType.FullName != "ICSharpCode.ClassDiagram.ClassDiagramEditor")
 				return JsonSerializer.Serialize(new { success = false, error = "The active view is not a Class Diagram." });
-			var root = view.Control as DependencyObject;
+			var root = editorView.Content.Root as DependencyObject;
 			var canvas = FindLogicalDescendants<Canvas>(root).FirstOrDefault();
 			var status = FindLogicalDescendants<TextBlock>(root)
 				.Select(item => item.Text)
