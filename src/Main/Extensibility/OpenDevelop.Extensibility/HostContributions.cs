@@ -98,6 +98,10 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Dom.ITreeNodeFactory</c>, which supplies the tree
 		/// nodes of the IDE's model trees for the objects it knows (such as tests).</summary>
 		TreeNodeFactory,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Editor.ITextAreaToolTipProvider</c>: asked, in
+		/// order, for the tooltip at the mouse in a text editor; the first that handles the request wins.</summary>
+		TextEditorToolTipProvider,
 	}
 
 	/// <summary>The IDE's own commands a <see cref="HostContributionKind.HostCommand"/> item shows.</summary>
@@ -308,6 +312,12 @@ namespace OpenDevelop.Extensibility
 		public static HostContribution TreeNodeFactory(Type type)
 			=> new(HostContributionKind.TreeNodeFactory, type, null, null);
 
+		/// <param name="type">The tooltip provider.</param>
+		/// <param name="insertAfter">The id of a provider asked before this one, such as the debugger's
+		/// <c>DefaultDebuggerToolTips</c>.</param>
+		public static HostContribution TextEditorToolTipProvider(Type type, string? insertAfter = null)
+			=> new(HostContributionKind.TextEditorToolTipProvider, type, null, null) { InsertAfter = insertAfter };
+
 		/// <param name="command">The IDE command.</param>
 		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
 		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
@@ -368,6 +378,10 @@ namespace OpenDevelop.Extensibility
 		/// <param name="extensions">The file name extensions, with their dot, such as ".ui".</param>
 		public static HostContribution CodeCompletionBinding(Type type, params string[] extensions)
 			=> new(HostContributionKind.CodeCompletionBinding, type, null, null, CheckExtensions(extensions));
+
+		/// <summary>A completion binding asked in every file, whatever its extension.</summary>
+		public static HostContribution CodeCompletionBindingForAllFiles(Type type)
+			=> new(HostContributionKind.CodeCompletionBinding, type, null, null);
 
 		static string[] CheckExtensions(string[] extensions)
 		{

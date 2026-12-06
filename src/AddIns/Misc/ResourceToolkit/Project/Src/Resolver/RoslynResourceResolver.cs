@@ -14,14 +14,12 @@ namespace Hornung.ResourceToolkit.Resolver
 {
     public class RoslynResourceResolver : AbstractResourceResolver
     {
-        public const string RoslynResourceResolversAddInTreePath = "/AddIns/ResourceToolkit/NRefactoryResourceResolver/Resolvers";
-
         static List<IRoslynResourceResolver> resolvers;
 
         public static IEnumerable<IRoslynResourceResolver> Resolvers {
             get {
                 if (resolvers == null) {
-                    resolvers = AddInTree.BuildItems<IRoslynResourceResolver>(RoslynResourceResolversAddInTreePath, null, false);
+                    resolvers = new List<IRoslynResourceResolver> { new BclNRefactoryResourceResolver(), new ICSharpCodeCoreNRefactoryResourceResolver() };
                 }
                 return resolvers;
             }

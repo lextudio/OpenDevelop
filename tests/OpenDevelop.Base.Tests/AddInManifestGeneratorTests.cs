@@ -313,6 +313,14 @@ public class AddInManifestGeneratorTests
 		Assert.Contains("\"" + AddInManifestGenerator.TreeNodeFactoriesPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Dom", "TreeNodeFactoryService.cs")));
 		Assert.Same(typeof(HostClass), HostContribution.Pad(typeof(HostClass), "P", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, toolPane: typeof(HostClass)).ToolPane);
 		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "P", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, toolPane: typeof(Command)));
+
+		// The path the IDE's ToolTipRequestService reads; the insert id is kept.
+		var toolTips = HostContribution.TextEditorToolTipProvider(typeof(HostClass), insertAfter: "DefaultDebuggerToolTips");
+		Assert.Equal((AddInManifestGenerator.TextEditorToolTipsPath, "DefaultDebuggerToolTips"), (AddInManifestGenerator.HostContributionPath(toolTips), toolTips.InsertAfter));
+		Assert.Contains("\"" + AddInManifestGenerator.TextEditorToolTipsPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "Editor", "ToolTipService.cs")));
+		// A completion binding for every file has no extensions; one for some files must name them.
+		Assert.Empty(HostContribution.CodeCompletionBindingForAllFiles(typeof(HostClass)).Extensions);
+		Assert.Throws<ArgumentException>(() => HostContribution.CodeCompletionBinding(typeof(HostClass)));
 	}
 
 	[Fact]

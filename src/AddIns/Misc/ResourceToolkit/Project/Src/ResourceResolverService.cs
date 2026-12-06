@@ -10,14 +10,12 @@ namespace Hornung.ResourceToolkit
 {
     public static class ResourceResolverService
     {
-        public const string ResourceResolversAddInTreePath = "/AddIns/ResourceToolkit/Resolvers";
-
         static List<IResourceResolver> resolvers;
 
         public static IEnumerable<IResourceResolver> Resolvers {
             get {
                 if (resolvers == null) {
-                    resolvers = AddInTree.BuildItems<IResourceResolver>(ResourceResolversAddInTreePath, null, false);
+                    resolvers = new List<IResourceResolver> { new Resolver.ICSharpCodeCoreResourceResolver(), new Resolver.NRefactoryResourceResolver() };
                 }
                 return resolvers;
             }

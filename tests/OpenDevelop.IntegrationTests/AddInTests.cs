@@ -491,6 +491,46 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.NotEqual("", state);
     }
 
+    // The Resource Toolkit is an OpenDevelop.Extensibility extension: Tools > Resource Toolkit sits where the IDE lists its
+    // tools (before Workspace Trust), and its commands are enabled by an open solution.
+    [Fact]
+    public async Task ResourceToolkit_ToolsMenu_EnablesItsCommandsWithASolution()
+    {
+        static JsonElement Items(JsonElement menu) => menu.GetProperty("items");
+        static JsonElement Entry(JsonElement items, string header) =>
+            items.EnumerateArray().Single(i => i.GetProperty("header").GetString() == header);
+        async Task<JsonElement> ToolkitMenu()
+        {
+            var tools = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Tools");
+            Assert.True(tools.GetProperty("success").GetBoolean(), tools.ToString());
+            var headers = Items(tools).EnumerateArray().Select(i => i.GetProperty("header").GetString()).ToList();
+            Assert.True(headers.IndexOf("Resource Toolkit") >= 0 && headers.IndexOf("Resource Toolkit") < headers.IndexOf("Workspace T_rust…"),
+                string.Join(" | ", headers));
+            return Entry(Items(tools), "Resource Toolkit");
+        }
+
+        Assert.True((await _app.InvokeAsync("od.close-solution")).GetProperty("success").GetBoolean());
+        var toolkit = await ToolkitMenu();
+        Assert.Equal(new[] { "Find missing resource keys", "Find unused resource keys" },
+            Items(toolkit).EnumerateArray().Select(i => i.GetProperty("header").GetString()).ToArray());
+        var findMissing = Items(Entry(Items(toolkit), "Find missing resource keys"));
+        Assert.Equal(new[] { "whole solution", "whole project", "all open documents", "current document" },
+            findMissing.EnumerateArray().Select(i => i.GetProperty("header").GetString()).ToArray());
+        Assert.False(Entry(findMissing, "whole solution").GetProperty("enabled").GetBoolean(), findMissing.ToString());
+        Assert.False(Entry(findMissing, "whole project").GetProperty("enabled").GetBoolean(), findMissing.ToString());
+        Assert.False(Entry(Items(toolkit), "Find unused resource keys").GetProperty("enabled").GetBoolean(), toolkit.ToString());
+
+        await _app.InvokeAsync("od.open-solution", _app.FixtureSolutionPath);
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            var menu = await ToolkitMenu();
+            var missing = Items(Entry(Items(menu), "Find missing resource keys"));
+            // "whole project" also needs a current project, which an open solution alone does not give.
+            return Entry(missing, "whole solution").GetProperty("enabled").GetBoolean()
+                && Entry(Items(menu), "Find unused resource keys").GetProperty("enabled").GetBoolean();
+        }, TimeSpan.FromSeconds(60)), "The Resource Toolkit commands did not enable with the solution: " + await ToolkitMenu());
+    }
+
     [Fact]
     public async Task Chat_Opens_AsAnExtensionToolWindow()
     {

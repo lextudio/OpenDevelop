@@ -718,8 +718,9 @@ VisualStudio.Extensibility has none either. Its documentation shows the followin
 The migration follows that design:
 1. **No API for extension-owned extension points, doozers or condition evaluators.** Using a raw AddIn-tree path in
    an extension would undo what the API is for.
-2. **Add-ins that provide deep IDE extension points stay legacy for now.** These are Debugger, XmlEditor,
-   AvalonEdit.AddIn and ResourceToolkit. This is the counterpart of VS keeping MEF for the editor. Their leaf
+2. **Add-ins that provide deep IDE extension points stay legacy for now.** These are Debugger, XmlEditor and
+   AvalonEdit.AddIn. (ResourceToolkit was on this list, but nothing else extends its paths; it was ported on
+   2026-12-06.) This is the counterpart of VS keeping MEF for the editor. Their leaf
    contributions to the IDE may move to an extension later, as long as the paths they own stay in their `.addin`.
 3. **Collaboration between add-ins becomes an in-process service contract.** One example is a test framework
    contributed to UnitTesting:
@@ -780,6 +781,19 @@ left Stop Tests enabled with no run going.
 Differences from the legacy add-ins:
 - The pad's id is its class name. Its tool pane `ContentId` is still `UnitTestingPad`, so saved layouts keep it.
 - CodeCoverage's Edit/Format and DefaultTextEditor items are dropped. Neither path is shown anywhere.
+
+**The Resource Toolkit is an in-process extension (2026-12-06).** Its own AddIn-tree paths (resolvers, resource file
+readers, finders and search locations) had no other contributors, so they are now lists in its code. The port added:
+- `HostContribution.TextEditorToolTipProvider(type, insertAfter)`: a tooltip provider of the text editor.
+- `HostContribution.CodeCompletionBindingForAllFiles(type)`: a completion binding with no extension filter.
+- `KnownPlacements.TextEditorContextMenu`: the items every text editor's context menu includes.
+
+Differences from the legacy add-in:
+- Its completion bindings had `insertbefore` ids (`C#-Roslyn`, `VB-Roslyn`) that no binding has any more, so they
+  already came after the language bindings; they still do.
+- The Unused Resource Keys view builds its one toggle in code. Its custom condition always held, and its list's context
+  menu path was never shown, so both are gone.
+- The ProjectActive and WindowOpen/WindowActive conditions became `IsEnabled` checks on the commands.
 
 ## Open questions
 

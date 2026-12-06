@@ -73,10 +73,21 @@ namespace Hornung.ResourceToolkit.Gui
         void ToolBarLoaded(object sender, RoutedEventArgs e)
         {
             this.toolBar.Loaded -= ToolBarLoaded;
-            var items = ToolBarService.CreateToolBarItems(this.panel, this, "/AddIns/ResourceToolkit/ViewContent/UnusedResourceKeys/Toolbar");
-            foreach (var item in items) {
-                this.toolBar.Items.Add(item);
-            }
+            // The view's own toolbar: a toggle that hides the keys of ICSharpCode.Core's host resources. The command reads its
+            // filter host from the button's Tag.
+            var hideHostResources = new UnusedResourceKeysHideICSharpCodeCoreHostResourcesCommand();
+            var button = new System.Windows.Controls.Primitives.ToggleButton {
+                Name = "HideICSharpCodeCoreHostResources",
+                Content = StringParser.Parse("${res:Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTitle}"),
+                ToolTip = StringParser.Parse("${res:Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip}"),
+                Tag = this,
+            };
+            button.Click += (s, args) => {
+                hideHostResources.Owner = button;
+                hideHostResources.Run();
+                button.IsChecked = hideHostResources.IsChecked;
+            };
+            this.toolBar.Items.Add(button);
         }
 
         public override void Dispose()

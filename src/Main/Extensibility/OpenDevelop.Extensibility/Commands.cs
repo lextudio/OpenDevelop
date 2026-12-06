@@ -344,6 +344,10 @@ namespace OpenDevelop.Extensibility.Commands
 			/// <summary>The text editor's context menu.</summary>
 			public static CommandPlacement EditorContextMenu { get; } = new CommandPlacement("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu");
 
+			/// <summary>The context menu items every text editor shares (comment, indent, refactoring entries); the AvalonEdit
+			/// context menu includes them.</summary>
+			public static CommandPlacement TextEditorContextMenu { get; } = new CommandPlacement("/SharpDevelop/ViewContent/TextEditor/ContextMenu");
+
 			/// <summary>The context menu of a document tab.</summary>
 			public static CommandPlacement DocumentTabContextMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/OpenFileTab/ContextMenu");
 

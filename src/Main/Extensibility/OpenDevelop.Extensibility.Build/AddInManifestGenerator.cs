@@ -86,6 +86,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The tree node factories of the IDE's model trees.</summary>
 		public const string TreeNodeFactoriesPath = "/SharpDevelop/TreeNodeFactories";
 
+		/// <summary>The text editor's tooltip providers (ToolTipRequestService).</summary>
+		public const string TextEditorToolTipsPath = "/SharpDevelop/ViewContent/TextEditor/ToolTips";
+
 		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
 		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
 
@@ -133,6 +136,7 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.MSBuildLoggerFilter => MSBuildLoggerFiltersPath,
 			HostContributionKind.ServiceContract => ServicesPath,
 			HostContributionKind.TreeNodeFactory => TreeNodeFactoriesPath,
+			HostContributionKind.TextEditorToolTipProvider => TextEditorToolTipsPath,
 			HostContributionKind.ContractImplementation => HostContribution.ContractImplementationsPath(contribution.Contract!),
 			_ => throw new NotSupportedException("Unknown host contribution " + contribution.Kind),
 		};
@@ -580,9 +584,10 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("supportedfilenamepattern", contribution.FileNamePattern!),
 								new XAttribute("class", contribution.Type.FullName!)),
+							// Without extensions the binding is asked in every file (CodeCompletionBindingDoozer).
 							HostContributionKind.CodeCompletionBinding => new XElement("CodeCompletionBinding",
 								new XAttribute("id", contribution.Type.FullName!),
-								new XAttribute("extensions", string.Join(";", contribution.Extensions)),
+								contribution.Extensions.Count == 0 ? null : new XAttribute("extensions", string.Join(";", contribution.Extensions)),
 								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.Pad => new XElement("Pad",
 								new XAttribute("id", contribution.Type.FullName!),
@@ -605,6 +610,8 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!)),
 						};
+						if (contribution.Kind == HostContributionKind.TextEditorToolTipProvider && !string.IsNullOrEmpty(contribution.InsertAfter))
+							item.Add(new XAttribute("insertafter", contribution.InsertAfter));
 						if (contribution.OptionsGroup != null) {
 							OptionsGroupNode(path, metadata?.Id ?? assemblyName, contribution.OptionsGroup).Add(item);
 							continue;

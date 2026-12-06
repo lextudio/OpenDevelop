@@ -97,10 +97,18 @@ namespace Hornung.ResourceToolkit.Resolver
             return local.ResourceFileContent == null ? host : local;
         }
 
+        // The resource file names, and the folders (relative to the project, and to ICSharpCode.Core.dll for the host's
+        // resources) searched for them.
+        static readonly string[] ResourceFileNames = { "StringResources" };
+        static readonly string[] LocalResourcesLocations = { ".", "Resources" };
+        static readonly string[] HostResourcesLocations = {
+            @"..\src\Main\StartUp\Project\Resources", @"..\Startup\Project\Resources", @"..\Startup\Resources", @"..\Startup", @"..\data\resources",
+        };
+
         static string FindICSharpCodeCoreResourceFile(string path)
         {
             string file;
-            foreach (string fileName in AddInTree.BuildItems<string>("/AddIns/ResourceToolkit/ICSharpCodeCoreResourceResolver/ResourceFileNames", null, false)) {
+            foreach (string fileName in ResourceFileNames) {
                 if ((file = FindResourceFileName(Path.Combine(path, fileName))) != null) {
                     return file;
                 }
@@ -125,7 +133,7 @@ namespace Hornung.ResourceToolkit.Resolver
             ResourceSetReference local = null;
 
             if (!RoslynAstCacheService.CacheEnabled || !cachedLocalResourceSets.TryGetValue(project, out local)) {
-                foreach (string relativePath in AddInTree.BuildItems<string>("/AddIns/ResourceToolkit/ICSharpCodeCoreResourceResolver/LocalResourcesLocations", null, false)) {
+                foreach (string relativePath in LocalResourcesLocations) {
                     if ((localFile = FindICSharpCodeCoreResourceFile(Path.GetFullPath(Path.Combine(project.Directory, relativePath)))) != null) {
                         local = new ResourceSetReference(ICSharpCodeCoreLocalResourceSetName, localFile);
                         if (RoslynAstCacheService.CacheEnabled) {
@@ -164,7 +172,7 @@ namespace Hornung.ResourceToolkit.Resolver
                     return EmptyHostResourceSetReference;
                 }
 
-                foreach (string relativePath in AddInTree.BuildItems<string>("/AddIns/ResourceToolkit/ICSharpCodeCoreResourceResolver/HostResourcesLocations", null, false)) {
+                foreach (string relativePath in HostResourcesLocations) {
                     if ((hostFile = FindICSharpCodeCoreResourceFile(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(coreAssemblyFullPath), relativePath)))) != null) {
                         host = new ResourceSetReference(ICSharpCodeCoreHostResourceSetName, hostFile);
                         if (RoslynAstCacheService.CacheEnabled && project != null) {

@@ -27,11 +27,6 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 	/// </summary>
 	public static class ResourceFileContentRegistry
 	{
-		/// <summary>
-		/// The AddIn tree path where the resource file content factories are registered.
-		/// </summary>
-		public const string ResourceFileContentFactoriesAddInTreePath = "/AddIns/ResourceToolkit/ResourceFileContentFactories";
-		
 		static List<IResourceFileContentFactory> factories;
 		
 		/// <summary>
@@ -40,7 +35,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		public static IEnumerable<IResourceFileContentFactory> Factories {
 			get {
 				if (factories == null) {
-					factories = AddInTree.BuildItems<IResourceFileContentFactory>(ResourceFileContentFactoriesAddInTreePath, null, false);
+					factories = new List<IResourceFileContentFactory> { new DefaultBclResourceFileContentFactory() };
 				}
 				return factories;
 			}
@@ -100,11 +95,6 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		
 		// ********************************************************************************************************************************
 		
-		/// <summary>
-		/// The AddIn tree path where the localized resource finders are registered.
-		/// </summary>
-		public const string LocalizedResourcesFindersAddInTreePath = "/AddIns/ResourceToolkit/LocalizedResourcesFinders";
-		
 		static List<ILocalizedResourcesFinder> localizedResourcesFinders;
 		
 		/// <summary>
@@ -113,7 +103,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		public static IEnumerable<ILocalizedResourcesFinder> LocalizedResourcesFinders {
 			get {
 				if (localizedResourcesFinders == null) {
-					localizedResourcesFinders = AddInTree.BuildItems<ILocalizedResourcesFinder>(LocalizedResourcesFindersAddInTreePath, null, false);
+					localizedResourcesFinders = new List<ILocalizedResourcesFinder> { new DefaultFileLocalizedResourcesFinder() };
 				}
 				return localizedResourcesFinders;
 			}

@@ -6,6 +6,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using ProjectService = ICSharpCode.SharpDevelop.Project.ProjectService;
 
 namespace Hornung.ResourceToolkit.Commands
 {
@@ -26,6 +27,12 @@ namespace Hornung.ResourceToolkit.Commands
 
     public class FindMissingResourceKeysCurrentProjectCommand : AbstractMenuCommand
     {
+        // Needs a current project.
+        public override bool IsEnabled {
+            get { return ProjectService.CurrentProject != null; }
+            set { }
+        }
+
         public override void Run()
         {
             FindMissingResourceKeysHelper.Run(SearchScope.CurrentProject);
@@ -34,6 +41,12 @@ namespace Hornung.ResourceToolkit.Commands
 
     public class FindMissingResourceKeysCurrentFileCommand : AbstractMenuCommand
     {
+        // Needs an active document window.
+        public override bool IsEnabled {
+            get { return SD.Workbench.ActiveWorkbenchWindow != null; }
+            set { }
+        }
+
         public override void Run()
         {
             FindMissingResourceKeysHelper.Run(SearchScope.CurrentFile);
@@ -42,6 +55,12 @@ namespace Hornung.ResourceToolkit.Commands
 
     public class FindMissingResourceKeysOpenFilesCommand : AbstractMenuCommand
     {
+        // Needs an open document window (the IDE's WindowOpen test for any window).
+        public override bool IsEnabled {
+            get { return SD.Workbench.ActiveWorkbenchWindow != null; }
+            set { }
+        }
+
         public override void Run()
         {
             FindMissingResourceKeysHelper.Run(SearchScope.OpenFiles);
