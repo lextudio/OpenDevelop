@@ -128,6 +128,19 @@ reference settings.
 OpenDevelop: same; backed by the property service, which then gets a documented threading contract (the reason
 `IPropertyService` has no async twin today).
 
+### 8a. File types
+
+VS: languages and file extensions are declared statically (`DocumentTypeConfiguration`, TextMate grammars), not by
+running extension code.
+
+OpenDevelop: a `[Contribution]` static `FileType` property (`OpenDevelop.Extensibility.Documents`) names the extensions,
+a display name and optionally a MIME type, a project browser icon (an IDE image resource) and an AvalonEdit highlighting
+definition embedded in the extension (`SyntaxHighlighting(Name, Resource)`). The generator writes the legacy codons the
+IDE already reads (`FileFilter` before "All files", `/Workspace/Icons` `Icon`, `SyntaxMode`), so nothing of the extension
+runs; the generator fails when the named .xshd resource is missing. The IDE reads that resource from the extension
+assembly when such a file is opened, which loads the assembly into the IDE without running its code, also for an
+out-of-process extension. The .xshd's own name and extensions must match the declaration (`SyntaxModeDoozer` checks).
+
 ### 9. Hosting: one API, in process or out
 
 VS: extensions run out of process by default, talking to the IDE through brokered services; an extension can opt

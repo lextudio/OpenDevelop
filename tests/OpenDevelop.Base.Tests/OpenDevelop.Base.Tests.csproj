@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <None Update="LspRequestFixture.js" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The highlighting a [Contribution] FileType of AddInManifestGeneratorTests names. -->
+    <EmbeddedResource Include="Resources\GeneratorTests.xshd" LogicalName="GeneratorTests.xshd" />
     <PackageReference Include="Markdig.Signed" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Xunit.StaFact" />

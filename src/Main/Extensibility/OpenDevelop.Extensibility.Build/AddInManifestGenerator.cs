@@ -32,6 +32,15 @@ namespace OpenDevelop.Extensibility.Build
 		/// </summary>
 		public const string StartupPath = "/OpenDevelop/Extensibility/Startup";
 
+		/// <summary>The file dialogs' filters (FileFilter codons).</summary>
+		public const string FileFilterPath = "/SharpDevelop/Workbench/FileFilter";
+
+		/// <summary>The project browser's file icons (Icon codons).</summary>
+		public const string FileIconsPath = "/Workspace/Icons";
+
+		/// <summary>The text editor's syntax highlighting definitions (SyntaxMode codons).</summary>
+		public const string SyntaxModesPath = "/SharpDevelop/ViewContent/AvalonEdit/SyntaxModes";
+
 		/// <summary>Parses <c>name=value;name=value</c>; empty entries are skipped.</summary>
 		public static IReadOnlyList<KeyValuePair<string, string>> ParseAttributes(string text)
 		{
@@ -163,11 +172,54 @@ namespace OpenDevelop.Extensibility.Build
 				if (documents.HasElements)
 					paths.Add((DocumentWindowsPath, documents));
 			}
-			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
-			var settings = GetLoadableTypes(assembly)
+			PropertyInfo[] staticContributions = GetLoadableTypes(assembly)
 				.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
 				.Where(p => p.IsDefined(typeof(ContributionAttribute), inherit: false))
 				.OrderBy(p => p.DeclaringType!.FullName, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal)
+				.ToArray();
+			// [Contribution] static FileType properties: file dialog filters, project browser icons and syntax highlighting.
+			Documents.FileType[] fileTypes = staticContributions
+				.Where(p => p.PropertyType == typeof(Documents.FileType))
+				.Select(p => (Documents.FileType?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (fileTypes.Length > 0) {
+				var duplicate = fileTypes.GroupBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+				if (duplicate != null)
+					throw new InvalidOperationException($"File type id {duplicate.Key} is declared more than once.");
+				var filters = new XElement("Path", new XAttribute("name", FileFilterPath));
+				var icons = new XElement("Path", new XAttribute("name", FileIconsPath));
+				var syntaxModes = new XElement("Path", new XAttribute("name", SyntaxModesPath));
+				foreach (Documents.FileType fileType in fileTypes) {
+					string patterns = string.Join(";", fileType.Extensions.Select(e => "*" + e));
+					var filter = new XElement("FileFilter",
+						new XAttribute("id", fileType.Id),
+						new XAttribute("insertbefore", "AllFiles"),
+						new XAttribute("name", $"{fileType.DisplayName} ({patterns})"),
+						new XAttribute("extensions", patterns));
+					if (!string.IsNullOrEmpty(fileType.MimeType))
+						filter.Add(new XAttribute("mimeType", fileType.MimeType));
+					filters.Add(filter);
+					if (!string.IsNullOrEmpty(fileType.Icon))
+						icons.Add(new XElement("Icon",
+							new XAttribute("id", fileType.Id + ".Icon"),
+							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
+							new XAttribute("resource", fileType.Icon)));
+					if (fileType.SyntaxHighlighting is { } highlighting) {
+						if (assembly.GetManifestResourceInfo(highlighting.Resource) == null)
+							throw new InvalidOperationException($"File type {fileType.Id}: the assembly has no resource {highlighting.Resource}.");
+						syntaxModes.Add(new XElement("SyntaxMode",
+							new XAttribute("id", fileType.Id + ".SyntaxMode"),
+							new XAttribute("name", highlighting.Name),
+							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
+							new XAttribute("resource", highlighting.Resource)));
+					}
+				}
+				foreach (XElement path in new[] { filters, icons, syntaxModes }.Where(p => p.HasElements))
+					paths.Add(((string)path.Attribute("name")!, path));
+			}
+			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
+			var settings = staticContributions
+				.Where(p => p.PropertyType != typeof(Documents.FileType))
 				.Select(DescribeSetting)
 				.ToArray();
 			if (settings.Length > 0) {

@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="GeneratorTests" extensions=".gt1;.gt2" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+	<RuleSet />
+</SyntaxDefinition>

@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Xml.Linq;
@@ -39,8 +39,60 @@ public class AddInManifestGeneratorTests
 	public static OpenDevelop.Extensibility.Settings.Setting<int> LimitSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.limit", "A limit", 7);
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string> NameSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.String("generatorTests.name", "A name", "x");
+	// File types: not settings, so not on the options page.
+	[Contribution]
+	public static OpenDevelop.Extensibility.Documents.FileType Highlighted { get; } = new("generatorTests.highlighted", "Generator Test Files", ".gt1", ".gt2") {
+		MimeType = "text/plain",
+		Icon = "Icons.16x16.TextFileIcon",
+		SyntaxHighlighting = new("GeneratorTests", "GeneratorTests.xshd"),
+	};
+	[Contribution]
+	public static OpenDevelop.Extensibility.Documents.FileType Plain { get; } = new("generatorTests.plain", "Plain Test Files", ".gt3");
 	// Not a contribution: not listed.
 	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
+
+	[Fact]
+	public void FileTypes_BecomeFiltersIconsAndSyntaxModes()
+	{
+		XElement addIn = Generate();
+		XElement[] filters = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.FileFilterPath).Elements("FileFilter").ToArray();
+		Assert.Equal(new[] {
+			("generatorTests.highlighted", "AllFiles", "Generator Test Files (*.gt1;*.gt2)", "*.gt1;*.gt2", "text/plain"),
+			("generatorTests.plain", "AllFiles", "Plain Test Files (*.gt3)", "*.gt3", (string?)null),
+		}, filters.Select(f => ((string?)f.Attribute("id"), (string?)f.Attribute("insertbefore"), (string?)f.Attribute("name"),
+			(string?)f.Attribute("extensions"), (string?)f.Attribute("mimeType"))).ToArray());
+
+		XElement icon = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.FileIconsPath).Elements("Icon"));
+		Assert.Equal((".gt1;.gt2", "Icons.16x16.TextFileIcon"), ((string?)icon.Attribute("extensions"), (string?)icon.Attribute("resource")));
+
+		// The IDE's SyntaxModeDoozer requires the .xshd's own name and extensions to match the codon's.
+		XElement mode = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.SyntaxModesPath).Elements("SyntaxMode"));
+		Assert.Equal(("GeneratorTests", ".gt1;.gt2", "GeneratorTests.xshd"),
+			((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions"), (string?)mode.Attribute("resource")));
+		using var stream = typeof(AddInManifestGeneratorTests).Assembly.GetManifestResourceStream("GeneratorTests.xshd")!;
+		XElement xshd = XDocument.Load(stream).Root!;
+		Assert.Equal(((string?)mode.Attribute("name"), (string?)mode.Attribute("extensions")), ((string?)xshd.Attribute("name"), (string?)xshd.Attribute("extensions")));
+
+		// The paths are ones the IDE's own manifests read.
+		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
+		Assert.Contains("\"" + AddInManifestGenerator.FileFilterPath + "\"", ide);
+	}
+
+	[Fact]
+	public void FileType_RejectsInvalidDeclarations()
+	{
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.FileType("a.b", "A", "tt"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.FileType("a.b", "A"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.FileType("", "A", ".tt"));
+	}
+
+	static string RepositoryRoot()
+	{
+		string root = AppContext.BaseDirectory;
+		while (!File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx")))
+			root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("Repository root not found from " + AppContext.BaseDirectory);
+		return root;
+	}
 
 	[Fact]
 	public void Manifest_DependsOnTheContractVersion_ThatTheIdeDeclares()
