@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.AndroidDeviceManager</RootNamespace>
     <AssemblyName>AndroidDeviceManager</AssemblyName>
@@ -13,6 +11,7 @@
     <AssemblyOriginatorKeyFile>..\..\..\..\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
     <OutputPath>..\..\..\..\..\AddIns\Misc\AndroidDeviceManager\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
@@ -20,8 +19,10 @@
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Designer\Designer.Shell\Designer.Shell.csproj" Private="false" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="AndroidDeviceManager.addin" CopyToOutputDirectory="Always" />
-  </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

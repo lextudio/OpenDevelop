@@ -557,6 +557,10 @@ cannot be loaded for execution. Like Container Manager, its menu item moved to `
 **Android SDK Manager** follows the same pattern: an in-process extension whose Tools command shows its WPF window on
 the main thread, with a `RunAtStartup` command that loads the assembly for the unchanged `od.androidsdk.*` actions.
 
+**Android Device Manager** is in process too: its only contribution is a `RunAtStartup` command that registers the
+Android provider with `DeviceService.Default`. It now runs once the main window has rendered rather than with the
+legacy Autostart codons, which is still before any startup solution or file opens.
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs

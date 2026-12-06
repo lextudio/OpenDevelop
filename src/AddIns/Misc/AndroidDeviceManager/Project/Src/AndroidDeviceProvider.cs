@@ -349,14 +349,4 @@ namespace ICSharpCode.AndroidDeviceManager
 			return null;
 		}
 	}
-
-	/// <summary>Autostart: registers the Android provider so designers see AVDs without the
-	/// Device Manager window ever being opened.</summary>
-	public sealed class RegisterDeviceProviderCommand : AbstractCommand
-	{
-		public override void Run()
-		{
-			DeviceService.Default.Register(new AndroidDeviceProvider());
-		}
-	}
 }
