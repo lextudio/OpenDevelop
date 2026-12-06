@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -59,6 +60,15 @@ namespace OpenDevelop.Extensibility.Commands
 
 		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
 		public string? Icon { get; init; }
+
+		/// <summary>Whether a separator line comes before the command in each menu it is placed in (not on toolbars).</summary>
+		public bool SeparatorBefore { get; init; }
+
+		/// <summary>
+		/// Where the command comes among the extension's commands in a menu: lower first, then by type name. Use it to
+		/// group commands under <see cref="SeparatorBefore"/> lines.
+		/// </summary>
+		public int Order { get; init; }
 	}
 
 	/// <summary>Modifier keys of a <see cref="CommandShortcut"/> stroke.</summary>
@@ -137,6 +147,44 @@ namespace OpenDevelop.Extensibility.Commands
 			IsToolBar = isToolBar;
 		}
 
+		CommandPlacement(CommandPlacement parent, string id, string displayName)
+		{
+			Parent = parent;
+			SubmenuId = id;
+			SubmenuDisplayName = displayName;
+			AddInTreePath = parent.AddInTreePath + "/" + id;
+		}
+
+		/// <summary>
+		/// A submenu of <paramref name="parent"/>, created by the first command placed in it: every command placed in a
+		/// submenu with the same <paramref name="id"/> shares it. The submenu is labelled with the
+		/// <paramref name="displayName"/> of its first placement.
+		/// </summary>
+		/// <param name="parent">A menu (not a toolbar), or another submenu.</param>
+		/// <param name="id">The submenu's id within its parent, letters, digits, '.' and '_'.</param>
+		/// <param name="displayName">The submenu's label.</param>
+		public static CommandPlacement Submenu(CommandPlacement parent, string id, string displayName)
+		{
+			if (parent == null)
+				throw new ArgumentNullException(nameof(parent));
+			if (parent.IsToolBar)
+				throw new ArgumentException("A toolbar has no submenus.", nameof(parent));
+			if (string.IsNullOrEmpty(id) || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '.' && c != '_'))
+				throw new ArgumentException("A submenu id is letters, digits, '.' and '_': " + id, nameof(id));
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A submenu needs a label.", nameof(displayName));
+			return new CommandPlacement(parent, id, displayName);
+		}
+
+		/// <summary>For a <see cref="Submenu"/>: the menu it is in; otherwise <c>null</c>.</summary>
+		public CommandPlacement? Parent { get; }
+
+		/// <summary>For a <see cref="Submenu"/>: its id within <see cref="Parent"/>.</summary>
+		public string? SubmenuId { get; }
+
+		/// <summary>For a <see cref="Submenu"/>: its label.</summary>
+		public string? SubmenuDisplayName { get; }
+
 		/// <summary>The AddInTree path this placement stands for.</summary>
 		public string AddInTreePath { get; }
 
@@ -189,6 +237,12 @@ namespace OpenDevelop.Extensibility.Commands
 
 			/// <summary>The Solution Explorer context menu of the solution.</summary>
 			public static CommandPlacement SolutionExplorerSolutionContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode");
+
+			/// <summary>
+			/// The Unit Tests pad's context menu of the selected tests (present when the unit testing add-in is). The command's
+			/// context has no selected path: an in-process extension reads the selection from the pad.
+			/// </summary>
+			public static CommandPlacement UnitTestsContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/UnitTestsPad/CommonTestCommands");
 		}
 	}
 

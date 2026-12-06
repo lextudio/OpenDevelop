@@ -37,7 +37,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType) => 1;
 
 		public IViewContent CreateContentForFile(OpenedFile file)
-			=> new ExtensionEditorView(file, new ExtensionToolWindowPad(editorType, cancellationToken => createSession(editorType, cancellationToken)));
+		{
+			var configuration = Configuration(editorType);
+			return new ExtensionEditorView(file, new ExtensionToolWindowPad(editorType, cancellationToken => createSession(editorType, cancellationToken)),
+				configuration.Binary, configuration.ReadsFile);
+		}
 
 		// Secondary: the codon's fileNamePattern already chose the files; the views share the primary view's file.
 		public bool ReattachWhenParserServiceIsReady => false;
@@ -52,9 +56,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		static string DisplayName(Type editorType)
+			=> Configuration(editorType).DisplayName;
+
+		static OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration Configuration(Type editorType)
 		{
 			var editor = (OpenDevelop.Extensibility.Documents.DocumentEditor)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(editorType);
-			return editor.DocumentEditorConfiguration.DisplayName;
+			return editor.DocumentEditorConfiguration;
 		}
 	}
 
@@ -62,7 +69,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// A file open in an extension document editor. The IDE reads and writes the file; the content's data context (a
 	/// <c>TextDocumentModel</c>, the extension's object in process or the IDE's mirror of it out of process) carries the
 	/// file's path and text both ways. The file is dirty while the model's text differs from the text last loaded or
-	/// saved.
+	/// saved. For a binary editor the text is the file's bytes in base64. An editor that reads its file itself gets the
+	/// path only: the view is not registered on the file, so the IDE neither loads nor saves it (as a viewer of a large
+	/// capture needs), and it closes when the file is deleted.
 	/// </summary>
 	public sealed class ExtensionEditorView : AbstractViewContent
 	{
@@ -74,17 +83,40 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		string savedText = string.Empty;
 		string text = string.Empty;
 		Encoding encoding = new UTF8Encoding(false);
+		readonly bool binary;
+		readonly OpenedFile readFile;
 
-		public ExtensionEditorView(OpenedFile file, ExtensionToolWindowPad content)
+		public ExtensionEditorView(OpenedFile file, ExtensionToolWindowPad content, bool binary = false, bool readsFile = false)
 		{
+			this.binary = binary;
 			this.content = content ?? throw new ArgumentNullException(nameof(content));
-			Files.Add(file ?? throw new ArgumentNullException(nameof(file)));
+			if (file == null)
+				throw new ArgumentNullException(nameof(file));
+			if (readsFile) {
+				readFile = file;
+				TabPageText = Path.GetFileName(file.FileName.ToString());
+				TitleName = TabPageText;
+				FileService.FileRemoving += OnFileRemoving;
+			} else {
+				Files.Add(file);
+			}
 			content.RootChanged += delegate { Attach(); };
 			if (content.Root != null)
 				Attach();
 		}
 
 		public override object Control => content.Control;
+
+		public override FileName PrimaryFileName => readFile?.FileName ?? base.PrimaryFileName;
+
+		/// <summary>Whether the editor reads its file itself (the IDE gives it the path only).</summary>
+		public bool ReadsFile => readFile != null;
+
+		void OnFileRemoving(object sender, FileCancelEventArgs e)
+		{
+			if (FileUtility.IsEqualFileName(e.FileName, readFile.FileName) || FileUtility.IsBaseDirectory(e.FileName, readFile.FileName))
+				WorkbenchWindow?.CloseWindow(true);
+		}
 
 		/// <summary>The renderer of the editor's content.</summary>
 		public ExtensionToolWindowPad Content => content;
@@ -94,6 +126,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public override void Load(OpenedFile file, Stream stream)
 		{
+			if (binary) {
+				var buffer = new MemoryStream();
+				stream.CopyTo(buffer);
+				text = Convert.ToBase64String(buffer.GetBuffer(), 0, (int)buffer.Length);
+				savedText = text;
+				Push();
+				return;
+			}
 			using (var reader = new StreamReader(stream, encoding, detectEncodingFromByteOrderMarks: true, bufferSize: 4096, leaveOpen: true)) {
 				text = reader.ReadToEnd();
 				encoding = reader.CurrentEncoding;
@@ -104,10 +144,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public override void Save(OpenedFile file, Stream stream)
 		{
-			byte[] bytes = encoding.GetPreamble();
-			stream.Write(bytes, 0, bytes.Length);
-			bytes = encoding.GetBytes(text);
-			stream.Write(bytes, 0, bytes.Length);
+			if (binary) {
+				byte[] content = Convert.FromBase64String(text);
+				stream.Write(content, 0, content.Length);
+			} else {
+				byte[] bytes = encoding.GetPreamble();
+				stream.Write(bytes, 0, bytes.Length);
+				bytes = encoding.GetBytes(text);
+				stream.Write(bytes, 0, bytes.Length);
+			}
 			savedText = text;
 			// Optional: an editor whose model has no SaveStamp is not told.
 			if (model != null && TypeDescriptor.GetProperties(model)[SaveStampProperty] != null)
@@ -169,6 +214,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public override void Dispose()
 		{
+			if (readFile != null)
+				FileService.FileRemoving -= OnFileRemoving;
 			if (model != null)
 				model.PropertyChanged -= OnModelChanged;
 			content.Dispose();

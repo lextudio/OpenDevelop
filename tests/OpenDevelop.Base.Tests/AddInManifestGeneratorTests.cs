@@ -121,6 +121,71 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void BinaryDocumentEditors_CannotBeSecondary_AndTheirModelCarriesBase64()
+	{
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("B", ".bin") { Binary = true, Secondary = true });
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("B", ".bin") { Secondary = true, Binary = true });
+		var model = new OpenDevelop.Extensibility.Documents.BinaryDocumentModel();
+		Assert.Empty(model.GetBytes());
+		model.SetBytes([0, 1, 255]);
+		Assert.Equal("AAH/", model.Text);
+		Assert.Equal(new byte[] { 0, 1, 255 }, model.GetBytes());
+	}
+
+	// Two commands in an Analysis submenu: the later type name comes first by Order, the other after a separator.
+	[Contribution]
+	public sealed class ASubmenuCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Second") {
+			Placements = [CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "Generator Tests")],
+			Order = 2,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Contribution]
+	public sealed class BSubmenuCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("First") {
+			Placements = [CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "Generator Tests")],
+			Order = 1,
+			EnabledWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Fact]
+	public void SubmenuCommands_ShareOneMenuItem_InOrder_WithSeparators()
+	{
+		XElement analysis = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/MainMenu/Analysis");
+		XElement menu = Assert.Single(analysis.Elements("MenuItem"));
+		Assert.Equal("GeneratorTests", (string?)menu.Attribute("id"));
+		Assert.Equal("Menu", (string?)menu.Attribute("type"));
+		Assert.Equal("Generator Tests", (string?)menu.Attribute("label"));
+		var children = menu.Elements().ToList();
+		Assert.Equal(3, children.Count);
+		Assert.Equal("ComplexCondition", children[0].Name.LocalName); // B, disabled without a solution
+		Assert.Equal(typeof(BSubmenuCommand).FullName, (string?)children[0].Element("MenuItem")!.Attribute("class"));
+		Assert.Equal("Separator", (string?)children[1].Attribute("type"));
+		Assert.Equal(typeof(ASubmenuCommand).FullName, (string?)children[2].Attribute("class"));
+		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Analysis/GeneratorTests",
+			CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "x").AddInTreePath);
+		Assert.Throws<ArgumentException>(() => CommandPlacement.Submenu(CommandPlacement.KnownPlacements.StandardToolBar, "X", "x"));
+		Assert.Throws<ArgumentException>(() => CommandPlacement.Submenu(CommandPlacement.KnownPlacements.ToolsMenu, "a/b", "x"));
+	}
+
+	[Fact]
+	public void DocumentEditorsThatReadTheirFile_CannotBeSecondaryOrBinary()
+	{
+		Assert.True(new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("R", ".big") { ReadsFile = true }.ReadsFile);
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("R", ".big") { ReadsFile = true, Secondary = true });
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("R", ".big") { Binary = true, ReadsFile = true });
+	}
+
+	[Fact]
 	public void SecondaryDocumentEditors_BecomeSecondaryDisplayBindings()
 	{
 		XElement binding = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DisplayBindingsPath).Elements("DisplayBinding"),
@@ -367,7 +432,7 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("Record", (string?)item.Attribute("label"));
 		Assert.Same(path, item.Parent); // no constraints, no condition around it
 		// ThrowingCommand has no [Contribution] and must not appear.
-		Assert.DoesNotContain(addIn.Descendants("MenuItem"), i => ((string?)i.Attribute("class"))!.EndsWith("ThrowingCommand"));
+		Assert.DoesNotContain(addIn.Descendants("MenuItem"), i => ((string?)i.Attribute("class"))?.EndsWith("ThrowingCommand") == true);
 	}
 
 	[Fact]

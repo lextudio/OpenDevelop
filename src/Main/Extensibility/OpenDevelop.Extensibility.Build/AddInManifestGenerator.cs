@@ -74,6 +74,30 @@ namespace OpenDevelop.Extensibility.Build
 		/// Assemblies of other add-ins an in-process extension uses, as <c>AddInIdentity/Assembly.dll</c>: each becomes a
 		/// preloaded dependency and an import of that add-in's copy, so one assembly identity is loaded once.
 		/// </param>
+		// The element a placement's items go in: its <Path>, or, for a submenu, the Menu item inside its parent's container
+		// (created by the first command placed in it), whose children the AddInTree finds under parent path + "/" + id.
+		static XElement Container(List<(string Path, XElement Element)> paths, CommandPlacement placement)
+		{
+			if (placement.Parent is { } parent) {
+				XElement container = Container(paths, parent);
+				XElement? menu = container.Elements("MenuItem").FirstOrDefault(e => (string?)e.Attribute("id") == placement.SubmenuId && (string?)e.Attribute("type") == "Menu");
+				if (menu is null) {
+					menu = new XElement("MenuItem",
+						new XAttribute("id", placement.SubmenuId!),
+						new XAttribute("label", placement.SubmenuDisplayName!),
+						new XAttribute("type", "Menu"));
+					container.Add(menu);
+				}
+				return menu;
+			}
+			XElement? path = paths.FirstOrDefault(p => p.Path == placement.AddInTreePath).Element;
+			if (path is null) {
+				path = new XElement("Path", new XAttribute("name", placement.AddInTreePath));
+				paths.Add((placement.AddInTreePath, path));
+			}
+			return path;
+		}
+
 		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null, IReadOnlyList<string>? addInImports = null)
 		{
 			ArgumentNullException.ThrowIfNull(assembly);
@@ -108,16 +132,16 @@ namespace OpenDevelop.Extensibility.Build
 
 			// One <Path> per placement, in first-seen order; items keep the type order within a path.
 			var paths = new List<(string Path, XElement Element)>();
-			foreach (Type type in contributions.Where(t => typeof(Command).IsAssignableFrom(t))) {
-				var command = (Command)RuntimeHelpers.GetUninitializedObject(type);
-				CommandConfiguration configuration = command.CommandConfiguration
-					?? throw new InvalidOperationException($"{type.FullName}.CommandConfiguration returned null.");
+			var commands = contributions.Where(t => typeof(Command).IsAssignableFrom(t))
+				.Select(type => (Type: type, Configuration: ((Command)RuntimeHelpers.GetUninitializedObject(type)).CommandConfiguration
+					?? throw new InvalidOperationException($"{type.FullName}.CommandConfiguration returned null.")))
+				.OrderBy(c => c.Configuration.Order) // stable: then by type name
+				.ToArray();
+			foreach (var (type, configuration) in commands) {
 				foreach (CommandPlacement placement in configuration.Placements) {
-					XElement? path = paths.FirstOrDefault(p => p.Path == placement.AddInTreePath).Element;
-					if (path is null) {
-						path = new XElement("Path", new XAttribute("name", placement.AddInTreePath));
-						paths.Add((placement.AddInTreePath, path));
-					}
+					XElement path = Container(paths, placement);
+					if (configuration.SeparatorBefore && !placement.IsToolBar)
+						path.Add(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator")));
 					XElement item;
 					if (placement.IsToolBar) {
 						if (string.IsNullOrEmpty(configuration.Icon))

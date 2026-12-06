@@ -30,6 +30,7 @@ namespace ICSharpCode.IconEditor
 			colorComboBox.ItemsSource = backgroundColors;
 			colorComboBox.SelectedIndex = 0;
 			ShowFile(new IconFile());
+			AttachModel();
 		}
 
 		public void SaveIcon(string fileName)

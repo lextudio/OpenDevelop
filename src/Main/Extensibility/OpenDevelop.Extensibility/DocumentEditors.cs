@@ -32,12 +32,22 @@ namespace OpenDevelop.Extensibility.Documents
 		/// beside the file's own editor (as the designers are), sharing its document. Switching tabs hands the current
 		/// text to the other view.
 		/// </summary>
-		public bool Secondary { get; init; }
+		public bool Secondary {
+			get => secondary;
+			init {
+				if (value && (binary || readsFile))
+					throw new ArgumentException("A binary document editor, or one that reads its file itself, cannot be a secondary one.", nameof(Secondary));
+				secondary = value;
+			}
+		}
+
+		bool secondary;
 
 		/// <summary>
 		/// A regular expression the file's name must match, in place of the one built from <see cref="Extensions"/>, for
 		/// an editor that wants only some of those files (such as culture resource files, <c>Form1.fr.resx</c>). It must
-		/// still match only names that end with one of <see cref="Extensions"/>.
+		/// match only names that end with one of <see cref="Extensions"/>, except for an editor that
+		/// <see cref="ReadsFile"/> (which may also open, say, a Linux <c>core</c> file).
 		/// </summary>
 		public string? FileNamePattern {
 			get => fileNamePattern;
@@ -49,6 +59,40 @@ namespace OpenDevelop.Extensibility.Documents
 		}
 
 		string? fileNamePattern;
+
+		/// <summary>
+		/// When set, the file is binary (an icon, an image): the model's <see cref="TextDocumentModel.Text"/> carries the
+		/// file's bytes as base64, and the IDE writes back what the editor puts there decoded. Use
+		/// <see cref="BinaryDocumentModel"/>. A binary editor cannot be <see cref="Secondary"/>: the file's own editor
+		/// shares text, not bytes.
+		/// </summary>
+		public bool Binary {
+			get => binary;
+			init {
+				if (value && (Secondary || readsFile))
+					throw new ArgumentException("A binary document editor cannot be a secondary one, or read its file itself.", nameof(Binary));
+				binary = value;
+			}
+		}
+
+		bool binary;
+
+		/// <summary>
+		/// When set, the editor reads the file itself, from <see cref="TextDocumentModel.FilePath"/>, and never changes it:
+		/// the IDE does not load the file (it may be too large for that) and never makes it dirty or saves it, and the
+		/// model's <see cref="TextDocumentModel.Text"/> stays empty. Such an editor is a viewer (captures, dumps, images)
+		/// and cannot be <see cref="Secondary"/> or <see cref="Binary"/>.
+		/// </summary>
+		public bool ReadsFile {
+			get => readsFile;
+			init {
+				if (value && (Secondary || Binary))
+					throw new ArgumentException("A document editor that reads its file itself cannot be a secondary or binary one.", nameof(ReadsFile));
+				readsFile = value;
+			}
+		}
+
+		bool readsFile;
 	}
 
 	/// <summary>
@@ -109,5 +153,17 @@ namespace OpenDevelop.Extensibility.Documents
 
 		/// <summary>Raised after the IDE saved the document (see <see cref="SaveStamp"/>).</summary>
 		public event EventHandler? Saved;
+	}
+
+	/// <summary>The data context of a <see cref="DocumentEditorConfiguration.Binary"/> editor: the file's bytes over the base64 <see cref="TextDocumentModel.Text"/>.</summary>
+	public class BinaryDocumentModel : TextDocumentModel
+	{
+		// Methods, not a property: the model's properties are what the IDE mirrors.
+
+		/// <summary>The file's content.</summary>
+		public byte[] GetBytes() => Text.Length == 0 ? [] : Convert.FromBase64String(Text);
+
+		/// <summary>Replaces the file's content, which marks the file changed.</summary>
+		public void SetBytes(byte[] bytes) => Text = Convert.ToBase64String(bytes ?? []);
 	}
 }

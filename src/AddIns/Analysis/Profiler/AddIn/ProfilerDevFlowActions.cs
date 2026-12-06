@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.UnitTesting;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
@@ -274,12 +275,12 @@ public static class ProfilerDevFlowActions
 	[DevFlowAction("od.profiler.report", Description = "Describe the active Profiler report (kind, mode, status text, visible rows), waiting until the capture file has been parsed")]
 	public static async Task<string> ReportAsync()
 	{
-		if (SD.Workbench.ActiveViewContent is not ProfilerReportViewContent content)
+		if (await ActiveReportControlAsync() is not { } control)
 			return Serialize(new { success = false, error = "The active view is not a Profiler report." });
-		await content.ReportControl.Ready;
-		if (content.ReportControl.ReportView is CpuReportView settling)
+		await control.Ready;
+		if (control.ReportView is CpuReportView settling)
 			await settling.Settled;
-		return content.ReportControl.ReportView switch
+		return control.ReportView switch
 		{
 			CpuReportView cpu => Serialize(new { success = true, kind = "cpu", state = cpu.Describe() }),
 			HeapReportView heap => Serialize(new { success = true, kind = "heap", state = heap.Snapshot(40) }),
@@ -431,12 +432,23 @@ public static class ProfilerDevFlowActions
 	// "not a loaded report" for a report the user could already see.
 	static async Task<T?> ActiveReportViewAsync<T>() where T : class
 	{
-		if (SD.Workbench.ActiveViewContent is not ProfilerReportViewContent content)
+		if (await ActiveReportControlAsync() is not { } control)
 			return null;
-		await content.ReportControl.Ready;
+		await control.Ready;
 		// Ready completes on a pool thread (its source runs continuations asynchronously), so come back to
 		// the UI thread before the caller touches the view.
-		return SD.MainThread.InvokeIfRequired(() => content.ReportControl.ReportView as T);
+		return SD.MainThread.InvokeIfRequired(() => control.ReportView as T);
+	}
+
+	// The active document's report: the report editor's content, which the IDE renders when its tab is first shown.
+	static async Task<ProfilerReportControl?> ActiveReportControlAsync()
+	{
+		if (SD.Workbench.ActiveViewContent is not ExtensionEditorView view || view.Content.ToolWindowType != typeof(ProfilerReportEditor))
+			return null;
+		var deadline = DateTime.UtcNow.AddSeconds(10);
+		while (view.Content.Root is not ProfilerReportControl && DateTime.UtcNow < deadline)
+			await Task.Delay(50);
+		return view.Content.Root as ProfilerReportControl;
 	}
 
 	static async Task<string> WithCpu(Func<CpuReportView, object> action)

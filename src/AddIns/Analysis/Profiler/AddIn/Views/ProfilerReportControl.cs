@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Profiler.Cpu;
 using OpenDevelop.Profiler.Heap;
 using OpenDevelop.Profiler.AddIn.Services;
@@ -13,15 +14,50 @@ namespace OpenDevelop.Profiler.AddIn.Views;
 /// </summary>
 public sealed class ProfilerReportControl : ContentControl
 {
-	readonly string path;
+	string path = string.Empty;
 	readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
-	bool started;
+	bool started, loaded;
+	TextDocumentModel? model;
 
 	public ProfilerReportControl(string path)
+		: this()
 	{
-		this.path = path;
-		Content = Message(StringParser.Format("${res:AddIns.Profiler.Report.Loading}", System.IO.Path.GetFileName(path)));
+		SetPath(path);
+	}
+
+	/// <summary>
+	/// The report editor's content: the file is the one its <see cref="TextDocumentModel"/> data context names (the IDE
+	/// gives it the path only, <see cref="DocumentEditorConfiguration.ReadsFile"/>).
+	/// </summary>
+	public ProfilerReportControl()
+	{
 		Loaded += OnLoaded;
+		DataContextChanged += (_, e) => {
+			if (model != null)
+				model.PropertyChanged -= OnModelChanged;
+			model = e.NewValue as TextDocumentModel;
+			if (model != null) {
+				model.PropertyChanged += OnModelChanged;
+				SetPath(model.FilePath);
+			}
+		};
+	}
+
+	void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(TextDocumentModel.FilePath) && model != null)
+			Dispatcher.InvokeAsync(() => SetPath(model?.FilePath ?? string.Empty));
+	}
+
+	// The report is of the first path it is given; it is not reloaded for a rename.
+	void SetPath(string value)
+	{
+		if (path.Length > 0 || string.IsNullOrEmpty(value))
+			return;
+		path = value;
+		Content = Message(StringParser.Format("${res:AddIns.Profiler.Report.Loading}", System.IO.Path.GetFileName(path)));
+		if (loaded)
+			Start();
 	}
 
 	/// <summary>Completes once the file has been parsed and its report (or the failure message) is shown.</summary>
@@ -30,7 +66,14 @@ public sealed class ProfilerReportControl : ContentControl
 	/// <summary>The report view now shown, or the message that replaced it.</summary>
 	internal object? ReportView => Content;
 
-	async void OnLoaded(object sender, RoutedEventArgs e)
+	void OnLoaded(object sender, RoutedEventArgs e)
+	{
+		loaded = true;
+		if (path.Length > 0)
+			Start();
+	}
+
+	async void Start()
 	{
 		// Loaded fires again whenever the document tab is re-attached; parse only once.
 		if (started)

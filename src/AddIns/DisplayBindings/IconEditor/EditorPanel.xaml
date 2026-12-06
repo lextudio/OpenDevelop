@@ -19,6 +19,8 @@
                 <Button x:Name="addFormatButton" MinWidth="120" Height="22" Click="AddFormatButtonClick">Add Custom Format...</Button>
             </StackPanel>
         </Border>
+        <TextBlock x:Name="errorText" DockPanel.Dock="Bottom" Foreground="Firebrick" Visibility="Collapsed"
+                   TextWrapping="Wrap" Margin="4,2,4,2"/>
         <TextBlock x:Name="infoTextBlock" DockPanel.Dock="Bottom"
                    Text="{core:Localize IconEditor.RightClickHint}"
                    Margin="4,2,4,2"/>

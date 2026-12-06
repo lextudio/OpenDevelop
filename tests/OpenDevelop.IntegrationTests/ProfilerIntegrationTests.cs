@@ -521,7 +521,8 @@ public sealed class ProfilerIntegrationTests : IAsyncDisposable
 		// Reopening needs nothing but the file: close everything, open the raw capture again.
 		var reopened = await app.InvokeAsync("od.open-file", path);
 		Assert.True(reopened.GetProperty("opened").GetBoolean(), reopened.ToString());
-		Assert.EndsWith("ProfilerReportViewContent", reopened.GetProperty("viewContentType").GetString());
+		// The report is the Profiler extension's document editor, which reads the file itself.
+		Assert.EndsWith("ExtensionEditorView", reopened.GetProperty("viewContentType").GetString());
 		var report = await app.InvokeAsync("od.profiler.report");
 		Assert.Equal("cpu", report.GetProperty("kind").GetString());
 
