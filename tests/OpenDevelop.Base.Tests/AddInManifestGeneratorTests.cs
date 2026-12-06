@@ -226,6 +226,19 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("X", control.InsertBefore);
 		Assert.Throws<ArgumentException>(() => HostContribution.ToolBarControl(typeof(HostClass), CommandPlacement.KnownPlacements.ToolsMenu));
 		Assert.Throws<ArgumentException>(() => CommandPlacement.PadToolBar("a/b"));
+
+		var display = HostContribution.DisplayBinding(typeof(HostClass), @"\.ui$", secondary: true);
+		Assert.Equal((HostContributionKind.DisplayBinding, @"\.ui$", true), (display.Kind, display.FileNamePattern, display.Secondary));
+		Assert.Throws<ArgumentException>(() => HostContribution.DisplayBinding(typeof(HostClass), "", false));
+		Assert.ThrowsAny<ArgumentException>(() => HostContribution.DisplayBinding(typeof(HostClass), "(", false));
+		Assert.Equal(new[] { ".ui" }, HostContribution.CodeCompletionBinding(typeof(HostClass), ".ui").Extensions);
+		Assert.Throws<ArgumentException>(() => HostContribution.CodeCompletionBinding(typeof(HostClass), "ui"));
+		// Each kind has its own path, so one extension's contributions of different kinds are not mixed.
+		Assert.Equal(AddInManifestGenerator.DisplayBindingsPath, AddInManifestGenerator.HostContributionPath(display));
+		Assert.Equal(AddInManifestGenerator.CodeCompletionPath, AddInManifestGenerator.HostContributionPath(HostContribution.CodeCompletionBinding(typeof(HostClass), ".ui")));
+		Assert.Equal(AddInManifestGenerator.ProjectBehaviorsPath, AddInManifestGenerator.HostContributionPath(behavior));
+		Assert.Equal(AddInManifestGenerator.ProjectOptionsPath, AddInManifestGenerator.HostContributionPath(HostContribution.ProjectOptionsPanel(typeof(HostClass), "Launch")));
+		Assert.Equal(AddInManifestGenerator.PadsPath, AddInManifestGenerator.HostContributionPath(pad));
 	}
 
 	[Fact]

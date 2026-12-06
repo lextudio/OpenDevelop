@@ -26,8 +26,10 @@
     <!-- The project references, so an extension that references IDE assemblies without copying them (an in-process
          one, Private="false") can still have its types loaded. -->
     <ItemGroup>
-      <!-- Project outputs only: framework and package reference assemblies cannot be loaded for execution. -->
+      <!-- Project outputs, and package assemblies from a lib folder (such as a toolkit an IDE assembly uses): framework and
+           package reference assemblies (ref folders) cannot be loaded for execution. -->
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
+      <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.FrameworkReferenceName)' == '' and !$([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Contains('/ref/'))" />
     </ItemGroup>
     <PropertyGroup>
       <_OpenDevelopExtensionReferences>@(_OpenDevelopExtensionReference->'%(FullPath)', '|')</_OpenDevelopExtensionReferences>

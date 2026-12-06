@@ -28,6 +28,16 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A WPF control (implementing the IDE's <c>ICSharpCode.Core.Presentation.ICustomToolBarItem</c> when it needs the
 		/// toolbar's owner) shown on the toolbar of <see cref="HostContribution.ToolBar"/>, among its commands.</summary>
 		ToolBarControl,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Workbench.IDisplayBinding</c> or, when
+		/// <see cref="HostContribution.Secondary"/>, <c>ISecondaryDisplayBinding</c>, for the files whose names match
+		/// <see cref="HostContribution.FileNamePattern"/>: a view the IDE's own controls draw, such as a visual designer.</summary>
+		DisplayBinding,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Editor.CodeCompletion.ICodeCompletionBinding</c>,
+		/// for the files with <see cref="HostContribution.Extensions"/>: completion from the extension's own code rather than
+		/// a language server.</summary>
+		CodeCompletionBinding,
 	}
 
 	/// <summary>The top-level nodes of Tools &gt; Options a <see cref="HostContribution.OptionsPanel"/> is listed under.</summary>
@@ -118,9 +128,37 @@ namespace OpenDevelop.Extensibility
 			return new(HostContributionKind.LanguageBinding, type, null, null, (string[])extensions.Clone());
 		}
 
+		/// <param name="fileNamePattern">A regular expression the file name must match, such as <c>\.ui$</c>.</param>
+		/// <param name="secondary">Whether it adds a view (a designer tab) to files another binding opens.</param>
+		public static HostContribution DisplayBinding(Type type, string fileNamePattern, bool secondary)
+		{
+			if (string.IsNullOrEmpty(fileNamePattern))
+				throw new ArgumentException("A display binding needs a file name pattern.", nameof(fileNamePattern));
+			_ = new System.Text.RegularExpressions.Regex(fileNamePattern); // reject an invalid pattern at build time
+			return new(HostContributionKind.DisplayBinding, type, null, null) { FileNamePattern = fileNamePattern, Secondary = secondary };
+		}
+
+		/// <param name="extensions">The file name extensions, with their dot, such as ".ui".</param>
+		public static HostContribution CodeCompletionBinding(Type type, params string[] extensions)
+			=> new(HostContributionKind.CodeCompletionBinding, type, null, null, CheckExtensions(extensions));
+
+		static string[] CheckExtensions(string[] extensions)
+		{
+			if (extensions == null || extensions.Length == 0 || Array.Exists(extensions, e => string.IsNullOrEmpty(e) || e[0] != '.' || e.IndexOf(';') >= 0))
+				throw new ArgumentException("File name extensions start with a dot, such as \".xaml\".", nameof(extensions));
+			return (string[])extensions.Clone();
+		}
+
 		public HostContributionKind Kind { get; }
 
-		/// <summary>For a <see cref="HostContributionKind.LanguageBinding"/>: the file name extensions it serves.</summary>
+		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: the file names it serves.</summary>
+		public string? FileNamePattern { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: whether it is a secondary binding.</summary>
+		public bool Secondary { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.LanguageBinding"/> and a <see cref="HostContributionKind.CodeCompletionBinding"/>:
+		/// the file name extensions it serves.</summary>
 		public System.Collections.Generic.IReadOnlyList<string> Extensions { get; }
 
 		/// <summary>The contributed class, in the extension's assembly.</summary>

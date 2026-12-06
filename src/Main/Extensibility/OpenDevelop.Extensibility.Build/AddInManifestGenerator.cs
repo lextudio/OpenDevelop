@@ -71,6 +71,18 @@ namespace OpenDevelop.Extensibility.Build
 			_ => throw new NotSupportedException("Unknown options category " + category),
 		};
 
+		/// <summary>The AddInTree path a host contribution (other than a toolbar control) is declared in.</summary>
+		public static string HostContributionPath(HostContribution contribution) => contribution.Kind switch {
+			HostContributionKind.ProjectBehavior => ProjectBehaviorsPath,
+			HostContributionKind.ProjectOptionsPanel => ProjectOptionsPath,
+			HostContributionKind.LanguageBinding => LanguageBindingsPath,
+			HostContributionKind.Pad => PadsPath,
+			HostContributionKind.OptionsPanel => OptionsPath(contribution.OptionsCategory),
+			HostContributionKind.DisplayBinding => DisplayBindingsPath,
+			HostContributionKind.CodeCompletionBinding => CodeCompletionPath,
+			_ => throw new NotSupportedException("Unknown host contribution " + contribution.Kind),
+		};
+
 		/// <summary>Project Options tabs of managed projects (HostContributionKind.ProjectOptionsPanel).</summary>
 		public const string ProjectOptionsPath = "/SharpDevelop/BackendBindings/ProjectOptions/AllManaged";
 
@@ -415,16 +427,12 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
 					Container(paths, contribution.ToolBar!).Add(item);
 				}
-				foreach (var group in hostContributions.Where(h => h.Kind != HostContributionKind.ToolBarControl).GroupBy(h => h.Kind == HostContributionKind.OptionsPanel ? OptionsPath(h.OptionsCategory) : null)) {
-					HostContributionKind kind = group.First().Kind;
-					string pathName = group.Key ?? kind switch {
-						HostContributionKind.ProjectBehavior => ProjectBehaviorsPath,
-						HostContributionKind.ProjectOptionsPanel => ProjectOptionsPath,
-						HostContributionKind.LanguageBinding => LanguageBindingsPath,
-						HostContributionKind.Pad => PadsPath,
-						_ => throw new NotSupportedException("Unknown host contribution " + kind),
-					};
-					var path = new XElement("Path", new XAttribute("name", pathName));
+				foreach (var group in hostContributions.Where(h => h.Kind != HostContributionKind.ToolBarControl).GroupBy(HostContributionPath)) {
+					string pathName = group.Key;
+					// Joins the <Path> other contributions already opened (document editors' display bindings, file types' completion).
+					XElement? path = paths.FirstOrDefault(p => p.Path == pathName).Element;
+					bool opened = path is null;
+					path ??= new XElement("Path", new XAttribute("name", pathName));
 					foreach (HostContribution contribution in group) {
 						XElement item = contribution.Kind switch {
 							HostContributionKind.ProjectOptionsPanel or HostContributionKind.OptionsPanel => new XElement("OptionPanel",
@@ -435,6 +443,15 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
+							HostContributionKind.DisplayBinding => new XElement("DisplayBinding",
+								new XAttribute("id", contribution.Type.FullName!),
+								contribution.Secondary ? new XAttribute("type", "Secondary") : null,
+								new XAttribute("class", contribution.Type.FullName!),
+								new XAttribute("fileNamePattern", contribution.FileNamePattern!)),
+							HostContributionKind.CodeCompletionBinding => new XElement("CodeCompletionBinding",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("extensions", string.Join(";", contribution.Extensions)),
+								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.Pad => new XElement("Pad",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("category", contribution.Category!),
@@ -449,7 +466,8 @@ namespace OpenDevelop.Extensibility.Build
 						};
 						path.Add(Constrain(item, contribution.When, "Exclude"));
 					}
-					paths.Add((pathName, path));
+					if (opened)
+						paths.Add((pathName, path));
 				}
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
