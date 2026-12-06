@@ -13,7 +13,6 @@
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\Blueprint.xshd" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />

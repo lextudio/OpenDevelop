@@ -31,7 +31,6 @@ public sealed class TranslationsExtension : Extension
 	/// outline, references). Completion also opens on '#,' flags, a quote inside msgstr and digits.</summary>
 	[Contribution]
 	public static FileType Catalogues { get; } = new("Po", "gettext Catalogues", ".po", ".pot") {
-		SyntaxHighlighting = new("Po", "ICSharpCode.Translations.Resources.Po.xshd"),
 		UsesLanguageServer = true,
 		CompletionTriggerCharacters = ", \"-[0123456789",
 	};

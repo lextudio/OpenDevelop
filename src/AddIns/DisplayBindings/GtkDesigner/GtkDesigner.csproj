@@ -15,7 +15,6 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\GtkUi.xshd" />
   </ItemGroup>
   <ItemGroup>
     <!-- GirCatalog.cs and GtkSignalWiring.cs are pure and also compiled here, but the IDE only

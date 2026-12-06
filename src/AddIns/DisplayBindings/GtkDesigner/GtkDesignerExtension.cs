@@ -27,7 +27,6 @@ public sealed class GtkDesignerExtension : Extension
 	/// </summary>
 	[Contribution]
 	public static FileType GtkUi { get; } = new("ICSharpCode.GtkDesigner.GtkUi", "GtkBuilder UI", ".ui") {
-		SyntaxHighlighting = new("GtkUi", "ICSharpCode.GtkDesigner.Resources.GtkUi.xshd"),
 	};
 
 	/// <summary>The Design tab of a GTK 4 .ui file.</summary>

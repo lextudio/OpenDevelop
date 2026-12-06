@@ -24,7 +24,6 @@ namespace HtmlBinding
 		/// <summary>HTML pages: highlighted, and served by vscode-html-language-server once it is found.</summary>
 		[Contribution]
 		public static FileType HtmlPages { get; } = new("Html", "HTML Files", ".htm", ".html") {
-			SyntaxHighlighting = new("HTML", "HtmlBinding.Resources.Html.xshd"),
 			UsesLanguageServer = true,
 		};
 	}

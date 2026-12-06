@@ -26,7 +26,6 @@ namespace ICSharpCode.TextTemplating
 		public static FileType TextTemplates { get; } = new("ICSharpCode.TextTemplating.TextTemplate", "Text Template Files", ".tt", ".t4", ".ttinclude") {
 			MimeType = "text/plain",
 			Icon = "TextTemplate.ProjectBrowser.File",
-			SyntaxHighlighting = new SyntaxHighlighting("TextTemplating", "ICSharpCode.TextTemplating.Resources.TextTemplating.xshd"),
 		};
 	}
 

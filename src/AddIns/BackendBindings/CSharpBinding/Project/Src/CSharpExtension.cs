@@ -28,7 +28,6 @@ namespace CSharpBinding
 		public static FileType CSharpSource { get; } = new("CSharpBinding.CSharp", "C#", ".cs") {
 			MimeType = "text/plain",
 			Icon = "C#.FileIcon",
-			SyntaxHighlighting = new("C#", "CSharpBinding.Resources.CSharp-Semantic.xshd"),
 			UsesRoslyn = true,
 		};
 

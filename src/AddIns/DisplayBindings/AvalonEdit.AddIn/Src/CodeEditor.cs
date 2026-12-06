@@ -226,6 +226,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			openLensRenderer?.Dispose();
 			openLensRenderer = OpenLensRenderer.Create(document, primaryTextEditor.TextArea.TextView, fileName);
 
+			// Named colours that are not syntax (breakpoint, current statement) are read through the document's
+			// IHighlighter service; it carries only the user's customizations and colours no text.
+			var serviceContainer = document.GetRequiredService<IServiceContainer>();
+			if (serviceContainer.GetService(typeof(IHighlighter)) is IDisposable oldNamedColors) {
+				serviceContainer.RemoveService(typeof(IHighlighter));
+				oldNamedColors.Dispose();
+			}
+			serviceContainer.AddService(typeof(IHighlighter),
+				new CustomizingHighlighter(new MultiHighlighter(document), CustomizedHighlightingColor.FetchCustomizations(null)));
+
 			primaryTextEditor.UpdateCustomizedHighlighting();
 		}
 

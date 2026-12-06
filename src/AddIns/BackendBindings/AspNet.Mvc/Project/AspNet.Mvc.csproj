@@ -404,8 +404,6 @@
     <None Include="ItemTemplates\VisualBasic\CodeTemplates\AddView\AspxVisualBasic\Empty.tt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <EmbeddedResource Include="Resources\CSharpRazor.xshd" />
-    <EmbeddedResource Include="Resources\VisualBasicRazor.xshd" />
     <None Include="ItemTemplates\VisualBasic\CodeTemplates\AddView\AspxVisualBasic\List.tt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

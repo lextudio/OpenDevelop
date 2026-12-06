@@ -27,7 +27,6 @@
     <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\TextTemplating.xshd" LogicalName="ICSharpCode.TextTemplating.Resources.TextTemplating.xshd" />
   </ItemGroup>
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

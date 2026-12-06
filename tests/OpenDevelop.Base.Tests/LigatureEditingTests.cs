@@ -46,7 +46,7 @@ public sealed class LigatureEditingTests : IDisposable
 			Assert.Equal(Color.FromRgb(0x40, 0x28, 0x28), dark.BackgroundColor);
 			Assert.Null(dark.ForegroundColor);
 			var customization = new CustomizedHighlightingColor { Name = BookmarkBase.BreakpointMarkerName, Foreground = Colors.White };
-			using var highlighter = new CustomizingHighlighter(new DocumentHighlighter(document, HighlightingManager.Instance.GetDefinition("C#")), new[] { customization });
+			using var highlighter = new CustomizingHighlighter(new MultiHighlighter(document), new[] { customization });
 			document.GetService<IServiceContainer>().AddService(typeof(IHighlighter), highlighter);
 			bookmark.SetMarker();
 			var foregroundOnly = Assert.Single(markers.TextMarkers);

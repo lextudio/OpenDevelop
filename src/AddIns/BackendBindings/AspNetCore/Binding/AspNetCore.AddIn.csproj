@@ -37,7 +37,6 @@
   </ItemGroup>
 
   <ItemGroup>
-	<EmbeddedResource Include="Resources\AspNetCoreRazor.xshd" LogicalName="ICSharpCode.AspNetCore.AddIn.Resources.AspNetCoreRazor.xshd" />
   </ItemGroup>
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

@@ -11,7 +11,6 @@
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\FS-Mode.xshd" />
     <EmbeddedResource Include="Resources\FsOptions.xfrm" />
   </ItemGroup>
   <ItemGroup>

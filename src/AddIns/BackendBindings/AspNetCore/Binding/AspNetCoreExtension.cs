@@ -37,7 +37,6 @@ namespace ICSharpCode.AspNetCore.AddIn
 		/// <summary>Razor files: highlighted, and in the file dialogs.</summary>
 		[Contribution]
 		public static FileType RazorFiles { get; } = new("AspNetCore.Razor", "Razor Files", ".razor", ".cshtml") {
-			SyntaxHighlighting = new("ASP.NET Core Razor", "ICSharpCode.AspNetCore.AddIn.Resources.AspNetCoreRazor.xshd"),
 		};
 	}
 

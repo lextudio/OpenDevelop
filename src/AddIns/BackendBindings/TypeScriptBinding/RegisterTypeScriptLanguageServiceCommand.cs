@@ -41,7 +41,6 @@ namespace TypeScriptBinding
 		/// <summary>TypeScript and JavaScript: highlighted, and served by the TypeScript 7 (Go) server once it is found.</summary>
 		[Contribution]
 		public static FileType Scripts { get; } = new("TypeScript", "TypeScript and JavaScript Files", ".ts", ".tsx", ".js", ".jsx") {
-			SyntaxHighlighting = new("TypeScript", "TypeScriptBinding.Resources.TypeScript.xshd"),
 			UsesLanguageServer = true,
 		};
 	}

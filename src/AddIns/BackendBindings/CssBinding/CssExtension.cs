@@ -25,7 +25,6 @@ namespace CssBinding
 		/// <summary>Style sheets: highlighted, and served by vscode-css-language-server once it is found.</summary>
 		[Contribution]
 		public static FileType StyleSheets { get; } = new("Css", "Style Sheets", ".css", ".scss", ".less") {
-			SyntaxHighlighting = new("Css", "CssBinding.Resources.Css.xshd"),
 			UsesLanguageServer = true,
 		};
 	}

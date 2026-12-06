@@ -28,7 +28,6 @@ namespace FSharpBinding
 		public static FileType FSharpSource { get; } = new("FSharpBinding.FSharp", "F#", ".fs", ".fsi") {
 			MimeType = "text/plain",
 			Icon = "F#.FileIcon",
-			SyntaxHighlighting = new("F#", "FSharpBinding.Resources.FS-Mode.xshd"),
 			UsesLanguageServer = true,
 			UsesLanguageServerOutline = false,
 		};

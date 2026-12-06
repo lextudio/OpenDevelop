@@ -31,7 +31,6 @@ namespace BlueprintBinding
 		/// <summary>.blp files: highlighted, and served by <c>blueprint-compiler lsp</c> once it is found.</summary>
 		[Contribution]
 		public static FileType BlueprintFiles { get; } = new("Blueprint", "Blueprint Files", ".blp") {
-			SyntaxHighlighting = new("Blueprint", "BlueprintBinding.Resources.Blueprint.xshd"),
 			UsesLanguageServer = true,
 		};
 	}
