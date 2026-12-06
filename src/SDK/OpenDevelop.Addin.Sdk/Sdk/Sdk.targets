@@ -3,12 +3,26 @@
     <OpenDevelopTrimHostAssemblies Condition="'$(OpenDevelopTrimHostAssemblies)' == ''">true</OpenDevelopTrimHostAssemblies>
     <OpenDevelopPruneDeploymentAssets Condition="'$(OpenDevelopPruneDeploymentAssets)' == ''">true</OpenDevelopPruneDeploymentAssets>
     <OpenDevelopAddinKind Condition="'$(OpenDevelopAddinKind)' == ''">InProcess</OpenDevelopAddinKind>
+    <!-- Host lookup order: explicit OpenDevelopHostBin, OPENDEVELOP_APP_PATH (the host executable, or its OpenDevelop.dll), a source checkout
+         (OpenDevelopRepoRoot), the installed IDE carrying this SDK, then the default install location of each OS (below). -->
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(OPENDEVELOP_APP_PATH)' != ''">$([MSBuild]::EnsureTrailingSlash(`$([System.IO.Path]::GetDirectoryName(`$(OPENDEVELOP_APP_PATH)`))`))</OpenDevelopHostBin>
     <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(OpenDevelopRepoRoot)' != ''">$(OpenDevelopRepoRoot)src/Main/SharpDevelop/bin/$(Configuration)/net11.0-windows/</OpenDevelopHostBin>
     <!-- An installed IDE carries this SDK at <application root>/Sdks/OpenDevelop.Addin.Sdk/Sdk/ and its host assembly list
          (OpenDevelop.host-assemblies.txt) at <application root>, so an add-in built against it needs no property to find the host.
          A source checkout (OpenDevelopRepoRoot) or an explicit OpenDevelopHostBin takes precedence. -->
     <_OpenDevelopInstalledRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../'))</_OpenDevelopInstalledRoot>
     <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And Exists('$(_OpenDevelopInstalledRoot)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopInstalledRoot)</OpenDevelopHostBin>
+    <!-- Default install locations, probed in order; the first one that has the host assembly list wins. -->
+    <_OpenDevelopDefaultHostBin Condition="$([MSBuild]::IsOSPlatform('OSX'))">/Applications/OpenDevelop.app/Contents/MacOS/</_OpenDevelopDefaultHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(_OpenDevelopDefaultHostBin)' != '' And Exists('$(_OpenDevelopDefaultHostBin)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopDefaultHostBin)</OpenDevelopHostBin>
+    <_OpenDevelopWinHostBin Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(ProgramFiles)' != ''">$(ProgramFiles)\OpenDevelop\</_OpenDevelopWinHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(_OpenDevelopWinHostBin)' != '' And Exists('$(_OpenDevelopWinHostBin)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopWinHostBin)</OpenDevelopHostBin>
+    <_OpenDevelopWinUserHostBin Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(LOCALAPPDATA)' != ''">$(LOCALAPPDATA)\Programs\OpenDevelop\</_OpenDevelopWinUserHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(_OpenDevelopWinUserHostBin)' != '' And Exists('$(_OpenDevelopWinUserHostBin)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopWinUserHostBin)</OpenDevelopHostBin>
+    <_OpenDevelopLinuxHostBin Condition="$([MSBuild]::IsOSPlatform('Linux'))">/opt/OpenDevelop/</_OpenDevelopLinuxHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(_OpenDevelopLinuxHostBin)' != '' And Exists('$(_OpenDevelopLinuxHostBin)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopLinuxHostBin)</OpenDevelopHostBin>
+    <_OpenDevelopLinuxUserHostBin Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(HOME)' != ''">$(HOME)/.local/share/OpenDevelop/</_OpenDevelopLinuxUserHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(_OpenDevelopLinuxUserHostBin)' != '' And Exists('$(_OpenDevelopLinuxUserHostBin)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopLinuxUserHostBin)</OpenDevelopHostBin>
     <OpenDevelopHostManifest Condition="'$(OpenDevelopHostManifest)' == '' And '$(OpenDevelopHostBin)' != ''">$(OpenDevelopHostBin)OpenDevelop.host-assemblies.txt</OpenDevelopHostManifest>
   </PropertyGroup>
   <!-- Run/Debug support: make the addin project startable so F5 launches a second OpenDevelop
