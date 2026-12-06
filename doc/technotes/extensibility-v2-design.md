@@ -681,6 +681,59 @@ the main thread, with a `RunAtStartup` command that loads the assembly for the u
 Android provider with `DeviceService.Default`. It now runs once the main window has rendered rather than with the
 legacy Autostart codons, which is still before any startup solution or file opens.
 
+**Language bindings, ILSpy and Package Management are in-process extensions.** These ports added several host
+contributions:
+- `FileType.UsesRoslyn`;
+- `HostContribution.MSBuildLoggerFilter`, `Service`, `Parser`, `UrlDisplayBinding`, `TextEditorExtension`,
+  `ProjectTemplateCommand` and `OptionsPanel`;
+- `ProjectLanguage.TemplateSubcategories`;
+- toolbar `order` and `separatorBefore`;
+- the read-only `ClientContextKey`s for projects and solutions.
+
+Each one covers a host extension point that the add-in used to fill through its own `.addin`.
+
+### Extension points owned by add-ins (decided 2026-12-06)
+
+Most add-ins still to port (ResourceToolkit, UnitTesting, Debugger, XmlEditor, AvalonEdit.AddIn and, through
+UnitTesting, CodeCoverage) do more than fill the IDE's extension points. They define their own: AddIn-tree paths that
+other add-ins extend (UnitTesting's test frameworks, which MachineSpecifications fills), doozers, and condition
+evaluators. The API has no concept for any of these.
+
+VisualStudio.Extensibility has none either. Its documentation shows the following design (checked 2026-12-06):
+- **Fixed contribution kinds.** An extension contributes only the kinds the SDK defines. Nothing lets an extension
+  declare a contribution kind or placement for other extensions to fill.
+- **Self-contained menus and toolbars.** A `MenuConfiguration` or `ToolbarConfiguration` lists its whole content in
+  `Children`, in display order, nested menus included. It is placed on the host's known placements, and no other
+  extension can insert into it.
+- **Host-defined constraints only.** `ActivationConstraint` is built from the host's factories (`ClientContext` with a
+  key and a regex, `SolutionState`, ...) combined with `And`, `Or` and `Not`. An extension cannot register an
+  evaluator. Any other state is checked by the command when it runs.
+- **Sharing between extensions goes through service contracts.** The SDK's dependency injection is private to one
+  extension. Extensions share functionality through brokered services: an interface assembly, typically shipped as a
+  NuGet package, that the provider implements and the consumer acquires through a service broker, with
+  `ServiceAudience` limiting who sees it.
+- **Mixed mode for everything else.** In-process extensions keep using the old SDK's MEF exports and imports, which is
+  how the editor's deep extension points (taggers, classifiers) are still provided.
+
+The migration follows that design:
+1. **No API for extension-owned extension points, doozers or condition evaluators.** Using a raw AddIn-tree path in
+   an extension would undo what the API is for.
+2. **Add-ins that provide deep IDE extension points stay legacy for now.** These are Debugger, XmlEditor,
+   AvalonEdit.AddIn and ResourceToolkit. This is the counterpart of VS keeping MEF for the editor. Their leaf
+   contributions to the IDE may move to an extension later, as long as the paths they own stay in their `.addin`.
+3. **Collaboration between add-ins becomes an in-process service contract.** One example is a test framework
+   contributed to UnitTesting:
+   - the owner publishes an interface;
+   - other extensions contribute implementations of it;
+   - the owner discovers those implementations.
+
+   This is planned as a new contribution, modelled on brokered services but limited to the IDE process. UnitTesting's
+   test frameworks are its first user; CodeCoverage and MachineSpecifications follow.
+4. **Custom conditions become `ClientContextKey`s.** When several add-ins need the same state, the IDE adds a
+   `ClientContextKey` for it (as it did for read-only projects). Otherwise the command checks the state when it runs.
+
+Next: FormsDesigner, which owns no extension point; then the service contract and UnitTesting.
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
@@ -711,3 +764,7 @@ legacy Autostart codons, which is still before any startup solution or file open
 - vs-streamjsonrpc (MIT): https://github.com/microsoft/vs-streamjsonrpc
 - vs-servicehub (MIT): https://github.com/microsoft/vs-servicehub
 - Announcement: https://devblogs.microsoft.com/visualstudio/visualstudio-extensibility-17-9/
+- Menus and toolbars: https://learn.microsoft.com/visualstudio/extensibility/visualstudio.extensibility/command/menus-and-toolbars
+- Activation constraints: https://learn.microsoft.com/visualstudio/extensibility/visualstudio.extensibility/inside-the-sdk/activation-constraints
+- Dependency injection (per extension): https://learn.microsoft.com/visualstudio/extensibility/visualstudio.extensibility/inside-the-sdk/dependency-injection
+- Brokered services: https://learn.microsoft.com/en-us/visualstudio/extensibility/use-and-provide-brokered-services
