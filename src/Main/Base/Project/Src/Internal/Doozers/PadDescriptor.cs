@@ -57,6 +57,7 @@ namespace ICSharpCode.SharpDevelop
 		
 		string serviceInterfaceName;
 		Type serviceInterface;
+		string toolPaneClass;
 		
 		IPadContent padContent;
 		bool        padContentCreated;
@@ -76,6 +77,7 @@ namespace ICSharpCode.SharpDevelop
 			title = codon.Properties["title"];
 			@class = codon.Properties["class"];
 			serviceInterfaceName = codon.Properties["serviceInterface"];
+			toolPaneClass = codon.Properties["toolPane"];
 			if (!string.IsNullOrEmpty(codon.Properties["defaultPosition"])) {
 				DefaultPosition = (DefaultPadPositions)Enum.Parse(typeof(DefaultPadPositions), codon.Properties["defaultPosition"]);
 			}
@@ -154,6 +156,15 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
+		/// <summary>
+		/// Creates the tool pane model an extension's pad declared (its codon's <c>toolPane</c> class), or returns null when it
+		/// declared none.
+		/// </summary>
+		public object CreateToolPane()
+		{
+			return string.IsNullOrEmpty(toolPaneClass) || addIn == null ? null : addIn.CreateObject(toolPaneClass);
+		}
+
 		/// <summary>
 		/// Gets the name of the pad class.
 		/// </summary>

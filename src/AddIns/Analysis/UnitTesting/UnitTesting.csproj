@@ -1,7 +1,6 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.UnitTesting</RootNamespace>
     <AssemblyName>UnitTesting</AssemblyName>
@@ -21,11 +20,15 @@
     <PackageReference Include="MessagePack" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" />
-    <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" />
-    <ProjectReference Include="..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" />
-    <ProjectReference Include="..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" />
-    <ProjectReference Include="..\..\..\Libraries\SharpTreeView\ICSharpCode.TreeView\ICSharpCode.TreeView.csproj" />
+    <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Libraries\SharpTreeView\ICSharpCode.TreeView\ICSharpCode.TreeView.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Commands/*.cs" />
@@ -56,15 +59,11 @@
     <Compile Include="TestOpenLensProvider.cs" />
     <Compile Include="TestLensMenuContributors.cs" />
     <Compile Include="RegisterTestOpenLensProviderCommand.cs" />
-    <Compile Include="RegisterUnitTestsPadToolPaneCommand.cs" />
+    <Compile Include="UnitTestingExtension.cs" />
     <!-- See doc/technotes/unit-testing.md "Implemented: Roslyn-assisted discovery". Deliberately not
          under Service/*.cs or TestRunner/*.cs above (those wildcards would also pull in the rest
          of Simple/*.cs, which is not part of this tree-shaped AddIn). -->
     <Compile Include="Simple/RoslynTestScanner.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="UnitTesting.addin">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

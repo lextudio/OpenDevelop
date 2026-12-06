@@ -40,6 +40,12 @@ namespace ICSharpCode.CodeCoverage
 		AltCoverCoverageRunner coverageRunner = new AltCoverCoverageRunner();
 		public static Task CurrentRunTask { get; private set; } = Task.CompletedTask;
 
+		// Disabled while tests run (the RunningTests condition of the old manifest).
+		public override bool IsEnabled {
+			get { return !RunningTests.IsRunning; }
+			set { }
+		}
+
 		public override void Run()
 		{
 			RunTestsWithCoverageAsync(GetTests(SD.GetRequiredService<ITestService>()).ToList());

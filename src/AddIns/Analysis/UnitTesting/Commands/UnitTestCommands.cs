@@ -29,6 +29,11 @@ namespace ICSharpCode.UnitTesting
 {
 	public class RunAllTestsInProjectCommand : AbstractMenuCommand
 	{
+		public override bool IsEnabled {
+			get { return !RunningTests.IsRunning && ProjectService.CurrentProject != null; }
+			set { }
+		}
+
 		public override void Run()
 		{
 			ITestService testService = SD.GetRequiredService<ITestService>();
@@ -42,6 +47,11 @@ namespace ICSharpCode.UnitTesting
 	
 	public class RunAllTestsInSolutionCommand : AbstractMenuCommand
 	{
+		public override bool IsEnabled {
+			get { return !RunningTests.IsRunning; }
+			set { }
+		}
+
 		public override void Run()
 		{
 			ITestService testService = SD.GetRequiredService<ITestService>();
@@ -52,6 +62,11 @@ namespace ICSharpCode.UnitTesting
 	
 	public class RunSelectedTestCommand : AbstractMenuCommand
 	{
+		public override bool IsEnabled {
+			get { return !RunningTests.IsRunning; }
+			set { }
+		}
+
 		public override void Run()
 		{
 			ITestService testService = SD.GetRequiredService<ITestService>();
@@ -62,6 +77,11 @@ namespace ICSharpCode.UnitTesting
 	
 	public class RunSelectedTestWithDebuggerCommand : AbstractMenuCommand
 	{
+		public override bool IsEnabled {
+			get { return !RunningTests.IsRunning; }
+			set { }
+		}
+
 		public override void Run()
 		{
 			ITestService testService = SD.GetRequiredService<ITestService>();
@@ -72,10 +92,26 @@ namespace ICSharpCode.UnitTesting
 	
 	public class StopTestsCommand : AbstractMenuCommand
 	{
+		public override bool IsEnabled {
+			get { return RunningTests.IsRunning; }
+			set { }
+		}
+
 		public override void Run()
 		{
 			ITestService testService = SD.GetRequiredService<ITestService>();
 			testService.CancelRunningTests();
+		}
+	}
+
+	/// <summary>
+	/// Whether tests are running: the commands enable themselves from it (the IDE requeries them as it does conditions),
+	/// in place of the RunningTests condition the add-in's manifest used to declare.
+	/// </summary>
+	public static class RunningTests
+	{
+		public static bool IsRunning {
+			get { return SD.GetService<ITestService>()?.IsRunningTests == true; }
 		}
 	}
 }

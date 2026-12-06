@@ -566,6 +566,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				.FirstOrDefault(pane => pane.LegacyPadClass == padDescriptor.Class);
 			if (pane == null) {
 				pane = PadToolPaneProvider.Resolve(padDescriptor.Class);
+				// An extension's pad names its tool pane in its manifest (HostContribution.Pad's toolPane): registered here, on
+				// first layout, since the extension's own startup runs after the layout is attached.
+				if (pane == null && padDescriptor.CreateToolPane() is ToolPaneModel declared) {
+					PadToolPaneProvider.Register(padDescriptor.Class, () => declared);
+					pane = PadToolPaneProvider.Resolve(padDescriptor.Class);
+				}
 				if (pane != null)
 					dockWorkspace.AddToolPane(pane);
 			}

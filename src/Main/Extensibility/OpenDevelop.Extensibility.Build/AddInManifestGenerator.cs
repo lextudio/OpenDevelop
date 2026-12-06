@@ -80,6 +80,12 @@ namespace OpenDevelop.Extensibility.Build
 			_ => throw new ArgumentOutOfRangeException(nameof(service)),
 		};
 
+		/// <summary>The IDE's services (Service codons, from a <see cref="HostContributionKind.ServiceContract"/>).</summary>
+		public const string ServicesPath = "/SharpDevelop/Services";
+
+		/// <summary>The tree node factories of the IDE's model trees.</summary>
+		public const string TreeNodeFactoriesPath = "/SharpDevelop/TreeNodeFactories";
+
 		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
 		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
 
@@ -125,6 +131,9 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.CodeCompletionBinding => CodeCompletionPath,
 			HostContributionKind.HotReloadAdapter => HotReloadAdaptersPath,
 			HostContributionKind.MSBuildLoggerFilter => MSBuildLoggerFiltersPath,
+			HostContributionKind.ServiceContract => ServicesPath,
+			HostContributionKind.TreeNodeFactory => TreeNodeFactoriesPath,
+			HostContributionKind.ContractImplementation => HostContribution.ContractImplementationsPath(contribution.Contract!),
 			_ => throw new NotSupportedException("Unknown host contribution " + contribution.Kind),
 		};
 
@@ -156,8 +165,20 @@ namespace OpenDevelop.Extensibility.Build
 			if (placement.Parent is { } parent) {
 				XElement container = Container(paths, parent);
 				// A submenu with a visibility constraint sits inside its ComplexCondition.
-				XElement? menu = container.Elements("MenuItem").Concat(container.Elements("ComplexCondition").Elements("MenuItem"))
-					.FirstOrDefault(e => (string?)e.Attribute("id") == placement.SubmenuId && (string?)e.Attribute("type") == "Menu");
+				XElement? menu = container.Elements("MenuItem").Concat(container.Elements("ComplexCondition").Elements("MenuItem")).Concat(container.Elements("ToolbarItem"))
+					.FirstOrDefault(e => (string?)e.Attribute("id") == placement.SubmenuId && (string?)e.Attribute("type") is "Menu" or "DropDownButton");
+				if (menu is null && placement.DropDownIcon != null) {
+					// A drop-down button: the IDE builds its menu from the items under the button's id.
+					menu = new XElement("ToolbarItem",
+						new XAttribute("id", placement.SubmenuId!),
+						new XAttribute("type", "DropDownButton"),
+						new XAttribute("tooltip", placement.SubmenuDisplayName!),
+						new XAttribute("icon", placement.DropDownIcon));
+					if (placement.SubmenuSeparatorBefore)
+						container.Add(Ordered(new XElement("ToolbarItem", new XAttribute("type", "Separator"),
+							new XAttribute("id", placement.SubmenuId + ".Separator")), placement.SubmenuOrder));
+					container.Add(Ordered(menu, placement.SubmenuOrder));
+				}
 				if (menu is null) {
 					menu = new XElement("MenuItem",
 						new XAttribute("id", placement.SubmenuId!),
@@ -498,12 +519,15 @@ namespace OpenDevelop.Extensibility.Build
 						? typeof(HostCommand).FullName + "." + contribution.Command
 						: contribution.Type.FullName!;
 					XElement menu = Container(paths, contribution.Menu!);
+					bool toolBar = contribution.Menu!.IsToolBar;
+					string itemName = toolBar ? "ToolbarItem" : "MenuItem";
 					if (contribution.SeparatorBefore)
-						menu.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", id + ".Separator")), contribution.Order));
+						menu.Add(Ordered(new XElement(itemName, new XAttribute("type", "Separator"), new XAttribute("id", id + ".Separator"),
+							string.IsNullOrEmpty(contribution.InsertBefore) ? null : new XAttribute("insertbefore", contribution.InsertBefore)), contribution.Order));
 					XElement item = contribution.Kind switch {
-						HostContributionKind.MenuCommand => new XElement("MenuItem",
+						HostContributionKind.MenuCommand => new XElement(itemName,
 							new XAttribute("id", id),
-							new XAttribute("label", contribution.DisplayName!),
+							new XAttribute(toolBar ? "tooltip" : "label", contribution.DisplayName!),
 							contribution.CheckBox ? new XAttribute("type", "CheckBox") : null,
 							string.IsNullOrEmpty(contribution.Icon) ? null : new XAttribute("icon", contribution.Icon),
 							new XAttribute("class", contribution.Type.FullName!)),
@@ -513,7 +537,11 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("class", contribution.Type.FullName!)),
 						_ => HostCommandItem(id, contribution.Command),
 					};
-					menu.Add(Ordered(item, contribution.Order));
+					if (!string.IsNullOrEmpty(contribution.InsertBefore))
+						item.Add(new XAttribute("insertbefore", contribution.InsertBefore));
+					if (!string.IsNullOrEmpty(contribution.InsertAfter))
+						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
+					menu.Add(Ordered(Constrain(item, contribution.When, "Disable"), contribution.Order));
 				}
 				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl or HostContributionKind.MenuCommand
 					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand)).GroupBy(HostContributionPath)) {
@@ -559,8 +587,13 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("title", contribution.DisplayName!),
 								contribution.Icon is { Length: > 0 } icon ? new XAttribute("icon", icon) : null,
 								new XAttribute("class", contribution.Type.FullName!),
+								contribution.ToolPane is { } toolPane ? new XAttribute("toolPane", toolPane.FullName!) : null,
 								new XAttribute("defaultPosition", contribution.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating"
 									: contribution.Placement + (contribution.Hidden ? ", Hidden" : ""))),
+							// The IDE's ServiceDoozer registers the class under the interface its id names.
+							HostContributionKind.ServiceContract => new XElement("Service",
+								new XAttribute("id", contribution.Contract!.FullName!),
+								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.MSBuildLoggerFilter => new XElement("TaskBoundLoggerFilter",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("taskname", contribution.TaskName!),
@@ -759,7 +792,7 @@ namespace OpenDevelop.Extensibility.Build
 				element.Add(items.OrderBy(e => e.Annotation<ToolBarOrder>()?.Value ?? 0));
 			}
 			foreach (XElement menu in element.Elements().SelectMany(e => e.Name == "ComplexCondition" ? e.Elements("MenuItem") : new[] { e })
-				.Where(e => e.Name == "MenuItem" && (string?)e.Attribute("type") == "Menu"))
+				.Where(e => (e.Name == "MenuItem" && (string?)e.Attribute("type") == "Menu") || (e.Name == "ToolbarItem" && (string?)e.Attribute("type") == "DropDownButton")))
 				SortByOrder(menu);
 		}
 

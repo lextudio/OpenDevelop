@@ -755,7 +755,29 @@ Differences from the legacy add-in:
 - The side bar's Customize Side Bar item is gone. Its class was already excluded from the build.
 - The options group has no `insertafter`. It is listed with the other extension groups.
 
-Next: the service contract and UnitTesting.
+**Unit Testing and Code Coverage are in-process extensions (2026-12-06).** CodeCoverage had to move with UnitTesting:
+it used UnitTesting's `RunningTests` condition, and an unknown condition name fails the whole add-in tree. The port
+added these:
+- `HostContribution.ServiceContract(contract, implementation)`: the extension implements a public interface as an
+  IDE service (`/SharpDevelop/Services`, resolved by `SD.GetService`). This is how other extensions reach
+  `ITestService`.
+- `HostContribution.ContractImplementation(contract, implementation)`: one implementation of a contract that another
+  extension owns. The owner reads them with `ContractImplementationsPath(contract)`. UnitTesting reads its
+  `ITestFramework`s this way; the `TestFramework` doozer and its descriptor are gone.
+- `HostContribution.TreeNodeFactory(type)`, and `Pad(..., toolPane:)`. The tool pane model is named on the pad's
+  codon because a startup command runs after the pads are laid out.
+- `MenuCommand` on a toolbar (an icon is required), with `enabledWhen`, `insertBefore` and `insertAfter`.
+  `MenuItemBuilder` also takes the insert ids.
+- `CommandPlacement.ToolBarDropDown`: a drop-down button whose items are menu commands.
+- `KnownPlacements.UnitTestsToolBar`, `TestMenu` and `EntityContextMenu`. Unit testing is part of the IDE, so the
+  menus other extensions add test commands to are known placements, like `UnitTestsContextMenu`.
+
+The `RunningTests` condition became a runtime check. Each test command overrides `IsEnabled` (the
+`RunningTests.IsRunning` helper), and the IDE re-queries it as it did the condition.
+
+Differences from the legacy add-ins:
+- The pad's id is its class name. Its tool pane `ContentId` is still `UnitTestingPad`, so saved layouts keep it.
+- CodeCoverage's Edit/Format and DefaultTextEditor items are dropped. Neither path is shown anywhere.
 
 ## Open questions
 

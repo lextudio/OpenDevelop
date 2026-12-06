@@ -78,6 +78,26 @@ namespace OpenDevelop.Extensibility
 		/// <see cref="HostContribution.Menu"/> with the IDE's label, icon and shortcut; it acts on the focused view as the
 		/// IDE's Edit menu does.</summary>
 		HostCommand,
+
+		/// <summary>
+		/// A service the extension offers to other in-process extensions: a public interface of its own
+		/// (<see cref="HostContribution.Contract"/>) and the class implementing it, created once on first use. Others reference the
+		/// extension's assembly for the interface and get the service from the IDE (<c>SD.GetRequiredService&lt;T&gt;()</c>), the
+		/// in-process counterpart of a VisualStudio.Extensibility brokered service.
+		/// </summary>
+		ServiceContract,
+
+		/// <summary>
+		/// One implementation of a contract interface that an in-process extension publishes and discovers
+		/// (<see cref="HostContribution.Contract"/>), such as a test framework for the unit testing extension: the owner gets
+		/// every extension's implementations from the IDE's AddInTree at <see cref="HostContribution.ContractImplementationsPath"/>,
+		/// each created by its own extension.
+		/// </summary>
+		ContractImplementation,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Dom.ITreeNodeFactory</c>, which supplies the tree
+		/// nodes of the IDE's model trees for the objects it knows (such as tests).</summary>
+		TreeNodeFactory,
 	}
 
 	/// <summary>The IDE's own commands a <see cref="HostContributionKind.HostCommand"/> item shows.</summary>
@@ -152,14 +172,19 @@ namespace OpenDevelop.Extensibility
 		/// <param name="icon">The name of an IDE image resource, such as <c>Icons.16x16.Console</c>.</param>
 		/// <param name="category">The pad's category; <c>Main</c> lists it in the View menu's pad list.</param>
 		/// <param name="hidden">Whether the pad starts hidden until it is first shown.</param>
-		public static HostContribution Pad(Type type, string title, ToolWindows.ToolWindowPlacement placement, string? icon = null, string category = "Main", bool hidden = false)
+		/// <param name="toolPane">A class deriving from the IDE's <c>ICSharpCode.ILSpy.ViewModels.ToolPaneModel</c> that docks the pad
+		/// as one of the IDE's own panes (persisted in layouts like them); the IDE creates it when it first lays the pad out.</param>
+		public static HostContribution Pad(Type type, string title, ToolWindows.ToolWindowPlacement placement, string? icon = null, string category = "Main", bool hidden = false,
+			Type? toolPane = null)
 		{
+			if (toolPane != null && (toolPane.IsAbstract || !toolPane.IsClass))
+				throw new ArgumentException("A tool pane is a concrete class: " + toolPane.FullName, nameof(toolPane));
 			if (placement == ToolWindows.ToolWindowPlacement.Document)
 				throw new ArgumentException("A pad docks; a document window is a ToolWindow with the Document placement.", nameof(placement));
 			if (string.IsNullOrWhiteSpace(category))
 				throw new ArgumentException("A pad needs a category.", nameof(category));
 			return new(HostContributionKind.Pad, type, title, null) {
-				Placement = placement, Icon = icon, Category = category, Hidden = hidden,
+				Placement = placement, Icon = icon, Category = category, Hidden = hidden, ToolPane = toolPane,
 			};
 		}
 
@@ -217,21 +242,71 @@ namespace OpenDevelop.Extensibility
 		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
 		/// <param name="order">Its place among the extension's own items in the menu, sorted with the
 		/// <see cref="Commands.CommandConfiguration.Order"/> of its commands there (lower first).</param>
+		/// <param name="enabledWhen">When set, the item is disabled while the constraint is false (as well as while the command's
+		/// own <c>CanExecute</c> is).</param>
+		/// <param name="insertBefore">The id of an item the command comes before (another extension's command's id is its type's full name).</param>
+		/// <param name="insertAfter">The id of an item the command comes after.</param>
+		/// <remarks>On a toolbar the item is a button showing <paramref name="icon"/> (required) with
+		/// <paramref name="displayName"/> as its tooltip.</remarks>
 		public static HostContribution MenuCommand(Type type, string displayName, Commands.CommandPlacement menu, string? icon = null, bool checkBox = false,
-			bool separatorBefore = false, int order = 0)
+			bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null, string? insertBefore = null, string? insertAfter = null)
 		{
 			if (string.IsNullOrWhiteSpace(displayName))
 				throw new ArgumentException("A menu command needs a label.", nameof(displayName));
-			return new(HostContributionKind.MenuCommand, type, displayName, null) {
-				Menu = CheckMenu(menu), Icon = icon, CheckBox = checkBox, SeparatorBefore = separatorBefore, Order = order,
+			if (menu == null)
+				throw new ArgumentNullException(nameof(menu));
+			if (menu.IsToolBar && string.IsNullOrEmpty(icon))
+				throw new ArgumentException("A toolbar command needs an icon.", nameof(icon));
+			return new(HostContributionKind.MenuCommand, type, displayName, enabledWhen) {
+				Menu = menu, Icon = icon, CheckBox = checkBox, SeparatorBefore = separatorBefore, Order = order,
+				InsertBefore = insertBefore, InsertAfter = insertAfter,
 			};
 		}
 
 		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
 		/// <param name="separatorBefore">Whether a separator line precedes the built items.</param>
 		/// <param name="order">The built items' place among the extension's own items in the menu.</param>
-		public static HostContribution MenuItemBuilder(Type type, Commands.CommandPlacement menu, bool separatorBefore = false, int order = 0)
-			=> new(HostContributionKind.MenuItemBuilder, type, null, null) { Menu = CheckMenu(menu), SeparatorBefore = separatorBefore, Order = order };
+		/// <param name="insertBefore">The id of an item the built items come before.</param>
+		/// <param name="insertAfter">The id of an item the built items come after.</param>
+		public static HostContribution MenuItemBuilder(Type type, Commands.CommandPlacement menu, bool separatorBefore = false, int order = 0,
+			string? insertBefore = null, string? insertAfter = null)
+			=> new(HostContributionKind.MenuItemBuilder, type, null, null) {
+				Menu = CheckMenu(menu), SeparatorBefore = separatorBefore, Order = order, InsertBefore = insertBefore, InsertAfter = insertAfter,
+			};
+
+		/// <param name="contract">The public interface the extension offers, declared in its own assembly.</param>
+		/// <param name="implementation">The class implementing it, with a public parameterless constructor.</param>
+		public static HostContribution ServiceContract(Type contract, Type implementation)
+		{
+			if (contract == null)
+				throw new ArgumentNullException(nameof(contract));
+			if (!contract.IsInterface || !contract.IsVisible)
+				throw new ArgumentException("A service contract is a public interface: " + contract.FullName, nameof(contract));
+			if (implementation != null && !contract.IsAssignableFrom(implementation))
+				throw new ArgumentException(implementation.FullName + " does not implement " + contract.FullName, nameof(implementation));
+			return new(HostContributionKind.ServiceContract, implementation!, null, null) { Contract = contract };
+		}
+
+		/// <param name="contract">A public interface of the extension that owns it (this one or another, whose assembly it references).</param>
+		/// <param name="implementation">The class implementing it, with a public parameterless constructor.</param>
+		public static HostContribution ContractImplementation(Type contract, Type implementation)
+		{
+			if (contract == null)
+				throw new ArgumentNullException(nameof(contract));
+			if (!contract.IsInterface || !contract.IsVisible)
+				throw new ArgumentException("A contract is a public interface: " + contract.FullName, nameof(contract));
+			if (implementation != null && !contract.IsAssignableFrom(implementation))
+				throw new ArgumentException(implementation.FullName + " does not implement " + contract.FullName, nameof(implementation));
+			return new(HostContributionKind.ContractImplementation, implementation!, null, null) { Contract = contract };
+		}
+
+		/// <summary>The AddInTree path holding the implementations of <paramref name="contract"/> that extensions contribute;
+		/// its owner builds them with <c>SD.AddInTree.BuildItems&lt;T&gt;(path, null)</c>.</summary>
+		public static string ContractImplementationsPath(Type contract)
+			=> "/OpenDevelop/Extensibility/Contracts/" + (contract ?? throw new ArgumentNullException(nameof(contract))).FullName;
+
+		public static HostContribution TreeNodeFactory(Type type)
+			=> new(HostContributionKind.TreeNodeFactory, type, null, null);
 
 		/// <param name="command">The IDE command.</param>
 		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
@@ -376,6 +451,13 @@ namespace OpenDevelop.Extensibility
 
 		/// <summary>For a <see cref="HostContributionKind.HostCommand"/>: the IDE command.</summary>
 		public HostCommand Command { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.Pad"/>: its tool pane class, or null.</summary>
+		public Type? ToolPane { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.ServiceContract"/> or <see cref="HostContributionKind.ContractImplementation"/>:
+		/// the interface.</summary>
+		public Type? Contract { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes before, if any.</summary>
 		public string? InsertBefore { get; private init; }

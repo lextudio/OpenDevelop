@@ -96,7 +96,6 @@
     <Compile Include="Project\TestProjectWithOneClassTestFixture.cs" />
     <Compile Include="Project\TestCollectionTests.cs" />
     <Compile Include="Project\TwoProjectRootNamespacesTestFixture.cs" />
-    <Compile Include="Service\TestFrameworkDescriptorTests.cs" />
     <Compile Include="TestRunner\TestResultsReaderTests.cs" />
     <Compile Include="UnitTestingOptionsTestFixture.cs" />
     <Compile Include="Utils\MockCSharpProject.cs" />

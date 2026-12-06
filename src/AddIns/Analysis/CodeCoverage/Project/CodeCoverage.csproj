@@ -1,7 +1,8 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
+    <!-- The unit testing and AvalonEdit add-ins' assemblies, loaded once from their own folders. -->
+    <OpenDevelopAddInImports>ICSharpCode.UnitTesting/UnitTesting.dll;ICSharpCode.AvalonEdit/ICSharpCode.AvalonEdit.AddIn.dll</OpenDevelopAddInImports>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.CodeCoverage</RootNamespace>
     <AssemblyName>CodeCoverage</AssemblyName>
@@ -49,6 +50,10 @@
     <ProjectReference Include="..\..\..\DisplayBindings\AvalonEdit.AddIn\AvalonEdit.AddIn.csproj" Private="False" />
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="False" />
     <ProjectReference Include="..\..\UnitTesting\UnitTesting.csproj" Private="False" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Src\*.cs" />
@@ -82,12 +87,6 @@
   <!-- UseWPF's default item globbing already picks up **/*.xaml as Page items (that's a separate
        default-items list from Compile, which EnableDefaultCompileItems=false above only disables) -
        no explicit <Page Include> needed, it would just duplicate them and fail the build. -->
-  <ItemGroup>
-    <None Include="CodeCoverage.addin">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
   <!-- Bundles AltCover's net8.0 build into bin/Tools/AltCover, mirroring the old installer-era
        "bin/Tools/<tool>" layout AltCoverApplication.cs's GetAltCoverApplicationFileName()
        expects - see that method's comment. There's no equivalent of the old installer step in
@@ -116,4 +115,5 @@
           DestinationFolder="$(CoverletToolDeployRoot)%(RecursiveDir)"
           SkipUnchangedFiles="true" />
   </Target>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

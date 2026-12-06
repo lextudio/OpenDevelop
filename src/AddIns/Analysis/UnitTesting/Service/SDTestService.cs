@@ -39,15 +39,17 @@ namespace ICSharpCode.UnitTesting
 		}
 
 		#region Test Framework Management
-		const string AddInPath = "/SharpDevelop/UnitTesting/TestFrameworks";
-		IReadOnlyList<TestFrameworkDescriptor> testFrameworkDescriptors = SD.AddInTree.BuildItems<TestFrameworkDescriptor>(AddInPath, null);
+		// The test frameworks extensions contribute (UnitTestingExtension's own MTP framework among them): implementations
+		// of the ITestFramework contract, created once by their own extensions.
+		readonly Lazy<IReadOnlyList<ITestFramework>> testFrameworks = new Lazy<IReadOnlyList<ITestFramework>>(
+			() => SD.AddInTree.BuildItems<ITestFramework>(OpenDevelop.Extensibility.HostContribution.ContractImplementationsPath(typeof(ITestFramework)), null));
 		
 		public ITestFramework GetTestFrameworkForProject(IProject project)
 		{
 			if (project != null) {
-				foreach (TestFrameworkDescriptor descriptor in testFrameworkDescriptors) {
-					if (descriptor.IsSupportedProject(project)) {
-						return descriptor.TestFramework;
+				foreach (ITestFramework framework in testFrameworks.Value) {
+					if (framework.IsTestProject(project)) {
+						return framework;
 					}
 				}
 			}

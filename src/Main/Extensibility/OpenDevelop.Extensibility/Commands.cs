@@ -214,6 +214,35 @@ namespace OpenDevelop.Extensibility.Commands
 			return new CommandPlacement(OwnedContextMenusPath + "/" + id);
 		}
 
+		/// <summary>
+		/// A drop-down button on <paramref name="toolBar"/>, created by the first item placed in it: a menu whose items show when
+		/// the button is clicked.
+		/// </summary>
+		/// <param name="toolBar">A toolbar placement.</param>
+		/// <param name="id">The button's id within the toolbar, letters, digits, '.' and '_'.</param>
+		/// <param name="toolTip">The button's tooltip.</param>
+		/// <param name="icon">The name of an IDE image resource shown on the button.</param>
+		/// <param name="order">Its place among the extension's own items on the toolbar.</param>
+		/// <param name="separatorBefore">Whether a separator comes before the button.</param>
+		public static CommandPlacement ToolBarDropDown(CommandPlacement toolBar, string id, string toolTip, string icon, int order = 0, bool separatorBefore = false)
+		{
+			if (toolBar == null)
+				throw new ArgumentNullException(nameof(toolBar));
+			if (!toolBar.IsToolBar)
+				throw new ArgumentException("A drop-down button goes on a toolbar: " + toolBar.AddInTreePath, nameof(toolBar));
+			CheckId(id, "drop-down button");
+			if (string.IsNullOrWhiteSpace(toolTip))
+				throw new ArgumentException("A drop-down button needs a tooltip.", nameof(toolTip));
+			if (string.IsNullOrWhiteSpace(icon))
+				throw new ArgumentException("A drop-down button needs an icon.", nameof(icon));
+			return new CommandPlacement(toolBar, id, toolTip) {
+				SubmenuOrder = order, SubmenuSeparatorBefore = separatorBefore, DropDownIcon = icon,
+			};
+		}
+
+		/// <summary>For a <see cref="ToolBarDropDown"/>: the button's icon; null for a <see cref="Submenu"/>.</summary>
+		public string? DropDownIcon { get; private init; }
+
 		/// <summary>Where the IDE keeps the menus of <see cref="ContextMenu"/>.</summary>
 		public const string OwnedContextMenusPath = "/OpenDevelop/Extensibility/ContextMenus";
 
@@ -344,6 +373,15 @@ namespace OpenDevelop.Extensibility.Commands
 			/// context has no selected path: an in-process extension reads the selection from the pad.
 			/// </summary>
 			public static CommandPlacement UnitTestsContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/UnitTestsPad/CommonTestCommands");
+
+			/// <summary>The Unit Tests pad's toolbar. Its commands act on the pad's selection, as the context menu's do.</summary>
+			public static CommandPlacement UnitTestsToolBar { get; } = new CommandPlacement("/SharpDevelop/Pads/UnitTestsPad/Toolbar", isToolBar: true);
+
+			/// <summary>Analysis &gt; Test, the unit testing commands for the solution and the current project.</summary>
+			public static CommandPlacement TestMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Analysis/Test");
+
+			/// <summary>The context menu of a code entity (a class or member) in the text editor and the class browser.</summary>
+			public static CommandPlacement EntityContextMenu { get; } = new CommandPlacement("/SharpDevelop/EntityContextMenu");
 		}
 	}
 

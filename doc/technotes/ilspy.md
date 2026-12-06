@@ -3377,9 +3377,10 @@ is invoked lazily on first resolution. `AvalonDockLayout.GetMefToolPaneContentId
 it on a miss and registers the resolved pane via `DockWorkspaceExtensibility.AddToolPane` - the
 first `ShowPad` runs inside `Attach`, before `InitializeLayout`/`BindSources`, so the pane is in
 `ToolPanes` when the `AnchorablesSource` binding attaches, exactly like a built-in pane. The
-registration itself comes from a new `/SharpDevelop/Autostart` command
-(`RegisterUnitTestsPadToolPaneCommand`), which runs before the workbench is up - hence the lazy
-factory.
+pane model is now named by the pad's own codon (`toolPane` attribute, from
+`HostContribution.Pad(..., toolPane:)`), and `PadDescriptor.CreateToolPane` creates it on that miss.
+It used to be registered by a `/SharpDevelop/Autostart` command, which an extension's startup
+command cannot replace because that runs too late.
 
 `UnitTestsPadToolPaneModel` (`Pad/UnitTestsPadToolPaneModel.cs`) is the modern model:
 `ContentId="UnitTestingPad"`, `LegacyPadClass = typeof(UnitTestsPad).FullName`,

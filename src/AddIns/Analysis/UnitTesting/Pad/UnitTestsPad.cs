@@ -79,7 +79,7 @@ namespace ICSharpCode.UnitTesting
 			treeView = view.TreeView; // must exist before CreateToolBar: commands use it as owner
 			view.Toolbar = CreateToolBar("/SharpDevelop/Pads/UnitTestsPad/Toolbar");
 			
-			treeView.ContextMenu = CreateContextMenu("/SharpDevelop/Pads/UnitTestsPad/ContextMenu");
+			treeView.ContextMenu = CreateContextMenu(UnitTestingExtension.TestsPadMenu.AddInTreePath);
 			
 			testService.OpenSolutionChanged += testService_OpenSolutionChanged;
 			if (deferInitialTreeLoad) {

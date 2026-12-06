@@ -44,8 +44,16 @@ namespace ICSharpCode.UnitTesting
 		}
 	}
 	
-	public class GotoDefinitionCommand : AbstractMenuCommand
+	public class GotoDefinitionCommand : AbstractMenuCommand, System.Windows.Input.ICommand
 	{
+		// Enabled for a selected test that can go to its definition: the menu passes the pad's tree view as the parameter
+		// (the legacy manifest's Ownerstate condition).
+		bool System.Windows.Input.ICommand.CanExecute(object parameter)
+		{
+			ITest test = (parameter as ITestTreeView)?.SelectedTests.FirstOrDefault();
+			return test != null && test.GoToDefinition.CanExecute(null);
+		}
+
 		public override void Run()
 		{
 			ITestTreeView treeView = Owner as ITestTreeView;

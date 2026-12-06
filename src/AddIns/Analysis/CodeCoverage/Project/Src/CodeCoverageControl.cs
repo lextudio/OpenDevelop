@@ -81,7 +81,7 @@ namespace ICSharpCode.CodeCoverage
 			adapter.TextEditor.TextArea.TextView.LineTransformers.Add(textMarkerService);
 			adapter.TextEditor.TextArea.TextView.Services.AddService(typeof(ITextMarkerService), textMarkerService);
 
-			toolBar = ToolBarService.CreateToolBar(treeView, treeView, "/SharpDevelop/Pads/CodeCoveragePad/Toolbar");
+			toolBar = ToolBarService.CreateToolBar(treeView, treeView, CodeCoverageExtension.PadToolBar.AddInTreePath);
 
 			splitGrid = new Grid();
 			splitGrid.ColumnDefinitions.Add(new ColumnDefinition());

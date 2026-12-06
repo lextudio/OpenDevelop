@@ -271,6 +271,48 @@ public class AddInManifestGeneratorTests
 		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
 		foreach (HostCommand known in Enum.GetValues<HostCommand>())
 			Assert.Contains("command = \"" + known + "\"", ide.Replace("command=\"", "command = \""));
+		// On a toolbar a command is a button, so it needs an icon; enabledWhen and the insert ids are kept.
+		var toolBar = CommandPlacement.PadToolBar("GeneratorTests");
+		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), "X", toolBar));
+		var button = HostContribution.MenuCommand(typeof(HostClass), "X", toolBar, "Icons.16x16.X",
+			enabledWhen: ActivationConstraint.SolutionState(SolutionState.Exists), insertBefore: "B", insertAfter: "A");
+		Assert.Equal(("B", "A", true), (button.InsertBefore, button.InsertAfter, button.When != null));
+		var builder = HostContribution.MenuItemBuilder(typeof(HostClass), menu, insertBefore: "B", insertAfter: "A");
+		Assert.Equal(("B", "A"), (builder.InsertBefore, builder.InsertAfter));
+		// A drop-down button is a menu placed on a toolbar.
+		var dropDown = CommandPlacement.ToolBarDropDown(toolBar, "Options", "Options", "Icons.16x16.Options", order: 7);
+		Assert.Equal((toolBar.AddInTreePath + "/Options", false, "Icons.16x16.Options", 7), (dropDown.AddInTreePath, dropDown.IsToolBar, dropDown.DropDownIcon, dropDown.SubmenuOrder));
+		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBarDropDown(menu, "Options", "Options", "I"));
+		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBarDropDown(toolBar, "Options", "Options", " "));
+	}
+
+	public interface IGeneratorContract { }
+	sealed class GeneratorContractImplementation : IGeneratorContract { }
+	interface IHiddenContract { }
+
+	[Fact]
+	public void ServiceContracts_AndContractImplementations_NameAPublicInterface()
+	{
+		var service = HostContribution.ServiceContract(typeof(IGeneratorContract), typeof(GeneratorContractImplementation));
+		Assert.Equal((HostContributionKind.ServiceContract, typeof(IGeneratorContract), typeof(GeneratorContractImplementation)), (service.Kind, service.Contract, service.Type));
+		// The path the IDE's ServiceDoozer reads (CoreStartup).
+		Assert.Equal(AddInManifestGenerator.ServicesPath, AddInManifestGenerator.HostContributionPath(service));
+		Assert.Contains("\"" + AddInManifestGenerator.ServicesPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Core", "Project", "Src", "AddInTree", "CoreStartup.cs")));
+		Assert.Throws<ArgumentException>(() => HostContribution.ServiceContract(typeof(GeneratorContractImplementation), typeof(GeneratorContractImplementation)));
+		Assert.Throws<ArgumentException>(() => HostContribution.ServiceContract(typeof(IHiddenContract), typeof(HostClass)));
+		Assert.Throws<ArgumentException>(() => HostContribution.ServiceContract(typeof(IGeneratorContract), typeof(HostClass)));
+
+		var implementation = HostContribution.ContractImplementation(typeof(IGeneratorContract), typeof(GeneratorContractImplementation));
+		Assert.Equal(HostContributionKind.ContractImplementation, implementation.Kind);
+		Assert.Equal("/OpenDevelop/Extensibility/Contracts/" + typeof(IGeneratorContract).FullName, AddInManifestGenerator.HostContributionPath(implementation));
+		Assert.Equal(HostContribution.ContractImplementationsPath(typeof(IGeneratorContract)), AddInManifestGenerator.HostContributionPath(implementation));
+		Assert.Throws<ArgumentException>(() => HostContribution.ContractImplementation(typeof(IGeneratorContract), typeof(HostClass)));
+
+		// The path the IDE's tree node factory service reads.
+		Assert.Equal(AddInManifestGenerator.TreeNodeFactoriesPath, AddInManifestGenerator.HostContributionPath(HostContribution.TreeNodeFactory(typeof(HostClass))));
+		Assert.Contains("\"" + AddInManifestGenerator.TreeNodeFactoriesPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Dom", "TreeNodeFactoryService.cs")));
+		Assert.Same(typeof(HostClass), HostContribution.Pad(typeof(HostClass), "P", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, toolPane: typeof(HostClass)).ToolPane);
+		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "P", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, toolPane: typeof(Command)));
 	}
 
 	[Fact]
@@ -807,12 +849,22 @@ public class AddInManifestGeneratorTests
 		var placements = typeof(CommandPlacement.KnownPlacements).GetProperties()
 			.Select(p => (p.Name, ((CommandPlacement)p.GetValue(null)!).AddInTreePath)).ToArray();
 		Assert.True(placements.Length >= 10, "Expected the known placements, got " + placements.Length);
-		// A context menu that only code builds (no manifest item comes with it) names the file that shows it.
-		var shownByCode = new Dictionary<string, string>(StringComparer.Ordinal) {
-			[CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath] = Path.Combine("src", "AddIns", "Debugger", "Debugger.AddIn", "Pads", "LoadedModulesPadViewModel.cs"),
+		// A menu no hand-written manifest defines names the source that defines it: the code that shows it, or the
+		// extension (its manifest is generated) that creates it.
+		string unitTesting = Path.Combine("src", "AddIns", "Analysis", "UnitTesting");
+		var shownByCode = new Dictionary<string, (string File, string Declaration)>(StringComparer.Ordinal) {
+			[CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath] = (Path.Combine("src", "AddIns", "Debugger", "Debugger.AddIn", "Pads", "LoadedModulesPadViewModel.cs"),
+				"\"" + CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath + "\""),
+			[CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath] = (Path.Combine(unitTesting, "Pad", "UnitTestsPad.cs"),
+				"\"" + CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath + "\""),
+			[CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath] = (Path.Combine(unitTesting, "Commands", "TestMenuBuilders.cs"),
+				"CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath"),
+			[CommandPlacement.KnownPlacements.TestMenu.AddInTreePath] = (Path.Combine(unitTesting, "UnitTestingExtension.cs"),
+				"CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, \"Test\","),
 		};
-		foreach (var (path, file) in shownByCode)
-			Assert.Contains("\"" + path + "\"", File.ReadAllText(Path.Combine(root, file)));
+		Assert.Equal(CommandPlacement.KnownPlacements.AnalysisMenu.AddInTreePath + "/Test", CommandPlacement.KnownPlacements.TestMenu.AddInTreePath);
+		foreach (var (path, (file, declaration)) in shownByCode)
+			Assert.Contains(declaration, File.ReadAllText(Path.Combine(root, file)));
 		Assert.All(placements.Where(p => !shownByCode.ContainsKey(p.AddInTreePath)),
 			p => Assert.True(definedPaths.Contains(p.AddInTreePath), $"{p.Name}: no manifest under src/ defines {p.AddInTreePath}"));
 	}
