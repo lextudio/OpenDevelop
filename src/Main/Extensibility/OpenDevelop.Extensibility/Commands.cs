@@ -163,6 +163,9 @@ namespace OpenDevelop.Extensibility.Commands
 			/// <summary>The Tools menu.</summary>
 			public static CommandPlacement ToolsMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Tools");
 
+			/// <summary>The Analysis menu.</summary>
+			public static CommandPlacement AnalysisMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Analysis");
+
 			/// <summary>The main window's Standard toolbar.</summary>
 			public static CommandPlacement StandardToolBar { get; } = new CommandPlacement("/SharpDevelop/Workbench/ToolBar/Standard", isToolBar: true);
 

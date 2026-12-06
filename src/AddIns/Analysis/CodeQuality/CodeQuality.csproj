@@ -1,7 +1,5 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.CodeQuality</RootNamespace>
     <AssemblyName>CodeQuality</AssemblyName>
@@ -15,6 +13,7 @@
     <EnableDefaultItems>false</EnableDefaultItems>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +29,7 @@
     <Compile Include="Engine\Dom\TypeNode.cs" />
     <Compile Include="Gui\AnalyzeCodeQualityViewContent.cs" />
     <Compile Include="Gui\Commands\AnalyzeCodeQualityCommand.cs" />
+    <Compile Include="CodeQualityExtension.cs" />
     <Compile Include="Gui\Controls\DependencyMatrix.cs" />
     <Compile Include="Gui\Controls\DependencyMatrixControl.cs" />
     <Compile Include="Gui\Controls\Matrix.cs" />
@@ -60,7 +60,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="CodeQuality.addin" CopyToOutputDirectory="Always" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -73,4 +76,5 @@
          Without it this assembly carried no product version and was not declared Windows-only,
          which is what made every call into the rest of the product report CA1416. -->
   </ItemGroup>
+  <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

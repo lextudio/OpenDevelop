@@ -17,16 +17,23 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using ICSharpCode.Core;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.CodeQuality.Gui
 {
-	public class AnalyzeCodeQualityCommand : AbstractMenuCommand
+	/// <summary>Analysis &gt; Analyze Code Quality: opens the metrics and dependency matrix view.</summary>
+	[Contribution]
+	public sealed class AnalyzeCodeQualityCommand : Command
 	{
-		public override void Run()
-		{
-			SD.Workbench.ShowView(new AnalyzeCodeQualityViewContent());
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:Analysis.AnalyzeCodeQuality}") {
+			Placements = [CommandPlacement.KnownPlacements.AnalysisMenu],
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => SD.Workbench.ShowView(new AnalyzeCodeQualityViewContent()));
 	}
 }

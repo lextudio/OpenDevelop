@@ -517,6 +517,26 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
     }
 
     [Fact]
+    public async Task CodeQuality_OpensFromTheAnalysisMenu()
+    {
+        // CodeQuality is an in-process OpenDevelop.Extensibility extension: Analysis > Analyze Code Quality opens its view.
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Analysis", "ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The Code Quality command did not run: " + ran);
+        try {
+            string typeName = "";
+            for (int i = 0; i < 100 && typeName != "ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityViewContent"; i++) {
+                var view = await _app.InvokeAsync("od.active-view");
+                typeName = view.TryGetProperty("typeName", out var name) ? name.GetString() ?? "" : "";
+                if (typeName != "ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityViewContent")
+                    await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.Equal("ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityViewContent", typeName);
+        } finally {
+            await _app.InvokeAsync("od.close-active-view");
+        }
+    }
+
+    [Fact]
     public async Task UnitTestingTree_RefreshesWhenPadIsOpenedBeforeSolution()
     {
         var showPad = await _app.InvokeAsync("od.show-pad", "Unit Tests");
