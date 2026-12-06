@@ -1,10 +1,9 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
-    <OpenDevelopAddin>true</OpenDevelopAddin>
-    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.PackageManagement</RootNamespace>
     <AssemblyName>PackageManagement</AssemblyName>
+    <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt;url=http://sharpdevelop.com</OpenDevelopAddInAttributes>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -36,6 +35,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
+    <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from
+         the [Contribution] classes, and the host provides the contracts. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
     <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
     <ProjectReference Include="..\..\..\BackendBindings\Scripting\Project\ICSharpCode.Scripting.csproj" Private="false" />
@@ -47,7 +50,6 @@
     <ProjectReference Include="..\PowerShell\Project\PackageManagement.PowerShell.csproj" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="PackageManagement.addin" CopyToOutputDirectory="Always" />
     <None Include="..\RequiredLibraries\LICENSE.txt" Link="NuGet-LICENSE.txt" CopyToOutputDirectory="Always" />
     <None Include="Scripts\Package.Format.ps1xml" CopyToOutputDirectory="Always" />
     <None Include="Scripts\OpenDevelop.PackageManagement.ps1" CopyToOutputDirectory="Always" />
@@ -77,4 +79,5 @@
     <Compile Remove="Src\Scripting\ConsoleInitializer.cs" />
     <Compile Remove="Src\VisualStudio\ComponentModel.cs" />
   </ItemGroup>
+  <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

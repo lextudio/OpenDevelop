@@ -579,6 +579,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			public ClientContext(FileName activeDocument, object caller)
 			{
+				Caller = caller;
 				activeDocumentPath = activeDocument?.ToString();
 				selectedPath = SelectedPathOf(caller) ?? activeDocumentPath;
 			}
@@ -586,6 +587,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public Task<string> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(activeDocumentPath);
 
 			public Task<string> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(selectedPath);
+
+			public object Caller { get; }
 		}
+
+		/// <summary>
+		/// For an in-process extension's command: the object its menu was shown for (a Solution Explorer node's context, a
+		/// text editor, a debugger module), or null. The IDE's own types, so only an extension with RequiresInProcessHosting
+		/// can use it.
+		/// </summary>
+		public static object CallerOf(IClientContext context) => (context as ClientContext)?.Caller;
 	}
 }

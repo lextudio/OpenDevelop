@@ -30,6 +30,8 @@
            package reference assemblies (ref folders) cannot be loaded for execution. -->
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.FrameworkReferenceName)' == '' and !$([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Contains('/ref/'))" />
+      <!-- Assemblies referenced by file (a Reference with a HintPath, such as a library kept in the repository). -->
+      <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.HintPath)' != '' and '%(ReferencePath.NuGetPackageId)' == ''" />
     </ItemGroup>
     <PropertyGroup>
       <_OpenDevelopExtensionReferences>@(_OpenDevelopExtensionReference->'%(FullPath)', '|')</_OpenDevelopExtensionReferences>

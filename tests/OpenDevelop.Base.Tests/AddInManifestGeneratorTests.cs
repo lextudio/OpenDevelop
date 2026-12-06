@@ -281,6 +281,17 @@ public class AddInManifestGeneratorTests
 			Assert.Contains("\"" + AddInManifestGenerator.ServicePath(service) + "\"", source);
 		}
 		Assert.Contains("\"" + AddInManifestGenerator.UrlDisplayBindingsPath + "\"", Source("SharpDevelop", "Workbench", "DisplayBinding", "DisplayBindingService.cs"));
+
+		var editorExtension = HostContribution.TextEditorExtension(typeof(HostClass), ".cs", ".vb");
+		Assert.Equal(AddInManifestGenerator.TextEditorExtensionsPath, AddInManifestGenerator.HostContributionPath(editorExtension));
+		Assert.Equal(new[] { ".cs", ".vb" }, editorExtension.Extensions);
+		var templateCommand = HostContribution.ProjectTemplateCommand(typeof(HostClass), "/AddIns/X/TemplateCommands/Install");
+		Assert.Equal("/AddIns/X/TemplateCommands", AddInManifestGenerator.HostContributionPath(templateCommand));
+		Assert.Throws<ArgumentException>(() => HostContribution.ProjectTemplateCommand(typeof(HostClass), "Install"));
+		Assert.Throws<ArgumentException>(() => HostContribution.ProjectTemplateCommand(typeof(HostClass), "/AddIns/"));
+		var grouped = HostContribution.OptionsPanel(typeof(HostClass), "General", "${res:X.Options}");
+		Assert.Equal(("${res:X.Options}", AddInManifestGenerator.OptionsDialogPath), (grouped.OptionsGroup, AddInManifestGenerator.HostContributionPath(grouped)));
+		Assert.Throws<ArgumentException>(() => HostContribution.OptionsPanel(typeof(HostClass), "General", " "));
 		// The path the IDE's MSBuild engine reads its logger filters from.
 		Assert.Equal(AddInManifestGenerator.MSBuildLoggerFiltersPath, AddInManifestGenerator.HostContributionPath(filter));
 		Assert.Contains("\"" + AddInManifestGenerator.MSBuildLoggerFiltersPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Project", "Build", "MSBuildEngine", "MSBuildEngine.cs")));

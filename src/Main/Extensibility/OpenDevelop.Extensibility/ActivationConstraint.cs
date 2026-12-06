@@ -112,6 +112,15 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The project's language, the id of its <see cref="Projects.ProjectLanguage"/> (such as <c>C#</c> or <c>F#</c>).</summary>
 			public const string Language = "Project.Language";
+
+			/// <summary><c>true</c> when the project cannot be changed, <c>false</c> when it can; empty without a project.</summary>
+			public const string IsReadOnly = "Project.IsReadOnly";
+		}
+
+		public static class Solution
+		{
+			/// <summary><c>true</c> when the open solution cannot be changed, <c>false</c> when it can; empty without one.</summary>
+			public const string IsReadOnly = "Solution.IsReadOnly";
 		}
 	}
 }

@@ -54,6 +54,14 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Parser.IParser</c>, for the files whose names
 		/// match <see cref="HostContribution.FileNamePattern"/>.</summary>
 		Parser,
+
+		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Editor.ITextEditorExtension</c>, attached to each
+		/// text editor of a file with <see cref="HostContribution.Extensions"/> (code actions, adorners, and the like).</summary>
+		TextEditorExtension,
+
+		/// <summary>A class deriving from the IDE's <c>ICSharpCode.Core.AbstractCommand</c> that a project template runs after
+		/// creating its projects (<c>&lt;RunCommand path="..."/&gt;</c>); its owner is the template's result.</summary>
+		ProjectTemplateCommand,
 	}
 
 	/// <summary>The IDE services a <see cref="HostContributionKind.ServiceProvider"/> implements.</summary>
@@ -134,6 +142,30 @@ namespace OpenDevelop.Extensibility
 		/// <param name="category">The node it is listed under.</param>
 		public static HostContribution OptionsPanel(Type type, string displayName, OptionsCategory category)
 			=> new(HostContributionKind.OptionsPanel, type, displayName, null) { OptionsCategory = category };
+
+		/// <param name="displayName">The page's name in the Options tree.</param>
+		/// <param name="group">The name of a top-level node the page is listed under, created when absent; the extension's
+		/// pages with the same group share it, as <see cref="Settings.OptionsPageConfiguration.Category"/> does.</param>
+		public static HostContribution OptionsPanel(Type type, string displayName, string group)
+		{
+			if (string.IsNullOrWhiteSpace(group))
+				throw new ArgumentException("An options group needs a name.", nameof(group));
+			return new(HostContributionKind.OptionsPanel, type, displayName, null) { OptionsGroup = group };
+		}
+
+		/// <param name="extensions">The file name extensions, with their dot, such as ".cs".</param>
+		public static HostContribution TextEditorExtension(Type type, params string[] extensions)
+			=> new(HostContributionKind.TextEditorExtension, type, null, null, CheckExtensions(extensions));
+
+		/// <param name="addInTreePath">The path project templates name in their <c>RunCommand</c>, such as
+		/// <c>/AddIns/PackageManagement/TemplateCommands/InstallPackages</c>.</param>
+		public static HostContribution ProjectTemplateCommand(Type type, string addInTreePath)
+		{
+			int slash = addInTreePath?.LastIndexOf('/') ?? -1;
+			if (slash <= 0 || slash == addInTreePath!.Length - 1 || addInTreePath[0] != '/')
+				throw new ArgumentException("A template command's path is /Parent/Path/Id: " + addInTreePath, nameof(addInTreePath));
+			return new(HostContributionKind.ProjectTemplateCommand, type, null, null) { TemplateCommandPath = addInTreePath };
+		}
 
 		/// <param name="toolBar">A toolbar placement, such as <see cref="Commands.CommandPlacement.PadToolBar"/>.</param>
 		/// <param name="insertBefore">The id of an item the control comes before (a command's id is its type's full name).</param>
@@ -231,7 +263,8 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: whether it is a secondary binding.</summary>
 		public bool Secondary { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.LanguageBinding"/> and a <see cref="HostContributionKind.CodeCompletionBinding"/>:
+		/// <summary>For a <see cref="HostContributionKind.LanguageBinding"/>, a <see cref="HostContributionKind.CodeCompletionBinding"/> and a
+		/// <see cref="HostContributionKind.TextEditorExtension"/>:
 		/// the file name extensions it serves.</summary>
 		public System.Collections.Generic.IReadOnlyList<string> Extensions { get; }
 
@@ -249,6 +282,12 @@ namespace OpenDevelop.Extensibility
 
 		/// <summary>For a <see cref="HostContributionKind.Pad"/>: whether it starts hidden.</summary>
 		public bool Hidden { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.OptionsPanel"/>: the top-level node of its own it is listed under, if any.</summary>
+		public string? OptionsGroup { get; private init; }
+
+		/// <summary>For a <see cref="HostContributionKind.ProjectTemplateCommand"/>: the path templates run it by.</summary>
+		public string? TemplateCommandPath { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.OptionsPanel"/>: the node it is listed under.</summary>
 		public OptionsCategory OptionsCategory { get; private init; }

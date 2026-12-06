@@ -101,6 +101,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The workbench's pads (Pad codons).</summary>
 		public const string PadsPath = "/SharpDevelop/Workbench/Pads";
 
+		/// <summary>The root of Tools &gt; Options, where an options group is a node of its own.</summary>
+		public const string OptionsDialogPath = "/SharpDevelop/Dialogs/OptionsDialog";
+
 		/// <summary>The Tools &gt; Options node of an <see cref="OptionsCategory"/> (HostContributionKind.OptionsPanel).</summary>
 		public static string OptionsPath(OptionsCategory category) => "/SharpDevelop/Dialogs/OptionsDialog/" + category switch {
 			OptionsCategory.General => "UIOptions",
@@ -116,7 +119,9 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.ProjectOptionsPanel => ProjectOptionsPath,
 			HostContributionKind.LanguageBinding => LanguageBindingsPath,
 			HostContributionKind.Pad => PadsPath,
-			HostContributionKind.OptionsPanel => OptionsPath(contribution.OptionsCategory),
+			HostContributionKind.OptionsPanel => contribution.OptionsGroup != null ? OptionsDialogPath : OptionsPath(contribution.OptionsCategory),
+			HostContributionKind.TextEditorExtension => TextEditorExtensionsPath,
+			HostContributionKind.ProjectTemplateCommand => contribution.TemplateCommandPath!.Substring(0, contribution.TemplateCommandPath.LastIndexOf('/')),
 			HostContributionKind.DisplayBinding => contribution.UrlBased ? UrlDisplayBindingsPath : DisplayBindingsPath,
 			HostContributionKind.ServiceProvider => ServicePath(contribution.ProvidedService),
 			HostContributionKind.Parser => ParsersPath,
@@ -526,6 +531,13 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("fileNamePattern", contribution.FileNamePattern!),
 								contribution.DisplayName is { Length: > 0 } title ? new XAttribute("title", title) : null),
+							HostContributionKind.TextEditorExtension => new XElement("TextEditorExtension",
+								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("class", contribution.Type.FullName!),
+								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
+							HostContributionKind.ProjectTemplateCommand => new XElement("Class",
+								new XAttribute("id", contribution.TemplateCommandPath!.Substring(contribution.TemplateCommandPath.LastIndexOf('/') + 1)),
+								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.Parser => new XElement("Parser",
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("supportedfilenamepattern", contribution.FileNamePattern!),
@@ -550,6 +562,10 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("class", contribution.Type.FullName!)),
 						};
+						if (contribution.OptionsGroup != null) {
+							OptionsGroupNode(path, metadata?.Id ?? assemblyName, contribution.OptionsGroup).Add(item);
+							continue;
+						}
 						path.Add(Constrain(item, contribution.When, "Exclude"));
 					}
 					if (opened)
@@ -675,15 +691,7 @@ namespace OpenDevelop.Extensibility.Build
 						dialog.Add(panel);
 						continue;
 					}
-					// The category may be a ${res:...} label: its id keeps only letters, digits and dots.
-					string categoryId = (metadata?.Id ?? assemblyName) + ".Options."
-						+ new string(configuration.Category.Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_').ToArray()).Trim('_');
-					XElement? category = dialog.Elements("OptionPanel").FirstOrDefault(e => (string?)e.Attribute("id") == categoryId);
-					if (category == null) {
-						category = new XElement("OptionPanel", new XAttribute("id", categoryId), new XAttribute("label", configuration.Category));
-						dialog.Add(category);
-					}
-					category.Add(panel);
+					OptionsGroupNode(dialog, metadata?.Id ?? assemblyName, configuration.Category).Add(panel);
 				}
 			}
 			foreach (var (_, element) in paths)
@@ -729,6 +737,19 @@ namespace OpenDevelop.Extensibility.Build
 
 		static bool IsInProcess(Type extensionType)
 			=> ((Extension)RuntimeHelpers.GetUninitializedObject(extensionType)).ExtensionConfiguration?.RequiresInProcessHosting == true;
+
+		/// <summary>The top-level Tools &gt; Options node of one of the extension's groups, added to the dialog's path when absent.</summary>
+		static XElement OptionsGroupNode(XElement dialog, string extensionId, string group)
+		{
+			// The group may be a ${res:...} label: its id keeps only letters, digits and dots.
+			string id = extensionId + ".Options." + new string(group.Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_').ToArray()).Trim('_');
+			XElement? node = dialog.Elements("OptionPanel").FirstOrDefault(e => (string?)e.Attribute("id") == id);
+			if (node == null) {
+				node = new XElement("OptionPanel", new XAttribute("id", id), new XAttribute("label", group));
+				dialog.Add(node);
+			}
+			return node;
+		}
 
 		sealed record ToolBarOrder(int Value);
 

@@ -6444,7 +6444,7 @@ EndGlobal
 
         // Restore Packages from the project node: the assets file records the sources dotnet restore used.
         var assetsPath = Path.Combine(work, "App", "obj", "project.assets.json");
-        var started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "Project", "RestorePackages");
+        var started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "Project", "ICSharpCode.PackageManagement.RestoreProjectPackagesCommand");
         Assert.True(started.GetProperty("started").GetBoolean(), started.ToString());
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => Task.FromResult(File.Exists(assetsPath)), TimeSpan.FromSeconds(120)),
             "Restore Packages did not produce " + assetsPath);
@@ -6489,7 +6489,7 @@ EndGlobal
 
         foreach (var (node, expectedProject) in new[] { ("OpenDevelop.TypeProbe (1.0.0)", "AppB"), (TestPackageId + " (1.0.0)", "AppA") })
         {
-            foreach (var command in new[] { "ManagePackages", "UpdatePackage" })
+            foreach (var command in new[] { "ICSharpCode.PackageManagement.ManagePackageReferenceCommand", "ICSharpCode.PackageManagement.UpdatePackageCommand" })
             {
                 // The tree refreshes asynchronously after the solution opens: wait for the node.
                 JsonElement started = default;
@@ -6615,7 +6615,7 @@ EndGlobal
     {
         JsonElement started = default;
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
-            started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "Project", "ManagePackages", projectName);
+            started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "Project", "ICSharpCode.PackageManagement.ManageProjectPackagesCommand", projectName);
             return started.GetProperty("started").GetBoolean();
         }, TimeSpan.FromSeconds(60)), "Manage Packages could not be started from the project node: " + started);
         JsonElement dialog = default;
@@ -7253,22 +7253,22 @@ EndGlobal
         static bool IsEnabledItem(JsonElement menu, string id) => menu.GetProperty("items").EnumerateArray()
             .Any(i => i.TryGetProperty("id", out var itemId) && itemId.GetString() == id
                 && i.GetProperty("enabled").GetBoolean());
-        Assert.True(IsEnabledItem(packageMenu, "ManagePackages"),
+        Assert.True(IsEnabledItem(packageMenu, "ICSharpCode.PackageManagement.ManagePackageReferenceCommand"),
             "ManagePackages is missing or disabled on the package node: " + packageMenu);
-        Assert.True(IsEnabledItem(packageMenu, "UpdatePackage"),
+        Assert.True(IsEnabledItem(packageMenu, "ICSharpCode.PackageManagement.UpdatePackageCommand"),
             "UpdatePackage is missing or disabled on the package node: " + packageMenu);
         Assert.True(IsEnabledItem(packageMenu, "RemoveReference"), packageMenu.ToString());
         var packageMenuIds = packageMenu.GetProperty("items").EnumerateArray()
             .Where(i => i.TryGetProperty("id", out _)).Select(i => i.GetProperty("id").GetString()).ToList();
-        Assert.True(packageMenuIds.IndexOf("UpdatePackage") < packageMenuIds.IndexOf("ManagePackages"),
+        Assert.True(packageMenuIds.IndexOf("ICSharpCode.PackageManagement.UpdatePackageCommand") < packageMenuIds.IndexOf("ICSharpCode.PackageManagement.ManagePackageReferenceCommand"),
             "UpdatePackage must be listed before ManagePackages: " + string.Join(", ", packageMenuIds));
-        Assert.True(packageMenuIds.IndexOf("ManagePackages") < packageMenuIds.IndexOf("RemoveReference"),
+        Assert.True(packageMenuIds.IndexOf("ICSharpCode.PackageManagement.ManagePackageReferenceCommand") < packageMenuIds.IndexOf("RemoveReference"),
             "ManagePackages must be listed before Remove: " + string.Join(", ", packageMenuIds));
 
         // Run the actual add-in menu command with the selected package node as its owner. This
         // proves the context reaches UpdatePackageReferenceCommand, selects the owning project,
         // and opens the Updates tab with the package id rather than merely exposing a menu row.
-        var updateStarted = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "PackageReference", "UpdatePackage");
+        var updateStarted = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "PackageReference", "ICSharpCode.PackageManagement.UpdatePackageCommand");
         Assert.True(updateStarted.GetProperty("started").GetBoolean(), updateStarted.ToString());
         JsonElement updateDialog = default;
         var updateOpened = await OpenDevelopAppFixture.PollUntilAsync(async () => {
@@ -7286,11 +7286,11 @@ EndGlobal
         // cannot tell resolving the node's owning project from the single-project fallback in
         // PackageManagementSelectedProjects; the enabled WriteableProject items above already show that
         // CurrentProject was set. Telling them apart needs a second project (not covered).
-        foreach (var kind in new[] { "PackageReference", "PackagesFolder" })
+        foreach (var (kind, manageId) in new[] { ("PackageReference", "ICSharpCode.PackageManagement.ManagePackageReferenceCommand"), ("PackagesFolder", "ICSharpCode.PackageManagement.ManagePackagesFolderCommand") })
         {
             try
             {
-                var manageStarted = await _app.InvokeAsync("od.project-browser.invoke-context-menu", kind, "ManagePackages");
+                var manageStarted = await _app.InvokeAsync("od.project-browser.invoke-context-menu", kind, manageId);
                 Assert.True(manageStarted.GetProperty("started").GetBoolean(), kind + ": " + manageStarted);
                 JsonElement manageDialog = default;
                 var manageOpened = await OpenDevelopAppFixture.PollUntilAsync(async () => {
@@ -7315,7 +7315,7 @@ EndGlobal
         await OpenDevelopAppFixture.PollUntilAsync(() => Task.FromResult(File.Exists(assetsPath)), TimeSpan.FromSeconds(60));
         Assert.True(File.Exists(assetsPath), "The install did not leave an assets file to remove: " + assetsPath);
         File.Delete(assetsPath);
-        var restoreStarted = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "PackagesFolder", "RestorePackages");
+        var restoreStarted = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "PackagesFolder", "ICSharpCode.PackageManagement.RestorePackagesFolderCommand");
         Assert.True(restoreStarted.GetProperty("started").GetBoolean(), restoreStarted.ToString());
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => Task.FromResult(File.Exists(assetsPath)), TimeSpan.FromSeconds(90)),
             "Restore Packages from the Packages folder did not recreate " + assetsPath);
@@ -7325,9 +7325,9 @@ EndGlobal
         Assert.EndsWith("/ContextMenu/PackagesFolderNode", packagesFolderMenu.GetProperty("path").GetString());
         var folderMenuIds = packagesFolderMenu.GetProperty("items").EnumerateArray()
             .Where(i => i.TryGetProperty("id", out _)).Select(i => i.GetProperty("id").GetString()).ToList();
-        Assert.True(IsEnabledItem(packagesFolderMenu, "ManagePackages"),
+        Assert.True(IsEnabledItem(packagesFolderMenu, "ICSharpCode.PackageManagement.ManagePackagesFolderCommand"),
             "ManagePackages is missing or disabled on the Packages folder: " + packagesFolderMenu);
-        Assert.True(IsEnabledItem(packagesFolderMenu, "RestorePackages"),
+        Assert.True(IsEnabledItem(packagesFolderMenu, "ICSharpCode.PackageManagement.RestorePackagesFolderCommand"),
             "RestorePackages is missing or disabled on the Packages folder: " + packagesFolderMenu);
         // The generic FolderNode entries (Open, Open With, Add, ...) must be gone: a virtual folder
         // has nothing to open or add to. "NewItem" lives under "Add", so test the top-level ids.

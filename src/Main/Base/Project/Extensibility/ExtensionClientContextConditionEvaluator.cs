@@ -39,10 +39,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).PackageReferences;
 				case ClientContextKey.Project.Language:
 					return ProjectOf(parameter)?.Language ?? string.Empty;
+				case ClientContextKey.Project.IsReadOnly:
+					return Flag(ProjectOf(parameter)?.IsReadOnly);
+				case ClientContextKey.Solution.IsReadOnly:
+					return Flag(SD.ProjectService.CurrentSolution?.IsReadOnly);
 				default:
 					return null;
 			}
 		}
+
+		static string Flag(bool? value) => value == null ? string.Empty : value.Value ? "true" : "false";
 
 		static IProject ProjectOf(object parameter)
 		{
