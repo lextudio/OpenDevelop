@@ -41,7 +41,6 @@
     <Compile Include="..\..\src\AddIns\Misc\Chat\Project\CodexAppServerClient.cs" Link="Chat\CodexAppServerClient.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Chat\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\AsyncCommand.cs" Link="Chat\AsyncCommand.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />

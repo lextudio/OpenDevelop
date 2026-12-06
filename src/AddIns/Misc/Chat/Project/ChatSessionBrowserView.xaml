@@ -6,35 +6,69 @@
              xmlns:core="http://icsharpcode.net/sharpdevelop/core"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
+	<!--
+		Laid out like a VS Code chat view: a tool bar of icon buttons on top, an optional session history on the
+		left, the conversation in the middle, and the prompt box with its send/stop button at the bottom.
+		Everything binds to data (no code-behind state), so the view can also run as Remote UI.
+	-->
 	<UserControl.Resources>
 		<BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 		<core:MarkdownConverter x:Key="MarkdownConverter" />
+		<CollectionViewSource x:Key="GroupedSessions" Source="{Binding VisibleSessions}">
+			<CollectionViewSource.GroupDescriptions>
+				<PropertyGroupDescription PropertyName="Project" />
+			</CollectionViewSource.GroupDescriptions>
+		</CollectionViewSource>
+
+		<!-- A flat 16x16 icon button; disabled icons fade. -->
+		<Style x:Key="IconButton" TargetType="{x:Type ButtonBase}">
+			<Setter Property="Padding" Value="3" />
+			<Setter Property="Margin" Value="1,0" />
+			<Setter Property="Focusable" Value="False" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Style.Triggers>
+				<Trigger Property="IsEnabled" Value="False">
+					<Setter Property="Opacity" Value="0.4" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+		<Style x:Key="Icon" TargetType="{x:Type Image}">
+			<Setter Property="Width" Value="16" />
+			<Setter Property="Height" Value="16" />
+		</Style>
 
 		<DataTemplate x:Key="SessionTemplate">
-			<StackPanel Margin="4,3">
-				<TextBlock Text="{Binding Title}"
-				           FontWeight="SemiBold"
-				           TextTrimming="CharacterEllipsis" />
-				<TextBlock Text="{Binding Session.UpdatedAt, StringFormat={}{0:g}}"
+			<StackPanel Margin="2,2">
+				<TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+				<TextBlock Text="{Binding UpdatedText}"
 				           FontSize="11"
-				           Opacity="0.65"
+				           Opacity="0.6"
 				           TextTrimming="CharacterEllipsis" />
 			</StackPanel>
 		</DataTemplate>
 
 		<DataTemplate x:Key="ToolCallTemplate">
-			<Expander Margin="0,4,0,0" Header="{Binding Name}">
-				<StackPanel Margin="12,4,0,4">
-					<TextBlock Text="{Binding Status}" FontWeight="SemiBold" Opacity="0.7" />
-					<TextBox Text="{Binding Input}"
+			<Expander Margin="0,4,0,0">
+				<Expander.Header>
+					<StackPanel Orientation="Horizontal">
+						<Image Source="{core:GetBitmap Icons.16x16.Run}" Style="{StaticResource Icon}" Margin="0,0,4,0" />
+						<TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+						<TextBlock Text="{Binding Status}" Opacity="0.6" Margin="6,0,0,0" />
+					</StackPanel>
+				</Expander.Header>
+				<StackPanel Margin="20,2,0,4">
+					<TextBox Text="{Binding Input, Mode=OneWay}"
 					         IsReadOnly="True"
 					         TextWrapping="Wrap"
+					         FontFamily="Consolas"
+					         FontSize="11"
 					         MaxHeight="140"
-					         VerticalScrollBarVisibility="Auto"
-					         Margin="0,4,0,0" />
-					<TextBox Text="{Binding Output}"
+					         VerticalScrollBarVisibility="Auto" />
+					<TextBox Text="{Binding Output, Mode=OneWay}"
 					         IsReadOnly="True"
 					         TextWrapping="Wrap"
+					         FontFamily="Consolas"
+					         FontSize="11"
 					         MaxHeight="180"
 					         VerticalScrollBarVisibility="Auto"
 					         Margin="0,4,0,0" />
@@ -42,34 +76,31 @@
 			</Expander>
 		</DataTemplate>
 
+		<!-- A user turn sits in a shaded box like a chat request; an assistant turn reads as plain text. -->
 		<DataTemplate x:Key="MessageTemplate">
-			<Border BorderBrush="#18000000" BorderThickness="0,0,0,1" Padding="6,4">
+			<Border x:Name="Turn" Padding="8,6" Margin="0,0,0,8" CornerRadius="4">
 				<StackPanel>
-					<Grid>
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="*" />
-							<ColumnDefinition Width="Auto" />
-						</Grid.ColumnDefinitions>
-						<StackPanel Grid.Column="0" Orientation="Horizontal">
-							<TextBlock Text="{Binding Role}"
-							           FontWeight="Bold"
-							           Opacity="0.7"
-							           FontSize="11" />
-							<TextBlock Text="{Binding Timestamp, StringFormat={}{0:g}}"
-							           FontSize="11"
-							           Opacity="0.5"
-							           Margin="8,0,0,0" />
-						</StackPanel>
-						<Button Grid.Column="1"
-						        Content="Copy"
+					<DockPanel>
+						<Button DockPanel.Dock="Right"
+						        Style="{StaticResource IconButton}"
 						        Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
 						        CommandParameter="{Binding}"
-						        ToolTip="Copy this message as Markdown"
-						        FontSize="10"
-						        Padding="6,0"
-						        Margin="8,0,0,0"
-						        VerticalAlignment="Center" />
-					</Grid>
+						        ToolTip="Copy this message as Markdown">
+							<Image Source="{core:GetBitmap Icons.16x16.Copy}" Style="{StaticResource Icon}" />
+						</Button>
+						<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+							<Image x:Name="RoleIcon"
+							       Source="{core:GetBitmap Icons.16x16.Lightbulb}"
+							       Style="{StaticResource Icon}"
+							       Margin="0,0,6,0" />
+							<TextBlock Text="{Binding Role}" FontWeight="SemiBold" />
+							<TextBlock Text="{Binding TimestampText}"
+							           FontSize="11"
+							           Opacity="0.5"
+							           Margin="8,0,0,0"
+							           VerticalAlignment="Center" />
+						</StackPanel>
+					</DockPanel>
 					<FlowDocumentScrollViewer Document="{Binding Text, Converter={StaticResource MarkdownConverter}}"
 					                         IsToolBarVisible="False"
 					                         VerticalScrollBarVisibility="Disabled"
@@ -77,177 +108,324 @@
 					                         Background="Transparent"
 					                         BorderThickness="0"
 					                         Padding="0"
-					                         Margin="0,2,0,0" />
+					                         Margin="22,2,0,0" />
 					<ItemsControl ItemsSource="{Binding ToolCalls}"
-					              ItemTemplate="{StaticResource ToolCallTemplate}" />
+					              ItemTemplate="{StaticResource ToolCallTemplate}"
+					              Margin="22,0,0,0" />
 				</StackPanel>
 			</Border>
+			<DataTemplate.Triggers>
+				<DataTrigger Binding="{Binding Role}" Value="User">
+					<Setter TargetName="Turn" Property="Background" Value="#14808080" />
+					<Setter TargetName="Turn" Property="BorderBrush" Value="#30808080" />
+					<Setter TargetName="Turn" Property="BorderThickness" Value="1" />
+					<Setter TargetName="RoleIcon" Property="Source" Value="{core:GetBitmap Icons.16x16.User}" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding Role}" Value="Tool">
+					<Setter TargetName="RoleIcon" Property="Source" Value="{core:GetBitmap Icons.16x16.Run}" />
+				</DataTrigger>
+			</DataTemplate.Triggers>
 		</DataTemplate>
 	</UserControl.Resources>
 
-	<Grid Margin="8">
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto" />
-			<RowDefinition Height="*" />
-			<RowDefinition Height="Auto" />
-		</Grid.RowDefinitions>
+	<DockPanel>
+		<!-- Tool bar: provider, conversation actions, view toggles, session actions. -->
+		<ToolBarTray DockPanel.Dock="Top" IsLocked="True">
+			<ToolBar>
+				<ComboBox Width="150"
+				          ItemsSource="{Binding Providers}"
+				          SelectedItem="{Binding SelectedProvider}"
+				          ToolTip="Chat provider">
+					<ComboBox.ItemTemplate>
+						<DataTemplate>
+							<StackPanel Orientation="Horizontal">
+								<TextBlock Text="{Binding DisplayName}" />
+								<TextBlock Text="{Binding AvailabilityText}"
+								           Opacity="0.6"
+								           FontSize="11"
+								           Margin="6,0,0,0"
+								           VerticalAlignment="Center" />
+							</StackPanel>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<Separator />
+				<Button Style="{StaticResource IconButton}" Command="{Binding NewConversationCommand}" ToolTip="New conversation">
+					<Image Source="{core:GetBitmap Icons.16x16.Add}" Style="{StaticResource Icon}" />
+				</Button>
+				<Button Style="{StaticResource IconButton}" Command="{Binding NewProjectCommand}" ToolTip="New conversation in another folder...">
+					<Image Source="{core:GetBitmap Icons.16x16.ProjectFolderOpen}" Style="{StaticResource Icon}" />
+				</Button>
+				<Separator />
+				<ToggleButton Style="{StaticResource IconButton}" IsChecked="{Binding ShowSessions}" ToolTip="Show the session history">
+					<Image Source="{core:GetBitmap Icons.16x16.TaskList}" Style="{StaticResource Icon}" />
+				</ToggleButton>
+				<ToggleButton Style="{StaticResource IconButton}"
+				              IsChecked="{Binding AllProjects}"
+				              IsEnabled="{Binding CanListAllProjects}"
+				              ToolTip="Sessions of all projects">
+					<Image Source="{core:GetBitmap Icons.16x16.Filter}" Style="{StaticResource Icon}" />
+				</ToggleButton>
+				<Button Style="{StaticResource IconButton}" Command="{Binding RefreshCommand}" ToolTip="Refresh">
+					<Image Source="{core:GetBitmap Icons.16x16.Refresh}" Style="{StaticResource Icon}" />
+				</Button>
+				<Separator />
+				<Button Style="{StaticResource IconButton}" Command="{Binding OpenInTerminalCommand}" ToolTip="Open the session in Terminal">
+					<Image Source="{core:GetBitmap Icons.16x16.Console}" Style="{StaticResource Icon}" />
+				</Button>
+				<Button Style="{StaticResource IconButton}" Command="{Binding CopyResumeCommand}" ToolTip="{Binding ResumeCommandText}">
+					<Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" />
+				</Button>
+				<Button Style="{StaticResource IconButton}" Command="{Binding CopyTranscriptCommand}" ToolTip="Copy the transcript as Markdown">
+					<Image Source="{core:GetBitmap Icons.16x16.Copy}" Style="{StaticResource Icon}" />
+				</Button>
+				<Button Style="{StaticResource IconButton}" Command="{Binding OpenFolderCommand}" ToolTip="{Binding WorkspaceDirectory}">
+					<Image Source="{core:GetBitmap Icons.16x16.FolderOpen}" Style="{StaticResource Icon}" />
+				</Button>
+			</ToolBar>
+		</ToolBarTray>
 
-		<Grid Grid.Row="0" Margin="0,0,0,6">
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="160" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-			</Grid.ColumnDefinitions>
-			<TextBlock Grid.Column="0" Text="Provider" VerticalAlignment="Center" Margin="0,0,6,0" />
-			<ComboBox Grid.Column="1"
-			          ItemsSource="{Binding Providers}"
-			          SelectedItem="{Binding SelectedProvider}">
-				<ComboBox.ItemTemplate>
-					<DataTemplate>
-						<StackPanel Orientation="Horizontal">
-							<TextBlock Text="{Binding DisplayName}" />
-							<TextBlock Text="{Binding AvailabilityText}"
-							           Opacity="0.6"
-							           FontSize="11"
-							           Margin="6,0,0,0"
-							           VerticalAlignment="Center" />
-						</StackPanel>
-					</DataTemplate>
-				</ComboBox.ItemTemplate>
-			</ComboBox>
-			<TextBlock Grid.Column="2" Text="Workspace" VerticalAlignment="Center" Margin="12,0,6,0" />
-			<TextBox Grid.Column="3"
-			         Text="{Binding WorkspaceDirectory}"
-			         IsReadOnly="True"
-			         VerticalContentAlignment="Center" />
-			<CheckBox Grid.Column="4"
-			          Content="All projects"
-			          IsChecked="{Binding AllProjects}"
-			          IsEnabled="{Binding CanListAllProjects}"
-			          VerticalAlignment="Center"
-			          Margin="8,0,0,0" />
-			<Button Grid.Column="5"
-			        Content="New Project"
-			        Command="{Binding NewProjectCommand}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-			<Button Grid.Column="6"
-			        Content="New Conversation"
-			        Command="{Binding NewConversationCommand}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-			<Button Grid.Column="7"
-			        Content="Refresh"
-			        Command="{Binding RefreshCommand}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-			<ProgressBar Grid.Column="8"
+		<!-- Status line. -->
+		<DockPanel DockPanel.Dock="Bottom" Margin="6,2">
+			<ProgressBar DockPanel.Dock="Right"
 			             Width="48"
-			             Height="6"
+			             Height="4"
 			             IsIndeterminate="True"
 			             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
-			             Margin="8,0,0,0"
 			             VerticalAlignment="Center" />
-		</Grid>
+			<TextBlock Text="{Binding StatusText}"
+			           FontSize="11"
+			           Opacity="0.7"
+			           TextTrimming="CharacterEllipsis" />
+		</DockPanel>
 
-		<Grid Grid.Row="1">
+		<Grid>
 			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="280" MinWidth="180" />
-				<ColumnDefinition Width="4" />
+				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="*" MinWidth="240" />
 			</Grid.ColumnDefinitions>
 
-			<Grid Grid.Column="0">
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
-				<TextBox Grid.Row="0"
-				         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-				         ToolTip="Filter sessions by title, project, or path"
-				         Margin="0,0,0,4" />
-				<ListBox Grid.Row="1"
-				         ItemsSource="{Binding GroupedSessions}"
+			<!-- Session history. -->
+			<DockPanel Grid.Column="0"
+			           Width="250"
+			           Visibility="{Binding ShowSessions, Converter={StaticResource BoolToVisibility}}">
+				<Border DockPanel.Dock="Right" Width="1" Background="#30808080" />
+				<Grid DockPanel.Dock="Top" Margin="6,6,6,4">
+					<TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+					         ToolTip="Filter sessions by title, project, or path"
+					         Padding="20,1,2,1" />
+					<Image Source="{core:GetBitmap Icons.16x16.Search}"
+					       Style="{StaticResource Icon}"
+					       HorizontalAlignment="Left"
+					       Margin="3,0,0,0"
+					       Opacity="0.6"
+					       IsHitTestVisible="False" />
+				</Grid>
+				<ListBox ItemsSource="{Binding Source={StaticResource GroupedSessions}}"
 				         SelectedItem="{Binding SelectedSessionItem}"
 				         ItemTemplate="{StaticResource SessionTemplate}"
+				         BorderThickness="0"
 				         HorizontalContentAlignment="Stretch"
+				         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+				         ToolTip="Double-click to open the session in Terminal"
 				         MouseDoubleClick="SessionListMouseDoubleClick">
-				<ListBox.GroupStyle>
-					<GroupStyle>
-						<GroupStyle.ContainerStyle>
-							<Style TargetType="{x:Type GroupItem}">
-								<Setter Property="Template">
-									<Setter.Value>
-										<ControlTemplate TargetType="{x:Type GroupItem}">
-											<Expander IsExpanded="True"
-											          Margin="0,2,0,4"
-											          ToolTip="{Binding Name.WorkspaceDirectory}">
-												<Expander.Header>
-													<StackPanel Orientation="Horizontal">
-														<TextBlock Text="{Binding Name.DisplayName}"
-														           FontWeight="SemiBold"
-														           TextTrimming="CharacterEllipsis" />
-														<TextBlock Text="{Binding ItemCount, StringFormat=({0})}"
-														           Opacity="0.6"
-														           Margin="6,0,0,0" />
-														<Button Content="+"
-														        Command="{Binding DataContext.NewConversationInProjectCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
-														        CommandParameter="{Binding Name}"
-														        ToolTip="New conversation in this project"
-														        Focusable="False"
-														        Padding="4,0"
-														        Margin="6,0,0,0" />
-													</StackPanel>
-												</Expander.Header>
-												<ItemsPresenter />
-											</Expander>
-										</ControlTemplate>
-									</Setter.Value>
-								</Setter>
-							</Style>
-						</GroupStyle.ContainerStyle>
-					</GroupStyle>
-				</ListBox.GroupStyle>
+					<ListBox.GroupStyle>
+						<GroupStyle>
+							<GroupStyle.ContainerStyle>
+								<Style TargetType="{x:Type GroupItem}">
+									<Setter Property="Template">
+										<Setter.Value>
+											<ControlTemplate TargetType="{x:Type GroupItem}">
+												<Expander IsExpanded="True" ToolTip="{Binding Name.WorkspaceDirectory}">
+													<Expander.Header>
+														<DockPanel>
+															<Button DockPanel.Dock="Right"
+															        Style="{StaticResource IconButton}"
+															        Command="{Binding DataContext.NewConversationInProjectCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+															        CommandParameter="{Binding Name}"
+															        ToolTip="New conversation in this project">
+																<Image Source="{core:GetBitmap Icons.16x16.Add}" Style="{StaticResource Icon}" />
+															</Button>
+															<TextBlock Text="{Binding ItemCount}"
+															           DockPanel.Dock="Right"
+															           Opacity="0.5"
+															           Margin="6,0"
+															           VerticalAlignment="Center" />
+															<TextBlock Text="{Binding Name.DisplayName}"
+															           FontWeight="SemiBold"
+															           TextTrimming="CharacterEllipsis"
+															           VerticalAlignment="Center" />
+														</DockPanel>
+													</Expander.Header>
+													<ItemsPresenter />
+												</Expander>
+											</ControlTemplate>
+										</Setter.Value>
+									</Setter>
+								</Style>
+							</GroupStyle.ContainerStyle>
+						</GroupStyle>
+					</ListBox.GroupStyle>
 				</ListBox>
-			</Grid>
+			</DockPanel>
 
-			<GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" />
-
-			<Grid Grid.Column="2" Margin="8,0,0,0">
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="Auto" />
-				</Grid.RowDefinitions>
-				<DockPanel Grid.Row="0" Margin="0,0,0,6">
-					<StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-						<TextBox Width="180"
-						         Text="{Binding TranscriptSearchText, UpdateSourceTrigger=PropertyChanged}"
-						         ToolTip="Search this transcript"
+			<!-- Conversation. -->
+			<DockPanel Grid.Column="1" Margin="8,6,8,4">
+				<DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+					<Button DockPanel.Dock="Right"
+					        Style="{StaticResource IconButton}"
+					        Command="{Binding ShowEarlierCommand}"
+					        Visibility="{Binding HasEarlierMessages, Converter={StaticResource BoolToVisibility}}"
+					        ToolTip="Show earlier messages">
+						<Image Source="{core:GetBitmap Icons.16x16.CollapseUp}" Style="{StaticResource Icon}" />
+					</Button>
+					<Grid DockPanel.Dock="Right" Width="180" Margin="8,0,0,0">
+						<TextBox Text="{Binding TranscriptSearchText, UpdateSourceTrigger=PropertyChanged}"
+						         ToolTip="Search this conversation"
+						         Padding="20,1,2,1"
 						         VerticalContentAlignment="Center" />
-						<Button Content="Show earlier"
-						        Command="{Binding ShowEarlierCommand}"
-						        Visibility="{Binding HasEarlierMessages, Converter={StaticResource BoolToVisibility}}"
-						        Padding="8,2"
-						        Margin="8,0,0,0"
-						        VerticalAlignment="Center" />
-					</StackPanel>
-					<TextBlock Text="{Binding SelectedSession.Title}"
-					           FontSize="15"
+						<Image Source="{core:GetBitmap Icons.16x16.Search}"
+						       Style="{StaticResource Icon}"
+						       HorizontalAlignment="Left"
+						       Margin="3,0,0,0"
+						       Opacity="0.6"
+						       IsHitTestVisible="False" />
+					</Grid>
+					<TextBlock Text="{Binding SelectedSessionTitle}"
+					           FontSize="14"
 					           FontWeight="SemiBold"
 					           TextTrimming="CharacterEllipsis"
 					           VerticalAlignment="Center" />
 				</DockPanel>
-				<ListBox x:Name="TranscriptList"
-				         Grid.Row="1"
-				         ItemsSource="{Binding Messages}"
+
+				<!-- Prompt box: text on top, hint and send/stop at the bottom right, inside one rounded border. -->
+				<Border DockPanel.Dock="Bottom"
+				        BorderBrush="#50808080"
+				        BorderThickness="1"
+				        CornerRadius="4"
+				        Padding="6,4"
+				        Margin="0,6,0,0">
+					<DockPanel>
+						<DockPanel DockPanel.Dock="Bottom">
+							<Button DockPanel.Dock="Right"
+							        Style="{StaticResource IconButton}"
+							        Command="{Binding CancelCommand}"
+							        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+							        ToolTip="Stop">
+								<Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
+							</Button>
+							<Button DockPanel.Dock="Right"
+							        Style="{StaticResource IconButton}"
+							        Command="{Binding SendPromptCommand}"
+							        ToolTip="Send (Ctrl+Enter)">
+								<Image Source="{core:GetBitmap Icons.16x16.Forward}" Style="{StaticResource Icon}" />
+							</Button>
+							<TextBlock Text="Ctrl+Enter to send"
+							           FontSize="11"
+							           Opacity="0.5"
+							           VerticalAlignment="Center" />
+						</DockPanel>
+						<TextBox Text="{Binding PromptText, UpdateSourceTrigger=PropertyChanged}"
+						         AcceptsReturn="True"
+						         IsReadOnly="{Binding IsBusy}"
+						         BorderThickness="0"
+						         Background="Transparent"
+						         MinHeight="44"
+						         MaxHeight="160"
+						         TextWrapping="Wrap"
+						         VerticalScrollBarVisibility="Auto"
+						         ToolTip="Ask the selected session">
+							<TextBox.InputBindings>
+								<KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendPromptCommand}" />
+							</TextBox.InputBindings>
+						</TextBox>
+					</DockPanel>
+				</Border>
+
+				<!-- The running turn: permission request, thinking, tool activity and the streamed answer. -->
+				<Border DockPanel.Dock="Bottom"
+				        Visibility="{Binding HasLiveResponse, Converter={StaticResource BoolToVisibility}}"
+				        Padding="8,6"
+				        Margin="0,6,0,0">
+					<DockPanel>
+						<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
+							<Image Source="{core:GetBitmap Icons.16x16.StatusRunning}" Style="{StaticResource Icon}" Margin="0,0,6,0" />
+							<TextBlock Text="{Binding LiveResponseHeader}" FontWeight="SemiBold" Opacity="0.7" />
+						</StackPanel>
+						<Border DockPanel.Dock="Top"
+						        Visibility="{Binding HasPendingPermission, Converter={StaticResource BoolToVisibility}}"
+						        BorderBrush="#60FFB300"
+						        BorderThickness="1"
+						        CornerRadius="4"
+						        Padding="8,6"
+						        Margin="0,0,0,6"
+						        Background="#14FFB300">
+							<DockPanel>
+								<Image DockPanel.Dock="Left"
+								       Source="{core:GetBitmap Icons.16x16.StatusWarning}"
+								       Style="{StaticResource Icon}"
+								       VerticalAlignment="Top"
+								       Margin="0,0,8,0" />
+								<StackPanel>
+									<TextBlock Text="{Binding PendingPermission.Title}" FontWeight="SemiBold" />
+									<TextBox Text="{Binding PendingPermission.Detail, Mode=OneWay}"
+									         IsReadOnly="True"
+									         TextWrapping="Wrap"
+									         BorderThickness="0"
+									         Background="Transparent"
+									         MaxHeight="80"
+									         VerticalScrollBarVisibility="Auto"
+									         FontFamily="Consolas"
+									         FontSize="11"
+									         Margin="0,2,0,0" />
+									<TextBlock Text="{Binding PendingPermission.Reason}"
+									           Opacity="0.7"
+									           FontSize="11"
+									           TextWrapping="Wrap"
+									           Margin="0,2,0,0" />
+									<StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+										<Button Content="Allow" Command="{Binding AllowPermissionCommand}" Padding="12,2" />
+										<Button Content="Deny" Command="{Binding DenyPermissionCommand}" Padding="12,2" Margin="6,0,0,0" />
+									</StackPanel>
+								</StackPanel>
+							</DockPanel>
+						</Border>
+						<Expander DockPanel.Dock="Top"
+						          Header="Thinking"
+						          IsExpanded="False"
+						          Visibility="{Binding HasStreamingReasoning, Converter={StaticResource BoolToVisibility}}"
+						          Margin="0,0,0,4">
+							<TextBox Text="{Binding StreamingReasoning, Mode=OneWay}"
+							         core:ScrollBehavior.StickToEnd="True"
+							         IsReadOnly="True"
+							         TextWrapping="Wrap"
+							         BorderThickness="0"
+							         Background="Transparent"
+							         MaxHeight="120"
+							         VerticalScrollBarVisibility="Auto"
+							         FontSize="11"
+							         Opacity="0.8" />
+						</Expander>
+						<ScrollViewer DockPanel.Dock="Top"
+						              core:ScrollBehavior.StickToEnd="True"
+						              MaxHeight="60"
+						              VerticalScrollBarVisibility="Auto"
+						              Visibility="{Binding HasStreamingActivity, Converter={StaticResource BoolToVisibility}}"
+						              Margin="0,0,0,4">
+							<TextBlock Text="{Binding StreamingActivity}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+						</ScrollViewer>
+						<TextBox Text="{Binding StreamingText, Mode=OneWay}"
+						         core:ScrollBehavior.StickToEnd="True"
+						         IsReadOnly="True"
+						         TextWrapping="Wrap"
+						         BorderThickness="0"
+						         Background="Transparent"
+						         MaxHeight="180"
+						         VerticalScrollBarVisibility="Auto" />
+					</DockPanel>
+				</Border>
+
+				<ListBox ItemsSource="{Binding Messages}"
 				         core:ScrollBehavior.ItemIndex="{Binding TranscriptScrollIndex}"
 				         ItemTemplate="{StaticResource MessageTemplate}"
 				         BorderThickness="0"
@@ -267,171 +445,18 @@
 					<ListBox.ItemContainerStyle>
 						<Style TargetType="{x:Type ListBoxItem}">
 							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-							<Setter Property="Padding" Value="0" />
+							<Setter Property="Focusable" Value="False" />
+							<Setter Property="Template">
+								<Setter.Value>
+									<ControlTemplate TargetType="{x:Type ListBoxItem}">
+										<ContentPresenter />
+									</ControlTemplate>
+								</Setter.Value>
+							</Setter>
 						</Style>
 					</ListBox.ItemContainerStyle>
 				</ListBox>
-				<Border Grid.Row="2"
-				        Visibility="{Binding HasLiveResponse, Converter={StaticResource BoolToVisibility}}"
-				        BorderBrush="#22000000"
-				        BorderThickness="1"
-				        Padding="6"
-				        Margin="0,6,0,0">
-					<DockPanel>
-						<TextBlock DockPanel.Dock="Top"
-						           Text="{Binding LiveResponseHeader}"
-						           FontSize="11"
-						           FontWeight="SemiBold"
-						           Opacity="0.65"
-						           Margin="0,0,0,4" />
-						<Border DockPanel.Dock="Top"
-						        Visibility="{Binding HasPendingPermission, Converter={StaticResource BoolToVisibility}}"
-						        BorderBrush="#50000000"
-						        BorderThickness="1"
-						        Padding="6"
-						        Margin="0,0,0,6"
-						        Background="#14FFB300">
-							<StackPanel>
-								<TextBlock Text="{Binding PendingPermission.Title}"
-								           FontWeight="SemiBold" />
-								<TextBox Text="{Binding PendingPermission.Detail, Mode=OneWay}"
-								         IsReadOnly="True"
-								         TextWrapping="Wrap"
-								         BorderThickness="0"
-								         Background="Transparent"
-								         MaxHeight="80"
-								         VerticalScrollBarVisibility="Auto"
-								         FontFamily="Consolas"
-								         FontSize="11"
-								         Margin="0,2,0,0" />
-								<TextBlock Text="{Binding PendingPermission.Reason}"
-								           Opacity="0.7"
-								           FontSize="11"
-								           TextWrapping="Wrap"
-								           Margin="0,2,0,0" />
-								<StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-									<Button Content="Allow"
-									        Command="{Binding AllowPermissionCommand}"
-									        Padding="10,2" />
-									<Button Content="Deny"
-									        Command="{Binding DenyPermissionCommand}"
-									        Padding="10,2"
-									        Margin="6,0,0,0" />
-								</StackPanel>
-							</StackPanel>
-						</Border>
-						<Expander DockPanel.Dock="Top"
-						          Header="Thinking"
-						          IsExpanded="False"
-						          Visibility="{Binding HasStreamingReasoning, Converter={StaticResource BoolToVisibility}}"
-						          Margin="0,0,0,4">
-							<TextBox x:Name="LiveReasoningText"
-							         Text="{Binding StreamingReasoning, Mode=OneWay}"
-							         core:ScrollBehavior.StickToEnd="True"
-							         IsReadOnly="True"
-							         TextWrapping="Wrap"
-							         BorderThickness="0"
-							         Background="Transparent"
-							         MaxHeight="120"
-							         VerticalScrollBarVisibility="Auto"
-							         FontSize="11"
-							         Opacity="0.8" />
-						</Expander>
-						<ScrollViewer x:Name="LiveActivityScroll"
-						              DockPanel.Dock="Top"
-						              core:ScrollBehavior.StickToEnd="True"
-						              MaxHeight="60"
-						              VerticalScrollBarVisibility="Auto"
-						              Visibility="{Binding HasStreamingActivity, Converter={StaticResource BoolToVisibility}}"
-						              Margin="0,0,0,4">
-							<TextBlock Text="{Binding StreamingActivity}"
-							           FontSize="11"
-							           Opacity="0.7"
-							           TextWrapping="Wrap" />
-						</ScrollViewer>
-						<TextBox x:Name="LiveResponseText"
-						         Text="{Binding StreamingText, Mode=OneWay}"
-						         core:ScrollBehavior.StickToEnd="True"
-						         IsReadOnly="True"
-						         TextWrapping="Wrap"
-						         BorderThickness="0"
-						         Background="Transparent"
-						         MaxHeight="180"
-						         VerticalScrollBarVisibility="Auto" />
-					</DockPanel>
-				</Border>
-				<Grid Grid.Row="3" Margin="0,6,0,0">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" />
-						<ColumnDefinition Width="Auto" />
-						<ColumnDefinition Width="Auto" />
-					</Grid.ColumnDefinitions>
-					<TextBox Grid.Column="0"
-					         Text="{Binding PromptText, UpdateSourceTrigger=PropertyChanged}"
-					         AcceptsReturn="True"
-					         IsReadOnly="{Binding IsBusy}"
-					         MinHeight="52"
-					         MaxHeight="140"
-					         TextWrapping="Wrap"
-					         VerticalScrollBarVisibility="Auto"
-					         ToolTip="Send a prompt to the selected session (Ctrl+Enter)">
-						<TextBox.InputBindings>
-							<KeyBinding Key="Enter"
-							            Modifiers="Control"
-							            Command="{Binding SendPromptCommand}" />
-						</TextBox.InputBindings>
-					</TextBox>
-					<Button Grid.Column="1"
-					        Content="Send"
-					        Command="{Binding SendPromptCommand}"
-					        Padding="12,2"
-					        Margin="8,0,0,0"
-					        VerticalAlignment="Bottom" />
-					<Button Grid.Column="2"
-					        Content="Cancel"
-					        Command="{Binding CancelCommand}"
-					        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
-					        Padding="10,2"
-					        Margin="8,0,0,0"
-					        VerticalAlignment="Bottom" />
-				</Grid>
-			</Grid>
+			</DockPanel>
 		</Grid>
-
-		<Grid Grid.Row="2" Margin="0,6,0,0">
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-			</Grid.ColumnDefinitions>
-			<TextBlock Grid.Column="0"
-			           Text="{Binding StatusText}"
-			           VerticalAlignment="Center"
-			           TextTrimming="CharacterEllipsis"
-			           Opacity="0.75" />
-			<Button Grid.Column="1"
-			        Content="Copy Transcript"
-			        Command="{Binding CopyTranscriptCommand}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-			<Button Grid.Column="2"
-			        Content="Open Folder"
-			        Command="{Binding OpenFolderCommand}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-			<Button Grid.Column="3"
-			        Content="Open in Terminal"
-			        Command="{Binding OpenInTerminalCommand}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-			<Button Grid.Column="4"
-			        Content="Copy Resume Command"
-			        Command="{Binding CopyResumeCommand}"
-			        ToolTip="{Binding ResumeCommandText}"
-			        Padding="10,2"
-			        Margin="8,0,0,0" />
-		</Grid>
-	</Grid>
+	</DockPanel>
 </UserControl>

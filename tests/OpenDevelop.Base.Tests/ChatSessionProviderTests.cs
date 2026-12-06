@@ -390,7 +390,8 @@ public sealed class ChatSessionProviderTests
 		Assert.Equal("project_1", browser.Sessions[0].Project.Id);
 		Assert.Equal("one", browser.Sessions[0].Project.DisplayName);
 		Assert.Equal("project_2", browser.Sessions[2].Project.Id);
-		Assert.Equal(2, browser.GroupedSessions.Groups?.Count);
+		Assert.Same(browser.Sessions[0].Project, browser.Sessions[1].Project);
+		Assert.Equal(2, browser.VisibleSessions.Select(session => session.Project).Distinct().Count());
 		Assert.Equal("ses_1", browser.SelectedSession?.Reference.SessionId);
 		Assert.Equal("opencode", browser.SelectedSession?.Reference.ProviderId);
 	}
@@ -408,7 +409,7 @@ public sealed class ChatSessionProviderTests
 
 		browser.SearchText = "docs";
 
-		var visible = Assert.Single(browser.GroupedSessions.Cast<ChatSessionListItemViewModel>());
+		var visible = Assert.Single(browser.VisibleSessions);
 		Assert.Equal("ses_2", visible.Session.Reference.SessionId);
 	}
 
@@ -479,7 +480,7 @@ public sealed class ChatSessionProviderTests
 		browser.TranscriptSearchText = "dotnet test";
 
 		var match = Assert.Single(browser.Messages);
-		Assert.Equal(ChatMessageRole.Tool, match.Role);
+		Assert.Equal(nameof(ChatMessageRole.Tool), match.Role);
 	}
 
 	[Fact]
@@ -726,8 +727,8 @@ public sealed class ChatSessionProviderTests
 
 		Assert.Equal("Run a command", browser.PendingPermission!.Title);
 		Assert.Equal("dotnet build", browser.PendingPermission.Detail);
-		Assert.True(browser.AllowPermissionCommand.CanExecute(null));
-		Assert.True(browser.DenyPermissionCommand.CanExecute(null));
+		Assert.True(browser.AllowPermissionCommand.CanExecute);
+		Assert.True(browser.DenyPermissionCommand.CanExecute);
 
 		await browser.AllowPermissionAsync();
 		await sending.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);

@@ -19,7 +19,8 @@ public partial class ChatSessionBrowserView : UserControl
 			return;
 		if (ItemsControl.ContainerFromElement((ItemsControl)sender, source) is not ListBoxItem)
 			return;
-		if (viewModel.OpenInTerminalCommand.CanExecute(null))
-			viewModel.OpenInTerminalCommand.Execute(null);
+		ICommand command = viewModel.OpenInTerminalCommand;
+		if (command.CanExecute(null))
+			command.Execute(null);
 	}
 }

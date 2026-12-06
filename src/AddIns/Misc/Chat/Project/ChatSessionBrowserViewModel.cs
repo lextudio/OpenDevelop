@@ -7,14 +7,20 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Data;
-using System.Windows.Input;
 using OpenDevelop.Chat.Sessions;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace OpenDevelop.Chat.ViewModels;
 
-public sealed record ChatProjectKey(string Id, string DisplayName, string WorkspaceDirectory)
+// The view model holds only what Remote UI can mirror into the IDE: INotifyPropertyChanged rows, observable
+// collections, plain values and AsyncCommand. Provider records stay internal to the rows.
+
+/// <summary>The project a session belongs to; one shared instance per project, so the view can group by it.</summary>
+public sealed record ChatProjectKey(string Id, string DisplayName, string WorkspaceDirectory) : INotifyPropertyChanged
 {
+	// Immutable: never raised. Explicit accessors keep the event out of the record's equality.
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+
 	public static ChatProjectKey From(ChatSessionReference reference)
 	{
 		ArgumentNullException.ThrowIfNull(reference);
@@ -27,17 +33,73 @@ public sealed record ChatProjectKey(string Id, string DisplayName, string Worksp
 	}
 }
 
-public sealed class ChatSessionListItemViewModel
+public sealed class ChatSessionListItemViewModel : INotifyPropertyChanged
 {
-	public ChatSessionListItemViewModel(ChatSessionSummary session)
+	public ChatSessionListItemViewModel(ChatSessionSummary session, ChatProjectKey? project = null)
 	{
 		Session = session ?? throw new ArgumentNullException(nameof(session));
-		Project = ChatProjectKey.From(session.Reference);
+		Project = project ?? ChatProjectKey.From(session.Reference);
 	}
 
-	public ChatSessionSummary Session { get; }
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+
+	internal ChatSessionSummary Session { get; }
 	public ChatProjectKey Project { get; }
 	public string Title => Session.Title;
+	public string UpdatedText => Session.UpdatedAt?.ToString("g") ?? string.Empty;
+}
+
+public sealed class ChatToolCallRow : INotifyPropertyChanged
+{
+	internal ChatToolCallRow(ChatToolCallSummary tool)
+	{
+		Name = tool.Name;
+		Status = tool.Status;
+		Input = tool.Input ?? string.Empty;
+		Output = tool.Output ?? string.Empty;
+	}
+
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+
+	public string Name { get; }
+	public string Status { get; }
+	public string Input { get; }
+	public string Output { get; }
+}
+
+public sealed class ChatMessageRow : INotifyPropertyChanged
+{
+	internal ChatMessageRow(ChatTranscriptMessage message)
+	{
+		Message = message;
+		if (message.ToolCalls != null) {
+			foreach (var tool in message.ToolCalls)
+				ToolCalls.Add(new ChatToolCallRow(tool));
+		}
+	}
+
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+
+	internal ChatTranscriptMessage Message { get; }
+	public string Role => Message.Role.ToString();
+	public string Text => Message.Text;
+	public string TimestampText => Message.Timestamp?.ToString("g") ?? string.Empty;
+	public ObservableCollection<ChatToolCallRow> ToolCalls { get; } = new();
+}
+
+public sealed class ChatPermissionRow : INotifyPropertyChanged
+{
+	internal ChatPermissionRow(ChatPermissionRequest request)
+	{
+		Request = request;
+	}
+
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+
+	internal ChatPermissionRequest Request { get; }
+	public string Title => Request.Title;
+	public string Detail => Request.Detail ?? string.Empty;
+	public string Reason => Request.Reason ?? string.Empty;
 }
 
 public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
@@ -51,7 +113,7 @@ public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
 
 	public event PropertyChangedEventHandler? PropertyChanged;
 
-	public IChatSessionProvider Provider { get; }
+	internal IChatSessionProvider Provider { get; }
 	public string DisplayName => Provider.DisplayName;
 	public bool? IsAvailable {
 		get => isAvailable;
@@ -87,7 +149,8 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	readonly SynchronizationContext? uiContext = SynchronizationContext.Current;
 	CancellationTokenSource? operationSource;
 	TaskCompletionSource<ChatPermissionDecision>? permissionCompletion;
-	ChatPermissionRequest? pendingPermission;
+	ChatPermissionRow? pendingPermission;
+	readonly List<(AsyncCommand Command, Func<bool> CanExecute)> commands = new();
 	int requestVersion;
 	bool suppressSessionLoad;
 	bool suppressProviderRefresh;
@@ -109,6 +172,8 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	IReadOnlyList<ChatTranscriptMessage> allMessages = Array.Empty<ChatTranscriptMessage>();
 	int transcriptScrollIndex = -1;
 	IReadOnlyList<ChatTranscriptMessage> messages = Array.Empty<ChatTranscriptMessage>();
+	string selectedSessionTitle = string.Empty;
+	bool showSessions;
 	int visibleMessageCount;
 	string? resumeCommandText;
 
@@ -125,47 +190,47 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		this.canUseProviders = canUseProviders;
 		this.chooseFolder = chooseFolder;
 		registry.ProvidersChanged += RegistryProvidersChanged;
-		RefreshCommand = new AsyncCommand(RefreshAsync, () => !IsBusy && SelectedProvider != null);
-		OpenInTerminalCommand = new AsyncCommand(OpenInTerminalAsync, () => !IsBusy && SelectedSession != null);
-		CopyResumeCommand = new AsyncCommand(CopyResumeCommandAsync, () => !IsBusy && SelectedSession != null);
-		NewConversationCommand = new AsyncCommand(NewConversationAsync, CanCreateConversation);
-		NewProjectCommand = new AsyncCommand(NewProjectAsync, CanCreateProject);
-		NewConversationInProjectCommand = new AsyncCommand<ChatProjectKey>(
-			project => StartNewConversationAsync(project.WorkspaceDirectory),
-			_ => CanCreateConversation());
-		SendPromptCommand = new AsyncCommand(SendPromptAsync, CanSendPrompt);
-		CancelCommand = new AsyncCommand(CancelAsync, () => IsBusy);
-		ShowEarlierCommand = new AsyncCommand(ShowEarlierAsync, () => !IsBusy && HasEarlierMessages);
-		CopyTranscriptCommand = new AsyncCommand(CopyTranscriptAsync, () => allMessages.Count > 0);
-		CopyMessageCommand = new AsyncCommand<ChatTranscriptMessage>(CopyMessageAsync);
-		OpenFolderCommand = new AsyncCommand(OpenFolderAsync, CanOpenFolder);
-		AllowPermissionCommand = new AsyncCommand(
-			() => DecidePermissionAsync(ChatPermissionDecision.Allow),
-			() => HasPendingPermission);
-		DenyPermissionCommand = new AsyncCommand(
-			() => DecidePermissionAsync(ChatPermissionDecision.Deny),
-			() => HasPendingPermission);
-		GroupedSessions = CollectionViewSource.GetDefaultView(Sessions);
-		GroupedSessions.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ChatSessionListItemViewModel.Project)));
-		GroupedSessions.Filter = MatchesSearch;
+		RefreshCommand = Command(_ => RefreshAsync(), () => !IsBusy && SelectedProvider != null);
+		OpenInTerminalCommand = Command(_ => OpenInTerminalAsync(), () => !IsBusy && SelectedSession != null);
+		CopyResumeCommand = Command(_ => CopyResumeCommandAsync(), () => !IsBusy && SelectedSession != null);
+		NewConversationCommand = Command(_ => NewConversationAsync(), CanCreateConversation);
+		NewProjectCommand = Command(_ => NewProjectAsync(), CanCreateProject);
+		NewConversationInProjectCommand = Command(
+			parameter => parameter is ChatProjectKey project ? StartNewConversationAsync(project.WorkspaceDirectory) : Task.CompletedTask,
+			CanCreateConversation);
+		SendPromptCommand = Command(_ => SendPromptAsync(), CanSendPrompt);
+		CancelCommand = Command(_ => CancelAsync(), () => IsBusy);
+		ShowEarlierCommand = Command(_ => ShowEarlierAsync(), () => !IsBusy && HasEarlierMessages);
+		CopyTranscriptCommand = Command(_ => CopyTranscriptAsync(), () => allMessages.Count > 0);
+		CopyMessageCommand = Command(
+			parameter => parameter is ChatMessageRow message ? CopyMessageAsync(message) : Task.CompletedTask,
+			() => true);
+		OpenFolderCommand = Command(_ => OpenFolderAsync(), CanOpenFolder);
+		AllowPermissionCommand = Command(_ => DecidePermissionAsync(ChatPermissionDecision.Allow), () => HasPendingPermission);
+		DenyPermissionCommand = Command(_ => DecidePermissionAsync(ChatPermissionDecision.Deny), () => HasPendingPermission);
 		LoadProviders();
 	}
 
 	public event PropertyChangedEventHandler? PropertyChanged;
 
 	public ObservableCollection<ChatProviderItemViewModel> Providers { get; } = new();
+	/// <summary>Every session the provider listed.</summary>
 	public ObservableCollection<ChatSessionListItemViewModel> Sessions { get; } = new();
-	public IReadOnlyList<ChatTranscriptMessage> Messages {
-		get => messages;
-		private set {
-			if (ReferenceEquals(messages, value))
-				return;
-			messages = value;
-			OnPropertyChanged(nameof(Messages));
-			OnPropertyChanged(nameof(HasEarlierMessages));
-			((AsyncCommand)ShowEarlierCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)CopyTranscriptCommand).RaiseCanExecuteChanged();
-		}
+	/// <summary>The sessions that match <see cref="SearchText"/>; the view groups them by <c>Project</c>.</summary>
+	public ObservableCollection<ChatSessionListItemViewModel> VisibleSessions { get; } = new();
+	/// <summary>The transcript messages shown: the latest page, or the matches while searching.</summary>
+	public ObservableCollection<ChatMessageRow> Messages { get; } = new();
+
+	void SetMessages(IReadOnlyList<ChatTranscriptMessage> value)
+	{
+		if (ReferenceEquals(messages, value))
+			return;
+		messages = value;
+		Messages.Clear();
+		foreach (var message in value)
+			Messages.Add(new ChatMessageRow(message));
+		OnPropertyChanged(nameof(HasEarlierMessages));
+		UpdateCommands();
 	}
 	/// <summary>
 	/// The transcript item to keep in view (core:ScrollBehavior.ItemIndex): the first match while searching, the
@@ -182,7 +247,6 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	}
 
 	public bool HasEarlierMessages => string.IsNullOrWhiteSpace(TranscriptSearchText) && visibleMessageCount < allMessages.Count;
-	public ICollectionView GroupedSessions { get; }
 
 	public string TranscriptSearchText {
 		get => transcriptSearchText;
@@ -197,20 +261,20 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		}
 	}
 
-	public ICommand RefreshCommand { get; }
-	public ICommand OpenInTerminalCommand { get; }
-	public ICommand CopyResumeCommand { get; }
-	public ICommand NewConversationCommand { get; }
-	public ICommand NewProjectCommand { get; }
-	public ICommand NewConversationInProjectCommand { get; }
-	public ICommand SendPromptCommand { get; }
-	public ICommand CancelCommand { get; }
-	public ICommand ShowEarlierCommand { get; }
-	public ICommand CopyTranscriptCommand { get; }
-	public ICommand CopyMessageCommand { get; }
-	public ICommand OpenFolderCommand { get; }
-	public ICommand AllowPermissionCommand { get; }
-	public ICommand DenyPermissionCommand { get; }
+	public AsyncCommand RefreshCommand { get; }
+	public AsyncCommand OpenInTerminalCommand { get; }
+	public AsyncCommand CopyResumeCommand { get; }
+	public AsyncCommand NewConversationCommand { get; }
+	public AsyncCommand NewProjectCommand { get; }
+	public AsyncCommand NewConversationInProjectCommand { get; }
+	public AsyncCommand SendPromptCommand { get; }
+	public AsyncCommand CancelCommand { get; }
+	public AsyncCommand ShowEarlierCommand { get; }
+	public AsyncCommand CopyTranscriptCommand { get; }
+	public AsyncCommand CopyMessageCommand { get; }
+	public AsyncCommand OpenFolderCommand { get; }
+	public AsyncCommand AllowPermissionCommand { get; }
+	public AsyncCommand DenyPermissionCommand { get; }
 
 	public string WorkspaceDirectory {
 		get => workspaceDirectory;
@@ -234,11 +298,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			}
 			OnPropertyChanged(nameof(SelectedProvider));
 			OnPropertyChanged(nameof(CanListAllProjects));
-			((AsyncCommand)RefreshCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)NewConversationCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)NewProjectCommand).RaiseCanExecuteChanged();
-			((AsyncCommand<ChatProjectKey>)NewConversationInProjectCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)SendPromptCommand).RaiseCanExecuteChanged();
+			UpdateCommands();
 			UpdateResumeCommand();
 			if (!suppressProviderRefresh)
 				_ = RefreshAsync();
@@ -253,7 +313,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				return;
 			searchText = value;
 			OnPropertyChanged(nameof(SearchText));
-			GroupedSessions.Refresh();
+			UpdateVisibleSessions();
 		}
 	}
 
@@ -265,7 +325,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				return;
 			promptText = value;
 			OnPropertyChanged(nameof(PromptText));
-			((AsyncCommand)SendPromptCommand).RaiseCanExecuteChanged();
+			UpdateCommands();
 		}
 	}
 
@@ -332,7 +392,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	public string LiveResponseHeader => isStreaming ? "Live reply" : "Incomplete reply";
 
 	/// <summary>The permission the running turn is blocked on, or null when nothing is pending.</summary>
-	public ChatPermissionRequest? PendingPermission {
+	public ChatPermissionRow? PendingPermission {
 		get => pendingPermission;
 		private set {
 			if (ReferenceEquals(pendingPermission, value))
@@ -340,8 +400,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			pendingPermission = value;
 			OnPropertyChanged(nameof(PendingPermission));
 			OnPropertyChanged(nameof(HasPendingPermission));
-			((AsyncCommand)AllowPermissionCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)DenyPermissionCommand).RaiseCanExecuteChanged();
+			UpdateCommands();
 		}
 	}
 
@@ -372,19 +431,38 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		}
 	}
 
-	public ChatSessionSummary? SelectedSession {
+	/// <summary>Whether the session history is shown beside the conversation (the tool bar toggles it).</summary>
+	public bool ShowSessions {
+		get => showSessions;
+		set {
+			if (showSessions == value)
+				return;
+			showSessions = value;
+			OnPropertyChanged(nameof(ShowSessions));
+		}
+	}
+
+	/// <summary>The selected session's title, for the transcript header.</summary>
+	public string SelectedSessionTitle {
+		get => selectedSessionTitle;
+		private set {
+			if (string.Equals(selectedSessionTitle, value, StringComparison.Ordinal))
+				return;
+			selectedSessionTitle = value;
+			OnPropertyChanged(nameof(SelectedSessionTitle));
+		}
+	}
+
+	internal ChatSessionSummary? SelectedSession {
 		get => selectedSession;
 		private set {
 			if (ReferenceEquals(selectedSession, value))
 				return;
 			selectedSession = value;
-			OnPropertyChanged(nameof(SelectedSession));
+			SelectedSessionTitle = value?.Title ?? string.Empty;
 			ResetLiveResponse();
 			PromptText = string.Empty;
-			((AsyncCommand)OpenInTerminalCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)CopyResumeCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)SendPromptCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)OpenFolderCommand).RaiseCanExecuteChanged();
+			UpdateCommands();
 			UpdateResumeCommand();
 			if (!suppressSessionLoad)
 				_ = LoadSelectedSessionAsync();
@@ -408,16 +486,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				return;
 			isBusy = value;
 			OnPropertyChanged(nameof(IsBusy));
-			((AsyncCommand)RefreshCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)OpenInTerminalCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)CopyResumeCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)NewConversationCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)NewProjectCommand).RaiseCanExecuteChanged();
-			((AsyncCommand<ChatProjectKey>)NewConversationInProjectCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)SendPromptCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)CancelCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)ShowEarlierCommand).RaiseCanExecuteChanged();
-			((AsyncCommand)OpenFolderCommand).RaiseCanExecuteChanged();
+			UpdateCommands();
 		}
 	}
 
@@ -470,9 +539,10 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		var version = BeginOperation();
 		IsBusy = true;
 		Sessions.Clear();
+		VisibleSessions.Clear();
 		allMessages = Array.Empty<ChatTranscriptMessage>();
 		visibleMessageCount = 0;
-		Messages = Array.Empty<ChatTranscriptMessage>();
+		SetMessages(Array.Empty<ChatTranscriptMessage>());
 		suppressSessionLoad = true;
 		SelectedSessionItem = null;
 		suppressSessionLoad = false;
@@ -487,8 +557,14 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				operationSource!.Token).ConfigureAwait(true);
 			if (version != requestVersion)
 				return;
-			foreach (var session in sessions)
-				Sessions.Add(new ChatSessionListItemViewModel(session));
+			var projects = new Dictionary<string, ChatProjectKey>(StringComparer.Ordinal);
+			foreach (var session in sessions) {
+				var project = ChatProjectKey.From(session.Reference);
+				if (!projects.TryGetValue(project.Id, out var shared))
+					projects.Add(project.Id, shared = project);
+				Sessions.Add(new ChatSessionListItemViewModel(session, shared));
+			}
+			UpdateVisibleSessions();
 			StatusText = sessions.Count == 0 ? "No local sessions were found for this workspace." : $"{sessions.Count} local session(s).";
 			if (Sessions.Count > 0) {
 				suppressSessionLoad = true;
@@ -524,7 +600,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		IsBusy = true;
 		allMessages = Array.Empty<ChatTranscriptMessage>();
 		visibleMessageCount = 0;
-		Messages = Array.Empty<ChatTranscriptMessage>();
+		SetMessages(Array.Empty<ChatTranscriptMessage>());
 		StatusText = "Loading transcript...";
 		try {
 			var transcript = await provider.LoadTranscriptAsync(session.Reference, operationSource!.Token).ConfigureAwait(true);
@@ -765,7 +841,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		// leaving it waiting forever.
 		permissionCompletion?.TrySetResult(ChatPermissionDecision.Deny);
 		permissionCompletion = completion;
-		PendingPermission = request;
+		PendingPermission = new ChatPermissionRow(request);
 		StatusText = request.Kind == ChatPermissionKind.Command
 			? "The agent is waiting for permission to run a command."
 			: "The agent is waiting for permission to change files.";
@@ -820,11 +896,11 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		return Task.CompletedTask;
 	}
 
-	internal Task CopyMessageAsync(ChatTranscriptMessage message)
+	internal Task CopyMessageAsync(ChatMessageRow message)
 	{
 		if (message == null)
 			return Task.CompletedTask;
-		copyText(FormatTranscript(new[] { message }));
+		copyText(FormatTranscript(new[] { message.Message }));
 		StatusText = "Message copied to the clipboard.";
 		return Task.CompletedTask;
 	}
@@ -873,13 +949,13 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	{
 		ChatTranscriptMessage? previousFirst = messages.Count > 0 ? messages[0] : null;
 		if (!string.IsNullOrWhiteSpace(TranscriptSearchText)) {
-			Messages = allMessages.Where(MatchesTranscriptSearch).ToArray();
+			SetMessages(allMessages.Where(MatchesTranscriptSearch).ToArray());
 			TranscriptScrollIndex = messages.Count > 0 ? 0 : -1;
 			return;
 		}
-		Messages = visibleMessageCount >= allMessages.Count
+		SetMessages(visibleMessageCount >= allMessages.Count
 			? allMessages
-			: allMessages.Skip(allMessages.Count - visibleMessageCount).ToArray();
+			: allMessages.Skip(allMessages.Count - visibleMessageCount).ToArray());
 		// Show Earlier prepends messages: keep the previously first one in view instead of jumping to the newest.
 		int anchor = previousFirst == null ? -1 : IndexOf(messages, previousFirst);
 		TranscriptScrollIndex = anchor > 0 ? anchor : messages.Count - 1;
@@ -910,7 +986,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	string MessageStatus()
 	{
 		if (!string.IsNullOrWhiteSpace(TranscriptSearchText))
-			return $"{Messages.Count} matching message(s).";
+			return $"{messages.Count} matching message(s).";
 		return visibleMessageCount >= allMessages.Count
 			? $"{allMessages.Count} message(s)."
 			: $"Showing latest {visibleMessageCount} of {allMessages.Count} messages.";
@@ -973,9 +1049,26 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		}
 	}
 
-	bool MatchesSearch(object item)
+	void UpdateVisibleSessions()
 	{
-		if (item is not ChatSessionListItemViewModel session || string.IsNullOrWhiteSpace(SearchText))
+		// VisibleSessions stays an ordered subset of Sessions: insert and remove in place, so a session that stays
+		// visible keeps its selection while the search text changes.
+		int visible = 0;
+		foreach (var session in Sessions) {
+			bool shown = visible < VisibleSessions.Count && ReferenceEquals(VisibleSessions[visible], session);
+			if (MatchesSearch(session)) {
+				if (!shown)
+					VisibleSessions.Insert(visible, session);
+				visible++;
+			} else if (shown) {
+				VisibleSessions.RemoveAt(visible);
+			}
+		}
+	}
+
+	bool MatchesSearch(ChatSessionListItemViewModel session)
+	{
+		if (string.IsNullOrWhiteSpace(SearchText))
 			return true;
 		return Contains(session.Title, SearchText)
 			|| Contains(session.Project.DisplayName, SearchText)
@@ -1032,6 +1125,22 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		operationSource?.Cancel();
 		operationSource?.Dispose();
 		operationSource = null;
+	}
+
+	AsyncCommand Command(Func<object?, Task> execute, Func<bool> canExecute)
+	{
+		var command = new AsyncCommand((parameter, _) => execute(parameter));
+		command.Faulted += ex => StatusText = ex.Message;
+		command.CanExecute = canExecute();
+		commands.Add((command, canExecute));
+		return command;
+	}
+
+	/// <summary>Recomputes every command's CanExecute after the state its predicate reads has changed.</summary>
+	void UpdateCommands()
+	{
+		foreach (var (command, canExecute) in commands)
+			command.CanExecute = canExecute();
 	}
 
 	void OnPropertyChanged(string propertyName) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
