@@ -69,7 +69,7 @@ param(
     # Stop anything holding the payload open before touching it. The smoke phase leaves a
     # "dotnet exec OpenDevelop.dll" process behind if it did not shut down cleanly, and the
     # out-of-process designer hosts outlive the IDE by design (SharedDesignerHostPool), so the
-    # next payload phase fails on "Access to the path ...\CodeCoverage.dll is denied".
+    # next payload phase fails on "Access to the path ...\<AddIn>.dll is denied".
     [switch]$Kill
 )
 
@@ -136,7 +136,6 @@ function Write-DistributionLegalFiles {
     if (Test-Path -LiteralPath $sourceNotices) { Remove-Item -LiteralPath $sourceNotices -Recurse -Force }
     New-Item -ItemType Directory -Path $sourceNotices -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $repoRoot 'legal/Apache-2.0.txt') -Destination (Join-Path $sourceNotices 'MonoDevelop.AspNetCore-Apache-2.0.txt') -Force
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'externals/vsmac-codecoverage/LICENSE') -Destination (Join-Path $sourceNotices 'VSMac-CodeCoverage-MIT.txt') -Force
     Copy-Item -LiteralPath (Join-Path $repoRoot 'externals/WpfDesigner/LICENSE') -Destination (Join-Path $sourceNotices 'WpfDesigner-MIT.txt') -Force
     # Bundled typography: the OFL texts and the Nerd Fonts icon-set notices. The fonts themselves
     # ship under data/fonts and are registered by FontService at startup.
@@ -223,7 +222,7 @@ function Test-DistributionLegalFiles {
     param([Parameter(Mandatory)][string]$Destination)
 
     & (Join-Path $repoRoot 'build/verify-typography-payload.ps1') -PayloadRoot $Destination
-    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/VSMac-CodeCoverage-MIT.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
+    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
         $legalPath = Join-Path $Destination $legalFile
         if (-not (Test-Path -LiteralPath $legalPath)) { throw "Distribution payload lacks required legal file: $legalPath" }
     }
@@ -907,7 +906,7 @@ function Test-WindowsDistributionArchive {
     $prefix = 'OpenDevelop-win/'
     & (Join-Path $repoRoot 'build/verify-typography-payload.ps1') -Entries $entries -Prefix $prefix
     if (-not ($entries -contains "${prefix}OpenDevelop.dll")) { throw "Archive lacks ${prefix}OpenDevelop.dll: $ArchivePath" }
-    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/VSMac-CodeCoverage-MIT.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
+    foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
         if (-not ($entries -contains "${prefix}$legalFile")) {
             throw "Archive lacks required legal file ${prefix}${legalFile}: $ArchivePath"
         }

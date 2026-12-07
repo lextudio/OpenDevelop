@@ -38,9 +38,6 @@ bin/
 tests/fixtures/SampleTestProject/OpenCover/
 __Instrumented/
 tests/fixtures/LocalNuGetFeed/
-# CodeCoverage addin run output (ProjectCodeCoverageResultsFileName.cs writes coverage.xml
-# into the instrumented fixture's output directory during od.code-coverage.run).
-tests/fixtures/CoverageFixture/CoverageTests/CodeCoverage/coverage.xml
 *.app/
 .od/
 *.dmg
@@ -72,7 +69,6 @@ tests/fixtures/SampleTestProject/CodeCoverage/
 *.zip
 *.7z
 *.tar.xz
-tests/fixtures/CoverageFixture/CoverageTests/CodeCoverage/
 tmp/
 # dist.ps1 builds from a short-lived filtered copy of the solution in the repository root; a run that is
 # interrupted leaves it behind

@@ -32,7 +32,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
     public string DevFlowBaseUrl => BaseUrl;
 
 	// Must exceed the longest per-action `timeoutSeconds` argument used anywhere in this suite
-	// (od.code-coverage.run's own 180s budget for a coverage build+instrument+run+collect cycle) -
+	// (the longest is a build-and-run action's own budget of a few minutes) -
 	// otherwise this client-side timeout can abort a request the server-side action was still
 	// legitimately allowed to keep polling for, throwing a misleading "request failed" exception
 	// instead of the actual (or timed-out) result.
@@ -57,7 +57,6 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 
     public string OpenDevelopProjectPath => LocateOpenDevelopProject();
     public string FixtureSolutionPath => LocateFixtureProject();
-    public string CoverageFixtureSolutionPath => LocateCoverageFixture();
     public string SolutionExplorerFixturePath => LocateSolutionExplorerFixture();
     public string DebugTestProjectPath => LocateDebugTestProject();
 	public string UnoHotReloadFixturePath => LocateUnoHotReloadFixture();
@@ -1276,19 +1275,6 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
             "Could not locate tests/fixtures/SampleTestProject/SampleTestProject.csproj by walking up from " + AppContext.BaseDirectory);
     }
 
-    static string LocateCoverageFixture()
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir, "tests", "fixtures", "CoverageFixture", "CoverageFixture.sln");
-            if (File.Exists(candidate)) return candidate;
-            dir = Path.GetDirectoryName(dir);
-        }
-        throw new FileNotFoundException(
-            "Could not locate tests/fixtures/CoverageFixture/CoverageFixture.sln by walking up from " + AppContext.BaseDirectory);
-    }
-
     static string LocateSolutionExplorerFixture()
     {
         var dir = AppContext.BaseDirectory;
@@ -1696,7 +1682,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
         // etc.) lives in the sibling <Cellar>/<version>/libexec. Using dotnetRoot ("bin") directly
         // means sdkRoot below never exists, so this whole method used to silently no-op past that
         // point - including never setting MSBuildEnableWorkloadResolver=false (see comment below),
-        // which let CodeCoverageTests/other early-run solution loads hit the exact MSB4236
+        // which let early-run solution loads hit the exact MSB4236
         // "WorkloadAutoImportPropsLocator SDK not found" project-load failure this env var exists
         // to avoid. Same fix as DotNetSdkService.ResolvePathDotnetRoot() in the main app.
         var sdkRoot = Path.Combine(dotnetRoot, "sdk");

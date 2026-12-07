@@ -2,7 +2,6 @@
   <Folder Name="/AddIns/" />
   <Folder Name="/AddIns/Analysis/">
     <Project Path="src/AddIns/Analysis/CodeAnalysis/CodeAnalysis.csproj" />
-    <Project Path="src/AddIns/Analysis/CodeCoverage/Project/CodeCoverage.csproj" />
     <Project Path="src/AddIns/Analysis/CodeQuality/CodeQuality.csproj">
       <Platform Project="x86" />
     </Project>

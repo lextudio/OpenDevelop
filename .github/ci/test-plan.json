@@ -72,14 +72,14 @@
       "timeoutMinutes": 55,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
-      "note": "Split in two on 2026-12-03 (see integration-stable-2): this is the first half, devflow-tests up to runtime-upgrade-tests, in its own job; workbench, the profiler and code-coverage journeys and the other later entries are in integration-stable-2. The whole lane held the entries that passed on every hosted run in which the IDE started (runs 40431285339 through 40461019311): the stable core journeys, workbench, code coverage and the ARM64 unit suites. At the time of the first promotion Windows x64 measured about 28 minutes of tests plus ~15 minutes of preparation for the whole lane (about 66 minutes by 2026-12-03, run 47133139321, which is why it was split). Its entries are required on macOS ARM64 and Windows x64 after each passed on the last two hosted runs that completed it there; on Windows ARM64 they are required too, after passing on runs 40444468212, 40461019311 and 40470967407. In focus mode the lane has no entry left and is not scheduled. new-project-dialog-macos joined the lane later (it failed on the hosted runner until cc569fd5a8 and moved here after passing runs 40606824351 and 40615707034) and now sits in integration-stable-2."
+      "note": "Split in two on 2026-12-03 (see integration-stable-2): this is the first half, devflow-tests up to runtime-upgrade-tests, in its own job; workbench, the profiler journeys and the other later entries are in integration-stable-2. The whole lane held the entries that passed on every hosted run in which the IDE started (runs 40431285339 through 40461019311): the stable core journeys, workbench, code coverage and the ARM64 unit suites. At the time of the first promotion Windows x64 measured about 28 minutes of tests plus ~15 minutes of preparation for the whole lane (about 66 minutes by 2026-12-03, run 47133139321, which is why it was split). Its entries are required on macOS ARM64 and Windows x64 after each passed on the last two hosted runs that completed it there; on Windows ARM64 they are required too, after passing on runs 40444468212, 40461019311 and 40470967407. In focus mode the lane has no entry left and is not scheduled. new-project-dialog-macos joined the lane later (it failed on the hosted runner until cc569fd5a8 and moved here after passing runs 40606824351 and 40615707034) and now sits in integration-stable-2."
     },
     "integration-stable-2": {
       "job": "stable-2",
       "timeoutMinutes": 70,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
-      "note": "Second half of the former integration-stable lane (workbench-tests onward), split off so each half is its own job: on Windows x64 the whole lane measured about 66 minutes of tests (run 47133139321) and spent its 65-minute budget, skipping the required code-coverage-journeys. Measured on Windows x64 in that run, the entries up to runtime-upgrade-tests took 1966 s and the entries from workbench-tests on took 1985 s (about 33 minutes each, 22 minutes inside the 55-minute budget; the 'Planned' column is stale by 2-6x on that runner, so the split follows these measured seconds). code-coverage-journeys is late in plan order but the half finishes well inside its budget. Raised from 55 to 70 minutes on 2026-12-07, when WorkbenchTests had grown from 36 to 75 methods and became two entries (workbench-tests and workbench-extension-tests, about 20 minutes together on Windows x64 against 11 before)."
+      "note": "Second half of the former integration-stable lane (workbench-tests onward), split off so each half is its own job: on Windows x64 the whole lane measured about 66 minutes of tests (run 47133139321) and spent its 65-minute budget, skipping its last required entry. Measured on Windows x64 in that run, the entries up to runtime-upgrade-tests took 1966 s and the entries from workbench-tests on took 1985 s (about 33 minutes each, 22 minutes inside the 55-minute budget; the 'Planned' column is stale by 2-6x on that runner, so the split follows these measured seconds). The code-coverage journeys that ran last in this half moved to the opendevelop-addins repository with the CodeCoverage add-in. Raised from 55 to 70 minutes on 2026-12-07, when WorkbenchTests had grown from 36 to 75 methods and became two entries (workbench-tests and workbench-extension-tests, about 20 minutes together on Windows x64 against 11 before)."
     },
     "integration-designer": {
       "job": "designer",
@@ -1219,23 +1219,6 @@
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "platforms": { "windows-x64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "windows-arm64": "observe", "linux-arm64": "observe" },
       "note": "Desktop .NET 11 debugger coverage, starting as observe until hosted evidence permits promotion: creates an async net11.0 app after explicitly registering SDK 11, stops after await Task.Delay(), verifies the user async frame remains on top rather than a runtime state-machine frame, inspects/evaluates a local, then steps to the next source statement. Promote Windows x64 and macOS ARM64 to required after two green hosted runs. Net10 fixtures remain the compatibility coverage; this journey is the net11 runtime-specific path."
-    },
-    {
-      "id": "code-coverage-journeys",
-      "batch": 4,
-      "lane": "integration-stable-2",
-      "measuredSeconds": 86,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-class", "OpenDevelop.IntegrationTests.CodeCoverageTests", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "additionalProjects": [
-        { "project": "tests/fixtures/SampleTestProject/SampleTestProject.csproj" },
-        { "project": "tests/fixtures/CoverageFixture/CoverageTests/CoverageTests.csproj" }
-      ],
-      "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required" },
-      "note": "Exercises real test discovery, coverage collection and editor markers using prebuilt test fixtures."
     },
     {
       "id": "wpf-hot-reload-journeys",

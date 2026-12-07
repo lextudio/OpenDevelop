@@ -165,9 +165,6 @@
   </Folder>
   <Folder Name="/src/AddIns/" />
   <Folder Name="/src/AddIns/Analysis/" />
-  <Folder Name="/src/AddIns/Analysis/CodeCoverage/">
-    <Project Path="src/AddIns/Analysis/CodeCoverage/Project/CodeCoverage.csproj" />
-  </Folder>
   <Folder Name="/src/AddIns/Analysis/CodeQuality/">
     <Project Path="src/AddIns/Analysis/CodeQuality/CodeQuality.csproj" />
   </Folder>

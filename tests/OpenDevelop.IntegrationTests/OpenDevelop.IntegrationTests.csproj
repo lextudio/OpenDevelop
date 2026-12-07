@@ -217,9 +217,6 @@
     <!-- SearchAndReplace owns od.search.find/od.search.replace, which the designer tests use to
          edit XAML source from outside the designer. -->
     <_CoreAddinProject Include="../../src/AddIns/Misc/SearchAndReplace/Project/SearchAndReplace.csproj" />
-    <!-- CodeCoverage provides ICodeCoverageService; undeployed, its three tests report
-         "CodeCoverage addin not available" rather than exercising a coverage run. -->
-    <_CoreAddinProject Include="../../src/AddIns/Analysis/CodeCoverage/Project/CodeCoverage.csproj" />
     <!-- Debugger.AddIn registers the real ICSharpCode.SharpDevelop.Services.WindowsDebugger (it is
          already ported off the old Debugger.Core engine onto Microsoft.Diagnostics.NETCore.Client,
          so nothing is missing). Undeployed, SD.Debugger stayed the fallback DebuggerService and

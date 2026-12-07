@@ -1,5 +1,9 @@
 # AltCover integration triage notes
 
+> The CodeCoverage add-in, its `CodeCoverageTests` and `tests/fixtures/CoverageFixture` moved to the sibling
+> `opendevelop-addins` repository (built with the Addin SDK and packed as an `.odaddin`). The notes below are the
+> history from when they lived here; paths and commands refer to the old layout.
+
 This note tracks the AltCover integration status in OpenDevelop's integration tests: what's fixed,
 what's still broken, and how to keep investigating.
 

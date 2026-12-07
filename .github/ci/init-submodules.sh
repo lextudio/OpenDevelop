@@ -11,5 +11,4 @@
 # debugger add-in consumes the adapter and the Android agents as LeXtudio.SharpDbg.* packages.
 set -euo pipefail
 
-git submodule update --init externals/vsmac-codecoverage
 git submodule update --init --recursive externals/cps externals/WpfDesigner externals/winappvsce

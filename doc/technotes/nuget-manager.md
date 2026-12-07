@@ -300,8 +300,8 @@ boundaries.
   (`lextudio/` in the fork) and synchronized like the AvalonEdit/AvalonDock forks. (`sync-openavalon-feed.ps1` used to
   fail on `ProGPU.Fonts.Inter/Noto`, which are on nuget.org but not on the lextudio feed; they are now out of its list and
   of the lextudio/local mappings, so they restore from nuget.org.)
-- `externals/vsmac-codecoverage` is source-linked (eight files) but frozen upstream; it is next to be published as a
-  package, once the user decides.
+- `externals/vsmac-codecoverage` left this repository with the CodeCoverage add-in, which now lives in the sibling
+  `opendevelop-addins` repository and ships as an `.odaddin` package.
 
 ## What ships today (measured 2026-11-08 against the running IDE)
 
