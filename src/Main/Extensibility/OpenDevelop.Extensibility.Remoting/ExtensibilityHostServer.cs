@@ -35,6 +35,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextChanged, new Action<int, int, string, RemoteValue>(OnDataContextChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCollectionChanged, new Action<int, int, RemoteCollectionChange>(OnDataContextCollectionChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCommandChanged, new Action<int, int, string, bool>(OnDataContextCommandChanged));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ToolWindowTitleChanged, new Action<int, string>(OnToolWindowTitleChanged));
 			rpc.Disconnected += (_, _) => DisposeResources();
 		}
 
@@ -325,6 +326,20 @@ namespace OpenDevelop.Extensibility.Remoting
 		public event Action<int, int, string, bool>? DataContextCommandChanged;
 
 		void OnDataContextCommandChanged(int id, int objectId, string name, bool canExecute) => DataContextCommandChanged?.Invoke(id, objectId, name, canExecute);
+
+		/// <summary>Raised (on an RPC thread): (tool window id, title), a tool window set its title.</summary>
+		public event Action<int, string>? ToolWindowTitleChanged;
+
+		void OnToolWindowTitleChanged(int id, string title) => ToolWindowTitleChanged?.Invoke(id, title);
+
+		/// <summary>Tells the extension a tool window's content became visible or not (a notification).</summary>
+		public void SetToolWindowVisible(int id, bool visible)
+		{
+			try {
+				_ = rpc.NotifyAsync(nameof(IExtensionProcessRpc.SetToolWindowVisible), id, visible);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
 
 		public Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateToolWindowAsync), new object?[] { toolWindowType }, cancellationToken);

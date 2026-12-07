@@ -53,6 +53,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>The IDE closed the tool window: its part and content are disposed.</summary>
 		void CloseToolWindow(int id);
+
+		/// <summary>The tool window's content became visible or not: its OnShowAsync or OnHideAsync runs.</summary>
+		void SetToolWindowVisible(int id, bool visible);
 	}
 
 	/// <summary>
@@ -180,7 +183,14 @@ namespace OpenDevelop.Extensibility.Remoting
 				int id = Interlocked.Increment(ref nextToolWindowId);
 				var mirror = new DataContextMirror(content.DataContext, new Sink(this, id));
 				toolWindows[id] = (window, content, mirror);
-				return mirror.Describe(id, content.Xaml);
+				window.PropertyChanged += (sender, e) => {
+					if (e.PropertyName == nameof(ToolWindows.ToolWindow.Title) && toolWindows.ContainsKey(id))
+						Notify(ExtensibilityRpcNames.ToolWindowTitleChanged, id, window.Title);
+				};
+				RemoteToolWindowContent description = mirror.Describe(id, content.Xaml);
+				if (window.Title != window.ToolWindowConfiguration.Title)
+					description.Title = window.Title;
+				return description;
 			} catch {
 				window.Dispose();
 				throw;
@@ -278,6 +288,12 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task InvokeDataContextCommandAsync(int id, int objectId, string name, RemoteValue? parameter, CancellationToken cancellationToken)
 			=> Mirror(id).InvokeCommandAsync(objectId, name, parameter, cancellationToken);
+
+		public void SetToolWindowVisible(int id, bool visible)
+		{
+			if (toolWindows.TryGetValue(id, out var entry) && entry.Window != null)
+				_ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(entry.Window, visible);
+		}
 
 		public void CloseToolWindow(int id)
 		{

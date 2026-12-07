@@ -33,6 +33,8 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		public int Id { get; set; }
 		public string Xaml { get; set; } = "";
+		/// <summary>A tool window's own title when it set one before its content was created; otherwise null.</summary>
+		public string? Title { get; set; }
 		public RemoteObjectDescription Root { get; set; } = new();
 	}
 

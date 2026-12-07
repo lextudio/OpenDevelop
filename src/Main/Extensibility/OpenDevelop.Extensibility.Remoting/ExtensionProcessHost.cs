@@ -145,6 +145,15 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public void CloseToolWindow(int id) => server.CloseToolWindow(id);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.SetToolWindowVisible"/>
+		public void SetToolWindowVisible(int id, bool visible) => server.SetToolWindowVisible(id, visible);
+
+		/// <inheritdoc cref="ExtensibilityHostServer.ToolWindowTitleChanged"/>
+		public event Action<int, string>? ToolWindowTitleChanged {
+			add => server.ToolWindowTitleChanged += value;
+			remove => server.ToolWindowTitleChanged -= value;
+		}
+
 		public void Dispose()
 		{
 			server.Dispose();

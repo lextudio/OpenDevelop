@@ -62,9 +62,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SD.ResourceService.LanguageChanged += OnLanguageChanged;
 		}
 
+		// The pad's own title when it set one, else the descriptor's.
+		string CurrentTitle()
+			=> padInstance is IPadContentTitle { Title: { } own } ? StringParser.Parse(own) : StringParser.Parse(descriptor.Title);
+
+		void OnPadTitleChanged(object sender, EventArgs e)
+		{
+			this.Title = CurrentTitle();
+		}
+
 		void OnLanguageChanged(object sender, EventArgs e)
 		{
-			this.Title = StringParser.Parse(descriptor.Title);
+			this.Title = CurrentTitle();
 			if (placeholder != null)
 				placeholder.Text = this.Title;
 		}
@@ -114,6 +123,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (padInstance != null) {
 					this.Content = padInstance.Control;
 					placeholder = null;
+					if (padInstance is IPadContentTitle titled) {
+						titled.TitleChanged += OnPadTitleChanged;
+						this.Title = CurrentTitle();
+					}
 				}
 			}
 		}
@@ -121,6 +134,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public void Dispose()
 		{
 			SD.ResourceService.LanguageChanged -= OnLanguageChanged;
+			if (padInstance is IPadContentTitle titled)
+				titled.TitleChanged -= OnPadTitleChanged;
 			if (padInstance != null) {
 				padInstance.Dispose();
 			}

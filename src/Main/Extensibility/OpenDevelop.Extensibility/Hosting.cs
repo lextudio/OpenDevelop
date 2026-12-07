@@ -230,6 +230,17 @@ namespace OpenDevelop.Extensibility.Hosting
 			ExtensionPart.Attach(part, extensibility ?? throw new ArgumentNullException(nameof(extensibility)));
 		}
 
+		/// <summary>
+		/// Tells a tool window its content became visible (true) or not: calls OnShowAsync or OnHideAsync once per change,
+		/// in order, on the thread pool. The task completes when that call has.
+		/// </summary>
+		public static Task NotifyToolWindowVisibilityAsync(OpenDevelop.Extensibility.ToolWindows.ToolWindow window, bool visible)
+		{
+			if (window == null)
+				throw new ArgumentNullException(nameof(window));
+			return window.NotifyVisibilityAsync(visible);
+		}
+
 		public static void InitializeServices(Extension extension, Microsoft.Extensions.DependencyInjection.IServiceCollection services)
 		{
 			if (extension == null)

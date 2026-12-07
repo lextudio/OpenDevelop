@@ -15,7 +15,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// off the UI thread, then parses the XAML on the UI thread and binds it to the session's data context. The XAML is
 	/// parsed with the IDE's own XAML reader, so it may name only framework types; nothing of the extension is loaded.
 	/// </summary>
-	public sealed class ExtensionToolWindowPad : IPadContent
+	public sealed class ExtensionToolWindowPad : IPadContent, IPadContentTitle
 	{
 		/// <summary>How many times in a row the content is created again after its process ended quickly, before giving up.</summary>
 		public const int MaxRestarts = 3;
@@ -32,6 +32,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			ToolWindowType = toolWindowType ?? throw new ArgumentNullException(nameof(toolWindowType));
 			this.createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
+			control.IsVisibleChanged += (sender, e) => session?.SetVisible((bool)e.NewValue);
 			Loaded = LoadAsync(0);
 		}
 
@@ -55,6 +56,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return;
 				}
 				session = created;
+				created.TitleChanged += OnSessionTitleChanged;
+				if (created.Title != null)
+					OnSessionTitleChanged(created, EventArgs.Empty);
 				try {
 					var root = (FrameworkElement)XamlReader.Parse(created.Xaml);
 					root.DataContext = created.DataContext;
@@ -65,6 +69,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					ShowError(ex);
 					return;
 				}
+				// A content rendered into an already visible pad gets no IsVisibleChanged.
+				if (control.IsVisible)
+					created.SetVisible(true);
 				_ = RestartWhenEndedAsync(created, restarts, System.Diagnostics.Stopwatch.StartNew());
 			}).Task;
 		}
@@ -80,6 +87,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (disposed || session != ended)
 				return;
 			session = null;
+			ended.TitleChanged -= OnSessionTitleChanged;
 			ended.Dispose();
 			Root = null;
 			if (rendered.Elapsed >= StableAfter)
@@ -100,7 +108,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			control.Content = new TextBlock { Text = "The tool window failed to load: " + ex.Message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) };
 		}
 
+		void OnSessionTitleChanged(object sender, EventArgs e)
+		{
+			var from = (ToolWindowSession)sender;
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (disposed || from != session || from.Title == null || from.Title == Title)
+					return;
+				Title = from.Title;
+				TitleChanged?.Invoke(this, EventArgs.Empty);
+			});
+		}
+
 		public Type ToolWindowType { get; }
+
+		/// <summary>The title the extension set (a <c>${res:...}</c> reference is parsed by the window showing it), or null.</summary>
+		public string Title { get; private set; }
+
+		/// <summary>Raised on the main thread when <see cref="Title"/> changes.</summary>
+		public event EventHandler TitleChanged;
 
 		/// <summary>Completes when the latest content was rendered or its failure shown.</summary>
 		public Task Loaded { get; private set; }
@@ -123,6 +148,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public void Dispose()
 		{
 			disposed = true;
+			if (session != null)
+				session.TitleChanged -= OnSessionTitleChanged;
 			session?.Dispose();
 			session = null;
 		}

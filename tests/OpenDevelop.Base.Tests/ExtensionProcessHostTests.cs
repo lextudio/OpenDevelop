@@ -273,6 +273,30 @@ public class ExtensionProcessHostTests
 
 	// A debugger visualizer in the real add-in host: the IDE passes the value, the extension's content comes back.
 	[Fact]
+	public async Task SampleLifecycleToolWindow_IsToldItsVisibility_AndItsTitleReachesTheIde_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var titles = new System.Collections.Concurrent.ConcurrentQueue<(int Id, string Title)>();
+		process.ToolWindowTitleChanged += (id, title) => titles.Enqueue((id, title));
+
+		var content = await process.CreateToolWindowAsync("OpenDevelop.ExtensibilitySample.SampleLifecycleToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Null(content.Title); // still the configured title
+		process.SetToolWindowVisible(content.Id, true);
+		process.SetToolWindowVisible(content.Id, false);
+		process.SetToolWindowVisible(content.Id, true);
+		for (int i = 0; i < 400 && titles.Count < 3; i++)
+			await Task.Delay(25, ct);
+		Assert.Equal(new[] { (content.Id, "Sample Lifecycle (shown 1)"), (content.Id, "Sample Lifecycle (hidden)"), (content.Id, "Sample Lifecycle (shown 2)") }, titles);
+
+		process.CloseToolWindow(content.Id);
+		process.SetToolWindowVisible(content.Id, false); // closed: nothing runs
+		await Task.Delay(200, ct);
+		Assert.Equal(3, titles.Count);
+	}
+
+	[Fact]
 	public async Task SampleVisualizer_CreatesItsContent_InTheAddInHost()
 	{
 		var ct = TestContext.Current.CancellationToken;

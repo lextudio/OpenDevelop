@@ -315,6 +315,33 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 		""";
 }
 
+// A tool window that follows its own visibility: OnShowAsync and OnHideAsync set its Title, which the IDE shows.
+// Not created automatically, so it stays out of the default layout.
+[Contribution]
+public sealed class SampleLifecycleToolWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+{
+	int shown;
+
+	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Sample Lifecycle") {
+		AllowAutoCreation = false,
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleToolWindowData(), "<StackPanel xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />"));
+
+	public override Task OnShowAsync(CancellationToken cancellationToken)
+	{
+		Title = "Sample Lifecycle (shown " + Interlocked.Increment(ref shown) + ")";
+		return Task.CompletedTask;
+	}
+
+	public override Task OnHideAsync(CancellationToken cancellationToken)
+	{
+		Title = "Sample Lifecycle (hidden)";
+		return Task.CompletedTask;
+	}
+}
+
 // The same kind of content placed in the document area, as a tab beside the open files.
 [Contribution]
 public sealed class SampleDocumentWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow

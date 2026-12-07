@@ -72,9 +72,64 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	/// A tool window an extension contributes ([Contribution]): the IDE creates it the first time it is shown and
 	/// renders the <see cref="RemoteUserControl"/> it returns. Mirrors VisualStudio.Extensibility's ToolWindow.
 	/// </summary>
-	public abstract class ToolWindow : ExtensionPart, IDisposable
+	public abstract class ToolWindow : ExtensionPart, IDisposable, INotifyPropertyChanged
 	{
+		readonly object visibilityGate = new();
+		Task lastVisibility = Task.CompletedTask;
+		bool? lastVisible;
+		string? title;
+
 		public abstract ToolWindowConfiguration ToolWindowConfiguration { get; }
+
+		public event PropertyChangedEventHandler? PropertyChanged;
+
+		/// <summary>
+		/// The caption (VS's ToolWindow.Title): the configuration's <see cref="ToolWindowConfiguration.Title"/> until the
+		/// tool window sets another, which the IDE then shows. May be a <c>${res:...}</c> resource reference.
+		/// </summary>
+		public string Title {
+			get => title ?? ToolWindowConfiguration.Title;
+			protected set {
+				if (value == null)
+					throw new ArgumentNullException(nameof(value));
+				if (title == value)
+					return;
+				title = value;
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+			}
+		}
+
+		/// <summary>
+		/// Called when the tool window's content becomes visible (VS's OnShowAsync), on the thread pool, in order with
+		/// <see cref="OnHideAsync"/>. The first call follows <see cref="GetContentAsync"/>.
+		/// </summary>
+		public virtual Task OnShowAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+		/// <summary>Called when the tool window's content stops being visible (hidden, or a tab behind another); see <see cref="OnShowAsync"/>.</summary>
+		public virtual Task OnHideAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+		// One call per change of visibility, each after the previous one finished; an exception is reported, not thrown.
+		// A hide before the first show is not a change: the window was never shown.
+		internal Task NotifyVisibilityAsync(bool visible)
+		{
+			lock (visibilityGate) {
+				if ((lastVisible ?? false) == visible)
+					return lastVisibility;
+				lastVisible = visible;
+				lastVisibility = lastVisibility.ContinueWith(_ => RunVisibilityAsync(visible), CancellationToken.None,
+					TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+				return lastVisibility;
+			}
+		}
+
+		async Task RunVisibilityAsync(bool visible)
+		{
+			try {
+				await (visible ? OnShowAsync(CancellationToken.None) : OnHideAsync(CancellationToken.None)).ConfigureAwait(false);
+			} catch (Exception ex) {
+				Extensibility.Host.ReportError(ex);
+			}
+		}
 
 		/// <summary>The content, created once per tool window instance.</summary>
 		public abstract Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken);

@@ -85,7 +85,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					content = await process.CreateToolWindowAsync(type.FullName, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
-				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+				ToolWindowSession remoteSession = null;
+				Action<int, string> titleChanged = (id, title) => {
+					if (id == content.Id)
+						remoteSession?.SetTitle(title);
+				};
+				process.ToolWindowTitleChanged += titleChanged;
+				remoteSession = new ToolWindowSession(content.Xaml, dataContext.Object, () => {
+					process.ToolWindowTitleChanged -= titleChanged;
+					dataContext.Dispose();
+				}, process.Completion, visible => process.SetToolWindowVisible(content.Id, visible));
+				if (content.Title != null)
+					remoteSession.SetTitle(content.Title);
+				return remoteSession;
 			}
 			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 			var window = (OpenDevelop.Extensibility.ToolWindows.ToolWindow)ActivatorUtilities.CreateInstance(provider, type);
@@ -93,10 +105,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			try {
 				await window.InitializeAsync(cancellationToken).ConfigureAwait(false);
 				var control = await window.GetContentAsync(cancellationToken).ConfigureAwait(false);
-				return new ToolWindowSession(control.Xaml, control.DataContext, () => {
+				ToolWindowSession session = null;
+				System.ComponentModel.PropertyChangedEventHandler titleChanged = (sender, e) => {
+					if (e.PropertyName == nameof(OpenDevelop.Extensibility.ToolWindows.ToolWindow.Title))
+						session?.SetTitle(window.Title);
+				};
+				window.PropertyChanged += titleChanged;
+				session = new ToolWindowSession(control.Xaml, control.DataContext, () => {
+					window.PropertyChanged -= titleChanged;
 					control.Dispose();
 					window.Dispose();
-				});
+				}, visibilityChanged: visible => _ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(window, visible));
+				if (window.Title != window.ToolWindowConfiguration.Title)
+					session.SetTitle(window.Title);
+				return session;
 			} catch {
 				window.Dispose();
 				throw;

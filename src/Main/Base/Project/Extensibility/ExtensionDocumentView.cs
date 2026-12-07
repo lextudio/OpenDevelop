@@ -28,6 +28,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var factory = SessionFactory ?? throw new InvalidOperationException("No extension tool window session factory is installed.");
 			Content = new ExtensionToolWindowPad(toolWindowType, cancellationToken => factory(toolWindowType, cancellationToken));
 			SetLocalizedTitle(title ?? toolWindowType.Name);
+			// A title the extension sets replaces the registered one.
+			Content.TitleChanged += (sender, e) => SetLocalizedTitle(Content.Title);
 		}
 
 		/// <summary>The renderer of the content.</summary>

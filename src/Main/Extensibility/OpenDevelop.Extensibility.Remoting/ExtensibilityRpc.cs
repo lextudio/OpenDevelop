@@ -85,6 +85,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>IDE to extension: (subscription id, setting id).</summary>
 		public const string SettingChanged = "settingChanged";
 
+		/// <summary>Extension to IDE: <c>(int toolWindowId, string title)</c>, a tool window set its title.</summary>
+		public const string ToolWindowTitleChanged = "toolWindowTitleChanged";
+
 		/// <summary>Server to client: <c>(int progressId)</c>, the user canceled cancellable work.</summary>
 		public const string ProgressCanceled = "progressCanceled";
 

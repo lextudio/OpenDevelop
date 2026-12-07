@@ -16,14 +16,40 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	public sealed class ToolWindowSession : IDisposable
 	{
 		readonly Action dispose;
+		readonly Action<bool> visibilityChanged;
 		int disposed;
+		string title;
 
-		public ToolWindowSession(string xaml, object dataContext, Action dispose, Task ended = null)
+		/// <param name="visibilityChanged">Told (on the main thread) when the content becomes visible or not; null when the part does not care.</param>
+		public ToolWindowSession(string xaml, object dataContext, Action dispose, Task ended = null, Action<bool> visibilityChanged = null)
 		{
 			Xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
 			DataContext = dataContext ?? throw new ArgumentNullException(nameof(dataContext));
 			this.dispose = dispose ?? throw new ArgumentNullException(nameof(dispose));
 			Ended = ended ?? new TaskCompletionSource<bool>().Task;
+			this.visibilityChanged = visibilityChanged;
+		}
+
+		/// <summary>Called by the renderer when the content becomes visible or not; ignored after <see cref="Dispose"/>.</summary>
+		public void SetVisible(bool visible)
+		{
+			if (Volatile.Read(ref disposed) == 0)
+				visibilityChanged?.Invoke(visible);
+		}
+
+		/// <summary>The title the extension set, or null while it keeps the configured one.</summary>
+		public string Title => Volatile.Read(ref title);
+
+		/// <summary>Raised, on any thread, when the extension sets another title.</summary>
+		public event EventHandler TitleChanged;
+
+		/// <summary>Records a title the extension set.</summary>
+		public void SetTitle(string value)
+		{
+			if (value == null || Volatile.Read(ref disposed) != 0)
+				return;
+			Volatile.Write(ref title, value);
+			TitleChanged?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary>

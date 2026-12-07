@@ -21,6 +21,19 @@ using System;
 namespace ICSharpCode.SharpDevelop.Workbench
 {
 	/// <summary>
+	/// Implemented by an <see cref="IPadContent"/> whose title can change after it was created; the window showing it
+	/// displays <see cref="Title"/> (parsed with StringParser) in place of the pad descriptor's.
+	/// </summary>
+	public interface IPadContentTitle
+	{
+		/// <summary>A title that replaces the pad descriptor's, or null to keep it.</summary>
+		string Title { get; }
+
+		/// <summary>Raised on the main thread when <see cref="Title"/> changes.</summary>
+		event EventHandler TitleChanged;
+	}
+
+	/// <summary>
 	/// The IPadContent interface is the basic interface to all "tool" windows
 	/// in SharpDevelop.
 	/// </summary>

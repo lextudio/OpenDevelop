@@ -318,6 +318,62 @@ public class ExtensionToolWindowTests
 		Assert.Equal(before + 1, Volatile.Read(ref CounterToolWindow.Disposed));
 	}
 
+	// Not a [Contribution]: the factory needs none, and the manifest tests list the contributed ones.
+	public sealed class LifecycleToolWindow : ToolWindow
+	{
+		public readonly System.Collections.Concurrent.ConcurrentQueue<string> Calls = new();
+
+		public override ToolWindowConfiguration ToolWindowConfiguration => new("Lifecycle");
+
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(new CounterData(), "<StackPanel/>"));
+
+		public override async Task OnShowAsync(CancellationToken cancellationToken)
+		{
+			await Task.Delay(20, cancellationToken); // a slow handler must not let the hide overtake it
+			Calls.Enqueue("show");
+			Title = "Lifecycle (shown " + Calls.Count(c => c == "show") + ")";
+		}
+
+		public override Task OnHideAsync(CancellationToken cancellationToken)
+		{
+			Calls.Enqueue("hide");
+			if (Calls.Count(c => c == "hide") == 2)
+				throw new InvalidOperationException("hide failed");
+			Title = "Lifecycle (hidden)";
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public async Task Factory_TellsAnInProcessToolWindowItsVisibility_InOrder_AndShowsTheTitleItSets()
+	{
+		var host = new NullHost();
+		var factory = new ExtensionCommandFactory(host, _ => null!, work => Task.Run(work), _ => { });
+		var session = await factory.CreateToolWindowAsync(typeof(LifecycleToolWindow), CancellationToken.None);
+		Assert.Null(session.Title); // the configured title until the window sets another
+		var titles = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		session.TitleChanged += (sender, e) => titles.Enqueue(((ToolWindowSession)sender!).Title);
+
+		session.SetVisible(false); // never shown yet: not a hide
+		session.SetVisible(true);
+		session.SetVisible(true); // no change: not told again
+		session.SetVisible(false);
+		session.SetVisible(true);
+		session.SetVisible(false); // its OnHideAsync throws: reported, and later calls still run
+		session.SetVisible(true);
+		for (int i = 0; i < 200 && titles.Count < 4; i++)
+			await Task.Delay(25);
+		Assert.Equal(new[] { "Lifecycle (shown 1)", "Lifecycle (hidden)", "Lifecycle (shown 2)", "Lifecycle (shown 3)" }, titles);
+		Assert.Equal("Lifecycle (shown 3)", session.Title);
+		Assert.Equal("hide failed", Assert.Single(host.Errors).Message);
+
+		session.Dispose();
+		session.SetVisible(false); // after Dispose: ignored
+		await Task.Delay(100);
+		Assert.Equal(4, titles.Count);
+	}
+
 	// A debugger visualizer (DebuggerVisualizerProvider): offered for its target types, its content made in process.
 	[Contribution]
 	public sealed class LengthVisualizer : OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider
@@ -483,6 +539,7 @@ public class ExtensionToolWindowTests
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken) => Task.CompletedTask;
-		public void ReportError(Exception exception) { }
+		public readonly System.Collections.Concurrent.ConcurrentQueue<Exception> Errors = new();
+		public void ReportError(Exception exception) => Errors.Enqueue(exception);
 	}
 }
