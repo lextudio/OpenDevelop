@@ -233,6 +233,10 @@ public class AddInManifestGeneratorTests
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
+	// A command's MenuItem or ToolbarItem inside the conditions that wrap it.
+	static XElement CommandItemIn(XElement element)
+		=> element.DescendantsAndSelf().First(e => e.Name.LocalName is "MenuItem" or "ToolbarItem");
+
 	[Fact]
 	public void SubmenuCommands_ShareOneMenuItem_InOrder_WithSeparators()
 	{
@@ -244,14 +248,14 @@ public class AddInManifestGeneratorTests
 		var children = menu.Elements().ToList();
 		Assert.Equal(3, children.Count);
 		Assert.Equal("ComplexCondition", children[0].Name.LocalName); // B, disabled without a solution
-		Assert.Equal(typeof(BSubmenuCommand).FullName, (string?)children[0].Element("MenuItem")!.Attribute("class"));
+		Assert.Equal(typeof(BSubmenuCommand).FullName, (string?)CommandItemIn(children[0]).Attribute("class"));
 		Assert.Equal("Separator", (string?)children[1].Attribute("type"));
-		Assert.Equal(typeof(ASubmenuCommand).FullName, (string?)children[2].Attribute("class"));
+		Assert.Equal(typeof(ASubmenuCommand).FullName, (string?)CommandItemIn(children[2]).Attribute("class"));
 		// InsertBefore anchors the item and its separator to an IDE item.
 		Assert.Equal("AnalysisEnd", (string?)children[1].Attribute("insertbefore"));
-		Assert.Equal("AnalysisEnd", (string?)children[2].Attribute("insertbefore"));
-		Assert.Null(children[0].Element("MenuItem")!.Attribute("insertbefore"));
-		Assert.Equal("AnalysisStart", (string?)children[0].Element("MenuItem")!.Attribute("insertafter"));
+		Assert.Equal("AnalysisEnd", (string?)CommandItemIn(children[2]).Attribute("insertbefore"));
+		Assert.Null(CommandItemIn(children[0]).Attribute("insertbefore"));
+		Assert.Equal("AnalysisStart", (string?)CommandItemIn(children[0]).Attribute("insertafter"));
 		Assert.Equal("/SharpDevelop/Workbench/MainMenu/Analysis/GeneratorTests",
 			CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "GeneratorTests", "x").AddInTreePath);
 		Assert.Throws<ArgumentException>(() => CommandPlacement.Submenu(CommandPlacement.KnownPlacements.StandardToolBar, "X", "x"));
@@ -301,14 +305,14 @@ public class AddInManifestGeneratorTests
 		// The nested submenu (order 20) follows the command (order 10) though it was created first, its separator before it.
 		var children = format.Elements().ToList();
 		Assert.Equal(3, children.Count);
-		Assert.Equal(typeof(FormatTopCommand).FullName, (string?)children[0].Attribute("class"));
+		Assert.Equal(typeof(FormatTopCommand).FullName, (string?)CommandItemIn(children[0]).Attribute("class"));
 		Assert.Equal("Separator", (string?)children[1].Attribute("type"));
 		Assert.Equal(("Align", "Menu"), ((string?)children[2].Attribute("id"), (string?)children[2].Attribute("type")));
-		Assert.Equal(typeof(FormatNestedCommand).FullName, (string?)Assert.Single(children[2].Elements()).Attribute("class"));
+		Assert.Equal(typeof(FormatNestedCommand).FullName, (string?)CommandItemIn(Assert.Single(children[2].Elements())).Attribute("class"));
 
 		Assert.Equal(CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Menu", CommandPlacement.ContextMenu("GeneratorTests.Menu").AddInTreePath);
 		XElement owned = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Menu");
-		Assert.Equal(typeof(FormatTopCommand).FullName, (string?)Assert.Single(owned.Elements()).Attribute("class"));
+		Assert.Equal(typeof(FormatTopCommand).FullName, (string?)CommandItemIn(Assert.Single(owned.Elements())).Attribute("class"));
 		Assert.Throws<ArgumentException>(() => CommandPlacement.ContextMenu("a/b"));
 	}
 
@@ -799,7 +803,14 @@ public class AddInManifestGeneratorTests
 		string type = typeof(ExtensionCommandFactoryTests.RecordingCommand).FullName!;
 		Assert.Equal(type, (string?)item.Attribute("id"));
 		Assert.Equal("Record", (string?)item.Attribute("label"));
-		Assert.Same(path, item.Parent); // no constraints, no condition around it
+		// No constraints: only the conditions that read the command's run-time state wrap it.
+		Assert.Same(path, item.Parent!.Parent!.Parent);
+		Assert.Equal(
+			$"<And><Not><Condition name=\"ExtensionCommandState\" command=\"{type}\" state=\"Enabled\" value=\"False\" /></Not></And>",
+			item.Parent.Element("And")!.ToString(SaveOptions.DisableFormatting));
+		Assert.Equal(
+			$"<And><Not><Condition name=\"ExtensionCommandState\" command=\"{type}\" state=\"Visible\" value=\"False\" /></Not></And>",
+			item.Parent.Parent.Element("And")!.ToString(SaveOptions.DisableFormatting));
 		// ThrowingCommand has no [Contribution] and must not appear.
 		Assert.DoesNotContain(addIn.Descendants("MenuItem"), i => ((string?)i.Attribute("class"))?.EndsWith("ThrowingCommand") == true);
 	}
@@ -1010,21 +1021,106 @@ public class AddInManifestGeneratorTests
 	{
 		XElement item = Item<ConstrainedCommand>(Generate());
 
-		// EnabledWhen is the innermost condition (Disable), VisibleWhen wraps it (Exclude).
+		// EnabledWhen is the innermost condition (Disable), VisibleWhen wraps it (Exclude); each holds unless the command set
+		// a state of its own, which wins.
+		string type = typeof(ConstrainedCommand).FullName!;
+		string Overridable(string state, string constraint) =>
+			$"<And><Or><Condition name=\"ExtensionCommandState\" command=\"{type}\" state=\"{state}\" value=\"True\" />"
+			+ $"<And><Not><Condition name=\"ExtensionCommandState\" command=\"{type}\" state=\"{state}\" value=\"Set\" /></Not>{constraint}</And></Or></And>";
 		XElement enabled = item.Parent!;
 		Assert.Equal("ComplexCondition", enabled.Name.LocalName);
 		Assert.Equal("Disable", (string?)enabled.Attribute("action"));
 		Assert.Equal(
-			"<And><And><Condition name=\"ExtensionClientContext\" key=\"Shell.ActiveEditorFileName\" pattern=\"\\.cs$\" /><Condition name=\"SolutionOpen\" /></And></And>",
+			Overridable("Enabled", "<And><Condition name=\"ExtensionClientContext\" key=\"Shell.ActiveEditorFileName\" pattern=\"\\.cs$\" /><Condition name=\"SolutionOpen\" /></And>"),
 			enabled.Element("And")!.ToString(SaveOptions.DisableFormatting));
 
 		XElement visible = enabled.Parent!;
 		Assert.Equal("ComplexCondition", visible.Name.LocalName);
 		Assert.Equal("Exclude", (string?)visible.Attribute("action"));
 		Assert.Equal(
-			"<And><Not><Condition name=\"ExtensionClientContext\" key=\"Shell.ActiveEditorFileName\" pattern=\"\\.designer\\.cs$\" /></Not></And>",
+			Overridable("Visible", "<Not><Condition name=\"ExtensionClientContext\" key=\"Shell.ActiveEditorFileName\" pattern=\"\\.designer\\.cs$\" /></Not>"),
 			visible.Element("And")!.ToString(SaveOptions.DisableFormatting));
 		Assert.Equal("Path", visible.Parent!.Name.LocalName);
+	}
+
+	[Contribution]
+	public sealed class GeneratorToggleCommand : ToggleCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Toggle") {
+			Placements = [CommandPlacement.ContextMenu("GeneratorTests.Toggles")],
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Contribution]
+	public sealed class GeneratorFlaggedToggleCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Flagged") {
+			Placements = [CommandPlacement.ContextMenu("GeneratorTests.Toggles")],
+			Flags = CommandFlags.CanToggle | CommandFlags.CanSelect,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Fact]
+	public void Manifest_ShowsToggleCommandsAsCheckBoxes()
+	{
+		XElement addIn = Generate();
+		Assert.Equal("CheckBox", (string?)Item<GeneratorToggleCommand>(addIn).Attribute("type"));
+		Assert.Equal("CheckBox", (string?)Item<GeneratorFlaggedToggleCommand>(addIn).Attribute("type"));
+		Assert.Null(Item<ConstrainedCommand>(addIn).Attribute("type"));
+		Assert.Equal((CommandFlags)0, CommandFlags.None);
+		Assert.Equal(((CommandFlags)1, (CommandFlags)2), (CommandFlags.CanSelect, CommandFlags.CanToggle)); // VS's values
+	}
+
+	// Evaluates a generated condition the way ICSharpCode.Core does, with the constraint's own conditions all holding or
+	// all failing.
+	static bool Holds(XElement condition, bool constraintHolds) => condition.Name.LocalName switch {
+		"And" => condition.Elements().All(e => Holds(e, constraintHolds)),
+		"Or" => condition.Elements().Any(e => Holds(e, constraintHolds)),
+		"Not" => !Holds(condition.Elements().Single(), constraintHolds),
+		"Condition" when (string?)condition.Attribute("name") == "ExtensionCommandState" => ExtensionCommandStateConditionEvaluator.Matches(
+			(string)condition.Attribute("command")!, (string)condition.Attribute("state")!, (string)condition.Attribute("value")!),
+		"Condition" => constraintHolds,
+		_ => throw new InvalidOperationException(condition.Name.LocalName),
+	};
+
+	[Fact]
+	public void CommandStates_OverrideEnabledWhenAndVisibleWhen_UntilCleared()
+	{
+		XElement item = Item<ConstrainedCommand>(Generate());
+		XElement enabled = item.Parent!.Element("And")!, visible = item.Parent.Parent!.Element("And")!;
+		XElement unconstrained = Item<ExtensionCommandFactoryTests.RecordingCommand>(Generate()).Parent!.Element("And")!;
+		string type = typeof(ConstrainedCommand).FullName!, plain = typeof(ExtensionCommandFactoryTests.RecordingCommand).FullName!;
+		var Enabled = OpenDevelop.Extensibility.Hosting.CommandState.Enabled;
+		try {
+			// No state: the constraints decide (VisibleWhen is a Not, so it holds when its condition fails); an unconstrained
+			// command is enabled.
+			Assert.Equal((true, false, false, true), (Holds(enabled, true), Holds(enabled, false), Holds(visible, true), Holds(visible, false)));
+			Assert.True(Holds(unconstrained, false));
+
+			ExtensionCommandStates.Set(type, Enabled, true);
+			Assert.True(Holds(enabled, false));
+			Assert.False(Holds(visible, true)); // the other state is not touched
+			ExtensionCommandStates.Set(type, Enabled, false);
+			Assert.False(Holds(enabled, true));
+			ExtensionCommandStates.Set(type, OpenDevelop.Extensibility.Hosting.CommandState.Visible, true);
+			Assert.True(Holds(visible, true));
+			ExtensionCommandStates.Set(plain, Enabled, false);
+			Assert.False(Holds(unconstrained, true));
+
+			ExtensionCommandStates.Set(type, Enabled, null);
+			Assert.Equal((true, false), (Holds(enabled, true), Holds(enabled, false)));
+			Assert.False(ExtensionCommandStateConditionEvaluator.Matches(type, "Bogus", "True"));
+			Assert.False(ExtensionCommandStateConditionEvaluator.Matches("", "Enabled", "Set"));
+		} finally {
+			foreach (var state in Enum.GetValues<OpenDevelop.Extensibility.Hosting.CommandState>()) {
+				ExtensionCommandStates.Set(type, state, null);
+				ExtensionCommandStates.Set(plain, state, null);
+			}
+		}
 	}
 
 	[Fact]

@@ -18,6 +18,7 @@
 			<ConditionEvaluator name="ActiveWindowState" class="ICSharpCode.SharpDevelop.ActiveWindowStateConditionEvaluator"/>
 			<ConditionEvaluator name="SolutionOpen" class="ICSharpCode.SharpDevelop.SolutionOpenConditionEvaluator"/>
 			<ConditionEvaluator name="ExtensionClientContext" class="ICSharpCode.SharpDevelop.Extensibility.ExtensionClientContextConditionEvaluator"/>
+			<ConditionEvaluator name="ExtensionCommandState" class="ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandStateConditionEvaluator"/>
 			<ConditionEvaluator name="DebuggerSupports" class="ICSharpCode.SharpDevelop.Debugging.DebuggerSupportsConditionEvaluator"/>
 			<ConditionEvaluator name="IsProcessRunning" class="ICSharpCode.SharpDevelop.Debugging.IsProcessRunningConditionEvaluator"/>
 			<ConditionEvaluator name="OpenWindowState" class="ICSharpCode.SharpDevelop.OpenWindowStateConditionEvaluator"/>

@@ -174,6 +174,41 @@ public class ExtensionCommandFactoryTests
 		Assert.Equal("boom", error.Message);
 	}
 
+	public sealed class CheckedStateCommand : ToggleCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("Checked");
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Fact]
+	public void Adapter_ShowsTheCheckedStateTheCommandSet_AndTellsCheckBoxes()
+	{
+		var adapter = Factory(new Host(), new List<Exception>()).Create(typeof(CheckedStateCommand))!;
+		var checkable = (ICSharpCode.Core.ICheckableMenuCommand)adapter;
+		string type = typeof(CheckedStateCommand).FullName!;
+		int changed = 0, propertyChanged = 0;
+		EventHandler handler = (sender, e) => changed++;
+		checkable.IsCheckedChanged += handler;
+		adapter.PropertyChanged += (sender, e) => { if (e.PropertyName == nameof(adapter.IsChecked)) propertyChanged++; };
+		try {
+			Assert.False(checkable.IsChecked(null));
+			ExtensionCommandStates.Set(type, OpenDevelop.Extensibility.Hosting.CommandState.Checked, true);
+			ExtensionCommandStates.RaiseChanged(type);
+			Assert.True(checkable.IsChecked(null));
+			Assert.True(adapter.IsChecked);
+			ExtensionCommandStates.RaiseChanged("Some.Other.Command");
+			Assert.Equal((1, 1), (changed, propertyChanged));
+			checkable.IsCheckedChanged -= handler;
+			ExtensionCommandStates.Set(type, OpenDevelop.Extensibility.Hosting.CommandState.Checked, false);
+			ExtensionCommandStates.RaiseChanged(type);
+			Assert.False(adapter.IsChecked);
+			Assert.Equal((1, 2), (changed, propertyChanged));
+		} finally {
+			ExtensionCommandStates.Set(type, OpenDevelop.Extensibility.Hosting.CommandState.Checked, null);
+		}
+		GC.KeepAlive(handler);
+	}
+
 	[Fact]
 	public void AsWpfCommand_IsExecutableAndRunsTheCommand()
 	{

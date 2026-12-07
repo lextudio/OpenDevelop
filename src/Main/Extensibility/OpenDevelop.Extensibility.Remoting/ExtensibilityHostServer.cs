@@ -276,6 +276,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
 			=> Call(() => host.ShowFileDialogAsync(request, cancellationToken));
 
+		public Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken)
+			=> Call(() => host.SetCommandStateAsync(commandType, state, value, cancellationToken));
+
 		public Task StartProgressAsync(int progressId, string workDisplayName, bool cancellable, CancellationToken cancellationToken)
 			=> Call(async () => {
 				IProgressSink sink = await host.StartProgressAsync(workDisplayName, cancellable,

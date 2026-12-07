@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Concurrent;
+using ICSharpCode.Core;
+using OpenDevelop.Extensibility.Hosting;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	/// <summary>
+	/// The run-time states extension commands set (<c>Command.SetEnabledState</c>, <c>SetVisibilityState</c>,
+	/// <c>ToggleCommand.IsChecked</c>), by command type full name, whether the command runs in the IDE or in an add-in
+	/// host process. Menus read them through <see cref="ExtensionCommandStateConditionEvaluator"/> and the command adapter.
+	/// </summary>
+	public static class ExtensionCommandStates
+	{
+		static readonly ConcurrentDictionary<(string CommandType, CommandState State), bool> values
+			= new ConcurrentDictionary<(string, CommandState), bool>();
+
+		/// <summary>Raised by <see cref="RaiseChanged"/> (on the main thread in the IDE) with the command type full name.</summary>
+		public static event Action<string> Changed;
+
+		/// <summary>The state set for the command, or null when none is (an override cleared, or never checked).</summary>
+		public static bool? Get(string commandType, CommandState state)
+			=> values.TryGetValue((commandType, state), out bool value) ? value : null;
+
+		/// <summary>Records a state; null removes it. Call <see cref="RaiseChanged"/> afterwards, on the main thread.</summary>
+		public static void Set(string commandType, CommandState state, bool? value)
+		{
+			if (commandType == null)
+				throw new ArgumentNullException(nameof(commandType));
+			if (value is bool set)
+				values[(commandType, state)] = set;
+			else
+				values.TryRemove((commandType, state), out _);
+		}
+
+		/// <summary>
+		/// Tells the command's adapters (its check boxes) and asks WPF to re-query every command, which makes the main menu
+		/// and toolbars evaluate their conditions again.
+		/// </summary>
+		public static void RaiseChanged(string commandType)
+		{
+			Changed?.Invoke(commandType);
+			System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+		}
+	}
+
+	/// <summary>
+	/// Evaluates <c>&lt;Condition name="ExtensionCommandState" command="Type.FullName" state="Enabled" value="True"/&gt;</c>,
+	/// which the OpenDevelop.Extensibility build wraps around each command's items: <c>value</c> True or False matches that
+	/// state, Set matches any state (an override is in effect).
+	/// </summary>
+	public sealed class ExtensionCommandStateConditionEvaluator : IConditionEvaluator
+	{
+		public bool IsValid(object parameter, Condition condition)
+		{
+			if (condition == null)
+				throw new ArgumentNullException(nameof(condition));
+			return Matches(condition.Properties["command"], condition.Properties["state"], condition.Properties["value"]);
+		}
+
+		/// <summary>The condition's test, by its attributes; a malformed one never matches.</summary>
+		public static bool Matches(string commandType, string stateName, string value)
+		{
+			if (string.IsNullOrEmpty(commandType) || !Enum.TryParse(stateName, out CommandState state) || !Enum.IsDefined(state))
+				return false;
+			bool? current = ExtensionCommandStates.Get(commandType, state);
+			if (string.Equals(value, "Set", StringComparison.OrdinalIgnoreCase))
+				return current.HasValue;
+			return bool.TryParse(value, out bool expected) && current == expected;
+		}
+	}
+}

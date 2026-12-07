@@ -21,6 +21,9 @@ namespace OpenDevelop.Extensibility
 		/// <summary>Called once, before the part is first used. Runs on a background thread.</summary>
 		public virtual Task InitializeAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
+		/// <summary>The entry point, or null before the host attached the part.</summary>
+		internal OpenDevelopExtensibility? TryGetExtensibility() => extensibility;
+
 		internal static void Attach(ExtensionPart part, OpenDevelopExtensibility extensibility) => part.Extensibility = extensibility;
 
 		/// <summary>True once <see cref="Dispose()"/> ran.</summary>

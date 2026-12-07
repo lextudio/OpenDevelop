@@ -686,6 +686,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken)
+		{
+			ExtensionCommandStates.Set(commandType, state, value);
+			return SD.MainThread.InvokeAsync(() => ExtensionCommandStates.RaiseChanged(commandType), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task<IReadOnlyList<string>> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
 		{
 			if (request == null)

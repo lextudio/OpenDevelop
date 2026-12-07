@@ -494,7 +494,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// The AddInTree side of an extension <see cref="Command"/>: a WPF command whose execution captures the client
 	/// context and runs the command off the UI thread, in process or in the extension's add-in host process.
 	/// </summary>
-	public sealed class ExtensionCommandAdapter : System.Windows.Input.ICommand
+	public sealed class ExtensionCommandAdapter : ICSharpCode.Core.ICheckableMenuCommand, System.ComponentModel.INotifyPropertyChanged
 	{
 		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;
@@ -510,6 +510,46 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.runInBackground = runInBackground;
 			this.reportError = reportError;
 			this.execute = execute;
+			if (commandType != null)
+				ExtensionCommandStates.Changed += OnStateChanged;
+		}
+
+		/// <summary>
+		/// Whether the command is checked: the last <c>ToggleCommand.IsChecked</c> it set (false until then). Toolbar check
+		/// boxes bind to it; menu check boxes listen to <see cref="ICSharpCode.Core.ICheckableMenuCommand.IsCheckedChanged"/>.
+		/// </summary>
+		public bool IsChecked => CommandType != null && ExtensionCommandStates.Get(CommandType.FullName, OpenDevelop.Extensibility.Hosting.CommandState.Checked) == true;
+
+		bool ICSharpCode.Core.ICheckableMenuCommand.IsChecked(object parameter) => IsChecked;
+
+		public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+
+		// A weak event, as ICheckableMenuCommand asks: a menu check box keeps its own handler alive.
+		readonly System.Collections.Generic.List<WeakReference<EventHandler>> isCheckedChanged = new System.Collections.Generic.List<WeakReference<EventHandler>>();
+
+		event EventHandler ICSharpCode.Core.ICheckableMenuCommand.IsCheckedChanged {
+			add {
+				lock (isCheckedChanged) {
+					isCheckedChanged.RemoveAll(r => !r.TryGetTarget(out _));
+					isCheckedChanged.Add(new WeakReference<EventHandler>(value));
+				}
+			}
+			remove {
+				lock (isCheckedChanged)
+					isCheckedChanged.RemoveAll(r => !r.TryGetTarget(out EventHandler h) || h == value);
+			}
+		}
+
+		void OnStateChanged(string commandType)
+		{
+			if (!string.Equals(commandType, CommandType.FullName, StringComparison.Ordinal))
+				return;
+			EventHandler[] handlers;
+			lock (isCheckedChanged)
+				handlers = isCheckedChanged.Select(r => r.TryGetTarget(out EventHandler h) ? h : null).Where(h => h != null).ToArray();
+			foreach (EventHandler handler in handlers)
+				handler(this, EventArgs.Empty);
+			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsChecked)));
 		}
 
 		/// <summary>The extension command's type.</summary>

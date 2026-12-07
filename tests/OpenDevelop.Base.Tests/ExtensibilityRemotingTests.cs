@@ -193,6 +193,11 @@ public class ExtensibilityRemotingTests
 		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("hide " + toolWindowType); return Task.CompletedTask; }
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
+		public Task SetCommandStateAsync(string commandType, OpenDevelop.Extensibility.Hosting.CommandState state, bool? value, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"state {commandType} {state} {(value?.ToString() ?? "null")}");
+			return Task.CompletedTask;
+		}
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"diagnostics {reporterName} {filePath}: " + string.Join("; ", diagnostics.Select(d => $"{d.Line}:{d.Column} {d.Severity} {d.ErrorCode} {d.ProviderName} {d.Message}" + (d.HelpLink == null ? "" : " <" + d.HelpLink + ">"))));
@@ -776,6 +781,38 @@ public class ExtensibilityRemotingTests
 		remote.Dispose();
 		await Eventually(() => Lines().Length == 8);
 		Assert.Equal("end", Lines()[7]);
+		server.Dispose();
+	}
+
+	sealed class StatefulCommand : OpenDevelop.Extensibility.Commands.ToggleCommand
+	{
+		public override OpenDevelop.Extensibility.Commands.CommandConfiguration CommandConfiguration => new("Stateful");
+		public override Task ExecuteCommandAsync(OpenDevelop.Extensibility.Commands.IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Fact]
+	public async Task CommandStates_ReachTheIde_InOrder()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var command = new StatefulCommand();
+		// Before the host attaches it, a command keeps its state to itself.
+		command.SetEnabledState(false);
+		Assert.False(command.IsEnabled);
+		OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.AttachPart(command, extensibility);
+		command.SetEnabledState(true);
+		command.SetVisibilityState(false);
+		command.IsChecked = true;
+		command.SetVisibilityState(null);
+		command.SetEnabledState(null);
+		Assert.True(command.IsEnabled && command.IsVisible && command.IsChecked);
+		string type = typeof(StatefulCommand).FullName!;
+		string[] States() { lock (host.IdeCalls) return host.IdeCalls.Where(c => c.StartsWith("state ", StringComparison.Ordinal)).ToArray(); }
+		await Eventually(() => States().Length == 5);
+		Assert.Equal(new[] {
+			$"state {type} Enabled True", $"state {type} Visible False", $"state {type} Checked True",
+			$"state {type} Visible null", $"state {type} Enabled null",
+		}, States());
+		remote.Dispose();
 		server.Dispose();
 	}
 

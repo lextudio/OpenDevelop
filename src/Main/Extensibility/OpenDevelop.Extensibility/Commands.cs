@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using OpenDevelop.Extensibility.Hosting;
 
 namespace OpenDevelop.Extensibility.Commands
 {
@@ -17,6 +18,92 @@ namespace OpenDevelop.Extensibility.Commands
 
 		/// <summary>Runs the command.</summary>
 		public abstract Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken);
+
+		bool? enabledState;
+		bool? visibleState;
+		readonly object stateGate = new object();
+		Task pendingState = Task.CompletedTask;
+
+		/// <summary>
+		/// The enabled state set by <see cref="SetEnabledState"/>; true while none is set, when the command's
+		/// <see cref="CommandConfiguration.EnabledWhen"/> decides.
+		/// </summary>
+		public bool IsEnabled => enabledState ?? true;
+
+		/// <summary>
+		/// Enables or disables the command in every menu, toolbar and shortcut, overriding
+		/// <see cref="CommandConfiguration.EnabledWhen"/>; null goes back to that constraint (enabled when there is none).
+		/// </summary>
+		public void SetEnabledState(bool? enabled)
+		{
+			enabledState = enabled;
+			ReportState(CommandState.Enabled, enabled);
+		}
+
+		/// <summary>
+		/// The visibility set by <see cref="SetVisibilityState"/>; true while none is set, when the command's
+		/// <see cref="CommandConfiguration.VisibleWhen"/> decides.
+		/// </summary>
+		public bool IsVisible => visibleState ?? true;
+
+		/// <summary>
+		/// Shows or hides the command in every menu and toolbar, overriding <see cref="CommandConfiguration.VisibleWhen"/>;
+		/// null goes back to that constraint (visible when there is none).
+		/// </summary>
+		public void SetVisibilityState(bool? visible)
+		{
+			visibleState = visible;
+			ReportState(CommandState.Visible, visible);
+		}
+
+		/// <summary>
+		/// Tells the IDE a state the command set. The calls are sent one after another, so the IDE ends with the last
+		/// value; a command the host has not attached yet keeps the state to itself.
+		/// </summary>
+		private protected void ReportState(CommandState state, bool? value)
+		{
+			OpenDevelopExtensibility? extensibility = TryGetExtensibility();
+			if (extensibility == null)
+				return;
+			string commandType = GetType().FullName!;
+			lock (stateGate) {
+				pendingState = pendingState.ContinueWith(
+					_ => extensibility.Host.SetCommandStateAsync(commandType, state, value, CancellationToken.None),
+					CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+				// A failure (the IDE gone, say) must not stop the next state from being sent.
+				pendingState = pendingState.ContinueWith(_ => { }, TaskScheduler.Default);
+			}
+		}
+	}
+
+	/// <summary>
+	/// A command with a checked state, shown as a check box in menus and toolbars. Set <see cref="IsChecked"/> (from
+	/// <see cref="Command.ExecuteCommandAsync"/>, typically) to change it.
+	/// </summary>
+	public abstract class ToggleCommand : Command
+	{
+		bool isChecked;
+
+		/// <summary>Whether the command is checked; setting it updates its menu and toolbar check boxes.</summary>
+		public bool IsChecked {
+			get => isChecked;
+			set {
+				isChecked = value;
+				ReportState(CommandState.Checked, value);
+			}
+		}
+	}
+
+	/// <summary>Flags of a command, as VS's CommandFlags.</summary>
+	[Flags]
+	public enum CommandFlags
+	{
+		/// <summary>No flags.</summary>
+		None = 0,
+		/// <summary>The command can be selected (VS uses it for selectable list items; OpenDevelop shows it as usual).</summary>
+		CanSelect = 1,
+		/// <summary>The command has a checked state: it is shown as a check box. A <see cref="ToggleCommand"/> has it implicitly.</summary>
+		CanToggle = 2,
 	}
 
 	/// <summary>How a <see cref="Command"/> is shown.</summary>
@@ -87,6 +174,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// place of <see cref="DisplayName"/>, a menu item as its tooltip.
 		/// </summary>
 		public string? TooltipText { get; init; }
+
+		/// <summary>
+		/// The command's flags, as VisualStudio.Extensibility's <c>Flags</c>: <see cref="CommandFlags.CanToggle"/> shows it as a
+		/// check box (a <see cref="ToggleCommand"/> is one without it).
+		/// </summary>
+		public CommandFlags Flags { get; init; }
 
 		/// <summary>Whether a separator line comes before the command in each menu or toolbar it is placed in.</summary>
 		public bool SeparatorBefore { get; init; }

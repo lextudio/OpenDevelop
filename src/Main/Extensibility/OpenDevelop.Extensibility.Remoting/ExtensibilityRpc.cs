@@ -56,6 +56,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 		Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken);
+		Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken);
 		/// <summary>
 		/// The extension chooses <paramref name="progressId"/> and registers its cancel handler first; a user's cancel comes
 		/// back as <see cref="ExtensibilityRpcNames.ProgressCanceled"/>.

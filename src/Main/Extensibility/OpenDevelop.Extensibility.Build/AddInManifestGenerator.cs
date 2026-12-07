@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using OpenDevelop.Extensibility.Commands;
+using CommandState = OpenDevelop.Extensibility.Hosting.CommandState;
 
 namespace OpenDevelop.Extensibility.Build
 {
@@ -976,8 +977,28 @@ namespace OpenDevelop.Extensibility.Build
 				if (!string.IsNullOrEmpty(configuration.InsertAfter))
 					item.Add(new XAttribute("insertafter", configuration.InsertAfter));
 			}
-			item = Constrain(item, configuration.EnabledWhen, "Disable");
-			return Constrain(item, configuration.VisibleWhen, "Exclude");
+			if (typeof(ToggleCommand).IsAssignableFrom(type) || configuration.Flags.HasFlag(CommandFlags.CanToggle))
+				item.Add(new XAttribute("type", "CheckBox"));
+			item = ConstrainCommand(item, type, CommandState.Enabled, configuration.EnabledWhen, "Disable");
+			return ConstrainCommand(item, type, CommandState.Visible, configuration.VisibleWhen, "Exclude");
+		}
+
+		/// <summary>
+		/// Wraps a command's item in its EnabledWhen or VisibleWhen constraint, overridable at run time by the state the command
+		/// sets (<c>SetEnabledState</c>, <c>SetVisibilityState</c>): the item is enabled (visible) when that state is true, or
+		/// when none is set and the constraint holds (always, without a constraint).
+		/// </summary>
+		static XElement ConstrainCommand(XElement item, Type type, CommandState state, ActivationConstraint? constraint, string action)
+		{
+			XElement StateIs(string value) => new XElement("Condition",
+				new XAttribute("name", "ExtensionCommandState"),
+				new XAttribute("command", type.FullName!),
+				new XAttribute("state", state.ToString()),
+				new XAttribute("value", value));
+			XElement holds = constraint is null
+				? new XElement("Not", StateIs("False"))
+				: new XElement("Or", StateIs("True"), new XElement("And", new XElement("Not", StateIs("Set")), ToCondition(constraint)));
+			return new XElement("ComplexCondition", new XAttribute("action", action), new XElement("And", holds), item);
 		}
 
 		/// <summary>The id of a [Contribution] menu or toolbar property: its declaring type and name, '+' of a nested type as '.'.</summary>

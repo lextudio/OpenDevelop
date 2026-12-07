@@ -433,6 +433,50 @@ public sealed class WorkbenchTests
         Assert.Contains("is not a whole number", warnings);
     }
 
+    // Run-time command states: ToggleCommand.IsChecked and SetEnabledState, set in the sample's add-in host, reach the
+    // IDE (SetCommandStateAsync) and show in the Tools menu: the toggle's check box follows each run, and the run-once
+    // command is disabled after its run although it has no EnabledWhen.
+    [Fact]
+    public async Task ExtensionCommandStates_ShowInTheMenu()
+    {
+        const string tools = "/SharpDevelop/Workbench/MainMenu/Tools";
+        async Task<JsonElement> Entry(string header)
+        {
+            var menu = await _app.InvokeAsync("od.menu.describe-path", tools);
+            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            return menu.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("header").GetString() == header);
+        }
+        async Task<JsonElement> WaitFor(string header, Func<JsonElement, bool> state)
+        {
+            JsonElement entry = default;
+            for (int i = 0; i < 100; i++) {
+                entry = await Entry(header);
+                if (state(entry))
+                    return entry;
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.Fail(header + " never reached the expected state: " + entry);
+            return entry;
+        }
+
+        const string toggle = "Extensibility sample: toggle", runOnce = "Extensibility sample: run once";
+        bool initiallyChecked = (await Entry(toggle)).GetProperty("isChecked").GetBoolean();
+        for (int run = 1; run <= 2; run++) {
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", tools, "OpenDevelop.ExtensibilitySample.SampleToggleCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), "The toggle did not run: " + ran);
+            bool expected = initiallyChecked ^ (run % 2 == 1);
+            await WaitFor(toggle, e => e.GetProperty("isChecked").GetBoolean() == expected);
+        }
+
+        if ((await Entry(runOnce)).GetProperty("enabled").GetBoolean()) {
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", tools, "OpenDevelop.ExtensibilitySample.SampleRunOnceCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), "The run-once command did not run: " + ran);
+        }
+        await WaitFor(runOnce, e => !e.GetProperty("enabled").GetBoolean());
+        var again = await _app.InvokeAsync("od.menu.invoke-path", tools, "OpenDevelop.ExtensibilitySample.SampleRunOnceCommand");
+        Assert.False(again.GetProperty("ran").GetBoolean(), "A disabled command ran: " + again);
+    }
+
     // Workspaces() of the same API (phase 2): the sample lists the open solution's projects from a snapshot; its
     // EnabledWhen is SolutionState.Exists, generated as the existing SolutionOpen condition.
     [Fact]

@@ -81,6 +81,36 @@ public sealed class SampleDocumentsCommand : Command
 	}
 }
 
+// ToggleCommand: a check box in the Tools menu that each run checks or unchecks.
+[Contribution]
+public sealed class SampleToggleCommand : ToggleCommand
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: toggle") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		IsChecked = !IsChecked;
+		return Task.CompletedTask;
+	}
+}
+
+// SetEnabledState: a command that disables itself once it has run.
+[Contribution]
+public sealed class SampleRunOnceCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: run once") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		SetEnabledState(false);
+		return Task.CompletedTask;
+	}
+}
+
 // Shell().OpenTerminalAsync and Workspaces().IsTrustedForAsync: reports whether the workspace allows a terminal, then
 // starts a short shell command in the integrated terminal.
 [Contribution]

@@ -7,6 +7,14 @@ using OpenDevelop.Extensibility.Shell;
 
 namespace OpenDevelop.Extensibility.Hosting
 {
+	/// <summary>A run-time state of an extension command (see <see cref="IExtensibilityHost.SetCommandStateAsync"/>).</summary>
+	public enum CommandState
+	{
+		Enabled,
+		Visible,
+		Checked,
+	}
+
 	/// <summary>
 	/// Implemented by the IDE, not by extensions: the services the API areas are built on. Every member may be called
 	/// on any thread.
@@ -136,6 +144,14 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Shows an open or save file dialog; the chosen full paths, or null when the user cancels.</summary>
 		Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot show file dialogs.");
+
+		/// <summary>
+		/// Records a state an extension command set at run time (see <c>Command.SetEnabledState</c>,
+		/// <c>SetVisibilityState</c> and <c>ToggleCommand.IsChecked</c>) for the command whose type has this full name, and
+		/// updates its menu items, toolbar buttons and shortcuts. Null clears an enabled or visible override.
+		/// </summary>
+		Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not track command states.");
 
 		/// <summary>
 		/// Starts a progress entry for background work. For cancellable work, <paramref name="onCanceled"/> is called
