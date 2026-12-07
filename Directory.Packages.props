@@ -10,11 +10,11 @@
          the sharpdbg repository's own workflow (publish-opendevelop-packages.yml). The debugger add-in used
          to build that project from source on every build; it now restores this package and copies the
          adapter out, like the other lextudio packages below. -->
-    <SharpDbgCliVersion>1.0.0-lextudio.45938643525.1</SharpDbgCliVersion>
+    <SharpDbgCliVersion>1.0.0-lextudio.47701202082.1</SharpDbgCliVersion>
     <!-- lextudio's SharpDbg Android debug agents (three NativeAOT ABIs) plus the license and SBOM
          metadata OpenDevelop redistributes with them. Built once by the same sharpdbg workflow, so
          no OpenDevelop job needs the .NET 11 preview SDK, the Android workload or an NDK. -->
-    <SharpDbgAndroidAgentVersion>1.0.0-lextudio.45938643525.1</SharpDbgAndroidAgentVersion>
+    <SharpDbgAndroidAgentVersion>1.0.0-lextudio.47701202082.1</SharpDbgAndroidAgentVersion>
     <!-- lextudio's open-source Roslyn language server (Razor/C# LSP payload), one package per RID, published by the
          lextudio/roslyn fork's publish-opendevelop-language-server.yml. The fork replaces the closed-source
          Microsoft.VisualStudio.* assemblies with source-built shims and audits the package closure. Empty means
@@ -39,8 +39,8 @@
     <!-- Published by the AvalonEdit fork's own workflow (nuget.pkg.github.com/lextudio). It replaced the
          src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own LibreWPF.Sdk and had to be
          bumped with every provider release; the package carries that pin instead. -->
-    <PackageVersion Include="ICSharpCode.AvalonEdit.LibreWPF" Version="6.3.1.124" />
-    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.LibreWPF" Version="6.3.1.124" />
+    <PackageVersion Include="ICSharpCode.AvalonEdit.LibreWPF" Version="6.3.1.125" />
+    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.LibreWPF" Version="6.3.1.125" />
     <!-- The lextudio/wpftoolkit fork (the community edition, Ms-PL, of the toolkit originally published by Xceed Software
          Inc.; the id carries no Xceed name because Ms-PL 3(A) grants no trademark rights, but the assembly is still
          Xceed.Wpf.Toolkit). Published by the fork's own workflow to GitHub Packages; it replaced the
