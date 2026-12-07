@@ -58,10 +58,10 @@ public class ExtensionCommandFactoryTests
 	sealed class Host : IExtensibilityHost
 	{
 		public readonly List<string> Prompts = new();
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
 		{
-			lock (Prompts) Prompts.Add(options + ":" + message);
-			return Task.FromResult(true);
+			lock (Prompts) Prompts.Add(string.Join("/", request.Choices) + ":" + request.Message);
+			return Task.FromResult(0);
 		}
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
@@ -129,7 +129,7 @@ public class ExtensionCommandFactoryTests
 
 		Assert.Empty(errors);
 		Assert.Equal(new[] { "init", "run:True", "run:True" }, RecordingCommand.Log);
-		Assert.Equal(new[] { "OKCancel:hello /src/a.cs", "OKCancel:hello /src/a.cs" }, host.Prompts);
+		Assert.Equal(new[] { "OK/Cancel:hello /src/a.cs", "OK/Cancel:hello /src/a.cs" }, host.Prompts);
 	}
 
 	[Fact]

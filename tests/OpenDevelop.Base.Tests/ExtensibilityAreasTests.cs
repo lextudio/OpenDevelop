@@ -17,7 +17,7 @@ public class ExtensibilityAreasTests
 		public readonly List<string> Calls = new();
 		public readonly List<string> Written = new();
 
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken) => Task.FromResult(true);
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken) => Task.FromResult(0);
 
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
 		{

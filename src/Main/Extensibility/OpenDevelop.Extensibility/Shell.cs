@@ -5,13 +5,168 @@ using System.Threading.Tasks;
 
 namespace OpenDevelop.Extensibility.Shell
 {
-	/// <summary>The buttons of a prompt.</summary>
-	public enum PromptOptions
+	/// <summary>
+	/// A choice of a prompt: its text. A string converts to one, as in VisualStudio.Extensibility's ChoiceDescription.
+	/// </summary>
+	public readonly struct ChoiceDescription : IEquatable<ChoiceDescription>
 	{
-		/// <summary>An OK button; the result is always <c>true</c>.</summary>
-		OK,
-		/// <summary>OK and Cancel; the result is <c>true</c> for OK.</summary>
-		OKCancel,
+		public ChoiceDescription(string text)
+		{
+			if (string.IsNullOrWhiteSpace(text))
+				throw new ArgumentException("A choice needs text.", nameof(text));
+			Text = text;
+		}
+
+		public string Text { get; }
+
+		public static ChoiceDescription FromString(string text) => new ChoiceDescription(text);
+
+		public static implicit operator ChoiceDescription(string text) => new ChoiceDescription(text);
+
+		public bool Equals(ChoiceDescription other) => string.Equals(Text, other.Text, StringComparison.Ordinal);
+
+		public override bool Equals(object? obj) => obj is ChoiceDescription other && Equals(other);
+
+		public override int GetHashCode() => Text?.GetHashCode() ?? 0;
+
+		public static bool operator ==(ChoiceDescription left, ChoiceDescription right) => left.Equals(right);
+
+		public static bool operator !=(ChoiceDescription left, ChoiceDescription right) => !left.Equals(right);
+
+		public override string ToString() => Text ?? "";
+	}
+
+	/// <summary>
+	/// The choices of a prompt in order, each mapped to the result it returns, as VisualStudio.Extensibility's
+	/// ChoiceResultCollection. Supports collection initializers: <c>{ { "Save", Choice.Save }, ... }</c>.
+	/// </summary>
+	public sealed class ChoiceResultCollection<TResult> : IReadOnlyList<KeyValuePair<ChoiceDescription, TResult>>, IEquatable<ChoiceResultCollection<TResult>>
+		where TResult : struct
+	{
+		readonly List<KeyValuePair<ChoiceDescription, TResult>> items = new();
+
+		public ChoiceResultCollection()
+		{
+		}
+
+		public ChoiceResultCollection(IEnumerable<KeyValuePair<ChoiceDescription, TResult>> choices)
+		{
+			ArgumentNullException.ThrowIfNull(choices);
+			foreach (var choice in choices)
+				Add(choice.Key, choice.Value);
+		}
+
+		public int Count => items.Count;
+
+		public KeyValuePair<ChoiceDescription, TResult> this[int index] => items[index];
+
+		public void Add(ChoiceDescription choice, TResult result)
+		{
+			if (choice.Text == null)
+				throw new ArgumentException("A choice needs text.", nameof(choice));
+			items.Add(new KeyValuePair<ChoiceDescription, TResult>(choice, result));
+		}
+
+		public IEnumerator<KeyValuePair<ChoiceDescription, TResult>> GetEnumerator() => items.GetEnumerator();
+
+		System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+		/// <summary>Sequence equality.</summary>
+		public bool Equals(ChoiceResultCollection<TResult>? other)
+		{
+			if (other is null || other.Count != Count)
+				return false;
+			for (int i = 0; i < Count; i++) {
+				if (items[i].Key != other.items[i].Key || !EqualityComparer<TResult>.Default.Equals(items[i].Value, other.items[i].Value))
+					return false;
+			}
+			return true;
+		}
+
+		public override bool Equals(object? obj) => Equals(obj as ChoiceResultCollection<TResult>);
+
+		public override int GetHashCode()
+		{
+			var hash = new HashCode();
+			foreach (var item in items) {
+				hash.Add(item.Key);
+				hash.Add(item.Value);
+			}
+			return hash.ToHashCode();
+		}
+	}
+
+	/// <summary>
+	/// What a prompt shows, as VisualStudio.Extensibility's PromptOptions: <see cref="PromptOptions{TResult}"/> for choices,
+	/// <see cref="InputPromptOptions"/> for text. The common choice prompts are the static members.
+	/// </summary>
+	public abstract record PromptOptions
+	{
+		/// <summary>The prompt window's title; the IDE's name when null.</summary>
+		public string? Title { get; init; }
+
+		/// <summary>An OK choice; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
+		public static PromptOptions<bool> OK => new() { Choices = { { "OK", true } }, DismissedReturns = false };
+
+		/// <summary>OK (the default) and Cancel; <c>true</c> for OK, <c>false</c> for Cancel or when dismissed.</summary>
+		public static PromptOptions<bool> OKCancel => new PromptOptions<bool> { Choices = { { "OK", true } }, DismissedReturns = false }.WithCancel(false);
+
+		/// <summary>Retry (the default) and Cancel; <c>true</c> for Retry, <c>false</c> for Cancel or when dismissed.</summary>
+		public static PromptOptions<bool> RetryCancel => new PromptOptions<bool> { Choices = { { "Retry", true } }, DismissedReturns = false }.WithCancel(false);
+	}
+
+	/// <summary>
+	/// A prompt that offers <see cref="Choices"/> and returns the result mapped to the one the user picks, as
+	/// VisualStudio.Extensibility's PromptOptions&lt;TResult&gt;.
+	/// </summary>
+	public record PromptOptions<TResult> : PromptOptions where TResult : struct
+	{
+		public PromptOptions()
+		{
+		}
+
+		public PromptOptions(ChoiceResultCollection<TResult> choices, int defaultChoiceIndex, TResult dismissedReturns)
+		{
+			Choices = choices ?? throw new ArgumentNullException(nameof(choices));
+			DefaultChoiceIndex = defaultChoiceIndex;
+			DismissedReturns = dismissedReturns;
+		}
+
+		/// <summary>The choices, in order, and their results.</summary>
+		public ChoiceResultCollection<TResult> Choices { get; init; } = new();
+
+		/// <summary>The index of the choice selected when the prompt opens.</summary>
+		public int DefaultChoiceIndex { get; init; }
+
+		/// <summary>The result when the user closes the prompt without choosing.</summary>
+		public TResult DismissedReturns { get; init; }
+
+		/// <summary>The index of the choice Escape picks (the Cancel choice), or -1.</summary>
+		internal int CancelChoiceIndex { get; init; } = -1;
+
+		/// <summary>
+		/// A copy with a "Cancel" choice added after the others, returning <paramref name="cancelResult"/> (which Escape
+		/// also picks); the default choice when <paramref name="isDefault"/>.
+		/// </summary>
+		public PromptOptions<TResult> WithCancel(TResult cancelResult, bool isDefault = false)
+		{
+			var choices = new ChoiceResultCollection<TResult>(Choices) { { "Cancel", cancelResult } };
+			return this with {
+				Choices = choices,
+				CancelChoiceIndex = choices.Count - 1,
+				DefaultChoiceIndex = isDefault ? choices.Count - 1 : DefaultChoiceIndex,
+			};
+		}
+	}
+
+	/// <summary>A prompt that asks for a line of text, as VisualStudio.Extensibility's InputPromptOptions.</summary>
+	public record InputPromptOptions : PromptOptions
+	{
+		/// <summary>Empty text and the IDE's title.</summary>
+		public static InputPromptOptions Default => new();
+
+		/// <summary>The text the field starts with.</summary>
+		public string? DefaultText { get; init; }
 	}
 
 	/// <summary>The buttons of a dialog.</summary>
@@ -197,13 +352,45 @@ namespace OpenDevelop.Extensibility.Shell
 			this.extensibility = extensibility;
 		}
 
-		/// <summary>Shows a modal prompt owned by the IDE and returns whether the user accepted it.</summary>
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		/// <summary>
+		/// Shows a modal prompt with <paramref name="options"/>'s choices and returns the result of the one the user picks,
+		/// or <see cref="PromptOptions{TResult}.DismissedReturns"/> when they close it. Cancelling the token closes the
+		/// prompt; the result is then meaningless. Mirrors VisualStudio.Extensibility's ShowPromptAsync&lt;TResult&gt;;
+		/// <c>PromptOptions.OKCancel</c> and the like give a <c>bool</c>.
+		/// </summary>
+		public Task<TResult> ShowPromptAsync<TResult>(string message, PromptOptions<TResult> options, CancellationToken cancellationToken)
+			where TResult : struct
 		{
-			if (message == null)
-				throw new ArgumentNullException(nameof(message));
+			ArgumentNullException.ThrowIfNull(message);
+			ArgumentNullException.ThrowIfNull(options);
+			if (options.Choices == null || options.Choices.Count == 0)
+				throw new ArgumentException("A prompt needs at least one choice.", nameof(options));
+			if (options.DefaultChoiceIndex < 0 || options.DefaultChoiceIndex >= options.Choices.Count)
+				throw new ArgumentOutOfRangeException(nameof(options), "DefaultChoiceIndex is outside the choices.");
 			cancellationToken.ThrowIfCancellationRequested();
-			return extensibility.Host.ShowPromptAsync(message, options, cancellationToken);
+			var choices = new List<string>(options.Choices.Count);
+			foreach (var choice in options.Choices)
+				choices.Add(choice.Key.Text);
+			var request = new Hosting.PromptRequest(message, options.Title, choices, options.DefaultChoiceIndex, options.CancelChoiceIndex);
+			return MapAsync(extensibility.Host.ShowPromptAsync(request, cancellationToken), options);
+		}
+
+		static async Task<TResult> MapAsync<TResult>(Task<int> chosen, PromptOptions<TResult> options) where TResult : struct
+		{
+			int index = await chosen.ConfigureAwait(false);
+			return index >= 0 && index < options.Choices.Count ? options.Choices[index].Value : options.DismissedReturns;
+		}
+
+		/// <summary>
+		/// Asks the user for a line of text; null when they dismiss the prompt. Mirrors VisualStudio.Extensibility's
+		/// ShowPromptAsync with InputPromptOptions.
+		/// </summary>
+		public Task<string?> ShowPromptAsync(string message, InputPromptOptions options, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(message);
+			ArgumentNullException.ThrowIfNull(options);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowInputPromptAsync(new Hosting.InputPromptRequest(message, options.Title, options.DefaultText), cancellationToken);
 		}
 
 		/// <summary>

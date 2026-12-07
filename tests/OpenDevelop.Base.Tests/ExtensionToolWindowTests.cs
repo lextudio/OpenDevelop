@@ -457,7 +457,7 @@ public class ExtensionToolWindowTests
 
 	sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
 	{
-		public Task<bool> ShowPromptAsync(string message, OpenDevelop.Extensibility.Shell.PromptOptions options, CancellationToken cancellationToken) => Task.FromResult(true);
+		public Task<int> ShowPromptAsync(OpenDevelop.Extensibility.Hosting.PromptRequest request, CancellationToken cancellationToken) => Task.FromResult(0);
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Task.FromResult("");
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());

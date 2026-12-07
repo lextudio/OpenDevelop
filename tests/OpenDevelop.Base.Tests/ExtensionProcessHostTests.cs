@@ -19,10 +19,10 @@ public class ExtensionProcessHostTests
 		public readonly List<string> Prompts = new();
 		public readonly List<string> Written = new();
 
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
 		{
-			lock (Prompts) Prompts.Add(message);
-			return Task.FromResult(true);
+			lock (Prompts) Prompts.Add(request.Message);
+			return Task.FromResult(0);
 		}
 
 		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => Task.FromResult<IOutputChannelSink>(this);

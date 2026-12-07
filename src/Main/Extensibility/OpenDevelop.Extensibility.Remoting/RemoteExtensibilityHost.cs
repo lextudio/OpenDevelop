@@ -80,8 +80,11 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		static Task Call(Func<Task> call) => Call(async () => { await call().ConfigureAwait(false); return true; });
 
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
-			=> Call(() => server.ShowPromptAsync(message, options, cancellationToken));
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
+			=> Call(() => server.ShowPromptAsync(request, cancellationToken));
+
+		public Task<string?> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
+			=> Call(() => server.ShowInputPromptAsync(request, cancellationToken));
 
 		/// <summary>Set by <see cref="ExtensionProcess"/>: mirrors a dialog's data context and returns its description.</summary>
 		internal Func<object, string, RemoteToolWindowContent>? RegisterDialog;

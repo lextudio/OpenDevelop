@@ -71,8 +71,11 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		static Task Call(Func<Task> call) => Call(async () => { await call().ConfigureAwait(false); return true; });
 
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
-			=> Call(() => host.ShowPromptAsync(message, options, cancellationToken));
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
+			=> Call(() => host.ShowPromptAsync(request, cancellationToken));
+
+		public Task<string?> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
+			=> Call(() => host.ShowInputPromptAsync(request, cancellationToken));
 
 		/// <summary>
 		/// Turns a dialog's described data context into the object its XAML binds to in the IDE, and something that

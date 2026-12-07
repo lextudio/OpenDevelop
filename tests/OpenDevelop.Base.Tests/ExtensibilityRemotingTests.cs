@@ -30,10 +30,19 @@ public class ExtensibilityRemotingTests
 
 		Task Fault() => NextFault is { } fault ? Task.FromException(fault) : Task.CompletedTask;
 
-		public Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		// Echoes the request; a message naming a choice ("pick:Discard") picks it, "dismiss" closes the prompt.
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
 		{
-			lock (Calls) Calls.Add("prompt:" + message + ":" + options);
-			return Task.FromResult(options == PromptOptions.OKCancel);
+			lock (Calls) Calls.Add($"prompt:{request.Message}:{string.Join("/", request.Choices)}:{request.DefaultChoiceIndex}:{request.CancelChoiceIndex}:{request.Title ?? "-"}");
+			if (request.Message == "dismiss")
+				return Task.FromResult(-1);
+			int picked = request.Message.StartsWith("pick:", StringComparison.Ordinal) ? request.Choices.ToList().IndexOf(request.Message.Substring(5)) : 0;
+			return Task.FromResult(picked);
+		}
+		public Task<string?> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add($"input:{request.Message}:{request.Title ?? "-"}:{request.DefaultText ?? "-"}");
+			return Task.FromResult(request.Message == "dismiss" ? null : (request.DefaultText ?? "") + "!");
 		}
 
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
@@ -247,7 +256,7 @@ public class ExtensibilityRemotingTests
 		await extensibility.Documents().OpenDocumentAsync(Full("a.cs"), ct);
 		Assert.Equal("text of " + Full("a.cs"), await extensibility.Documents().GetDocumentTextAsync(Full("a.cs"), ct));
 		Assert.Equal(new[] { Full("a.cs"), Full("b.cs") }, await extensibility.Documents().GetOpenDocumentsAsync(ct));
-		Assert.Contains("prompt:Go?:OKCancel", host.Calls);
+		Assert.Contains("prompt:Go?:OK/Cancel:0:1:-", host.Calls);
 		Assert.Contains("open:" + Full("a.cs"), host.Calls);
 
 		// Snapshots arrive whole; an edit batch made against one goes back intact.
@@ -404,6 +413,56 @@ public class ExtensibilityRemotingTests
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
 		remote.Dispose();
 		server.Dispose();
+	}
+
+	enum SaveChoice { Save, Discard, Cancel }
+
+	[Fact]
+	public async Task Prompts_MapChoicesDismissalAndText_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var shell = extensibility.Shell();
+		string[] Calls() { lock (host.Calls) return host.Calls.Where(c => c.StartsWith("prompt:") || c.StartsWith("input:")).ToArray(); }
+
+		var save = new PromptOptions<SaveChoice> {
+			Title = "Unsaved",
+			Choices = { { "Save", SaveChoice.Save }, { "Discard", SaveChoice.Discard } },
+			DismissedReturns = SaveChoice.Cancel,
+			DefaultChoiceIndex = 1,
+		};
+		Assert.Equal(SaveChoice.Discard, await shell.ShowPromptAsync("pick:Discard", save, ct));
+		Assert.Equal(SaveChoice.Cancel, await shell.ShowPromptAsync("dismiss", save, ct));
+		Assert.Equal(SaveChoice.Save, await shell.ShowPromptAsync("pick:Save", save, ct));
+		var withCancel = save.WithCancel(SaveChoice.Cancel, isDefault: true);
+		Assert.Equal(SaveChoice.Cancel, await shell.ShowPromptAsync("pick:Cancel", withCancel, ct));
+		Assert.Equal(2, save.Choices.Count); // WithCancel copies
+
+		Assert.True(await shell.ShowPromptAsync("ok", PromptOptions.OK, ct));
+		Assert.False(await shell.ShowPromptAsync("dismiss", PromptOptions.OK, ct));
+		Assert.False(await shell.ShowPromptAsync("pick:Cancel", PromptOptions.RetryCancel, ct));
+		Assert.Equal(PromptOptions.OKCancel, PromptOptions.OKCancel); // value equality, choices by sequence
+
+		Assert.Equal("draft!", await shell.ShowPromptAsync("Name?", InputPromptOptions.Default with { DefaultText = "draft", Title = "New" }, ct));
+		Assert.Null(await shell.ShowPromptAsync("dismiss", InputPromptOptions.Default, ct));
+
+		Assert.Equal(new[] {
+			"prompt:pick:Discard:Save/Discard:1:-1:Unsaved",
+			"prompt:dismiss:Save/Discard:1:-1:Unsaved",
+			"prompt:pick:Save:Save/Discard:1:-1:Unsaved",
+			"prompt:pick:Cancel:Save/Discard/Cancel:2:2:Unsaved",
+			"prompt:ok:OK:0:-1:-",
+			"prompt:dismiss:OK:0:-1:-",
+			"prompt:pick:Cancel:Retry/Cancel:0:1:-",
+			"input:Name?:New:draft",
+			"input:dismiss:-:-",
+		}, Calls());
+
+		Assert.Throws<ArgumentException>(() => { _ = shell.ShowPromptAsync("none", new PromptOptions<SaveChoice>(), ct); });
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = shell.ShowPromptAsync("bad", save with { DefaultChoiceIndex = 5 }, ct); });
+		Assert.Throws<ArgumentException>(() => new ChoiceDescription(" "));
 	}
 
 	[Fact]

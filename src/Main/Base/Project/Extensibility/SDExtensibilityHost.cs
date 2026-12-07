@@ -20,18 +20,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>The in-process implementation of the OpenDevelop.Extensibility API over the <see cref="SD"/> services.</summary>
 	public sealed class SDExtensibilityHost : IExtensibilityHost
 	{
-		public async Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken)
+		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
 		{
-			switch (options) {
-				case PromptOptions.OK:
-					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowMessage(message), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
-					return true;
-				case PromptOptions.OKCancel:
-					int button = await SD.MessageService.ShowCustomDialogAsync(SD.MessageService.DefaultMessageBoxTitle, message, 0, 1, "OK", "Cancel").ConfigureAwait(false);
-					return button == 0;
-				default:
-					throw new ArgumentOutOfRangeException(nameof(options), options, null);
-			}
+			if (request == null)
+				throw new ArgumentNullException(nameof(request));
+			if (request.Choices == null || request.Choices.Count == 0)
+				throw new ArgumentException("A prompt needs at least one choice.", nameof(request));
+			cancellationToken.ThrowIfCancellationRequested();
+			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : request.Title;
+			// The clicked button's index, or -1 when the dialog is closed without one.
+			return SD.MessageService.ShowCustomDialogAsync(title, request.Message, request.DefaultChoiceIndex, request.CancelChoiceIndex, request.Choices.ToArray());
+		}
+
+		public Task<string> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
+		{
+			if (request == null)
+				throw new ArgumentNullException(nameof(request));
+			cancellationToken.ThrowIfCancellationRequested();
+			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : request.Title;
+			return SD.MessageService.ShowInputBoxAsync(title, request.Message, request.DefaultText ?? "");
 		}
 
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)

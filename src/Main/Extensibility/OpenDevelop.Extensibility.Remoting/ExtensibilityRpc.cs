@@ -17,7 +17,8 @@ namespace OpenDevelop.Extensibility.Remoting
 	/// </summary>
 	public interface IExtensibilityHostRpc
 	{
-		Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken);
+		Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken);
+		Task<string?> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken);
 		/// <summary>
 		/// The extension shows a dialog; its data context stays in the extension process under <c>content.Id</c> (as a tool
 		/// window's does), and the call ends when the dialog closes.

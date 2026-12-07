@@ -13,7 +13,16 @@ namespace OpenDevelop.Extensibility.Hosting
 	/// </summary>
 	public interface IExtensibilityHost
 	{
-		Task<bool> ShowPromptAsync(string message, PromptOptions options, CancellationToken cancellationToken);
+		/// <summary>
+		/// Shows a modal prompt with the request's choices as buttons; the index of the one picked, or -1 when the prompt
+		/// is closed without a choice. A token cancelled before the prompt is shown cancels the call; a host need not
+		/// close a prompt already shown.
+		/// </summary>
+		Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken);
+
+		/// <summary>Asks for a line of text; null when the user cancels.</summary>
+		Task<string?> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot ask for text.");
 
 		/// <summary>
 		/// Shows a modal dialog whose body is <paramref name="xaml"/> bound to <paramref name="dataContext"/> and returns
@@ -118,6 +127,15 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}
+
+	/// <summary>
+	/// A choice prompt as the host shows it: a null <see cref="Title"/> is the IDE's; <see cref="CancelChoiceIndex"/> is
+	/// the choice Escape picks, or -1.
+	/// </summary>
+	public sealed record PromptRequest(string Message, string? Title, IReadOnlyList<string> Choices, int DefaultChoiceIndex, int CancelChoiceIndex);
+
+	/// <summary>A text prompt as the host shows it.</summary>
+	public sealed record InputPromptRequest(string Message, string? Title, string? DefaultText);
 
 	public enum FileDialogKind
 	{
