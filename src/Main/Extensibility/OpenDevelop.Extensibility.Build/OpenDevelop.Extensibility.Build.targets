@@ -13,10 +13,11 @@
   <!-- Imported before Microsoft.NET.Sdk.targets defines TargetDir, so the paths are set in a target. -->
   <Target Name="_OpenDevelopAddInManifestPaths">
     <PropertyGroup>
-      <OpenDevelopExtensibilityBuildTool>$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.Build.dll</OpenDevelopExtensibilityBuildTool>
+      <!-- Both are preset by the Addin SDK, which runs the generator an installed IDE carries (ExtensibilityBuild/). -->
+      <OpenDevelopExtensibilityBuildTool Condition="'$(OpenDevelopExtensibilityBuildTool)' == ''">$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.Build.dll</OpenDevelopExtensibilityBuildTool>
       <!-- The contracts the tool loads: the manifest carries their version (ExtensibilityContract), so a contracts change
            alone must regenerate it. -->
-      <OpenDevelopExtensibilityBuildContracts>$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.dll</OpenDevelopExtensibilityBuildContracts>
+      <OpenDevelopExtensibilityBuildContracts Condition="'$(OpenDevelopExtensibilityBuildContracts)' == ''">$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.dll</OpenDevelopExtensibilityBuildContracts>
       <OpenDevelopAddInManifest>$(TargetDir)$(AssemblyName).addin</OpenDevelopAddInManifest>
     </PropertyGroup>
   </Target>

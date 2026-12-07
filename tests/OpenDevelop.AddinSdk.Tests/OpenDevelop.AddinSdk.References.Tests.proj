@@ -1,0 +1,42 @@
+<Project DefaultTargets="Check">
+  <!-- Invoked by OpenDevelop.AddinSdk.Tests.proj (AssertReferences) against a fake host under obj/sdk-test/references/:
+       OpenDevelopHostReference resolves an assembly at the application root, and OpenDevelopAddInReference finds another
+       add-in's assembly beside the manifest of that identity (not a same-named copy in an unrelated add-in folder), adds it
+       as a reference that is not copied, and makes it an import of the generated manifest. -->
+  <PropertyGroup>
+    <OpenDevelopAddin>true</OpenDevelopAddin>
+    <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
+    <TestRoot>$(MSBuildThisFileDirectory)obj/sdk-test/references/</TestRoot>
+    <OutputPath>$(TestRoot)AddIns/Sample/</OutputPath>
+    <OpenDevelopHostBin>$(TestRoot)Host/</OpenDevelopHostBin>
+    <OpenDevelopHostAddInsDir>$(OpenDevelopHostBin)AddIns/</OpenDevelopHostAddInsDir>
+    <OpenDevelopAddInImports>Other.AddIn/Other.dll</OpenDevelopAddInImports>
+  </PropertyGroup>
+  <ItemGroup>
+    <OpenDevelopHostReference Include="Host.Lib" />
+    <OpenDevelopAddInReference Include="ICSharpCode.UnitTesting/UnitTesting.dll" />
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../src/SDK/OpenDevelop.Addin.Sdk/Sdk/Sdk.targets" />
+  <Target Name="Prepare">
+    <RemoveDir Directories="$(TestRoot)" />
+    <WriteLinesToFile File="$(OpenDevelopHostBin)Host.Lib.dll" Lines="host" Overwrite="true" />
+    <!-- A decoy first in path order: the same file name in an add-in of another identity. -->
+    <WriteLinesToFile File="$(OpenDevelopHostAddInsDir)Analysis/Aaa/UnitTesting.dll" Lines="decoy" Overwrite="true" />
+    <WriteLinesToFile File="$(OpenDevelopHostAddInsDir)Analysis/Aaa/Aaa.addin" Lines="&lt;AddIn&gt;&lt;Manifest&gt;&lt;Identity name=&quot;ICSharpCode.PackageManagement&quot;/&gt;&lt;/Manifest&gt;&lt;/AddIn&gt;" Overwrite="true" />
+    <WriteLinesToFile File="$(OpenDevelopHostAddInsDir)Analysis/UnitTesting/UnitTesting.dll" Lines="real" Overwrite="true" />
+    <WriteLinesToFile File="$(OpenDevelopHostAddInsDir)Analysis/UnitTesting/UnitTesting.addin" Lines="&lt;AddIn&gt;&lt;Manifest&gt;&lt;Identity name=&quot;ICSharpCode.UnitTesting&quot;/&gt;&lt;/Manifest&gt;&lt;/AddIn&gt;" Overwrite="true" />
+  </Target>
+  <Target Name="Check" DependsOnTargets="Prepare;OpenDevelopResolveHostReferences;Assert" />
+  <Target Name="Assert">
+    <ItemGroup>
+      <_HostRef Include="@(Reference)" Condition="'%(Identity)' == 'Host.Lib' And '%(Private)' == 'false' And $([System.String]::Copy('%(HintPath)').Replace('\','/').EndsWith('Host/Host.Lib.dll'))" />
+      <_AddInRef Include="@(Reference)" Condition="'%(Identity)' == 'UnitTesting' And '%(Private)' == 'false' And $([System.String]::Copy('%(HintPath)').Replace('\','/').EndsWith('AddIns/Analysis/UnitTesting/UnitTesting.dll'))" />
+      <_AnyAddInRef Include="@(Reference)" Condition="'%(Identity)' == 'UnitTesting'" />
+    </ItemGroup>
+    <Error Condition="'@(_HostRef)' == ''" Text="OpenDevelopHostReference did not become a non-copied reference to the host's Host.Lib.dll: @(Reference->'%(Identity)=%(HintPath)')." />
+    <Error Condition="'@(_AddInRef)' == ''" Text="OpenDevelopAddInReference did not resolve beside the ICSharpCode.UnitTesting manifest: @(Reference->'%(Identity)=%(HintPath)')." />
+    <Error Condition="@(_AnyAddInRef->Count()) != 1" Text="OpenDevelopAddInReference resolved @(_AnyAddInRef->Count()) assemblies, the decoy included." />
+    <Error Condition="'$(OpenDevelopAddInImports)' != 'Other.AddIn/Other.dll;ICSharpCode.UnitTesting/UnitTesting.dll'" Text="The add-in reference was not appended to OpenDevelopAddInImports: '$(OpenDevelopAddInImports)'." />
+    <Message Importance="high" Text="OpenDevelop Addin SDK host and add-in reference test passed." />
+  </Target>
+</Project>

@@ -104,6 +104,11 @@
     <WriteLinesToFile File="$(_Installed)OpenDevelop.exe" Lines="launcher" Overwrite="true" />
     <MSBuild Projects="$(MSBuildThisFileDirectory)OpenDevelop.AddinSdk.InstalledLayout.Tests.proj" Targets="Check" />
   </Target>
+  <!-- OpenDevelopHostReference and OpenDevelopAddInReference against a fake host. (An identity the host lacks fails the
+       build; that is not run here, because CI's problem matcher would report the expected error line.) -->
+  <Target Name="AssertReferences" AfterTargets="Assert">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)OpenDevelop.AddinSdk.References.Tests.proj" Targets="Check" />
+  </Target>
   <!-- PackOdAddin runs Build first (the test's Build above), then zips the trimmed output. -->
   <Target Name="AssertPackage" AfterTargets="PackOdAddin">
     <PropertyGroup>

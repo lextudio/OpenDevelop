@@ -25,6 +25,70 @@
     <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(_OpenDevelopLinuxUserHostBin)' != '' And Exists('$(_OpenDevelopLinuxUserHostBin)OpenDevelop.host-assemblies.txt')">$(_OpenDevelopLinuxUserHostBin)</OpenDevelopHostBin>
     <OpenDevelopHostManifest Condition="'$(OpenDevelopHostManifest)' == '' And '$(OpenDevelopHostBin)' != ''">$(OpenDevelopHostBin)OpenDevelop.host-assemblies.txt</OpenDevelopHostManifest>
   </PropertyGroup>
+  <!-- An add-in written against OpenDevelop.Extensibility (OpenDevelopUseExtensibility=true) has no hand-written .addin:
+       after the build, the generator the installed IDE carries in ExtensibilityBuild/ writes $(AssemblyName).addin from
+       the assembly's [Contribution] classes, as it does for the IDE's own add-ins. The contracts come from the host. -->
+  <PropertyGroup>
+    <!-- The add-ins of the host: beside it when installed; at the repository root in a source checkout. -->
+    <OpenDevelopHostAddInsDir Condition="'$(OpenDevelopHostAddInsDir)' == '' And '$(OpenDevelopHostBin)' != '' And Exists('$(OpenDevelopHostBin)AddIns')">$(OpenDevelopHostBin)AddIns/</OpenDevelopHostAddInsDir>
+    <OpenDevelopHostAddInsDir Condition="'$(OpenDevelopHostAddInsDir)' == '' And '$(OpenDevelopRepoRoot)' != ''">$(OpenDevelopRepoRoot)AddIns/</OpenDevelopHostAddInsDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(OpenDevelopUseExtensibility)' == 'true'">
+    <_OpenDevelopExtensibilityBuildDir>$(OpenDevelopHostBin)ExtensibilityBuild/</_OpenDevelopExtensibilityBuildDir>
+    <OpenDevelopExtensibilityBuildTool Condition="'$(OpenDevelopExtensibilityBuildTool)' == ''">$(_OpenDevelopExtensibilityBuildDir)OpenDevelop.Extensibility.Build.dll</OpenDevelopExtensibilityBuildTool>
+    <OpenDevelopExtensibilityBuildContracts Condition="'$(OpenDevelopExtensibilityBuildContracts)' == ''">$(OpenDevelopHostBin)OpenDevelop.Extensibility.dll</OpenDevelopExtensibilityBuildContracts>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OpenDevelopUseExtensibility)' == 'true'">
+    <OpenDevelopHostReference Include="OpenDevelop.Extensibility" />
+  </ItemGroup>
+  <Import Project="$(_OpenDevelopExtensibilityBuildDir)OpenDevelop.Extensibility.Build.targets"
+          Condition="'$(OpenDevelopUseExtensibility)' == 'true' And Exists('$(_OpenDevelopExtensibilityBuildDir)OpenDevelop.Extensibility.Build.targets')" />
+  <!-- Assemblies an add-in compiles against without shipping them (Private=false; the IDE loads them):
+       - OpenDevelopHostReference: an assembly at the application root, by name without .dll
+         (<OpenDevelopHostReference Include="ICSharpCode.Designer.Remote" />);
+       - OpenDevelopAddInReference: another add-in's assembly, as AddInIdentity/Assembly.dll
+         (<OpenDevelopAddInReference Include="ICSharpCode.UnitTesting/UnitTesting.dll" />). It is found under the host's AddIns/ (OpenDevelopHostAddInsDir)
+         beside the manifest of that identity, and becomes an import of the generated manifest (OpenDevelopAddInImports), so
+         the IDE loads that add-in first and shares its one copy of the assembly. -->
+  <Target Name="OpenDevelopResolveHostReferences" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(OpenDevelopAddin)' == 'true' And ('@(OpenDevelopHostReference)' != '' Or '@(OpenDevelopAddInReference)' != '')">
+    <Error Condition="'$(OpenDevelopUseExtensibility)' == 'true' And !Exists('$(_OpenDevelopExtensibilityBuildDir)OpenDevelop.Extensibility.Build.targets')"
+           Text="OpenDevelopUseExtensibility is set, but the OpenDevelop at '$(OpenDevelopHostBin)' has no add-in manifest generator (ExtensibilityBuild/). Build against an OpenDevelop that ships OpenDevelop.Extensibility." />
+    <Error Condition="'$(OpenDevelopHostBin)' == '' Or !Exists('$(OpenDevelopHostBin)')"
+           Text="No OpenDevelop to reference assemblies from. Install OpenDevelop, or set OpenDevelopHostBin or OPENDEVELOP_APP_PATH." />
+    <ItemGroup>
+      <_OpenDevelopHostReferencePath Include="@(OpenDevelopHostReference->'$(OpenDevelopHostBin)%(Identity).dll')" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_OpenDevelopHostReferencePath.Identity)')"
+           Text="OpenDevelopHostReference: '%(_OpenDevelopHostReferencePath.Identity)' does not exist in this OpenDevelop." />
+    <ItemGroup>
+      <_OpenDevelopAddInReference Include="@(OpenDevelopAddInReference)">
+        <AddInIdentity>$([System.String]::Copy('%(Identity)').Substring(0, $([System.String]::Copy('%(Identity)').IndexOf('/'))))</AddInIdentity>
+        <AssemblyFile>$([System.String]::Copy('%(Identity)').Substring($([MSBuild]::Add($([System.String]::Copy('%(Identity)').IndexOf('/')), 1))))</AssemblyFile>
+      </_OpenDevelopAddInReference>
+      <_OpenDevelopAddInCandidate Include="$(OpenDevelopHostAddInsDir)**/%(_OpenDevelopAddInReference.AssemblyFile)"
+                                  AddInIdentity="%(_OpenDevelopAddInReference.AddInIdentity)" />
+      <_OpenDevelopAddInCandidateManifest Include="%(_OpenDevelopAddInCandidate.RootDir)%(_OpenDevelopAddInCandidate.Directory)*.addin"
+                                          Assembly="%(_OpenDevelopAddInCandidate.FullPath)"
+                                          AddInIdentity="%(_OpenDevelopAddInCandidate.AddInIdentity)" />
+      <_OpenDevelopAddInReferencePath Include="%(_OpenDevelopAddInCandidateManifest.Assembly)"
+                                      AddInIdentity="%(_OpenDevelopAddInCandidateManifest.AddInIdentity)"
+                                      Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_OpenDevelopAddInCandidateManifest.FullPath)')), '&lt;Identity\s+name=&quot;$([System.Text.RegularExpressions.Regex]::Escape('%(_OpenDevelopAddInCandidateManifest.AddInIdentity)'))&quot;'))" />
+      <_OpenDevelopMissingAddInReference Include="@(_OpenDevelopAddInReference)" />
+      <_OpenDevelopMissingAddInReference Remove="@(_OpenDevelopAddInReferencePath)" MatchOnMetadata="AddInIdentity" />
+    </ItemGroup>
+    <Error Condition="'@(_OpenDevelopMissingAddInReference)' != ''"
+           Text="OpenDevelopAddInReference: no add-in '%(_OpenDevelopMissingAddInReference.AddInIdentity)' with %(_OpenDevelopMissingAddInReference.AssemblyFile) under '$(OpenDevelopHostAddInsDir)'." />
+    <ItemGroup>
+      <Reference Include="%(_OpenDevelopHostReferencePath.Filename)" HintPath="%(_OpenDevelopHostReferencePath.FullPath)" Private="false" />
+      <Reference Include="%(_OpenDevelopAddInReferencePath.Filename)" HintPath="%(_OpenDevelopAddInReferencePath.FullPath)" Private="false" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_OpenDevelopAddInReferenceImports>@(OpenDevelopAddInReference)</_OpenDevelopAddInReferenceImports>
+      <OpenDevelopAddInImports Condition="'$(_OpenDevelopAddInReferenceImports)' != '' And '$(OpenDevelopAddInImports)' == ''">$(_OpenDevelopAddInReferenceImports)</OpenDevelopAddInImports>
+      <OpenDevelopAddInImports Condition="'$(_OpenDevelopAddInReferenceImports)' != '' And '$(OpenDevelopAddInImports)' != '$(_OpenDevelopAddInReferenceImports)' And !$(OpenDevelopAddInImports.Contains('$(_OpenDevelopAddInReferenceImports)'))">$(OpenDevelopAddInImports);$(_OpenDevelopAddInReferenceImports)</OpenDevelopAddInImports>
+    </PropertyGroup>
+  </Target>
   <!-- Run/Debug support: make the addin project startable so F5 launches a second OpenDevelop
        with this addin loaded (what SharpDevelop's AddIn project template did historically - the
        trailing-quote hack in SplashScreen.cs is a fossil of exactly that).
@@ -107,7 +171,7 @@
   </Target>
   <Target Name="OpenDevelopValidateAddin" BeforeTargets="Build" Condition="'$(OpenDevelopAddin)' == 'true'">
     <Error Condition="'$(OpenDevelopAddinKind)' != 'InProcess' And '$(OpenDevelopAddinKind)' != 'InProcessDependency' And '$(OpenDevelopAddinKind)' != 'OutOfProcessHost'" Text="OpenDevelopAddinKind must be InProcess, InProcessDependency, or OutOfProcessHost, not '$(OpenDevelopAddinKind)'." />
-    <Error Condition="'$(OpenDevelopAddinKind)' == 'InProcess' And '@(OpenDevelopAddinManifest)' == ''" Text="No .addin manifest was found. Add one beside the project or declare OpenDevelopAddinManifest explicitly." />
+    <Error Condition="'$(OpenDevelopAddinKind)' == 'InProcess' And '@(OpenDevelopAddinManifest)' == '' And '$(OpenDevelopUseExtensibility)' != 'true'" Text="No .addin manifest was found. Add one beside the project or declare OpenDevelopAddinManifest explicitly." />
     <!-- A RuntimeIdentifier makes the compiler stamp the output for one architecture; OpenDevelop
          loads AddIns into a process whose architecture follows the user's dotnet host, so such an
          assembly throws "The assembly architecture is not compatible with the current process
@@ -167,6 +231,12 @@
     <OpenDevelopAddinPackageName Condition="'$(OpenDevelopAddinPackageName)' == ''">$(MSBuildProjectName)</OpenDevelopAddinPackageName>
     <OpenDevelopAddinPackageDir Condition="'$(OpenDevelopAddinPackageDir)' == ''">$(MSBuildProjectDirectory)/bin/odaddin/</OpenDevelopAddinPackageDir>
   </PropertyGroup>
+  <!-- A generated manifest carries the version of the assembly's ExtensionMetadata; a release stamps its own, as pack scripts
+       stamp a hand-written one, so the package and its tag agree. -->
+  <Target Name="OpenDevelopStampGeneratedManifestVersion" AfterTargets="GenerateOpenDevelopAddInManifest"
+          Condition="'$(OpenDevelopUseExtensibility)' == 'true' And '$(OpenDevelopAddinReleaseVersion)' != '' And '$(OpenDevelopAddInManifest)' != '' And Exists('$(OpenDevelopAddInManifest)')">
+    <XmlPoke XmlInputPath="$(OpenDevelopAddInManifest)" Query="/AddIn/Manifest/Identity/@version" Value="$(OpenDevelopAddinReleaseVersion)" />
+  </Target>
   <Target Name="PackOdAddin" DependsOnTargets="Build" Condition="'$(OpenDevelopAddin)' == 'true'">
     <Error Condition="'$(OpenDevelopAddinKind)' != 'InProcess'" Text="PackOdAddin packages an InProcess add-in; OpenDevelopAddinKind is '$(OpenDevelopAddinKind)'." />
     <Error Condition="'$(OpenDevelopDistributionBuild)' != 'true'" Text="A .odaddin must be built as a distribution so ref/ assemblies, XML documentation and foreign-platform runtimes are pruned: pass -p:OpenDevelopDistributionBuild=true (and -p:OpenDevelopDistributionRidFamily=osx|win, or OpenDevelopDistributionRuntimeIdentifier=linux-x64|linux-arm64, to choose the native runtimes to keep)." />
@@ -194,6 +264,10 @@
          to work with every host, which the in-process designer protocol makes false, so it is refused.
          The version is compared with major.minor.build.revision, ignoring unspecified fields. -->
     <XmlPeek XmlInputPath="%(_OdAddinManifestInOutput.FullPath)" Query="/AddIn/Manifest/Dependency[@addin='SharpDevelop']/@version">
+      <Output TaskParameter="Result" PropertyName="_OdAddinHostRange" />
+    </XmlPeek>
+    <!-- A generated manifest states its host range as the OpenDevelop.Extensibility contract range instead. -->
+    <XmlPeek Condition="'$(_OdAddinHostRange)' == ''" XmlInputPath="%(_OdAddinManifestInOutput.FullPath)" Query="/AddIn/Manifest/Dependency[@addin='OpenDevelop.Extensibility']/@version">
       <Output TaskParameter="Result" PropertyName="_OdAddinHostRange" />
     </XmlPeek>
     <Error Condition="'$(_OdAddinHostRange)' == ''"

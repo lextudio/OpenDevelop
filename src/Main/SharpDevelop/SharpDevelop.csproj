@@ -339,6 +339,27 @@
           DestinationFiles="@(_ExtensibilityHostRuntime->'$(PublishDir)ExtensibilityHost\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
+  <!-- The add-in manifest generator and its targets, carried by the installed IDE in ExtensibilityBuild/: the Addin SDK
+       (Sdk.targets, OpenDevelopUseExtensibility) runs it for an add-in written against OpenDevelop.Extensibility. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CollectExtensibilityBuildTool" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj"
+             Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ExtensibilityBuildAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <_ExtensibilityBuildTool Include="%(_ExtensibilityBuildAssembly.RootDir)%(_ExtensibilityBuildAssembly.Directory)*.dll;%(_ExtensibilityBuildAssembly.RootDir)%(_ExtensibilityBuildAssembly.Directory)*.deps.json;%(_ExtensibilityBuildAssembly.RootDir)%(_ExtensibilityBuildAssembly.Directory)*.runtimeconfig.json" />
+      <_ExtensibilityBuildTool Include="..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
+    </ItemGroup>
+  </Target>
+  <Target Name="DeployExtensibilityBuildTool" AfterTargets="Build" DependsOnTargets="CollectExtensibilityBuildTool">
+    <Copy SourceFiles="@(_ExtensibilityBuildTool)" DestinationFolder="$(TargetDir)ExtensibilityBuild" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishExtensibilityBuildTool" AfterTargets="Publish" DependsOnTargets="CollectExtensibilityBuildTool">
+    <Copy SourceFiles="@(_ExtensibilityBuildTool)" DestinationFolder="$(PublishDir)ExtensibilityBuild" SkipUnchangedFiles="true" />
+  </Target>
   <!--
     OpenDevelop finds its fonts in <application root>/data/fonts, and the application root is the repository itself
     when it runs from a build (FindApplicationRootPath walks up to data/resources). Every payload builder (dist.ps1,

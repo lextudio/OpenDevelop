@@ -224,6 +224,36 @@ public sealed class RegisterMyDialect : AbstractCommand
 - A spawned child host is its own application: keep `Designer.Remote`/`Designer.Server` at
   `Private=true` there, unlike the in-process addin.
 
+### Extensibility add-ins and references into the installed IDE (2026-12-07)
+
+An out-of-tree add-in written against `OpenDevelop.Extensibility` builds through the SDK like the IDE's own:
+
+```xml
+<Project Sdk="LibreWPF.Sdk;OpenDevelop.Addin.Sdk">
+  <PropertyGroup>
+    <OpenDevelopUseExtensibility>true</OpenDevelopUseExtensibility>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- An assembly at the application root, by name. -->
+    <OpenDevelopHostReference Include="ICSharpCode.Designer.Remote" />
+    <!-- Another add-in's assembly, as AddInIdentity/Assembly.dll. -->
+    <OpenDevelopAddInReference Include="ICSharpCode.UnitTesting/UnitTesting.dll" />
+  </ItemGroup>
+</Project>
+```
+
+- `OpenDevelopUseExtensibility` references the host's `OpenDevelop.Extensibility.dll` and imports the manifest
+  generator the IDE ships in `ExtensibilityBuild/` (SharpDevelop.csproj deploys and publishes it). After the build,
+  `$(AssemblyName).addin` is generated in the output, so the project needs no hand-written manifest. `PackOdAddin` stamps
+  `OpenDevelopAddinReleaseVersion` into the generated Identity, and accepts the `OpenDevelop.Extensibility` dependency
+  range as the host range.
+- Both reference kinds are `Private=false`: the IDE loads them, the package does not carry them. An add-in reference is
+  found under `OpenDevelopHostAddInsDir` (the host's `AddIns/`, or the repository's in a source checkout) beside the
+  manifest whose Identity is that name, so a same-named copy in another add-in's folder is not taken. It also becomes an
+  `OpenDevelopAddInImports` entry, so the generated manifest imports that add-in's copy and makes it a preloaded
+  dependency.
+- `tests/OpenDevelop.AddinSdk.Tests/OpenDevelop.AddinSdk.References.Tests.proj` covers the resolution against a fake host.
+
 ### Architecture: addins are AnyCPU, and the SDK enforces it
 
 OpenDevelop ships one payload that must run in whichever architecture the user's `dotnet` host
