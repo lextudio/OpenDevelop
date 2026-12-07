@@ -19,6 +19,8 @@ internal interface IProjectBrowserHost
     bool IsShowingAllFiles { get; }
     void RefreshSolutionTree();
     void OpenFileInWorkbench(string filePath);
+    /// <summary>Shows the file in the preview tab without moving the keyboard focus to it.</summary>
+    void PreviewFileInWorkbench(string filePath);
     string? ShowInputBox(string title, string prompt, string defaultValue);
     bool ConfirmDelete(string name);
     bool ConfirmDeleteProject(string projectName, string directory);
@@ -50,6 +52,8 @@ internal interface IProjectBrowserController
     void BindHost(IProjectBrowserHost host);
     void Refresh();
     void Open(ProjectBrowserNodeContext? node = null);
+    /// <summary>Shows a file node in the preview tab, as a single click does; false when the node is not such a file.</summary>
+    bool Preview(ProjectBrowserNodeContext? node = null);
     void CreateFolder(ProjectBrowserNodeContext? node = null);
     void CreateFile(ProjectBrowserNodeContext? node = null);
     void AddExistingFile(ProjectBrowserNodeContext? node = null);
@@ -188,6 +192,23 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
 
         Host?.OpenFileInWorkbench(target.FullPath);
+    }
+
+    /// <summary>
+    /// What a single click on a node does: a file that <see cref="Open"/> would open in the workbench is shown in
+    /// the preview tab instead; every other node (projects, npm scripts, folders, missing files) does nothing.
+    /// </summary>
+    public bool Preview(ProjectBrowserNodeContext? node = null)
+    {
+        var target = ResolveNode(node);
+        if (target is null || !target.IsFileNode
+            || target.Kind is ProjectBrowserNodeKind.Project or ProjectBrowserNodeKind.NpmScript or ProjectBrowserNodeKind.MissingFile)
+        {
+            return false;
+        }
+
+        Host?.PreviewFileInWorkbench(target.FullPath);
+        return true;
     }
 
     public void CreateFolder(ProjectBrowserNodeContext? node = null)

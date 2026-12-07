@@ -3094,6 +3094,118 @@ public sealed class WorkbenchTests
                 await _app.InvokeAsync("od.document-tabs.set-pinned", file, "False");
         }
     }
+
+    /// <summary>
+    /// The preview tab from the Projects pad: a click on a file shows it in the one preview tab without activating it,
+    /// the next click replaces it (the replaced window really closes), and opening the file, its Keep Open button or an
+    /// edit keeps it open. With the option off a click opens nothing.
+    /// </summary>
+    [Fact]
+    public async Task DocumentTabs_ClickingAFileInTheProjectsPadPreviewsIt_AndOpeningOrEditingKeepsItOpen()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string projectDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName);
+        string program = System.IO.Path.Combine(projectDir, "Program.cs");
+        string widget = System.IO.Path.Combine(projectDir, "Models", "Widget.cs");
+        string service = System.IO.Path.Combine(projectDir, "Services", "WidgetService.cs");
+
+        async Task<(List<JsonElement> Tabs, JsonElement Query)> TabsAsync()
+        {
+            var query = await _app.InvokeAsync("od.document-tabs.query");
+            Assert.True(query.GetProperty("success").GetBoolean(), "od.document-tabs.query failed: " + query);
+            return (query.GetProperty("tabs").EnumerateArray().ToList(), query);
+        }
+        static string FileOf(JsonElement tab) => tab.GetProperty("file").GetString()!;
+        async Task<bool> ClickAsync(string nodeName)
+        {
+            var selected = await _app.InvokeAsync("od.project-browser.select", "File", nodeName);
+            Assert.True(selected.GetProperty("success").GetBoolean(), "Could not select " + nodeName + ": " + selected);
+            var previewed = await _app.InvokeAsync("od.project-browser.preview-selected");
+            Assert.True(previewed.GetProperty("success").GetBoolean(), previewed.ToString());
+            Assert.Equal(nodeName, previewed.GetProperty("node").GetString());
+            return previewed.GetProperty("previewed").GetBoolean();
+        }
+
+        await _app.InvokeAsync("od.close-all-document-views");
+        try
+        {
+            var (tabs, query) = await TabsAsync();
+            Assert.Empty(tabs);
+            int windowsBefore = query.GetProperty("workbenchWindowCount").GetInt32();
+
+            // A click previews: one italic tab at the end, shown but not activated, so the keyboard stays in the tree.
+            Assert.True(await ClickAsync("Program.cs"));
+            (tabs, query) = await TabsAsync();
+            Assert.Equal(new[] { program }, tabs.Select(FileOf));
+            Assert.True(tabs[0].GetProperty("isPreview").GetBoolean(), "The layout does not show the tab as the preview: " + tabs[0]);
+            Assert.True(tabs[0].GetProperty("windowIsPreview").GetBoolean());
+            Assert.True(tabs[0].GetProperty("isSelected").GetBoolean(), "The preview is not the visible tab: " + tabs[0]);
+            // The docking layout activates the document it selects; the pad takes the activation back right after.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                (tabs, query) = await TabsAsync();
+                return !tabs[0].GetProperty("isActive").GetBoolean() && query.GetProperty("activeContent").GetString() == "ProjectBrowserViewModel";
+            }, TimeSpan.FromSeconds(10)), "Previewing left the document active instead of the Projects pad: " + query);
+            Assert.True(tabs[0].GetProperty("isSelected").GetBoolean(), "Giving the activation back hid the preview: " + tabs[0]);
+
+            // The next click replaces the preview, and the replaced window is closed, not just hidden.
+            Assert.True(await ClickAsync("Widget.cs"));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await TabsAsync()).Tabs.Count == 1, TimeSpan.FromSeconds(10)),
+                "The previous preview stayed open.");
+            (tabs, query) = await TabsAsync();
+            Assert.Equal(new[] { widget }, tabs.Select(FileOf));
+            Assert.True(tabs[0].GetProperty("isPreview").GetBoolean());
+            Assert.Equal(windowsBefore + 1, query.GetProperty("workbenchWindowCount").GetInt32());
+
+            // Opening it as a double-click does keeps it open; the next click then previews beside it.
+            await _app.InvokeAsync("od.project-browser.open-selected");
+            (tabs, _) = await TabsAsync();
+            Assert.False(tabs[0].GetProperty("isPreview").GetBoolean(), "Opening the previewed file left it a preview: " + tabs[0]);
+            Assert.False(tabs[0].GetProperty("windowIsPreview").GetBoolean());
+
+            Assert.True(await ClickAsync("WidgetService.cs"));
+            (tabs, _) = await TabsAsync();
+            Assert.Equal(new[] { widget, service }, tabs.Select(FileOf));
+            Assert.True(tabs[1].GetProperty("isPreview").GetBoolean());
+
+            // The tab's Keep Open button writes the window model back.
+            var kept = await _app.InvokeAsync("od.document-tabs.invoke", service, "keep-open");
+            Assert.True(kept.GetProperty("ran").GetBoolean(), kept.ToString());
+            (tabs, _) = await TabsAsync();
+            Assert.False(tabs[1].GetProperty("windowIsPreview").GetBoolean(), "Keep Open did not reach the window: " + tabs[1]);
+
+            // A click on an open file only brings it to the front; it does not become the preview.
+            Assert.True(await ClickAsync("Widget.cs"));
+            (tabs, _) = await TabsAsync();
+            Assert.Equal(new[] { widget, service }, tabs.Select(FileOf));
+            Assert.True(tabs[0].GetProperty("isSelected").GetBoolean());
+            Assert.False(tabs[0].GetProperty("isPreview").GetBoolean());
+
+            // Editing a previewed document keeps it open.
+            Assert.True(await ClickAsync("Program.cs"));
+            var opened = await _app.InvokeAsync("od.open-file", program);
+            Assert.True(opened.GetProperty("opened").GetBoolean());
+            (tabs, _) = await TabsAsync();
+            Assert.True(tabs.Single(tab => FileOf(tab) == program).GetProperty("isPreview").GetBoolean(),
+                "Activating the preview through the file service ended the preview.");
+            await _app.InvokeAsync("od.editor.type-text", " ");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                !(await TabsAsync()).Tabs.Single(tab => FileOf(tab) == program).GetProperty("windowIsPreview").GetBoolean(),
+                TimeSpan.FromSeconds(10)), "Editing the previewed document left it a preview.");
+            Assert.Equal(3, (await TabsAsync()).Tabs.Count);
+
+            // With the option off a click opens nothing.
+            await _app.InvokeAsync("od.close-all-document-views");
+            Assert.True((await _app.InvokeAsync("od.document-tabs.set-option", "preview-selected-files", "False")).GetProperty("success").GetBoolean());
+            Assert.False(await ClickAsync("Program.cs"));
+            Assert.Empty((await TabsAsync()).Tabs);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.document-tabs.set-option", "preview-selected-files", "True");
+            await _app.InvokeAsync("od.close-all-document-views");
+        }
+    }
 }
 
 // The collection orderer always runs this class first against the fresh assembly fixture, before

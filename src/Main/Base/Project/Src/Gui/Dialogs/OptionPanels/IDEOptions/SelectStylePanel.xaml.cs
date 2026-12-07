@@ -59,6 +59,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			this.pinnedTabsInSeparateRowCheckBox.IsChecked = DocumentTabOptions.PinnedTabsInSeparateRow;
 			this.showPinButtonOnUnpinnedTabsCheckBox.IsChecked = DocumentTabOptions.ShowPinButtonOnUnpinnedTabs;
 			this.wrapDocumentTabsCheckBox.IsChecked = DocumentTabOptions.WrapTabs;
+			this.previewSelectedFilesCheckBox.IsChecked = DocumentTabOptions.PreviewSelectedFiles;
 		}
 		
 		
@@ -75,6 +76,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			DocumentTabOptions.PinnedTabsInSeparateRow = this.pinnedTabsInSeparateRowCheckBox.IsChecked == true;
 			DocumentTabOptions.ShowPinButtonOnUnpinnedTabs = this.showPinButtonOnUnpinnedTabsCheckBox.IsChecked == true;
 			DocumentTabOptions.WrapTabs = this.wrapDocumentTabsCheckBox.IsChecked == true;
+			DocumentTabOptions.PreviewSelectedFiles = this.previewSelectedFilesCheckBox.IsChecked == true;
 			return true;
 		}
 	}

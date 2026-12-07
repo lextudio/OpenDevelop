@@ -98,5 +98,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// and survive "Close All But Pinned". A window that has no tab strip ignores it.
 		/// </summary>
 		bool IsPinned { get => false; set { } }
+
+		/// <summary>
+		/// Gets or sets whether the window is the preview: the one tab, at the end of the tab strip, that the
+		/// next previewed file replaces. Editing the document or opening it normally keeps it open instead.
+		/// A window that has no tab strip ignores it.
+		/// </summary>
+		bool IsPreview { get => false; set { } }
 	}
 }

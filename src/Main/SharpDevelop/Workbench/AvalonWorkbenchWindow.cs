@@ -111,6 +111,17 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			set { SetProperty(ref isPinned, value); }
 		}
 
+		bool isPreview;
+
+		/// <summary>
+		/// Bound two-way to the tab's LayoutItem.IsPreview: the docking layout clears it when the tab is kept
+		/// open or pinned, and closes the previous preview when another window becomes the preview.
+		/// </summary>
+		public bool IsPreview {
+			get { return isPreview; }
+			set { SetProperty(ref isPreview, value); }
+		}
+
 		#region IOwnerState
 		[Flags]
 		public enum OpenFileTabStates {
@@ -832,6 +843,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		void OnIsDirtyChanged(object sender, EventArgs e)
 		{
+			// An edited document is no longer a preview: the next preview must not close it.
+			if (IsPreview && IsDirty)
+				IsPreview = false;
 			UpdateTitle();
 			CommandManager.InvalidateRequerySuggested();
 		}

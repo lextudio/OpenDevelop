@@ -44,6 +44,9 @@
 				<CheckBox Margin="2"
 					x:Name="wrapDocumentTabsCheckBox"
 					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="previewSelectedFilesCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox}"></CheckBox>
 			</StackPanel>
 		</GroupBox>
 	

@@ -36,6 +36,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		const string PinnedTabsInSeparateRowProperty = PropertyPrefix + "PinnedTabsInSeparateRow";
 		const string ShowPinButtonOnUnpinnedTabsProperty = PropertyPrefix + "ShowPinButtonOnUnpinnedTabs";
 		const string WrapTabsProperty = PropertyPrefix + "WrapTabs";
+		const string PreviewSelectedFilesProperty = PropertyPrefix + "PreviewSelectedFiles";
 
 		/// <summary>
 		/// Where the tabs are: <see cref="Dock.Top"/> (a strip above the documents), or <see cref="Dock.Left"/>
@@ -67,6 +68,12 @@ namespace ICSharpCode.SharpDevelop.Gui
 		public static bool WrapTabs {
 			get { return PropertyService.Get(WrapTabsProperty, false); }
 			set { PropertyService.Set(WrapTabsProperty, value); }
+		}
+
+		/// <summary>Whether a single click on a file in the Projects pad opens it in the preview tab.</summary>
+		public static bool PreviewSelectedFiles {
+			get { return PropertyService.Get(PreviewSelectedFilesProperty, true); }
+			set { PropertyService.Set(PreviewSelectedFilesProperty, value); }
 		}
 	}
 }

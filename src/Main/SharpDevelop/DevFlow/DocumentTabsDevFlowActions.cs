@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			get { return ((AvalonDockLayout)((WpfWorkbench)SD.Workbench).WorkbenchLayout).DockingManager; }
 		}
 
-		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's pinned state, the workbench window's pinned state and the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown), plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs)")]
+		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's and the workbench window's pinned and preview state, whether it is selected and active, and the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown), plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs), the number of workbench windows and the type name of the active content")]
 		public static string Query()
 		{
 			try {
@@ -65,6 +65,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 						file = FileOf(window),
 						isPinned = document.IsPinned,
 						windowIsPinned = window != null && window.IsPinned,
+						isPreview = document.IsPreview,
+						windowIsPreview = window != null && window.IsPreview,
+						isActive = document.IsActive,
 						isSelected = document.IsSelected,
 						isVisible = visible,
 						x = visible ? Math.Round(bounds.X, 1) : 0,
@@ -79,6 +82,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					pinnedTabsInSeparateRow = manager.DocumentPinnedTabsInSeparateRow,
 					showPinButtonOnUnpinnedTabs = manager.ShowPinButtonOnUnpinnedDocumentTabs,
 					wrapTabs = manager.DocumentTabsWrap,
+					workbenchWindowCount = SD.Workbench.WorkbenchWindowCollection.Count,
+					activeContent = manager.ActiveContent?.GetType().Name,
 					tabs
 				});
 			} catch (Exception ex) {
@@ -100,7 +105,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.document-tabs.invoke", Description = "Run a command of the tab showing this file as its pin button or context menu does: toggle-pin (LayoutItem.TogglePinCommand) or close-all-but-pinned (LayoutItem.CloseAllButPinnedCommand)")]
+		[DevFlowAction("od.document-tabs.invoke", Description = "Run a command of the tab showing this file as its pin button or context menu does: toggle-pin (LayoutItem.TogglePinCommand), close-all-but-pinned (LayoutItem.CloseAllButPinnedCommand) or keep-open (LayoutItem.KeepOpenCommand, the preview tab's Keep Open button)")]
 		public static string Invoke(string path, string command)
 		{
 			try {
@@ -113,6 +118,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				switch (command) {
 					case "toggle-pin": target = layoutItem.TogglePinCommand; break;
 					case "close-all-but-pinned": target = layoutItem.CloseAllButPinnedCommand; break;
+					case "keep-open": target = layoutItem.KeepOpenCommand; break;
 					default: return JsonSerializer.Serialize(new { success = false, error = "Unknown command " + command });
 				}
 				if (!target.CanExecute(null))
@@ -124,7 +130,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned or wrap (True/False). The workbench layout applies it through the property service's change notification")]
+		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned, wrap or preview-selected-files (True/False). The workbench layout applies it through the property service's change notification")]
 		public static string SetOption(string name, string value)
 		{
 			try {
@@ -133,6 +139,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					case "pinned-separate-row": DocumentTabOptions.PinnedTabsInSeparateRow = bool.Parse(value); break;
 					case "pin-button-on-unpinned": DocumentTabOptions.ShowPinButtonOnUnpinnedTabs = bool.Parse(value); break;
 					case "wrap": DocumentTabOptions.WrapTabs = bool.Parse(value); break;
+					case "preview-selected-files": DocumentTabOptions.PreviewSelectedFiles = bool.Parse(value); break;
 					default: return JsonSerializer.Serialize(new { success = false, error = "Unknown option " + name });
 				}
 				return JsonSerializer.Serialize(new { success = true });

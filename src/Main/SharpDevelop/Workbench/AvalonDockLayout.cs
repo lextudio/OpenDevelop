@@ -63,9 +63,22 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			ApplyDocumentTabOptions();
 			SD.PropertyService.PropertyChanged += OnPropertyServicePropertyChanged;
 			dockingManager.ActiveContentChanged += dockingManager_ActiveContentChanged;
+			dockingManager.DocumentClosing += dockingManager_DocumentClosing;
 			dockingManager.Loaded += dockingManager_Loaded;
 		}
 		
+		// A close the docking layout starts on its own (it closes the previous preview tab when another document
+		// becomes the preview) does not go through the tab's bound CloseCommand: it would remove the tab while the
+		// workbench window, its view contents and the open file lived on. Close the window the workbench's way
+		// instead; if that is refused the tab stays, and the layout keeps it as an ordinary tab.
+		void dockingManager_DocumentClosing(object sender, DocumentClosingEventArgs e)
+		{
+			if (e.Document.Content is AvalonWorkbenchWindow window) {
+				e.Cancel = true;
+				window.CloseWindow(false);
+			}
+		}
+
 		void OnPropertyServicePropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName != null && e.PropertyName.StartsWith(DocumentTabOptions.PropertyPrefix, StringComparison.Ordinal))
@@ -551,6 +564,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			style.Setters.Add(new Setter(LayoutItem.CloseCommandProperty, new Binding("Model.CloseCommand")));
 			style.Setters.Add(new Setter(LayoutItem.CanCloseProperty, new Binding("Model.IsCloseable") { Mode = BindingMode.TwoWay }));
 			style.Setters.Add(new Setter(LayoutItem.IsPinnedProperty, new Binding("Model.IsPinned") { Mode = BindingMode.TwoWay }));
+			style.Setters.Add(new Setter(LayoutItem.IsPreviewProperty, new Binding("Model.IsPreview") { Mode = BindingMode.TwoWay }));
 			return style;
 		}
 

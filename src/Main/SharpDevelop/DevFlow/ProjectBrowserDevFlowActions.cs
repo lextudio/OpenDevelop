@@ -358,6 +358,17 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.project-browser.preview-selected", Description = "Do what a plain click on the selected Project Browser node does after selecting it (ProjectBrowserViewModel.PreviewSelected): show a file in the preview tab; previewed=false when the node is not a file or the option is off")]
+		public static string PreviewSelectedNode()
+		{
+			try {
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				return JsonSerializer.Serialize(new { success = true, previewed = viewModel.PreviewSelected(), node = viewModel.SelectedNode?.Name });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.project-browser.open-selected", Description = "Activate the selected Project Browser node as a double-click does and report any project options view")]
 		public static string OpenSelectedNode()
 		{

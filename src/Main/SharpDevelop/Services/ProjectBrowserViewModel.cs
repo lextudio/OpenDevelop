@@ -219,6 +219,14 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             controller.Open(SelectedNode.ToContext());
         }
     }
+
+    /// <summary>Shows the selected file in the preview tab, as a single click on it does; false when it did nothing.</summary>
+    public bool PreviewSelected()
+    {
+        return SelectedNode != null
+            && ICSharpCode.SharpDevelop.Gui.DocumentTabOptions.PreviewSelectedFiles
+            && controller.Preview(SelectedNode.ToContext());
+    }
     
     public void ShowProperties()
     {
@@ -297,7 +305,39 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     void IProjectBrowserHost.OpenFileInWorkbench(string filePath)
     {
         if (File.Exists(filePath)) {
-            SD.FileService.OpenFile(FileName.Create(filePath));
+            var viewContent = SD.FileService.OpenFile(FileName.Create(filePath));
+            // Opening a file that is only being previewed keeps it open.
+            if (viewContent?.WorkbenchWindow != null)
+                viewContent.WorkbenchWindow.IsPreview = false;
+        }
+    }
+
+    void IProjectBrowserHost.PreviewFileInWorkbench(string filePath)
+    {
+        if (!File.Exists(filePath))
+            return;
+        var fileName = FileName.Create(filePath);
+        var viewContent = SD.FileService.GetOpenFile(fileName);
+        if (viewContent == null) {
+            // A Delete or F2 after the click must still go to the node, not into the document: do not switch to the
+            // view here, and see below for what the docking layout does on its own.
+            viewContent = SD.FileService.OpenFile(fileName, switchToOpenedView: false);
+            if (viewContent?.WorkbenchWindow != null)
+                viewContent.WorkbenchWindow.IsPreview = true;
+        }
+        // An already open file is only brought to the front of its pane; it stays as it is, preview or not.
+        if (viewContent?.WorkbenchWindow is not ICSharpCode.SharpDevelop.Workbench.AvalonWorkbenchWindow window)
+            return;
+        window.IsSelected = true;
+        // The docking layout activates whatever document its pane selects, and the activated window then takes the
+        // keyboard. Hand both back to this pad once that has happened (the window focuses its editor at Loaded
+        // priority, so Input runs after it).
+        if ((SD.Workbench as ICSharpCode.SharpDevelop.Workbench.WpfWorkbench)?.WorkbenchLayout
+            is ICSharpCode.SharpDevelop.Workbench.AvalonDockLayout layout) {
+            _ = layout.DockingManager.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() => {
+                if (!ReferenceEquals(layout.DockingManager.ActiveContent, this))
+                    layout.DockingManager.ActiveContent = this;
+            }));
         }
     }
 

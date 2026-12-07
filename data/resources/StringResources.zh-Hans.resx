@@ -1990,6 +1990,9 @@
   <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
     <value>选项卡换行显示(&amp;W)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
+    <value>预览在项目面板中单击的文件(&amp;V)</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
     <value>显示状态栏(&amp;S)</value>
   </data>
