@@ -50,6 +50,9 @@
   <Folder Name="/src/AddIns/Misc/DeviceManager/">
     <Project Path="src/AddIns/Misc/DeviceManager/DeviceManager.csproj" />
   </Folder>
+  <Folder Name="/src/AddIns/Misc/AndroidSdkManager/">
+    <Project Path="src/AddIns/Misc/AndroidSdkManager/Project/AndroidSdkManager.csproj" />
+  </Folder>
   <Folder Name="/src/AddIns/Misc/StartPage/">
     <Project Path="src/AddIns/Misc/StartPage/Project/StartPage.csproj" />
   </Folder>
@@ -115,6 +118,9 @@
   </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/IconEditor/">
     <Project Path="src/AddIns/DisplayBindings/IconEditor/IconEditor.csproj" />
+  </Folder>
+  <Folder Name="/src/AddIns/DisplayBindings/DesignerCanvas/">
+    <Project Path="src/AddIns/DisplayBindings/DesignerCanvas/ICSharpCode.DesignerCanvas.csproj" />
   </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/ClassDiagram/">
     <Project Path="src/AddIns/DisplayBindings/ClassDiagram/Core/ClassDiagram.Core.csproj" />
