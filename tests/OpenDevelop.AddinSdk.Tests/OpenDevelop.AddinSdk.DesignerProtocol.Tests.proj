@@ -1,0 +1,42 @@
+<Project DefaultTargets="Check">
+  <!-- Invoked by OpenDevelop.AddinSdk.Tests.proj (AssertDesignerProtocol) against a fake host under
+       obj/sdk-test/designer-protocol/: OpenDevelopUseDesignerProtocol references the IDE's DesignerProtocol/<tfm>/ flavour
+       of its own TargetFramework as shipped (Private=true) assemblies and adds the protocol's run-time packages; the SDK's
+       package versions agree with OpenDevelop's Directory.Packages.props. -->
+  <PropertyGroup>
+    <OpenDevelopAddin>true</OpenDevelopAddin>
+    <OpenDevelopAddinKind>OutOfProcessHost</OpenDevelopAddinKind>
+    <OpenDevelopUseDesignerProtocol>true</OpenDevelopUseDesignerProtocol>
+    <TargetFramework>net10.0</TargetFramework>
+    <TestRoot>$(MSBuildThisFileDirectory)obj/sdk-test/designer-protocol/</TestRoot>
+    <OutputPath>$(TestRoot)Out/</OutputPath>
+    <OpenDevelopHostBin>$(TestRoot)Host/</OpenDevelopHostBin>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../src/SDK/OpenDevelop.Addin.Sdk/Sdk/Sdk.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../src/SDK/OpenDevelop.Addin.Sdk/Sdk/Sdk.targets" />
+  <Target Name="Prepare">
+    <RemoveDir Directories="$(TestRoot)" />
+    <WriteLinesToFile File="$(OpenDevelopHostBin)DesignerProtocol/net10.0/ICSharpCode.Designer.Remote.dll" Lines="remote" Overwrite="true" />
+    <WriteLinesToFile File="$(OpenDevelopHostBin)DesignerProtocol/net10.0/ICSharpCode.Designer.Server.dll" Lines="server" Overwrite="true" />
+  </Target>
+  <Target Name="Check" DependsOnTargets="Prepare;OpenDevelopCheckDesignerProtocol;Assert" />
+  <Target Name="Assert">
+    <ItemGroup>
+      <_Remote Include="@(Reference)" Condition="'%(Identity)' == 'ICSharpCode.Designer.Remote' And '%(Private)' == 'true' And $([System.String]::Copy('%(HintPath)').Replace('\','/').EndsWith('Host/DesignerProtocol/net10.0/ICSharpCode.Designer.Remote.dll'))" />
+      <_Server Include="@(Reference)" Condition="'%(Identity)' == 'ICSharpCode.Designer.Server' And '%(Private)' == 'true' And $([System.String]::Copy('%(HintPath)').Replace('\','/').EndsWith('Host/DesignerProtocol/net10.0/ICSharpCode.Designer.Server.dll'))" />
+      <_Rpc Include="@(PackageReference)" Condition="'%(Identity)' == 'StreamJsonRpc' And '%(Version)' == '$(OpenDevelopStreamJsonRpcVersion)'" />
+      <_Mp Include="@(PackageReference)" Condition="'%(Identity)' == 'MessagePack' And '%(Version)' == '$(OpenDevelopMessagePackVersion)'" />
+    </ItemGroup>
+    <Error Condition="'@(_Remote)' == '' Or '@(_Server)' == ''" Text="OpenDevelopUseDesignerProtocol did not reference the net10.0 protocol as shipped assemblies: @(Reference->'%(Identity)=%(HintPath) Private=%(Private)')." />
+    <Error Condition="'@(_Rpc)' == '' Or '@(_Mp)' == ''" Text="OpenDevelopUseDesignerProtocol did not add StreamJsonRpc/MessagePack at the SDK's versions: @(PackageReference->'%(Identity) %(Version)')." />
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)../../Directory.Packages.props" Query="//PackageVersion[@Include='StreamJsonRpc']/@Version">
+      <Output TaskParameter="Result" PropertyName="_RepoRpc" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)../../Directory.Packages.props" Query="//PackageVersion[@Include='MessagePack']/@Version">
+      <Output TaskParameter="Result" PropertyName="_RepoMp" />
+    </XmlPeek>
+    <Error Condition="'$(_RepoRpc)' != '$(OpenDevelopStreamJsonRpcVersion)'" Text="Sdk.props OpenDevelopStreamJsonRpcVersion $(OpenDevelopStreamJsonRpcVersion) differs from Directory.Packages.props $(_RepoRpc)." />
+    <Error Condition="'$(_RepoMp)' != '$(OpenDevelopMessagePackVersion)'" Text="Sdk.props OpenDevelopMessagePackVersion $(OpenDevelopMessagePackVersion) differs from Directory.Packages.props $(_RepoMp)." />
+    <Message Importance="high" Text="OpenDevelop Addin SDK designer protocol test passed." />
+  </Target>
+</Project>

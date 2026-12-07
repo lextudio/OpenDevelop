@@ -360,6 +360,30 @@
   <Target Name="PublishExtensibilityBuildTool" AfterTargets="Publish" DependsOnTargets="CollectExtensibilityBuildTool">
     <Copy SourceFiles="@(_ExtensibilityBuildTool)" DestinationFolder="$(PublishDir)ExtensibilityBuild" SkipUnchangedFiles="true" />
   </Target>
+  <!-- The designer protocol (ICSharpCode.Designer.Remote and .Server), built from this commit for every CLR major a
+       designer child host may run on, carried in DesignerProtocol/<tfm>/: the Addin SDK (OpenDevelopUseDesignerProtocol)
+       lets an out-of-tree design host reference the flavour of its own TargetFramework, so it always speaks the protocol
+       of the IDE it was built against. Keep the list in step with Designer.Server's TargetFrameworks. -->
+  <ItemGroup>
+    <_DesignerProtocolTfm Include="net10.0;net11.0" />
+  </ItemGroup>
+  <Target Name="CollectDesignerProtocol">
+    <MSBuild Projects="..\Designer\Designer.Server\Designer.Server.csproj" Targets="Build"
+             Properties="Configuration=$(Configuration);TargetFramework=%(_DesignerProtocolTfm.Identity)">
+      <Output TaskParameter="TargetOutputs" ItemName="_DesignerProtocolServerAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <_DesignerProtocolFile Include="%(_DesignerProtocolServerAssembly.RootDir)%(_DesignerProtocolServerAssembly.Directory)ICSharpCode.Designer.Remote.dll;%(_DesignerProtocolServerAssembly.RootDir)%(_DesignerProtocolServerAssembly.Directory)ICSharpCode.Designer.Server.dll"
+                             Tfm="$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(_DesignerProtocolServerAssembly.FullPath)'))))" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_DesignerProtocolFile.FullPath)')" Text="Designer protocol assembly missing: %(_DesignerProtocolFile.FullPath)" />
+  </Target>
+  <Target Name="DeployDesignerProtocol" AfterTargets="Build" DependsOnTargets="CollectDesignerProtocol">
+    <Copy SourceFiles="@(_DesignerProtocolFile)" DestinationFiles="@(_DesignerProtocolFile->'$(TargetDir)DesignerProtocol/%(Tfm)/%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishDesignerProtocol" AfterTargets="Publish" DependsOnTargets="CollectDesignerProtocol">
+    <Copy SourceFiles="@(_DesignerProtocolFile)" DestinationFiles="@(_DesignerProtocolFile->'$(PublishDir)DesignerProtocol/%(Tfm)/%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
   <!--
     OpenDevelop finds its fonts in <application root>/data/fonts, and the application root is the repository itself
     when it runs from a build (FindApplicationRootPath walks up to data/resources). Every payload builder (dist.ps1,

@@ -89,6 +89,27 @@
       <OpenDevelopAddInImports Condition="'$(_OpenDevelopAddInReferenceImports)' != '' And '$(OpenDevelopAddInImports)' != '$(_OpenDevelopAddInReferenceImports)' And !$(OpenDevelopAddInImports.Contains('$(_OpenDevelopAddInReferenceImports)'))">$(OpenDevelopAddInImports);$(_OpenDevelopAddInReferenceImports)</OpenDevelopAddInImports>
     </PropertyGroup>
   </Target>
+  <!-- OpenDevelopUseDesignerProtocol: an out-of-process design host (OpenDevelopAddinKind=OutOfProcessHost) talks to the IDE
+       through ICSharpCode.Designer.Remote/.Server. The IDE carries them, built from its own commit, for every CLR major a
+       child host may run on in DesignerProtocol/<tfm>/; the host references the flavour of its TargetFramework and ships it
+       (Private=true), with StreamJsonRpc and MessagePack at the versions that IDE was built with. -->
+  <PropertyGroup Condition="'$(OpenDevelopUseDesignerProtocol)' == 'true' And '$(TargetFramework)' != ''">
+    <_OpenDevelopDesignerProtocolTfm>net$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)', 2))</_OpenDevelopDesignerProtocolTfm>
+    <_OpenDevelopDesignerProtocolDir>$(OpenDevelopHostBin)DesignerProtocol/$(_OpenDevelopDesignerProtocolTfm)/</_OpenDevelopDesignerProtocolDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OpenDevelopUseDesignerProtocol)' == 'true' And '$(TargetFramework)' != ''">
+    <Reference Include="ICSharpCode.Designer.Remote" HintPath="$(_OpenDevelopDesignerProtocolDir)ICSharpCode.Designer.Remote.dll" Private="true" />
+    <Reference Include="ICSharpCode.Designer.Server" HintPath="$(_OpenDevelopDesignerProtocolDir)ICSharpCode.Designer.Server.dll" Private="true" />
+    <PackageReference Include="StreamJsonRpc" Version="$(OpenDevelopStreamJsonRpcVersion)" Condition="'$(ManagePackageVersionsCentrally)' != 'true'" />
+    <PackageReference Include="MessagePack" Version="$(OpenDevelopMessagePackVersion)" Condition="'$(ManagePackageVersionsCentrally)' != 'true'" />
+    <PackageReference Include="StreamJsonRpc" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
+    <PackageReference Include="MessagePack" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
+  </ItemGroup>
+  <Target Name="OpenDevelopCheckDesignerProtocol" BeforeTargets="ResolveAssemblyReferences" Condition="'$(OpenDevelopUseDesignerProtocol)' == 'true'">
+    <Error Condition="'$(TargetFramework)' == ''" Text="OpenDevelopUseDesignerProtocol needs a single TargetFramework per build." />
+    <Error Condition="!Exists('$(_OpenDevelopDesignerProtocolDir)ICSharpCode.Designer.Server.dll')"
+           Text="OpenDevelopUseDesignerProtocol: the OpenDevelop at '$(OpenDevelopHostBin)' carries no designer protocol for $(_OpenDevelopDesignerProtocolTfm) (DesignerProtocol/$(_OpenDevelopDesignerProtocolTfm)/). Build against an OpenDevelop that ships it, or target a CLR major it supports." />
+  </Target>
   <!-- Run/Debug support: make the addin project startable so F5 launches a second OpenDevelop
        with this addin loaded (what SharpDevelop's AddIn project template did historically - the
        trailing-quote hack in SplashScreen.cs is a fossil of exactly that).

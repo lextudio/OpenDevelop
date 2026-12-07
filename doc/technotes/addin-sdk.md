@@ -254,6 +254,33 @@ An out-of-tree add-in written against `OpenDevelop.Extensibility` builds through
   dependency.
 - `tests/OpenDevelop.AddinSdk.Tests/OpenDevelop.AddinSdk.References.Tests.proj` covers the resolution against a fake host.
 
+### Out-of-process design hosts and the designer protocol (2026-12-07)
+
+A design host that runs as its own process (`dotnet exec`) talks to the IDE through `ICSharpCode.Designer.Remote` and
+`ICSharpCode.Designer.Server`. Its wire protocol must be the IDE's own, and a host may run on an older CLR major than
+the IDE (the Microsoft WinUI child runs on the designed app's major). So the IDE carries the protocol, built from its
+own commit, for every supported child TFM in `DesignerProtocol/<tfm>/` (today `net10.0` and `net11.0`;
+`SharpDevelop.csproj` builds and deploys them, and publishes them into every payload). A host project opts in:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk;OpenDevelop.Addin.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <OpenDevelopAddinKind>OutOfProcessHost</OpenDevelopAddinKind>
+    <OpenDevelopUseDesignerProtocol>true</OpenDevelopUseDesignerProtocol>
+  </PropertyGroup>
+</Project>
+```
+
+- The host references `DesignerProtocol/net<major of its TargetFramework>/` as shipped (`Private=true`) assemblies, and
+  gets `StreamJsonRpc` and `MessagePack` at `OpenDevelopStreamJsonRpcVersion` / `OpenDevelopMessagePackVersion` (set in
+  `Sdk.props` to this repository's pins; under central package management only the package names are added).
+- A TFM the IDE does not carry fails the build with a message naming the missing `DesignerProtocol/<tfm>/`.
+- A multi-targeted host builds each TargetFramework against its own flavour.
+- `tests/OpenDevelop.AddinSdk.Tests/OpenDevelop.AddinSdk.DesignerProtocol.Tests.proj` covers the references, and that the
+  SDK's package versions still match `Directory.Packages.props`.
+
 ### Architecture: addins are AnyCPU, and the SDK enforces it
 
 OpenDevelop ships one payload that must run in whichever architecture the user's `dotnet` host

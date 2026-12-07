@@ -109,6 +109,9 @@
   <Target Name="AssertReferences" AfterTargets="Assert">
     <MSBuild Projects="$(MSBuildThisFileDirectory)OpenDevelop.AddinSdk.References.Tests.proj" Targets="Check" />
   </Target>
+  <Target Name="AssertDesignerProtocol" AfterTargets="Assert">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)OpenDevelop.AddinSdk.DesignerProtocol.Tests.proj" Targets="Check" />
+  </Target>
   <!-- PackOdAddin runs Build first (the test's Build above), then zips the trimmed output. -->
   <Target Name="AssertPackage" AfterTargets="PackOdAddin">
     <PropertyGroup>

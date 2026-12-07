@@ -5,6 +5,10 @@
     <OpenDevelopPruneDeploymentAssets Condition="'$(OpenDevelopPruneDeploymentAssets)' == ''">true</OpenDevelopPruneDeploymentAssets>
     <OpenDevelopAddinKind Condition="'$(OpenDevelopAddinKind)' == ''">InProcess</OpenDevelopAddinKind>
     <AppendTargetFrameworkToOutputPath Condition="'$(AppendTargetFrameworkToOutputPath)' == ''">false</AppendTargetFrameworkToOutputPath>
+    <!-- The run-time packages of the designer protocol (OpenDevelopUseDesignerProtocol), at the versions this OpenDevelop
+         was built with (its Directory.Packages.props; the Addin SDK tests check they agree). -->
+    <OpenDevelopStreamJsonRpcVersion Condition="'$(OpenDevelopStreamJsonRpcVersion)' == ''">2.25.29</OpenDevelopStreamJsonRpcVersion>
+    <OpenDevelopMessagePackVersion Condition="'$(OpenDevelopMessagePackVersion)' == ''">3.1.12</OpenDevelopMessagePackVersion>
 
     <!-- AddIns must be AnyCPU. OpenDevelop ships one payload that has to load in whichever
          architecture the user's dotnet host runs as, so an AddIn compiled for a single architecture
