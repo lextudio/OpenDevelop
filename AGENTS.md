@@ -28,10 +28,11 @@ Keep this file concise and operational. Read the referenced technote only when t
   - **Get the packages:** `pwsh ./sync-openavalon-feed.ps1` downloads the pinned versions with the
     GitHub CLI's credential (`gh auth login`, then `gh auth refresh -h github.com -s read:packages`)
     into `artifacts/openavalon-feed`, the `opendevelop-openavalon-local` source in `NuGet.config`;
-    CI restores the same closure from GitHub Packages with its own token. The pins are one version:
+    CI restores the same closure from GitHub Packages with its own token. The pins are one publish run:
     `global.json` (`LibreWPF.Sdk`) and `Directory.Build.props` (`ProGpuWpfLibreWinFormsPackageVersion`,
-    `ProGpuPackageVersion`). To take a newer LibreWPF, move all three to a version GitHub Packages
-    has, then sync and rebuild.
+    `ProGpuPackageVersion`). LibreWPF and LibreWinForms share a version (`0.1.0-preview.69.<run>.<attempt>`);
+    ProGPU has its own (`0.1.0-preview.70.<run>.<attempt>`). To take a newer LibreWPF, move all three to the
+    versions one run published, then sync and rebuild.
   - **Same rule for every other lextudio GitHub Packages dependency, including SharpDbg (local development):**
     `sync-openavalon-feed.ps1` downloads the pinned packages with the `gh` CLI into the fixed local feed
     `artifacts/openavalon-feed`, and local restores use that feed only. Never point a local build at
@@ -46,7 +47,8 @@ Keep this file concise and operational. Read the referenced technote only when t
     so a version bump alone tells a newer publish apart and `openavalon-closure.json` is no longer needed.
     After a publish you want, update the three version pins (`LibreWPF.Sdk` in `global.json`,
     `ProGpuWpfLibreWinFormsPackageVersion` and `ProGpuPackageVersion` in `Directory.Build.props`, and
-    `ProGPU.System.Drawing.Common` in `Directory.Packages.props`) to the new version and run
+    `ProGPU.System.Drawing.Common` in `Directory.Packages.props`) to that run's versions (the two ProGPU pins
+    take ProGPU's own `0.1.0-preview.70.<run>.<attempt>`) and run
     `sync-openavalon-feed.ps1`. CI restores every run from scratch since it stopped caching the packages
     (the script also drops the stale copy in `artifacts/nuget-packages`).
   - **Try a LibreWPF change locally:** build just that assembly in `../openavalon` and replace it -

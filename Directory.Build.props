@@ -25,11 +25,12 @@
       is what a new SDK is being taken for, and delete the line once the two versions coincide
       again.
     -->
-    <ProGpuWpfLibreWinFormsPackageVersion>0.1.0-preview.69.95.1</ProGpuWpfLibreWinFormsPackageVersion>
+    <ProGpuWpfLibreWinFormsPackageVersion>0.1.0-preview.69.108.1</ProGpuWpfLibreWinFormsPackageVersion>
     <ProGpuWpfUseCanonicalLibreWinForms>true</ProGpuWpfUseCanonicalLibreWinForms>
 
-    <!-- Keep the SDK's ProGPU closure explicit at the same published version. -->
-    <ProGpuPackageVersion>0.1.0-preview.69.95.1</ProGpuPackageVersion>
+    <!-- Keep the SDK's ProGPU closure explicit at the version the same publish run produced. ProGPU is
+         versioned on its own (0.1.0-preview.70.<run>.<attempt>), so only the run number matches the SDK's. -->
+    <ProGpuPackageVersion>0.1.0-preview.70.108.1</ProGpuPackageVersion>
 
     <!--
       Do NOT try to set ProGpuWpfUseCurrentRuntimeIdentifier here - it has no effect, and the

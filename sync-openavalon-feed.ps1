@@ -80,8 +80,12 @@ if ([string]::IsNullOrWhiteSpace($sdkVersion)) { throw 'global.json does not pin
 
 $libreWinFormsVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Build.props') 'ProGpuWpfLibreWinFormsPackageVersion'
 $proGpuVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Build.props') 'ProGpuPackageVersion'
-if ($sdkVersion -ne $libreWinFormsVersion -or $sdkVersion -ne $proGpuVersion) {
-    throw "The OpenAvalon package closure requires one version, but this checkout requests LibreWPF.Sdk $sdkVersion, LibreWinForms $libreWinFormsVersion, and ProGPU $proGpuVersion. Update the package pins or extend this script with an explicit multi-version closure."
+# LibreWPF and LibreWinForms share one version. ProGPU is versioned on its own since openavalon split it off
+# (preview.70.<run>.<attempt> beside LibreWPF's preview.69.<run>.<attempt>), so every ProGPU.* package of the
+# closure, and LibreWPF.Interop, which ProGPU builds, is fetched at ProGpuPackageVersion; both versions come
+# from the same publish run.
+if ($sdkVersion -ne $libreWinFormsVersion) {
+    throw "The OpenAvalon package closure requires one LibreWPF/LibreWinForms version, but this checkout requests LibreWPF.Sdk $sdkVersion and LibreWinForms $libreWinFormsVersion. Update the package pins."
 }
 # openavalon now publishes under a unique version per run (preview.69.<run>.<attempt>), so the
 # version alone distinguishes one publish from another and the openavalon commit receipt is no
@@ -128,12 +132,12 @@ if (-not [string]::IsNullOrWhiteSpace($roslynLanguageServerVersion)) {
         ForEach-Object { [pscustomobject]@{ Id = "LeXtudio.Roslyn.LanguageServer.$_"; Version = $roslynLanguageServerVersion } }
 }
 # Only the OpenAvalon closure carries the openavalon commit; the other packages are published separately.
-$packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $sdkVersion; Closure = $closureCommit } }) +
+$packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $(if ($_ -eq 'LibreWPF.Interop' -or $_.StartsWith('ProGPU.', [StringComparison]::Ordinal)) { $proGpuVersion } else { $sdkVersion }); Closure = $closureCommit } }) +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
     @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 
 Write-Host "OpenAvalon local feed: $FeedPath"
-Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages"
+Write-Host "OpenAvalon package version: $sdkVersion, ProGPU $proGpuVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages"
 if ($Plan) {
     $packages | ForEach-Object { Write-Host "  $($_.Id) $($_.Version)" }
     exit 0
