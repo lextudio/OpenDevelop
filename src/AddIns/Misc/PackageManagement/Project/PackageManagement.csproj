@@ -41,7 +41,10 @@
     <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />
     <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
-    <ProjectReference Include="..\..\..\BackendBindings\Scripting\Project\ICSharpCode.Scripting.csproj" Private="false" />
+    <!-- Copied beside the add-in: ICSharpCode.Scripting builds into the repository's bin folder, which is not on the
+         host's probing path, and the extension host enumerates this assembly's types at startup, so a missing
+         dependency stops the IDE instead of only breaking the console pad. -->
+    <ProjectReference Include="..\..\..\BackendBindings\Scripting\Project\ICSharpCode.Scripting.csproj" Private="true" />
     <ProjectReference Include="..\..\..\DisplayBindings\AvalonEdit.AddIn\AvalonEdit.AddIn.csproj" Private="false" />
     <ProjectReference Include="..\SharpDevelop.EnvDTE\SharpDevelop.EnvDTE.vbproj" Private="false" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
