@@ -1101,17 +1101,21 @@ public sealed class WorkbenchTests
         Assert.Contains("terminal trusted: True", output);
     }
 
-    // CommandConfiguration.RunAtStartup: the IDE ran the sample's startup command once its main window rendered.
+    // CommandConfiguration.RunAtStartup: the IDE ran the sample's startup command once, when its main window rendered.
+    // The line that command wrote cannot be the evidence: the Output pad clears every category when the solution
+    // changes, which an earlier test of this fixture usually caused. The sample counts its runs and reports them.
     [Fact]
     public async Task ExtensionCommand_RunsAtStartup()
     {
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleStartupReportCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The sample command did not run: " + ran);
         string output = "";
-        for (int i = 0; i < 100 && !output.Contains("activated at startup"); i++) {
+        for (int i = 0; i < 100 && !output.Contains("startup activations: "); i++) {
             var read = await _app.InvokeAsync("od.output-text", "Extensibility Sample");
             output = read.TryGetProperty("text", out var text) ? text.GetString() ?? "" : "";
             await Task.Delay(200, TestContext.Current.CancellationToken);
         }
-        Assert.Contains("activated at startup", output);
+        Assert.Matches(@"startup activations: 1(\r|\n|$)", output);
     }
 
     // The Start Page, ported to OpenDevelop.Extensibility: View > Start Page shows it in the document area with the

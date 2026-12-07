@@ -235,6 +235,9 @@
     <_CoreAddinProject Include="../../src/AddIns/Misc/Chat/Project/OpenDevelop.Chat.csproj" />
     <!-- The Profiler: ProfilerIntegrationTests capture a real process and read the report it opens. -->
     <_CoreAddinProject Include="../../src/AddIns/Analysis/Profiler/AddIn/Profiler.AddIn.csproj" />
+    <!-- The Icon Editor: nothing else references it, so undeployed (as in every CI run until 2026-12-07) an .ico
+         opened in the text editor and WorkbenchTests.IconEditor_OpensIcons_AndReportsCorruptOnes failed. -->
+    <_CoreAddinProject Include="../../src/AddIns/DisplayBindings/IconEditor/IconEditor.csproj" />
     <!-- Test-only add-in on the OpenDevelop.Extensibility API; the fixture loads it with -addindir. -->
     <_CoreAddinProject Include="../OpenDevelop.ExtensibilitySample.AddIn/OpenDevelop.ExtensibilitySample.AddIn.csproj" />
   </ItemGroup>

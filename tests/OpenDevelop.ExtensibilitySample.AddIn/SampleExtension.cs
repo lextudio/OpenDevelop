@@ -184,8 +184,30 @@ public sealed class SampleStartupCommand : Command
 
 	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 	{
+		Interlocked.Increment(ref activations);
 		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
 		await channel.Writer.WriteLineAsync("activated at startup");
+	}
+
+	static int activations;
+
+	/// <summary>How often the IDE ran the startup command in this process.</summary>
+	internal static int Activations => Volatile.Read(ref activations);
+}
+
+// Reports the startup command's runs on demand: the Output pad clears its text whenever the solution changes, so the
+// line the startup command wrote is gone by the time a later reader looks for it.
+[Contribution]
+public sealed class SampleStartupReportCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: startup report") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync("startup activations: " + SampleStartupCommand.Activations);
 	}
 }
 
