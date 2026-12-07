@@ -247,6 +247,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 			=> Call(() => host.CloseToolWindowAsync(toolWindowType, cancellationToken));
 
+		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+			=> Call(() => host.HideToolWindowAsync(toolWindowType, cancellationToken));
+
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => host.RemoveRecentSolutionAsync(path, cancellationToken));
 

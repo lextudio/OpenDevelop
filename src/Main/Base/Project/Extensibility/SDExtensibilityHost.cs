@@ -521,6 +521,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				PadDescriptor pad = SD.Workbench.GetPad(toolWindowType);
+				if (pad != null)
+					SD.Workbench.HidePad(pad);
+				else
+					ExtensionDocumentView.Find(toolWindowType)?.WorkbenchWindow?.CloseWindow(true);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => SD.FileService.RecentOpen.RemoveRecentProject(FileName.Create(path)),

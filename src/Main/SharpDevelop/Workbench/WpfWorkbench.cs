@@ -1266,5 +1266,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (workbenchLayout != null)
 				workbenchLayout.ActivatePad(content);
 		}
+
+		public void HidePad(PadDescriptor content)
+		{
+			SD.MainThread.VerifyAccess();
+			if (content == null)
+				throw new ArgumentNullException("content");
+			if (workbenchLayout != null && workbenchLayout.IsVisible(content))
+				workbenchLayout.HidePad(content);
+			// A pad the extension hid is not one a VisibleWhen constraint should bring back.
+			padsHiddenByConstraint.Remove(content);
+		}
 	}
 }

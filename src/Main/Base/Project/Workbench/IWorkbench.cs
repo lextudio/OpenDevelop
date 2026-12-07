@@ -148,6 +148,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void ActivatePad(PadDescriptor content);
 		
 		/// <summary>
+		/// Hides the specified pad (it stays loaded; showing or activating it again brings it back).
+		/// </summary>
+		void HidePad(PadDescriptor content) => throw new NotSupportedException();
+
+		/// <summary>
 		/// Returns a pad from a specific type.
 		/// </summary>
 		PadDescriptor GetPad(Type type);

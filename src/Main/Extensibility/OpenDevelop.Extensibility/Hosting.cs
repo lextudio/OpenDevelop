@@ -142,6 +142,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Runs an IDE command; completes when it is done.</summary>
 		Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken);
 
+		/// <summary>Hides an extension tool window: a pad is hidden, a document-area one closed; nothing when not shown.</summary>
+		Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot hide tool windows.");
+
 		/// <summary>Closes a document-area extension tool window if it is open.</summary>
 		Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 

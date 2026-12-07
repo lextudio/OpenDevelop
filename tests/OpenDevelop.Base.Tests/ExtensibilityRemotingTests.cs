@@ -6,6 +6,7 @@ using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Remoting;
 using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.ToolWindows;
 using OpenDevelop.Extensibility.Workspaces;
 using Xunit;
 
@@ -169,6 +170,7 @@ public class ExtensibilityRemotingTests
 		public readonly List<string> Calls = new();
 		public Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("command " + command); return Task.CompletedTask; }
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("close " + toolWindowType); return Task.CompletedTask; }
+		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("hide " + toolWindowType); return Task.CompletedTask; }
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
@@ -479,6 +481,33 @@ public class ExtensibilityRemotingTests
 		await settings.WriteValueAsync(level, 3, ct);
 		Assert.False(await arrived.WaitAsync(TimeSpan.FromMilliseconds(300), ct));
 		await Assert.ThrowsAsync<ArgumentNullException>(() => settings.SubscribeAsync(level, ct, null!));
+	}
+
+	sealed class SampleWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+	{
+		public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Sample");
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+	}
+
+	[Fact]
+	public async Task ToolWindow_ShowsAndHidesItself_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var window = new SampleWindow();
+		await Assert.ThrowsAsync<InvalidOperationException>(() => window.ShowAsync(true, ct)); // not attached yet
+		ExtensibilityHosting.AttachPart(window, extensibility);
+
+		await window.ShowAsync(false, ct);
+		await window.HideAsync(ct);
+		await extensibility.Shell().HideToolWindowAsync<SampleWindow>(ct);
+		lock (host.ShownToolWindows)
+			Assert.Equal(new[] { typeof(SampleWindow).FullName }, host.ShownToolWindows);
+		lock (host.IdeCalls)
+			Assert.Equal(new[] { "hide " + typeof(SampleWindow).FullName, "hide " + typeof(SampleWindow).FullName }, host.IdeCalls.Where(c => c.StartsWith("hide ", StringComparison.Ordinal)));
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().HideToolWindowAsync("", ct); });
 	}
 
 	enum SaveChoice { Save, Discard, Cancel }

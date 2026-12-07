@@ -62,6 +62,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Run(() => inner.UpdateWorkspaceAsync(changes, cancellationToken));
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken) => Run(() => inner.ExecuteIdeCommandAsync(command, cancellationToken));
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.CloseToolWindowAsync(toolWindowType, cancellationToken));
+		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.HideToolWindowAsync(toolWindowType, cancellationToken));
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.RemoveRecentSolutionAsync(path, cancellationToken));
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => Run(() => inner.SetClipboardTextAsync(text, cancellationToken));
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => Run(() => inner.RegisterLanguageServerAsync(registration, cancellationToken));

@@ -79,6 +79,14 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>The content, created once per tool window instance.</summary>
 		public abstract Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken);
 
+		/// <summary>Shows this tool window (VS's ToolWindow.ShowAsync); see <c>Shell().ShowToolWindowAsync</c>.</summary>
+		public Task ShowAsync(bool activate, CancellationToken cancellationToken)
+			=> Extensibility.Shell().ShowToolWindowAsync(GetType().FullName!, activate, cancellationToken);
+
+		/// <summary>Hides this tool window (VS's ToolWindow.HideAsync); see <c>Shell().HideToolWindowAsync</c>.</summary>
+		public Task HideAsync(CancellationToken cancellationToken)
+			=> Extensibility.Shell().HideToolWindowAsync(GetType().FullName!, cancellationToken);
+
 		public virtual void Dispose()
 		{
 		}
@@ -193,6 +201,14 @@ namespace OpenDevelop.Extensibility.ToolWindows
 			if (shell == null)
 				throw new ArgumentNullException(nameof(shell));
 			return shell.ShowToolWindowAsync(typeof(T).FullName!, activate, cancellationToken);
+		}
+
+		/// <summary>Hides the tool window of type <typeparamref name="T"/>.</summary>
+		public static Task HideToolWindowAsync<T>(this Shell.ShellExtensibility shell, CancellationToken cancellationToken) where T : ToolWindow
+		{
+			if (shell == null)
+				throw new ArgumentNullException(nameof(shell));
+			return shell.HideToolWindowAsync(typeof(T).FullName!, cancellationToken);
 		}
 	}
 }

@@ -522,6 +522,18 @@ namespace OpenDevelop.Extensibility.Shell
 			return extensibility.Host.GetProductInfoAsync(cancellationToken);
 		}
 
+		/// <summary>
+		/// Hides the extension tool window whose type has this full name: a pad is hidden (showing it again brings back
+		/// the same content), a document-area tool window is closed. Nothing happens when it is not shown.
+		/// </summary>
+		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(toolWindowType))
+				throw new ArgumentException("A tool window type name is required.", nameof(toolWindowType));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.HideToolWindowAsync(toolWindowType, cancellationToken);
+		}
+
 		/// <summary>Shows the extension tool window whose type has this full name (see <c>ShowToolWindowAsync&lt;T&gt;</c>).</summary>
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
