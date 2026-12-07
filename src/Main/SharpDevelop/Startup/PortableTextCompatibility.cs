@@ -1,11 +1,9 @@
-using System.Windows;
-using System.Windows.Media;
 using System.Windows.Media.ProGPU;
 using ProGPU.Wpf.Interop;
 
 namespace ICSharpCode.SharpDevelop.Startup;
 
-/// <summary>Adapts legacy Display-mode themes to the installed portable formatter's capabilities.</summary>
+/// <summary>Registers LibreWPF's portable text formatter before the first WPF element is measured.</summary>
 internal static class PortableTextCompatibility
 {
     static bool initialized;
@@ -25,18 +23,10 @@ internal static class PortableTextCompatibility
                 return;
             }
 
+            // Registers the portable text formatter. Display-mode text needs no adaptation: LibreWPF
+            // formats it through the provider's complete Ideal path when it has no Display provider
+            // (0.1.0-preview.69.108.1 and later), so themes keep their own TextFormattingMode.
             ProGpuWpfNativeMediaServices.Initialize();
-            if (!PortableWpfServiceRegistry.TryGetTextFormatting(out var formatter)
-                || formatter is not IPortableDisplayTextFormatting) {
-                // The portable Display provider is not yet qualified. Its simple fallback cannot
-                // shape CJK and can abort the entire layout pass. Make the application's choice
-                // explicit until a provider implements Display, including for theme-local values.
-                TextOptions.TextFormattingModeProperty.OverrideMetadata(typeof(FrameworkElement),
-                    new FrameworkPropertyMetadata(TextFormattingMode.Ideal,
-                        FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender
-                            | FrameworkPropertyMetadataOptions.Inherits,
-                        null, (_, _) => TextFormattingMode.Ideal));
-            }
             initialized = true;
         }
     }

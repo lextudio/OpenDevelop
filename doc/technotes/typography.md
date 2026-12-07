@@ -76,10 +76,11 @@ the family behaves like an installed font and every existing name-based path wor
 The probe's `TryGetGlyphTypeface` check remains useful as a startup diagnostic, not as the
 resolution mechanism.
 
-The app probe also confirms the existing guard in `src/Main/SharpDevelop/Startup/PortableTextCompatibility.cs`
-is what keeps text working: the portable Display provider is not qualified, so the IDE forces
-`TextFormattingMode.Ideal` on non-Windows. Typography work must not remove that guard until a
-Display provider is qualified.
+At the time of that probe `src/Main/SharpDevelop/Startup/PortableTextCompatibility.cs` forced
+`TextFormattingMode.Ideal` on the portable backend, because Display text fell back to a path that could not
+shape CJK. LibreWPF `0.1.0-preview.69.108.1` formats Display text through the provider's complete Ideal path
+(same shaping and advances; line height and baseline rounded to device pixels), so that guard is gone and the
+class only registers the portable text formatter before the first window.
 
 ## Decision
 

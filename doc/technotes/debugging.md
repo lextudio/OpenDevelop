@@ -372,7 +372,8 @@ Caveat: both runs needed a local, uncommitted workaround for LibreWPF `0.1.0-pre
 `PortableTextLine` throws `PlatformNotSupportedException` for any `TextFormattingMode.Display` text
 (no shipped service implements `IPortableDisplayTextFormatting`; the earlier "declines to
 SimpleTextLine" behaviour is gone), which crashes the IDE at startup. The workaround forced `Ideal`
-through a coercing metadata override and was not kept.
+through a coercing metadata override and was not kept. LibreWPF `0.1.0-preview.69.108.1` formats Display
+text through the Ideal path, so no workaround is needed from that version on.
 
 ## What SharpDevelop did
 
