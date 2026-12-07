@@ -100,13 +100,25 @@ public class ExtensibilityRemotingTests
 			Applied.AddRange(edits);
 		}
 
-		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) =>
-			Task.FromResult(Settings.TryGetValue(id, out string? value) ? value : null);
+		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken)
+		{
+			lock (Settings)
+				return Task.FromResult(Settings.TryGetValue(id, out string? value) ? value : null);
+		}
 
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
 		{
-			Settings[id] = value;
+			lock (Settings) Settings[id] = value;
+			SettingSink?.Invoke(id);
 			return Task.CompletedTask;
+		}
+
+		public Action<string>? SettingSink;
+
+		public Task<IDisposable> SubscribeSettingChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			SettingSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => { SettingSink = null; Interlocked.Increment(ref Disposals); }));
 		}
 
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) =>
@@ -437,6 +449,36 @@ public class ExtensibilityRemotingTests
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
 		remote.Dispose();
 		server.Dispose();
+	}
+
+	[Fact]
+	public async Task SettingSubscriptions_DeliverTheCurrentValueThenChanges_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var settings = extensibility.Settings();
+		var level = OpenDevelop.Extensibility.Settings.Setting.Integer("sample.level", "Level", 5, minimum: 1, maximum: 9);
+		var other = OpenDevelop.Extensibility.Settings.Setting.Boolean("sample.other", "Other", false);
+
+		var seen = new List<int>();
+		var arrived = new SemaphoreSlim(0);
+		IDisposable subscription = await settings.SubscribeAsync(level, ct, value => { lock (seen) seen.Add(value); arrived.Release(); });
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct)); // the current value, at once
+		await settings.WriteValueAsync(level, 7, ct);
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		await settings.WriteValueAsync(other, true, ct); // another setting: not delivered
+		await settings.WriteAsync(b => b.WriteSetting(level, 2), "Batch", ct);
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (seen)
+			Assert.Equal(new[] { 5, 7, 2 }, seen);
+
+		subscription.Dispose();
+		await Eventually(() => Volatile.Read(ref host.SettingSink) == null);
+		await settings.WriteValueAsync(level, 3, ct);
+		Assert.False(await arrived.WaitAsync(TimeSpan.FromMilliseconds(300), ct));
+		await Assert.ThrowsAsync<ArgumentNullException>(() => settings.SubscribeAsync(level, ct, null!));
 	}
 
 	enum SaveChoice { Save, Discard, Cancel }

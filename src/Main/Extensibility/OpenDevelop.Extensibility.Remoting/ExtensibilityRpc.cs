@@ -46,6 +46,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SubscribeSolutionEventsAsync(int subscriptionId, CancellationToken cancellationToken);
 		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; changes come back as <see cref="ExtensibilityRpcNames.TextChanged"/>.</summary>
 		Task SubscribeTextChangesAsync(int subscriptionId, CancellationToken cancellationToken);
+		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; changed setting ids come back as <see cref="ExtensibilityRpcNames.SettingChanged"/>.</summary>
+		Task SubscribeSettingChangesAsync(int subscriptionId, CancellationToken cancellationToken);
 		void Unsubscribe(int subscriptionId);
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
@@ -79,6 +81,8 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Server to client: <c>(int subscriptionId, string path)</c>, an open text editor's file changed.</summary>
 		public const string TextChanged = "textChanged";
+		/// <summary>IDE to extension: (subscription id, setting id).</summary>
+		public const string SettingChanged = "settingChanged";
 
 		/// <summary>Server to client: <c>(int progressId)</c>, the user canceled cancellable work.</summary>
 		public const string ProgressCanceled = "progressCanceled";

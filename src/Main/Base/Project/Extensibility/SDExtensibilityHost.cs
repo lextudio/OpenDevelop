@@ -413,6 +413,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => SD.PropertyService.Set(SettingKey(id), value), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<IDisposable> SubscribeSettingChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
+			cancellationToken.ThrowIfCancellationRequested();
+			// PropertyChanged carries the full key and is raised on the writing thread; the sink returns at once.
+			string prefix = SettingKey(string.Empty);
+			System.ComponentModel.PropertyChangedEventHandler changed = (sender, e) => {
+				string key = e.PropertyName;
+				if (key != null && key.Length > prefix.Length && key.StartsWith(prefix, StringComparison.Ordinal))
+					sink(key.Substring(prefix.Length));
+			};
+			SD.PropertyService.PropertyChanged += changed;
+			return Task.FromResult<IDisposable>(new DelegateDisposable(() => SD.PropertyService.PropertyChanged -= changed));
+		}
+
 		public Task WriteSettingsAsync(IReadOnlyList<KeyValuePair<string, string>> values, CancellationToken cancellationToken)
 		{
 			// One main-thread step: no listener sees half of the batch.

@@ -112,6 +112,36 @@ namespace OpenDevelop.Extensibility.Settings
 		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : DefaultValue;
 	}
 
+	/// <summary>A setting subscription: the host posts changed ids; a match delivers the value read at delivery.</summary>
+	internal sealed class SettingChangedSubscription<T> : OrderedEventSubscription<string>
+	{
+		readonly Hosting.IExtensibilityHost host;
+		readonly Setting<T> setting;
+		readonly Action<T> handler;
+
+		internal SettingChangedSubscription(Hosting.IExtensibilityHost host, Setting<T> setting, Action<T> handler)
+			: base(host)
+		{
+			this.host = host;
+			this.setting = setting;
+			this.handler = handler;
+		}
+
+		/// <summary>Called by the host, on any thread, with the id of each changed setting; returns at once.</summary>
+		internal void Post(string id)
+		{
+			if (id == setting.Id)
+				Enqueue(id);
+		}
+
+		protected override async Task DeliverAsync(string id, CancellationToken cancellationToken)
+		{
+			string? stored = await host.ReadSettingAsync(id, cancellationToken).ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+			handler(setting.Parse(stored));
+		}
+	}
+
 	/// <summary>One value of an <see cref="Setting.Enum"/> setting: the stored <see cref="Id"/> and the shown name.</summary>
 	public sealed record EnumSettingEntry(string Id, string DisplayName);
 
@@ -162,6 +192,24 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentNullException(nameof(setting));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.WriteSettingAsync(setting.Id, setting.Format(value), cancellationToken);
+		}
+
+		/// <summary>
+		/// Calls <paramref name="changeHandler"/> with the setting's effective value once at first and then after every
+		/// change (VS's SubscribeAsync), in order and on the thread pool, until the result is disposed. A change
+		/// delivers the value read when it is delivered, so a burst of changes may deliver one value more than once.
+		/// </summary>
+		public async Task<IDisposable> SubscribeAsync<T>(Setting<T> setting, CancellationToken cancellationToken, Action<T> changeHandler)
+		{
+			if (setting == null)
+				throw new ArgumentNullException(nameof(setting));
+			if (changeHandler == null)
+				throw new ArgumentNullException(nameof(changeHandler));
+			cancellationToken.ThrowIfCancellationRequested();
+			var subscription = new SettingChangedSubscription<T>(extensibility.Host, setting, changeHandler);
+			subscription.Attach(await extensibility.Host.SubscribeSettingChangesAsync(subscription.Post, cancellationToken).ConfigureAwait(false));
+			subscription.Post(setting.Id);
+			return subscription;
 		}
 
 		/// <summary>

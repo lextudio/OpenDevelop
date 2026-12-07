@@ -74,6 +74,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Stores the text of an extension setting.</summary>
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the id of an extension setting after its
+		/// stored value changed, until the result is disposed.
+		/// </summary>
+		Task<IDisposable> SubscribeSettingChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot report setting changes.");
+
 		/// <summary>Stores several settings (ids distinct), in order; a host may store them in one step.</summary>
 		async Task WriteSettingsAsync(IReadOnlyList<KeyValuePair<string, string>> values, CancellationToken cancellationToken)
 		{
