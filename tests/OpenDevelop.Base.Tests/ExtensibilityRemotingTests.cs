@@ -124,13 +124,19 @@ public class ExtensibilityRemotingTests
 			return Task.FromResult<IDisposable>(new Disposal(() => { SettingSink = null; Interlocked.Increment(ref Disposals); }));
 		}
 
+		public static readonly Guid PGuid = new("6c0f3a52-1b0e-4e83-9a53-0a4b9a8d6f11");
+
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) =>
 			Task.FromResult<SolutionSnapshot?>(new SolutionSnapshot(Full("s.sln"), new[] {
 				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") }) {
 					TargetFrameworks = new[] { "net10.0", "net11.0" },
 					ProjectReferences = new[] { Full("Q.csproj") },
+					ProjectGuid = PGuid,
+					Capabilities = new[] { "CSharp", "Managed" },
 				},
-				new ProjectSnapshot("Q", Full("Q.csproj"), "VB", "QAssembly", Array.Empty<ProjectFileSnapshot>()),
+				new ProjectSnapshot("Q", Full("Q.csproj"), "VB", "QAssembly", Array.Empty<ProjectFileSnapshot>()) {
+					Capabilities = new[] { "VB", "Managed", "TestContainer" },
+				},
 			}));
 
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
@@ -348,6 +354,33 @@ public class ExtensibilityRemotingTests
 			projects => projects.Where(p => p.Language == "C#" && p.TargetFrameworks.Contains("net11.0")).Select(p => p.Name), ct));
 		Assert.Equal(new[] { "Q.csproj" }, await extensibility.Workspaces().QueryProjectsAsync(
 			projects => projects.SelectMany(p => p.ProjectReferences).Select(System.IO.Path.GetFileName), ct));
+		// The lookups by path, GUID and capabilities filter the same snapshot.
+		var workspaces = extensibility.Workspaces();
+		Func<IEnumerable<ProjectSnapshot>, IEnumerable<string>> names = projects => projects.Select(p => p.Name);
+		Assert.Equal(Host.PGuid, project.ProjectGuid);
+		Assert.Equal(new[] { "CSharp", "Managed" }, project.Capabilities);
+		Assert.Equal(new[] { "Q" }, await workspaces.QueryProjectByPathAsync(names, Full("Q.csproj"), ct));
+		Assert.Equal(new[] { "P", "Q" }, await workspaces.QueryProjectsByPathAsync(names, new[] { Full("Q.csproj"), Full("P.csproj"), Full("none.csproj") }, ct));
+		Assert.Equal(new[] { "P" }, await workspaces.QueryProjectByGuidAsync(names, Host.PGuid, ct));
+		Assert.Empty(await workspaces.QueryProjectsByGuidAsync(names, new[] { Guid.Empty }, ct)); // Q's unknown GUID matches nothing
+		Assert.Equal(new[] { "Q" }, await workspaces.QueryProjectsByCapabilitiesAsync(names, "managed & !CSharp", ct));
+		Assert.Equal(new[] { "P", "Q" }, await workspaces.QueryProjectsByCapabilitiesAsync(names, "CSharp | TestContainer", ct));
+		Assert.Throws<ArgumentException>(() => { var t = workspaces.QueryProjectsByCapabilitiesAsync(names, "CSharp &", ct); });
+		Assert.Throws<ArgumentException>(() => { var t = workspaces.QueryProjectByPathAsync(names, "relative.csproj", ct); });
+		// The active project: the one whose file is selected, else the one listing the file, else the one whose folder holds it.
+		Assert.Equal("Q", (await workspaces.GetActiveProjectAsync(new Context(Full("Q.csproj"), null), ct))?.Name);
+		Assert.Equal("P", (await workspaces.GetActiveProjectAsync(new Context(null, Full("a.cs")), ct))?.Name);
+		Assert.NotNull(await workspaces.GetActiveProjectAsync(new Context(Full("new.txt"), null), ct));
+		Assert.Null(await workspaces.GetActiveProjectAsync(new Context(null, null), ct));
+		Assert.Equal(new Uri(Full("a.cs")), await OpenDevelop.Extensibility.Commands.ClientContextExtensions.GetActiveDocumentUriAsync(new Context(null, Full("a.cs")), ct));
+		Assert.Null(await OpenDevelop.Extensibility.Commands.ClientContextExtensions.GetActiveDocumentUriAsync(new Context(null, null), ct));
+
+		// An open document's snapshot, by path or file URI; null for a file that is not open.
+		var open = await extensibility.Documents().GetOpenDocumentAsync(new Uri(Full("b.cs")), ct);
+		Assert.Equal((Full("b.cs"), "text of " + Full("b.cs")), (open!.FilePath, open.Text));
+		Assert.Null(await extensibility.Documents().GetOpenDocumentAsync(Full("c.cs"), ct));
+		Assert.Throws<ArgumentException>(() => { var t = extensibility.Documents().GetOpenDocumentAsync(new Uri("https://example.com/a.cs"), ct); });
+
 		await extensibility.Workspaces().UpdateAsync(batch => batch.AddFile(Full("P.csproj"), Full("n.cs"), "None"), ct);
 		Assert.Equal(new ProjectChange(ProjectChangeKind.AddFile, Full("P.csproj"), Full("n.cs"), "None"), Assert.Single(host.Changes));
 
@@ -811,5 +844,11 @@ public class ExtensibilityRemotingTests
 			}, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
+	}
+
+	sealed class Context(string? selected, string? active) : OpenDevelop.Extensibility.Commands.IClientContext
+	{
+		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(active);
+		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(selected);
 	}
 }

@@ -44,4 +44,25 @@ public sealed class DocumentFilterTests
 		Assert.False(TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), pattern, ""));
 		Assert.Throws<ArgumentException>(() => DocumentFilter.FromGlobPattern(" "));
 	}
+
+	// VS's FromGlobPattern(pattern, relativePath): relative patterns match the end of the path, others the whole path.
+	[Theory]
+	[InlineData("docs/*.md", true, "/repo/docs/readme.md", true)]
+	[InlineData("docs/*.md", false, "/repo/docs/readme.md", false)]
+	[InlineData("/repo/**/*.md", false, "/repo/docs/sub/readme.md", true)]
+	[InlineData("/repo/*.md", false, "/other/repo/a.md", false)]
+	public void AGlobPattern_IsRelativeOrMatchesTheWholePath(string glob, bool relativePath, string path, bool expected)
+	{
+		var filter = DocumentFilter.FromGlobPattern(glob, relativePath);
+		Assert.Equal(relativePath, filter.RelativePath);
+		Assert.Equal(expected, TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), filter.FileNamePattern!, path));
+	}
+
+	[Fact]
+	public void RelativePath_FollowsTheOneArgumentGlobAndIsFalseForAFileType()
+	{
+		Assert.True(DocumentFilter.FromGlobPattern("**/*.md").RelativePath);
+		Assert.False(DocumentFilter.FromGlobPattern("/repo/*.md").RelativePath);
+		Assert.False(DocumentFilter.FromDocumentType(new FileType("test.md", "Markdown", ".md")).RelativePath);
+	}
 }

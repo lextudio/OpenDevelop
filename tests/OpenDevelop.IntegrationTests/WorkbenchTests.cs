@@ -452,6 +452,9 @@ public sealed class WorkbenchTests
         // The project query sees the target framework the IDE evaluated.
         string frameworks = output.Split('\n').LastOrDefault(l => l.StartsWith("workspace frameworks: ", StringComparison.Ordinal)) ?? "";
         Assert.Contains(ProjectName + "=net10.0", frameworks);
+        // The IDE fills in each project's capabilities and GUID, which the capability and GUID lookups use.
+        string lookups = output.Split('\n').LastOrDefault(l => l.StartsWith("workspace csharp: ", StringComparison.Ordinal)) ?? "";
+        Assert.Matches(@"^workspace csharp: .*\b" + ProjectName + @"\b.*; by guid: .*\b" + ProjectName + @"\b", lookups.TrimEnd('\r'));
     }
 
     // Update batches (phase 2): on an isolated copy of the sample app, the sample adds a file outside the SDK-style

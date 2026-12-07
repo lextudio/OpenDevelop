@@ -31,6 +31,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string DisplayName { get; }
 
+		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
+		internal abstract object? ParseValue(string? stored);
+
 		public static Setting<bool> Boolean(string id, string displayName, bool defaultValue) =>
 			new(id, displayName, defaultValue, v => v ? "True" : "False", s => bool.TryParse(s, out bool v) ? v : null);
 
@@ -110,6 +113,8 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>The stored text as a value; the default when nothing (or nothing readable) is stored.</summary>
 		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : DefaultValue;
+
+		internal override object? ParseValue(string? stored) => Parse(stored);
 	}
 
 	/// <summary>A setting subscription: the host posts changed ids; a match delivers the value read at delivery.</summary>
@@ -183,6 +188,33 @@ namespace OpenDevelop.Extensibility.Settings
 			cancellationToken.ThrowIfCancellationRequested();
 			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
 			return setting.Parse(stored);
+		}
+
+		/// <summary>
+		/// The effective values of several settings at once, as VisualStudio.Extensibility's ReadEffectiveValuesAsync: each
+		/// setting's id maps to its stored value, or its default when none is stored.
+		/// </summary>
+		public Task<IReadOnlyDictionary<string, object?>> ReadEffectiveValuesAsync(IReadOnlyCollection<Setting> settings, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(settings);
+			var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+			foreach (Setting setting in settings) {
+				if (setting == null)
+					throw new ArgumentException("A setting cannot be null.", nameof(settings));
+				if (values.ContainsKey(setting.Id))
+					throw new ArgumentException("Setting " + setting.Id + " is listed twice.", nameof(settings));
+				values.Add(setting.Id, null);
+			}
+			cancellationToken.ThrowIfCancellationRequested();
+			return ReadAllAsync(settings, values, cancellationToken);
+		}
+
+		// Validates synchronously, as the other members do; only the reads are awaited.
+		async Task<IReadOnlyDictionary<string, object?>> ReadAllAsync(IReadOnlyCollection<Setting> settings, Dictionary<string, object?> values, CancellationToken cancellationToken)
+		{
+			foreach (Setting setting in settings)
+				values[setting.Id] = setting.ParseValue(await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false));
+			return values;
 		}
 
 		/// <summary>Stores <paramref name="value"/> for the setting.</summary>

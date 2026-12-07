@@ -53,6 +53,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					string path = SelectionPathOf(parameter);
 					return path.Length == 0 ? path : System.IO.Path.GetFileName(path);
 				}
+				case ClientContextKey.Shell.ActiveSelectionUri: {
+					string path = SelectionPathOf(parameter);
+					return path.Length == 0 ? path : new Uri(path, UriKind.Absolute).AbsoluteUri;
+				}
 				case ClientContextKey.Shell.IsTextSelected:
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>()?.SelectionLength > 0);
 				case ClientContextKey.Shell.OperatingSystem:

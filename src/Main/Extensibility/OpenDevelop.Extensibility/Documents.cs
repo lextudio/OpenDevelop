@@ -113,6 +113,38 @@ namespace OpenDevelop.Extensibility.Documents
 		}
 
 		/// <summary>
+		/// A snapshot of the open document at <paramref name="path"/> (its text as the editor holds it, unsaved changes
+		/// included), or null when the file is not open. Mirrors VisualStudio.Extensibility's GetOpenDocumentAsync.
+		/// </summary>
+		public Task<Editor.TextDocumentSnapshot?> GetOpenDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			cancellationToken.ThrowIfCancellationRequested();
+			return GetOpenAsync(path, cancellationToken);
+		}
+
+		/// <summary>The open document a <c>file:</c> URI names, or null; see <see cref="GetOpenDocumentAsync(string, CancellationToken)"/>.</summary>
+		public Task<Editor.TextDocumentSnapshot?> GetOpenDocumentAsync(Uri documentUri, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(documentUri);
+			if (!documentUri.IsAbsoluteUri || !documentUri.IsFile)
+				throw new ArgumentException("A file URI is required: " + documentUri, nameof(documentUri));
+			return GetOpenDocumentAsync(documentUri.LocalPath, cancellationToken);
+		}
+
+		async Task<Editor.TextDocumentSnapshot?> GetOpenAsync(string path, CancellationToken cancellationToken)
+		{
+			IReadOnlyList<string> open = await extensibility.Host.GetOpenDocumentsAsync(cancellationToken).ConfigureAwait(false);
+			string? match = null;
+			foreach (string candidate in open)
+				if (Workspaces.WorkspacesExtensibility.SamePath(candidate, path))
+					match = candidate;
+			if (match == null)
+				return null;
+			return new Editor.TextDocumentSnapshot(match, await extensibility.Host.GetDocumentTextAsync(match, cancellationToken).ConfigureAwait(false));
+		}
+
+		/// <summary>
 		/// Subscribes <paramref name="listener"/> to document events (opened, closed, saved) of files whose full path
 		/// matches <paramref name="filterRegex"/> (case-insensitive; null for every file). Dispose the result to stop.
 		/// </summary>

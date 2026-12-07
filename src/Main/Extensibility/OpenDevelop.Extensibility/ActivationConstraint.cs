@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OpenDevelop.Extensibility
 {
@@ -195,6 +196,21 @@ namespace OpenDevelop.Extensibility
 			}
 		}
 
+		/// <summary>Whether a set of capabilities satisfies an expression <see cref="Parse"/> built (case-insensitive).</summary>
+		public static bool Matches(ActivationConstraint expression, IReadOnlyList<string> capabilities)
+		{
+			string joined = string.Join(";", capabilities);
+			bool Evaluate(ActivationConstraint c) => c.Kind switch {
+				ActivationConstraintKind.And => c.Operands.All(Evaluate),
+				ActivationConstraintKind.Or => c.Operands.Any(Evaluate),
+				ActivationConstraintKind.Not => !Evaluate(c.Operands[0]),
+				ActivationConstraintKind.ClientContext when c.Key == ClientContextKey.Project.Capabilities =>
+					System.Text.RegularExpressions.Regex.IsMatch(joined, c.Pattern!, System.Text.RegularExpressions.RegexOptions.IgnoreCase),
+				_ => throw new InvalidOperationException("Not a capability expression: " + c.Kind),
+			};
+			return Evaluate(expression);
+		}
+
 		static ArgumentException Invalid(string expression, string why) =>
 			new ArgumentException("\"" + expression + "\" is not a project capability expression: " + why + ".", nameof(expression));
 	}
@@ -253,6 +269,12 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The file name (without folder) of <see cref="ActiveSelectionPath"/>; empty when there is none.</summary>
 			public const string ActiveSelectionFileName = "Shell.ActiveSelectionFileName";
+
+			/// <summary>
+			/// <see cref="ActiveSelectionPath"/> as a <c>file:</c> URI (VS's ActiveSelectionUri), such as
+			/// <c>file:///home/me/app/Program.cs</c>; empty when there is none.
+			/// </summary>
+			public const string ActiveSelectionUri = "Shell.ActiveSelectionUri";
 
 			/// <summary><c>true</c> while the active document view is a text editor, else <c>false</c>.</summary>
 			public const string TextEditorActive = "Shell.TextEditorActive";

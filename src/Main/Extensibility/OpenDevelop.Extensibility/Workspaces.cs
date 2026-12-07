@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -46,6 +47,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>The full paths of the projects it references.</summary>
 		public IReadOnlyList<string> ProjectReferences { get; init; } = Array.Empty<string>();
+
+		/// <summary>The project's GUID in the solution; empty when the IDE does not know it.</summary>
+		public Guid ProjectGuid { get; init; }
+
+		/// <summary>Its capabilities (<see cref="ProjectCapability"/>), as <c>ActiveProjectCapability</c> tests them.</summary>
+		public IReadOnlyList<string> Capabilities { get; init; } = Array.Empty<string>();
 	}
 
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>
@@ -83,6 +90,90 @@ namespace OpenDevelop.Extensibility.Workspaces
 			if (solution == null)
 				return Array.Empty<T>();
 			return new List<T>(query(solution.Projects));
+		}
+
+		/// <summary>
+		/// <see cref="QueryProjectsAsync{T}"/> over the project with this full path (none when it is not in the solution),
+		/// as VisualStudio.Extensibility's QueryProjectByPathAsync.
+		/// </summary>
+		public Task<IReadOnlyList<T>> QueryProjectByPathAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string projectPath, CancellationToken cancellationToken)
+		{
+			CheckProjectPath(projectPath);
+			return QueryProjectsByPathAsync(query, new[] { projectPath }, cancellationToken);
+		}
+
+		/// <summary><see cref="QueryProjectsAsync{T}"/> over the projects with these full paths.</summary>
+		public Task<IReadOnlyList<T>> QueryProjectsByPathAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string[] projectPaths, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(query);
+			ArgumentNullException.ThrowIfNull(projectPaths);
+			foreach (string path in projectPaths)
+				CheckProjectPath(path);
+			return QueryProjectsAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.FilePath, path)))), cancellationToken);
+		}
+
+		/// <summary><see cref="QueryProjectsAsync{T}"/> over the project with this GUID, as VS's QueryProjectByGuidAsync.</summary>
+		public Task<IReadOnlyList<T>> QueryProjectByGuidAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Guid projectGuid, CancellationToken cancellationToken)
+			=> QueryProjectsByGuidAsync(query, new[] { projectGuid }, cancellationToken);
+
+		/// <summary><see cref="QueryProjectsAsync{T}"/> over the projects with these GUIDs.</summary>
+		public Task<IReadOnlyList<T>> QueryProjectsByGuidAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Guid[] projectGuids, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(query);
+			ArgumentNullException.ThrowIfNull(projectGuids);
+			return QueryProjectsAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), cancellationToken);
+		}
+
+		/// <summary>
+		/// <see cref="QueryProjectsAsync{T}"/> over the projects whose capabilities satisfy <paramref name="capabilities"/>,
+		/// an expression as <c>ActivationConstraint.ActiveProjectCapability</c> takes (<c>CSharp &amp; !TestContainer</c>).
+		/// </summary>
+		/// <exception cref="ArgumentException">The expression is not valid.</exception>
+		public Task<IReadOnlyList<T>> QueryProjectsByCapabilitiesAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string capabilities, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(query);
+			ActivationConstraint expression = ActivationConstraint.ActiveProjectCapability(capabilities);
+			return QueryProjectsAsync(projects => query(projects.Where(p => CapabilityExpression.Matches(expression, p.Capabilities))), cancellationToken);
+		}
+
+		/// <summary>
+		/// The project of the item a command was invoked on (its selected path, else the active document), or null: the
+		/// project whose file that is, else the one that lists it as a file, else the one whose folder holds it. Mirrors
+		/// VisualStudio.Extensibility's <c>GetActiveProjectAsync(IClientContext)</c>.
+		/// </summary>
+		public async Task<ProjectSnapshot?> GetActiveProjectAsync(Commands.IClientContext context, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(context);
+			string? path = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false)
+				?? await context.GetActiveDocumentPathAsync(cancellationToken).ConfigureAwait(false);
+			if (string.IsNullOrEmpty(path))
+				return null;
+			var solution = await GetSolutionAsync(cancellationToken).ConfigureAwait(false);
+			if (solution == null)
+				return null;
+			return solution.Projects.FirstOrDefault(p => SamePath(p.FilePath, path))
+				?? solution.Projects.FirstOrDefault(p => p.Files.Any(f => SamePath(f.FilePath, path)))
+				?? solution.Projects.Where(p => IsUnder(path, p.FilePath)).OrderByDescending(p => p.FilePath.Length).FirstOrDefault();
+		}
+
+		static void CheckProjectPath(string path)
+		{
+			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
+				throw new ArgumentException("The project path must be fully qualified: " + path, nameof(path));
+		}
+
+		// File systems on Windows and macOS ignore case by default.
+		internal static bool SamePath(string a, string b) => string.Equals(
+			System.IO.Path.GetFullPath(a).TrimEnd('/', '\\'), System.IO.Path.GetFullPath(b).TrimEnd('/', '\\'),
+			OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+
+		static bool IsUnder(string path, string projectFile)
+		{
+			string? folder = System.IO.Path.GetDirectoryName(projectFile);
+			if (string.IsNullOrEmpty(folder))
+				return false;
+			string prefix = System.IO.Path.GetFullPath(folder).TrimEnd('/', '\\') + System.IO.Path.DirectorySeparatorChar;
+			return System.IO.Path.GetFullPath(path).StartsWith(prefix, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
 		}
 
 		/// <summary>The solutions and projects the user opened recently, most recent first (full paths; a file may be gone).</summary>

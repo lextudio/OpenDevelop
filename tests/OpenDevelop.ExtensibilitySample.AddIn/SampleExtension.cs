@@ -297,6 +297,12 @@ public sealed class SampleWorkspaceCommand : Command
 		var targets = await Extensibility.Workspaces().QueryProjectsAsync(
 			projects => projects.Where(p => p.TargetFrameworks.Count > 0).Select(p => $"{p.Name}={string.Join("+", p.TargetFrameworks)}"), cancellationToken);
 		await channel.Writer.WriteLineAsync("workspace frameworks: " + string.Join(" ", targets));
+		// Lookups by capability expression and by GUID, as VS's QueryProjectsByCapabilitiesAsync and QueryProjectByGuidAsync.
+		var csharp = await Extensibility.Workspaces().QueryProjectsByCapabilitiesAsync(projects => projects.Select(p => p.Name), "CSharp & Managed", cancellationToken);
+		var byGuid = new List<string>();
+		foreach (var project in solution.Projects.Where(p => p.ProjectGuid != Guid.Empty))
+			byGuid.AddRange(await Extensibility.Workspaces().QueryProjectByGuidAsync(projects => projects.Select(p => p.Name), project.ProjectGuid, cancellationToken));
+		await channel.Writer.WriteLineAsync($"workspace csharp: {string.Join(" ", csharp)}; by guid: {string.Join(" ", byGuid)}");
 	}
 }
 

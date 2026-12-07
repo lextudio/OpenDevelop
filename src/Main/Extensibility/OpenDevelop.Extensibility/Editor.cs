@@ -356,11 +356,18 @@ namespace OpenDevelop.Extensibility.Editor
 	/// </summary>
 	public sealed class DocumentFilter
 	{
-		DocumentFilter(IReadOnlyList<string> extensions, string? fileNamePattern)
+		DocumentFilter(IReadOnlyList<string> extensions, string? fileNamePattern, bool relativePath)
 		{
 			Extensions = extensions;
 			FileNamePattern = fileNamePattern;
+			RelativePath = relativePath;
 		}
+
+		/// <summary>
+		/// For a glob pattern: true when it matches the end of a file's path (any folders before it), false when it must
+		/// match the whole full path. False for a file type.
+		/// </summary>
+		public bool RelativePath { get; }
 
 		/// <summary>The file name extensions it matches, with their dot; empty for a glob pattern.</summary>
 		public IReadOnlyList<string> Extensions { get; }
@@ -373,7 +380,7 @@ namespace OpenDevelop.Extensibility.Editor
 		/// document type): its extensions.
 		/// </summary>
 		public static DocumentFilter FromDocumentType(Documents.FileType fileType) =>
-			new DocumentFilter((fileType ?? throw new ArgumentNullException(nameof(fileType))).Extensions, null);
+			new DocumentFilter((fileType ?? throw new ArgumentNullException(nameof(fileType))).Extensions, null, false);
 
 		/// <summary>
 		/// The files a glob pattern matches: <c>*</c> is any part of a name, <c>?</c> one character and <c>**/</c> any folders,
@@ -384,12 +391,26 @@ namespace OpenDevelop.Extensibility.Editor
 		{
 			if (string.IsNullOrWhiteSpace(glob))
 				throw new ArgumentException("A glob pattern is required.", nameof(glob));
-			return new DocumentFilter(Array.Empty<string>(), GlobToRegex(glob.Replace('\\', '/')));
+			return FromGlobPattern(glob, !glob.Replace('\\', '/').StartsWith("/", StringComparison.Ordinal));
 		}
 
-		static string GlobToRegex(string glob)
+		/// <summary>
+		/// The files a glob pattern matches, as VisualStudio.Extensibility's <c>FromGlobPattern(pattern, relativePath)</c>:
+		/// with <paramref name="relativePath"/> the pattern matches the end of the path as in
+		/// <see cref="FromGlobPattern(string)"/>; without it the pattern must match the whole full path (with '/'
+		/// separators), such as <c>/home/me/notes/**/*.md</c>.
+		/// </summary>
+		public static DocumentFilter FromGlobPattern(string glob, bool relativePath)
 		{
-			var pattern = new System.Text.StringBuilder(glob.StartsWith("/", StringComparison.Ordinal) ? "^" : "(^|/)");
+			if (string.IsNullOrWhiteSpace(glob))
+				throw new ArgumentException("A glob pattern is required.", nameof(glob));
+			string normalized = glob.Replace('\\', '/');
+			return new DocumentFilter(Array.Empty<string>(), GlobToRegex(normalized, relativePath), relativePath);
+		}
+
+		static string GlobToRegex(string glob, bool relativePath)
+		{
+			var pattern = new System.Text.StringBuilder(!relativePath || glob.StartsWith("/", StringComparison.Ordinal) ? "^" : "(^|/)");
 			for (int i = 0; i < glob.Length; i++) {
 				char c = glob[i];
 				if (string.CompareOrdinal(glob, i, "**/", 0, 3) == 0) {

@@ -440,6 +440,18 @@ namespace OpenDevelop.Extensibility.Commands
 		}
 	}
 
+	/// <summary>Helpers over <see cref="IClientContext"/>, as VisualStudio.Extensibility's ExtensionMethods.</summary>
+	public static class ClientContextExtensions
+	{
+		/// <summary>The active document as a <c>file:</c> URI, or null when no document is active.</summary>
+		public static async Task<Uri?> GetActiveDocumentUriAsync(this IClientContext context, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(context);
+			string? path = await context.GetActiveDocumentPathAsync(cancellationToken).ConfigureAwait(false);
+			return string.IsNullOrEmpty(path) ? null : new Uri(path, UriKind.Absolute);
+		}
+	}
+
 	/// <summary>The context a command was invoked in.</summary>
 	public interface IClientContext
 	{

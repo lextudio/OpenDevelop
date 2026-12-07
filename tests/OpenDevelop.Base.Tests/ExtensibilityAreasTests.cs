@@ -323,6 +323,11 @@ public class ExtensibilityAreasTests
 
 		host.Settings["sample.count"] = "not a number";
 		Assert.Equal(3, await settings.ReadEffectiveValueAsync(count, CancellationToken.None));
+		// Several at once: each id maps to its effective value, the default for unreadable text.
+		var values = await settings.ReadEffectiveValuesAsync(new OpenDevelop.Extensibility.Settings.Setting[] { flag, count, name }, CancellationToken.None);
+		Assert.Equal(new Dictionary<string, object?> { ["sample.flag"] = false, ["sample.count"] = 3, ["sample.name"] = "hello" }, values);
+		Assert.Throws<ArgumentException>(() => { _ = settings.ReadEffectiveValuesAsync(new OpenDevelop.Extensibility.Settings.Setting[] { flag, flag }, CancellationToken.None); });
+		Assert.Throws<ArgumentNullException>(() => { _ = settings.ReadEffectiveValuesAsync(null!, CancellationToken.None); });
 
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Boolean("noDot", "x", false));
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Boolean("a..b", "x", false));
