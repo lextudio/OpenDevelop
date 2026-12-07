@@ -1033,6 +1033,13 @@ Then the two pieces first left out:
   `ExtensionTextViewMargin` adds a non-left margin through that host and skips an editor that has none. The sample's
   `SampleCornerMargin` sits in the corner; `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor` finds it.
 
+- Project queries (VS's `Workspaces().QueryProjectsAsync`): `ProjectSnapshot` gains `TargetFrameworks` (the evaluated
+  `TargetFrameworks`, else `TargetFramework`) and `ProjectReferences` (full paths) as init members, so older snapshot
+  constructors keep working and both cross the RPC. `QueryProjectsAsync(projects => ..., ct)` runs a LINQ query over the
+  solution snapshot and returns an empty list without a solution. Unlike VS's query language it is evaluated in the
+  extension over a copy, not in the IDE, and it has no tracking/subscription. `ExtensibilityRemotingTests` and
+  `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` (SampleApp=net10.0) check it.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

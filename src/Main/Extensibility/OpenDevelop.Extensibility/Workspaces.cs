@@ -40,6 +40,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>The project's file items (Compile, None, Content, ...).</summary>
 		public IReadOnlyList<ProjectFileSnapshot> Files { get; }
+
+		/// <summary>The target frameworks it builds for, such as <c>net11.0</c>; empty when it declares none.</summary>
+		public IReadOnlyList<string> TargetFrameworks { get; init; } = Array.Empty<string>();
+
+		/// <summary>The full paths of the projects it references.</summary>
+		public IReadOnlyList<string> ProjectReferences { get; init; } = Array.Empty<string>();
 	}
 
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>
@@ -63,6 +69,20 @@ namespace OpenDevelop.Extensibility.Workspaces
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetSolutionAsync(cancellationToken);
+		}
+
+		/// <summary>
+		/// Queries the open solution's projects, after VisualStudio.Extensibility's <c>Workspaces().QueryProjectsAsync</c>:
+		/// <paramref name="query"/> filters and projects a snapshot of them (with LINQ, say), and an empty list is the
+		/// answer when no solution is open.
+		/// </summary>
+		public async Task<IReadOnlyList<T>> QueryProjectsAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(query);
+			var solution = await GetSolutionAsync(cancellationToken).ConfigureAwait(false);
+			if (solution == null)
+				return Array.Empty<T>();
+			return new List<T>(query(solution.Projects));
 		}
 
 		/// <summary>The solutions and projects the user opened recently, most recent first (full paths; a file may be gone).</summary>

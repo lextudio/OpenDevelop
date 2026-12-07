@@ -292,6 +292,10 @@ public sealed class SampleWorkspaceCommand : Command
 		}
 		foreach (var project in solution.Projects)
 			await channel.Writer.WriteLineAsync($"workspace: {project.Name} [{project.Language}] {project.FilePath}; compile: {string.Join(",", project.Files.Where(f => f.ItemType == "Compile").Select(f => System.IO.Path.GetFileName(f.FilePath)).OrderBy(n => n))}");
+		// The same snapshot through a project query, as VS's QueryProjectsAsync with a Where and a Select.
+		var targets = await Extensibility.Workspaces().QueryProjectsAsync(
+			projects => projects.Where(p => p.TargetFrameworks.Count > 0).Select(p => $"{p.Name}={string.Join("+", p.TargetFrameworks)}"), cancellationToken);
+		await channel.Writer.WriteLineAsync("workspace frameworks: " + string.Join(" ", targets));
 	}
 }
 

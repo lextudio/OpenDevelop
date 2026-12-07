@@ -446,6 +446,9 @@ public sealed class WorkbenchTests
         Assert.True(line.Length > 0, "No workspace line for " + ProjectName + " in: " + output);
         Assert.Contains("[C#] " + projectFile + ";", line);
         Assert.Contains("Program.cs", line);
+        // The project query sees the target framework the IDE evaluated.
+        string frameworks = output.Split('\n').LastOrDefault(l => l.StartsWith("workspace frameworks: ", StringComparison.Ordinal)) ?? "";
+        Assert.Contains(ProjectName + "=net10.0", frameworks);
     }
 
     // Update batches (phase 2): on an isolated copy of the sample app, the sample adds a file outside the SDK-style

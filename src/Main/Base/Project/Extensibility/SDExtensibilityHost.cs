@@ -162,6 +162,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return await SD.ProjectService.OpenSolutionOrProjectAsync(FileName.Create(path), cancellationToken);
 		}
 
+		static string[] TargetFrameworksOf(IProject project)
+		{
+			if (project is not MSBuildBasedProject msbuild)
+				return Array.Empty<string>();
+			string frameworks = msbuild.GetEvaluatedProperty("TargetFrameworks");
+			if (string.IsNullOrWhiteSpace(frameworks))
+				frameworks = msbuild.GetEvaluatedProperty("TargetFramework");
+			return (frameworks ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		}
+
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken)
 		{
 			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.
@@ -177,7 +187,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					project.Items.OfType<FileProjectItem>()
 						.Where(item => item.FileName != null)
 						.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
-						.ToArray())).ToArray();
+						.ToArray()) {
+					TargetFrameworks = TargetFrameworksOf(project),
+					ProjectReferences = project.Items.OfType<ProjectReferenceProjectItem>()
+						.Where(reference => reference.FileName != null)
+						.Select(reference => reference.FileName.ToString())
+						.ToArray(),
+				}).ToArray();
 				return new SolutionSnapshot(solution.FileName.ToString(), projects);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}

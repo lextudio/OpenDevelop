@@ -124,7 +124,11 @@ public class ExtensibilityRemotingTests
 
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) =>
 			Task.FromResult<SolutionSnapshot?>(new SolutionSnapshot(Full("s.sln"), new[] {
-				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") }),
+				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") }) {
+					TargetFrameworks = new[] { "net10.0", "net11.0" },
+					ProjectReferences = new[] { Full("Q.csproj") },
+				},
+				new ProjectSnapshot("Q", Full("Q.csproj"), "VB", "QAssembly", Array.Empty<ProjectFileSnapshot>()),
 			}));
 
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
@@ -328,9 +332,20 @@ public class ExtensibilityRemotingTests
 		Assert.Equal((new TextRange(0, 1), "X"), (edit.Range, edit.NewText));
 
 		var solution = await extensibility.Workspaces().GetSolutionAsync(ct);
-		var project = Assert.Single(solution!.Projects);
+		Assert.Equal(2, solution!.Projects.Count);
+		var project = solution.Projects[0];
 		Assert.Equal(("P", "C#", "PAssembly"), (project.Name, project.Language, project.AssemblyName));
 		Assert.Equal(new ProjectFileSnapshot(Full("a.cs"), "Compile"), Assert.Single(project.Files));
+		// The init-only members cross the connection too; Q set none.
+		Assert.Equal(new[] { "net10.0", "net11.0" }, project.TargetFrameworks);
+		Assert.Equal(new[] { Full("Q.csproj") }, project.ProjectReferences);
+		Assert.Empty(solution.Projects[1].TargetFrameworks);
+		Assert.Empty(solution.Projects[1].ProjectReferences);
+		// Project queries run over that snapshot.
+		Assert.Equal(new[] { "P" }, await extensibility.Workspaces().QueryProjectsAsync(
+			projects => projects.Where(p => p.Language == "C#" && p.TargetFrameworks.Contains("net11.0")).Select(p => p.Name), ct));
+		Assert.Equal(new[] { "Q.csproj" }, await extensibility.Workspaces().QueryProjectsAsync(
+			projects => projects.SelectMany(p => p.ProjectReferences).Select(System.IO.Path.GetFileName), ct));
 		await extensibility.Workspaces().UpdateAsync(batch => batch.AddFile(Full("P.csproj"), Full("n.cs"), "None"), ct);
 		Assert.Equal(new ProjectChange(ProjectChangeKind.AddFile, Full("P.csproj"), Full("n.cs"), "None"), Assert.Single(host.Changes));
 
