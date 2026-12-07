@@ -137,6 +137,56 @@ public sealed class LspServiceManagerTests
 		} finally { await service.DisposeAsync(); }
 	}
 
+	// Each step replaces the document; the fixture rebuilds its copy from the ranges it is sent.
+	public static TheoryData<string[]> IncrementalSyncEdits => new() {
+		new[] { "first\nsecond\nthird", "first\nsec0nd\nthird", "first\nthird", "first\nthird" },
+		new[] { "", "a", "a\nb\n", "", "x" },
+		new[] { "a\r\nb\r\nc", "a\r\nb\r\nc\r\n", "a\r\n\r\nb\r\nc\r\n", "a\rb\r\nc\r\n", "a\r\rb\nc", "a\r\nb" },
+		new[] { "a\rb", "a\r\nb", "a\nb", "a\r\nb", "a\rb", "ab" },
+		new[] { "x \U0001F600 y", "x \U0001F601 y", "x \U0001F601\U0001F600 y", "x  y", "\U0001F600" },
+		new[] { "aaaa", "aaa", "aaaaa", "abab", "baba", "ab\nab", "ab\nb" },
+	};
+
+	[Theory]
+	[MemberData(nameof(IncrementalSyncEdits))]
+	public async Task IncrementalSyncSendsRangesThatReproduceEveryEdit(string[] texts)
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"), "incremental");
+		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+		var document = new DocumentId(Path.Combine(Path.GetTempPath(), "IncrementalFixture.html"));
+		var request = JsonSerializer.SerializeToElement(new { });
+		try {
+			for (int i = 0; i < texts.Length; i++) {
+				var reply = await service.RequestDocumentAsync(document, texts[i], "test/echo", request, CancellationToken.None);
+				Assert.NotNull(reply);
+				Assert.Equal(texts[i], reply.Value.GetProperty("text").GetString());
+				// The first text opens the document; every later one is one ranged change.
+				Assert.Equal(i, reply.Value.GetProperty("rangedChanges").GetInt32());
+				Assert.True(service.IsDocumentVersionCurrent(document.FileName, i + 1));
+			}
+		} finally { await service.DisposeAsync(); }
+	}
+
+	[Fact]
+	public async Task ServerWithoutIncrementalSyncStillReceivesFullText()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var spec = new LspServerLaunchSpec("html", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"));
+		var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+		var document = new DocumentId(Path.Combine(Path.GetTempPath(), "FullSyncFixture.html"));
+		var request = JsonSerializer.SerializeToElement(new { });
+		try {
+			await service.RequestDocumentAsync(document, "one\ntwo", "test/echo", request, CancellationToken.None);
+			var reply = await service.RequestDocumentAsync(document, "one\n2", "test/echo", request, CancellationToken.None);
+			Assert.NotNull(reply);
+			Assert.Equal("one\n2", reply.Value.GetProperty("text").GetString());
+			Assert.Equal(0, reply.Value.GetProperty("rangedChanges").GetInt32());
+		} finally { await service.DisposeAsync(); }
+	}
+
 	[Fact]
 	public void FindWorkspaceRoot_WhenTemporaryWorkspaceWasDeleted_DoesNotThrow()
 	{

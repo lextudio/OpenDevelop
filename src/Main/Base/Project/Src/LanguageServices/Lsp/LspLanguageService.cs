@@ -19,9 +19,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
     /// <c>textDocument/formatting</c>, or ranged via <c>textDocument/rangeFormatting</c> when
     /// a span is requested) are all wired.
     ///
-    /// Document sync uses full-text replace on every edit rather than incremental
-    /// <c>TextDocumentContentChangeEvent</c> ranges — simpler, and matches how
-    /// <see cref="MainPage"/> already re-syncs the whole buffer before every feature call.
+    /// Callers hand over the whole buffer before every feature call. A server that declares
+    /// incremental sync (<c>TextDocumentSyncKind.Incremental</c>) is sent only the range that differs
+    /// from the text it already has; any other server gets a full-text replace.
     /// </summary>
     public sealed class LspLanguageService : ILanguageService, ILanguageServiceDocumentLifecycle, IAsyncDisposable
     {
@@ -69,6 +69,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             _lifetime.Cancel();
         }
 		string[] _semanticTokenTypes = Array.Empty<string>();
+		bool _incrementalSync;
 
         public LspLanguageService(LspServerLaunchSpec spec, string rootUri)
         {
@@ -155,13 +156,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 var uri = ToUri(documentId.FileName);
                 if (_openDocuments.TryGetValue(uri, out var open))
                 {
+                    object change = _incrementalSync ? CreateIncrementalChange(open.Text, text) : new { text };
                     open.Version++;
                     open.Text = text;
                     _documentVersions[uri] = open.Version;
                     await _rpc!.NotifyWithParameterObjectAsync("textDocument/didChange", new
                     {
                         textDocument = new { uri, version = open.Version },
-                        contentChanges = new[] { new { text } }
+                        contentChanges = new[] { change }
                     });
                     return;
                 }
@@ -837,6 +839,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     },
 				}, cancellationToken).ConfigureAwait(false);
 				_semanticTokenTypes = ReadSemanticTokenTypes(initializeResult);
+				_incrementalSync = ReadIncrementalSync(initializeResult);
                 // ROOT CAUSE of the TypeScript 7 (Go) server's documented nil-*Session crash
                 // (doc/technotes/typescript.md "Known problems" #1), found by cloning
                 // microsoft/typescript-go at the exact installed commit and adding temporary
@@ -1236,6 +1239,76 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				return Array.Empty<string>();
 			return tokenTypes.EnumerateArray().Select(token => token.GetString() ?? string.Empty).ToArray();
 		}
+
+		// textDocumentSync is either a TextDocumentSyncKind number or an options object whose
+		// "change" member is one; 2 is Incremental.
+		static bool ReadIncrementalSync(JsonElement initializeResult)
+		{
+			if (initializeResult.ValueKind != JsonValueKind.Object
+			    || !initializeResult.TryGetProperty("capabilities", out var capabilities)
+			    || capabilities.ValueKind != JsonValueKind.Object
+			    || !capabilities.TryGetProperty("textDocumentSync", out var sync))
+				return false;
+			if (sync.ValueKind == JsonValueKind.Object && !sync.TryGetProperty("change", out sync))
+				return false;
+			return sync.ValueKind == JsonValueKind.Number && sync.TryGetInt32(out var kind) && kind == 2;
+		}
+
+		/// <summary>
+		/// The one ranged <c>TextDocumentContentChangeEvent</c> that turns <paramref name="oldText"/>
+		/// into <paramref name="newText"/>: the text between their common prefix and common suffix.
+		/// Positions are zero-based lines and UTF-16 code units, the protocol's default encoding.
+		/// </summary>
+		static object CreateIncrementalChange(string oldText, string newText)
+		{
+			int limit = Math.Min(oldText.Length, newText.Length);
+			int prefix = 0;
+			while (prefix < limit && oldText[prefix] == newText[prefix])
+				prefix++;
+			int suffix = 0;
+			while (suffix < limit - prefix && oldText[oldText.Length - 1 - suffix] == newText[newText.Length - 1 - suffix])
+				suffix++;
+
+			// Neither end of the range may fall inside a "\r\n" line ending of the old text (such an
+			// offset has no line/character position) or inside a surrogate pair of either text (half
+			// a pair cannot be sent). Widen the range instead: the character given back is common
+			// to both texts, so the edit stays correct.
+			if (prefix > 0 && (IsInsideLineEndingOrSurrogatePair(oldText, prefix) || IsInsideLineEndingOrSurrogatePair(newText, prefix)))
+				prefix--;
+			if (suffix > 0 && (IsInsideLineEndingOrSurrogatePair(oldText, oldText.Length - suffix) || IsInsideLineEndingOrSurrogatePair(newText, newText.Length - suffix)))
+				suffix--;
+			int oldEnd = oldText.Length - suffix;
+
+			// One pass over the old text up to the end of the range, counting the three line
+			// endings the protocol defines: "\r\n", "\n" and "\r".
+			int line = 0, lineStart = 0, startLine = 0, startCharacter = 0;
+			for (int i = 0; ; i++) {
+				if (i == prefix) {
+					startLine = line;
+					startCharacter = i - lineStart;
+				}
+				if (i == oldEnd)
+					break;
+				char c = oldText[i];
+				if (c == '\n' || (c == '\r' && (i + 1 == oldText.Length || oldText[i + 1] != '\n'))) {
+					line++;
+					lineStart = i + 1;
+				}
+			}
+
+			return new {
+				range = new {
+					start = new { line = startLine, character = startCharacter },
+					end = new { line, character = oldEnd - lineStart }
+				},
+				text = newText.Substring(prefix, newText.Length - suffix - prefix)
+			};
+		}
+
+		static bool IsInsideLineEndingOrSurrogatePair(string text, int offset)
+			=> offset > 0 && offset < text.Length
+			   && ((text[offset - 1] == '\r' && text[offset] == '\n')
+			       || (char.IsHighSurrogate(text[offset - 1]) && char.IsLowSurrogate(text[offset])));
 
 		static int GetOffset(string text, int requestedLine, int character)
 		{
