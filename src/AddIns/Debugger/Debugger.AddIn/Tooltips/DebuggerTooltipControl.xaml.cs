@@ -66,7 +66,7 @@ namespace Debugger.AddIn.Tooltips
 			var clickedNode = (TreeNode)clickedButton.DataContext;
 			
 			if (clickedButton.IsChecked == true && clickedNode.GetChildren != null) {
-				Point popupPos = clickedButton.PointToScreen(ChildPopupOffset).TransformFromDevice(clickedButton);
+				Point popupPos = clickedButton.PointToScreenInDeviceIndependentUnits(ChildPopupOffset);
 				this.ChildTooltip = new DebuggerTooltipControl(clickedNode.GetChildren()) {
 					// We can not use placement target otherwise we would get too deep logical tree
 					Placement = PlacementMode.Absolute,

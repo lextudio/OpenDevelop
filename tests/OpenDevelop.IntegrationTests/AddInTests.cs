@@ -6454,15 +6454,20 @@ EndGlobal
             Assert.True(popup.GetProperty("isOpen").GetBoolean(), popup.ToString());
             Assert.True(popup.GetProperty("actionCount").GetInt32() > 0, popup.ToString());
 
-            // Where it opened: absolute screen placement inside the text area, at the caret's line (the popup
-            // window is not in the UI tree, so its offsets are read from the popup itself).
+            // Where it opened (the popup window is not in the UI tree, so its offsets are read from the popup
+            // itself): it floats over the icon bar, covering exactly one icon bar cell, and is vertically
+            // centred on the caret's text line. Every number is in the same screen unit.
             Assert.Equal("Absolute", popup.GetProperty("placement").GetString());
             double Number(JsonElement element, string name) => element.GetProperty(name).GetDouble();
-            Assert.InRange(Number(popup, "popupX"), Number(popup, "textAreaX"), Number(popup, "textAreaX") + Number(popup, "textAreaWidth"));
-            Assert.InRange(Number(popup, "popupY"), Number(popup, "textAreaY") - 24, Number(popup, "textAreaY") + Number(popup, "textAreaHeight"));
+            Assert.True(popup.GetProperty("hasIconBar").GetBoolean(), popup.ToString());
+            Assert.Equal((Number(popup, "iconBarX") + Number(popup, "iconBarRightX")) / 2,
+                Number(popup, "popupX") + Number(popup, "bulbWidth") / 2, 0.5);
+            Assert.Equal((Number(popup, "caretTopY") + Number(popup, "caretBottomY")) / 2,
+                Number(popup, "popupY") + Number(popup, "bulbHeight") / 2, 0.5);
             var braceOffset = source.IndexOf('{') + 1;   // caret on the line above
             var higher = await _app.InvokeAsync("od.editor.bulb-popup", probePath, braceOffset);
             Assert.True(higher.GetProperty("isOpen").GetBoolean(), higher.ToString());
+            Assert.Equal(Number(popup, "popupX"), Number(higher, "popupX"), 0.01);
             Assert.True(Number(higher, "popupY") < Number(popup, "popupY"),
                 $"The popup did not follow the caret line: line {higher.GetProperty("caretLine").GetInt32()} at {Number(higher, "popupY")}, line {popup.GetProperty("caretLine").GetInt32()} at {Number(popup, "popupY")}");
 

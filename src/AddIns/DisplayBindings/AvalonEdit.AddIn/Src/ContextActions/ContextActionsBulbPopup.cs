@@ -17,9 +17,13 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Linq;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Editing;
+using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Widgets;
@@ -31,8 +35,17 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 	/// </summary>
 	public class ContextActionsBulbPopup : ExtendedPopup
 	{
+		/// <summary>
+		/// The size of the closed bulb: the header's 12x12 image, its padding of 2 and its border of 1.
+		/// It is as wide as the icon bar, so the bulb covers exactly one icon bar cell.
+		/// </summary>
+		public const double BulbSize = 18;
+
+		readonly UIElement parent;
+
 		public ContextActionsBulbPopup(UIElement parent) : base(parent)
 		{
+			this.parent = parent;
 			this.UseLayoutRounding = true;
 			TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
 			
@@ -80,11 +93,64 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			}
 		}
 		
-		public void OpenAtLineStart(ITextEditor editor)
+		/// <summary>
+		/// Opens the bulb on the caret line, floating over the editor's left margin.
+		/// </summary>
+		public void OpenAtCaretLine(ITextEditor editor)
 		{
-			ContextActionsPopup.SetPosition(this, editor, editor.Caret.Line, 1);
-			this.VerticalOffset -= 16;
+			Point position;
+			if (TryGetBulbScreenPosition(editor.Caret.Line, out position)) {
+				this.HorizontalOffset = position.X;
+				this.VerticalOffset = position.Y;
+				this.Placement = PlacementMode.Absolute;
+			} else {
+				// No rendered line to anchor to: above the start of the caret line.
+				ContextActionsPopup.SetPosition(this, editor, editor.Caret.Line, 1);
+				this.VerticalOffset -= 16;
+			}
 			this.IsOpenIfFocused = true;
+		}
+
+		/// <summary>
+		/// Where the bulb goes for a document line, in screen device-independent units: vertically centred
+		/// on the text line that has the caret, and horizontally centred on the icon bar. When the icon bar
+		/// already shows a bookmark there (a breakpoint, the current statement), or the editor has no icon
+		/// bar, the bulb sits directly left of the text instead, so it never hides that bookmark.
+		/// </summary>
+		internal bool TryGetBulbScreenPosition(int line, out Point screenPosition)
+		{
+			screenPosition = default(Point);
+			var textArea = parent as TextArea;
+			var textView = textArea == null ? null : textArea.TextView;
+			if (textView == null || textView.Document == null || line < 1 || line > textView.Document.LineCount
+			    || PresentationSource.FromVisual(textView) == null)
+				return false;
+			textView.EnsureVisualLines();
+			VisualLine visualLine = textView.GetVisualLine(line);
+			if (visualLine == null)
+				return false;
+			// On a wrapped line the caret can be on a later text line than the first.
+			var textLine = textArea.Caret.Line == line
+				? visualLine.GetTextLine(textArea.Caret.VisualColumn)
+				: visualLine.TextLines[0];
+			double top = visualLine.GetTextLineVisualYPosition(textLine, VisualYPosition.TextMiddle)
+				- textView.VerticalOffset - BulbSize / 2;
+
+			var iconBar = textArea.LeftMargins.OfType<IconBarMargin>().FirstOrDefault();
+			Visual anchor;
+			double left;
+			if (iconBar != null && iconBar.ActualWidth > 0 && !iconBar.HasBookmarkOnLine(line)) {
+				anchor = iconBar;
+				left = (iconBar.ActualWidth - BulbSize) / 2;
+			} else {
+				anchor = textView;
+				left = -BulbSize;
+				// Without any margin left of the text there is no room for the bulb beside it.
+				if (textView.TranslatePoint(new Point(left, 0), textArea).X < 0)
+					return false;
+			}
+			screenPosition = anchor.PointToScreenInDeviceIndependentUnits(new Point(left, top));
+			return true;
 		}
 	}
 }

@@ -68,9 +68,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			var visualPosition = textView.GetVisualPosition(
 				new TextViewPosition(line, column), VisualYPosition.LineBottom) - textView.ScrollOffset;
-			var positionInPixels = textView.PointToScreen(new Point(visualPosition.X.CoerceValue(0, textView.ActualWidth),
-			                                                        visualPosition.Y.CoerceValue(0, textView.ActualHeight)));
-			return positionInPixels.TransformFromDevice(textView);
+			return textView.PointToScreenInDeviceIndependentUnits(new Point(visualPosition.X.CoerceValue(0, textView.ActualWidth),
+			                                                                 visualPosition.Y.CoerceValue(0, textView.ActualHeight)));
 		}
 		
 		/// <inheritdoc />

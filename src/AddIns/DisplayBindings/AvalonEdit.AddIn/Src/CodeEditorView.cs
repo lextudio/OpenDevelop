@@ -306,8 +306,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (popupToolTip != null) {
 					var popupPosition = GetPopupPosition(e);
 					popupToolTip.Closed += ToolTipClosed;
-					// GetPopupPosition returns SCREEN device-independent units (PointToScreen +
-					// TransformFromDevice), so Absolute keeps exactly the previous coordinate meaning
+					// GetPopupPosition returns SCREEN device-independent units, so Absolute keeps
+					// exactly the previous coordinate meaning
 					// while giving the popup an owner. Without an owner this is an "unhosted" popup:
 					// legal on Windows (a top-level popup window positioned by the offsets), but
 					// LibreWPF's portable popup path requires the owner's presentation source and
@@ -365,20 +365,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		Point GetPopupPosition(MouseEventArgs mouseArgs)
 		{
 			Point mousePos = mouseArgs.GetPosition(this);
-			Point positionInPixels;
+			// Device-independent units, because Popup Left/Top are in independent units.
 			// align Popup with line bottom
 			TextViewPosition? logicalPos = GetPositionFromPoint(mousePos);
 			if (logicalPos.HasValue) {
 				var textView = this.TextArea.TextView;
-				positionInPixels =
-					textView.PointToScreen(
-						textView.GetVisualPosition(logicalPos.Value, VisualYPosition.LineBottom) - textView.ScrollOffset);
-				positionInPixels.X -= 4;
-			} else {
-				positionInPixels = PointToScreen(mousePos + new Vector(-4, 6));
+				return textView.PointToScreenInDeviceIndependentUnits(
+					textView.GetVisualPosition(logicalPos.Value, VisualYPosition.LineBottom) - textView.ScrollOffset
+					+ new Vector(-4, 0));
 			}
-			// use device independent units, because Popup Left/Top are in independent units
-			return positionInPixels.TransformFromDevice(this);
+			return this.PointToScreenInDeviceIndependentUnits(mousePos + new Vector(-4, 6));
 		}
 		
 		void TextEditorMouseHoverStopped(object sender, MouseEventArgs e)

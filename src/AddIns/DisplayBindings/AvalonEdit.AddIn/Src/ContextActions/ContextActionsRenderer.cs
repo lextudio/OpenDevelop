@@ -37,7 +37,7 @@ using ICSharpCode.SharpDevelop.Workbench;
 namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 {
 	/// <summary>
-	/// Renders Popup with context actions on the left side of the current line in the editor.
+	/// Shows the light bulb popup with context actions, floating over the editor's left margin on the caret line.
 	/// </summary>
 	public sealed class ContextActionsRenderer : IDisposable
 	{
@@ -120,7 +120,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 					this.popup.ViewModel = popupVM;
 					this.popup.IsDropdownOpen = true;
 					this.popup.IsHiddenActionsExpanded = popupVM.Actions.Count == 0;
-					this.popup.OpenAtLineStart(this.Editor);
+					this.popup.OpenAtCaretLine(this.Editor);
 					this.popup.Focus();
 				}
 			}
@@ -169,7 +169,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 				if (popup == null)
 					popup = new ContextActionsBulbPopup(editorView.TextArea);
 				this.popup.ViewModel = popupVM;
-				this.popup.OpenAtLineStart(this.Editor);
+				this.popup.OpenAtCaretLine(this.Editor);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not open the context actions popup: " + ex.Message);
 			}

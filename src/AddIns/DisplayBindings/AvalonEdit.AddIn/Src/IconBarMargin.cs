@@ -170,6 +170,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				e.Handled = true;
 		}
 		
+		/// <summary>
+		/// Whether the icon bar shows a bookmark (breakpoint, current statement, ...) on a document line.
+		/// </summary>
+		internal bool HasBookmarkOnLine(int line)
+		{
+			return GetBookmarkFromLine(line) != null;
+		}
+
 		IBookmark GetBookmarkFromLine(int line)
 		{
 			IBookmark result = null;
@@ -355,10 +363,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		Point GetPopupPosition(int line)
 		{
-			Point positionInPixels = TextView.PointToScreen(TextView.GetVisualPosition(new TextViewPosition(line, 1), VisualYPosition.LineBottom) - this.TextView.ScrollOffset);
-			positionInPixels.X -= 50;
-			// use device independent units, because Popup Left/Top are in independent units
-			return positionInPixels.TransformFromDevice(this);
+			// Device-independent units, because Popup Left/Top are in independent units.
+			return TextView.PointToScreenInDeviceIndependentUnits(
+				TextView.GetVisualPosition(new TextViewPosition(line, 1), VisualYPosition.LineBottom) - this.TextView.ScrollOffset
+				+ new Vector(-50, 0));
 		}
 		
 		void MouseHoverStopped(object sender, MouseEventArgs e)

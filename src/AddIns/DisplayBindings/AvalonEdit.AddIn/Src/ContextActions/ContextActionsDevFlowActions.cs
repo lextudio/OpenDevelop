@@ -116,8 +116,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			}
 		}
 
-		[DevFlowAction("od.editor.bulb-popup", Description = "Open the real light-bulb popup for an open file at a document offset, exactly as ContextActionsRenderer does when the caret settles (focus the text area, build the view model, OpenAtLineStart), and report whether it opened. Closes it again.")]
-		public static async Task<string> OpenBulbPopupAsync(string path, int offset)
+		[DevFlowAction("od.editor.bulb-popup", Description = "Open the real light-bulb popup for an open file at a document offset, exactly as ContextActionsRenderer does when the caret settles (focus the text area, build the view model, OpenAtCaretLine), and report whether it opened and where, with the caret line and the icon bar it must cover in the same screen units. Closes it again, after holdMilliseconds when a caller wants to look at the open popup from outside.")]
+		public static async Task<string> OpenBulbPopupAsync(string path, int offset, int holdMilliseconds = 0)
 		{
 			try {
 				var viewContent = SD.FileService.GetOpenFile(FileName.Create(path)) ?? SD.FileService.OpenFile(FileName.Create(path));
@@ -126,6 +126,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 				if (editor == null || textArea == null)
 					return JsonSerializer.Serialize(new { success = false, error = "No text editor for " + path });
 
+				// The file can be open without being the visible document; nothing is on screen then.
+				viewContent.WorkbenchWindow?.SelectWindow();
 				var location = editor.Document.GetLocation(Math.Min(offset, editor.Document.TextLength));
 				editor.JumpTo(location.Line, location.Column);
 				// The popup only opens while its parent has keyboard focus, which is when the renderer opens it.
@@ -135,15 +137,29 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 				var viewModel = new ContextActionsBulbViewModel(actionsProvider);
 				await viewModel.LoadActionsAsync(CancellationToken.None);
 
+				// JumpTo may have scrolled; the bulb is placed from the rendered lines, so let that settle first
+				// (in the editor the renderer waits half a second after a scroll before it opens the bulb).
+				await textArea.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
 				var popup = new ContextActionsBulbPopup(textArea) { ViewModel = viewModel };
 				try {
-					popup.OpenAtLineStart(editor);
+					popup.OpenAtCaretLine(editor);
 					// Where the popup was placed and where the text area is, both in screen device-independent units (the
 					// popup is a separate window and absent from the UI tree, so its position is read from the popup).
-					var source = System.Windows.PresentationSource.FromVisual(textArea);
-					var toUnits = source?.CompositionTarget?.TransformFromDevice ?? System.Windows.Media.Matrix.Identity;
-					var topLeft = toUnits.Transform(textArea.PointToScreen(new System.Windows.Point(0, 0)));
+					var topLeft = textArea.PointToScreenInDeviceIndependentUnits(new System.Windows.Point(0, 0));
 					var caretLine = editor.Caret.Line;
+					System.Windows.Point ToScreen(System.Windows.UIElement element, double x, double y) =>
+						element.PointToScreenInDeviceIndependentUnits(new System.Windows.Point(x, y));
+					// The caret's text line and the icon bar, to check the bulb against, in the same units.
+					var textView = textArea.TextView;
+					var caretRect = textArea.Caret.CalculateCaretRectangle();
+					var caretTop = ToScreen(textView, 0, caretRect.Top - textView.VerticalOffset);
+					var caretBottom = ToScreen(textView, 0, caretRect.Bottom - textView.VerticalOffset);
+					var iconBar = textArea.LeftMargins.OfType<IconBarMargin>().FirstOrDefault();
+					var iconBarLeft = iconBar == null ? default : ToScreen(iconBar, 0, 0);
+					var iconBarRight = iconBar == null ? default : ToScreen(iconBar, iconBar.ActualWidth, 0);
+					if (holdMilliseconds > 0)
+						await Task.Delay(holdMilliseconds);
 					return JsonSerializer.Serialize(new {
 						success = true,
 						parentFocused = textArea.IsKeyboardFocused,
@@ -152,6 +168,13 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 						placement = popup.Placement.ToString(),
 						popupX = popup.HorizontalOffset,
 						popupY = popup.VerticalOffset,
+						bulbWidth = ContextActionsBulbPopup.BulbSize,
+						bulbHeight = ContextActionsBulbPopup.BulbSize,
+						caretTopY = caretTop.Y,
+						caretBottomY = caretBottom.Y,
+						hasIconBar = iconBar != null,
+						iconBarX = iconBarLeft.X,
+						iconBarRightX = iconBarRight.X,
 						textAreaX = topLeft.X,
 						textAreaY = topLeft.Y,
 						textAreaWidth = textArea.ActualWidth,

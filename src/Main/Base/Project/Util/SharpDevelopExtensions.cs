@@ -674,6 +674,33 @@ namespace ICSharpCode.SharpDevelop
 			Matrix matrix = PresentationSource.FromVisual(visual).CompositionTarget.TransformFromDevice;
 			return matrix.Transform(point);
 		}
+
+		/// <summary>
+		/// Converts a point of a visual to screen coordinates in device-independent units, the units of
+		/// Popup.HorizontalOffset/VerticalOffset with PlacementMode.Absolute and of Window.Left/Top.
+		/// </summary>
+		/// <remarks>
+		/// Do not write <c>visual.PointToScreen(p).TransformFromDevice(visual)</c> for this. PointToScreen
+		/// returns physical pixels for a native window but already device-independent coordinates for a
+		/// LibreWPF portable window, whose TransformFromDevice still carries the monitor scale; on a 2x
+		/// display that put every such popup at half its coordinates. The unit is measured instead: how
+		/// far apart on screen two points of the root visual are that lie 1000 units apart.
+		/// </remarks>
+		public static Point PointToScreenInDeviceIndependentUnits(this Visual visual, Point point)
+		{
+			Point screen = visual.PointToScreen(point);
+			Visual root = PresentationSource.FromVisual(visual).RootVisual;
+			// A wide baseline: a native window reports whole pixels, so a short one would misjudge a fractional scale.
+			const double baseline = 1000;
+			Point origin = root.PointToScreen(new Point(0, 0));
+			double unitX = Math.Abs(root.PointToScreen(new Point(baseline, 0)).X - origin.X) / baseline;
+			double unitY = Math.Abs(root.PointToScreen(new Point(0, baseline)).Y - origin.Y) / baseline;
+			if (!(unitX > 0) || double.IsInfinity(unitX))
+				unitX = 1;
+			if (!(unitY > 0) || double.IsInfinity(unitY))
+				unitY = 1;
+			return new Point(screen.X / unitX, screen.Y / unitY);
+		}
 		#endregion
 		
 		#region String extensions
