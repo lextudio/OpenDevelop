@@ -114,12 +114,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				session = new ToolWindowSession(control.Xaml, control.DataContext, () => {
 					window.PropertyChanged -= titleChanged;
 					control.Dispose();
+					ExtensibilityHosting.ReleaseToolWindow(window, extensibility);
 					window.Dispose();
 				}, visibilityChanged: visible => _ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(window, visible));
 				if (window.Title != window.ToolWindowConfiguration.Title)
 					session.SetTitle(window.Title);
 				return session;
 			} catch {
+				ExtensibilityHosting.ReleaseToolWindow(window, extensibility);
 				window.Dispose();
 				throw;
 			}

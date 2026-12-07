@@ -29,8 +29,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			cancellationToken.ThrowIfCancellationRequested();
 			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : request.Title;
 			// The clicked button's index, or -1 when the dialog is closed without one.
-			return SD.MessageService.ShowCustomDialogAsync(title, request.Message, request.DefaultChoiceIndex, request.CancelChoiceIndex, request.Choices.ToArray());
+			return SD.MessageService.ShowCustomDialogAsync(title, request.Message, PromptIconName(request.Icon), request.DefaultChoiceIndex, request.CancelChoiceIndex, request.Choices.ToArray());
 		}
+
+		// The IDE's icon resource for a prompt icon; Alert has no icon of its own and shows the warning one.
+		internal static string PromptIconName(OpenDevelop.Extensibility.Shell.PromptIcon? icon) => icon switch {
+			OpenDevelop.Extensibility.Shell.PromptIcon.Information => "Icons.16x16.Information",
+			OpenDevelop.Extensibility.Shell.PromptIcon.Warning or OpenDevelop.Extensibility.Shell.PromptIcon.Alert => "Icons.16x16.Warning",
+			OpenDevelop.Extensibility.Shell.PromptIcon.Error => "Icons.16x16.Error",
+			OpenDevelop.Extensibility.Shell.PromptIcon.Help => "Icons.16x16.Question",
+			_ => null,
+		};
 
 		public Task<string> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
 		{

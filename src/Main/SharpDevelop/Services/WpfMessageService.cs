@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Logging;
 
 namespace ICSharpCode.SharpDevelop.Services;
@@ -59,6 +60,9 @@ sealed class WpfMessageService : IMessageService
 
 	public Task<int> ShowCustomDialogAsync(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts) =>
 		InvokeAsync(() => ShowCustomDialog(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts));
+
+	public Task<int> ShowCustomDialogAsync(string caption, string dialogText, string iconName, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts) =>
+		InvokeAsync(() => ShowCustomDialog(caption, dialogText, iconName, acceptButtonIndex, cancelButtonIndex, buttontexts));
 
 	public Task<string> ShowInputBoxAsync(string caption, string dialogText, string defaultValue) =>
 		InvokeAsync(() => ShowInputBox(caption, dialogText, defaultValue));
@@ -188,20 +192,24 @@ sealed class WpfMessageService : IMessageService
 		Show(question, caption ?? "Question", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
 	public int ShowCustomDialog(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts)
+		=> ShowCustomDialog(caption, dialogText, null, acceptButtonIndex, cancelButtonIndex, buttontexts);
+
+	// In test mode a dialog with an icon is recorded as "[icon] text".
+	int ShowCustomDialog(string caption, string dialogText, string iconName, int acceptButtonIndex, int cancelButtonIndex, string[] buttontexts)
 	{
 		if (IsTestMode) {
 			LoggingService.Info($"OD_TEST_MODE: suppressed custom dialog \"{StringParser.Parse(caption)}\" ({StringParser.Parse(dialogText)}), auto-answered {cancelButtonIndex}");
-			TestDialogAnswers.RecordSuppressed(StringParser.Parse(dialogText));
+			TestDialogAnswers.RecordSuppressed((string.IsNullOrEmpty(iconName) ? "" : "[" + iconName + "] ") + StringParser.Parse(dialogText));
 			return cancelButtonIndex;
 		}
-		return Invoke(() => ShowButtonDialog(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts));
+		return Invoke(() => ShowButtonDialog(caption, dialogText, iconName, acceptButtonIndex, cancelButtonIndex, buttontexts));
 	}
 
-	int ShowButtonDialog(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, string[] buttontexts)
+	int ShowButtonDialog(string caption, string dialogText, string iconName, int acceptButtonIndex, int cancelButtonIndex, string[] buttontexts)
 	{
 		int result = -1;
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-		var window = CreateDialog(caption, dialogText, buttons);
+		var window = CreateDialog(caption, dialogText, iconName, buttons);
 		for (int index = 0; index < buttontexts.Length; index++) {
 			int selectedIndex = index;
 			var button = new Button {
@@ -249,10 +257,23 @@ sealed class WpfMessageService : IMessageService
 				window.DialogResult = true;
 		}));
 
-	Window CreateDialog(string caption, string text, UIElement buttons)
+	Window CreateDialog(string caption, string text, UIElement buttons) => CreateDialog(caption, text, null, buttons);
+
+	Window CreateDialog(string caption, string text, string iconName, UIElement buttons)
 	{
 		var panel = new StackPanel();
-		panel.Children.Add(new TextBlock { Text = StringParser.Parse(text), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 16) });
+		UIElement message = new TextBlock { Text = StringParser.Parse(text), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+		var icon = string.IsNullOrEmpty(iconName) ? null : PresentationResourceService.GetBitmapSource(iconName);
+		if (icon != null) {
+			var row = new DockPanel();
+			var image = new Image { Source = icon, Width = 32, Height = 32, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top };
+			DockPanel.SetDock(image, Dock.Left);
+			row.Children.Add(image);
+			row.Children.Add(message);
+			message = row;
+		}
+		((FrameworkElement)message).Margin = new Thickness(0, 0, 0, 16);
+		panel.Children.Add(message);
 		panel.Children.Add(buttons);
 		return CreateDialog(caption, panel);
 	}

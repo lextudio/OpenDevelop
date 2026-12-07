@@ -70,7 +70,8 @@ public sealed class WorkbenchTests
             .EnumerateArray().Select(d => d.GetString()!).ToArray();
         Assert.True(dialogs.Length == 2, "Expected the sample's two prompts, got: " + string.Join(" | ", dialogs));
         Assert.Equal("Hello from an OpenDevelop.Extensibility command; active document: " + file, dialogs[0]);
-        Assert.Equal("Sample prompt accepted: False", dialogs[1]);
+        // InformationConfirm shows the information icon (recorded as "[icon] text" in test mode).
+        Assert.Equal("[Icons.16x16.Information] Sample prompt accepted: False", dialogs[1]);
     }
 
     // KnownPlacements.StandardToolBar makes the command a Standard toolbar button (icon, display name as tooltip),

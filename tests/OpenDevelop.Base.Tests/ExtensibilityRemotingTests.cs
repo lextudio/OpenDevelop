@@ -34,7 +34,9 @@ public class ExtensibilityRemotingTests
 		// Echoes the request; a message naming a choice ("pick:Discard") picks it, "dismiss" closes the prompt.
 		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
 		{
-			lock (Calls) Calls.Add($"prompt:{request.Message}:{string.Join("/", request.Choices)}:{request.DefaultChoiceIndex}:{request.CancelChoiceIndex}:{request.Title ?? "-"}");
+			lock (Calls) Calls.Add($"prompt:{request.Message}:{string.Join("/", request.Choices)}:{request.DefaultChoiceIndex}:{request.CancelChoiceIndex}:{request.Title ?? "-"}" + (request.Icon is { } icon ? ":" + icon : ""));
+			if (request.Message == "fail")
+				return Task.FromException<int>(new InvalidOperationException("no main window"));
 			if (request.Message == "dismiss")
 				return Task.FromResult(-1);
 			int picked = request.Message.StartsWith("pick:", StringComparison.Ordinal) ? request.Choices.ToList().IndexOf(request.Message.Substring(5)) : 0;
@@ -622,6 +624,60 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = shell.ShowPromptAsync("none", new PromptOptions<SaveChoice>(), ct); });
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = shell.ShowPromptAsync("bad", save with { DefaultChoiceIndex = 5 }, ct); });
 		Assert.Throws<ArgumentException>(() => new ChoiceDescription(" "));
+	}
+
+	[Fact]
+	public async Task Prompts_IconPresetsValidationAndFailures_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		var shell = extensibility.Shell();
+		string[] Calls() { lock (host.Calls) return host.Calls.Where(c => c.StartsWith("prompt:") || c.StartsWith("input:")).ToArray(); }
+
+		Assert.True(await shell.ShowPromptAsync("a", PromptOptions.AlertConfirm, ct));
+		Assert.True(await shell.ShowPromptAsync("e", PromptOptions.ErrorConfirm, ct));
+		Assert.True(await shell.ShowPromptAsync("h", PromptOptions.HelpConfirm, ct));
+		Assert.True(await shell.ShowPromptAsync("i", PromptOptions.InformationConfirm, ct));
+		Assert.False(await shell.ShowPromptAsync("dismiss", PromptOptions.WarningConfirm, ct));
+		Assert.True(await shell.ShowPromptAsync("custom", PromptOptions.OKCancel with { Icon = PromptIcon.Warning }, ct));
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = shell.ShowPromptAsync("bad", PromptOptions.OK with { Icon = (PromptIcon)42 }, ct); });
+
+		// The fake answers the previous text plus "!": "x!" fails the pattern, so the prompt reopens with the error and
+		// the text, and "x!!" passes. The callback then rejects anything shorter than five characters.
+		var validated = InputPromptOptions.Default with { DefaultText = "x", Validation = new InputValidation("x!!+", "Needs two marks.") };
+		Assert.Equal("x!!", await shell.ShowPromptAsync("Name?", validated, ct));
+		var checkedText = InputPromptOptions.Default with {
+			DefaultText = "y",
+			ValidationCallback = (text, token) => Task.FromResult(text.Length < 5 ? "Too short: " + text : null),
+		};
+		Assert.Equal("y!!!!", await shell.ShowPromptAsync("Id?", checkedText, ct));
+		Assert.Null(await shell.ShowPromptAsync("dismiss", validated, ct));
+		Assert.Throws<ArgumentException>(() => { _ = shell.ShowPromptAsync("bad", InputPromptOptions.Default with { Validation = new InputValidation("(", "x") }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = shell.ShowPromptAsync("bad", InputPromptOptions.Default with { Validation = new InputValidation("a", "") }, ct); });
+
+		// A prompt the IDE fails to show surfaces as PromptException.
+		var failed = await Assert.ThrowsAsync<PromptException>(() => shell.ShowPromptAsync("fail", PromptOptions.OK, ct));
+		Assert.NotNull(failed.InnerException);
+
+		string twoLines = Environment.NewLine + Environment.NewLine;
+		Assert.Equal(new[] {
+			"prompt:a:OK:0:-1:-:Alert",
+			"prompt:e:OK:0:-1:-:Error",
+			"prompt:h:OK:0:-1:-:Help",
+			"prompt:i:OK:0:-1:-:Information",
+			"prompt:dismiss:OK:0:-1:-:Warning",
+			"prompt:custom:OK/Cancel:0:1:-:Warning",
+			"input:Name?:-:x",
+			"input:Name?" + twoLines + "Needs two marks.:-:x!",
+			"input:Id?:-:y",
+			"input:Id?" + twoLines + "Too short: y!:-:y!",
+			"input:Id?" + twoLines + "Too short: y!!:-:y!!",
+			"input:Id?" + twoLines + "Too short: y!!!:-:y!!!",
+			"input:dismiss:-:x",
+			"prompt:fail:OK:0:-1:-",
+		}, Calls());
+		remote.Dispose();
+		server.Dispose();
 	}
 
 	[Fact]

@@ -242,6 +242,7 @@ namespace OpenDevelop.Extensibility.Remoting
 					description.Title = window.Title;
 				return description;
 			} catch {
+				ExtensibilityHosting.ReleaseToolWindow(window, extensibility);
 				window.Dispose();
 				throw;
 			}
@@ -348,6 +349,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			if (toolWindows.TryRemove(id, out var entry)) {
 				entry.Mirror.Dispose();
 				entry.Content?.Dispose();
+				if (entry.Window != null)
+					ExtensibilityHosting.ReleaseToolWindow(entry.Window, extensibility);
 				entry.Window?.Dispose();
 			}
 		}

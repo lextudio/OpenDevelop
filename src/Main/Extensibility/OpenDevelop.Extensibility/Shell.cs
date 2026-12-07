@@ -105,6 +105,12 @@ namespace OpenDevelop.Extensibility.Shell
 		/// <summary>The prompt window's title; the IDE's name when null.</summary>
 		public string? Title { get; init; }
 
+		/// <summary>
+		/// The icon beside the message; none when null. VS takes an <c>ImageMoniker</c>; OpenDevelop offers the standard
+		/// prompt icons.
+		/// </summary>
+		public PromptIcon? Icon { get; init; }
+
 		/// <summary>An OK choice; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
 		public static PromptOptions<bool> OK => new() { Choices = { { "OK", true } }, DismissedReturns = false };
 
@@ -113,6 +119,33 @@ namespace OpenDevelop.Extensibility.Shell
 
 		/// <summary>Retry (the default) and Cancel; <c>true</c> for Retry, <c>false</c> for Cancel or when dismissed.</summary>
 		public static PromptOptions<bool> RetryCancel => new PromptOptions<bool> { Choices = { { "Retry", true } }, DismissedReturns = false }.WithCancel(false);
+
+		/// <summary>An OK choice with the alert icon; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
+		public static PromptOptions<bool> AlertConfirm => OK with { Icon = PromptIcon.Alert };
+
+		/// <summary>An OK choice with the error icon; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
+		public static PromptOptions<bool> ErrorConfirm => OK with { Icon = PromptIcon.Error };
+
+		/// <summary>An OK choice with the help icon; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
+		public static PromptOptions<bool> HelpConfirm => OK with { Icon = PromptIcon.Help };
+
+		/// <summary>An OK choice with the information icon; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
+		public static PromptOptions<bool> InformationConfirm => OK with { Icon = PromptIcon.Information };
+
+		/// <summary>An OK choice with the warning icon; <c>true</c> when chosen, <c>false</c> when dismissed.</summary>
+		public static PromptOptions<bool> WarningConfirm => OK with { Icon = PromptIcon.Warning };
+	}
+
+	/// <summary>The icon a prompt shows beside its message (<see cref="PromptOptions.Icon"/>).</summary>
+	public enum PromptIcon
+	{
+		Information,
+		Warning,
+		Error,
+		/// <summary>Something that needs the user's attention; shown with the warning icon.</summary>
+		Alert,
+		/// <summary>A question or help topic.</summary>
+		Help,
 	}
 
 	/// <summary>
@@ -167,6 +200,57 @@ namespace OpenDevelop.Extensibility.Shell
 
 		/// <summary>The text the field starts with.</summary>
 		public string? DefaultText { get; init; }
+
+		/// <summary>A regular expression the whole text must match before the prompt returns it.</summary>
+		public InputValidation? Validation { get; init; }
+
+		/// <summary>
+		/// Checks the text before the prompt returns it: null accepts it, a message rejects it. Runs after
+		/// <see cref="Validation"/> passes.
+		/// </summary>
+		public InputValidationCallback? ValidationCallback { get; init; }
+	}
+
+	/// <summary>
+	/// A rule for <see cref="InputPromptOptions.Validation"/>, as VisualStudio.Extensibility's InputValidation: the entered
+	/// text must match <see cref="Pattern"/> as a whole, else the prompt shows <see cref="ErrorMessage"/> and asks again.
+	/// </summary>
+	public record InputValidation(string Pattern, string ErrorMessage)
+	{
+		internal System.Text.RegularExpressions.Regex Compile()
+		{
+			if (string.IsNullOrEmpty(Pattern))
+				throw new ArgumentException("An input validation needs a pattern.");
+			if (string.IsNullOrEmpty(ErrorMessage))
+				throw new ArgumentException("An input validation needs an error message.");
+			try {
+				return new System.Text.RegularExpressions.Regex("^(?:" + Pattern + ")$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+			} catch (ArgumentException ex) {
+				throw new ArgumentException("Not a regular expression: " + Pattern, ex);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Checks the text of an input prompt (<see cref="InputPromptOptions.ValidationCallback"/>): returns null to accept it
+	/// or the message to show when rejecting it.
+	/// </summary>
+	public delegate Task<string?> InputValidationCallback(string input, CancellationToken cancellationToken);
+
+	/// <summary>The IDE could not show a prompt, as VisualStudio.Extensibility's PromptException.</summary>
+	public class PromptException : Exception
+	{
+		public PromptException()
+		{
+		}
+
+		public PromptException(string message) : base(message)
+		{
+		}
+
+		public PromptException(string message, Exception innerException) : base(message, innerException)
+		{
+		}
 	}
 
 	/// <summary>The buttons of a dialog.</summary>
@@ -371,27 +455,69 @@ namespace OpenDevelop.Extensibility.Shell
 			var choices = new List<string>(options.Choices.Count);
 			foreach (var choice in options.Choices)
 				choices.Add(choice.Key.Text);
-			var request = new Hosting.PromptRequest(message, options.Title, choices, options.DefaultChoiceIndex, options.CancelChoiceIndex);
-			return MapAsync(extensibility.Host.ShowPromptAsync(request, cancellationToken), options);
+			if (options.Icon is { } icon && !Enum.IsDefined(icon))
+				throw new ArgumentOutOfRangeException(nameof(options), "Not a prompt icon: " + icon);
+			var request = new Hosting.PromptRequest(message, options.Title, choices, options.DefaultChoiceIndex, options.CancelChoiceIndex) { Icon = options.Icon };
+			return MapAsync(extensibility.Host.ShowPromptAsync(request, cancellationToken), options, cancellationToken);
 		}
 
-		static async Task<TResult> MapAsync<TResult>(Task<int> chosen, PromptOptions<TResult> options) where TResult : struct
+		static async Task<TResult> MapAsync<TResult>(Task<int> chosen, PromptOptions<TResult> options, CancellationToken cancellationToken) where TResult : struct
 		{
-			int index = await chosen.ConfigureAwait(false);
+			int index = await Prompted(chosen, cancellationToken).ConfigureAwait(false);
 			return index >= 0 && index < options.Choices.Count ? options.Choices[index].Value : options.DismissedReturns;
+		}
+
+		// A prompt the IDE failed to show surfaces as PromptException; cancellation stays cancellation.
+		static async Task<T> Prompted<T>(Task<T> shown, CancellationToken cancellationToken)
+		{
+			try {
+				return await shown.ConfigureAwait(false);
+			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+				throw;
+			} catch (Exception ex) when (ex is not PromptException and not OperationCanceledException) {
+				throw new PromptException("The IDE could not show the prompt: " + ex.Message, ex);
+			}
 		}
 
 		/// <summary>
 		/// Asks the user for a line of text; null when they dismiss the prompt. Mirrors VisualStudio.Extensibility's
-		/// ShowPromptAsync with InputPromptOptions.
+		/// ShowPromptAsync with InputPromptOptions. Text that fails <see cref="InputPromptOptions.Validation"/> or
+		/// <see cref="InputPromptOptions.ValidationCallback"/> is not returned: the prompt opens again with the text and the
+		/// error message under the original message.
 		/// </summary>
 		public Task<string?> ShowPromptAsync(string message, InputPromptOptions options, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(message);
 			ArgumentNullException.ThrowIfNull(options);
+			System.Text.RegularExpressions.Regex? pattern = options.Validation?.Compile();
 			cancellationToken.ThrowIfCancellationRequested();
-			return extensibility.Host.ShowInputPromptAsync(new Hosting.InputPromptRequest(message, options.Title, options.DefaultText), cancellationToken);
+			return PromptForTextAsync(message, options, pattern, cancellationToken);
 		}
+
+		async Task<string?> PromptForTextAsync(string message, InputPromptOptions options, System.Text.RegularExpressions.Regex? pattern, CancellationToken cancellationToken)
+		{
+			string shown = message;
+			string? text = options.DefaultText;
+			while (true) {
+				text = await Prompted(extensibility.Host.ShowInputPromptAsync(new Hosting.InputPromptRequest(shown, options.Title, text), cancellationToken), cancellationToken).ConfigureAwait(false);
+				if (text == null)
+					return null;
+				string? error = pattern != null && !pattern.IsMatch(text) ? options.Validation!.ErrorMessage : null;
+				if (error == null && options.ValidationCallback != null)
+					error = await options.ValidationCallback(text, cancellationToken).ConfigureAwait(false);
+				if (error == null)
+					return text;
+				shown = message + Environment.NewLine + Environment.NewLine + error;
+			}
+		}
+
+		/// <summary>
+		/// The instance of the tool window <typeparamref name="T"/> this extension created (the IDE creates one when the
+		/// window is first shown), or null when none exists yet or it was closed. Mirrors VisualStudio.Extensibility's
+		/// GetToolWindow&lt;T&gt;.
+		/// </summary>
+		public T? GetToolWindow<T>() where T : ToolWindows.ToolWindow
+			=> extensibility.LiveToolWindows.TryGetValue(typeof(T), out var window) ? (T)window : null;
 
 		/// <summary>
 		/// Shows a modal dialog owned by the IDE whose body is <paramref name="content"/> (rendered and bound like a tool

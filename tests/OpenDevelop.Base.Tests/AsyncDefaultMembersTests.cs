@@ -150,6 +150,8 @@ public class AsyncDefaultMembersTests
 		Assert.Equal(3, await service.ShowCustomDialogAsync("c", "d", 0, 2, "a", "b", "c"));
 		Assert.Equal("v!", await service.ShowInputBoxAsync("c", "d", "v"));
 		Assert.Same(ChooseSaveErrorResult.Retry, await service.ChooseSaveErrorAsync(FileName.Create("/tmp/od-async/a"), "m", "n", new Exception(), true));
-		Assert.Equal((1, 1, 1), (ms.Custom, ms.Input, ms.Save));
+		// The icon overload falls back to the plain custom dialog where a service cannot show icons.
+		Assert.Equal(3, await service.ShowCustomDialogAsync("c", "d", "Icons.16x16.Warning", 0, 2, "a", "b", "c"));
+		Assert.Equal((2, 1, 1), (ms.Custom, ms.Input, ms.Save));
 	}
 }

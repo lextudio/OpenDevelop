@@ -180,7 +180,11 @@ namespace OpenDevelop.Extensibility.Hosting
 	/// A choice prompt as the host shows it: a null <see cref="Title"/> is the IDE's; <see cref="CancelChoiceIndex"/> is
 	/// the choice Escape picks, or -1.
 	/// </summary>
-	public sealed record PromptRequest(string Message, string? Title, IReadOnlyList<string> Choices, int DefaultChoiceIndex, int CancelChoiceIndex);
+	public sealed record PromptRequest(string Message, string? Title, IReadOnlyList<string> Choices, int DefaultChoiceIndex, int CancelChoiceIndex)
+	{
+		/// <summary>The icon beside the message; none when null.</summary>
+		public OpenDevelop.Extensibility.Shell.PromptIcon? Icon { get; init; }
+	}
 
 	/// <summary>A text prompt as the host shows it.</summary>
 	public sealed record InputPromptRequest(string Message, string? Title, string? DefaultText);
@@ -242,6 +246,20 @@ namespace OpenDevelop.Extensibility.Hosting
 			if (part == null)
 				throw new ArgumentNullException(nameof(part));
 			ExtensionPart.Attach(part, extensibility ?? throw new ArgumentNullException(nameof(extensibility)));
+			if (part is OpenDevelop.Extensibility.ToolWindows.ToolWindow window)
+				extensibility.LiveToolWindows[window.GetType()] = window;
+		}
+
+		/// <summary>
+		/// Forgets a tool window the host closed (call before disposing it), so <c>Shell().GetToolWindow&lt;T&gt;()</c> no
+		/// longer returns it. A newer instance of the same type is kept.
+		/// </summary>
+		public static void ReleaseToolWindow(OpenDevelop.Extensibility.ToolWindows.ToolWindow window, OpenDevelopExtensibility extensibility)
+		{
+			ArgumentNullException.ThrowIfNull(window);
+			ArgumentNullException.ThrowIfNull(extensibility);
+			((System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<Type, OpenDevelop.Extensibility.ToolWindows.ToolWindow>>)extensibility.LiveToolWindows)
+				.Remove(new System.Collections.Generic.KeyValuePair<Type, OpenDevelop.Extensibility.ToolWindows.ToolWindow>(window.GetType(), window));
 		}
 
 		/// <summary>

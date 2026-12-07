@@ -132,6 +132,13 @@ namespace ICSharpCode.Core
 		Task<int> ShowCustomDialogAsync(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts)
 			=> MessageServiceAsync.Complete(() => ShowCustomDialog(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts));
 
+		/// <summary>
+		/// <see cref="ShowCustomDialogAsync(string, string, int, int, string[])"/> with an icon beside the text, named as a
+		/// resource (<c>Icons.16x16.Warning</c>); null for none. A service that cannot show icons ignores it.
+		/// </summary>
+		Task<int> ShowCustomDialogAsync(string caption, string dialogText, string iconName, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts)
+			=> ShowCustomDialogAsync(caption, dialogText, acceptButtonIndex, cancelButtonIndex, buttontexts);
+
 		/// <summary>Asynchronous counterpart of <see cref="ShowInputBox"/>. The result is <c>null</c> when cancelled.</summary>
 		Task<string> ShowInputBoxAsync(string caption, string dialogText, string defaultValue)
 			=> MessageServiceAsync.Complete(() => ShowInputBox(caption, dialogText, defaultValue));

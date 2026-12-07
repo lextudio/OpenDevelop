@@ -46,11 +46,15 @@ public class ExtensionToolWindowTests
 	public sealed class CounterToolWindow : ToolWindow
 	{
 		public static int Disposed;
+		public static CounterToolWindow? Last;
 
 		public override ToolWindowConfiguration ToolWindowConfiguration => new("Counter") { Placement = ToolWindowPlacement.Floating };
 
 		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-			=> Task.FromResult(new RemoteUserControl(new CounterData(), "<StackPanel/>"));
+		{
+			Last = this;
+			return Task.FromResult(new RemoteUserControl(new CounterData(), "<StackPanel/>"));
+		}
 
 		public override void Dispose() => Interlocked.Increment(ref Disposed);
 	}
@@ -313,9 +317,14 @@ public class ExtensionToolWindowTests
 		var session = await factory.CreateToolWindowAsync(typeof(CounterToolWindow), CancellationToken.None);
 		Assert.Equal("<StackPanel/>", session.Xaml);
 		Assert.IsType<CounterData>(session.DataContext);
+		// Shell().GetToolWindow<T>() finds the live instance until the session closes it.
+		CounterToolWindow window = Assert.IsType<CounterToolWindow>(CounterToolWindow.Last);
+		Assert.Same(window, window.Extensibility.Shell().GetToolWindow<CounterToolWindow>());
+		Assert.Null(window.Extensibility.Shell().GetToolWindow<LifecycleToolWindow>());
 		session.Dispose();
 		session.Dispose();
 		Assert.Equal(before + 1, Volatile.Read(ref CounterToolWindow.Disposed));
+		Assert.Null(window.Extensibility.Shell().GetToolWindow<CounterToolWindow>());
 	}
 
 	// Not a [Contribution]: the factory needs none, and the manifest tests list the contributed ones.

@@ -51,7 +51,7 @@ public sealed class SampleCommand : Command
 	{
 		string? document = await context.GetActiveDocumentPathAsync(cancellationToken);
 		bool accepted = await Extensibility.Shell().ShowPromptAsync(greeter.Greeting + "; active document: " + (document ?? "(none)"), PromptOptions.OKCancel, cancellationToken);
-		await Extensibility.Shell().ShowPromptAsync("Sample prompt accepted: " + accepted, PromptOptions.OK, cancellationToken);
+		await Extensibility.Shell().ShowPromptAsync("Sample prompt accepted: " + accepted, PromptOptions.InformationConfirm, cancellationToken);
 	}
 }
 

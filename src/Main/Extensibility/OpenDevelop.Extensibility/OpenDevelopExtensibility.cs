@@ -16,5 +16,8 @@ namespace OpenDevelop.Extensibility
 		}
 
 		internal IExtensibilityHost Host { get; }
+
+		// The live tool window of each type (Shell().GetToolWindow<T>()); hosts add and release them.
+		internal System.Collections.Concurrent.ConcurrentDictionary<Type, OpenDevelop.Extensibility.ToolWindows.ToolWindow> LiveToolWindows { get; } = new();
 	}
 }
