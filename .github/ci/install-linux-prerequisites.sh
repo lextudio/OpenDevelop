@@ -47,4 +47,29 @@ if [[ "$display" == 1 ]]; then
   # (OpenDevelopAppFixture.X11PointerDiagnostics), and the XI2 button events with the window the server delivered them to
   # (OpenDevelopAppFixture.StartX11EventMonitor, xinput test-xi2 --root).
   sudo apt-get install -y libglfw3 xvfb xdotool x11-utils xinput libgtk-3-0 libgtk-4-1 libadwaita-1-0 libgtk-4-dev libadwaita-1-dev libglib2.0-dev-bin blueprint-compiler libx11-xcb1 libxkbcommon0 libgl1 libvulkan1 mesa-vulkan-drivers
+
+  # The script and web debugging journeys (integration-web) skip without tsc or a Chromium-family browser. The x64
+  # image has Chrome; the native Ubuntu ARM64 image has neither, and Google ships no Linux ARM64 Chrome while Ubuntu's
+  # chromium is a snap. Playwright's Chromium build covers linux-arm64, and ChromiumExecutableLocator looks in
+  # /usr/bin, so link it there. Both steps are best-effort: a failure leaves the journeys skipping, as before.
+  if command -v npm >/dev/null 2>&1 && ! command -v tsc >/dev/null 2>&1; then
+    sudo npm install -g typescript || echo "::warning::could not install typescript; the TypeScript journey will skip"
+  fi
+  have_browser=0
+  for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge; do
+    [[ -e "/usr/bin/$b" ]] && have_browser=1
+  done
+  if [[ "$have_browser" == 0 ]] && command -v npx >/dev/null 2>&1; then
+    if npx -y playwright@1 install --with-deps chromium; then
+      chrome=$(find "$HOME/.cache/ms-playwright" -path '*chromium-*' -type f \( -name chrome -o -name chromium \) -perm -u+x 2>/dev/null | head -n 1 || true)
+      if [[ -n "$chrome" ]]; then
+        sudo ln -sf "$chrome" /usr/bin/chromium
+        echo "Linked Playwright Chromium $chrome as /usr/bin/chromium"
+      else
+        echo "::warning::Playwright installed Chromium but no executable was found; the browser journeys will skip"
+      fi
+    else
+      echo "::warning::could not install Playwright Chromium; the browser journeys will skip"
+    fi
+  fi
 fi

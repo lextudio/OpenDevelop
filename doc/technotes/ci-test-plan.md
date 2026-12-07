@@ -402,7 +402,7 @@ create image from display" without Screen Recording permission) and never change
 arrives and kept as `<entry>.out.log`/`.err.log` with the TRX files. Before this, output appeared only when the process
 exited and nothing stopped a hung entry, so a hang ran into the lane timeout, which cancels the job and loses every
 result of it (cancelled jobs keep no log). Budgets come from measured durations: the default covers every entry that
-took under about three minutes, and longer ones carry their own (`workbench-tests` 8, `profiler-journeys` 10, debugger
+took under about three minutes, and longer ones carry their own (`workbench-tests` 20 and `workbench-extension-tests` 15, `profiler-journeys` 10, debugger
 classes 10 and 12, WPF Hot Reload 8, LibreWPF editing 35, MewUI 10, GTK journeys 12). The lane `timeoutMinutes` is only
 the safety net: the slowest preparation (about 21 minutes) plus the lane's measured tests plus one budget.
 

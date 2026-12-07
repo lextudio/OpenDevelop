@@ -76,10 +76,10 @@
     },
     "integration-stable-2": {
       "job": "stable-2",
-      "timeoutMinutes": 55,
+      "timeoutMinutes": 70,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
-      "note": "Second half of the former integration-stable lane (workbench-tests onward), split off so each half is its own job: on Windows x64 the whole lane measured about 66 minutes of tests (run 47133139321) and spent its 65-minute budget, skipping the required code-coverage-journeys. Measured on Windows x64 in that run, the entries up to runtime-upgrade-tests took 1966 s and the entries from workbench-tests on took 1985 s (about 33 minutes each, 22 minutes inside the 55-minute budget; the 'Planned' column is stale by 2-6x on that runner, so the split follows these measured seconds). code-coverage-journeys is late in plan order but the half finishes well inside its budget."
+      "note": "Second half of the former integration-stable lane (workbench-tests onward), split off so each half is its own job: on Windows x64 the whole lane measured about 66 minutes of tests (run 47133139321) and spent its 65-minute budget, skipping the required code-coverage-journeys. Measured on Windows x64 in that run, the entries up to runtime-upgrade-tests took 1966 s and the entries from workbench-tests on took 1985 s (about 33 minutes each, 22 minutes inside the 55-minute budget; the 'Planned' column is stale by 2-6x on that runner, so the split follows these measured seconds). code-coverage-journeys is late in plan order but the half finishes well inside its budget. Raised from 55 to 70 minutes on 2026-12-07, when WorkbenchTests had grown from 36 to 75 methods and became two entries (workbench-tests and workbench-extension-tests, about 20 minutes together on Windows x64 against 11 before)."
     },
     "integration-designer": {
       "job": "designer",
@@ -687,14 +687,16 @@
       "id": "workbench-tests",
       "batch": 3,
       "lane": "integration-stable-2",
-      "measuredSeconds": 314,
-      "timeoutMinutes": 12,
+      "measuredSeconds": 636,
+      "timeoutMinutes": 20,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
       "args": [
         "-class",
         "OpenDevelop.IntegrationTests.WorkbenchTests",
+        "-method-",
+        "OpenDevelop.IntegrationTests.WorkbenchTests.Extension*",
         "-parallel",
         "none"
       ],
@@ -708,7 +710,34 @@
       "buildArgs": [
         "-p:BuildIntegrationFixtures=false"
       ],
-      "reason": "Observed on enabled platforms; inspect per-entry lane summaries before promoting to required."
+      "reason": "Observed on enabled platforms; inspect per-entry lane summaries before promoting to required. The class without its Extension* methods, which are workbench-extension-tests: Windows x64 took 636 s for the 36 methods of run 47542319276 (the measured seconds here), and with 75 methods the one entry spent its 720 s budget on both Windows architectures without a failure (run 47839061071). 45 methods remain, hence the 20-minute budget."
+    },
+    {
+      "id": "workbench-extension-tests",
+      "batch": 3,
+      "lane": "integration-stable-2",
+      "measuredSeconds": 420,
+      "timeoutMinutes": 15,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-method",
+        "OpenDevelop.IntegrationTests.WorkbenchTests.Extension*",
+        "-parallel",
+        "none"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "reason": "The 30 Extension* methods of WorkbenchTests (the out-of-process extensibility journeys), split from workbench-tests on 2026-12-07 so neither half outgrows its budget. New entry, so observe everywhere until it has two green runs; on Linux x64 three of them failed in run 47839061071 (ExtensionCommand_RunsAtStartup, ExtensionCommand_ShowsADialog, ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved). The measured seconds are an estimate (about 14 s a method on Windows x64) until its first run."
     },
     {
       "id": "stop-after-first-failure-build-tests",
