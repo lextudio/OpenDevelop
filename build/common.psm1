@@ -292,7 +292,7 @@ function Build-MicrosoftDesignerHosts {
       Builds the genuine-Microsoft-framework designer backends that are NOT referenced by
       OpenDevelop.Mvp.slnx and therefore never get built by Build-Solution:
         - FormsDesigner\MicrosoftHost\Host (Windows Forms against the .NET Desktop Runtime)
-        - WinUIXamlDesigner.MicrosoftHost  (real WinUI 3, multi-targets net9.0/net10.0)
+        - WinUIXamlDesigner.MicrosoftHost  (real WinUI 3, multi-targets net10.0/net11.0)
 
       Each one is its own DeployToAddIns target (AfterTargets="Build") that copies straight into
       the shared AddIns/ tree, mirroring how the solution-referenced AddIns deploy themselves - so

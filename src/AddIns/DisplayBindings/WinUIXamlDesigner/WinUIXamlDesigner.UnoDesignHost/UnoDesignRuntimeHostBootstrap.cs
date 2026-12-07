@@ -129,7 +129,6 @@ public static class MicrosoftWinUIDesignRuntimeHostBootstrap
 						var value = tfm.GetString();
 						if (value?.StartsWith("net11.", StringComparison.OrdinalIgnoreCase) == true) return "net11.0";
 						if (value?.StartsWith("net10.", StringComparison.OrdinalIgnoreCase) == true) return "net10.0";
-						if (value?.StartsWith("net9.", StringComparison.OrdinalIgnoreCase) == true) return "net9.0";
 					}
 				}
 			} catch { /* A missing/stale project evaluation falls back to the IDE's own net11 child. */ }

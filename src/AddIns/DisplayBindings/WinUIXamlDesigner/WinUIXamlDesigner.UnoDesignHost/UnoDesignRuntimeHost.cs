@@ -732,8 +732,8 @@ sealed partial class UnoDesignRuntimeHost : IWinUIXamlRuntimeHost, IWinUIXamlSel
 	///
 	/// The runtime graph is adopted only when the app's framework is one this host can actually
 	/// run on: <c>dotnet exec --runtimeconfig</c> pins the child to the version that file names, so
-	/// an app on an OLDER major than the selected child (a net9.0 app, a net10.0 child) kills the child before Main with
-	/// "Could not load file or assembly 'System.Runtime, Version=10.0.0.0'". The app directory is
+	/// an app on an OLDER major than the selected child (a net10.0 app, a net11.0 child) kills the child before Main with
+	/// "Could not load file or assembly 'System.Runtime, Version=11.0.0.0'". The app directory is
 	/// still handed over on its own in that case - preloading the app's assemblies is what makes
 	/// its <c>local:</c> types resolve, and a newer runtime loads assemblies built against an older
 	/// one. Every "no graph" path is logged, because the designer otherwise reports a plain
@@ -810,7 +810,7 @@ sealed partial class UnoDesignRuntimeHost : IWinUIXamlRuntimeHost, IWinUIXamlSel
 				ReportDesigner(error);
 				return (null, null, null, error, null, null);
 			}
-			// The child that will run the app is chosen per app CLR major (MicrosoftHost\net9.0, net10.0, net11.0), so the app's
+			// The child that will run the app is chosen per app CLR major (MicrosoftHost\net10.0, net11.0), so the app's
 			// framework is compared with that child's runtime, not with the IDE process's (net11 since the IDE moved to it).
 			var hostMajor = ChildRuntimeMajor(hostDllPath ?? hostDllPathLocator?.Invoke(dotnetHostArchitecture)) ?? Environment.Version.Major;
 			if (!CanHostRunOnAppFramework(runtimeConfig, hostMajor, out var appVersion))

@@ -500,8 +500,8 @@ execute inside *another process's* runtime graph, or where it is a compatibility
 | Path | TFM | Why |
 |---|---|---|
 | `WpfHotReload.Agent` + `.Microsoft` (`WpfHotReload.Agent.Shared.props`) | `net10.0-windows` | injected into the debuggee |
-| `WinUIXamlDesigner.MicrosoftHost` | `net9.0`/`net10.0`/`net11.0-windows10.0.19041.0` | one child per supported designed-app CLR major; `UnoDesignRuntimeHostBootstrap.RuntimeDirectoryFor` picks it from the app runtimeconfig |
-| `src/Main/Designer/Designer.Remote` + `Designer.Server` | `net9.0;net10.0;net11.0` | the protocol those WinUI children load at their own CLR; net11 serves the IDE's own hosts |
+| `WinUIXamlDesigner.MicrosoftHost` | `net10.0`/`net11.0-windows10.0.19041.0` (net8/net9 apps unsupported) | one child per supported designed-app CLR major; `UnoDesignRuntimeHostBootstrap.RuntimeDirectoryFor` picks it from the app runtimeconfig |
+| `src/Main/Designer/Designer.Remote` + `Designer.Server` | `net10.0;net11.0` | the protocol those WinUI children load at their own CLR; net11 serves the IDE's own hosts |
 | `tests/fixtures/**` | net10 | compatibility fixtures |
 
 These are current targets, not stale output: never upgrade or delete their `bin`/`obj`. The

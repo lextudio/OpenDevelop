@@ -833,7 +833,7 @@ function Test-WindowsDistributionPayload {
     # supported Windows RID under MicrosoftHost\<CLR major>\<rid>\. The bootstrap picks by CLR major
     # (from the designed app's runtimeconfig) and then by process architecture.
     $winUiHostRoot = Join-Path $addIns 'DisplayBindings\WinUIXamlDesigner\MicrosoftHost'
-    foreach ($tfmDir in 'net9.0', 'net10.0') {
+    foreach ($tfmDir in @('net10.0')) {
         foreach ($rid in 'win-x64', 'win-arm64') {
             $winUiHostExe = Join-Path $winUiHostRoot "$tfmDir\$rid\WinUIXamlDesigner.MicrosoftHost.dll"
             if (-not (Test-Path -LiteralPath $winUiHostExe)) {
@@ -946,7 +946,7 @@ function Test-WindowsDistributionArchive {
             }
         }
     }
-    foreach ($tfmDir in 'net9.0', 'net10.0') {
+    foreach ($tfmDir in @('net10.0')) {
         foreach ($rid in 'win-x64', 'win-arm64') {
             $expected += "${prefix}AddIns/DisplayBindings/WinUIXamlDesigner/MicrosoftHost/$tfmDir/$rid/WinUIXamlDesigner.MicrosoftHost.dll"
         }
