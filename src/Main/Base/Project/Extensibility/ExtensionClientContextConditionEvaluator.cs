@@ -78,6 +78,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).PackageReferences;
+				case ClientContextKey.Project.Capabilities: {
+					var project = ProjectOf(parameter);
+					return project == null ? string.Empty
+						: string.Join(";", ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language));
+				}
 				case ClientContextKey.Project.Language:
 					return ProjectOf(parameter)?.Language ?? string.Empty;
 				case ClientContextKey.Project.IsReadOnly:
@@ -152,6 +157,36 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public string Sdks { get; }
 
 		public string PackageReferences { get; }
+
+		/// <summary>The project's capabilities (<see cref="ProjectCapability"/>) from its language and these facts.</summary>
+		public System.Collections.Generic.IReadOnlyList<string> CapabilitiesFor(string language)
+		{
+			var capabilities = new System.Collections.Generic.List<string>();
+			switch ((language ?? string.Empty).Trim().ToUpperInvariant()) {
+				case "C#": case "CSHARP":
+					capabilities.Add(ProjectCapability.CSharp);
+					break;
+				case "VB": case "VBNET": case "VB.NET":
+					capabilities.Add(ProjectCapability.VB);
+					break;
+				case "F#": case "FSHARP":
+					capabilities.Add(ProjectCapability.FSharp);
+					break;
+			}
+			if (capabilities.Count > 0)
+				capabilities.Add(ProjectCapability.Managed);
+			string[] sdks = Split(Sdks), packages = Split(PackageReferences);
+			if (sdks.Length > 0)
+				capabilities.Add(ProjectCapability.CPS);
+			if (packages.Any(p => p.Equals("Microsoft.NET.Test.Sdk", StringComparison.OrdinalIgnoreCase))
+				|| sdks.Any(s => s.StartsWith("MSTest.Sdk", StringComparison.OrdinalIgnoreCase)))
+				capabilities.Add(ProjectCapability.TestContainer);
+			if (sdks.Any(s => s.Equals("Microsoft.NET.Sdk.Web", StringComparison.OrdinalIgnoreCase)))
+				capabilities.Add(ProjectCapability.AspNetCore);
+			return capabilities;
+		}
+
+		static string[] Split(string list) => (list ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 
 		/// <summary>Reads the project file; empty values when there is no file or it cannot be read.</summary>
 		public static ProjectFileFacts Read(string projectFile)

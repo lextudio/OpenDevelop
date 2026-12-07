@@ -885,6 +885,55 @@ public class AddInManifestGeneratorTests
 		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, null!));
 	}
 
+	[Theory]
+	[InlineData("CSharp", "CSharp;Managed", true)]
+	[InlineData("csharp", "CSharp;Managed", true)]
+	[InlineData("CSharp", "FSharp;Managed", false)]
+	[InlineData("CSharp & !TestContainer", "CSharp;Managed;CPS", true)]
+	[InlineData("CSharp & !TestContainer", "CSharp;Managed;CPS;TestContainer", false)]
+	[InlineData("VB | FSharp", "FSharp;Managed", true)]
+	[InlineData("(VB | FSharp) & CPS", "FSharp;Managed", false)]
+	[InlineData("CSharp | VB & CPS", "CSharp", true)] // & binds tighter than |
+	[InlineData("Managed", "", false)]
+	[InlineData("CPS", "CPSX", false)] // a whole name, not a prefix
+	public void ActiveProjectCapability_EvaluatesTheExpression_OverTheCapabilityList(string expression, string capabilities, bool expected)
+	{
+		Assert.Equal(expected, Evaluate(ActivationConstraint.ActiveProjectCapability(expression), capabilities));
+	}
+
+	// The constraint tree evaluated as the IDE's conditions would, with Project.Capabilities = capabilities.
+	static bool Evaluate(ActivationConstraint c, string capabilities) => c.Kind switch {
+		ActivationConstraintKind.ClientContext => ExtensionClientContextConditionEvaluator.Matches(c.Key!, c.Pattern!,
+			k => k == ClientContextKey.Project.Capabilities ? capabilities : null),
+		ActivationConstraintKind.And => c.Operands.All(o => Evaluate(o, capabilities)),
+		ActivationConstraintKind.Or => c.Operands.Any(o => Evaluate(o, capabilities)),
+		ActivationConstraintKind.Not => !Evaluate(c.Operands[0], capabilities),
+		_ => throw new NotSupportedException(),
+	};
+
+	[Theory]
+	[InlineData("")]
+	[InlineData("CSharp &")]
+	[InlineData("(CSharp")]
+	[InlineData("CSharp)")]
+	[InlineData("CSharp VB")]
+	[InlineData("C#")]
+	public void ActiveProjectCapability_RejectsAnInvalidExpression(string expression)
+	{
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.ActiveProjectCapability(expression));
+	}
+
+	[Fact]
+	public void ProjectCapabilities_ComeFromTheLanguageSdksAndPackages()
+	{
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "TestContainer" },
+			new ProjectFileFacts("Microsoft.NET.Sdk", "xunit;Microsoft.NET.Test.Sdk").CapabilitiesFor("C#"));
+		Assert.Equal(new[] { "FSharp", "Managed", "CPS", "AspNetCore" },
+			new ProjectFileFacts("Microsoft.NET.Sdk.Web", "").CapabilitiesFor("F#"));
+		Assert.Equal(new[] { "VB", "Managed" }, new ProjectFileFacts("", "").CapabilitiesFor("VB"));
+		Assert.Equal(new[] { "CPS", "TestContainer" }, new ProjectFileFacts("MSTest.Sdk/3.6.1", "").CapabilitiesFor("Python"));
+	}
+
 	// A <Path> defines its own name and, for each nested MenuItem type="Menu" (through conditions), "<path>/<id>".
 	static IEnumerable<string> DefinedPaths(string path, XElement element)
 	{

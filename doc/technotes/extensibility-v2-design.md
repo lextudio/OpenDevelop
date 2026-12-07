@@ -899,7 +899,7 @@ pieces that map onto IDE state this host already has:
   `Solution.ProjectCount` keys.
 - `ActivationConstraint.ProjectAddedItem(regex)` over the new `Project.ItemPaths` key, the one key with many values:
   the constraint holds when any item's full path matches.
-Then the first of the two pieces first left out:
+Then the two pieces first left out:
 - `CommandConfiguration.Shortcuts`. The key binding service now holds a list per command (`ShortcutGesture.TryParseList`:
   `Ctrl+Y; Ctrl+Shift+Z`, in a manifest's `shortcut` attribute and in `KeyBindings.xml` alike), binds every entry (the
   chords through the chord router), shows the first on a menu item, and gives the editor, terminal and designer matchers
@@ -907,7 +907,12 @@ Then the first of the two pieces first left out:
   a command's shortcuts in one cell, has an Add button beside Assign (Assign replaces them, Add keeps them), refuses two
   shortcuts of one command where one's stroke starts the other's chord, and a reassign takes from another command only
   the shortcuts that overlap. See doc/technotes/keyboard-shortcuts.md.
-- Still left out: `ActiveProjectCapability` (the IDE has no project capability set yet).
+- `ActivationConstraint.ActiveProjectCapability(expression)`, VS's expression syntax (names with `&`, `|`, `!` and
+  parentheses), over a new `Project.Capabilities` key. The IDE derives the capabilities, named as VS names them
+  (`ProjectCapability`): `CSharp`, `VB`, `FSharp`, `Managed` from the language; `CPS` for an SDK-style project;
+  `TestContainer` for `Microsoft.NET.Test.Sdk` or the MSTest SDK; `AspNetCore` for `Microsoft.NET.Sdk.Web`. The
+  expression is turned into And/Or/Not of client context constraints at declaration, so the manifest needs no new
+  condition.
 
 ## References
 

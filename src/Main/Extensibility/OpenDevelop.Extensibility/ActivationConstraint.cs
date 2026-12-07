@@ -58,6 +58,15 @@ namespace OpenDevelop.Extensibility
 		/// </summary>
 		public static ActivationConstraint ProjectAddedItem(string pattern) => ClientContext(ClientContextKey.Project.ItemPaths, pattern);
 
+		/// <summary>
+		/// True when the project (as <see cref="ClientContextKey.Project"/> keys pick it) has the capabilities of
+		/// <paramref name="expression"/>, as VisualStudio.Extensibility's <c>ActiveProjectCapability</c>: a capability name
+		/// (<see cref="ProjectCapability"/>), or names combined with <c>&amp;</c>, <c>|</c>, <c>!</c> and parentheses, such as
+		/// <c>CSharp &amp; !TestContainer</c> (<c>!</c> binds tightest, then <c>&amp;</c>, then <c>|</c>). Names are case-insensitive.
+		/// </summary>
+		/// <exception cref="ArgumentException">The expression is not valid.</exception>
+		public static ActivationConstraint ActiveProjectCapability(string expression) => CapabilityExpression.Parse(expression);
+
 		public static ActivationConstraint And(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.And, constraints);
 
 		public static ActivationConstraint Or(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.Or, constraints);
@@ -80,6 +89,114 @@ namespace OpenDevelop.Extensibility
 					throw new ArgumentNullException(nameof(constraints));
 			return new ActivationConstraint(kind, null, null, (ActivationConstraint[])constraints.Clone());
 		}
+	}
+
+	/// <summary>
+	/// The project capabilities the IDE reports (<see cref="ClientContextKey.Project.Capabilities"/>), named as Visual Studio names them, for
+	/// <see cref="ActivationConstraint.ActiveProjectCapability"/>.
+	/// </summary>
+	public static class ProjectCapability
+	{
+		/// <summary>A C# project.</summary>
+		public const string CSharp = "CSharp";
+		/// <summary>A Visual Basic project.</summary>
+		public const string VB = "VB";
+		/// <summary>An F# project.</summary>
+		public const string FSharp = "FSharp";
+		/// <summary>A .NET project (C#, Visual Basic or F#).</summary>
+		public const string Managed = "Managed";
+		/// <summary>An SDK-style project (one that names an MSBuild SDK), which Visual Studio loads with its Common Project System.</summary>
+		public const string CPS = "CPS";
+		/// <summary>A test project: it references <c>Microsoft.NET.Test.Sdk</c> or uses the MSTest SDK.</summary>
+		public const string TestContainer = "TestContainer";
+		/// <summary>An ASP.NET Core project: it uses the <c>Microsoft.NET.Sdk.Web</c> SDK.</summary>
+		public const string AspNetCore = "AspNetCore";
+	}
+
+	/// <summary>Turns a capability expression into constraints on <see cref="ClientContextKey.Project.Capabilities"/>.</summary>
+	static class CapabilityExpression
+	{
+		public static ActivationConstraint Parse(string expression)
+		{
+			if (string.IsNullOrWhiteSpace(expression))
+				throw new ArgumentException("A project capability expression is required.", nameof(expression));
+			var tokens = Tokenize(expression);
+			int position = 0;
+			ActivationConstraint result = ParseOr(tokens, ref position, expression);
+			if (position != tokens.Count)
+				throw Invalid(expression, "unexpected '" + tokens[position] + "'");
+			return result;
+		}
+
+		static List<string> Tokenize(string expression)
+		{
+			var tokens = new List<string>();
+			for (int i = 0; i < expression.Length;) {
+				char c = expression[i];
+				if (char.IsWhiteSpace(c)) {
+					i++;
+				} else if (c == '&' || c == '|' || c == '!' || c == '(' || c == ')') {
+					tokens.Add(c.ToString());
+					i++;
+				} else if (IsNameChar(c)) {
+					int start = i;
+					while (i < expression.Length && IsNameChar(expression[i]))
+						i++;
+					tokens.Add(expression.Substring(start, i - start));
+				} else {
+					throw Invalid(expression, "'" + c + "' is not allowed");
+				}
+			}
+			return tokens;
+		}
+
+		static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '.' || c == '-';
+
+		static ActivationConstraint ParseOr(List<string> tokens, ref int position, string expression)
+		{
+			var operands = new List<ActivationConstraint> { ParseAnd(tokens, ref position, expression) };
+			while (position < tokens.Count && tokens[position] == "|") {
+				position++;
+				operands.Add(ParseAnd(tokens, ref position, expression));
+			}
+			return operands.Count == 1 ? operands[0] : ActivationConstraint.Or(operands.ToArray());
+		}
+
+		static ActivationConstraint ParseAnd(List<string> tokens, ref int position, string expression)
+		{
+			var operands = new List<ActivationConstraint> { ParseUnary(tokens, ref position, expression) };
+			while (position < tokens.Count && tokens[position] == "&") {
+				position++;
+				operands.Add(ParseUnary(tokens, ref position, expression));
+			}
+			return operands.Count == 1 ? operands[0] : ActivationConstraint.And(operands.ToArray());
+		}
+
+		static ActivationConstraint ParseUnary(List<string> tokens, ref int position, string expression)
+		{
+			if (position >= tokens.Count)
+				throw Invalid(expression, "it ends too early");
+			string token = tokens[position++];
+			switch (token) {
+				case "!":
+					return ActivationConstraint.Not(ParseUnary(tokens, ref position, expression));
+				case "(":
+					ActivationConstraint inner = ParseOr(tokens, ref position, expression);
+					if (position >= tokens.Count || tokens[position] != ")")
+						throw Invalid(expression, "a ')' is missing");
+					position++;
+					return inner;
+				case ")": case "&": case "|":
+					throw Invalid(expression, "unexpected '" + token + "'");
+				default:
+					// One capability among the ';'-separated list.
+					return ActivationConstraint.ClientContext(ClientContextKey.Project.Capabilities,
+						"(^|;)" + System.Text.RegularExpressions.Regex.Escape(token) + "(;|$)");
+			}
+		}
+
+		static ArgumentException Invalid(string expression, string why) =>
+			new ArgumentException("\"" + expression + "\" is not a project capability expression: " + why + ".", nameof(expression));
 	}
 
 	public enum ActivationConstraintKind
@@ -195,6 +312,9 @@ namespace OpenDevelop.Extensibility
 			/// matches any one of them (see <see cref="ActivationConstraint.ProjectAddedItem"/>).
 			/// </summary>
 			public const string ItemPaths = "Project.ItemPaths";
+
+			/// <summary>The project's capabilities (<see cref="ProjectCapability"/>), separated by ';'.</summary>
+			public const string Capabilities = "Project.Capabilities";
 		}
 
 		public static class Solution
