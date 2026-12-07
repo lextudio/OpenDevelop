@@ -251,7 +251,7 @@ namespace Debugger.AddIn
 				return new VisualizerWindowSnapshot {
 					Title = window.Title,
 					Text = editor.Text,
-					Highlighting = editor.SyntaxHighlighting?.Name ?? string.Empty,
+					Highlighting = (window as Visualizers.TextVisualizer.TextVisualizerWindow)?.HighlightingName ?? string.Empty,
 					Rows = Array.Empty<object>()
 				};
 

@@ -33,10 +33,16 @@ namespace Debugger.AddIn.Visualizers.TextVisualizer
 			
 			Title = title;
 			this.textEditor.Text = text;
-			if (highlighting != null)
-				ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(this.textEditor, highlighting);
+			if (highlighting != null && ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(this.textEditor, highlighting))
+				HighlightingName = highlighting.TrimStart('.');
 		}
 		
+		/// <summary>
+		/// The language the text is highlighted as (the grammar's file extension without its dot), or null when the
+		/// text is plain. The editor's own SyntaxHighlighting stays null: the grammar is applied as a line transformer.
+		/// </summary>
+		public string HighlightingName { get; }
+
 		void CheckBox_CheckedChanged(object sender, RoutedEventArgs e)
 		{
 			textEditor.WordWrap = chbWrap.IsChecked.GetValueOrDefault(false);

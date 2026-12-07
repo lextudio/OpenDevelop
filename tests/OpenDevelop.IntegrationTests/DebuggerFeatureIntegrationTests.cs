@@ -551,13 +551,13 @@ public sealed class DebuggerFeatureIntegrationTests
             var modules = await _app.InvokeAsync("od.debug.modules");
             Assert.Contains(modules.EnumerateArray(), m =>
                 (m.GetProperty("Name").GetString() ?? string.Empty) == "DebugTestApp.dll"
-                && (m.GetProperty("SymbolStatus").GetString() ?? string.Empty) == "Symbols Loaded");
+                && (m.GetProperty("SymbolStatus").GetString() ?? string.Empty) == "Symbols loaded.");
 
             var pad = await _app.InvokeAsync("od.debug.pad-snapshot", "LoadedModulesPad");
             Assert.True(pad.GetProperty("found").GetBoolean());
             Assert.Contains(pad.GetProperty("items").EnumerateArray(), i =>
                 (i.GetProperty("Name").GetString() ?? string.Empty) == "DebugTestApp.dll"
-                && (i.GetProperty("Symbols").GetString() ?? string.Empty) == "Symbols Loaded");
+                && (i.GetProperty("Symbols").GetString() ?? string.Empty) == "Symbols loaded.");
         }
         finally
         {
