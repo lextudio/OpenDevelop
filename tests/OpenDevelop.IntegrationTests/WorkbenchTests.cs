@@ -132,6 +132,12 @@ public sealed class WorkbenchTests
         var opened = await _app.InvokeAsync("od.open-file", file);
         Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
 
+        // The menu's "%Key%" text reads from the sample's .vsextension/string-resources.json.
+        var tools = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Tools");
+        Assert.True(tools.GetProperty("success").GetBoolean(), tools.ToString());
+        var headers = tools.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("header").GetString()).ToList();
+        Assert.Contains("Extensibility sample menu", headers);
+
         var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools/OpenDevelop.ExtensibilitySample.SampleMenus.Menu",
             "OpenDevelop.ExtensibilitySample.SampleDocumentsCommand");
         Assert.True(ran.GetProperty("success").GetBoolean() && ran.GetProperty("ran").GetBoolean(), "The listed command did not run: " + ran);

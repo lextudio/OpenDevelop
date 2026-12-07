@@ -934,6 +934,13 @@ Then the two pieces first left out:
   is wrapped in its condition and marked `visibleWhen="dynamic"`: `PadDoozer` builds it anyway and keeps the conditions
   in `PadDescriptor.VisibleWhen` (any other pad is still excluded when its conditions fail), and `WpfWorkbench` re-evaluates
   them when the active content, current project or solution changes, hiding the pad and showing again a pad it hid.
+- Localized strings as in VS: a text that is exactly `%Key%` (a command, menu, tool window or setting name) becomes
+  `${res:Key}` in the manifest. The strings come from the project's `.vsextension/string-resources.json`, with
+  translations in culture folders beside it (`.vsextension/zh-Hans/string-resources.json`); the build targets copy them
+  beside the assembly, and the generator then adds `<StringResources file=".vsextension/string-resources.json"/>`.
+  The IDE registers a `.json` StringResources file as a `JsonStringResourceManager`, which follows the IDE language
+  through its parent cultures to the neutral file. Prefix keys with the extension id: the IDE's own strings win a clash.
+  The sample's Tools menu uses one (`WorkbenchTests.ExtensionMenu_RunsACommandItLists` reads its header).
 
 ## References
 

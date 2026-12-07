@@ -257,6 +257,11 @@ namespace ICSharpCode.Core
 				foreach(string stringResource in addIn.StringResources)
 				{
 					string path = Path.Combine(addInRoot, stringResource);
+					if (path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) {
+						// VisualStudio.Extensibility's string-resources.json, with its culture folders beside it.
+						ServiceSingleton.GetRequiredService<IResourceService>().RegisterNeutralStrings(new JsonStringResourceManager(path));
+						continue;
+					}
 					ResourceManager resourceManager = ResourceManager.CreateFileBasedResourceManager(Path.GetFileNameWithoutExtension(path), Path.GetDirectoryName(path), null);
 					ServiceSingleton.GetRequiredService<IResourceService>().RegisterNeutralStrings(resourceManager);
 				}

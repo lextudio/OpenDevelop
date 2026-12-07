@@ -287,7 +287,7 @@ namespace ICSharpCode.Core
 			return Load(resourceDirectory + Path.DirectorySeparatorChar + name + ".resources");
 		}
 
-		static IEnumerable<string> GetLanguageFallbacks(string language)
+		internal static IEnumerable<string> GetLanguageFallbacks(string language)
 		{
 			for (string candidate = language; !string.IsNullOrEmpty(candidate); ) {
 				yield return candidate;

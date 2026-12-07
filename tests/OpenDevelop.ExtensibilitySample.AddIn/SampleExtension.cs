@@ -184,11 +184,12 @@ public sealed class SampleSelectionCommand : Command
 }
 
 // A menu that lists its children (MenuConfiguration, as in VisualStudio.Extensibility): the commands in it need no
-// placement of their own. WorkbenchTests.ExtensionMenu_RunsACommandItLists runs one from it.
+// placement of their own. WorkbenchTests.ExtensionMenu_RunsACommandItLists runs one from it. Its text is a VS-style
+// "%Key%" string resource, read from .vsextension/string-resources.json.
 public static class SampleMenus
 {
 	[Contribution]
-	public static MenuConfiguration Menu => new("Extensibility sample menu") {
+	public static MenuConfiguration Menu => new("%OpenDevelop.ExtensibilitySample.Menu%") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
 		Children = [MenuChild.Command<SampleDocumentsCommand>(), MenuChild.Separator, MenuChild.Command<SampleSettingsCommand>()],
 	};

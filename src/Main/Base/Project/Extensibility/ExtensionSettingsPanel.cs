@@ -50,13 +50,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			foreach (SettingDescription setting in Settings) {
 				int row = grid.RowDefinitions.Count;
+				// A localized name is a ${res:...} reference (VS's "%Key%", converted by the manifest generator).
+				string displayName = ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty);
 				grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 				Control editor;
 				if (setting.Kind == BooleanKind) {
-					editor = new CheckBox { Content = setting.DisplayName, Margin = new Thickness(0, 4, 0, 4) };
+					editor = new CheckBox { Content = displayName, Margin = new Thickness(0, 4, 0, 4) };
 					Grid.SetColumnSpan(editor, 2);
 				} else {
-					var label = new Label { Content = setting.DisplayName + ":", Padding = new Thickness(0, 4, 8, 4) };
+					var label = new Label { Content = displayName + ":", Padding = new Thickness(0, 4, 8, 4) };
 					Grid.SetRow(label, row);
 					grid.Children.Add(label);
 					editor = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
@@ -116,7 +118,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case TextBox text when setting.Kind == IntegerKind:
 						if (!int.TryParse(text.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)) {
-							warn(setting.DisplayName + ": \"" + text.Text + "\" is not a whole number.");
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a whole number.");
 							return false;
 						}
 						values.Add((setting.Id, number.ToString(CultureInfo.InvariantCulture)));

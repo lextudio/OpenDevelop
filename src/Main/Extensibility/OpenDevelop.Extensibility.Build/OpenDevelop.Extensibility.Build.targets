@@ -3,6 +3,13 @@
        $(TargetDir)$(AssemblyName).addin from the assembly's [Contribution] classes, so the extension needs no
        hand-written .addin. The project also references OpenDevelop.Extensibility.Build.csproj with
        ReferenceOutputAssembly="false", which builds the generator first. -->
+  <!-- VisualStudio.Extensibility's localized strings (.vsextension/string-resources.json and its culture folders)
+       go beside the assembly, where the generated manifest registers them. The SDK's default items skip dot folders. -->
+  <ItemGroup>
+    <None Include=".vsextension/**/string-resources.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Whether the neutral file exists decides the manifest's StringResources element. -->
+    <_OpenDevelopStringResources Include=".vsextension/string-resources.json" Condition="Exists('.vsextension/string-resources.json')" />
+  </ItemGroup>
   <!-- Imported before Microsoft.NET.Sdk.targets defines TargetDir, so the paths are set in a target. -->
   <Target Name="_OpenDevelopAddInManifestPaths">
     <PropertyGroup>
@@ -17,7 +24,7 @@
   <Target Name="GenerateOpenDevelopAddInManifest"
           AfterTargets="Build"
           DependsOnTargets="_OpenDevelopAddInManifestPaths"
-          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool);$(OpenDevelopExtensibilityBuildContracts);$(MSBuildProjectFullPath)"
+          Inputs="$(TargetPath);$(OpenDevelopExtensibilityBuildTool);$(OpenDevelopExtensibilityBuildContracts);$(MSBuildProjectFullPath);@(_OpenDevelopStringResources)"
           Outputs="$(OpenDevelopAddInManifest)">
     <Error Condition="!Exists('$(OpenDevelopExtensibilityBuildTool)')"
            Text="The add-in manifest generator is missing: $(OpenDevelopExtensibilityBuildTool). Reference OpenDevelop.Extensibility.Build.csproj with ReferenceOutputAssembly=&quot;false&quot;." />

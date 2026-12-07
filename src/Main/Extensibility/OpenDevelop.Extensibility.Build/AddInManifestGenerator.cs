@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -780,7 +781,26 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			foreach (var (name, value) in extraAttributes ?? Array.Empty<KeyValuePair<string, string>>())
 				addIn.SetAttributeValue(name, value);
+			// VS's localized strings: an extension's "%Key%" texts are string resources, which the IDE reads as ${res:Key}
+			// from its .vsextension/string-resources.json (and the culture folders beside it).
+			foreach (XAttribute attribute in addIn.Elements("Path").Descendants().Attributes())
+				attribute.Value = Localized(attribute.Value);
+			string location = assembly.Location;
+			if (!string.IsNullOrEmpty(location) && File.Exists(Path.Combine(Path.GetDirectoryName(location)!, StringResourcesFile)))
+				addIn.Element("Manifest")!.AddAfterSelf(new XElement("StringResources", new XAttribute("file", StringResourcesFile)));
 			return new XDocument(addIn);
+		}
+
+		/// <summary>Where an extension's string resources sit beside its assembly, as in VisualStudio.Extensibility.</summary>
+		public const string StringResourcesFile = ".vsextension/string-resources.json";
+
+		static readonly System.Text.RegularExpressions.Regex ResourceKey = new(@"^%([^%\s]+)%$");
+
+		/// <summary>"%Key%" (the whole text) becomes "${res:Key}"; any other text is unchanged.</summary>
+		public static string Localized(string text)
+		{
+			var match = ResourceKey.Match(text ?? string.Empty);
+			return match.Success ? "${res:" + match.Groups[1].Value + "}" : text!;
 		}
 
 		/// <summary>A setting as the IDE's options page reads it from the manifest.</summary>
@@ -792,9 +812,9 @@ namespace OpenDevelop.Extensibility.Build
 				throw new InvalidOperationException($"[Contribution] property {property.DeclaringType!.FullName}.{property.Name} must be a static Setting.");
 			object? value = property.GetValue(null);
 			return value switch {
-				Settings.Setting<bool> b => new SettingDescription(b.Id, "Boolean", b.DisplayName, b.DefaultValue ? "True" : "False"),
-				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", i.DisplayName, i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-				Settings.Setting<string> s => new SettingDescription(s.Id, "String", s.DisplayName, s.DefaultValue),
+				Settings.Setting<bool> b => new SettingDescription(b.Id, "Boolean", Localized(b.DisplayName), b.DefaultValue ? "True" : "False"),
+				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+				Settings.Setting<string> s => new SettingDescription(s.Id, "String", Localized(s.DisplayName), s.DefaultValue),
 				null => throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name} returned null."),
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
 			};
