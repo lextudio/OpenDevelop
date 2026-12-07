@@ -48,6 +48,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
+		Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken);
 		Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken);
 		Task ExecuteIdeCommandAsync(Shell.IdeCommand command, CancellationToken cancellationToken);
 		Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);

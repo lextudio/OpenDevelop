@@ -201,6 +201,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken)
 			=> Call(() => server.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
 
+		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
+			=> Call(() => server.ShowFileDialogAsync(request, cancellationToken));
+
 		public Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
 			=> Call(() => server.IsWorkspaceTrustedForAsync(capability, cancellationToken));
 

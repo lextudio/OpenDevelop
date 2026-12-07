@@ -86,6 +86,11 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
+
+		/// <summary>Shows an open or save file dialog; the chosen full paths, or null when the user cancels.</summary>
+		Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot show file dialogs.");
+
 		Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken);
 
 		/// <summary>Runs an IDE command; completes when it is done.</summary>
@@ -105,6 +110,37 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
+	}
+
+	public enum FileDialogKind
+	{
+		Open,
+		OpenMultiple,
+		Save,
+	}
+
+	/// <summary>
+	/// A file dialog as the host shows it: <see cref="Filter"/> is in the WPF/WinForms form (<c>C# files|*.cs|All|*.*</c>,
+	/// empty for every file) and <see cref="FilterIndex"/> is 0-based.
+	/// </summary>
+	public sealed record FileDialogRequest(FileDialogKind Kind, string Title, string? InitialDirectory, string? InitialFileName, string Filter, int FilterIndex)
+	{
+		public static FileDialogRequest Create(FileDialogKind kind, FileDialogOptions options)
+		{
+			ArgumentNullException.ThrowIfNull(options);
+			string filter = "";
+			int index = 0;
+			if (options.Filters != null) {
+				var parts = new List<string>();
+				foreach (DialogFilter entry in options.Filters.Filters)
+					parts.Add(entry.Name + "|" + string.Join(";", entry.Extensions));
+				filter = string.Join("|", parts);
+				index = options.Filters.DefaultFilterIndex;
+				if (index < 0 || index >= options.Filters.Filters.Count)
+					throw new ArgumentOutOfRangeException(nameof(options), "DefaultFilterIndex is outside the filter list.");
+			}
+			return new FileDialogRequest(kind, options.Title ?? "", options.InitialDirectory, options.InitialFileName, filter, index);
+		}
 	}
 
 	/// <summary>One edit of a batch: <see cref="Range"/> of <see cref="Document"/>'s snapshot text becomes <see cref="NewText"/>.</summary>

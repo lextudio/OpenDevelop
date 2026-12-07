@@ -137,6 +137,10 @@ public class ExtensibilityRemotingTests
 			return Task.CompletedTask;
 		}
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => Task.FromResult<string?>(title == "cancel" ? null : initialDirectory + "/picked");
+		// Echoes the request across the wire: each "path" is one field, so the test can check what the IDE was asked.
+		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(OpenDevelop.Extensibility.Hosting.FileDialogRequest request, CancellationToken cancellationToken)
+			=> Task.FromResult<IReadOnlyList<string>?>(request.Title == "cancel" ? null
+				: new[] { request.Kind.ToString(), request.Title, request.InitialDirectory ?? "-", request.InitialFileName ?? "-", request.Filter, request.FilterIndex.ToString() });
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Task.FromResult(capability != OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram);
 		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
@@ -407,6 +411,25 @@ public class ExtensibilityRemotingTests
 		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1"), ct);
 		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowFolderPickerAsync("New Project", Full("work"), ct));
 		Assert.Null(await extensibility.Shell().ShowFolderPickerAsync("cancel", null, ct));
+		var shell = extensibility.Shell();
+		var options = new OpenDevelop.Extensibility.Shell.FileDialogOptions {
+			Title = "Export",
+			InitialDirectory = Full("work"),
+			InitialFileName = "report",
+			Filters = new OpenDevelop.Extensibility.Shell.DialogFilters(
+				new OpenDevelop.Extensibility.Shell.DialogFilter("Reports", ".md", "txt"),
+				new OpenDevelop.Extensibility.Shell.DialogFilter("All files", "*.*")) { DefaultFilterIndex = 1 },
+		};
+		Assert.Equal("Save", await shell.ShowSaveAsFileDialogAsync(options, ct));
+		Assert.Equal("Open", await shell.ShowOpenFileDialogAsync(options, ct));
+		Assert.Equal(new[] { "OpenMultiple", "Export", Full("work"), "report", "Reports|*.md;*.txt|All files|*.*", "1" },
+			await shell.ShowOpenMultipleFilesDialogAsync(options, ct));
+		Assert.Equal(new[] { "OpenMultiple", "", "-", "-", "", "0" }, await shell.ShowOpenMultipleFilesDialogAsync(new OpenDevelop.Extensibility.Shell.FileDialogOptions(), ct));
+		Assert.Null(await shell.ShowOpenFileDialogAsync(new OpenDevelop.Extensibility.Shell.FileDialogOptions { Title = "cancel" }, ct));
+		Assert.Equal(Full("work") + "/picked", await shell.ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "Pick", InitialDirectory = Full("work") }, ct));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Shell.DialogFilter("Bad", "a|b"));
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = shell.ShowOpenFileDialogAsync(new OpenDevelop.Extensibility.Shell.FileDialogOptions {
+			Filters = new OpenDevelop.Extensibility.Shell.DialogFilters(new OpenDevelop.Extensibility.Shell.DialogFilter("A", "a")) { DefaultFilterIndex = 3 } }, ct); });
 		Assert.False(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram, ct));
 		Assert.True(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal, ct));
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", Array.Empty<string>(), "relative"), ct); });

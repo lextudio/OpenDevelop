@@ -484,6 +484,30 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<IReadOnlyList<string>> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
+		{
+			if (request == null)
+				throw new ArgumentNullException(nameof(request));
+			return SD.MainThread.InvokeAsync<IReadOnlyList<string>>(() => {
+				Microsoft.Win32.FileDialog dialog = request.Kind == FileDialogKind.Save
+					? new Microsoft.Win32.SaveFileDialog { OverwritePrompt = true }
+					: new Microsoft.Win32.OpenFileDialog { Multiselect = request.Kind == FileDialogKind.OpenMultiple, CheckFileExists = true };
+				if (!string.IsNullOrEmpty(request.Title))
+					dialog.Title = request.Title;
+				if (!string.IsNullOrEmpty(request.InitialDirectory) && System.IO.Directory.Exists(request.InitialDirectory))
+					dialog.InitialDirectory = request.InitialDirectory;
+				if (!string.IsNullOrEmpty(request.InitialFileName))
+					dialog.FileName = request.InitialFileName;
+				if (!string.IsNullOrEmpty(request.Filter)) {
+					dialog.Filter = request.Filter;
+					dialog.FilterIndex = request.FilterIndex + 1; // 1-based
+				}
+				if (dialog.ShowDialog(SD.Workbench?.MainWindow) != true)
+					return null;
+				return dialog.FileNames;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
 		{
 			TrustCapability trust = capability switch {

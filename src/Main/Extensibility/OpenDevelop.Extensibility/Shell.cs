@@ -49,6 +49,78 @@ namespace OpenDevelop.Extensibility.Shell
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
 	public sealed record ProductInfo(string Name, string Version, string Copyright);
 
+	/// <summary>One entry of a file dialog's type list, as VisualStudio.Extensibility's DialogFilter: a name and its extensions.</summary>
+	public sealed class DialogFilter
+	{
+		/// <param name="name">The text the list shows (<c>C# files</c>).</param>
+		/// <param name="extensions">Extensions with or without the dot or a wildcard: <c>.cs</c>, <c>cs</c> and <c>*.cs</c> are the same.</param>
+		public DialogFilter(string name, params string[] extensions)
+		{
+			if (string.IsNullOrWhiteSpace(name) || name.Contains('|'))
+				throw new ArgumentException("A filter needs a name without '|'.", nameof(name));
+			if (extensions == null || extensions.Length == 0)
+				throw new ArgumentException("A filter needs at least one extension.", nameof(extensions));
+			var patterns = new List<string>(extensions.Length);
+			foreach (string extension in extensions) {
+				string trimmed = extension?.Trim() ?? "";
+				if (trimmed.StartsWith("*.", StringComparison.Ordinal))
+					trimmed = trimmed.Substring(2);
+				else if (trimmed.StartsWith(".", StringComparison.Ordinal))
+					trimmed = trimmed.Substring(1);
+				if (trimmed.Length == 0 || trimmed.IndexOfAny(new[] { '|', ';', '/', '\\' }) >= 0)
+					throw new ArgumentException("Not a file extension: " + extension, nameof(extensions));
+				patterns.Add("*." + trimmed);
+			}
+			Name = name;
+			Extensions = patterns;
+		}
+
+		public string Name { get; }
+
+		/// <summary>The extensions as wildcard patterns (<c>*.cs</c>); <c>*.*</c> for every file.</summary>
+		public IReadOnlyList<string> Extensions { get; }
+	}
+
+	/// <summary>The type list of a file dialog, as VisualStudio.Extensibility's DialogFilters.</summary>
+	public sealed class DialogFilters
+	{
+		public DialogFilters(params DialogFilter[] filters)
+		{
+			if (filters == null || filters.Length == 0)
+				throw new ArgumentException("At least one filter is required.", nameof(filters));
+			foreach (DialogFilter filter in filters)
+				ArgumentNullException.ThrowIfNull(filter, nameof(filters));
+			Filters = filters;
+		}
+
+		public IReadOnlyList<DialogFilter> Filters { get; }
+
+		/// <summary>The filter selected when the dialog opens (0-based).</summary>
+		public int DefaultFilterIndex { get; init; }
+	}
+
+	/// <summary>What an open or save dialog starts with, as VisualStudio.Extensibility's FileDialogOptions; every part is optional.</summary>
+	public sealed class FileDialogOptions
+	{
+		public string? Title { get; init; }
+
+		public string? InitialDirectory { get; init; }
+
+		/// <summary>The file name the dialog proposes.</summary>
+		public string? InitialFileName { get; init; }
+
+		/// <summary>The type list; every file when null.</summary>
+		public DialogFilters? Filters { get; init; }
+	}
+
+	/// <summary>What a folder dialog starts with, as VisualStudio.Extensibility's FolderDialogOptions.</summary>
+	public sealed class FolderDialogOptions
+	{
+		public string? Title { get; init; }
+
+		public string? InitialDirectory { get; init; }
+	}
+
 	/// <summary>The shell area: prompts and other IDE-wide UI.</summary>
 	public sealed class ShellExtensibility
 	{
@@ -133,6 +205,37 @@ namespace OpenDevelop.Extensibility.Shell
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.ShowFolderPickerAsync(title, initialDirectory, cancellationToken);
 		}
+
+		/// <summary>Asks the user for an existing file; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFileDialogAsync.</summary>
+		public Task<string?> ShowOpenFileDialogAsync(FileDialogOptions options, CancellationToken cancellationToken)
+			=> First(ShowFileDialogAsync(Hosting.FileDialogKind.Open, options, cancellationToken));
+
+		/// <summary>Asks the user for one or more existing files; null when they cancel.</summary>
+		public Task<IReadOnlyList<string>?> ShowOpenMultipleFilesDialogAsync(FileDialogOptions options, CancellationToken cancellationToken)
+			=> ShowFileDialogAsync(Hosting.FileDialogKind.OpenMultiple, options, cancellationToken);
+
+		/// <summary>Asks the user where to save a file (confirming an overwrite); null when they cancel.</summary>
+		public Task<string?> ShowSaveAsFileDialogAsync(FileDialogOptions options, CancellationToken cancellationToken)
+			=> First(ShowFileDialogAsync(Hosting.FileDialogKind.Save, options, cancellationToken));
+
+		/// <summary>Asks the user for a folder; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFolderDialogAsync.</summary>
+		public Task<string?> ShowOpenFolderDialogAsync(FolderDialogOptions options, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(options);
+			return ShowFolderPickerAsync(options.Title ?? "", options.InitialDirectory, cancellationToken);
+		}
+
+		// Validates synchronously, as the other members do; only the dialog itself is awaited.
+		Task<IReadOnlyList<string>?> ShowFileDialogAsync(Hosting.FileDialogKind kind, FileDialogOptions options, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(options);
+			var request = Hosting.FileDialogRequest.Create(kind, options);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowFileDialogAsync(request, cancellationToken);
+		}
+
+		static async Task<string?> First(Task<IReadOnlyList<string>?> files)
+			=> await files.ConfigureAwait(false) is { Count: > 0 } chosen ? chosen[0] : null;
 
 		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
