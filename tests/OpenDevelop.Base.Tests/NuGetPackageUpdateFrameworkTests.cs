@@ -18,6 +18,9 @@ public sealed class NuGetPackageUpdateFrameworkTests : IDisposable
 	readonly CancellationTokenSource stop = new();
 	readonly Task serving;
 	readonly string baseUrl;
+	// A fresh root per instance: NuGet caches a source's service index in-process by URL, and the probed port can be
+	// handed out again to a later test, which then never requests /index.json from this server.
+	readonly string root = "/" + Guid.NewGuid().ToString("N") + "/";
 	readonly Dictionary<string, string> pages = new();
 	// Runs on the server thread for each request, before the response is written.
 	volatile Action<string>? onRequest;
@@ -26,7 +29,7 @@ public sealed class NuGetPackageUpdateFrameworkTests : IDisposable
 	{
 		var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
 		probe.Start();
-		baseUrl = $"http://localhost:{((IPEndPoint)probe.LocalEndpoint).Port}/";
+		baseUrl = $"http://localhost:{((IPEndPoint)probe.LocalEndpoint).Port}{root}";
 		probe.Stop();
 		listener.Prefixes.Add(baseUrl);
 		listener.Start();
@@ -60,6 +63,8 @@ public sealed class NuGetPackageUpdateFrameworkTests : IDisposable
 			HttpListenerContext context;
 			try { context = listener.GetContext(); } catch { return; }
 			string path = context.Request.Url!.AbsolutePath;
+			if (path.StartsWith(root, StringComparison.Ordinal))
+				path = path.Substring(root.Length - 1);
 			onRequest?.Invoke(path);
 			string body = path == "/index.json"
 				? $$"""{"version":"3.0.0","resources":[{"@id":"{{baseUrl}}reg/","@type":"RegistrationsBaseUrl/3.6.0"}]}"""
