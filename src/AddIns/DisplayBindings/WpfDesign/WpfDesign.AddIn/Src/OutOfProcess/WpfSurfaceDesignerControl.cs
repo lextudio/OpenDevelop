@@ -947,6 +947,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				textEditor.ToolTip = textEditAcceptsNewlines ? InlineTextEditKeys.MultilineToolTip : null;
 				return;
 			}
+			// The design root (a double-click on its body or on the IDE-drawn window title bar)
+			// opens its Loaded handler, as Visual Studio's designer does: bind Loaded="<Name>_Loaded"
+			// if unbound, then create or find the code-behind method through the same path the
+			// Properties pad's Events view uses.
+			if (hitNode != null && ReferenceEquals(hitNode, state?.Tree) && hitNode.Events.Any(@event => @event.Name == "Loaded"))
+				new WpfSurfaceElementPropertyAdapter(client, hitNode, QueuePropertyEdit, OnEventHandlerBound).BindEvent("Loaded");
 		}
 
 		Button RichTextTool(string text, string toolTip, Action action)

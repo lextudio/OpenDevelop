@@ -845,13 +845,14 @@ public sealed class DesignSurfaceController : IDisposable
 		if (node == null && LastSnapshot?.Tree is { } root && (pickPath == "" || (name != null && KeyOf(root, keying) == name)))
 			node = root;
 		name ??= node == null ? null : KeyOf(node, keying);
-		if (string.IsNullOrEmpty(name) || node == null)
+		// HasKey, not IsNullOrEmpty: an Id-keyed designer's root (WPF) has the empty Id.
+		if (!HasKey(name) || node == null)
 		{
 			ElementDoubleClicked?.Invoke(this, null);
 			return;
 		}
 		ElementDoubleClicked?.Invoke(this, new ElementDoubleClickInfo {
-			Name = name,
+			Name = name!,
 			X = node.X,
 			Y = node.Y,
 			Width = node.Width,

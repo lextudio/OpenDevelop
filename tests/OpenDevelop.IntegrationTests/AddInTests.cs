@@ -5260,60 +5260,160 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         // design node. A click there must still select the Form and a double-click open its
         // default event (Load), as in the WinForms designer the title bar used to be part of.
         var formCodePath = Path.Combine(Path.GetDirectoryName(_app.WinFormsSampleSolutionPath)!, "Form1.cs");
-        await _app.ReopenSolutionAsync(FormsSolutionPath(RuntimeCell.LibreWinForms));
-        await _app.InvokeAsync("od.open-file", formCodePath);
+        // Activating the default event re-serializes the form; put both files back afterwards.
+        var designerPath = Path.Combine(Path.GetDirectoryName(formCodePath)!, "Form1.Designer.cs");
+        var originalCode = await File.ReadAllBytesAsync(formCodePath, TestContext.Current.CancellationToken);
+        var originalDesigner = await File.ReadAllBytesAsync(designerPath, TestContext.Current.CancellationToken);
+        try {
+            await _app.ReopenSolutionAsync(FormsSolutionPath(RuntimeCell.LibreWinForms));
+            await _app.InvokeAsync("od.open-file", formCodePath);
 
-        JsonElement status = default;
-        var loaded = await OpenDevelopAppFixture.PollUntilAsync(async () => {
-            status = await _app.InvokeAsync("od.forms-designer.status");
-            return status.GetProperty("designerLoaded").GetBoolean();
-        }, TimeSpan.FromSeconds(60), initialDelayMs: 100, maxDelayMs: 1000);
-        Assert.True(loaded, "The WinForms designer did not load. Status: " + status);
-        await _app.InvokeAsync("od.forms-designer.view", "fit");
-
-        JsonElement geometry = default;
-        var framed = await OpenDevelopAppFixture.PollUntilAsync(async () => {
-            geometry = await _app.InvokeAsync("od.forms-designer.surface-geometry");
-            return geometry.GetProperty("available").GetBoolean() && geometry.GetProperty("frame").GetProperty("height").GetDouble() > 0;
-        }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
-        Assert.True(framed, "No rendered form frame: " + geometry);
-        var frame = geometry.GetProperty("frame");
-        var x = frame.GetProperty("x").GetDouble() + frame.GetProperty("width").GetDouble() / 3;
-        var y = frame.GetProperty("y").GetDouble() - 6;
-
-        // Start from another selection so the click has to change it.
-        await _app.InvokeAsync("od.forms-designer.select", "button1");
-        // A native click can be lost while the window is still becoming active; re-activate and
-        // retry, as the other native pointer journeys do.
-        var selected = false;
-        for (var attempt = 1; attempt <= 3 && !selected; attempt++) {
-            await _app.InvokeAsync("od.activate");
-            var clicked = await _app.ClickPointerAsync(x, y);
-            Assert.True(clicked.GetProperty("ok").GetBoolean(), clicked.ToString());
-            selected = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            JsonElement status = default;
+            var loaded = await OpenDevelopAppFixture.PollUntilAsync(async () => {
                 status = await _app.InvokeAsync("od.forms-designer.status");
-                return status.GetProperty("selectedComponent").GetString() == "Form1";
-            }, TimeSpan.FromSeconds(5), initialDelayMs: 100, maxDelayMs: 500);
-        }
-        Assert.True(selected, "A click on the drawn title bar did not select the Form. Geometry: " + geometry + "\nStatus: " + status);
+                return status.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(60), initialDelayMs: 100, maxDelayMs: 1000);
+            Assert.True(loaded, "The WinForms designer did not load. Status: " + status);
+            await _app.InvokeAsync("od.forms-designer.view", "fit");
 
-        var lines = (await File.ReadAllTextAsync(formCodePath, TestContext.Current.CancellationToken)).Split('\n');
-        var loadLine = Array.FindIndex(lines, line => line.Contains("Form1_Load(", StringComparison.Ordinal)) + 1;
-        Assert.True(loadLine > 0, "The sample Form1.cs has no Form1_Load handler.");
-        JsonElement view = default;
-        JsonElement doubled = default;
-        var opened = false;
-        for (var attempt = 1; attempt <= 3 && !opened; attempt++) {
-            await _app.InvokeAsync("od.activate");
-            await Task.Delay(700, TestContext.Current.CancellationToken);
-            doubled = await _app.ClickPointerAsync(x, y, clickCount: 2);
-            Assert.True(doubled.GetProperty("ok").GetBoolean(), doubled.ToString());
-            opened = await OpenDevelopAppFixture.PollUntilAsync(async () => {
-                view = await _app.InvokeAsync("od.active-view");
-                return view.TryGetProperty("caretLine", out var caret) && caret.ValueKind == JsonValueKind.Number && caret.GetInt32() == loadLine;
-            }, TimeSpan.FromSeconds(5), initialDelayMs: 100, maxDelayMs: 500);
+            JsonElement geometry = default;
+            var framed = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                geometry = await _app.InvokeAsync("od.forms-designer.surface-geometry");
+                return geometry.GetProperty("available").GetBoolean() && geometry.GetProperty("frame").GetProperty("height").GetDouble() > 0;
+            }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
+            Assert.True(framed, "No rendered form frame: " + geometry);
+            var frame = geometry.GetProperty("frame");
+            var x = frame.GetProperty("x").GetDouble() + frame.GetProperty("width").GetDouble() / 3;
+            var y = frame.GetProperty("y").GetDouble() - 6;
+
+            // Start from another selection so the click has to change it.
+            await _app.InvokeAsync("od.forms-designer.select", "button1");
+            // A native click can be lost while the window is still becoming active; re-activate and
+            // retry, as the other native pointer journeys do.
+            var selected = false;
+            for (var attempt = 1; attempt <= 3 && !selected; attempt++) {
+                await _app.InvokeAsync("od.activate");
+                var clicked = await _app.ClickPointerAsync(x, y);
+                Assert.True(clicked.GetProperty("ok").GetBoolean(), clicked.ToString());
+                selected = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    status = await _app.InvokeAsync("od.forms-designer.status");
+                    return status.GetProperty("selectedComponent").GetString() == "Form1";
+                }, TimeSpan.FromSeconds(5), initialDelayMs: 100, maxDelayMs: 500);
+            }
+            Assert.True(selected, "A click on the drawn title bar did not select the Form. Geometry: " + geometry + "\nStatus: " + status);
+
+            var lines = (await File.ReadAllTextAsync(formCodePath, TestContext.Current.CancellationToken)).Split('\n');
+            var loadLine = Array.FindIndex(lines, line => line.Contains("Form1_Load(", StringComparison.Ordinal)) + 1;
+            Assert.True(loadLine > 0, "The sample Form1.cs has no Form1_Load handler.");
+            JsonElement view = default;
+            JsonElement doubled = default;
+            var opened = false;
+            for (var attempt = 1; attempt <= 3 && !opened; attempt++) {
+                await _app.InvokeAsync("od.activate");
+                await Task.Delay(700, TestContext.Current.CancellationToken);
+                doubled = await _app.ClickPointerAsync(x, y, clickCount: 2);
+                Assert.True(doubled.GetProperty("ok").GetBoolean(), doubled.ToString());
+                opened = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    view = await _app.InvokeAsync("od.active-view");
+                    return view.TryGetProperty("caretLine", out var caret) && caret.ValueKind == JsonValueKind.Number && caret.GetInt32() == loadLine;
+                }, TimeSpan.FromSeconds(5), initialDelayMs: 100, maxDelayMs: 500);
+            }
+            Assert.True(opened, "A double-click on the drawn title bar did not open Form1_Load (line " + loadLine + "). Active view: " + view);
         }
-        Assert.True(opened, "A double-click on the drawn title bar did not open Form1_Load (line " + loadLine + "). Active view: " + view);
+        finally {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await File.WriteAllBytesAsync(formCodePath, originalCode);
+            await File.WriteAllBytesAsync(designerPath, originalDesigner);
+        }
+    }
+
+    [Fact]
+    [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWpf)]
+    public async Task WpfDesigner_TitleBarClickSelectsWindowAndDoubleClickOpensLoaded_LibreWpf()
+    {
+        // The IDE draws a WPF Window's title bar above the rendered client area, outside every
+        // design node. A click there must select the Window, and a double-click bind its Loaded
+        // event (Loaded="Window_Loaded") and open the generated code-behind method, as Visual
+        // Studio's designer does for the root.
+        var solutionPath = _app.LibreWpfSampleSolutionPath;
+        var xamlPath = Path.Combine(Path.GetDirectoryName(solutionPath)!, "MainWindow.xaml");
+        var codePath = xamlPath + ".cs";
+        // Bytes, not text: the fixtures carry a BOM that a text round trip would drop.
+        var originalXaml = await File.ReadAllBytesAsync(xamlPath);
+        var originalCode = await File.ReadAllBytesAsync(codePath);
+        Assert.DoesNotContain("Loaded=", await File.ReadAllTextAsync(xamlPath), StringComparison.Ordinal);
+        Assert.DoesNotContain("Window_Loaded", await File.ReadAllTextAsync(codePath), StringComparison.Ordinal);
+
+        try {
+            var closed = await _app.InvokeAsync("od.close-all-document-views");
+            Assert.True(closed.GetProperty("success").GetBoolean(), closed.ToString());
+            await _app.ReopenSolutionAsync(solutionPath);
+            await _app.InvokeAsync("od.open-file", xamlPath);
+            var status = await WaitForWpfDesignerStatusAsync(expectedRootItemType: "Window", timeoutSeconds: 120, reactivatePath: xamlPath, expectedCell: RuntimeCell.LibreWpf, requireLoaded: true);
+            Assert.True(status.GetProperty("designerLoaded").GetBoolean(), status.ToString());
+
+            // Start from another selection so the click has to change it.
+            var sel = await _app.InvokeAsync("od.wpf-designer.select", "PrimaryButton");
+            Assert.True(sel.GetProperty("success").GetBoolean(), sel.ToString());
+            status = await _app.InvokeAsync("od.wpf-designer.status");
+            var buttonId = status.GetProperty("selectedIds")[0].GetString();
+
+            JsonElement geometry = default;
+            var framed = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                geometry = await _app.InvokeAsync("od.wpf-designer.surface-geometry");
+                return geometry.GetProperty("available").GetBoolean() && geometry.GetProperty("frame").GetProperty("height").GetDouble() > 0;
+            }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
+            Assert.True(framed, "No rendered window frame: " + geometry);
+            var frame = geometry.GetProperty("frame");
+            var x = frame.GetProperty("x").GetDouble() + frame.GetProperty("width").GetDouble() / 3;
+            var y = frame.GetProperty("y").GetDouble() - 6;
+
+            // A native click can be lost while the window is still becoming active; re-activate
+            // and retry, as the other native pointer journeys do.
+            var selected = false;
+            for (var attempt = 1; attempt <= 3 && !selected; attempt++) {
+                await _app.InvokeAsync("od.activate");
+                var clicked = await _app.ClickPointerAsync(x, y);
+                Assert.True(clicked.GetProperty("ok").GetBoolean(), clicked.ToString());
+                selected = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    status = await _app.InvokeAsync("od.wpf-designer.status");
+                    var ids = status.GetProperty("selectedIds");
+                    return ids.GetArrayLength() == 1 && ids[0].GetString() != buttonId;
+                }, TimeSpan.FromSeconds(5), initialDelayMs: 100, maxDelayMs: 500);
+            }
+            Assert.True(selected, "A click on the drawn title bar did not move the selection off PrimaryButton. Geometry: " + geometry + "\nStatus: " + status);
+
+            JsonElement view = default;
+            var opened = false;
+            for (var attempt = 1; attempt <= 3 && !opened; attempt++) {
+                await _app.InvokeAsync("od.activate");
+                await Task.Delay(700, TestContext.Current.CancellationToken);
+                var doubled = await _app.ClickPointerAsync(x, y, clickCount: 2);
+                Assert.True(doubled.GetProperty("ok").GetBoolean(), doubled.ToString());
+                opened = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    view = await _app.InvokeAsync("od.active-view");
+                    return view.TryGetProperty("fileName", out var file) && string.Equals(file.GetString(), codePath, StringComparison.Ordinal)
+                        && view.TryGetProperty("caretLine", out var caret) && caret.ValueKind == JsonValueKind.Number;
+                }, TimeSpan.FromSeconds(10), initialDelayMs: 100, maxDelayMs: 500);
+            }
+            Assert.True(opened, "A double-click on the drawn title bar did not open the code-behind. Active view: " + view);
+
+            var saved = await _app.InvokeAsync("od.file.save-all");
+            Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
+            var code = await File.ReadAllTextAsync(codePath, TestContext.Current.CancellationToken);
+            var handlerLine = Array.FindIndex(code.Split('\n'), line => line.Contains("Window_Loaded(", StringComparison.Ordinal)) + 1;
+            Assert.True(handlerLine > 0, "No Window_Loaded method in the saved code-behind:\n" + code);
+            var caretLine = view.GetProperty("caretLine").GetInt32();
+            Assert.True(Math.Abs(caretLine - handlerLine) <= 2, $"The caret (line {caretLine}) is not at Window_Loaded (line {handlerLine}).");
+            // The XAML side of the binding is the designer's own edit.
+            var xaml = await File.ReadAllTextAsync(xamlPath, TestContext.Current.CancellationToken);
+            Assert.Contains("Loaded=\"Window_Loaded\"", xaml, StringComparison.Ordinal);
+        }
+        finally {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await File.WriteAllBytesAsync(xamlPath, originalXaml);
+            await File.WriteAllBytesAsync(codePath, originalCode);
+        }
     }
 
     async Task WinFormsDesigner_PadViewModeAndViewSwitching_RoundTripAsync(string cell)
