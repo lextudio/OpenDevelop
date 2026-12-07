@@ -19,9 +19,9 @@ public sealed class OptionsPageResourcesTests
 	};
 
 	static readonly string[] SourceFiles = {
-		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/AvalonEdit.AddIn.addin",
+		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/AvalonEditExtension.cs",
 		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/Options/SyntaxThemeOptions.xaml",
-		"src/AddIns/DisplayBindings/FormsDesigner/Project/FormsDesigner.addin",
+		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/FormsDesignerExtension.cs",
 		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/Gui/OptionPanels/LocalizationModelOptionsPanel.xaml",
 		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/RegisterDevFlowActionsCommand.cs",
 		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/WinUIXamlDesignerExtension.cs",

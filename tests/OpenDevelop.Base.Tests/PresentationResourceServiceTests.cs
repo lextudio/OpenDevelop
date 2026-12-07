@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Xml.Linq;
+using System.Text.RegularExpressions;
 using ICSharpCode.Core.Presentation;
 using Xunit;
 
@@ -16,12 +16,14 @@ public sealed class PresentationResourceServiceTests
 		if (Application.Current == null)
 			_ = new Application();
 
-		// The manifest is the input: reverting its icon to BrowserWindow must fail this test.
-		string manifest = Path.Combine(ProductCopyrightTests.RepositoryRoot(),
-			"src", "AddIns", "Misc", "StartPage", "Project", "StartPage.addin");
-		XElement item = XDocument.Load(manifest).Descendants("MenuItem")
-			.Single(e => (string?)e.Attribute("id") == "ShowStartPage");
-		string icon = (string?)item.Attribute("icon") ?? throw new InvalidOperationException("ShowStartPage has no icon.");
+		// The command's declaration is the input (the add-in manifest is generated from it): reverting its icon to
+		// BrowserWindow must fail this test.
+		string declaration = File.ReadAllText(Path.Combine(ProductCopyrightTests.RepositoryRoot(),
+			"src", "AddIns", "Misc", "StartPage", "Project", "Src", "StartPageExtension.cs"));
+		Match command = Regex.Match(declaration,
+			@"class ShowStartPageCommand\b.*?\bIcon\s*=\s*""(?<icon>[^""]+)""", RegexOptions.Singleline);
+		Assert.True(command.Success, "ShowStartPageCommand declares no icon.");
+		string icon = command.Groups["icon"].Value;
 
 		ImageSource resolved = PresentationResourceService.GetBitmapSource(icon);
 		ImageSource home = PresentationResourceService.GetBitmapSource("Icons.16x16.Home");
