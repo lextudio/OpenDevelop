@@ -147,6 +147,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateDebuggerVisualizerAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.SessionFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateTextViewMarginAsync(type, target, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =
+				(type, target, cancellationToken) => extensionCommandFactory.Value.GetTextViewTagsAsync(type, target, cancellationToken);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());

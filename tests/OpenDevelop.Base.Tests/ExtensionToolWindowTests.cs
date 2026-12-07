@@ -404,6 +404,57 @@ public class ExtensionToolWindowTests
 			new OpenDevelop.Extensibility.Editor.TextViewMarginTarget("x"), TestContext.Current.CancellationToken));
 	}
 
+	// A tagger provider (ITextViewTaggerProvider in VS): a TextEditorExtension codon marked tagger="true".
+	[Contribution]
+	public sealed class WordTagger : OpenDevelop.Extensibility.Editor.TextViewTaggerProvider
+	{
+		public static int Created;
+
+		public WordTagger() => Interlocked.Increment(ref Created);
+
+		public override OpenDevelop.Extensibility.Editor.TextViewTaggerProviderConfiguration TextViewTaggerProviderConfiguration => new() {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.txt")],
+		};
+
+		public override Task<IReadOnlyList<OpenDevelop.Extensibility.Editor.TextMarkerTag>> GetTagsAsync(OpenDevelop.Extensibility.Editor.TextViewTaggerTarget textView, CancellationToken cancellationToken)
+			=> Task.FromResult<IReadOnlyList<OpenDevelop.Extensibility.Editor.TextMarkerTag>>(new[] {
+				new OpenDevelop.Extensibility.Editor.TextMarkerTag(new OpenDevelop.Extensibility.Editor.TextRange(0, textView.Text.Length), OpenDevelop.Extensibility.Editor.TextMarkerKind.Error, textView.FilePath),
+			});
+	}
+
+	[Fact]
+	public void Manifest_ListsATagger_AsAMarkedTextEditorExtension()
+	{
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(WordTagger).FullName);
+		Assert.Equal(("true", (string?)null), ((string?)codon.Attribute("tagger"), (string?)codon.Attribute("margin")));
+		Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/a/notes.txt"));
+	}
+
+	[Fact]
+	public async Task Tagger_GivesItsTags_InProcess_FromOneInstance()
+	{
+		var factory = new ExtensionCommandFactory(new NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		int before = Volatile.Read(ref WordTagger.Created);
+		var ct = TestContext.Current.CancellationToken;
+		var tags = await factory.GetTextViewTagsAsync(typeof(WordTagger), new OpenDevelop.Extensibility.Editor.TextViewTaggerTarget("/a/notes.txt", "hello"), ct);
+		var tag = Assert.Single(tags);
+		Assert.Equal((0, 5, OpenDevelop.Extensibility.Editor.TextMarkerKind.Error, "/a/notes.txt"), (tag.Range.Start, tag.Range.Length, tag.Kind, tag.ToolTip));
+		await factory.GetTextViewTagsAsync(typeof(WordTagger), new OpenDevelop.Extensibility.Editor.TextViewTaggerTarget("/a/notes.txt", "hi"), ct);
+		Assert.Equal(before + 1, Volatile.Read(ref WordTagger.Created));
+		await Assert.ThrowsAsync<ArgumentException>(() => factory.GetTextViewTagsAsync(typeof(CounterToolWindow),
+			new OpenDevelop.Extensibility.Editor.TextViewTaggerTarget("x", ""), ct));
+	}
+
+	[Fact]
+	public void MarkerTags_RoundTripTheWire_AndRejectNegativeRanges()
+	{
+		var tag = new OpenDevelop.Extensibility.Editor.TextMarkerTag(new OpenDevelop.Extensibility.Editor.TextRange(2, 3), OpenDevelop.Extensibility.Editor.TextMarkerKind.Highlight, "tip");
+		var back = RemoteTextMarkerTag.From(tag).ToTag();
+		Assert.Equal((tag.Range, tag.Kind, tag.ToolTip), (back.Range, back.Kind, back.ToolTip));
+		Assert.Throws<ArgumentOutOfRangeException>(() => new OpenDevelop.Extensibility.Editor.TextMarkerTag(new OpenDevelop.Extensibility.Editor.TextRange(-1, 1), OpenDevelop.Extensibility.Editor.TextMarkerKind.Error));
+	}
+
 	sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
 	{
 		public Task<bool> ShowPromptAsync(string message, OpenDevelop.Extensibility.Shell.PromptOptions options, CancellationToken cancellationToken) => Task.FromResult(true);

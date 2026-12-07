@@ -301,6 +301,19 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateTextViewMarginAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "/tmp/a.cs", ct));
 	}
 
+	// A tagger in the real add-in host: the IDE passes the text, the extension's marker tags come back.
+	[Fact]
+	public async Task SampleTagger_GivesItsTags_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var tags = await process.GetTextViewTagsAsync("OpenDevelop.ExtensibilitySample.SampleTodoTagger", "/tmp/a.cs", "x TODO y TODO", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Equal(new[] { (2, 4, "Suggestion"), (9, 4, "Suggestion") }, tags.Select(t => (t.Start, t.Length, t.Kind)).ToArray());
+		Assert.Equal("Sample: something to do", tags[0].ToolTip);
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.GetTextViewTagsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/a.cs", "", ct));
+	}
+
 	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
 	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
 	[Fact]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -163,6 +164,49 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			await margin.InitializeAsync(cancellationToken).ConfigureAwait(false);
 			var control = await margin.CreateVisualElementAsync(target, cancellationToken).ConfigureAwait(false);
 			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+		}
+
+		/// <summary>True when <paramref name="type"/> is an extension tagger provider.</summary>
+		public static bool IsTextViewTagger(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.Editor.TextViewTaggerProvider).IsAssignableFrom(type) && !type.IsAbstract;
+
+		readonly ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider>> taggers = new ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider>>();
+
+		/// <summary>
+		/// The marker tags the tagger <paramref name="type"/> gives <paramref name="target"/>: from one provider instance per
+		/// type, in process or in the extension's add-in host process.
+		/// </summary>
+		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Editor.TextMarkerTag>> GetTextViewTagsAsync(Type type, OpenDevelop.Extensibility.Editor.TextViewTaggerTarget target, CancellationToken cancellationToken)
+		{
+			if (!IsTextViewTagger(type))
+				throw new ArgumentException(type + " is not an extension tagger provider.", nameof(type));
+			if (target == null)
+				throw new ArgumentNullException(nameof(target));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				RemoteTextMarkerTag[] remoteTags;
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					remoteTags = await process.GetTextViewTagsAsync(type.FullName, target.FilePath, target.Text, cancellationToken).ConfigureAwait(false);
+				}
+				return (remoteTags ?? Array.Empty<RemoteTextMarkerTag>()).Select(t => t.ToTag()).ToList();
+			}
+			var entry = taggers.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider>(async () => {
+				IServiceProvider provider = providers.GetOrAdd(t.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+				var tagger = (OpenDevelop.Extensibility.Editor.TextViewTaggerProvider)ActivatorUtilities.CreateInstance(provider, t);
+				ExtensibilityHosting.AttachPart(tagger, extensibility);
+				await tagger.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+				return tagger;
+			}, null));
+			OpenDevelop.Extensibility.Editor.TextViewTaggerProvider created;
+			try {
+				created = await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
+			} catch {
+				taggers.TryRemove(new KeyValuePair<Type, AsyncLazy<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider>>(type, entry));
+				throw;
+			}
+			var tags = await created.GetTagsAsync(target, cancellationToken).ConfigureAwait(false);
+			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).Where(t => t != null).ToList();
 		}
 
 		/// <summary>True when <paramref name="type"/> is an extension custom tool.</summary>

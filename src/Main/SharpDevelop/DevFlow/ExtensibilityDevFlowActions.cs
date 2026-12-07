@@ -73,6 +73,28 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			_ => new { header = item?.ToString(), enabled = false, visible = true, isChecked = false, items = (object[])null },
 		};
 
+		[DevFlowAction("od.editor.extension-tags", Description = "List the text markers extension taggers (TextViewTaggerProvider) placed in the active editor: provider, offset, length, marker types and tooltip")]
+		public static string ExtensionTags()
+		{
+			try {
+				var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
+				var markers = (editor?.Document as IServiceProvider)?.GetService(typeof(ICSharpCode.SharpDevelop.Editor.ITextMarkerService)) as ICSharpCode.SharpDevelop.Editor.ITextMarkerService;
+				if (markers == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No active text editor with text markers" });
+				var tags = markers.TextMarkers.Where(m => m.Tag is ExtensionTextViewTagger)
+					.Select(m => new {
+						provider = ((ExtensionTextViewTagger)m.Tag).ProviderType.FullName,
+						offset = m.StartOffset,
+						length = m.Length,
+						markerTypes = m.MarkerTypes.ToString(),
+						toolTip = m.ToolTip as string,
+					}).ToArray();
+				return JsonSerializer.Serialize(new { success = true, file = editor.FileName?.ToString(), tags });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state, recursively into submenus; a separator reads as \"-\"")]
 		public static string DescribeMenuPath(string path)
 		{

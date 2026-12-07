@@ -723,3 +723,22 @@ public sealed class SampleMarginData : OpenDevelop.Extensibility.ToolWindows.Not
 
 	public string Label { get; }
 }
+
+// A tagger (TextViewTaggerProvider, as VisualStudio.Extensibility's ITextViewTaggerProvider with marker tags): in C#
+// files it marks every "TODO" as a suggestion. WorkbenchTests.ExtensionTagger_MarksTodosInACSharpEditor reads them.
+[Contribution]
+public sealed class SampleTodoTagger : OpenDevelop.Extensibility.Editor.TextViewTaggerProvider
+{
+	public override OpenDevelop.Extensibility.Editor.TextViewTaggerProviderConfiguration TextViewTaggerProviderConfiguration => new() {
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.TextMarkerTag>> GetTagsAsync(
+		OpenDevelop.Extensibility.Editor.TextViewTaggerTarget textView, CancellationToken cancellationToken)
+	{
+		var tags = new System.Collections.Generic.List<OpenDevelop.Extensibility.Editor.TextMarkerTag>();
+		for (int at = textView.Text.IndexOf("TODO", StringComparison.Ordinal); at >= 0; at = textView.Text.IndexOf("TODO", at + 4, StringComparison.Ordinal))
+			tags.Add(new(new OpenDevelop.Extensibility.Editor.TextRange(at, 4), OpenDevelop.Extensibility.Editor.TextMarkerKind.Suggestion, "Sample: something to do"));
+		return Task.FromResult<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.TextMarkerTag>>(tags);
+	}
+}

@@ -316,7 +316,9 @@ namespace OpenDevelop.Extensibility.Build
 			Type[] viewExtensions = contributions.Where(t => typeof(Editor.TextViewExtension).IsAssignableFrom(t)).ToArray();
 			// Margin providers too, marked with their container: the IDE renders their content as a tool window's.
 			Type[] margins = contributions.Where(t => typeof(Editor.TextViewMarginProvider).IsAssignableFrom(t)).ToArray();
-			if (viewExtensions.Length > 0 || margins.Length > 0) {
+			// And tagger providers, marked tagger="true": the IDE asks them for marker tags.
+			Type[] taggers = contributions.Where(t => typeof(Editor.TextViewTaggerProvider).IsAssignableFrom(t)).ToArray();
+			if (viewExtensions.Length > 0 || margins.Length > 0 || taggers.Length > 0) {
 				if (viewExtensions.Length > 0 && (metadata == null || !IsInProcess(extensions[0])))
 					throw new InvalidOperationException($"{assemblyName} contributes text view extensions ({string.Join(", ", viewExtensions.Select(t => t.FullName))}), which need an Extension with RequiresInProcessHosting.");
 				var editorExtensionPath = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
@@ -332,6 +334,14 @@ namespace OpenDevelop.Extensibility.Build
 						?? throw new InvalidOperationException($"{type.FullName}.TextViewMarginProviderConfiguration returned null.");
 					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
 					codon.Add(new XAttribute("margin", configuration.MarginContainer.ToString()));
+					editorExtensionPath.Add(codon);
+				}
+				foreach (Type type in taggers) {
+					var tagger = (Editor.TextViewTaggerProvider)RuntimeHelpers.GetUninitializedObject(type);
+					Editor.TextViewTaggerProviderConfiguration configuration = tagger.TextViewTaggerProviderConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.TextViewTaggerProviderConfiguration returned null.");
+					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
+					codon.Add(new XAttribute("tagger", "true"));
 					editorExtensionPath.Add(codon);
 				}
 				paths.Add((TextEditorExtensionsPath, editorExtensionPath));

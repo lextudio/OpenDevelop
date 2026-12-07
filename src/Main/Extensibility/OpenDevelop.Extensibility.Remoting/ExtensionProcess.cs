@@ -36,6 +36,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Creates the content of the text view margin <paramref name="providerType"/> for the editor of <paramref name="filePath"/>; as a tool window's.</summary>
 		Task<RemoteToolWindowContent> CreateTextViewMarginAsync(string providerType, string filePath, CancellationToken cancellationToken);
 
+		/// <summary>The marker tags the tagger <paramref name="providerType"/> gives the document at <paramref name="filePath"/> with <paramref name="text"/>.</summary>
+		Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken);
+
 		/// <summary>Runs the custom tool <paramref name="customToolType"/> (its full type name) on one input file.</summary>
 		Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken);
 
@@ -65,6 +68,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly Lazy<IServiceProvider> provider;
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<Workspaces.CustomTool>>> customTools = new(StringComparer.Ordinal);
+		readonly ConcurrentDictionary<string, Lazy<Task<Editor.TextViewTaggerProvider>>> taggers = new(StringComparer.Ordinal);
 		// Tool windows, and dialogs (without a window or content of their own: the extension owns a dialog's content).
 		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow? Window, ToolWindows.RemoteUserControl? Content, DataContextMirror Mirror)> toolWindows = new();
 		JsonRpc? rpc;
@@ -121,6 +125,33 @@ namespace OpenDevelop.Extensibility.Remoting
 				?? throw new InvalidOperationException(customToolType + " returned no output.");
 			output.Validate();
 			return output;
+		}
+
+		public async Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
+		{
+			// One provider per type, created and initialized on first use; a failed creation is retried next time.
+			Lazy<Task<Editor.TextViewTaggerProvider>> entry = taggers.GetOrAdd(providerType, type => new Lazy<Task<Editor.TextViewTaggerProvider>>(() => CreateTaggerAsync(type)));
+			Editor.TextViewTaggerProvider tagger;
+			try {
+				tagger = await entry.Value.ConfigureAwait(false);
+			} catch {
+				taggers.TryRemove(new(providerType, entry));
+				throw;
+			}
+			var tags = await tagger.GetTagsAsync(new Editor.TextViewTaggerTarget(filePath, text), cancellationToken).ConfigureAwait(false);
+			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Where(t => t != null).Select(RemoteTextMarkerTag.From).ToArray();
+		}
+
+		async Task<Editor.TextViewTaggerProvider> CreateTaggerAsync(string providerType)
+		{
+			Type type = assembly.GetType(providerType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
+			if (!typeof(Editor.TextViewTaggerProvider).IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(providerType + " is not an extension tagger provider.");
+			var tagger = (Editor.TextViewTaggerProvider)ActivatorUtilities.CreateInstance(provider.Value, type);
+			ExtensibilityHosting.AttachPart(tagger, extensibility);
+			await tagger.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+			return tagger;
 		}
 
 		async Task<Workspaces.CustomTool> CreateCustomToolAsync(string customToolType)

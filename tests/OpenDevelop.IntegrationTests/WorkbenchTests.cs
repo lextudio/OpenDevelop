@@ -146,6 +146,47 @@ public sealed class WorkbenchTests
         Assert.Contains($"active: {file}; open: True", output);
     }
 
+    // A tagger (TextViewTaggerProvider): the sample's provider runs in its add-in host and marks each "TODO" of a C#
+    // file as a suggestion when the editor opens, and again after an edit.
+    [Fact]
+    public async Task ExtensionTagger_MarksTodosInACSharpEditor()
+    {
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-tags-" + Guid.NewGuid().ToString("N") + ".cs");
+        System.IO.File.WriteAllText(file, "// TODO first\nclass Tagged {}\n");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+
+            async Task<int[]> OffsetsAsync(int count)
+            {
+                int[] offsets = Array.Empty<int>();
+                await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    var tags = await _app.InvokeAsync("od.editor.extension-tags");
+                    Assert.True(tags.GetProperty("success").GetBoolean(), tags.ToString());
+                    offsets = tags.GetProperty("tags").EnumerateArray()
+                        .Where(t => t.GetProperty("provider").GetString() == "OpenDevelop.ExtensibilitySample.SampleTodoTagger")
+                        .Select(t => {
+                            Assert.Equal(4, t.GetProperty("length").GetInt32());
+                            Assert.Equal("Sample: something to do", t.GetProperty("toolTip").GetString());
+                            return t.GetProperty("offset").GetInt32();
+                        }).OrderBy(o => o).ToArray();
+                    return offsets.Length == count;
+                }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
+                return offsets;
+            }
+
+            Assert.Equal(new[] { 3 }, await OffsetsAsync(1));
+            // An edit shifts the first TODO and adds a second: the tags follow after the update delay.
+            var typed = await _app.InvokeAsync("od.editor.type-text", "// TODO 2\n", 0);
+            Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+            Assert.Equal(new[] { 3, 13 }, await OffsetsAsync(2));
+            await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+            await _app.InvokeAsync("od.close-active-view");
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
     // A text view margin (TextViewMarginProvider): the sample's provider runs in its add-in host, and its content
     // shows in the C# editor's left margin, naming the file.
     [Fact]

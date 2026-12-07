@@ -128,6 +128,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteToolWindowContent> CreateTextViewMarginAsync(string providerType, string filePath, CancellationToken cancellationToken)
 			=> server.CreateTextViewMarginAsync(providerType, filePath, cancellationToken);
 
+		public Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
+			=> server.GetTextViewTagsAsync(providerType, filePath, text, cancellationToken);
+
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
 			=> server.CreateDebuggerVisualizerAsync(providerType, name, typeName, value, cancellationToken);
 

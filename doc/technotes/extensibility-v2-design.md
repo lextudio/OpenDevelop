@@ -962,9 +962,20 @@ Then the two pieces first left out:
   then creates an `ExtensionTextViewMargin` instead of the class, which renders the content as a tool window's in AvalonEdit's
   `TextArea.LeftMargins` and removes and disposes it when the editor detaches
   (`IExtensionProcessRpc.CreateTextViewMarginAsync` out of process). `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor`
-  finds the sample's margin. Not aligned yet: VS's other margin containers, `TextViewChangedAsync` (the margin is not told
-  about edits; it can read the document through the Documents API), taggers (classification and text markers) and CodeLens,
-  which the IDE drives from its language servers.
+  finds the sample's margin. Not aligned yet: VS's other margin containers and `TextViewChangedAsync` (the margin is not
+  told about edits; it can read the document through the Documents API).
+- Taggers: a `[Contribution]` `TextViewTaggerProvider` (VS's `ITextViewTaggerProvider`, marker tags only) gives
+  `AppliesTo` document filters and returns `TextMarkerTag`s (range, `TextMarkerKind` Error/Warning/Suggestion/Highlight,
+  tooltip) for a `TextViewTaggerTarget` (path and whole text). Unlike VS's push model (a tagger raising tag changes for
+  requested ranges), the IDE pulls: `ExtensionTextViewTagger` asks when the editor opens and 500 ms after the last edit,
+  drops an answer for a text that changed meanwhile, and replaces its previous markers in the document's
+  `ITextMarkerService`. One provider instance per type serves every editor, in process or in the add-in host
+  (`IExtensionProcessRpc.GetTextViewTagsAsync`, tags as `RemoteTextMarkerTag`). The codon is a `TextEditorExtension` with
+  `tagger="true"`. `od.editor.extension-tags` lists the markers; `WorkbenchTests.ExtensionTagger_MarksTodosInACSharpEditor`
+  checks the sample's TODO tagger before and after an edit. Suggestions draw a solid underline, not `DottedUnderline`:
+  LibreWPF's ProGPU fails its native stroke query on that dashed pen while hit testing and the IDE crashes (a LibreWPF bug,
+  also reachable through CSharpBinding's IssueManager). Not aligned: classification (coloring) tags, and CodeLens, which
+  the IDE drives from its language servers.
 
 ## References
 

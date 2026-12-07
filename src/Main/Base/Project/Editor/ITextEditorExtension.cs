@@ -75,6 +75,12 @@ namespace ICSharpCode.SharpDevelop.Editor
 					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type,
 						(OpenDevelop.Extensibility.Editor.TextViewMarginContainer)Enum.Parse(typeof(OpenDevelop.Extensibility.Editor.TextViewMarginContainer), margin));
 				}
+				// An extension's tagger provider (it may run out of process): the IDE shows its tags as text markers.
+				if (string.Equals(args.Codon.Properties["tagger"], "true", StringComparison.OrdinalIgnoreCase)) {
+					Type type = args.AddIn.FindType(args.Codon["class"])
+						?? throw new InvalidOperationException("Cannot find the class of tagger " + args.Codon.Id);
+					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger(type);
+				}
 				object item = args.AddIn.CreateObject(args.Codon["class"]);
 				// An OpenDevelop.Extensibility text view extension: attached through the editor as an IServiceProvider.
 				if (item is OpenDevelop.Extensibility.Editor.TextViewExtension viewExtension)

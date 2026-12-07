@@ -13,6 +13,21 @@ using OpenDevelop.Extensibility.ToolWindows;
 
 namespace OpenDevelop.Extensibility.Remoting
 {
+	/// <summary>A tagger's marker tag on the wire (<see cref="Editor.TextMarkerTag"/>): its kind by name.</summary>
+	public sealed class RemoteTextMarkerTag
+	{
+		public int Start { get; set; }
+		public int Length { get; set; }
+		public string Kind { get; set; } = "";
+		public string? ToolTip { get; set; }
+
+		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
+			=> new() { Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip };
+
+		public Editor.TextMarkerTag ToTag()
+			=> new(new Editor.TextRange(Start, Length), (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind), ToolTip);
+	}
+
 	/// <summary>What the IDE needs to render a remote tool window: its XAML and a copy of its data context.</summary>
 	public sealed class RemoteToolWindowContent
 	{
