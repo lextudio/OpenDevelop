@@ -885,6 +885,7 @@ public sealed class GtkDesignerViewContent : AbstractViewContentHandlingLoadErro
 			+ (codeBehindNotice == null ? "" : Environment.NewLine + codeBehindNotice);
 		MergeTemplateSignals();
 		pads.UpdateRoots(state.Tree == null ? null : state.Tree.Id == "$interface" ? state.Tree.Children : new[] { state.Tree });
+		canvas.ApplyWindowChrome(state.WindowChrome);
 		canvasController.ApplySnapshot(CanvasSnapshot());
 		canvasController.RestoreSelection(selection.SelectedIds);
 	}

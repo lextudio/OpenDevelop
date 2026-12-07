@@ -146,7 +146,7 @@ public sealed class GtkDesignerTests : IAsyncLifetime, IAsyncDisposable
 		Assert.Equal(new[] { "Zoom", "Fit", "Gridlines", "Theme", "Show Names" }, status.GetProperty("toolbarItems").EnumerateArray().Select(x => x.GetString()).ToArray());
 		var zoomed = await app.InvokeAsync("od.gtk-designer.zoom", 1.5); Assert.Equal(1.5, zoomed.GetProperty("zoom").GetDouble());
 		var fitted = await app.InvokeAsync("od.gtk-designer.fit"); Assert.True(fitted.GetProperty("measured").GetBoolean(), fitted.ToString()); // The fit scale is the viewport divided by the frame, so it moves whenever the frame does -
-		// adding the host-composed title bar made it 630 tall instead of 600 and took the scale just
+		// adding a 30-pixel title bar once made it 630 tall instead of 600 and took the scale just
 		// under a hard .25. Assert what fit means (a sensible scale that shows the design), not a bound
 		// that the frame height can push it past. Nor can any lower bound hold: the hosted Windows runners
 		// have a 1024x768 screen, where the maximized window leaves the design pane only about 470x120 beside

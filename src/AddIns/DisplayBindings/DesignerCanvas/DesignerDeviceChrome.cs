@@ -1,4 +1,6 @@
+using System;
 using System.Windows.Media;
+using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
@@ -62,14 +64,87 @@ public sealed class DesignerDeviceChrome
 	/// <summary>Caption text for <see cref="DesignerDeviceKind.DesktopWindow"/>.</summary>
 	public string Title { get; init; } = "Desktop preview";
 
-	/// <summary>Height of the desktop title bar in design units. Ignored by device frames.</summary>
-	public double TitleBarHeight { get; init; } = 26;
+	/// <summary>Whose window frame a <see cref="DesignerDeviceKind.DesktopWindow"/> imitates.</summary>
+	public DesignerWindowStyle WindowStyle { get; init; } = DesignerWindowStyle.Windows;
 
-	/// <summary>Caption background for <see cref="DesignerDeviceKind.DesktopWindow"/>.</summary>
-	public Brush TitleBarBrush { get; init; } =
-		new SolidColorBrush(Color.FromRgb(0xE7, 0xEC, 0xF1));
+	/// <summary>Caption buttons of a <see cref="DesignerDeviceKind.DesktopWindow"/>.</summary>
+	public bool MinimizeBox { get; init; } = true;
+	public bool MaximizeBox { get; init; } = true;
+	public bool CloseBox { get; init; } = true;
 
-	/// <summary>Caption foreground for <see cref="DesignerDeviceKind.DesktopWindow"/>.</summary>
-	public Brush TitleBrush { get; init; } =
-		new SolidColorBrush(Color.FromRgb(0x20, 0x26, 0x2D));
+	readonly double? titleBarHeight;
+
+	/// <summary>Height of the desktop title bar in design units; by default the height of
+	/// <see cref="WindowStyle"/>'s own title bar. Ignored by device frames.</summary>
+	public double TitleBarHeight {
+		get => titleBarHeight ?? DefaultTitleBarHeight(WindowStyle);
+		init => titleBarHeight = value;
+	}
+
+	/// <summary>Title bar heights of each platform's standard window, in device-independent pixels:
+	/// Windows 11 caption (32), libadwaita header bar (46) and the macOS title bar (28).</summary>
+	public static double DefaultTitleBarHeight(DesignerWindowStyle style) => style switch {
+		DesignerWindowStyle.Gnome => 46,
+		DesignerWindowStyle.MacOS => 28,
+		_ => 32,
+	};
+
+	/// <summary>
+	/// The desktop frame for a window the host described. The look is the designed framework's
+	/// convention (<see cref="DesignerWindowChrome.Platform"/>) unless the user chose, in
+	/// Tools &gt; Options, to draw every frame in the style of the operating system the IDE runs on.
+	/// </summary>
+	/// <returns>null when the user turned window frames off, or <paramref name="window"/> is null.</returns>
+	public static DesignerDeviceChrome? ForWindow(DesignerWindowChrome? window) =>
+		window == null || !DesignerWindowChromeOptions.Show ? null : ForWindow(window, DesignerWindowChromeOptions.FollowsSystem);
+
+	/// <summary><see cref="ForWindow(DesignerWindowChrome)"/> with the Options choice given explicitly.</summary>
+	public static DesignerDeviceChrome ForWindow(DesignerWindowChrome window, bool followSystem)
+	{
+		if (window == null)
+			throw new ArgumentNullException(nameof(window));
+		var style = followSystem ? SystemWindowStyle() : StyleOf(window.Platform);
+		return new DesignerDeviceChrome {
+			Kind = DesignerDeviceKind.DesktopWindow,
+			WindowStyle = style,
+			ScreenCornerRadius = 0,
+			BezelThickness = 1,
+			HomeIndicator = false,
+			Title = window.Title ?? "",
+			MinimizeBox = window.MinimizeBox,
+			MaximizeBox = window.MaximizeBox,
+			CloseBox = window.CloseBox,
+		};
+	}
+
+	/// <summary>The style of a <see cref="DesignerWindowChrome.Platform"/> value; unknown values are Windows.</summary>
+	public static DesignerWindowStyle StyleOf(string? platform) => platform switch {
+		DesignerWindowChromePlatforms.Gnome => DesignerWindowStyle.Gnome,
+		DesignerWindowChromePlatforms.MacOS => DesignerWindowStyle.MacOS,
+		_ => DesignerWindowStyle.Windows,
+	};
+
+	/// <summary>The style of the operating system the IDE runs on (GNOME's for Linux).</summary>
+	public static DesignerWindowStyle SystemWindowStyle() =>
+		OperatingSystem.IsMacOS() ? DesignerWindowStyle.MacOS
+		: OperatingSystem.IsLinux() ? DesignerWindowStyle.Gnome
+		: DesignerWindowStyle.Windows;
+
+	/// <summary>The <see cref="DesignerWindowChrome.Platform"/> value of the IDE's own operating system.</summary>
+	public static string SystemPlatform() => SystemWindowStyle() switch {
+		DesignerWindowStyle.MacOS => DesignerWindowChromePlatforms.MacOS,
+		DesignerWindowStyle.Gnome => DesignerWindowChromePlatforms.Gnome,
+		_ => DesignerWindowChromePlatforms.Windows,
+	};
+}
+
+/// <summary>The window frames a <see cref="DesignerDeviceKind.DesktopWindow"/> preview can imitate.</summary>
+public enum DesignerWindowStyle
+{
+	/// <summary>Windows 11: title on the left, 46-pixel-wide caption buttons on the right.</summary>
+	Windows,
+	/// <summary>GNOME (libadwaita header bar): centred bold title, round close button on the right.</summary>
+	Gnome,
+	/// <summary>macOS: centred title, the three traffic lights on the left.</summary>
+	MacOS,
 }

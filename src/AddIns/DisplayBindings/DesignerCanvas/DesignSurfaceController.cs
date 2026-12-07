@@ -269,6 +269,10 @@ public sealed class DesignSurfaceController : IDisposable
 	{
 		var design = Surface.ToDesignPoint(new Point(point.X, point.Y));
 		var picked = DesignerSnapshotHitTester.FindNodeAt(LastSnapshot?.Tree, design.X, design.Y);
+		// The title bar is drawn outside the design, so no node contains it; where it stands for the
+		// root window, a click there picks the root (select the Form, double-click for its Load).
+		if (picked == null && Surface.WindowTitleBarSelectsRoot && Surface.IsOverWindowTitleBar(new Point(point.X, point.Y)))
+			picked = LastSnapshot?.Tree;
 		if (picked == null)
 		{
 			LastPickDiagnostic = $"point={design.X:F0},{design.Y:F0} local snapshot: empty";
@@ -831,8 +835,17 @@ public sealed class DesignSurfaceController : IDisposable
 
 	void OnSurfaceElementDoubleClicked(object? sender, Vector2 point)
 	{
-		var name = ResolveNameAt(point);
-		if (name == null || !nodesByName.TryGetValue(name, out var node))
+		var (name, pickPath) = ResolveNameAtWithPath(point);
+		DesignerElementNode? node = null;
+		if (name != null)
+			nodesByName.TryGetValue(name, out node);
+		// The root (picked through the drawn window title bar) may be neither indexed by name nor
+		// selectable, so it can come back as its key or as its empty path: resolve it to the
+		// snapshot's root node. Other unindexed picks keep raising no element.
+		if (node == null && LastSnapshot?.Tree is { } root && (pickPath == "" || (name != null && KeyOf(root, keying) == name)))
+			node = root;
+		name ??= node == null ? null : KeyOf(node, keying);
+		if (string.IsNullOrEmpty(name) || node == null)
 		{
 			ElementDoubleClicked?.Invoke(this, null);
 			return;

@@ -378,7 +378,7 @@ sealed class GtkDesignerHostService : IDesignerChildService
 	}
 
 	[JsonRpcMethod("design/hit-test")]
-	public DesignerHitTestResult HitTest(string sessionId, string documentId, long baseVersion, double x, double y) { EnsureSession(sessionId); var session = Get(documentId); EnsureVersion(session, baseVersion); y -= WindowTitleBarOffset(session); var hit = session.NativeBounds.Where(p => x >= p.Value.X && y >= p.Value.Y && x <= p.Value.X + p.Value.Width && y <= p.Value.Y + p.Value.Height).OrderBy(p => p.Value.Width * p.Value.Height).FirstOrDefault(); return string.IsNullOrEmpty(hit.Key) ? new DesignerHitTestResult() : new DesignerHitTestResult { Hit = true, ComponentName = hit.Key, Chain = { hit.Key } }; }
+	public DesignerHitTestResult HitTest(string sessionId, string documentId, long baseVersion, double x, double y) { EnsureSession(sessionId); var session = Get(documentId); EnsureVersion(session, baseVersion); var hit = session.NativeBounds.Where(p => x >= p.Value.X && y >= p.Value.Y && x <= p.Value.X + p.Value.Width && y <= p.Value.Y + p.Value.Height).OrderBy(p => p.Value.Width * p.Value.Height).FirstOrDefault(); return string.IsNullOrEmpty(hit.Key) ? new DesignerHitTestResult() : new DesignerHitTestResult { Hit = true, ComponentName = hit.Key, Chain = { hit.Key } }; }
 	[JsonRpcMethod("design/undo")]
 	public DesignerSessionState Undo(string sessionId, string documentId, long baseVersion) => documents.Edit(sessionId, documentId, baseVersion, session => session.Editor.Undo(), "Nothing to undo.", session => State(session, false));
 	[JsonRpcMethod("design/redo")]
@@ -408,11 +408,13 @@ sealed class GtkDesignerHostService : IDesignerChildService
 	{
 		var render = renderNative ? OnGtkThread(() => {
 			MeasureNativeBounds(session);
-			return string.IsNullOrEmpty(session.Editor.Error) ? Render(session, session.Editor.Roots.FirstOrDefault()?.Id) : null;
+			var frame = string.IsNullOrEmpty(session.Editor.Error) ? Render(session, session.Editor.Roots.FirstOrDefault()?.Id) : null;
+			session.WindowChrome = DescribeWindowChrome(session.NativeRoot);
+			return frame;
 		}) : session.CachedRender;
 		var roots = session.Editor.Roots.Select(n => Node(session, n)).ToList();
 		var tree = roots.Count == 1 ? roots[0] : new DesignerElementNode { Id = "$interface", Name = "interface", Type = "GtkInterface", Children = roots };
-		var result = new DesignerSessionState { SessionId = sessionId, DocumentId = session.DocumentId, Version = session.Version, Accepted = string.IsNullOrEmpty(session.Editor.Error), Error = session.Editor.Error, RootType = tree.Type, ComponentCount = Count(tree), Tree = tree, Render = render, CanUndo = session.Editor.CanUndo, CanRedo = session.Editor.CanRedo };
+		var result = new DesignerSessionState { SessionId = sessionId, DocumentId = session.DocumentId, Version = session.Version, Accepted = string.IsNullOrEmpty(session.Editor.Error), Error = session.Editor.Error, RootType = tree.Type, ComponentCount = Count(tree), Tree = tree, Render = render, WindowChrome = session.WindowChrome, CanUndo = session.Editor.CanUndo, CanRedo = session.Editor.CanRedo };
 		if (!string.IsNullOrEmpty(GtkPropertyMetadata.Diagnostic)) result.Diagnostics.Add(new DesignerDiagnostic { Severity = "Info", Message = GtkPropertyMetadata.Diagnostic });
 		if (GtkAdwaita.Requires(session.Editor.Text) && GtkAdwaita.Diagnostic.Length > 0) result.Diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = GtkAdwaita.Diagnostic });
 		foreach (var message in session.PreviewDiagnostics.Concat(session.ResourceDiagnostics).Distinct()) result.Diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = message });
@@ -516,22 +518,28 @@ sealed class GtkDesignerHostService : IDesignerChildService
 		}
 		return (null, "");
 	}
-	/// <summary>Height of the title bar the host draws above a window's content, mirroring the WinForms
-	/// host's PortableFormTitleBarHeight. A GtkWindow's own title bar belongs to the window manager and
-	/// is not in the widget tree, so the preview composes one - and, exactly as in WinForms, the host
-	/// then owns the conversion between the frame it reports (surface) and its own client coordinates:
-	/// HitTest subtracts this, Node and DropNode add it back.</summary>
-	const int WindowTitleBarHeight = 30;
+	/// <summary>
+	/// The frame a GtkWindow root would get from the window manager, for the IDE to draw around the
+	/// client-area render; null for a non-window root, an undecorated window, or one whose own
+	/// <c>titlebar</c> widget (a GtkHeaderBar, say) is part of the design and is rendered as content.
+	/// </summary>
+	static DesignerWindowChrome? DescribeWindowChrome(Gtk.Widget? root)
+	{
+		if (root is not Gtk.Window window || !window.GetDecorated() || window.GetTitlebar() != null) return null;
+		return new DesignerWindowChrome {
+			Platform = DesignerWindowChromePlatforms.Gnome,
+			Title = window.GetTitle() ?? "",
+			MinimizeBox = true,
+			MaximizeBox = window.GetResizable(),
+			CloseBox = window.GetDeletable(),
+		};
+	}
 
 	/// <summary>Body size given to a window preview whose content paints nothing. Measuring such a
 	/// window yields zero, and a frame that is all title bar reads as a broken preview rather than
 	/// an empty design.</summary>
 	const int EmptyWindowWidth = 320;
 	const int EmptyWindowHeight = 200;
-
-	/// <summary>How far the client content sits below the top of the reported frame. Zero for a root
-	/// that is not a window, which is then reported exactly as it is.</summary>
-	static int WindowTitleBarOffset(DocumentSession session) => session.NativeRoot is Gtk.Window ? WindowTitleBarHeight : 0;
 
 	static Gdk.RGBA CaptionColor(double r, double g, double b) => new() { Red = (float)r, Green = (float)g, Blue = (float)b, Alpha = 1 };
 
@@ -605,48 +613,21 @@ sealed class GtkDesignerHostService : IDesignerChildService
 						width = Math.Max(width, EmptyWindowWidth);
 						height = Math.Max(height, EmptyWindowHeight);
 					}
-					// A window is previewed with a title bar the host composes itself, because the real one
-					// belongs to the window manager. The content moves down by exactly WindowTitleBarHeight
-					// inside the frame and the frame is that much taller, which is why every coordinate the
-					// host reports or accepts is converted - see WindowTitleBarOffset.
-					var titleBar = root is Gtk.Window ? WindowTitleBarHeight : 0;
+					// A window's frame belongs to the window manager: the IDE draws it around this
+					// client-area render (DescribeWindowChrome), so surface coordinates are client ones.
 					var darkChrome = string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase);
 					Gsk.RenderNode? node;
 					using (var frame = Gtk.Snapshot.New()) {
 						// The window is opaque. A bare GtkBox draws no background, so without this the
 						// canvas's own dotted backdrop shows through the whole design and the preview reads
 						// as floating controls rather than a window. WinForms gets this for free from the
-						// form's BackColor; here it has to be painted, over the full frame - title bar and
-						// content alike - and bounded by a border so the window has an edge.
-						var whole = new Graphene.Rect();
-						whole.Init(0, 0, width, height + titleBar);
-						frame.AppendColor(darkChrome ? CaptionColor(0.12, 0.12, 0.12) : CaptionColor(1.0, 1.0, 1.0), whole);
-						foreach (var edge in new (float X, float Y, float W, float H)[] { (0, 0, width, 1), (0, height + titleBar - 1, width, 1), (0, 0, 1, height + titleBar), (width - 1, 0, 1, height + titleBar) }) {
-							var border = new Graphene.Rect();
-							border.Init(edge.Item1, edge.Item2, edge.Item3, edge.Item4);
-							frame.AppendColor(darkChrome ? CaptionColor(0.35, 0.35, 0.35) : CaptionColor(0.60, 0.60, 0.60), border);
+						// form's BackColor; here it has to be painted.
+						if (root is Gtk.Window) {
+							var whole = new Graphene.Rect();
+							whole.Init(0, 0, width, height);
+							frame.AppendColor(darkChrome ? CaptionColor(0.12, 0.12, 0.12) : CaptionColor(1.0, 1.0, 1.0), whole);
 						}
-						if (titleBar > 0) {
-							var band = new Graphene.Rect(); band.Init(1, 1, width - 2, titleBar - 1);
-							frame.AppendColor(darkChrome ? CaptionColor(0.18, 0.18, 0.18) : CaptionColor(0.94, 0.94, 0.94), band);
-							var separator = new Graphene.Rect(); separator.Init(0, titleBar - 1, width, 1);
-							frame.AppendColor(darkChrome ? CaptionColor(0.40, 0.40, 0.40) : CaptionColor(0.70, 0.70, 0.70), separator);
-							using var layout = Pango.Layout.New(root.GetPangoContext());
-							layout.SetText(root is Gtk.Window titled ? titled.GetTitle() ?? "" : "", -1);
-							using var font = Pango.FontDescription.FromString("Sans 11");
-							layout.SetFontDescription(font);
-							frame.Save();
-							var textOffset = new Graphene.Point();
-							textOffset.Init(8, 7);
-							frame.Translate(textOffset);
-							frame.AppendLayout(layout, darkChrome ? CaptionColor(0.92, 0.92, 0.92) : CaptionColor(0.15, 0.15, 0.15));
-							frame.Restore();
-						}
-						frame.Save();
-						var shift = new Graphene.Point(); shift.Init(0, titleBar);
-						frame.Translate(shift);
 						if (content != null) frame.AppendNode(content);
-						frame.Restore();
 						node = frame.ToNode();
 					}
 					if (node == null) throw new InvalidOperationException("GTK produced an empty render node.");
@@ -656,7 +637,7 @@ sealed class GtkDesignerHostService : IDesignerChildService
 					// (-3, 2.66) - the two rows plus the button's shadow - for content allocated 800x600, and a
 					// null viewport renders exactly those bounds. Clip to the allocation instead.
 					var viewport = new Graphene.Rect();
-					viewport.Init(0, 0, width, height + (root is Gtk.Window ? WindowTitleBarHeight : 0));
+					viewport.Init(0, 0, width, height);
 					using var texture = renderer.RenderTexture(node, viewport);
 					// Whatever GTK produced is what the canvas has to lay out, so report the texture's size and
 					// not the size that was requested. A frame that claims more pixels than it carries is what
@@ -730,7 +711,7 @@ sealed class GtkDesignerHostService : IDesignerChildService
 			for (var iteration = 0; iteration < 8 && context.Pending(); iteration++) context.Iteration(false);
 		}
 	}
-	DesignerElementNode Node(DocumentSession session, GtkUiNode node, string? parentClass = null) { session.NativeBounds.TryGetValue(node.Id, out var bounds); return new() { Id = node.Id, Name = node.Id, Type = node.ClassName, X = bounds.X, Y = bounds.Y + WindowTitleBarOffset(session), Width = bounds.Width, Height = bounds.Height,
+	DesignerElementNode Node(DocumentSession session, GtkUiNode node, string? parentClass = null) { session.NativeBounds.TryGetValue(node.Id, out var bounds); return new() { Id = node.Id, Name = node.Id, Type = node.ClassName, X = bounds.X, Y = bounds.Y, Width = bounds.Width, Height = bounds.Height,
 		Properties = GtkPropertyMetadata.PropertiesFor(node, parentClass).Prepend(new DesignerPropertyInfo { Name = "$id", DisplayName = "ID", Value = node.Id, Category = "Identity" })
 			.Concat(ItemsRow(session, node)).ToList(),
 		Events = GtkPropertyMetadata.SignalsFor(node.ClassName, SignalsFor).Select(name => new DesignerEventInfo { Name = name, Category = "GTK Signals", Handler = session.Editor.GetSignals(node.Id).GetValueOrDefault(name) ?? "" }).ToList(),
@@ -752,7 +733,7 @@ sealed class GtkDesignerHostService : IDesignerChildService
 	{
 		session.NativeBounds.TryGetValue(node.Id, out var b);
 		int Layout(string name, int fallback) => node.Layout != null && node.Layout.TryGetValue(name, out var v) && int.TryParse(v, out var i) ? i : fallback;
-		return new GtkDropNode(node.Id, node.ClassName, b.X, b.Y + WindowTitleBarOffset(session), b.Width, b.Height,
+		return new GtkDropNode(node.Id, node.ClassName, b.X, b.Y, b.Width, b.Height,
 			node.Children.Select(c => DropNode(session, c)).ToList(),
 			node.Properties.TryGetValue("orientation", out var o) ? o : null,
 			Layout("column", 0), Layout("row", 0), Layout("column-span", 1), Layout("row-span", 1));
@@ -848,6 +829,7 @@ sealed class GtkDesignerHostService : IDesignerChildService
 		public GtkUiDocumentEditor Editor { get; } = new();
 		public Dictionary<string, (double X, double Y, double Width, double Height)> NativeBounds { get; } = new(StringComparer.Ordinal);
 		public string RenderDiagnostic = "";
+		public DesignerWindowChrome? WindowChrome;
 		public List<string> PreviewDiagnostics = new();
 		public string CachedRenderKey = "";
 		public DesignerRenderFrame? CachedRender;

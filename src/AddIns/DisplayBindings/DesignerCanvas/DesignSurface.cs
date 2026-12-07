@@ -76,13 +76,12 @@ public class DesignSurface : DesignerCanvas
 	// The desktop frame belongs to the designer host, not the document being rendered. It is
 	// deliberately outside the image so a Uno Page remains a Page rather than pretending its
 	// root supplied a Window title bar.
-	readonly Border chromeTitleBar = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
-	readonly TextBlock chromeTitle = new() {
-		IsHitTestVisible = false,
-		VerticalAlignment = VerticalAlignment.Center,
-		Margin = new Thickness(10, 0, 10, 0),
-		TextTrimming = TextTrimming.CharacterEllipsis
-	};
+	// Every framework's window frame is drawn here (see DesignerWindowFrame), never baked into
+	// the host's bitmap, so surface coordinates stay client coordinates for every designer.
+	// Hit-testable (its caption content is not): the title bar lies outside the rendered frame, so a
+	// press on it must still resolve to the design viewport, where it hits no element and starts a
+	// rubber band, as the host-drawn title band did before the IDE drew window frames.
+	readonly Border chromeTitleBar = new() { Visibility = Visibility.Collapsed };
 	DesignerDeviceChrome? deviceChrome;
 	readonly Canvas viewportCanvas = new();
 	readonly Canvas contentCanvas = new();
@@ -162,7 +161,6 @@ public class DesignSurface : DesignerCanvas
 		viewportCanvas.Children.Add(framePresenter.Visual);
 		viewportCanvas.Children.Add(chromeNotch);
 		viewportCanvas.Children.Add(chromeHomeBar);
-		chromeTitleBar.Child = chromeTitle;
 		viewportCanvas.Children.Add(chromeTitleBar);
 		viewportCanvas.Children.Add(GridlineVisual);
 		viewportCanvas.Children.Add(overlay);
@@ -415,7 +413,12 @@ public class DesignSurface : DesignerCanvas
 		var dark = string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase);
 		DesignTheme = theme;
 		ApplyDesignTheme(dark);
+		// A desktop window frame follows the preview's theme.
+		if (deviceChrome?.Kind == DesignerDeviceKind.DesktopWindow)
+			ApplyViewport();
 	}
+
+	bool IsDarkPreview => string.Equals(DesignTheme, "Dark", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>The current design-theme name.</summary>
 	public string ThemeState => DesignTheme;
@@ -1366,6 +1369,50 @@ public class DesignSurface : DesignerCanvas
 		}
 	}
 
+	DesignerWindowChrome? lastWindowChrome;
+	bool windowChromeApplied, lastWindowChromeShow, lastWindowChromeFollowSystem;
+
+	/// <summary>
+	/// Frames the design as the window a host described (<see cref="DesignerSessionState.WindowChrome"/>),
+	/// in the style the Options choose, or removes the frame for null. Cheap to call on every
+	/// snapshot: the frame is rebuilt only when the description or the Options changed.
+	/// </summary>
+	/// <summary>Whether a press on the IDE-drawn window title bar picks the design root, as it does in a
+	/// designer whose root is a window with a default event (a WinForms Form's Load, a WPF Window's
+	/// Loaded): a click selects the window and a double-click opens that handler. Off (GTK), the title
+	/// bar hits no element. A drag from it always starts a rubber band, since the root is never dragged.</summary>
+	public bool WindowTitleBarSelectsRoot { get; set; }
+
+	/// <summary>True when <paramref name="surfacePoint"/> (relative to this surface) lies on the drawn
+	/// desktop window title bar.</summary>
+	public bool IsOverWindowTitleBar(Point surfacePoint)
+	{
+		if (DesktopTitleHeight <= 0 || chromeTitleBar.Visibility != Visibility.Visible || chromeTitleBar.Width <= 0)
+			return false;
+		var local = TranslatePoint(surfacePoint, chromeTitleBar);
+		return local.X >= 0 && local.Y >= 0 && local.X < chromeTitleBar.Width && local.Y < chromeTitleBar.Height;
+	}
+
+	public void ApplyWindowChrome(DesignerWindowChrome? window)
+	{
+		bool show = DesignerWindowChromeOptions.Show, followSystem = DesignerWindowChromeOptions.FollowsSystem;
+		if (windowChromeApplied && SameWindowChrome(window, lastWindowChrome)
+			&& show == lastWindowChromeShow && followSystem == lastWindowChromeFollowSystem)
+			return;
+		windowChromeApplied = true;
+		lastWindowChrome = window == null ? null : new DesignerWindowChrome {
+			Platform = window.Platform, Title = window.Title, MinimizeBox = window.MinimizeBox, MaximizeBox = window.MaximizeBox, CloseBox = window.CloseBox,
+		};
+		lastWindowChromeShow = show;
+		lastWindowChromeFollowSystem = followSystem;
+		DeviceChrome = window == null || !show ? null : DesignerDeviceChrome.ForWindow(window, followSystem);
+	}
+
+	static bool SameWindowChrome(DesignerWindowChrome? a, DesignerWindowChrome? b) =>
+		a == null ? b == null
+		: b != null && a.Platform == b.Platform && a.Title == b.Title
+			&& a.MinimizeBox == b.MinimizeBox && a.MaximizeBox == b.MaximizeBox && a.CloseBox == b.CloseBox;
+
 	/// <summary>Empty margin around the design bitmap: the usual canvas margin plus the device
 	/// body's thickness, so a fit-to-view leaves the whole body visible.</summary>
 	double ChromeMargin => CanvasMargin + (deviceChrome?.BezelThickness ?? 0);
@@ -1464,7 +1511,7 @@ public class DesignSurface : DesignerCanvas
 		chromeNotch.Visibility = Visibility.Collapsed;
 		chromeTitleBar.Visibility = on && chrome!.Kind == DesignerDeviceKind.DesktopWindow ? Visibility.Visible : Visibility.Collapsed;
 		if (!on) {
-			chromeTitle.Text = "";
+			chromeTitleBar.Child = null;
 			framePresenter.Visual.OpacityMask = null;
 			framePresenter.Visual.Clip = null;
 			return;
@@ -1478,21 +1525,26 @@ public class DesignSurface : DesignerCanvas
 		chromeBody.Height = viewportCanvas.Height + bezel * 2 + titleHeight;
 		Canvas.SetLeft(chromeBody, -bezel);
 		Canvas.SetTop(chromeBody, -bezel - titleHeight);
-		chromeBody.CornerRadius = new CornerRadius(corner);
-		chromeBody.Background = chrome.BodyBrush;
-		chromeBody.BorderBrush = chrome.EdgeBrush;
-		chromeBody.BorderThickness = new Thickness(Math.Max(1, scale));
 		if (desktopWindow) {
-			chromeTitleBar.Width = viewportCanvas.Width + bezel * 2;
+			var palette = DesignerWindowFrame.PaletteFor(chrome.WindowStyle, IsDarkPreview);
+			double windowCorner = DesignerWindowFrame.CornerRadius(chrome.WindowStyle) * scale;
+			chromeBody.CornerRadius = new CornerRadius(windowCorner, windowCorner, 0, 0);
+			chromeBody.Background = palette.Edge;
+			chromeBody.BorderBrush = palette.Edge;
+			chromeBody.BorderThickness = new Thickness(0);
+			chromeTitleBar.Width = viewportCanvas.Width;
 			chromeTitleBar.Height = titleHeight;
-			chromeTitleBar.Background = chrome.TitleBarBrush;
-			chromeTitleBar.BorderBrush = chrome.EdgeBrush;
-			chromeTitleBar.BorderThickness = new Thickness(Math.Max(1, scale));
-			chromeTitle.Foreground = chrome.TitleBrush;
-			chromeTitle.FontSize = Math.Max(9, 12 * scale);
-			chromeTitle.Text = chrome.Title;
-			Canvas.SetLeft(chromeTitleBar, -bezel);
-			Canvas.SetTop(chromeTitleBar, -bezel - titleHeight);
+			chromeTitleBar.CornerRadius = new CornerRadius(Math.Max(0, windowCorner - bezel), Math.Max(0, windowCorner - bezel), 0, 0);
+			chromeTitleBar.Background = palette.TitleBar;
+			chromeTitleBar.BorderThickness = new Thickness(0);
+			chromeTitleBar.Child = DesignerWindowFrame.CreateCaption(chrome, palette, viewportCanvas.Width, titleHeight, scale);
+			Canvas.SetLeft(chromeTitleBar, 0);
+			Canvas.SetTop(chromeTitleBar, -titleHeight);
+		} else {
+			chromeBody.CornerRadius = new CornerRadius(corner);
+			chromeBody.Background = chrome.BodyBrush;
+			chromeBody.BorderBrush = chrome.EdgeBrush;
+			chromeBody.BorderThickness = new Thickness(Math.Max(1, scale));
 		}
 
 		// No Clip/OpacityMask on the image: LibreWPF's compositor drops the whole image when either

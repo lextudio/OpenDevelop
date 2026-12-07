@@ -329,15 +329,17 @@ sealed partial class UnoDesignRuntimeHost : IWinUIXamlChrome, IWinUIXamlDevicePr
 		? frameEnabled ? DesktopChrome() : null
 		: frameEnabled ? ChromeFor(previewDevice) : null;
 
-	DesignerDeviceChrome DesktopChrome() => new()
+	/// <summary>The host-owned desktop frame. An Uno desktop app runs in the IDE's own operating
+	/// system's windows, so that is also its framework convention; WinUI's is Windows.</summary>
+	DesignerDeviceChrome? DesktopChrome() => DesignerDeviceChrome.ForWindow(new ICSharpCode.SharpDevelop.Designer.Remote.DesignerWindowChrome
 	{
-		Kind = DesignerDeviceKind.DesktopWindow,
-		ScreenCornerRadius = 2,
-		BezelThickness = 1,
+		Platform = UnoDesktopPlatform(),
 		Title = hostDisplayName + " desktop preview",
-		TitleBarHeight = 26,
-		HomeIndicator = false,
-	};
+	});
+
+	string UnoDesktopPlatform() => isUnoProject
+		? DesignerDeviceChrome.SystemPlatform()
+		: ICSharpCode.SharpDevelop.Designer.Remote.DesignerWindowChromePlatforms.Windows;
 
 	static ICSharpCode.SharpDevelop.Designer.Surface.DesignerDeviceChrome ChromeFor(Device device)
 	{

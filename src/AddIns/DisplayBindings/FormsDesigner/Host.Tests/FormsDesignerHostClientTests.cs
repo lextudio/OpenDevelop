@@ -2272,14 +2272,12 @@ public sealed class FormsDesignerHostClientTests
 	/// <summary>
 	/// Regression test: a real click on the design surface sends SURFACE (rendered-bitmap)
 	/// coordinates to design/hit-test - the same space DesignerComponentInfo.SurfaceX/SurfaceY
-	/// report a component's position in. On the Microsoft backend, the rendered bitmap is the
-	/// whole native window (Form.DrawToBitmap paints border + caption too), so surface space and
-	/// each Control's own client-space Bounds differ by the root form's non-client offset.
-	/// HitTest compared an incoming surface point directly against client-space Bounds without
-	/// ever subtracting that offset, so every click landed on whatever control happened to sit
-	/// "offset pixels" above the real target - clicking a control near the bottom of a tall form
-	/// could select nothing, or the wrong control, while the Document Outline pad (which never
-	/// hit-tests) kept working, hiding the bug from every non-mouse test.
+	/// report a component's position in. Surface space once included the root form's non-client
+	/// frame (Form.DrawToBitmap paints border + caption; the portable host painted a simulated
+	/// title bar), and a HitTest that forgot that offset selected whatever sat "offset pixels"
+	/// above the target. The rendered frame is now the client area only and the frame is
+	/// described by DesignerSessionState.WindowChrome for the IDE to draw, so surface and client
+	/// coordinates are one space on every backend.
 	/// </summary>
 	[Fact]
 	public async Task ChildHost_HitTestAccountsForRootNonClientOffsetAtReportedSurfaceCoordinates()
@@ -2331,13 +2329,16 @@ public sealed class FormsDesignerHostClientTests
 		var centerY = bottom.SurfaceY + bottom.Height / 2;
 		var hit = await client.HitTestAsync(1, centerX, centerY, timeout.Token);
 		Assert.Equal("buttonBottom", hit.ComponentName);
-#if MICROSOFT_FORMS_DESIGNER_HOST
-		// Guard against a vacuously-passing test: on the Microsoft backend the rendered bitmap
-		// includes the form's caption/border, so SurfaceY must differ from the client-space Y the
-		// designer source set (260) - if this ever reads equal, the offset stopped being applied
-		// at all and the assertion above would pass for the wrong reason.
-		Assert.NotEqual(260, bottom.SurfaceY);
-#endif
+		// No backend adds a non-client offset any more: the client-space Y the designer source set.
+		Assert.Equal(260, bottom.SurfaceY);
+		var root = Assert.Single(opened.Components, component => component.Name == "Form1");
+		Assert.Equal(300, root.Width);
+		Assert.Equal(320, root.Height);
+		Assert.Equal(300, opened.Render!.Width / Math.Max(1, (int)opened.Render.Dpi));
+		Assert.Equal(320, opened.Render.Height / Math.Max(1, (int)opened.Render.Dpi));
+		Assert.NotNull(opened.WindowChrome);
+		Assert.Equal(DesignerWindowChromePlatforms.Windows, opened.WindowChrome!.Platform);
+		Assert.True(opened.WindowChrome.CloseBox);
 	}
 
 	[Fact]
@@ -2383,19 +2384,17 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains(openedButton.Properties, property => property.Name == "Text" && property.DisplayName == "Text"
 			&& property.TypeName == "System.String");
 		Assert.Contains(openedButton.Properties, property => property.Name == "Enabled" && property.TypeName == "System.Boolean");
-		// design/hit-test takes SURFACE (rendered-bitmap) coordinates - openedButton.SurfaceX/Y,
-		// not its client-space X/Y (12, 20) - the two differ on the Microsoft backend by the root
-		// form's non-client border/caption offset (see ChildHost_HitTestAccountsFor... below).
+		// design/hit-test takes SURFACE (rendered-bitmap) coordinates - openedButton.SurfaceX/Y -
+		// which are the root's client coordinates: the window frame is drawn by the IDE.
 		var hit = await client.HitTestAsync(7, openedButton.SurfaceX + 8, openedButton.SurfaceY + 5, timeout.Token);
 		Assert.Equal("button1", hit.ComponentName);
 		Assert.Equal("System.Windows.Forms.Button", hit.ComponentType);
 		var resizedRoot = await client.SetBoundsAsync(7, "Form1", 0, 0, 420, 260, timeout.Token);
 		Assert.Contains(resizedRoot.Components, component => component.Name == "Form1"
 			&& component.Width >= 420 && component.Height >= 260);
-		// SetBounds receives the root's OUTER bounds; the LibreWinForms host persists them without its
-		// simulated title bar (DesignerHostService.PortableFormTitleBarHeight = 30), or every resize
-		// would add another caption height to the form on reload.
-		Assert.Contains("Size = new System.Drawing.Size(420, 230);",
+		// SetBounds receives the root's CLIENT bounds (the IDE draws the window frame outside the
+		// frame), and both hosts persist them as ClientSize, so a resize never adds a caption height.
+		Assert.Contains("ClientSize = new System.Drawing.Size(420, 260);",
 			DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
 		var scaledRoot = await client.SetPropertyAsync(7, "Form1", "AutoScaleDimensions", "8, 16", timeout.Token);
 		Assert.True(scaledRoot.Accepted);

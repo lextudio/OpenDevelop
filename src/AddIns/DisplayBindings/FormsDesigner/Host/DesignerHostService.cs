@@ -227,25 +227,12 @@ sealed class DesignerHostService : IDesignerChildService
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "hit-test");
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost;
 		var root = host?.RootComponent as Control;
-		// x/y arrive in surface (rendered bitmap) space; Control/ToolStripItem bounds are
-		// client-space, so strip the root form's non-client offset first.
-		var offset = RootClientOffset(root);
-		// On MICROSOFT_WINFORMS, root.Height (Form.Height) is the native outer window height and
-		// already includes the non-client offset above. The portable host's root.Height is
-		// client-only (LibreWinForms has no real non-client frame), so the simulated title bar's
-		// height must be added on top of it to get the true painted bounds - otherwise a press in
-		// the bottom PortableFormTitleBarHeight pixels of a portable Form's visible client area
-		// (which FindDeepest legitimately found no child under) would be wrongly rejected here.
-#if MICROSOFT_WINFORMS
-		var maxY = root?.Height ?? 0;
-#else
-		var maxY = (root?.Height ?? 0) + offset.Y;
-#endif
+		// x/y arrive in surface (rendered bitmap) space, which is the root's client space: the
+		// window frame is drawn by the IDE outside the frame (DesignerSessionState.WindowChrome).
+		var area = RootClientSize(root);
 		var hit = root == null ? null
-			: FindDeepest(root, new Point(x - offset.X, y - offset.Y), host?.Container)
-				// A press on the caption/border falls outside the client area entirely; treat it
-				// as selecting the form itself rather than clearing the selection.
-				?? (x >= 0 && y >= 0 && x < root.Width && y < maxY ? root : null);
+			: FindDeepest(root, new Point(x, y), host?.Container)
+				?? (x >= 0 && y >= 0 && x < area.Width && y < area.Height ? root : null);
 		return new DesignerHitTestResult {
 			ComponentName = hit?.Site?.Name ?? "",
 			ComponentType = hit?.GetType().FullName ?? ""
@@ -2144,15 +2131,8 @@ sealed class DesignerHostService : IDesignerChildService
 		var control = host.Container.Components[elementId] as Control
 			?? throw new ArgumentException("Control not found: " + elementId, nameof(elementId));
 		if (control == host.RootComponent) {
-#if !MICROSOFT_WINFORMS
-			// Incoming root bounds are OUTER bounds (that is what gets reported and what the
-			// selection/resize handle track). RewriteRootSize persists them into the designer
-			// file's Size/ClientSize slot, which ReadRootDesignSize reads back as the portable
-			// host's DESIGN size - so the simulated title bar has to come back off here, or every
-			// resize drag would add another PortableFormTitleBarHeight to the form.
-			if (control is Form)
-				height = Math.Max(1, height - PortableFormTitleBarHeight);
-#endif
+			// Incoming root bounds are CLIENT bounds (that is what gets reported and what the
+			// selection/resize handle track); RewriteRootSize persists them as ClientSize.
 			RewriteRootSize(width, height);
 			CreateDesignSurface(current!);
 			return CurrentState(baseVersion);
@@ -3407,11 +3387,10 @@ sealed class DesignerHostService : IDesignerChildService
 				.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) is "ClientSize" or "Size");
 			var vbValue = Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Size({width}, {height})");
 			if (vbAssignment != null) {
-				// The selection outline and rendered bitmap use the outer Form bounds.  Persist
-				// those exact bounds to Form.Size rather than ClientSize; otherwise each drag
-				// adds the caption/border dimensions again when the host reloads the form.
+				// The selection outline and rendered bitmap are the client area (the window frame
+				// is drawn by the IDE), so persist ClientSize: the frame is never added twice.
 				var vbReplacement = Vb.SyntaxFactory.AssignmentStatement(Vb.SyntaxKind.SimpleAssignmentStatement,
-					Vb.SyntaxFactory.ParseExpression("Me.Size"), Vb.SyntaxFactory.Token(Vb.SyntaxKind.EqualsToken), vbValue).WithTriviaFrom(vbAssignment);
+					Vb.SyntaxFactory.ParseExpression("Me.ClientSize"), Vb.SyntaxFactory.Token(Vb.SyntaxKind.EqualsToken), vbValue).WithTriviaFrom(vbAssignment);
 				file.Text = vbRoot.ReplaceNode(vbAssignment, vbReplacement).ToFullString();
 				return;
 			}
@@ -3429,11 +3408,10 @@ sealed class DesignerHostService : IDesignerChildService
 			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) is "ClientSize" or "Size");
 		var value = SyntaxFactory.ParseExpression($"new System.Drawing.Size({width}, {height})");
 		if (assignment != null) {
-			// The selection outline and rendered bitmap use the outer Form bounds. Persist
-			// those exact bounds to Form.Size rather than ClientSize; otherwise each drag
-			// adds the caption/border dimensions again when the host reloads the form.
+			// The selection outline and rendered bitmap are the client area (the window frame
+			// is drawn by the IDE), so persist ClientSize: the frame is never added twice.
 			var replacement = SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
-				SyntaxFactory.ParseExpression("this.Size"), value).WithTriviaFrom(assignment);
+				SyntaxFactory.ParseExpression("this.ClientSize"), value).WithTriviaFrom(assignment);
 			file.Text = root.ReplaceNode(assignment, replacement).ToFullString();
 			return;
 		}
@@ -3960,7 +3938,7 @@ sealed class DesignerHostService : IDesignerChildService
 					? SurfaceLocation(surfaceItem2.Owner).Y + surfaceItem2.Bounds.Y : 0,
 			Width = component == host.RootComponent && rootDesignSize.HasValue
 #if MICROSOFT_WINFORMS
-				? (component as Control)?.Width ?? rootDesignSize.Value.Width
+				? (component is Control rootWidthControl ? RootClientSize(rootWidthControl).Width : rootDesignSize.Value.Width)
 #else
 				? rootDesignSize.Value.Width
 #endif
@@ -3968,14 +3946,9 @@ sealed class DesignerHostService : IDesignerChildService
 				: component is ToolStripItem sizeItem ? sizeItem.Bounds.Width : 0,
 			Height = component == host.RootComponent && rootDesignSize.HasValue
 #if MICROSOFT_WINFORMS
-				? (component as Control)?.Height ?? rootDesignSize.Value.Height
+				? (component is Control rootHeightControl ? RootClientSize(rootHeightControl).Height : rootDesignSize.Value.Height)
 #else
-				// The Microsoft branch above reports the root's OUTER height (Form.Height already
-				// covers the native caption/border). The portable host has no non-client frame, so
-				// the simulated title bar Render() reserves and paints has to be added here too -
-				// otherwise the root's selection rectangle stops at the client area and no longer
-				// covers the frame that was actually rendered.
-				? rootDesignSize.Value.Height + (component is Form ? PortableFormTitleBarHeight : 0)
+				? rootDesignSize.Value.Height
 #endif
 				: component is Control sizeControl2 ? sizeControl2.Height
 				: component is ToolStripItem sizeItem2 ? sizeItem2.Bounds.Height : 0,
@@ -4008,7 +3981,24 @@ sealed class DesignerHostService : IDesignerChildService
 			Components = components,
 			TrayComponents = components.Where(component => component.IsTrayComponent)
 				.Select(component => new DesignerTrayItem { Id = component.Name, Name = component.Name, Type = component.Type }).ToList(),
-			Popups = rootControl == null ? [] : CapturePopupFrames(rootControl)
+			Popups = rootControl == null ? [] : CapturePopupFrames(rootControl),
+			WindowChrome = DescribeWindowChrome(rootControl)
+		};
+	}
+
+	/// <summary>The frame the root Form would have at run time, for the IDE to draw around the
+	/// client-area render; null for a UserControl root or a borderless Form.</summary>
+	static DesignerWindowChrome? DescribeWindowChrome(Control? root)
+	{
+		if (root is not Form form || form.FormBorderStyle == FormBorderStyle.None)
+			return null;
+		var toolWindow = form.FormBorderStyle is FormBorderStyle.FixedToolWindow or FormBorderStyle.SizableToolWindow;
+		return new DesignerWindowChrome {
+			Platform = DesignerWindowChromePlatforms.Windows,
+			Title = form.Text ?? "",
+			MinimizeBox = form.ControlBox && !toolWindow && form.MinimizeBox,
+			MaximizeBox = form.ControlBox && !toolWindow && form.MaximizeBox,
+			CloseBox = form.ControlBox,
 		};
 	}
 
@@ -4586,7 +4576,6 @@ sealed class DesignerHostService : IDesignerChildService
 	{
 		var root = (designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost)?.RootComponent as Control;
 		if (control == root) return Point.Empty;
-		var offset = RootClientOffset(root);
 #if MICROSOFT_WINFORMS
 		// Measure against the root's SCREEN origin rather than by summing Locations up the parent
 		// chain. The chain walk cannot describe an expanded menu dropdown: the designer parents
@@ -4615,7 +4604,8 @@ sealed class DesignerHostService : IDesignerChildService
 			try {
 				var origin = control.PointToScreen(Point.Empty);
 				var rootOrigin = root.PointToScreen(Point.Empty);
-				return new Point(origin.X - rootOrigin.X + offset.X, origin.Y - rootOrigin.Y + offset.Y);
+				// PointToScreen measures from the root's CLIENT origin, which is the surface origin.
+				return new Point(origin.X - rootOrigin.X, origin.Y - rootOrigin.Y);
 			} catch {
 				// Fall through to the Location walk below.
 			}
@@ -4624,7 +4614,6 @@ sealed class DesignerHostService : IDesignerChildService
 		var point = control.Location;
 		for (var parent = control.Parent; parent != null && parent != root; parent = parent.Parent)
 			point.Offset(parent.Location);
-		point.Offset(offset.X, offset.Y);
 		return point;
 	}
 
@@ -4807,33 +4796,14 @@ sealed class DesignerHostService : IDesignerChildService
 	}
 
 
-	/// <summary>Height of the simulated title bar <see cref="PaintFormChrome"/> overlays on a
-	/// portable-host Form render, since LibreWinForms's Form.Size is client-only (no real HWND,
-	/// so no native non-client frame to leave room for). Shared with <see cref="RootClientOffset"/>
-	/// and <see cref="Render"/> so the reported hit-test/selection geometry always matches the
-	/// extra space actually reserved and painted.</summary>
-	const int PortableFormTitleBarHeight = 30;
-
-	/// <summary>How far the painted bitmap's origin sits outside the root form's client area:
-	/// native Form.DrawToBitmap paints the outer window (border + caption) while every child
-	/// Location is client-space. Surface (bitmap) coordinates therefore differ from client
-	/// coordinates by this much, in both directions - <see cref="SurfaceLocation"/> adds it when
-	/// reporting bounds, and <see cref="HitTest"/> must subtract it before comparing an incoming
-	/// surface point against client-space Control/ToolStripItem bounds. On the portable host this
-	/// is the simulated title bar's height instead of a native border (see PortableFormTitleBarHeight).</summary>
-	static Point RootClientOffset(Control? root)
-	{
-#if MICROSOFT_WINFORMS
-		if (root is Form form) {
-			var border = Math.Max(0, (form.Width - form.ClientSize.Width) / 2);
-			return new Point(border, Math.Max(border, form.Height - form.ClientSize.Height - border));
-		}
-#else
-		if (root is Form)
-			return new Point(0, PortableFormTitleBarHeight);
-#endif
-		return Point.Empty;
-	}
+	/// <summary>The size of the root's client area, which is what the surface shows: a Form's
+	/// window frame is drawn by the IDE (see <see cref="DescribeWindowChrome"/>), never rendered
+	/// here. LibreWinForms has no non-client frame, so its Form.Size already is the client size.</summary>
+	static Size RootClientSize(Control? root) => root switch {
+		null => Size.Empty,
+		Form form => form.ClientSize,
+		_ => root.Size,
+	};
 
 	DesignerRenderFrame? Render(Control? root, Size? designSize)
 	{
@@ -4849,15 +4819,10 @@ sealed class DesignerHostService : IDesignerChildService
 		root.PerformLayout();
 		var renderSize = designSize ?? root.Size;
 #if MICROSOFT_WINFORMS
-		// Do not crop the non-client frame that DrawToBitmap actually paints. Its dimensions
-		// must match the root selection rectangle and the child SurfaceLocation offsets above.
+		// The surface is the client area: the IDE draws the window frame around it
+		// (DescribeWindowChrome), so the root selection rectangle and SurfaceLocation are client space.
 		if (root is Form)
-			renderSize = root.Size;
-#else
-		// The portable Form has no native non-client frame to grow the bitmap for, so reserve the
-		// extra room ourselves - matching the RootClientOffset used for hit-testing/selection.
-		if (root is Form)
-			renderSize = new Size(renderSize.Width, renderSize.Height + PortableFormTitleBarHeight);
+			renderSize = RootClientSize(root);
 #endif
 		Trace("Render creating bitmap");
 		var bitmap = new Bitmap(Math.Max(1, renderSize.Width), Math.Max(1, renderSize.Height));
@@ -4868,33 +4833,33 @@ sealed class DesignerHostService : IDesignerChildService
 			// its software painter below because it has no HWND/GDI implementation to capture.
 			var hiddenContextMenus = ClipContextMenuDesignerHelpers(root);
 			try {
-				root.DrawToBitmap(bitmap, new Rectangle(Point.Empty, renderSize));
+				if (root is Form form) {
+					// DrawToBitmap paints a Form from its OUTER origin; the client area starts at the
+					// non-client offset, so draw the whole window and keep only the client part.
+					var outer = root.Size;
+					using var whole = new Bitmap(Math.Max(1, outer.Width), Math.Max(1, outer.Height));
+					root.DrawToBitmap(whole, new Rectangle(Point.Empty, outer));
+					// Equal side and bottom borders; the caption is what remains above the client area.
+					var border = Math.Max(0, (outer.Width - renderSize.Width) / 2);
+					var nonClient = new Point(border, Math.Max(border, outer.Height - renderSize.Height - border));
+					graphics.DrawImage(whole, new Rectangle(Point.Empty, renderSize), new Rectangle(nonClient, renderSize), GraphicsUnit.Pixel);
+				} else
+					root.DrawToBitmap(bitmap, new Rectangle(Point.Empty, renderSize));
 			} finally {
 				foreach (var (control, region) in hiddenContextMenus)
 					control.Region = region;
 			}
-			// DesignSurface Forms lack a real HWND so DrawToBitmap never paints the non-client
-			// frame.  Overlay a simulated title bar so the designer surface visually identifies
-			// the root component as a windowed form.
-			if (root is Form formForChrome)
-				PaintFormChrome(formForChrome, graphics, new Rectangle(Point.Empty, renderSize));
 #else
 			Trace("Render painting portable frame");
 			if (designSize.HasValue) {
-				var titleBarHeight = root is Form ? PortableFormTitleBarHeight : 0;
-				var clientBounds = new Rectangle(0, titleBarHeight, renderSize.Width, Math.Max(0, renderSize.Height - titleBarHeight));
-				PaintStandardControl(root, graphics, clientBounds);
+				// The client area only: the IDE draws the window frame (DescribeWindowChrome).
+				PaintStandardControl(root, graphics, new Rectangle(Point.Empty, renderSize));
 				foreach (Control child in root.Controls) {
 					var state = graphics.Save();
-					graphics.TranslateTransform(child.Left, child.Top + titleBarHeight);
+					graphics.TranslateTransform(child.Left, child.Top);
 					PaintControl(child, graphics);
 					graphics.Restore(state);
 				}
-				// LibreWinForms Forms have no real HWND, so nothing paints the title bar the way
-				// DrawToBitmap's native non-client frame does for MICROSOFT_WINFORMS above - overlay
-				// the same simulated chrome so the root component still visually reads as a form.
-				if (root is Form formForChrome)
-					PaintFormChrome(formForChrome, graphics, new Rectangle(Point.Empty, renderSize));
 			} else PaintControl(root, graphics);
 #endif
 		}
@@ -5077,7 +5042,7 @@ sealed class DesignerHostService : IDesignerChildService
 		} else if (control is Label) {
 			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(0, Math.Max(0, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Form) {
-			// The Form's Text is shown in the simulated title bar (PaintFormChrome), not restated
+			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
 			// here as body text.
 		} else if (!String.IsNullOrEmpty(control.Text)) {
 			graphics.DrawString(control.Text, font, foreground, new PointF(3, 3));
@@ -5105,59 +5070,6 @@ sealed class DesignerHostService : IDesignerChildService
 		var size = graphics.MeasureString(text, font);
 		graphics.DrawString(text, font, brush,
 			new PointF(Math.Max(2, (bounds.Width - size.Width) / 2), Math.Max(1, (bounds.Height - size.Height) / 2)));
-	}
-
-	static void PaintFormChrome(Form form, Graphics graphics, Rectangle bounds)
-	{
-		if (bounds.Width <= 0 || bounds.Height <= 0) return;
-		const int titleHeight = 30;
-		const int btnW = 12;
-		const int btnH = 12;
-		const int btnPad = 4;
-
-		using var titleBg = new SolidBrush(SystemColors.ActiveCaption);
-		using var titleText = new SolidBrush(SystemColors.ActiveCaptionText);
-		using var captionBorder = new Pen(SystemColors.ControlDark, 1);
-		using var btnFace = new SolidBrush(SystemColors.Control);
-		using var btnHighlight = new Pen(SystemColors.ControlLightLight, 1);
-		using var btnShadow = new Pen(SystemColors.ControlDark, 1);
-		using var closeRed = new SolidBrush(Color.FromArgb(196, 43, 28));
-		using var titleFont = new Font(SystemFonts.DefaultFont.FontFamily,
-			Math.Max(7, SystemFonts.DefaultFont.Size), FontStyle.Bold);
-
-		graphics.FillRectangle(titleBg, 0, 0, bounds.Width, Math.Min(titleHeight, bounds.Height));
-		graphics.DrawLine(captionBorder, 0, Math.Min(titleHeight, bounds.Height) - 1, bounds.Width - 1, Math.Min(titleHeight, bounds.Height) - 1);
-
-		if (!string.IsNullOrEmpty(form.Text)) {
-			var textRect = new RectangleF(6, 0, Math.Max(0, bounds.Width - (btnW + btnPad) * 3 - 16), titleHeight);
-			var fmt = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center };
-			graphics.DrawString(form.Text, titleFont, titleText, textRect, fmt);
-		}
-
-		var btnY = Math.Max(2, (titleHeight - btnH) / 2);
-		var btnX = bounds.Width - (btnW + btnPad);
-
-		graphics.FillRectangle(closeRed, btnX, btnY, btnW, btnH);
-		graphics.DrawRectangle(captionBorder, btnX, btnY, btnW, btnH);
-		var cx = btnX + btnW / 2;
-		var cy = btnY + btnH / 2;
-		graphics.DrawLine(Pens.White, cx - 3, cy - 3, cx + 3, cy + 3);
-		graphics.DrawLine(Pens.White, cx + 3, cy - 3, cx - 3, cy + 3);
-
-		btnX -= btnW + btnPad;
-		graphics.FillRectangle(btnFace, btnX, btnY, btnW, btnH);
-		graphics.DrawRectangle(captionBorder, btnX, btnY, btnW, btnH);
-		graphics.DrawRectangle(btnHighlight, btnX + 1, btnY + 1, Math.Max(0, btnW - 3), Math.Max(0, btnH - 3));
-		graphics.DrawLine(btnShadow, btnX + 3, btnY + btnH - 3, btnX + btnW - 3, btnY + btnH - 3);
-		graphics.DrawLine(btnShadow, btnX + btnW - 3, btnY + 3, btnX + btnW - 3, btnY + btnH - 3);
-
-		// Minimize: a single horizontal dash ("_"), not a "+" - real Windows chrome never draws
-		// the vertical stroke here (that would read as a "restore"/maximize-adjacent glyph
-		// instead), only the maximize button (drawn above) gets an outlined square.
-		btnX -= btnW + btnPad;
-		graphics.FillRectangle(btnFace, btnX, btnY, btnW, btnH);
-		graphics.DrawRectangle(captionBorder, btnX, btnY, btnW, btnH);
-		graphics.DrawLine(btnShadow, btnX + 3, btnY + btnH - 4, btnX + btnW - 3, btnY + btnH - 4);
 	}
 
 	static DesignerSessionState Accepted(long baseVersion) => new() { Version = baseVersion, Accepted = true };

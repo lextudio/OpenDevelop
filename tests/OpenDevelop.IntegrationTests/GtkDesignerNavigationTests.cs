@@ -39,9 +39,9 @@ public sealed class GtkDesignerNavigationTests : IAsyncDisposable
 		Assert.False(status.GetProperty("canUndo").GetBoolean(), "Opening a document must not create undo history: " + status);
 
 		// GTK positions nothing freely, so the window's own child box fills the frame and a press on
-		// it starts a sibling reorder. The one place that resolves to no element is the host-composed
-		// title bar above the root window object, which is still inside the canvas content - the same
-		// background a user rubber-bands from in a GTK window without a window-sized child.
+		// it starts a sibling reorder. The one place that resolves to no element is the window's title
+		// bar, which the IDE draws just above the rendered frame (the host renders the client area
+		// only) - the same background a user rubber-bands from in a GTK window without a window-sized child.
 		var zoomed = await app.InvokeAsync("od.gtk-designer.zoom", 0.5);
 		Assert.Equal(0.5, zoomed.GetProperty("zoom").GetDouble());
 		var geometry = await StableGeometryAsync();
@@ -50,7 +50,7 @@ public sealed class GtkDesignerNavigationTests : IAsyncDisposable
 		var root = await app.InvokeAsync("od.gtk-designer.query-element-screen-bounds", "mainWindow");
 		Assert.True(root.GetProperty("success").GetBoolean(), root.ToString());
 		var fromX = frame.X + frame.Width / 2;
-		var fromY = frame.Y + 4;
+		var fromY = frame.Y - 4;
 		Assert.True(fromY < root.GetProperty("y").GetDouble(), "The rubber band must start above the root window object, not on it: " + root);
 		Assert.True(fromX > viewport.X && fromX < viewport.X + viewport.Width
 			&& fromY > viewport.Y && fromY < viewport.Y + viewport.Height,

@@ -116,7 +116,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		// v68 adds WPF's optional design/set-menu-items for explicit Menu/ContextMenu trees.
 		// v69 adds WPF's optional design/set-strip-items for explicit ToolBar/StatusBar items.
 		// v70 adds collection item kinds for WPF's type-aware DataGrid column editor.
-	public const int Version = 70;
+		// v71 moves the simulated window title bar out of the rendered frame: a host reports a root
+		// window's chrome as DesignerSessionState.WindowChrome and renders only the client area, so
+		// surface coordinates are client coordinates and the IDE draws every framework's frame.
+	public const int Version = 71;
 	}
 
 	/// <summary>Response to the <c>initialize</c> handshake.</summary>
@@ -321,6 +324,38 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// offer them for preview. Empty for the overwhelming majority of documents, which is what
 		/// collapses the toolbar's states panel entirely.</summary>
 		public List<DesignerVisualStateGroup> VisualStateGroups { get; set; } = new List<DesignerVisualStateGroup>();
+
+		/// <summary>The window frame the root would have at run time, or null when the root is not a
+		/// window or has no frame (a borderless Form, a GtkWindow that is undecorated or brings its
+		/// own titlebar widget). <see cref="Render"/> never contains it: the frame is drawn by the IDE
+		/// around the rendered client area, so every surface coordinate is a client coordinate.</summary>
+		public DesignerWindowChrome? WindowChrome { get; set; }
+	}
+
+	/// <summary>
+	/// A root window's frame as the designed framework would show it: what the window declares
+	/// (caption and which caption buttons it has), not how it is drawn. The IDE chooses the
+	/// look - the framework's own convention (<see cref="Platform"/>) or the operating system the
+	/// IDE runs on - and draws it outside the rendered frame.
+	/// </summary>
+	public sealed class DesignerWindowChrome
+	{
+		/// <summary>Platform conventions of the designed framework: "windows" (Windows 11 caption
+		/// buttons on the right), "gnome" (libadwaita header bar, centred title) or "macos"
+		/// (traffic lights on the left). An unknown value is treated as "windows".</summary>
+		public string Platform { get; set; } = DesignerWindowChromePlatforms.Windows;
+		public string Title { get; set; } = "";
+		public bool MinimizeBox { get; set; } = true;
+		public bool MaximizeBox { get; set; } = true;
+		public bool CloseBox { get; set; } = true;
+	}
+
+	/// <summary>The values of <see cref="DesignerWindowChrome.Platform"/>.</summary>
+	public static class DesignerWindowChromePlatforms
+	{
+		public const string Windows = "windows";
+		public const string Gnome = "gnome";
+		public const string MacOS = "macos";
 	}
 
 	/// <summary>

@@ -369,6 +369,43 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// the unusable trigger conditions, and force a real re-assignment so the callback runs.
 		/// A design surface loses nothing that matters: those triggers are HighContrast/hover state.
 		/// </summary>
+		/// <summary>
+		/// The frame a Window root gets from the operating system, for the IDE to draw around the
+		/// render (which is the client area only). Null for a non-Window root, for
+		/// <c>WindowStyle="None"</c>, and for a window that draws its own title bar through
+		/// <c>WindowChrome.WindowChrome</c> (WPF Gallery's MainWindow): that one is design content.
+		/// </summary>
+		static DesignerWindowChrome? DescribeWindowChrome(DesignItem root)
+		{
+			if (root?.ComponentType == null || !typeof(Window).IsAssignableFrom(root.ComponentType))
+				return null;
+			object? Value(DependencyProperty property)
+			{
+				try {
+					var designProperty = root.Properties[property];
+					return designProperty.IsSet ? designProperty.ValueOnInstance : property.DefaultMetadata.DefaultValue;
+				} catch (Exception) {
+					return property.DefaultMetadata.DefaultValue;
+				}
+			}
+			if (Value(Window.WindowStyleProperty) is WindowStyle.None)
+				return null;
+			try {
+				if (root.Properties.GetAttachedProperty(System.Windows.Shell.WindowChrome.WindowChromeProperty).IsSet)
+					return null;
+			} catch (Exception) {
+			}
+			var toolWindow = Value(Window.WindowStyleProperty) is WindowStyle.ToolWindow;
+			var resizeMode = Value(Window.ResizeModeProperty) is ResizeMode mode ? mode : ResizeMode.CanResize;
+			return new DesignerWindowChrome {
+				Platform = DesignerWindowChromePlatforms.Windows,
+				Title = Value(Window.TitleProperty) as string ?? "",
+				MinimizeBox = !toolWindow && resizeMode != ResizeMode.NoResize,
+				MaximizeBox = !toolWindow && resizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip,
+				CloseBox = true,
+			};
+		}
+
 		static void RepairUnappliedStyles(FrameworkElement? root)
 		{
 			if (root == null)
@@ -5158,6 +5195,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			state.Tree = BuildNode(current.RootItem, current.RootItem, "", DesignerLayoutMode.Unknown);
 			state.TrayComponents = BuildTrayComponents(state.Tree);
 			state.Render = Render(current.RootItem.View as FrameworkElement, state.Tree);
+			state.WindowChrome = DescribeWindowChrome(current.RootItem);
 			#if !MICROSOFT_WPF
 			if (renderUnavailable)
 				state.Diagnostics.Add(new DesignerDiagnostic {

@@ -423,6 +423,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				(newState.DesignThemes.Length > 0 ? DesignerCanvasCapabilities.Theme : DesignerCanvasCapabilities.None);
 			if (Capabilities.HasFlag(DesignerCanvasCapabilities.Theme))
 				SetDesignThemes(newState.DesignThemes);
+			WindowTitleBarSelectsRoot = true;
+			ApplyWindowChrome(newState.WindowChrome);
 			controller.ApplySnapshot(newState);
 			var render = newState.Render;
 			if (render == null || string.IsNullOrEmpty(render.Data) || render.Width <= 0 || render.Height <= 0)

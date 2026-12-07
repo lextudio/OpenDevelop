@@ -1,8 +1,11 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Settings;
+using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
@@ -30,4 +33,34 @@ public sealed class DesignerCanvasStartupCommand : Command
 
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		=> SD.MainThread.InvokeAsync(() => new RegisterDesignerKeyCommandsCommand().Run());
+}
+
+/// <summary>The design surface's settings, on its Tools &gt; Options page; read synchronously here (in process).</summary>
+public static class DesignerWindowChromeOptions
+{
+	/// <summary>On (the default): a designed window is previewed inside a title bar and frame. Off: only its client area.</summary>
+	[Contribution]
+	public static Setting<bool> ShowSetting { get; } = Setting.Boolean("ICSharpCode.DesignerCanvas.ShowWindowChrome",
+		"Draw a title bar and frame around designed windows", true);
+
+	/// <summary>Off (the default): a designed window's frame follows its UI framework's own platform - Windows 11 for
+	/// WinForms, WPF and WinUI, the GNOME header bar for GTK. On: every frame looks like the IDE's operating system's.</summary>
+	[Contribution]
+	public static Setting<bool> FollowSystemSetting { get; } = Setting.Boolean("ICSharpCode.DesignerCanvas.WindowChromeFollowsSystem",
+		"Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)", false);
+
+	/// <summary>The stored choice; the default when no IDE services are running (tests).</summary>
+	public static bool FollowsSystem => Read(FollowSystemSetting);
+
+	/// <summary>The stored choice; the default when no IDE services are running (tests).</summary>
+	public static bool Show => Read(ShowSetting);
+
+	static bool Read(Setting<bool> setting)
+	{
+		try {
+			return setting.Parse(SD.PropertyService.Get<string>(SDExtensibilityHost.SettingKey(setting.Id), null));
+		} catch (Exception) {
+			return setting.DefaultValue;
+		}
+	}
 }

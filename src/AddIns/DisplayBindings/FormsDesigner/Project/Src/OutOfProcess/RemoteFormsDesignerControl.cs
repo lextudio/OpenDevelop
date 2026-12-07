@@ -1021,6 +1021,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			controller.SetSelectableNames((state.Components ?? new List<DesignerComponentInfo>())
 				.Where(item => pathByName.ContainsKey(item.Name) && !item.IsDropDownItem)
 				.Select(item => item.Name));
+			WindowTitleBarSelectsRoot = true;
+			ApplyWindowChrome(state.WindowChrome);
 			controller.ApplySnapshot(snapshot);
 			if (snapshot.Render is { } frame) {
 				var dpiForStatus = Math.Max(1, frame.Dpi);
