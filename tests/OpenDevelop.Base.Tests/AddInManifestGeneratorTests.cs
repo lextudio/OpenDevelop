@@ -23,7 +23,7 @@ public class AddInManifestGeneratorTests
 			EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.cs$")
 				& ActivationConstraint.SolutionState(SolutionState.Exists),
 			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.designer\.cs$"),
-			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "K", ModifierKey.Control, "D8"),
+			Shortcuts = [new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "K", ModifierKey.Control, "D8"), new CommandShortcut(ModifierKey.Alt, "F8")],
 			Icon = "Icons.16x16.FindIcon",
 			TooltipText = "Constrained tip",
 			RunWhenNothingIsLoaded = true,
@@ -728,8 +728,11 @@ public class AddInManifestGeneratorTests
 		XElement addIn = Generate();
 		XElement constrained = Item<ConstrainedCommand>(addIn);
 		string shortcut = (string)constrained.Attribute("shortcut")!;
-		Assert.Equal("Control|Shift|K, Control|D8", shortcut);
-		Assert.True(ICSharpCode.Core.Presentation.ShortcutGesture.TryParse(shortcut, out var gesture));
+		Assert.Equal("Control|Shift|K, Control|D8; Alt|F8", shortcut);
+		Assert.True(ICSharpCode.Core.Presentation.ShortcutGesture.TryParseList(shortcut, out var gestures));
+		Assert.Equal(2, gestures!.Count);
+		Assert.Equal((System.Windows.Input.Key.F8, System.Windows.Input.ModifierKeys.Alt), (gestures[1].First.Key, gestures[1].First.Modifiers));
+		var gesture = gestures[0];
 		Assert.True(gesture.IsChord);
 		Assert.Equal((System.Windows.Input.Key.K, System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift),
 			(gesture.First.Key, gesture.First.Modifiers));
@@ -743,6 +746,10 @@ public class AddInManifestGeneratorTests
 		Assert.Null(plain.Attribute("tooltip"));
 		Assert.Throws<ArgumentException>(() => new CommandShortcut(ModifierKey.Control, "Ctrl+R"));
 		Assert.Equal("Alt|F8", new CommandShortcut(ModifierKey.Alt, "F8").ToString());
+		// Shortcut is Shortcuts with one entry; both at once is a declaration error.
+		Assert.Equal("F5", Assert.Single(new CommandConfiguration("x") { Shortcut = new CommandShortcut(ModifierKey.None, "F5") }.EffectiveShortcuts).Key);
+		Assert.Throws<InvalidOperationException>(() => new CommandConfiguration("x") {
+			Shortcut = new CommandShortcut(ModifierKey.None, "F5"), Shortcuts = [new CommandShortcut(ModifierKey.None, "F6")] }.EffectiveShortcuts);
 	}
 
 	[Fact]

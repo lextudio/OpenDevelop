@@ -450,4 +450,26 @@ public sealed class KeyboardShortcutsModelTests : IDisposable
 		Assert.False(model.Check("class:Foo.Rebuild", "Ctrl+K, Alt+F4").IsValid);
 		Assert.Equal("Ctrl+K, Ctrl+C", model.BuildOverrides()["class:Foo.Clean"]);
 	}
+
+	[Fact]
+	public void Add_KeepsTheCommandsShortcuts_AndReassignTakesOnlyTheOverlappingOne()
+	{
+		var model = Model();
+		Assert.True(model.Add("class:Foo.Build", "Ctrl+Shift+B").IsValid);
+		Assert.Equal("Ctrl+F8; Ctrl+Shift+B", model.Find("class:Foo.Build")!.Gesture);
+		Assert.True(model.Has("class:Foo.Build", "Control|Shift|B"));
+		Assert.True(KeyboardShortcutsModel.SameGesture("ctrl+shift+b", model.Find("class:Foo.Build")!.Gesture)); // the search finds the second
+
+		// another command takes one of them: Build keeps the other
+		model.Assign("class:Foo.Clean", "Ctrl+Shift+B", reassign: true);
+		Assert.Equal("Ctrl+F8", model.Find("class:Foo.Build")!.Gesture);
+		Assert.Equal("Ctrl+Shift+B", model.Find("class:Foo.Clean")!.Gesture);
+
+		// a list on Assign; a stroke that starts another shortcut of the same command is refused
+		Assert.True(model.Assign("class:Foo.Clean", "F11; Ctrl+F11").IsValid);
+		Assert.Equal("F11; Ctrl+F11", model.BuildOverrides()["class:Foo.Clean"]);
+		Assert.False(model.Assign("class:Foo.Clean", "Ctrl+K; Ctrl+K, Ctrl+C").IsValid);
+		Assert.False(model.Add("class:Foo.Clean", "F11, F12").IsValid);
+		Assert.Equal("F11; Ctrl+F11", model.Find("class:Foo.Clean")!.Gesture);
+	}
 }

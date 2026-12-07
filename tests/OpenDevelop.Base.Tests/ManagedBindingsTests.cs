@@ -117,4 +117,15 @@ public sealed class ManagedBindingsTests
 		Assert.DoesNotContain(plain, live);
 		Assert.Contains(other, live);
 	}
+
+	[Fact]
+	public void SeveralGestures_AddABindingEach()
+	{
+		ManagedBindings.Rebuild(live, Originals, added, KeyOf, k => k == "editor:DeleteWord",
+			_ => (IReadOnlyList<KeyGesture>)new[] { new KeyGesture(Key.D, ModifierKeys.Control), new KeyGesture(Key.E, ModifierKeys.Control) });
+
+		Assert.DoesNotContain(deleteWord, live);
+		Assert.Equal(new[] { Key.D, Key.E }, added.Cast<KeyBinding>().Select(b => b.Key).ToArray());
+		Assert.All(added, b => Assert.Contains(b, live));
+	}
 }

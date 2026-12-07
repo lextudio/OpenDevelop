@@ -171,4 +171,48 @@ public sealed class KeyChordTests : IDisposable
 		Assert.Equal("Ctrl+D", KeyboardShortcutsModel.AppendStroke("Ctrl+K, Ctrl+C", "Ctrl+D")); // a third starts over
 		Assert.Equal("F5", KeyboardShortcutsModel.AppendStroke("Banana", "F5"));
 	}
+
+	[Fact]
+	public void AList_HoldsSeveralShortcuts_EachOnce_AndRefusesAnEmptyOrBadPart()
+	{
+		Assert.True(ShortcutGesture.TryParseList("Control|Y; Ctrl+Shift+Z;ctrl+y", out var list));
+		Assert.Equal("Ctrl+Y; Ctrl+Shift+Z", ShortcutGesture.ToInvariantText(list!));
+		Assert.True(ShortcutGesture.TryParseList("Ctrl+K, Ctrl+C; F5", out list));
+		Assert.Equal(new[] { true, false }, list!.Select(g => g.IsChord).ToArray());
+		Assert.False(ShortcutGesture.TryParseList("Ctrl+Y;", out _));
+		Assert.False(ShortcutGesture.TryParseList("Ctrl+Y; Banana", out _));
+		Assert.False(ShortcutGesture.TryParseList(" ", out _));
+	}
+
+	[Xunit.UIFactAttribute]
+	public void TheService_BindsEveryShortcutOfACommand_AndShowsTheFirst()
+	{
+		var service = new KeyBindingService(Path.Combine(directory, "KeyBindings.xml"), _ => { });
+		var owner = new Border();
+		var command = new CountingCommand();
+		string shown = service.Register(owner, "class:Foo.Redo", "codon1", "Control|Y; Control|Shift|Z; Ctrl+K, Ctrl+R", command, null, null);
+
+		Assert.Contains("Y", shown);
+		Assert.DoesNotContain("Z", shown); // a menu item shows the first only
+		Assert.Equal(new[] { (Key.Y, ModifierKeys.Control), (Key.Z, ModifierKeys.Control | ModifierKeys.Shift) },
+			owner.InputBindings.Cast<InputBinding>().Select(b => (KeyGesture)b.Gesture).Select(g => (g.Key, g.Modifiers)).ToArray());
+		Assert.True(service.TryRunChord(owner, "Ctrl+K", "Ctrl+R", out bool executed));
+		Assert.True(executed);
+
+		service.SetOverride("class:Foo.Redo", "F9; Ctrl+F9");
+		Assert.Equal(2, owner.InputBindings.Count);
+		Assert.False(service.TryRunChord(owner, "Ctrl+K", "Ctrl+R", out _));
+		Assert.Equal(new[] { Key.F9 }, service.ResolveStrokes("class:Foo.Redo", null).Select(g => g.Key).Distinct().ToArray());
+		Assert.Equal(2, service.ResolveStrokes("class:Foo.Redo", null).Count);
+	}
+
+	[Fact]
+	public void ASingleStrokeCaller_SkipsTheChordsOfAList()
+	{
+		var service = new KeyBindingService(Path.Combine(directory, "KeyBindings.xml"), _ => { });
+		service.SetOverride("class:A", "Ctrl+K, Ctrl+C; Ctrl+E");
+		Assert.Equal(Key.E, service.Resolve("class:A", null)!.Key);
+		Assert.True(service.ResolveShortcut("class:A", null)!.IsChord);
+		Assert.Throws<FormatException>(() => service.SetOverride("class:A", "Ctrl+E;"));
+	}
 }

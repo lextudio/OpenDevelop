@@ -37,8 +37,11 @@ public sealed class SampleCommand : Command
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample") {
 		// WorkbenchTests.ExtensionCommand_RunsFromItsToolbarButton clicks the button.
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu, CommandPlacement.KnownPlacements.StandardToolBar],
-		// WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut presses it.
-		Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F11"),
+		// WorkbenchTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts presses each.
+		Shortcuts = [
+			new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F11"),
+			new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F10"),
+		],
 		Icon = "Icons.16x16.FindIcon",
 	};
 

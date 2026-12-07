@@ -40,10 +40,25 @@ namespace OpenDevelop.Extensibility.Commands
 		public ActivationConstraint? VisibleWhen { get; init; }
 
 		/// <summary>
-		/// The command's default keyboard shortcut. The user can change it under Tools &gt; Options &gt; Keyboard Shortcuts,
-		/// like any other command's.
+		/// The command's default keyboard shortcut: the same as <see cref="Shortcuts"/> with one entry. Set one of the two, not both.
 		/// </summary>
 		public CommandShortcut? Shortcut { get; init; }
+
+		/// <summary>
+		/// The command's default keyboard shortcuts, as VisualStudio.Extensibility's <c>Shortcuts</c>: each one runs it, and its menu item shows the
+		/// first. The user can change them under Tools &gt; Options &gt; Keyboard Shortcuts, like any other command's.
+		/// </summary>
+		public IReadOnlyList<CommandShortcut> Shortcuts { get; init; } = Array.Empty<CommandShortcut>();
+
+		/// <summary>The shortcuts the command has: <see cref="Shortcuts"/>, else <see cref="Shortcut"/>.</summary>
+		/// <exception cref="InvalidOperationException">Both are set.</exception>
+		public IReadOnlyList<CommandShortcut> EffectiveShortcuts {
+			get {
+				if (Shortcut != null && Shortcuts.Count > 0)
+					throw new InvalidOperationException($"The command \"{DisplayName}\" sets both Shortcut and Shortcuts; set one of them.");
+				return Shortcut != null ? new[] { Shortcut } : Shortcuts;
+			}
+		}
 
 		/// <summary>
 		/// Whether the IDE runs the command once at startup when it opens no solution or file (as the Start Page does).

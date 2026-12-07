@@ -97,10 +97,12 @@ public sealed class WorkbenchTests
         Assert.Equal("Hello from an OpenDevelop.Extensibility command; active document: " + file, dialogs[0]);
     }
 
-    // CommandConfiguration.Shortcut becomes the menu item's shortcut, so the main window's input binding runs the
-    // extension command (out of process) as a key press would.
-    [Fact]
-    public async Task ExtensionCommand_RunsFromItsKeyboardShortcut()
+    // CommandConfiguration.Shortcuts become the menu item's shortcuts (one ';'-separated attribute), so the main
+    // window has an input binding for each, and each runs the extension command (out of process) as a key press would.
+    [Theory]
+    [InlineData("Ctrl+Alt+Shift+F11")]
+    [InlineData("Ctrl+Alt+Shift+F10")]
+    public async Task ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts(string gesture)
     {
         await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
         string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
@@ -108,7 +110,7 @@ public sealed class WorkbenchTests
         Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
         await _app.InvokeAsync("od.test.suppressed-dialogs", true);
 
-        var pressed = await _app.InvokeAsync("od.keybindings.invoke", "Ctrl+Alt+Shift+F11");
+        var pressed = await _app.InvokeAsync("od.keybindings.invoke", gesture);
         Assert.True(pressed.GetProperty("executed").GetBoolean(), "The shortcut did not run a command: " + pressed);
         string[] dialogs = [];
         for (int i = 0; i < 100 && dialogs.Length < 2; i++) {

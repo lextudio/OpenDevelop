@@ -271,9 +271,11 @@ namespace OpenDevelop.Extensibility.Build
 							item.Add(new XAttribute("tooltip", configuration.TooltipText));
 					}
 					// The IDE's menu and keyboard services read these codon properties as they do for built-in commands.
-					// The shortcut goes on the first placement only: one key binding per command, as built-in items have.
-					if (configuration.Shortcut != null && placement == configuration.Placements[0])
-						item.Add(new XAttribute("shortcut", configuration.Shortcut.ToString()));
+					// The shortcuts go on the first placement only: the key bindings belong to the command, not to each item. Several are
+					// separated by ';', which the IDE's key binding service reads as one command's list.
+					var shortcuts = configuration.EffectiveShortcuts;
+					if (shortcuts.Count > 0 && placement == configuration.Placements[0])
+						item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
 					if (!string.IsNullOrEmpty(configuration.Icon))
 						item.Add(new XAttribute("icon", configuration.Icon));
 					if (!string.IsNullOrEmpty(configuration.InsertBefore) && !placement.IsToolBar)

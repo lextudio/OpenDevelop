@@ -27,10 +27,10 @@ namespace ICSharpCode.Core.Presentation
 		public string Name { get; private set; }
 		public bool IsRouted { get; private set; }
 
-		/// <summary>The manifest shortcut in the normal form (Ctrl+Shift+F8), null for none.</summary>
+		/// <summary>The manifest shortcuts in the normal form (Ctrl+Shift+F8; several separated by "; "), null for none.</summary>
 		public string DefaultGesture { get; private set; }
 
-		/// <summary>The shortcut in the working copy in the normal form, null for none.</summary>
+		/// <summary>The shortcuts in the working copy in the normal form (several separated by "; "), null for none.</summary>
 		public string Gesture { get; internal set; }
 
 		/// <summary>The working copy differs from the manifest default.</summary>
@@ -196,23 +196,39 @@ namespace ICSharpCode.Core.Presentation
 			return byKey.TryGetValue(commandKey, out row) ? row : null;
 		}
 
-		/// <summary>The gesture in the normal form (Ctrl+Shift+F8); null for none or for text that is not a gesture.</summary>
+		/// <summary>
+		/// The gestures in the normal form (Ctrl+Shift+F8, several separated by "; " and each kept once); null for none or for text that is not a list of
+		/// gestures.
+		/// </summary>
 		public static string Normalize(string text)
 		{
-			ShortcutGesture gesture;
-			return ShortcutGesture.TryParse(text, out gesture) ? gesture.ToInvariantText() : null;
+			IReadOnlyList<ShortcutGesture> gestures;
+			return ShortcutGesture.TryParseList(text, out gestures) ? ShortcutGesture.ToInvariantText(gestures) : null;
+		}
+
+		static IReadOnlyList<ShortcutGesture> Parse(string text)
+		{
+			IReadOnlyList<ShortcutGesture> gestures;
+			return ShortcutGesture.TryParseList(text, out gestures) ? gestures : new ShortcutGesture[0];
 		}
 
 		/// <summary>
-		/// Whether two shortcuts cannot both work: the same stroke, a stroke that starts a key chord, or two chords with the same two strokes. Texts that are not
-		/// shortcuts only overlap when they are equal.
+		/// Whether two shortcut texts cannot both work: a shortcut of one and a shortcut of the other have the same stroke, one's stroke starts the other's
+		/// key chord, or they are chords with the same two strokes. Texts that are not shortcuts only overlap when they are equal.
 		/// </summary>
 		public static bool Overlap(string a, string b)
 		{
-			ShortcutGesture x, y;
-			if (ShortcutGesture.TryParse(a, out x) && ShortcutGesture.TryParse(b, out y))
-				return x.Overlaps(y);
+			IReadOnlyList<ShortcutGesture> x, y;
+			if (ShortcutGesture.TryParseList(a, out x) && ShortcutGesture.TryParseList(b, out y))
+				return x.Any(g => y.Any(g.Overlaps));
 			return !string.IsNullOrWhiteSpace(a) && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>The shortcuts of <paramref name="text"/> that do not overlap any of <paramref name="taken"/>, in the normal form; null when none is left.</summary>
+		public static string Without(string text, string taken)
+		{
+			var left = Parse(text).Where(g => !Overlap(g.ToInvariantText(), taken)).ToList();
+			return left.Count == 0 ? null : ShortcutGesture.ToInvariantText(left);
 		}
 
 		/// <summary>
@@ -241,11 +257,14 @@ namespace ICSharpCode.Core.Presentation
 			return CaptureKeyAction.Capture;
 		}
 
-		/// <summary>Whether two texts are the same gesture (Control|F8, Ctrl+F8 and ctrl+f8 are); false when either is not a gesture. What the shortcut search compares.</summary>
+		/// <summary>
+		/// Whether the two texts share a gesture (Control|F8, Ctrl+F8 and ctrl+f8 are the same; <c>Ctrl+Y; Ctrl+Shift+Z</c> shares Ctrl+Y); false when either is
+		/// not a gesture. What the shortcut search compares.
+		/// </summary>
 		public static bool SameGesture(string a, string b)
 		{
-			string x = Normalize(a);
-			return x != null && string.Equals(x, Normalize(b), StringComparison.OrdinalIgnoreCase);
+			var y = Parse(b);
+			return Parse(a).Any(g => y.Any(g.SameAs));
 		}
 
 		public static string ScopeOf(IEnumerable<string> paths)
@@ -306,12 +325,15 @@ namespace ICSharpCode.Core.Presentation
 			string gesture = Normalize(gestureText);
 			if (gesture == null)
 				return Fail("\"" + gestureText.Trim() + "\" is not a keyboard shortcut.");
-			ShortcutGesture parsed;
-			ShortcutGesture.TryParse(gesture, out parsed);
-			if (parsed.Strokes.Any(stroke => ReservedGestures.Contains(new KeyGestureConverter().ConvertToInvariantString(stroke))))
-				return Fail(gesture + " is reserved by the system.");
-			if (parsed.IsChord && row.Scope != WorkbenchScope)
-				return Fail("A key sequence such as " + gesture + " works for the commands of the main window only.");
+			foreach (ShortcutGesture parsed in Parse(gesture)) {
+				if (parsed.Strokes.Any(stroke => ReservedGestures.Contains(new KeyGestureConverter().ConvertToInvariantString(stroke))))
+					return Fail(parsed.ToInvariantText() + " is reserved by the system.");
+				if (parsed.IsChord && row.Scope != WorkbenchScope)
+					return Fail("A key sequence such as " + parsed.ToInvariantText() + " works for the commands of the main window only.");
+			}
+			string own = SelfOverlap(Parse(gesture));
+			if (own != null)
+				return Fail(own);
 			var others = rows.Where(r => r != row && Overlap(r.Gesture, gesture)).ToList();
 			var conflicts = others.Where(r => r.Scope == row.Scope).ToList();
 			ShortcutRow builtIn = conflicts.FirstOrDefault(r => r.IsRouted);
@@ -321,17 +343,50 @@ namespace ICSharpCode.Core.Presentation
 			return new AssignCheck(gesture, null, conflicts, shadows);
 		}
 
+		/// <summary>Why two shortcuts of one command cannot both work (a stroke that starts the other's key chord); null when they can.</summary>
+		static string SelfOverlap(IReadOnlyList<ShortcutGesture> gestures)
+		{
+			for (int i = 0; i < gestures.Count; i++)
+				for (int j = i + 1; j < gestures.Count; j++)
+					if (gestures[i].Overlaps(gestures[j]))
+						return gestures[i].ToInvariantText() + " and " + gestures[j].ToInvariantText() + " cannot both be shortcuts of one command: the first stroke would be taken by one of them.";
+			return null;
+		}
+
 		static AssignCheck Fail(string error)
 		{
 			return new AssignCheck(null, error, new ShortcutRow[0], new ShortcutRow[0]);
 		}
 
 		/// <summary>
-		/// Gives the command the gesture ("" or null: none). With conflicts, nothing happens unless <paramref name="reassign"/> is set, which takes the
-		/// gesture away from the other commands (they get "none").
+		/// Gives the command the gestures ("" or null: none), in place of those it has. With conflicts, nothing happens unless <paramref name="reassign"/> is
+		/// set, which takes the overlapping gestures away from the other commands (they keep their others).
 		/// </summary>
 		/// <returns>The check; assigned when <see cref="AssignCheck.IsValid"/> and no unresolved conflict remained.</returns>
 		public AssignCheck Assign(string commandKey, string gestureText, bool reassign = false)
+		{
+			return Set(commandKey, gestureText, reassign, add: false);
+		}
+
+		/// <summary>
+		/// Gives the command the gesture IN ADDITION to those it has (a command can have several, as in Visual Studio). Conflicts as in
+		/// <see cref="Assign"/>; a gesture the command already has changes nothing.
+		/// </summary>
+		public AssignCheck Add(string commandKey, string gestureText, bool reassign = false)
+		{
+			if (string.IsNullOrWhiteSpace(gestureText))
+				return Fail("Type the shortcut to add.");
+			ShortcutRow row = Find(commandKey);
+			string added = Normalize(gestureText);
+			if (row != null && added != null && row.Gesture != null && !Has(commandKey, added)) {
+				string own = SelfOverlap(Parse(row.Gesture + ShortcutGesture.ListSeparator + added));
+				if (own != null)
+					return Fail(own);
+			}
+			return Set(commandKey, gestureText, reassign, add: true);
+		}
+
+		AssignCheck Set(string commandKey, string gestureText, bool reassign, bool add)
 		{
 			AssignCheck check = Check(commandKey, gestureText);
 			if (!check.IsValid)
@@ -340,10 +395,20 @@ namespace ICSharpCode.Core.Presentation
 				if (!reassign)
 					return check;
 				foreach (ShortcutRow other in check.Conflicts)
-					other.Gesture = null;
+					other.Gesture = Without(other.Gesture, check.Gesture);
 			}
-			Find(commandKey).Gesture = check.Gesture;
+			ShortcutRow row = Find(commandKey);
+			row.Gesture = add && row.Gesture != null ? Normalize(row.Gesture + ShortcutGesture.ListSeparator + check.Gesture) : check.Gesture;
 			return check;
+		}
+
+		/// <summary>Whether the command already has every gesture of the text (an Add would change nothing).</summary>
+		public bool Has(string commandKey, string gestureText)
+		{
+			ShortcutRow row = Find(commandKey);
+			var mine = Parse(row == null ? null : row.Gesture);
+			var wanted = Parse(gestureText);
+			return wanted.Count > 0 && wanted.All(w => mine.Any(w.SameAs));
 		}
 
 		/// <summary>Back to the manifest default.</summary>

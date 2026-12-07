@@ -149,7 +149,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 				ManagedBindings.Rebuild(view.Bindings, view.Originals, view.Added,
 					command => { string key = KeyFor(command); return key != null && defaults.ContainsKey(key) ? key : null; },
 					key => service.Overrides.ContainsKey(key),
-					key => service.Resolve(key, defaults[key].DefaultGesture));
+					key => service.ResolveStrokes(key, defaults[key].DefaultGesture));
 			}
 		}
 	}

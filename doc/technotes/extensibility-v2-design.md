@@ -334,11 +334,12 @@ the `[Contribution]` `Extension`'s `ExtensionMetadata` (the assembly name withou
 assembly, and one `MenuItem` per `[Contribution]` `Command` placement, with `id` and `class` set to the type's full
 name and `label` to `CommandConfiguration.DisplayName`. As in VisualStudio.Extensibility, the configuration properties
 are read from an uninitialized instance, so they must not depend on constructor state or injected services. The IDE
-still loads the extension lazily from that manifest. `CommandConfiguration.Shortcut` (a `CommandShortcut`: modifiers
-and a WPF `Key` name, optionally a second stroke for a chord) and `Icon` (an IDE image resource name) become the
-MenuItem's `shortcut` (`Control|Shift|R, Control|C`) and `icon` attributes, so the shortcut is bound, shown in the menu
-and listed under Tools > Options > Keyboard Shortcuts like a built-in command's
-(`WorkbenchTests.ExtensionCommand_RunsFromItsKeyboardShortcut`). A placement whose `IsToolBar` is true
+still loads the extension lazily from that manifest. `CommandConfiguration.Shortcuts` (VS's name; `Shortcut` is the
+one-entry form, and setting both is an error), each a `CommandShortcut` (modifiers and a WPF `Key` name, optionally a
+second stroke for a chord), and `Icon` (an IDE image resource name) become the MenuItem's `shortcut`
+(`Control|Shift|R, Control|C; Alt|F8`, several separated by ';') and `icon` attributes, so every shortcut is bound, the
+first is shown in the menu, and they are listed under Tools > Options > Keyboard Shortcuts like a built-in command's
+(`WorkbenchTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts`). A placement whose `IsToolBar` is true
 (`KnownPlacements.StandardToolBar`) becomes a `ToolbarItem` with the icon (required) and the display name as its
 tooltip; toolbar buttons create their command through the same `CommandWrapper` hook, so it runs out of process too
 (`ExtensionCommand_RunsFromItsToolbarButton`, through the new `od.toolbar.click`). Only the first placement carries
@@ -898,9 +899,15 @@ pieces that map onto IDE state this host already has:
   `Solution.ProjectCount` keys.
 - `ActivationConstraint.ProjectAddedItem(regex)` over the new `Project.ItemPaths` key, the one key with many values:
   the constraint holds when any item's full path matches.
-Left out on purpose: VS's `Shortcuts` array (the key binding service, its overrides and the Keyboard Shortcuts page hold
-one shortcut per command), and `ActiveProjectCapability` (the IDE has no project capability set; the `Project.Sdks`,
-`Project.PackageReferences`, `Project.Language` and `Project.TargetFrameworks` keys cover what extensions ask for).
+Then the first of the two pieces first left out:
+- `CommandConfiguration.Shortcuts`. The key binding service now holds a list per command (`ShortcutGesture.TryParseList`:
+  `Ctrl+Y; Ctrl+Shift+Z`, in a manifest's `shortcut` attribute and in `KeyBindings.xml` alike), binds every entry (the
+  chords through the chord router), shows the first on a menu item, and gives the editor, terminal and designer matchers
+  every single stroke (`ResolveStrokes`, `ManagedBindings.Rebuild` with one binding per gesture). The Keyboard page lists
+  a command's shortcuts in one cell, has an Add button beside Assign (Assign replaces them, Add keeps them), refuses two
+  shortcuts of one command where one's stroke starts the other's chord, and a reassign takes from another command only
+  the shortcuts that overlap. See doc/technotes/keyboard-shortcuts.md.
+- Still left out: `ActiveProjectCapability` (the IDE has no project capability set yet).
 
 ## References
 

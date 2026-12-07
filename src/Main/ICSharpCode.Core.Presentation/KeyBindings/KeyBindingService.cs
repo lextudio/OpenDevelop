@@ -9,8 +9,9 @@ using System.Windows.Input;
 namespace ICSharpCode.Core.Presentation
 {
 	/// <summary>
-	/// Keyboard shortcuts, with the user's overrides: one gesture per COMMAND (<see cref="CommandKey"/>), which is the override from
-	/// <c>KeyBindings.xml</c> if there is one and otherwise the <c>shortcut</c> of the manifest. Every place that installs a shortcut
+	/// Keyboard shortcuts, with the user's overrides: the gestures of a COMMAND (<see cref="CommandKey"/>), which are the override from
+	/// <c>KeyBindings.xml</c> if there is one and otherwise the <c>shortcut</c> of the manifest. A command can have several, separated by ';'
+	/// (<c>Ctrl+Y; Ctrl+Shift+Z</c>, see <see cref="ShortcutGesture.TryParseList"/>); each is bound, and a menu item shows the first. Every place that installs a shortcut
 	/// (menu items, toolbar buttons, the pad menu) registers here instead of adding an <see cref="InputBinding"/> itself, so that a change
 	/// applies at once, without a restart. doc/technotes/keyboard-shortcuts.md.
 	/// </summary>
@@ -85,8 +86,10 @@ namespace ICSharpCode.Core.Presentation
 			public System.Windows.Input.ICommand Command;
 			public string FeatureName;
 			public Action<string> DisplayTextChanged;
-			public ShortcutGesture Gesture;
+			public IReadOnlyList<ShortcutGesture> Gestures = NoGestures;
 		}
+
+		static readonly IReadOnlyList<ShortcutGesture> NoGestures = new ShortcutGesture[0];
 
 		sealed class OwnerState
 		{
@@ -149,39 +152,51 @@ namespace ICSharpCode.Core.Presentation
 		}
 
 		/// <summary>
-		/// The single-stroke gesture a command effectively has: its override (an empty one is the explicit "none"), else <paramref name="defaultGesture"/>.
-		/// An override that does not parse is reported and ignored, so the default applies; null when there is no gesture, or when the shortcut is a key chord
-		/// (see <see cref="ResolveShortcut"/>: the controls that match single strokes themselves do not take chords).
+		/// The first single-stroke gesture a command effectively has: see <see cref="ResolveStrokes"/>; null when it has none.
 		/// </summary>
 		public KeyGesture Resolve(string commandKey, string defaultGesture)
 		{
-			ShortcutGesture shortcut = ResolveShortcut(commandKey, defaultGesture);
-			return shortcut != null && !shortcut.IsChord ? shortcut.First : null;
+			return ResolveStrokes(commandKey, defaultGesture).FirstOrDefault();
 		}
 
 		/// <summary>
-		/// The shortcut a command effectively has (one key stroke or a chord of two): its override (an empty one is the explicit "none"), else the default.
-		/// An override that does not parse is reported and ignored, so the default applies; null when there is none.
+		/// The single-stroke gestures a command effectively has, in order: the key chords of <see cref="ResolveShortcuts"/> are left out, because the
+		/// controls that match key presses themselves (the editor, the terminal, a design surface) take single strokes only.
 		/// </summary>
+		public IReadOnlyList<KeyGesture> ResolveStrokes(string commandKey, string defaultGesture)
+		{
+			return ResolveShortcuts(commandKey, defaultGesture).Where(g => !g.IsChord).Select(g => g.First).ToList();
+		}
+
+		/// <summary>The first shortcut of <see cref="ResolveShortcuts"/>; null when there is none.</summary>
 		public ShortcutGesture ResolveShortcut(string commandKey, string defaultGesture)
+		{
+			return ResolveShortcuts(commandKey, defaultGesture).FirstOrDefault();
+		}
+
+		/// <summary>
+		/// The shortcuts a command effectively has (each one key stroke or a chord of two): its override (an empty one is the explicit "none"), else the
+		/// default. An override that does not parse is reported and ignored, so the default applies; empty when there is none.
+		/// </summary>
+		public IReadOnlyList<ShortcutGesture> ResolveShortcuts(string commandKey, string defaultGesture)
 		{
 			string overridden;
 			if (Data.Overrides.TryGetValue(commandKey, out overridden)) {
 				if (string.IsNullOrWhiteSpace(overridden))
-					return null;
-				ShortcutGesture gesture = TryParse(overridden, commandKey, "shortcut");
-				if (gesture != null)
-					return gesture;
+					return NoGestures;
+				IReadOnlyList<ShortcutGesture> gestures = TryParse(overridden, commandKey, "shortcut");
+				if (gestures != null)
+					return gestures;
 			}
 			defaultGesture = EffectiveDefault(commandKey, defaultGesture);
-			return string.IsNullOrWhiteSpace(defaultGesture) ? null : TryParse(defaultGesture, commandKey, "default shortcut");
+			return string.IsNullOrWhiteSpace(defaultGesture) ? NoGestures : TryParse(defaultGesture, commandKey, "default shortcut") ?? NoGestures;
 		}
 
-		ShortcutGesture TryParse(string text, string commandKey, string what)
+		IReadOnlyList<ShortcutGesture> TryParse(string text, string commandKey, string what)
 		{
-			ShortcutGesture gesture;
-			if (ShortcutGesture.TryParse(text, out gesture))
-				return gesture;
+			IReadOnlyList<ShortcutGesture> gestures;
+			if (ShortcutGesture.TryParseList(text, out gestures))
+				return gestures;
 			report("The " + what + " \"" + text + "\" of " + commandKey + " is not valid and is ignored.");
 			return null;
 		}
@@ -190,8 +205,8 @@ namespace ICSharpCode.Core.Presentation
 		/// <exception cref="FormatException">The text is not a gesture.</exception>
 		public void SetOverride(string commandKey, string gestureText)
 		{
-			ShortcutGesture ignored;
-			if (!string.IsNullOrWhiteSpace(gestureText) && !ShortcutGesture.TryParse(gestureText, out ignored))
+			IReadOnlyList<ShortcutGesture> ignored;
+			if (!string.IsNullOrWhiteSpace(gestureText) && !ShortcutGesture.TryParseList(gestureText, out ignored))
 				throw new FormatException("\"" + gestureText + "\" is not a keyboard shortcut.");
 			Data.Set(commandKey, gestureText == null ? "" : gestureText.Trim());
 			SaveAndApply();
@@ -220,8 +235,8 @@ namespace ICSharpCode.Core.Presentation
 				// an entry that is not changed is kept as it is, even when it is not a gesture (the file was edited by hand): it is ignored when applied
 				if (string.IsNullOrWhiteSpace(pair.Value) || (Data.Overrides.TryGetValue(pair.Key, out current) && current == (pair.Value ?? "").Trim()))
 					continue;
-				ShortcutGesture ignored;
-				if (!ShortcutGesture.TryParse(pair.Value, out ignored))
+				IReadOnlyList<ShortcutGesture> ignored;
+				if (!ShortcutGesture.TryParseList(pair.Value, out ignored))
 					throw new FormatException("\"" + pair.Value + "\" is not a keyboard shortcut.");
 			}
 			Data.Clear();
@@ -271,8 +286,8 @@ namespace ICSharpCode.Core.Presentation
 		{
 			if (commandKey == null)
 				throw new ArgumentNullException("commandKey");
-			ShortcutGesture gesture = ResolveShortcut(commandKey, defaultGesture);
-			string text = DisplayText(gesture);
+			IReadOnlyList<ShortcutGesture> gestures = ResolveShortcuts(commandKey, defaultGesture);
+			string text = DisplayText(gestures);
 			if (owner == null || command == null)
 				return text;
 
@@ -284,25 +299,26 @@ namespace ICSharpCode.Core.Presentation
 			}
 			var site = new Site {
 				Key = commandKey, Identity = siteIdentity ?? command, DefaultGesture = defaultGesture, Command = command,
-				FeatureName = featureName, DisplayTextChanged = displayTextChanged, Gesture = gesture
+				FeatureName = featureName, DisplayTextChanged = displayTextChanged, Gestures = gestures
 			};
 			int index = state.Sites.FindIndex(s => ReferenceEquals(s.Identity, site.Identity));
 			bool hadGesture = false;
 			if (index >= 0) {
-				hadGesture = state.Sites[index].Gesture != null;
+				hadGesture = state.Sites[index].Gestures.Count > 0;
 				state.Sites[index] = site;
 			} else {
 				state.Sites.Add(site);
 			}
 			// Most items have no shortcut: nothing to bind, nothing to rebuild
-			if (gesture != null || hadGesture)
+			if (gestures.Count > 0 || hadGesture)
 				Rebuild(owner, state);
 			return text;
 		}
 
-		static string DisplayText(ShortcutGesture gesture)
+		/// <summary>What a menu item shows: the first shortcut, as Visual Studio does for a command with several.</summary>
+		static string DisplayText(IReadOnlyList<ShortcutGesture> gestures)
 		{
-			return gesture == null ? "" : gesture.ToDisplayText();
+			return gestures.Count == 0 ? "" : gestures[0].ToDisplayText();
 		}
 
 		void ApplyAll()
@@ -326,9 +342,9 @@ namespace ICSharpCode.Core.Presentation
 			if (!owners.TryGetValue(owner, out state))
 				return;
 			foreach (Site site in state.Sites) {
-				site.Gesture = ResolveShortcut(site.Key, site.DefaultGesture);
+				site.Gestures = ResolveShortcuts(site.Key, site.DefaultGesture);
 				if (site.DisplayTextChanged != null)
-					site.DisplayTextChanged(DisplayText(site.Gesture));
+					site.DisplayTextChanged(DisplayText(site.Gestures));
 			}
 			Rebuild(owner, state);
 		}
@@ -356,19 +372,20 @@ namespace ICSharpCode.Core.Presentation
 
 			var groups = new List<KeyValuePair<KeyGesture, List<Site>>>();
 			foreach (Site site in state.Sites) {
-				if (site.Gesture == null)
-					continue;
-				if (site.Gesture.IsChord) {
-					state.Chords.Add(site.Gesture, Wrap(site));
-					continue;
+				foreach (ShortcutGesture gesture in site.Gestures) {
+					if (gesture.IsChord) {
+						state.Chords.Add(gesture, Wrap(site));
+						continue;
+					}
+					KeyGesture stroke = gesture.First;
+					var group = groups.FirstOrDefault(g => g.Key.Key == stroke.Key && g.Key.Modifiers == stroke.Modifiers);
+					if (group.Value == null) {
+						group = new KeyValuePair<KeyGesture, List<Site>>(stroke, new List<Site>());
+						groups.Add(group);
+					}
+					if (!group.Value.Contains(site))
+						group.Value.Add(site);
 				}
-				KeyGesture stroke = site.Gesture.First;
-				var group = groups.FirstOrDefault(g => g.Key.Key == stroke.Key && g.Key.Modifiers == stroke.Modifiers);
-				if (group.Value == null) {
-					group = new KeyValuePair<KeyGesture, List<Site>>(stroke, new List<Site>());
-					groups.Add(group);
-				}
-				group.Value.Add(site);
 			}
 			foreach (var group in groups) {
 				System.Windows.Input.ICommand combined = null;

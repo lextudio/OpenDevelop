@@ -43,16 +43,16 @@ namespace ICSharpCode.Core.Presentation
 			return false;
 		}
 
+		/// <summary>Whether the key press is one of the single-stroke shortcuts of the text (several are separated by ';'; a key chord never matches).</summary>
 		static bool Matches(string gestureText, Key key, ModifierKeys modifiers)
 		{
-			if (string.IsNullOrWhiteSpace(gestureText))
+			IReadOnlyList<ShortcutGesture> gestures;
+			if (!ShortcutGesture.TryParseList(gestureText, out gestures))
 				return false;
-			try {
-				KeyGesture gesture = MenuService.ParseShortcut(gestureText);
-				return gesture.Key == key && gesture.Modifiers == modifiers;
-			} catch (Exception ex) when (ex is NotSupportedException || ex is ArgumentException || ex is FormatException) {
-				return false;
-			}
+			foreach (ShortcutGesture gesture in gestures)
+				if (!gesture.IsChord && gesture.First.Key == key && gesture.First.Modifiers == modifiers)
+					return true;
+			return false;
 		}
 	}
 }

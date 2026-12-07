@@ -229,6 +229,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		{
 			RowView view = Selected;
 			assignButton.IsEnabled = false;
+			addButton.IsEnabled = false;
 			reassignButton.Visibility = Visibility.Collapsed;
 			messageText.Visibility = Visibility.Collapsed;
 			string text = captureBox.Text;
@@ -248,6 +249,8 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			if (check.Shadows.Count > 0)
 				Say(string.Format(Text("Shadows}"), check.Gesture, Describe(check.Shadows)));
 			assignButton.IsEnabled = changed;
+			// a second shortcut beside those the command has (as Visual Studio allows)
+			addButton.IsEnabled = view.Row.Gesture != null && !model.Has(view.Row.Key, check.Gesture);
 		}
 
 		/// <summary>"Name" (Group), up to three of them, then "and N more": who holds a gesture.</summary>
@@ -321,6 +324,15 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		{
 			string text = captureBox.Text;
 			Apply(v => model.Assign(v.Row.Key, text));
+		}
+
+		void AddClick(object sender, RoutedEventArgs e)
+		{
+			string text = captureBox.Text;
+			AssignCheck result = null;
+			Apply(v => result = model.Add(v.Row.Key, text));
+			if (result != null && !result.IsValid)
+				Say(result.Error);
 		}
 
 		void ReassignClick(object sender, RoutedEventArgs e)

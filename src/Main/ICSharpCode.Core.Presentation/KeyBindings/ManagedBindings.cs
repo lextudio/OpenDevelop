@@ -21,6 +21,18 @@ namespace ICSharpCode.Core.Presentation
 		public static void Rebuild(ICollection<InputBinding> bindings, IReadOnlyList<InputBinding> originals, List<InputBinding> added,
 		                           Func<ICommand, string> keyOf, Func<string, bool> hasOverride, Func<string, KeyGesture> resolve)
 		{
+			if (resolve == null) throw new ArgumentNullException("resolve");
+			Rebuild(bindings, originals, added, keyOf, hasOverride, key => {
+				KeyGesture gesture = resolve(key);
+				return gesture == null ? new KeyGesture[0] : new[] { gesture };
+			});
+		}
+
+		/// <summary>As the other overload, for a command with several gestures: one binding for each.</summary>
+		/// <param name="resolveAll">The gestures the command has now, in order; empty for "no shortcut".</param>
+		public static void Rebuild(ICollection<InputBinding> bindings, IReadOnlyList<InputBinding> originals, List<InputBinding> added,
+		                           Func<ICommand, string> keyOf, Func<string, bool> hasOverride, Func<string, IReadOnlyList<KeyGesture>> resolveAll)
+		{
 			if (bindings == null) throw new ArgumentNullException("bindings");
 			if (originals == null) throw new ArgumentNullException("originals");
 			if (added == null) throw new ArgumentNullException("added");
@@ -39,13 +51,12 @@ namespace ICSharpCode.Core.Presentation
 				}
 				bindings.Remove(original);
 				if (!replaced.Add(key))
-					continue; // one new binding per command, however many it had
-				KeyGesture gesture = resolve(key);
-				if (gesture == null)
-					continue; // "no shortcut"
-				var binding = new KeyBinding(original.Command, gesture.Key, gesture.Modifiers);
-				bindings.Add(binding);
-				added.Add(binding);
+					continue; // the command's new bindings are added once, however many original ones it had
+				foreach (KeyGesture gesture in resolveAll(key) ?? new KeyGesture[0]) { // none: "no shortcut"
+					var binding = new KeyBinding(original.Command, gesture.Key, gesture.Modifiers);
+					bindings.Add(binding);
+					added.Add(binding);
+				}
 			}
 		}
 	}

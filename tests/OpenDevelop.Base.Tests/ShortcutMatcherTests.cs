@@ -59,4 +59,15 @@ public sealed class ShortcutMatcherTests
 		Assert.False(Try(new Dictionary<string, string> { ["k:a"] = "" }, out _)); // a was set to none: it no longer matches by default
 		Assert.False(Try(new Dictionary<string, string> { ["k:a"] = "Banana" }, out _)); // nonsense matches nothing
 	}
+
+	[Fact]
+	public void AnOverrideWithSeveralShortcuts_MatchesEachSingleStroke()
+	{
+		var commands = new[] { "a" };
+		var overrides = new Dictionary<string, string> { ["k:a"] = "F6; Ctrl+K, Ctrl+C; Ctrl+F6" };
+		Assert.True(ShortcutMatcher.TryMatch(commands, c => "k:" + c, _ => false, Key.F6, ModifierKeys.Control, overrides, out string? match));
+		Assert.Equal("a", match);
+		Assert.True(ShortcutMatcher.TryMatch(commands, c => "k:" + c, _ => false, Key.F6, ModifierKeys.None, overrides, out _));
+		Assert.False(ShortcutMatcher.TryMatch(commands, c => "k:" + c, _ => false, Key.K, ModifierKeys.Control, overrides, out _)); // a chord's first stroke is not a shortcut here
+	}
 }

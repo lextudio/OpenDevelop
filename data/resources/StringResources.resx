@@ -11400,6 +11400,12 @@ Press Esc to cancel this operation.</value>
   <data name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" xml:space="preserve">
     <value>Press a shortcut... (a second one makes a key sequence, Backspace clears)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Add.Tooltip" xml:space="preserve">
+    <value>Add this shortcut and keep the ones the command has</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.Assign" xml:space="preserve">
     <value>Assign</value>
   </data>

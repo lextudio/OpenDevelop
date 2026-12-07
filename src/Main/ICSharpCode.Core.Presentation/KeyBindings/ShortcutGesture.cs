@@ -52,6 +52,43 @@ namespace ICSharpCode.Core.Presentation
 			return true;
 		}
 
+		/// <summary>What separates the shortcuts of a command that has several (<c>Ctrl+Y; Ctrl+Shift+Z</c>), in the normal form.</summary>
+		public const string ListSeparator = "; ";
+
+		/// <summary>
+		/// Parses the shortcuts of a command: one shortcut (see <see cref="TryParse"/>) or several separated by ';' (<c>Ctrl+Y; Ctrl+Shift+Z</c>), as a
+		/// manifest's <c>shortcut</c> attribute and KeyBindings.xml write them. A repeated shortcut is kept once. False when any part is not a shortcut,
+		/// for an empty part, and for empty text.
+		/// </summary>
+		public static bool TryParseList(string text, out IReadOnlyList<ShortcutGesture> gestures)
+		{
+			gestures = null;
+			if (string.IsNullOrWhiteSpace(text))
+				return false;
+			var list = new List<ShortcutGesture>();
+			foreach (string part in text.Split(';')) {
+				ShortcutGesture gesture;
+				if (!TryParse(part, out gesture))
+					return false;
+				if (!list.Any(g => g.SameAs(gesture)))
+					list.Add(gesture);
+			}
+			gestures = list;
+			return true;
+		}
+
+		/// <summary>The shortcuts in the normal form, separated by <see cref="ListSeparator"/>.</summary>
+		public static string ToInvariantText(IEnumerable<ShortcutGesture> gestures)
+		{
+			return string.Join(ListSeparator, gestures.Select(g => g.ToInvariantText()));
+		}
+
+		/// <summary>Whether the other shortcut has the same strokes.</summary>
+		public bool SameAs(ShortcutGesture other)
+		{
+			return other != null && Strokes.Count == other.Strokes.Count && Strokes.Zip(other.Strokes, SameStroke).All(same => same);
+		}
+
 		/// <summary>The text in the normal form (<c>Ctrl+K, Ctrl+C</c>), what KeyBindings.xml stores.</summary>
 		public string ToInvariantText()
 		{
