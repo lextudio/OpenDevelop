@@ -695,3 +695,31 @@ public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows
 
 	public string Value { get; }
 }
+
+// A text view margin (TextViewMarginProvider, as VisualStudio.Extensibility's ITextViewMarginProvider): C# editors get
+// a narrow left margin naming their file. WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor finds it.
+[Contribution]
+public sealed class SampleMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+{
+	public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualElementAsync(
+		OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleMarginData(textView.FilePath), """
+			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="SampleMarginBorder" Width="18">
+			  <TextBlock x:Name="SampleMarginText" Text="{Binding Label}">
+			    <TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform>
+			  </TextBlock>
+			</Border>
+			"""));
+}
+
+public sealed class SampleMarginData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	public SampleMarginData(string filePath) => Label = "sample: " + System.IO.Path.GetFileName(filePath);
+
+	public string Label { get; }
+}

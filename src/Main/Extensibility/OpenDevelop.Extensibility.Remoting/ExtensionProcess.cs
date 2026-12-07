@@ -33,6 +33,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// </summary>
 		Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken);
 
+		/// <summary>Creates the content of the text view margin <paramref name="providerType"/> for the editor of <paramref name="filePath"/>; as a tool window's.</summary>
+		Task<RemoteToolWindowContent> CreateTextViewMarginAsync(string providerType, string filePath, CancellationToken cancellationToken);
+
 		/// <summary>Runs the custom tool <paramref name="customToolType"/> (its full type name) on one input file.</summary>
 		Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken);
 
@@ -163,6 +166,12 @@ namespace OpenDevelop.Extensibility.Remoting
 			ExtensibilityHosting.AttachPart(provider, extensibility);
 			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
 			ToolWindows.RemoteUserControl content = await provider.CreateVisualizerAsync(new DebuggerVisualizers.VisualizerTarget(name, typeName, value), cancellationToken).ConfigureAwait(false);
+			return Register(content);
+		}
+
+		// Content without a tool window of its own (a visualizer's, a margin's): CloseToolWindow disposes it.
+		RemoteToolWindowContent Register(ToolWindows.RemoteUserControl content)
+		{
 			int id = Interlocked.Increment(ref nextToolWindowId);
 			DataContextMirror mirror;
 			try {
@@ -173,6 +182,19 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 			toolWindows[id] = (null, content, mirror);
 			return mirror.Describe(id, content.Xaml);
+		}
+
+		public async Task<RemoteToolWindowContent> CreateTextViewMarginAsync(string providerType, string filePath, CancellationToken cancellationToken)
+		{
+			Type type = assembly.GetType(providerType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
+			if (!typeof(Editor.TextViewMarginProvider).IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(providerType + " is not an extension text view margin.");
+			var provider = (Editor.TextViewMarginProvider)ActivatorUtilities.CreateInstance(this.provider.Value, type);
+			ExtensibilityHosting.AttachPart(provider, extensibility);
+			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			ToolWindows.RemoteUserControl content = await provider.CreateVisualElementAsync(new Editor.TextViewMarginTarget(filePath), cancellationToken).ConfigureAwait(false);
+			return Register(content);
 		}
 
 		RemoteToolWindowContent RegisterDialog(object dataContext, string xaml)

@@ -143,7 +143,8 @@ public class AddInManifestGeneratorTests
 			// A file type's own completion trigger characters ride on its codon.
 			(".gt5", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, ",\""),
 		}, bindings.Select(b => ((string?)b.Attribute("extensions"), (string?)b.Attribute("class"), (string?)b.Attribute("triggerCharacters"))).ToArray());
-		XElement outline = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextEditorExtensionsPath).Elements("TextEditorExtension").First();
+		XElement outline = addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextEditorExtensionsPath).Elements("TextEditorExtension")
+			.First(e => (string?)e.Attribute("class") == typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName);
 		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName),
 			((string?)outline.Attribute("extensions"), (string?)outline.Attribute("class")));
 		// A file type that draws its own outline gets completion only.

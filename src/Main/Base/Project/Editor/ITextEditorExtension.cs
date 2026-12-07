@@ -67,6 +67,14 @@ namespace ICSharpCode.SharpDevelop.Editor
 			ITextEditor editor = (ITextEditor)args.Parameter;
 			string[] extensions = args.Codon["extensions"].Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 			if (CanAttach(extensions, args.Codon.Properties["fileNamePattern"], editor.FileName)) {
+				// An extension's margin provider (it may run out of process): the IDE renders its content in the editor.
+				string margin = args.Codon.Properties["margin"];
+				if (!string.IsNullOrEmpty(margin)) {
+					Type type = args.AddIn.FindType(args.Codon["class"])
+						?? throw new InvalidOperationException("Cannot find the class of text view margin " + args.Codon.Id);
+					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type,
+						(OpenDevelop.Extensibility.Editor.TextViewMarginContainer)Enum.Parse(typeof(OpenDevelop.Extensibility.Editor.TextViewMarginContainer), margin));
+				}
 				object item = args.AddIn.CreateObject(args.Codon["class"]);
 				// An OpenDevelop.Extensibility text view extension: attached through the editor as an IServiceProvider.
 				if (item is OpenDevelop.Extensibility.Editor.TextViewExtension viewExtension)

@@ -314,23 +314,25 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			// Text view extensions become TextEditorExtension codons; the IDE attaches each through its doozer's adapter.
 			Type[] viewExtensions = contributions.Where(t => typeof(Editor.TextViewExtension).IsAssignableFrom(t)).ToArray();
-			if (viewExtensions.Length > 0) {
-				if (metadata == null || !IsInProcess(extensions[0]))
+			// Margin providers too, marked with their container: the IDE renders their content as a tool window's.
+			Type[] margins = contributions.Where(t => typeof(Editor.TextViewMarginProvider).IsAssignableFrom(t)).ToArray();
+			if (viewExtensions.Length > 0 || margins.Length > 0) {
+				if (viewExtensions.Length > 0 && (metadata == null || !IsInProcess(extensions[0])))
 					throw new InvalidOperationException($"{assemblyName} contributes text view extensions ({string.Join(", ", viewExtensions.Select(t => t.FullName))}), which need an Extension with RequiresInProcessHosting.");
 				var editorExtensionPath = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
 				foreach (Type type in viewExtensions) {
 					var extension = (Editor.TextViewExtension)RuntimeHelpers.GetUninitializedObject(type);
 					Editor.TextViewExtensionConfiguration configuration = extension.TextViewExtensionConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.TextViewExtensionConfiguration returned null.");
-					// AppliesTo adds file types' extensions and glob patterns (one regular expression over the full path).
-					var applies = configuration.AppliesTo ?? Array.Empty<Editor.DocumentFilter>();
-					string[] patterns = applies.Where(f => f.FileNamePattern != null).Select(f => f.FileNamePattern!).ToArray();
-					editorExtensionPath.Add(new XElement("TextEditorExtension",
-						new XAttribute("id", type.FullName!),
-						new XAttribute("class", type.FullName!),
-						new XAttribute("extensions", string.Join(";", configuration.Extensions.Concat(applies.SelectMany(f => f.Extensions))
-							.Distinct(StringComparer.OrdinalIgnoreCase))),
-						patterns.Length == 0 ? null : new XAttribute("fileNamePattern", string.Join("|", patterns.Select(p => "(" + p + ")")))));
+					editorExtensionPath.Add(TextEditorExtension(type, configuration.Extensions, configuration.AppliesTo));
+				}
+				foreach (Type type in margins) {
+					var margin = (Editor.TextViewMarginProvider)RuntimeHelpers.GetUninitializedObject(type);
+					Editor.TextViewMarginProviderConfiguration configuration = margin.TextViewMarginProviderConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.TextViewMarginProviderConfiguration returned null.");
+					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
+					codon.Add(new XAttribute("margin", configuration.MarginContainer.ToString()));
+					editorExtensionPath.Add(codon);
 				}
 				paths.Add((TextEditorExtensionsPath, editorExtensionPath));
 			}
@@ -812,6 +814,22 @@ namespace OpenDevelop.Extensibility.Build
 			if (!string.IsNullOrEmpty(location) && File.Exists(Path.Combine(Path.GetDirectoryName(location)!, StringResourcesFile)))
 				addIn.Element("Manifest")!.AddAfterSelf(new XElement("StringResources", new XAttribute("file", StringResourcesFile)));
 			return new XDocument(addIn);
+		}
+
+		/// <summary>
+		/// A TextEditorExtension codon for these extensions and document filters: the filters' extensions join the list, and
+		/// their glob patterns become one regular expression over the full path.
+		/// </summary>
+		static XElement TextEditorExtension(Type type, IEnumerable<string> extensions, IReadOnlyList<Editor.DocumentFilter>? appliesTo)
+		{
+			var applies = appliesTo ?? Array.Empty<Editor.DocumentFilter>();
+			string[] patterns = applies.Where(f => f.FileNamePattern != null).Select(f => f.FileNamePattern!).ToArray();
+			return new XElement("TextEditorExtension",
+				new XAttribute("id", type.FullName!),
+				new XAttribute("class", type.FullName!),
+				new XAttribute("extensions", string.Join(";", extensions.Concat(applies.SelectMany(f => f.Extensions))
+					.Distinct(StringComparer.OrdinalIgnoreCase))),
+				patterns.Length == 0 ? null : new XAttribute("fileNamePattern", string.Join("|", patterns.Select(p => "(" + p + ")"))));
 		}
 
 		/// <summary>Where an extension's string resources sit beside its assembly, as in VisualStudio.Extensibility.</summary>

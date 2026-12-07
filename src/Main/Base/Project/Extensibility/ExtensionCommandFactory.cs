@@ -135,6 +135,36 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
 		}
 
+		/// <summary>True when <paramref name="type"/> is an extension text view margin provider.</summary>
+		public static bool IsTextViewMargin(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.Editor.TextViewMarginProvider).IsAssignableFrom(type) && !type.IsAbstract;
+
+		/// <summary>Creates the content of the text view margin <paramref name="type"/> for one editor, in process or in the add-in host.</summary>
+		public async Task<ToolWindowSession> CreateTextViewMarginAsync(Type type, OpenDevelop.Extensibility.Editor.TextViewMarginTarget target, CancellationToken cancellationToken)
+		{
+			if (!IsTextViewMargin(type))
+				throw new ArgumentException(type + " is not an extension text view margin.", nameof(type));
+			if (target == null)
+				throw new ArgumentNullException(nameof(target));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process;
+				RemoteToolWindowContent content;
+				using (joinRemoteHostCalls?.Invoke()) {
+					process = await remote.GetProcessAsync().ConfigureAwait(false);
+					content = await process.CreateTextViewMarginAsync(type.FullName, target.FilePath, cancellationToken).ConfigureAwait(false);
+				}
+				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+			}
+			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+			var margin = (OpenDevelop.Extensibility.Editor.TextViewMarginProvider)ActivatorUtilities.CreateInstance(provider, type);
+			ExtensibilityHosting.AttachPart(margin, extensibility);
+			await margin.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			var control = await margin.CreateVisualElementAsync(target, cancellationToken).ConfigureAwait(false);
+			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension custom tool.</summary>
 		public static bool IsCustomTool(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Workspaces.CustomTool).IsAssignableFrom(type) && !type.IsAbstract;

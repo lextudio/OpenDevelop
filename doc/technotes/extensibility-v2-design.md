@@ -955,6 +955,16 @@ Then the two pieces first left out:
   is written exactly as `HostContribution.ServiceContract` (a `Service` codon; in-process extensions only). It stays an
   object in the IDE process, not an RPC proxy behind a moniker. UnitTesting, AvalonEdit and the Debugger use it; their
   generated manifests are unchanged.
+- Text view margins: a `[Contribution]` `TextViewMarginProvider` (VS's `ITextViewMarginProvider`) gives a
+  `TextViewMarginProviderConfiguration` (`MarginContainer`, only `Left` so far, and `AppliesTo` document filters) and
+  creates a `RemoteUserControl` for a `TextViewMarginTarget` (the editor's file path). Unlike a `TextViewExtension` it may
+  run out of process. The manifest writes a `TextEditorExtension` codon with `margin="Left"`; `TextEditorExtensionDoozer`
+  then creates an `ExtensionTextViewMargin` instead of the class, which renders the content as a tool window's in AvalonEdit's
+  `TextArea.LeftMargins` and removes and disposes it when the editor detaches
+  (`IExtensionProcessRpc.CreateTextViewMarginAsync` out of process). `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor`
+  finds the sample's margin. Not aligned yet: VS's other margin containers, `TextViewChangedAsync` (the margin is not told
+  about edits; it can read the document through the Documents API), taggers (classification and text markers) and CodeLens,
+  which the IDE drives from its language servers.
 
 ## References
 

@@ -146,6 +146,24 @@ public sealed class WorkbenchTests
         Assert.Contains($"active: {file}; open: True", output);
     }
 
+    // A text view margin (TextViewMarginProvider): the sample's provider runs in its add-in host, and its content
+    // shows in the C# editor's left margin, naming the file.
+    [Fact]
+    public async Task ExtensionMargin_ShowsInACSharpEditor()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+
+        string tree = "";
+        await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            tree = (await _app.GetUITreeAsync()).ToString();
+            return tree.Contains("sample: Program.cs", StringComparison.Ordinal);
+        }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
+        Assert.Contains("sample: Program.cs", tree);
+    }
+
     // The Documents() and Views().Output areas of the same API: the sample's second command opens the active
     // document, lists the open documents, reads the editor text snapshot and writes the result to its own Output
     // pad category, read back through od.output-text.

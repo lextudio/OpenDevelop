@@ -287,6 +287,20 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", "x", "string", "y", ct));
 	}
 
+	// A text view margin in the real add-in host: the IDE passes the editor's file, the extension's content comes back.
+	[Fact]
+	public async Task SampleMargin_CreatesItsContent_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var content = await process.CreateTextViewMarginAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/Program.cs", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Equal("sample: Program.cs", content.Root.Properties["Label"].Value);
+		Assert.Contains("SampleMarginText", content.Xaml);
+		process.CloseToolWindow(content.Id);
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateTextViewMarginAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "/tmp/a.cs", ct));
+	}
+
 	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
 	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
 	[Fact]

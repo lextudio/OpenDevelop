@@ -371,6 +371,39 @@ public class ExtensionToolWindowTests
 			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget("s", "t", "v"), TestContext.Current.CancellationToken));
 	}
 
+	// A text view margin provider (ITextViewMarginProvider in VS): a TextEditorExtension codon marked with its container.
+	[Contribution]
+	public sealed class PathMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+	{
+		public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.md")],
+		};
+
+		public override Task<RemoteUserControl> CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(textView, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Text=\"{Binding FilePath}\" />"));
+	}
+
+	[Fact]
+	public void Manifest_ListsATextViewMargin_AsAMarkedTextEditorExtension()
+	{
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(PathMargin).FullName);
+		Assert.Equal(("Left", ""), ((string?)codon.Attribute("margin"), (string?)codon.Attribute("extensions")));
+		Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/docs/README.md"));
+		Assert.False(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/src/a.cs"));
+	}
+
+	[Fact]
+	public async Task TextViewMargin_CreatesItsContent_InProcess()
+	{
+		var factory = new ExtensionCommandFactory(new NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		using var session = await factory.CreateTextViewMarginAsync(typeof(PathMargin),
+			new OpenDevelop.Extensibility.Editor.TextViewMarginTarget("/docs/README.md"), TestContext.Current.CancellationToken);
+		Assert.Equal("/docs/README.md", Assert.IsType<OpenDevelop.Extensibility.Editor.TextViewMarginTarget>(session.DataContext).FilePath);
+		await Assert.ThrowsAsync<ArgumentException>(() => factory.CreateTextViewMarginAsync(typeof(CounterToolWindow),
+			new OpenDevelop.Extensibility.Editor.TextViewMarginTarget("x"), TestContext.Current.CancellationToken));
+	}
+
 	sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
 	{
 		public Task<bool> ShowPromptAsync(string message, OpenDevelop.Extensibility.Shell.PromptOptions options, CancellationToken cancellationToken) => Task.FromResult(true);
