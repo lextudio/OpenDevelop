@@ -5,6 +5,14 @@ using System.Threading.Tasks;
 
 namespace OpenDevelop.Extensibility.Documents
 {
+	/// <summary>
+	/// How <see cref="DocumentsExtensibility.OpenDocumentAsync(string, OpenDocumentOptions, CancellationToken)"/> opens a
+	/// document (VS's OpenDocumentOptions, with ranges as offsets). <see cref="Selection"/> is selected in a text editor;
+	/// <see cref="EnsureVisible"/> (the selection when null) is scrolled into view; <see cref="Activate"/> null means
+	/// activate. A range past the end of the text is clipped to it.
+	/// </summary>
+	public sealed record OpenDocumentOptions(Editor.TextRange? Selection = null, Editor.TextRange? EnsureVisible = null, bool? Activate = null);
+
 	/// <summary>What closing a document does with its unsaved changes (VS's SaveDocumentOption).</summary>
 	public enum SaveDocumentOption
 	{
@@ -46,6 +54,27 @@ namespace OpenDevelop.Extensibility.Documents
 			CheckPath(path);
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetDocumentTextAsync(path, cancellationToken);
+		}
+
+		/// <summary>
+		/// Opens the file in its default editor as <paramref name="options"/> says: a text selection, a range scrolled
+		/// into view, and whether the document becomes active.
+		/// </summary>
+		public Task OpenDocumentAsync(string path, OpenDocumentOptions options, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			if (options == null)
+				throw new ArgumentNullException(nameof(options));
+			CheckRange(options.Selection, nameof(options.Selection));
+			CheckRange(options.EnsureVisible, nameof(options.EnsureVisible));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.OpenDocumentAsync(path, options, cancellationToken);
+		}
+
+		static void CheckRange(Editor.TextRange? range, string name)
+		{
+			if (range is { } r && (r.Start < 0 || r.Length < 0))
+				throw new ArgumentOutOfRangeException(name, "A range needs a non-negative start and length.");
 		}
 
 		/// <summary>Saves the file if it is open in the IDE; a file that is not open is left alone.</summary>

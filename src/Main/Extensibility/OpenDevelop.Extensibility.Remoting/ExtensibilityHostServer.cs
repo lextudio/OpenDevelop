@@ -97,6 +97,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => host.OpenDocumentAsync(path, cancellationToken));
 
+		public Task OpenDocumentWithOptionsAsync(string path, OpenDevelop.Extensibility.Documents.OpenDocumentOptions options, CancellationToken cancellationToken)
+			=> Call(() => host.OpenDocumentAsync(path, options, cancellationToken));
+
 		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => host.SaveDocumentAsync(path, cancellationToken));
 

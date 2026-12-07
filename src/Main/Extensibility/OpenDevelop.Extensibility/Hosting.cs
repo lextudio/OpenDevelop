@@ -34,6 +34,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Opens a file (full path) in its default editor and activates it.</summary>
 		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
 
+		/// <summary>Opens a file (full path) as the options say; see <see cref="OpenDevelop.Extensibility.Documents.OpenDocumentOptions"/>.</summary>
+		Task OpenDocumentAsync(string path, OpenDevelop.Extensibility.Documents.OpenDocumentOptions options, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot open documents with options.");
+
 		/// <summary>Saves the file if it is open.</summary>
 		Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot save documents.");

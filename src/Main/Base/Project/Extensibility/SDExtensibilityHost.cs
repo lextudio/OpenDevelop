@@ -46,6 +46,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => { SD.FileService.OpenFile(FileName.Create(path)); }, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task OpenDocumentAsync(string path, OpenDevelop.Extensibility.Documents.OpenDocumentOptions options, CancellationToken cancellationToken)
+		{
+			if (options == null)
+				throw new ArgumentNullException(nameof(options));
+			return SD.MainThread.InvokeAsync(() => {
+				IViewContent view = SD.FileService.OpenFile(FileName.Create(path), options.Activate ?? true);
+				ITextEditor editor = view?.GetService<ITextEditor>();
+				if (editor == null)
+					return;
+				int length = editor.Document.TextLength;
+				TextRange? visible = options.EnsureVisible ?? options.Selection;
+				if (visible is { } v) {
+					// JumpTo moves the caret there and scrolls it into view; the selection below may move the caret again.
+					var location = editor.Document.GetLocation(Math.Min(v.Start, length));
+					editor.JumpTo(location.Line, location.Column);
+				}
+				if (options.Selection is { } s) {
+					int start = Math.Min(s.Start, length);
+					editor.Select(start, Math.Min(s.Length, length - start));
+				}
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

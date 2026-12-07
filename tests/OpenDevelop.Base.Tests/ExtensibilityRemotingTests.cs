@@ -51,6 +51,12 @@ public class ExtensibilityRemotingTests
 			return Fault();
 		}
 
+		public Task OpenDocumentAsync(string path, OpenDocumentOptions options, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add($"openWith:{path}:{options.Selection}:{options.EnsureVisible}:{options.Activate}");
+			return Task.CompletedTask;
+		}
+
 		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
 		{
 			lock (Calls) Calls.Add("save:" + path);
@@ -450,6 +456,13 @@ public class ExtensibilityRemotingTests
 		Assert.False(await documents.CloseDocumentAsync(Full("b.cs"), SaveDocumentOption.PromptSave, ct));
 		Assert.Equal(new[] { "save:" + Full("a.cs"), "saveAll", "close:" + Full("a.cs") + ":SaveIfDirty", "close:" + Full("b.cs") + ":PromptSave" },
 			host.Calls.Where(c => c.StartsWith("save", StringComparison.Ordinal) || c.StartsWith("close:", StringComparison.Ordinal)).ToArray());
+
+		await documents.OpenDocumentAsync(Full("a.cs"), new OpenDocumentOptions(new TextRange(3, 2), Activate: false), ct);
+		await documents.OpenDocumentAsync(Full("b.cs"), new OpenDocumentOptions(EnsureVisible: new TextRange(9, 0)), ct);
+		Assert.Contains($"openWith:{Full("a.cs")}:{new TextRange(3, 2)}::False", host.Calls);
+		Assert.Contains($"openWith:{Full("b.cs")}::{new TextRange(9, 0)}:", host.Calls);
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.OpenDocumentAsync(Full("a.cs"), new OpenDocumentOptions(new TextRange(-1, 0)), ct); });
+		Assert.Throws<ArgumentNullException>(() => { _ = documents.OpenDocumentAsync(Full("a.cs"), null!, ct); });
 
 		Assert.Throws<ArgumentException>(() => { _ = documents.SaveDocumentAsync("a.cs", ct); });
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.CloseDocumentAsync(Full("a.cs"), (SaveDocumentOption)7, ct); });
