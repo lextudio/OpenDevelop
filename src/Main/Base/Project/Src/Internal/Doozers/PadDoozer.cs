@@ -62,13 +62,20 @@ namespace ICSharpCode.SharpDevelop
 		/// </summary>
 		public bool HandleConditions {
 			get {
-				return false;
+				// Only for a pad marked visibleWhen="dynamic"; any other pad is excluded below, as before.
+				return true;
 			}
 		}
 		
 		public object BuildItem(BuildItemArgs args)
 		{
-			return new PadDescriptor(args.Codon);
+			bool dynamic = string.Equals(args.Codon.Properties["visibleWhen"], "dynamic", StringComparison.OrdinalIgnoreCase);
+			if (!dynamic && Condition.GetFailedAction(args.Conditions, args.Parameter) != ConditionFailedAction.Nothing)
+				return null;
+			var descriptor = new PadDescriptor(args.Codon);
+			if (dynamic)
+				descriptor.VisibleWhen = new System.Collections.Generic.List<ICondition>(args.Conditions);
+			return descriptor;
 		}
 	}
 }

@@ -844,6 +844,56 @@ public class AddInManifestGeneratorTests
 			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>((string)pad.Attribute("defaultPosition")!));
 	}
 
+	// VS-style configuration: Title as a property, a dock direction, no auto-creation and a VisibleWhen constraint.
+	[Contribution]
+	public sealed class ConstrainedToolWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+	{
+		public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new() {
+			Title = "Constrained",
+			Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Floating,
+			DockDirection = OpenDevelop.Extensibility.ToolWindows.ToolWindowDockDirection.Top,
+			AllowAutoCreation = false,
+			VisibleWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+		};
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void ToolWindowConfiguration_DockDirectionAutoCreationAndVisibleWhen_ReachThePad()
+	{
+		XElement pads = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/Pads");
+		XElement pad = Assert.Single(pads.Descendants("Pad"), p => (string?)p.Attribute("id") == typeof(ConstrainedToolWindow).FullName);
+		Assert.Equal("Constrained", (string?)pad.Attribute("title"));
+		Assert.Equal("Top, Floating, Hidden", (string?)pad.Attribute("defaultPosition"));
+		Assert.Equal(ICSharpCode.SharpDevelop.DefaultPadPositions.Top | ICSharpCode.SharpDevelop.DefaultPadPositions.Floating | ICSharpCode.SharpDevelop.DefaultPadPositions.Hidden,
+			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>((string)pad.Attribute("defaultPosition")!));
+		Assert.Equal("dynamic", (string?)pad.Attribute("visibleWhen"));
+		XElement condition = pad.Parent!;
+		Assert.Equal(("ComplexCondition", "Exclude"), (condition.Name.LocalName, (string?)condition.Attribute("action")));
+	}
+
+	sealed class FixedCondition : ICSharpCode.Core.ICondition
+	{
+		public bool Holds;
+		public string Name => "Fixed";
+		public ICSharpCode.Core.ConditionFailedAction Action { get; set; } = ICSharpCode.Core.ConditionFailedAction.Exclude;
+		public bool IsValid(object parameter) => Holds;
+	}
+
+	[Fact]
+	public void PadDescriptor_IsVisibleNow_FollowsItsVisibleWhenConditions()
+	{
+		var pad = new ICSharpCode.SharpDevelop.PadDescriptor(typeof(ConstrainedToolWindow), "Constrained", "");
+		Assert.True(pad.IsVisibleNow(null!));
+		var condition = new FixedCondition();
+		pad.VisibleWhen = new[] { condition };
+		Assert.False(pad.IsVisibleNow(null!));
+		condition.Holds = true;
+		Assert.True(pad.IsVisibleNow(null!));
+	}
+
 	[Fact]
 	public void Manifest_ListsCommandsToRunWhenNothingIsLoaded_AsClassCodons()
 	{

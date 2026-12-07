@@ -191,6 +191,16 @@ namespace ICSharpCode.SharpDevelop
 		/// </summary>
 		public DefaultPadPositions DefaultPosition { get; set; }
 		
+		/// <summary>
+		/// The conditions under which the pad is shown, for a pad whose codon says <c>visibleWhen="dynamic"</c> (an
+		/// extension tool window's VisibleWhen); null for any other pad. The workbench re-evaluates them.
+		/// </summary>
+		public System.Collections.Generic.IReadOnlyList<ICondition> VisibleWhen { get; set; }
+
+		/// <summary>True when the pad has no <see cref="VisibleWhen"/> conditions or they all hold now.</summary>
+		public bool IsVisibleNow(object parameter)
+			=> VisibleWhen == null || Condition.GetFailedAction(VisibleWhen, parameter) == ConditionFailedAction.Nothing;
+
 		public IPadContent PadContent {
 			get {
 				CreatePad();

@@ -278,6 +278,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (PadDescriptor content in padDescriptors) {
 				ShowPad(content);
 			}
+			if (padDescriptors.Any(p => p.VisibleWhen != null)) {
+				// Extension tool windows with VisibleWhen follow the active document, project and solution.
+				ActiveContentChanged += (_, _) => UpdateConstrainedPads();
+				SD.ProjectService.CurrentSolutionChanged += (_, _) => UpdateConstrainedPads();
+				SD.ProjectService.CurrentProjectChanged += (_, _) => UpdateConstrainedPads();
+				UpdateConstrainedPads();
+			}
 			
 			mainMenu.Items.Clear();
 			foreach (var item in MenuService.CreateMenuItems(this, this, mainMenuPath, activationMethod: "MainMenu", immediatelyExpandMenuBuildersForShortcuts: true)) {
@@ -854,6 +861,27 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		readonly HashSet<PadDescriptor> padsHiddenByConstraint = new HashSet<PadDescriptor>();
+
+		/// <summary>
+		/// Hides each pad whose VisibleWhen conditions stopped holding, and shows again the pads this hid once
+		/// they hold. A pad the user closed stays closed.
+		/// </summary>
+		internal void UpdateConstrainedPads()
+		{
+			if (WorkbenchLayout == null)
+				return;
+			foreach (PadDescriptor pad in padDescriptorCollection.Where(p => p.VisibleWhen != null).ToArray()) {
+				bool holds = pad.IsVisibleNow(this);
+				if (!holds && WorkbenchLayout.IsVisible(pad)) {
+					WorkbenchLayout.HidePad(pad);
+					padsHiddenByConstraint.Add(pad);
+				} else if (holds && padsHiddenByConstraint.Remove(pad)) {
+					WorkbenchLayout.ShowPad(pad);
+				}
+			}
+		}
+
 		public PadDescriptor GetPad(Type type)
 		{
 			if (type == null)

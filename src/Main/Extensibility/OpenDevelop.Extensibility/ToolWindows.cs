@@ -23,13 +23,49 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	/// <summary>Describes a <see cref="ToolWindow"/>; read at build time from an uninitialized instance.</summary>
 	public sealed class ToolWindowConfiguration
 	{
+		/// <summary>A configuration whose <see cref="Title"/> is set as a property, as in VisualStudio.Extensibility.</summary>
+		public ToolWindowConfiguration()
+		{
+		}
+
 		public ToolWindowConfiguration(string title)
 		{
 			Title = title ?? throw new ArgumentNullException(nameof(title));
 		}
 
-		public string Title { get; }
+		/// <summary>The tool window's caption; required. May be a <c>${res:...}</c> resource reference.</summary>
+		public string Title { get; init; } = null!;
+
 		public ToolWindowPlacement Placement { get; init; } = ToolWindowPlacement.Right;
+
+		/// <summary>
+		/// The side the tool window docks to; when set it overrides the side <see cref="Placement"/> names (a
+		/// <see cref="ToolWindowPlacement.Floating"/> window returns to it when docked again). Ignored for
+		/// <see cref="ToolWindowPlacement.Document"/>.
+		/// </summary>
+		public ToolWindowDockDirection? DockDirection { get; init; }
+
+		/// <summary>
+		/// False keeps the tool window closed until something shows it (a command, the View menu); true, the default,
+		/// lets the IDE open it in the default layout.
+		/// </summary>
+		public bool AllowAutoCreation { get; init; } = true;
+
+		/// <summary>
+		/// When set, the tool window is shown only while the constraint holds: the IDE re-evaluates it when the active
+		/// document, project or solution changes, hides the window when it stops holding and brings back a window it hid.
+		/// Ignored for <see cref="ToolWindowPlacement.Document"/>.
+		/// </summary>
+		public ActivationConstraint? VisibleWhen { get; init; }
+	}
+
+	/// <summary>The side of the main window a tool window docks to.</summary>
+	public enum ToolWindowDockDirection
+	{
+		Left,
+		Right,
+		Top,
+		Bottom,
 	}
 
 	/// <summary>

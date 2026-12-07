@@ -370,13 +370,22 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("class", type.FullName!)));
 						continue;
 					}
-					pads.Add(new XElement("Pad",
+					if (string.IsNullOrEmpty(configuration.Title))
+						throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration has no Title.");
+					// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on its side when re-docked.
+					string side = configuration.DockDirection?.ToString()
+						?? (configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right" : configuration.Placement.ToString());
+					string position = side + (configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? ", Floating" : "")
+						+ (configuration.AllowAutoCreation ? "" : ", Hidden");
+					var pad = new XElement("Pad",
 						new XAttribute("id", type.FullName!),
 						new XAttribute("category", "Main"),
 						new XAttribute("title", configuration.Title),
 						new XAttribute("class", type.FullName!),
-						// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on the right when re-docked.
-						new XAttribute("defaultPosition", configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating" : configuration.Placement.ToString())));
+						new XAttribute("defaultPosition", position),
+						// The pad is always built; the workbench shows and hides it as its conditions change.
+						configuration.VisibleWhen is null ? null : new XAttribute("visibleWhen", "dynamic"));
+					pads.Add(Constrain(pad, configuration.VisibleWhen, "Exclude"));
 				}
 				if (pads.HasElements)
 					paths.Add(("/SharpDevelop/Workbench/Pads", pads));

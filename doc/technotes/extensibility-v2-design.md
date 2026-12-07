@@ -928,6 +928,12 @@ Then the two pieces first left out:
   glob as a regular expression in `fileNamePattern` (`**/` any directories, `*` and `?` within one path segment).
   `TextEditorExtensionDoozer.CanAttach` matches that pattern against the file's full path, with '/' separators and case
   ignored. A configuration with neither attaches to every file, as before. `XamlOutlineExtension` uses a glob.
+- `ToolWindowConfiguration` takes `Title` as a property (`new() { Title = ... }`; the constructor form still works) and
+  adds VS's `DockDirection` (Left/Right/Top/Bottom, overriding the side `Placement` names), `AllowAutoCreation` (false
+  writes `Hidden` into the pad's `defaultPosition`, so it stays closed until shown) and `VisibleWhen`. A VisibleWhen pad
+  is wrapped in its condition and marked `visibleWhen="dynamic"`: `PadDoozer` builds it anyway and keeps the conditions
+  in `PadDescriptor.VisibleWhen` (any other pad is still excluded when its conditions fail), and `WpfWorkbench` re-evaluates
+  them when the active content, current project or solution changes, hiding the pad and showing again a pad it hid.
 
 ## References
 
