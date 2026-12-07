@@ -41,7 +41,7 @@ namespace ICSharpCode.UnitTesting
 		const string StopIcon = "Icons.16x16.Debug.StopProcess";
 
 		[Contribution]
-		public static HostContribution TestService { get; } = HostContribution.ServiceContract(typeof(ITestService), typeof(SDTestService));
+		public static BrokeredServiceConfiguration TestService { get; } = new(typeof(ITestService), typeof(SDTestService));
 		[Contribution]
 		public static HostContribution MtpFramework { get; } = HostContribution.ContractImplementation(typeof(ITestFramework), typeof(MtpTestFramework));
 		[Contribution]

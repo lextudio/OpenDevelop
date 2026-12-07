@@ -47,7 +47,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			id: "TextWithEncoding");
 
 		[Contribution]
-		public static HostContribution EditorControlService { get; } = HostContribution.ServiceContract(typeof(IEditorControlService),
+		public static BrokeredServiceConfiguration EditorControlService { get; } = new(typeof(IEditorControlService),
 			typeof(AvalonEditorControlService));
 
 		[Contribution]

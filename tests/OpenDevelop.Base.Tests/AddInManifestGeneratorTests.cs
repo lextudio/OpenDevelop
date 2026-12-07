@@ -350,6 +350,19 @@ public class AddInManifestGeneratorTests
 	sealed class GeneratorContractImplementation : IGeneratorContract { }
 	interface IHiddenContract { }
 
+	// VS's name for the same contribution: a BrokeredServiceConfiguration is written as the service contract.
+	[Fact]
+	public void BrokeredServiceConfiguration_IsAServiceContract()
+	{
+		var configuration = new BrokeredServiceConfiguration(typeof(IGeneratorContract), typeof(GeneratorContractImplementation));
+		Assert.Equal((typeof(IGeneratorContract), typeof(GeneratorContractImplementation)), (configuration.Contract, configuration.Implementation));
+		Assert.Equal((HostContributionKind.ServiceContract, typeof(IGeneratorContract), typeof(GeneratorContractImplementation)),
+			(configuration.HostContribution.Kind, configuration.HostContribution.Contract, configuration.HostContribution.Type));
+		Assert.Throws<ArgumentException>(() => new BrokeredServiceConfiguration(typeof(IHiddenContract), typeof(HostClass)));
+		Assert.Throws<ArgumentException>(() => new BrokeredServiceConfiguration(typeof(IGeneratorContract), typeof(HostClass)));
+		Assert.Throws<ArgumentNullException>(() => new BrokeredServiceConfiguration(typeof(IGeneratorContract), null!));
+	}
+
 	[Fact]
 	public void ServiceContracts_AndContractImplementations_NameAPublicInterface()
 	{

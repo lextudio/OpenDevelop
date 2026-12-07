@@ -951,6 +951,10 @@ Then the two pieces first left out:
   type or names its generic type (`System.Collections.Generic.List` for `List<int>`). Choosing it opens a window that
   renders the content as a tool window's (`ExtensionToolWindowPad`), in process or through the add-in host
   (`IExtensionProcessRpc.CreateDebuggerVisualizerAsync`; closing the window disposes it). The sample has one for strings.
+- Services: `BrokeredServiceConfiguration(contract, implementation)`, a `[Contribution]` static property named as in VS,
+  is written exactly as `HostContribution.ServiceContract` (a `Service` codon; in-process extensions only). It stays an
+  object in the IDE process, not an RPC proxy behind a moniker. UnitTesting, AvalonEdit and the Debugger use it; their
+  generated manifests are unchanged.
 
 ## References
 

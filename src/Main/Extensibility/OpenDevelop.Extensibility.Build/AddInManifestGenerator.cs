@@ -507,8 +507,12 @@ namespace OpenDevelop.Extensibility.Build
 			// [Contribution] static HostContribution properties: classes of the IDE's own model at a known extension point,
 			// in-process only; conditions become native conditions evaluated for the project concerned.
 			HostContribution[] hostContributions = staticContributions
-				.Where(p => p.PropertyType == typeof(HostContribution))
-				.Select(p => (HostContribution?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.Where(p => p.PropertyType == typeof(HostContribution) || p.PropertyType == typeof(BrokeredServiceConfiguration))
+				.Select(p => p.GetValue(null) switch {
+					HostContribution contribution => contribution,
+					BrokeredServiceConfiguration service => service.HostContribution,
+					_ => throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."),
+				})
 				.ToArray();
 			if (hostContributions.Length > 0) {
 				if (metadata == null || !IsInProcess(extensions[0]))
@@ -726,7 +730,7 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = staticContributions
-				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(Projects.ProjectLanguage)
+				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
 					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration))
 				.Select(DescribeSetting)
 				.ToArray();

@@ -58,7 +58,7 @@ namespace Debugger.AddIn
 
 		// The IDE's debugger service, and what the debugger adds to projects and the launch target drop-down.
 		[Contribution]
-		public static HostContribution DebuggerService { get; } = HostContribution.ServiceContract(typeof(IDebuggerService), typeof(WindowsDebugger));
+		public static BrokeredServiceConfiguration DebuggerService { get; } = new(typeof(IDebuggerService), typeof(WindowsDebugger));
 		[Contribution]
 		public static HostContribution AndroidBehavior { get; } = HostContribution.ProjectBehavior(typeof(AndroidDebugProjectBehavior),
 			AndroidProject(ClientContextKey.Project.TargetFrameworks));
