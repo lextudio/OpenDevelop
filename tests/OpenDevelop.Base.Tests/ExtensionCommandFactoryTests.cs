@@ -180,6 +180,65 @@ public class ExtensionCommandFactoryTests
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
+	[Contribution]
+	public sealed class TestAnchor : DynamicCommandAnchor
+	{
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Test anchor") {
+			Placements = [CommandPlacement.ContextMenu("GeneratorTests.Dynamic")],
+		};
+	}
+
+	// Receives the extension's anchor by constructor injection and adds a command at it on each run.
+	public sealed class AnchorFillingCommand : Command
+	{
+		public static readonly List<string> Log = new();
+		static int added;
+
+		public AnchorFillingCommand(TestAnchor anchor) => Anchor = anchor;
+
+		public TestAnchor Anchor { get; }
+
+		/// <summary>The id of the command the last run added.</summary>
+		public string? LastId { get; private set; }
+
+		public override CommandConfiguration CommandConfiguration => new("Fill");
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			string id = "filled" + Interlocked.Increment(ref added);
+			Anchor.AddCommand(new DynamicCommandMetadata(id, "Filled"), async (command, runContext, ct) => {
+				string? active = await runContext.GetActiveDocumentPathAsync(ct);
+				lock (Log) Log.Add($"{((DynamicCommand)command).Id} {active}");
+			});
+			LastId = id;
+			lock (Log) Log.Add("added " + id);
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public async Task DynamicCommands_RunInProcess_ThroughTheSharedAnchor()
+	{
+		var errors = new List<Exception>();
+		var factory = Factory(new Host(), errors);
+		var first = (AnchorFillingCommand)factory.Create(typeof(AnchorFillingCommand))!.Command;
+		var second = (AnchorFillingCommand)factory.Create(typeof(AnchorFillingCommand))!.Command;
+		Assert.Same(first.Anchor, second.Anchor); // one anchor per extension
+		await first.ExecuteCommandAsync(null!, TestContext.Current.CancellationToken);
+		string id = first.LastId!;
+		Assert.Contains(first.Anchor.Commands, c => c.Id == id);
+
+		await factory.ExecuteDynamicCommandAsync(typeof(TestAnchor), id, null);
+		lock (AnchorFillingCommand.Log)
+			Assert.Contains($"{id} /src/a.cs", AnchorFillingCommand.Log);
+		await factory.ExecuteDynamicCommandAsync(typeof(TestAnchor), "missing", null);
+		Assert.IsAssignableFrom<ArgumentException>(Assert.Single(errors));
+
+		first.Anchor.RemoveCommand(id);
+		Assert.DoesNotContain(first.Anchor.Commands, c => c.Id == id);
+		Assert.Throws<ArgumentException>(() => first.Anchor.RemoveCommand(id));
+	}
+
 	[Fact]
 	public void Adapter_ShowsTheCheckedStateTheCommandSet_AndTellsCheckBoxes()
 	{

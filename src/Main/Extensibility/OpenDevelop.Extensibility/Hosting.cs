@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Editor;
@@ -154,6 +155,13 @@ namespace OpenDevelop.Extensibility.Hosting
 			=> throw new NotSupportedException("This host does not track command states.");
 
 		/// <summary>
+		/// Replaces the commands shown at the dynamic command anchor whose type has this full name (see
+		/// <c>DynamicCommandAnchor.AddCommand</c>), in display order.
+		/// </summary>
+		Task SetDynamicCommandsAsync(string anchorType, IReadOnlyList<DynamicCommandInfo> commands, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not show dynamic commands.");
+
+		/// <summary>
 		/// Starts a progress entry for background work. For cancellable work, <paramref name="onCanceled"/> is called
 		/// (from any thread) when the user cancels it.
 		/// </summary>
@@ -204,6 +212,9 @@ namespace OpenDevelop.Extensibility.Hosting
 
 	/// <summary>A text prompt as the host shows it.</summary>
 	public sealed record InputPromptRequest(string Message, string? Title, string? DefaultText);
+
+	/// <summary>A dynamic command as the IDE shows it; its states are kept under <c>DynamicCommand.DynamicStateKey</c>.</summary>
+	public sealed record DynamicCommandInfo(string Id, string DisplayName, string? TooltipText, string? IconName, Commands.CommandFlags Flags);
 
 	public enum FileDialogKind
 	{
@@ -319,10 +330,46 @@ namespace OpenDevelop.Extensibility.Hosting
 			return activation;
 		}
 
+		/// <summary>The assembly's [Contribution] dynamic command anchors.</summary>
+		public static IEnumerable<Type> DynamicCommandAnchorTypes(System.Reflection.Assembly assembly)
+		{
+			Type[] types;
+			try {
+				types = assembly.GetTypes();
+			} catch (System.Reflection.ReflectionTypeLoadException ex) {
+				types = ex.Types.Where(t => t != null).ToArray()!;
+			}
+			return types.Where(t => typeof(Commands.DynamicCommandAnchor).IsAssignableFrom(t) && !t.IsAbstract
+				&& t.IsDefined(typeof(ContributionAttribute), inherit: false));
+		}
+
+		/// <summary>
+		/// The command <paramref name="id"/> of the anchor whose full type name is <paramref name="anchorType"/>, from the
+		/// extension's service provider (built with <see cref="InitializeServices"/>).
+		/// </summary>
+		/// <exception cref="ArgumentException">The assembly has no such anchor, or the anchor no such command.</exception>
+		public static Commands.DynamicCommand FindDynamicCommand(IServiceProvider provider, System.Reflection.Assembly assembly, string anchorType, string id)
+		{
+			if (provider == null)
+				throw new ArgumentNullException(nameof(provider));
+			Type type = DynamicCommandAnchorTypes(assembly).FirstOrDefault(t => t.FullName == anchorType)
+				?? throw new ArgumentException("No dynamic command anchor " + anchorType, nameof(anchorType));
+			var anchor = (Commands.DynamicCommandAnchor)provider.GetService(type)!;
+			return anchor.FindCommand(id) ?? throw new ArgumentException($"{anchorType} has no command '{id}'.", nameof(id));
+		}
+
 		public static void InitializeServices(Extension extension, Microsoft.Extensions.DependencyInjection.IServiceCollection services)
 		{
 			if (extension == null)
 				throw new ArgumentNullException(nameof(extension));
+			// One instance of each [Contribution] dynamic command anchor, attached to the extensibility object the host
+			// registered: commands receive it by constructor injection, and the IDE finds it to run its commands.
+			foreach (Type anchorType in DynamicCommandAnchorTypes(extension.GetType().Assembly))
+				Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, anchorType, provider => {
+					var anchor = (ExtensionPart)Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance(provider, anchorType);
+					ExtensionPart.Attach(anchor, (OpenDevelopExtensibility)provider.GetService(typeof(OpenDevelopExtensibility))!);
+					return anchor;
+				});
 			extension.InitializeServices(services);
 		}
 	}

@@ -692,6 +692,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => ExtensionCommandStates.RaiseChanged(commandType), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task SetDynamicCommandsAsync(string anchorType, IReadOnlyList<DynamicCommandInfo> commands, CancellationToken cancellationToken)
+		{
+			// Menus build the anchor's items when they open, so the next opening shows the new list.
+			ExtensionDynamicCommands.Set(anchorType, commands);
+			return Task.CompletedTask;
+		}
+
 		public Task<IReadOnlyList<string>> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
 		{
 			if (request == null)

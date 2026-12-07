@@ -64,6 +64,41 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static bool IsCommand(Type type)
 			=> type != null && typeof(Command).IsAssignableFrom(type) && !type.IsAbstract;
 
+		/// <summary>True when <paramref name="type"/> is an extension's dynamic command anchor.</summary>
+		public static bool IsDynamicCommandAnchor(Type type)
+			=> type != null && typeof(DynamicCommandAnchor).IsAssignableFrom(type) && !type.IsAbstract;
+
+		/// <summary>The menu builder of the anchor <paramref name="type"/>: its items run the anchor's commands.</summary>
+		public ExtensionDynamicCommandBuilder CreateDynamicCommandBuilder(Type type)
+		{
+			if (!IsDynamicCommandAnchor(type))
+				throw new ArgumentException(type + " is not a dynamic command anchor.", nameof(type));
+			return new ExtensionDynamicCommandBuilder(type.FullName, (id, parameter) => _ = ExecuteDynamicCommandAsync(type, id, parameter));
+		}
+
+		/// <summary>
+		/// Runs the command <paramref name="id"/> of the anchor <paramref name="anchorType"/> off the UI thread, in process or
+		/// in the extension's add-in host process. Exceptions are reported, not thrown, as from a menu click.
+		/// </summary>
+		public Task ExecuteDynamicCommandAsync(Type anchorType, string id, object parameter)
+		{
+			IClientContext context = clientContextFactory(parameter);
+			return runInBackground(async () => {
+				try {
+					if (startExtensionProcess != null && !RequiresInProcessHosting(anchorType.Assembly)) {
+						RemoteExtension remote = remotes.GetOrAdd(anchorType.Assembly, a => new RemoteExtension(this, a));
+						await remote.ExecuteDynamicAsync(anchorType.FullName, id, context).ConfigureAwait(false);
+					} else {
+						IServiceProvider provider = providers.GetOrAdd(anchorType.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+						DynamicCommand command = ExtensibilityHosting.FindDynamicCommand(provider, anchorType.Assembly, anchorType.FullName, id);
+						await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
+					}
+				} catch (Exception ex) {
+					reportError(ex);
+				}
+			});
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension tool window.</summary>
 		public static bool IsToolWindow(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.ToolWindows.ToolWindow).IsAssignableFrom(type) && !type.IsAbstract;
@@ -433,6 +468,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				await process.ActivateTextViewListenerAsync(listenerType, cancellationToken).ConfigureAwait(false);
 			}
 
+			// The commands an anchor added live in the process: when it ends, its anchors show none until a new one adds them.
+			async Task ClearDynamicCommandsWhenLostAsync(ExtensionProcessHost started)
+			{
+				try {
+					await started.Completion.ConfigureAwait(false);
+				} catch {
+				}
+				foreach (Type anchor in ExtensibilityHosting.DynamicCommandAnchorTypes(assembly))
+					ExtensionDynamicCommands.Set(anchor.FullName, Array.Empty<DynamicCommandInfo>());
+			}
+
 			async Task RestartListenersWhenLostAsync(ExtensionProcessHost started)
 			{
 				var uptime = System.Diagnostics.Stopwatch.StartNew();
@@ -468,6 +514,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			{
 				ExtensionProcessHost started = await factory.startExtensionProcess(assembly, factory.host, CancellationToken.None).ConfigureAwait(false);
 				_ = RestartListenersWhenLostAsync(started);
+				_ = ClearDynamicCommandsWhenLostAsync(started);
 				// A dialog's data context is mirrored like a tool window's; the dialog's end releases it. Bindings need the
 				// main thread, so without postToMainThread the connection shows no dialogs.
 				if (factory.postToMainThread != null)
@@ -476,6 +523,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						return (dataContext.Object, dataContext);
 					};
 				return started;
+			}
+
+			public async Task ExecuteDynamicAsync(string anchorType, string id, IClientContext context)
+			{
+				string activeDocument = await context.GetActiveDocumentPathAsync(CancellationToken.None).ConfigureAwait(false);
+				string selectedPath = await context.GetSelectedPathAsync(CancellationToken.None).ConfigureAwait(false);
+				using (factory.joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost host = await GetProcessAsync().ConfigureAwait(false);
+					await host.ExecuteDynamicCommandAsync(anchorType, id, activeDocument, selectedPath, CancellationToken.None).ConfigureAwait(false);
+				}
 			}
 
 			public async Task ExecuteAsync(string commandType, IClientContext context)

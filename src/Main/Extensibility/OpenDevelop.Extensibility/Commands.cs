@@ -56,6 +56,9 @@ namespace OpenDevelop.Extensibility.Commands
 			ReportState(CommandState.Visible, visible);
 		}
 
+		/// <summary>The key the IDE keeps the command's states under: its type's full name.</summary>
+		internal virtual string StateKey => GetType().FullName!;
+
 		/// <summary>
 		/// Tells the IDE a state the command set. The calls are sent one after another, so the IDE ends with the last
 		/// value; a command the host has not attached yet keeps the state to itself.
@@ -65,7 +68,7 @@ namespace OpenDevelop.Extensibility.Commands
 			OpenDevelopExtensibility? extensibility = TryGetExtensibility();
 			if (extensibility == null)
 				return;
-			string commandType = GetType().FullName!;
+			string commandType = StateKey;
 			lock (stateGate) {
 				pendingState = pendingState.ContinueWith(
 					_ => extensibility.Host.SetCommandStateAsync(commandType, state, value, CancellationToken.None),

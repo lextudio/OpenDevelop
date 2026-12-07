@@ -229,6 +229,15 @@ namespace ICSharpCode.Core.Presentation
 			return result;
 		}
 		
+		/// <summary>
+		/// Creates the menu item builder for a Builder codon's class that is not an <see cref="IMenuItemBuilder"/> itself (an
+		/// extension's dynamic command anchor), or returns null to create the class as usual.
+		/// </summary>
+		public static Func<Type, IMenuItemBuilder> AddInTypeBuilderCreator { get; set; }
+
+		/// <summary>Replaces the builders among <paramref name="items"/> (as <see cref="CreateMenuItems"/> returns them) with their items, as opening the menu does.</summary>
+		public static IList ExpandBuilders(IList items) => ExpandMenuBuilders(items, false);
+
 		static IList ExpandMenuBuilders(ICollection input, bool addDummyEntryIfMenuEmpty)
 		{
 			List<object> result = new List<object>(input.Count);
@@ -299,7 +308,10 @@ namespace ICSharpCode.Core.Presentation
 						ExpandMenuBuilders(subItems, false);
 					return item;
 				case "Builder":
-					IMenuItemBuilder builder = codon.AddIn.CreateObject(codon.Properties["class"]) as IMenuItemBuilder;
+					// An extension's dynamic command anchor names a type the IDE builds the items for.
+					Type builderType = AddInTypeBuilderCreator != null ? codon.AddIn.FindType(codon.Properties["class"]) : null;
+					IMenuItemBuilder builder = (builderType != null ? AddInTypeBuilderCreator(builderType) : null)
+						?? codon.AddIn.CreateObject(codon.Properties["class"]) as IMenuItemBuilder;
 					if (builder == null)
 						throw new NotSupportedException("Menu item builder " + codon.Properties["class"] + " does not implement IMenuItemBuilder");
 					return new MenuItemBuilderPlaceholder(builder, descriptor.Codon, descriptor.Parameter);

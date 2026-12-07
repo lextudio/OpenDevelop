@@ -193,6 +193,12 @@ public class ExtensibilityRemotingTests
 		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("hide " + toolWindowType); return Task.CompletedTask; }
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
+		public Task SetDynamicCommandsAsync(string anchorType, IReadOnlyList<DynamicCommandInfo> commands, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"dynamic {anchorType} " + string.Join(",", commands.Select(c => $"{c.Id}:{c.DisplayName}:{c.Flags}")));
+			return Task.CompletedTask;
+		}
+
 		public Task SetCommandStateAsync(string commandType, OpenDevelop.Extensibility.Hosting.CommandState state, bool? value, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"state {commandType} {state} {(value?.ToString() ?? "null")}");
@@ -314,6 +320,58 @@ public class ExtensibilityRemotingTests
 		rpc.Dispose();
 		ide.Dispose();
 		await Eventually(() => Volatile.Read(ref ExtensionCommandFactoryTests.DisposeCountingCommand.Disposed) == before + 1);
+		await served.WaitAsync(TimeSpan.FromSeconds(10), ct);
+	}
+
+	[Fact]
+	public async Task DynamicCommandAnchor_SendsItsCommands_InDisplayOrder_AndTheirStates()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var anchor = new ExtensionCommandFactoryTests.TestAnchor();
+		ExtensibilityHosting.AttachPart(anchor, extensibility);
+		OpenDevelop.Extensibility.Commands.CommandCallbackAsync none = (command, context, ct) => Task.CompletedTask;
+		anchor.AddCommand(new OpenDevelop.Extensibility.Commands.DynamicCommandMetadata("b", "B") { RelativeDisplayOrder = 2 }, none);
+		var a = anchor.AddCommand(new OpenDevelop.Extensibility.Commands.DynamicCommandMetadata("a", "A") {
+			RelativeDisplayOrder = 1, Flags = OpenDevelop.Extensibility.Commands.CommandFlags.CanToggle }, none);
+		Assert.Throws<ArgumentException>(() => anchor.AddCommand(new OpenDevelop.Extensibility.Commands.DynamicCommandMetadata("a", "again"), none));
+		a.IsChecked = true;
+		anchor.RemoveCommand("b");
+		Assert.Throws<ArgumentException>(() => anchor.RemoveCommand("b"));
+		string type = typeof(ExtensionCommandFactoryTests.TestAnchor).FullName!;
+		string[] Calls(string prefix) { lock (host.IdeCalls) return host.IdeCalls.Where(c => c.StartsWith(prefix, StringComparison.Ordinal)).ToArray(); }
+		// The list goes in order after each change; a command's state goes on its own queue, under anchor/id.
+		await Eventually(() => Calls("dynamic ").Length == 3 && Calls("state ").Length == 1);
+		Assert.Equal(new[] {
+			$"dynamic {type} b:B:None",
+			$"dynamic {type} a:A:CanToggle,b:B:None",
+			$"dynamic {type} a:A:CanToggle",
+		}, Calls("dynamic "));
+		Assert.Equal($"state {type}/a Checked True", Assert.Single(Calls("state ")));
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task ExtensionProcess_RunsADynamicCommand_ItsAnchorGotFromACommand()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (ide, extension) = FullDuplexStream.CreatePair();
+		Task served = ExtensionProcess.RunAsync(extension, typeof(ExtensionCommandFactoryTests.AnchorFillingCommand).Assembly);
+		var rpc = StreamJsonRpc.JsonRpc.Attach(ide);
+		var process = rpc.Attach<IExtensionProcessRpc>();
+		int before;
+		lock (ExtensionCommandFactoryTests.AnchorFillingCommand.Log) before = ExtensionCommandFactoryTests.AnchorFillingCommand.Log.Count;
+		await process.ExecuteCommandAsync(typeof(ExtensionCommandFactoryTests.AnchorFillingCommand).FullName!, null, null, ct);
+		string anchorType = typeof(ExtensionCommandFactoryTests.TestAnchor).FullName!;
+		string ran;
+		lock (ExtensionCommandFactoryTests.AnchorFillingCommand.Log)
+			ran = ExtensionCommandFactoryTests.AnchorFillingCommand.Log.Skip(before).Single(l => l.StartsWith("added ", StringComparison.Ordinal)).Substring("added ".Length);
+		await process.ExecuteDynamicCommandAsync(anchorType, ran, "/x/active.cs", null, ct);
+		lock (ExtensionCommandFactoryTests.AnchorFillingCommand.Log)
+			Assert.Contains($"{ran} /x/active.cs", ExtensionCommandFactoryTests.AnchorFillingCommand.Log.Skip(before));
+		await Assert.ThrowsAsync<StreamJsonRpc.RemoteInvocationException>(() => process.ExecuteDynamicCommandAsync("No.Such.Anchor", "x", null, null, ct));
+		rpc.Dispose();
+		ide.Dispose();
 		await served.WaitAsync(TimeSpan.FromSeconds(10), ct);
 	}
 

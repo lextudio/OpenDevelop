@@ -54,6 +54,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ExecuteCommandAsync), new object?[] { commandType, activeDocumentPath, selectedPath }, cancellationToken);
 
+		/// <summary>Runs a dynamic command of an anchor in the extension process, as <see cref="ExecuteCommandAsync"/>.</summary>
+		public Task ExecuteDynamicCommandAsync(string anchorType, string id, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ExecuteDynamicCommandAsync), new object?[] { anchorType, id, activeDocumentPath, selectedPath }, cancellationToken);
+
 		/// <summary>Activates the extension's text view listener <paramref name="listenerType"/> (its full type name) in the extension process.</summary>
 		public Task ActivateTextViewListenerAsync(string listenerType, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ActivateTextViewListenerAsync), new object?[] { listenerType }, cancellationToken);
@@ -278,6 +282,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken)
 			=> Call(() => host.SetCommandStateAsync(commandType, state, value, cancellationToken));
+
+		public Task SetDynamicCommandsAsync(string anchorType, IReadOnlyList<DynamicCommandInfo> commands, CancellationToken cancellationToken)
+			=> Call(() => host.SetDynamicCommandsAsync(anchorType, commands, cancellationToken));
 
 		public Task StartProgressAsync(int progressId, string workDisplayName, bool cancellable, CancellationToken cancellationToken)
 			=> Call(async () => {

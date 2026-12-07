@@ -259,6 +259,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken)
 			=> Call(() => server.SetCommandStateAsync(commandType, state, value, cancellationToken));
 
+		public Task SetDynamicCommandsAsync(string anchorType, IReadOnlyList<DynamicCommandInfo> commands, CancellationToken cancellationToken)
+			=> Call(() => server.SetDynamicCommandsAsync(anchorType, commands, cancellationToken));
+
 		public async Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(onCanceled);

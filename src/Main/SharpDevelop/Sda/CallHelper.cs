@@ -132,6 +132,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 			CommandWrapper.AddInTypeCommandCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCommand(type)
 				|| OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.IsTextViewListener(type)
 				? extensionCommandFactory.Value.Create(type) : null;
+			ICSharpCode.Core.Presentation.MenuService.AddInTypeBuilderCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsDynamicCommandAnchor(type)
+				? extensionCommandFactory.Value.CreateDynamicCommandBuilder(type) : null;
 			ICSharpCode.SharpDevelop.PadDescriptor.AddInTypePadCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsToolWindow(type)
 				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad(type, cancellationToken => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken))
 				: null;

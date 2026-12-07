@@ -102,6 +102,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath, cancellationToken);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.ExecuteDynamicCommandAsync"/>
+		public Task ExecuteDynamicCommandAsync(string anchorType, string id, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+			=> server.ExecuteDynamicCommandAsync(anchorType, id, activeDocumentPath, selectedPath, cancellationToken);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.DataContextChanged"/>
 		public event Action<int, int, string, RemoteValue>? DataContextChanged {
 			add => server.DataContextChanged += value;

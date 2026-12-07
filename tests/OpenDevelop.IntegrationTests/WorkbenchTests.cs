@@ -477,6 +477,55 @@ public sealed class WorkbenchTests
         Assert.False(again.GetProperty("ran").GetBoolean(), "A disabled command ran: " + again);
     }
 
+    // DynamicCommandAnchor: a declared command (in the sample's add-in host) adds a command at the anchor in the Tools
+    // menu; the menu then shows it, clicking it runs its callback over RPC, which checks it the first time and removes it
+    // the second.
+    [Fact]
+    public async Task ExtensionDynamicCommands_AreAddedRunAndRemoved()
+    {
+        const string tools = "/SharpDevelop/Workbench/MainMenu/Tools";
+        async Task<string[]> Headers()
+        {
+            var menu = await _app.InvokeAsync("od.menu.describe-path", tools);
+            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            return menu.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("header").GetString() ?? "").ToArray();
+        }
+        async Task Until(Func<Task<bool>> condition, string what)
+        {
+            for (int i = 0; i < 100; i++) {
+                if (await condition())
+                    return;
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.Fail(what + "; Tools menu: " + string.Join(" | ", await Headers()));
+        }
+        string Output() => _app.InvokeAsync("od.output-text", "Extensibility Sample").GetAwaiter().GetResult().GetProperty("text").GetString() ?? "";
+
+        int before = (await Headers()).Count(h => h.StartsWith("Sample recent ", StringComparison.Ordinal));
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", tools, "OpenDevelop.ExtensibilitySample.SampleAddRecentCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The add command did not run: " + ran);
+        string item = null!;
+        await Until(async () => {
+            var added = (await Headers()).Where(h => h.StartsWith("Sample recent ", StringComparison.Ordinal)).ToArray();
+            item = added.LastOrDefault()!;
+            return added.Length == before + 1;
+        }, "The added command never appeared");
+        string id = "recent" + item.Substring("Sample recent ".Length);
+
+        var click = await _app.InvokeAsync("od.menu.click-built-item", tools, item);
+        Assert.True(click.GetProperty("clicked").GetBoolean(), click.ToString());
+        await Until(() => Task.FromResult(Output().Contains($"dynamic {id} ran; checked: False")), "The first run never reported");
+        await Until(async () => {
+            var menu = await _app.InvokeAsync("od.menu.describe-path", tools);
+            return menu.GetProperty("items").EnumerateArray().Any(i => i.GetProperty("header").GetString() == item && i.GetProperty("isChecked").GetBoolean());
+        }, item + " was never checked");
+
+        click = await _app.InvokeAsync("od.menu.click-built-item", tools, item);
+        Assert.True(click.GetProperty("clicked").GetBoolean(), click.ToString());
+        await Until(async () => !(await Headers()).Contains(item), item + " was never removed");
+        Assert.Contains($"dynamic {id} ran; checked: True", Output());
+    }
+
     // Workspaces() of the same API (phase 2): the sample lists the open solution's projects from a snapshot; its
     // EnabledWhen is SolutionState.Exists, generated as the existing SolutionOpen condition.
     [Fact]

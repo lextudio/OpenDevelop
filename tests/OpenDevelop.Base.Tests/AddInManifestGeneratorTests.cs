@@ -1065,6 +1065,18 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void Manifest_PlacesDynamicCommandAnchorsAsBuilders()
+	{
+		XElement owned = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Dynamic");
+		XElement builder = Assert.Single(owned.Elements());
+		string type = typeof(ExtensionCommandFactoryTests.TestAnchor).FullName!;
+		Assert.Equal(("MenuItem", type, "Builder", type), (builder.Name.LocalName, (string?)builder.Attribute("id"), (string?)builder.Attribute("type"), (string?)builder.Attribute("class")));
+		Assert.Equal(new[] { type }, OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.DynamicCommandAnchorTypes(typeof(ExtensionCommandFactoryTests).Assembly).Select(t => t.FullName));
+		Assert.Throws<ArgumentException>(() => new DynamicCommandMetadata("a/b", "x"));
+		Assert.Throws<ArgumentException>(() => new DynamicCommandMetadata("", "x"));
+	}
+
+	[Fact]
 	public void Manifest_ShowsToggleCommandsAsCheckBoxes()
 	{
 		XElement addIn = Generate();

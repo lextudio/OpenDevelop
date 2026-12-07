@@ -22,6 +22,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// Runs the command <paramref name="id"/> of the dynamic command anchor whose full type name is
+		/// <paramref name="anchorType"/>, as <see cref="ExecuteCommandAsync"/> runs a declared command.
+		/// </summary>
+		Task ExecuteDynamicCommandAsync(string anchorType, string id, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken);
+
+		/// <summary>
 		/// Creates the tool window <paramref name="toolWindowType"/> and returns its content; its data context's
 		/// changes come back as the <see cref="ExtensibilityRpcNames.DataContextChanged"/> notification for the id.
 		/// </summary>
@@ -172,6 +178,12 @@ namespace OpenDevelop.Extensibility.Remoting
 				throw;
 			}
 			await command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
+		}
+
+		public Task ExecuteDynamicCommandAsync(string anchorType, string id, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+		{
+			DynamicCommand command = ExtensibilityHosting.FindDynamicCommand(provider.Value, assembly, anchorType, id);
+			return command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath), cancellationToken);
 		}
 
 		public async Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)

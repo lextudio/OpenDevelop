@@ -266,6 +266,20 @@ namespace OpenDevelop.Extensibility.Build
 					path.Add(Ordered(item, configuration.Order));
 				}
 			}
+			// Dynamic command anchors: a Builder item at each placement, for which the IDE creates the anchor's commands when
+			// the menu opens.
+			foreach (Type anchor in contributions.Where(t => typeof(DynamicCommandAnchor).IsAssignableFrom(t))) {
+				DynamicCommandAnchorConfiguration configuration = ((DynamicCommandAnchor)RuntimeHelpers.GetUninitializedObject(anchor)).CommandConfiguration
+					?? throw new InvalidOperationException($"{anchor.FullName}.CommandConfiguration returned null.");
+				foreach (CommandPlacement placement in configuration.Placements) {
+					if (placement.IsToolBar)
+						throw new InvalidOperationException($"{anchor.FullName} is placed on a toolbar ({placement.AddInTreePath}); dynamic command anchors go in menus.");
+					Container(paths, placement).Add(Ordered(new XElement("MenuItem",
+						new XAttribute("id", anchor.FullName!),
+						new XAttribute("type", "Builder"),
+						new XAttribute("class", anchor.FullName!)), 0));
+				}
+			}
 			// [Contribution] static MenuConfiguration and ToolbarConfiguration properties: menus and toolbars that list their
 			// children in order, as in VisualStudio.Extensibility.
 			AddMenusAndToolbars(assembly, commands, paths, shortcutsWritten);

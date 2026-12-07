@@ -95,12 +95,33 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.menu.click-built-item", Description = "Build the items of this AddInTree path with its builders expanded (dynamic command anchors among them) and click the enabled item with this header (its text as shown, access keys removed). Returns clicked=false with the item's state when it is disabled; an extension command starts in the background")]
+		public static string ClickBuiltMenuItem(string path, string header)
+		{
+			try {
+				var items = MenuService.ExpandBuilders(MenuService.CreateMenuItems(SD.Workbench.MainWindow, SD.Workbench, path, activationMethod: "MainMenu"))
+					.OfType<System.Windows.Controls.MenuItem>()
+					.Where(i => (i.Header?.ToString() ?? "").Replace("__", "\0").Replace("_", "").Replace("\0", "_") == header)
+					.ToArray();
+				if (items.Length != 1)
+					return JsonSerializer.Serialize(new { success = false, error = items.Length + " items named '" + header + "' under " + path });
+				var item = items[0];
+				if (!item.IsEnabled)
+					return JsonSerializer.Serialize(new { success = true, clicked = false, enabled = false, isChecked = item.IsChecked });
+				item.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent, item));
+				return JsonSerializer.Serialize(new { success = true, clicked = true, enabled = true, isChecked = item.IsChecked });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state, recursively into submenus; a separator reads as \"-\"")]
 		public static string DescribeMenuPath(string path)
 		{
 			try {
 				var menu = new System.Windows.Controls.Menu();
-				foreach (object item in MenuService.CreateMenuItems(SD.Workbench.MainWindow, SD.Workbench, path, activationMethod: "MainMenu"))
+				// The path's own builders (dynamic command anchors among them) expand as opening its menu does.
+				foreach (object item in MenuService.ExpandBuilders(MenuService.CreateMenuItems(SD.Workbench.MainWindow, SD.Workbench, path, activationMethod: "MainMenu")))
 					menu.Items.Add(item);
 				// Submenus fill when opened; build them now, then evaluate the conditions as opening the menu does.
 				MenuService.ExpandSubmenus(menu);

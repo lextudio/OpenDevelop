@@ -111,6 +111,48 @@ public sealed class SampleRunOnceCommand : Command
 	}
 }
 
+// DynamicCommandAnchor: a place in the Tools menu that SampleAddRecentCommand fills with commands at run time.
+[Contribution]
+public sealed class SampleRecentAnchor : DynamicCommandAnchor
+{
+	public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Sample recent items") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+}
+
+// Adds a command at the anchor it receives by constructor injection. The first run of an added command checks it, the
+// second removes it.
+[Contribution]
+public sealed class SampleAddRecentCommand : Command
+{
+	readonly SampleRecentAnchor anchor;
+	int added;
+
+	public SampleAddRecentCommand(SampleRecentAnchor anchor) => this.anchor = anchor;
+
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: add recent item") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		int number = Interlocked.Increment(ref added);
+		anchor.AddCommand(new DynamicCommandMetadata("recent" + number, "Sample recent " + number) {
+			Flags = CommandFlags.CanToggle,
+			RelativeDisplayOrder = (uint)number,
+		}, async (command, runContext, runCancellation) => {
+			var dynamic = (DynamicCommand)command;
+			using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, runCancellation);
+			await channel.Writer.WriteLineAsync($"dynamic {dynamic.Id} ran; checked: {dynamic.IsChecked}");
+			if (dynamic.IsChecked)
+				anchor.RemoveCommand(dynamic.Id);
+			else
+				dynamic.IsChecked = true;
+		});
+		return Task.CompletedTask;
+	}
+}
+
 // Shell().OpenTerminalAsync and Workspaces().IsTrustedForAsync: reports whether the workspace allows a terminal, then
 // starts a short shell command in the integrated terminal.
 [Contribution]
