@@ -98,10 +98,17 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 
 		/// <summary>
-		/// Calls <paramref name="sink"/> (from any thread, without waiting) for each document opened, closed or saved
-		/// until the result is disposed.
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) for each document event until the result is
+		/// disposed. A host that implements the overload with the old path should forward this one to it.
 		/// </summary>
 		Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken);
+
+		/// <summary>
+		/// As the overload above, with the previous path of a renamed document (null for every other event). By default
+		/// it subscribes through that overload, so renames carry no old path.
+		/// </summary>
+		Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string, string?> sink, CancellationToken cancellationToken)
+			=> SubscribeDocumentEventsAsync((kind, path) => sink(kind, path, null), cancellationToken);
 
 		/// <summary>
 		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the full path of an open text editor's

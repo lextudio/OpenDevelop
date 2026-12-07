@@ -12,10 +12,21 @@ namespace OpenDevelop.Extensibility.Documents
 		Opened,
 		Closed,
 		Saved,
+		/// <summary>Right before the document is written to disk.</summary>
+		Saving,
+		/// <summary>The open document's file was renamed; see <see cref="RenamedDocumentEventArgs"/>.</summary>
+		Renamed,
+		/// <summary>The document became the one shown in front.</summary>
+		Shown,
+		/// <summary>Another document (or none) is shown in front of it now.</summary>
+		Hidden,
 	}
 
 	/// <summary>A document event: what happened to which file (full path).</summary>
-	public sealed record DocumentEventArgs(DocumentEventKind Kind, string FilePath);
+	public record DocumentEventArgs(DocumentEventKind Kind, string FilePath);
+
+	/// <summary>A rename, as VisualStudio.Extensibility's RenamedDocumentEventArgs: the new path and the old one.</summary>
+	public sealed record RenamedDocumentEventArgs(string FilePath, string OldFilePath) : DocumentEventArgs(DocumentEventKind.Renamed, FilePath);
 
 	/// <summary>
 	/// Receives document events, after VisualStudio.Extensibility's IDocumentEventsListener. Implement the members you
@@ -27,6 +38,10 @@ namespace OpenDevelop.Extensibility.Documents
 		Task OpenedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task ClosedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task SavingAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task RenamedAsync(RenamedDocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task ShownAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task HiddenAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
 	/// <summary>A document subscription: <see cref="OrderedEventSubscription{TArgs}"/> with the path filter.</summary>
@@ -43,17 +58,24 @@ namespace OpenDevelop.Extensibility.Documents
 		}
 
 		/// <summary>Called by the host, on any thread, for every event; returns at once.</summary>
-		internal void Post(DocumentEventKind kind, string filePath)
+		internal void Post(DocumentEventKind kind, string filePath, string? oldFilePath)
 		{
-			if (filePath == null || (filter != null && !filter.IsMatch(filePath)))
+			// A rename passes the filter when either name matches it (a file renamed into or out of the filter).
+			if (filePath == null || (filter != null && !filter.IsMatch(filePath) && (oldFilePath == null || !filter.IsMatch(oldFilePath))))
 				return;
-			Enqueue(new DocumentEventArgs(kind, filePath));
+			Enqueue(kind == DocumentEventKind.Renamed && oldFilePath != null
+				? new RenamedDocumentEventArgs(filePath, oldFilePath)
+				: new DocumentEventArgs(kind, filePath));
 		}
 
 		protected override Task DeliverAsync(DocumentEventArgs e, CancellationToken cancellationToken) => e.Kind switch {
 			DocumentEventKind.Opened => listener.OpenedAsync(e, cancellationToken),
 			DocumentEventKind.Closed => listener.ClosedAsync(e, cancellationToken),
 			DocumentEventKind.Saved => listener.SavedAsync(e, cancellationToken),
+			DocumentEventKind.Saving => listener.SavingAsync(e, cancellationToken),
+			DocumentEventKind.Renamed when e is RenamedDocumentEventArgs renamed => listener.RenamedAsync(renamed, cancellationToken),
+			DocumentEventKind.Shown => listener.ShownAsync(e, cancellationToken),
+			DocumentEventKind.Hidden => listener.HiddenAsync(e, cancellationToken),
 			_ => Task.CompletedTask,
 		};
 	}

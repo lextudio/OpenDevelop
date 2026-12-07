@@ -640,6 +640,10 @@ public sealed class SampleWatchDocumentsCommand : Command
 		public Task OpenedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Opened " + e.FilePath);
 		public Task ClosedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Closed " + e.FilePath);
 		public Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Saved " + e.FilePath);
+		public Task SavingAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Saving " + e.FilePath);
+		public Task RenamedAsync(RenamedDocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Renamed " + e.OldFilePath + " -> " + e.FilePath);
+		public Task ShownAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Shown " + e.FilePath);
+		public Task HiddenAsync(DocumentEventArgs e, CancellationToken cancellationToken) => channel.Writer.WriteLineAsync("event: Hidden " + e.FilePath);
 	}
 }
 

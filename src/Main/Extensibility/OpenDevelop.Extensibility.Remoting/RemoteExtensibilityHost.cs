@@ -22,7 +22,7 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		readonly JsonRpc rpc;
 		readonly IExtensibilityHostRpc server;
-		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string>> sinks = new();
+		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string, string?>> sinks = new();
 		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> textSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> settingSinks = new();
@@ -34,7 +34,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		internal RemoteExtensibilityHost(JsonRpc rpc)
 		{
 			this.rpc = rpc;
-			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string>(OnDocumentEvent));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string, string?>(OnDocumentEvent));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.TextChanged, new Action<int, string>(OnTextChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SettingChanged, new Action<int, string>(OnSettingChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
@@ -52,10 +52,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Completes when the IDE disconnects.</summary>
 		public Task Completion => rpc.Completion;
 
-		void OnDocumentEvent(int subscriptionId, DocumentEventKind kind, string path)
+		void OnDocumentEvent(int subscriptionId, DocumentEventKind kind, string path, string? oldPath)
 		{
 			if (sinks.TryGetValue(subscriptionId, out var sink))
-				sink(kind, path);
+				sink(kind, path, oldPath);
 		}
 
 		void OnTextChanged(int subscriptionId, string path)
@@ -159,7 +159,13 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken)
 			=> Call(() => server.GetSolutionAsync(cancellationToken));
 
-		public async Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			return SubscribeDocumentEventsAsync((kind, path, oldPath) => sink(kind, path), cancellationToken);
+		}
+
+		public async Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string, string?> sink, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(sink);
 			// Register before asking, so an event the server sends right away finds its sink.

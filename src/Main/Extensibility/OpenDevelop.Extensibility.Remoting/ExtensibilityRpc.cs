@@ -74,7 +74,7 @@ namespace OpenDevelop.Extensibility.Remoting
 
 	public static class ExtensibilityRpcNames
 	{
-		/// <summary>Server to client: <c>(int subscriptionId, DocumentEventKind kind, string path)</c>.</summary>
+		/// <summary>Server to client: <c>(int subscriptionId, DocumentEventKind kind, string path, string? oldPath)</c>; oldPath only for a rename.</summary>
 		public const string DocumentEvent = "documentEvent";
 
 		/// <summary>Server to client: <c>(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)</c>.</summary>

@@ -158,7 +158,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken)
 			=> Call(async () => {
 				IDisposable subscription = await host.SubscribeDocumentEventsAsync(
-					(kind, path) => _ = NotifyAsync(subscriptionId, kind, path), cancellationToken).ConfigureAwait(false);
+					(kind, path, oldPath) => _ = NotifyAsync(subscriptionId, kind, path, oldPath), cancellationToken).ConfigureAwait(false);
 				if (!subscriptions.TryAdd(subscriptionId, subscription)) {
 					subscription.Dispose();
 					throw new ArgumentException("Subscription id " + subscriptionId + " is already in use.");
@@ -228,10 +228,10 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		async Task NotifyAsync(int id, Documents.DocumentEventKind kind, string path)
+		async Task NotifyAsync(int id, Documents.DocumentEventKind kind, string path, string? oldPath)
 		{
 			try {
-				await rpc.NotifyAsync(ExtensibilityRpcNames.DocumentEvent, id, kind, path).ConfigureAwait(false);
+				await rpc.NotifyAsync(ExtensibilityRpcNames.DocumentEvent, id, kind, path, oldPath).ConfigureAwait(false);
 			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
 				// The extension process went away; Disconnected disposes the subscription.
 			}

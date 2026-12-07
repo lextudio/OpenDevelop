@@ -201,12 +201,17 @@ namespace OpenDevelop.Extensibility.Editor
 				Enqueue((kind, filePath));
 		}
 
-		internal void PostDocumentEvent(Documents.DocumentEventKind kind, string filePath)
+		internal void PostDocumentEvent(Documents.DocumentEventKind kind, string filePath, string? oldFilePath)
 		{
 			if (kind == Documents.DocumentEventKind.Opened)
 				Post(Kind.Opened, filePath);
 			else if (kind == Documents.DocumentEventKind.Closed)
 				Post(Kind.Closed, filePath);
+			else if (kind == Documents.DocumentEventKind.Renamed && oldFilePath != null) {
+				// The view of the old name is gone and one of the new name is open (each only if the listener applies to it).
+				Post(Kind.Closed, oldFilePath);
+				Post(Kind.Opened, filePath);
+			}
 		}
 
 		protected override async Task DeliverAsync((Kind Kind, string Path) e, CancellationToken cancellationToken)

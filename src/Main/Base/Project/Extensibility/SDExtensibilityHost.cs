@@ -182,22 +182,54 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
-		public async Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)
 		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
+			return SubscribeDocumentEventsAsync((kind, path, oldPath) => sink(kind, path), cancellationToken);
+		}
+
+		public async Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string, string> sink, CancellationToken cancellationToken)
+		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
 			EventHandler<ViewContentEventArgs> opened = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, e.Content?.PrimaryFileName);
 			EventHandler<ViewContentEventArgs> closed = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Closed, e.Content?.PrimaryFileName);
+			EventHandler<FileNameEventArgs> saving = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Saving, e.FileName);
 			EventHandler<FileNameEventArgs> saved = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Saved, e.FileName);
-			// The workbench events belong to the main thread; FileUtility.FileSaved is static and may fire anywhere.
+			// A renamed open file: the document keeps its view under the new name. A renamed folder is not a document.
+			EventHandler<FileRenameEventArgs> renamed = (sender, e) => {
+				if (!e.IsDirectory && e.SourceFile != null && e.TargetFile != null)
+					sink(OpenDevelop.Extensibility.Documents.DocumentEventKind.Renamed, e.TargetFile, e.SourceFile);
+			};
+			// The document shown in front: the one that was is hidden first (main thread only, so no lock).
+			FileName shown = null;
+			EventHandler activeChanged = (sender, e) => {
+				FileName now = SD.Workbench.ActiveViewContent?.PrimaryFileName;
+				if (now == shown)
+					return;
+				Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Hidden, shown);
+				shown = now;
+				Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Shown, now);
+			};
+			// The workbench events belong to the main thread; FileUtility's are static and may fire anywhere.
 			await SD.MainThread.InvokeAsync(() => {
+				shown = SD.Workbench.ActiveViewContent?.PrimaryFileName;
 				SD.Workbench.ViewOpened += opened;
 				SD.Workbench.ViewClosed += closed;
+				SD.Workbench.ActiveViewContentChanged += activeChanged;
+				SD.FileService.FileRenamed += renamed;
+				FileUtility.FileSaving += saving;
 				FileUtility.FileSaved += saved;
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
 			return new DelegateDisposable(() => {
+				FileUtility.FileSaving -= saving;
 				FileUtility.FileSaved -= saved;
 				SD.MainThread.InvokeAsyncAndForget(() => {
 					SD.Workbench.ViewOpened -= opened;
 					SD.Workbench.ViewClosed -= closed;
+					SD.Workbench.ActiveViewContentChanged -= activeChanged;
+					SD.FileService.FileRenamed -= renamed;
 				});
 			});
 		}
@@ -293,10 +325,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}));
 		}
 
-		static void Post(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, OpenDevelop.Extensibility.Documents.DocumentEventKind kind, FileName file)
+		static void Post(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string, string> sink, OpenDevelop.Extensibility.Documents.DocumentEventKind kind, FileName file)
 		{
 			if (file != null)
-				sink(kind, file.ToString());
+				sink(kind, file.ToString(), null);
 		}
 
 		sealed class DelegateDisposable : IDisposable

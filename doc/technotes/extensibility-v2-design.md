@@ -463,6 +463,14 @@ what it needs) returns an `IDisposable`. The host forwards `Workbench.ViewOpened
 queue and deliver them on the thread pool one at a time per subscription, in order, and hand a listener's exception to
 `IExtensibilityHost.ReportError` (logged) without dropping later events. `WorkbenchTests.ExtensionCommand_ReceivesDocumentEvents`
 opens, saves and closes a scratch file and checks the three events arrive in that order.
+Later (2026-12-07) the listener gained the rest of VS's members: `SavingAsync` (`FileUtility.FileSaving`, raised by
+`ObservedSave` before it writes), `RenamedAsync` with `RenamedDocumentEventArgs(FilePath, OldFilePath)`
+(`FileService.FileRenamed` for files; a rename passes the filter when either name matches), and `ShownAsync`/`HiddenAsync`
+(the workbench's active view content: the previous document is hidden, then the new one shown). The host sink gained an
+overload with the old path (`SubscribeDocumentEventsAsync(Action<kind, path, oldPath?>)`, a default member forwarding to
+the old one, so other hosts keep compiling), carried by the `documentEvent` notification. A contributed text view
+listener sees a rename as the old view closing and the new one opening. The integration test now also checks saving,
+shown and hidden; renames are checked over the wire in `ExtensibilityRemotingTests`.
 
 Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCommandFactoryTests` (5) pass:
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.

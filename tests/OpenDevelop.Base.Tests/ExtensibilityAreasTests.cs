@@ -53,6 +53,14 @@ public class ExtensibilityAreasTests
 			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref SinkDisposals)));
 		}
 
+		public Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string, string?>? RenameSink;
+
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string, string?> sink, CancellationToken cancellationToken)
+		{
+			RenameSink = sink;
+			return SubscribeDocumentEventsAsync((kind, path) => sink(kind, path, null), cancellationToken);
+		}
+
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Action<string>? TextSink;
@@ -403,7 +411,9 @@ public class ExtensibilityAreasTests
 				throw new InvalidOperationException("listener failed");
 			return Task.CompletedTask;
 		}
-		// ClosedAsync keeps the interface's default (does nothing).
+		public Task RenamedAsync(OpenDevelop.Extensibility.Documents.RenamedDocumentEventArgs e, CancellationToken cancellationToken)
+			=> Record(new OpenDevelop.Extensibility.Documents.DocumentEventArgs(e.Kind, Path.GetFileName(e.OldFilePath) + ">" + Path.GetFileName(e.FilePath)));
+		// ClosedAsync and the rest keep the interface's default (do nothing).
 	}
 
 	static async Task WaitForAsync(SemaphoreSlim arrived, int count)
@@ -425,9 +435,13 @@ public class ExtensibilityAreasTests
 		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Saved, Full("c.CS"));  // filter is case-insensitive; throws
 		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Closed, Full("d.cs")); // default member: nothing
 		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("e.cs"));
-		await WaitForAsync(listener.Arrived, 3);
+		// A rename passes the filter when either name matches; Shown has the default member: nothing.
+		host.RenameSink!(OpenDevelop.Extensibility.Documents.DocumentEventKind.Renamed, Full("f.txt"), Full("f.cs"));
+		host.RenameSink!(OpenDevelop.Extensibility.Documents.DocumentEventKind.Renamed, Full("g.txt"), Full("g.md")); // neither
+		host.RenameSink!(OpenDevelop.Extensibility.Documents.DocumentEventKind.Shown, Full("e.cs"), null);
+		await WaitForAsync(listener.Arrived, 4);
 
-		Assert.Equal(new[] { "Opened:slow.cs", "Saved:c.CS", "Opened:e.cs" }, listener.Seen);
+		Assert.Equal(new[] { "Opened:slow.cs", "Saved:c.CS", "Opened:e.cs", "Renamed:f.cs>f.txt" }, listener.Seen);
 		Assert.Equal("listener failed", Assert.Single(host.Errors).Message);
 
 		subscription.Dispose();
@@ -435,7 +449,7 @@ public class ExtensibilityAreasTests
 		Assert.Equal(1, host.SinkDisposals);
 		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("late.cs"));
 		Assert.False(await listener.Arrived.WaitAsync(TimeSpan.FromMilliseconds(200)));
-		Assert.Equal(3, listener.Seen.Count);
+		Assert.Equal(4, listener.Seen.Count);
 	}
 
 	// A contributed listener as in VS: an ExtensionPart with both listener interfaces and an AppliesTo glob.
@@ -502,6 +516,12 @@ public class ExtensibilityAreasTests
 		// The close carries the last snapshot the listener was given.
 		Assert.Equal(new[] { "open:a.cs=0123456789", "open:b.cs=b1", "change:b.cs=b2", "close:b.cs=throw" }, listener.Seen);
 		Assert.Equal("listener failed", Assert.Single(host.Errors).Message);
+
+		// A renamed view: the old name's view closes and the new name's opens.
+		host.TextViews[Full("a2.cs")] = "moved";
+		host.RenameSink!(OpenDevelop.Extensibility.Documents.DocumentEventKind.Renamed, Full("a2.cs"), Full("a.cs"));
+		await WaitForAsync(listener.Arrived, 2);
+		Assert.Equal(new[] { "close:a.cs=0123456789", "open:a2.cs=moved" }, listener.Seen.Skip(4).ToArray());
 
 		activation.Dispose();
 		Assert.Equal((1, 1), (host.SinkDisposals, host.TextSinkDisposals));

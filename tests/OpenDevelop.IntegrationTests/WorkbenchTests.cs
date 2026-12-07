@@ -619,17 +619,21 @@ public sealed class WorkbenchTests
             var closed = await _app.InvokeAsync("od.close-active-view");
             Assert.True(closed.GetProperty("success").GetBoolean(), "Close failed: " + closed);
 
-            string[] expected = { "event: Opened " + file, "event: Saved " + file, "event: Closed " + file };
+            string[] expected = { "event: Opened " + file, "event: Saving " + file, "event: Saved " + file, "event: Closed " + file };
             string output = "";
             for (int i = 0; i < 100; i++) {
                 output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
-                if (output.Contains(expected[2]))
+                if (output.Contains(expected[3]) && output.Contains("event: Hidden " + file))
                     break;
                 await Task.Delay(200, TestContext.Current.CancellationToken);
             }
             int[] positions = expected.Select(line => output.IndexOf(line, StringComparison.Ordinal)).ToArray();
-            Assert.True(positions.All(p => p >= 0) && positions[0] < positions[1] && positions[1] < positions[2],
-                "Expected opened, saved, closed in order; output:\n" + output);
+            Assert.True(positions.All(p => p >= 0) && positions.Zip(positions.Skip(1)).All(p => p.First < p.Second),
+                "Expected opened, saving, saved, closed in order; output:\n" + output);
+            // Shown when it came to the front, hidden when it was closed.
+            int shown = output.IndexOf("event: Shown " + file, StringComparison.Ordinal);
+            int hidden = output.IndexOf("event: Hidden " + file, StringComparison.Ordinal);
+            Assert.True(shown >= 0 && hidden > shown, "Expected shown, then hidden; output:\n" + output);
         } finally {
             System.IO.File.Delete(file);
         }

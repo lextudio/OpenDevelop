@@ -594,6 +594,7 @@ namespace ICSharpCode.Core
 		{
 			System.Diagnostics.Debug.Assert(IsValidPath(fileName));
 			try {
+				FileSaving?.Invoke(null, new FileNameEventArgs(fileName));
 				saveFile();
 				RaiseFileSaved(new FileNameEventArgs(fileName));
 				return FileOperationResult.OK;
@@ -636,6 +637,7 @@ namespace ICSharpCode.Core
 			System.Diagnostics.Debug.Assert(IsValidPath(fileName));
 			try {
 				Directory.CreateDirectory(fileName.GetParentDirectory());
+				FileSaving?.Invoke(null, new FileNameEventArgs(fileName));
 				saveFileAs(fileName);
 				RaiseFileSaved(new FileNameEventArgs(fileName));
 				return FileOperationResult.OK;
@@ -748,5 +750,8 @@ namespace ICSharpCode.Core
 		
 		public static event EventHandler<FileNameEventArgs> FileLoaded;
 		public static event EventHandler<FileNameEventArgs> FileSaved;
+
+		/// <summary>Raised by ObservedSave right before it writes a file (again for each retry).</summary>
+		public static event EventHandler<FileNameEventArgs> FileSaving;
 	}
 }

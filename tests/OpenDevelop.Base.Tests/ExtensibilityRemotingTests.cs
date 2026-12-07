@@ -135,6 +135,14 @@ public class ExtensibilityRemotingTests
 			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
 		}
 
+		// The server subscribes through the overload with the old path, as the IDE's host implements it.
+		public Action<DocumentEventKind, string, string?>? RenameSink;
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string, string?> sink, CancellationToken cancellationToken)
+		{
+			RenameSink = sink;
+			return SubscribeDocumentEventsAsync((kind, path) => sink(kind, path, null), cancellationToken);
+		}
+
 		public Action<SolutionEventKind, string, string?>? SolutionSink;
 		public Action<string>? TextSink;
 		public readonly List<string> Opened = new();
@@ -240,6 +248,10 @@ public class ExtensibilityRemotingTests
 
 		public Task OpenedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Opened " + e.FilePath);
 		public Task SavedAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Saved " + e.FilePath);
+		public Task SavingAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Saving " + e.FilePath);
+		public Task RenamedAsync(RenamedDocumentEventArgs e, CancellationToken cancellationToken) => Add("Renamed " + e.OldFilePath + " -> " + e.FilePath);
+		public Task ShownAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Shown " + e.FilePath);
+		public Task HiddenAsync(DocumentEventArgs e, CancellationToken cancellationToken) => Add("Hidden " + e.FilePath);
 	}
 
 	sealed class SolutionListener : ISolutionEventsListener
@@ -370,12 +382,17 @@ public class ExtensibilityRemotingTests
 		var (host, server, remote, extensibility) = Connect();
 		var ct = TestContext.Current.CancellationToken;
 
-		var listener = new Listener { Expected = 2 };
+		var listener = new Listener { Expected = 6 };
 		var subscription = await extensibility.Documents().SubscribeAsync(listener, null, ct);
+		host.RenameSink!(DocumentEventKind.Saving, Full("a.cs"), null);
 		host.Sink!(DocumentEventKind.Saved, Full("a.cs"));
+		host.RenameSink!(DocumentEventKind.Renamed, Full("b.cs"), Full("a.cs")); // the old path crosses the wire
+		host.RenameSink!(DocumentEventKind.Hidden, Full("b.cs"), null);
+		host.RenameSink!(DocumentEventKind.Shown, Full("c.cs"), null);
 		Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
 		lock (listener.Events)
-			Assert.Equal(new[] { "Opened " + Full("early.cs"), "Saved " + Full("a.cs") }, listener.Events);
+			Assert.Equal(new[] { "Opened " + Full("early.cs"), "Saving " + Full("a.cs"), "Saved " + Full("a.cs"),
+				"Renamed " + Full("a.cs") + " -> " + Full("b.cs"), "Hidden " + Full("b.cs"), "Shown " + Full("c.cs") }, listener.Events);
 
 		subscription.Dispose();
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
