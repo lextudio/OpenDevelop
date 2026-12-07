@@ -875,10 +875,37 @@ public class AddInManifestGeneratorTests
 			DockDirection = OpenDevelop.Extensibility.ToolWindows.ToolWindowDockDirection.Top,
 			AllowAutoCreation = false,
 			VisibleWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+			Toolbar = new(ConstrainedToolWindowToolbar),
 		};
 
 		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 			=> throw new NotSupportedException();
+	}
+
+	// A tool window toolbar declared as in VS: a [Contribution] ToolbarConfiguration the configuration refers to.
+	[Contribution]
+	public static ToolbarConfiguration ConstrainedToolWindowToolbar => new("Constrained toolbar") {
+		Children = [MenuChild.Command<ConstrainedCommand>(), MenuChild.Separator, MenuChild.Group(MenuChild.Command<ConstrainedCommand>())],
+	};
+
+	[Fact]
+	public void ToolWindowToolbar_GoesUnderThePadsToolbarPath_AndIsNotAlsoAMainWindowToolbar()
+	{
+		XElement addIn = Generate();
+		string path = ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad.ToolBarPath(typeof(ConstrainedToolWindow));
+		Assert.Equal("/SharpDevelop/Pads/" + typeof(AddInManifestGeneratorTests).FullName + ".ConstrainedToolWindow/ToolBar", path);
+		XElement toolbar = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == path);
+		static string Describe(XElement e) {
+			while (e.Name == "ComplexCondition")
+				e = e.Elements().Last();
+			return (string?)e.Attribute("type") == "Separator" ? "-" : ((string)e.Attribute("class")!).Split('.', '+').Last();
+		}
+		Assert.Equal(new[] { "ConstrainedCommand", "-", "ConstrainedCommand" }, toolbar.Elements().Select(Describe).ToArray());
+		Assert.Equal(3, toolbar.Descendants("ToolbarItem").Count());
+		Assert.Empty(toolbar.Descendants("MenuItem"));
+		Assert.DoesNotContain(addIn.Elements("Path"), p => ((string?)p.Attribute("name"))!.EndsWith(".ConstrainedToolWindowToolbar", StringComparison.Ordinal));
+		// A toolbar not referred to by a tool window still becomes a main-window toolbar.
+		Assert.Contains(addIn.Elements("Path"), p => ((string?)p.Attribute("name"))!.EndsWith(".ListedToolbar", StringComparison.Ordinal));
 	}
 
 	[Fact]

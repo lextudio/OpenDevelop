@@ -57,6 +57,26 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// Ignored for <see cref="ToolWindowPlacement.Document"/>.
 		/// </summary>
 		public ActivationConstraint? VisibleWhen { get; init; }
+
+		/// <summary>
+		/// A toolbar shown above the tool window's content, as in VisualStudio.Extensibility. Its commands run with the tool
+		/// window as their caller and keep their <c>EnabledWhen</c>/<c>VisibleWhen</c>.
+		/// </summary>
+		public ToolWindowToolbar? Toolbar { get; init; }
+	}
+
+	/// <summary>The toolbar of a tool window (<see cref="ToolWindowConfiguration.Toolbar"/>).</summary>
+	public sealed class ToolWindowToolbar
+	{
+		/// <param name="toolbar">
+		/// What the toolbar holds; usually a [Contribution] static property, which then is not also a main-window toolbar.
+		/// </param>
+		public ToolWindowToolbar(Commands.ToolbarConfiguration toolbar)
+		{
+			Toolbar = toolbar ?? throw new ArgumentNullException(nameof(toolbar));
+		}
+
+		public Commands.ToolbarConfiguration Toolbar { get; }
 	}
 
 	/// <summary>The side of the main window a tool window docks to.</summary>

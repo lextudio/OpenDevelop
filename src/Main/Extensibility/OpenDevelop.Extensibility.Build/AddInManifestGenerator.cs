@@ -1038,9 +1038,29 @@ namespace OpenDevelop.Extensibility.Build
 					}
 				}
 			}
+			// Tool window toolbars: each under its pad's toolbar path, which the IDE's tool window renderer builds above
+			// the content. A [Contribution] toolbar listing the same items is that toolbar, not also a main-window one.
+			var toolWindowToolbars = new HashSet<string>(StringComparer.Ordinal);
+			foreach (Type type in GetLoadableTypes(assembly)
+				.Where(t => t.IsClass && !t.IsAbstract && t.IsDefined(typeof(ContributionAttribute), inherit: false)
+					&& typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)
+					&& !typeof(Documents.DocumentEditor).IsAssignableFrom(t) && !typeof(Settings.OptionsPage).IsAssignableFrom(t))
+				.OrderBy(t => t.FullName, StringComparer.Ordinal)) {
+				var window = (ToolWindows.ToolWindow)RuntimeHelpers.GetUninitializedObject(type);
+				ToolbarConfiguration? toolbar = window.ToolWindowConfiguration?.Toolbar?.Toolbar;
+				if (toolbar is null)
+					continue;
+				if (toolbar.Children.Count == 0)
+					throw new InvalidOperationException($"The toolbar of {type.FullName} lists no items.");
+				string toolbarId = type.FullName!.Replace('+', '.');
+				AddChildren(Container(paths, CommandPlacement.PadToolBar(toolbarId)), toolbar.Children, toolbarId + ".ToolBar", true);
+				toolWindowToolbars.Add(Signature(toolbar));
+			}
 			foreach (PropertyInfo property in properties) {
 				string id = ContributionId(property);
 				object? value = property.GetValue(null) ?? throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name} returned null.");
+				if (value is ToolbarConfiguration shown && toolWindowToolbars.Contains(Signature(shown)))
+					continue;
 				if (value is MenuConfiguration menu) {
 					if (menu.Placements.Count == 0)
 						throw new InvalidOperationException($"The menu {id} has no Placements.");
@@ -1064,6 +1084,16 @@ namespace OpenDevelop.Extensibility.Build
 				}
 			}
 		}
+
+		// What a toolbar holds, to recognise the [Contribution] property a tool window's toolbar was read from.
+		static string Signature(ToolbarConfiguration toolbar) => toolbar.DisplayName + "|" + Signature(toolbar.Children);
+
+		static string Signature(IReadOnlyList<MenuChild> children) => string.Join(",", children.Select(c => c.Kind switch {
+			MenuChildKind.Command => c.CommandType!.FullName,
+			MenuChildKind.Group => "(" + Signature(c.Children) + ")",
+			MenuChildKind.Menu => "menu:" + c.Submenu!.DisplayName,
+			_ => "-",
+		}));
 
 		static XElement Constrain(XElement item, ActivationConstraint? constraint, string action)
 		{

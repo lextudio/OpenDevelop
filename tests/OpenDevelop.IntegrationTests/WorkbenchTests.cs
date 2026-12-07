@@ -427,6 +427,20 @@ public sealed class WorkbenchTests
     }
 
     [Fact]
+    public async Task ExtensionToolWindow_ShowsTheToolbarItsConfigurationNames()
+    {
+        // SampleLifecycleToolWindow's ToolWindowConfiguration.Toolbar lists SampleCommand; describing the pad's toolbar
+        // creates the pad if needed.
+        var described = await _app.InvokeAsync("od.pad-toolbar.describe", "OpenDevelop.ExtensibilitySample.SampleLifecycleToolWindow");
+        Assert.True(described.GetProperty("success").GetBoolean(), "No toolbar on the tool window: " + described);
+        var items = described.GetProperty("items");
+        Assert.Equal(1, items.GetArrayLength());
+        Assert.Equal("Button", items[0].GetProperty("kind").GetString());
+        // The tooltip is the command's, followed by its shortcut.
+        Assert.StartsWith("Extensibility sample", items[0].GetProperty("toolTip").GetString());
+    }
+
+    [Fact]
     public async Task ExtensionCommand_ShowsARemoteUiToolWindow()
     {
         const string window = "OpenDevelop.ExtensibilitySample.SampleToolWindow";

@@ -976,6 +976,13 @@ Then the two pieces first left out:
   LibreWPF's ProGPU fails its native stroke query on that dashed pen while hit testing and the IDE crashes (a LibreWPF bug,
   also reachable through CSharpBinding's IssueManager). Not aligned: classification (coloring) tags, and CodeLens, which
   the IDE drives from its language servers.
+- Tool window toolbars: `ToolWindowConfiguration.Toolbar = new ToolWindowToolbar(SomeToolbar)`, as in VS, where
+  `SomeToolbar` is usually a `[Contribution]` static `ToolbarConfiguration`. The build writes its items under the pad's
+  toolbar path `/SharpDevelop/Pads/{tool window type}/ToolBar` (`ExtensionToolWindowPad.ToolBarPath`) and does not also
+  make that `[Contribution]` a main-window toolbar (recognised by its name and items). `ExtensionToolWindowPad` builds the
+  toolbar above the content with the pad as the commands' caller, also in the document area, and refreshes its items'
+  state when the pad is shown. `WorkbenchTests.ExtensionToolWindow_ShowsTheToolbarItsConfigurationNames` checks the
+  sample's.
 
 ## References
 

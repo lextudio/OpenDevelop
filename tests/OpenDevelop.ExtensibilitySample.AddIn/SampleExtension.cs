@@ -324,6 +324,13 @@ public sealed class SampleLifecycleToolWindow : OpenDevelop.Extensibility.ToolWi
 
 	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Sample Lifecycle") {
 		AllowAutoCreation = false,
+		Toolbar = new(LifecycleToolbar),
+	};
+
+	// The tool window's own toolbar, declared as in VisualStudio.Extensibility; not also a main-window toolbar.
+	[Contribution]
+	public static ToolbarConfiguration LifecycleToolbar => new("Sample Lifecycle toolbar") {
+		Children = [MenuChild.Command<SampleCommand>()],
 	};
 
 	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)

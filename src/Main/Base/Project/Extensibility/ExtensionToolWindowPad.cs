@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.VisualStudio.Threading;
 
@@ -32,7 +33,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			ToolWindowType = toolWindowType ?? throw new ArgumentNullException(nameof(toolWindowType));
 			this.createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
-			control.IsVisibleChanged += (sender, e) => session?.SetVisible((bool)e.NewValue);
+			control.IsVisibleChanged += (sender, e) => {
+				// The toolbar's items show their commands' EnabledWhen/VisibleWhen as of when the pad is shown.
+				if ((bool)e.NewValue && ToolBar != null)
+					ToolBarService.UpdateStatus(ToolBar.ItemsSource);
+				session?.SetVisible((bool)e.NewValue);
+			};
 			Loaded = LoadAsync(0);
 		}
 
@@ -139,7 +145,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Raised on the main thread each time content is rendered: the first time and after a restart.</summary>
 		public event EventHandler RootChanged;
 
-		public object Control => control;
+		/// <summary>The AddInTree path of a tool window's toolbar (OpenDevelop.Extensibility.Build writes the same path).</summary>
+		public static string ToolBarPath(Type toolWindowType) => "/SharpDevelop/Pads/" + toolWindowType.FullName.Replace('+', '.') + "/ToolBar";
+
+		/// <summary>The toolbar above the content, or null when the tool window has none; built with <see cref="Control"/>.</summary>
+		public ToolBar ToolBar { get; private set; }
+
+		DockPanel host;
+
+		// Built on first use (on the UI thread): the toolbar's commands run with this pad as their caller.
+		public object Control {
+			get {
+				if (host == null) {
+					host = new DockPanel { LastChildFill = true };
+					if (SD.AddInTree.GetTreeNode(ToolBarPath(ToolWindowType), false) != null) {
+						ToolBar = ToolBarService.CreateToolBar(host, this, ToolBarPath(ToolWindowType));
+						DockPanel.SetDock(ToolBar, Dock.Top);
+						host.Children.Add(ToolBar);
+					}
+					host.Children.Add(control);
+				}
+				return host;
+			}
+		}
 
 		public object InitiallyFocusedControl => null;
 
