@@ -38,6 +38,10 @@
            package reference assemblies (ref folders) cannot be loaded for execution. -->
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.FrameworkReferenceName)' == '' and !$([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Contains('/ref/'))" />
+      <!-- A package compiled against through its ref folder (LibreWPF's WindowsBase, PresentationFramework, ...) is loaded from
+           the same package's lib folder. A development build also finds those beside the extension, but a distribution build
+           leaves the host-provided ones out of the output, so without this the extension's WPF types cannot be loaded. -->
+      <_OpenDevelopExtensionReference Include="$([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Replace('/ref/','/lib/'))" Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.FrameworkReferenceName)' == '' and $([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Contains('/ref/')) and Exists($([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Replace('/ref/','/lib/')))" />
       <!-- Assemblies referenced by file (a Reference with a HintPath, such as a library kept in the repository). -->
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="'%(ReferencePath.HintPath)' != '' and '%(ReferencePath.NuGetPackageId)' == ''" />
     </ItemGroup>
