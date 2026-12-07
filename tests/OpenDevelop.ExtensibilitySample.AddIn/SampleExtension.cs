@@ -154,7 +154,8 @@ public sealed class SampleMarkdownLinter : ExtensionPart, ITextViewOpenClosedLis
 	{
 		var found = new List<DocumentDiagnostic>();
 		for (int at = document.Text.IndexOf("TODO", StringComparison.Ordinal); at >= 0; at = document.Text.IndexOf("TODO", at + 4, StringComparison.Ordinal))
-			found.Add(DocumentDiagnostic.Create(document, new TextRange(at, 4), "Resolve this TODO") with { ErrorCode = "SAMPLE001", ProviderName = "sample-linter" });
+			found.Add(DocumentDiagnostic.Create(document, new TextRange(at, 4), "Resolve this TODO") with {
+				ErrorCode = "SAMPLE001", ProviderName = "sample-linter", HelpLink = "https://example.com/sample-linter/SAMPLE001" });
 		await Reporter.ClearDiagnosticsAsync(document, cancellationToken);
 		await Reporter.ReportDiagnosticsAsync(found, cancellationToken);
 	}
@@ -381,7 +382,8 @@ public sealed class SampleLifecycleToolWindow : OpenDevelop.Extensibility.ToolWi
 
 	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Sample Lifecycle") {
 		AllowAutoCreation = false,
-		Toolbar = new(LifecycleToolbar),
+		// On the left edge, as VS's ToolWindowToolbar.Placement allows.
+		Toolbar = new(LifecycleToolbar) { Placement = OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement.Left },
 	};
 
 	// The tool window's own toolbar, declared as in VisualStudio.Extensibility; not also a main-window toolbar.

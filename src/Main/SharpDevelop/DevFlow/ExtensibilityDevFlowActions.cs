@@ -168,7 +168,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, items = (object[])null },
 					_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
 				}).ToArray();
-				return JsonSerializer.Serialize(new { success = true, items });
+				var pad = SD.Workbench.GetPad(padClass)?.PadContent as ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad;
+				return JsonSerializer.Serialize(new { success = true, items, edge = pad?.ToolBarEdge.ToString(), orientation = toolBar.Orientation.ToString() });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}

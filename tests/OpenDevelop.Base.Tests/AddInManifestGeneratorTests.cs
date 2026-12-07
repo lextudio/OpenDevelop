@@ -854,8 +854,8 @@ public class AddInManifestGeneratorTests
 	public void Manifest_DeclaresEachToolWindowAsAPad()
 	{
 		XElement pads = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/Pads");
-		XElement pad = Assert.Single(pads.Elements("Pad"));
 		string type = typeof(ExtensionToolWindowTests.CounterToolWindow).FullName!;
+		XElement pad = Assert.Single(pads.Elements("Pad"), p => (string?)p.Attribute("id") == type);
 		Assert.Equal(type, (string?)pad.Attribute("id"));
 		Assert.Equal(type, (string?)pad.Attribute("class"));
 		Assert.Equal("Counter", (string?)pad.Attribute("title"));
@@ -906,6 +906,37 @@ public class AddInManifestGeneratorTests
 		Assert.DoesNotContain(addIn.Elements("Path"), p => ((string?)p.Attribute("name"))!.EndsWith(".ConstrainedToolWindowToolbar", StringComparison.Ordinal));
 		// A toolbar not referred to by a tool window still becomes a main-window toolbar.
 		Assert.Contains(addIn.Elements("Path"), p => ((string?)p.Attribute("name"))!.EndsWith(".ListedToolbar", StringComparison.Ordinal));
+	}
+
+	// A tool window whose toolbar sits on its left edge (VS's ToolWindowToolbar.Placement).
+	[Contribution]
+	public sealed class LeftToolbarToolWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+	{
+		public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new() {
+			Title = "Left toolbar",
+			Toolbar = new(new ToolbarConfiguration("Left toolbar") { Children = [MenuChild.Command<ConstrainedCommand>()] }) {
+				Placement = OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement.Left,
+			},
+		};
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void ToolWindowToolbar_Placement_PicksTheEdgesPath()
+	{
+		XElement addIn = Generate();
+		string left = ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad.ToolBarPath(typeof(LeftToolbarToolWindow), System.Windows.Controls.Dock.Left);
+		Assert.Equal("/SharpDevelop/Pads/" + typeof(AddInManifestGeneratorTests).FullName + ".LeftToolbarToolWindow/LeftToolBar", left);
+		Assert.Equal(left, CommandPlacement.PadToolBar(typeof(AddInManifestGeneratorTests).FullName + ".LeftToolbarToolWindow", OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement.Left).AddInTreePath);
+		XElement toolbar = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == left);
+		Assert.Single(toolbar.Descendants("ToolbarItem"));
+		Assert.DoesNotContain(addIn.Elements("Path"), p => (string?)p.Attribute("name") == ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad.ToolBarPath(typeof(LeftToolbarToolWindow)));
+		Assert.Equal(CommandPlacement.PadToolBar("X").AddInTreePath, CommandPlacement.PadToolBar("X", OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement.Top).AddInTreePath);
+		Assert.Equal("/SharpDevelop/Pads/X/RightToolBar", CommandPlacement.PadToolBar("X", OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement.Right).AddInTreePath);
+		Assert.Equal("/SharpDevelop/Pads/X/BottomToolBar", CommandPlacement.PadToolBar("X", OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement.Bottom).AddInTreePath);
+		Assert.Throws<ArgumentOutOfRangeException>(() => CommandPlacement.PadToolBar("X", (OpenDevelop.Extensibility.ToolWindows.ToolbarPlacement)9));
 	}
 
 	[Fact]

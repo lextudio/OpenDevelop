@@ -1053,13 +1053,14 @@ namespace OpenDevelop.Extensibility.Build
 					&& !typeof(Documents.DocumentEditor).IsAssignableFrom(t) && !typeof(Settings.OptionsPage).IsAssignableFrom(t))
 				.OrderBy(t => t.FullName, StringComparer.Ordinal)) {
 				var window = (ToolWindows.ToolWindow)RuntimeHelpers.GetUninitializedObject(type);
-				ToolbarConfiguration? toolbar = window.ToolWindowConfiguration?.Toolbar?.Toolbar;
+				ToolWindows.ToolWindowToolbar? windowToolbar = window.ToolWindowConfiguration?.Toolbar;
+				ToolbarConfiguration? toolbar = windowToolbar?.Toolbar;
 				if (toolbar is null)
 					continue;
 				if (toolbar.Children.Count == 0)
 					throw new InvalidOperationException($"The toolbar of {type.FullName} lists no items.");
 				string toolbarId = type.FullName!.Replace('+', '.');
-				AddChildren(Container(paths, CommandPlacement.PadToolBar(toolbarId)), toolbar.Children, toolbarId + ".ToolBar", true);
+				AddChildren(Container(paths, CommandPlacement.PadToolBar(toolbarId, windowToolbar!.Placement)), toolbar.Children, toolbarId + ".ToolBar", true);
 				toolWindowToolbars.Add(Signature(toolbar));
 			}
 			foreach (PropertyInfo property in properties) {

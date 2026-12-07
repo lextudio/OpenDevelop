@@ -627,7 +627,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return;
 				// The Error List and the ErrorPainter squiggles both follow TaskService, so one task per diagnostic
 				// shows it in both places.
-				var tasks = diagnostics.Select(d => new SDTask(fileName, DescribeDiagnostic(d), d.Column + 1, d.Line + 1, TaskTypeFor(d.Severity)) { Tag = reporterName }).ToList();
+				var tasks = diagnostics.Select(d => new SDTask(fileName, DescribeDiagnostic(d), d.Column + 1, d.Line + 1, TaskTypeFor(d.Severity)) { Tag = reporterName, HelpLink = d.HelpLink }).ToList();
 				TaskService.AddRange(tasks);
 				files[filePath] = tasks;
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);

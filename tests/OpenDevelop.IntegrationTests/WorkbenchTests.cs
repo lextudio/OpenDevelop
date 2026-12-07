@@ -223,6 +223,8 @@ public sealed class WorkbenchTests
         string name = "od-extensibility-lint-" + Guid.NewGuid().ToString("N");
         string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), name + ".md");
         System.IO.File.WriteAllText(file, "# Title\nsee TODO\n");
+        // The sample's HelpLink reaches the task, and the Error List's Open Help Link item is enabled for it.
+        const string Link = "https://example.com/sample-linter/SAMPLE001 True ";
         async Task<string[]> WaitForAsync(int count)
         {
             string[] found = Array.Empty<string>();
@@ -230,7 +232,7 @@ public sealed class WorkbenchTests
                 var list = await _app.InvokeAsync("od.error-list");
                 found = list.GetProperty("tasks").EnumerateArray()
                     .Where(t => t.GetProperty("file").GetString() == file)
-                    .Select(t => $"{t.GetProperty("type").GetString()} {t.GetProperty("line").GetInt32()}:{t.GetProperty("column").GetInt32()} {t.GetProperty("description").GetString()}")
+                    .Select(t => $"{t.GetProperty("helpLink").GetString()} {t.GetProperty("canOpenHelpLink").GetBoolean()} {t.GetProperty("type").GetString()} {t.GetProperty("line").GetInt32()}:{t.GetProperty("column").GetInt32()} {t.GetProperty("description").GetString()}")
                     .ToArray();
                 return found.Length == count;
             }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500), $"Expected {count} diagnostics, got: " + string.Join(" | ", found));
@@ -239,10 +241,10 @@ public sealed class WorkbenchTests
         try {
             var opened = await _app.InvokeAsync("od.open-file", file);
             Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
-            Assert.Equal(new[] { "Warning 2:5 SAMPLE001: Resolve this TODO (sample-linter)" }, await WaitForAsync(1));
+            Assert.Equal(new[] { Link + "Warning 2:5 SAMPLE001: Resolve this TODO (sample-linter)" }, await WaitForAsync(1));
             var typed = await _app.InvokeAsync("od.editor.type-text", "TODO ", 0);
             Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
-            Assert.Equal(new[] { "Warning 1:1 SAMPLE001: Resolve this TODO (sample-linter)", "Warning 2:5 SAMPLE001: Resolve this TODO (sample-linter)" },
+            Assert.Equal(new[] { Link + "Warning 1:1 SAMPLE001: Resolve this TODO (sample-linter)", Link + "Warning 2:5 SAMPLE001: Resolve this TODO (sample-linter)" },
                 (await WaitForAsync(2)).OrderBy(x => x, StringComparer.Ordinal).ToArray());
             await _app.InvokeAsync("od.test.suppressed-dialogs", true);
             await _app.InvokeAsync("od.close-active-view");
@@ -523,6 +525,9 @@ public sealed class WorkbenchTests
         Assert.Equal("Button", items[0].GetProperty("kind").GetString());
         // The tooltip is the command's, followed by its shortcut.
         Assert.StartsWith("Extensibility sample", items[0].GetProperty("toolTip").GetString());
+        // Its Placement puts it on the left edge, in a vertical tray.
+        Assert.Equal("Left", described.GetProperty("edge").GetString());
+        Assert.Equal("Vertical", described.GetProperty("orientation").GetString());
     }
 
     [Fact]

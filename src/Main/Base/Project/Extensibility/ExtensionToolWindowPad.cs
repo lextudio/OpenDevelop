@@ -146,10 +146,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public event EventHandler RootChanged;
 
 		/// <summary>The AddInTree path of a tool window's toolbar (OpenDevelop.Extensibility.Build writes the same path).</summary>
-		public static string ToolBarPath(Type toolWindowType) => "/SharpDevelop/Pads/" + toolWindowType.FullName.Replace('+', '.') + "/ToolBar";
+		public static string ToolBarPath(Type toolWindowType) => ToolBarPath(toolWindowType, Dock.Top);
 
-		/// <summary>The toolbar above the content, or null when the tool window has none; built with <see cref="Control"/>.</summary>
+		/// <summary>
+		/// The AddInTree path of a tool window's toolbar on one edge: <c>.../ToolBar</c> on top, else
+		/// <c>.../LeftToolBar</c>, <c>.../RightToolBar</c> or <c>.../BottomToolBar</c> (as CommandPlacement.PadToolBar writes them).
+		/// </summary>
+		public static string ToolBarPath(Type toolWindowType, Dock edge)
+			=> "/SharpDevelop/Pads/" + toolWindowType.FullName.Replace('+', '.') + "/" + (edge == Dock.Top ? "" : edge.ToString()) + "ToolBar";
+
+		/// <summary>The toolbar beside the content, or null when the tool window has none; built with <see cref="Control"/>.</summary>
 		public ToolBar ToolBar { get; private set; }
+
+		/// <summary>The edge <see cref="ToolBar"/> sits on.</summary>
+		public Dock ToolBarEdge { get; private set; } = Dock.Top;
 
 		DockPanel host;
 
@@ -158,10 +168,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			get {
 				if (host == null) {
 					host = new DockPanel { LastChildFill = true };
-					if (SD.AddInTree.GetTreeNode(ToolBarPath(ToolWindowType), false) != null) {
-						ToolBar = ToolBarService.CreateToolBar(host, this, ToolBarPath(ToolWindowType));
-						DockPanel.SetDock(ToolBar, Dock.Top);
-						host.Children.Add(ToolBar);
+					foreach (Dock edge in new[] { Dock.Top, Dock.Left, Dock.Right, Dock.Bottom }) {
+						string path = ToolBarPath(ToolWindowType, edge);
+						if (SD.AddInTree.GetTreeNode(path, false) == null)
+							continue;
+						ToolBar = ToolBarService.CreateToolBar(host, this, path);
+						ToolBarEdge = edge;
+						// A ToolBar takes its orientation from its tray, so a side toolbar sits in a vertical one.
+						UIElement bar = ToolBar;
+						if (edge is Dock.Left or Dock.Right)
+							bar = new ToolBarTray { Orientation = Orientation.Vertical, ToolBars = { ToolBar } };
+						DockPanel.SetDock(bar, edge);
+						host.Children.Add(bar);
+						break;
 					}
 					host.Children.Add(control);
 				}

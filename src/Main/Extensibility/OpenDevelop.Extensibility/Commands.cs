@@ -297,6 +297,21 @@ namespace OpenDevelop.Extensibility.Commands
 			return new CommandPlacement("/SharpDevelop/Pads/" + padId + "/ToolBar", isToolBar: true);
 		}
 
+		/// <summary>
+		/// The toolbar an extension tool window shows on one edge (<see cref="ToolWindows.ToolWindowToolbar.Placement"/>):
+		/// <c>/SharpDevelop/Pads/{padId}/ToolBar</c> for the top edge, else <c>.../LeftToolBar</c>, <c>.../RightToolBar</c>
+		/// or <c>.../BottomToolBar</c>.
+		/// </summary>
+		public static CommandPlacement PadToolBar(string padId, ToolWindows.ToolbarPlacement placement)
+		{
+			if (placement == ToolWindows.ToolbarPlacement.Top)
+				return PadToolBar(padId);
+			if (!Enum.IsDefined(placement))
+				throw new ArgumentOutOfRangeException(nameof(placement));
+			string top = PadToolBar(padId).AddInTreePath;
+			return new CommandPlacement(top[..^"ToolBar".Length] + placement + "ToolBar", isToolBar: true);
+		}
+
 		/// <summary>For a <see cref="Submenu"/>: the menu it is in; otherwise <c>null</c>.</summary>
 		public CommandPlacement? Parent { get; }
 

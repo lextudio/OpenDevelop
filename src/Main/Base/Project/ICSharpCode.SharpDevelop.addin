@@ -2360,6 +2360,10 @@
 		          type = "Item"
 		          icon = "Icons.16x16.CopyIcon"
 		          command = "Copy"/>
+		<MenuItem id = "OpenHelpLink"
+		          label = "Open Help Link"
+		          type = "Item"
+		          class = "ICSharpCode.SharpDevelop.Gui.OpenTaskHelpLinkCommand"/>
 	</Path>
 	
 	<Path name="/SharpDevelop/Pads/TaskList/Toolbar">

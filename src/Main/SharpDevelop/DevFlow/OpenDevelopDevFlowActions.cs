@@ -3033,7 +3033,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				description = t.Description,
 				file = t.FileName?.ToString(),
 				line = t.Line,
-				column = t.Column
+				column = t.Column,
+				helpLink = t.HelpLink,
+				canOpenHelpLink = new ICSharpCode.SharpDevelop.Gui.OpenTaskHelpLinkCommand().CanExecute(new System.Windows.Controls.ListView { ItemsSource = new[] { t }, SelectedIndex = 0 })
 			}).ToArray();
 			return JsonSerializer.Serialize(new {
 				count = tasks.Length,

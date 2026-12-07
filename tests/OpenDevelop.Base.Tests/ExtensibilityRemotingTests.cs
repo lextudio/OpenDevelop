@@ -187,7 +187,7 @@ public class ExtensibilityRemotingTests
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
 		{
-			lock (IdeCalls) IdeCalls.Add($"diagnostics {reporterName} {filePath}: " + string.Join("; ", diagnostics.Select(d => $"{d.Line}:{d.Column} {d.Severity} {d.ErrorCode} {d.ProviderName} {d.Message}")));
+			lock (IdeCalls) IdeCalls.Add($"diagnostics {reporterName} {filePath}: " + string.Join("; ", diagnostics.Select(d => $"{d.Line}:{d.Column} {d.Severity} {d.ErrorCode} {d.ProviderName} {d.Message}" + (d.HelpLink == null ? "" : " <" + d.HelpLink + ">"))));
 			return Task.CompletedTask;
 		}
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
@@ -733,20 +733,23 @@ public class ExtensibilityRemotingTests
 			new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(b, 0, 0, "other file"),
 		}, ct);
 		// A second report adds to what the file shows; clearing a file or the reporter sends an empty set.
-		await reporter.ReportDiagnosticsAsync(new[] { new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, 5, 1, "third") }, ct);
+		await reporter.ReportDiagnosticAsync(new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, 5, 1, "third") { HelpLink = "https://example.com/rules/third" }, ct);
 		await reporter.ClearDiagnosticsAsync(document, ct);
 		await reporter.ClearDiagnosticsAsync(ct);
 		await reporter.ClearDiagnosticsAsync(ct);
 		Assert.Throws<ArgumentException>(() => extensibility.Languages().GetDiagnosticsReporter(" "));
 		await Assert.ThrowsAsync<ArgumentException>(() => reporter.ReportDiagnosticsAsync(new[] { new OpenDevelop.Extensibility.Languages.DocumentDiagnostic("relative.md", 0, 0, "x") }, ct));
 		await Assert.ThrowsAsync<ArgumentException>(() => reporter.ReportDiagnosticsAsync(new[] { new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, -1, 0, "x") }, ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => reporter.ReportDiagnosticAsync(new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, 0, 0, "x") { HelpLink = "file:///etc/passwd" }, ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => reporter.ReportDiagnosticAsync(new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, 0, 0, "x") { HelpLink = "rules/x" }, ct));
+		await Assert.ThrowsAsync<ArgumentNullException>(() => reporter.ReportDiagnosticAsync(null!, ct));
 		reporter.Dispose();
 		await Assert.ThrowsAsync<ObjectDisposedException>(() => reporter.ClearDiagnosticsAsync(ct));
 		lock (host.IdeCalls)
 			Assert.Equal(new[] {
 				$"diagnostics lint {a}: 1:4 Error L1 tool first; 3:0 Warning   second",
 				$"diagnostics lint {b}: 0:0 Warning   other file",
-				$"diagnostics lint {a}: 1:4 Error L1 tool first; 3:0 Warning   second; 5:1 Warning   third",
+				$"diagnostics lint {a}: 1:4 Error L1 tool first; 3:0 Warning   second; 5:1 Warning   third <https://example.com/rules/third>",
 				$"diagnostics lint {a}: ",
 				$"diagnostics lint {b}: ",
 			}, host.IdeCalls);

@@ -77,6 +77,20 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		}
 
 		public Commands.ToolbarConfiguration Toolbar { get; }
+
+		/// <summary>The edge of the tool window the toolbar sits on; <see cref="ToolbarPlacement.Top"/> unless set.</summary>
+		public ToolbarPlacement Placement { get; init; } = ToolbarPlacement.Top;
+	}
+
+	/// <summary>The edge of a tool window its toolbar sits on (<see cref="ToolWindowToolbar.Placement"/>).</summary>
+	public enum ToolbarPlacement
+	{
+		Top,
+		/// <summary>A vertical toolbar along the left edge.</summary>
+		Left,
+		/// <summary>A vertical toolbar along the right edge.</summary>
+		Right,
+		Bottom,
 	}
 
 	/// <summary>The side of the main window a tool window docks to.</summary>

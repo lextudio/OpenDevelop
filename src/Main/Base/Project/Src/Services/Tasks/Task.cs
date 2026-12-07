@@ -122,7 +122,10 @@ namespace ICSharpCode.SharpDevelop
 		}
 		
 		public string ContextMenuAddInTreeEntry { get; set; }
-		
+
+		/// <summary>An http(s) address explaining the task, or null; the Error List's Open Help Link command opens it.</summary>
+		public string HelpLink { get; set; }
+
 		public object Tag { get; set; }
 		
 		/// <summary>

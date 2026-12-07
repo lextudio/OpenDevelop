@@ -60,6 +60,11 @@ namespace OpenDevelop.Extensibility.Languages
 		/// <summary>The tool that found it, such as <c>markdownlint</c>.</summary>
 		public string? ProviderName { get; init; }
 
+		/// <summary>
+		/// An absolute http or https address explaining the problem; the Error List's Open Help Link command opens it.
+		/// </summary>
+		public string? HelpLink { get; init; }
+
 		/// <summary>A diagnostic at a range of a document snapshot, as VS's <c>DocumentDiagnostic(TextRange, string)</c>.</summary>
 		public static DocumentDiagnostic Create(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, OpenDevelop.Extensibility.Editor.TextRange range, string message)
 		{
@@ -87,6 +92,8 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new ArgumentException("A diagnostic's line and column are zero-based and cannot be negative.");
 			if (Message == null)
 				throw new ArgumentException("A diagnostic needs a message.");
+			if (HelpLink != null && !(Uri.TryCreate(HelpLink, UriKind.Absolute, out var link) && (link.Scheme == Uri.UriSchemeHttp || link.Scheme == Uri.UriSchemeHttps)))
+				throw new ArgumentException("A diagnostic's help link must be an absolute http or https address: " + HelpLink);
 		}
 	}
 
@@ -130,6 +137,13 @@ namespace OpenDevelop.Extensibility.Languages
 			} finally {
 				gate.Release();
 			}
+		}
+
+		/// <summary>Adds one diagnostic to the ones this reporter shows for its file.</summary>
+		public Task ReportDiagnosticAsync(DocumentDiagnostic diagnostic, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(diagnostic);
+			return ReportDiagnosticsAsync(new[] { diagnostic }, cancellationToken);
 		}
 
 		/// <summary>Removes the diagnostics this reporter shows for a file.</summary>
