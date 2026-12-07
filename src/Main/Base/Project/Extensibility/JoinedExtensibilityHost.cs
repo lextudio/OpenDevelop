@@ -60,6 +60,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => Run(() => inner.RegisterLanguageServerAsync(registration, cancellationToken));
 		public Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken) => Run(() => inner.OpenTerminalAsync(request, cancellationToken));
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken) => Run(() => inner.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
+		public Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken) => Run(() => inner.StartProgressAsync(workDisplayName, cancellable, onCanceled, cancellationToken));
 		public Task<IReadOnlyList<string>> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken) => Run(() => inner.ShowFileDialogAsync(request, cancellationToken));
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Run(() => inner.IsWorkspaceTrustedForAsync(capability, cancellationToken));
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => inner.GetProductInfoAsync(cancellationToken);

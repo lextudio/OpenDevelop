@@ -508,6 +508,55 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(workDisplayName))
+				throw new ArgumentException("The work needs a display name.", nameof(workDisplayName));
+			if (onCanceled == null)
+				throw new ArgumentNullException(nameof(onCanceled));
+			return SD.MainThread.InvokeAsync<IProgressSink>(() => {
+				var cancellation = new CancellationTokenSource();
+				IProgressMonitor monitor = cancellable
+					? SD.StatusBar.CreateCancellableProgressMonitor(cancellation)
+					: SD.StatusBar.CreateProgressMonitor();
+				monitor.TaskName = workDisplayName;
+				if (cancellable)
+					cancellation.Token.Register(onCanceled);
+				return new StatusBarProgressSink(monitor, workDisplayName);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		/// <summary>An extension's progress as a status bar progress monitor (which may be updated from any thread).</summary>
+		sealed class StatusBarProgressSink : IProgressSink
+		{
+			readonly IProgressMonitor monitor;
+			readonly string workDisplayName;
+			int disposed;
+
+			public StatusBarProgressSink(IProgressMonitor monitor, string workDisplayName)
+			{
+				this.monitor = monitor;
+				this.workDisplayName = workDisplayName;
+			}
+
+			public void Report(int? percentComplete, string description)
+			{
+				if (Volatile.Read(ref disposed) != 0)
+					return;
+				if (percentComplete.HasValue)
+					monitor.Progress = percentComplete.Value / 100.0;
+				monitor.TaskName = string.IsNullOrEmpty(description) ? workDisplayName : workDisplayName + ": " + description;
+			}
+
+			public void Dispose()
+			{
+				if (Interlocked.Exchange(ref disposed, 1) != 0)
+					return;
+				// The source is not disposed: the status bar's cancel button may still reach it.
+				monitor.Dispose();
+			}
+		}
+
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
 		{
 			TrustCapability trust = capability switch {

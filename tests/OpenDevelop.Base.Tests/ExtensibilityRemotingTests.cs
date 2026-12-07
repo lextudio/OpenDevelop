@@ -137,6 +137,21 @@ public class ExtensibilityRemotingTests
 			return Task.CompletedTask;
 		}
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => Task.FromResult<string?>(title == "cancel" ? null : initialDirectory + "/picked");
+		// Records progress as lines; Cancel simulates the user canceling the entry.
+		public readonly List<string> Progress = new();
+		public Action? CancelProgress;
+		public Task<OpenDevelop.Extensibility.Hosting.IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken)
+		{
+			lock (Progress) Progress.Add($"start {workDisplayName} {cancellable}");
+			if (cancellable)
+				CancelProgress = onCanceled;
+			return Task.FromResult<OpenDevelop.Extensibility.Hosting.IProgressSink>(new RecordingProgress(Progress));
+		}
+		sealed class RecordingProgress(List<string> lines) : OpenDevelop.Extensibility.Hosting.IProgressSink
+		{
+			public void Report(int? percentComplete, string? description) { lock (lines) lines.Add($"report {percentComplete?.ToString() ?? "-"} {description ?? "-"}"); }
+			public void Dispose() { lock (lines) lines.Add("end"); }
+		}
 		// Echoes the request across the wire: each "path" is one field, so the test can check what the IDE was asked.
 		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(OpenDevelop.Extensibility.Hosting.FileDialogRequest request, CancellationToken cancellationToken)
 			=> Task.FromResult<IReadOnlyList<string>?>(request.Title == "cancel" ? null
@@ -388,6 +403,43 @@ public class ExtensibilityRemotingTests
 		subscription.Dispose();
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
 		remote.Dispose();
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task ProgressReporting_StartsReportsCancelsAndEnds_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		var shell = extensibility.Shell();
+		string[] Lines() { lock (host.Progress) return host.Progress.ToArray(); }
+
+		using (ProgressReporter quiet = await shell.StartProgressReportingAsync("Indexing", ct)) {
+			quiet.Report(new ProgressStatus(40, "half way"));
+			quiet.Report(new ProgressStatus(null));
+		}
+		await Eventually(() => Lines().Length == 4);
+		Assert.Equal(new[] { "start Indexing False", "report 40 half way", "report - -", "end" }, Lines());
+
+		ProgressReporter work = await shell.StartProgressReportingAsync("Build", new ProgressReporterOptions(isWorkCancellable: true), ct);
+		Assert.False(work.CancellationToken.IsCancellationRequested);
+		host.CancelProgress!(); // the user cancels in the IDE
+		await Eventually(() => work.CancellationToken.IsCancellationRequested);
+		work.Dispose();
+		work.Dispose();
+		work.Report(new ProgressStatus(100)); // ignored after the end
+		await Eventually(() => Lines().Length == 6);
+		Assert.Equal(new[] { "start Build True", "end" }, Lines()[4..]);
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => new ProgressStatus(101));
+		Assert.Throws<ArgumentException>(() => { _ = shell.StartProgressReportingAsync(" ", ct); });
+
+		// An entry the extension never ended is ended when its process goes away.
+		await shell.StartProgressReportingAsync("Orphan", ct);
+		await Eventually(() => Lines().Length == 7);
+		remote.Dispose();
+		await Eventually(() => Lines().Length == 8);
+		Assert.Equal("end", Lines()[7]);
 		server.Dispose();
 	}
 

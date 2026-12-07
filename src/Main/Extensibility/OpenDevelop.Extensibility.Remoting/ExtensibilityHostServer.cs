@@ -23,6 +23,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly JsonRpc rpc;
 		readonly ConcurrentDictionary<int, IOutputChannelSink> channels = new();
 		readonly ConcurrentDictionary<int, IDisposable> subscriptions = new();
+		readonly ConcurrentDictionary<int, IProgressSink> progresses = new();
 		int nextId;
 		bool disconnected;
 
@@ -229,6 +230,40 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
 			=> Call(() => host.ShowFileDialogAsync(request, cancellationToken));
 
+		public Task StartProgressAsync(int progressId, string workDisplayName, bool cancellable, CancellationToken cancellationToken)
+			=> Call(async () => {
+				IProgressSink sink = await host.StartProgressAsync(workDisplayName, cancellable,
+					() => _ = NotifyProgressCanceledAsync(progressId), cancellationToken).ConfigureAwait(false);
+				if (!progresses.TryAdd(progressId, sink)) {
+					sink.Dispose();
+					return;
+				}
+				// An entry started as the extension process went away must not stay in the status bar: checked after
+				// adding, so either this or DisposeResources (which sets the flag first) ends it.
+				if (Volatile.Read(ref disconnected))
+					EndProgress(progressId);
+			});
+
+		public void ReportProgress(int progressId, int? percentComplete, string? description)
+		{
+			if (progresses.TryGetValue(progressId, out IProgressSink? sink))
+				sink.Report(percentComplete, description);
+		}
+
+		public void EndProgress(int progressId)
+		{
+			if (progresses.TryRemove(progressId, out IProgressSink? sink))
+				sink.Dispose();
+		}
+
+		async Task NotifyProgressCanceledAsync(int id)
+		{
+			try {
+				await rpc.NotifyAsync(ExtensibilityRpcNames.ProgressCanceled, id).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
+
 		public Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
 			=> Call(() => host.IsWorkspaceTrustedForAsync(capability, cancellationToken));
 
@@ -289,6 +324,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			Volatile.Write(ref disconnected, true);
 			foreach (int id in subscriptions.Keys)
 				Unsubscribe(id);
+			foreach (int id in progresses.Keys)
+				EndProgress(id);
 			channels.Clear();
 		}
 

@@ -49,6 +49,13 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 		Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken);
+		/// <summary>
+		/// The extension chooses <paramref name="progressId"/> and registers its cancel handler first; a user's cancel comes
+		/// back as <see cref="ExtensibilityRpcNames.ProgressCanceled"/>.
+		/// </summary>
+		Task StartProgressAsync(int progressId, string workDisplayName, bool cancellable, CancellationToken cancellationToken);
+		void ReportProgress(int progressId, int? percentComplete, string? description);
+		void EndProgress(int progressId);
 		Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken);
 		Task ExecuteIdeCommandAsync(Shell.IdeCommand command, CancellationToken cancellationToken);
 		Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
@@ -67,6 +74,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Server to client: <c>(int subscriptionId, string path)</c>, an open text editor's file changed.</summary>
 		public const string TextChanged = "textChanged";
+
+		/// <summary>Server to client: <c>(int progressId)</c>, the user canceled cancellable work.</summary>
+		public const string ProgressCanceled = "progressCanceled";
 
 		/// <summary>
 		/// Extension to IDE: <c>(int toolWindowId, int objectId, string property, RemoteValue value)</c>, a property of an

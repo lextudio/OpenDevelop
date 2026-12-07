@@ -25,6 +25,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string>> sinks = new();
 		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> textSinks = new();
+		readonly ConcurrentDictionary<int, Action> progressCancels = new();
+		int nextProgressId;
 		int nextSubscriptionId;
 
 		/// <summary>Uses <paramref name="rpc"/>, which the caller starts listening on (after adding its own targets).</summary>
@@ -34,6 +36,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string>(OnDocumentEvent));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.TextChanged, new Action<int, string>(OnTextChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProgressCanceled, new Action<int>(OnProgressCanceled));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
 
@@ -204,6 +207,27 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken)
 			=> Call(() => server.ShowFileDialogAsync(request, cancellationToken));
 
+		public async Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(onCanceled);
+			int id = Interlocked.Increment(ref nextProgressId);
+			progressCancels[id] = onCanceled;
+			try {
+				await Call(() => server.StartProgressAsync(id, workDisplayName, cancellable, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				progressCancels.TryRemove(id, out _);
+				throw;
+			}
+			return new ProgressSink(this, id);
+		}
+
+		void OnProgressCanceled(int progressId)
+		{
+			// Off the RPC dispatch: the extension's token callbacks run inside onCanceled.
+			if (progressCancels.TryGetValue(progressId, out Action? onCanceled))
+				_ = Task.Run(onCanceled);
+		}
+
 		public Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken)
 			=> Call(() => server.IsWorkspaceTrustedForAsync(capability, cancellationToken));
 
@@ -233,6 +257,25 @@ namespace OpenDevelop.Extensibility.Remoting
 		sealed class ChannelSink(RemoteExtensibilityHost owner, int id) : IOutputChannelSink
 		{
 			public void Write(string text) => Notify(() => owner.server.WriteOutput(id, text));
+		}
+
+		sealed class ProgressSink(RemoteExtensibilityHost owner, int id) : IProgressSink
+		{
+			int disposed;
+
+			public void Report(int? percentComplete, string? description)
+			{
+				if (Volatile.Read(ref disposed) == 0)
+					Notify(() => owner.server.ReportProgress(id, percentComplete, description));
+			}
+
+			public void Dispose()
+			{
+				if (Interlocked.Exchange(ref disposed, 1) != 0)
+					return;
+				owner.progressCancels.TryRemove(id, out _);
+				Notify(() => owner.server.EndProgress(id));
+			}
 		}
 
 		sealed class Subscription(RemoteExtensibilityHost owner, int id) : IDisposable

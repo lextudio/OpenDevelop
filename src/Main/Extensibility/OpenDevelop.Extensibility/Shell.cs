@@ -121,6 +121,72 @@ namespace OpenDevelop.Extensibility.Shell
 		public string? InitialDirectory { get; init; }
 	}
 
+	/// <summary>How background work reports progress, as VisualStudio.Extensibility's ProgressReporterOptions.</summary>
+	public sealed class ProgressReporterOptions
+	{
+		/// <param name="isWorkCancellable">Whether the user may cancel the work; see <see cref="ProgressReporter.CancellationToken"/>.</param>
+		public ProgressReporterOptions(bool isWorkCancellable = false)
+		{
+			IsWorkCancellable = isWorkCancellable;
+		}
+
+		public bool IsWorkCancellable { get; }
+	}
+
+	/// <summary>One progress update, as VisualStudio.Extensibility's ProgressStatus.</summary>
+	public sealed class ProgressStatus
+	{
+		/// <param name="percentComplete">0 to 100, or null when the amount done is unknown.</param>
+		/// <param name="description">What the work is doing now; optional.</param>
+		public ProgressStatus(int? percentComplete, string? description = null)
+		{
+			if (percentComplete is < 0 or > 100)
+				throw new ArgumentOutOfRangeException(nameof(percentComplete), "A percentage is between 0 and 100.");
+			PercentComplete = percentComplete;
+			Description = description;
+		}
+
+		public int? PercentComplete { get; }
+
+		public string? Description { get; }
+	}
+
+	/// <summary>
+	/// The IDE's progress entry for one piece of background work (its status bar), as VisualStudio.Extensibility's
+	/// ProgressReporter. Dispose it when the work ends. May be used from any thread.
+	/// </summary>
+	public sealed class ProgressReporter : IProgress<ProgressStatus>, IDisposable
+	{
+		readonly CancellationTokenSource canceled = new();
+		Hosting.IProgressSink? sink;
+
+		internal ProgressReporter()
+		{
+		}
+
+		internal void Attach(Hosting.IProgressSink progressSink) => sink = progressSink;
+
+		/// <summary>Canceled when the user cancels the work (only for cancellable work); the work should then stop.</summary>
+		public CancellationToken CancellationToken => canceled.Token;
+
+		internal void Cancel()
+		{
+			try {
+				canceled.Cancel();
+			} catch (ObjectDisposedException) {
+			}
+		}
+
+		public void Report(ProgressStatus value)
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			Volatile.Read(ref sink)?.Report(value.PercentComplete, value.Description);
+		}
+
+		/// <summary>Ends the IDE's progress entry; later reports are ignored.</summary>
+		public void Dispose() => Interlocked.Exchange(ref sink, null)?.Dispose();
+	}
+
 	/// <summary>The shell area: prompts and other IDE-wide UI.</summary>
 	public sealed class ShellExtensibility
 	{
@@ -236,6 +302,31 @@ namespace OpenDevelop.Extensibility.Shell
 
 		static async Task<string?> First(Task<IReadOnlyList<string>?> files)
 			=> await files.ConfigureAwait(false) is { Count: > 0 } chosen ? chosen[0] : null;
+
+		/// <summary>
+		/// Starts the IDE's progress entry for background work named <paramref name="workDisplayName"/>; it is not
+		/// cancellable by the user. Mirrors VisualStudio.Extensibility's StartProgressReportingAsync.
+		/// </summary>
+		public Task<ProgressReporter> StartProgressReportingAsync(string workDisplayName, CancellationToken cancellationToken)
+			=> StartProgressReportingAsync(workDisplayName, new ProgressReporterOptions(), cancellationToken);
+
+		/// <summary>Starts the IDE's progress entry for background work, with <paramref name="options"/>.</summary>
+		public Task<ProgressReporter> StartProgressReportingAsync(string workDisplayName, ProgressReporterOptions options, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(workDisplayName))
+				throw new ArgumentException("The work needs a display name.", nameof(workDisplayName));
+			ArgumentNullException.ThrowIfNull(options);
+			cancellationToken.ThrowIfCancellationRequested();
+			return StartAsync(workDisplayName, options, cancellationToken);
+		}
+
+		async Task<ProgressReporter> StartAsync(string workDisplayName, ProgressReporterOptions options, CancellationToken cancellationToken)
+		{
+			var reporter = new ProgressReporter();
+			Hosting.IProgressSink sink = await extensibility.Host.StartProgressAsync(workDisplayName, options.IsWorkCancellable, reporter.Cancel, cancellationToken).ConfigureAwait(false);
+			reporter.Attach(sink);
+			return reporter;
+		}
 
 		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
