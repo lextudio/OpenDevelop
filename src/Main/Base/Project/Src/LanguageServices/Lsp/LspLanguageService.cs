@@ -1258,6 +1258,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		/// The one ranged <c>TextDocumentContentChangeEvent</c> that turns <paramref name="oldText"/>
 		/// into <paramref name="newText"/>: the text between their common prefix and common suffix.
 		/// Positions are zero-based lines and UTF-16 code units, the protocol's default encoding.
+		/// A text with a lone "\r" before the end of the range is replaced in full instead: the
+		/// protocol counts it as a line ending, but servers disagree (clangd counts only "\n" and
+		/// drops the document on the resulting out-of-range edit).
 		/// </summary>
 		static object CreateIncrementalChange(string oldText, string newText)
 		{
@@ -1279,8 +1282,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				suffix--;
 			int oldEnd = oldText.Length - suffix;
 
-			// One pass over the old text up to the end of the range, counting the three line
-			// endings the protocol defines: "\r\n", "\n" and "\r".
+			// One pass over the old text up to the end of the range, counting line endings.
 			int line = 0, lineStart = 0, startLine = 0, startCharacter = 0;
 			for (int i = 0; ; i++) {
 				if (i == prefix) {
@@ -1290,7 +1292,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				if (i == oldEnd)
 					break;
 				char c = oldText[i];
-				if (c == '\n' || (c == '\r' && (i + 1 == oldText.Length || oldText[i + 1] != '\n'))) {
+				if (c == '\r' && (i + 1 == oldText.Length || oldText[i + 1] != '\n'))
+					return new { text = newText };
+				if (c == '\n') {
 					line++;
 					lineStart = i + 1;
 				}

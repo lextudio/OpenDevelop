@@ -137,19 +137,22 @@ public sealed class LspServiceManagerTests
 		} finally { await service.DisposeAsync(); }
 	}
 
-	// Each step replaces the document; the fixture rebuilds its copy from the ranges it is sent.
-	public static TheoryData<string[]> IncrementalSyncEdits => new() {
-		new[] { "first\nsecond\nthird", "first\nsec0nd\nthird", "first\nthird", "first\nthird" },
-		new[] { "", "a", "a\nb\n", "", "x" },
-		new[] { "a\r\nb\r\nc", "a\r\nb\r\nc\r\n", "a\r\n\r\nb\r\nc\r\n", "a\rb\r\nc\r\n", "a\r\rb\nc", "a\r\nb" },
-		new[] { "a\rb", "a\r\nb", "a\nb", "a\r\nb", "a\rb", "ab" },
-		new[] { "x \U0001F600 y", "x \U0001F601 y", "x \U0001F601\U0001F600 y", "x  y", "\U0001F600" },
-		new[] { "aaaa", "aaa", "aaaaa", "abab", "baba", "ab\nab", "ab\nb" },
+	// Each step replaces the document; the fixture rebuilds its copy from the changes it is sent.
+	// The number is how many of them must be ranged: a text with a lone "\r" before the end of
+	// the changed range is replaced in full, because servers disagree on whether it ends a line.
+	public static TheoryData<string[], int> IncrementalSyncEdits => new() {
+		{ new[] { "first\nsecond\nthird", "first\nsec0nd\nthird", "first\nthird", "first\nthird" }, 3 },
+		{ new[] { "", "a", "a\nb\n", "", "x" }, 4 },
+		{ new[] { "a\r\nb\r\nc", "a\r\nb\r\nc\r\n", "a\r\n\r\nb\r\nc\r\n", "a\rb\r\nc\r\n", "a\r\rb\nc", "a\r\nb" }, 3 },
+		{ new[] { "a\rb", "a\r\nb", "a\nb", "a\r\nb", "a\rb", "ab" }, 3 },
+		{ new[] { "one\ntwo\rthree", "0ne\ntwo\rthree", "0ne\ntwo\rthr33", "0ne\ntwo\nthr33" }, 1 },
+		{ new[] { "x \U0001F600 y", "x \U0001F601 y", "x \U0001F601\U0001F600 y", "x  y", "\U0001F600" }, 4 },
+		{ new[] { "aaaa", "aaa", "aaaaa", "abab", "baba", "ab\nab", "ab\nb" }, 6 },
 	};
 
 	[Theory]
 	[MemberData(nameof(IncrementalSyncEdits))]
-	public async Task IncrementalSyncSendsRangesThatReproduceEveryEdit(string[] texts)
+	public async Task IncrementalSyncSendsChangesThatReproduceEveryEdit(string[] texts, int expectedRangedChanges)
 	{
 		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
@@ -158,14 +161,15 @@ public sealed class LspServiceManagerTests
 		var document = new DocumentId(Path.Combine(Path.GetTempPath(), "IncrementalFixture.html"));
 		var request = JsonSerializer.SerializeToElement(new { });
 		try {
+			int rangedChanges = 0;
 			for (int i = 0; i < texts.Length; i++) {
 				var reply = await service.RequestDocumentAsync(document, texts[i], "test/echo", request, CancellationToken.None);
 				Assert.NotNull(reply);
 				Assert.Equal(texts[i], reply.Value.GetProperty("text").GetString());
-				// The first text opens the document; every later one is one ranged change.
-				Assert.Equal(i, reply.Value.GetProperty("rangedChanges").GetInt32());
+				rangedChanges = reply.Value.GetProperty("rangedChanges").GetInt32();
 				Assert.True(service.IsDocumentVersionCurrent(document.FileName, i + 1));
 			}
+			Assert.Equal(expectedRangedChanges, rangedChanges);
 		} finally { await service.DisposeAsync(); }
 	}
 
