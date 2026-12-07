@@ -991,8 +991,9 @@ Then the two pieces first left out:
   in the add-in host) instead of running it. `ExtensibilityHosting.ActivateTextViewListenerAsync` subscribes to the existing
   document and text change events, filters them, and tells the listener in one ordered queue: views already open, then
   each text view opened (a document that is not a text editor is skipped), edited and closed. A close carries the last
-  snapshot the listener was given. Known gap: when the add-in host process ends, its listeners are not activated again until
-  the IDE restarts. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
+  snapshot the listener was given. When an add-in host process that holds listeners is lost (not ended by the IDE), the
+  factory starts a new one at once and activates them again, which tells them about the open views again; after
+  `MaxListenerRestarts` quick losses in a row it reports an error and leaves them inactive. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
   sample's.
 
 ## References

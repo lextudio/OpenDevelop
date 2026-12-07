@@ -243,10 +243,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				throw new ArgumentException(type + " is not an extension text view listener.", nameof(type));
 			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
-				using (joinRemoteHostCalls?.Invoke()) {
-					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
-					await process.ActivateTextViewListenerAsync(type.FullName, cancellationToken).ConfigureAwait(false);
-				}
+				using (joinRemoteHostCalls?.Invoke())
+					await remote.ActivateTextViewListenerAsync(type.FullName, cancellationToken).ConfigureAwait(false);
 				return;
 			}
 			var entry = textViewListeners.GetOrAdd(type, t => new AsyncLazy<IDisposable>(async () => {
@@ -399,9 +397,57 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 			}
 
+			/// <summary>How many times in a row a process that held listeners is started again after ending quickly.</summary>
+			public const int MaxListenerRestarts = 3;
+
+			// The text view listeners activated in this extension's process: a lost process takes them with it, so a new
+			// process is started for them at once and each is activated again.
+			readonly HashSet<string> listeners = new HashSet<string>(StringComparer.Ordinal);
+			int listenerRestarts;
+
+			public async Task ActivateTextViewListenerAsync(string listenerType, CancellationToken cancellationToken)
+			{
+				lock (gate)
+					listeners.Add(listenerType);
+				ExtensionProcessHost process = await GetProcessAsync().ConfigureAwait(false);
+				await process.ActivateTextViewListenerAsync(listenerType, cancellationToken).ConfigureAwait(false);
+			}
+
+			async Task RestartListenersWhenLostAsync(ExtensionProcessHost started)
+			{
+				var uptime = System.Diagnostics.Stopwatch.StartNew();
+				try {
+					await started.Completion.ConfigureAwait(false);
+				} catch {
+					// A crash faults the completion; either way the process is gone.
+				}
+				string[] types;
+				lock (gate) {
+					if (started.EndedOnPurpose || listeners.Count == 0)
+						return;
+					listenerRestarts = uptime.Elapsed >= TimeSpan.FromSeconds(30) ? 1 : listenerRestarts + 1;
+					if (listenerRestarts > MaxListenerRestarts) {
+						factory.reportError(new InvalidOperationException("The add-in host of " + assembly.GetName().Name
+							+ " ended " + listenerRestarts + " times in a row; its text view listeners stay inactive."));
+						return;
+					}
+					types = listeners.ToArray();
+				}
+				ICSharpCode.Core.LoggingService.Warn("The add-in host of " + assembly.GetName().Name + " ended; activating its text view listeners again.");
+				foreach (string type in types) {
+					try {
+						ExtensionProcessHost process = await GetProcessAsync().ConfigureAwait(false);
+						await process.ActivateTextViewListenerAsync(type, CancellationToken.None).ConfigureAwait(false);
+					} catch (Exception ex) {
+						factory.reportError(ex);
+					}
+				}
+			}
+
 			async Task<ExtensionProcessHost> StartAsync()
 			{
 				ExtensionProcessHost started = await factory.startExtensionProcess(assembly, factory.host, CancellationToken.None).ConfigureAwait(false);
+				_ = RestartListenersWhenLostAsync(started);
 				// A dialog's data context is mirrored like a tool window's; the dialog's end releases it. Bindings need the
 				// main thread, so without postToMainThread the connection shows no dialogs.
 				if (factory.postToMainThread != null)

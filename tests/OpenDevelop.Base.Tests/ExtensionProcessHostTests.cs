@@ -39,18 +39,26 @@ public class ExtensionProcessHostTests
 
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Task.FromResult("");
-		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
-		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) => Task.FromResult<TextViewSnapshot?>(null);
+		/// <summary>Files open in a text editor, with their text.</summary>
+		public readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> TextViews = new();
+		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>(TextViews.Keys.ToArray());
+		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
+			Task.FromResult(TextViews.TryGetValue(path, out string? text) ? new TextViewSnapshot(new TextDocumentSnapshot(path, text), new TextRange(0, 0), 0) : null);
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Task.CompletedTask;
-		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public int DocumentSubscriptions;
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref DocumentSubscriptions);
+			return Task.FromResult<IDisposable>(new Releaser(() => { }));
+		}
 		public IReadOnlyList<string> Recent = Array.Empty<string>();
 		public readonly System.Collections.Concurrent.ConcurrentQueue<string> Calls = new();
 		public Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?>? SolutionSink;
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => Task.FromResult(Recent);
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => Task.FromResult<IDisposable>(new Releaser(() => { }));
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken)
 		{
 			SolutionSink = sink;
@@ -183,6 +191,54 @@ public class ExtensionProcessHostTests
 			Assert.Equal(2, started.Count);
 			lock (host.Prompts)
 				Assert.Equal(2, host.Prompts.Count);
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
+	// A text view listener runs in the add-in host; when that process is lost, the factory starts a new one at once and
+	// activates the listener again (it is told about the open views again), without waiting for a command.
+	[Fact]
+	public async Task Factory_ActivatesATextViewListener_InTheAddInHost_AndAgainAfterACrash()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		host.TextViews[Full("notes.md")] = "# Notes";
+		host.TextViews[Full("Program.cs")] = "class P {}"; // not *.md
+		var errors = new List<Exception>();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(Full("Program.cs")), work => Task.Run(work), ex => { lock (errors) errors.Add(ex); },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		Type listener = System.Reflection.Assembly.LoadFrom(sample).GetType("OpenDevelop.ExtensibilitySample.SampleTextViewListener", throwOnError: true)!;
+		int Opened() {
+			lock (host.Written)
+				return System.Text.RegularExpressions.Regex.Matches(string.Concat(host.Written), "view opened: notes\\.md").Count;
+		}
+		async Task WaitForOpenedAsync(int count) {
+			for (int i = 0; i < 300 && Opened() < count; i++)
+				await Task.Delay(100, ct);
+			Assert.Equal(count, Opened());
+		}
+		try {
+			await factory.ActivateTextViewListenerAsync(listener, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			await factory.ActivateTextViewListenerAsync(listener, ct).WaitAsync(TimeSpan.FromSeconds(60), ct); // once
+			await WaitForOpenedAsync(1);
+			Assert.Equal(1, host.DocumentSubscriptions);
+			lock (host.Written)
+				Assert.DoesNotContain("Program.cs", string.Concat(host.Written));
+
+			System.Diagnostics.Process.GetProcessById(started[0].ProcessId).Kill();
+			await WaitForOpenedAsync(2);
+			Assert.Equal(2, started.Count);
+			Assert.Equal(2, host.DocumentSubscriptions);
+			lock (errors) Assert.Empty(errors);
 		} finally {
 			foreach (var process in started)
 				process.Dispose();

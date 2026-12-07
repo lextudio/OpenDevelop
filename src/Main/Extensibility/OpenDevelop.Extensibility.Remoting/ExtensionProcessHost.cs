@@ -158,8 +158,18 @@ namespace OpenDevelop.Extensibility.Remoting
 			remove => server.ToolWindowTitleChanged -= value;
 		}
 
+		/// <summary>
+		/// True when <see cref="Dispose"/> ended the connection while it was still running: the process was ended on
+		/// purpose, not lost. Disposing a process that had already ended does not set it.
+		/// </summary>
+		public bool EndedOnPurpose => Volatile.Read(ref endedOnPurpose) != 0;
+
+		int endedOnPurpose;
+
 		public void Dispose()
 		{
+			if (!server.Completion.IsCompleted)
+				Interlocked.Exchange(ref endedOnPurpose, 1);
 			server.Dispose();
 			try {
 				if (!process.HasExited && !process.WaitForExit(TimeSpan.FromSeconds(5)))
