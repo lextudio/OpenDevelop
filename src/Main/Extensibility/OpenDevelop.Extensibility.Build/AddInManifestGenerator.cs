@@ -855,7 +855,10 @@ namespace OpenDevelop.Extensibility.Build
 		}
 
 		/// <summary>A setting as the IDE's options page reads it from the manifest.</summary>
-		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default);
+		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[]? Choices = null);
+
+		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
+		public sealed record SettingChoice(string Id, string DisplayName);
 
 		static SettingDescription DescribeSetting(PropertyInfo property)
 		{
@@ -864,7 +867,9 @@ namespace OpenDevelop.Extensibility.Build
 			object? value = property.GetValue(null);
 			return value switch {
 				Settings.Setting<bool> b => new SettingDescription(b.Id, "Boolean", Localized(b.DisplayName), b.DefaultValue ? "True" : "False"),
-				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
+				Settings.Setting<string> { EnumEntries: { } entries } e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
+					Choices: entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
 				Settings.Setting<string> s => new SettingDescription(s.Id, "String", Localized(s.DisplayName), s.DefaultValue),
 				null => throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name} returned null."),
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),

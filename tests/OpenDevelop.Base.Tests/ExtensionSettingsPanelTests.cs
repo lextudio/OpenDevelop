@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Controls;
 using ICSharpCode.SharpDevelop.Extensibility;
 using Xunit;
@@ -13,6 +14,36 @@ public class ExtensionSettingsPanelTests
 		 {"Id":"t.limit","Kind":"Integer","DisplayName":"Limit","Default":"7"},
 		 {"Id":"t.name","Kind":"String","DisplayName":"Name","Default":"x"}]
 		""";
+
+	const string RangeAndEnumJson = """
+		[{"Id":"t.range","Kind":"Integer","DisplayName":"Range","Default":"5","Minimum":1,"Maximum":9},
+		 {"Id":"t.style","Kind":"Enum","DisplayName":"Style","Default":"b","Choices":[{"Id":"a","DisplayName":"A"},{"Id":"b","DisplayName":"B"}]}]
+		""";
+
+	[Xunit.UIFactAttribute]
+	public void Panel_ListsEnumEntries_AndRefusesIntegersOutsideTheRange()
+	{
+		var stored = new Dictionary<string, string> { ["t.range"] = "42", ["t.style"] = "gone" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(RangeAndEnumJson, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var range = (TextBox)panel.Editor("t.range");
+		var style = (ComboBox)panel.Editor("t.style");
+		Assert.Equal("5", range.Text); // stored value out of range: the default
+		Assert.Equal(new[] { "A", "B" }, style.Items.Cast<ComboBoxItem>().Select(i => (string)i.Content));
+		Assert.Equal("b", ((ComboBoxItem)style.SelectedItem).Tag); // unknown stored id: the default
+
+		style.SelectedIndex = 0;
+		range.Text = "10";
+		Assert.False(panel.SaveOptions());
+		Assert.Single(warnings);
+		Assert.Equal(("42", "gone"), (stored["t.range"], stored["t.style"]));
+
+		range.Text = "9";
+		Assert.True(panel.SaveOptions());
+		Assert.Equal(("9", "a"), (stored["t.range"], stored["t.style"]));
+	}
 
 	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()

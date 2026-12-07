@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -8,7 +10,8 @@ namespace OpenDevelop.Extensibility.Settings
 {
 	/// <summary>
 	/// A setting of an extension, declared once (typically as a static property) with
-	/// <see cref="Setting.Boolean"/>, <see cref="Setting.String"/> or <see cref="Setting.Integer"/> and read and written
+	/// <see cref="Setting.Boolean"/>, <see cref="Setting.String"/>, <see cref="Setting.Integer"/> or
+	/// <see cref="Setting.Enum"/> and read and written
 	/// through <see cref="SettingsExtensibility"/>. The IDE persists it with its own settings.
 	/// </summary>
 	public abstract class Setting
@@ -34,9 +37,48 @@ namespace OpenDevelop.Extensibility.Settings
 		public static Setting<string> String(string id, string displayName, string defaultValue) =>
 			new(id, displayName, defaultValue ?? throw new ArgumentNullException(nameof(defaultValue)), v => v ?? throw new ArgumentNullException("value"), s => s);
 
-		public static Setting<int> Integer(string id, string displayName, int defaultValue) =>
-			new(id, displayName, defaultValue, v => v.ToString(CultureInfo.InvariantCulture),
-				s => int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : null);
+		/// <summary>
+		/// An integer setting; with <paramref name="minimum"/> or <paramref name="maximum"/> (VS's Setting.Integer
+		/// Minimum and Maximum), a value outside the range cannot be written and a stored one reads as the default.
+		/// </summary>
+		public static Setting<int> Integer(string id, string displayName, int defaultValue, int? minimum = null, int? maximum = null)
+		{
+			if (minimum > maximum)
+				throw new ArgumentException("The minimum is greater than the maximum.", nameof(minimum));
+			bool InRange(int v) => !(v < minimum) && !(v > maximum);
+			if (!InRange(defaultValue))
+				throw new ArgumentOutOfRangeException(nameof(defaultValue), "The default is outside the setting's range.");
+			return new(id, displayName, defaultValue,
+				v => InRange(v) ? v.ToString(CultureInfo.InvariantCulture) : throw new ArgumentOutOfRangeException("value", v, $"{id} accepts {minimum?.ToString(CultureInfo.InvariantCulture) ?? "any"} to {maximum?.ToString(CultureInfo.InvariantCulture) ?? "any"}."),
+				s => int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) && InRange(v) ? v : null) {
+				Minimum = minimum,
+				Maximum = maximum,
+			};
+		}
+
+		/// <summary>
+		/// A setting that is one of <paramref name="entries"/>, stored as the entry's id (VS's Setting.Enum). Writing
+		/// another value throws; a stored id that is not an entry reads as the default.
+		/// </summary>
+		public static Setting<string> Enum(string id, string displayName, string defaultValue, params EnumSettingEntry[] entries)
+		{
+			if (entries == null || entries.Length == 0)
+				throw new ArgumentException("An enum setting needs at least one entry.", nameof(entries));
+			var ids = new HashSet<string>(StringComparer.Ordinal);
+			foreach (EnumSettingEntry entry in entries) {
+				if (entry == null || string.IsNullOrEmpty(entry.Id) || entry.DisplayName == null)
+					throw new ArgumentException("Every entry needs an id and a display name.", nameof(entries));
+				if (!ids.Add(entry.Id))
+					throw new ArgumentException("Entry id " + entry.Id + " is used twice.", nameof(entries));
+			}
+			if (defaultValue == null || !ids.Contains(defaultValue))
+				throw new ArgumentException("The default is not one of the entries: " + defaultValue, nameof(defaultValue));
+			return new(id, displayName, defaultValue,
+				v => v != null && ids.Contains(v) ? v : throw new ArgumentException($"{id} accepts {string.Join(", ", entries.Select(e => e.Id))}: {v}", "value"),
+				s => ids.Contains(s) ? s : null) {
+				EnumEntries = entries.ToArray(),
+			};
+		}
 	}
 
 	/// <summary>A setting whose value is a <typeparamref name="T"/>.</summary>
@@ -55,10 +97,42 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public T DefaultValue { get; }
 
+		/// <summary>An <see cref="Setting.Integer"/> setting's lowest value, or null.</summary>
+		public int? Minimum { get; internal init; }
+
+		/// <summary>An <see cref="Setting.Integer"/> setting's highest value, or null.</summary>
+		public int? Maximum { get; internal init; }
+
+		/// <summary>An <see cref="Setting.Enum"/> setting's entries; null for other settings.</summary>
+		public IReadOnlyList<EnumSettingEntry>? EnumEntries { get; internal init; }
+
 		internal string Format(T value) => format(value);
 
 		/// <summary>The stored text as a value; the default when nothing (or nothing readable) is stored.</summary>
 		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : DefaultValue;
+	}
+
+	/// <summary>One value of an <see cref="Setting.Enum"/> setting: the stored <see cref="Id"/> and the shown name.</summary>
+	public sealed record EnumSettingEntry(string Id, string DisplayName);
+
+	/// <summary>The writes of one <see cref="SettingsExtensibility.WriteAsync"/> call (VS's SettingsWriteBatch).</summary>
+	public sealed class SettingsWriteBatch
+	{
+		internal readonly List<KeyValuePair<string, string>> Values = new();
+
+		internal SettingsWriteBatch()
+		{
+		}
+
+		/// <summary>Adds a write; an invalid value throws here, before anything is stored.</summary>
+		public void WriteSetting<T>(Setting<T> setting, T value)
+		{
+			if (setting == null)
+				throw new ArgumentNullException(nameof(setting));
+			string text = setting.Format(value);
+			Values.RemoveAll(v => v.Key == setting.Id);
+			Values.Add(new KeyValuePair<string, string>(setting.Id, text));
+		}
 	}
 
 	/// <summary>The settings area: reads and writes <see cref="Setting{T}"/> values.</summary>
@@ -88,6 +162,25 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentNullException(nameof(setting));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.WriteSettingAsync(setting.Id, setting.Format(value), cancellationToken);
+		}
+
+		/// <summary>
+		/// Stores the writes <paramref name="write"/> adds to the batch, together (VS's WriteAsync). A setting written
+		/// twice keeps the last value. <paramref name="description"/> says what the change is for; OpenDevelop applies
+		/// the batch without asking, so it is not shown.
+		/// </summary>
+		public Task WriteAsync(Action<SettingsWriteBatch> write, string description, CancellationToken cancellationToken)
+		{
+			if (write == null)
+				throw new ArgumentNullException(nameof(write));
+			if (description == null)
+				throw new ArgumentNullException(nameof(description));
+			var batch = new SettingsWriteBatch();
+			write(batch);
+			cancellationToken.ThrowIfCancellationRequested();
+			if (batch.Values.Count == 0)
+				return Task.CompletedTask;
+			return extensibility.Host.WriteSettingsAsync(batch.Values.ToArray(), cancellationToken);
 		}
 	}
 }

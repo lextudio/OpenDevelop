@@ -413,6 +413,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => SD.PropertyService.Set(SettingKey(id), value), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task WriteSettingsAsync(IReadOnlyList<KeyValuePair<string, string>> values, CancellationToken cancellationToken)
+		{
+			// One main-thread step: no listener sees half of the batch.
+			return SD.MainThread.InvokeAsync(() => {
+				foreach (KeyValuePair<string, string> value in values)
+					SD.PropertyService.Set(SettingKey(value.Key), value.Value);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		/// <summary>
 		/// Checks a batch before anything changes, so it is applied whole or not at all: every file must be open in an
 		/// editor whose text is still its snapshot's (else <see cref="DocumentChangedException"/>), and no editor may be

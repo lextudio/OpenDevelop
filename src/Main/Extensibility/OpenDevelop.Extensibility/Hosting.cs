@@ -74,6 +74,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Stores the text of an extension setting.</summary>
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
 
+		/// <summary>Stores several settings (ids distinct), in order; a host may store them in one step.</summary>
+		async Task WriteSettingsAsync(IReadOnlyList<KeyValuePair<string, string>> values, CancellationToken cancellationToken)
+		{
+			foreach (KeyValuePair<string, string> value in values)
+				await WriteSettingAsync(value.Key, value.Value, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>The recently opened solutions and projects, most recent first.</summary>
 		Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken);
 

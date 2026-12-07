@@ -310,6 +310,45 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_EnumRangeAndBatchWrites()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var level = OpenDevelop.Extensibility.Settings.Setting.Integer("sample.level", "Level", 5, minimum: 1, maximum: 9);
+		var style = OpenDevelop.Extensibility.Settings.Setting.Enum("sample.style", "Style", "double",
+			new("single", "Single"), new("double", "Double"));
+		Assert.Equal((1, 9), (level.Minimum, level.Maximum));
+		Assert.Equal(new[] { "single", "double" }, style.EnumEntries!.Select(e => e.Id));
+		Assert.Null(OpenDevelop.Extensibility.Settings.Setting.String("sample.s", "S", "").EnumEntries);
+
+		// Values outside the range or the entries are refused before anything is stored...
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => settings.WriteValueAsync(level, 10, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(style, "triple", CancellationToken.None));
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = settings.WriteAsync(b => { b.WriteSetting(level, 3); b.WriteSetting(level, 0); }, "Bad", CancellationToken.None); });
+		Assert.Empty(host.Settings);
+
+		// ...and read as the default when stored anyway.
+		host.Settings["sample.level"] = "0";
+		host.Settings["sample.style"] = "triple";
+		Assert.Equal(5, await settings.ReadEffectiveValueAsync(level, CancellationToken.None));
+		Assert.Equal("double", await settings.ReadEffectiveValueAsync(style, CancellationToken.None));
+
+		// A batch stores all its writes; a setting written twice keeps the last value.
+		await settings.WriteAsync(b => {
+			b.WriteSetting(level, 2);
+			b.WriteSetting(style, "single");
+			b.WriteSetting(level, 9);
+		}, "Sample change", CancellationToken.None);
+		Assert.Equal(9, await settings.ReadEffectiveValueAsync(level, CancellationToken.None));
+		Assert.Equal("single", await settings.ReadEffectiveValueAsync(style, CancellationToken.None));
+
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Enum("sample.e", "E", "x", new OpenDevelop.Extensibility.Settings.EnumSettingEntry("a", "A")));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Enum("sample.e", "E", "a", new("a", "A"), new("a", "B")));
+		Assert.Throws<ArgumentOutOfRangeException>(() => OpenDevelop.Extensibility.Settings.Setting.Integer("sample.i", "I", 0, minimum: 1));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Integer("sample.i", "I", 0, minimum: 1, maximum: -1));
+	}
+
+	[Fact]
 	public async Task Workspaces_ReturnsTheHostsSnapshot_OrNullWithoutASolution()
 	{
 		var host = new Host();

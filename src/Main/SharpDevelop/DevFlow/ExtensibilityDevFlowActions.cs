@@ -208,6 +208,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		static object PageValues(ExtensionSettingsPanel panel) => panel.Settings.ToDictionary(s => s.Id, s => panel.Editor(s.Id) switch {
 			System.Windows.Controls.CheckBox box => box.IsChecked == true ? "True" : "False",
 			System.Windows.Controls.TextBox text => text.Text,
+			System.Windows.Controls.ComboBox combo => (combo.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag as string,
 			_ => null,
 		});
 
@@ -277,7 +278,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.options.extension-page-save", Description = "Load the extension settings page with this id (see od.options.extension-page), enter this text for one setting (True/False for a check box) and save the page as its OK button would; returns saved=false when the page refuses the input")]
+		[DevFlowAction("od.options.extension-page-save", Description = "Load the extension settings page with this id (see od.options.extension-page), enter this text for one setting (True/False for a check box, an entry id for a list) and save the page as its OK button would; returns saved=false when the page refuses the input")]
 		public static string SaveSettingsPage(string panelId, string settingId, string value)
 		{
 			try {
@@ -288,6 +289,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 						break;
 					case System.Windows.Controls.TextBox text:
 						text.Text = value;
+						break;
+					case System.Windows.Controls.ComboBox combo:
+						combo.SelectedItem = combo.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value)
+							?? throw new ArgumentException(settingId + " has no entry " + value);
 						break;
 				}
 				bool saved = panel.SaveOptions();

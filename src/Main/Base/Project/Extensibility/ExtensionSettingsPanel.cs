@@ -17,9 +17,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	public sealed class ExtensionSettingsPanel : IOptionPanel
 	{
 		/// <summary>One setting, as the manifest describes it.</summary>
-		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default);
+		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[] Choices = null);
 
-		public const string BooleanKind = "Boolean", IntegerKind = "Integer", StringKind = "String";
+		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
+		public sealed record SettingChoice(string Id, string DisplayName);
+
+		public const string BooleanKind = "Boolean", IntegerKind = "Integer", StringKind = "String", EnumKind = "Enum";
 
 		readonly Func<string, string> read;
 		readonly Action<string, string> write;
@@ -61,7 +64,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var label = new Label { Content = displayName + ":", Padding = new Thickness(0, 4, 8, 4) };
 					Grid.SetRow(label, row);
 					grid.Children.Add(label);
-					editor = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
+					if (setting.Kind == EnumKind) {
+						var combo = new ComboBox { Margin = new Thickness(0, 4, 0, 4) };
+						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
+							combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
+						editor = combo;
+					} else {
+						editor = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
+					}
 					Grid.SetColumn(editor, 1);
 				}
 				editor.Name = ElementName(setting.Id);
@@ -80,7 +90,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public object Control => grid;
 
-		/// <summary>The editor of a setting: a CheckBox for a Boolean, otherwise a TextBox.</summary>
+		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, otherwise a TextBox.</summary>
 		public Control Editor(string settingId) => editors[settingId].Editor;
 
 		public void LoadOptions()
@@ -89,6 +99,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				string value = Effective(setting, read(setting.Id));
 				if (editor is CheckBox box)
 					box.IsChecked = value == "True";
+				else if (editor is ComboBox combo)
+					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
 				else
 					((TextBox)editor).Text = value;
 			}
@@ -101,13 +113,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				case BooleanKind:
 					return bool.TryParse(stored, out bool b) ? (b ? "True" : "False") : setting.Default;
 				case IntegerKind:
-					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
+					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && InRange(setting, i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
+				case EnumKind:
+					return stored != null && (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == stored) ? stored : setting.Default;
 				default:
 					return stored ?? setting.Default;
 			}
 		}
 
-		/// <summary>Writes every setting; refuses (and writes nothing) while an integer field holds no integer.</summary>
+		static bool InRange(SettingDescription setting, int value) => !(value < setting.Minimum) && !(value > setting.Maximum);
+
+		/// <summary>Writes every setting; refuses (and writes nothing) while an integer field holds no integer in its range.</summary>
 		public bool SaveOptions()
 		{
 			var values = new List<(string Id, string Value)>();
@@ -121,7 +137,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a whole number.");
 							return false;
 						}
+						if (!InRange(setting, number)) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + number.ToString(CultureInfo.InvariantCulture)
+								+ " is outside " + (setting.Minimum?.ToString(CultureInfo.InvariantCulture) ?? "...") + " to " + (setting.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "...") + ".");
+							return false;
+						}
 						values.Add((setting.Id, number.ToString(CultureInfo.InvariantCulture)));
+						break;
+					case ComboBox combo:
+						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));
 						break;
 					case TextBox text:
 						values.Add((setting.Id, text.Text));
