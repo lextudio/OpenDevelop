@@ -37,6 +37,24 @@ public class ExtensionCommandFactoryTests
 		}
 	}
 
+	/// <summary>Counts its Dispose(bool) calls, for the test that an extension process disposes its parts.</summary>
+	public sealed class DisposeCountingCommand : Command
+	{
+		public static int Disposed;
+
+		public override CommandConfiguration CommandConfiguration => new("Count disposals");
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+
+		public bool WasDisposed => IsDisposed;
+
+		protected override void Dispose(bool isDisposing)
+		{
+			Interlocked.Increment(ref Disposed);
+			base.Dispose(isDisposing);
+		}
+	}
+
 	[Contribution]
 	public sealed class RecordingCommand : Command
 	{

@@ -1102,6 +1102,29 @@ public class AddInManifestGeneratorTests
 		_ => throw new NotSupportedException(),
 	};
 
+	[Fact]
+	public void EditorContentType_MatchesTheWholeLanguageId_IgnoringCase()
+	{
+		var constraint = ActivationConstraint.EditorContentType("C#");
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Shell.ActiveEditorContentType), (constraint.Kind, constraint.Key));
+		Assert.Equal(new[] { true, true, false, false },
+			new[] { "C#", "c#", "C#X", "" }.Select(v => ExtensionClientContextConditionEvaluator.Matches(constraint.Key!, constraint.Pattern!, _ => v)).ToArray());
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.EditorContentType(""));
+	}
+
+	[Fact]
+	public void BuildPropertyConstraints_UseAKeyPerProperty()
+	{
+		var project = ActivationConstraint.ActiveProjectBuildProperty("OutputType", "^Exe$");
+		Assert.Equal(("Project.BuildProperty.OutputType", "^Exe$"), (project.Key, project.Pattern));
+		var solution = ActivationConstraint.SolutionHasProjectBuildProperty("UseWPF", "^true$");
+		Assert.Equal(("Solution.ProjectBuildProperty.UseWPF", "^true$"), (solution.Key, solution.Pattern));
+		Assert.True(ExtensionClientContextConditionEvaluator.MatchesAny(solution.Pattern!, new[] { "", "TRUE" }));
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.ActiveProjectBuildProperty("$(Bad)", ".*"));
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.SolutionHasProjectBuildProperty("", ".*"));
+		Assert.ThrowsAny<ArgumentException>(() => ActivationConstraint.ActiveProjectBuildProperty("OutputType", "("));
+	}
+
 	[Theory]
 	[InlineData("")]
 	[InlineData("CSharp &")]

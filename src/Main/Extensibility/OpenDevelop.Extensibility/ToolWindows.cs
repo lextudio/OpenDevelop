@@ -175,10 +175,6 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>Hides this tool window (VS's ToolWindow.HideAsync); see <c>Shell().HideToolWindowAsync</c>.</summary>
 		public Task HideAsync(CancellationToken cancellationToken)
 			=> Extensibility.Shell().HideToolWindowAsync(GetType().FullName!, cancellationToken);
-
-		public virtual void Dispose()
-		{
-		}
 	}
 
 	/// <summary>

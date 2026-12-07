@@ -123,8 +123,41 @@ namespace OpenDevelop.Extensibility.Remoting
 			host.RegisterDialog = process.RegisterDialog;
 			host.CloseDialog = process.CloseToolWindow;
 			rpc.AddLocalRpcTarget<IExtensionProcessRpc>(process, null);
+			rpc.Disconnected += (sender, e) => process.DisposeParts();
 			rpc.StartListening();
 			return rpc.Completion;
+		}
+
+		/// <summary>The IDE disconnected: every part created so far is disposed (ExtensionPart.Dispose), tool windows first.</summary>
+		internal void DisposeParts()
+		{
+			foreach (int id in toolWindows.Keys.ToArray())
+				Guard(() => CloseToolWindow(id));
+			foreach (var listener in textViewListeners.Values)
+				DisposeCreated(listener);
+			foreach (var part in commands.Values)
+				DisposeCreated(part);
+			foreach (var part in customTools.Values)
+				DisposeCreated(part);
+			foreach (var part in taggers.Values)
+				DisposeCreated(part);
+			foreach (var part in sharedParts.Values)
+				DisposeCreated(part);
+		}
+
+		static void DisposeCreated<T>(Lazy<Task<T>> entry) where T : IDisposable
+		{
+			if (entry.IsValueCreated && entry.Value.Status == TaskStatus.RanToCompletion)
+				Guard(entry.Value.Result.Dispose);
+		}
+
+		// An extension's Dispose failing must not stop the others from being disposed.
+		static void Guard(Action action)
+		{
+			try {
+				action();
+			} catch {
+			}
 		}
 
 		public async Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)

@@ -295,6 +295,35 @@ public class ExtensibilityRemotingTests
 
 	static string Full(string name) => Path.Combine(Path.GetTempPath(), name);
 
+	[Fact]
+	public async Task ExtensionProcess_DisposesItsPartsOnce_WhenTheIdeDisconnects()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (ide, extension) = FullDuplexStream.CreatePair();
+		Task served = ExtensionProcess.RunAsync(extension, typeof(ExtensionCommandFactoryTests.DisposeCountingCommand).Assembly);
+		var rpc = StreamJsonRpc.JsonRpc.Attach(ide);
+		var process = rpc.Attach<IExtensionProcessRpc>();
+		int before = Volatile.Read(ref ExtensionCommandFactoryTests.DisposeCountingCommand.Disposed);
+		await process.ExecuteCommandAsync(typeof(ExtensionCommandFactoryTests.DisposeCountingCommand).FullName!, null, null, ct);
+		Assert.Equal(before, Volatile.Read(ref ExtensionCommandFactoryTests.DisposeCountingCommand.Disposed));
+		rpc.Dispose();
+		ide.Dispose();
+		await Eventually(() => Volatile.Read(ref ExtensionCommandFactoryTests.DisposeCountingCommand.Disposed) == before + 1);
+		await served.WaitAsync(TimeSpan.FromSeconds(10), ct);
+	}
+
+	[Fact]
+	public void ExtensionPart_Dispose_RunsDisposeBoolOnce()
+	{
+		var command = new ExtensionCommandFactoryTests.DisposeCountingCommand();
+		int before = Volatile.Read(ref ExtensionCommandFactoryTests.DisposeCountingCommand.Disposed);
+		Assert.False(command.WasDisposed);
+		command.Dispose();
+		command.Dispose();
+		Assert.True(command.WasDisposed);
+		Assert.Equal(before + 1, Volatile.Read(ref ExtensionCommandFactoryTests.DisposeCountingCommand.Disposed));
+	}
+
 	static (Host Host, ExtensibilityHostServer Server, RemoteExtensibilityHost Remote, OpenDevelopExtensibility Extensibility) Connect()
 	{
 		var (ide, extension) = FullDuplexStream.CreatePair();

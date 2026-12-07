@@ -68,6 +68,31 @@ namespace OpenDevelop.Extensibility
 		/// <exception cref="ArgumentException">The expression is not valid.</exception>
 		public static ActivationConstraint ActiveProjectCapability(string expression) => CapabilityExpression.Parse(expression);
 
+		/// <summary>
+		/// True when the active text editor's content type (<see cref="ClientContextKey.Shell.ActiveEditorContentType"/>,
+		/// its language id) is <paramref name="contentType"/>, ignoring case. OpenDevelop's content types have no base types.
+		/// </summary>
+		public static ActivationConstraint EditorContentType(string contentType)
+		{
+			if (string.IsNullOrEmpty(contentType))
+				throw new ArgumentException("A content type is required.", nameof(contentType));
+			return ClientContext(ClientContextKey.Shell.ActiveEditorContentType, "^" + System.Text.RegularExpressions.Regex.Escape(contentType) + "$");
+		}
+
+		/// <summary>
+		/// True when the evaluated MSBuild property <paramref name="buildProperty"/> of the project (as
+		/// <see cref="ClientContextKey.Project"/> keys pick it) matches <paramref name="regexPattern"/>; a missing property is empty.
+		/// </summary>
+		public static ActivationConstraint ActiveProjectBuildProperty(string buildProperty, string regexPattern)
+			=> ClientContext(ClientContextKey.Project.BuildProperty(buildProperty), regexPattern);
+
+		/// <summary>
+		/// True when the evaluated MSBuild property <paramref name="buildProperty"/> of any project of the open solution
+		/// matches <paramref name="regexPattern"/>.
+		/// </summary>
+		public static ActivationConstraint SolutionHasProjectBuildProperty(string buildProperty, string regexPattern)
+			=> ClientContext(ClientContextKey.Solution.ProjectBuildProperty(buildProperty), regexPattern);
+
 		public static ActivationConstraint And(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.And, constraints);
 
 		public static ActivationConstraint Or(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.Or, constraints);
@@ -337,6 +362,12 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The project's capabilities (<see cref="ProjectCapability"/>), separated by ';'.</summary>
 			public const string Capabilities = "Project.Capabilities";
+
+			/// <summary>The key prefix of <see cref="BuildProperty"/>.</summary>
+			public const string BuildPropertyPrefix = "Project.BuildProperty.";
+
+			/// <summary>The key of the project's evaluated MSBuild property <paramref name="name"/>; empty when it is not set.</summary>
+			public static string BuildProperty(string name) => BuildPropertyPrefix + CheckPropertyName(name);
 		}
 
 		public static class Solution
@@ -352,6 +383,24 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The number of projects in the open solution; empty without one.</summary>
 			public const string ProjectCount = "Solution.ProjectCount";
+
+			/// <summary>The key prefix of <see cref="ProjectBuildProperty"/>.</summary>
+			public const string ProjectBuildPropertyPrefix = "Solution.ProjectBuildProperty.";
+
+			/// <summary>
+			/// The key of the evaluated MSBuild property <paramref name="name"/> of each project of the open solution. This key has
+			/// many values: a constraint on it is true when the pattern matches any one of them.
+			/// </summary>
+			public static string ProjectBuildProperty(string name) => ProjectBuildPropertyPrefix + CheckPropertyName(name);
+		}
+
+		static readonly System.Text.RegularExpressions.Regex PropertyName = new(@"^[A-Za-z_][A-Za-z0-9_\-]*$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+		static string CheckPropertyName(string name)
+		{
+			if (name == null || !PropertyName.IsMatch(name))
+				throw new ArgumentException("Not an MSBuild property name: " + name, nameof(name));
+			return name;
 		}
 	}
 }

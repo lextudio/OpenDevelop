@@ -23,6 +23,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string key = condition.Properties["key"], pattern = condition.Properties["pattern"];
 			if (key == ClientContextKey.Project.ItemPaths) // many values: any one matching is enough
 				return MatchesAny(pattern, ProjectOf(parameter)?.Items.Select(i => i.FileName?.ToString()));
+			if (key != null && key.StartsWith(ClientContextKey.Solution.ProjectBuildPropertyPrefix, StringComparison.Ordinal)) {
+				string name = key.Substring(ClientContextKey.Solution.ProjectBuildPropertyPrefix.Length);
+				return MatchesAny(pattern, SD.ProjectService.CurrentSolution?.Projects.Select(p => BuildPropertyOf(p, name)));
+			}
 			return Matches(key, pattern, k => GetValue(k, parameter));
 		}
 
@@ -100,9 +104,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				case ClientContextKey.Solution.IsReadOnly:
 					return Flag(SD.ProjectService.CurrentSolution?.IsReadOnly);
 				default:
+					if (key.StartsWith(ClientContextKey.Project.BuildPropertyPrefix, StringComparison.Ordinal))
+						return BuildPropertyOf(ProjectOf(parameter), key.Substring(ClientContextKey.Project.BuildPropertyPrefix.Length));
 					return null;
 			}
 		}
+
+		/// <summary>The project's evaluated MSBuild property, empty when it is not set or the project is not an MSBuild one.</summary>
+		static string BuildPropertyOf(IProject project, string name)
+			=> (project as MSBuildBasedProject)?.GetEvaluatedProperty(name) ?? string.Empty;
 
 		static string TargetFrameworksOf(IProject project)
 			=> project == null ? string.Empty : string.Join(";", ProjectTargetFrameworkService.GetTargetFrameworks(project));
