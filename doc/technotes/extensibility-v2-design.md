@@ -983,6 +983,17 @@ Then the two pieces first left out:
   toolbar above the content with the pad as the commands' caller, also in the document area, and refreshes its items'
   state when the pad is shown. `WorkbenchTests.ExtensionToolWindow_ShowsTheToolbarItsConfigurationNames` checks the
   sample's.
+- Text view listeners: a `[Contribution]` `ExtensionPart` implementing `ITextViewOpenClosedListener` (VS's
+  `TextViewOpenedAsync`/`TextViewClosedAsync`) and/or `ITextViewChangedListener`, optionally with
+  `ITextViewExtensionConfigurationProvider` (`AppliesTo` filters, as in VS), is activated at startup: the build lists it as
+  a `Class` codon under `/OpenDevelop/Extensibility/Startup`, and the IDE's command creator hands it to
+  `ExtensionCommandFactory.ActivateTextViewListenerAsync` (in process, or `IExtensionProcessRpc.ActivateTextViewListenerAsync`
+  in the add-in host) instead of running it. `ExtensibilityHosting.ActivateTextViewListenerAsync` subscribes to the existing
+  document and text change events, filters them, and tells the listener in one ordered queue: views already open, then
+  each text view opened (a document that is not a text editor is skipped), edited and closed. A close carries the last
+  snapshot the listener was given. Known gap: when the add-in host process ends, its listeners are not activated again until
+  the IDE restarts. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
+  sample's.
 
 ## References
 

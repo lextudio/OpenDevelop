@@ -231,6 +231,39 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).Where(t => t != null).ToList();
 		}
 
+		readonly ConcurrentDictionary<Type, AsyncLazy<IDisposable>> textViewListeners = new ConcurrentDictionary<Type, AsyncLazy<IDisposable>>();
+
+		/// <summary>
+		/// Creates the contributed text view listener <paramref name="type"/> once, in process or in the extension's add-in
+		/// host process, and starts telling it about text views; activating it again does nothing.
+		/// </summary>
+		public async Task ActivateTextViewListenerAsync(Type type, CancellationToken cancellationToken)
+		{
+			if (!ExtensibilityHosting.IsTextViewListener(type))
+				throw new ArgumentException(type + " is not an extension text view listener.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					await process.ActivateTextViewListenerAsync(type.FullName, cancellationToken).ConfigureAwait(false);
+				}
+				return;
+			}
+			var entry = textViewListeners.GetOrAdd(type, t => new AsyncLazy<IDisposable>(async () => {
+				IServiceProvider provider = providers.GetOrAdd(t.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+				var listener = (ExtensionPart)ActivatorUtilities.CreateInstance(provider, t);
+				ExtensibilityHosting.AttachPart(listener, extensibility);
+				await listener.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+				return await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None).ConfigureAwait(false);
+			}, null));
+			try {
+				await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
+			} catch {
+				textViewListeners.TryRemove(new KeyValuePair<Type, AsyncLazy<IDisposable>>(type, entry));
+				throw;
+			}
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension custom tool.</summary>
 		public static bool IsCustomTool(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Workspaces.CustomTool).IsAssignableFrom(type) && !type.IsAbstract;
@@ -288,6 +321,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (type == null)
 				throw new ArgumentNullException(nameof(type));
+			// A text view listener's startup codon activates it (once); it is not a command of its own.
+			if (ExtensibilityHosting.IsTextViewListener(type))
+				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
+					context => ActivateTextViewListenerAsync(type, CancellationToken.None));
 			if (!IsCommand(type))
 				return null;
 			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
@@ -412,7 +449,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The extension command's type.</summary>
 		public Type CommandType { get; }
 
-		/// <summary>The extension command this adapter runs in process; null when it runs in an add-in host process.</summary>
+		/// <summary>
+		/// The extension command this adapter runs in process; null when it runs in an add-in host process, or when the
+		/// adapter activates a text view listener.
+		/// </summary>
 		public Command Command { get; }
 
 		public bool IsOutOfProcess => Command == null;

@@ -282,6 +282,12 @@ namespace OpenDevelop.Extensibility.Build
 					startup ??= new XElement("Path", new XAttribute("name", startupPath));
 					startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
 				}
+				// Text view listeners are activated at startup too: the IDE's factory subscribes them instead of running them.
+				if (startupPath == StartupPath)
+					foreach (Type type in contributions.Where(Hosting.ExtensibilityHosting.IsTextViewListener)) {
+						startup ??= new XElement("Path", new XAttribute("name", startupPath));
+						startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
+					}
 				if (startup != null)
 					paths.Add((startupPath, startup));
 			}

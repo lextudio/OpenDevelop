@@ -115,6 +115,28 @@ public sealed class SampleStartupCommand : Command
 	}
 }
 
+// A text view listener, as in VisualStudio.Extensibility: activated at startup, told about Markdown views.
+[Contribution]
+public sealed class SampleTextViewListener : ExtensionPart, ITextViewOpenClosedListener, ITextViewChangedListener, ITextViewExtensionConfigurationProvider
+{
+	public TextViewExtensionConfiguration TextViewExtensionConfiguration => new() { AppliesTo = [DocumentFilter.FromGlobPattern("**/*.md")] };
+
+	async Task WriteAsync(string line, CancellationToken cancellationToken)
+	{
+		using var channel = await Extensibility.Views().Output.CreateOutputChannelAsync(SampleDocumentsCommand.ChannelName, cancellationToken);
+		await channel.Writer.WriteLineAsync(line);
+	}
+
+	public Task TextViewOpenedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+		=> WriteAsync("view opened: " + System.IO.Path.GetFileName(textView.Document.FilePath), cancellationToken);
+
+	public Task TextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken)
+		=> WriteAsync("view changed: " + System.IO.Path.GetFileName(e.FilePath) + " (" + (e.After?.Document.Length ?? -1) + " chars)", cancellationToken);
+
+	public Task TextViewClosedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+		=> WriteAsync("view closed: " + System.IO.Path.GetFileName(textView.Document.FilePath), cancellationToken);
+}
+
 // Enabled only for a Visual Basic file: with a C# file active the IDE disables it from its generated condition,
 // without loading this assembly's command.
 [Contribution]

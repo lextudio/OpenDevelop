@@ -187,6 +187,33 @@ public sealed class WorkbenchTests
         }
     }
 
+    // A contributed text view listener (ITextViewOpenClosedListener and ITextViewChangedListener): the IDE activates the
+    // sample's at startup in its add-in host, and it writes what it is told about Markdown views to its output channel.
+    [Fact]
+    public async Task ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses()
+    {
+        string name = "od-extensibility-listener-" + Guid.NewGuid().ToString("N");
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), name + ".md");
+        System.IO.File.WriteAllText(file, "# Title\n");
+        async Task WaitForLineAsync(string line) => Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            var output = await _app.InvokeAsync("od.output-text", "Extensibility Sample");
+            return output.GetProperty("text").GetString()?.Contains(line, StringComparison.Ordinal) == true;
+        }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500), "The listener never wrote '" + line + "'");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+            await WaitForLineAsync("view opened: " + name + ".md");
+            var typed = await _app.InvokeAsync("od.editor.type-text", "x", 0);
+            Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+            await WaitForLineAsync("view changed: " + name + ".md (9 chars)");
+            await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+            await _app.InvokeAsync("od.close-active-view");
+            await WaitForLineAsync("view closed: " + name + ".md");
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
     // A text view margin (TextViewMarginProvider): the sample's provider runs in its add-in host, and its content
     // shows in the C# editor's left margin, naming the file.
     [Fact]

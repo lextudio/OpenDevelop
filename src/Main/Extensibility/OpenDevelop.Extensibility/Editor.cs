@@ -139,6 +139,121 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>
+	/// Told when a text view opens and closes, after VisualStudio.Extensibility's ITextViewOpenClosedListener. A
+	/// [Contribution] <see cref="ExtensionPart"/> implementing it (or <see cref="ITextViewChangedListener"/>) is created when
+	/// the IDE starts and told about the text views its <see cref="ITextViewExtensionConfigurationProvider"/> applies to,
+	/// including those already open; calls arrive on a background thread, one at a time, in order.
+	/// </summary>
+	public interface ITextViewOpenClosedListener
+	{
+		Task TextViewOpenedAsync(TextViewSnapshot textView, CancellationToken cancellationToken);
+
+		/// <param name="textView">The last snapshot the listener was given for the view (the view is gone).</param>
+		Task TextViewClosedAsync(TextViewSnapshot textView, CancellationToken cancellationToken);
+	}
+
+	/// <summary>Which text views a contributed listener applies to, as in VisualStudio.Extensibility; without it, every one.</summary>
+	public interface ITextViewExtensionConfigurationProvider
+	{
+		TextViewExtensionConfiguration TextViewExtensionConfiguration { get; }
+	}
+
+	/// <summary>The activation of a contributed text view listener: opened, changed and closed views in one ordered queue.</summary>
+	internal sealed class TextViewListenerActivation : OrderedEventSubscription<(TextViewListenerActivation.Kind Kind, string Path)>
+	{
+		internal enum Kind { Opened, Changed, Closed }
+
+		readonly Hosting.IExtensibilityHost host;
+		readonly ITextViewOpenClosedListener? openClosed;
+		readonly ITextViewChangedListener? changed;
+		readonly IReadOnlyList<string> extensions;
+		readonly Regex[] patterns;
+		// Touched only by deliveries, which run one at a time.
+		readonly Dictionary<string, TextViewSnapshot> open = new(StringComparer.OrdinalIgnoreCase);
+
+		internal TextViewListenerActivation(Hosting.IExtensibilityHost host, object listener)
+			: base(host)
+		{
+			this.host = host;
+			openClosed = listener as ITextViewOpenClosedListener;
+			changed = listener as ITextViewChangedListener;
+			if (openClosed == null && changed == null)
+				throw new ArgumentException(listener.GetType() + " is not a text view listener.", nameof(listener));
+			TextViewExtensionConfiguration configuration = (listener as ITextViewExtensionConfigurationProvider)?.TextViewExtensionConfiguration
+				?? new TextViewExtensionConfiguration();
+			extensions = configuration.Extensions.Concat(configuration.AppliesTo.SelectMany(f => f.Extensions)).ToArray();
+			patterns = configuration.AppliesTo.Where(f => f.FileNamePattern != null)
+				.Select(f => new Regex(f.FileNamePattern!, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)).ToArray();
+		}
+
+		/// <summary>Whether the listener applies to the file; with no extension and no pattern, to every file.</summary>
+		internal bool AppliesTo(string filePath)
+		{
+			if (extensions.Count == 0 && patterns.Length == 0)
+				return true;
+			return extensions.Any(e => filePath.EndsWith(e, StringComparison.OrdinalIgnoreCase))
+				|| patterns.Any(p => p.IsMatch(filePath.Replace('\\', '/')));
+		}
+
+		internal void Post(Kind kind, string filePath)
+		{
+			if (filePath != null && AppliesTo(filePath))
+				Enqueue((kind, filePath));
+		}
+
+		internal void PostDocumentEvent(Documents.DocumentEventKind kind, string filePath)
+		{
+			if (kind == Documents.DocumentEventKind.Opened)
+				Post(Kind.Opened, filePath);
+			else if (kind == Documents.DocumentEventKind.Closed)
+				Post(Kind.Closed, filePath);
+		}
+
+		protected override async Task DeliverAsync((Kind Kind, string Path) e, CancellationToken cancellationToken)
+		{
+			if (e.Kind == Kind.Closed) {
+				if (open.Remove(e.Path, out TextViewSnapshot? last) && openClosed != null)
+					await openClosed.TextViewClosedAsync(last, cancellationToken).ConfigureAwait(false);
+				return;
+			}
+			// Not a text editor (a designer, an image), or already closed again: nothing to tell.
+			TextViewSnapshot? snapshot = await host.GetTextViewAsync(e.Path, cancellationToken).ConfigureAwait(false);
+			if (snapshot == null)
+				return;
+			bool known = open.ContainsKey(e.Path);
+			open[e.Path] = snapshot;
+			// An edit of a view the listener was not told about (opened as it was being activated) opens it first.
+			if (!known && openClosed != null)
+				await openClosed.TextViewOpenedAsync(snapshot, cancellationToken).ConfigureAwait(false);
+			if (e.Kind == Kind.Changed && changed != null)
+				await changed.TextViewChangedAsync(new TextViewChangedArgs(e.Path, snapshot), cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>Subscribes to the host's document and text events, then queues the views already open.</summary>
+		internal async Task StartAsync(CancellationToken cancellationToken)
+		{
+			IDisposable documents = await host.SubscribeDocumentEventsAsync(PostDocumentEvent, cancellationToken).ConfigureAwait(false);
+			IDisposable text;
+			try {
+				text = await host.SubscribeTextChangesAsync(path => Post(Kind.Changed, path), cancellationToken).ConfigureAwait(false);
+			} catch {
+				documents.Dispose();
+				throw;
+			}
+			Attach(new Both(documents, text));
+			foreach (string path in await host.GetOpenDocumentsAsync(cancellationToken).ConfigureAwait(false))
+				Post(Kind.Opened, path);
+		}
+
+		sealed class Both : IDisposable
+		{
+			readonly IDisposable first, second;
+			internal Both(IDisposable first, IDisposable second) { this.first = first; this.second = second; }
+			public void Dispose() { first.Dispose(); second.Dispose(); }
+		}
+	}
+
+	/// <summary>
 	/// The editor area: snapshots of text views and batches of edits. A batch is applied atomically, as one undo step
 	/// per document, and only if every document still has its snapshot's text.
 	/// </summary>

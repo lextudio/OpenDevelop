@@ -130,6 +130,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			// Asked for every non-ICommand type a menu item or Class codon names (layout templates are built before the
 			// main thread's message loop exists): the factory is created only for an extension command.
 			CommandWrapper.AddInTypeCommandCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCommand(type)
+				|| OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.IsTextViewListener(type)
 				? extensionCommandFactory.Value.Create(type) : null;
 			ICSharpCode.SharpDevelop.PadDescriptor.AddInTypePadCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsToolWindow(type)
 				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad(type, cancellationToken => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken))

@@ -55,7 +55,14 @@ public class ExtensibilityAreasTests
 
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Action<string>? TextSink;
+		public int TextSinkDisposals;
+
+		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			TextSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref TextSinkDisposals)));
+		}
 
 		public Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?>? SolutionSink;
 		public int SolutionSinkDisposals;
@@ -108,8 +115,12 @@ public class ExtensibilityAreasTests
 			return Task.CompletedTask;
 		}
 
+		/// <summary>More files open in a text editor besides a.cs, with their text.</summary>
+		public readonly Dictionary<string, string> TextViews = new();
+
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
-			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5) : null);
+			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5)
+				: TextViews.TryGetValue(path, out string? text) ? new TextViewSnapshot(new TextDocumentSnapshot(path, text), new TextRange(0, 0), 0) : null);
 
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 		{
@@ -425,6 +436,77 @@ public class ExtensibilityAreasTests
 		post(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("late.cs"));
 		Assert.False(await listener.Arrived.WaitAsync(TimeSpan.FromMilliseconds(200)));
 		Assert.Equal(3, listener.Seen.Count);
+	}
+
+	// A contributed listener as in VS: an ExtensionPart with both listener interfaces and an AppliesTo glob.
+	[Contribution]
+	internal sealed class TextViewListener : ExtensionPart, ITextViewOpenClosedListener, ITextViewChangedListener, ITextViewExtensionConfigurationProvider
+	{
+		public readonly List<string> Seen = new();
+		public readonly SemaphoreSlim Arrived = new(0);
+
+		public TextViewExtensionConfiguration TextViewExtensionConfiguration => new() { AppliesTo = [DocumentFilter.FromGlobPattern("**/*.cs")] };
+
+		Task Record(string what)
+		{
+			lock (Seen) Seen.Add(what);
+			Arrived.Release();
+			return Task.CompletedTask;
+		}
+
+		public Task TextViewOpenedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+			=> Record("open:" + Path.GetFileName(textView.Document.FilePath) + "=" + textView.Document.Text);
+
+		public Task TextViewClosedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+			=> Record("close:" + Path.GetFileName(textView.Document.FilePath) + "=" + textView.Document.Text);
+
+		public Task TextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken)
+		{
+			if (e.After!.Document.Text == "throw")
+				throw new InvalidOperationException("listener failed");
+			return Record("change:" + Path.GetFileName(e.FilePath) + "=" + e.After.Document.Text);
+		}
+	}
+
+	[Fact]
+	public async Task TextViewListener_IsToldOfOpenChangedAndClosedViews_ItAppliesTo_InOrder()
+	{
+		var host = new Host();
+		host.TextViews[Full("b.cs")] = "b1";
+		host.TextViews[Full("c.txt")] = "c1";
+		Assert.True(ExtensibilityHosting.IsTextViewListener(typeof(TextViewListener)));
+		Assert.False(ExtensibilityHosting.IsTextViewListener(typeof(ExtensionCommandFactoryTests.RecordingCommand)));
+		var listener = new TextViewListener();
+		ExtensibilityHosting.AttachPart(listener, ExtensibilityHosting.CreateExtensibility(host));
+		IDisposable activation = await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None);
+		var document = host.Sink!;
+		var text = host.TextSink!;
+
+		await WaitForAsync(listener.Arrived, 1); // a.cs was already open
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("b.cs"));
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("c.txt")); // not *.cs
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("d.cs")); // not a text view
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Opened, Full("b.cs")); // told once
+		await WaitForAsync(listener.Arrived, 1);
+		// The snapshot is taken when the change is delivered: change the text only after the previous one arrived.
+		host.TextViews[Full("b.cs")] = "b2";
+		text(Full("b.cs"));
+		await WaitForAsync(listener.Arrived, 1);
+		host.TextViews[Full("b.cs")] = "throw";
+		text(Full("b.cs")); // reported; later events still arrive
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Saved, Full("b.cs")); // not a view event
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Closed, Full("b.cs"));
+		document(OpenDevelop.Extensibility.Documents.DocumentEventKind.Closed, Full("b.cs")); // already closed
+		await WaitForAsync(listener.Arrived, 1);
+
+		// The close carries the last snapshot the listener was given.
+		Assert.Equal(new[] { "open:a.cs=0123456789", "open:b.cs=b1", "change:b.cs=b2", "close:b.cs=throw" }, listener.Seen);
+		Assert.Equal("listener failed", Assert.Single(host.Errors).Message);
+
+		activation.Dispose();
+		Assert.Equal((1, 1), (host.SinkDisposals, host.TextSinkDisposals));
+		text(Full("a.cs"));
+		Assert.False(await listener.Arrived.WaitAsync(TimeSpan.FromMilliseconds(200)));
 	}
 
 	[Fact]

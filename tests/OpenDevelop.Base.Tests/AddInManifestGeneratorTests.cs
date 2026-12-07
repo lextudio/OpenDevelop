@@ -956,8 +956,9 @@ public class AddInManifestGeneratorTests
 	{
 		XElement addIn = Generate();
 		XElement path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/OpenDevelop/Extensibility/Startup");
-		XElement item = Assert.Single(path.Elements("Class"));
-		Assert.Equal(typeof(ConstrainedCommand).FullName, (string?)item.Attribute("class"));
+		// A contributed text view listener is activated there too, after the commands.
+		Assert.Equal(new[] { typeof(ConstrainedCommand).FullName, typeof(ExtensibilityAreasTests.TextViewListener).FullName },
+			path.Elements("Class").Select(c => (string?)c.Attribute("class")).ToArray());
 		Assert.DoesNotContain(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Autostart");
 	}
 

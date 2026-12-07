@@ -39,6 +39,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>The marker tags the tagger <paramref name="providerType"/> gives the document at <paramref name="filePath"/> with <paramref name="text"/>.</summary>
 		Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Creates the contributed text view listener <paramref name="listenerType"/> once and starts telling it about text
+		/// views; activating it again does nothing.
+		/// </summary>
+		Task ActivateTextViewListenerAsync(string listenerType, CancellationToken cancellationToken);
+
 		/// <summary>Runs the custom tool <paramref name="customToolType"/> (its full type name) on one input file.</summary>
 		Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken);
 
@@ -71,6 +77,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly Lazy<IServiceProvider> provider;
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<Workspaces.CustomTool>>> customTools = new(StringComparer.Ordinal);
+		readonly ConcurrentDictionary<string, Lazy<Task<IDisposable>>> textViewListeners = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<Editor.TextViewTaggerProvider>>> taggers = new(StringComparer.Ordinal);
 		// Tool windows, and dialogs (without a window or content of their own: the extension owns a dialog's content).
 		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow? Window, ToolWindows.RemoteUserControl? Content, DataContextMirror Mirror)> toolWindows = new();
@@ -155,6 +162,30 @@ namespace OpenDevelop.Extensibility.Remoting
 			ExtensibilityHosting.AttachPart(tagger, extensibility);
 			await tagger.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
 			return tagger;
+		}
+
+		public async Task ActivateTextViewListenerAsync(string listenerType, CancellationToken cancellationToken)
+		{
+			Lazy<Task<IDisposable>> entry = textViewListeners.GetOrAdd(listenerType, type => new Lazy<Task<IDisposable>>(() => StartTextViewListenerAsync(type)));
+			try {
+				await entry.Value.ConfigureAwait(false);
+			} catch {
+				// A failed creation, initialization or subscription is retried on the next activation.
+				textViewListeners.TryRemove(new(listenerType, entry));
+				throw;
+			}
+		}
+
+		async Task<IDisposable> StartTextViewListenerAsync(string listenerType)
+		{
+			Type type = assembly.GetType(listenerType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {listenerType}.");
+			if (!ExtensibilityHosting.IsTextViewListener(type))
+				throw new ArgumentException(listenerType + " is not a text view listener.");
+			var listener = (ExtensionPart)ActivatorUtilities.CreateInstance(provider.Value, type);
+			ExtensibilityHosting.AttachPart(listener, extensibility);
+			await listener.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+			return await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None).ConfigureAwait(false);
 		}
 
 		async Task<Workspaces.CustomTool> CreateCustomToolAsync(string customToolType)

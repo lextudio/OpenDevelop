@@ -241,6 +241,36 @@ namespace OpenDevelop.Extensibility.Hosting
 			return window.NotifyVisibilityAsync(visible);
 		}
 
+		/// <summary>
+		/// True for a contributed text view listener: an <see cref="ExtensionPart"/> (not a command or a tool window) that
+		/// implements <see cref="ITextViewOpenClosedListener"/> or <see cref="ITextViewChangedListener"/>.
+		/// </summary>
+		public static bool IsTextViewListener(Type type)
+			=> type != null && type.IsClass && !type.IsAbstract && typeof(ExtensionPart).IsAssignableFrom(type)
+				&& !typeof(OpenDevelop.Extensibility.Commands.Command).IsAssignableFrom(type)
+				&& !typeof(OpenDevelop.Extensibility.ToolWindows.ToolWindow).IsAssignableFrom(type)
+				&& (typeof(ITextViewOpenClosedListener).IsAssignableFrom(type) || typeof(ITextViewChangedListener).IsAssignableFrom(type));
+
+		/// <summary>
+		/// Starts telling an attached and initialized text view listener about the views it applies to: the ones open now,
+		/// then each one opened, edited or closed, until the returned object is disposed.
+		/// </summary>
+		public static async Task<IDisposable> ActivateTextViewListenerAsync(ExtensionPart listener, CancellationToken cancellationToken)
+		{
+			if (listener == null)
+				throw new ArgumentNullException(nameof(listener));
+			if (!IsTextViewListener(listener.GetType()))
+				throw new ArgumentException(listener.GetType() + " is not a text view listener.", nameof(listener));
+			var activation = new TextViewListenerActivation(listener.Extensibility.Host, listener);
+			try {
+				await activation.StartAsync(cancellationToken).ConfigureAwait(false);
+			} catch {
+				activation.Dispose();
+				throw;
+			}
+			return activation;
+		}
+
 		public static void InitializeServices(Extension extension, Microsoft.Extensions.DependencyInjection.IServiceCollection services)
 		{
 			if (extension == null)
