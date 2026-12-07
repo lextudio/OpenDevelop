@@ -21,6 +21,31 @@
 		
 		<CheckBox x:Name="useProfessionalStyleCheckBox" Margin="4"
 		          Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox}"></CheckBox>
+
+		<GroupBox Margin="2,8,2,2"
+			Header="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox}">
+			<StackPanel Margin="2">
+				<StackPanel Orientation="Horizontal" Margin="2">
+					<Label Padding="0,0,8,0" VerticalAlignment="Center"
+						Target="{Binding ElementName=documentTabsPlacementComboBox}"
+						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel}"></Label>
+					<ComboBox x:Name="documentTabsPlacementComboBox" MinWidth="120">
+						<ComboBoxItem Tag="Top" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementTop}"></ComboBoxItem>
+						<ComboBoxItem Tag="Left" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLeft}"></ComboBoxItem>
+						<ComboBoxItem Tag="Right" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementRight}"></ComboBoxItem>
+					</ComboBox>
+				</StackPanel>
+				<CheckBox Margin="2"
+					x:Name="pinnedTabsInSeparateRowCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.PinnedTabsInSeparateRowCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="showPinButtonOnUnpinnedTabsCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.ShowPinButtonOnUnpinnedTabsCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="wrapDocumentTabsCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox}"></CheckBox>
+			</StackPanel>
+		</GroupBox>
 	
 	</StackPanel>
 </gui:OptionPanel>

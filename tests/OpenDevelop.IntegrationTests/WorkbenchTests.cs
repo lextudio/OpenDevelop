@@ -2989,6 +2989,111 @@ public sealed class WorkbenchTests
         }
         return default;
     }
+
+    /// <summary>
+    /// Pinned document tabs and the tab options, end to end: the window model (IWorkbenchWindow.IsPinned) and the tab
+    /// (LayoutItem.IsPinned) write each other, a pinned tab moves in front of the others, the options written as the
+    /// Options dialog writes them reach the arranged tab items, and a project's pinned files come back pinned.
+    /// </summary>
+    [Fact]
+    public async Task DocumentTabs_PinnedTabsFollowTheWindowModel_OptionsArrangeTheTabs_AndPinsSurviveReopening()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string projectDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName);
+        string program = System.IO.Path.Combine(projectDir, "Program.cs");
+        string widget = System.IO.Path.Combine(projectDir, "Models", "Widget.cs");
+        string service = System.IO.Path.Combine(projectDir, "Services", "WidgetService.cs");
+
+        async Task<List<JsonElement>> TabsAsync()
+        {
+            var query = await _app.InvokeAsync("od.document-tabs.query");
+            Assert.True(query.GetProperty("success").GetBoolean(), "od.document-tabs.query failed: " + query);
+            return query.GetProperty("tabs").EnumerateArray()
+                .Where(tab => tab.GetProperty("file").GetString() is string file && file.StartsWith(projectDir, StringComparison.Ordinal))
+                .ToList();
+        }
+        static string FileOf(JsonElement tab) => tab.GetProperty("file").GetString()!;
+        async Task ArrangedAsync(Func<List<JsonElement>, bool> ready, string what)
+        {
+            List<JsonElement> tabs = new();
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                tabs = await TabsAsync();
+                return tabs.All(tab => tab.GetProperty("isVisible").GetBoolean()) && ready(tabs);
+            }, TimeSpan.FromSeconds(10)), what + ": " + string.Join(" | ", tabs.Select(tab => tab.ToString())));
+        }
+
+        try
+        {
+            foreach (string file in new[] { program, widget, service })
+            {
+                var opened = await _app.InvokeAsync("od.open-file", file);
+                Assert.True(opened.GetProperty("opened").GetBoolean(), file + " did not open: " + opened);
+            }
+            var tabs = await TabsAsync();
+            Assert.Equal(new[] { program, widget, service }, tabs.Select(FileOf));
+            Assert.All(tabs, tab => Assert.False(tab.GetProperty("isPinned").GetBoolean()));
+
+            // Window model -> tab: pinning the last window moves its tab in front of the unpinned ones.
+            var pinned = await _app.InvokeAsync("od.document-tabs.set-pinned", service, "True");
+            Assert.True(pinned.GetProperty("success").GetBoolean(), pinned.ToString());
+            tabs = await TabsAsync();
+            Assert.Equal(new[] { service, program, widget }, tabs.Select(FileOf));
+            Assert.True(tabs[0].GetProperty("isPinned").GetBoolean(), "The layout did not pin the tab: " + tabs[0]);
+
+            // Tab -> window model: the tab's own pin command (its pin button and menu item) writes the window back.
+            var toggled = await _app.InvokeAsync("od.document-tabs.invoke", widget, "toggle-pin");
+            Assert.True(toggled.GetProperty("ran").GetBoolean(), toggled.ToString());
+            tabs = await TabsAsync();
+            Assert.Equal(new[] { service, widget, program }, tabs.Select(FileOf));
+            Assert.True(tabs[1].GetProperty("windowIsPinned").GetBoolean(), "The tab's pin command did not reach the window: " + tabs[1]);
+            Assert.False(tabs[2].GetProperty("windowIsPinned").GetBoolean());
+
+            // Options, written as the Options dialog writes them, rearrange the open tabs at once.
+            await ArrangedAsync(arranged => arranged.Select(tab => tab.GetProperty("y").GetDouble()).Distinct().Count() == 1
+                && arranged[0].GetProperty("x").GetDouble() < arranged[1].GetProperty("x").GetDouble()
+                && arranged[1].GetProperty("x").GetDouble() < arranged[2].GetProperty("x").GetDouble(),
+                "By default the tabs are not one row from left to right");
+
+            Assert.True((await _app.InvokeAsync("od.document-tabs.set-option", "pinned-separate-row", "True")).GetProperty("success").GetBoolean());
+            await ArrangedAsync(arranged => arranged[0].GetProperty("y").GetDouble() == arranged[1].GetProperty("y").GetDouble()
+                && arranged[2].GetProperty("y").GetDouble() >= arranged[0].GetProperty("y").GetDouble() + arranged[0].GetProperty("height").GetDouble() - 1,
+                "The unpinned tab is not on a row below the pinned ones");
+            Assert.True((await _app.InvokeAsync("od.document-tabs.set-option", "pinned-separate-row", "False")).GetProperty("success").GetBoolean());
+
+            Assert.True((await _app.InvokeAsync("od.document-tabs.set-option", "placement", "Left")).GetProperty("success").GetBoolean());
+            await ArrangedAsync(arranged => arranged.Select(tab => tab.GetProperty("x").GetDouble()).Distinct().Count() == 1
+                && arranged[0].GetProperty("y").GetDouble() < arranged[1].GetProperty("y").GetDouble()
+                && arranged[1].GetProperty("y").GetDouble() < arranged[2].GetProperty("y").GetDouble(),
+                "With the tabs on the left they are not one list from top to bottom");
+            Assert.True((await _app.InvokeAsync("od.document-tabs.set-option", "placement", "Top")).GetProperty("success").GetBoolean());
+
+            // Close All But Pinned goes through each window's own close: the unpinned document leaves the workbench.
+            var closed = await _app.InvokeAsync("od.document-tabs.invoke", service, "close-all-but-pinned");
+            Assert.True(closed.GetProperty("ran").GetBoolean(), closed.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await TabsAsync()).Count == 2, TimeSpan.FromSeconds(10)),
+                "Close All But Pinned left the unpinned tab open.");
+            Assert.Equal(new[] { service, widget }, (await TabsAsync()).Select(FileOf));
+
+            // Closing the solution saves the pinned files with the open ones; reopening restores both (the order of the
+            // pinned tabs among themselves is the order the files are reopened in, which is not asserted).
+            await _app.ReopenSolutionAsync(_app.SolutionExplorerFixturePath);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                tabs = await TabsAsync();
+                return tabs.Count == 2 && tabs.All(tab => tab.GetProperty("isPinned").GetBoolean());
+            }, TimeSpan.FromSeconds(30)), "The pinned tabs did not come back pinned: " + string.Join(" | ", tabs.Select(tab => tab.ToString())));
+            Assert.Equal(new[] { widget, service }, tabs.Select(FileOf).OrderBy(file => file, StringComparer.Ordinal));
+            Assert.All(tabs, tab => Assert.True(tab.GetProperty("windowIsPinned").GetBoolean()));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.document-tabs.set-option", "pinned-separate-row", "False");
+            await _app.InvokeAsync("od.document-tabs.set-option", "placement", "Top");
+            foreach (string file in new[] { program, widget, service })
+                await _app.InvokeAsync("od.document-tabs.set-pinned", file, "False");
+        }
+    }
 }
 
 // The collection orderer always runs this class first against the fresh assembly fixture, before

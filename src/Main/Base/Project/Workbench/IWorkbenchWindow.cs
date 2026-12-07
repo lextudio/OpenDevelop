@@ -92,5 +92,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// Is called when the title of this window has changed.
 		/// </summary>
 		event EventHandler TitleChanged;
+
+		/// <summary>
+		/// Gets or sets whether the window's tab is pinned: pinned tabs stay at the start of the tab strip
+		/// and survive "Close All But Pinned". A window that has no tab strip ignores it.
+		/// </summary>
+		bool IsPinned { get => false; set { } }
 	}
 }

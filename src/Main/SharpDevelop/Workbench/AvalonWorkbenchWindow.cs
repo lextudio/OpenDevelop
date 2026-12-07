@@ -101,6 +101,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			private set { SetProperty(ref toolTip, value); }
 		}
 
+		bool isPinned;
+
+		/// <summary>
+		/// Bound two-way to the tab's LayoutItem.IsPinned, so the tab's pin button and menu write it too.
+		/// </summary>
+		public bool IsPinned {
+			get { return isPinned; }
+			set { SetProperty(ref isPinned, value); }
+		}
+
 		#region IOwnerState
 		[Flags]
 		public enum OpenFileTabStates {

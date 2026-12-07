@@ -2343,6 +2343,30 @@ system. I don't think that it needs translation.</comment>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
     <value>Show file &amp;extensions in the project scout</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox" xml:space="preserve">
+    <value>Document tabs</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel" xml:space="preserve">
+    <value>Tab &amp;placement:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PinnedTabsInSeparateRowCheckBox" xml:space="preserve">
+    <value>Show pinned tabs in a separate &amp;row</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowPinButtonOnUnpinnedTabsCheckBox" xml:space="preserve">
+    <value>Show the pin &amp;button on unpinned tabs</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
+    <value>&amp;Wrap tabs onto several rows</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
     <value>&amp;Show status bar</value>
   </data>

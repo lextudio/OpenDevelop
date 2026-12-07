@@ -50,6 +50,15 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			this.showStatusBarCheckBox.IsChecked = PropertyService.Get("ICSharpCode.SharpDevelop.Gui.StatusBarVisible", true);
 			this.showToolBarCheckBox.IsChecked   = PropertyService.Get("ICSharpCode.SharpDevelop.Gui.ToolBarVisible", true);
 			this.useProfessionalStyleCheckBox.IsChecked = PropertyService.Get("ICSharpCode.SharpDevelop.Gui.UseProfessionalRenderer", true);
+
+			string placement = DocumentTabOptions.Placement.ToString();
+			foreach (ComboBoxItem item in this.documentTabsPlacementComboBox.Items) {
+				if ((string)item.Tag == placement)
+					this.documentTabsPlacementComboBox.SelectedItem = item;
+			}
+			this.pinnedTabsInSeparateRowCheckBox.IsChecked = DocumentTabOptions.PinnedTabsInSeparateRow;
+			this.showPinButtonOnUnpinnedTabsCheckBox.IsChecked = DocumentTabOptions.ShowPinButtonOnUnpinnedTabs;
+			this.wrapDocumentTabsCheckBox.IsChecked = DocumentTabOptions.WrapTabs;
 		}
 		
 		
@@ -59,6 +68,13 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.StatusBarVisible", this.showStatusBarCheckBox.IsChecked);
 			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.ToolBarVisible", this.showToolBarCheckBox.IsChecked);
 			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.UseProfessionalRenderer", this.useProfessionalStyleCheckBox.IsChecked);
+
+			if (this.documentTabsPlacementComboBox.SelectedItem is ComboBoxItem selectedPlacement
+			    && Enum.TryParse((string)selectedPlacement.Tag, out Dock placement))
+				DocumentTabOptions.Placement = placement;
+			DocumentTabOptions.PinnedTabsInSeparateRow = this.pinnedTabsInSeparateRowCheckBox.IsChecked == true;
+			DocumentTabOptions.ShowPinButtonOnUnpinnedTabs = this.showPinButtonOnUnpinnedTabsCheckBox.IsChecked == true;
+			DocumentTabOptions.WrapTabs = this.wrapDocumentTabsCheckBox.IsChecked == true;
 			return true;
 		}
 	}

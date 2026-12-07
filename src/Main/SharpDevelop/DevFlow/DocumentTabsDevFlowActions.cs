@@ -1,0 +1,206 @@
+// Copyright (c) 2026 LeXtudio Inc.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+// INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+// FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+// DEALINGS IN THE SOFTWARE.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+using AvalonDock;
+using AvalonDock.Controls;
+using AvalonDock.Layout;
+using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Workbench;
+using LeXtudio.DevFlow.Agent.Core;
+using Microsoft.Maui.DevFlow.Agent.Core;
+
+namespace ICSharpCode.SharpDevelop.DevFlow
+{
+	/// <summary>
+	/// Document tab strip automation: pinned tabs and the tab options, read from the docking layout and
+	/// the arranged tab items instead of from the options that asked for them.
+	/// </summary>
+	[DevFlowUIThread]
+	public static class DocumentTabsDevFlowActions
+	{
+		static DockingManager Manager {
+			get { return ((AvalonDockLayout)((WpfWorkbench)SD.Workbench).WorkbenchLayout).DockingManager; }
+		}
+
+		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's pinned state, the workbench window's pinned state and the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown), plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs)")]
+		public static string Query()
+		{
+			try {
+				DockingManager manager = Manager;
+				var tabItems = new List<LayoutDocumentTabItem>();
+				CollectTabItems(manager, tabItems);
+				var tabs = new List<object>();
+				foreach (LayoutDocument document in manager.Layout.Descendents().OfType<LayoutDocument>()) {
+					var window = document.Content as AvalonWorkbenchWindow;
+					LayoutDocumentTabItem tabItem = tabItems.FirstOrDefault(item => item.Model == document);
+					bool visible = tabItem != null && tabItem.IsVisible && tabItem.ActualWidth > 0;
+					Rect bounds = visible
+						? tabItem.TransformToAncestor(manager).TransformBounds(new Rect(tabItem.RenderSize))
+						: Rect.Empty;
+					tabs.Add(new {
+						title = document.Title,
+						file = FileOf(window),
+						isPinned = document.IsPinned,
+						windowIsPinned = window != null && window.IsPinned,
+						isSelected = document.IsSelected,
+						isVisible = visible,
+						x = visible ? Math.Round(bounds.X, 1) : 0,
+						y = visible ? Math.Round(bounds.Y, 1) : 0,
+						width = visible ? Math.Round(bounds.Width, 1) : 0,
+						height = visible ? Math.Round(bounds.Height, 1) : 0
+					});
+				}
+				return JsonSerializer.Serialize(new {
+					success = true,
+					placement = manager.DocumentTabsPlacement.ToString(),
+					pinnedTabsInSeparateRow = manager.DocumentPinnedTabsInSeparateRow,
+					showPinButtonOnUnpinnedTabs = manager.ShowPinButtonOnUnpinnedDocumentTabs,
+					wrapTabs = manager.DocumentTabsWrap,
+					tabs
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.document-tabs.set-pinned", Description = "Pin (True) or unpin (False) the workbench window showing this file through IWorkbenchWindow.IsPinned, the property the project's saved state restores")]
+		public static string SetPinned(string path, string pinned)
+		{
+			try {
+				AvalonWorkbenchWindow window = FindWindow(path);
+				if (window == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No document window shows " + path });
+				window.IsPinned = bool.Parse(pinned);
+				return JsonSerializer.Serialize(new { success = true, windowIsPinned = window.IsPinned });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.document-tabs.invoke", Description = "Run a command of the tab showing this file as its pin button or context menu does: toggle-pin (LayoutItem.TogglePinCommand) or close-all-but-pinned (LayoutItem.CloseAllButPinnedCommand)")]
+		public static string Invoke(string path, string command)
+		{
+			try {
+				AvalonWorkbenchWindow window = FindWindow(path);
+				if (window == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No document window shows " + path });
+				LayoutItem layoutItem = Manager.GetLayoutItemFromModel(
+					Manager.Layout.Descendents().OfType<LayoutDocument>().First(document => document.Content == window));
+				System.Windows.Input.ICommand target;
+				switch (command) {
+					case "toggle-pin": target = layoutItem.TogglePinCommand; break;
+					case "close-all-but-pinned": target = layoutItem.CloseAllButPinnedCommand; break;
+					default: return JsonSerializer.Serialize(new { success = false, error = "Unknown command " + command });
+				}
+				if (!target.CanExecute(null))
+					return JsonSerializer.Serialize(new { success = true, ran = false });
+				target.Execute(null);
+				return JsonSerializer.Serialize(new { success = true, ran = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned or wrap (True/False). The workbench layout applies it through the property service's change notification")]
+		public static string SetOption(string name, string value)
+		{
+			try {
+				switch (name) {
+					case "placement": DocumentTabOptions.Placement = Enum.Parse<Dock>(value); break;
+					case "pinned-separate-row": DocumentTabOptions.PinnedTabsInSeparateRow = bool.Parse(value); break;
+					case "pin-button-on-unpinned": DocumentTabOptions.ShowPinButtonOnUnpinnedTabs = bool.Parse(value); break;
+					case "wrap": DocumentTabOptions.WrapTabs = bool.Parse(value); break;
+					default: return JsonSerializer.Serialize(new { success = false, error = "Unknown option " + name });
+				}
+				return JsonSerializer.Serialize(new { success = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.document-tabs.snapshot", Description = "Render the docking manager (target 'tabs', the default) or a freshly loaded Visual Style options panel laid out off screen (target 'options') to a BMP file (the only format the portable backend encodes), to look at the document tabs or their options")]
+		public static string Snapshot(string path, string target = "tabs")
+		{
+			try {
+				FrameworkElement element;
+				if (target == "options") {
+					var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.SelectStylePanel();
+					panel.LoadOptions();
+					element = new Border { Background = SystemColors.WindowBrush, Padding = new Thickness(8), Child = panel };
+					element.Measure(new Size(520, double.PositiveInfinity));
+					element.Arrange(new Rect(element.DesiredSize));
+					element.UpdateLayout();
+				} else {
+					element = Manager;
+				}
+				if (element.ActualWidth < 1 || element.ActualHeight < 1)
+					return JsonSerializer.Serialize(new { success = false, error = "Nothing is laid out to render" });
+				const double scale = 2;
+				var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+					(int)Math.Ceiling(element.ActualWidth * scale), (int)Math.Ceiling(element.ActualHeight * scale),
+					96 * scale, 96 * scale, PixelFormats.Pbgra32);
+				// Through a VisualBrush, so the element's offset in its parent does not move it out of the bitmap.
+				var drawing = new DrawingVisual();
+				using (DrawingContext context = drawing.RenderOpen())
+					context.DrawRectangle(new VisualBrush(element), null, new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+				bitmap.Render(drawing);
+				var encoder = new System.Windows.Media.Imaging.BmpBitmapEncoder();
+				encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+				using (var stream = System.IO.File.Create(path))
+					encoder.Save(stream);
+				return JsonSerializer.Serialize(new { success = true, path, width = bitmap.PixelWidth, height = bitmap.PixelHeight });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		static string FileOf(AvalonWorkbenchWindow window)
+		{
+			if (window == null)
+				return null;
+			return window.ViewContents.Select(viewContent => viewContent.PrimaryFileName).FirstOrDefault(fileName => fileName != null)?.ToString();
+		}
+
+		static AvalonWorkbenchWindow FindWindow(string path)
+		{
+			string fullPath = System.IO.Path.GetFullPath(path);
+			return SD.Workbench.WorkbenchWindowCollection.OfType<AvalonWorkbenchWindow>().FirstOrDefault(
+				window => string.Equals(FileOf(window), fullPath, StringComparison.OrdinalIgnoreCase));
+		}
+
+		static void CollectTabItems(DependencyObject parent, List<LayoutDocumentTabItem> found)
+		{
+			int count = VisualTreeHelper.GetChildrenCount(parent);
+			for (int i = 0; i < count; i++) {
+				DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+				if (child is LayoutDocumentTabItem tabItem)
+					found.Add(tabItem);
+				else
+					CollectTabItems(child, found);
+			}
+		}
+	}
+}

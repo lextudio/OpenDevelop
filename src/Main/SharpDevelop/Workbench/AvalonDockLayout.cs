@@ -60,10 +60,27 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			IdeThemeService.Attach(dockingManager);
 			dockWorkspace = new DockWorkspace(dockingManager);
 			ConfigureDockingManagerForWorkspace();
+			ApplyDocumentTabOptions();
+			SD.PropertyService.PropertyChanged += OnPropertyServicePropertyChanged;
 			dockingManager.ActiveContentChanged += dockingManager_ActiveContentChanged;
 			dockingManager.Loaded += dockingManager_Loaded;
 		}
 		
+		void OnPropertyServicePropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+		{
+			if (e.PropertyName != null && e.PropertyName.StartsWith(DocumentTabOptions.PropertyPrefix, StringComparison.Ordinal))
+				ApplyDocumentTabOptions();
+		}
+
+		// The tab options of Tools > Options > General > Visual Style; they apply to open tabs at once.
+		void ApplyDocumentTabOptions()
+		{
+			dockingManager.DocumentTabsPlacement = DocumentTabOptions.Placement;
+			dockingManager.DocumentPinnedTabsInSeparateRow = DocumentTabOptions.PinnedTabsInSeparateRow;
+			dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = DocumentTabOptions.ShowPinButtonOnUnpinnedTabs;
+			dockingManager.DocumentTabsWrap = DocumentTabOptions.WrapTabs;
+		}
+
 		#if DEBUG
 		internal void WriteState(TextWriter output)
 		{
@@ -180,6 +197,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public void Detach()
 		{
 			SD.ResourceService.LanguageChanged -= OnLanguageChanged;
+			SD.PropertyService.PropertyChanged -= OnPropertyServicePropertyChanged;
 			StoreConfiguration();
 			this.workbench.mainContent.Content = null;
 			CommandManager.RemoveCanExecuteHandler(this.workbench, OnCanExecuteRoutedCommand);
@@ -532,6 +550,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			style.Setters.Add(new Setter(LayoutItem.IsActiveProperty, new Binding("Model.IsActive") { Mode = BindingMode.TwoWay }));
 			style.Setters.Add(new Setter(LayoutItem.CloseCommandProperty, new Binding("Model.CloseCommand")));
 			style.Setters.Add(new Setter(LayoutItem.CanCloseProperty, new Binding("Model.IsCloseable") { Mode = BindingMode.TwoWay }));
+			style.Setters.Add(new Setter(LayoutItem.IsPinnedProperty, new Binding("Model.IsPinned") { Mode = BindingMode.TwoWay }));
 			return style;
 		}
 

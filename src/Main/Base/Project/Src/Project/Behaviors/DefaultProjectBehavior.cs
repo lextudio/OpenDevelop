@@ -136,6 +136,19 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 			}
 			preferences.SetList("openFiles", files);
+			// Pinned tabs come back pinned. Their order among themselves is not saved: they are pinned again in the
+			// order the files are reopened.
+			List<string> pinnedFiles = new List<string>();
+			foreach (var window in SD.Workbench.WorkbenchWindowCollection) {
+				if (!window.IsPinned)
+					continue;
+				foreach (var viewContent in window.ViewContents) {
+					var fileName = viewContent.PrimaryFileName;
+					if (fileName != null && Project.IsFileInProject(fileName) && !pinnedFiles.Contains(fileName))
+						pinnedFiles.Add(fileName);
+				}
+			}
+			preferences.SetList("pinnedFiles", pinnedFiles);
 		}
 		
 		public override void ProjectLoaded()
@@ -152,13 +165,17 @@ namespace ICSharpCode.SharpDevelop.Project
 					filesToOpen.Add(fileName);
 				}
 			}
+			var pinnedFiles = new HashSet<string>(memento.GetList<string>("pinnedFiles"), StringComparer.OrdinalIgnoreCase);
 			_ = System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
 				System.Windows.Threading.DispatcherPriority.Loaded,
 				new Action(
 					delegate {
 						NavigationService.SuspendLogging();
-						foreach (string file in filesToOpen)
-							FileService.OpenFile(file);
+						foreach (string file in filesToOpen) {
+							var viewContent = FileService.OpenFile(file);
+							if (pinnedFiles.Contains(file) && viewContent != null && viewContent.WorkbenchWindow != null)
+								viewContent.WorkbenchWindow.IsPinned = true;
+						}
 						NavigationService.ResumeLogging();
 					}));
 			// HAS_UNO: file reopening deferred — no workbench file service available at startup
