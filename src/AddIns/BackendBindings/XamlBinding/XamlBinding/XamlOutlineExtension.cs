@@ -39,7 +39,10 @@ namespace ICSharpCode.XamlBinding
 		IServiceContainer services;
 		XamlOutlineContentHost host;
 
-		public override OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration TextViewExtensionConfiguration => new(".xaml");
+		// A glob filter (VisualStudio.Extensibility's DocumentFilter): the IDE matches it against the file's full path.
+		public override OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration TextViewExtensionConfiguration => new() {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.xaml")],
+		};
 
 		public override void Attach(IServiceProvider textView)
 		{

@@ -222,6 +222,72 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 
 		public IReadOnlyList<string> Extensions { get; }
+
+		/// <summary>
+		/// More documents it attaches to, as VisualStudio.Extensibility's <c>AppliesTo</c>: a document matching any filter
+		/// here, or any of <see cref="Extensions"/>. With neither, it attaches to every document.
+		/// </summary>
+		public IReadOnlyList<DocumentFilter> AppliesTo { get; init; } = Array.Empty<DocumentFilter>();
+	}
+
+	/// <summary>
+	/// Which documents a <see cref="TextViewExtensionConfiguration"/> applies to, as VisualStudio.Extensibility's
+	/// <c>DocumentFilter</c>: the documents of a file type, or the files a glob pattern matches.
+	/// </summary>
+	public sealed class DocumentFilter
+	{
+		DocumentFilter(IReadOnlyList<string> extensions, string? fileNamePattern)
+		{
+			Extensions = extensions;
+			FileNamePattern = fileNamePattern;
+		}
+
+		/// <summary>The file name extensions it matches, with their dot; empty for a glob pattern.</summary>
+		public IReadOnlyList<string> Extensions { get; }
+
+		/// <summary>For a glob pattern: the regular expression the file's full path (with '/' separators) must match, case-insensitive.</summary>
+		public string? FileNamePattern { get; }
+
+		/// <summary>
+		/// The documents of a file type the extension declares (a [Contribution] <see cref="Documents.FileType"/>, VS's
+		/// document type): its extensions.
+		/// </summary>
+		public static DocumentFilter FromDocumentType(Documents.FileType fileType) =>
+			new DocumentFilter((fileType ?? throw new ArgumentNullException(nameof(fileType))).Extensions, null);
+
+		/// <summary>
+		/// The files a glob pattern matches: <c>*</c> is any part of a name, <c>?</c> one character and <c>**/</c> any folders,
+		/// such as <c>**/*.Designer.cs</c> or <c>*.md</c>. The pattern matches the end of the file's full path, so
+		/// <c>docs/*.md</c> is a <c>.md</c> file in any folder named <c>docs</c>; case is ignored.
+		/// </summary>
+		public static DocumentFilter FromGlobPattern(string glob)
+		{
+			if (string.IsNullOrWhiteSpace(glob))
+				throw new ArgumentException("A glob pattern is required.", nameof(glob));
+			return new DocumentFilter(Array.Empty<string>(), GlobToRegex(glob.Replace('\\', '/')));
+		}
+
+		static string GlobToRegex(string glob)
+		{
+			var pattern = new System.Text.StringBuilder(glob.StartsWith("/", StringComparison.Ordinal) ? "^" : "(^|/)");
+			for (int i = 0; i < glob.Length; i++) {
+				char c = glob[i];
+				if (string.CompareOrdinal(glob, i, "**/", 0, 3) == 0) {
+					pattern.Append("(.*/)?");
+					i += 2;
+				} else if (c == '*' && i + 1 < glob.Length && glob[i + 1] == '*') {
+					pattern.Append(".*");
+					i++;
+				} else if (c == '*') {
+					pattern.Append("[^/]*");
+				} else if (c == '?') {
+					pattern.Append("[^/]");
+				} else {
+					pattern.Append(Regex.Escape(c.ToString()));
+				}
+			}
+			return pattern.Append('$').ToString();
+		}
 	}
 
 	/// <summary>

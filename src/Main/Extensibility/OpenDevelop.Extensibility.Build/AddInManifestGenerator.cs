@@ -318,10 +318,15 @@ namespace OpenDevelop.Extensibility.Build
 					var extension = (Editor.TextViewExtension)RuntimeHelpers.GetUninitializedObject(type);
 					Editor.TextViewExtensionConfiguration configuration = extension.TextViewExtensionConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.TextViewExtensionConfiguration returned null.");
+					// AppliesTo adds file types' extensions and glob patterns (one regular expression over the full path).
+					var applies = configuration.AppliesTo ?? Array.Empty<Editor.DocumentFilter>();
+					string[] patterns = applies.Where(f => f.FileNamePattern != null).Select(f => f.FileNamePattern!).ToArray();
 					editorExtensionPath.Add(new XElement("TextEditorExtension",
 						new XAttribute("id", type.FullName!),
 						new XAttribute("class", type.FullName!),
-						new XAttribute("extensions", string.Join(";", configuration.Extensions))));
+						new XAttribute("extensions", string.Join(";", configuration.Extensions.Concat(applies.SelectMany(f => f.Extensions))
+							.Distinct(StringComparer.OrdinalIgnoreCase))),
+						patterns.Length == 0 ? null : new XAttribute("fileNamePattern", string.Join("|", patterns.Select(p => "(" + p + ")")))));
 				}
 				paths.Add((TextEditorExtensionsPath, editorExtensionPath));
 			}

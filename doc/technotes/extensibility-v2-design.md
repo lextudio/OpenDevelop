@@ -923,6 +923,11 @@ Then the two pieces first left out:
   own; they keep their `EnabledWhen`/`VisibleWhen`, and their shortcuts go on the first item the command gets. Before
   this, an extension built a menu from `CommandPlacement.Submenu` plus each command's `SeparatorBefore` and `Order`, which
   still works. `WorkbenchTests.ExtensionMenu_RunsACommandItLists` runs a listed command out of process.
+- `TextViewExtensionConfiguration.AppliesTo` takes `DocumentFilter`s as in VS: `DocumentFilter.FromGlobPattern("**/*.xaml")`
+  or `DocumentFilter.FromDocumentType(...)`. The build writes a filter's extensions into the codon's `extensions` and a
+  glob as a regular expression in `fileNamePattern` (`**/` any directories, `*` and `?` within one path segment).
+  `TextEditorExtensionDoozer.CanAttach` matches that pattern against the file's full path, with '/' separators and case
+  ignored. A configuration with neither attaches to every file, as before. `XamlOutlineExtension` uses a glob.
 
 ## References
 

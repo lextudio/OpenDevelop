@@ -66,7 +66,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 		{
 			ITextEditor editor = (ITextEditor)args.Parameter;
 			string[] extensions = args.Codon["extensions"].Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
-			if (CanAttach(extensions, editor.FileName)) {
+			if (CanAttach(extensions, args.Codon.Properties["fileNamePattern"], editor.FileName)) {
 				object item = args.AddIn.CreateObject(args.Codon["class"]);
 				// An OpenDevelop.Extensibility text view extension: attached through the editor as an IServiceProvider.
 				if (item is OpenDevelop.Extensibility.Editor.TextViewExtension viewExtension)
@@ -91,10 +91,15 @@ namespace ICSharpCode.SharpDevelop.Editor
 			public void Detach() => extension.Detach();
 		}
 
-		static bool CanAttach(string[] extensions, string fileName)
+		/// <summary>
+		/// Whether an extension for these file name extensions, or for files whose full path (with '/' separators) matches
+		/// <paramref name="fileNamePattern"/> (a regular expression, case-insensitive), attaches to the file. With neither, it
+		/// attaches to every file.
+		/// </summary>
+		public static bool CanAttach(string[] extensions, string fileNamePattern, string fileName)
 		{
-			// always attach when no extensions were given
-			if (extensions.Length == 0)
+			bool hasPattern = !string.IsNullOrEmpty(fileNamePattern);
+			if (extensions.Length == 0 && !hasPattern)
 				return true;
 			if (string.IsNullOrEmpty(fileName))
 				return false;
@@ -103,7 +108,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 				if (string.Equals(ext, fileExtension, StringComparison.OrdinalIgnoreCase))
 					return true;
 			}
-			return false;
+			return hasPattern && System.Text.RegularExpressions.Regex.IsMatch(fileName.Replace('\\', '/'), fileNamePattern,
+				System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 		}
 	}
 }
