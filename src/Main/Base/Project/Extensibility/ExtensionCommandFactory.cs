@@ -341,10 +341,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					context => ActivateTextViewListenerAsync(type, CancellationToken.None));
 			if (!IsCommand(type))
 				return null;
+			// The configuration is read the way the manifest generator reads it, without running a constructor.
+			bool disableDuringExecution = ((Command)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type)).CommandConfiguration?.DisableDuringExecution == true;
 			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
 				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
-					context => remote.ExecuteAsync(type.FullName, context));
+					context => remote.ExecuteAsync(type.FullName, context)) { DisableDuringExecution = disableDuringExecution };
 			}
 			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 			var command = (Command)ActivatorUtilities.CreateInstance(provider, type);
@@ -357,7 +359,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async context => {
 				await initialization.GetValueAsync().ConfigureAwait(false);
 				await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
-			});
+			}) { DisableDuringExecution = disableDuringExecution };
 		}
 
 		static Type ExtensionType(Assembly assembly)
@@ -519,9 +521,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public bool IsOutOfProcess => Command == null;
 
+		/// <summary>Whether the command's configuration sets <c>DisableDuringExecution</c>.</summary>
+		public bool DisableDuringExecution { get; init; }
+
+		int running;
+
+		/// <summary>Whether a run is in progress (counted only for a command that is disabled during execution).</summary>
+		public bool IsRunning => Volatile.Read(ref running) != 0;
+
+		// Menus and toolbars ask CanExecute when they update their status; nothing raises this event.
 		event EventHandler System.Windows.Input.ICommand.CanExecuteChanged { add { } remove { } }
 
-		public bool CanExecute(object parameter) => true;
+		public bool CanExecute(object parameter) => !(DisableDuringExecution && IsRunning);
 
 		public void Execute(object parameter) => _ = ExecuteAsync(parameter);
 
@@ -531,12 +542,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <param name="parameter">The menu's caller (the Solution Explorer node, the text editor, ...), or null.</param>
 		public Task ExecuteAsync(object parameter = null)
 		{
-			IClientContext context = clientContextFactory(parameter);
+			// A command disabled during execution ignores an invocation (a shortcut, say) while its previous run is going.
+			if (DisableDuringExecution && Interlocked.CompareExchange(ref running, 1, 0) != 0)
+				return Task.CompletedTask;
+			IClientContext context;
+			try {
+				context = clientContextFactory(parameter);
+			} catch {
+				if (DisableDuringExecution)
+					Volatile.Write(ref running, 0);
+				throw;
+			}
 			return runInBackground(async () => {
 				try {
 					await execute(context).ConfigureAwait(false);
 				} catch (Exception ex) {
 					reportError(ex);
+				} finally {
+					if (DisableDuringExecution)
+						Volatile.Write(ref running, 0);
 				}
 			});
 		}

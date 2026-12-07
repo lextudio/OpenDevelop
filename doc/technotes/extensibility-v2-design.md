@@ -1020,6 +1020,12 @@ Then the two pieces first left out:
   `SampleMarkdownLinter` flags each "TODO" in a Markdown view; `WorkbenchTests.ExtensionDiagnosticsReporter_ListsAMarkdownViewsTodosInTheErrorList`
   checks it in the Error List.
 
+- `CommandConfiguration.DisableDuringExecution` (VS's property of the same name): the factory reads it from an
+  uninitialized instance, as the manifest generator reads the configuration, and the command's
+  `ExtensionCommandAdapter` then reports `CanExecute` false while a run is going (menus and toolbars ask it when they
+  update) and ignores an invocation that arrives meanwhile, such as a repeated shortcut. It applies in process and in
+  the add-in host alike, since both run through the adapter. `ExtensionCommandFactoryTests` checks it.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

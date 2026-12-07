@@ -40,6 +40,12 @@ namespace OpenDevelop.Extensibility.Commands
 		public ActivationConstraint? VisibleWhen { get; init; }
 
 		/// <summary>
+		/// Whether the command is disabled while it runs, as VisualStudio.Extensibility's <c>DisableDuringExecution</c>:
+		/// invoking it again before its <c>ExecuteCommandAsync</c> has finished does nothing.
+		/// </summary>
+		public bool DisableDuringExecution { get; init; }
+
+		/// <summary>
 		/// The command's default keyboard shortcut: the same as <see cref="Shortcuts"/> with one entry. Set one of the two, not both.
 		/// </summary>
 		public CommandShortcut? Shortcut { get; init; }

@@ -23,6 +23,20 @@ public class ExtensionCommandFactoryTests
 {
 	public sealed record Greeting(string Text);
 
+	public sealed class BlockingCommand : Command
+	{
+		public static int Runs;
+		public static TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		public override CommandConfiguration CommandConfiguration => new("Block") { DisableDuringExecution = true };
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref Runs);
+			await Release.Task;
+		}
+	}
+
 	[Contribution]
 	public sealed class RecordingCommand : Command
 	{
@@ -150,6 +164,32 @@ public class ExtensionCommandFactoryTests
 		Assert.True(command.CanExecute(null));
 		command.Execute(null);
 		Assert.True(SpinWait.SpinUntil(() => { lock (RecordingCommand.Log) return RecordingCommand.Log.Contains("run:True"); }, TimeSpan.FromSeconds(10)));
+	}
+
+	[Fact]
+	public async Task DisableDuringExecution_DisablesTheCommand_AndIgnoresAnInvocation_UntilItsRunEnds()
+	{
+		BlockingCommand.Runs = 0;
+		BlockingCommand.Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		var errors = new List<Exception>();
+		var adapter = Factory(new Host(), errors).Create(typeof(BlockingCommand))!;
+		Assert.True(adapter.DisableDuringExecution);
+		Assert.True(adapter.CanExecute(null));
+		var first = adapter.ExecuteAsync();
+		Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref BlockingCommand.Runs) == 1, TimeSpan.FromSeconds(10)));
+		Assert.False(adapter.CanExecute(null));
+		await adapter.ExecuteAsync();
+		Assert.Equal(1, Volatile.Read(ref BlockingCommand.Runs));
+		BlockingCommand.Release.SetResult();
+		await first;
+		Assert.True(adapter.CanExecute(null));
+		BlockingCommand.Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		BlockingCommand.Release.SetResult();
+		await adapter.ExecuteAsync();
+		Assert.Equal(2, Volatile.Read(ref BlockingCommand.Runs));
+		Assert.Empty(errors);
+		// Without the setting a command stays enabled and runs concurrently, as before.
+		Assert.False(Factory(new Host(), errors).Create(typeof(RecordingCommand))!.DisableDuringExecution);
 	}
 
 	[Fact]
