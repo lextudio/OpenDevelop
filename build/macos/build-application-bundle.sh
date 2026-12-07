@@ -94,7 +94,6 @@ populate_repo_payload() {
     "DisplayBindings/WinUIXamlDesigner/UnoHost.Android"
     "DisplayBindings/FormsDesigner/Host"
     "DisplayBindings/WpfDesign/Host"
-    "DisplayBindings/GtkDesigner/Host"
     "DisplayBindings/WorkflowDesigner/Host"
     "Debugger"
     "LanguageServices/XamlLanguageServer.Wpf"

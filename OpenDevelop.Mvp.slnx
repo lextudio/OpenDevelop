@@ -88,10 +88,6 @@
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/MicrosoftHost/Engine/MicrosoftWpfDesign.Engine.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/MicrosoftHost/SurfaceHost/MicrosoftWpfDesign.SurfaceHost.csproj" />
   </Folder>
-  <Folder Name="/src/AddIns/DisplayBindings/GtkDesigner/">
-    <Project Path="src/AddIns/DisplayBindings/GtkDesigner/GtkDesigner.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/GtkDesigner.Host/GtkDesigner.Host.csproj" />
-  </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/WinUIXamlDesigner/">
     <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/ICSharpCode.WinUIXamlDesigner.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.LanguageServer.WinUI/WinUIXamlDesigner.LanguageServer.WinUI.csproj" />

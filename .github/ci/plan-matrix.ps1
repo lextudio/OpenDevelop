@@ -25,8 +25,8 @@
 # unit's lanes wait only for that unit's build; run_<unit> is 'false' (and its matrices empty) for a unit with nothing to run.
 #
 # A lane may name 'jobOn' (platform -> job): on those platforms it runs in that job instead of its 'job'. That is how a long
-# lane is its own job only where it is long: integration-designer-2 (the GTK journeys) is job 'designer-2' on Windows, where
-# the designer journeys took 52 minutes in one job, and joins 'designer' on macOS and Linux, where they took about 10.
+# lane is its own job only where it is long: integration-web is job 'designer-2' on Windows, beside the long LibreWPF
+# designer job, and joins 'designer' on macOS and Linux, where the designer journeys take about 10 minutes.
 #
 # The outputs are written as JSON ('{"include":[...]}') to $GITHUB_OUTPUT. A plan that enables nothing fails.
 param(

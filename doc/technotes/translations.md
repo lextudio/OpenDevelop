@@ -114,4 +114,5 @@ real host, so the addin discovery, the source registration and the merge are exe
 `GtkDesigner_PoFilesGetALanguageService` drives the generic language-service actions (`od.diagnostics`, `od.quick-info`,
 `od.completions`, `od.document-outline`, `od.go-to-definition`) against a `.po`, the path the editor itself uses; and
 `GtkDesigner_TranslatorView_TranslatesACultureResxAgainstItsNeutralFile` does the same for `Form1.fr.resx` against `Form1.resx`. (Both live in the GTK
-designer's journey class because it owns the fixture project; they exercise this addin.)
+designer's journey class because it owns the fixture project; they exercise this addin. That class and
+`GtkDesigner.Tests` moved to the opendevelop-addins repository with the GTK designer.)

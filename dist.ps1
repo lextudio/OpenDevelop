@@ -295,7 +295,7 @@ function Assert-HostAddinAssemblyMatch {
       building add-ins from a newer commit and packaging them with an older host produces an app
       that dies at startup in CoreStartup.RunInitialization with TypeLoadException - an add-in
       calling an interface the older host does not define (e.g.
-      IProjectFileNestingProvider from the GTK designer's file-nesting command).
+      IProjectFileNestingProvider from a designer's file-nesting command).
 
       Only "add-in newer than host" is refused: a host that is newer than an add-in is the normal
       incremental case after `-Phase host`, and is what running the phases in order gives you.
@@ -1630,7 +1630,6 @@ function Invoke-WindowsPayload {
     $outOfProcessHostDirs = @(
         'DisplayBindings\FormsDesigner\Host',
         'DisplayBindings\FormsDesigner\MicrosoftHost',
-        'DisplayBindings\GtkDesigner\Host',
         'DisplayBindings\WinUIXamlDesigner\UnoHost',
         'DisplayBindings\WinUIXamlDesigner\UnoHost.Android',
         'DisplayBindings\WinUIXamlDesigner\UnoHost.iOS',

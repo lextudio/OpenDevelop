@@ -61,16 +61,13 @@
 
   <!-- These designers deploy outside the host app's output tree. Build them with the
        integration runner so a filtered designer test can never launch stale addin DLLs.
-       This used to be Condition="false"; while it was disabled the five GtkDesigner_*/
-       MewUIDesigner_* tests could only ever fail with od.gtk-designer.status /
-       od.mewui-designer.status 404 (the addin, and therefore its DevFlow actions, was never
+       This used to be Condition="false"; while it was disabled the designer tests could only ever
+       fail with a status action's 404 (the addin, and therefore its DevFlow actions, was never
        deployed) - a symptom that reads like a missing action rather than a missing build. -->
   <ItemGroup>
-    <_DesignerAddinProject Include="../../src/AddIns/DisplayBindings/GtkDesigner/GtkDesigner.csproj" />
-
     <!-- The WinForms designer addin itself (its out-of-process Host is built below). Without it, a
          version bump leaves a stale FormsDesigner.dll bound to the previous DesignerCanvas version,
-         and every WinForms/Gtk designer test fails with od.forms-designer.status 400 /
+         and every WinForms designer test fails with od.forms-designer.status 400 /
          FileNotFoundException for ICSharpCode.DesignerCanvas. -->
     <_DesignerAddinProject Include="../../src/AddIns/DisplayBindings/FormsDesigner/Project/FormsDesigner.csproj" />
   </ItemGroup>

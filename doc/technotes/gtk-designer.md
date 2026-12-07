@@ -1,5 +1,10 @@
 # GTK 4 Designer
 
+> The GTK designer (`GtkDesigner`, `GtkDesigner.Host`, `GtkDesigner.Tests`), its integration journeys and
+> `tests/fixtures/GtkDesignerFixture` moved to the sibling `opendevelop-addins` repository, where it builds against an
+> installed OpenDevelop with the Addin SDK and ships as `GtkDesigner.odaddin`. This note keeps its design history;
+> paths below refer to the old layout.
+
 The workbench shell uses the common `Designer.Shell.DesignerSelectionController` for the GTK
 object forest, stable-ID selection restoration and `GtkPropertyAdapter` recreation. Native GTK
 rendering, GtkBuilder mutation, hit-testing and container rules remain backend-owned.
