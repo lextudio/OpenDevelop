@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.IO.Pipelines;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,11 +46,17 @@ namespace OpenDevelop.Extensibility.Views
 
 	/// <summary>
 	/// A channel of the Output pad. <see cref="Writer"/> may be used from any thread; text appears in the order it
-	/// is written. Disposing the channel stops further writes; the category and its text stay in the pad.
+	/// is written. <see cref="PipeWriter"/> takes UTF-8 bytes instead; do not mix it with the text writes, whose
+	/// order relative to the bytes is not defined. Disposing the channel delivers what the pipe still holds and stops
+	/// further writes; the category and its text stay in the pad.
 	/// </summary>
 	public sealed class OutputChannel : IDisposable
 	{
 		readonly ChannelWriter writer;
+		readonly object pipeGate = new();
+		Pipe? pipe;
+		Task? pump;
+		bool disposed;
 
 		internal OutputChannel(string displayName, IOutputChannelSink sink)
 		{
@@ -62,7 +69,66 @@ namespace OpenDevelop.Extensibility.Views
 		/// <summary>Writes to the channel.</summary>
 		public TextWriter Writer => writer;
 
-		public void Dispose() => writer.Dispose();
+		/// <summary>Writes <paramref name="value"/> and a line break to the channel.</summary>
+		public Task WriteLineAsync(string? value)
+		{
+			writer.WriteLine(value);
+			return Task.CompletedTask;
+		}
+
+		/// <summary>Writes UTF-8 encoded bytes to the channel; text appears once the bytes are flushed.</summary>
+		public PipeWriter PipeWriter {
+			get {
+				lock (pipeGate) {
+					if (disposed)
+						throw new ObjectDisposedException(nameof(OutputChannel));
+					if (pipe == null) {
+						pipe = new Pipe();
+						pump = Task.Run(() => PumpAsync(pipe.Reader));
+					}
+					return pipe.Writer;
+				}
+			}
+		}
+
+		async Task PumpAsync(PipeReader reader)
+		{
+			Decoder decoder = new UTF8Encoding(false).GetDecoder();
+			try {
+				while (true) {
+					ReadResult result = await reader.ReadAsync().ConfigureAwait(false);
+					foreach (ReadOnlyMemory<byte> segment in result.Buffer) {
+						var chars = new char[decoder.GetCharCount(segment.Span, flush: false)];
+						int count = decoder.GetChars(segment.Span, chars, flush: false);
+						writer.WriteRaw(new string(chars, 0, count));
+					}
+					reader.AdvanceTo(result.Buffer.End);
+					if (result.IsCompleted || result.IsCanceled)
+						break;
+				}
+				// An incomplete sequence at the end becomes a replacement character.
+				var tail = new char[decoder.GetCharCount(ReadOnlySpan<byte>.Empty, flush: true)];
+				writer.WriteRaw(new string(tail, 0, decoder.GetChars(ReadOnlySpan<byte>.Empty, tail, flush: true)));
+				await reader.CompleteAsync().ConfigureAwait(false);
+			} catch (Exception ex) {
+				await reader.CompleteAsync(ex).ConfigureAwait(false);
+			}
+		}
+
+		public void Dispose()
+		{
+			Task? running;
+			lock (pipeGate) {
+				if (disposed)
+					return;
+				disposed = true;
+				running = pump;
+				pipe?.Writer.Complete();
+			}
+			// Bytes already written reach the pad before the text writer closes.
+			running?.GetAwaiter().GetResult();
+			writer.Dispose();
+		}
 
 		sealed class ChannelWriter : TextWriter
 		{
@@ -77,6 +143,17 @@ namespace OpenDevelop.Extensibility.Views
 			}
 
 			public override Encoding Encoding => Encoding.Unicode;
+
+			/// <summary>The pipe's decoded text: written unless the channel is closed, never throwing.</summary>
+			internal void WriteRaw(string value)
+			{
+				if (value.Length == 0)
+					return;
+				lock (gate) {
+					if (!disposed)
+						sink.Write(value);
+				}
+			}
 
 			public override void Write(char value) => Write(value.ToString());
 

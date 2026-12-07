@@ -159,6 +159,30 @@ public class ExtensibilityAreasTests
 		await Assert.ThrowsAsync<ArgumentException>(() => ExtensibilityHosting.CreateExtensibility(host).Views().Output.CreateOutputChannelAsync(" ", CancellationToken.None));
 	}
 
+	[Fact]
+	public async Task OutputChannel_WriteLineAsyncAndPipeWriter_ReachThePad()
+	{
+		var host = new Host();
+		var channel = await ExtensibilityHosting.CreateExtensibility(host).Views().Output.CreateOutputChannelAsync("Bytes", CancellationToken.None);
+		await channel.WriteLineAsync("first");
+		Assert.Equal("first\n", string.Concat(host.Written));
+		host.Written.Clear();
+
+		// "é" (C3 A9) and "€" (E2 82 AC) are split across flushes; the decoder must join them.
+		byte[] bytes = System.Text.Encoding.UTF8.GetBytes("caf\u00e9 \u20ac!");
+		var pipe = channel.PipeWriter;
+		Assert.Same(pipe, channel.PipeWriter);
+		await pipe.WriteAsync(bytes.AsMemory(0, 4));
+		await pipe.WriteAsync(bytes.AsMemory(4, 3));
+		await pipe.WriteAsync(bytes.AsMemory(7));
+		channel.Dispose();
+		Assert.Equal("caf\u00e9 \u20ac!", string.Concat(host.Written));
+
+		Assert.Throws<ObjectDisposedException>(() => channel.PipeWriter);
+		Assert.Throws<ObjectDisposedException>(() => { _ = channel.WriteLineAsync("late"); });
+		channel.Dispose();
+	}
+
 	sealed class Context(string? path) : IClientContext
 	{
 		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
