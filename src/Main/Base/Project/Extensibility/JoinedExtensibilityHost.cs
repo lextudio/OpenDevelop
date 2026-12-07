@@ -40,6 +40,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<string> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken) => Run(() => inner.ShowInputPromptAsync(request, cancellationToken));
 		public Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken) => Run(() => inner.ShowDialogAsync(dataContext, xaml, title, options, cancellationToken));
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenDocumentAsync(path, cancellationToken));
+		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.SaveDocumentAsync(path, cancellationToken));
+		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken) => Run(() => inner.SaveAllDocumentsAsync(cancellationToken));
+		public Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken) => Run(() => inner.CloseDocumentAsync(path, saveOption, cancellationToken));
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetDocumentTextAsync(path, cancellationToken));
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Run(() => inner.GetOpenDocumentsAsync(cancellationToken));
 		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => Run(() => inner.CreateOutputChannelAsync(displayName, cancellationToken));

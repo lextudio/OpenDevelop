@@ -46,6 +46,39 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => { SD.FileService.OpenFile(FileName.Create(path)); }, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				OpenedFile file = SD.FileService.GetOpenedFile(FileName.Create(path));
+				if (file != null)
+					ICSharpCode.SharpDevelop.Commands.SaveFile.Save(file);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll(), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				FileName fileName = FileName.Create(path);
+				if (saveOption == OpenDevelop.Extensibility.Documents.SaveDocumentOption.SaveIfDirty) {
+					OpenedFile file = SD.FileService.GetOpenedFile(fileName);
+					if (file != null && file.IsDirty)
+						ICSharpCode.SharpDevelop.Commands.SaveFile.Save(file);
+				}
+				bool force = saveOption != OpenDevelop.Extensibility.Documents.SaveDocumentOption.PromptSave;
+				// One view per pass; a view that stays open (the user cancelled the prompt) ends the loop.
+				for (IViewContent view = SD.FileService.GetOpenFile(fileName); view != null; view = SD.FileService.GetOpenFile(fileName)) {
+					if (view.WorkbenchWindow == null || !view.WorkbenchWindow.CloseWindow(force))
+						return false;
+				}
+				return true;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public async Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken)
 		{
 			var content = await SD.FileService.GetFileContentAsync(FileName.Create(path), cancellationToken).ConfigureAwait(false);

@@ -51,6 +51,24 @@ public class ExtensibilityRemotingTests
 			return Fault();
 		}
 
+		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("save:" + path);
+			return Task.CompletedTask;
+		}
+
+		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("saveAll");
+			return Task.CompletedTask;
+		}
+
+		public Task<bool> CloseDocumentAsync(string path, SaveDocumentOption saveOption, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add($"close:{path}:{saveOption}");
+			return Task.FromResult(saveOption != SaveDocumentOption.PromptSave);
+		}
+
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Task.FromResult("text of " + path);
 
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) =>
@@ -416,6 +434,26 @@ public class ExtensibilityRemotingTests
 	}
 
 	enum SaveChoice { Save, Discard, Cancel }
+
+	[Fact]
+	public async Task DocumentSaveAndClose_WorkOverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var documents = extensibility.Documents();
+
+		await documents.SaveDocumentAsync(Full("a.cs"), ct);
+		await documents.SaveAllAsync(ct);
+		Assert.True(await documents.CloseDocumentAsync(Full("a.cs"), SaveDocumentOption.SaveIfDirty, ct));
+		Assert.False(await documents.CloseDocumentAsync(Full("b.cs"), SaveDocumentOption.PromptSave, ct));
+		Assert.Equal(new[] { "save:" + Full("a.cs"), "saveAll", "close:" + Full("a.cs") + ":SaveIfDirty", "close:" + Full("b.cs") + ":PromptSave" },
+			host.Calls.Where(c => c.StartsWith("save", StringComparison.Ordinal) || c.StartsWith("close:", StringComparison.Ordinal)).ToArray());
+
+		Assert.Throws<ArgumentException>(() => { _ = documents.SaveDocumentAsync("a.cs", ct); });
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.CloseDocumentAsync(Full("a.cs"), (SaveDocumentOption)7, ct); });
+	}
 
 	[Fact]
 	public async Task Prompts_MapChoicesDismissalAndText_OverTheWire()

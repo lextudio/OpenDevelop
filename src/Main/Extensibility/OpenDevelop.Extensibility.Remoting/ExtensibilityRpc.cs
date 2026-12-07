@@ -25,6 +25,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// </summary>
 		Task<DialogResult> ShowDialogAsync(RemoteToolWindowContent content, string title, DialogOption options, CancellationToken cancellationToken);
 		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
+		Task SaveDocumentAsync(string path, CancellationToken cancellationToken);
+		Task SaveAllDocumentsAsync(CancellationToken cancellationToken);
+		Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken);
 		Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken);
 		Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken);
 		Task<int> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken);

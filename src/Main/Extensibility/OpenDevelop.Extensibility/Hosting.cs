@@ -34,6 +34,18 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Opens a file (full path) in its default editor and activates it.</summary>
 		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
 
+		/// <summary>Saves the file if it is open.</summary>
+		Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot save documents.");
+
+		/// <summary>Saves every open file with unsaved changes.</summary>
+		Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot save documents.");
+
+		/// <summary>Closes every view of the file; whether it is no longer open.</summary>
+		Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot close documents.");
+
 		/// <summary>The editor text of an open file, otherwise the file on disk.</summary>
 		Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken);
 

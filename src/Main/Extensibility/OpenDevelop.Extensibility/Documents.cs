@@ -5,6 +5,17 @@ using System.Threading.Tasks;
 
 namespace OpenDevelop.Extensibility.Documents
 {
+	/// <summary>What closing a document does with its unsaved changes (VS's SaveDocumentOption).</summary>
+	public enum SaveDocumentOption
+	{
+		/// <summary>Unsaved changes are discarded.</summary>
+		NoSave = 0,
+		/// <summary>Unsaved changes are saved without asking.</summary>
+		SaveIfDirty = 1,
+		/// <summary>The user is asked whether to save unsaved changes, and may keep the document open.</summary>
+		PromptSave = 2,
+	}
+
 	/// <summary>
 	/// The documents area: open documents and read their text. Documents are named by their full path; text is
 	/// returned as a snapshot (a string), never as a live buffer.
@@ -35,6 +46,34 @@ namespace OpenDevelop.Extensibility.Documents
 			CheckPath(path);
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetDocumentTextAsync(path, cancellationToken);
+		}
+
+		/// <summary>Saves the file if it is open in the IDE; a file that is not open is left alone.</summary>
+		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SaveDocumentAsync(path, cancellationToken);
+		}
+
+		/// <summary>Saves every open file with unsaved changes.</summary>
+		public Task SaveAllAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SaveAllDocumentsAsync(cancellationToken);
+		}
+
+		/// <summary>
+		/// Closes every view of the file; <paramref name="saveOption"/> says what happens to unsaved changes. True when
+		/// the file is no longer open (also when it was not open), false when the user kept it open from the save prompt.
+		/// </summary>
+		public Task<bool> CloseDocumentAsync(string path, SaveDocumentOption saveOption, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			if (!Enum.IsDefined(saveOption))
+				throw new ArgumentOutOfRangeException(nameof(saveOption));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.CloseDocumentAsync(path, saveOption, cancellationToken);
 		}
 
 		/// <summary>The full paths of the files open in the IDE, untitled documents excluded.</summary>
