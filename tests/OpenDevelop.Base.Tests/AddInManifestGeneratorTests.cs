@@ -33,6 +33,63 @@ public class AddInManifestGeneratorTests
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
+	// A menu and a toolbar that list their children (VisualStudio.Extensibility's MenuConfiguration/ToolbarConfiguration),
+	// in an owned context menu so the IDE menus the other tests check are unchanged.
+	[Contribution]
+	public static MenuConfiguration ListedMenu => new("Listed") {
+		Placements = [CommandPlacement.ContextMenu("GeneratorTests.Host")],
+		VisibleWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
+		Children = [
+			MenuChild.Command<ExtensionCommandFactoryTests.RecordingCommand>(),
+			MenuChild.Group(MenuChild.Command<ConstrainedCommand>()),
+			MenuChild.Menu(new MenuConfiguration("Nested") { Children = [MenuChild.Command<ConstrainedCommand>()] }),
+			MenuChild.Separator,
+			MenuChild.Command<ExtensionCommandFactoryTests.RecordingCommand>(),
+		],
+	};
+	[Contribution]
+	public static ToolbarConfiguration ListedToolbar => new("Listed toolbar") {
+		Children = [MenuChild.Command<ConstrainedCommand>(), MenuChild.Separator, MenuChild.Command<ConstrainedCommand>()],
+	};
+
+	[Fact]
+	public void MenuAndToolbarConfigurations_ListTheirChildrenInOrder()
+	{
+		XElement addIn = Generate();
+		XElement host = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Host");
+		string menuId = typeof(AddInManifestGeneratorTests).FullName + ".ListedMenu";
+		XElement condition = Assert.Single(host.Elements("ComplexCondition"));
+		Assert.Equal("Exclude", (string?)condition.Attribute("action"));
+		XElement menu = Assert.Single(condition.Elements("MenuItem"));
+		Assert.Equal((menuId, "Listed", "Menu"), ((string?)menu.Attribute("id"), (string?)menu.Attribute("label"), (string?)menu.Attribute("type")));
+		// Each child, unwrapped from its conditions: a command by class, a separator, a submenu by label.
+		static string Describe(XElement e) {
+			while (e.Name == "ComplexCondition")
+				e = e.Elements().Last();
+			return (string?)e.Attribute("type") switch {
+				"Separator" => "-",
+				"Menu" => "menu:" + (string?)e.Attribute("label") + "[" + string.Join(",", e.Elements().Select(Describe)) + "]",
+				_ => ((string)e.Attribute("class")!).Split('.', '+').Last(),
+			};
+		}
+		Assert.Equal(new[] { "RecordingCommand", "-", "ConstrainedCommand", "-", "menu:Nested[ConstrainedCommand]", "-", "RecordingCommand" },
+			menu.Elements().Select(Describe).ToArray());
+		// The command's own placement already carries its shortcuts; the listed copies do not repeat them.
+		Assert.Empty(menu.Descendants("MenuItem").Where(i => i.Attribute("shortcut") != null));
+
+		XElement toolbar = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/ToolBar/" + typeof(AddInManifestGeneratorTests).FullName + ".ListedToolbar");
+		Assert.Equal(new[] { "ConstrainedCommand", "-", "ConstrainedCommand" }, toolbar.Elements().Select(Describe).ToArray());
+		Assert.All(toolbar.Descendants("ToolbarItem").Where(i => (string?)i.Attribute("type") != "Separator"), i => Assert.Equal("Icons.16x16.FindIcon", (string?)i.Attribute("icon")));
+	}
+
+	[Fact]
+	public void MenuChildren_RejectInvalidDeclarations()
+	{
+		Assert.Throws<ArgumentException>(() => MenuChild.Group());
+		Assert.Throws<ArgumentException>(() => new MenuConfiguration(" "));
+		Assert.Throws<ArgumentNullException>(() => MenuChild.Menu(null!));
+	}
+
 	// Listed on the assembly's options page, ordered by declaring type and property name.
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<bool> FlagSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Boolean("generatorTests.flag", "A flag", true);
@@ -693,8 +750,12 @@ public class AddInManifestGeneratorTests
 
 	static XElement Generate() => AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly).Root!;
 
+	// The item a command's own placement made: not a child of the ListedMenu/ListedToolbar contributions.
 	static XElement Item<T>(XElement addIn) =>
-		addIn.Descendants("MenuItem").Single(i => (string?)i.Attribute("class") == typeof(T).FullName);
+		addIn.Descendants("MenuItem").Single(i => (string?)i.Attribute("class") == typeof(T).FullName && !IsListed(i));
+
+	static bool IsListed(XElement item) => item.Ancestors().Any(a => ((string?)a.Attribute("id"))?.EndsWith(".ListedMenu") == true
+		|| ((string?)a.Attribute("name"))?.EndsWith(".ListedToolbar") == true);
 
 	[Fact]
 	public void Manifest_ImportsTheAssembly_AndFallsBackToItsNameWithoutExtensionMetadata()
@@ -763,7 +824,7 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("Icons.16x16.FindIcon", (string?)button.Attribute("icon"));
 		// Only the first placement (the menu item) carries the shortcut.
 		Assert.Null(button.Attribute("shortcut"));
-		Assert.NotNull(addIn.Descendants("MenuItem").Single(i => (string?)i.Attribute("class") == typeof(ConstrainedCommand).FullName).Attribute("shortcut"));
+		Assert.NotNull(Item<ConstrainedCommand>(addIn).Attribute("shortcut"));
 		// The same conditions wrap it.
 		Assert.Equal(new[] { "Disable", "Exclude" }, button.Ancestors("ComplexCondition").Select(c => (string)c.Attribute("action")!).ToArray());
 	}

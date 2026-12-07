@@ -432,3 +432,117 @@ namespace OpenDevelop.Extensibility.Commands
 		Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken);
 	}
 }
+
+namespace OpenDevelop.Extensibility.Commands
+{
+	/// <summary>
+	/// A menu an extension contributes, as VisualStudio.Extensibility's <c>MenuConfiguration</c>: declare it as a
+	/// [Contribution] static property. It is placed in IDE menus by <see cref="Placements"/> and lists its
+	/// <see cref="Children"/> in order, so the commands in it need no placement of their own.
+	/// </summary>
+	public sealed class MenuConfiguration
+	{
+		public MenuConfiguration(string displayName)
+		{
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A menu needs a label.", nameof(displayName));
+			DisplayName = displayName;
+		}
+
+		/// <summary>The menu's label.</summary>
+		public string DisplayName { get; }
+
+		/// <summary>The menus it appears in (not toolbars); a top-level menu is placed in <see cref="CommandPlacement.KnownPlacements.MainMenu"/>.</summary>
+		public IReadOnlyList<CommandPlacement> Placements { get; init; } = Array.Empty<CommandPlacement>();
+
+		/// <summary>What the menu holds, in order.</summary>
+		public IReadOnlyList<MenuChild> Children { get; init; } = Array.Empty<MenuChild>();
+
+		/// <summary>When set, the menu and everything in it are hidden while the constraint is false.</summary>
+		public ActivationConstraint? VisibleWhen { get; init; }
+
+		/// <summary>The id of an IDE item the menu comes before in each placement.</summary>
+		public string? InsertBefore { get; init; }
+
+		/// <summary>The id of an IDE item the menu comes after in each placement.</summary>
+		public string? InsertAfter { get; init; }
+
+		/// <summary>Its place among the extension's own items in each placement, sorted with their <see cref="CommandConfiguration.Order"/>.</summary>
+		public int Order { get; init; }
+	}
+
+	/// <summary>
+	/// A toolbar of the main window an extension contributes, as VisualStudio.Extensibility's <c>ToolbarConfiguration</c>:
+	/// declare it as a [Contribution] static property; it lists its <see cref="Children"/> in order. Every command on it
+	/// needs an <see cref="CommandConfiguration.Icon"/>.
+	/// </summary>
+	public sealed class ToolbarConfiguration
+	{
+		public ToolbarConfiguration(string displayName)
+		{
+			if (string.IsNullOrWhiteSpace(displayName))
+				throw new ArgumentException("A toolbar needs a name.", nameof(displayName));
+			DisplayName = displayName;
+		}
+
+		/// <summary>The toolbar's name.</summary>
+		public string DisplayName { get; }
+
+		/// <summary>What the toolbar holds, in order: commands, separators and groups (no submenus).</summary>
+		public IReadOnlyList<MenuChild> Children { get; init; } = Array.Empty<MenuChild>();
+	}
+
+	/// <summary>What a child of a <see cref="MenuChild"/> list is.</summary>
+	public enum MenuChildKind
+	{
+		Command,
+		Separator,
+		Menu,
+		Group,
+	}
+
+	/// <summary>
+	/// One child of a <see cref="MenuConfiguration"/> or <see cref="ToolbarConfiguration"/>, as VisualStudio.Extensibility's
+	/// <c>MenuChild</c> and <c>ToolbarChild</c>: a command, a separator, a submenu, or a group (items set apart from their
+	/// neighbours by separators).
+	/// </summary>
+	public sealed class MenuChild
+	{
+		MenuChild(MenuChildKind kind, Type? commandType = null, MenuConfiguration? menu = null, IReadOnlyList<MenuChild>? children = null)
+		{
+			Kind = kind;
+			CommandType = commandType;
+			Submenu = menu;
+			Children = children ?? Array.Empty<MenuChild>();
+		}
+
+		public MenuChildKind Kind { get; }
+
+		/// <summary>For <see cref="MenuChildKind.Command"/>: the [Contribution] command of the same extension.</summary>
+		public Type? CommandType { get; }
+
+		/// <summary>For <see cref="MenuChildKind.Menu"/>: the submenu.</summary>
+		public MenuConfiguration? Submenu { get; }
+
+		/// <summary>For <see cref="MenuChildKind.Group"/>: its children.</summary>
+		public IReadOnlyList<MenuChild> Children { get; }
+
+		/// <summary>The command <typeparamref name="T"/>, a [Contribution] command of the same extension.</summary>
+		public static MenuChild Command<T>() where T : Command => new MenuChild(MenuChildKind.Command, typeof(T));
+
+		/// <summary>A separator line.</summary>
+		public static MenuChild Separator { get; } = new MenuChild(MenuChildKind.Separator);
+
+		/// <summary>A submenu (in a menu only).</summary>
+		public static MenuChild Menu(MenuConfiguration menu) =>
+			new MenuChild(MenuChildKind.Menu, menu: menu ?? throw new ArgumentNullException(nameof(menu)));
+
+		/// <summary>Items set apart from what comes before and after them by separators.</summary>
+		public static MenuChild Group(params MenuChild[] children)
+		{
+			if (children == null || children.Length == 0)
+				throw new ArgumentException("A group needs children.", nameof(children));
+			return new MenuChild(MenuChildKind.Group, children: (MenuChild[])children.Clone());
+		}
+	}
+}

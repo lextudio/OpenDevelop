@@ -243,6 +243,7 @@ namespace OpenDevelop.Extensibility.Build
 
 			// One <Path> per placement, in first-seen order; items keep the type order within a path.
 			var paths = new List<(string Path, XElement Element)>();
+			var shortcutsWritten = new HashSet<Type>();
 			var commands = contributions.Where(t => typeof(Command).IsAssignableFrom(t))
 				.Select(type => (Type: type, Configuration: ((Command)RuntimeHelpers.GetUninitializedObject(type)).CommandConfiguration
 					?? throw new InvalidOperationException($"{type.FullName}.CommandConfiguration returned null.")))
@@ -254,40 +255,15 @@ namespace OpenDevelop.Extensibility.Build
 					if (configuration.SeparatorBefore)
 						path.Add(Ordered(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
 							string.IsNullOrEmpty(configuration.InsertBefore) ? null : new XAttribute("insertbefore", configuration.InsertBefore)), configuration.Order));
-					XElement item;
-					if (placement.IsToolBar) {
-						if (string.IsNullOrEmpty(configuration.Icon))
-							throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({placement.AddInTreePath}) and needs an Icon.");
-						item = new XElement("ToolbarItem",
-							new XAttribute("id", type.FullName!),
-							new XAttribute("tooltip", configuration.TooltipText ?? configuration.DisplayName),
-							new XAttribute("class", type.FullName!));
-					} else {
-						item = new XElement("MenuItem",
-							new XAttribute("id", type.FullName!),
-							new XAttribute("label", configuration.DisplayName),
-							new XAttribute("class", type.FullName!));
-						if (!string.IsNullOrEmpty(configuration.TooltipText))
-							item.Add(new XAttribute("tooltip", configuration.TooltipText));
-					}
-					// The IDE's menu and keyboard services read these codon properties as they do for built-in commands.
-					// The shortcuts go on the first placement only: the key bindings belong to the command, not to each item. Several are
-					// separated by ';', which the IDE's key binding service reads as one command's list.
-					var shortcuts = configuration.EffectiveShortcuts;
-					if (shortcuts.Count > 0 && placement == configuration.Placements[0])
-						item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
-					if (!string.IsNullOrEmpty(configuration.Icon))
-						item.Add(new XAttribute("icon", configuration.Icon));
-					if (!string.IsNullOrEmpty(configuration.InsertBefore) && !placement.IsToolBar)
-						item.Add(new XAttribute("insertbefore", configuration.InsertBefore));
-					if (!string.IsNullOrEmpty(configuration.InsertAfter) && !placement.IsToolBar)
-						item.Add(new XAttribute("insertafter", configuration.InsertAfter));
-					// Constraints become native AddInTree conditions, evaluated by the IDE without loading the extension.
-					item = Constrain(item, configuration.EnabledWhen, "Disable");
-					item = Constrain(item, configuration.VisibleWhen, "Exclude");
+					// The shortcuts go on the first placement only: the key bindings belong to the command, not to each item.
+					XElement item = CommandItem(type, configuration, placement.IsToolBar, placement.AddInTreePath,
+						withShortcuts: shortcutsWritten.Add(type), withInsertPosition: true);
 					path.Add(Ordered(item, configuration.Order));
 				}
 			}
+			// [Contribution] static MenuConfiguration and ToolbarConfiguration properties: menus and toolbars that list their
+			// children in order, as in VisualStudio.Extensibility.
+			AddMenusAndToolbars(assembly, commands, paths, shortcutsWritten);
 			// Commands to run at startup (always, or when nothing is loaded): Class codons, which the IDE creates through the
 			// same extension command factory as menu items.
 			foreach (var (startupPath, runs) in new (string, Func<CommandConfiguration, bool>)[] {
@@ -716,7 +692,8 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var settings = staticContributions
-				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(Projects.ProjectLanguage))
+				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(Projects.ProjectLanguage)
+					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration))
 				.Select(DescribeSetting)
 				.ToArray();
 			if (settings.Length > 0) {
@@ -863,6 +840,139 @@ namespace OpenDevelop.Extensibility.Build
 		{
 			item.AddAnnotation(new ToolBarOrder(order));
 			return item;
+		}
+
+		/// <summary>
+		/// The MenuItem or ToolbarItem of a command, with the codon properties the IDE's menu and keyboard services read as
+		/// they do for built-in commands, wrapped in its EnabledWhen/VisibleWhen conditions (native AddInTree conditions,
+		/// evaluated by the IDE without loading the extension).
+		/// </summary>
+		/// <param name="withShortcuts">Whether this item carries the command's shortcuts (the first item of the command only).
+		/// Several are separated by ';', which the IDE's key binding service reads as one command's list.</param>
+		/// <param name="withInsertPosition">Whether the command's InsertBefore/InsertAfter apply (a placement in an IDE menu,
+		/// not a child of the extension's own menu, whose children keep their declared order).</param>
+		static XElement CommandItem(Type type, CommandConfiguration configuration, bool isToolBar, string where, bool withShortcuts, bool withInsertPosition)
+		{
+			XElement item;
+			if (isToolBar) {
+				if (string.IsNullOrEmpty(configuration.Icon))
+					throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({where}) and needs an Icon.");
+				item = new XElement("ToolbarItem",
+					new XAttribute("id", type.FullName!),
+					new XAttribute("tooltip", configuration.TooltipText ?? configuration.DisplayName),
+					new XAttribute("class", type.FullName!));
+			} else {
+				item = new XElement("MenuItem",
+					new XAttribute("id", type.FullName!),
+					new XAttribute("label", configuration.DisplayName),
+					new XAttribute("class", type.FullName!));
+				if (!string.IsNullOrEmpty(configuration.TooltipText))
+					item.Add(new XAttribute("tooltip", configuration.TooltipText));
+			}
+			var shortcuts = configuration.EffectiveShortcuts;
+			if (withShortcuts && shortcuts.Count > 0)
+				item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
+			if (!string.IsNullOrEmpty(configuration.Icon))
+				item.Add(new XAttribute("icon", configuration.Icon));
+			if (withInsertPosition && !isToolBar) {
+				if (!string.IsNullOrEmpty(configuration.InsertBefore))
+					item.Add(new XAttribute("insertbefore", configuration.InsertBefore));
+				if (!string.IsNullOrEmpty(configuration.InsertAfter))
+					item.Add(new XAttribute("insertafter", configuration.InsertAfter));
+			}
+			item = Constrain(item, configuration.EnabledWhen, "Disable");
+			return Constrain(item, configuration.VisibleWhen, "Exclude");
+		}
+
+		/// <summary>The id of a [Contribution] menu or toolbar property: its declaring type and name, '+' of a nested type as '.'.</summary>
+		static string ContributionId(PropertyInfo property) => (property.DeclaringType!.FullName + "." + property.Name).Replace('+', '.');
+
+		static void AddMenusAndToolbars(Assembly assembly, (Type Type, CommandConfiguration Configuration)[] commands,
+			List<(string Path, XElement Element)> paths, HashSet<Type> shortcutsWritten)
+		{
+			PropertyInfo[] properties = GetLoadableTypes(assembly)
+				.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+				.Where(p => p.IsDefined(typeof(ContributionAttribute), inherit: false)
+					&& (p.PropertyType == typeof(MenuConfiguration) || p.PropertyType == typeof(ToolbarConfiguration)))
+				.OrderBy(p => p.DeclaringType!.FullName, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal)
+				.ToArray();
+			CommandConfiguration ConfigurationOf(Type commandType, string owner)
+			{
+				foreach (var c in commands)
+					if (c.Type == commandType)
+						return c.Configuration;
+				throw new InvalidOperationException($"{owner} lists {commandType.FullName}, which is not a [Contribution] command of {assembly.GetName().Name}.");
+			}
+			void AddChildren(XElement container, IReadOnlyList<MenuChild> children, string id, bool isToolBar)
+			{
+				int index = 0;
+				XElement Separator() => new XElement(isToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"),
+					new XAttribute("id", id + ".Separator" + index++));
+				bool previous = false; // whether an item came before (a group then starts with a separator)
+				for (int i = 0; i < children.Count; i++) {
+					MenuChild child = children[i];
+					switch (child.Kind) {
+						case MenuChildKind.Separator:
+							container.Add(Separator());
+							previous = false;
+							break;
+						case MenuChildKind.Command:
+							container.Add(CommandItem(child.CommandType!, ConfigurationOf(child.CommandType!, id), isToolBar, id,
+								withShortcuts: shortcutsWritten.Add(child.CommandType!), withInsertPosition: false));
+							previous = true;
+							break;
+						case MenuChildKind.Menu:
+							if (isToolBar)
+								throw new InvalidOperationException($"The toolbar {id} cannot hold a submenu.");
+							MenuConfiguration submenu = child.Submenu!;
+							string submenuId = id + "." + index++;
+							var element = new XElement("MenuItem",
+								new XAttribute("id", submenuId),
+								new XAttribute("label", submenu.DisplayName),
+								new XAttribute("type", "Menu"));
+							AddChildren(element, submenu.Children, submenuId, false);
+							container.Add(Constrain(element, submenu.VisibleWhen, "Exclude"));
+							previous = true;
+							break;
+						case MenuChildKind.Group:
+							if (previous)
+								container.Add(Separator());
+							AddChildren(container, child.Children, id + ".Group" + index++, isToolBar);
+							previous = true;
+							// what follows a group is set apart from it
+							if (i + 1 < children.Count && children[i + 1].Kind is not (MenuChildKind.Separator or MenuChildKind.Group)) {
+								container.Add(Separator());
+								previous = false;
+							}
+							break;
+					}
+				}
+			}
+			foreach (PropertyInfo property in properties) {
+				string id = ContributionId(property);
+				object? value = property.GetValue(null) ?? throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name} returned null.");
+				if (value is MenuConfiguration menu) {
+					if (menu.Placements.Count == 0)
+						throw new InvalidOperationException($"The menu {id} has no Placements.");
+					foreach (CommandPlacement placement in menu.Placements) {
+						if (placement.IsToolBar)
+							throw new InvalidOperationException($"The menu {id} is placed on a toolbar ({placement.AddInTreePath}); use a ToolbarConfiguration.");
+						XElement container = Container(paths, placement);
+						var element = new XElement("MenuItem",
+							new XAttribute("id", id),
+							new XAttribute("label", menu.DisplayName),
+							new XAttribute("type", "Menu"),
+							string.IsNullOrEmpty(menu.InsertBefore) ? null : new XAttribute("insertbefore", menu.InsertBefore),
+							string.IsNullOrEmpty(menu.InsertAfter) ? null : new XAttribute("insertafter", menu.InsertAfter));
+						AddChildren(element, menu.Children, id, false);
+						container.Add(Ordered(Constrain(element, menu.VisibleWhen, "Exclude"), menu.Order));
+					}
+				} else {
+					var toolbar = (ToolbarConfiguration)value;
+					XElement container = Container(paths, CommandPlacement.ToolBar(id));
+					AddChildren(container, toolbar.Children, id, true);
+				}
+			}
 		}
 
 		static XElement Constrain(XElement item, ActivationConstraint? constraint, string action)

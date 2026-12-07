@@ -914,6 +914,16 @@ Then the two pieces first left out:
   expression is turned into And/Or/Not of client context constraints at declaration, so the manifest needs no new
   condition.
 
+**Second group of VS alignments (2026-12-06).**
+- `MenuConfiguration` and `ToolbarConfiguration`, [Contribution] static properties as in VS, list their `Children`
+  in order: `MenuChild.Command<T>()`, `MenuChild.Separator`, `MenuChild.Menu(...)` (a submenu) and `MenuChild.Group(...)`
+  (items set apart by separators). A menu is placed by its `Placements` (with `VisibleWhen`, `InsertBefore/After`,
+  `Order`); a toolbar becomes a main-window toolbar. Its id, and so its AddInTree path segment, is the declaring type
+  and property name (`OpenDevelop.ExtensibilitySample.SampleMenus.Menu`). The listed commands need no placement of their
+  own; they keep their `EnabledWhen`/`VisibleWhen`, and their shortcuts go on the first item the command gets. Before
+  this, an extension built a menu from `CommandPlacement.Submenu` plus each command's `SeparatorBefore` and `Order`, which
+  still works. `WorkbenchTests.ExtensionMenu_RunsACommandItLists` runs a listed command out of process.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

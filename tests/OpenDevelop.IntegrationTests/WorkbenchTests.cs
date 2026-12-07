@@ -122,6 +122,24 @@ public sealed class WorkbenchTests
         Assert.Equal("Hello from an OpenDevelop.Extensibility command; active document: " + file, dialogs[0]);
     }
 
+    // A MenuConfiguration contribution becomes a submenu of its placement whose children are the listed commands: running
+    // one from it reaches the out-of-process extension like its own placement does.
+    [Fact]
+    public async Task ExtensionMenu_RunsACommandItLists()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
+        var opened = await _app.InvokeAsync("od.open-file", file);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools/OpenDevelop.ExtensibilitySample.SampleMenus.Menu",
+            "OpenDevelop.ExtensibilitySample.SampleDocumentsCommand");
+        Assert.True(ran.GetProperty("success").GetBoolean() && ran.GetProperty("ran").GetBoolean(), "The listed command did not run: " + ran);
+        Assert.Equal("extension", ran.GetProperty("kind").GetString());
+        string output = (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString()!;
+        Assert.Contains($"active: {file}; open: True", output);
+    }
+
     // The Documents() and Views().Output areas of the same API: the sample's second command opens the active
     // document, lists the open documents, reads the editor text snapshot and writes the result to its own Output
     // pad category, read back through od.output-text.

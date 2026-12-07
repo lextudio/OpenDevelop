@@ -183,6 +183,17 @@ public sealed class SampleSelectionCommand : Command
 	}
 }
 
+// A menu that lists its children (MenuConfiguration, as in VisualStudio.Extensibility): the commands in it need no
+// placement of their own. WorkbenchTests.ExtensionMenu_RunsACommandItLists runs one from it.
+public static class SampleMenus
+{
+	[Contribution]
+	public static MenuConfiguration Menu => new("Extensibility sample menu") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+		Children = [MenuChild.Command<SampleDocumentsCommand>(), MenuChild.Separator, MenuChild.Command<SampleSettingsCommand>()],
+	};
+}
+
 // Counts its own runs in an extension setting (Settings()), so each run reports one more than the last.
 [Contribution]
 public sealed class SampleSettingsCommand : Command
