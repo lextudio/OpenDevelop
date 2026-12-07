@@ -289,6 +289,70 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.Children.Add(primaryTextEditor);
 		}
 		
+		/// <summary>
+		/// The editor's right, top, bottom and bottom-right-corner margin containers. The first such margin wraps the text
+		/// editor in a DockPanel at its grid cell; an editor without them keeps its plain layout.
+		/// </summary>
+		sealed class MarginHost : ICSharpCode.SharpDevelop.Extensibility.ITextViewMarginHost
+		{
+			readonly CodeEditor owner;
+			readonly CodeEditorView view;
+			StackPanel top, right, bottom, corner;
+
+			public MarginHost(CodeEditor owner, CodeEditorView view)
+			{
+				this.owner = owner;
+				this.view = view;
+			}
+
+			void EnsureLayout()
+			{
+				if (top != null)
+					return;
+				int row = GetRow(view);
+				owner.Children.Remove(view);
+				top = new StackPanel { Orientation = Orientation.Vertical };
+				right = new StackPanel { Orientation = Orientation.Horizontal };
+				bottom = new StackPanel { Orientation = Orientation.Vertical };
+				corner = new StackPanel { Orientation = Orientation.Horizontal };
+				var bottomRow = new DockPanel { LastChildFill = true };
+				DockPanel.SetDock(corner, Dock.Right);
+				bottomRow.Children.Add(corner);
+				bottomRow.Children.Add(bottom);
+				var dock = new DockPanel { LastChildFill = true };
+				DockPanel.SetDock(top, Dock.Top);
+				DockPanel.SetDock(bottomRow, Dock.Bottom);
+				DockPanel.SetDock(right, Dock.Right);
+				dock.Children.Add(top);
+				dock.Children.Add(bottomRow);
+				dock.Children.Add(right);
+				dock.Children.Add(view);
+				SetRow(dock, row);
+				owner.Children.Add(dock);
+			}
+
+			public void AddMargin(OpenDevelop.Extensibility.Editor.TextViewMarginContainer container, FrameworkElement margin)
+			{
+				EnsureLayout();
+				Panel panel = container switch {
+					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Top => top,
+					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right => right,
+					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom => bottom,
+					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.BottomRightCorner => corner,
+					_ => throw new ArgumentOutOfRangeException(nameof(container), container, null),
+				};
+				panel.Children.Add(margin);
+			}
+
+			public void RemoveMargin(FrameworkElement margin)
+			{
+				top?.Children.Remove(margin);
+				right?.Children.Remove(margin);
+				bottom?.Children.Remove(margin);
+				corner?.Children.Remove(margin);
+			}
+		}
+
 		void CodeEditorOptions_Instance_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == "EnableQuickClassBrowser")
@@ -363,6 +427,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				codeEditorView.TextArea.LeftMargins.Add(new ChangeMarkerMargin(changeWatcher));
 			}
 			textView.Services.AddService(typeof(EnhancedScrollBar), new EnhancedScrollBar(codeEditorView, textMarkerService, changeWatcher));
+			textView.Services.AddService(typeof(ICSharpCode.SharpDevelop.Extensibility.ITextViewMarginHost), new MarginHost(this, codeEditorView));
 			
 			codeEditorView.TextArea.MouseRightButtonDown += TextAreaMouseRightButtonDown;
 			codeEditorView.TextArea.ContextMenuOpening += TextAreaContextMenuOpening;

@@ -11,6 +11,18 @@ namespace OpenDevelop.Extensibility.Editor
 	{
 		/// <summary>Left of the text, beside the line numbers and the other left margins.</summary>
 		Left,
+
+		/// <summary>Right of the text and its vertical scroll bar.</summary>
+		Right,
+
+		/// <summary>Above the text, across the editor.</summary>
+		Top,
+
+		/// <summary>Below the text and its horizontal scroll bar, left of the bottom-right corner.</summary>
+		Bottom,
+
+		/// <summary>The bottom-right corner below the vertical scroll bar, where VS's WordCountMargin sample sits.</summary>
+		BottomRightCorner,
 	}
 
 	/// <summary>

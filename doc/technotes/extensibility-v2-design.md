@@ -1026,6 +1026,13 @@ Then the two pieces first left out:
   update) and ignores an invocation that arrives meanwhile, such as a repeated shortcut. It applies in process and in
   the add-in host alike, since both run through the adapter. `ExtensionCommandFactoryTests` checks it.
 
+- Margin containers beyond Left (VS's `ContainerMarginPlacement`): `TextViewMarginContainer` gains Right, Top, Bottom
+  and BottomRightCorner. AvalonEdit has only left margins, so `CodeEditor` offers an `ITextViewMarginHost` in each text
+  view's services; the first margin in another container wraps the text editor in a DockPanel at its grid cell (top,
+  right, and a bottom row whose right end is the corner), and an editor without such margins keeps its plain layout.
+  `ExtensionTextViewMargin` adds a non-left margin through that host and skips an editor that has none. The sample's
+  `SampleCornerMargin` sits in the corner; `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor` finds it.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

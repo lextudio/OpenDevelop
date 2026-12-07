@@ -274,6 +274,8 @@ public sealed class WorkbenchTests
             }
 
             await WaitForAsync("sample: " + name + " (2 lines)");
+            // A second provider's margin sits in the bottom-right corner container.
+            await WaitForAsync("corner: " + name);
             // The same provider instance is the view's text change listener: a new line updates its margin.
             var typed = await _app.InvokeAsync("od.editor.type-text", "\n", 0);
             Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);

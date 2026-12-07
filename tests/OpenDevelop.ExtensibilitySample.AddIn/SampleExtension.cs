@@ -835,6 +835,27 @@ public sealed class SampleMargin : OpenDevelop.Extensibility.Editor.TextViewMarg
 	}
 }
 
+// A margin in another container: the bottom-right corner, where VS's WordCountMargin sample puts its count.
+[Contribution]
+public sealed class SampleCornerMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+{
+	public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
+		MarginContainer = OpenDevelop.Extensibility.Editor.TextViewMarginContainer.BottomRightCorner,
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualElementAsync(
+		OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleCornerData("corner: " + System.IO.Path.GetFileName(textView.FilePath)), """
+			<TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Label}" Margin="4,0" />
+			"""));
+}
+
+public sealed class SampleCornerData(string label) : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	public string Label { get; } = label;
+}
+
 public sealed class SampleMarginData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 {
 	readonly string fileName;
