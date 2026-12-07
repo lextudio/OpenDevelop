@@ -757,31 +757,67 @@ public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows
 }
 
 // A text view margin (TextViewMarginProvider, as VisualStudio.Extensibility's ITextViewMarginProvider): C# editors get
-// a narrow left margin naming their file. WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor finds it.
+// a narrow left margin naming their file and counting its lines. As in VS's WordCountMargin sample, the provider is also
+// a text view listener: the one provider instance that created a margin hears about its view's edits and closing.
+// WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor finds it and watches the count follow an edit.
 [Contribution]
-public sealed class SampleMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+public sealed class SampleMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider, ITextViewChangedListener, ITextViewOpenClosedListener, ITextViewExtensionConfigurationProvider
 {
+	readonly System.Collections.Concurrent.ConcurrentDictionary<string, SampleMarginData> margins = new(StringComparer.OrdinalIgnoreCase);
+
 	public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
 		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
 	};
 
-	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualElementAsync(
+	public TextViewExtensionConfiguration TextViewExtensionConfiguration => new() {
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override async Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualElementAsync(
 		OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
-		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleMarginData(textView.FilePath), """
+	{
+		var data = margins.GetOrAdd(textView.FilePath, path => new SampleMarginData(path));
+		data.Update(await Extensibility.Documents().GetDocumentTextAsync(textView.FilePath, cancellationToken));
+		return new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(data, """
 			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="SampleMarginBorder" Width="18">
 			  <TextBlock x:Name="SampleMarginText" Text="{Binding Label}">
 			    <TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform>
 			  </TextBlock>
 			</Border>
-			"""));
+			""");
+	}
+
+	public Task TextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken)
+	{
+		if (e.After != null && margins.TryGetValue(e.FilePath, out SampleMarginData? data))
+			data.Update(e.After.Document.Text);
+		return Task.CompletedTask;
+	}
+
+	public Task TextViewOpenedAsync(TextViewSnapshot textView, CancellationToken cancellationToken) => Task.CompletedTask;
+
+	public Task TextViewClosedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+	{
+		margins.TryRemove(textView.Document.FilePath, out _);
+		return Task.CompletedTask;
+	}
 }
 
 public sealed class SampleMarginData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 {
-	public SampleMarginData(string filePath) => Label = "sample: " + System.IO.Path.GetFileName(filePath);
+	readonly string fileName;
+	string label;
 
-	public string Label { get; }
+	public SampleMarginData(string filePath)
+	{
+		fileName = System.IO.Path.GetFileName(filePath);
+		label = "sample: " + fileName;
+	}
+
+	public string Label { get => label; private set => SetProperty(ref label, value); }
+
+	public void Update(string text) => Label = "sample: " + fileName + " (" + text.Split('\n').Length + " lines)";
 }
 
 // A tagger (TextViewTaggerProvider, as VisualStudio.Extensibility's ITextViewTaggerProvider with marker tags): in C#

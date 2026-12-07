@@ -215,21 +215,36 @@ public sealed class WorkbenchTests
     }
 
     // A text view margin (TextViewMarginProvider): the sample's provider runs in its add-in host, and its content
-    // shows in the C# editor's left margin, naming the file.
+    // shows in the C# editor's left margin, naming the file and counting its lines as they change.
     [Fact]
     public async Task ExtensionMargin_ShowsInACSharpEditor()
     {
-        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
-        string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName, "Program.cs");
-        var opened = await _app.InvokeAsync("od.open-file", file);
-        Assert.True(opened.GetProperty("opened").GetBoolean(), "Program.cs did not open: " + opened);
+        string name = "od-extensibility-margin-" + Guid.NewGuid().ToString("N") + ".cs";
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), name);
+        System.IO.File.WriteAllText(file, "class Margin {}\n");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
 
-        string tree = "";
-        await OpenDevelopAppFixture.PollUntilAsync(async () => {
-            tree = (await _app.GetUITreeAsync()).ToString();
-            return tree.Contains("sample: Program.cs", StringComparison.Ordinal);
-        }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
-        Assert.Contains("sample: Program.cs", tree);
+            async Task WaitForAsync(string label)
+            {
+                string tree = "";
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    tree = (await _app.GetUITreeAsync()).ToString();
+                    return tree.Contains(label, StringComparison.Ordinal);
+                }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500), "The margin never showed '" + label + "'");
+            }
+
+            await WaitForAsync("sample: " + name + " (2 lines)");
+            // The same provider instance is the view's text change listener: a new line updates its margin.
+            var typed = await _app.InvokeAsync("od.editor.type-text", "\n", 0);
+            Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+            await WaitForAsync("sample: " + name + " (3 lines)");
+            await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+            await _app.InvokeAsync("od.close-active-view");
+        } finally {
+            System.IO.File.Delete(file);
+        }
     }
 
     // The Documents() and Views().Output areas of the same API: the sample's second command opens the active

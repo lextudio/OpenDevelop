@@ -460,6 +460,59 @@ public class ExtensionToolWindowTests
 			new OpenDevelop.Extensibility.Editor.TextViewMarginTarget("x"), TestContext.Current.CancellationToken));
 	}
 
+	// A margin provider that is also a text view listener, as VS's WordCountMargin sample: not a [Contribution] (the
+	// manifest tests list the contributed ones); the factory needs none.
+	public sealed class ListeningMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider, OpenDevelop.Extensibility.Editor.ITextViewChangedListener
+	{
+		public static int Created;
+		public int Initialized;
+		public readonly List<string> Margins = new();
+		public readonly TaskCompletionSource<string> Changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		public ListeningMargin() => Interlocked.Increment(ref Created);
+
+		public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new();
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref Initialized);
+			return Task.CompletedTask;
+		}
+
+		public override Task<RemoteUserControl> CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+		{
+			lock (Margins) Margins.Add(textView.FilePath);
+			return Task.FromResult(new RemoteUserControl(this, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />"));
+		}
+
+		public Task TextViewChangedAsync(OpenDevelop.Extensibility.Editor.TextViewChangedArgs e, CancellationToken cancellationToken)
+		{
+			Changed.TrySetResult(e.FilePath);
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public async Task MarginsAndTheListener_OfOneProviderType_ShareOneInstance_InProcess()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var host = new NullHost();
+		var factory = new ExtensionCommandFactory(host, _ => null!, work => Task.Run(work), _ => { });
+		int before = Volatile.Read(ref ListeningMargin.Created);
+		using var first = await factory.CreateTextViewMarginAsync(typeof(ListeningMargin), new OpenDevelop.Extensibility.Editor.TextViewMarginTarget("/a.cs"), ct);
+		using var second = await factory.CreateTextViewMarginAsync(typeof(ListeningMargin), new OpenDevelop.Extensibility.Editor.TextViewMarginTarget("/b.cs"), ct);
+		await factory.ActivateTextViewListenerAsync(typeof(ListeningMargin), ct);
+		var margin = Assert.IsType<ListeningMargin>(first.DataContext);
+		Assert.Same(margin, second.DataContext);
+		Assert.Equal(1, Volatile.Read(ref ListeningMargin.Created) - before);
+		Assert.Equal(1, margin.Initialized);
+		Assert.Equal(new[] { "/a.cs", "/b.cs" }, margin.Margins);
+		// The listener role of that instance hears about the views' edits.
+		host.TextViews["/a.cs"] = true;
+		host.TextSink!("/a.cs");
+		Assert.Equal("/a.cs", await margin.Changed.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+	}
+
 	// A tagger provider (ITextViewTaggerProvider in VS): a TextEditorExtension codon marked tagger="true".
 	[Contribution]
 	public sealed class WordTagger : OpenDevelop.Extensibility.Editor.TextViewTaggerProvider
@@ -518,15 +571,30 @@ public class ExtensionToolWindowTests
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Task.FromResult("");
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
 		public Task<OpenDevelop.Extensibility.Hosting.IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<OpenDevelop.Extensibility.Editor.TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) => Task.FromResult<OpenDevelop.Extensibility.Editor.TextViewSnapshot?>(null);
+		/// <summary>Paths open in a text editor (empty text).</summary>
+		public readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> TextViews = new();
+		public Task<OpenDevelop.Extensibility.Editor.TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken)
+			=> Task.FromResult(TextViews.ContainsKey(path)
+				? new OpenDevelop.Extensibility.Editor.TextViewSnapshot(new OpenDevelop.Extensibility.Editor.TextDocumentSnapshot(path, ""), new OpenDevelop.Extensibility.Editor.TextRange(0, 0), 0)
+				: null);
 		public Task ApplyEditsAsync(IReadOnlyList<OpenDevelop.Extensibility.Hosting.DocumentEdit> edits, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) => Task.FromResult<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?>(null);
-		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken) => Task.FromResult<IDisposable>(new Nothing());
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Action<string>? TextSink;
+		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
+		{
+			TextSink = sink;
+			return Task.FromResult<IDisposable>(new Nothing());
+		}
+
+		sealed class Nothing : IDisposable
+		{
+			public void Dispose() { }
+		}
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task ExecuteIdeCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, CancellationToken cancellationToken) => throw new NotSupportedException();

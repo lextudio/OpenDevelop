@@ -375,7 +375,7 @@ public class ExtensionProcessHostTests
 		var (dotnet, hostAssembly, sample) = Paths();
 		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		var content = await process.CreateTextViewMarginAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/Program.cs", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
-		Assert.Equal("sample: Program.cs", content.Root.Properties["Label"].Value);
+		Assert.Equal("sample: Program.cs (1 lines)", content.Root.Properties["Label"].Value); // the test host's text is empty
 		Assert.Contains("SampleMarginText", content.Xaml);
 		process.CloseToolWindow(content.Id);
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateTextViewMarginAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "/tmp/a.cs", ct));

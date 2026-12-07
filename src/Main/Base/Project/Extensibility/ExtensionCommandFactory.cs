@@ -180,10 +180,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
 				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
 			}
-			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
-			var margin = (OpenDevelop.Extensibility.Editor.TextViewMarginProvider)ActivatorUtilities.CreateInstance(provider, type);
-			ExtensibilityHosting.AttachPart(margin, extensibility);
-			await margin.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			var margin = (OpenDevelop.Extensibility.Editor.TextViewMarginProvider)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
 			var control = await margin.CreateVisualElementAsync(target, cancellationToken).ConfigureAwait(false);
 			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
 		}
@@ -233,6 +230,28 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		readonly ConcurrentDictionary<Type, AsyncLazy<IDisposable>> textViewListeners = new ConcurrentDictionary<Type, AsyncLazy<IDisposable>>();
 
+		// One in-process instance per part type, as in VisualStudio.Extensibility: a margin provider that is also a text view
+		// listener creates its margins and hears about their views on the same object. Created and initialized once.
+		readonly ConcurrentDictionary<Type, AsyncLazy<ExtensionPart>> sharedParts = new ConcurrentDictionary<Type, AsyncLazy<ExtensionPart>>();
+
+		async Task<ExtensionPart> GetSharedPartAsync(Type type, CancellationToken cancellationToken)
+		{
+			var entry = sharedParts.GetOrAdd(type, t => new AsyncLazy<ExtensionPart>(async () => {
+				IServiceProvider provider = providers.GetOrAdd(t.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+				var part = (ExtensionPart)ActivatorUtilities.CreateInstance(provider, t);
+				ExtensibilityHosting.AttachPart(part, extensibility);
+				await part.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+				return part;
+			}, null));
+			try {
+				return await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
+			} catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested)) {
+				// A failed creation or initialization is retried on the next use; a caller that stopped waiting is not one.
+				sharedParts.TryRemove(new KeyValuePair<Type, AsyncLazy<ExtensionPart>>(type, entry));
+				throw;
+			}
+		}
+
 		/// <summary>
 		/// Creates the contributed text view listener <paramref name="type"/> once, in process or in the extension's add-in
 		/// host process, and starts telling it about text views; activating it again does nothing.
@@ -248,10 +267,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return;
 			}
 			var entry = textViewListeners.GetOrAdd(type, t => new AsyncLazy<IDisposable>(async () => {
-				IServiceProvider provider = providers.GetOrAdd(t.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
-				var listener = (ExtensionPart)ActivatorUtilities.CreateInstance(provider, t);
-				ExtensibilityHosting.AttachPart(listener, extensibility);
-				await listener.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+				ExtensionPart listener = await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false);
 				return await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None).ConfigureAwait(false);
 			}, null));
 			try {

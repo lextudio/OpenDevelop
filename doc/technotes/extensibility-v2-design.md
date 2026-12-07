@@ -970,8 +970,8 @@ Then the two pieces first left out:
   then creates an `ExtensionTextViewMargin` instead of the class, which renders the content as a tool window's in AvalonEdit's
   `TextArea.LeftMargins` and removes and disposes it when the editor detaches
   (`IExtensionProcessRpc.CreateTextViewMarginAsync` out of process). `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor`
-  finds the sample's margin. Not aligned yet: VS's other margin containers and `TextViewChangedAsync` (the margin is not
-  told about edits; it can read the document through the Documents API).
+  finds the sample's margin. Not aligned yet: VS's other margin containers. (A provider that also implements
+  `ITextViewChangedListener` is told about edits; see the text view listeners below.)
 - Taggers: a `[Contribution]` `TextViewTaggerProvider` (VS's `ITextViewTaggerProvider`, marker tags only) gives
   `AppliesTo` document filters and returns `TextMarkerTag`s (range, `TextMarkerKind` Error/Warning/Suggestion/Highlight,
   tooltip) for a `TextViewTaggerTarget` (path and whole text). Unlike VS's push model (a tagger raising tag changes for
@@ -1001,7 +1001,12 @@ Then the two pieces first left out:
   each text view opened (a document that is not a text editor is skipped), edited and closed. A close carries the last
   snapshot the listener was given. When an add-in host process that holds listeners is lost (not ended by the IDE), the
   factory starts a new one at once and activates them again, which tells them about the open views again; after
-  `MaxListenerRestarts` quick losses in a row it reports an error and leaves them inactive. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
+  `MaxListenerRestarts` quick losses in a row it reports an error and leaves them inactive.
+  As in VS, there is one instance per part type: `ExtensionCommandFactory` (in process) and `ExtensionProcess` (in the add-in
+  host) create margin providers and listeners through one shared, once-initialized instance per type, so a margin
+  provider that is also a text view listener (VS's WordCountMargin shape) hears about the views of the margins it made.
+  The sample margin counts its file's lines that way; `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor` watches the
+  count follow an edit. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
   sample's.
 
 ## References

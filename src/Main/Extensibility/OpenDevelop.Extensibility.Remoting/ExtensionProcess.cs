@@ -78,6 +78,27 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<Workspaces.CustomTool>>> customTools = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<IDisposable>>> textViewListeners = new(StringComparer.Ordinal);
+
+		// One instance per part type, as in VisualStudio.Extensibility: a margin provider that is also a text view listener
+		// creates its margins and hears about their views on the same object. Created and initialized once.
+		readonly ConcurrentDictionary<Type, Lazy<Task<ExtensionPart>>> sharedParts = new();
+
+		async Task<ExtensionPart> GetSharedPartAsync(Type type)
+		{
+			Lazy<Task<ExtensionPart>> entry = sharedParts.GetOrAdd(type, t => new Lazy<Task<ExtensionPart>>(async () => {
+				var part = (ExtensionPart)ActivatorUtilities.CreateInstance(provider.Value, t);
+				ExtensibilityHosting.AttachPart(part, extensibility);
+				await part.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+				return part;
+			}));
+			try {
+				return await entry.Value.ConfigureAwait(false);
+			} catch {
+				// A failed creation or initialization is retried on the next use.
+				sharedParts.TryRemove(new(type, entry));
+				throw;
+			}
+		}
 		readonly ConcurrentDictionary<string, Lazy<Task<Editor.TextViewTaggerProvider>>> taggers = new(StringComparer.Ordinal);
 		// Tool windows, and dialogs (without a window or content of their own: the extension owns a dialog's content).
 		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow? Window, ToolWindows.RemoteUserControl? Content, DataContextMirror Mirror)> toolWindows = new();
@@ -182,9 +203,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {listenerType}.");
 			if (!ExtensibilityHosting.IsTextViewListener(type))
 				throw new ArgumentException(listenerType + " is not a text view listener.");
-			var listener = (ExtensionPart)ActivatorUtilities.CreateInstance(provider.Value, type);
-			ExtensibilityHosting.AttachPart(listener, extensibility);
-			await listener.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+			ExtensionPart listener = await GetSharedPartAsync(type).ConfigureAwait(false);
 			return await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None).ConfigureAwait(false);
 		}
 
@@ -262,9 +281,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
 			if (!typeof(Editor.TextViewMarginProvider).IsAssignableFrom(type) || type.IsAbstract)
 				throw new ArgumentException(providerType + " is not an extension text view margin.");
-			var provider = (Editor.TextViewMarginProvider)ActivatorUtilities.CreateInstance(this.provider.Value, type);
-			ExtensibilityHosting.AttachPart(provider, extensibility);
-			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			var provider = (Editor.TextViewMarginProvider)await GetSharedPartAsync(type).ConfigureAwait(false);
 			ToolWindows.RemoteUserControl content = await provider.CreateVisualElementAsync(new Editor.TextViewMarginTarget(filePath), cancellationToken).ConfigureAwait(false);
 			return Register(content);
 		}
