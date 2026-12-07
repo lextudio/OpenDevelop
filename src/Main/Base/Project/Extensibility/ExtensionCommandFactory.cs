@@ -102,6 +102,39 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
+		/// <summary>True when <paramref name="type"/> is an extension debugger visualizer.</summary>
+		public static bool IsDebuggerVisualizer(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider).IsAssignableFrom(type) && !type.IsAbstract;
+
+		/// <summary>
+		/// Creates the content of one window of the debugger visualizer <paramref name="type"/> for <paramref name="target"/>:
+		/// in process with the extension's own data context, out of process bound to the add-in host's copy.
+		/// </summary>
+		public async Task<ToolWindowSession> CreateDebuggerVisualizerAsync(Type type, OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
+		{
+			if (!IsDebuggerVisualizer(type))
+				throw new ArgumentException(type + " is not an extension debugger visualizer.", nameof(type));
+			if (target == null)
+				throw new ArgumentNullException(nameof(target));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process;
+				RemoteToolWindowContent content;
+				using (joinRemoteHostCalls?.Invoke()) {
+					process = await remote.GetProcessAsync().ConfigureAwait(false);
+					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, cancellationToken).ConfigureAwait(false);
+				}
+				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+			}
+			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+			var visualizer = (OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider)ActivatorUtilities.CreateInstance(provider, type);
+			ExtensibilityHosting.AttachPart(visualizer, extensibility);
+			await visualizer.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			var control = await visualizer.CreateVisualizerAsync(target, cancellationToken).ConfigureAwait(false);
+			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension custom tool.</summary>
 		public static bool IsCustomTool(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Workspaces.CustomTool).IsAssignableFrom(type) && !type.IsAbstract;

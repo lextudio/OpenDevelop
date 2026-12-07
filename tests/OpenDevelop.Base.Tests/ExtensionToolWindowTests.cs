@@ -318,6 +318,59 @@ public class ExtensionToolWindowTests
 		Assert.Equal(before + 1, Volatile.Read(ref CounterToolWindow.Disposed));
 	}
 
+	// A debugger visualizer (DebuggerVisualizerProvider): offered for its target types, its content made in process.
+	[Contribution]
+	public sealed class LengthVisualizer : OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider
+	{
+		public override OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration DebuggerVisualizerProviderConfiguration
+			=> new("Length", "System.String", "System.Collections.Generic.List");
+
+		public override Task<RemoteUserControl> CreateVisualizerAsync(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(target, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Text=\"{Binding Value}\" />"));
+	}
+
+	[Theory]
+	[InlineData("System.String", true)]
+	[InlineData("System.Collections.Generic.List<int>", true)]
+	[InlineData("System.Collections.Generic.List", true)]
+	[InlineData("string", false)]
+	[InlineData("System.StringBuilder", false)]
+	[InlineData("", false)]
+	public void DebuggerVisualizer_MatchesItsTargetTypes_AndTheirGenericInstances(string typeName, bool expected)
+		=> Assert.Equal(expected, OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration.Matches(
+			new[] { "System.String", "System.Collections.Generic.List" }, typeName));
+
+	[Fact]
+	public void DebuggerVisualizerConfiguration_RejectsMissingNamesAndTypes()
+	{
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration("", "System.String"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration("V"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration("V", "a;b"));
+	}
+
+	[Fact]
+	public void Manifest_ListsDebuggerVisualizers_WhereTheDebuggerReadsThem()
+	{
+		Assert.Equal(ExtensionDebuggerVisualizer.DebuggerVisualizersPath, OpenDevelop.Extensibility.Build.AddInManifestGenerator.DebuggerVisualizersPath);
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == ExtensionDebuggerVisualizer.DebuggerVisualizersPath);
+		var codon = Assert.Single(path.Elements("DebuggerVisualizer"));
+		Assert.Equal((typeof(LengthVisualizer).FullName, "Length", "System.String;System.Collections.Generic.List"),
+			((string?)codon.Attribute("class"), (string?)codon.Attribute("label"), (string?)codon.Attribute("targetTypes")));
+	}
+
+	[Fact]
+	public async Task DebuggerVisualizer_CreatesItsContent_InProcess()
+	{
+		var factory = new ExtensionCommandFactory(new NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		using var session = await factory.CreateDebuggerVisualizerAsync(typeof(LengthVisualizer),
+			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget("s", "System.String", "abc"), TestContext.Current.CancellationToken);
+		Assert.Equal("abc", Assert.IsType<OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget>(session.DataContext).Value);
+		Assert.Contains("{Binding Value}", session.Xaml);
+		await Assert.ThrowsAsync<ArgumentException>(() => factory.CreateDebuggerVisualizerAsync(typeof(CounterToolWindow),
+			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget("s", "t", "v"), TestContext.Current.CancellationToken));
+	}
+
 	sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
 	{
 		public Task<bool> ShowPromptAsync(string message, OpenDevelop.Extensibility.Shell.PromptOptions options, CancellationToken cancellationToken) => Task.FromResult(true);

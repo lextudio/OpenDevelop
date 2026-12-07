@@ -27,6 +27,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// </summary>
 		Task<RemoteToolWindowContent> CreateToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Creates the content of one window of the debugger visualizer <paramref name="providerType"/> for a value; like a
+		/// tool window's, its data context's changes come back for the id, and <see cref="CloseToolWindow"/> disposes it.
+		/// </summary>
+		Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken);
+
 		/// <summary>Runs the custom tool <paramref name="customToolType"/> (its full type name) on one input file.</summary>
 		Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken);
 
@@ -145,6 +151,28 @@ namespace OpenDevelop.Extensibility.Remoting
 				window.Dispose();
 				throw;
 			}
+		}
+
+		public async Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
+		{
+			Type type = assembly.GetType(providerType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
+			if (!typeof(DebuggerVisualizers.DebuggerVisualizerProvider).IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(providerType + " is not an extension debugger visualizer.");
+			var provider = (DebuggerVisualizers.DebuggerVisualizerProvider)ActivatorUtilities.CreateInstance(this.provider.Value, type);
+			ExtensibilityHosting.AttachPart(provider, extensibility);
+			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			ToolWindows.RemoteUserControl content = await provider.CreateVisualizerAsync(new DebuggerVisualizers.VisualizerTarget(name, typeName, value), cancellationToken).ConfigureAwait(false);
+			int id = Interlocked.Increment(ref nextToolWindowId);
+			DataContextMirror mirror;
+			try {
+				mirror = new DataContextMirror(content.DataContext, new Sink(this, id));
+			} catch {
+				content.Dispose();
+				throw;
+			}
+			toolWindows[id] = (null, content, mirror);
+			return mirror.Describe(id, content.Xaml);
 		}
 
 		RemoteToolWindowContent RegisterDialog(object dataContext, string xaml)

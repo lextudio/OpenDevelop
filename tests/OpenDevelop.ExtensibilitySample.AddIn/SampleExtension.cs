@@ -664,3 +664,34 @@ public sealed class SampleOpenRecentCommand : Command
 		await channel.Writer.WriteLineAsync("recent: " + (recent.Count > 0 ? recent[0] : "none") + " opened: " + opened);
 	}
 }
+
+// A debugger visualizer (DebuggerVisualizerProvider, as in VisualStudio.Extensibility): offered beside string values,
+// it shows the value with its length. ExtensionProcessHostTests creates one in the add-in host.
+[Contribution]
+public sealed class SampleStringVisualizer : OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider
+{
+	public override OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration DebuggerVisualizerProviderConfiguration
+		=> new("Extensibility sample visualizer", "System.String", "string");
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualizerAsync(
+		OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleVisualizerData(target), """
+			<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Margin="8">
+			  <TextBlock Text="{Binding Header}" />
+			  <TextBox Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" />
+			</StackPanel>
+			"""));
+}
+
+public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+{
+	public SampleVisualizerData(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target)
+	{
+		Header = $"{target.Name} ({target.TypeName}), {target.Value.Length} characters";
+		Value = target.Value;
+	}
+
+	public string Header { get; }
+
+	public string Value { get; }
+}

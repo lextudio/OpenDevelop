@@ -271,6 +271,22 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", null, null, ct));
 	}
 
+	// A debugger visualizer in the real add-in host: the IDE passes the value, the extension's content comes back.
+	[Fact]
+	public async Task SampleVisualizer_CreatesItsContent_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var content = await process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "greeting", "string", "hello", ct)
+			.WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Equal("greeting (string), 5 characters", content.Root.Properties["Header"].Value);
+		Assert.Equal("hello", content.Root.Properties["Value"].Value);
+		Assert.Contains("{Binding Header}", content.Xaml);
+		process.CloseToolWindow(content.Id);
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", "x", "string", "y", ct));
+	}
+
 	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
 	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
 	[Fact]

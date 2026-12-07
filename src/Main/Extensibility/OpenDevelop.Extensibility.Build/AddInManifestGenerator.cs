@@ -24,6 +24,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>Where the manifest lists the tool windows placed in the document area.</summary>
 		public const string DocumentWindowsPath = "/OpenDevelop/Extensibility/DocumentWindows";
 
+		/// <summary>Where generated manifests list debugger visualizers (the debugger reads the codons, never builds them).</summary>
+		public const string DebuggerVisualizersPath = "/OpenDevelop/Extensibility/DebuggerVisualizers";
+
 		/// <summary>The IDE runs the commands under this path at startup when it opens no solution or file.</summary>
 		public const string NothingLoadedPath = "/SharpDevelop/Workbench/AutostartNothingLoaded";
 
@@ -392,6 +395,22 @@ namespace OpenDevelop.Extensibility.Build
 					paths.Add(("/SharpDevelop/Workbench/Pads", pads));
 				if (documents.HasElements)
 					paths.Add((DocumentWindowsPath, documents));
+			}
+			// Debugger visualizers: the debugger lists them beside values of their target types.
+			Type[] visualizers = contributions.Where(t => typeof(DebuggerVisualizers.DebuggerVisualizerProvider).IsAssignableFrom(t)).ToArray();
+			if (visualizers.Length > 0) {
+				var path = new XElement("Path", new XAttribute("name", DebuggerVisualizersPath));
+				foreach (Type type in visualizers) {
+					var provider = (DebuggerVisualizers.DebuggerVisualizerProvider)RuntimeHelpers.GetUninitializedObject(type);
+					DebuggerVisualizers.DebuggerVisualizerProviderConfiguration configuration = provider.DebuggerVisualizerProviderConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.DebuggerVisualizerProviderConfiguration returned null.");
+					path.Add(new XElement("DebuggerVisualizer",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("label", configuration.VisualizerDisplayName),
+						new XAttribute("targetTypes", string.Join(";", configuration.TargetTypes))));
+				}
+				paths.Add((DebuggerVisualizersPath, path));
 			}
 			PropertyInfo[] staticContributions = GetLoadableTypes(assembly)
 				.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))

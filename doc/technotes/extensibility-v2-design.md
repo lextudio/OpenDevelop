@@ -942,6 +942,16 @@ Then the two pieces first left out:
   through its parent cultures to the neutral file. Prefix keys with the extension id: the IDE's own strings win a clash.
   The sample's Tools menu uses one (`WorkbenchTests.ExtensionMenu_RunsACommandItLists` reads its header).
 
+**Third group of VS alignments (2026-12-06).**
+- Debugger visualizers: a `[Contribution]` `DebuggerVisualizerProvider` (as in VS) gives a
+  `DebuggerVisualizerProviderConfiguration(displayName, targetTypes...)` and creates a `RemoteUserControl` for a
+  `VisualizerTarget` (name, type name and value text, as the DAP debugger reports them; no object source). The manifest
+  lists it under `/OpenDevelop/Extensibility/DebuggerVisualizers` as a `DebuggerVisualizer` codon; the debugger's
+  `VisualizerDescriptors` adds one descriptor per codon after its own three, offered when a target type equals the value's
+  type or names its generic type (`System.Collections.Generic.List` for `List<int>`). Choosing it opens a window that
+  renders the content as a tool window's (`ExtensionToolWindowPad`), in process or through the add-in host
+  (`IExtensionProcessRpc.CreateDebuggerVisualizerAsync`; closing the window disposes it). The sample has one for strings.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility
