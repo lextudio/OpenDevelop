@@ -16,9 +16,8 @@
     <!-- Deliberately a package reference: this proves the project-local OpenAvalon NuGet feed
          transports the analyzer rather than accidentally loading the sibling checkout. -->
     <PackageReference Include="LibreWPF.Xaml.SourceGenerator" Version="$(ProGpuWpfSdkVersion)" PrivateAssets="all" />
-    <AdditionalFiles Include="MainWindow.xaml" />
-    <AdditionalFiles Include="SecondWindow.xaml" />
-    <AdditionalFiles Include="ThirdWindow.xaml" />
+    <!-- No AdditionalFiles for the windows: LibreWPF.Sdk collects **/*.xaml as Page items for an XSG project and hands
+         them to the generator itself. Listing them here as well put every file on the compiler command line twice. -->
     <!-- New-style App.xaml, a project item only: the designer reads its resources, the code-only Program does not compile it (see Program.cs). -->
     <None Include="App.xaml" />
   </ItemGroup>
