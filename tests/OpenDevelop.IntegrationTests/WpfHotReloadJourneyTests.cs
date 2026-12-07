@@ -600,6 +600,9 @@ public sealed class WpfHotReloadJourneyTests
 			Assert.Contains(appItem, text);
 			await File.WriteAllTextAsync(project, text.Replace(appItem, "")
 				.Replace(overall, overall + "<LibreWpfSimplerXaml>false</LibreWpfSimplerXaml>"));
+			// The fixtures folder turns central package versions off for the projects under it; the copy sits outside it, where
+			// its PackageReference with a Version fails the restore (NU1008) and the designer never gets a built project.
+			File.Copy(Path.Combine(fixtureDirectory, "..", "Directory.Packages.props"), Path.Combine(copy, "Directory.Packages.props"));
 
 			var opened = await _app.ReopenSolutionAsync(Path.Combine(copy, "XsgLocalFeedFixture.slnx"));
 			Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());

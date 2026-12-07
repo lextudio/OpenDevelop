@@ -3219,11 +3219,20 @@ public sealed class WorkbenchTests
             return previewed.GetProperty("previewed").GetBoolean();
         }
 
-        await _app.InvokeAsync("od.close-all-document-views");
+        // Opening the solution brings back the files an earlier test left open in it, and they can arrive after
+        // od.open-solution has returned: close until nothing is open on three samples in a row.
+        List<JsonElement> tabs = new();
+        JsonElement query = default;
+        int quietSamples = 0;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            (tabs, query) = await TabsAsync();
+            quietSamples = tabs.Count == 0 ? quietSamples + 1 : 0;
+            return quietSamples >= 3;
+        }, TimeSpan.FromSeconds(20), initialDelayMs: 300), "Documents kept coming back: " + string.Join(" | ", tabs.Select(tab => tab.ToString())));
         try
         {
-            var (tabs, query) = await TabsAsync();
-            Assert.Empty(tabs);
             int windowsBefore = query.GetProperty("workbenchWindowCount").GetInt32();
 
             // A click previews: one italic tab at the end, shown but not activated, so the keyboard stays in the tree.

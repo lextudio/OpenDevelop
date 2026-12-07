@@ -232,11 +232,12 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 				&& instrumented[0].TryGetProperty("location", out var where) && where.TryGetProperty("scriptId", out var id) ? id.GetString() : null;
 			ScriptAboutToRun?.Invoke(scriptId);
 		} else if (method == "Debugger.paused") {
-			Interlocked.Increment(ref pauseVersion);
 			// Any pause stops the app, even one with no managed frame (a JavaScript debugger statement, a WebAssembly trap): the IDE
 			// must offer Continue for it. Only a pause in a source file the IDE can show also raises Paused.
 			lock (pauseGate) pausedFrames = parameters.TryGetProperty("callFrames", out var snapshot) && snapshot.ValueKind == JsonValueKind.Array ? snapshot.Clone() : default;
 			Volatile.Write(ref paused, 1);
+			// The version moves last: a reader polling IsPaused and PauseVersion must find this pause's frames already in place.
+			Interlocked.Increment(ref pauseVersion);
 			PauseStateChanged?.Invoke();
 			// The top frames can be WebAssembly or JavaScript; the first frame with a source file is the managed one to show.
 			if (parameters.TryGetProperty("callFrames", out var frames) && frames.ValueKind == JsonValueKind.Array) {
@@ -251,9 +252,12 @@ public sealed class BlazorDebugClient : IAsyncDisposable
 				}
 			}
 		} else if (method == "Debugger.resumed") {
-			Interlocked.Increment(ref pauseVersion);
+			// Leave the paused state before the version moves: otherwise a reader sees "paused, at a newer version" for a
+			// moment, with the frames of the pause that has just ended already gone.
+			bool wasPaused = Interlocked.Exchange(ref paused, 0) != 0;
 			lock (pauseGate) pausedFrames = default;
-			if (Interlocked.Exchange(ref paused, 0) != 0)
+			Interlocked.Increment(ref pauseVersion);
+			if (wasPaused)
 				Resumed?.Invoke();
 		}
 	}
