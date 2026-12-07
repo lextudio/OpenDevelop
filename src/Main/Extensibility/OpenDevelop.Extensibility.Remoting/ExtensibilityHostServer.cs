@@ -264,6 +264,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 			=> Call(() => host.RegisterLanguageServerAsync(registration, cancellationToken));
 
+		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
+			=> Call(() => host.SetDiagnosticsAsync(reporterName, filePath, diagnostics, cancellationToken));
+
 		public Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken)
 			=> Call(() => host.OpenTerminalAsync(request, cancellationToken));
 

@@ -214,6 +214,44 @@ public sealed class WorkbenchTests
         }
     }
 
+    // A DiagnosticsReporter (VS's MarkdownLinter shape): the sample's linter reports each "TODO" of a Markdown view as a
+    // warning, which reaches the Error List at its line and column; typing another one replaces the set and closing the
+    // view removes them.
+    [Fact]
+    public async Task ExtensionDiagnosticsReporter_ListsAMarkdownViewsTodosInTheErrorList()
+    {
+        string name = "od-extensibility-lint-" + Guid.NewGuid().ToString("N");
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), name + ".md");
+        System.IO.File.WriteAllText(file, "# Title\nsee TODO\n");
+        async Task<string[]> WaitForAsync(int count)
+        {
+            string[] found = Array.Empty<string>();
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                var list = await _app.InvokeAsync("od.error-list");
+                found = list.GetProperty("tasks").EnumerateArray()
+                    .Where(t => t.GetProperty("file").GetString() == file)
+                    .Select(t => $"{t.GetProperty("type").GetString()} {t.GetProperty("line").GetInt32()}:{t.GetProperty("column").GetInt32()} {t.GetProperty("description").GetString()}")
+                    .ToArray();
+                return found.Length == count;
+            }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500), $"Expected {count} diagnostics, got: " + string.Join(" | ", found));
+            return found;
+        }
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+            Assert.Equal(new[] { "Warning 2:5 SAMPLE001: Resolve this TODO (sample-linter)" }, await WaitForAsync(1));
+            var typed = await _app.InvokeAsync("od.editor.type-text", "TODO ", 0);
+            Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+            Assert.Equal(new[] { "Warning 1:1 SAMPLE001: Resolve this TODO (sample-linter)", "Warning 2:5 SAMPLE001: Resolve this TODO (sample-linter)" },
+                (await WaitForAsync(2)).OrderBy(x => x, StringComparer.Ordinal).ToArray());
+            await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+            await _app.InvokeAsync("od.close-active-view");
+            await WaitForAsync(0);
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
     // A text view margin (TextViewMarginProvider): the sample's provider runs in its add-in host, and its content
     // shows in the C# editor's left margin, naming the file and counting its lines as they change.
     [Fact]

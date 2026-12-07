@@ -165,6 +165,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Serves files with the registration's extensions from its language server for the rest of the session.</summary>
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Replaces the diagnostics a reporter shows for one file (in the Error List and as editor squiggles); an empty
+		/// list removes them. <paramref name="reporterName"/> keeps one reporter's diagnostics apart from another's.
+		/// </summary>
+		Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot show diagnostics.");
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}

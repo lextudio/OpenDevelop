@@ -181,6 +181,11 @@ public class ExtensibilityRemotingTests
 		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("hide " + toolWindowType); return Task.CompletedTask; }
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("forget " + path); return Task.CompletedTask; }
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) { lock (IdeCalls) IdeCalls.Add("clip " + text); return Task.CompletedTask; }
+		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"diagnostics {reporterName} {filePath}: " + string.Join("; ", diagnostics.Select(d => $"{d.Line}:{d.Column} {d.Severity} {d.ErrorCode} {d.ProviderName} {d.Message}")));
+			return Task.CompletedTask;
+		}
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}");
@@ -694,6 +699,42 @@ public class ExtensibilityRemotingTests
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp" }, host.IdeCalls);
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task DiagnosticsReporter_AddsReplacesAndClears_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		string a = Full("a.md"), b = Full("b.md");
+		var reporter = extensibility.Languages().GetDiagnosticsReporter("lint");
+		var document = new OpenDevelop.Extensibility.Editor.TextDocumentSnapshot(a, "one\r\ntwo TODO\rthree\nTODO");
+		await reporter.ReportDiagnosticsAsync(new[] {
+			OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Create(document, new OpenDevelop.Extensibility.Editor.TextRange(9, 4), "first") with {
+				ErrorCode = "L1", ProviderName = "tool", Severity = OpenDevelop.Extensibility.Languages.DiagnosticSeverity.Error },
+			OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Create(document, new OpenDevelop.Extensibility.Editor.TextRange(20, 4), "second"),
+			new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(b, 0, 0, "other file"),
+		}, ct);
+		// A second report adds to what the file shows; clearing a file or the reporter sends an empty set.
+		await reporter.ReportDiagnosticsAsync(new[] { new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, 5, 1, "third") }, ct);
+		await reporter.ClearDiagnosticsAsync(document, ct);
+		await reporter.ClearDiagnosticsAsync(ct);
+		await reporter.ClearDiagnosticsAsync(ct);
+		Assert.Throws<ArgumentException>(() => extensibility.Languages().GetDiagnosticsReporter(" "));
+		await Assert.ThrowsAsync<ArgumentException>(() => reporter.ReportDiagnosticsAsync(new[] { new OpenDevelop.Extensibility.Languages.DocumentDiagnostic("relative.md", 0, 0, "x") }, ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => reporter.ReportDiagnosticsAsync(new[] { new OpenDevelop.Extensibility.Languages.DocumentDiagnostic(a, -1, 0, "x") }, ct));
+		reporter.Dispose();
+		await Assert.ThrowsAsync<ObjectDisposedException>(() => reporter.ClearDiagnosticsAsync(ct));
+		lock (host.IdeCalls)
+			Assert.Equal(new[] {
+				$"diagnostics lint {a}: 1:4 Error L1 tool first; 3:0 Warning   second",
+				$"diagnostics lint {b}: 0:0 Warning   other file",
+				$"diagnostics lint {a}: 1:4 Error L1 tool first; 3:0 Warning   second; 5:1 Warning   third",
+				$"diagnostics lint {a}: ",
+				$"diagnostics lint {b}: ",
+			}, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

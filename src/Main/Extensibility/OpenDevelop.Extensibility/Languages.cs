@@ -32,6 +32,169 @@ namespace OpenDevelop.Extensibility.Languages
 		}
 	}
 
+	/// <summary>How serious a <see cref="DocumentDiagnostic"/> is; it picks the Error List category and the squiggle.</summary>
+	public enum DiagnosticSeverity
+	{
+		Error,
+		Warning,
+		Information,
+		Hint,
+	}
+
+	/// <summary>
+	/// A problem an extension found in a file, as VS's <c>DocumentDiagnostic</c>: the IDE lists it in the Error List and
+	/// underlines it in an open editor.
+	/// </summary>
+	/// <param name="FilePath">The file's full path.</param>
+	/// <param name="Line">The zero-based line.</param>
+	/// <param name="Column">The zero-based column (in UTF-16 code units).</param>
+	/// <param name="Message">What is wrong.</param>
+	public sealed record DocumentDiagnostic(string FilePath, int Line, int Column, string Message)
+	{
+		/// <summary>An identifier of the rule, such as <c>MD001</c>, shown before the message.</summary>
+		public string? ErrorCode { get; init; }
+
+		/// <summary>How serious it is; <see cref="DiagnosticSeverity.Warning"/> unless set.</summary>
+		public DiagnosticSeverity Severity { get; init; } = DiagnosticSeverity.Warning;
+
+		/// <summary>The tool that found it, such as <c>markdownlint</c>.</summary>
+		public string? ProviderName { get; init; }
+
+		/// <summary>A diagnostic at a range of a document snapshot, as VS's <c>DocumentDiagnostic(TextRange, string)</c>.</summary>
+		public static DocumentDiagnostic Create(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, OpenDevelop.Extensibility.Editor.TextRange range, string message)
+		{
+			ArgumentNullException.ThrowIfNull(document);
+			string text = document.Text;
+			int offset = Math.Clamp(range.Start, 0, text.Length);
+			int line = 0, lineStart = 0;
+			for (int i = 0; i < offset; i++) {
+				if (text[i] == '\n') {
+					line++;
+					lineStart = i + 1;
+				} else if (text[i] == '\r' && (i + 1 >= text.Length || text[i + 1] != '\n')) {
+					line++;
+					lineStart = i + 1;
+				}
+			}
+			return new DocumentDiagnostic(document.FilePath, line, offset - lineStart, message);
+		}
+
+		internal void Validate()
+		{
+			if (string.IsNullOrWhiteSpace(FilePath) || !System.IO.Path.IsPathFullyQualified(FilePath))
+				throw new ArgumentException("A diagnostic needs a file's full path: " + FilePath);
+			if (Line < 0 || Column < 0)
+				throw new ArgumentException("A diagnostic's line and column are zero-based and cannot be negative.");
+			if (Message == null)
+				throw new ArgumentException("A diagnostic needs a message.");
+		}
+	}
+
+	/// <summary>
+	/// Shows an extension's diagnostics, as VS's <c>DiagnosticsReporter</c>. Diagnostics reported for a file are added to
+	/// the ones the reporter already shows there until <see cref="ClearDiagnosticsAsync(string, CancellationToken)"/>
+	/// removes them; disposing the reporter removes all of them.
+	/// </summary>
+	public sealed class DiagnosticsReporter : IDisposable
+	{
+		readonly OpenDevelopExtensibility extensibility;
+		readonly string name;
+		readonly Dictionary<string, List<DocumentDiagnostic>> byFile = new(StringComparer.Ordinal);
+		readonly SemaphoreSlim gate = new(1, 1);
+		bool disposed;
+
+		internal DiagnosticsReporter(OpenDevelopExtensibility extensibility, string name)
+		{
+			this.extensibility = extensibility;
+			this.name = name;
+		}
+
+		/// <summary>Adds diagnostics to the ones this reporter shows for their files.</summary>
+		public async Task ReportDiagnosticsAsync(IEnumerable<DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(diagnostics);
+			var items = diagnostics.ToList();
+			foreach (var item in items) {
+				if (item == null)
+					throw new ArgumentException("A diagnostic cannot be null.");
+				item.Validate();
+			}
+			await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			try {
+				ObjectDisposedException.ThrowIf(disposed, this);
+				foreach (var file in items.GroupBy(d => d.FilePath, StringComparer.Ordinal)) {
+					var next = byFile.TryGetValue(file.Key, out var shown) ? shown.Concat(file).ToList() : file.ToList();
+					await extensibility.Host.SetDiagnosticsAsync(name, file.Key, next, cancellationToken).ConfigureAwait(false);
+					byFile[file.Key] = next;
+				}
+			} finally {
+				gate.Release();
+			}
+		}
+
+		/// <summary>Removes the diagnostics this reporter shows for a file.</summary>
+		public async Task ClearDiagnosticsAsync(string filePath, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(filePath);
+			await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			try {
+				ObjectDisposedException.ThrowIf(disposed, this);
+				await extensibility.Host.SetDiagnosticsAsync(name, filePath, Array.Empty<DocumentDiagnostic>(), cancellationToken).ConfigureAwait(false);
+				byFile.Remove(filePath);
+			} finally {
+				gate.Release();
+			}
+		}
+
+		/// <summary>Removes the diagnostics this reporter shows for a document.</summary>
+		public Task ClearDiagnosticsAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(document);
+			return ClearDiagnosticsAsync(document.FilePath, cancellationToken);
+		}
+
+		/// <summary>Removes every diagnostic this reporter shows.</summary>
+		public async Task ClearDiagnosticsAsync(CancellationToken cancellationToken)
+		{
+			await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+			try {
+				ObjectDisposedException.ThrowIf(disposed, this);
+				await ClearAllAsync(cancellationToken).ConfigureAwait(false);
+			} finally {
+				gate.Release();
+			}
+		}
+
+		async Task ClearAllAsync(CancellationToken cancellationToken)
+		{
+			foreach (string file in byFile.Keys.ToList()) {
+				await extensibility.Host.SetDiagnosticsAsync(name, file, Array.Empty<DocumentDiagnostic>(), cancellationToken).ConfigureAwait(false);
+				byFile.Remove(file);
+			}
+		}
+
+		/// <summary>Removes every diagnostic this reporter shows; the reporter cannot be used afterwards.</summary>
+		public void Dispose()
+		{
+			_ = DisposeCoreAsync();
+		}
+
+		async Task DisposeCoreAsync()
+		{
+			await gate.WaitAsync().ConfigureAwait(false);
+			try {
+				if (disposed)
+					return;
+				disposed = true;
+				await ClearAllAsync(CancellationToken.None).ConfigureAwait(false);
+			} catch (Exception ex) {
+				extensibility.Host.ReportError(ex);
+			} finally {
+				gate.Release();
+			}
+		}
+	}
+
 	/// <summary>Language features the extension provides to the IDE's editors.</summary>
 	public sealed class LanguagesExtensibility
 	{
@@ -54,6 +217,17 @@ namespace OpenDevelop.Extensibility.Languages
 			registration.Validate();
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.RegisterLanguageServerAsync(registration, cancellationToken);
+		}
+
+		/// <summary>
+		/// A reporter that shows this extension's diagnostics in the Error List and the editors, as VS's
+		/// <c>GetDiagnosticsReporter</c>. <paramref name="name"/> tells this reporter's diagnostics apart from others'.
+		/// </summary>
+		public DiagnosticsReporter GetDiagnosticsReporter(string name)
+		{
+			if (string.IsNullOrWhiteSpace(name))
+				throw new ArgumentException("A diagnostics reporter needs a name.", nameof(name));
+			return new DiagnosticsReporter(extensibility, name);
 		}
 	}
 }

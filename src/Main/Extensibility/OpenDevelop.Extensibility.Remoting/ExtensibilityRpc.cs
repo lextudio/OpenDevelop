@@ -69,6 +69,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 		Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken);
 		Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
+		Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 	}
 

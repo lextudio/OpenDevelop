@@ -67,6 +67,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.RemoveRecentSolutionAsync(path, cancellationToken));
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => Run(() => inner.SetClipboardTextAsync(text, cancellationToken));
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => Run(() => inner.RegisterLanguageServerAsync(registration, cancellationToken));
+		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken) => Run(() => inner.SetDiagnosticsAsync(reporterName, filePath, diagnostics, cancellationToken));
 		public Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken) => Run(() => inner.OpenTerminalAsync(request, cancellationToken));
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken) => Run(() => inner.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
 		public Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken) => Run(() => inner.StartProgressAsync(workDisplayName, cancellable, onCanceled, cancellationToken));

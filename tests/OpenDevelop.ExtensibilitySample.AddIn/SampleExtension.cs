@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,7 @@ using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Languages;
 using OpenDevelop.Extensibility.Settings;
 using OpenDevelop.Extensibility.Shell;
 using System.Linq;
@@ -135,6 +137,35 @@ public sealed class SampleTextViewListener : ExtensionPart, ITextViewOpenClosedL
 
 	public Task TextViewClosedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
 		=> WriteAsync("view closed: " + System.IO.Path.GetFileName(textView.Document.FilePath), cancellationToken);
+}
+
+// The shape of VS's MarkdownLinter sample: a text view listener that reports every "TODO" in a Markdown view as a
+// warning through a DiagnosticsReporter, replacing them on each change and removing them when the view closes.
+[Contribution]
+public sealed class SampleMarkdownLinter : ExtensionPart, ITextViewOpenClosedListener, ITextViewChangedListener, ITextViewExtensionConfigurationProvider
+{
+	DiagnosticsReporter? reporter;
+
+	public TextViewExtensionConfiguration TextViewExtensionConfiguration => new() { AppliesTo = [DocumentFilter.FromGlobPattern("**/*.md")] };
+
+	DiagnosticsReporter Reporter => reporter ??= Extensibility.Languages().GetDiagnosticsReporter("extensibility-sample-markdown");
+
+	async Task LintAsync(TextDocumentSnapshot document, CancellationToken cancellationToken)
+	{
+		var found = new List<DocumentDiagnostic>();
+		for (int at = document.Text.IndexOf("TODO", StringComparison.Ordinal); at >= 0; at = document.Text.IndexOf("TODO", at + 4, StringComparison.Ordinal))
+			found.Add(DocumentDiagnostic.Create(document, new TextRange(at, 4), "Resolve this TODO") with { ErrorCode = "SAMPLE001", ProviderName = "sample-linter" });
+		await Reporter.ClearDiagnosticsAsync(document, cancellationToken);
+		await Reporter.ReportDiagnosticsAsync(found, cancellationToken);
+	}
+
+	public Task TextViewOpenedAsync(TextViewSnapshot textView, CancellationToken cancellationToken) => LintAsync(textView.Document, cancellationToken);
+
+	public Task TextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken)
+		=> e.After == null ? Task.CompletedTask : LintAsync(e.After.Document, cancellationToken);
+
+	public Task TextViewClosedAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+		=> Reporter.ClearDiagnosticsAsync(textView.Document, cancellationToken);
 }
 
 // Enabled only for a Visual Basic file: with a C# file active the IDE disables it from its generated condition,

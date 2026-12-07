@@ -1009,6 +1009,17 @@ Then the two pieces first left out:
   count follow an edit. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
   sample's.
 
+- Diagnostics reporter (VS's `Languages().GetDiagnosticsReporter`, as in the MarkdownLinter sample):
+  `DiagnosticsReporter.ReportDiagnosticsAsync` adds `DocumentDiagnostic`s (full path, zero-based line and column,
+  message, `ErrorCode`, `Severity`, `ProviderName`; `DocumentDiagnostic.Create` takes a snapshot and a `TextRange`) to
+  what the reporter shows for each file, `ClearDiagnosticsAsync` removes a file's or all of them, and `Dispose` clears
+  everything. The reporter keeps each file's set and sends it whole through `IExtensibilityHost.SetDiagnosticsAsync`
+  (reporter name, file, set; empty clears), so the host only replaces. `SDExtensibilityHost` turns each diagnostic into
+  a `TaskService` task, which the Error List and `ErrorPainter`'s squiggles both follow. A build's
+  `TaskService.ClearExceptCommentTasks` clears these too, until the reporter reports again. The sample's
+  `SampleMarkdownLinter` flags each "TODO" in a Markdown view; `WorkbenchTests.ExtensionDiagnosticsReporter_ListsAMarkdownViewsTodosInTheErrorList`
+  checks it in the Error List.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

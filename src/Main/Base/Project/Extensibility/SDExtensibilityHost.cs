@@ -586,6 +586,50 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return Task.CompletedTask;
 		}
 
+		// Reporter name -> file -> the tasks it shows there. Main thread only.
+		readonly Dictionary<string, Dictionary<string, List<SDTask>>> extensionDiagnostics = new(StringComparer.Ordinal);
+
+		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
+		{
+			if (reporterName == null)
+				throw new ArgumentNullException(nameof(reporterName));
+			if (filePath == null)
+				throw new ArgumentNullException(nameof(filePath));
+			if (diagnostics == null)
+				throw new ArgumentNullException(nameof(diagnostics));
+			var fileName = FileName.Create(filePath);
+			return SD.MainThread.InvokeAsync(() => {
+				if (!extensionDiagnostics.TryGetValue(reporterName, out var files))
+					extensionDiagnostics[reporterName] = files = new Dictionary<string, List<SDTask>>(StringComparer.OrdinalIgnoreCase);
+				if (files.TryGetValue(filePath, out var shown)) {
+					// TaskService.Remove ignores a task a build already cleared from the list.
+					foreach (var task in shown)
+						TaskService.Remove(task);
+					files.Remove(filePath);
+				}
+				if (diagnostics.Count == 0)
+					return;
+				// The Error List and the ErrorPainter squiggles both follow TaskService, so one task per diagnostic
+				// shows it in both places.
+				var tasks = diagnostics.Select(d => new SDTask(fileName, DescribeDiagnostic(d), d.Column + 1, d.Line + 1, TaskTypeFor(d.Severity)) { Tag = reporterName }).ToList();
+				TaskService.AddRange(tasks);
+				files[filePath] = tasks;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		static string DescribeDiagnostic(OpenDevelop.Extensibility.Languages.DocumentDiagnostic diagnostic)
+		{
+			string prefix = string.IsNullOrEmpty(diagnostic.ErrorCode) ? "" : diagnostic.ErrorCode + ": ";
+			string suffix = string.IsNullOrEmpty(diagnostic.ProviderName) ? "" : " (" + diagnostic.ProviderName + ")";
+			return prefix + diagnostic.Message + suffix;
+		}
+
+		static TaskType TaskTypeFor(OpenDevelop.Extensibility.Languages.DiagnosticSeverity severity) => severity switch {
+			OpenDevelop.Extensibility.Languages.DiagnosticSeverity.Error => TaskType.Error,
+			OpenDevelop.Extensibility.Languages.DiagnosticSeverity.Warning => TaskType.Warning,
+			_ => TaskType.Message,
+		};
+
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => SD.Clipboard.SetText(text), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
