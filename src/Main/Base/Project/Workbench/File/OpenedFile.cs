@@ -136,7 +136,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			using (FileStream fs = new FileStream(copyFileName, FileMode.Create, FileAccess.Write)) {
 				IViewContent savingView = SelectSavingView();
 				if (savingView != null) {
-					savingView.Save(this, fs);
+					SaveViewToStream(savingView, fs);
 				} else if (fileData != null) {
 					fs.Write(fileData, 0, fileData.Length);
 				} else {
