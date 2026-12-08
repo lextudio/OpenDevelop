@@ -141,21 +141,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			Element = (FrameworkElement)content.Control;
 			Element.Tag = this;
 			ApplyLength(Element, Container, Length);
-			switch (Container) {
-				case TextViewMarginContainer.Left:
-					textArea.LeftMargins.Add(Element);
-					Reorder(textArea.LeftMargins);
-					break;
-				case TextViewMarginContainer.Right:
-				case TextViewMarginContainer.Top:
-				case TextViewMarginContainer.Bottom:
-				case TextViewMarginContainer.BottomRightCorner:
-					host.AddMargin(Container, Element);
-					if (Element.Parent is Panel panel)
-						Reorder(new UIElementList(panel.Children));
-					break;
-				default:
-					throw new ArgumentOutOfRangeException(nameof(Container), Container, null);
+			if (Container == TextViewMarginContainer.Left) {
+				textArea.LeftMargins.Add(Element);
+				Reorder(textArea.LeftMargins);
+			} else {
+				host.AddMargin(Container, Element);
+				if (Element.Parent is Panel panel)
+					Reorder(new UIElementList(panel.Children));
 			}
 		}
 

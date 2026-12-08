@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 					Type type = args.AddIn.FindType(args.Codon["class"])
 						?? throw new InvalidOperationException("Cannot find the class of text view margin " + args.Codon.Id);
 					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type,
-						(OpenDevelop.Extensibility.Editor.TextViewMarginContainer)Enum.Parse(typeof(OpenDevelop.Extensibility.Editor.TextViewMarginContainer), margin)) {
+						OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Parse(margin)) {
 						Before = (args.Codon.Properties["marginBefore"] ?? string.Empty).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries),
 						After = (args.Codon.Properties["marginAfter"] ?? string.Empty).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries),
 						Length = double.TryParse(args.Codon.Properties["marginLength"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double length) && length > 0

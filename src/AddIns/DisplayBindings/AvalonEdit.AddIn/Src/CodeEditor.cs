@@ -334,13 +334,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			public void AddMargin(OpenDevelop.Extensibility.Editor.TextViewMarginContainer container, FrameworkElement margin)
 			{
 				EnsureLayout();
-				Panel panel = container switch {
-					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Top => top,
-					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right => right,
-					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom => bottom,
-					OpenDevelop.Extensibility.Editor.TextViewMarginContainer.BottomRightCorner => corner,
-					_ => throw new ArgumentOutOfRangeException(nameof(container), container, null),
-				};
+				Panel panel = container == OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Top ? top
+					: container == OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right ? right
+					: container == OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom ? bottom
+					: container == OpenDevelop.Extensibility.Editor.TextViewMarginContainer.BottomRightCorner ? corner
+					: throw new ArgumentOutOfRangeException(nameof(container), container, null);
 				panel.Children.Add(margin);
 			}
 

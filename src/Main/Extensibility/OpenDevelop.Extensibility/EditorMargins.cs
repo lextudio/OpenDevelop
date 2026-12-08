@@ -7,22 +7,52 @@ using OpenDevelop.Extensibility.ToolWindows;
 namespace OpenDevelop.Extensibility.Editor
 {
 	/// <summary>Where a text view margin sits, as VisualStudio.Extensibility's <c>ContainerMarginPlacement</c>.</summary>
-	public enum TextViewMarginContainer
+	public readonly struct TextViewMarginContainer : IEquatable<TextViewMarginContainer>
 	{
+		static readonly string[] Names = { "Left", "Right", "Top", "Bottom", "BottomRightCorner" };
+
+		// 0 is Left, so a default value is the left container as the enum this replaces was.
+		readonly int kind;
+
+		TextViewMarginContainer(int kind)
+		{
+			this.kind = kind;
+		}
+
 		/// <summary>Left of the text, beside the line numbers and the other left margins.</summary>
-		Left,
+		public static TextViewMarginContainer Left => new(0);
 
 		/// <summary>Right of the text and its vertical scroll bar.</summary>
-		Right,
+		public static TextViewMarginContainer Right => new(1);
 
 		/// <summary>Above the text, across the editor.</summary>
-		Top,
+		public static TextViewMarginContainer Top => new(2);
 
 		/// <summary>Below the text and its horizontal scroll bar, left of the bottom-right corner.</summary>
-		Bottom,
+		public static TextViewMarginContainer Bottom => new(3);
 
 		/// <summary>The bottom-right corner below the vertical scroll bar, where VS's WordCountMargin sample sits.</summary>
-		BottomRightCorner,
+		public static TextViewMarginContainer BottomRightCorner => new(4);
+
+		/// <summary>The container named <paramref name="name"/> (its <see cref="ToString"/>, case-insensitive).</summary>
+		public static TextViewMarginContainer Parse(string name)
+		{
+			int index = Array.FindIndex(Names, n => string.Equals(n, name?.Trim(), StringComparison.OrdinalIgnoreCase));
+			return index >= 0 ? new(index) : throw new ArgumentException("Unknown margin container: " + name, nameof(name));
+		}
+
+		public bool Equals(TextViewMarginContainer other) => other.kind == kind;
+
+		public override bool Equals(object? obj) => obj is TextViewMarginContainer other && Equals(other);
+
+		public override int GetHashCode() => kind;
+
+		public static bool operator ==(TextViewMarginContainer left, TextViewMarginContainer right) => left.Equals(right);
+
+		public static bool operator !=(TextViewMarginContainer left, TextViewMarginContainer right) => !left.Equals(right);
+
+		/// <summary>The container's name, as the add-in manifest's <c>margin</c> attribute holds it.</summary>
+		public override string ToString() => Names[kind];
 	}
 
 	/// <summary>
