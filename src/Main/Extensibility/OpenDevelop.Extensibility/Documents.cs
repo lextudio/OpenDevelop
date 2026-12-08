@@ -85,6 +85,17 @@ namespace OpenDevelop.Extensibility.Documents
 			return extensibility.Host.SaveDocumentAsync(path, cancellationToken);
 		}
 
+		/// <summary>
+		/// Reloads the file from disk if it is open in the IDE, dropping its unsaved changes (VS's <c>ITextDocumentEditor.Reload</c>);
+		/// a file that is not open is left alone.
+		/// </summary>
+		public Task ReloadDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ReloadDocumentAsync(path, cancellationToken);
+		}
+
 		/// <summary>Saves every open file with unsaved changes.</summary>
 		public Task SaveAllAsync(CancellationToken cancellationToken)
 		{

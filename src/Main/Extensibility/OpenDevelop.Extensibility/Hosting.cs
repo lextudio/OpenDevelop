@@ -51,6 +51,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task SaveDocumentAsync(string path, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot save documents.");
 
+		/// <summary>Reloads the file from disk if it is open, dropping unsaved changes.</summary>
+		Task ReloadDocumentAsync(string path, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot reload documents.");
+
 		/// <summary>Saves every open file with unsaved changes.</summary>
 		Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot save documents.");

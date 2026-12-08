@@ -27,6 +27,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task OpenDocumentAsync(string path, CancellationToken cancellationToken);
 		Task OpenDocumentWithOptionsAsync(string path, OpenDevelop.Extensibility.Documents.OpenDocumentOptions options, CancellationToken cancellationToken);
 		Task SaveDocumentAsync(string path, CancellationToken cancellationToken);
+		Task ReloadDocumentAsync(string path, CancellationToken cancellationToken);
 		Task SaveAllDocumentsAsync(CancellationToken cancellationToken);
 		Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken);
 		Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken);

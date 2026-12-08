@@ -66,6 +66,12 @@ public class ExtensibilityRemotingTests
 			return Task.CompletedTask;
 		}
 
+		public Task ReloadDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("reload:" + path);
+			return Task.CompletedTask;
+		}
+
 		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
 		{
 			lock (Calls) Calls.Add("saveAll");
@@ -846,6 +852,9 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.OpenDocumentAsync(Full("a.cs"), new OpenDocumentOptions(new TextRange(-1, 0)), ct); });
 		Assert.Throws<ArgumentNullException>(() => { _ = documents.OpenDocumentAsync(Full("a.cs"), null!, ct); });
 
+		await documents.ReloadDocumentAsync(Full("a.cs"), ct);
+		Assert.Contains("reload:" + Full("a.cs"), host.Calls);
+		Assert.Throws<ArgumentException>(() => { _ = documents.ReloadDocumentAsync("a.cs", ct); });
 		Assert.Throws<ArgumentException>(() => { _ = documents.SaveDocumentAsync("a.cs", ct); });
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.CloseDocumentAsync(Full("a.cs"), (SaveDocumentOption)7, ct); });
 	}

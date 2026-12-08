@@ -42,6 +42,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenDocumentAsync(path, cancellationToken));
 		public Task OpenDocumentAsync(string path, OpenDevelop.Extensibility.Documents.OpenDocumentOptions options, CancellationToken cancellationToken) => Run(() => inner.OpenDocumentAsync(path, options, cancellationToken));
 		public Task SaveDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.SaveDocumentAsync(path, cancellationToken));
+		public Task ReloadDocumentAsync(string path, CancellationToken cancellationToken) => Run(() => inner.ReloadDocumentAsync(path, cancellationToken));
 		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken) => Run(() => inner.SaveAllDocumentsAsync(cancellationToken));
 		public Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken) => Run(() => inner.CloseDocumentAsync(path, saveOption, cancellationToken));
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetDocumentTextAsync(path, cancellationToken));

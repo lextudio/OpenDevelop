@@ -87,6 +87,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task ReloadDocumentAsync(string path, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				OpenedFile file = SD.FileService.GetOpenedFile(FileName.Create(path));
+				if (file != null && !file.IsUntitled)
+					file.ReloadFromDisk();
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll(), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
