@@ -861,6 +861,29 @@ public class ExtensibilityAreasTests
 		await settings.WriteValueAsync(rules, new[] { Item("a"), Item("A") }, CancellationToken.None);
 	}
 
+	sealed class Rule : OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible
+	{
+		public string Name = "";
+
+		public void ReadArraySettingItem(OpenDevelop.Extensibility.Settings.ArraySettingItem item) => Name = (string)item["name"];
+
+		public OpenDevelop.Extensibility.Settings.ArraySettingItem WriteArraySettingItem() => new(new Dictionary<string, object> { ["name"] = Name });
+	}
+
+	// IArraySettingItemConvertible (VS's): a batch writes an object array from the extension's own objects.
+	[Fact]
+	public async Task Settings_BatchWritesConvertibleObjects_IntoAnObjectArray()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var name = new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("name", "Name", "");
+		var rules = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.rules", "Rules", new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] { name }, System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItem>());
+		await settings.WriteAsync(b => b.WriteSetting(rules, new[] { new Rule { Name = "a" }, new Rule { Name = "b" } }), "Rules", CancellationToken.None);
+		var read = (await settings.ReadEffectiveValueAsync(rules, CancellationToken.None)).Select(item => { var rule = new Rule(); rule.ReadArraySettingItem(item); return rule.Name; });
+		Assert.Equal(new[] { "a", "b" }, read);
+		Assert.Throws<ArgumentException>(() => { _ = settings.WriteAsync(b => b.WriteSetting(rules, new Rule[] { null! }), "Bad", CancellationToken.None); });
+	}
+
 	[Fact]
 	public async Task Settings_ObjectArraysStoreTypedItems_AndCompleteMissingProperties()
 	{

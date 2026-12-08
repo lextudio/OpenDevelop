@@ -580,6 +580,16 @@ namespace OpenDevelop.Extensibility.Settings
 			Values.RemoveAll(v => v.Key == setting.Id);
 			Values.Add(new KeyValuePair<string, string>(setting.Id, text));
 		}
+
+		/// <summary>Adds a write of an object array from the extension's own objects, each converted with
+		/// <see cref="IArraySettingItemConvertible.WriteArraySettingItem"/>.</summary>
+		public void WriteSetting(Setting<ArraySettingItem[]> setting, IEnumerable<IArraySettingItemConvertible> items)
+		{
+			if (items == null)
+				throw new ArgumentNullException(nameof(items));
+			WriteSetting(setting, items.Select(item => (item ?? throw new ArgumentException("An item cannot be null.", nameof(items))).WriteArraySettingItem()
+				?? throw new InvalidOperationException(item.GetType() + ".WriteArraySettingItem returned null.")).ToArray());
+		}
 	}
 
 	/// <summary>The settings area: reads and writes <see cref="Setting{T}"/> values.</summary>

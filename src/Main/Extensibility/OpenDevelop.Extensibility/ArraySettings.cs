@@ -7,6 +7,19 @@ using System.Text.Json;
 namespace OpenDevelop.Extensibility.Settings
 {
 	/// <summary>
+	/// An extension's own object that converts to and from an object array item (VS's IArraySettingItemConvertible), for
+	/// <see cref="SettingsWriteBatch.WriteSetting(Setting{ArraySettingItem[]}, IEnumerable{IArraySettingItemConvertible})"/>.
+	/// </summary>
+	public interface IArraySettingItemConvertible
+	{
+		/// <summary>Takes this object's values from <paramref name="item"/>.</summary>
+		void ReadArraySettingItem(ArraySettingItem item);
+
+		/// <summary>This object's values as an item.</summary>
+		ArraySettingItem WriteArraySettingItem();
+	}
+
+	/// <summary>
 	/// One item of a <see cref="Setting.ObjectArray"/> setting (VS's ArraySettingItem): its property values by property
 	/// id. Values are bool, int, decimal or string, as the item's <see cref="ArraySettingItemProperty"/> declares.
 	/// </summary>
