@@ -98,6 +98,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Extension to IDE: <c>(int toolWindowId, string title)</c>, a tool window set its title.</summary>
 		public const string ToolWindowTitleChanged = "toolWindowTitleChanged";
 
+		/// <summary>Extension to IDE: <c>(string providerType)</c>, an external settings provider called a Notify* method.</summary>
+		public const string ExternalSettingsChanged = "externalSettingsChanged";
+
 		/// <summary>Server to client: <c>(int progressId)</c>, the user canceled cancellable work.</summary>
 		public const string ProgressCanceled = "progressCanceled";
 

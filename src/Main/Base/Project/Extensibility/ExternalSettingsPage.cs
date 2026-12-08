@@ -94,11 +94,57 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			panel.LoadOptions();
 			if (ItemActionFactory is { } itemAction)
 				panel.RunItemAction = (settingId, index, item) => itemAction(providerType, settingId, index, item);
+			ShowState(panel, values, providerError);
+			var page = new OpenPage(providerType, new WeakReference<ExtensionSettingsPanel>(panel), values);
+			lock (openPages)
+				openPages.Add(page);
+			return panel;
+		}
+
+		static void ShowState(ExtensionSettingsPanel panel, Dictionary<string, ExternalSettingValue> values, string providerError)
+		{
 			panel.ShowNotes(values.Values.Where(v => v.Id.StartsWith(ExternalSettingValue.DynamicMessagePrefix, StringComparison.Ordinal) && v.IsVisible && !string.IsNullOrEmpty(v.Value))
 				.Select(v => v.Value));
 			foreach (SettingDescriptionAvailability item in panel.Settings.Select(s => Availability(s.Id, values, providerError)))
 				panel.SetAvailability(item.Id, item.Visible, item.Enabled, item.Note);
-			return panel;
+		}
+
+		sealed record OpenPage(Type ProviderType, WeakReference<ExtensionSettingsPanel> Panel, Dictionary<string, ExternalSettingValue> Values);
+
+		static readonly List<OpenPage> openPages = new List<OpenPage>();
+
+		/// <summary>
+		/// Reads <paramref name="providerType"/>'s values again for each of its open pages, after the provider called a
+		/// Notify* method. Messages and availability always follow; the editors reload only when the user has not edited
+		/// the page, so pending edits are never discarded. Call on the UI thread.
+		/// </summary>
+		public static async Task Refresh(Type providerType)
+		{
+			List<(OpenPage Page, ExtensionSettingsPanel Panel)> pages;
+			lock (openPages) {
+				openPages.RemoveAll(p => !p.Panel.TryGetTarget(out _));
+				pages = openPages.Where(p => p.ProviderType == providerType)
+					.Select(p => (p, p.Panel.TryGetTarget(out var panel) ? panel : null)).Where(p => p.Item2 != null).ToList();
+			}
+			if (pages.Count == 0 || ReadFactory is not { } read)
+				return;
+			IReadOnlyList<ExternalSettingValue> fresh = null;
+			string providerError = null;
+			try {
+				fresh = await read(providerType, CancellationToken.None) ?? Array.Empty<ExternalSettingValue>();
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				providerError = ex.Message;
+			}
+			foreach (var (page, panel) in pages) {
+				if (fresh != null) {
+					page.Values.Clear();
+					foreach (ExternalSettingValue value in fresh)
+						page.Values[value.Id] = value;
+					if (!panel.HasUserChanges)
+						panel.LoadOptions();
+				}
+				ShowState(panel, page.Values, providerError);
+			}
 		}
 
 		sealed record SettingDescriptionAvailability(string Id, bool Visible, bool Enabled, string Note);

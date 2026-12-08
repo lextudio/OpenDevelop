@@ -863,7 +863,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (hostAssembly == null)
 				LoggingService.Warn("OpenDevelop.Extensibility add-in host not deployed next to the IDE; extensions run in process.");
 			var remoteHost = new JoinedExtensibilityHost(new SDExtensibilityHost(), SD.MainThread.JoinableTaskContext);
-			return new ExtensionCommandFactory(
+			var factory = new ExtensionCommandFactory(
 				new SDExtensibilityHost(),
 				caller => new ClientContext(SD.Workbench?.ActiveViewContent?.PrimaryFileName, caller),
 				work => SD.JoinableTaskFactory.RunAsync(async () => {
@@ -878,6 +878,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				},
 				() => remoteHost.Collection.Join(),
 				action => SD.MainThread.InvokeAsyncAndForget(action));
+			// A provider's Notify* call refreshes its open options pages.
+			factory.ExternalSettingsChanged += type => SD.MainThread.InvokeAsyncAndForget(() => { _ = ExternalSettingsPage.Refresh(type); });
+			return factory;
 		}
 
 		/// <summary>The add-in host deployed by SharpDevelop.csproj (DeployExtensibilityHostRuntime), or null.</summary>

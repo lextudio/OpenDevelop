@@ -201,9 +201,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			availability[settingId] = (visible, enabled);
 			if (!rules.Any(r => r.Setting == entry.Setting))
 				rules.Add((entry.Setting, null, null));
-			if (!string.IsNullOrEmpty(note))
-				entry.Editor.ToolTip = (entry.Editor.ToolTip is string tip ? tip + Environment.NewLine : string.Empty) + note;
+			// A later report replaces the earlier note instead of adding to it.
+			if (!baseToolTips.TryGetValue(settingId, out object baseTip))
+				baseToolTips[settingId] = baseTip = entry.Editor.ToolTip;
+			entry.Editor.ToolTip = string.IsNullOrEmpty(note) ? baseTip
+				: (baseTip is string tip ? tip + Environment.NewLine : string.Empty) + note;
 			ApplyRules();
+		}
+
+		readonly Dictionary<string, object> baseToolTips = new Dictionary<string, object>(StringComparer.Ordinal);
+		bool loading;
+
+		/// <summary>True once the user has edited a value since the page last loaded its values.</summary>
+		public bool HasUserChanges { get; private set; }
+
+		void MarkUserChange()
+		{
+			if (!loading)
+				HasUserChanges = true;
 		}
 
 		public ExtensionSettingsPanel(string settingsJson, Func<string, string> read, Action<string, string> write, Action<string> warn)
@@ -453,17 +468,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			switch (editor) {
 				case CheckBox box:
-					box.Checked += (_, _) => ApplyRules();
-					box.Unchecked += (_, _) => ApplyRules();
+					box.Checked += (_, _) => { MarkUserChange(); ApplyRules(); };
+					box.Unchecked += (_, _) => { MarkUserChange(); ApplyRules(); };
 					break;
 				case ComboBox combo:
-					combo.SelectionChanged += (_, _) => ApplyRules();
+					combo.SelectionChanged += (_, _) => { MarkUserChange(); ApplyRules(); };
 					break;
 				case TextBox text:
-					text.TextChanged += (_, _) => ApplyRules();
+					text.TextChanged += (_, _) => { MarkUserChange(); ApplyRules(); };
 					break;
 				case PasswordBox secret:
-					secret.PasswordChanged += (_, _) => ApplyRules();
+					secret.PasswordChanged += (_, _) => { MarkUserChange(); ApplyRules(); };
+					break;
+				case ListBox list:
+					list.SelectionChanged += (_, _) => MarkUserChange();
+					break;
+				case DataGrid table:
+					table.CellEditEnding += (_, _) => MarkUserChange();
+					table.AddingNewItem += (_, _) => MarkUserChange();
+					table.PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Delete) MarkUserChange(); };
 					break;
 			}
 		}
@@ -596,6 +619,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public void LoadOptions()
 		{
+			loading = true;
+			try {
+				LoadValues();
+			} finally {
+				loading = false;
+			}
+			HasUserChanges = false;
+			ApplyRules();
+		}
+
+		void LoadValues()
+		{
 			foreach (var (setting, editor) in editors.Values) {
 				string value = Effective(setting, read(setting.Id));
 				if (editor is CheckBox box)
@@ -618,7 +653,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				else
 					((TextBox)editor).Text = value;
 			}
-			ApplyRules();
 		}
 
 		// The stored text when it is valid for the kind, else the default: what Settings() reads.

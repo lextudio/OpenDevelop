@@ -295,7 +295,10 @@ namespace OpenDevelop.Extensibility.Remoting
 					?? throw new ArgumentException($"{assembly.GetName().Name} has no type {typeName}.");
 				if (!typeof(Settings.ExternalSettingsProvider).IsAssignableFrom(type) || type.IsAbstract)
 					throw new ArgumentException(typeName + " is not an extension external settings provider.");
-				return new Settings.ExternalSettingsHost((Settings.ExternalSettingsProvider)await GetSharedPartAsync(type).ConfigureAwait(false));
+				var host = new Settings.ExternalSettingsHost((Settings.ExternalSettingsProvider)await GetSharedPartAsync(type).ConfigureAwait(false));
+				// The provider's Notify* calls reach the IDE, whose open pages read again.
+				host.Changed += () => Notify(ExtensibilityRpcNames.ExternalSettingsChanged, typeName);
+				return host;
 			}));
 			try {
 				return await entry.Value.ConfigureAwait(false);

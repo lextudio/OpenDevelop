@@ -631,6 +631,34 @@ namespace OpenDevelop.Extensibility.Settings
 		/// </summary>
 		public virtual Task OpenBackingStoreAsync(Commands.IClientContext clientContext, CancellationToken cancellationToken) => Task.CompletedTask;
 
+		// Raised by every Notify* call: an open options page of this provider reads its values and messages again.
+		internal event Action? Changed;
+
+		void RaiseChanged() => Changed?.Invoke();
+
+		/// <summary>The stored values changed outside the page (VS's NotifySettingValuesChanged): an open page reads them
+		/// again, keeping the user's edits if there are any.</summary>
+		public void NotifySettingValuesChanged() => RaiseChanged();
+
+		/// <inheritdoc cref="NotifySettingValuesChanged()"/>
+		public void NotifySettingValuesChanged(IEnumerable<string> settingIds) => RaiseChanged();
+
+		/// <summary>A dynamic message's text changed: an open page asks for the texts again.</summary>
+		public void NotifyDynamicMessageTextChanged() => RaiseChanged();
+
+		/// <inheritdoc cref="NotifyDynamicMessageTextChanged()"/>
+		public void NotifyDynamicMessageTextChanged(string messageId) => RaiseChanged();
+
+		/// <summary>VS's NotifyEnumSettingChoicesChanged. OpenDevelop's enum choices are fixed when declared, so an open page
+		/// only reads the values again.</summary>
+		public void NotifyEnumSettingChoicesChanged(string settingId) => RaiseChanged();
+
+		/// <summary>An error the provider reported is gone: an open page reads the values again.</summary>
+		public void NotifyErrorConditionResolved() => RaiseChanged();
+
+		/// <summary>VS's NotifyRevalidationRequired: an open page reads the values (and their availability) again.</summary>
+		public void NotifyRevalidationRequired() => RaiseChanged();
+
 		/// <summary>True when <paramref name="providerType"/> overrides <see cref="OpenBackingStoreAsync"/>.</summary>
 		public static bool CanOpenBackingStore(Type providerType)
 			=> providerType != null && typeof(ExternalSettingsProvider).IsAssignableFrom(providerType)
@@ -741,6 +769,12 @@ namespace OpenDevelop.Extensibility.Settings
 				}
 			}
 			return values.ToArray();
+		}
+
+		/// <summary>Raised when the provider calls one of its Notify* methods.</summary>
+		public event Action? Changed {
+			add => provider.Changed += value;
+			remove => provider.Changed -= value;
 		}
 
 		/// <summary>Opens the provider's backing store (<see cref="ExternalSettingsProvider.OpenBackingStoreAsync"/>).</summary>

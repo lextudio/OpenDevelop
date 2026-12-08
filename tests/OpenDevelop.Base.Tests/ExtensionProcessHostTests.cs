@@ -456,9 +456,13 @@ public class ExtensionProcessHostTests
 		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		const string provider = "OpenDevelop.ExtensibilitySample.SampleListSettingsProvider";
 		string document = Path.Combine(Path.GetTempPath(), "od-item-action-" + Guid.NewGuid().ToString("N") + ".txt");
+		var changed = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+		process.ExternalSettingsChanged += name => changed.TrySetResult(name);
 		try {
 			await process.RunExternalItemActionAsync(provider, "paths", 0, "[\"b\"]", document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 			Assert.Equal("paths:b", File.ReadAllText(document + ".marked"));
+			// The action's NotifySettingValuesChanged reaches the IDE.
+			Assert.Equal(provider, await changed.Task.WaitAsync(TimeSpan.FromSeconds(30), ct));
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 0, "[\"locked\"]", document, null, ct));
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 1, "[\"b\"]", document, null, ct));
 			// The provider's backing store opens in the add-in host too.

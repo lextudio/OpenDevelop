@@ -265,6 +265,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).Where(t => t != null).ToList();
 		}
 
+		/// <summary>An external settings provider, in process or in its add-in host, called a Notify* method; raised on any thread.</summary>
+		public event Action<Type> ExternalSettingsChanged;
+
 		/// <summary>True when <paramref name="type"/> is an extension's external settings provider.</summary>
 		public static bool IsExternalSettingsProvider(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Settings.ExternalSettingsProvider).IsAssignableFrom(type) && !type.IsAbstract;
@@ -274,8 +277,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		async Task<OpenDevelop.Extensibility.Settings.ExternalSettingsHost> GetExternalSettingsHostAsync(Type type, CancellationToken cancellationToken)
 		{
-			var entry = externalSettingsHosts.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>(async () =>
-				new OpenDevelop.Extensibility.Settings.ExternalSettingsHost((OpenDevelop.Extensibility.Settings.ExternalSettingsProvider)await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false)), null));
+			var entry = externalSettingsHosts.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>(async () => {
+				var created = new OpenDevelop.Extensibility.Settings.ExternalSettingsHost((OpenDevelop.Extensibility.Settings.ExternalSettingsProvider)await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false));
+				created.Changed += () => ExternalSettingsChanged?.Invoke(t);
+				return created;
+			}, null));
 			try {
 				return await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
 			} catch {
@@ -712,6 +718,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ExtensionProcessHost started = await factory.startExtensionProcess(assembly, factory.host, CancellationToken.None).ConfigureAwait(false);
 				_ = RestartListenersWhenLostAsync(started);
 				_ = ClearDynamicCommandsWhenLostAsync(started);
+				started.ExternalSettingsChanged += typeName => {
+					if (assembly.GetType(typeName, throwOnError: false) is { } providerType)
+						factory.ExternalSettingsChanged?.Invoke(providerType);
+				};
 				// A dialog's data context is mirrored like a tool window's; the dialog's end releases it. Bindings need the
 				// main thread, so without postToMainThread the connection shows no dialogs.
 				if (factory.postToMainThread != null)

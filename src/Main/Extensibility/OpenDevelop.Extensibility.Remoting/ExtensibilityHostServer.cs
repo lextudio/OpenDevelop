@@ -36,6 +36,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCollectionChanged, new Action<int, int, RemoteCollectionChange>(OnDataContextCollectionChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCommandChanged, new Action<int, int, string, bool>(OnDataContextCommandChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ToolWindowTitleChanged, new Action<int, string>(OnToolWindowTitleChanged));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ExternalSettingsChanged, new Action<string>(providerType => ExternalSettingsChanged?.Invoke(providerType)));
 			rpc.Disconnected += (_, _) => DisposeResources();
 		}
 
@@ -372,6 +373,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Raised (on an RPC thread): (tool window id, title), a tool window set its title.</summary>
 		public event Action<int, string>? ToolWindowTitleChanged;
+
+		/// <summary>An external settings provider (its full type name) called a Notify* method.</summary>
+		public event Action<string>? ExternalSettingsChanged;
 
 		void OnToolWindowTitleChanged(int id, string title) => ToolWindowTitleChanged?.Invoke(id, title);
 

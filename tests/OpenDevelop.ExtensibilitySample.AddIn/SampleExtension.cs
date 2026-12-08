@@ -1110,6 +1110,7 @@ public sealed class SampleListSettingsProvider : ExternalSettingsProvider
 						string? path = await context.GetActiveDocumentPathAsync(ct);
 						if (path != null)
 							await System.IO.File.WriteAllTextAsync(path + ".marked", id + ":" + item, ct);
+						NotifySettingValuesChanged(new[] { id }); // the IDE's open page reads the list again
 					},
 				},
 			},
