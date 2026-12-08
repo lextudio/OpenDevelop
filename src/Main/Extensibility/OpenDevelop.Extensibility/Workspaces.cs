@@ -152,7 +152,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 			ArgumentNullException.ThrowIfNull(projectPaths);
 			foreach (string path in projectPaths)
 				CheckProjectPath(path);
-			return QueryProjectsAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.FilePath, path)))), cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.FilePath, path)))), projectPaths, null, cancellationToken);
 		}
 
 		/// <summary><see cref="QueryProjectsAsync{T}"/> over the project with this GUID, as VS's QueryProjectByGuidAsync.</summary>
@@ -164,7 +164,15 @@ namespace OpenDevelop.Extensibility.Workspaces
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ArgumentNullException.ThrowIfNull(projectGuids);
-			return QueryProjectsAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), null, projectGuids, cancellationToken);
+		}
+
+		// The host copies only the named projects; the query still filters, as a host may send them all.
+		async Task<IReadOnlyList<T>> QueryAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string[]? projectPaths, Guid[]? projectGuids, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			var solution = await extensibility.Host.GetSolutionProjectsAsync(projectPaths, projectGuids, cancellationToken).ConfigureAwait(false);
+			return solution == null ? Array.Empty<T>() : new List<T>(query(solution.Projects));
 		}
 
 		/// <summary>

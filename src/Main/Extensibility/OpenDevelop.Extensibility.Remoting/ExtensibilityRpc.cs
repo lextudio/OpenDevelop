@@ -50,6 +50,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken);
 		Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken);
 		Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
+		Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, CancellationToken cancellationToken);
 		/// <summary>The extension chooses <paramref name="subscriptionId"/> and registers its sink first, so no event is lost.</summary>
 		Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken);
 		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; events come back as <see cref="ExtensibilityRpcNames.SolutionEvent"/>.</summary>

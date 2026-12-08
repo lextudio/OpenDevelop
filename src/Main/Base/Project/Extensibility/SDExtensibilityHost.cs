@@ -283,13 +283,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken)
+			=> SnapshotAsync(project => true, cancellationToken);
+
+		// Only the asked-for projects are copied: their items are what makes a snapshot large.
+		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, CancellationToken cancellationToken)
+			=> SnapshotAsync(project =>
+				(projectPaths != null && project.FileName != null && projectPaths.Any(path => !string.IsNullOrEmpty(path) && FileUtility.IsEqualFileName(project.FileName.ToString(), path)))
+				|| (projectGuids != null && project.IdGuid != Guid.Empty && projectGuids.Contains(project.IdGuid)), cancellationToken);
+
+		Task<SolutionSnapshot> SnapshotAsync(Func<IProject, bool> include, CancellationToken cancellationToken)
 		{
 			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.
 			return SD.MainThread.InvokeAsync(() => {
 				ISolution solution = SD.ProjectService.CurrentSolution;
 				if (solution == null)
 					return null;
-				var projects = solution.Projects.Select(project => new ProjectSnapshot(
+				var projects = solution.Projects.Where(include).Select(project => new ProjectSnapshot(
 					project.Name,
 					project.FileName?.ToString() ?? string.Empty,
 					project.Language,

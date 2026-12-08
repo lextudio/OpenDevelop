@@ -134,6 +134,14 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 
 		/// <summary>
+		/// A snapshot of the open solution that needs to hold only the projects with one of these full paths or GUIDs
+		/// (a null list matches nothing by that key), so the host can skip copying the rest; callers still filter, so
+		/// the default, the whole solution, is correct too. Null when no solution is open.
+		/// </summary>
+		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, CancellationToken cancellationToken)
+			=> GetSolutionAsync(cancellationToken);
+
+		/// <summary>
 		/// Calls <paramref name="sink"/> (from any thread, without waiting) for each document event until the result is
 		/// disposed. A host that implements the overload with the old path should forward this one to it.
 		/// </summary>
