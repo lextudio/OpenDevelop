@@ -500,6 +500,14 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void MarginConfiguration_TakesItsContainer()
+	{
+		Assert.Equal(OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Left, new OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration().MarginContainer);
+		Assert.Equal(OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right,
+			new OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration(OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right).MarginContainer);
+	}
+
+	[Fact]
 	public void DebuggerVisualizerConfiguration_RejectsMissingNamesAndTypes()
 	{
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration("", "System.String"));

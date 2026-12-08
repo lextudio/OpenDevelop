@@ -31,6 +31,17 @@ namespace OpenDevelop.Extensibility.Editor
 	/// </summary>
 	public sealed class TextViewMarginProviderConfiguration
 	{
+		/// <summary>A margin in the left container.</summary>
+		public TextViewMarginProviderConfiguration()
+		{
+		}
+
+		/// <summary>A margin in <paramref name="marginContainer"/>, as VisualStudio.Extensibility's constructor.</summary>
+		public TextViewMarginProviderConfiguration(TextViewMarginContainer marginContainer)
+		{
+			MarginContainer = marginContainer;
+		}
+
 		public TextViewMarginContainer MarginContainer { get; init; } = TextViewMarginContainer.Left;
 
 		/// <summary>The documents whose editors get the margin, as a text view extension's; none for every document.</summary>
