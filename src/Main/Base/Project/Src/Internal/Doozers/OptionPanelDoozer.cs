@@ -66,6 +66,14 @@ namespace ICSharpCode.SharpDevelop
 			if (subItems.Count == 0) {
 				// An OpenDevelop.Extensibility extension's settings page: generated from its [Contribution] settings and
 				// rendered by the IDE, so the extension's assembly is not loaded to show it.
+				// An extension's ExternalSettingsProvider: the same page over the values the provider keeps itself.
+				if (args.Codon.Properties.Contains("externalSettingsProvider")) {
+					string settings = args.Codon["extensionSettings"];
+					AddIn addIn = args.AddIn;
+					string className = args.Codon["externalSettingsProvider"];
+					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => Extensibility.ExternalSettingsPage.Create(settings,
+						addIn.FindType(className) ?? throw new InvalidOperationException("Cannot find the external settings provider " + className)));
+				}
 				if (args.Codon.Properties.Contains("extensionSettings")) {
 					string settings = args.Codon["extensionSettings"];
 					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings));

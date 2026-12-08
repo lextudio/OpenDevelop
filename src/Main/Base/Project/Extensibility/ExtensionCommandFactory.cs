@@ -265,6 +265,59 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).Where(t => t != null).ToList();
 		}
 
+		/// <summary>True when <paramref name="type"/> is an extension's external settings provider.</summary>
+		public static bool IsExternalSettingsProvider(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.Settings.ExternalSettingsProvider).IsAssignableFrom(type) && !type.IsAbstract;
+
+		readonly ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>> externalSettingsHosts
+			= new ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>>();
+
+		async Task<OpenDevelop.Extensibility.Settings.ExternalSettingsHost> GetExternalSettingsHostAsync(Type type, CancellationToken cancellationToken)
+		{
+			var entry = externalSettingsHosts.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>(async () =>
+				new OpenDevelop.Extensibility.Settings.ExternalSettingsHost((OpenDevelop.Extensibility.Settings.ExternalSettingsProvider)await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false)), null));
+			try {
+				return await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
+			} catch {
+				externalSettingsHosts.TryRemove(new KeyValuePair<Type, AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>>(type, entry));
+				throw;
+			}
+		}
+
+		/// <summary>The values the external settings provider <paramref name="type"/> reports, in process or in its add-in host.</summary>
+		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Settings.ExternalSettingValue>> ReadExternalSettingsAsync(Type type, CancellationToken cancellationToken)
+		{
+			if (!IsExternalSettingsProvider(type))
+				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					return await process.ReadExternalSettingsAsync(type.FullName, cancellationToken).ConfigureAwait(false)
+						?? Array.Empty<OpenDevelop.Extensibility.Settings.ExternalSettingValue>();
+				}
+			}
+			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
+			return await host.ReadAsync(cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>Stores changed values through the external settings provider <paramref name="type"/>; those it refused.</summary>
+		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Settings.ExternalSettingWriteResult>> WriteExternalSettingsAsync(Type type, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken)
+		{
+			if (!IsExternalSettingsProvider(type))
+				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					return await process.WriteExternalSettingsAsync(type.FullName, values.ToDictionary(p => p.Key, p => p.Value), cancellationToken).ConfigureAwait(false)
+						?? Array.Empty<OpenDevelop.Extensibility.Settings.ExternalSettingWriteResult>();
+				}
+			}
+			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
+			return await host.WriteAsync(values, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension CodeLens provider: an <see cref="ExtensionPart"/> implementing ICodeLensProvider.</summary>
 		public static bool IsCodeLensProvider(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Editor.ICodeLensProvider).IsAssignableFrom(type) && typeof(ExtensionPart).IsAssignableFrom(type) && !type.IsAbstract;

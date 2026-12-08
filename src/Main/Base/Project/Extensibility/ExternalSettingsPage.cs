@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility.Settings;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	/// <summary>
+	/// Builds the Tools &gt; Options page of an extension's <see cref="ExternalSettingsProvider"/>: the IDE's settings page
+	/// over the values the provider reports, saving the changed ones back through it.
+	/// </summary>
+	public static class ExternalSettingsPage
+	{
+		/// <summary>Reads a provider's values, in process or in its add-in host; installed at startup.</summary>
+		public static Func<Type, CancellationToken, Task<IReadOnlyList<ExternalSettingValue>>> ReadFactory { get; set; }
+
+		/// <summary>Stores changed values through a provider and returns those it refused; installed at startup.</summary>
+		public static Func<Type, IReadOnlyDictionary<string, string>, CancellationToken, Task<IReadOnlyList<ExternalSettingWriteResult>>> WriteFactory { get; set; }
+
+		/// <summary>The page of the provider <paramref name="providerType"/>, its settings described by <paramref name="settingsJson"/>.</summary>
+		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType)
+			=> Create(settingsJson, providerType, run => SD.JoinableTaskFactory.Run(run), message => SD.MessageService.ShowWarning(message));
+
+		/// <param name="run">Waits for an asynchronous call from the page (the options dialog loads and saves synchronously).</param>
+		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, Action<Func<Task>> run, Action<string> warn)
+		{
+			if (providerType == null)
+				throw new ArgumentNullException(nameof(providerType));
+			var read = ReadFactory ?? throw new InvalidOperationException("No external settings read factory is installed.");
+			var write = WriteFactory ?? throw new InvalidOperationException("No external settings write factory is installed.");
+			var values = new Dictionary<string, ExternalSettingValue>(StringComparer.Ordinal);
+			string providerError = null;
+			run(async () => {
+				try {
+					foreach (ExternalSettingValue value in await read(providerType, CancellationToken.None).ConfigureAwait(false) ?? Array.Empty<ExternalSettingValue>())
+						values[value.Id] = value;
+				} catch (Exception ex) when (ex is not OperationCanceledException) {
+					providerError = ex.Message;
+				}
+			});
+			ExtensionSettingsPanel panel = null;
+			panel = new ExtensionSettingsPanel(settingsJson,
+				id => values.TryGetValue(id, out var value) ? value.Value : null,
+				changed => {
+					IReadOnlyList<ExternalSettingWriteResult> refused = null;
+					string failure = null;
+					run(async () => {
+						try {
+							refused = await write(providerType, changed, CancellationToken.None).ConfigureAwait(false);
+						} catch (Exception ex) when (ex is not OperationCanceledException) {
+							failure = ex.Message;
+						}
+					});
+					if (failure != null)
+						return new[] { failure };
+					var problems = (refused ?? Array.Empty<ExternalSettingWriteResult>()).Where(r => r != null).ToList();
+					// What was stored is what the provider now holds.
+					foreach (var pair in changed) {
+						if (!problems.Any(p => p.Id == pair.Key) && values.TryGetValue(pair.Key, out var old))
+							values[pair.Key] = old with { Value = pair.Value };
+					}
+					return problems.Select(p => Describe(panel, p)).ToArray();
+				},
+				warn);
+			panel.LoadOptions();
+			foreach (SettingDescriptionAvailability item in panel.Settings.Select(s => Availability(s.Id, values, providerError)))
+				panel.SetAvailability(item.Id, item.Visible, item.Enabled, item.Note);
+			return panel;
+		}
+
+		sealed record SettingDescriptionAvailability(string Id, bool Visible, bool Enabled, string Note);
+
+		static SettingDescriptionAvailability Availability(string id, Dictionary<string, ExternalSettingValue> values, string providerError)
+		{
+			if (providerError != null)
+				return new(id, true, false, providerError);
+			if (!values.TryGetValue(id, out var value))
+				return new(id, true, false, "The provider reported no value.");
+			if (value.ErrorMessage != null)
+				return new(id, value.IsVisible, false, value.ErrorMessage);
+			return new(id, value.IsVisible, value.IsEnabled, value.IsEnabled ? null : value.DisabledMessage);
+		}
+
+		static string Describe(ExtensionSettingsPanel panel, ExternalSettingWriteResult result)
+		{
+			string name = panel.Settings.FirstOrDefault(s => s.Id == result.Id)?.DisplayName ?? result.Id;
+			var reasons = (result.Problems ?? Array.Empty<string>()).Concat(result.ErrorMessage != null ? new[] { result.ErrorMessage } : Array.Empty<string>());
+			return Core.StringParser.Parse(name) + ": " + string.Join(" ", reasons);
+		}
+	}
+}

@@ -158,6 +158,10 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, lensId, cancellationToken) => extensionCommandFactory.Value.ExecuteCodeLensAsync(type, lensId, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ReleaseFactory =
 				(type, filePath) => extensionCommandFactory.Value.ReleaseCodeLensesAsync(type, filePath);
+			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.ReadFactory =
+				(type, cancellationToken) => extensionCommandFactory.Value.ReadExternalSettingsAsync(type, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.WriteFactory =
+				(type, values, cancellationToken) => extensionCommandFactory.Value.WriteExternalSettingsAsync(type, values, cancellationToken);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());

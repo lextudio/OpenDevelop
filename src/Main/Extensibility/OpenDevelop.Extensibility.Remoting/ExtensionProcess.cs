@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
@@ -56,6 +57,12 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>The document closed: the provider's lenses of it are disposed.</summary>
 		Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken);
+
+		/// <summary>The values the external settings provider <paramref name="providerType"/> reports for its options page.</summary>
+		Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken);
+
+		/// <summary>Stores changed values (setting id to invariant text) through the provider; those it refused.</summary>
+		Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken);
 
 		/// <summary>
 		/// Creates the contributed text view listener <paramref name="listenerType"/> once and starts telling it about text
@@ -266,6 +273,31 @@ namespace OpenDevelop.Extensibility.Remoting
 			CodeLensHost lenses = await GetCodeLensHostAsync(providerType).ConfigureAwait(false);
 			return await lenses.ExecuteAsync(lensId, cancellationToken).ConfigureAwait(false);
 		}
+
+		readonly ConcurrentDictionary<string, Lazy<Task<Settings.ExternalSettingsHost>>> externalSettingsHosts = new(StringComparer.Ordinal);
+
+		async Task<Settings.ExternalSettingsHost> GetExternalSettingsHostAsync(string providerType)
+		{
+			Lazy<Task<Settings.ExternalSettingsHost>> entry = externalSettingsHosts.GetOrAdd(providerType, typeName => new Lazy<Task<Settings.ExternalSettingsHost>>(async () => {
+				Type type = assembly.GetType(typeName, throwOnError: false)
+					?? throw new ArgumentException($"{assembly.GetName().Name} has no type {typeName}.");
+				if (!typeof(Settings.ExternalSettingsProvider).IsAssignableFrom(type) || type.IsAbstract)
+					throw new ArgumentException(typeName + " is not an extension external settings provider.");
+				return new Settings.ExternalSettingsHost((Settings.ExternalSettingsProvider)await GetSharedPartAsync(type).ConfigureAwait(false));
+			}));
+			try {
+				return await entry.Value.ConfigureAwait(false);
+			} catch {
+				externalSettingsHosts.TryRemove(new(providerType, entry));
+				throw;
+			}
+		}
+
+		public async Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
+			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).ReadAsync(cancellationToken).ConfigureAwait(false);
+
+		public async Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
+			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).WriteAsync(values ?? new Dictionary<string, string>(), cancellationToken).ConfigureAwait(false);
 
 		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
 		{

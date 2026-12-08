@@ -830,7 +830,7 @@ public class ExtensionToolWindowTests
 		Assert.Throws<ArgumentOutOfRangeException>(() => new OpenDevelop.Extensibility.Editor.TextMarkerTag(new OpenDevelop.Extensibility.Editor.TextRange(-1, 1), OpenDevelop.Extensibility.Editor.TextMarkerKind.Error));
 	}
 
-	sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
+	internal sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
 	{
 		public Task<int> ShowPromptAsync(OpenDevelop.Extensibility.Hosting.PromptRequest request, CancellationToken cancellationToken) => Task.FromResult(0);
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Task.CompletedTask;

@@ -1065,3 +1065,20 @@ static class SampleSettingDeclarations
 		return setting;
 	}
 }
+
+// An external settings provider (ExternalSettingsProvider, as in VisualStudio.Extensibility): its values live in the
+// extension's own store, here a dictionary of the add-in host process, and the IDE's options page reads and writes them
+// through the provider.
+[Contribution]
+public sealed class SampleExternalSettingsProvider : ExternalSettingsProvider
+{
+	static readonly Dictionary<string, string> Store = new() { ["greeting"] = "hello" };
+
+	public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("sampleStore", "Sample store", null, new ExternalSetting[] {
+		new ExternalSetting.String("greeting", "Greeting") {
+			MaxStringLength = 20,
+			GetValue = (id, ct) => Task.FromResult<ExternalSettingOperationResult<string>>(Store[id]),
+			SetValue = (value, id, ct) => { Store[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+		},
+	});
+}

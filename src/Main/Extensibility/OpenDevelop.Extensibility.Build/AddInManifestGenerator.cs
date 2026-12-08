@@ -836,6 +836,33 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("label", metadata?.DisplayName ?? assemblyName),
 						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(settings))))));
 			}
+			// [Contribution] ExternalSettingsProvider classes: one Tools > Options page each, the IDE's settings page over the
+			// values the provider keeps itself, under its category's display name.
+			Type[] externalProviders = contributions.Where(t => typeof(Settings.ExternalSettingsProvider).IsAssignableFrom(t)).ToArray();
+			if (externalProviders.Length > 0) {
+				XElement? dialog = paths.Where(p => p.Item1 == "/SharpDevelop/Dialogs/OptionsDialog").Select(p => p.Item2).FirstOrDefault();
+				if (dialog == null) {
+					dialog = new XElement("Path", new XAttribute("name", "/SharpDevelop/Dialogs/OptionsDialog"));
+					paths.Add(("/SharpDevelop/Dialogs/OptionsDialog", dialog));
+				}
+				foreach (Type type in externalProviders) {
+					var provider = (Settings.ExternalSettingsProvider)RuntimeHelpers.GetUninitializedObject(type);
+					Settings.ExternalSettingsProviderConfiguration configuration = provider.ExternalSettingsProviderConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.ExternalSettingsProviderConfiguration returned null.");
+					var panel = new XElement("OptionPanel",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("label", Localized(configuration.DisplayName)),
+						new XAttribute("externalSettingsProvider", type.FullName!),
+						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(configuration.Settings
+							.Select((setting, index) => (Setting: setting, Index: index))
+							.OrderBy(s => s.Setting.Order ?? int.MaxValue).ThenBy(s => s.Index)
+							.Select(s => DescribeExternalSetting(s.Setting)).ToArray())));
+					if (configuration.ParentCategory == null)
+						dialog.Add(panel);
+					else
+						OptionsGroupNode(dialog, metadata?.Id ?? assemblyName, Localized(configuration.ParentCategory.DisplayName)).Add(panel);
+				}
+			}
 			// [Contribution] OptionsPage classes: Tools > Options pages with the extension's own content, under their category.
 			Type[] optionsPages = contributions.Where(t => typeof(Settings.OptionsPage).IsAssignableFrom(t)).ToArray();
 			if (optionsPages.Length > 0) {
@@ -1105,6 +1132,34 @@ namespace OpenDevelop.Extensibility.Build
 			return description with {
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
 				Category = CategoryNames(setting),
+				VisibleWhen = setting.VisibleWhen?.ToJson(),
+				EnabledWhen = setting.EnabledWhen?.ToJson(),
+				Messages = setting.Messages is { Length: > 0 } messages
+					? messages.Where(m => m != null).Select(m => new SettingMessageDescription(Localized(m.Text), m.Severity, m.VisibleWhen?.ToJson())).ToArray()
+					: null,
+			};
+		}
+
+		// An external setting as the settings page describes a setting of its kind; the value comes from the provider, so the
+		// default only fills a value the provider could not give.
+		static SettingDescription DescribeExternalSetting(Settings.ExternalSetting setting)
+		{
+			SettingDescription description = setting switch {
+				Settings.ExternalSetting.Boolean b => new SettingDescription(b.Id, "Boolean", Localized(b.DisplayName), "False"),
+				Settings.ExternalSetting.Integer i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), (i.Minimum ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
+				Settings.ExternalSetting.Decimal d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), (d.Minimum ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture)) {
+					DecimalMinimum = d.Minimum, DecimalMaximum = d.Maximum,
+				},
+				Settings.ExternalSetting.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.Entries[0].Id,
+					Choices: e.Entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
+				Settings.ExternalSetting.String t => new SettingDescription(t.Id, "String", Localized(t.DisplayName), string.Empty) {
+					MinStringLength = t.MinStringLength is null or 0 ? null : t.MinStringLength, MaxStringLength = t.MaxStringLength, Example = t.Example,
+				},
+				null => throw new InvalidOperationException("An external setting is null."),
+				_ => throw new NotSupportedException("Unsupported external setting type " + setting.GetType()),
+			};
+			return description with {
+				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
 				VisibleWhen = setting.VisibleWhen?.ToJson(),
 				EnabledWhen = setting.EnabledWhen?.ToJson(),
 				Messages = setting.Messages is { Length: > 0 } messages

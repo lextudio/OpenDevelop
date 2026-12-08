@@ -430,6 +430,23 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ProvideCodeLensesAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/a.cs", "", elements, ct));
 	}
 
+	// An external settings provider in the real add-in host: the options page reads its values and writes a change back.
+	[Fact]
+	public async Task SampleExternalSettings_AreReadAndWritten_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		const string provider = "OpenDevelop.ExtensibilitySample.SampleExternalSettingsProvider";
+		var value = Assert.Single(await process.ReadExternalSettingsAsync(provider, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+		Assert.Equal(("greeting", "hello", true), (value.Id, value.Value, value.IsEnabled));
+		Assert.Empty(await process.WriteExternalSettingsAsync(provider, new Dictionary<string, string> { ["greeting"] = "hi" }, ct));
+		var refused = Assert.Single(await process.WriteExternalSettingsAsync(provider, new Dictionary<string, string> { ["greeting"] = new string('x', 21) }, ct));
+		Assert.Equal("greeting", refused.Id);
+		Assert.Equal("hi", Assert.Single(await process.ReadExternalSettingsAsync(provider, ct)).Value);
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ReadExternalSettingsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", ct));
+	}
+
 	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
 	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
 	[Fact]

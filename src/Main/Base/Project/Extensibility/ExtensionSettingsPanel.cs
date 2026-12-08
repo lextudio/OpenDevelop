@@ -87,6 +87,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Func<string, string> read;
 		readonly Action<string, string> write;
 		readonly Action<string> warn;
+		// An external settings provider's page: changed values are handed over together; it returns why any was refused.
+		readonly Func<IReadOnlyDictionary<string, string>, string[]> writeBatch;
+		// Shown and enabled as an external provider reported it.
+		readonly Dictionary<string, (bool Visible, bool Enabled)> availability = new Dictionary<string, (bool, bool)>(StringComparer.Ordinal);
 		readonly Grid grid = new Grid { Margin = new Thickness(8) };
 		readonly Dictionary<string, (SettingDescription Setting, Control Editor)> editors = new Dictionary<string, (SettingDescription, Control)>(StringComparer.Ordinal);
 		// Each setting's label, editor and description, hidden together by its VisibleWhen rule.
@@ -110,6 +114,33 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <param name="read">Returns the stored text of a setting id, or null.</param>
 		/// <param name="write">Stores the text of a setting id.</param>
 		/// <param name="warn">Tells the user why the page cannot be saved.</param>
+		/// <summary>
+		/// An external settings provider's page: <paramref name="read"/> gives the values the provider reported, and the
+		/// values the user changed are handed to <paramref name="writeBatch"/> together on save, which returns why any of
+		/// them was refused (none when all were stored).
+		/// </summary>
+		public ExtensionSettingsPanel(string settingsJson, Func<string, string> read, Func<IReadOnlyDictionary<string, string>, string[]> writeBatch, Action<string> warn)
+			: this(settingsJson, read, (_, _) => throw new InvalidOperationException("An external settings page writes in batches."), warn)
+		{
+			this.writeBatch = writeBatch ?? throw new ArgumentNullException(nameof(writeBatch));
+		}
+
+		/// <summary>
+		/// Shows or hides, and enables or disables, a setting as its external provider reports; <paramref name="note"/> (a
+		/// read error or why it is disabled) is shown in its tooltip. Rules still apply on top.
+		/// </summary>
+		public void SetAvailability(string settingId, bool visible, bool enabled, string note)
+		{
+			if (!editors.TryGetValue(settingId, out var entry))
+				return;
+			availability[settingId] = (visible, enabled);
+			if (!rules.Any(r => r.Setting == entry.Setting))
+				rules.Add((entry.Setting, null, null));
+			if (!string.IsNullOrEmpty(note))
+				entry.Editor.ToolTip = (entry.Editor.ToolTip is string tip ? tip + Environment.NewLine : string.Empty) + note;
+			ApplyRules();
+		}
+
 		public ExtensionSettingsPanel(string settingsJson, Func<string, string> read, Action<string, string> write, Action<string> warn)
 		{
 			this.read = read ?? throw new ArgumentNullException(nameof(read));
@@ -260,6 +291,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			foreach (var (setting, visible, enabled) in rules) {
 				bool show = visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true;
 				bool enable = enabled?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true;
+				if (availability.TryGetValue(setting.Id, out var reported)) {
+					show &= reported.Visible;
+					enable &= reported.Enabled;
+				}
 				foreach (UIElement element in parts[setting.Id])
 					element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 				editors[setting.Id].Editor.IsEnabled = enable;
@@ -671,6 +706,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						values.Add((setting.Id, secret.Password));
 						break;
 				}
+			}
+			if (writeBatch != null) {
+				// An external provider stores only what changed from what it reported.
+				var changed = new Dictionary<string, string>(StringComparer.Ordinal);
+				foreach (var (id, value) in values) {
+					if ((!availability.TryGetValue(id, out var reported) || reported.Enabled) && value != read(id))
+						changed[id] = value;
+				}
+				if (changed.Count == 0)
+					return true;
+				string[] refused = writeBatch(changed) ?? Array.Empty<string>();
+				if (refused.Length > 0) {
+					warn(string.Join(Environment.NewLine, refused));
+					return false;
+				}
+				return true;
 			}
 			// Unchanged values are not written, so an untouched setting keeps following its default.
 			foreach (var (id, value) in values) {

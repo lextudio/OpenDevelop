@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
@@ -147,6 +148,12 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
 			=> server.ReleaseCodeLensesAsync(providerType, filePath, cancellationToken);
+
+		public Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
+			=> server.ReadExternalSettingsAsync(providerType, cancellationToken);
+
+		public Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
+			=> server.WriteExternalSettingsAsync(providerType, values, cancellationToken);
 
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
 			=> server.CreateDebuggerVisualizerAsync(providerType, name, typeName, value, cancellationToken);
