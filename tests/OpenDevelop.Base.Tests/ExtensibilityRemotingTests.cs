@@ -422,6 +422,8 @@ public class ExtensibilityRemotingTests
 		var view = await remote.GetTextViewAsync(Full("a.cs"), ct);
 		Assert.NotNull(view);
 		Assert.Equal("0123456789", view!.Document.Text);
+		// Lines are derived from the text, not sent (a line refers back to its document).
+		Assert.Equal("0123456789", Assert.Single(view.Document.Lines).Text);
 		Assert.Equal(new TextRange(2, 3), view.Selection);
 		Assert.Equal(5, view.CaretOffset);
 		Assert.Null(await remote.GetTextViewAsync(Full("none.cs"), ct));

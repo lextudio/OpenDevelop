@@ -37,6 +37,8 @@ namespace OpenDevelop.Extensibility.Editor
 		/// The lines of the snapshot, as VisualStudio.Extensibility's <c>ITextDocumentSnapshot.Lines</c>: numbered from 0, split
 		/// at "\r\n", "\r" or "\n". A document always has at least one line; text ending in a line break has an empty last line.
 		/// </summary>
+		/// <remarks>Derived from <see cref="Text"/>: not sent when a snapshot crosses to an extension process.</remarks>
+		[System.Runtime.Serialization.IgnoreDataMember]
 		public IReadOnlyList<TextDocumentSnapshotLine> Lines => new LineList(this);
 
 		/// <summary>The 0-based number of the line containing <paramref name="position"/> (0 to <see cref="Length"/>).</summary>
