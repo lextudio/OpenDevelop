@@ -639,6 +639,8 @@ namespace OpenDevelop.Extensibility.Settings
 	public sealed class SettingsWriteBatch
 	{
 		internal readonly List<KeyValuePair<string, string>> Values = new();
+		// For each written id: the stored text read back as the value it stands for, formatted (null when nothing is stored).
+		internal readonly Dictionary<string, Func<string?, string>> Effective = new(StringComparer.Ordinal);
 
 		internal SettingsWriteBatch()
 		{
@@ -652,6 +654,7 @@ namespace OpenDevelop.Extensibility.Settings
 			string text = setting.Format(value);
 			Values.RemoveAll(v => v.Key == setting.Id);
 			Values.Add(new KeyValuePair<string, string>(setting.Id, text));
+			Effective[setting.Id] = stored => setting.Format(setting.Parse(stored));
 		}
 
 		/// <summary>Adds a write of an object array from the extension's own objects, each converted with
@@ -758,7 +761,7 @@ namespace OpenDevelop.Extensibility.Settings
 		/// twice keeps the last value. <paramref name="description"/> says what the change is for; OpenDevelop applies
 		/// the batch without asking, so it is not shown.
 		/// </summary>
-		public Task WriteAsync(Action<SettingsWriteBatch> write, string description, CancellationToken cancellationToken)
+		public Task<SettingsWriteResponse> WriteAsync(Action<SettingsWriteBatch> write, string description, CancellationToken cancellationToken)
 		{
 			if (write == null)
 				throw new ArgumentNullException(nameof(write));
@@ -768,9 +771,80 @@ namespace OpenDevelop.Extensibility.Settings
 			write(batch);
 			cancellationToken.ThrowIfCancellationRequested();
 			if (batch.Values.Count == 0)
-				return Task.CompletedTask;
-			return extensibility.Host.WriteSettingsAsync(batch.Values.ToArray(), cancellationToken);
+				return Task.FromResult(new SettingsWriteResponse(SettingsWriteResponse.ResultCode.Success, Array.Empty<SettingChangeResult>()));
+			return WriteBatchAsync(batch, cancellationToken);
 		}
+
+		// Validates synchronously, as the other members do; the reads of the old values and the write are awaited.
+		async Task<SettingsWriteResponse> WriteBatchAsync(SettingsWriteBatch batch, CancellationToken cancellationToken)
+		{
+			var changes = new List<SettingChangeResult>();
+			foreach (var (id, text) in batch.Values) {
+				string? stored = await extensibility.Host.ReadSettingAsync(id, cancellationToken).ConfigureAwait(false);
+				changes.Add(new SettingChangeResult(id, SettingChangeResult.ResultCode.PendingCommit, null,
+					!string.Equals(batch.Effective[id](stored), text, StringComparison.Ordinal)));
+			}
+			await extensibility.Host.WriteSettingsAsync(batch.Values.ToArray(), cancellationToken).ConfigureAwait(false);
+			return new SettingsWriteResponse(SettingsWriteResponse.ResultCode.Success, changes);
+		}
+	}
+
+	/// <summary>
+	/// The outcome of a <see cref="SettingsExtensibility.WriteAsync"/> (VS's SettingsWriteResponse). OpenDevelop stores a
+	/// batch without asking and rejects an invalid value before storing anything (an exception from WriteSetting), so a
+	/// returned response is always <see cref="ResultCode.Success"/>.
+	/// </summary>
+	public sealed class SettingsWriteResponse
+	{
+		public enum ResultCode
+		{
+			ChangeError,
+			Success,
+			PendingApproval,
+		}
+
+		public SettingsWriteResponse(ResultCode result, IReadOnlyCollection<SettingChangeResult> changeResults)
+		{
+			Result = result;
+			ChangeResults = changeResults ?? throw new ArgumentNullException(nameof(changeResults));
+		}
+
+		public ResultCode Result { get; }
+
+		/// <summary>One result for each setting the batch wrote, in the order they were last written.</summary>
+		public IReadOnlyCollection<SettingChangeResult> ChangeResults { get; }
+	}
+
+	/// <summary>The outcome of one setting's write in a batch (VS's SettingChangeResult).</summary>
+	public sealed class SettingChangeResult
+	{
+		public enum ResultCode
+		{
+			PendingCommit,
+			PendingCommitWithoutValidation,
+			Denied,
+			InvalidValue,
+		}
+
+		public SettingChangeResult(string settingFullIdentifier, ResultCode result, string? message, bool commitWillChangeEffectiveValue)
+		{
+			SettingFullIdentifier = settingFullIdentifier ?? throw new ArgumentNullException(nameof(settingFullIdentifier));
+			Result = result;
+			Message = message;
+			CommitWillChangeEffectiveValue = commitWillChangeEffectiveValue;
+		}
+
+		public string SettingFullIdentifier { get; }
+
+		public ResultCode Result { get; }
+
+		public bool Succeeded => Result is ResultCode.PendingCommit or ResultCode.PendingCommitWithoutValidation;
+
+		/// <summary>Why the write was refused; null when it was not.</summary>
+		public string? Message { get; }
+
+		/// <summary>Whether the write changes the setting's effective value (false when it stores the value it already had).</summary>
+		public bool CommitWillChangeEffectiveValue { get; }
 	}
 }
 

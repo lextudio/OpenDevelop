@@ -686,13 +686,23 @@ public class ExtensibilityAreasTests
 		Assert.Equal("double", await settings.ReadEffectiveValueAsync(style, CancellationToken.None));
 
 		// A batch stores all its writes; a setting written twice keeps the last value.
-		await settings.WriteAsync(b => {
+		var response = await settings.WriteAsync(b => {
 			b.WriteSetting(level, 2);
 			b.WriteSetting(style, "single");
 			b.WriteSetting(level, 9);
 		}, "Sample change", CancellationToken.None);
 		Assert.Equal(9, await settings.ReadEffectiveValueAsync(level, CancellationToken.None));
 		Assert.Equal("single", await settings.ReadEffectiveValueAsync(style, CancellationToken.None));
+		// The response (VS's SettingsWriteResponse) has one result per written setting.
+		Assert.Equal(OpenDevelop.Extensibility.Settings.SettingsWriteResponse.ResultCode.Success, response.Result);
+		Assert.Equal(new[] { ("sample.style", true), ("sample.level", true) },
+			response.ChangeResults.Select(c => (c.SettingFullIdentifier, c.CommitWillChangeEffectiveValue)));
+		Assert.All(response.ChangeResults, c => Assert.True(c.Succeeded));
+		// Storing the current value, or the default over unreadable text that reads as it, changes nothing.
+		host.Settings["sample.style"] = "triple";
+		response = await settings.WriteAsync(b => { b.WriteSetting(level, 9); b.WriteSetting(style, "double"); }, "Same", CancellationToken.None);
+		Assert.All(response.ChangeResults, c => Assert.False(c.CommitWillChangeEffectiveValue));
+		Assert.Empty((await settings.WriteAsync(_ => { }, "Nothing", CancellationToken.None)).ChangeResults);
 
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Enum("sample.e", "E", "x", new OpenDevelop.Extensibility.Settings.EnumSettingEntry("a", "A")));
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Enum("sample.e", "E", "a", new("a", "A"), new("a", "B")));
