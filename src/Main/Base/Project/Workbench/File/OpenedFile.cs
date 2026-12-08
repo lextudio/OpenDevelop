@@ -125,6 +125,27 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SaveToDisk();
 		}
 		
+		/// <summary>
+		/// Writes the current content (with unsaved changes) to <paramref name="copyFileName"/>, keeping this file's
+		/// name, untitled state and dirty flag.
+		/// </summary>
+		public void SaveCopyToDisk(FileName copyFileName)
+		{
+			if (copyFileName == null)
+				throw new ArgumentNullException("copyFileName");
+			using (FileStream fs = new FileStream(copyFileName, FileMode.Create, FileAccess.Write)) {
+				IViewContent savingView = SelectSavingView();
+				if (savingView != null) {
+					savingView.Save(this, fs);
+				} else if (fileData != null) {
+					fs.Write(fileData, 0, fileData.Length);
+				} else {
+					using (Stream source = OpenRead())
+						source.CopyTo(fs);
+				}
+			}
+		}
+
 		public abstract void RegisterView(IViewContent view);
 		public abstract void UnregisterView(IViewContent view);
 		

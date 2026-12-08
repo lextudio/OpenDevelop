@@ -109,6 +109,19 @@ namespace OpenDevelop.Extensibility.Documents
 		}
 
 		/// <summary>
+		/// Writes the content of the file open in the IDE, unsaved changes included, to <paramref name="newPath"/>
+		/// (VS's <c>ITextDocumentEditor.SaveCopy</c>); the document keeps its path and dirty state. False when the
+		/// file is not open or could not be saved.
+		/// </summary>
+		public Task<bool> SaveDocumentCopyAsync(string path, string newPath, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			CheckPath(newPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SaveDocumentCopyAsync(path, newPath, cancellationToken);
+		}
+
+		/// <summary>
 		/// Renames the file on disk to <paramref name="newPath"/>, as the IDE renames files (projects and open documents
 		/// follow; VS's <c>ITextDocumentEditor.Rename</c>). False when it was not renamed.
 		/// </summary>

@@ -55,6 +55,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<bool> SaveDocumentAsAsync(string path, string newPath, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot save documents.");
 
+		/// <summary>Writes the open file's content to <paramref name="newPath"/>, leaving the document as it is; false when it is not open or was not saved.</summary>
+		Task<bool> SaveDocumentCopyAsync(string path, string newPath, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot save documents.");
+
 		/// <summary>Renames the file on disk (and any open document of it); false when it was not renamed.</summary>
 		Task<bool> RenameDocumentAsync(string path, string newPath, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot rename documents.");

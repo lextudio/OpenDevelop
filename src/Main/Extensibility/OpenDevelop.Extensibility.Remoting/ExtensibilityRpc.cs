@@ -29,6 +29,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SaveDocumentAsync(string path, CancellationToken cancellationToken);
 		Task ReloadDocumentAsync(string path, CancellationToken cancellationToken);
 		Task<bool> SaveDocumentAsAsync(string path, string newPath, CancellationToken cancellationToken);
+		Task<bool> SaveDocumentCopyAsync(string path, string newPath, CancellationToken cancellationToken);
 		Task<bool> RenameDocumentAsync(string path, string newPath, CancellationToken cancellationToken);
 		Task SaveAllDocumentsAsync(CancellationToken cancellationToken);
 		Task<bool> CloseDocumentAsync(string path, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, CancellationToken cancellationToken);
