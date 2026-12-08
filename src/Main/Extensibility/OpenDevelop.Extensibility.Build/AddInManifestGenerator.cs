@@ -854,7 +854,7 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("label", Localized(configuration.DisplayName)),
 						new XAttribute("externalSettingsProvider", type.FullName!),
 						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(FlattenExternal(configuration.Settings, Array.Empty<Settings.ExternalSetting.Category>())
-							.Select(s => InExternalCategories(DescribeExternalSetting(s.Setting), s.Path)).ToArray())));
+							.Select(s => WithProviderRules(InExternalCategories(DescribeExternalSetting(s.Setting), s.Path), configuration)).ToArray())));
 					if (configuration.ParentCategory == null)
 						dialog.Add(panel);
 					else
@@ -1183,15 +1183,24 @@ namespace OpenDevelop.Extensibility.Build
 			};
 		}
 
-		// An external setting as the settings page describes a setting of its kind; the value comes from the provider, so the
-		// default only fills a value the provider could not give.
-		// The settings that hold values with their categories (outermost first): each level by Order, then as declared,
-		// as ExternalSettingsHost reads them.
+		// The settings that hold values with their categories (outermost first), in page order: each level by Order,
+		// then as declared.
 		static IEnumerable<(Settings.ExternalSetting Setting, Settings.ExternalSetting.Category[] Path)> FlattenExternal(IEnumerable<Settings.ExternalSetting> settings, Settings.ExternalSetting.Category[] path)
 			=> settings.Select((s, i) => (Setting: s, Index: i)).OrderBy(s => s.Setting.Order ?? int.MaxValue).ThenBy(s => s.Index)
 				.SelectMany(s => s.Setting is Settings.ExternalSetting.Category category
 					? FlattenExternal(category.Settings, path.Append(category).ToArray())
 					: new[] { (s.Setting, path) });
+
+		// The provider's own VisibleWhen and EnabledWhen apply to each of its settings, with the setting's own rules.
+		static SettingDescription WithProviderRules(SettingDescription description, Settings.ExternalSettingsProviderConfiguration configuration)
+		{
+			static string? Both(Settings.SettingRule? outer, string? inner)
+				=> outer == null ? inner : inner == null ? outer.ToJson() : Settings.SettingRule.And(outer, Settings.SettingRule.FromJson(inner)).ToJson();
+			return description with {
+				VisibleWhen = Both(configuration.VisibleWhen, description.VisibleWhen),
+				EnabledWhen = Both(configuration.EnabledWhen, description.EnabledWhen),
+			};
+		}
 
 		// A setting inside categories: headed by their names, and shown only while their VisibleWhen rules hold as well.
 		static SettingDescription InExternalCategories(SettingDescription description, Settings.ExternalSetting.Category[] path)
@@ -1207,6 +1216,8 @@ namespace OpenDevelop.Extensibility.Build
 			};
 		}
 
+		// An external setting as the settings page describes a setting of its kind; the value comes from the provider, so the
+		// default only fills a value the provider could not give.
 		static SettingDescription DescribeExternalSetting(Settings.ExternalSetting setting)
 		{
 			SettingDescription description = setting switch {

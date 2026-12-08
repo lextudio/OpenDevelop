@@ -564,6 +564,12 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string? Description { get; set; }
 
+		/// <summary>When the page shows the provider's settings; null for always. Its rules name settings of the provider by id.</summary>
+		public SettingRule? VisibleWhen { get; set; }
+
+		/// <summary>When the page lets the user change the provider's settings; null for always.</summary>
+		public SettingRule? EnabledWhen { get; set; }
+
 		/// <summary>Where the values are kept, shown on the page (for example ".editorconfig").</summary>
 		public string? BackingStoreDescription { get; set; }
 

@@ -34,7 +34,10 @@ public class ExternalSettingCategoryTests
 				Text("tabs", order: 1),
 			}) { Order = 2 },
 			Text("name", order: 1),
-		});
+		}) {
+			VisibleWhen = SettingRule.NotEqual("name", "hidden"),
+			EnabledWhen = SettingRule.Equal("name", "on"),
+		};
 	}
 
 	[Fact]
@@ -68,7 +71,9 @@ public class ExternalSettingCategoryTests
 		Assert.Null(settings[0].Category);
 		Assert.Equal(new[] { "Layout" }, settings[1].Category);
 		Assert.Equal(new[] { "Layout", "${res:Grouped.Wrap}" }, settings[3].Category);
-		Assert.Null(settings[2].VisibleWhen);
-		Assert.Equal(SettingRule.Equal("indent", "on").ToJson(), settings[3].VisibleWhen);
+		// The provider's rules apply to every setting, combined with the categories' and the setting's own.
+		Assert.Equal(SettingRule.NotEqual("name", "hidden").ToJson(), settings[2].VisibleWhen);
+		Assert.Equal((SettingRule.NotEqual("name", "hidden") & SettingRule.Equal("indent", "on")).ToJson(), settings[3].VisibleWhen);
+		Assert.All(settings, s => Assert.Equal(SettingRule.Equal("name", "on").ToJson(), s.EnabledWhen));
 	}
 }
