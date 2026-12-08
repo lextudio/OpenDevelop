@@ -45,3 +45,26 @@ public class OrderedTableTests
 		Assert.Empty(panel.MoveButtons("t.rules"));
 	}
 }
+
+// ArraySetting.AllowItemEditing = false (VS's) with additions allowed: existing rows are fixed, a row being added is not.
+[Collection(ProcessWideStateCollection.Name)]
+public class LockedItemsTests
+{
+	[Xunit.UIFactAttribute]
+	public void ExistingRows_AreLocked_WhileANewRowCanBeFilledIn()
+	{
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] {
+			new ExtensionSettingsPanel.SettingDescription("t.rules", ExtensionSettingsPanel.ObjectArrayKind, "Rules", "[]") {
+				ItemProperties = new[] { new ExtensionSettingsPanel.SettingDescription("name", ExtensionSettingsPanel.StringKind, "Name", "") },
+				AllowItemEditing = false,
+			},
+		});
+		var stored = new Dictionary<string, string> { ["t.rules"] = """[{"name":"a"}]""" };
+		var panel = new ExtensionSettingsPanel(json, id => stored.GetValueOrDefault(id)!, (id, value) => stored[id] = value, _ => { });
+		panel.LoadOptions();
+		var view = (System.Data.DataView)((System.Windows.Controls.DataGrid)panel.Editor("t.rules")).ItemsSource;
+		Assert.False(panel.ItemPropertyEnabled("t.rules", 0, "name"));
+		view.AddNew();
+		Assert.True(panel.ItemPropertyEnabled("t.rules", 1, "name"));
+	}
+}

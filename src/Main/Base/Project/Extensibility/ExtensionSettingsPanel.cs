@@ -917,6 +917,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);
 				columnProperties[column] = property;
+				if (setting.AllowItemEditing == false && setting.AllowAdditions != false && !column.IsReadOnly) {
+					// Items cannot be edited but can be added: only the row being added is editable, not the existing ones.
+					grid.BeginningEdit += (_, e) => {
+						if (e.Column == column && e.Row?.Item is System.Data.DataRowView row && ExistingItemLocked(setting, row))
+							e.Cancel = true;
+					};
+				}
 				if (Rule(property.EnabledWhen) is { } enabledWhen) {
 					// An item property's rule reads that row's values (and, for other ids, the page's): an edit it refuses is cancelled.
 					grid.BeginningEdit += (_, e) => {
@@ -959,8 +966,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var (setting, editor) = editors[settingId];
 			SettingDescription property = setting.ItemProperties.Single(p => p.Id == propertyId);
 			var row = (System.Data.DataRowView)((System.Data.DataView)((DataGrid)editor).ItemsSource)[rowIndex];
+			if (property.ReadOnly != true && ExistingItemLocked(setting, row))
+				return false;
 			return Rule(property.EnabledWhen) is not { } rule || ItemRuleHolds(rule, row);
 		}
+
+		// VS's AllowItemEditing = false with additions allowed: a row already in the list is fixed; the one being added is not.
+		static bool ExistingItemLocked(SettingDescription setting, System.Data.DataRowView row)
+			=> setting.AllowItemEditing == false && setting.AllowAdditions != false && !row.IsNew;
 
 		// Shows the items of a (valid) stored list; a new row starts with every property's default.
 		static void FillTable(SettingDescription setting, DataGrid grid, string json)
