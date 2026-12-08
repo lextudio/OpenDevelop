@@ -27,6 +27,111 @@ namespace OpenDevelop.Extensibility.Editor
 		public string FilePath { get; }
 		public string Text { get; }
 		public int Length => Text.Length;
+
+		/// <summary>The character at <paramref name="position"/>.</summary>
+		public char this[int position] => Text[position];
+
+		int[]? lineStarts;
+
+		/// <summary>
+		/// The lines of the snapshot, as VisualStudio.Extensibility's <c>ITextDocumentSnapshot.Lines</c>: numbered from 0, split
+		/// at "\r\n", "\r" or "\n". A document always has at least one line; text ending in a line break has an empty last line.
+		/// </summary>
+		public IReadOnlyList<TextDocumentSnapshotLine> Lines => new LineList(this);
+
+		/// <summary>The 0-based number of the line containing <paramref name="position"/> (0 to <see cref="Length"/>).</summary>
+		public int GetLineNumberFromPosition(int position)
+		{
+			if (position < 0 || position > Length)
+				throw new ArgumentOutOfRangeException(nameof(position));
+			int[] starts = LineStarts;
+			int index = Array.BinarySearch(starts, position);
+			return index >= 0 ? index : ~index - 1;
+		}
+
+		/// <summary>The line containing <paramref name="position"/> (0 to <see cref="Length"/>).</summary>
+		public TextDocumentSnapshotLine GetLineFromPosition(int position) => GetLine(GetLineNumberFromPosition(position));
+
+		internal TextDocumentSnapshotLine GetLine(int lineNumber)
+		{
+			int[] starts = LineStarts;
+			if (lineNumber < 0 || lineNumber >= starts.Length)
+				throw new ArgumentOutOfRangeException(nameof(lineNumber));
+			int start = starts[lineNumber];
+			int endIncludingBreak = lineNumber + 1 < starts.Length ? starts[lineNumber + 1] : Length;
+			int end = endIncludingBreak;
+			if (end > start && Text[end - 1] == '\n')
+				end--;
+			if (end > start && Text[end - 1] == '\r')
+				end--;
+			return new TextDocumentSnapshotLine(this, lineNumber, start, end - start, endIncludingBreak - end);
+		}
+
+		int[] LineStarts {
+			get {
+				if (lineStarts != null)
+					return lineStarts;
+				var starts = new List<int> { 0 };
+				string text = Text;
+				for (int i = 0; i < text.Length; i++) {
+					char c = text[i];
+					if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+						i++;
+					if (c == '\r' || c == '\n')
+						starts.Add(i + 1);
+				}
+				return lineStarts = starts.ToArray();
+			}
+		}
+
+		sealed class LineList : IReadOnlyList<TextDocumentSnapshotLine>
+		{
+			readonly TextDocumentSnapshot snapshot;
+			internal LineList(TextDocumentSnapshot snapshot) { this.snapshot = snapshot; }
+			public TextDocumentSnapshotLine this[int index] => snapshot.GetLine(index);
+			public int Count => snapshot.LineStarts.Length;
+			public IEnumerator<TextDocumentSnapshotLine> GetEnumerator()
+			{
+				for (int i = 0; i < Count; i++)
+					yield return snapshot.GetLine(i);
+			}
+			System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+		}
+	}
+
+	/// <summary>One line of a <see cref="TextDocumentSnapshot"/>, as VisualStudio.Extensibility's <c>ITextDocumentSnapshotLine</c>.</summary>
+	public sealed class TextDocumentSnapshotLine
+	{
+		internal TextDocumentSnapshotLine(TextDocumentSnapshot document, int lineNumber, int start, int length, int lineBreakLength)
+		{
+			Document = document;
+			LineNumber = lineNumber;
+			Range = new TextRange(start, length);
+			LineBreakLength = lineBreakLength;
+		}
+
+		public TextDocumentSnapshot Document { get; }
+
+		/// <summary>The 0-based line number.</summary>
+		public int LineNumber { get; }
+
+		/// <summary>The line's range, without its line break.</summary>
+		public TextRange Range { get; }
+
+		/// <summary>The line's range, including its line break.</summary>
+		public TextRange RangeIncludingLineBreak => new TextRange(Range.Start, Range.Length + LineBreakLength);
+
+		/// <summary>The length of the line break: 0 on the last line, 1 or 2 otherwise.</summary>
+		public int LineBreakLength { get; }
+
+		/// <summary>The line's text, without its line break.</summary>
+		public string Text => Document.Text.Substring(Range.Start, Range.Length);
+
+		/// <summary>The line's text, including its line break.</summary>
+		public string TextIncludingLineBreak => Document.Text.Substring(Range.Start, Range.Length + LineBreakLength);
+
+		/// <summary>The line break ("\r\n", "\r" or "\n"), or an empty string on the last line.</summary>
+		public string GetLineBreakText() => Document.Text.Substring(Range.End, LineBreakLength);
 	}
 
 	/// <summary>An immutable copy of an editor's state: its document, selection and caret.</summary>

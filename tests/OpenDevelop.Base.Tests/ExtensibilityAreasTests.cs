@@ -222,6 +222,30 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public void TextDocumentSnapshot_Lines_SplitAtEveryLineBreakKind()
+	{
+		var doc = new TextDocumentSnapshot(Full("a.cs"), "ab\r\nc\rd\n");
+		Assert.Equal(4, doc.Lines.Count);
+		Assert.Equal(new[] { "ab", "c", "d", "" }, doc.Lines.Select(l => l.Text).ToArray());
+		Assert.Equal(new[] { "\r\n", "\r", "\n", "" }, doc.Lines.Select(l => l.GetLineBreakText()).ToArray());
+		Assert.Equal("ab\r\n", doc.Lines[0].TextIncludingLineBreak);
+		Assert.Equal(new TextRange(6, 1), doc.Lines[2].Range);
+		Assert.Equal(2, doc.Lines[0].LineBreakLength);
+		Assert.Same(doc, doc.Lines[1].Document);
+		Assert.Equal('c', doc[4]);
+
+		// Positions inside a line break belong to the line it ends; the end of the text to the last line.
+		Assert.Equal(new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3 }, Enumerable.Range(0, doc.Length + 1).Select(doc.GetLineNumberFromPosition).ToArray());
+		Assert.Equal(1, doc.GetLineFromPosition(4).LineNumber);
+		Assert.Throws<ArgumentOutOfRangeException>(() => doc.GetLineNumberFromPosition(doc.Length + 1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => doc.Lines[4]);
+
+		var empty = new TextDocumentSnapshot(Full("b.cs"), "");
+		Assert.Equal("", Assert.Single(empty.Lines).Text);
+		Assert.Equal(0, empty.GetLineNumberFromPosition(0));
+	}
+
+	[Fact]
 	public async Task Editor_EditAsync_SendsTheBatch_AndRejectsInvalidEdits()
 	{
 		var host = new Host();
