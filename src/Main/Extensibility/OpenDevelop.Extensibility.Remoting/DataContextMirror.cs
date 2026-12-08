@@ -52,6 +52,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public string? CodeElementId { get; set; }
 		public Dictionary<string, string>? CodeElementProperties { get; set; }
 		public Guid? CodeElementProjectGuid { get; set; }
+		/// <summary>A CodeLens tag's DisplayBeforeCreatingCodeLenses.</summary>
+		public bool CodeElementDisplayBefore { get; set; }
 
 		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
 		{
@@ -67,6 +69,7 @@ namespace OpenDevelop.Extensibility.Remoting
 					remote.CodeElementProperties = new Dictionary<string, string>(properties);
 				if (codeLens.ProjectGuid != Guid.Empty)
 					remote.CodeElementProjectGuid = codeLens.ProjectGuid;
+				remote.CodeElementDisplayBefore = codeLens.DisplayBeforeCreatingCodeLenses;
 			}
 			if (tag.ClassificationStyle is { } style) {
 				remote.StyleName = style.DisplayName;
@@ -128,6 +131,7 @@ namespace OpenDevelop.Extensibility.Remoting
 					Description = CodeElementDescription ?? string.Empty, UniqueIdentifier = CodeElementId ?? string.Empty,
 					Properties = CodeElementProperties != null ? new Dictionary<string, string>(CodeElementProperties) : new Dictionary<string, string>(),
 					ProjectGuid = CodeElementProjectGuid ?? Guid.Empty,
+					DisplayBeforeCreatingCodeLenses = CodeElementDisplayBefore,
 				});
 			if (kind == Editor.TextMarkerKind.Styled) {
 				var colors = new System.Collections.Generic.Dictionary<Editor.Theme, Editor.TextMarkerColors>();

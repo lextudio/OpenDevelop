@@ -97,6 +97,28 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var current = editor;
 			if (factory == null || current == null || anchors.Count == 0)
 				return Array.Empty<OpenLensItem>();
+			// An element that asks for a placeholder (VS's DisplayBeforeCreatingCodeLenses) shows one at once; its lens is
+			// created when OpenLens resolves the placeholder.
+			var placeholders = Placeholders(anchors);
+			var now = anchors.Where(a => !a.ShowPlaceholder).ToList();
+			if (now.Count == 0)
+				return placeholders;
+			var items = await CreateAsync(factory, current, context, now, cancellationToken).ConfigureAwait(false);
+			return placeholders.Count == 0 ? items : items.Concat(placeholders).ToList();
+		}
+
+		/// <summary>The placeholder items of the anchors that ask for one, each resolved by <see cref="ResolveAsync"/>.</summary>
+		public IReadOnlyList<OpenLensItem> Placeholders(IReadOnlyList<OpenLensAnchor> anchors)
+			=> anchors.Where(a => a.ShowPlaceholder)
+				.Select(a => new OpenLensItem(Id, Id + ":pending:" + a.AnchorId, a.AnchorId, Order, new OpenLensPresentation(PlaceholderTitle), null, ResolveData: a, IsResolved: false))
+				.ToList();
+
+		/// <summary>The text a placeholder shows until its lens is created.</summary>
+		public const string PlaceholderTitle = "...";
+
+		async Task<IReadOnlyList<OpenLensItem>> CreateAsync(Func<Type, string, string, IReadOnlyList<CodeLensElement>, CancellationToken, Task<IReadOnlyList<CodeLensResult>>> factory,
+			ITextEditor current, OpenLensDocumentContext context, IReadOnlyList<OpenLensAnchor> anchors, CancellationToken cancellationToken)
+		{
 			var (text, projectGuid) = await SD.MainThread.InvokeAsync(() => (current.Document.Text, ProjectGuidOf(context.FileName))).ConfigureAwait(false);
 			var elements = new List<CodeLensElement>(anchors.Count);
 			foreach (OpenLensAnchor anchor in anchors)
@@ -144,9 +166,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
-		/// <summary>The lenses are resolved when provided.</summary>
-		public Task<OpenLensItem> ResolveAsync(OpenLensDocumentContext context, OpenLensItem item, CancellationToken cancellationToken)
-			=> Task.FromResult(item);
+		/// <summary>
+		/// Creates the lens of a placeholder (keeping its lens id, so OpenLens replaces it in place); an item already
+		/// resolved is returned as it is. A placeholder whose provider shows no lens resolves to an empty title.
+		/// </summary>
+		public async Task<OpenLensItem> ResolveAsync(OpenLensDocumentContext context, OpenLensItem item, CancellationToken cancellationToken)
+		{
+			if (item.IsResolved || item.ResolveData is not OpenLensAnchor anchor)
+				return item;
+			var factory = ProvideFactory;
+			var current = editor;
+			IReadOnlyList<OpenLensItem> created = factory == null || current == null ? Array.Empty<OpenLensItem>()
+				: await CreateAsync(factory, current, context, new[] { anchor }, cancellationToken).ConfigureAwait(false);
+			return created.Count > 0 ? created[0] with { LensId = item.LensId }
+				: item with { Presentation = new OpenLensPresentation(string.Empty), ResolveData = null, IsResolved = true };
+		}
 
 		public static CodeLensElement ToElement(OpenLensDocumentContext context, OpenLensAnchor anchor, int textLength)
 		{

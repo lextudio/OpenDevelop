@@ -44,7 +44,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
         long DocumentVersion,
         SymbolOverridability Overridability = SymbolOverridability.None,
         IReadOnlyDictionary<string, string>? Properties = null,
-        Guid? ProjectGuid = null);
+        Guid? ProjectGuid = null,
+        bool ShowPlaceholder = false);
 
     public enum OpenLensSeverity
     {

@@ -796,6 +796,31 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public async Task CodeLensAdapter_ShowsAPlaceholder_ForElementsThatAskForOne()
+	{
+		var adapter = new ExtensionCodeLensProvider(typeof(LengthCodeLensProvider), 5);
+		var document = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId("/a/notes.txt", "net11.0");
+		var context = new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensDocumentContext(document, "/a/notes.txt", 0, p => 0);
+		var span = new ICSharpCode.SharpDevelop.LanguageServices.TextSpan(new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(1, 1), new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(1, 1));
+		var anchors = new[] {
+			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a1", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Method, "M", "C.M", 0, ShowPlaceholder: true),
+			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a2", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Type, null, null, 0),
+		};
+		var placeholder = Assert.Single(adapter.Placeholders(anchors));
+		Assert.Equal(("a1", ExtensionCodeLensProvider.PlaceholderTitle, false), (placeholder.AnchorId, placeholder.Presentation.Title, placeholder.IsResolved));
+		// Not attached to an editor: the placeholder resolves to no lens, in place.
+		var resolved = await adapter.ResolveAsync(context, placeholder, CancellationToken.None);
+		Assert.Equal((placeholder.LensId, true, ""), (resolved.LensId, resolved.IsResolved, resolved.Presentation.Title));
+
+		// The flag crosses the process boundary and reaches the anchor.
+		var tag = new OpenDevelop.Extensibility.Editor.TextMarkerTag(new OpenDevelop.Extensibility.Editor.TextRange(0, 2), new OpenDevelop.Extensibility.Editor.CodeLensTag(OpenDevelop.Extensibility.Editor.CodeElementKind.KnownValues.Method) { DisplayBeforeCreatingCodeLenses = true });
+		var back = OpenDevelop.Extensibility.Remoting.RemoteTextMarkerTag.From(tag).ToTag();
+		Assert.True(back.CodeLens!.Value.DisplayBeforeCreatingCodeLenses);
+		var text = new ICSharpCode.AvalonEdit.Document.TextDocument("ab");
+		Assert.True(Assert.Single(ExtensionTextViewTagger.ToAnchors("p", "/a/notes.txt", text, new[] { back })).ShowPlaceholder);
+	}
+
+	[Fact]
 	public void ClassificationOpacities_CrossTheWire_AsAlpha()
 	{
 		var faded = OpenDevelop.Extensibility.Editor.ClassificationType.FromConfiguration(new OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration("faded") {

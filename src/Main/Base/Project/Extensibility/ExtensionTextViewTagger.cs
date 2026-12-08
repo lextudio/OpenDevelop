@@ -86,7 +86,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					new OpenLensRange(new TextSpan(new TextPosition(start.Line, start.Column), new TextPosition(end.Line, end.Column))),
 					kind, codeLens.Description, string.IsNullOrEmpty(codeLens.UniqueIdentifier) ? null : codeLens.UniqueIdentifier, 0,
 					Properties: codeLens.Properties is { Count: > 0 } properties ? new Dictionary<string, string>(properties) : null,
-					ProjectGuid: codeLens.ProjectGuid == Guid.Empty ? null : codeLens.ProjectGuid));
+					ProjectGuid: codeLens.ProjectGuid == Guid.Empty ? null : codeLens.ProjectGuid,
+					ShowPlaceholder: codeLens.DisplayBeforeCreatingCodeLenses));
 			}
 			return anchors;
 		}
