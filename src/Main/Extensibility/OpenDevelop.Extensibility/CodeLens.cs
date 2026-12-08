@@ -66,25 +66,29 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>A code element a CodeLens can be shown on, as VisualStudio.Extensibility's <c>CodeElement</c>.</summary>
-	public sealed class CodeElement
+	public readonly struct CodeElement
 	{
 		public CodeElement(CodeElementKind kind, string description, string uniqueIdentifier)
 		{
 			Kind = kind;
-			Description = description ?? string.Empty;
-			UniqueIdentifier = uniqueIdentifier ?? throw new ArgumentNullException(nameof(uniqueIdentifier));
+			this.description = description ?? string.Empty;
+			this.uniqueIdentifier = uniqueIdentifier ?? throw new ArgumentNullException(nameof(uniqueIdentifier));
+			ProjectGuid = null;
 		}
 
 		public CodeElementKind Kind { get; }
 
 		/// <summary>The element's display name, such as a method's name.</summary>
-		public string Description { get; }
+		public string Description => description ?? string.Empty;
 
 		/// <summary>Identifies the element (its symbol, when the language service knows one) within the document.</summary>
-		public string UniqueIdentifier { get; }
+		public string UniqueIdentifier => uniqueIdentifier ?? string.Empty;
 
 		/// <summary>The project the document belongs to, or null when it belongs to none.</summary>
 		public Guid? ProjectGuid { get; init; }
+
+		readonly string? description;
+		readonly string? uniqueIdentifier;
 	}
 
 	/// <summary>
@@ -92,18 +96,18 @@ namespace OpenDevelop.Extensibility.Editor
 	/// on the language service's elements. A tagger returns it inside a <see cref="TextMarkerTag"/> whose range is where the
 	/// element starts.
 	/// </summary>
-	public sealed class CodeLensTag
+	public readonly struct CodeLensTag
 	{
 		public CodeLensTag(CodeElementKind kind)
 		{
 			Kind = kind;
+			properties = new Dictionary<string, string>();
 		}
 
 		public CodeLensTag(CodeElement codeElement)
 		{
-			if (codeElement == null)
-				throw new ArgumentNullException(nameof(codeElement));
 			Kind = codeElement.Kind;
+			properties = new Dictionary<string, string>();
 			Description = codeElement.Description;
 			UniqueIdentifier = codeElement.UniqueIdentifier;
 		}
@@ -111,23 +115,27 @@ namespace OpenDevelop.Extensibility.Editor
 		public CodeElementKind Kind { get; }
 
 		/// <summary>The element's display name.</summary>
-		public string Description { get; set; } = string.Empty;
+		public string Description { get => description ?? string.Empty; init => description = value; }
 
 		/// <summary>Identifies the element within the document; a tag without one is identified by its position.</summary>
-		public string UniqueIdentifier { get; set; } = string.Empty;
+		public string UniqueIdentifier { get => uniqueIdentifier ?? string.Empty; init => uniqueIdentifier = value; }
 
 		/// <summary>Extra values for the CodeLens providers: their <see cref="CodeElementContext.Properties"/>.</summary>
-		public Dictionary<string, string> Properties { get; set; } = new Dictionary<string, string>();
+		public Dictionary<string, string> Properties { get => properties ?? new Dictionary<string, string>(); init => properties = value; }
 
 		/// <summary>VS shows a placeholder before the lenses are created; OpenDevelop always shows the lenses when they come.</summary>
-		public bool DisplayBeforeCreatingCodeLenses { get; set; }
+		public bool DisplayBeforeCreatingCodeLenses { get; init; }
 
 		/// <summary>The project of the element, which the CodeLens providers see as <see cref="CodeElement.ProjectGuid"/>; empty for the document's own project.</summary>
-		public Guid ProjectGuid { get; set; }
+		public Guid ProjectGuid { get; init; }
+
+		readonly string? description;
+		readonly string? uniqueIdentifier;
+		readonly Dictionary<string, string>? properties;
 	}
 
 	/// <summary>Where a code element is, as VisualStudio.Extensibility's <c>CodeElementContext</c>.</summary>
-	public sealed class CodeElementContext
+	public readonly struct CodeElementContext
 	{
 		public CodeElementContext(TextDocumentSnapshot document, TextRange range)
 		{
@@ -144,7 +152,11 @@ namespace OpenDevelop.Extensibility.Editor
 		public TextRange Range { get; }
 
 		/// <summary>More properties of the element: those of the tagger's <see cref="CodeLensTag"/>, if one reported it.</summary>
-		public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>();
+		public IReadOnlyDictionary<string, string> Properties { get => properties ?? EmptyProperties; init => properties = value; }
+
+		readonly IReadOnlyDictionary<string, string>? properties;
+
+		static readonly IReadOnlyDictionary<string, string> EmptyProperties = new Dictionary<string, string>();
 	}
 
 	/// <summary>The text a CodeLens shows, as VisualStudio.Extensibility's <c>CodeLensLabel</c>.</summary>

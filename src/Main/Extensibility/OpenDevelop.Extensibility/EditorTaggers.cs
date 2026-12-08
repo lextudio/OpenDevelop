@@ -190,7 +190,7 @@ namespace OpenDevelop.Extensibility.Editor
 				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
 			Range = range;
 			Kind = TextMarkerKind.CodeLens;
-			CodeLens = codeLens ?? throw new ArgumentNullException(nameof(codeLens));
+			CodeLens = codeLens;
 		}
 
 		public TextRange Range { get; }

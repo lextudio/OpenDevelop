@@ -18,10 +18,10 @@ public class ExtensionCodeLensTagTests
 		var tag = new TextMarkerTag(new TextRange(6, 3), new CodeLensTag(element) { Properties = { ["owner"] = "me" }, ProjectGuid = new System.Guid("0a0b0c0d-0000-0000-0000-000000000001") });
 		var back = RemoteTextMarkerTag.From(tag).ToTag();
 		Assert.Equal(TextMarkerKind.CodeLens, back.Kind);
-		Assert.Equal(("Method", "Run", "Sample.Run()"), (back.CodeLens!.Kind.Name, back.CodeLens.Description, back.CodeLens.UniqueIdentifier));
-		Assert.Equal(new Dictionary<string, string> { ["owner"] = "me" }, back.CodeLens.Properties);
-		Assert.Equal(new System.Guid("0a0b0c0d-0000-0000-0000-000000000001"), back.CodeLens.ProjectGuid);
-		Assert.Empty(RemoteTextMarkerTag.From(new TextMarkerTag(new TextRange(0, 0), new CodeLensTag(element))).ToTag().CodeLens!.Properties);
+		Assert.Equal(("Method", "Run", "Sample.Run()"), (back.CodeLens!.Value.Kind.Name, back.CodeLens.Value.Description, back.CodeLens.Value.UniqueIdentifier));
+		Assert.Equal(new Dictionary<string, string> { ["owner"] = "me" }, back.CodeLens!.Value.Properties);
+		Assert.Equal(new System.Guid("0a0b0c0d-0000-0000-0000-000000000001"), back.CodeLens!.Value.ProjectGuid);
+		Assert.Empty(RemoteTextMarkerTag.From(new TextMarkerTag(new TextRange(0, 0), new CodeLensTag(element))).ToTag().CodeLens!.Value.Properties);
 		Assert.Throws<System.ArgumentException>(() => new TextMarkerTag(new TextRange(0, 1), TextMarkerKind.CodeLens));
 
 		var document = new ICSharpCode.AvalonEdit.Document.TextDocument("line1\nRun()\n");
