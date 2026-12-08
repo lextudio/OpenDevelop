@@ -9,15 +9,49 @@ using System.Windows.Input;
 namespace OpenDevelop.Extensibility.ToolWindows
 {
 	/// <summary>Where a tool window first docks.</summary>
-	public enum ToolWindowPlacement
+	public readonly struct ToolWindowPlacement : IEquatable<ToolWindowPlacement>
 	{
-		Left,
-		Right,
-		Bottom,
+		// 0 is Left, so a default value docks on the left as the enum this replaces did.
+		readonly int kind;
+
+		ToolWindowPlacement(int kind)
+		{
+			this.kind = kind;
+		}
+
+		public static ToolWindowPlacement Left => new(0);
+
+		public static ToolWindowPlacement Right => new(1);
+
+		public static ToolWindowPlacement Bottom => new(2);
+
 		/// <summary>In its own floating window; docking it again puts it on the right.</summary>
-		Floating,
+		public static ToolWindowPlacement Floating => new(3);
+
 		/// <summary>In the document area, as a tab beside the open files (a start page, a report).</summary>
-		Document,
+		public static ToolWindowPlacement Document => new(4);
+
+		/// <summary>VS's name for <see cref="Document"/>.</summary>
+		public static ToolWindowPlacement DocumentWell => Document;
+
+		public bool Equals(ToolWindowPlacement other) => other.kind == kind;
+
+		public override bool Equals(object? obj) => obj is ToolWindowPlacement other && Equals(other);
+
+		public override int GetHashCode() => kind;
+
+		public static bool operator ==(ToolWindowPlacement left, ToolWindowPlacement right) => left.Equals(right);
+
+		public static bool operator !=(ToolWindowPlacement left, ToolWindowPlacement right) => !left.Equals(right);
+
+		/// <summary>The placement's name, as the add-in manifest's dock position uses it.</summary>
+		public override string ToString() => kind switch {
+			1 => "Right",
+			2 => "Bottom",
+			3 => "Floating",
+			4 => "Document",
+			_ => "Left",
+		};
 	}
 
 	/// <summary>Describes a <see cref="ToolWindow"/>; read at build time from an uninitialized instance.</summary>
