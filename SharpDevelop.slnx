@@ -17,14 +17,6 @@
     <Project Path="src/AddIns/DisplayBindings/SettingsEditor/Project/SettingsEditor.csproj" />
     <Project Path="src/AddIns/DisplayBindings/XmlEditor/Project/XmlEditor.csproj" />
   </Folder>
-  <Folder Name="/AddIns/Display Bindings/Data/">
-    <Project Path="src/AddIns/DisplayBindings/Data/ICSharpCode.Data.Addin/ICSharpCode.Data.Addin.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/Data/ICSharpCode.Data.Core.UI/ICSharpCode.Data.Core.UI.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/Data/ICSharpCode.Data.Core/ICSharpCode.Data.Core.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/Data/ICSharpCode.Data.EDMDesigner.Core.UI/ICSharpCode.Data.EDMDesigner.Core.UI.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/Data/ICSharpCode.Data.EDMDesigner.Core/ICSharpCode.Data.EDMDesigner.Core.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/Data/ICSharpCode.Data.SQLServer/ICSharpCode.Data.SQLServer.csproj" />
-  </Folder>
   <Folder Name="/AddIns/Display Bindings/WpfDesign/">
     <Project Path="externals/WpfDesigner/WpfDesign.Designer/Project/WpfDesign.Designer.csproj" />
     <Project Path="externals/WpfDesigner/WpfDesign.XamlDom/Project/WpfDesign.XamlDom.csproj" />

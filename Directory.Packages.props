@@ -100,7 +100,6 @@
          roslyn5.0 assemblies are copied out of them into the language service's output, see LanguageServices.Roslyn.csproj. -->
     <PackageVersion Include="Roslynator.CodeFixes" Version="5.0.1" />
     <PackageVersion Include="Roslynator.Refactorings" Version="5.0.1" />
-    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.0.2" />
     <PackageVersion Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.661903" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />

@@ -163,11 +163,8 @@
        with symptoms that read like real bugs (e.g. "no language service for file" for C#,
        AddInsList_ContainsGitAddIn / UnitTestingService_IsAvailable coming back empty, a WPF/ILSpy/
        NuGet/ASP.NET Core pad never appearing) but are really just this same missing-deployment
-       problem. Deliberately NOT the whole solution: this repo also carries a number of legacy
-       net45-targeting addins (Reporting, Data/EDMDesigner, MachineSpecifications,
-       CodeAnalysis, AspNet.Mvc, ...) that were never migrated and fail NU1201 against the
-       modernized net10.0 Core/Base projects - only add a project here once a test actually needs
-       it. -->
+       problem. Deliberately NOT the whole solution: only add a project here once a test actually
+       needs it. -->
   <ItemGroup>
     <_CoreAddinProject Include="../../src/AddIns/BackendBindings/CSharpBinding/Project/CSharpBinding.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/VersionControl/GitAddIn/GitAddIn.csproj" />
