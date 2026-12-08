@@ -491,6 +491,8 @@ public class ExtensibilityAreasTests
 		Assert.Equal(new TextRange(5, 1), new TextDocumentSnapshot("/a.cs", "int _x = 1;").TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgeExclusive));
 		Assert.Equal(new TextRange(4, 2), new TextDocumentSnapshot("/a.cs", "int _x = 1;").TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgeInclusive));
 		Assert.Equal(word, before.TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgePositive));
+		Assert.Equal(new TextRange(4, 3), word.TranslateTo(before, grown, TextRangeTrackingMode.EdgeInclusive));
+		Assert.Equal("x_", new string(new TextRange(5, 2).GetCharacters(grown).ToArray()));
 		Assert.Throws<ArgumentOutOfRangeException>(() => inserted.TranslatePositionFrom(before, 11, TextPositionTrackingMode.Positive));
 	}
 

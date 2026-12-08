@@ -58,6 +58,20 @@ namespace OpenDevelop.Extensibility.Editor
 				throw new ArgumentOutOfRangeException(nameof(document), "The range is outside the document.");
 			return document.Text.Substring(Start, Length);
 		}
+
+		/// <summary>
+		/// This range of <paramref name="source"/> in the later (or earlier) snapshot <paramref name="target"/> (VS's
+		/// <c>TextRange.TranslateTo</c>, with the range's document given since OpenDevelop's ranges are plain offsets).
+		/// </summary>
+		public TextRange TranslateTo(TextDocumentSnapshot source, TextDocumentSnapshot target, TextRangeTrackingMode trackingMode)
+		{
+			if (target == null)
+				throw new ArgumentNullException(nameof(target));
+			return target.TranslateRangeFrom(source, this, trackingMode);
+		}
+
+		/// <summary>The range's characters in <paramref name="document"/>, in order (VS's TextRange enumeration).</summary>
+		public IEnumerable<char> GetCharacters(TextDocumentSnapshot document) => GetText(document);
 	}
 
 	/// <summary>Where a position inside changed text goes (VS's TextPositionTrackingMode).</summary>
