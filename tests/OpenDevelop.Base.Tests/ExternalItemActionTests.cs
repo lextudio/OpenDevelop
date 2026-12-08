@@ -30,6 +30,7 @@ public class ExternalItemActionTests
 				ItemActions = new[] {
 					new ExternalArrayItemAction<string>("%ItemActions.Open%") {
 						Description = "Opens it",
+						DefaultActionPriority = 5,
 						IsEnabled = (item, id, ct) => Task.FromResult(item != "no"),
 						Execute = async (item, id, context, ct) => Runs.Add(id + ":" + item + ":" + await context.GetActiveDocumentPathAsync(ct)),
 					},
@@ -80,7 +81,7 @@ public class ExternalItemActionTests
 		XElement page = addIn.Descendants("OptionPanel").Single(e => (string?)e.Attribute("externalSettingsProvider") == typeof(Lists).FullName);
 		var settings = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)page.Attribute("extensionSettings")!)!;
 		var action = Assert.Single(settings.Single(s => s.Id == "names").ItemActions!);
-		Assert.Equal(("${res:ItemActions.Open}", "Opens it"), (action.Title, action.Description));
+		Assert.Equal(("${res:ItemActions.Open}", "Opens it", (int?)5), (action.Title, action.Description, action.DefaultActionPriority));
 		Assert.Null(settings.Single(s => s.Id == "flag").ItemActions);
 	}
 
@@ -125,5 +126,13 @@ public class ExternalItemActionTests
 		rows.SelectedIndex = 0;
 		var row = System.Text.Json.JsonDocument.Parse(panel.SelectedItem("rows")!).RootElement[0];
 		Assert.Equal(("x", true), (row.GetProperty("name").GetString(), row.GetProperty("on").GetBoolean()));
+	}
+
+	[Fact]
+	public void DefaultItemAction_PicksTheHighestPositivePriority()
+	{
+		static ExtensionSettingsPanel.SettingActionDescription A(int? p) => new("x", null) { DefaultActionPriority = p };
+		Assert.Null(ExtensionSettingsPanel.DefaultItemAction(new[] { A(null), A(0), A(-3) }));
+		Assert.Equal(1, ExtensionSettingsPanel.DefaultItemAction(new[] { A(1), A(4), A(2), A(4) }));
 	}
 }

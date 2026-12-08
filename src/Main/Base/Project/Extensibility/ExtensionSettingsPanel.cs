@@ -110,6 +110,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			/// <summary>The button's tooltip; null for none.</summary>
 			public string Description { get; init; }
+
+			/// <summary>An item action's VS DefaultActionPriority: the highest positive one runs when an item is double-clicked; null for 0.</summary>
+			public int? DefaultActionPriority { get; init; }
 		}
 
 		/// <summary>
@@ -459,6 +462,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					}
 					AddRow(itemButtons, column: 1);
 					Part(setting.Id, itemButtons);
+					if (DefaultItemAction(itemActions) is int defaultAction && editors[setting.Id].Editor is DataGrid table) {
+						// Double-clicking a row runs the item's default action (VS's DefaultActionPriority).
+						string defaultSettingId = setting.Id;
+						Button defaultButton = itemButtons.Children.OfType<Button>().ElementAt(itemActions.Take(defaultAction).Count(a => a?.Title != null));
+						table.MouseDoubleClick += async (_, e) => {
+							if (table.SelectedItem is System.Data.DataRowView && defaultButton.IsEnabled) {
+								e.Handled = true;
+								await RunItemActionAsync(defaultButton, defaultSettingId, defaultAction);
+							}
+						};
+					}
 					if (!rules.Any(r => r.Setting == setting))
 						rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 				}
@@ -514,6 +528,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				default:
 					return null;
 			}
+		}
+
+		/// <summary>The index of the item action that runs on a double-click: the highest positive DefaultActionPriority, the first on a tie; null for none.</summary>
+		public static int? DefaultItemAction(IReadOnlyList<SettingActionDescription> actions)
+		{
+			int? best = null;
+			for (int index = 0; index < actions.Count; index++) {
+				if (actions[index]?.Title != null && actions[index].DefaultActionPriority is int priority && priority > 0
+					&& (best == null || priority > actions[best.Value].DefaultActionPriority))
+					best = index;
+			}
+			return best;
 		}
 
 		async Task RunItemActionAsync(Button button, string settingId, int index)

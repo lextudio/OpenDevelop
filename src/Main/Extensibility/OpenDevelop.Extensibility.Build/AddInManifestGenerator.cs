@@ -1060,6 +1060,9 @@ namespace OpenDevelop.Extensibility.Build
 		{
 			/// <summary>The button's tooltip; null for none.</summary>
 			public string? Description { get; init; }
+
+			/// <summary>An item action's DefaultActionPriority; null for 0 (left out of the manifest).</summary>
+			public int? DefaultActionPriority { get; init; }
 		}
 
 		/// <summary>A note under a setting: its (localized) text, severity name and SettingRule JSON (null for always).</summary>
@@ -1213,7 +1216,10 @@ namespace OpenDevelop.Extensibility.Build
 			if (list.ItemActions?.Any(a => a == null) == true)
 				throw new InvalidOperationException($"{list.Id}: ItemActions holds null.");
 			if (list.ItemActions is { Length: > 0 } itemActions)
-				description = description with { ItemActions = itemActions.Select(a => new SettingActionDescription(Localized(a.Title), null) { Description = a.Description is { } d ? Localized(d) : null }).ToArray() };
+				description = description with { ItemActions = itemActions.Select(a => new SettingActionDescription(Localized(a.Title), null) {
+					Description = a.Description is { } d ? Localized(d) : null,
+					DefaultActionPriority = a.DefaultActionPriority == 0 ? null : a.DefaultActionPriority,
+				}).ToArray() };
 			return description with {
 				MinArrayLength = list.MinArrayLength == 0 ? null : list.MinArrayLength, MaxArrayLength = list.MaxArrayLength,
 				AllowAdditions = list.AllowAdditions ?? list.AllowAdditionsAndRemovals ? null : false,

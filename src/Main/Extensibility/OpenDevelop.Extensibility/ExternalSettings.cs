@@ -708,7 +708,10 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>The button's tooltip; null for none.</summary>
 		public string? Description { get; init; }
 
-		/// <summary>VS's priority among an item's actions; OpenDevelop keeps the declared order.</summary>
+		/// <summary>
+		/// The action's claim to be the item's default (VS's DefaultActionPriority): double-clicking a table row runs the
+		/// action with the highest positive priority. The buttons keep the declared order.
+		/// </summary>
 		public int DefaultActionPriority { get; init; }
 
 		/// <summary>The list's item type.</summary>
