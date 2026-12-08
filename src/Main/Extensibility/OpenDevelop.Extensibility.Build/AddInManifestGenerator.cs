@@ -947,6 +947,9 @@ namespace OpenDevelop.Extensibility.Build
 			public int? MinStringLength { get; init; }
 			public int? MaxStringLength { get; init; }
 			public bool? UniqueItems { get; init; }
+
+			/// <summary>A formatted string (list) setting's SettingStringFormat name; null for other settings.</summary>
+			public string? Format { get; init; }
 		}
 
 		// A sortable key of a setting's category path: each level's Order (none last), then its full id.
@@ -979,6 +982,12 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
 				Settings.Setting<decimal> d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), d.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)) {
 					DecimalMinimum = d.DecimalMinimum, DecimalMaximum = d.DecimalMaximum,
+				},
+				Settings.Setting<string[]> { StringFormat: { } listFormat } fl => new SettingDescription(fl.Id, "StringArray", Localized(fl.DisplayName), System.Text.Json.JsonSerializer.Serialize(fl.DefaultValue)) {
+					Format = listFormat.Name, UniqueItems = fl.UniqueItems ? true : null,
+				},
+				Settings.Setting<string> { StringFormat: { } format } f => new SettingDescription(f.Id, "String", Localized(f.DisplayName), f.DefaultValue) {
+					Format = format.Name,
 				},
 				Settings.Setting<string[]> { EnumEntries: { } selectable } m => new SettingDescription(m.Id, "EnumArray", Localized(m.DisplayName), System.Text.Json.JsonSerializer.Serialize(m.DefaultValue),
 					Choices: selectable.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),

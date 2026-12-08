@@ -34,6 +34,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public int? MinStringLength { get; init; }
 			public int? MaxStringLength { get; init; }
 			public bool? UniqueItems { get; init; }
+
+			/// <summary>A String or StringArray setting's SettingStringFormat name (its items' format for a list); null for free text.</summary>
+			public string Format { get; init; }
 		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
@@ -110,6 +113,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							Margin = new Thickness(0, 4, 0, 4), AcceptsReturn = true, MinLines = 3,
 							VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
 						};
+					} else if (setting.Format == "secret") {
+						// Masked on the page; the value is still stored as plain text, as every setting is.
+						editor = new PasswordBox { Margin = new Thickness(0, 4, 0, 4) };
+					} else if (setting.Format == "multiLine") {
+						editor = new TextBox {
+							Margin = new Thickness(0, 4, 0, 4), AcceptsReturn = true, MinLines = 3, TextWrapping = TextWrapping.Wrap,
+							VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+						};
 					} else {
 						editor = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
 					}
@@ -161,6 +172,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				string value = Effective(setting, read(setting.Id));
 				if (editor is CheckBox box)
 					box.IsChecked = value == "True";
+				else if (editor is PasswordBox secret)
+					secret.Password = value;
 				else if (editor is ListBox list) {
 					var selected = new HashSet<string>(Items(value) ?? Array.Empty<string>(), StringComparer.Ordinal);
 					foreach (ListBoxItem item in list.Items)
@@ -191,6 +204,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return stored != null && Items(stored) is { } items && ItemProblem(setting, items) == null ? JsonSerializer.Serialize(items) : setting.Default;
 				case EnumKind:
 					return stored != null && (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == stored) ? stored : setting.Default;
+				case StringKind when Format(setting) is { } format:
+					return stored != null && format.Accepts(stored) ? stored : setting.Default;
 				default:
 					return stored ?? setting.Default;
 			}
@@ -216,7 +231,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		static string ItemProblem(SettingDescription setting, string[] items)
 		{
 			int min = setting.MinStringLength ?? 0;
+			OpenDevelop.Extensibility.Settings.SettingStringFormat format = Format(setting);
 			foreach (string item in items) {
+				if (format != null && !format.Accepts(item))
+					return "\"" + item + "\" is not in the " + format.Name + " format";
 				if (item.Length < min || item.Length > setting.MaxStringLength)
 					return "\"" + item + "\" is not " + min + " to " + (setting.MaxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any") + " characters long";
 			}
@@ -224,6 +242,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return "the items are not unique";
 			return null;
 		}
+
+		// The setting's format (shared with the extension's own checks), or null for free text and unknown names.
+		static OpenDevelop.Extensibility.Settings.SettingStringFormat Format(SettingDescription setting)
+			=> OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName(setting.Format);
 
 		static bool InRange(SettingDescription setting, decimal value) => !(value < setting.DecimalMinimum) && !(value > setting.DecimalMaximum);
 
@@ -278,8 +300,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case ComboBox combo:
 						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));
 						break;
+					case TextBox text when Format(setting) is { } format && !format.Accepts(text.Text):
+						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not in the " + format.Name + " format.");
+						return false;
 					case TextBox text:
 						values.Add((setting.Id, text.Text));
+						break;
+					case PasswordBox secret:
+						values.Add((setting.Id, secret.Password));
 						break;
 				}
 			}

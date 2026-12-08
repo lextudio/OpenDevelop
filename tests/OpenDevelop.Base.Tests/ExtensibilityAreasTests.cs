@@ -710,6 +710,52 @@ public class ExtensibilityAreasTests
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.EnumArray("sample.e", "E", System.Array.Empty<OpenDevelop.Extensibility.Settings.EnumSettingEntry>(), System.Array.Empty<string>()));
 	}
 
+	[Theory]
+	[InlineData("date", "2026-12-08", "2026-13-01")]
+	[InlineData("time", "07:30", "7.30")]
+	[InlineData("time", "23:59:59", "24:00")]
+	[InlineData("email", "a@b.org", "a@b")]
+	[InlineData("integerPair", "-3, 4", "3,4,5")]
+	[InlineData("ipv4", "192.168.0.1", "256.1.1.1")]
+	[InlineData("ipv4", "10.0.0.255", "1.2.3")]
+	[InlineData("uri", "https://example.org/x", "relative/path")]
+	public void SettingStringFormats_AcceptTheirOwnShape(string name, string good, string bad)
+	{
+		var format = OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName(name)!;
+		Assert.Equal(name, format.Name);
+		Assert.True(format.Accepts(good));
+		Assert.False(format.Accepts(bad));
+		Assert.True(format.Accepts(""));   // no value
+		Assert.False(format.Accepts(null));
+	}
+
+	[Fact]
+	public async Task Settings_FormattedStrings_RefuseAndIgnoreTextOutsideTheirFormat()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var server = OpenDevelop.Extensibility.Settings.Setting.FormattedString("sample.server", "Server", OpenDevelop.Extensibility.Settings.SettingStringFormat.Uri(), "https://localhost/");
+		Assert.Equal("uri", server.StringFormat!.Name);
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(server, "not a uri", CancellationToken.None));
+		await settings.WriteValueAsync(server, "http://example.org/", CancellationToken.None);
+		Assert.Equal("http://example.org/", await settings.ReadEffectiveValueAsync(server, CancellationToken.None));
+		host.Settings["sample.server"] = "nope";
+		Assert.Equal("https://localhost/", await settings.ReadEffectiveValueAsync(server, CancellationToken.None));
+
+		var hosts = OpenDevelop.Extensibility.Settings.Setting.FormattedStringArray("sample.hosts", "Hosts", OpenDevelop.Extensibility.Settings.SettingStringFormat.Ipv4(), new[] { "127.0.0.1" }, uniqueItems: true);
+		await settings.WriteValueAsync(hosts, new[] { "10.0.0.1", "10.0.0.2" }, CancellationToken.None);
+		Assert.Equal("[\"10.0.0.1\",\"10.0.0.2\"]", host.Settings["sample.hosts"]);
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(hosts, new[] { "10.0.0.1", "10.0.0.1" }, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(hosts, new[] { "localhost" }, CancellationToken.None));
+		host.Settings["sample.hosts"] = "[\"999.0.0.1\"]";
+		Assert.Equal(new[] { "127.0.0.1" }, await settings.ReadEffectiveValueAsync(hosts, CancellationToken.None));
+
+		Assert.Equal("path:folder", OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName("path:folder")!.Name);
+		Assert.Equal("path:folder", (string)OpenDevelop.Extensibility.Settings.SettingStringFormat.Path(OpenDevelop.Extensibility.Settings.SettingPathKind.Folder));
+		Assert.Null(OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName("unknown"));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.FormattedString("sample.d", "D", OpenDevelop.Extensibility.Settings.SettingStringFormat.Date(), "today"));
+	}
+
 	[Fact]
 	public async Task SettingCategories_NestByFullId_AndDoNotMoveWhereAValueIsStored()
 	{

@@ -135,6 +135,54 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>
+		/// A string in <paramref name="format"/> (VS's Setting.FormattedString). Writing text the format does not accept
+		/// throws; such stored text reads as the default.
+		/// </summary>
+		public static Setting<string> FormattedString(string id, string displayName, SettingStringFormat format, string defaultValue)
+		{
+			if (format == null)
+				throw new ArgumentNullException(nameof(format));
+			if (!format.Accepts(defaultValue))
+				throw new ArgumentException($"The default is not in the {format.Name} format: {defaultValue}", nameof(defaultValue));
+			return new(id, displayName, defaultValue,
+				v => format.Accepts(v) ? v : throw new ArgumentException($"{id} takes the {format.Name} format: {v}", "value"),
+				s => format.Accepts(s) ? s : null) {
+				StringFormat = format,
+			};
+		}
+
+		/// <summary>
+		/// A list of strings in <paramref name="format"/> (VS's Setting.FormattedStringArray), stored as a JSON array;
+		/// with <paramref name="uniqueItems"/> the items must be distinct (ordinal). A list breaking a rule cannot be
+		/// written and reads as the default when stored.
+		/// </summary>
+		public static Setting<string[]> FormattedStringArray(string id, string displayName, SettingStringFormat format, string[] defaultValue, bool uniqueItems = false)
+		{
+			if (format == null)
+				throw new ArgumentNullException(nameof(format));
+			if (defaultValue == null)
+				throw new ArgumentNullException(nameof(defaultValue));
+			string? Problem(string[]? items)
+			{
+				if (items == null)
+					return "the list is null";
+				foreach (string? item in items) {
+					if (!format.Accepts(item))
+						return $"\"{item}\" is not in the {format.Name} format";
+				}
+				return uniqueItems && items.Distinct(StringComparer.Ordinal).Count() != items.Length ? "the items are not unique" : null;
+			}
+			if (Problem(defaultValue) is { } bad)
+				throw new ArgumentException("The default is invalid: " + bad + ".", nameof(defaultValue));
+			return new(id, displayName, defaultValue.ToArray(),
+				v => Problem(v) is { } problem ? throw new ArgumentException($"{id}: {problem}.", "value") : System.Text.Json.JsonSerializer.Serialize(v),
+				s => ParseList(s) is { } items && Problem(items) == null ? items : null) {
+				StringFormat = format,
+				UniqueItems = uniqueItems,
+			};
+		}
+
+		/// <summary>
 		/// A selection of <paramref name="entries"/> (VS's Setting.EnumArray), stored as a JSON array of distinct entry
 		/// ids. Writing an id that is no entry, or one id twice, throws; a stored list that does so reads as the default.
 		/// </summary>
@@ -231,6 +279,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>A <see cref="Setting.Decimal"/> setting's highest value, or null.</summary>
 		public decimal? DecimalMaximum { get; internal init; }
+
+		/// <summary>A <see cref="Setting.FormattedString"/> or <see cref="Setting.FormattedStringArray"/> setting's format (VS's Format); null for other settings.</summary>
+		public SettingStringFormat? StringFormat { get; internal init; }
 
 		/// <summary>A <see cref="Setting.StringArray"/> setting's shortest item length.</summary>
 		public int MinStringLength { get; internal init; }
@@ -329,6 +380,94 @@ namespace OpenDevelop.Extensibility.Settings
 
 	/// <summary>One value of an <see cref="Setting.Enum"/> setting: the stored <see cref="Id"/> and the shown name.</summary>
 	public sealed record EnumSettingEntry(string Id, string DisplayName);
+
+	/// <summary>The kind of path a <see cref="SettingStringFormat.Path"/> setting holds.</summary>
+	public readonly record struct SettingPathKind(string Name)
+	{
+		public static SettingPathKind File { get; } = new("file");
+		public static SettingPathKind Folder { get; } = new("folder");
+		public static SettingPathKind FileOrFolder { get; } = new("fileOrFolder");
+
+		public static implicit operator string(SettingPathKind kind) => kind.Name;
+	}
+
+	/// <summary>
+	/// The format of a <see cref="Setting.FormattedString"/> (VS's SettingStringFormat). Its <see cref="Name"/> is what
+	/// the options page receives; <see cref="Accepts"/> is the check both the setting and the page apply. An empty
+	/// string is accepted by every format (no value).
+	/// </summary>
+	public sealed class SettingStringFormat
+	{
+		readonly Func<string, bool> accepts;
+
+		SettingStringFormat(string name, Func<string, bool> accepts)
+		{
+			Name = name;
+			this.accepts = accepts;
+		}
+
+		/// <summary>The format's name, such as "date" or "path:folder".</summary>
+		public string Name { get; }
+
+		public override string ToString() => Name;
+
+		public static implicit operator string(SettingStringFormat format) => format.Name;
+
+		/// <summary>Whether <paramref name="value"/> is in this format.</summary>
+		public bool Accepts(string? value) => value != null && (value.Length == 0 || accepts(value));
+
+		/// <summary>A date, as yyyy-MM-dd.</summary>
+		public static SettingStringFormat Date() => new("date", v => DateOnly.TryParseExact(v, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _));
+
+		/// <summary>A time of day, as HH:mm or HH:mm:ss.</summary>
+		public static SettingStringFormat Time() => new("time", v => TimePattern.IsMatch(v));
+
+		/// <summary>An e-mail address.</summary>
+		public static SettingStringFormat Email() => new("email", v => EmailPattern.IsMatch(v));
+
+		/// <summary>Two integers, as "x,y".</summary>
+		public static SettingStringFormat IntegerPair() => new("integerPair", v => {
+			string[] parts = v.Split(',');
+			return parts.Length == 2 && parts.All(p => int.TryParse(p.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _));
+		});
+
+		/// <summary>An IPv4 address in dotted decimal form.</summary>
+		public static SettingStringFormat Ipv4() => new("ipv4", v => {
+			string[] parts = v.Split('.');
+			return parts.Length == 4 && parts.All(p => p.Length is > 0 and <= 3 && p.All(char.IsAsciiDigit) && int.Parse(p, CultureInfo.InvariantCulture) <= 255);
+		});
+
+		/// <summary>Text of several lines; the options page edits it in a multi-line box.</summary>
+		public static SettingStringFormat MultiLine() => new("multiLine", _ => true);
+
+		/// <summary>A file or folder path; any text is accepted.</summary>
+		public static SettingStringFormat Path(SettingPathKind kind) => new("path:" + kind.Name, _ => true);
+
+		/// <summary>A value the options page masks. It is stored like any other setting, not encrypted.</summary>
+		public static SettingStringFormat Secret() => new("secret", _ => true);
+
+		/// <summary>An absolute URI.</summary>
+		public static SettingStringFormat Uri() => new("uri", v => System.Uri.TryCreate(v, UriKind.Absolute, out _));
+
+		/// <summary>The format with this <see cref="Name"/>, or null for an unknown name.</summary>
+		public static SettingStringFormat? FromName(string? name) => name switch {
+			"date" => Date(),
+			"time" => Time(),
+			"email" => Email(),
+			"integerPair" => IntegerPair(),
+			"ipv4" => Ipv4(),
+			"multiLine" => MultiLine(),
+			"secret" => Secret(),
+			"uri" => Uri(),
+			{ } path when path.StartsWith("path:", StringComparison.Ordinal) => Path(new SettingPathKind(path.Substring(5))),
+			_ => null,
+		};
+
+		// 00:00 to 23:59:59 (TimeOnly parsing also takes "24:00").
+		static readonly Regex TimePattern = new(@"^([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$", RegexOptions.CultureInvariant);
+
+		static readonly Regex EmailPattern = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.CultureInvariant);
+	}
 
 	/// <summary>The writes of one <see cref="SettingsExtensibility.WriteAsync"/> call (VS's SettingsWriteBatch).</summary>
 	public sealed class SettingsWriteBatch

@@ -137,6 +137,42 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_EditsFormattedStrings_WithTheirOwnEditorAndCheck()
+	{
+		const string json = """
+			[{"Id":"t.token","Kind":"String","DisplayName":"Token","Default":"","Format":"secret"},
+			 {"Id":"t.notes","Kind":"String","DisplayName":"Notes","Default":"","Format":"multiLine"},
+			 {"Id":"t.day","Kind":"String","DisplayName":"Day","Default":"2026-01-01","Format":"date"},
+			 {"Id":"t.hosts","Kind":"StringArray","DisplayName":"Hosts","Default":"[]","Format":"ipv4"}]
+			""";
+		var stored = new Dictionary<string, string> { ["t.token"] = "s3cret", ["t.day"] = "someday" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var token = (PasswordBox)panel.Editor("t.token");
+		Assert.Equal("s3cret", token.Password);
+		Assert.True(((TextBox)panel.Editor("t.notes")).AcceptsReturn);
+		var day = (TextBox)panel.Editor("t.day");
+		Assert.Equal("2026-01-01", day.Text); // stored text outside the format: the default
+		var hosts = (TextBox)panel.Editor("t.hosts");
+
+		token.Password = "other";
+		day.Text = "2026-12-08";
+		hosts.Text = "10.0.0.1";
+		Assert.True(panel.SaveOptions());
+		Assert.Equal(("other", "2026-12-08", "[\"10.0.0.1\"]"), (stored["t.token"], stored["t.day"], stored["t.hosts"]));
+
+		day.Text = "08/12/2026";
+		Assert.False(panel.SaveOptions());
+		day.Text = "";
+		hosts.Text = "10.0.0";
+		Assert.False(panel.SaveOptions());
+		Assert.Equal(2, warnings.Count);
+		Assert.Equal("2026-12-08", stored["t.day"]);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };
