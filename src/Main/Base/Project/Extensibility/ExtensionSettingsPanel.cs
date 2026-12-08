@@ -550,9 +550,35 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public void ShowNotes(IEnumerable<string> texts)
 		{
 			notes.Children.Clear();
+			if (pageButtons.Children.Count > 0)
+				notes.Children.Add(pageButtons);
 			foreach (string text in texts ?? Enumerable.Empty<string>())
 				notes.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
 		}
+
+		/// <summary>Adds a button above the settings that runs <paramref name="click"/>, disabled while it runs.</summary>
+		public Button AddPageButton(string text, Func<Task> click)
+		{
+			if (click == null)
+				throw new ArgumentNullException(nameof(click));
+			var button = new Button { Content = text, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
+			button.Click += async (_, _) => {
+				button.IsEnabled = false;
+				try {
+					await click();
+				} finally {
+					button.IsEnabled = true;
+				}
+			};
+			pageButtons.Children.Add(button);
+			if (pageButtons.Parent == null)
+				notes.Children.Insert(0, pageButtons);
+			return button;
+		}
+		readonly WrapPanel pageButtons = new WrapPanel();
+
+		/// <summary>The buttons above the settings.</summary>
+		public IReadOnlyList<Button> PageButtons => pageButtons.Children.OfType<Button>().ToList();
 
 		/// <summary>The notes shown above the settings.</summary>
 		public IReadOnlyList<string> Notes => notes.Children.OfType<TextBlock>().Select(t => t.Text).ToList();

@@ -624,6 +624,17 @@ namespace OpenDevelop.Extensibility.Settings
 	public abstract class ExternalSettingsProvider : ExtensionPart
 	{
 		public abstract ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration { get; }
+
+		/// <summary>
+		/// Opens where the values are kept, such as a configuration file (VS's OpenBackingStoreAsync). The options page offers
+		/// an "Open" button only when a provider overrides this; the default does nothing.
+		/// </summary>
+		public virtual Task OpenBackingStoreAsync(Commands.IClientContext clientContext, CancellationToken cancellationToken) => Task.CompletedTask;
+
+		/// <summary>True when <paramref name="providerType"/> overrides <see cref="OpenBackingStoreAsync"/>.</summary>
+		public static bool CanOpenBackingStore(Type providerType)
+			=> providerType != null && typeof(ExternalSettingsProvider).IsAssignableFrom(providerType)
+				&& providerType.GetMethod(nameof(OpenBackingStoreAsync), new[] { typeof(Commands.IClientContext), typeof(CancellationToken) })?.DeclaringType != typeof(ExternalSettingsProvider);
 	}
 
 	/// <summary>A button under an external list setting that acts on the selected item (VS's ExternalArrayItemAction).</summary>
@@ -700,11 +711,11 @@ namespace OpenDevelop.Extensibility.Settings
 	public sealed class ExternalSettingsHost
 	{
 		readonly ExternalSettingsProviderConfiguration configuration;
+		readonly ExternalSettingsProvider provider;
 
 		public ExternalSettingsHost(ExternalSettingsProvider provider)
 		{
-			if (provider == null)
-				throw new ArgumentNullException(nameof(provider));
+			this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
 			configuration = provider.ExternalSettingsProviderConfiguration ?? throw new InvalidOperationException(provider.GetType() + ".ExternalSettingsProviderConfiguration returned null.");
 		}
 
@@ -731,6 +742,10 @@ namespace OpenDevelop.Extensibility.Settings
 			}
 			return values.ToArray();
 		}
+
+		/// <summary>Opens the provider's backing store (<see cref="ExternalSettingsProvider.OpenBackingStoreAsync"/>).</summary>
+		public Task OpenBackingStoreAsync(Commands.IClientContext clientContext, CancellationToken cancellationToken)
+			=> provider.OpenBackingStoreAsync(clientContext ?? throw new ArgumentNullException(nameof(clientContext)), cancellationToken);
 
 		/// <summary>Runs item action <paramref name="actionIndex"/> of the list <paramref name="settingId"/> on the one item
 		/// <paramref name="itemListText"/> holds (a one-item list as invariant text).</summary>

@@ -24,8 +24,31 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static Func<Type, string, int, string, Task> ItemActionFactory { get; set; }
 
 		/// <summary>The page of the provider <paramref name="providerType"/>, its settings described by <paramref name="settingsJson"/>.</summary>
-		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType)
-			=> Create(settingsJson, providerType, run => SD.JoinableTaskFactory.Run(run), message => SD.MessageService.ShowWarning(message));
+		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, string backingStore = null)
+		{
+			ExtensionSettingsPanel panel = Create(settingsJson, providerType, run => SD.JoinableTaskFactory.Run(run), message => SD.MessageService.ShowWarning(message));
+			OfferBackingStore(panel, providerType, backingStore, message => SD.MessageService.ShowWarning(message));
+			return panel;
+		}
+
+		/// <summary>Opens a provider's backing store, in process or in its add-in host; installed at startup.</summary>
+		public static Func<Type, Task> OpenBackingStoreFactory { get; set; }
+
+		/// <summary>Adds the page's "Open <paramref name="backingStore"/>" button when the provider can open its store (a name is given).</summary>
+		public static void OfferBackingStore(ExtensionSettingsPanel panel, Type providerType, string backingStore, Action<string> warn)
+		{
+			if (panel == null)
+				throw new ArgumentNullException(nameof(panel));
+			if (string.IsNullOrEmpty(backingStore) || OpenBackingStoreFactory is not { } open)
+				return;
+			panel.AddPageButton("Open " + backingStore, async () => {
+				try {
+					await open(providerType);
+				} catch (Exception ex) when (ex is not OperationCanceledException) {
+					warn(ex.Message);
+				}
+			});
+		}
 
 		/// <param name="run">Waits for an asynchronous call from the page (the options dialog loads and saves synchronously).</param>
 		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, Action<Func<Task>> run, Action<string> warn)

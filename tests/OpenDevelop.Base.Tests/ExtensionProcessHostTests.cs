@@ -461,7 +461,11 @@ public class ExtensionProcessHostTests
 			Assert.Equal("paths:b", File.ReadAllText(document + ".marked"));
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 0, "[\"locked\"]", document, null, ct));
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 1, "[\"b\"]", document, null, ct));
+			// The provider's backing store opens in the add-in host too.
+			await process.OpenExternalBackingStoreAsync(provider, document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Equal("opened", File.ReadAllText(document + ".store"));
 		} finally {
+			File.Delete(document + ".store");
 			File.Delete(document + ".marked");
 		}
 	}

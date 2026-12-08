@@ -71,8 +71,9 @@ namespace ICSharpCode.SharpDevelop
 					string settings = args.Codon["extensionSettings"];
 					AddIn addIn = args.AddIn;
 					string className = args.Codon["externalSettingsProvider"];
+					string backingStore = args.Codon.Properties.Contains("backingStore") ? StringParser.Parse(args.Codon["backingStore"]) : null;
 					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => Extensibility.ExternalSettingsPage.Create(settings,
-						addIn.FindType(className) ?? throw new InvalidOperationException("Cannot find the external settings provider " + className)));
+						addIn.FindType(className) ?? throw new InvalidOperationException("Cannot find the external settings provider " + className), backingStore));
 				}
 				if (args.Codon.Properties.Contains("extensionSettings")) {
 					string settings = args.Codon["extensionSettings"];

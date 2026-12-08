@@ -853,6 +853,9 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", type.FullName!),
 						new XAttribute("label", Localized(configuration.DisplayName)),
 						new XAttribute("externalSettingsProvider", type.FullName!),
+						// The page's "Open" button, named after the store, when the provider can open it.
+						Settings.ExternalSettingsProvider.CanOpenBackingStore(type)
+							? new XAttribute("backingStore", Localized(configuration.BackingStoreDescription ?? configuration.DisplayName)) : null,
 						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(FlattenExternal(configuration.Settings, Array.Empty<Settings.ExternalSetting.Category>())
 							.Select(s => WithProviderRules(InExternalCategories(DescribeExternalSetting(s.Setting), s.Path), configuration)).ToArray())));
 					if (configuration.ParentCategory == null)

@@ -341,6 +341,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			await OpenDevelop.Extensibility.Settings.SettingActionHost.InvokeAsync(declaringType, property, categoryId, index, context, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Opens the backing store of the external settings provider <paramref name="type"/>, in process or in its
+		/// add-in host. Call it on the UI thread: the client context is captured before the first wait.</summary>
+		public async Task OpenExternalBackingStoreAsync(Type type, CancellationToken cancellationToken)
+		{
+			if (!IsExternalSettingsProvider(type))
+				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
+			IClientContext context = clientContextFactory(null);
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				string activeDocument = await context.GetActiveDocumentPathAsync(cancellationToken).ConfigureAwait(false);
+				string selectedPath = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					await process.OpenExternalBackingStoreAsync(type.FullName, activeDocument, selectedPath, cancellationToken).ConfigureAwait(false);
+				}
+				return;
+			}
+			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
+			await host.OpenBackingStoreAsync(context, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>
 		/// Runs item action <paramref name="actionIndex"/> of the list <paramref name="settingId"/> of the external settings
 		/// provider <paramref name="type"/> on the one item <paramref name="itemListText"/> holds, in process or in its add-in

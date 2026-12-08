@@ -152,6 +152,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
 			=> server.ReadExternalSettingsAsync(providerType, cancellationToken);
 
+		public Task OpenExternalBackingStoreAsync(string providerType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+			=> server.OpenExternalBackingStoreAsync(providerType, activeDocumentPath, selectedPath, cancellationToken);
+
 		public Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.RunExternalItemActionAsync(providerType, settingId, actionIndex, itemListText, activeDocumentPath, selectedPath, cancellationToken);
 

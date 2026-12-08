@@ -1091,6 +1091,14 @@ static class SampleSettingDeclarations
 [Contribution]
 public sealed class SampleListSettingsProvider : ExternalSettingsProvider
 {
+	// Its "store" is a marker file next to the active document.
+	public override async Task OpenBackingStoreAsync(IClientContext clientContext, CancellationToken cancellationToken)
+	{
+		string? path = await clientContext.GetActiveDocumentPathAsync(cancellationToken);
+		if (path != null)
+			await System.IO.File.WriteAllTextAsync(path + ".store", "opened", cancellationToken);
+	}
+
 	public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("sampleList", "Sample list", null, new ExternalSetting[] {
 		new ExternalSetting.StringArray("paths", "Paths") {
 			GetValue = (id, ct) => Task.FromResult<ExternalSettingOperationResult<string[]>>(new[] { "a", "b" }),
