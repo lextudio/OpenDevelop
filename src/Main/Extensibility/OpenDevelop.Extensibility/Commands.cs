@@ -97,6 +97,19 @@ namespace OpenDevelop.Extensibility.Commands
 		}
 	}
 
+	/// <summary>How a command shows its <see cref="CommandConfiguration.Icon"/> (VS's IconSettings).</summary>
+	public enum IconSettings
+	{
+		/// <summary>No icon: a toolbar button shows the display name.</summary>
+		None,
+
+		/// <summary>The icon alone on a toolbar, beside the label in a menu (the default).</summary>
+		IconOnly,
+
+		/// <summary>The icon and the display name, on toolbars too.</summary>
+		IconAndText,
+	}
+
 	/// <summary>Flags of a command, as VS's CommandFlags.</summary>
 	[Flags]
 	public enum CommandFlags
@@ -177,6 +190,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// place of <see cref="DisplayName"/>, a menu item as its tooltip.
 		/// </summary>
 		public string? TooltipText { get; init; }
+
+		/// <summary>What the command does (VS's Description); the tooltip when <see cref="TooltipText"/> is not set.</summary>
+		public string? Description { get; init; }
+
+		/// <summary>How the <see cref="Icon"/> is shown (VS's IconSettings).</summary>
+		public IconSettings IconSettings { get; init; } = IconSettings.IconOnly;
 
 		/// <summary>
 		/// The command's flags, as VisualStudio.Extensibility's <c>Flags</c>: <see cref="CommandFlags.CanToggle"/> shows it as a

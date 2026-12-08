@@ -1177,25 +1177,30 @@ namespace OpenDevelop.Extensibility.Build
 		static XElement CommandItem(Type type, CommandConfiguration configuration, bool isToolBar, string where, bool withShortcuts, bool withInsertPosition)
 		{
 			XElement item;
+			string? tooltip = !string.IsNullOrEmpty(configuration.TooltipText) ? configuration.TooltipText
+				: !string.IsNullOrEmpty(configuration.Description) ? configuration.Description : null;
+			bool showsIcon = configuration.IconSettings != IconSettings.None && !string.IsNullOrEmpty(configuration.Icon);
 			if (isToolBar) {
-				if (string.IsNullOrEmpty(configuration.Icon))
-					throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({where}) and needs an Icon.");
+				if (string.IsNullOrEmpty(configuration.Icon) && configuration.IconSettings != IconSettings.None)
+					throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({where}) and needs an Icon (or IconSettings.None).");
 				item = new XElement("ToolbarItem",
 					new XAttribute("id", type.FullName!),
-					new XAttribute("tooltip", configuration.TooltipText ?? configuration.DisplayName),
+					new XAttribute("tooltip", tooltip ?? configuration.DisplayName),
 					new XAttribute("class", type.FullName!));
+				if (configuration.IconSettings != IconSettings.IconOnly)
+					item.Add(new XAttribute("label", configuration.DisplayName));
 			} else {
 				item = new XElement("MenuItem",
 					new XAttribute("id", type.FullName!),
 					new XAttribute("label", configuration.DisplayName),
 					new XAttribute("class", type.FullName!));
-				if (!string.IsNullOrEmpty(configuration.TooltipText))
-					item.Add(new XAttribute("tooltip", configuration.TooltipText));
+				if (tooltip != null)
+					item.Add(new XAttribute("tooltip", tooltip));
 			}
 			var shortcuts = configuration.EffectiveShortcuts;
 			if (withShortcuts && shortcuts.Count > 0)
 				item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
-			if (!string.IsNullOrEmpty(configuration.Icon))
+			if (showsIcon)
 				item.Add(new XAttribute("icon", configuration.Icon));
 			if (withInsertPosition && !isToolBar) {
 				if (!string.IsNullOrEmpty(configuration.InsertBefore))

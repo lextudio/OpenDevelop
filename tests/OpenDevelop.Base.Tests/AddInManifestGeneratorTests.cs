@@ -48,6 +48,39 @@ public class AddInManifestGeneratorTests
 		],
 	};
 	[Contribution]
+	public sealed class DescribedCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Described") {
+			Icon = "Icons.16x16.FindIcon", Description = "Finds things", IconSettings = IconSettings.IconAndText,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Contribution]
+	public sealed class TextOnlyCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Text only") { IconSettings = IconSettings.None };
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Contribution]
+	public static ToolbarConfiguration DescribedToolbar => new("Described toolbar") {
+		Children = [MenuChild.Command<DescribedCommand>(), MenuChild.Command<TextOnlyCommand>()],
+	};
+
+	[Fact]
+	public void ToolbarCommands_ShowTheirDescriptionAndIconSettings()
+	{
+		XElement[] items = Generate().Descendants("ToolbarItem").Where(i => i.Attribute("class") != null).ToArray();
+		XElement described = Assert.Single(items, i => ((string)i.Attribute("class")!).EndsWith("DescribedCommand"));
+		Assert.Equal(("Finds things", "Described", "Icons.16x16.FindIcon"), ((string?)described.Attribute("tooltip"), (string?)described.Attribute("label"), (string?)described.Attribute("icon")));
+		XElement textOnly = Assert.Single(items, i => ((string)i.Attribute("class")!).EndsWith("TextOnlyCommand"));
+		Assert.Equal(("Text only", (string?)null), ((string?)textOnly.Attribute("label"), (string?)textOnly.Attribute("icon")));
+	}
+
+	[Contribution]
 	public static ToolbarConfiguration ListedToolbar => new("Listed toolbar") {
 		Children = [MenuChild.Command<ConstrainedCommand>(), MenuChild.Separator, MenuChild.Command<ConstrainedCommand>()],
 	};
