@@ -91,6 +91,31 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_EditsStringArrays_OneItemPerLine()
+	{
+		const string json = """[{"Id":"t.paths","Kind":"StringArray","DisplayName":"Paths","Default":"[\"bin\",\"obj\"]","MinStringLength":1,"MaxStringLength":5,"UniqueItems":true}]""";
+		var stored = new Dictionary<string, string> { ["t.paths"] = "[\"x\",\"x\"]" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var paths = (TextBox)panel.Editor("t.paths");
+		Assert.True(paths.AcceptsReturn);
+		Assert.Equal("bin" + System.Environment.NewLine + "obj", paths.Text); // stored list breaks a rule: the default
+
+		paths.Text = "out\r\n\r\ndist\n";
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("[\"out\",\"dist\"]", stored["t.paths"]);
+
+		paths.Text = "a\na";
+		Assert.False(panel.SaveOptions());
+		paths.Text = "toolong";
+		Assert.False(panel.SaveOptions());
+		Assert.Equal(2, warnings.Count);
+		Assert.Equal("[\"out\",\"dist\"]", stored["t.paths"]);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };

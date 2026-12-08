@@ -29,12 +29,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>A Decimal setting's range; null for none.</summary>
 			public decimal? DecimalMinimum { get; init; }
 			public decimal? DecimalMaximum { get; init; }
+
+			/// <summary>A StringArray setting's item rules: lengths and whether items must be distinct.</summary>
+			public int? MinStringLength { get; init; }
+			public int? MaxStringLength { get; init; }
+			public bool? UniqueItems { get; init; }
 		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
 
-		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringKind = "String", EnumKind = "Enum";
+		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringArrayKind = "StringArray", StringKind = "String", EnumKind = "Enum";
 
 		readonly Func<string, string> read;
 		readonly Action<string, string> write;
@@ -93,6 +98,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
 							combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
 						editor = combo;
+					} else if (setting.Kind == StringArrayKind) {
+						// One item per line.
+						editor = new TextBox {
+							Margin = new Thickness(0, 4, 0, 4), AcceptsReturn = true, MinLines = 3,
+							VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+						};
 					} else {
 						editor = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
 					}
@@ -146,6 +157,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					box.IsChecked = value == "True";
 				else if (editor is ComboBox combo)
 					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
+				else if (setting.Kind == StringArrayKind)
+					((TextBox)editor).Text = string.Join(Environment.NewLine, Items(value) ?? Array.Empty<string>());
 				else
 					((TextBox)editor).Text = value;
 			}
@@ -161,6 +174,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && InRange(setting, i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
 				case DecimalKind:
 					return decimal.TryParse(stored, DecimalStyle, CultureInfo.InvariantCulture, out decimal d) && InRange(setting, d) ? d.ToString(CultureInfo.InvariantCulture) : setting.Default;
+				case StringArrayKind:
+					return stored != null && Items(stored) is { } items && ItemProblem(setting, items) == null ? JsonSerializer.Serialize(items) : setting.Default;
 				case EnumKind:
 					return stored != null && (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == stored) ? stored : setting.Default;
 				default:
@@ -172,6 +187,30 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		// No thousands separators: "1,75" is not 175 in either culture.
 		const NumberStyles DecimalStyle = NumberStyles.Number & ~NumberStyles.AllowThousands;
+
+		// A stored list: a JSON string array, or null when it is not one.
+		static string[] Items(string json)
+		{
+			try {
+				string[] items = JsonSerializer.Deserialize<string[]>(json);
+				return items != null && items.All(i => i != null) ? items : null;
+			} catch (JsonException) {
+				return null;
+			}
+		}
+
+		// Why a list breaks the setting's item rules, or null.
+		static string ItemProblem(SettingDescription setting, string[] items)
+		{
+			int min = setting.MinStringLength ?? 0;
+			foreach (string item in items) {
+				if (item.Length < min || item.Length > setting.MaxStringLength)
+					return "\"" + item + "\" is not " + min + " to " + (setting.MaxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any") + " characters long";
+			}
+			if (setting.UniqueItems == true && items.Distinct(StringComparer.Ordinal).Count() != items.Length)
+				return "the items are not unique";
+			return null;
+		}
 
 		static bool InRange(SettingDescription setting, decimal value) => !(value < setting.DecimalMinimum) && !(value > setting.DecimalMaximum);
 
@@ -209,6 +248,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							return false;
 						}
 						values.Add((setting.Id, amount.ToString(CultureInfo.InvariantCulture)));
+						break;
+					case TextBox text when setting.Kind == StringArrayKind:
+						// One item per line; blank lines are not items.
+						string[] lines = text.Text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToArray();
+						if (ItemProblem(setting, lines) is { } problem) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + problem + ".");
+							return false;
+						}
+						values.Add((setting.Id, JsonSerializer.Serialize(lines)));
 						break;
 					case ComboBox combo:
 						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));

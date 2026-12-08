@@ -98,6 +98,51 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>
+		/// A list of strings (VS's Setting.StringArray), stored as a JSON array. Every item must be
+		/// <paramref name="minStringLength"/> to <paramref name="maxStringLength"/> characters long and, with
+		/// <paramref name="uniqueItems"/>, distinct (ordinal); writing a list that breaks a rule throws, and a stored
+		/// list that breaks one (or is no JSON string array) reads as the default.
+		/// </summary>
+		public static Setting<string[]> StringArray(string id, string displayName, string[] defaultValue, int minStringLength = 0, int? maxStringLength = null, bool uniqueItems = false)
+		{
+			if (defaultValue == null)
+				throw new ArgumentNullException(nameof(defaultValue));
+			if (minStringLength < 0 || maxStringLength < minStringLength)
+				throw new ArgumentException("The string length range is empty or negative.", nameof(minStringLength));
+			string? Problem(string[]? items)
+			{
+				if (items == null)
+					return "the list is null";
+				foreach (string? item in items) {
+					if (item == null)
+						return "an item is null";
+					if (item.Length < minStringLength || item.Length > maxStringLength)
+						return $"\"{item}\" is not {minStringLength} to {maxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any"} characters long";
+				}
+				if (uniqueItems && items.Distinct(StringComparer.Ordinal).Count() != items.Length)
+					return "the items are not unique";
+				return null;
+			}
+			if (Problem(defaultValue) is { } bad)
+				throw new ArgumentException("The default is invalid: " + bad + ".", nameof(defaultValue));
+			return new(id, displayName, defaultValue.ToArray(),
+				v => Problem(v) is { } problem ? throw new ArgumentException($"{id}: {problem}.", "value") : System.Text.Json.JsonSerializer.Serialize(v),
+				s => {
+					string[]? items;
+					try {
+						items = System.Text.Json.JsonSerializer.Deserialize<string[]>(s);
+					} catch (System.Text.Json.JsonException) {
+						return null;
+					}
+					return Problem(items) == null ? items : null;
+				}) {
+				MinStringLength = minStringLength,
+				MaxStringLength = maxStringLength,
+				UniqueItems = uniqueItems,
+			};
+		}
+
+		/// <summary>
 		/// A setting that is one of <paramref name="entries"/>, stored as the entry's id (VS's Setting.Enum). Writing
 		/// another value throws; a stored id that is not an entry reads as the default.
 		/// </summary>
@@ -150,13 +195,25 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>A <see cref="Setting.Decimal"/> setting's highest value, or null.</summary>
 		public decimal? DecimalMaximum { get; internal init; }
 
+		/// <summary>A <see cref="Setting.StringArray"/> setting's shortest item length.</summary>
+		public int MinStringLength { get; internal init; }
+
+		/// <summary>A <see cref="Setting.StringArray"/> setting's longest item length, or null.</summary>
+		public int? MaxStringLength { get; internal init; }
+
+		/// <summary>Whether a <see cref="Setting.StringArray"/> setting's items must be distinct.</summary>
+		public bool UniqueItems { get; internal init; }
+
 		/// <summary>An <see cref="Setting.Enum"/> setting's entries; null for other settings.</summary>
 		public IReadOnlyList<EnumSettingEntry>? EnumEntries { get; internal init; }
 
 		internal string Format(T value) => format(value);
 
 		/// <summary>The stored text as a value; the default when nothing (or nothing readable) is stored.</summary>
-		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : DefaultValue;
+		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : Copy(DefaultValue);
+
+		// A list default is handed out as a copy, so a caller changing it does not change the declaration.
+		static T Copy(T value) => value is string[] items ? (T)(object)items.ToArray() : value;
 
 		internal override object? ParseValue(string? stored) => Parse(stored);
 	}

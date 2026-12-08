@@ -656,6 +656,38 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_StringArraysAreJsonLists_ThatKeepTheirItemRules()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var paths = OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.paths", "Paths", new[] { "bin", "obj" }, minStringLength: 1, maxStringLength: 8, uniqueItems: true);
+		Assert.Equal((1, 8, true), (paths.MinStringLength, paths.MaxStringLength, paths.UniqueItems));
+
+		// The default is handed out as a copy.
+		string[] first = await settings.ReadEffectiveValueAsync(paths, CancellationToken.None);
+		first[0] = "changed";
+		Assert.Equal(new[] { "bin", "obj" }, await settings.ReadEffectiveValueAsync(paths, CancellationToken.None));
+
+		await settings.WriteValueAsync(paths, new[] { "out", "\"q\"" }, CancellationToken.None);
+		Assert.Equal("[\"out\",\"\\u0022q\\u0022\"]", host.Settings["sample.paths"]);
+		Assert.Equal(new[] { "out", "\"q\"" }, await settings.ReadEffectiveValueAsync(paths, CancellationToken.None));
+
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(paths, new[] { "a", "a" }, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(paths, new[] { "" }, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(paths, new[] { "much too long" }, CancellationToken.None));
+
+		foreach (string bad in new[] { "not json", "{}", "[1]", "[null]", "[\"x\",\"x\"]" }) {
+			host.Settings["sample.paths"] = bad;
+			Assert.Equal(new[] { "bin", "obj" }, await settings.ReadEffectiveValueAsync(paths, CancellationToken.None));
+		}
+		host.Settings["sample.paths"] = "[]";
+		Assert.Empty(await settings.ReadEffectiveValueAsync(paths, CancellationToken.None));
+
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.s", "S", new[] { "x", "x" }, uniqueItems: true));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.s", "S", new string[0], minStringLength: 3, maxStringLength: 2));
+	}
+
+	[Fact]
 	public async Task SettingCategories_NestByFullId_AndDoNotMoveWhereAValueIsStored()
 	{
 		var outer = new OpenDevelop.Extensibility.Settings.SettingCategory("sample", "Sample");

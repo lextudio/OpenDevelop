@@ -942,6 +942,11 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>A Decimal setting's range; null for none.</summary>
 			public decimal? DecimalMinimum { get; init; }
 			public decimal? DecimalMaximum { get; init; }
+
+			/// <summary>A StringArray setting's item rules.</summary>
+			public int? MinStringLength { get; init; }
+			public int? MaxStringLength { get; init; }
+			public bool? UniqueItems { get; init; }
 		}
 
 		// A sortable key of a setting's category path: each level's Order (none last), then its full id.
@@ -974,6 +979,9 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
 				Settings.Setting<decimal> d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), d.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)) {
 					DecimalMinimum = d.DecimalMinimum, DecimalMaximum = d.DecimalMaximum,
+				},
+				Settings.Setting<string[]> a => new SettingDescription(a.Id, "StringArray", Localized(a.DisplayName), System.Text.Json.JsonSerializer.Serialize(a.DefaultValue)) {
+					MinStringLength = a.MinStringLength == 0 ? null : a.MinStringLength, MaxStringLength = a.MaxStringLength, UniqueItems = a.UniqueItems ? true : null,
 				},
 				Settings.Setting<string> { EnumEntries: { } entries } e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
 					Choices: entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
