@@ -9,6 +9,45 @@ namespace OpenDevelop.Base.Tests;
 // OpenedFile.SaveCopyToDisk (behind DocumentsExtensibility.SaveDocumentCopyAsync, VS's SaveCopy).
 public class OpenedFileSaveCopyTests
 {
+	// A view holding unsaved text, as an editor does.
+	sealed class TextView : AbstractViewContent
+	{
+		public string Text = "";
+		public override object Control => null!;
+		public override void Load(OpenedFile file, Stream stream) => Text = new StreamReader(stream).ReadToEnd();
+		public override void Save(OpenedFile file, Stream stream)
+		{
+			var writer = new StreamWriter(stream);
+			writer.Write(Text);
+			writer.Flush();
+		}
+	}
+
+	[Fact]
+	public void SaveCopyToDisk_WritesTheViewsUnsavedText()
+	{
+		string folder = Path.Combine(Path.GetTempPath(), "od-save-copy-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(folder);
+		try {
+			var file = new SimpleOpenedFile(Path.Combine(folder, "a.txt"));
+			file.SetData(new byte[] { (byte)'o', (byte)'l', (byte)'d' });
+			var view = new TextView();
+			file.RegisterView(view);
+			file.SwitchedToView(view);
+			Assert.Equal("old", view.Text);
+			view.Text = "edited";
+			FileName copy = FileName.Create(Path.Combine(folder, "copy.txt"));
+
+			file.SaveCopyToDisk(copy);
+
+			Assert.Equal("edited", File.ReadAllText(copy));
+			Assert.Equal(Path.Combine(folder, "a.txt"), (string)file.FileName);
+			Assert.False(File.Exists(Path.Combine(folder, "a.txt")));
+		} finally {
+			Directory.Delete(folder, true);
+		}
+	}
+
 	[Fact]
 	public void SaveCopyToDisk_WritesTheContent_AndKeepsTheFilesNameAndDirtyState()
 	{
