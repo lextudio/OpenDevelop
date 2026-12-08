@@ -131,8 +131,8 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>
-	/// The view options of VisualStudio.Extensibility's <c>KnownViewOptions</c>. OpenDevelop does not report either yet, so
-	/// reading them fails (<see cref="EditorOptionValue{T}.Succeeded"/> is false); an extension falls back to its default.
+	/// The view options of VisualStudio.Extensibility's <c>KnownViewOptions</c>: whether the editor is read-only, and its
+	/// line spacing (always 1: OpenDevelop's editor draws lines single-spaced).
 	/// </summary>
 	public static class KnownViewOptions
 	{

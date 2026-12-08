@@ -166,11 +166,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (editor == null)
 					return null;
 				// Names and invariant-culture text as OpenDevelop.Extensibility's KnownDocumentOptions read them.
-				return new Dictionary<string, string>(StringComparer.Ordinal) {
+				var options = new Dictionary<string, string>(StringComparer.Ordinal) {
 					["Tabs/TabSize"] = editor.Options.IndentationSize.ToString(System.Globalization.CultureInfo.InvariantCulture),
 					["Tabs/ConvertTabsToSpaces"] = editor.Options.ConvertTabsToSpaces ? "True" : "False",
+					// The editor draws lines single-spaced.
+					["TextView/LineSpacing"] = "1",
 				};
+				if (editor.GetService(typeof(ICSharpCode.AvalonEdit.Editing.TextArea)) is ICSharpCode.AvalonEdit.Editing.TextArea textArea)
+					options["TextView/ProhibitUserInput"] = ProhibitsUserInput(textArea) ? "True" : "False";
+				return options;
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		/// <summary>
+		/// Whether the user cannot type anywhere in the editor (KnownViewOptions.ProhibitUserInput): a read-only editor's
+		/// section provider refuses insertion at the start and the end of the document.
+		/// </summary>
+		public static bool ProhibitsUserInput(ICSharpCode.AvalonEdit.Editing.TextArea textArea)
+		{
+			var provider = textArea.ReadOnlySectionProvider;
+			int end = textArea.Document?.TextLength ?? 0;
+			return !provider.CanInsert(0) && !provider.CanInsert(end);
 		}
 
 		public Task<IDisposable> SubscribeEditorOptionChangesAsync(Action sink, CancellationToken cancellationToken)
