@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Editing;
@@ -120,7 +121,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						marker.MarkerColor = Colors.Gray;
 						break;
 					case TextMarkerKind.Classification:
-						marker.ForegroundColor = ClassificationColor(tag.Classification, IsDarkBackground());
+						ApplyClassification(marker, tag, IsDarkBackground());
 						break;
 					default:
 						marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
@@ -130,6 +131,38 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				marker.Tag = this;
 				markers.Add(marker);
 			}
+		}
+
+		/// <summary>
+		/// Colors classified text: an extension type's own style colors and text style, else the palette color of its name or
+		/// of its first parent classification.
+		/// </summary>
+		public static void ApplyClassification(ITextMarker marker, TextMarkerTag tag, bool dark)
+		{
+			var look = ClassificationLook(tag, dark);
+			marker.ForegroundColor = look.Foreground;
+			if (look.Background != null)
+				marker.BackgroundColor = look.Background;
+			if (look.Weight != null)
+				marker.FontWeight = look.Weight;
+			if (look.Style != null)
+				marker.FontStyle = look.Style;
+		}
+
+		/// <summary>How a classification tag is drawn on a light or dark editor (see <see cref="ApplyClassification"/>).</summary>
+		public static (Color? Foreground, Color? Background, FontWeight? Weight, FontStyle? Style) ClassificationLook(TextMarkerTag tag, bool dark)
+		{
+			ClassificationColors colors = tag.ClassificationStyle?.ColorsFor(dark);
+			Color? foreground = ToColor(colors?.ForegroundColor) ?? ClassificationColor(tag.Classification, dark) ?? ClassificationColor(tag.BaseClassification, dark);
+			OpenDevelop.Extensibility.Editor.TextStyle style = tag.ClassificationStyle?.TextStyle ?? OpenDevelop.Extensibility.Editor.TextStyle.None;
+			return (foreground, ToColor(colors?.BackgroundColor),
+				(style & OpenDevelop.Extensibility.Editor.TextStyle.Bold) != 0 ? FontWeights.Bold : null,
+				(style & OpenDevelop.Extensibility.Editor.TextStyle.Italic) != 0 ? FontStyles.Italic : null);
+		}
+
+		static Color? ToColor(UIColor color)
+		{
+			return color != null && color.TryGetRgb(out byte r, out byte g, out byte b) ? Color.FromRgb(r, g, b) : null;
 		}
 
 		/// <summary>

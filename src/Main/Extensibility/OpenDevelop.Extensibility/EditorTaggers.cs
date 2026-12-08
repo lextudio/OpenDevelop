@@ -59,6 +59,13 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public static implicit operator ClassificationType(string name) => Custom(name);
 
+		/// <summary>An extension's own type with its style: the editor draws it as <see cref="ClassificationTypeConfiguration.Style"/> says.</summary>
+		public static ClassificationType FromConfiguration(ClassificationTypeConfiguration configuration)
+			=> new ClassificationType((configuration ?? throw new ArgumentNullException(nameof(configuration))).Name) { Configuration = configuration };
+
+		/// <summary>The configuration of a type made by <see cref="FromConfiguration"/>; otherwise null.</summary>
+		internal ClassificationTypeConfiguration? Configuration { get; private init; }
+
 		public bool Equals(ClassificationType? other) => other != null && string.Equals(other.Name, Name, StringComparison.OrdinalIgnoreCase);
 
 		public override bool Equals(object? obj) => Equals(obj as ClassificationType);
@@ -115,6 +122,8 @@ namespace OpenDevelop.Extensibility.Editor
 			Range = range;
 			Kind = TextMarkerKind.Classification;
 			Classification = (classification ?? throw new ArgumentNullException(nameof(classification))).Name;
+			ClassificationStyle = classification.Configuration?.Style;
+			BaseClassification = classification.Configuration is { ParentClassifications: { Length: > 0 } parents } ? parents[0]?.Name : null;
 			ToolTip = toolTip;
 		}
 
@@ -124,6 +133,12 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>For a <see cref="TextMarkerKind.Classification"/> tag, its classification type's name; otherwise null.</summary>
 		public string? Classification { get; }
+
+		/// <summary>The style of an extension's own classification type (<see cref="ClassificationType.FromConfiguration"/>); otherwise null.</summary>
+		public ClassificationStyle? ClassificationStyle { get; }
+
+		/// <summary>The first parent classification of an extension's own type, drawn where its style has no colors; otherwise null.</summary>
+		public string? BaseClassification { get; }
 
 		public string? ToolTip { get; }
 	}

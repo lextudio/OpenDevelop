@@ -644,6 +644,41 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void ConfiguredClassificationTypes_CarryTheirStyle_AcrossTheWire_AndAreDrawnWithIt()
+	{
+		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);
+		var todo = OpenDevelop.Extensibility.Editor.ClassificationType.FromConfiguration(new OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration("todo") {
+			Style = new OpenDevelop.Extensibility.Editor.ClassificationStyle("To do") {
+				ThemedColors = {
+					[OpenDevelop.Extensibility.Editor.Theme.KnownValues.Light] = new(OpenDevelop.Extensibility.Editor.UIColor.Rgb(0x12, 0x34, 0x56), 0xFFEEDDu),
+					[OpenDevelop.Extensibility.Editor.Theme.KnownValues.Dark] = new(OpenDevelop.Extensibility.Editor.UIColor.SysColors.COLOR_WINDOWTEXT, null),
+				},
+				TextStyle = OpenDevelop.Extensibility.Editor.TextStyle.Bold | OpenDevelop.Extensibility.Editor.TextStyle.Italic,
+			},
+			ParentClassifications = [OpenDevelop.Extensibility.Editor.ClassificationType.KnownValues.Comment],
+		});
+		OpenDevelop.Extensibility.Editor.TextMarkerTag tag = new OpenDevelop.Extensibility.Editor.ClassificationTag(range, todo);
+		Assert.Equal(("todo", "comment", "To do"), (tag.Classification, tag.BaseClassification, tag.ClassificationStyle?.DisplayName));
+
+		var back = RemoteTextMarkerTag.From(tag).ToTag();
+		Assert.Equal(("todo", "comment"), (back.Classification, back.BaseClassification));
+		var light = ExtensionTextViewTagger.ClassificationLook(back, dark: false);
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0x12, 0x34, 0x56), light.Foreground);
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0xFF, 0xEE, 0xDD), light.Background);
+		Assert.Equal(System.Windows.FontWeights.Bold, light.Weight);
+		Assert.Equal(System.Windows.FontStyles.Italic, light.Style);
+		// A system color is not resolved: the text falls back to its parent's palette color.
+		var dark = ExtensionTextViewTagger.ClassificationLook(back, dark: true);
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0x6A, 0x99, 0x55), dark.Foreground);
+		Assert.Null(dark.Background);
+
+		// A plain custom type stays uncolored and unstyled.
+		var plain = ExtensionTextViewTagger.ClassificationLook(RemoteTextMarkerTag.From(new OpenDevelop.Extensibility.Editor.ClassificationTag(range, "mine")).ToTag(), dark: false);
+		Assert.Equal(((System.Windows.Media.Color?)null, (System.Windows.Media.Color?)null), (plain.Foreground, plain.Background));
+		Assert.Null(plain.Weight);
+	}
+
+	[Fact]
 	public void ClassificationTags_BecomeMarkerTags_RoundTripTheWire_AndColorKnownTypes()
 	{
 		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);

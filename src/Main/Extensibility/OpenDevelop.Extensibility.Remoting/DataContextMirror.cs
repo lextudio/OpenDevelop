@@ -22,17 +22,64 @@ namespace OpenDevelop.Extensibility.Remoting
 		public string? ToolTip { get; set; }
 		/// <summary>The classification type's name of a Classification tag.</summary>
 		public string? Classification { get; set; }
+		/// <summary>An extension classification's first parent (<see cref="Editor.TextMarkerTag.BaseClassification"/>).</summary>
+		public string? BaseClassification { get; set; }
+		/// <summary>An extension classification's style (<see cref="Editor.TextMarkerTag.ClassificationStyle"/>): its display name, or null for none.</summary>
+		public string? StyleName { get; set; }
+		/// <summary>The style's colors as <c>#RRGGBB</c>; "" for a system color, which is not drawn.</summary>
+		public string? LightForeground { get; set; }
+		public string? LightBackground { get; set; }
+		public string? DarkForeground { get; set; }
+		public string? DarkBackground { get; set; }
+		public int TextStyle { get; set; }
 
 		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
-			=> new() { Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip, Classification = tag.Classification };
+		{
+			var remote = new RemoteTextMarkerTag {
+				Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip, Classification = tag.Classification,
+				BaseClassification = tag.BaseClassification,
+			};
+			if (tag.ClassificationStyle is { } style) {
+				remote.StyleName = style.DisplayName;
+				remote.TextStyle = (int)style.TextStyle;
+				if (style.ThemedColors.TryGetValue(Editor.Theme.KnownValues.Light, out var light)) {
+					remote.LightForeground = ToHex(light.ForegroundColor);
+					remote.LightBackground = ToHex(light.BackgroundColor);
+				}
+				if (style.ThemedColors.TryGetValue(Editor.Theme.KnownValues.Dark, out var dark)) {
+					remote.DarkForeground = ToHex(dark.ForegroundColor);
+					remote.DarkBackground = ToHex(dark.BackgroundColor);
+				}
+			}
+			return remote;
+		}
+
+		// "" stands for a system color: the theme has an entry, but OpenDevelop cannot draw that color.
+		static string? ToHex(Editor.UIColor? color)
+			=> color == null ? null : color.TryGetRgb(out byte r, out byte g, out byte b) ? $"#{r:X2}{g:X2}{b:X2}" : "";
+
+		static Editor.UIColor? FromHex(string? hex)
+			=> hex is { Length: 7 } && hex[0] == '#' && uint.TryParse(hex.AsSpan(1), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out uint rgb) ? (Editor.UIColor)rgb : null;
 
 		public Editor.TextMarkerTag ToTag()
 		{
 			var kind = (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind);
 			var range = new Editor.TextRange(Start, Length);
-			return kind == Editor.TextMarkerKind.Classification
-				? new Editor.TextMarkerTag(range, Editor.ClassificationType.Custom(string.IsNullOrWhiteSpace(Classification) ? "other" : Classification), ToolTip)
-				: new Editor.TextMarkerTag(range, kind, ToolTip);
+			if (kind != Editor.TextMarkerKind.Classification)
+				return new Editor.TextMarkerTag(range, kind, ToolTip);
+			string name = string.IsNullOrWhiteSpace(Classification) ? "other" : Classification;
+			if (StyleName == null && string.IsNullOrWhiteSpace(BaseClassification))
+				return new Editor.TextMarkerTag(range, Editor.ClassificationType.Custom(name), ToolTip);
+			var themed = new System.Collections.Generic.Dictionary<Editor.Theme, Editor.ClassificationColors>();
+			if (LightForeground != null || LightBackground != null)
+				themed[Editor.Theme.KnownValues.Light] = new Editor.ClassificationColors(FromHex(LightForeground), FromHex(LightBackground));
+			if (DarkForeground != null || DarkBackground != null)
+				themed[Editor.Theme.KnownValues.Dark] = new Editor.ClassificationColors(FromHex(DarkForeground), FromHex(DarkBackground));
+			var configuration = new Editor.ClassificationTypeConfiguration(name) {
+				Style = StyleName == null ? null : new Editor.ClassificationStyle(StyleName) { ThemedColors = themed, TextStyle = (Editor.TextStyle)TextStyle },
+				ParentClassifications = string.IsNullOrWhiteSpace(BaseClassification) ? Array.Empty<Editor.ClassificationType>() : new[] { Editor.ClassificationType.Custom(BaseClassification) },
+			};
+			return new Editor.TextMarkerTag(range, Editor.ClassificationType.FromConfiguration(configuration), ToolTip);
 		}
 	}
 
