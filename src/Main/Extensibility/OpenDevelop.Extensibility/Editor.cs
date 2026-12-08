@@ -13,6 +13,51 @@ namespace OpenDevelop.Extensibility.Editor
 	public readonly record struct TextRange(int Start, int Length)
 	{
 		public int End => Start + Length;
+
+		/// <summary>True for a range of no characters.</summary>
+		public bool IsEmpty => Length == 0;
+
+		/// <summary>True when <paramref name="position"/> is a character of the range: <see cref="Start"/> to before <see cref="End"/>.</summary>
+		public bool Contains(int position) => position >= Start && position < End;
+
+		/// <summary>True when <paramref name="range"/> lies within this range (an empty range at <see cref="End"/> does).</summary>
+		public bool Contains(TextRange range) => range.Start >= Start && range.End <= End;
+
+		/// <summary>True when the ranges share a character or touch (one ends where the other starts).</summary>
+		public bool IntersectsWith(TextRange range) => range.Start <= End && range.End >= Start;
+
+		/// <summary>True when the ranges share at least one character.</summary>
+		public bool OverlapsWith(TextRange range) => Math.Max(Start, range.Start) < Math.Min(End, range.End);
+
+		/// <summary>The part both ranges cover, possibly empty when they touch; null when they do not intersect.</summary>
+		public TextRange? Intersection(TextRange range)
+		{
+			if (!IntersectsWith(range))
+				return null;
+			int start = Math.Max(Start, range.Start);
+			return new TextRange(start, Math.Min(End, range.End) - start);
+		}
+
+		/// <summary>The characters both ranges cover; null when they share none.</summary>
+		public TextRange? Overlap(TextRange range) => OverlapsWith(range) ? Intersection(range) : null;
+
+		/// <summary>The part of this range <paramref name="start"/> characters in, <paramref name="length"/> long.</summary>
+		public TextRange Slice(int start, int length)
+		{
+			if (start < 0 || length < 0 || start + length > Length)
+				throw new ArgumentOutOfRangeException(nameof(start), "The slice is outside the range.");
+			return new TextRange(Start + start, length);
+		}
+
+		/// <summary>The range's text in <paramref name="document"/>.</summary>
+		public string GetText(TextDocumentSnapshot document)
+		{
+			if (document == null)
+				throw new ArgumentNullException(nameof(document));
+			if (Start < 0 || Length < 0 || End > document.Length)
+				throw new ArgumentOutOfRangeException(nameof(document), "The range is outside the document.");
+			return document.Text.Substring(Start, Length);
+		}
 	}
 
 	/// <summary>An immutable copy of a document's text at one moment. Edits are made against a snapshot.</summary>
@@ -153,6 +198,17 @@ namespace OpenDevelop.Extensibility.Editor
 		public TextDocumentSnapshot Document { get; }
 		public TextRange Selection { get; }
 		public int CaretOffset { get; }
+
+		/// <summary>The document's full path, as VisualStudio.Extensibility's <c>ITextViewSnapshot.FilePath</c>.</summary>
+		[System.Runtime.Serialization.IgnoreDataMember]
+		public string FilePath => Document.FilePath;
+
+		/// <summary>
+		/// The view's selections, as VisualStudio.Extensibility's <c>ITextViewSnapshot.Selections</c>; OpenDevelop's editor has
+		/// one, <see cref="Selection"/>.
+		/// </summary>
+		[System.Runtime.Serialization.IgnoreDataMember]
+		public IReadOnlyList<TextRange> Selections => new[] { Selection };
 	}
 
 	/// <summary>
@@ -199,6 +255,31 @@ namespace OpenDevelop.Extensibility.Editor
 		public EditBatch Insert(TextDocumentSnapshot document, int offset, string text) => Replace(document, new TextRange(offset, 0), text);
 
 		public EditBatch Delete(TextDocumentSnapshot document, TextRange range) => Replace(document, range, string.Empty);
+
+		internal IReadOnlyList<(TextViewSnapshot View, TextRange Selection)> Selections => selections;
+
+		readonly List<(TextViewSnapshot View, TextRange Selection)> selections = new();
+
+		/// <summary>
+		/// Selects text in a view, as VisualStudio.Extensibility's <c>ITextViewEditor.SetSelections</c>; the ranges refer to the
+		/// view's snapshot. OpenDevelop's editor has one selection, so the last range (VS's primary selection) is the one
+		/// applied. A batch may not also edit that document, and sets one view's selection once.
+		/// </summary>
+		public EditBatch SetSelections(TextViewSnapshot view, IReadOnlyList<TextRange> ranges)
+		{
+			if (view == null)
+				throw new ArgumentNullException(nameof(view));
+			if (ranges == null || ranges.Count == 0)
+				throw new ArgumentException("At least one selection is required.", nameof(ranges));
+			foreach (TextRange range in ranges) {
+				if (range.Start < 0 || range.Length < 0 || range.End > view.Document.Length)
+					throw new ArgumentOutOfRangeException(nameof(ranges), range, "The selection is outside the view's snapshot.");
+			}
+			if (selections.Any(s => string.Equals(s.View.FilePath, view.FilePath, StringComparison.OrdinalIgnoreCase)))
+				throw new ArgumentException("The batch already sets this view's selection.", nameof(view));
+			selections.Add((view, ranges[ranges.Count - 1]));
+			return this;
+		}
 	}
 
 	/// <summary>
@@ -437,8 +518,21 @@ namespace OpenDevelop.Extensibility.Editor
 			var batch = new EditBatch();
 			buildBatch(batch);
 			var edits = batch.Edits;
+			var selections = batch.Selections;
+			foreach (var (view, _) in selections) {
+				if (edits.Any(e => string.Equals(e.Document.FilePath, view.FilePath, StringComparison.OrdinalIgnoreCase)))
+					throw new ArgumentException("A batch cannot both edit " + view.FilePath + " and set its selection.", nameof(buildBatch));
+			}
+			if (selections.Count > 0)
+				return ApplyThenSelectAsync(edits, selections, cancellationToken);
 			if (edits.Count == 0)
 				return Task.CompletedTask;
+			CheckOverlaps(edits);
+			return extensibility.Host.ApplyEditsAsync(edits, cancellationToken);
+		}
+
+		static void CheckOverlaps(IReadOnlyList<DocumentEdit> edits)
+		{
 			foreach (var group in edits.GroupBy(e => e.Document.FilePath)) {
 				var ordered = group.OrderBy(e => e.Range.Start).ThenBy(e => e.Range.Length).ToArray();
 				for (int i = 1; i < ordered.Length; i++) {
@@ -446,10 +540,19 @@ namespace OpenDevelop.Extensibility.Editor
 					var current = ordered[i].Range;
 					// Two insertions at one offset are ambiguous; a range may not start inside the previous one.
 					if (current.Start < previous.End || (current.Start == previous.Start && current.Length == 0 && previous.Length == 0))
-						throw new ArgumentException($"Edits of {group.Key} overlap: {previous} and {current}.", nameof(buildBatch));
+						throw new ArgumentException($"Edits of {group.Key} overlap: {previous} and {current}.", "buildBatch");
 				}
 			}
-			return extensibility.Host.ApplyEditsAsync(edits, cancellationToken);
+		}
+
+		async Task ApplyThenSelectAsync(IReadOnlyList<DocumentEdit> edits, IReadOnlyList<(TextViewSnapshot View, TextRange Selection)> selections, CancellationToken cancellationToken)
+		{
+			if (edits.Count > 0) {
+				CheckOverlaps(edits);
+				await extensibility.Host.ApplyEditsAsync(edits, cancellationToken).ConfigureAwait(false);
+			}
+			foreach (var (view, selection) in selections)
+				await extensibility.Host.SetSelectionAsync(view.FilePath, view.Document.Text, selection, cancellationToken).ConfigureAwait(false);
 		}
 	}
 

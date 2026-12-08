@@ -197,6 +197,13 @@ namespace OpenDevelop.Extensibility.Hosting
 			=> throw new NotSupportedException("This host cannot show diagnostics.");
 
 		/// <summary>
+		/// Selects <paramref name="selection"/> in the text editor open on <paramref name="path"/>, if its text is still
+		/// <paramref name="expectedText"/>; otherwise throws <see cref="DocumentChangedException"/>.
+		/// </summary>
+		Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot set selections.");
+
+		/// <summary>
 		/// The editor options of the text editor open on <paramref name="path"/>, by option name (such as
 		/// <c>Tabs/TabSize</c>), as invariant-culture text; null when the file is not open in a text editor.
 		/// </summary>

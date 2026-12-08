@@ -48,6 +48,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Run(() => inner.GetOpenDocumentsAsync(cancellationToken));
 		public Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken) => Run(() => inner.CreateOutputChannelAsync(displayName, cancellationToken));
 		public Task<TextViewSnapshot> GetTextViewAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetTextViewAsync(path, cancellationToken));
+		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken) => Run(() => inner.SetSelectionAsync(path, expectedText, selection, cancellationToken));
 		public Task<IReadOnlyDictionary<string, string>> GetEditorOptionsAsync(string path, CancellationToken cancellationToken) => Run(() => inner.GetEditorOptionsAsync(path, cancellationToken));
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => Run(() => inner.ApplyEditsAsync(edits, cancellationToken));
 		public Task<string> ReadSettingAsync(string id, CancellationToken cancellationToken) => Run(() => inner.ReadSettingAsync(id, cancellationToken));

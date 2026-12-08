@@ -94,6 +94,12 @@ public class ExtensibilityRemotingTests
 			lock (Written) Written.Add(text);
 		}
 
+		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("select:" + path + ":" + expectedText.Length + ":" + selection);
+			return Task.CompletedTask;
+		}
+
 		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken) =>
 			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs") ? new Dictionary<string, string> { ["Tabs/TabSize"] = "8" } : null);
 
@@ -432,6 +438,8 @@ public class ExtensibilityRemotingTests
 		Assert.Null(await remote.GetTextViewAsync(Full("none.cs"), ct));
 		Assert.Equal(8, (await extensibility.Editor().GetEditorOptionValueAsync(view.Document, KnownDocumentOptions.TabSizeOption, ct)).Value);
 		Assert.Null(await remote.GetEditorOptionsAsync(Full("none.cs"), ct));
+		await extensibility.Editor().EditAsync(batch => batch.SetSelections(view, new[] { new TextRange(1, 2) }), ct);
+		Assert.Contains("select:" + Full("a.cs") + ":10:" + new TextRange(1, 2), host.Calls);
 		await extensibility.Editor().EditAsync(batch => batch.Replace(view.Document, new TextRange(0, 1), "X"), ct);
 		var edit = Assert.Single(host.Applied);
 		Assert.Equal(Full("a.cs"), edit.Document.FilePath);

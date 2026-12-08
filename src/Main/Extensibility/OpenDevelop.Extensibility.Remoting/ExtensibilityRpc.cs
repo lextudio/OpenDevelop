@@ -35,6 +35,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		void WriteOutput(int channelId, string text);
 		Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken);
 		Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken);
+		Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken);
 		Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken);
 		Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken);
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);

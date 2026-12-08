@@ -142,6 +142,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		{
+			if (path == null)
+				throw new ArgumentNullException(nameof(path));
+			if (expectedText == null)
+				throw new ArgumentNullException(nameof(expectedText));
+			return SD.MainThread.InvokeAsync(() => {
+				ITextEditor editor = FindEditor(path);
+				// A closed view or changed text: the snapshot the selection refers to is gone.
+				if (editor == null || editor.Document.Text != expectedText)
+					throw new DocumentChangedException(path);
+				editor.Select(selection.Start, selection.Length);
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task<IReadOnlyDictionary<string, string>> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync<IReadOnlyDictionary<string, string>>(() => {

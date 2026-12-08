@@ -126,6 +126,13 @@ public class ExtensibilityAreasTests
 		/// <summary>More files open in a text editor besides a.cs, with their text.</summary>
 		public readonly Dictionary<string, string> TextViews = new();
 
+		public readonly List<(string Path, string Text, TextRange Selection)> Selected = new();
+		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		{
+			Selected.Add((path, expectedText, selection));
+			return Task.CompletedTask;
+		}
+
 		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken) =>
 			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs")
 				? new Dictionary<string, string> { ["Tabs/TabSize"] = "4", ["Tabs/ConvertTabsToSpaces"] = "True", ["Custom/Bad"] = "x" }
@@ -344,6 +351,60 @@ public class ExtensibilityAreasTests
 		Assert.False(CodeElementKind.Custom("Types").IsOfKind(CodeElementKind.KnownValues.Type));
 		Assert.Throws<ArgumentException>(() => CodeElementKind.Custom(" "));
 		Assert.Throws<ArgumentException>(() => new CodeLensProviderConfiguration(""));
+	}
+
+	[Fact]
+	public async Task Editor_SetSelections_SelectsThePrimaryRange_AfterTheBatchsEdits()
+	{
+		var host = new Host();
+		var editor = ExtensibilityHosting.CreateExtensibility(host).Editor();
+		var ct = TestContext.Current.CancellationToken;
+		var view = new TextViewSnapshot(new TextDocumentSnapshot(Full("a.cs"), "0123456789"), new TextRange(2, 3), 5);
+		Assert.Equal(Full("a.cs"), view.FilePath);
+		Assert.Equal(new[] { new TextRange(2, 3) }, view.Selections);
+
+		var other = new TextDocumentSnapshot(Full("b.cs"), "xy");
+		await editor.EditAsync(b => b.Insert(other, 0, "z").SetSelections(view, new[] { new TextRange(0, 1), new TextRange(4, 2) }), ct);
+		Assert.Single(host.Applied);
+		Assert.Equal((Full("a.cs"), "0123456789", new TextRange(4, 2)), Assert.Single(host.Selected));
+
+		// Not with an edit of the same document, not twice for one view, not outside the snapshot, not empty.
+		await Assert.ThrowsAsync<ArgumentException>(() => editor.EditAsync(b => b.Insert(view.Document, 0, "z").SetSelections(view, new[] { new TextRange(0, 0) }), ct));
+		var sameView = new TextViewSnapshot(view.Document, default, 0);
+		Assert.Throws<ArgumentException>(() => Build(b => b.SetSelections(sameView, new[] { new TextRange(0, 0) }).SetSelections(view, new[] { new TextRange(1, 0) })));
+		Assert.Throws<ArgumentOutOfRangeException>(() => Build(b => b.SetSelections(view, new[] { new TextRange(9, 2) })));
+		Assert.Throws<ArgumentException>(() => Build(b => b.SetSelections(view, Array.Empty<TextRange>())));
+		Assert.Single(host.Selected);
+
+		// The batch is built synchronously, so its argument errors throw from the call itself.
+		void Build(Action<EditBatch> build) => _ = editor.EditAsync(build, ct);
+	}
+
+	[Fact]
+	public void TextRange_ContainsIntersectsAndOverlaps_AsVSDefinesThem()
+	{
+		var range = new TextRange(2, 3); // 2, 3, 4
+		Assert.False(range.IsEmpty);
+		Assert.True(new TextRange(5, 0).IsEmpty);
+		Assert.Equal(new[] { false, true, true, true, false }, new[] { 1, 2, 3, 4, 5 }.Select(range.Contains).ToArray());
+		Assert.True(range.Contains(new TextRange(3, 2)));
+		Assert.True(range.Contains(new TextRange(5, 0)));
+		Assert.False(range.Contains(new TextRange(4, 2)));
+
+		// Touching ranges intersect (empty intersection) but do not overlap.
+		var touching = new TextRange(5, 2);
+		Assert.True(range.IntersectsWith(touching));
+		Assert.False(range.OverlapsWith(touching));
+		Assert.Equal(new TextRange(5, 0), range.Intersection(touching));
+		Assert.Null(range.Overlap(touching));
+		Assert.Null(range.Intersection(new TextRange(6, 1)));
+		Assert.Equal(new TextRange(4, 1), range.Overlap(new TextRange(4, 5)));
+
+		Assert.Equal(new TextRange(3, 2), range.Slice(1, 2));
+		Assert.Throws<ArgumentOutOfRangeException>(() => range.Slice(2, 2));
+		var doc = new TextDocumentSnapshot(Full("a.cs"), "0123456789");
+		Assert.Equal("234", range.GetText(doc));
+		Assert.Throws<ArgumentOutOfRangeException>(() => new TextRange(8, 5).GetText(doc));
 	}
 
 	[Fact]
