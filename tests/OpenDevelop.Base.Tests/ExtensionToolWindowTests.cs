@@ -200,6 +200,38 @@ public class ExtensionToolWindowTests
 		public System.Collections.ObjectModel.ObservableCollection<string> Items { get; } = new();
 	}
 
+	sealed class RangeData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
+	{
+		public OpenDevelop.Extensibility.ToolWindows.ObservableList<string> Items { get; } = new(new[] { "a" });
+	}
+
+	// Each range operation is one change, carried to the IDE as one remote change with all its items.
+	[Fact]
+	public void ObservableList_ReportsEachRangeAsOneChange()
+	{
+		var data = new RangeData();
+		var events = new List<System.Collections.Specialized.NotifyCollectionChangedEventArgs>();
+		data.Items.CollectionChanged += (_, e) => events.Add(e);
+		var sink = new RecordingSink();
+		using var mirror = new DataContextMirror(data, sink);
+		mirror.Describe(1, "");
+
+		data.Items.AddRange(new[] { "b", "c" });
+		data.Items.InsertRange(1, new List<string> { "x", "y" });
+		data.Items.RemoveRange(0, 2);
+		data.Items.AddRange(System.Array.Empty<string>());
+		Assert.Equal(new[] { "y", "b", "c" }, data.Items);
+		Assert.Equal(3, events.Count);
+		Assert.Equal((1, 1, 2), (events[1].NewStartingIndex, events[2].OldStartingIndex + 1, events[2].OldItems!.Count));
+
+		var changes = sink.Collections.Select(c => c.Change).ToArray();
+		Assert.Equal(new[] { "add", "add", "remove" }, changes.Select(c => c.Action));
+		Assert.Equal(new object?[] { "b", "c" }, changes[0].Items.Select(i => i.Value));
+		Assert.Equal((1, 2), (changes[2].Index + 1, changes[2].Count));
+		Assert.Throws<ArgumentOutOfRangeException>(() => data.Items.RemoveRange(2, 5));
+		Assert.Throws<ArgumentOutOfRangeException>(() => data.Items.InsertRange(9, new[] { "z" }));
+	}
+
 	// A list's selected item: the IDE sets an object property to another object of the data context, by id.
 	[Fact]
 	public void Mirror_SetsAReferencePropertyToItsOwnObject_ByIdOrToNull()
