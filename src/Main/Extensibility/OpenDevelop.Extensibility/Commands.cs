@@ -567,6 +567,28 @@ namespace OpenDevelop.Extensibility.Commands
 		}
 	}
 
+	/// <summary>
+	/// The context a command runs in, captured when it was invoked, as VisualStudio.Extensibility's <c>ClientContext</c>:
+	/// the active document and the selected item, looked up by <see cref="ClientContextKey.Shell"/> keys through
+	/// <see cref="IClientContext"/>.
+	/// </summary>
+	public sealed class ClientContext : IClientContext
+	{
+		readonly string? activeDocumentPath;
+		readonly string? selectedPath;
+
+		/// <summary>A context with the given active document and selected item (null when there is none).</summary>
+		public ClientContext(string? activeDocumentPath, string? selectedPath)
+		{
+			this.activeDocumentPath = activeDocumentPath;
+			this.selectedPath = selectedPath;
+		}
+
+		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(activeDocumentPath);
+
+		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(selectedPath);
+	}
+
 	/// <summary>The context a command was invoked in.</summary>
 	public interface IClientContext
 	{

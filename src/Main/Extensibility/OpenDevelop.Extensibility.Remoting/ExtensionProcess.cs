@@ -601,11 +601,5 @@ namespace OpenDevelop.Extensibility.Remoting
 			ExtensibilityHosting.InitializeServices(extension, services);
 			return services.BuildServiceProvider();
 		}
-
-		sealed class ClientContext(string? activeDocumentPath, string? selectedPath) : IClientContext
-		{
-			public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(activeDocumentPath);
-			public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(selectedPath);
-		}
 	}
 }

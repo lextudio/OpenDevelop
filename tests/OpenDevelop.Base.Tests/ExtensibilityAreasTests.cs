@@ -237,6 +237,15 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public void ClientContext_IsTheVSClassOverCapturedPaths()
+	{
+		string path = Full("c.cs");
+		IClientContext context = new OpenDevelop.Extensibility.Commands.ClientContext(path, null);
+		Assert.Equal(path, context[ClientContextKey.Shell.ActiveEditorFileName]);
+		Assert.Equal(string.Empty, context[ClientContextKey.Shell.ActiveSelectionPath]);
+	}
+
+	[Fact]
 	public void ClientContext_LooksUpTheShellPathKeys_AsVSDoes()
 	{
 		string path = Full("a b.cs");
