@@ -40,7 +40,6 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.SharpDevelop.Workbench;
-using ICSharpCode.WpfDesign.Designer.PropertyGrid;
 using ICSharpCode.WpfDesign.AddIn.OutOfProcess;
 using ICSharpCode.WpfDesign.AddIn.Options;
 using ICSharpCode.WpfDesign.SurfaceHost;
@@ -67,7 +66,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			commands.RegisterStandard(() => undoStack.Count > 0 && client != null && surfaceControl != null, UndoCore,
 				() => redoStack.Count > 0 && client != null && surfaceControl != null, RedoCore);
 			this.TabPageText = "${res:FormsDesigner.DesignTabPages.DesignTabPage}";
-			this.IsActiveViewContentChanged += OnIsActiveViewContentChanged;
 			Application.Current.DispatcherUnhandledException += OnDispatcherUnhandledException;
 		}
 
@@ -295,7 +293,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.EventHandlerBound += OnEventHandlerBound;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
 					surfaceControl.ImageSourceCandidates = ProjectImageSources;
-					InitPropertyEditor();
 					InitWpfToolbox();
 				}
 
@@ -762,16 +759,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		#region Property editor / Outline
 
-		PropertyGridView? propertyGridView;
 		readonly PropertyContainer propertyContainer = new PropertyContainer();
 
 		public PropertyContainer PropertyContainer => propertyContainer;
-
-		void InitPropertyEditor()
-		{
-			propertyGridView = new PropertyGridView();
-			propertyGridView.PropertyGrid.PropertyChanged += OnPropertyGridPropertyChanged;
-		}
 
 		void InitWpfToolbox()
 		{
@@ -787,20 +777,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (!(e.ProjectItem is ReferenceProjectItem)) return;
 			if (e.Project != SD.ProjectService.FindProjectContainingFile(Files[0].FileName)) return;
 			// The next child state refresh republishes the runtime-derived toolbox catalogue.
-		}
-
-		void OnPropertyGridPropertyChanged(object sender, PropertyChangedEventArgs e)
-		{
-			if (propertyGridView == null || propertyGridView.PropertyGrid.ReloadActive) return;
-			if (e.PropertyName != "Name") return;
-			if (!propertyGridView.PropertyGrid.IsNameCorrect) return;
-
-			OpenedFile? file = this.Files.FirstOrDefault(f => f.FileName.ToString().EndsWith(".xaml", StringComparison.OrdinalIgnoreCase));
-			if (file == null) return;
-
-			string oldName = propertyGridView.PropertyGrid.OldName;
-			string newName = propertyGridView.PropertyGrid.Name;
-			WpfControlRenameSync.RenameAsync(file.FileName, oldName, newName).FireAndForget();
 		}
 
 		#endregion
@@ -825,14 +801,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			client = null;
 
 			base.Dispose();
-		}
-
-		void OnIsActiveViewContentChanged(object sender, EventArgs e)
-		{
-			if (IsActiveViewContent && surfaceControl != null)
-			{
-				WpfToolbox.Instance.ToolService = null;
-			}
 		}
 
 		readonly DocumentOutlineControl outline = new DocumentOutlineControl();

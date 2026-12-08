@@ -30,7 +30,6 @@ using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
-using ICSharpCode.WpfDesign.Designer.Services;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
@@ -40,9 +39,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// referenced by the project being designed, and (once FormsDesigner registers
 	/// <c>IToolboxService</c>) a Windows Forms group - then activates the "wpf"+"winforms" scopes
 	/// so the one shared ListBox shows exactly those categories. Its own public surface
-	/// (<see cref="ISharedToolboxHost.ToolboxControl"/>, <see cref="ToolService"/>,
-	/// <see cref="AddProjectDlls"/>) is unchanged from before the merge, so WpfViewContent,
-	/// AvalonEditViewContent and WpfDesignDevFlowActions did not need to change.
+	/// (<see cref="ISharedToolboxHost.ToolboxControl"/>, <see cref="AddProjectDlls"/>) carries only
+	/// neutral toolbox DTOs: the WPF designer engine runs in the out-of-process surface host, and
+	/// this add-in holds no reference to it.
 	/// </summary>
 	public class WpfToolbox : ISharedToolboxHost
 	{
@@ -60,22 +59,56 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 		}
 
-		IToolService toolService;
+		// The stock controls of the default toolbox group, in the order the WPF designer engine
+		// registers them as "popular" (BasicMetadata.Register in externals/WpfDesigner). The engine
+		// itself lives only in the surface host, so the list is repeated here instead of read from it.
+		static readonly Type[] PopularControls = {
+			typeof(System.Windows.Controls.Button),
+			typeof(System.Windows.Controls.Border),
+			typeof(System.Windows.Controls.Canvas),
+			typeof(System.Windows.Controls.CheckBox),
+			typeof(System.Windows.Controls.ComboBox),
+			typeof(System.Windows.Controls.DataGrid),
+			typeof(System.Windows.Controls.DockPanel),
+			typeof(System.Windows.Controls.Expander),
+			typeof(System.Windows.Controls.Grid),
+			typeof(System.Windows.Controls.GroupBox),
+			typeof(System.Windows.Controls.Image),
+			typeof(System.Windows.Controls.InkCanvas),
+			typeof(System.Windows.Controls.Label),
+			typeof(System.Windows.Controls.ListBox),
+			typeof(System.Windows.Controls.ListView),
+			typeof(System.Windows.Controls.MediaElement),
+			typeof(System.Windows.Controls.Menu),
+			typeof(System.Windows.Controls.PasswordBox),
+			typeof(System.Windows.Controls.ProgressBar),
+			typeof(System.Windows.Controls.RadioButton),
+			typeof(System.Windows.Controls.RichTextBox),
+			typeof(System.Windows.Controls.StackPanel),
+			typeof(System.Windows.Controls.ScrollViewer),
+			typeof(System.Windows.Controls.Slider),
+			typeof(System.Windows.Controls.TabControl),
+			typeof(System.Windows.Controls.TextBlock),
+			typeof(System.Windows.Controls.TextBox),
+			typeof(System.Windows.Controls.TreeView),
+			typeof(System.Windows.Controls.ToolBar),
+			typeof(System.Windows.Controls.Viewbox),
+			typeof(System.Windows.Controls.Viewport3D),
+			typeof(System.Windows.Controls.WrapPanel),
+			typeof(System.Windows.Shapes.Line),
+			typeof(System.Windows.Shapes.Polyline),
+			typeof(System.Windows.Shapes.Ellipse),
+			typeof(System.Windows.Shapes.Rectangle),
+			typeof(System.Windows.Shapes.Path),
+		};
 
 		public WpfToolbox()
 		{
-			// Guarantees Metadata.GetPopularControls() is populated before this constructor reads
-			// it below, regardless of whether a WpfViewContent (which also calls this) has been
-			// constructed yet - WpfToolbox.Instance is a lazily-constructed, process-lifetime
-			// singleton, and whichever caller touches it first otherwise permanently freezes the
-			// popular-controls group as empty if that caller ran before any WpfViewContent existed.
-			ICSharpCode.WpfDesign.Designer.BasicMetadata.Register();
-
 			var pointer = new SharedToolboxItem(PopularControlsCategory, "Pointer", WpfScope,
 				icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
-				onActivated: () => { ClearSelectedWinFormsTool(); SetCurrentTool(null); });
+				onActivated: ClearSelectedWinFormsTool);
 			var popularItems = new List<SharedToolboxItem> { pointer };
-			foreach (Type t in Metadata.GetPopularControls())
+			foreach (Type t in PopularControls)
 				popularItems.Add(CreateWpfItem(PopularControlsCategory, t));
 			SharedToolbox.Instance.AddItems(popularItems);
 
@@ -86,26 +119,24 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		SharedToolboxItem CreateWpfItem(string categoryName, Type componentType)
 		{
-			var tool = new CreateComponentTool(componentType);
+			var item = BuildToolboxItemInfo(componentType);
 			return new SharedToolboxItem(categoryName, componentType.Name, WpfScope,
 				// The same VS glyph the WinUI/Uno, GTK and MewUI toolboxes use for this control;
 				// without one the row rendered with an empty icon slot.
 				// A project's own control has no glyph of its own name; a UserControl still reads as one.
 				icon: DesignerTypeIcons.GetIcon(componentType.Name,
 					typeof(System.Windows.Controls.UserControl).IsAssignableFrom(componentType) ? "UserControl" : DesignerTypeIcons.FallbackIconName),
-				payload: tool,
+				payload: item,
 				packDragData: data => {
-					data.SetData(tool);
 					data.SetData(typeof(Type), componentType);
 					data.SetData("ComponentTypeName", componentType.FullName);
 					// DDP-shaped toolbox payload for WpfSurfaceDesignerControl's drop handler
 					// (the out-of-process cutover, see wpf-designer.md): the child resolves types
 					// through its own SurfaceTypeFinder.GetType(xamlNamespace, typeName), so this
 					// carries a real XAML namespace string rather than a live System.Type.
-					data.SetData(typeof(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxItemInfo),
-						BuildToolboxItemInfo(componentType));
+					data.SetData(typeof(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxItemInfo), item);
 				},
-				onActivated: () => { ClearSelectedWinFormsTool(); SetCurrentTool(tool); });
+				onActivated: ClearSelectedWinFormsTool);
 		}
 
 		const string WinFormsDataCategory = "Windows Forms Data";
@@ -129,7 +160,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		//
 		// Dragged items are routed through the real System.Drawing.Design.IToolboxService
 		// (registered by FormsDesigner into SD.Services - see DesignerViewContent.cs's own doc
-		// comment) rather than WpfDesign's CreateComponentTool, since it's WinForms'
+		// comment) rather than the WPF drop payload, since it's WinForms'
 		// ParentControlDesigner.OnDragEnter/OnDragDrop that actually creates the component on a
 		// WinForms DesignSurface. Each type gets its own System.Drawing.Design.ToolboxItem,
 		// created once and registered with the toolbox service up front (AddToolboxItem) - the
@@ -236,7 +267,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var winFormsItems = new List<SharedToolboxItem> {
 				new(WinFormsControlsCategory, "Pointer", WinFormsScope,
 					icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
-					onActivated: () => { ClearSelectedWinFormsTool(); SetCurrentTool(null); })
+					onActivated: ClearSelectedWinFormsTool)
 			};
 			foreach (var (category, typeName) in WinFormsToolboxCatalog) {
 				var t = ResolveToolboxType(typeName);
@@ -372,11 +403,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		static void ClearSelectedWinFormsTool() => SetSelectedWinFormsTool(null);
 
-		void SetCurrentTool(ITool tool) {
-			if (toolService != null)
-				toolService.CurrentTool = tool ?? toolService.PointerTool;
-		}
-
 		public object ToolboxControl => GetToolboxControl(ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilters.Wpf);
 
 		public object GetToolboxControl(System.Collections.Generic.IReadOnlyList<ICSharpCode.SharpDevelop.Designer.Remote.DesignerToolboxFilterInfo> consumerFilters)
@@ -390,34 +416,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			AddWinFormsControls();
 			SharedToolbox.Instance.SetActiveScopes(null, true, null, consumerFilters, WpfScope, WinFormsScope);
 			return SharedToolbox.Instance.ToolboxControl;
-		}
-
-		public IToolService ToolService {
-			get { return toolService; }
-			set {
-				if (toolService != null)
-					toolService.CurrentToolChanged -= OnCurrentToolChanged;
-
-				toolService = value;
-
-				if (toolService != null) {
-					toolService.CurrentToolChanged += OnCurrentToolChanged;
-					OnCurrentToolChanged(null, null);
-				}
-			}
-		}
-
-		void OnCurrentToolChanged(object sender, EventArgs e)
-		{
-			if (toolService == null)
-				return;
-
-			var toolToFind = toolService.CurrentTool == toolService.PointerTool ? null : toolService.CurrentTool;
-			var item = toolToFind == null ? null : SharedToolbox.Instance.FindByPayload(WpfScope, toolToFind);
-			if (item != null)
-				SharedToolbox.Instance.Select(item);
-			else
-				SharedToolbox.Instance.ResetSelection();
 		}
 	}
 }

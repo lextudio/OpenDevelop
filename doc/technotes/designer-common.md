@@ -1359,7 +1359,7 @@ list, so protocol consumers no longer need to understand the WinForms-only compo
 
 The WPF designer switched from the in-process `DesignSurface` to a DDP child on 2026-08-17/18.
 The old in-process `Src/Designer/*` directory is gone; the engine lives in
-`externals/vscode-wpf/external/WpfDesigner/` and is referenced by the child only.
+`externals/WpfDesigner/` and is referenced by the child only.
 
 ### Architecture
 
@@ -1382,9 +1382,10 @@ WpfDesign.SurfaceHost (child)
 
 ### Capabilities (protocol)
 
-- Implements the full `IDesignHostClient` core; `SetEventAsync` throws
-  `NotSupportedException` today (needs a child→host callback direction; Phase 5 item) — this
-  should be expressed as a capability interface rather than a throw.
+- Implements the full `IDesignHostClient` core plus the optional `IDesignHostBounds`,
+  `IDesignHostHitTesting`, `IDesignHostPropertyReset`, `IDesignHostEventBinding` and
+  `IDesignHostBindingPath`. `design/set-event` is a real operation now (bind and clear are
+  covered by `WpfSurfaceHostRpcTests`); the earlier `NotSupportedException` is gone.
 - Frame decode: deflate + base64 → BGRA32 via `BitmapSource.Create` (the macOS WIC avoidance
   workaround shared with WinUI/Uno).
 - The element tree lands *exactly* where the rendered pixels are: a regression test asserts the
@@ -1416,9 +1417,10 @@ WpfDesign.SurfaceHost (child)
   the only backend that keeps a markup name and a CLR field in sync.
 - **`DesignerSessionState.CreatedElementId`** (new shared field): WPF-specific need — a dropped
   toolbox element has no `x:Name` and cannot be looked up by name like WinForms/WinUI can.
-- **`WpfToolbox.BuildToolboxItemInfo`** generates DDP DTOs, but `AddProjectDlls` still reflects
-  project assemblies in the IDE process (Phase 4 item — the "host never inspects project
-  assemblies" rule is not yet met here).
+- **`WpfToolbox.BuildToolboxItemInfo`** generates DDP DTOs. `AddProjectDlls` finds project
+  controls through `Designer.Remote.ToolboxMetadataDiscovery` over the assemblies that MSBuild's
+  `ResolveAssemblyReferences` reports, so the IDE reads metadata and does not load project
+  assemblies to fill the Toolbox.
 - **Design-theme enumeration (WPF-standard convention)**: the child's `ResolveThemes` walks the
   project assembly's manifest resources for embedded `themes/*.xaml` (excluding `generic.xaml`,
   the fallback default-style dictionary) and reports the file names — sans extension — via
@@ -1438,17 +1440,21 @@ WpfDesign.SurfaceHost (child)
   the shared `SelectionAdornerLayer.SetSecondarySelection`, and alignment snapping reuses the
   shared `SnapGuideCalculator`.
 
-### Legacy baggage (2026-08-18)
+### Legacy baggage (2026-08-18, re-checked 2026-12-08)
 
-- `WpfDesign.AddIn.csproj` still ProjectReferences the three engine projects
-  (`WpfDesign.Designer` / `WpfDesign.XamlDom` / `WpfDesign`) because the dead `Commands/`
-  files (CutCopyPaste, UndoRedo, Remove, …) still compile against `DesignSurface`. Those
-  commands are commented out of the context menu; deleting the dead files removes the engine
-  dependency and closes the "no engine reference from the IDE" red line.
-- `ThumbnailViewPad` is a shim showing "unavailable"; real thumbnails are future work.
+- ~~`WpfDesign.AddIn.csproj` ProjectReferences the three engine projects~~ — **closed
+  (2026-12-08):** the add-in references no engine project. The unreachable engine-era files are
+  deleted (`Commands/CutCopyPaste.cs`, `UndoRedo.cs`, `Remove.cs`, `ObjectEditor`, the old
+  `ImageSourceEditor` with its `ChooseImageDialog` and `ProjectTools`, `SharpDevelopTranslations`),
+  `WpfViewContent` dropped its never-shown engine `PropertyGridView`, and `WpfToolbox` lists the
+  stock controls itself and uses the `DesignerToolboxItemInfo` DTO as the item payload instead of
+  the engine's `CreateComponentTool`. That stock-control list repeats the engine's
+  `BasicMetadata.Register` "popular controls"; keep the two in step.
+- `ThumbnailViewPad` is backed by `ThumbnailViewPadViewModel` now; whether it shows a real
+  thumbnail was not re-checked.
 - `WpfPropertyPad.cs` is a 3-line stub — the shared Xceed PropertyGrid pad (`IHasPropertyContainer`)
   replaced it.
-- `MyTypeFinder.cs` is orphaned (its child-side successor `SurfaceTypeFinder` is live).
+- ~~`MyTypeFinder.cs` is orphaned~~ — deleted; its child-side successor `SurfaceTypeFinder` is live.
 
 ## WinUI/Uno — the richest surface backend
 
@@ -1525,8 +1531,9 @@ WinUIXamlDesigner.UnoHost (child)
   Light/Dark pair. Selecting one fires `ThemeRequested` → `design/theme` (by name) and re-renders.
 - **Design-size (device) presets**: Auto / Phone 390×844 / Tablet 768×1024 / Desktop 1280×720
   drive the child's page layout size.
-- **Edge-drag page resize**: `CanvasMargin = 32` leaves room for it, but **only the comment
-  exists — no implementation**; size changes come from the combo or DevFlow today.
+- **Edge-drag page resize**: implemented in the shared `DesignSurface` (`DesignerCanvas` add-in),
+  which raises `PageResizeRequested`; `UnoDesignRuntimeHost` answers it with `SetDesignSize`. The
+  combo and DevFlow remain alternative routes. No journey test was found for the drag itself.
 
 ### Removed profile
 
@@ -1675,10 +1682,10 @@ Undo and Redo belong to document lifecycle or the IDE command system, not the ca
 | macOS: WIC not usable for raw pixel frames | PNG decode is fine, BGRA `BitmapImage` is not | WPF + WinUI ship BGRA via `BitmapSource.Create`; WinForms keeps PNG/WIC |
 | LibreWPF: implicit styles don't walk `BaseType` | subclasses miss themed styles | per-control `Loaded`-time style application (Xceed controls, combos) |
 | LibreWPF: `SystemColors` static properties ignore resource overrides | theme brushes wrong on some controls | semantic theme keys overridden in `Theme.Light.xaml`/`Theme.Dark.xaml` |
-| WinForms zoom is scale-hole-riddled | hit-test/marquee/drop wrong above 100%; zoom change may no-op | flagged; fix alongside a shared zoom state machine (Part IV) |
-| WPF engine references linger in the IDE csproj | red line "no engine reference from IDE" not met | delete dead `Commands/*` files (CutCopyPaste, UndoRedo, Remove) |
-| WPF `design/set-event` missing | no event binding from Properties pad | needs child→host callback direction (Phase 5) |
-| WinUI edge-drag page resize | page size via combo only | `CanvasMargin = 32` reserved; unimplemented |
+| ~~WinForms zoom is scale-hole-riddled~~ | fixed 2026-08-18 | zoom state now lives in the shared `DesignerCanvas`/`DesignSurface` |
+| ~~WPF engine references linger in the IDE csproj~~ | closed 2026-12-08 | `WpfDesign.AddIn.csproj` references no engine project (see the WPF "Legacy baggage" list) |
+| ~~WPF `design/set-event` missing~~ | fixed | `WpfSurfaceHostClient` implements `IDesignHostEventBinding` |
+| ~~WinUI edge-drag page resize~~ | implemented | shared `DesignSurface.PageResizeRequested` → `UnoDesignRuntimeHost.SetDesignSize` |
 | `PointToScreen` vs DevFlow tree coordinates | DevFlow tree bounds have a ~(10, 63) offset vs screen coords | surface-geometry probes use `PointToScreen` (reliable); tests click with screen coords |
 
 ---
@@ -1718,8 +1725,8 @@ scaffolding, and DevFlow plumbing.
    Remaining backend-specific mutation payloads still need convergence toward the superset; WinForms/Uno then converge into
    a shared template. (open)
 3. ~~**WPF event-binding capability declaration.**~~ Done: `design/set-event` lives on the
-   optional `IDesignHostEventBinding`. Forms, Uno, GTK and MewUI opt in; WPF does not advertise
-   a callable operation until it has a real child-to-host event-binding implementation.
+   optional `IDesignHostEventBinding`. Forms, Uno, GTK, MewUI and (since the WPF event-binding
+   work) WPF all opt in.
 4. ~~**WinUI skips the handshake protocol-version check** (only echoes `SessionId`); WPF checks.~~
    **Done (2026-10-08):** every child returns the common `HostHandshake`; WinUI/Uno puts its
    toolbox/runtime capabilities in `HostHandshake.Capabilities` and reuses the shared client
@@ -1735,7 +1742,11 @@ scaffolding, and DevFlow plumbing.
 2. ~~**`DesignViewport.BaseOrigin`**~~ **Done (2026-10-08):** the clamped origin-plus-pan
    calculation is now one `DesignViewport.BaseOrigin` property, used by both coordinate conversion
    directions. Callers retain only their intentional framework-specific canvas placement.
-3. **Zoom state machine in `DesignerCanvas`**: `ZoomPresets`/`ZoomLabels`/`fitMode`/`zoomScale`/
+3. **Zoom state machine in `DesignerCanvas`** — **done (re-checked 2026-12-08):** the zoom
+   presets, fit mode and `RebuildViewport` exist only in the shell (`Widgets/Project/DesignerCanvas.cs`)
+   and the shared `DesignSurface` (`DisplayBindings/DesignerCanvas/DesignSurface.cs`), which
+   `RemoteFormsDesignerControl` and `WpfSurfaceDesignerControl` derive from and the Uno host uses
+   directly (`UnoDesignSurfaceControl` no longer exists). Original finding: `ZoomPresets`/`ZoomLabels`/`fitMode`/`zoomScale`/
    `RebuildViewport` + the combo/fit handlers are byte-for-byte identical in
    `RemoteFormsDesignerControl` and `WpfSurfaceDesignerControl` (comments acknowledge the
    duplication), with a third variant in `UnoDesignSurfaceControl`. Move it into the shell (the
@@ -1748,7 +1759,8 @@ scaffolding, and DevFlow plumbing.
     `GridlineOverlay` in `Designer.Presentation` draws the grid as plain `Line` shapes
     (tiled `DrawingBrush` does not render under LibreWPF-on-macOS — see
     `designer-gridlines-bug.md`) and both WPF and WinUI/Uno surfaces use it.
-5. **Deflate+base64 frame decode**: `WpfSurfaceDesignerControl.DecodeFrame` and
+5. **Deflate+base64 frame decode** — **done:** `Designer.Remote.DesignerFrameCodec` is the one
+   codec (open task 7 below). Original finding: `WpfSurfaceDesignerControl.DecodeFrame` and
    `RenderCodec.Decode` are identical pure-managed code (the comment "duplicated per backend by
    design" is no longer justified — both decode the same BGRA wire format). One `FrameCodec` in
    Designer.Remote. The child-side compressors (`DesignHost`, `WpfSurfaceHostService`) are the
@@ -1757,18 +1769,24 @@ scaffolding, and DevFlow plumbing.
    appears in all three `SurfaceGeometry` implementations, both DevFlow `GetScreenBounds`
    actions, `QueryToolboxItemBounds`, and `OpenDevelopDevFlowActions` — a shared
    `BoundsToScreen(FrameworkElement)` helper.
-7. **Client boilerplate**: `DocumentId` minting, `LocateChildDll`, and the `StartAsync` factory
+7. **Client boilerplate** — **done for lifecycle** (open task 8 below); the per-mutation
+   envelopes stay backend-specific until drift item 2 is finished. Original finding: `DocumentId` minting, `LocateChildDll`, and the `StartAsync` factory
    are triplicated in the three `*HostClient` classes; the per-mutation anonymous-object envelopes
    are hand-written 12+10+10 times. After the parameter-name unification (drift item 2), these can
    drop into `DesignerHostProcessClient` as template methods.
-8. **`DesignerHostService` bottom re-declares 11 private DTOs** that mirror
+8. **Child DTO copies** — **done (2026-10-08, open task 9 below).** Original finding:
+   **`DesignerHostService` bottom re-declares 11 private DTOs** that mirror
    `Designer.Remote/DesignerProtocol.cs` field-for-field (the child project doesn't reference the
    shared project). StreamJsonRpc only matches field names — make the child reference
    Designer.Remote and delete the copies. Same for the WPF/WinUI children where applicable.
 
 ## Test scaffolding
 
-- **`ResizeDragTestBase`**: the three resize-drag integration tests share ~80% verbatim code —
+- **`ResizeDragTestBase`** — **done (re-checked 2026-12-08):** the base class exists
+  (`tests/OpenDevelop.IntegrationTests/ResizeDragTestBase.cs`, with `RetryResizeHandleDragAsync`
+  and `AssertGeometryGrew`); `AddInTests` derives from it, and `../opendevelop-addins` carries its
+  own copy for `WinUIDesignerTests` since the WinUI designer moved there. Original finding:
+  the three resize-drag integration tests share ~80% verbatim code —
   the `Bounds` local function, the 6-step drag loop, the growth-polling loop, and the
   `AssertSelectionTracksFrame`/`AssertHandleAtBottomRight` assertions are identical modulo action
   prefix, selection action, growth field, and deltas. A base class parameterizes those; the WPF
@@ -1777,19 +1795,29 @@ scaffolding, and DevFlow plumbing.
 
 ## DevFlow plumbing
 
-- **`RegisterDevFlowActionsCommand`** empty-`Run` classes are duplicated across 11+ addins (all
-  three designers plus ILSpy/AspNetCore/XamlBinding/Android*/SearchAndReplace/PackageManagement)
-  — a shared base class or an assembly attribute removes the pattern.
-- **Action bodies**: `query-toolbox-item-bounds`, `query-element-screen-bounds`, and
-  `properties-pad.edit` are near-duplicates between WinUI and WPF (the WPF versions carry
-  `FindRealizedContainer`/`WaitUntilHitTestableAt` hardening that should be back-ported to the
-  shared implementation). ~~The three outline probes should all go through one
+- **`RegisterDevFlowActionsCommand`** — **mostly done (re-checked 2026-12-08):**
+  `ICSharpCode.Core`'s `DevFlowActionRegistrationCommand` is the shared base, and only three
+  in-tree classes remain (FormsDesigner, ILSpy, PackageManagement), all deriving from it. The WinUI
+  designer's copy in `../opendevelop-addins` still derives from `AbstractCommand`. Original
+  finding: empty-`Run` classes duplicated across 11+ addins.
+- **Action bodies** — **partly done (re-checked 2026-12-08):** the
+  `FindRealizedContainer`/`WaitUntilHitTestableAt` hardening is shared now
+  (`DisplayBindings/DesignerCanvas/DesignerToolboxHitTest.cs`) and both the WPF and WinUI toolbox
+  bounds actions call it. `query-element-screen-bounds` and `properties-pad.edit` are still one
+  body per designer (Forms, WPF, WinUI, GTK). ~~The three outline probes should all go through one
   `DocumentOutlineControl.Snapshot()`.~~ **Done (2026-10-08):** Forms, WPF and WinUI status
   probes now project the same mounted, filtered Outline-pad tree through that API.
 
 ## Open task list (2026-08-18)
 
-> **Status (2026-10-12): needs re-triage.** The 2026-10 designer slices (see
+> **Re-triage (2026-12-08), by reading the code, no test run.** Closed since this list was
+> written: P0-1 (the test asks a DevFlow action for the row), both P1-4 regressions at code
+> level, P2-5, P2-6 and P3-10. Still open: P1-4's fresh full run, the WinUI half of P3-11, the
+> `properties-pad.edit` / `query-element-screen-bounds` half of P3-12 and drift item 2 (mutation
+> payload names). The WPF engine reference (Part II "Legacy baggage") was removed the same day.
+> Each item below carries its own note.
+>
+> **Earlier status (2026-10-12): needs re-triage.** The 2026-10 designer slices (see
 > [in-process-analysis.md](in-process-analysis.md)) changed several areas below: the shared
 > `DesignerCanvas`/toolbar gained the placement toggles, Grid-track unit commands and the shared
 > gridline overlay (item 6's gridlines half), `DesignViewport` gained the Fit-with-margin correction,
@@ -1803,7 +1831,11 @@ acceptance check, so the list can be resumed by a fresh session at any point.
 
 ### P0 — Fixing red tests
 
-1. **UI-tree bounds are offset from real rendering (~69 px).** `DoubleClickEventRow` fails
+1. **UI-tree bounds are offset from real rendering (~69 px).** **Worked around (re-checked
+   2026-12-08):** the third fix option below was taken. The test no longer reads the row from the
+   UI tree; it asks `od.property-pad.query-event-row-bounds` (`OpenDevelopDevFlowActions.cs`) for
+   the row's real screen bounds. The DevFlow tree offset itself was not fixed, and the test was
+   not re-run for this note. Original finding: `DoubleClickEventRow` fails
    because `FindUiTextBounds(uiTree, "Shown")` yields a point that hits the `ScrollViewer`
    gutter, never an event row. Measured by manual DevFlow reproduction against a live app
    (port 9299): clicking the tree's reported bounds always logs `double-click not on an
@@ -1832,8 +1864,8 @@ acceptance check, so the list can be resumed by a fresh session at any point.
    behavior a user actually wants after binding an event.
    **Acceptance:** `WinFormsDesigner_DoubleClickEventRow_CreatesAndBindsHandler` asserts the
    source pane becomes active after binding (not that it stays on the design pane); WinUI/WPF
-   should do the same once/if they grow an equivalent event-binding UI (today only WinForms
-   has one - see Part III's `design/set-event` row).
+   should do the same for their event-binding UI (WPF has `design/set-event` now; Part III's
+   row is the 2026-08 snapshot).
 
 ### P1 — Wire and behavior parity leftovers
 
@@ -1848,18 +1880,25 @@ acceptance check, so the list can be resumed by a fresh session at any point.
    stale 22px test baseline, and the WinUI toolbox-bounds action rejects an otherwise realized
    row because its shared hit-test helper assumes a `PresentationSource.RootVisual` shape that
    the docked LibreWPF Tools pad does not provide. Both require fixes and a fresh complete run.
+   **Re-checked 2026-12-08:** both are fixed in code. The NumericUpDown test asserts the
+   designing backend's own default (20 px for LibreWinForms, 23 px for Microsoft WinForms), and
+   the shared `DesignerToolboxHitTest` no longer reads `PresentationSource.RootVisual`. The fresh
+   complete run is still owed; the WinUI journeys now live in `../opendevelop-addins`.
    **Acceptance:** the documented v3 runner is green for the FormsDesigner, WinUIXamlDesigner
    and WpfDesigner journeys, with platform-limited Microsoft cases skipped only by their traits.
 
 ### P2 — Shared shell extraction (Part IV "Shared helpers")
 
-5. **`DesignViewport.BaseOrigin`.** Extract the duplicated origin/scroll-offset math behind
+5. ~~**`DesignViewport.BaseOrigin`.**~~ Done (2026-10-08, see Part IV "Shared helpers" item 2).
+   Original task: extract the duplicated origin/scroll-offset math behind
    `DesignerSurfaceGeometryProbe.DesignRectToScreen` into the viewport itself (both WinForms
    `RemoteFormsDesignerControl` and WinUI `UnoDesignSurfaceControl` derive their scroll
    origin from it today).
    **Acceptance:** `DesignViewport` exposes `BaseOrigin`; both call sites use it.
 
-6. **Zoom state machine + gridlines brush into `DesignerCanvas`.** Move the zoom combo
+6. ~~**Zoom state machine + gridlines brush into `DesignerCanvas`.**~~ Done: zoom state lives in
+   the shell and the shared `DesignSurface`, gridlines in `GridlineOverlay` (Part IV "Shared
+   helpers" items 3 and 4). Original task: move the zoom combo
    state machine (WinForms `ZoomLevel`, WPF, WinUI) and the design-grid brush into the shared
    `DesignerCanvas` so the three surfaces stop re-deriving them.
    **Acceptance:** `DesignerCanvas` owns zoom state; WinForms keeps its fixed zoom bugs
@@ -1892,16 +1931,23 @@ acceptance check, so the list can be resumed by a fresh session at any point.
     stepped native drag delivery and the common `element` / `selection` / `handle` geometry
     assertion; backend-specific selection, retry and persistence checks remain local.
     **Acceptance:** three tests inherit one base, no duplicated drag/assert loops.
+    **Done (re-checked 2026-12-08):** `ResizeDragTestBase` exists and `AddInTests` derives from
+    it; the WinUI tests in `../opendevelop-addins` use that repository's own copy.
 
 11. **`RegisterDevFlowActionsCommand` collapse.** The empty `Run` classes are duplicated
     across 11+ addins; a shared base class or assembly attribute removes the pattern.
     **Acceptance:** no new addin adds a fourth copy.
+    **Mostly done (re-checked 2026-12-08):** `DevFlowActionRegistrationCommand` (`ICSharpCode.Core`)
+    is the base; the WinUI designer's command in `../opendevelop-addins` has not adopted it.
 
 12. **Action-body convergence.** `query-toolbox-item-bounds`, `query-element-screen-bounds`,
     and `properties-pad.edit` are near-duplicates between WinUI and WPF; back-port the WPF
     `FindRealizedContainer`/`WaitUntilHitTestableAt` hardening into their shared implementation.
     **Done (outline portion, 2026-10-08):** Forms, WPF and WinUI now use
     `DocumentOutlineControl.Snapshot()` for the visible outline tree.
+    **Done (toolbox portion, re-checked 2026-12-08):** the hardening is the shared
+    `DesignerToolboxHitTest`. `query-element-screen-bounds` and `properties-pad.edit` remain one
+    body per designer.
 
 ### Done (2026-08-18)
 
@@ -2128,14 +2174,20 @@ acceptance check, so the list can be resumed by a fresh session at any point.
 
 ## Priority
 
-1. P0-1 UI-tree bounds offset (~69 px) — unblocks `DoubleClickEventRow`; then the full
-   three-designer integration regression (P1-4).
-2. ~~P0-2 event-binding navigation decision~~ — done, keep the jump (see above).
-3. P2 `DesignViewport.BaseOrigin`, zoom state machine + gridlines in the shell (fixes the
-   WinForms zoom bugs as a side effect), and the remaining child DTO policy decision.
-4. P3 `ResizeDragTestBase` + DevFlow plumbing.
-5. P4 TypeScript/JavaScript addin rebuilt on the TypeScript 7 Go LSP (drop the dead
-   `TypeScriptBinding`/`Scripting` from the solution first).
+As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
+
+1. P1-4: one fresh full designer integration run, now that both recorded regressions are fixed
+   in code. It is the only evidence still missing for the closed items above.
+2. Part IV drift item 2: converge the remaining backend-specific mutation payload names.
+3. ~~WPF engine reference~~ — closed 2026-12-08 (Part II "Legacy baggage").
+4. P3-12 remainder: one shared body for `query-element-screen-bounds` and `properties-pad.edit`;
+   P3-11 remainder: move the WinUI designer's registration command onto
+   `DevFlowActionRegistrationCommand`.
+5. P4 is implemented by the `TypeScriptBinding` addin (see item 13); `ICSharpCode.Scripting`
+   stays, because PackageManagement uses it.
+
+The product-facing backlog (parity gaps between the five designers) is the
+[functional-gap audit](#functional-gap-audit-2026-10-28) at the top of this file, not this list.
 
 ---
 

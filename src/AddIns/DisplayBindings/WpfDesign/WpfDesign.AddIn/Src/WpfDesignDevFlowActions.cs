@@ -512,7 +512,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			// row's coordinates does not reliably reselect it itself (unlike a real click, which
 			// goes through ListBoxItem's own selection handling before WpfToolbox.OnPreviewMouseMove
 			// ever reads SelectedItem). Select explicitly so the drag that follows this query always
-			// picks up the CreateComponentTool for the type asked for, not a stale prior selection.
+			// picks up the toolbox item for the type asked for, not a stale prior selection.
 			toolboxControl.SelectedItem = item;
 			toolboxControl.ScrollIntoView(item);
 			toolboxControl.UpdateLayout();
