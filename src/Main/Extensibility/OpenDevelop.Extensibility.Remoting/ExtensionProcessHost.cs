@@ -164,6 +164,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
 			=> server.WriteExternalSettingsAsync(providerType, values, cancellationToken);
 
+		public Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken)
+			=> server.CreateSettingPreviewAsync(declaringType, property, categoryId, cancellationToken);
+
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
 			=> server.CreateDebuggerVisualizerAsync(providerType, name, typeName, value, cancellationToken);
 

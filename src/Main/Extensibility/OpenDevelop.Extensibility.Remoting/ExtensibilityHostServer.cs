@@ -421,6 +421,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<Settings.ExternalSettingWriteResult[]>(nameof(IExtensionProcessRpc.WriteExternalSettingsAsync), new object?[] { providerType, values }, cancellationToken);
 
+		public Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateSettingPreviewAsync), new object?[] { declaringType, property, categoryId }, cancellationToken);
+
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateDebuggerVisualizerAsync), new object?[] { providerType, name, typeName, value }, cancellationToken);
 

@@ -1043,6 +1043,9 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>Where the IDE finds them: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
 			public string? CategoryActionSource { get; init; }
+
+			/// <summary>Where the IDE finds the preview of the setting's innermost category, in the same form; null for none.</summary>
+			public string? CategoryPreviewSource { get; init; }
 		}
 
 		/// <summary>An action button: its (localized) title and SettingRule JSON for when it is enabled (null for always).</summary>
@@ -1188,6 +1191,8 @@ namespace OpenDevelop.Extensibility.Build
 						: new SettingActionDescription(Localized(a.Title), a.EnabledWhen?.ToJson())).ToArray()
 					: null,
 				CategoryActionSource = setting.ParentCategory?.Actions is { Length: > 0 }
+					? property.DeclaringType!.FullName + "|" + property.Name + "|" + setting.ParentCategory.FullId : null,
+				CategoryPreviewSource = setting.ParentCategory?.Preview?.Factory != null
 					? property.DeclaringType!.FullName + "|" + property.Name + "|" + setting.ParentCategory.FullId : null,
 			};
 		}

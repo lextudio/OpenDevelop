@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -91,6 +92,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>Where they are found: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
 			public string CategoryActionSource { get; init; }
 
+			/// <summary>Where the category's preview is found, in the same form; null for none.</summary>
+			public string CategoryPreviewSource { get; init; }
+
 			/// <summary>An external list's item actions, acting on the selected item; null for none.</summary>
 			public SettingActionDescription[] ItemActions { get; init; }
 		}
@@ -124,6 +128,59 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 		Func<string, int, string, Task> runItemAction;
 		readonly List<Button> itemActionButtons = new List<Button>();
+
+		readonly List<(string Source, ContentControl Slot)> previewSlots = new List<(string Source, ContentControl Slot)>();
+
+		/// <summary>The category preview places: the preview source and the control that shows it.</summary>
+		public IReadOnlyList<(string Source, ContentControl Slot)> PreviewSlots => previewSlots;
+
+		/// <summary>
+		/// Creates the element showing a category preview from its source; set by whoever creates the page (it knows the
+		/// add-in that declares the types). Setting it fills every preview slot.
+		/// </summary>
+		public Func<string, FrameworkElement> ShowPreview {
+			get => showPreview;
+			set {
+				showPreview = value;
+				foreach (var (source, slot) in previewSlots)
+					FillPreview(source, slot);
+			}
+		}
+		Func<string, FrameworkElement> showPreview;
+
+		void FillPreview(string source, ContentControl slot)
+		{
+			try {
+				slot.Content = showPreview?.Invoke(source);
+			} catch (Exception ex) when (ex is FormatException || ex is InvalidOperationException) {
+				slot.Content = new TextBlock { Text = ex.Message, TextWrapping = TextWrapping.Wrap };
+			}
+		}
+
+		/// <summary>
+		/// Creates a category preview's session in its extension, in process or in its add-in host: the declaring type, the
+		/// static property and the category's full id. Installed at startup.
+		/// </summary>
+		public static Func<Type, string, string, CancellationToken, Task<ToolWindowSession>> PreviewFactory { get; set; }
+
+		/// <summary>A <see cref="ShowPreview"/> over <see cref="PreviewFactory"/>, finding types with <paramref name="findType"/>:
+		/// the preview renders like a tool window's content.</summary>
+		public static Func<string, FrameworkElement> PreviewRunner(Func<string, Type> findType)
+		{
+			if (findType == null)
+				throw new ArgumentNullException(nameof(findType));
+			return source => {
+				string[] parts = source?.Split('|') ?? Array.Empty<string>();
+				if (parts.Length != 3 || parts.Any(p => p.Length == 0))
+					throw new FormatException("Not a category preview source: " + source);
+				Type type = findType(parts[0]) ?? throw new InvalidOperationException("Cannot find the type " + parts[0]);
+				var create = PreviewFactory ?? throw new InvalidOperationException("No setting preview factory is installed.");
+				var pad = new ExtensionToolWindowPad(type, cancellationToken => create(type, parts[1], parts[2], cancellationToken));
+				var element = (FrameworkElement)pad.Control;
+				element.Unloaded += (_, _) => pad.Dispose();
+				return element;
+			};
+		}
 
 		/// <summary>A <see cref="RunAction"/> over <see cref="InvokeActionFactory"/>, finding types with <paramref name="findType"/>.</summary>
 		public static Func<string, int, Task> ActionRunner(Func<string, Type> findType)
@@ -247,6 +304,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						if (setting.CategoryActions is { Length: > 0 } && setting.CategoryActionSource != null) {
 							var buttons = ActionButtonRow(CategoryKey(category), setting.CategoryActions, setting.CategoryActionSource);
 							AddRow(buttons);
+						}
+						if (setting.CategoryPreviewSource != null) {
+							var slot = new ContentControl { Margin = new Thickness(0, 4, 0, 4), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+							previewSlots.Add((setting.CategoryPreviewSource, slot));
+							// Leaving the page disposes the preview's session; coming back creates a new one.
+							string previewSource = setting.CategoryPreviewSource;
+							slot.Unloaded += (_, _) => slot.Content = null;
+							slot.Loaded += (_, _) => { if (slot.Content == null) FillPreview(previewSource, slot); };
+							AddRow(slot);
 						}
 					}
 				}

@@ -195,6 +195,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
 		}
 
+		/// <summary>
+		/// Creates the preview of the setting category <paramref name="categoryId"/> that the setting
+		/// <paramref name="declaringType"/>.<paramref name="property"/> belongs to, in process or in the add-in host.
+		/// </summary>
+		public async Task<ToolWindowSession> CreateSettingPreviewAsync(Type declaringType, string property, string categoryId, CancellationToken cancellationToken)
+		{
+			if (declaringType == null)
+				throw new ArgumentNullException(nameof(declaringType));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(declaringType.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(declaringType.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process;
+				RemoteToolWindowContent content;
+				using (joinRemoteHostCalls?.Invoke()) {
+					process = await remote.GetProcessAsync().ConfigureAwait(false);
+					content = await process.CreateSettingPreviewAsync(declaringType.FullName, property, categoryId, cancellationToken).ConfigureAwait(false);
+				}
+				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+			}
+			var control = await OpenDevelop.Extensibility.Settings.SettingPreviewHost.CreateAsync(declaringType, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
+			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension text view margin provider.</summary>
 		public static bool IsTextViewMargin(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Editor.TextViewMarginProvider).IsAssignableFrom(type) && !type.IsAbstract;

@@ -80,6 +80,7 @@ namespace ICSharpCode.SharpDevelop
 					AddIn addIn = args.AddIn;
 					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings) {
 						RunAction = Extensibility.ExtensionSettingsPanel.ActionRunner(addIn.FindType),
+						ShowPreview = Extensibility.ExtensionSettingsPanel.PreviewRunner(addIn.FindType),
 					});
 				}
 				// An extension's own options page (OptionsPage): its content is rendered like an extension tool window's.

@@ -39,6 +39,11 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// tool window's, its data context's changes come back for the id, and <see cref="CloseToolWindow"/> disposes it.
 		/// </summary>
 		Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken);
+		/// <summary>
+		/// Creates the preview of the setting category <paramref name="categoryId"/> (a full id) that the static setting
+		/// <paramref name="declaringType"/>.<paramref name="property"/> belongs to; <see cref="CloseToolWindow"/> disposes it.
+		/// </summary>
+		Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken);
 
 		/// <summary>Creates the content of the text view margin <paramref name="providerType"/> for the editor of <paramref name="filePath"/>; as a tool window's.</summary>
 		Task<RemoteToolWindowContent> CreateTextViewMarginAsync(string providerType, string filePath, CancellationToken cancellationToken);
@@ -422,6 +427,14 @@ namespace OpenDevelop.Extensibility.Remoting
 			ExtensibilityHosting.AttachPart(provider, extensibility);
 			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
 			ToolWindows.RemoteUserControl content = await provider.CreateVisualizerAsync(new DebuggerVisualizers.VisualizerTarget(name, typeName, value), cancellationToken).ConfigureAwait(false);
+			return Register(content);
+		}
+
+		public async Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken)
+		{
+			Type type = assembly.GetType(declaringType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {declaringType}.");
+			ToolWindows.RemoteUserControl content = await Settings.SettingPreviewHost.CreateAsync(type, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
 			return Register(content);
 		}
 
