@@ -742,7 +742,8 @@ public class ExtensibilityAreasTests
 		{
 			if (e.After!.Document.Text == "throw")
 				throw new InvalidOperationException("listener failed");
-			return Record("change:" + Path.GetFileName(e.FilePath) + "=" + e.After.Document.Text);
+			return Record("change:" + Path.GetFileName(e.FilePath) + "=" + e.After.Document.Text
+				+ " from " + (e.Before?.Document.Text ?? "?") + " " + string.Join(",", e.Edits.Select(x => x.Range.Start + "+" + x.Range.Length + ">" + x.Text)));
 		}
 	}
 
@@ -778,7 +779,7 @@ public class ExtensibilityAreasTests
 		await WaitForAsync(listener.Arrived, 1);
 
 		// The close carries the last snapshot the listener was given.
-		Assert.Equal(new[] { "open:a.cs=0123456789", "open:b.cs=b1", "change:b.cs=b2", "close:b.cs=throw" }, listener.Seen);
+		Assert.Equal(new[] { "open:a.cs=0123456789", "open:b.cs=b1", "change:b.cs=b2 from b1 1+1>2", "close:b.cs=throw" }, listener.Seen);
 		Assert.Equal("listener failed", Assert.Single(host.Errors).Message);
 
 		// A renamed view: the old name's view closes and the new name's opens.
@@ -791,6 +792,21 @@ public class ExtensibilityAreasTests
 		Assert.Equal((1, 1), (host.SinkDisposals, host.TextSinkDisposals));
 		text(Full("a.cs"));
 		Assert.False(await listener.Arrived.WaitAsync(TimeSpan.FromMilliseconds(200)));
+	}
+
+	[Fact]
+	public void TextEdit_Difference_KeepsTheCommonStartAndEnd()
+	{
+		Assert.Empty(TextEdit.Difference("abc", "abc"));
+		var insert = Assert.Single(TextEdit.Difference("abc", "abXc"));
+		Assert.Equal((new TextRange(2, 0), "X"), (insert.Range, insert.Text));
+		Assert.Equal(new TextRange(2, 1), insert.RangeAfterEdit);
+		var delete = Assert.Single(TextEdit.Difference("abXc", "abc"));
+		Assert.Equal((new TextRange(2, 1), ""), (delete.Range, delete.Text));
+		var replace = Assert.Single(TextEdit.Difference("hello world", "hello there"));
+		Assert.Equal((new TextRange(6, 5), "there"), (replace.Range, replace.Text));
+		var repeated = Assert.Single(TextEdit.Difference("aa", "aaa"));
+		Assert.Equal((new TextRange(2, 0), "a"), (repeated.Range, repeated.Text));
 	}
 
 	[Fact]

@@ -286,7 +286,56 @@ namespace OpenDevelop.Extensibility.Editor
 	/// A change of a text view's text: the file, and a snapshot taken after the change (null when the file is no longer
 	/// open in a text editor). A burst of edits (typing, one batch) is reported once; the snapshot may include later edits.
 	/// </summary>
-	public sealed record TextViewChangedArgs(string FilePath, TextViewSnapshot? After);
+	public sealed record TextViewChangedArgs(string FilePath, TextViewSnapshot? After)
+	{
+		/// <summary>
+		/// The view as the listener last saw it, as VisualStudio.Extensibility's <c>BeforeTextView</c>; null for the first
+		/// change a subscription sees of a file.
+		/// </summary>
+		public TextViewSnapshot? Before { get; init; }
+
+		/// <summary>
+		/// How the text went from <see cref="Before"/> to <see cref="After"/>, as VisualStudio.Extensibility's <c>Edits</c>:
+		/// one edit replacing the part that differs (a burst of edits is reported once, so their union), ranges in
+		/// <see cref="Before"/>'s text. Empty without both snapshots or when the text is the same.
+		/// </summary>
+		public IReadOnlyList<TextEdit> Edits { get; init; } = Array.Empty<TextEdit>();
+
+		internal static TextViewChangedArgs Between(string filePath, TextViewSnapshot? before, TextViewSnapshot? after)
+			=> new TextViewChangedArgs(filePath, after) {
+				Before = before,
+				Edits = before == null || after == null ? Array.Empty<TextEdit>() : TextEdit.Difference(before.Document.Text, after.Document.Text),
+			};
+	}
+
+	/// <summary>
+	/// A replacement of text, as VisualStudio.Extensibility's <c>TextEdit</c>: <see cref="Range"/> of the text before the
+	/// edit became <see cref="Text"/>.
+	/// </summary>
+	public sealed record TextEdit(TextRange Range, string Text)
+	{
+		/// <summary>Where <see cref="Text"/> is after the edit.</summary>
+		public TextRange RangeAfterEdit => new TextRange(Range.Start, Text.Length);
+
+		/// <summary>The one edit that turns <paramref name="before"/> into <paramref name="after"/> (common start and end kept); none when equal.</summary>
+		public static IReadOnlyList<TextEdit> Difference(string before, string after)
+		{
+			if (before == null)
+				throw new ArgumentNullException(nameof(before));
+			if (after == null)
+				throw new ArgumentNullException(nameof(after));
+			if (string.Equals(before, after, StringComparison.Ordinal))
+				return Array.Empty<TextEdit>();
+			int prefix = 0;
+			int max = Math.Min(before.Length, after.Length);
+			while (prefix < max && before[prefix] == after[prefix])
+				prefix++;
+			int suffix = 0;
+			while (suffix < max - prefix && before[before.Length - 1 - suffix] == after[after.Length - 1 - suffix])
+				suffix++;
+			return new[] { new TextEdit(new TextRange(prefix, before.Length - prefix - suffix), after.Substring(prefix, after.Length - prefix - suffix)) };
+		}
+	}
 
 	/// <summary>
 	/// Receives text changes of open text views, after VisualStudio.Extensibility's ITextViewChangedListener. Calls arrive
@@ -302,6 +351,8 @@ namespace OpenDevelop.Extensibility.Editor
 		readonly Hosting.IExtensibilityHost host;
 		readonly ITextViewChangedListener listener;
 		readonly Regex? filter;
+		// The last snapshot delivered per file, for the next change's Before; touched only by deliveries, one at a time.
+		readonly Dictionary<string, TextViewSnapshot> lastSeen = new(StringComparer.OrdinalIgnoreCase);
 
 		internal TextViewChangedSubscription(Hosting.IExtensibilityHost host, ITextViewChangedListener listener, string? filterRegex)
 			: base(host)
@@ -322,7 +373,12 @@ namespace OpenDevelop.Extensibility.Editor
 		protected override async Task DeliverAsync(string filePath, CancellationToken cancellationToken)
 		{
 			TextViewSnapshot? after = await host.GetTextViewAsync(filePath, cancellationToken).ConfigureAwait(false);
-			await listener.TextViewChangedAsync(new TextViewChangedArgs(filePath, after), cancellationToken).ConfigureAwait(false);
+			lastSeen.TryGetValue(filePath, out TextViewSnapshot? before);
+			if (after == null)
+				lastSeen.Remove(filePath);
+			else
+				lastSeen[filePath] = after;
+			await listener.TextViewChangedAsync(TextViewChangedArgs.Between(filePath, before, after), cancellationToken).ConfigureAwait(false);
 		}
 	}
 
@@ -413,13 +469,13 @@ namespace OpenDevelop.Extensibility.Editor
 			TextViewSnapshot? snapshot = await host.GetTextViewAsync(e.Path, cancellationToken).ConfigureAwait(false);
 			if (snapshot == null)
 				return;
-			bool known = open.ContainsKey(e.Path);
+			bool known = open.TryGetValue(e.Path, out TextViewSnapshot? previous);
 			open[e.Path] = snapshot;
 			// An edit of a view the listener was not told about (opened as it was being activated) opens it first.
 			if (!known && openClosed != null)
 				await openClosed.TextViewOpenedAsync(snapshot, cancellationToken).ConfigureAwait(false);
 			if (e.Kind == Kind.Changed && changed != null)
-				await changed.TextViewChangedAsync(new TextViewChangedArgs(e.Path, snapshot), cancellationToken).ConfigureAwait(false);
+				await changed.TextViewChangedAsync(TextViewChangedArgs.Between(e.Path, previous, snapshot), cancellationToken).ConfigureAwait(false);
 		}
 
 		/// <summary>Subscribes to the host's document and text events, then queues the views already open.</summary>
