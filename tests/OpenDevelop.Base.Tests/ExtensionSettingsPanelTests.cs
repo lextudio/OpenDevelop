@@ -153,6 +153,28 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_RefusesRowsSharingAUniqueItemProperty()
+	{
+		const string json = """[{"Id":"t.rows","Kind":"ObjectArray","DisplayName":"Rows","Default":"[]","InitialFocusProperty":"v","ItemProperties":[{"Id":"n","Kind":"String","DisplayName":"N","Default":"","Uniqueness":"caseInsensitive"},{"Id":"v","Kind":"String","DisplayName":"V","Default":""}]}]""";
+		var stored = new Dictionary<string, string> { ["t.rows"] = """[{"n":"a","v":"1"},{"n":"A","v":"2"}]""" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var rows = (DataGrid)panel.Editor("t.rows");
+		Assert.Empty(rows.Items.OfType<System.Data.DataRowView>()); // the stored list breaks the rule: the default
+		var view = (System.Data.DataView)rows.ItemsSource;
+		foreach (string n in new[] { "x", "X" }) {
+			System.Data.DataRowView row = view.AddNew();
+			row["n"] = n;
+			row["v"] = "";
+			row.EndEdit();
+		}
+		Assert.False(panel.SaveOptions());
+		Assert.Single(warnings);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_EnforcesListLengthsAndEditingFlags()
 	{
 		const string json = """[{"Id":"t.paths","Kind":"StringArray","DisplayName":"Paths","Default":"[\"bin\"]","MinArrayLength":1,"MaxArrayLength":2},"""

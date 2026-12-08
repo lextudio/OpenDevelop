@@ -105,7 +105,7 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<OpenDevelop.Extensibility.Settings.ArraySettingItem[]> RulesSetting { get; } = WithListOptions(OpenDevelop.Extensibility.Settings.Setting.ObjectArray("generatorTests.rules", "Some rules",
 		new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] {
-			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("pattern", "%GeneratorTests.Pattern%", "*") { MaxStringLength = 40, Description = "Glob", Example = "*.md" },
+			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("pattern", "%GeneratorTests.Pattern%", "*") { MaxStringLength = 40, Description = "Glob", Example = "*.md", Uniqueness = OpenDevelop.Extensibility.Settings.SettingUniquenessConstraint.CaseSensitive },
 			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Integer("weight", "Weight", 1) { Minimum = 0, IsEditable = false },
 		},
 		new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new System.Collections.Generic.Dictionary<string, object> { ["pattern"] = "*.cs" }) }, uniqueItems: true));
@@ -117,6 +117,7 @@ public class AddInManifestGeneratorTests
 		setting.AllowRemovals = true;
 		setting.AllowItemEditing = false;
 		setting.ItemsAreOrdered = true;
+		setting.InitialFocusProperty = "weight";
 		return setting;
 	}
 	[Contribution]
@@ -775,10 +776,11 @@ public class AddInManifestGeneratorTests
 		var rules = Assert.Single(settings, s => s.Id == "generatorTests.rules");
 		Assert.Equal(("generatorTests.rules", ExtensionSettingsPanel.ObjectArrayKind, """[{"pattern":"*.cs","weight":1}]""", (bool?)true), (rules.Id, rules.Kind, rules.Default, rules.UniqueItems));
 		Assert.Equal(new[] {
-			new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "${res:GeneratorTests.Pattern}", "*") { MaxStringLength = 40, Description = "Glob", Example = "*.md" },
+			new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "${res:GeneratorTests.Pattern}", "*") { MaxStringLength = 40, Description = "Glob", Example = "*.md", Uniqueness = "caseSensitive" },
 			new ExtensionSettingsPanel.SettingDescription("weight", ExtensionSettingsPanel.IntegerKind, "Weight", "1", 0) { ReadOnly = true },
 		}, rules.ItemProperties);
 		Assert.Equal(((int?)1, (int?)5, (bool?)false, (bool?)null, (bool?)false, (bool?)true), (rules.MinArrayLength, rules.MaxArrayLength, rules.AllowAdditions, rules.AllowRemovals, rules.AllowItemEditing, rules.ItemsAreOrdered));
+		Assert.Equal("weight", rules.InitialFocusProperty);
 		settings = settings.Where(s => s != rules).ToArray();
 		Assert.Equal(new[] {
 			new ExtensionSettingsPanel.SettingDescription("generatorTests.flag", ExtensionSettingsPanel.BooleanKind, "A flag", "True"),

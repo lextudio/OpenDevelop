@@ -846,6 +846,22 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_ObjectArrayItemProperties_CanRequireUniqueValues()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var name = new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("name", "Name", "") { Uniqueness = OpenDevelop.Extensibility.Settings.SettingUniquenessConstraint.CaseInsensitive };
+		var rules = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.rules", "Rules", new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] { name }, System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItem>());
+		OpenDevelop.Extensibility.Settings.ArraySettingItem Item(string n) => new(new Dictionary<string, object> { ["name"] = n });
+		Assert.Equal("caseInsensitive", (string)OpenDevelop.Extensibility.Settings.SettingUniquenessConstraint.CaseInsensitive);
+
+		await settings.WriteValueAsync(rules, new[] { Item("a"), Item("b") }, CancellationToken.None);
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(rules, new[] { Item("a"), Item("A") }, CancellationToken.None));
+		name.Uniqueness = OpenDevelop.Extensibility.Settings.SettingUniquenessConstraint.CaseSensitive;
+		await settings.WriteValueAsync(rules, new[] { Item("a"), Item("A") }, CancellationToken.None);
+	}
+
+	[Fact]
 	public async Task Settings_ObjectArraysStoreTypedItems_AndCompleteMissingProperties()
 	{
 		var host = new Host();

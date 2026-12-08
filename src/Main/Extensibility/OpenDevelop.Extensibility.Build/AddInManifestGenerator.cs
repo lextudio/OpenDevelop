@@ -964,6 +964,12 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The setting's messages; null for none.</summary>
 			public SettingMessageDescription[]? Messages { get; init; }
 
+			/// <summary>An item property's SettingUniquenessConstraint name; null for none.</summary>
+			public string? Uniqueness { get; init; }
+
+			/// <summary>The item property an ObjectArray table focuses in a new row; null for the first.</summary>
+			public string? InitialFocusProperty { get; init; }
+
 			/// <summary>A sample value shown as a hint; null for none.</summary>
 			public string? Example { get; init; }
 
@@ -1013,6 +1019,7 @@ namespace OpenDevelop.Extensibility.Build
 			return description with {
 				Description = property.Description is { Length: > 0 } text ? Localized(text) : null,
 				ReadOnly = property.IsEditable ? null : true,
+				Uniqueness = property.Uniqueness?.Name,
 			};
 		}
 
@@ -1072,6 +1079,11 @@ namespace OpenDevelop.Extensibility.Build
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
 			};
 			var setting = (Settings.Setting)value;
+			if (setting.InitialFocusProperty != null && description.Kind == "ObjectArray") {
+				if (!description.ItemProperties!.Any(p => p.Id == setting.InitialFocusProperty))
+					throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name}: InitialFocusProperty {setting.InitialFocusProperty} is no item property.");
+				description = description with { InitialFocusProperty = setting.InitialFocusProperty };
+			}
 			if (setting.Example != null && description.Kind is "String" or "StringArray")
 				description = description with { Example = setting.Example };
 			if (description.Kind is "StringArray" or "EnumArray" or "ObjectArray") {

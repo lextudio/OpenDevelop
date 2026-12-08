@@ -84,6 +84,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>False to show the value without letting the user change it.</summary>
 		public bool IsEditable { get; set; } = true;
 
+		/// <summary>When set, no two items of the list may have the same value for this property; null for no constraint.</summary>
+		public SettingUniquenessConstraint? Uniqueness { get; set; }
+
 		public Uri? HelpUri { get; set; }
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
@@ -265,6 +268,11 @@ namespace OpenDevelop.Extensibility.Settings
 			}
 			if (uniqueItems && result.Select(i => Key(properties, i)).Distinct(StringComparer.Ordinal).Count() != result.Count)
 				return (null, "the items are not unique");
+			foreach (ArraySettingItemProperty property in properties) {
+				if (property.Uniqueness is { } uniqueness
+					&& result.Select(i => ArraySettingItemProperty.InvariantText(i[property.Id])).Distinct(uniqueness.Comparer).Count() != result.Count)
+					return (null, "two items have the same " + property.Id);
+			}
 			return (result.ToArray(), null);
 		}
 
@@ -315,5 +323,37 @@ namespace OpenDevelop.Extensibility.Settings
 				return null;
 			}
 		}
+	}
+}
+
+namespace OpenDevelop.Extensibility.Settings
+{
+	/// <summary>How an item property's values must differ across a list's items (VS's SettingUniquenessConstraint).</summary>
+	public readonly struct SettingUniquenessConstraint : IEquatable<SettingUniquenessConstraint>
+	{
+		readonly string? name;
+
+		SettingUniquenessConstraint(string name) => this.name = name;
+
+		/// <summary>Values must differ, comparing text exactly.</summary>
+		public static SettingUniquenessConstraint CaseSensitive { get; } = new("caseSensitive");
+
+		/// <summary>Values must differ, ignoring case.</summary>
+		public static SettingUniquenessConstraint CaseInsensitive { get; } = new("caseInsensitive");
+
+		/// <summary>The constraint's manifest name.</summary>
+		public string Name => name ?? "caseSensitive";
+
+		internal StringComparer Comparer => Name == "caseInsensitive" ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+		public static implicit operator string(SettingUniquenessConstraint constraint) => constraint.Name;
+
+		public bool Equals(SettingUniquenessConstraint other) => Name == other.Name;
+
+		public override bool Equals(object? obj) => obj is SettingUniquenessConstraint other && Equals(other);
+
+		public override int GetHashCode() => Name.GetHashCode();
+
+		public override string ToString() => Name;
 	}
 }

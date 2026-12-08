@@ -62,6 +62,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>A sample value the options page shows as a hint for a text or list setting (VS's Example); null for none.</summary>
 		public string? Example { get; set; }
 
+		/// <summary>The item property an <see cref="Setting.ObjectArray"/> setting's table focuses in a new row (VS's InitialFocusProperty); null for the first.</summary>
+		public string? InitialFocusProperty { get; set; }
+
 		/// <summary>A list setting's fewest items (VS's MinArrayLength); ignored by other settings.</summary>
 		public int MinArrayLength { get; set; }
 

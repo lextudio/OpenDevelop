@@ -51,6 +51,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>Notes shown under the setting.</summary>
 			public SettingMessageDescription[] Messages { get; init; }
 
+			/// <summary>An item property's SettingUniquenessConstraint name; null for none.</summary>
+			public string Uniqueness { get; init; }
+
+			/// <summary>The item property an ObjectArray table focuses in a new row; null for the first.</summary>
+			public string InitialFocusProperty { get; init; }
+
 			/// <summary>A sample value shown as a hint; null for none.</summary>
 			public string Example { get; init; }
 
@@ -434,6 +440,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);
+				if (property.Id == setting.InitialFocusProperty) {
+					// A new row starts editing in this column rather than the first.
+					grid.InitializingNewItem += (_, e) => grid.Dispatcher.BeginInvoke(new Action(() => {
+						grid.CurrentCell = new DataGridCellInfo(e.NewItem, column);
+						grid.BeginEdit();
+					}), System.Windows.Threading.DispatcherPriority.Background);
+				}
 			}
 			return grid;
 		}
@@ -521,8 +534,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		static string ObjectsProblem(SettingDescription setting, List<object[]> rows)
-			=> LengthProblem(setting, rows.Count) ?? (setting.UniqueItems == true && rows.Select(r => string.Join("\u0001", r.Select(Invariant))).Distinct(StringComparer.Ordinal).Count() != rows.Count
+			=> LengthProblem(setting, rows.Count) ?? PropertyUniquenessProblem(setting, rows) ?? (setting.UniqueItems == true && rows.Select(r => string.Join("\u0001", r.Select(Invariant))).Distinct(StringComparer.Ordinal).Count() != rows.Count
 				? "the items are not unique" : null);
+
+		// Why two rows share a value of an item property that must be unique, or null.
+		static string PropertyUniquenessProblem(SettingDescription setting, List<object[]> rows)
+		{
+			SettingDescription[] properties = setting.ItemProperties ?? Array.Empty<SettingDescription>();
+			for (int c = 0; c < properties.Length; c++) {
+				if (properties[c].Uniqueness == null)
+					continue;
+				StringComparer comparer = properties[c].Uniqueness == "caseInsensitive" ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+				int column = c;
+				if (rows.Select(r => Invariant(r[column])).Distinct(comparer).Count() != rows.Count)
+					return "two items have the same " + ICSharpCode.Core.StringParser.Parse(properties[c].DisplayName ?? properties[c].Id);
+			}
+			return null;
+		}
 
 		// The same JSON the extension's setting writes: one object per item, members in the declared order.
 		static string WriteObjects(SettingDescription setting, List<object[]> rows)
