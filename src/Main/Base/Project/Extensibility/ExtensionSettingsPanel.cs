@@ -24,6 +24,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>Shown under the setting; null for none.</summary>
 			public string Description { get; init; }
 
+			/// <summary>True when a change takes effect only after a restart; the page says so under the setting.</summary>
+			public bool? RequiresRestart { get; init; }
+
+			/// <summary>The setting's help page, linked under it; null for none.</summary>
+			public string HelpUri { get; init; }
+
 			/// <summary>The display names of the setting's categories, outermost first; null when it has none. The manifest
 			/// lists a category's settings together, and the page heads each run with the path.</summary>
 			public string[] Category { get; init; }
@@ -378,6 +384,28 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					AddRow(note, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, note);
 				}
+				if (setting.RequiresRestart == true) {
+					var restart = new TextBlock { Text = RestartNote, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 4) };
+					AddRow(restart, column: setting.Kind == BooleanKind ? 0 : 1);
+					Part(setting.Id, restart);
+					restartNotes[setting.Id] = restart;
+				}
+				if (setting.HelpUri is { Length: > 0 } help && Uri.TryCreate(help, UriKind.Absolute, out Uri helpUri)
+					&& (helpUri.Scheme == Uri.UriSchemeHttps || helpUri.Scheme == Uri.UriSchemeHttp)) {
+					var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Learn more")) { NavigateUri = helpUri, ToolTip = helpUri.ToString() };
+					link.RequestNavigate += (_, e) => {
+						try {
+							System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.ToString()) { UseShellExecute = true })?.Dispose();
+						} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) {
+							warn?.Invoke(ex.Message);
+						}
+						e.Handled = true;
+					};
+					var helpBlock = new TextBlock(link) { Margin = new Thickness(0, 0, 0, 4) };
+					AddRow(helpBlock, column: setting.Kind == BooleanKind ? 0 : 1);
+					Part(setting.Id, helpBlock);
+					helpLinks[setting.Id] = link;
+				}
 				if (setting.Example is { Length: > 0 } example)
 					editor.ToolTip = (editor.ToolTip is string tip ? tip + Environment.NewLine : string.Empty) + "Example: " + example;
 				foreach (SettingMessageDescription message in setting.Messages ?? Array.Empty<SettingMessageDescription>()) {
@@ -677,6 +705,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, a multi-select ListBox (likewise) for an EnumArray, otherwise a TextBox.</summary>
 		public Control Editor(string settingId) => editors[settingId].Editor;
+
+		/// <summary>The text under a setting that says a change needs a restart.</summary>
+		public const string RestartNote = "Takes effect after OpenDevelop restarts.";
+
+		/// <summary>The restart note under the setting, or null.</summary>
+		public TextBlock RestartNoteOf(string settingId) => restartNotes.TryGetValue(settingId, out TextBlock note) ? note : null;
+
+		/// <summary>The link to the setting's help page, or null.</summary>
+		public System.Windows.Documents.Hyperlink HelpLink(string settingId) => helpLinks.TryGetValue(settingId, out var link) ? link : null;
+
+		readonly Dictionary<string, TextBlock> restartNotes = new();
+		readonly Dictionary<string, System.Windows.Documents.Hyperlink> helpLinks = new();
 
 		/// <summary>The action buttons under a setting, in order; empty when it has none.</summary>
 		public IReadOnlyList<Button> ActionButtons(string settingId)

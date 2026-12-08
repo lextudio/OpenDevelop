@@ -974,6 +974,12 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The setting's description, shown under it; null for none.</summary>
 			public string? Description { get; init; }
 
+			/// <summary>True when a change takes effect only after a restart (VS's RequiresRestart); null otherwise.</summary>
+			public bool? RequiresRestart { get; init; }
+
+			/// <summary>The setting's help page (VS's HelpUri); null for none.</summary>
+			public string? HelpUri { get; init; }
+
 			/// <summary>The display names of its categories, outermost first; null when it has none.</summary>
 			public string[]? Category { get; init; }
 
@@ -1172,6 +1178,8 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			return description with {
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
+				RequiresRestart = setting.RequiresRestart == true ? true : null,
+				HelpUri = setting.HelpUri?.ToString(),
 				Category = CategoryNames(setting),
 				VisibleWhen = setting.VisibleWhen?.ToJson(),
 				EnabledWhen = setting.EnabledWhen?.ToJson(),
