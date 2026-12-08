@@ -400,6 +400,10 @@ namespace OpenDevelop.Extensibility.Build
 						if (!(configuration.GridCellLength > 0) || double.IsInfinity(configuration.GridCellLength))
 							throw new InvalidOperationException($"{type.FullName}: a Pixel margin needs a positive, finite GridCellLength.");
 						codon.Add(new XAttribute("marginLength", configuration.GridCellLength.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+					} else if (configuration.GridUnitType == Editor.TextViewMarginGridUnitType.Star) {
+						if (!(configuration.GridCellLength > 0) || double.IsInfinity(configuration.GridCellLength))
+							throw new InvalidOperationException($"{type.FullName}: a Star margin needs a positive, finite GridCellLength.");
+						codon.Add(new XAttribute("marginStar", configuration.GridCellLength.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
 					}
 					editorExtensionPath.Add(codon);
 				}

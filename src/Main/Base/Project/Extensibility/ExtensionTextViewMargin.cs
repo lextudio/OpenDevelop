@@ -51,16 +51,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>A fixed size across the container (a Pixel GridCellLength), or null to size to the content.</summary>
 		public double? Length { get; init; }
 
-		/// <summary>Gives <paramref name="element"/> the fixed <paramref name="length"/> across <paramref name="container"/>:
-		/// its height in the Top and Bottom containers, its width in the others.</summary>
-		public static void ApplyLength(FrameworkElement element, TextViewMarginContainer container, double? length)
+		/// <summary>A share of the width a Top or Bottom container leaves (a Star GridCellLength), or null.</summary>
+		public double? Star { get; init; }
+
+		/// <summary>
+		/// Gives <paramref name="element"/> its size along <paramref name="container"/>, as VS's margin grid cells: a fixed
+		/// <paramref name="length"/> is its width (margins sit side by side, Top and Bottom ones left to right), and a
+		/// <paramref name="star"/> weight shares the width a <see cref="MarginRowPanel"/> leaves.
+		/// </summary>
+		public static void ApplyLength(FrameworkElement element, TextViewMarginContainer container, double? length, double? star = null)
 		{
-			if (length is not { } value)
-				return;
-			if (container == TextViewMarginContainer.Top || container == TextViewMarginContainer.Bottom)
-				element.Height = value;
-			else
+			if (length is { } value)
 				element.Width = value;
+			else if (star is { } weight && (container == TextViewMarginContainer.Top || container == TextViewMarginContainer.Bottom))
+				MarginRowPanel.SetStar(element, weight);
 		}
 
 		string Name => ProviderType.FullName;
@@ -140,7 +144,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			content = new ExtensionToolWindowPad(ProviderType, cancellationToken => factory(ProviderType, target, cancellationToken));
 			Element = (FrameworkElement)content.Control;
 			Element.Tag = this;
-			ApplyLength(Element, Container, Length);
+			ApplyLength(Element, Container, Length, Star);
 			if (Container == TextViewMarginContainer.Left) {
 				textArea.LeftMargins.Add(Element);
 				Reorder(textArea.LeftMargins);
@@ -184,6 +188,54 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			base.RemoveItem(index);
 			children.RemoveAt(index);
+		}
+	}
+
+	/// <summary>
+	/// Lays margins out left to right, as a row of VS's margin grid cells: a margin with a <see cref="StarProperty"/>
+	/// weight shares the width the others leave, the others take their own (fixed or content) width; each is as tall as
+	/// the row.
+	/// </summary>
+	public sealed class MarginRowPanel : Panel
+	{
+		public static readonly DependencyProperty StarProperty = DependencyProperty.RegisterAttached("Star", typeof(double), typeof(MarginRowPanel),
+			new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.AffectsParentArrange));
+
+		/// <summary>The margin's share of the leftover width; 0 for none.</summary>
+		public static double GetStar(UIElement element) => (double)element.GetValue(StarProperty);
+
+		public static void SetStar(UIElement element, double value) => element.SetValue(StarProperty, value);
+
+		protected override Size MeasureOverride(Size availableSize)
+		{
+			double width = 0, height = 0;
+			foreach (UIElement child in InternalChildren) {
+				child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
+				width += child.DesiredSize.Width;
+				height = Math.Max(height, child.DesiredSize.Height);
+			}
+			return new Size(double.IsInfinity(availableSize.Width) ? width : Math.Min(width, availableSize.Width), height);
+		}
+
+		protected override Size ArrangeOverride(Size finalSize)
+		{
+			double fixedWidth = 0, weights = 0;
+			foreach (UIElement child in InternalChildren) {
+				double star = GetStar(child);
+				if (star > 0)
+					weights += star;
+				else
+					fixedWidth += child.DesiredSize.Width;
+			}
+			double leftover = Math.Max(0, finalSize.Width - fixedWidth);
+			double x = 0;
+			foreach (UIElement child in InternalChildren) {
+				double star = GetStar(child);
+				double width = star > 0 ? leftover * star / weights : child.DesiredSize.Width;
+				child.Arrange(new Rect(x, 0, width, finalSize.Height));
+				x += width;
+			}
+			return finalSize;
 		}
 	}
 }

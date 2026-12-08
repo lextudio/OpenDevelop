@@ -297,7 +297,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			readonly CodeEditor owner;
 			readonly CodeEditorView view;
-			StackPanel top, right, bottom, corner;
+			Panel top, right, bottom, corner;
 
 			public MarginHost(CodeEditor owner, CodeEditorView view)
 			{
@@ -311,9 +311,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					return;
 				int row = GetRow(view);
 				owner.Children.Remove(view);
-				top = new StackPanel { Orientation = Orientation.Vertical };
+				// Top and Bottom margins sit side by side, as in VS, and Star ones share the row's leftover width.
+				top = new ICSharpCode.SharpDevelop.Extensibility.MarginRowPanel();
 				right = new StackPanel { Orientation = Orientation.Horizontal };
-				bottom = new StackPanel { Orientation = Orientation.Vertical };
+				bottom = new ICSharpCode.SharpDevelop.Extensibility.MarginRowPanel();
 				corner = new StackPanel { Orientation = Orientation.Horizontal };
 				var bottomRow = new DockPanel { LastChildFill = true };
 				DockPanel.SetDock(corner, Dock.Right);

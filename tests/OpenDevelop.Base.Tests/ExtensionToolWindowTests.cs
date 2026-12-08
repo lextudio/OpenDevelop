@@ -566,6 +566,26 @@ public class ExtensionToolWindowTests
 			=> Task.FromResult(new RemoteUserControl(textView, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Text=\"{Binding FilePath}\" />"));
 	}
 
+	[Contribution]
+	public sealed class StarMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+	{
+		public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new(OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom) {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.star")],
+			GridCellLength = 2.5, GridUnitType = OpenDevelop.Extensibility.Editor.TextViewMarginGridUnitType.Star,
+		};
+
+		public override Task<RemoteUserControl> CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+			=> Task.FromResult(new RemoteUserControl(textView, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />"));
+	}
+
+	[Fact]
+	public void Manifest_WritesAStarMarginsWeight()
+	{
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(StarMargin).FullName);
+		Assert.Equal(("Bottom", "2.5", (string?)null), ((string?)codon.Attribute("margin"), (string?)codon.Attribute("marginStar"), (string?)codon.Attribute("marginLength")));
+	}
+
 	[Fact]
 	public void Manifest_ListsATextViewMargin_AsAMarkedTextEditorExtension()
 	{
@@ -578,7 +598,8 @@ public class ExtensionToolWindowTests
 		Assert.False(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/src/a.cs"));
 	}
 
-	// TextViewMarginGridUnitType.Pixel (VS's GridCellLength): a fixed width beside the text, a fixed height above or below it.
+	// TextViewMarginGridUnitType (VS's GridCellLength): a Pixel margin has a fixed width in every container (margins sit
+	// side by side, as VS's grid cells); Star margins of a Top or Bottom row share the width the others leave.
 	[Xunit.UIFactAttribute]
 	public void TextViewMargins_TakeTheirPixelLength_AcrossTheirContainer()
 	{
@@ -587,10 +608,28 @@ public class ExtensionToolWindowTests
 		Assert.Equal((30.0, double.NaN), (side.Width, side.Height));
 		var bottom = new System.Windows.Controls.Border();
 		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(bottom, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom, 12);
-		Assert.Equal((double.NaN, 12.0), (bottom.Width, bottom.Height));
+		Assert.Equal((12.0, double.NaN), (bottom.Width, bottom.Height));
 		var auto = new System.Windows.Controls.Border();
 		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(auto, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Left, null);
 		Assert.True(double.IsNaN(auto.Width));
+
+		var row = new ICSharpCode.SharpDevelop.Extensibility.MarginRowPanel();
+		var fixedCell = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(fixedCell, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom, 40);
+		var one = new System.Windows.Controls.Border();
+		var three = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(one, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom, null, 1);
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(three, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom, null, 3);
+		row.Children.Add(fixedCell);
+		row.Children.Add(one);
+		row.Children.Add(three);
+		row.Measure(new System.Windows.Size(240, 20));
+		row.Arrange(new System.Windows.Rect(0, 0, 240, 20));
+		Assert.Equal((40.0, 50.0, 150.0), (fixedCell.RenderSize.Width, one.RenderSize.Width, three.RenderSize.Width));
+		// A side container's Star margin sizes to its content.
+		var sideStar = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(sideStar, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right, null, 2);
+		Assert.Equal(0.0, ICSharpCode.SharpDevelop.Extensibility.MarginRowPanel.GetStar(sideStar));
 	}
 
 	[Fact]

@@ -78,6 +78,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 						After = (args.Codon.Properties["marginAfter"] ?? string.Empty).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries),
 						Length = double.TryParse(args.Codon.Properties["marginLength"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double length) && length > 0
 							? length : (double?)null,
+						Star = double.TryParse(args.Codon.Properties["marginStar"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double star) && star > 0
+							? star : (double?)null,
 					};
 				}
 				// An extension's CodeLens provider (it may run out of process): the IDE shows its lenses with the OpenLens ones.
