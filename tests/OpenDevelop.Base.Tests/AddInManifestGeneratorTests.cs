@@ -1491,6 +1491,8 @@ public class AddInManifestGeneratorTests
 		Assert.False(ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0;</TargetFrameworks></PropertyGroup></Project>")).MultiTarget);
 		Assert.Equal(new[] { "VB", "Managed" }.Concat(managed).Append("SharedProjectReferences"),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project><Import Project=\"..\\Shared\\Shared.projitems\" Label=\"Shared\" /></Project>")).CapabilitiesFor("VB"));
+		Assert.Equal(new[] { "CSharp", "Managed" }.Concat(managed).Concat(new[] { "COMReferences", "SDKReferences" }),
+			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project><ItemGroup><SDKReference Include=\"A\" /><COMReference Include=\"B\" /><COMReference Include=\"C\" /></ItemGroup></Project>")).CapabilitiesFor("C#"));
 	}
 
 	// A <Path> defines its own name and, for each nested MenuItem type="Menu" (through conditions), "<path>/<id>".
