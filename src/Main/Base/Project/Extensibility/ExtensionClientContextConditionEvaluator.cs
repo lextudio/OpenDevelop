@@ -103,6 +103,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				case ClientContextKey.Solution.IsReadOnly:
 					return Flag(SD.ProjectService.CurrentSolution?.IsReadOnly);
 				default:
+					if (key.StartsWith(ClientContextKey.ExtensionSetting.Prefix, StringComparison.Ordinal))
+						return SD.PropertyService.Get<string>(SDExtensibilityHost.SettingKey(key.Substring(ClientContextKey.ExtensionSetting.Prefix.Length)), null) ?? string.Empty;
 					if (key.StartsWith(ClientContextKey.Project.BuildPropertyPrefix, StringComparison.Ordinal))
 						return BuildPropertyOf(ProjectOf(parameter), key.Substring(ClientContextKey.Project.BuildPropertyPrefix.Length));
 					return null;

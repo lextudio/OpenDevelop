@@ -102,6 +102,21 @@ namespace OpenDevelop.Extensibility
 		public static ActivationConstraint SolutionHasProjectBuildProperty(string buildProperty, string regexPattern)
 			=> ClientContext(ClientContextKey.Solution.ProjectBuildProperty(buildProperty), regexPattern);
 
+		/// <summary>
+		/// True while the extension setting <paramref name="setting"/> has <paramref name="value"/>, as
+		/// VisualStudio.Extensibility's <c>Setting</c> constraint: its stored text is the value's (compared exactly), or,
+		/// when <paramref name="value"/> is the default, nothing is stored.
+		/// </summary>
+		public static ActivationConstraint Setting<T>(Settings.Setting<T> setting, T value)
+		{
+			if (setting == null)
+				throw new ArgumentNullException(nameof(setting));
+			string text = setting.Format(value);
+			string exact = "(?-i:" + System.Text.RegularExpressions.Regex.Escape(text) + ")";
+			return ClientContext(ClientContextKey.ExtensionSetting.Value(setting.FullId),
+				"^" + (text == setting.Format(setting.DefaultValue) ? "(?:" + exact + ")?" : exact) + "$");
+		}
+
 		public static ActivationConstraint And(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.And, constraints);
 
 		public static ActivationConstraint Or(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.Or, constraints);
@@ -393,6 +408,17 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The key of the project's evaluated MSBuild property <paramref name="name"/>; empty when it is not set.</summary>
 			public static string BuildProperty(string name) => BuildPropertyPrefix + CheckPropertyName(name);
+		}
+
+		/// <summary>Extension settings (<see cref="Settings.Setting"/>), by their full id.</summary>
+		public static class ExtensionSetting
+		{
+			/// <summary>The key prefix of <see cref="Value"/>.</summary>
+			public const string Prefix = "Setting.";
+
+			/// <summary>The key of the stored text of the setting <paramref name="fullId"/>; empty while nothing is stored.</summary>
+			public static string Value(string fullId)
+				=> Prefix + (string.IsNullOrEmpty(fullId) ? throw new ArgumentException("A setting id is required.", nameof(fullId)) : fullId);
 		}
 
 		public static class Solution

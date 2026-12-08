@@ -1366,6 +1366,24 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { capabilities }));
 	}
 
+	// A setting constraint compares the stored text exactly; nothing stored is the default value.
+	[Fact]
+	public void SettingConstraint_MatchesTheStoredValue_OrNothingStoredForTheDefault()
+	{
+		var flag = OpenDevelop.Extensibility.Settings.Setting.Boolean("constraintTests.flag", "Flag", true);
+		bool Holds(ActivationConstraint c, string stored) => ExtensionClientContextConditionEvaluator.Matches(c.Key!, c.Pattern!, _ => stored);
+		var on = ActivationConstraint.Setting(flag, true);
+		var off = ActivationConstraint.Setting(flag, false);
+		Assert.Equal("Setting.constraintTests.flag", on.Key);
+		Assert.Equal(new[] { true, true, false }, new[] { "", "True", "False" }.Select(v => Holds(on, v)).ToArray());
+		Assert.Equal(new[] { false, false, true }, new[] { "", "True", "False" }.Select(v => Holds(off, v)).ToArray());
+
+		var name = OpenDevelop.Extensibility.Settings.Setting.String("constraintTests.name", "Name", "x");
+		var dotted = ActivationConstraint.Setting(name, "a.b");
+		Assert.Equal(new[] { true, false, false, false }, new[] { "a.b", "A.B", "aXb", "" }.Select(v => Holds(dotted, v)).ToArray());
+		Assert.Throws<ArgumentNullException>(() => ActivationConstraint.Setting<bool>(null!, true));
+	}
+
 	[Fact]
 	public void SolutionHasProjectCapability_NeedsOneProjectToSatisfyTheWholeExpression()
 	{
