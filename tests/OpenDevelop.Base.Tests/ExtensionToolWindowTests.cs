@@ -750,6 +750,38 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void MarkerStyles_CrossTheWire_AndDrawTheirBackgroundAndBorder()
+	{
+		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);
+		var style = new OpenDevelop.Extensibility.Editor.TextMarkerStyleConfiguration("myMarker", "My marker") {
+			ThemedColors = {
+				[OpenDevelop.Extensibility.Editor.Theme.KnownValues.Light] = new(0xFFEEDDu, OpenDevelop.Extensibility.Editor.UIColor.Rgb(0x12, 0x34, 0x56)),
+				[OpenDevelop.Extensibility.Editor.Theme.KnownValues.Dark] = new(OpenDevelop.Extensibility.Editor.UIColor.SysColors.COLOR_WINDOW, null),
+			},
+			BorderThickness = 1.5, BorderDashStyle = OpenDevelop.Extensibility.Editor.PenDashStyle.Dot, ZIndex = 3, IsUserVisible = false,
+		};
+		var tag = new OpenDevelop.Extensibility.Editor.TextMarkerTag(range, style, "tip");
+		Assert.Equal((OpenDevelop.Extensibility.Editor.TextMarkerKind.Styled, (string?)null), (tag.Kind, tag.Classification));
+
+		var back = RemoteTextMarkerTag.From(tag).ToTag();
+		Assert.Equal((range, OpenDevelop.Extensibility.Editor.TextMarkerKind.Styled, "tip"), (back.Range, back.Kind, back.ToolTip));
+		Assert.Equal(("myMarker", "My marker", (double?)1.5, "dot", 3, false), (back.MarkerStyle!.Name, back.MarkerStyle.DisplayName, back.MarkerStyle.BorderThickness, back.MarkerStyle.BorderDashStyle.Name, back.MarkerStyle.ZIndex, back.MarkerStyle.IsUserVisible));
+
+		var light = ExtensionTextViewTagger.MarkerStyleLook(back, dark: false);
+		Assert.Equal((System.Windows.Media.Color.FromRgb(0xFF, 0xEE, 0xDD), System.Windows.Media.Color.FromRgb(0x12, 0x34, 0x56)), (light.Background!.Value, light.Border!.Value));
+		// A system color is not resolved, and the dark theme has no border.
+		Assert.Equal(((System.Windows.Media.Color?)null, (System.Windows.Media.Color?)null), ExtensionTextViewTagger.MarkerStyleLook(back, dark: true));
+		// Only light colors: a dark editor uses them; a zero thickness draws no border.
+		var lightOnly = new OpenDevelop.Extensibility.Editor.TextMarkerTag(range, new OpenDevelop.Extensibility.Editor.TextMarkerStyleConfiguration("thin", "Thin") {
+			ThemedColors = { [OpenDevelop.Extensibility.Editor.Theme.KnownValues.Light] = new(null, 0x000000u) }, BorderThickness = 0,
+		});
+		Assert.Equal(((System.Windows.Media.Color?)null, (System.Windows.Media.Color?)null), ExtensionTextViewTagger.MarkerStyleLook(RemoteTextMarkerTag.From(lightOnly).ToTag(), dark: true));
+
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Editor.TextMarkerTag(range, OpenDevelop.Extensibility.Editor.TextMarkerKind.Styled));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Editor.TextMarkerStyleConfiguration(" ", "x"));
+	}
+
+	[Fact]
 	public void ClassificationTags_BecomeMarkerTags_RoundTripTheWire_AndColorKnownTypes()
 	{
 		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);

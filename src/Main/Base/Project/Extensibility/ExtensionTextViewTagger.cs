@@ -123,6 +123,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case TextMarkerKind.Classification:
 						ApplyClassification(marker, tag, IsDarkBackground());
 						break;
+					case TextMarkerKind.Styled:
+						var look = MarkerStyleLook(tag, IsDarkBackground());
+						if (look.Background != null)
+							marker.BackgroundColor = look.Background;
+						if (look.Border is Color border) {
+							// A solid underline: under LibreWPF a dashed pen fails ProGPU's stroke hit test (see Suggestion).
+							marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
+							marker.MarkerColor = border;
+						}
+						break;
 					default:
 						marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
 						break;
@@ -158,6 +168,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (foreground, ToColor(colors?.BackgroundColor),
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Bold) != 0 ? FontWeights.Bold : null,
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Italic) != 0 ? FontStyles.Italic : null);
+		}
+
+		/// <summary>How a styled tag is drawn on a light or dark editor: its style's background, and its border color (drawn as an underline).</summary>
+		public static (Color? Background, Color? Border) MarkerStyleLook(TextMarkerTag tag, bool dark)
+		{
+			OpenDevelop.Extensibility.Editor.TextMarkerColors? colors = tag.MarkerStyle?.ColorsFor(dark);
+			// A zero thickness draws no border.
+			bool border = !(tag.MarkerStyle?.BorderThickness <= 0);
+			return (ToColor(colors?.BackgroundColor), border ? ToColor(colors?.BorderColor) : null);
 		}
 
 		static Color? ToColor(UIColor color)

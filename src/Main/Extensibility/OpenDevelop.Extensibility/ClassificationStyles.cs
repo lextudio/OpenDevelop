@@ -182,4 +182,71 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public ClassificationType[] ParentClassifications { get; init; } = Array.Empty<ClassificationType>();
 	}
+
+	/// <summary>The dash pattern of a text marker's border, as VisualStudio.Extensibility's <c>PenDashStyle</c>.</summary>
+	public readonly record struct PenDashStyle(string Name)
+	{
+		public static PenDashStyle Solid { get; } = new("solid");
+		public static PenDashStyle Dash { get; } = new("dash");
+		public static PenDashStyle Dot { get; } = new("dot");
+		public static PenDashStyle DashDot { get; } = new("dashDot");
+		public static PenDashStyle DashDotDot { get; } = new("dashDotDot");
+
+		public override string ToString() => Name ?? "solid";
+	}
+
+	/// <summary>The colors of a text marker in one theme, as VisualStudio.Extensibility's <c>TextMarkerColors</c>.</summary>
+	public readonly struct TextMarkerColors
+	{
+		public TextMarkerColors(UIColor? backgroundColor, UIColor? borderColor)
+		{
+			BackgroundColor = backgroundColor;
+			BorderColor = borderColor;
+		}
+
+		/// <summary>The background color; null draws none.</summary>
+		public UIColor? BackgroundColor { get; }
+
+		/// <summary>The border color; null draws no border.</summary>
+		public UIColor? BorderColor { get; }
+	}
+
+	/// <summary>
+	/// An extension's own text marker style, as VisualStudio.Extensibility's <c>TextMarkerStyleConfiguration</c>; tag text
+	/// with it through the <see cref="TextMarkerTag"/> constructor that takes a style. OpenDevelop draws the background of
+	/// <see cref="ThemedColors"/> for the light and dark themes, and the border as an underline in its color (the editor
+	/// draws no boxes around text); the thickness, dash style, z-order and user visibility are kept but not drawn.
+	/// </summary>
+	public sealed class TextMarkerStyleConfiguration
+	{
+		public TextMarkerStyleConfiguration(string name, string displayName)
+		{
+			Name = string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A text marker style name is required.", nameof(name)) : name;
+			DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
+		}
+
+		public string Name { get; }
+
+		public string DisplayName { get; }
+
+		/// <summary>The colors per theme; the light colors serve a dark theme that has none, and the reverse.</summary>
+		public Dictionary<Theme, TextMarkerColors> ThemedColors { get; init; } = new();
+
+		public double? BorderThickness { get; init; }
+
+		public PenDashStyle BorderDashStyle { get; init; } = PenDashStyle.Solid;
+
+		public int ZIndex { get; init; }
+
+		public bool IsUserVisible { get; init; } = true;
+
+		/// <summary>The colors for a light or dark editor, falling back to the other theme's.</summary>
+		public TextMarkerColors? ColorsFor(bool dark)
+		{
+			Theme wanted = dark ? Theme.KnownValues.Dark : Theme.KnownValues.Light;
+			Theme other = dark ? Theme.KnownValues.Light : Theme.KnownValues.Dark;
+			return ThemedColors.TryGetValue(wanted, out TextMarkerColors colors) ? colors
+				: ThemedColors.TryGetValue(other, out colors) ? colors : null;
+		}
+	}
 }

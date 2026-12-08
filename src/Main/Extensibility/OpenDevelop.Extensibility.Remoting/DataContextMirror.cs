@@ -32,6 +32,14 @@ namespace OpenDevelop.Extensibility.Remoting
 		public string? DarkForeground { get; set; }
 		public string? DarkBackground { get; set; }
 		public int TextStyle { get; set; }
+		/// <summary>A Styled tag's marker style: its name, the border colors as <c>#RRGGBB</c> ("" for a system color; the backgrounds use the fields above), thickness, dash style and z-order.</summary>
+		public string? MarkerStyle { get; set; }
+		public string? LightBorder { get; set; }
+		public string? DarkBorder { get; set; }
+		public double? BorderThickness { get; set; }
+		public string? BorderDashStyle { get; set; }
+		public int ZIndex { get; set; }
+		public bool? IsUserVisible { get; set; }
 
 		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
 		{
@@ -51,6 +59,22 @@ namespace OpenDevelop.Extensibility.Remoting
 					remote.DarkBackground = ToHex(dark.BackgroundColor);
 				}
 			}
+			if (tag.MarkerStyle is { } marker) {
+				remote.MarkerStyle = marker.Name;
+				remote.StyleName = marker.DisplayName;
+				remote.BorderThickness = marker.BorderThickness;
+				remote.BorderDashStyle = marker.BorderDashStyle.Name;
+				remote.ZIndex = marker.ZIndex;
+				remote.IsUserVisible = marker.IsUserVisible ? null : false;
+				if (marker.ThemedColors.TryGetValue(Editor.Theme.KnownValues.Light, out var light)) {
+					remote.LightBackground = ToHex(light.BackgroundColor);
+					remote.LightBorder = ToHex(light.BorderColor);
+				}
+				if (marker.ThemedColors.TryGetValue(Editor.Theme.KnownValues.Dark, out var dark)) {
+					remote.DarkBackground = ToHex(dark.BackgroundColor);
+					remote.DarkBorder = ToHex(dark.BorderColor);
+				}
+			}
 			return remote;
 		}
 
@@ -65,6 +89,17 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			var kind = (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind);
 			var range = new Editor.TextRange(Start, Length);
+			if (kind == Editor.TextMarkerKind.Styled) {
+				var colors = new System.Collections.Generic.Dictionary<Editor.Theme, Editor.TextMarkerColors>();
+				if (LightBackground != null || LightBorder != null)
+					colors[Editor.Theme.KnownValues.Light] = new Editor.TextMarkerColors(FromHex(LightBackground), FromHex(LightBorder));
+				if (DarkBackground != null || DarkBorder != null)
+					colors[Editor.Theme.KnownValues.Dark] = new Editor.TextMarkerColors(FromHex(DarkBackground), FromHex(DarkBorder));
+				return new Editor.TextMarkerTag(range, new Editor.TextMarkerStyleConfiguration(string.IsNullOrWhiteSpace(MarkerStyle) ? "other" : MarkerStyle, StyleName ?? "") {
+					ThemedColors = colors, BorderThickness = BorderThickness, ZIndex = ZIndex, IsUserVisible = IsUserVisible ?? true,
+					BorderDashStyle = string.IsNullOrEmpty(BorderDashStyle) ? Editor.PenDashStyle.Solid : new Editor.PenDashStyle(BorderDashStyle),
+				}, ToolTip);
+			}
 			if (kind != Editor.TextMarkerKind.Classification)
 				return new Editor.TextMarkerTag(range, kind, ToolTip);
 			string name = string.IsNullOrWhiteSpace(Classification) ? "other" : Classification;

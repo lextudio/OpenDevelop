@@ -18,6 +18,8 @@ namespace OpenDevelop.Extensibility.Editor
 		Highlight,
 		/// <summary>Text colored by its <see cref="TextMarkerTag.Classification"/>, as a syntax highlighter colors it.</summary>
 		Classification,
+		/// <summary>Text drawn in an extension's own <see cref="TextMarkerTag.MarkerStyle"/>.</summary>
+		Styled,
 	}
 
 	/// <summary>
@@ -109,6 +111,8 @@ namespace OpenDevelop.Extensibility.Editor
 				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
 			if (kind == TextMarkerKind.Classification)
 				throw new ArgumentException("A classification tag needs its type: use the ClassificationType constructor.", nameof(kind));
+			if (kind == TextMarkerKind.Styled)
+				throw new ArgumentException("A styled tag needs its style: use the TextMarkerStyleConfiguration constructor.", nameof(kind));
 			Range = range;
 			Kind = kind;
 			ToolTip = toolTip;
@@ -127,9 +131,23 @@ namespace OpenDevelop.Extensibility.Editor
 			ToolTip = toolTip;
 		}
 
+		/// <summary>A tag that draws its text in an extension's own <paramref name="style"/> (VS's custom TextMarkerType).</summary>
+		public TextMarkerTag(TextRange range, TextMarkerStyleConfiguration style, string? toolTip = null)
+		{
+			if (range.Start < 0 || range.Length < 0)
+				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
+			Range = range;
+			Kind = TextMarkerKind.Styled;
+			MarkerStyle = style ?? throw new ArgumentNullException(nameof(style));
+			ToolTip = toolTip;
+		}
+
 		public TextRange Range { get; }
 
 		public TextMarkerKind Kind { get; }
+
+		/// <summary>For a <see cref="TextMarkerKind.Styled"/> tag, its style; otherwise null.</summary>
+		public TextMarkerStyleConfiguration? MarkerStyle { get; }
 
 		/// <summary>For a <see cref="TextMarkerKind.Classification"/> tag, its classification type's name; otherwise null.</summary>
 		public string? Classification { get; }
