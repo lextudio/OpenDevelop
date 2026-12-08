@@ -1166,10 +1166,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (LengthProblem(setting, items.Length) is { } lengthProblem)
 				return lengthProblem;
 			int min = setting.MinStringLength ?? 0;
-			OpenDevelop.Extensibility.Settings.SettingStringFormat format = Format(setting);
+			OpenDevelop.Extensibility.Settings.SettingStringFormat? format = Format(setting);
 			foreach (string item in items) {
-				if (format != null && !format.Accepts(item))
-					return "\"" + item + "\" is not in the " + format.Name + " format";
+				if (format is { } f && !f.Accepts(item))
+					return "\"" + item + "\" is not in the " + f.Name + " format";
 				if (item.Length < min || item.Length > setting.MaxStringLength)
 					return "\"" + item + "\" is not " + min + " to " + (setting.MaxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any") + " characters long";
 			}
@@ -1416,7 +1416,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		// The setting's format (shared with the extension's own checks), or null for free text and unknown names.
-		static OpenDevelop.Extensibility.Settings.SettingStringFormat Format(SettingDescription setting)
+		static OpenDevelop.Extensibility.Settings.SettingStringFormat? Format(SettingDescription setting)
 			=> OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName(setting.Format);
 
 		static bool InRange(SettingDescription setting, decimal value) => !(value < setting.DecimalMinimum) && !(value > setting.DecimalMaximum);

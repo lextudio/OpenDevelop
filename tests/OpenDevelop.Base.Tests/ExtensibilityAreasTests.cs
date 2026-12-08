@@ -951,7 +951,7 @@ public class ExtensibilityAreasTests
 	[InlineData("uri", "https://example.org/x", "relative/path")]
 	public void SettingStringFormats_AcceptTheirOwnShape(string name, string good, string bad)
 	{
-		var format = OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName(name)!;
+		var format = OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName(name)!.Value;
 		Assert.Equal(name, format.Name);
 		Assert.True(format.Accepts(good));
 		Assert.False(format.Accepts(bad));
@@ -965,7 +965,7 @@ public class ExtensibilityAreasTests
 		var host = new Host();
 		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
 		var server = OpenDevelop.Extensibility.Settings.Setting.FormattedString("sample.server", "Server", OpenDevelop.Extensibility.Settings.SettingStringFormat.Uri(), "https://localhost/");
-		Assert.Equal("uri", server.StringFormat!.Name);
+		Assert.Equal("uri", server.StringFormat!.Value.Name);
 		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(server, "not a uri", CancellationToken.None));
 		await settings.WriteValueAsync(server, "http://example.org/", CancellationToken.None);
 		Assert.Equal("http://example.org/", await settings.ReadEffectiveValueAsync(server, CancellationToken.None));
@@ -980,7 +980,7 @@ public class ExtensibilityAreasTests
 		host.Settings["sample.hosts"] = "[\"999.0.0.1\"]";
 		Assert.Equal(new[] { "127.0.0.1" }, await settings.ReadEffectiveValueAsync(hosts, CancellationToken.None));
 
-		Assert.Equal("path:folder", OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName("path:folder")!.Name);
+		Assert.Equal("path:folder", OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName("path:folder")!.Value.Name);
 		Assert.Equal("path:folder", (string)OpenDevelop.Extensibility.Settings.SettingStringFormat.Path(OpenDevelop.Extensibility.Settings.SettingPathKind.Folder));
 		Assert.Null(OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName("unknown"));
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.FormattedString("sample.d", "D", OpenDevelop.Extensibility.Settings.SettingStringFormat.Date(), "today"));

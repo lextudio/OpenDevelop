@@ -206,8 +206,8 @@ namespace OpenDevelop.Extensibility.Settings
 		/// </summary>
 		public static Setting<string> FormattedString(string id, string displayName, SettingStringFormat format, string defaultValue)
 		{
-			if (format == null)
-				throw new ArgumentNullException(nameof(format));
+			if (format.Name.Length == 0)
+				throw new ArgumentException("A format is required.", nameof(format));
 			if (!format.Accepts(defaultValue))
 				throw new ArgumentException($"The default is not in the {format.Name} format: {defaultValue}", nameof(defaultValue));
 			return new(id, displayName, defaultValue,
@@ -224,8 +224,8 @@ namespace OpenDevelop.Extensibility.Settings
 		/// </summary>
 		public static Setting<string[]> FormattedStringArray(string id, string displayName, SettingStringFormat format, string[] defaultValue, bool uniqueItems = false)
 		{
-			if (format == null)
-				throw new ArgumentNullException(nameof(format));
+			if (format.Name.Length == 0)
+				throw new ArgumentException("A format is required.", nameof(format));
 			if (defaultValue == null)
 				throw new ArgumentNullException(nameof(defaultValue));
 			string? Problem(string[]? items)
@@ -617,25 +617,26 @@ namespace OpenDevelop.Extensibility.Settings
 	/// the options page receives; <see cref="Accepts"/> is the check both the setting and the page apply. An empty
 	/// string is accepted by every format (no value).
 	/// </summary>
-	public sealed class SettingStringFormat
+	public readonly struct SettingStringFormat
 	{
-		readonly Func<string, bool> accepts;
+		readonly Func<string, bool>? accepts;
+		readonly string? name;
 
 		SettingStringFormat(string name, Func<string, bool> accepts)
 		{
-			Name = name;
+			this.name = name;
 			this.accepts = accepts;
 		}
 
-		/// <summary>The format's name, such as "date" or "path:folder".</summary>
-		public string Name { get; }
+		/// <summary>The format's name, such as "date" or "path:folder"; empty for a default value.</summary>
+		public string Name => name ?? string.Empty;
 
 		public override string ToString() => Name;
 
 		public static implicit operator string(SettingStringFormat format) => format.Name;
 
 		/// <summary>Whether <paramref name="value"/> is in this format.</summary>
-		public bool Accepts(string? value) => value != null && (value.Length == 0 || accepts(value));
+		public bool Accepts(string? value) => value != null && (value.Length == 0 || accepts == null || accepts(value));
 
 		/// <summary>A date, as yyyy-MM-dd.</summary>
 		public static SettingStringFormat Date() => new("date", v => DateOnly.TryParseExact(v, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _));

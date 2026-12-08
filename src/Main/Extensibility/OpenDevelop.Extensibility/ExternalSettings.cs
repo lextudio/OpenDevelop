@@ -452,7 +452,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public sealed class FormattedString : Setting<string>
 		{
 			public FormattedString(string id, string displayName, SettingStringFormat format) : base(id, displayName)
-				=> Format = format ?? throw new ArgumentNullException(nameof(format));
+				=> Format = format.Name.Length > 0 ? format : throw new ArgumentException("A format is required.", nameof(format));
 
 			public override string Type => "string";
 
@@ -496,7 +496,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public sealed class FormattedStringArray : ExternalArraySetting<string>
 		{
 			public FormattedStringArray(string id, string displayName, SettingStringFormat format) : base(id, displayName)
-				=> Format = format ?? throw new ArgumentNullException(nameof(format));
+				=> Format = format.Name.Length > 0 ? format : throw new ArgumentException("A format is required.", nameof(format));
 
 			public override string Type => "array";
 

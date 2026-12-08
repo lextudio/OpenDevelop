@@ -191,7 +191,7 @@ namespace OpenDevelop.Extensibility.Settings
 			public FormattedString(string id, string displayName, SettingStringFormat format, string defaultValue)
 				: base(id, displayName, defaultValue ?? throw new ArgumentNullException(nameof(defaultValue)))
 			{
-				Format = format ?? throw new ArgumentNullException(nameof(format));
+				Format = format.Name.Length > 0 ? format : throw new ArgumentException("A format is required.", nameof(format));
 				if (!format.Accepts(defaultValue))
 					throw new ArgumentException($"The default is not in the {format.Name} format: {defaultValue}", nameof(defaultValue));
 			}
