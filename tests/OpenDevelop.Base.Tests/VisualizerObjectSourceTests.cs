@@ -35,7 +35,7 @@ public class VisualizerObjectSourceTests
 
 		public override async Task<RemoteUserControl> CreateVisualizerAsync(VisualizerTarget target, CancellationToken cancellationToken)
 		{
-			var shown = new Shown { HasObjectSource = target.ObjectSource != null };
+			var shown = new Shown { HasObjectSource = target.ObjectSource != null && target.IsTargetReplaceable };
 			if (target.ObjectSource is { } source) {
 				shown.Data = await source.RequestDataAsync<string>(null, cancellationToken) ?? "";
 				shown.Answer = await source.RequestDataAsync<Ask, string>(new Ask("why"), null, cancellationToken) ?? "";
@@ -84,6 +84,14 @@ public class VisualizerObjectSourceTests
 		Assert.Throws<ArgumentException>(() => new VisualizerObjectSourceType("NoAssembly"));
 		Assert.Throws<ArgumentException>(() => new VisualizerObjectSourceType("Type,"));
 		Assert.Throws<ArgumentNullException>(() => new VisualizerObjectSourceType((Type)null!));
+	}
+
+	[Fact]
+	public void ATarget_NamesItsExpressionAndType_TheVSWay()
+	{
+		using var target = new VisualizerTarget("box.Inner", "Sample.Box", "{Box}");
+		Assert.Equal(("box.Inner", "Sample.Box"), (target.OriginalVisualizedExpression, target.TargetTypeFullName));
+		Assert.False(target.IsTargetReplaceable);
 	}
 
 	[Fact]

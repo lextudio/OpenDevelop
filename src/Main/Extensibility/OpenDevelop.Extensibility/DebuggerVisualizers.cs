@@ -73,7 +73,7 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 	}
 
 	/// <summary>The value a visualizer shows, as the debugger reports it.</summary>
-	public sealed class VisualizerTarget
+	public sealed class VisualizerTarget : IDisposable
 	{
 		public VisualizerTarget(string name, string typeName, string value)
 		{
@@ -95,6 +95,21 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 		/// visualizer names no <see cref="DebuggerVisualizerProviderConfiguration.VisualizerObjectSourceType"/>.
 		/// </summary>
 		public VisualizerObjectSourceClient? ObjectSource { get; internal set; }
+
+		/// <summary>The expression the user chose to visualize (VS's OriginalVisualizedExpression); the same as <see cref="Name"/>.</summary>
+		public string OriginalVisualizedExpression => Name;
+
+		/// <summary>The visualized value's type (VS's TargetTypeFullName); the same as <see cref="TypeName"/>.</summary>
+		public string TargetTypeFullName => TypeName;
+
+		/// <summary>
+		/// Whether <see cref="VisualizerObjectSourceClient.ReplaceTargetObjectAsync"/> can replace the value (VS's
+		/// IsTargetReplaceable): true when the visualizer has an object source.
+		/// </summary>
+		public bool IsTargetReplaceable => ObjectSource != null;
+
+		/// <summary>Disconnects <see cref="ObjectSource"/>; the visualizer's window owns the rest of the session.</summary>
+		public void Dispose() => ObjectSource = null;
 	}
 
 	/// <summary>
