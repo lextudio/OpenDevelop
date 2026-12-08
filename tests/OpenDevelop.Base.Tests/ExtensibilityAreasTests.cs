@@ -861,6 +861,28 @@ public class ExtensibilityAreasTests
 		await settings.WriteValueAsync(rules, new[] { Item("a"), Item("A") }, CancellationToken.None);
 	}
 
+	// ArraySettingItemProperty.EnvironmentVariableDefault (VS's): a property an item leaves out takes the variable's valid value.
+	[Fact]
+	public async Task Settings_ItemPropertiesDefaultToTheirEnvironmentVariable()
+	{
+		string variable = "OD_TEST_ITEM_DEFAULT_" + Guid.NewGuid().ToString("N");
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var port = new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Integer("port", "Port", 80) { Minimum = 1, EnvironmentVariableDefault = variable };
+		var name = new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("name", "Name", "");
+		var servers = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.envServers", "Servers", new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] { name, port }, System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItem>());
+		host.Settings["sample.envServers"] = "[{\"name\":\"a\"},{\"name\":\"b\",\"port\":9}]";
+		try {
+			Environment.SetEnvironmentVariable(variable, "8080");
+			Assert.Equal(new object[] { 8080, 9 }, (await settings.ReadEffectiveValueAsync(servers, CancellationToken.None)).Select(i => i["port"]));
+			Environment.SetEnvironmentVariable(variable, "0"); // below the minimum: the declared default
+			Assert.Equal(80, (await settings.ReadEffectiveValueAsync(servers, CancellationToken.None))[0]["port"]);
+		} finally {
+			Environment.SetEnvironmentVariable(variable, null);
+		}
+		Assert.Equal(80, (await settings.ReadEffectiveValueAsync(servers, CancellationToken.None))[0]["port"]);
+	}
+
 	sealed class Rule : OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible
 	{
 		public string Name = "";

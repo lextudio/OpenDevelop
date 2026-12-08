@@ -113,8 +113,31 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
 		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
 
+		/// <summary>
+		/// An environment variable whose value, when set and valid for this property, is the default of an item that leaves
+		/// the property out (VS's EnvironmentVariableDefault); otherwise the declared default applies.
+		/// </summary>
+		public string? EnvironmentVariableDefault { get; set; }
+
 		/// <summary>The default as a boxed bool, int, decimal or string.</summary>
 		internal abstract object DefaultObject { get; }
+
+		/// <summary>The default an item that leaves this property out takes: the environment variable's valid value, else <see cref="DefaultObject"/>.</summary>
+		internal object EffectiveDefault
+			=> string.IsNullOrEmpty(EnvironmentVariableDefault) || Environment.GetEnvironmentVariable(EnvironmentVariableDefault) is not { Length: > 0 } text
+				? DefaultObject : Normalize(text) ?? Normalize(Parse(text)) ?? DefaultObject;
+
+		// The variable's text as a bool, int or decimal when it reads as one, for those property types.
+		static object? Parse(string text)
+		{
+			if (bool.TryParse(text, out bool flag))
+				return flag;
+			if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+				return number;
+			if (decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal value))
+				return value;
+			return null;
+		}
 
 		/// <summary>The value (a CLR value or a JSON element) as this property's type, or null when it is not one.</summary>
 		internal abstract object? Normalize(object? value);
@@ -281,7 +304,7 @@ namespace OpenDevelop.Extensibility.Settings
 					return (null, "no item property is called " + unknown);
 				var complete = new ArraySettingItem();
 				foreach (ArraySettingItemProperty property in properties) {
-					object? value = item.ContainsProperty(property.Id) ? property.Normalize(item[property.Id]) : property.DefaultObject;
+					object? value = item.ContainsProperty(property.Id) ? property.Normalize(item[property.Id]) : property.EffectiveDefault;
 					if (value == null)
 						return (null, $"{property.Id} = \"{item[property.Id]}\" is not a valid {property.Type}");
 					complete.Add(property.Id, value);
