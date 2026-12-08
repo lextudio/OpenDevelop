@@ -26,6 +26,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> textSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> settingSinks = new();
+		readonly ConcurrentDictionary<int, Action> optionSinks = new();
 		readonly ConcurrentDictionary<int, Action> progressCancels = new();
 		int nextProgressId;
 		int nextSubscriptionId;
@@ -37,6 +38,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DocumentEvent, new Action<int, DocumentEventKind, string, string?>(OnDocumentEvent));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.TextChanged, new Action<int, string>(OnTextChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SettingChanged, new Action<int, string>(OnSettingChanged));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.EditorOptionsChanged, new Action<int>(OnEditorOptionsChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProgressCanceled, new Action<int>(OnProgressCanceled));
 			server = rpc.Attach<IExtensibilityHostRpc>();
@@ -68,6 +70,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (settingSinks.TryGetValue(subscriptionId, out var sink))
 				sink(settingId);
+		}
+
+		void OnEditorOptionsChanged(int subscriptionId)
+		{
+			if (optionSinks.TryGetValue(subscriptionId, out var sink))
+				sink();
 		}
 
 		void OnSolutionEvent(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)
@@ -209,6 +217,20 @@ namespace OpenDevelop.Extensibility.Remoting
 				await Call(() => server.SubscribeSettingChangesAsync(id, cancellationToken)).ConfigureAwait(false);
 			} catch {
 				settingSinks.TryRemove(id, out _);
+				throw;
+			}
+			return new Subscription(this, id);
+		}
+
+		public async Task<IDisposable> SubscribeEditorOptionChangesAsync(Action sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			optionSinks[id] = sink;
+			try {
+				await Call(() => server.SubscribeEditorOptionChangesAsync(id, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				optionSinks.TryRemove(id, out _);
 				throw;
 			}
 			return new Subscription(this, id);
@@ -357,6 +379,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				owner.solutionSinks.TryRemove(id, out _);
 				owner.textSinks.TryRemove(id, out _);
 				owner.settingSinks.TryRemove(id, out _);
+				owner.optionSinks.TryRemove(id, out _);
 				Notify(() => owner.server.Unsubscribe(id));
 			}
 		}

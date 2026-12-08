@@ -101,7 +101,16 @@ public class ExtensibilityRemotingTests
 		}
 
 		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken) =>
-			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs") ? new Dictionary<string, string> { ["Tabs/TabSize"] = "8" } : null);
+			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs") ? new Dictionary<string, string> { ["Tabs/TabSize"] = TabSize } : null);
+
+		public volatile string TabSize = "8";
+		public Action? OptionSink;
+
+		public Task<IDisposable> SubscribeEditorOptionChangesAsync(Action sink, CancellationToken cancellationToken)
+		{
+			OptionSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => { OptionSink = null; Interlocked.Increment(ref Disposals); }));
+		}
 
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
 			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789") { IsDirty = true }, new TextRange(2, 3), 5) : null);
@@ -631,6 +640,35 @@ public class ExtensibilityRemotingTests
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
 		remote.Dispose();
 		server.Dispose();
+	}
+
+	[Fact]
+	public async Task EditorOptionSubscriptions_ReportChangedValues_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var seen = new List<int>();
+		var arrived = new SemaphoreSlim(0);
+		var document = new TextDocumentSnapshot(Full("a.cs"), "");
+		IDisposable subscription = await extensibility.Editor().SubscribeToOptionChangesAsync(document, KnownDocumentOptions.TabSizeOption, ct,
+			value => { lock (seen) seen.Add(value); arrived.Release(); return Task.CompletedTask; });
+		await Eventually(() => host.OptionSink != null);
+
+		host.OptionSink!(); // nothing changed: not reported
+		host.TabSize = "2";
+		host.OptionSink!();
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		host.OptionSink!(); // still 2
+		host.TabSize = "4";
+		host.OptionSink!();
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (seen)
+			Assert.Equal(new[] { 2, 4 }, seen);
+
+		subscription.Dispose();
+		await Eventually(() => host.OptionSink == null);
 	}
 
 	[Fact]

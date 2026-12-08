@@ -211,6 +211,13 @@ namespace OpenDevelop.Extensibility.Hosting
 			=> throw new NotSupportedException("This host cannot report editor options.");
 
 		/// <summary>
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) after editor options may have changed, until the
+		/// result is disposed. The host does not say which options or files; a subscriber reads the options again.
+		/// </summary>
+		Task<IDisposable> SubscribeEditorOptionChangesAsync(Action sink, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot report editor option changes.");
+
+		/// <summary>
 		/// A CodeLens of the provider <paramref name="providerType"/> (its full type name) asked for its labels to be shown
 		/// again (<see cref="Editor.CodeLens.Invalidate"/>). One-way; a host without CodeLens support ignores it.
 		/// </summary>

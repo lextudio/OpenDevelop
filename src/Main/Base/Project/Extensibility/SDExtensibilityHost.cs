@@ -173,6 +173,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<IDisposable> SubscribeEditorOptionChangesAsync(Action sink, CancellationToken cancellationToken)
+		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
+			cancellationToken.ThrowIfCancellationRequested();
+			// The code editor persists its whole options object under this key whenever an option changes.
+			System.ComponentModel.PropertyChangedEventHandler changed = (sender, e) => {
+				if (e.PropertyName == "CodeEditorOptions")
+					sink();
+			};
+			SD.PropertyService.PropertyChanged += changed;
+			return Task.FromResult<IDisposable>(new DelegateDisposable(() => SD.PropertyService.PropertyChanged -= changed));
+		}
+
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

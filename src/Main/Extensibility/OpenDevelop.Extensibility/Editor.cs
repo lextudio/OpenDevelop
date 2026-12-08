@@ -343,6 +343,47 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 	}
 
+	/// <summary>An option subscription: the host says options may have changed; a changed value read at delivery is reported.</summary>
+	internal sealed class EditorOptionChangedSubscription<T> : OrderedEventSubscription<bool>
+	{
+		readonly Hosting.IExtensibilityHost host;
+		readonly string filePath;
+		readonly IEditorOption<T> option;
+		readonly Func<T, Task> handler;
+		// The last value read (touched only by deliveries, one at a time); hasLast is false when none could be read.
+		bool hasLast;
+		T last = default!;
+
+		internal EditorOptionChangedSubscription(Hosting.IExtensibilityHost host, string filePath, IEditorOption<T> option, EditorOptionValue<T>? current, Func<T, Task> handler)
+			: base(host)
+		{
+			this.host = host;
+			this.filePath = filePath;
+			this.option = option;
+			this.handler = handler;
+			if (current is { Succeeded: true } value) {
+				hasLast = true;
+				last = value.Value;
+			}
+		}
+
+		/// <summary>Called by the host, on any thread, when options may have changed; returns at once.</summary>
+		internal void Post() => Enqueue(true);
+
+		protected override async Task DeliverAsync(bool e, CancellationToken cancellationToken)
+		{
+			IReadOnlyDictionary<string, string>? values = await host.GetEditorOptionsAsync(filePath, cancellationToken).ConfigureAwait(false);
+			if (values == null || option.GetValue(values) is not { Succeeded: true } read)
+				return;
+			T value = read.Value;
+			bool changed = !hasLast || !EqualityComparer<T>.Default.Equals(last, value);
+			hasLast = true;
+			last = value;
+			if (changed)
+				await handler(value).ConfigureAwait(false);
+		}
+	}
+
 	/// <summary>
 	/// Receives text changes of open text views, after VisualStudio.Extensibility's ITextViewChangedListener. Calls arrive
 	/// on a background thread, one at a time per subscription, in the order the IDE reported the changes.
@@ -551,6 +592,34 @@ namespace OpenDevelop.Extensibility.Editor
 			return values == null
 				? EditorOptionValue<T>.Failed(document.FilePath + " is not open in a text editor.")
 				: option.GetValue(values);
+		}
+
+		/// <summary>
+		/// Calls <paramref name="changeHandler"/> with the new value each time <paramref name="option"/> of the text editor open
+		/// on <paramref name="document"/>'s file changes, as VisualStudio.Extensibility's
+		/// <c>EditorExtensibility.SubscribeToOptionChangesAsync</c>. Calls are made one at a time; a value that cannot be read
+		/// (the file closed) is not reported. Dispose the result to stop.
+		/// </summary>
+		public Task<IDisposable> SubscribeToOptionChangesAsync<T>(TextDocumentSnapshot document, TextDocumentOption<T> option, CancellationToken cancellationToken, Func<T, Task> changeHandler)
+			=> SubscribeToOptionAsync(document?.FilePath!, option, cancellationToken, changeHandler);
+
+		/// <summary>As the <see cref="TextDocumentSnapshot"/> overload, for an option of the view's text editor.</summary>
+		public Task<IDisposable> SubscribeToOptionChangesAsync<T>(TextViewSnapshot textView, TextViewOption<T> option, CancellationToken cancellationToken, Func<T, Task> changeHandler)
+			=> SubscribeToOptionAsync(textView?.Document.FilePath!, option, cancellationToken, changeHandler);
+
+		async Task<IDisposable> SubscribeToOptionAsync<T>(string filePath, IEditorOption<T> option, CancellationToken cancellationToken, Func<T, Task> changeHandler)
+		{
+			if (filePath == null)
+				throw new ArgumentNullException("document");
+			if (option == null)
+				throw new ArgumentNullException(nameof(option));
+			if (changeHandler == null)
+				throw new ArgumentNullException(nameof(changeHandler));
+			IReadOnlyDictionary<string, string>? values = await extensibility.Host.GetEditorOptionsAsync(filePath, cancellationToken).ConfigureAwait(false);
+			EditorOptionValue<T>? current = values == null ? null : option.GetValue(values);
+			var subscription = new EditorOptionChangedSubscription<T>(extensibility.Host, filePath, option, current, changeHandler);
+			subscription.Attach(await extensibility.Host.SubscribeEditorOptionChangesAsync(subscription.Post, cancellationToken).ConfigureAwait(false));
+			return subscription;
 		}
 
 		/// <summary>

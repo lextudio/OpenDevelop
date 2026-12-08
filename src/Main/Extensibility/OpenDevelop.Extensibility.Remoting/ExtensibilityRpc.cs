@@ -50,6 +50,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SubscribeTextChangesAsync(int subscriptionId, CancellationToken cancellationToken);
 		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; changed setting ids come back as <see cref="ExtensibilityRpcNames.SettingChanged"/>.</summary>
 		Task SubscribeSettingChangesAsync(int subscriptionId, CancellationToken cancellationToken);
+		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; changes come back as <see cref="ExtensibilityRpcNames.EditorOptionsChanged"/>.</summary>
+		Task SubscribeEditorOptionChangesAsync(int subscriptionId, CancellationToken cancellationToken);
 		void Unsubscribe(int subscriptionId);
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
@@ -90,6 +92,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public const string TextChanged = "textChanged";
 		/// <summary>IDE to extension: (subscription id, setting id).</summary>
 		public const string SettingChanged = "settingChanged";
+		/// <summary>IDE to extension: (subscription id), editor options may have changed.</summary>
+		public const string EditorOptionsChanged = "editorOptionsChanged";
 
 		/// <summary>Extension to IDE: <c>(int toolWindowId, string title)</c>, a tool window set its title.</summary>
 		public const string ToolWindowTitleChanged = "toolWindowTitleChanged";

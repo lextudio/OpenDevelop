@@ -214,6 +214,26 @@ namespace OpenDevelop.Extensibility.Remoting
 					Unsubscribe(subscriptionId);
 			});
 
+		public Task SubscribeEditorOptionChangesAsync(int subscriptionId, CancellationToken cancellationToken)
+			=> Call(async () => {
+				IDisposable subscription = await host.SubscribeEditorOptionChangesAsync(
+					() => _ = NotifyEditorOptionsChangedAsync(subscriptionId), cancellationToken).ConfigureAwait(false);
+				if (!subscriptions.TryAdd(subscriptionId, subscription)) {
+					subscription.Dispose();
+					throw new ArgumentException("Subscription id " + subscriptionId + " is already in use.");
+				}
+				if (Volatile.Read(ref disconnected))
+					Unsubscribe(subscriptionId);
+			});
+
+		async Task NotifyEditorOptionsChangedAsync(int id)
+		{
+			try {
+				await rpc.NotifyAsync(ExtensibilityRpcNames.EditorOptionsChanged, id).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
+
 		async Task NotifySettingChangedAsync(int id, string settingId)
 		{
 			try {
