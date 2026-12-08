@@ -888,6 +888,47 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Project Browser's Exclude From Project on a file an SDK-style project's default globs include writes a Remove
+    // item (the glob cannot drop one file), as VS's project system does, and keeps the file on disk.
+    [Fact]
+    public async Task ExcludeFromProject_WritesARemoveItemForAGlobbedFile()
+    {
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-exclude-glob-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(folder);
+        var ct = TestContext.Current.CancellationToken;
+        string projectFile = System.IO.Path.Combine(folder, "Globs.csproj");
+        await System.IO.File.WriteAllTextAsync(projectFile, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+              </PropertyGroup>
+            </Project>
+            """, ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "Keep.cs"), "class Keep {}\n", ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "Drop.cs"), "class Drop {}\n", ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "Globs.slnx"), "<Solution>\n  <Project Path=\"Globs.csproj\" />\n</Solution>\n", ct);
+        try {
+            Assert.True((await _app.InvokeAsync("od.open-solution", System.IO.Path.Combine(folder, "Globs.slnx"))).GetProperty("success").GetBoolean());
+            System.Text.Json.JsonElement started = default;
+            for (int i = 0; i < 100; i++) {
+                started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "File", "ExcludeFromProject", "Drop.cs");
+                if (started.TryGetProperty("started", out var ok) && ok.GetBoolean())
+                    break;
+                await Task.Delay(100, ct);
+            }
+            Assert.True(started.GetProperty("started").GetBoolean(), "Exclude From Project did not run: " + started);
+            string text = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                text = await System.IO.File.ReadAllTextAsync(projectFile, ct);
+                return text.Contains("Remove=\"Drop.cs\"", StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500), "No Remove item was written: " + text);
+            Assert.DoesNotContain("Keep.cs", text);
+            Assert.True(System.IO.File.Exists(System.IO.Path.Combine(folder, "Drop.cs")), "Excluding must keep the file on disk.");
+        } finally {
+            try { System.IO.Directory.Delete(folder, true); } catch (System.IO.IOException) { }
+        }
+    }
+
     // The capabilities the IDE reports for a loaded project, which extensions' ActiveProjectCapability constraints match.
     [Fact]
     public async Task ProjectCapabilities_ReportWhatTheProjectFileAndFolderShow()
