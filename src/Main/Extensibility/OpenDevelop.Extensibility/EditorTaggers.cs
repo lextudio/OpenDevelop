@@ -20,6 +20,8 @@ namespace OpenDevelop.Extensibility.Editor
 		Classification,
 		/// <summary>Text drawn in an extension's own <see cref="TextMarkerTag.MarkerStyle"/>.</summary>
 		Styled,
+		/// <summary>Not drawn: a code element (<see cref="TextMarkerTag.CodeLens"/>) the CodeLens providers show lenses on.</summary>
+		CodeLens,
 	}
 
 	/// <summary>
@@ -113,6 +115,8 @@ namespace OpenDevelop.Extensibility.Editor
 				throw new ArgumentException("A classification tag needs its type: use the ClassificationType constructor.", nameof(kind));
 			if (kind == TextMarkerKind.Styled)
 				throw new ArgumentException("A styled tag needs its style: use the TextMarkerStyleConfiguration constructor.", nameof(kind));
+			if (kind == TextMarkerKind.CodeLens)
+				throw new ArgumentException("A CodeLens tag needs its element: use the CodeLensTag constructor.", nameof(kind));
 			Range = range;
 			Kind = kind;
 			ToolTip = toolTip;
@@ -142,9 +146,22 @@ namespace OpenDevelop.Extensibility.Editor
 			ToolTip = toolTip;
 		}
 
+		/// <summary>A code element at <paramref name="range"/> for CodeLens providers (VS's CodeLensTag); the text is not marked.</summary>
+		public TextMarkerTag(TextRange range, CodeLensTag codeLens)
+		{
+			if (range.Start < 0 || range.Length < 0)
+				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
+			Range = range;
+			Kind = TextMarkerKind.CodeLens;
+			CodeLens = codeLens ?? throw new ArgumentNullException(nameof(codeLens));
+		}
+
 		public TextRange Range { get; }
 
 		public TextMarkerKind Kind { get; }
+
+		/// <summary>For a <see cref="TextMarkerKind.CodeLens"/> tag, its code element; otherwise null.</summary>
+		public CodeLensTag? CodeLens { get; }
 
 		/// <summary>For a <see cref="TextMarkerKind.Styled"/> tag, its style; otherwise null.</summary>
 		public TextMarkerStyleConfiguration? MarkerStyle { get; }

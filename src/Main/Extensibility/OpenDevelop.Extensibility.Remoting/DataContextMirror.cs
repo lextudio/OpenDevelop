@@ -43,6 +43,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public string? BorderDashStyle { get; set; }
 		public int ZIndex { get; set; }
 		public bool? IsUserVisible { get; set; }
+		/// <summary>A CodeLens tag's element: its kind's name, description and unique identifier.</summary>
+		public string? CodeElementKind { get; set; }
+		public string? CodeElementDescription { get; set; }
+		public string? CodeElementId { get; set; }
 
 		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
 		{
@@ -50,6 +54,11 @@ namespace OpenDevelop.Extensibility.Remoting
 				Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip, Classification = tag.Classification,
 				BaseClassification = tag.BaseClassification,
 			};
+			if (tag.CodeLens is { } codeLens) {
+				remote.CodeElementKind = codeLens.Kind.Name;
+				remote.CodeElementDescription = codeLens.Description;
+				remote.CodeElementId = codeLens.UniqueIdentifier;
+			}
 			if (tag.ClassificationStyle is { } style) {
 				remote.StyleName = style.DisplayName;
 				remote.TextStyle = (int)style.TextStyle;
@@ -94,6 +103,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			var kind = (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind);
 			var range = new Editor.TextRange(Start, Length);
+			if (kind == Editor.TextMarkerKind.CodeLens)
+				return new Editor.TextMarkerTag(range, new Editor.CodeLensTag(Editor.CodeElementKind.Custom(string.IsNullOrEmpty(CodeElementKind) ? "Other" : CodeElementKind)) {
+					Description = CodeElementDescription ?? string.Empty, UniqueIdentifier = CodeElementId ?? string.Empty,
+				});
 			if (kind == Editor.TextMarkerKind.Styled) {
 				var colors = new System.Collections.Generic.Dictionary<Editor.Theme, Editor.TextMarkerColors>();
 				if (LightBackground != null || LightBorder != null)

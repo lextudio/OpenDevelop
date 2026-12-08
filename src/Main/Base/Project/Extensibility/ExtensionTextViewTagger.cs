@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -8,6 +9,8 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility.Editor;
 
@@ -18,7 +21,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// attached and again <see cref="UpdateDelay"/> after the last edit, and shows them as the editor's text markers,
 	/// replacing the previous ones. Tags of a text that changed meanwhile are dropped.
 	/// </summary>
-	public sealed class ExtensionTextViewTagger : ITextEditorExtension
+	public sealed class ExtensionTextViewTagger : ITextEditorExtension, IOpenLensAnchorProvider
 	{
 		/// <summary>Gets a tagger's tags; installed at startup next to the tool window session factory.</summary>
 		public static Func<Type, TextViewTaggerTarget, CancellationToken, Task<IReadOnlyList<TextMarkerTag>>> TagsFactory { get; set; }
@@ -46,9 +49,50 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The markers shown now.</summary>
 		public IReadOnlyList<ITextMarker> Markers => markers;
 
+		/// <summary>The CodeLens anchors of the tagger's latest <see cref="TextMarkerKind.CodeLens"/> tags.</summary>
+		public IReadOnlyList<OpenLensAnchor> CodeLensAnchors => codeLensAnchors;
+
+		IReadOnlyList<OpenLensAnchor> codeLensAnchors = Array.Empty<OpenLensAnchor>();
+		IDisposable anchorRegistration;
+		string fileName;
+
+		public string Id => "extension-tagger:" + ProviderType.FullName;
+
+		public bool CanHandle(OpenLensDocumentContext context)
+			=> fileName != null && string.Equals(context.FileName, fileName, StringComparison.OrdinalIgnoreCase);
+
+		public Task<IReadOnlyList<OpenLensAnchor>> GetAnchorsAsync(OpenLensDocumentContext context, OpenLensRange? requestedRange, CancellationToken cancellationToken)
+			=> Task.FromResult<IReadOnlyList<OpenLensAnchor>>(codeLensAnchors.Select(a => a with { DocumentVersion = context.DocumentVersion }).ToList());
+
+		/// <summary>
+		/// The OpenLens anchors of <paramref name="tags"/>' CodeLens tags in <paramref name="document"/>: one at the start of
+		/// each tag's range, identified by its unique identifier (or its offset), with its kind when OpenLens knows it.
+		/// </summary>
+		public static IReadOnlyList<OpenLensAnchor> ToAnchors(string providerName, string fileName, ICSharpCode.AvalonEdit.Document.TextDocument document, IEnumerable<TextMarkerTag> tags)
+		{
+			var anchors = new List<OpenLensAnchor>();
+			var documentId = new DocumentId(fileName);
+			foreach (TextMarkerTag tag in tags) {
+				if (tag.CodeLens is not { } codeLens || tag.Range.Start > document.TextLength || tag.Range.End > document.TextLength)
+					continue;
+				var start = document.GetLocation(tag.Range.Start);
+				var end = document.GetLocation(tag.Range.End);
+				string kindName = codeLens.Kind.Name;
+				int dot = kindName.IndexOf('.');
+				if (!Enum.TryParse(dot > 0 ? kindName.Substring(0, dot) : kindName, out OpenLensAnchorKind kind))
+					kind = OpenLensAnchorKind.Other;
+				string id = string.IsNullOrEmpty(codeLens.UniqueIdentifier) ? "@" + tag.Range.Start : codeLens.UniqueIdentifier;
+				anchors.Add(new OpenLensAnchor(providerName + ":" + id, documentId,
+					new OpenLensRange(new TextSpan(new TextPosition(start.Line, start.Column), new TextPosition(end.Line, end.Column))),
+					kind, codeLens.Description, string.IsNullOrEmpty(codeLens.UniqueIdentifier) ? null : codeLens.UniqueIdentifier, 0));
+			}
+			return anchors;
+		}
+
 		public void Attach(ITextEditor editor)
 		{
 			this.editor = editor ?? throw new ArgumentNullException(nameof(editor));
+			fileName = editor.FileName?.ToString();
 			markerService = (editor.Document as IServiceProvider)?.GetService(typeof(ITextMarkerService)) as ITextMarkerService
 				?? editor.GetService(typeof(ITextMarkerService)) as ITextMarkerService;
 			textArea = editor.GetService(typeof(TextArea)) as TextArea;
@@ -100,8 +144,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		void Apply(IReadOnlyList<TextMarkerTag> tags)
 		{
 			RemoveMarkers();
+			ApplyCodeLens(tags);
 			int length = textArea.Document.TextLength;
 			foreach (TextMarkerTag tag in tags) {
+				if (tag.Kind == TextMarkerKind.CodeLens)
+					continue; // an anchor, not a marker
 				if (tag.Range.Start > length || tag.Range.End > length)
 					continue;
 				ITextMarker marker = markerService.Create(tag.Range.Start, tag.Range.Length);
@@ -233,6 +280,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return false;
 		}
 
+		// Offers the CodeLens tags as OpenLens anchors while attached; the open editor's lenses are discovered again.
+		void ApplyCodeLens(IReadOnlyList<TextMarkerTag> tags)
+		{
+			var anchors = fileName == null ? Array.Empty<OpenLensAnchor>() : ToAnchors(Id, fileName, textArea.Document, tags);
+			if (anchors.Count == 0 && codeLensAnchors.Count == 0)
+				return;
+			codeLensAnchors = anchors;
+			var registry = SD.GetService<OpenLensProviderRegistry>();
+			if (registry == null)
+				return;
+			anchorRegistration ??= registry.RegisterAnchorProvider(this);
+			registry.RequestRefresh(new OpenLensRefreshEventArgs(documentId: new DocumentId(fileName)));
+		}
+
 		void RemoveMarkers()
 		{
 			foreach (ITextMarker marker in markers)
@@ -244,6 +305,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			pending?.Cancel();
 			timer?.Stop();
+			if (anchorRegistration != null) {
+				anchorRegistration.Dispose();
+				anchorRegistration = null;
+				if (fileName != null)
+					SD.GetService<OpenLensProviderRegistry>()?.RequestRefresh(new OpenLensRefreshEventArgs(documentId: new DocumentId(fileName)));
+			}
+			codeLensAnchors = Array.Empty<OpenLensAnchor>();
 			if (textArea?.Document != null)
 				textArea.Document.TextChanged -= OnTextChanged;
 			if (markerService != null)

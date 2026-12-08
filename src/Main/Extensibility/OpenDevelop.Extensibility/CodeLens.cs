@@ -83,6 +83,45 @@ namespace OpenDevelop.Extensibility.Editor
 		public Guid? ProjectGuid => null;
 	}
 
+	/// <summary>
+	/// A code element an extension's tagger reports (VS's CodeLensTag), so CodeLens providers show lenses on it as they do
+	/// on the language service's elements. A tagger returns it inside a <see cref="TextMarkerTag"/> whose range is where the
+	/// element starts.
+	/// </summary>
+	public sealed class CodeLensTag
+	{
+		public CodeLensTag(CodeElementKind kind)
+		{
+			Kind = kind ?? throw new ArgumentNullException(nameof(kind));
+		}
+
+		public CodeLensTag(CodeElement codeElement)
+		{
+			if (codeElement == null)
+				throw new ArgumentNullException(nameof(codeElement));
+			Kind = codeElement.Kind;
+			Description = codeElement.Description;
+			UniqueIdentifier = codeElement.UniqueIdentifier;
+		}
+
+		public CodeElementKind Kind { get; }
+
+		/// <summary>The element's display name.</summary>
+		public string Description { get; set; } = string.Empty;
+
+		/// <summary>Identifies the element within the document; a tag without one is identified by its position.</summary>
+		public string UniqueIdentifier { get; set; } = string.Empty;
+
+		/// <summary>Extra values for the CodeLens providers; kept with the tag, not passed on yet.</summary>
+		public Dictionary<string, string> Properties { get; set; } = new Dictionary<string, string>();
+
+		/// <summary>VS shows a placeholder before the lenses are created; OpenDevelop always shows the lenses when they come.</summary>
+		public bool DisplayBeforeCreatingCodeLenses { get; set; }
+
+		/// <summary>The project of the element; OpenDevelop does not use it.</summary>
+		public Guid ProjectGuid { get; set; }
+	}
+
 	/// <summary>Where a code element is, as VisualStudio.Extensibility's <c>CodeElementContext</c>.</summary>
 	public sealed class CodeElementContext
 	{
