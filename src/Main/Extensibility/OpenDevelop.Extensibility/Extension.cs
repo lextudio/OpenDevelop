@@ -40,6 +40,13 @@ namespace OpenDevelop.Extensibility
 		/// instance, like the rest of the configuration.
 		/// </summary>
 		public bool RequiresInProcessHosting { get; init; }
+
+		/// <summary>
+		/// When the extension needs to be loaded (VS's LoadedWhen). OpenDevelop already starts an extension's add-in
+		/// host only when one of its contributions is first used, so the constraint is kept as metadata; null (the
+		/// default) means the same as in VS: no constraint of its own.
+		/// </summary>
+		public ActivationConstraint? LoadedWhen { get; init; }
 	}
 
 	/// <summary>Identity and description of an extension.</summary>

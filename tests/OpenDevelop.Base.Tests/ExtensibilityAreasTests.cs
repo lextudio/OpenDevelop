@@ -13,6 +13,15 @@ namespace OpenDevelop.Base.Tests;
 // happen in the contracts, calls reach the host unchanged, and an output channel's writer forwards in order.
 public class ExtensibilityAreasTests
 {
+	[Fact]
+	public void ExtensionConfiguration_KeepsLoadedWhen()
+	{
+		var constraint = ActivationConstraint.SolutionState(SolutionState.Exists);
+		var configuration = new ExtensionConfiguration { LoadedWhen = constraint };
+		Assert.Same(constraint, configuration.LoadedWhen);
+		Assert.Null(new ExtensionConfiguration().LoadedWhen);
+	}
+
 	sealed class Host : IExtensibilityHost, IOutputChannelSink
 	{
 		public readonly List<string> Calls = new();
