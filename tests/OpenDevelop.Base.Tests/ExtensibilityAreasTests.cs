@@ -631,6 +631,26 @@ public class ExtensibilityAreasTests
 
 		host.Settings["sample.count"] = "not a number";
 		Assert.Equal(3, await settings.ReadEffectiveValueAsync(count, CancellationToken.None));
+		// A read result says why stored text could not be read (VS's SettingValue).
+		var read = await settings.ReadValueAsync(count, CancellationToken.None);
+		Assert.False(read.Succeeded);
+		Assert.Equal("sample.count", read.SettingId);
+		Assert.Equal(3, read.ValueOrDefault);
+		var conversion = Assert.Throws<OpenDevelop.Extensibility.Settings.SettingsReadValueConversionException>(() => read.Value);
+		Assert.Same(read.Error, conversion);
+		Assert.Equal("sample.count", conversion.SettingId);
+		var readName = await settings.ReadValueAsync(name, CancellationToken.None);
+		Assert.True(readName.Succeeded);
+		Assert.Equal("hello", readName.Value);
+		Assert.Null(readName.Error);
+		var tags = OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.tags", "Tags", new[] { "a" });
+		tags.MinArrayLength = 1;
+		Assert.Equal(new[] { "a" }, (await settings.ReadValueAsync(tags, CancellationToken.None)).Value); // nothing stored: the default
+		host.Settings["sample.tags"] = "[]";
+		var tooShort = await settings.ReadValueAsync(tags, CancellationToken.None);
+		Assert.IsType<OpenDevelop.Extensibility.Settings.SettingsReadFailedValidationException>(tooShort.Error);
+		Assert.Equal(new[] { "a" }, tooShort.ValueOrDefault);
+
 		// Several at once: each id maps to its effective value, the default for unreadable text.
 		var values = await settings.ReadEffectiveValuesAsync(new OpenDevelop.Extensibility.Settings.Setting[] { flag, count, name }, CancellationToken.None);
 		Assert.Equal(new Dictionary<string, object?> { ["sample.flag"] = false, ["sample.count"] = 3, ["sample.name"] = "hello" }, values);

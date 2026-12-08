@@ -393,6 +393,75 @@ namespace OpenDevelop.Extensibility.Settings
 		};
 
 		internal override object? ParseValue(string? stored) => Parse(stored);
+
+		/// <summary>The stored text as a read result: the default when nothing is stored, an error when the text is not a valid value.</summary>
+		public SettingValue<T> Read(string? stored)
+		{
+			if (stored == null)
+				return new SettingValue<T>(Id, Copy(DefaultValue), null);
+			if (parse(stored) is not T value)
+				return new SettingValue<T>(Id, Copy(DefaultValue), new SettingsReadValueConversionException(Id, $"{Id}: the stored value is not a valid {typeof(T).Name}."));
+			if (value is System.Array list && !AcceptsArrayLength(list.Length))
+				return new SettingValue<T>(Id, Copy(DefaultValue), new SettingsReadFailedValidationException(Id, $"{Id}: the stored list has {list.Length} items, outside {MinArrayLength} to {MaxArrayLength?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "any number"}."));
+			return new SettingValue<T>(Id, value, null);
+		}
+	}
+
+	/// <summary>
+	/// A setting's read value (VS's SettingValue&lt;T&gt;): either a value, the default when nothing is stored, or the
+	/// <see cref="Error"/> that kept the stored value from being read.
+	/// </summary>
+	public sealed class SettingValue<T>
+	{
+		readonly T valueOrDefault;
+
+		internal SettingValue(string settingId, T valueOrDefault, SettingsReadException? error)
+		{
+			SettingId = settingId;
+			this.valueOrDefault = valueOrDefault;
+			Error = error;
+		}
+
+		/// <summary>The setting's full id (VS's SettingIdentifier).</summary>
+		public string SettingId { get; }
+
+		public bool Succeeded => Error == null;
+
+		/// <summary>Why the stored value could not be read; null when it was.</summary>
+		public SettingsReadException? Error { get; }
+
+		/// <summary>The value; throws <see cref="Error"/> when the stored value could not be read.</summary>
+		public T Value => Error == null ? valueOrDefault : throw Error;
+
+		/// <summary>The value, or the setting's default when the stored value could not be read.</summary>
+		public T ValueOrDefault => valueOrDefault;
+	}
+
+	/// <summary>A stored setting value could not be read (VS's SettingsReadException).</summary>
+	public class SettingsReadException : Exception
+	{
+		public SettingsReadException(string settingId, string message, Exception? innerException = null)
+			: base(message, innerException)
+		{
+			SettingId = settingId ?? throw new ArgumentNullException(nameof(settingId));
+		}
+
+		/// <summary>The full id of the setting that could not be read.</summary>
+		public string SettingId { get; }
+	}
+
+	/// <summary>The stored text is not a value of the setting's type (VS's SettingsReadValueConversionException).</summary>
+	public class SettingsReadValueConversionException : SettingsReadException
+	{
+		public SettingsReadValueConversionException(string settingId, string message, Exception? innerException = null)
+			: base(settingId, message, innerException) { }
+	}
+
+	/// <summary>The stored value breaks the setting's constraints (VS's SettingsReadFailedValidationException).</summary>
+	public class SettingsReadFailedValidationException : SettingsReadException
+	{
+		public SettingsReadFailedValidationException(string settingId, string message, Exception? innerException = null)
+			: base(settingId, message, innerException) { }
 	}
 
 	/// <summary>A setting subscription: the host posts changed ids; a match delivers the value read at delivery.</summary>
@@ -614,6 +683,20 @@ namespace OpenDevelop.Extensibility.Settings
 			cancellationToken.ThrowIfCancellationRequested();
 			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
 			return setting.Parse(stored);
+		}
+
+		/// <summary>
+		/// The setting's value as a read result (VS's ReadEffectiveValueAsync returning SettingValue): its
+		/// <see cref="SettingValue{T}.Error"/> says why a stored value could not be read, where
+		/// <see cref="ReadEffectiveValueAsync"/> silently uses the default.
+		/// </summary>
+		public async Task<SettingValue<T>> ReadValueAsync<T>(Setting<T> setting, CancellationToken cancellationToken)
+		{
+			if (setting == null)
+				throw new ArgumentNullException(nameof(setting));
+			cancellationToken.ThrowIfCancellationRequested();
+			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
+			return setting.Read(stored);
 		}
 
 		/// <summary>
