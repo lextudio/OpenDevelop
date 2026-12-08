@@ -100,7 +100,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var (text, projectGuid) = await SD.MainThread.InvokeAsync(() => (current.Document.Text, ProjectGuidOf(context.FileName))).ConfigureAwait(false);
 			var elements = new List<CodeLensElement>(anchors.Count);
 			foreach (OpenLensAnchor anchor in anchors)
-				elements.Add(ToElement(context, anchor, text.Length) with { ProjectGuid = projectGuid });
+				elements.Add(ToElement(context, anchor, text.Length) is var element && element.ProjectGuid == null ? element with { ProjectGuid = projectGuid } : element);
 			IReadOnlyList<CodeLensResult> results;
 			try {
 				results = await factory(ProviderType, context.FileName, text, elements, cancellationToken).ConfigureAwait(false);
@@ -153,7 +153,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			int start = Clamp(context.ResolveOffset(anchor.Range.Span.Start), textLength);
 			int end = Math.Max(start, Clamp(context.ResolveOffset(anchor.Range.Span.End), textLength));
 			return new CodeLensElement(anchor.Kind.ToString(), anchor.DisplayName ?? string.Empty, anchor.SymbolKey ?? anchor.AnchorId,
-				new TextRange(start, end - start), Properties: anchor.Properties is { Count: > 0 } properties ? new Dictionary<string, string>(properties) : null);
+				new TextRange(start, end - start), Properties: anchor.Properties is { Count: > 0 } properties ? new Dictionary<string, string>(properties) : null,
+				ProjectGuid: anchor.ProjectGuid);
 		}
 
 		/// <summary>The GUID of the project containing <paramref name="fileName"/>, or null for a file of no project.</summary>

@@ -43,7 +43,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
         string? SymbolKey,
         long DocumentVersion,
         SymbolOverridability Overridability = SymbolOverridability.None,
-        IReadOnlyDictionary<string, string>? Properties = null);
+        IReadOnlyDictionary<string, string>? Properties = null,
+        Guid? ProjectGuid = null);
 
     public enum OpenLensSeverity
     {

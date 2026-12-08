@@ -118,7 +118,7 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>VS shows a placeholder before the lenses are created; OpenDevelop always shows the lenses when they come.</summary>
 		public bool DisplayBeforeCreatingCodeLenses { get; set; }
 
-		/// <summary>The project of the element; OpenDevelop does not use it.</summary>
+		/// <summary>The project of the element, which the CodeLens providers see as <see cref="CodeElement.ProjectGuid"/>; empty for the document's own project.</summary>
 		public Guid ProjectGuid { get; set; }
 	}
 

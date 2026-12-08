@@ -66,7 +66,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>
 		/// The OpenLens anchors of <paramref name="tags"/>' CodeLens tags in <paramref name="document"/>: one at the start of
-		/// each tag's range, identified by its unique identifier (or its offset), with its kind when OpenLens knows it and its properties.
+		/// each tag's range, identified by its unique identifier (or its offset), with its kind when OpenLens knows it, its properties and its project.
 		/// </summary>
 		public static IReadOnlyList<OpenLensAnchor> ToAnchors(string providerName, string fileName, ICSharpCode.AvalonEdit.Document.TextDocument document, IEnumerable<TextMarkerTag> tags)
 		{
@@ -85,7 +85,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				anchors.Add(new OpenLensAnchor(providerName + ":" + id, documentId,
 					new OpenLensRange(new TextSpan(new TextPosition(start.Line, start.Column), new TextPosition(end.Line, end.Column))),
 					kind, codeLens.Description, string.IsNullOrEmpty(codeLens.UniqueIdentifier) ? null : codeLens.UniqueIdentifier, 0,
-					Properties: codeLens.Properties is { Count: > 0 } properties ? new Dictionary<string, string>(properties) : null));
+					Properties: codeLens.Properties is { Count: > 0 } properties ? new Dictionary<string, string>(properties) : null,
+					ProjectGuid: codeLens.ProjectGuid == Guid.Empty ? null : codeLens.ProjectGuid));
 			}
 			return anchors;
 		}

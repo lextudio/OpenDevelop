@@ -773,11 +773,12 @@ public class ExtensionToolWindowTests
 		var span = new ICSharpCode.SharpDevelop.LanguageServices.TextSpan(new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(2, 3), new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(4, 1));
 		var anchors = new[] {
 			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a1", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Method, "M", "C.M", 0,
-				Properties: new Dictionary<string, string> { ["k"] = "v" }),
+				Properties: new Dictionary<string, string> { ["k"] = "v" }, ProjectGuid: new Guid("0a0b0c0d-0000-0000-0000-000000000001")),
 			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a2", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Type, null, null, 0),
 		};
 		var first = ExtensionCodeLensProvider.ToElement(context, anchors[0], 100);
-		Assert.Equal(new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(12, 18)), first with { Properties = null });
+		Assert.Equal(new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(12, 18)), first with { Properties = null, ProjectGuid = null });
+		Assert.Equal(new Guid("0a0b0c0d-0000-0000-0000-000000000001"), first.ProjectGuid);
 		Assert.Equal(new Dictionary<string, string> { ["k"] = "v" }, first.Properties);
 		// No symbol: the anchor id identifies it; an end past the text is clamped.
 		Assert.Equal(new CodeLensElement("Type", "", "a2", new OpenDevelop.Extensibility.Editor.TextRange(12, 8)), ExtensionCodeLensProvider.ToElement(context, anchors[1], 20));
