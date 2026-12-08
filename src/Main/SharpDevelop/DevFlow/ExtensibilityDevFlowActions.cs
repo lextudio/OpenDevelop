@@ -289,12 +289,16 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind and shown value, without showing the dialog")]
+		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind and shown value and the page's category headings and descriptions (captions), without showing the dialog")]
 		public static string ReadSettingsPage(string panelId)
 		{
 			try {
 				ExtensionSettingsPanel panel = LoadSettingsPage(panelId);
-				return JsonSerializer.Serialize(new { success = true, settings = panel.Settings.Select(s => new { s.Id, s.Kind, s.DisplayName }), values = PageValues(panel) });
+				return JsonSerializer.Serialize(new {
+					success = true, settings = panel.Settings.Select(s => new { s.Id, s.Kind, s.DisplayName }), values = PageValues(panel),
+					// Category headings and setting descriptions, in page order.
+					captions = panel.Captions.OfType<System.Windows.Controls.TextBlock>().Select(t => t.Text),
+				});
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}

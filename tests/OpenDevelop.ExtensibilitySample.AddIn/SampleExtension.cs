@@ -350,10 +350,14 @@ public sealed class SampleSettingsCommand : Command
 	// [Contribution] settings appear on the extension's Tools > Options page.
 	[Contribution]
 	public static Setting<int> RunCount { get; } = Setting.Integer("extensibilitySample.runCount", "Sample run count", 0);
+	// Grouped under a category heading on that page, each with its description.
+	static readonly SettingCategory Output = new("output", "Sample output", new SettingCategory("extensibilitySample", "Extensibility sample"));
 	[Contribution]
-	public static Setting<bool> Verbose { get; } = Setting.Boolean("extensibilitySample.verbose", "Verbose sample output", false);
+	public static Setting<bool> Verbose { get; } = Setting.Boolean("extensibilitySample.verbose", "Verbose sample output", false)
+		.InCategory(Output, "Writes more lines to the sample's output.", order: 2);
 	[Contribution]
-	public static Setting<string> Greeting { get; } = Setting.String("extensibilitySample.greeting", "Sample greeting", "Hello");
+	public static Setting<string> Greeting { get; } = Setting.String("extensibilitySample.greeting", "Sample greeting", "Hello")
+		.InCategory(Output, "Shown by the greeting command.", order: 1);
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: settings") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
@@ -1047,5 +1051,17 @@ public sealed class SampleLineCountCodeLensProvider : ExtensionPart, OpenDevelop
 			Invalidate();
 			return Task.CompletedTask;
 		}
+	}
+}
+
+// Sets a setting's category, description and order where it is declared.
+static class SampleSettingDeclarations
+{
+	public static T InCategory<T>(this T setting, SettingCategory category, string description, int order) where T : Setting
+	{
+		setting.ParentCategory = category;
+		setting.Description = description;
+		setting.Order = order;
+		return setting;
 	}
 }

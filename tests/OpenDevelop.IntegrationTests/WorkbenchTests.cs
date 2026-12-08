@@ -421,6 +421,11 @@ public sealed class WorkbenchTests
         Assert.Equal(second.ToString(System.Globalization.CultureInfo.InvariantCulture), values.GetProperty("extensibilitySample.runCount").GetString());
         Assert.Equal("Hello", values.GetProperty("extensibilitySample.greeting").GetString());
         Assert.Equal("False", values.GetProperty("extensibilitySample.verbose").GetString());
+        // The categorized settings come after the uncategorized one, in their Order, under one heading, each with its description.
+        Assert.Equal(new[] { "extensibilitySample.runCount", "extensibilitySample.greeting", "extensibilitySample.verbose" },
+            shown.GetProperty("settings").EnumerateArray().Select(s => s.GetProperty("Id").GetString()).ToArray());
+        Assert.Equal(new[] { "Extensibility sample \u203A Sample output", "Shown by the greeting command.", "Writes more lines to the sample's output." },
+            shown.GetProperty("captions").EnumerateArray().Select(c => c.GetString()).ToArray());
 
         var saved = await _app.InvokeAsync("od.options.extension-page-save", page, "extensibilitySample.runCount", "40");
         Assert.True(saved.GetProperty("success").GetBoolean() && saved.GetProperty("saved").GetBoolean(), "The settings page did not save: " + saved);
