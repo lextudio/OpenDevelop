@@ -215,6 +215,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			if (capabilities.Count > 0)
 				capabilities.Add(ProjectCapability.Managed);
+			switch ((language ?? string.Empty).Trim().ToUpperInvariant()) {
+				case "C++": case "CPP": case "VC": case "VISUALC":
+					capabilities.Add(ProjectCapability.VisualC);
+					break;
+				case "JAVASCRIPT": case "JS":
+					capabilities.Add(ProjectCapability.JavaScript);
+					break;
+				case "TYPESCRIPT": case "TS":
+					capabilities.Add(ProjectCapability.TypeScript);
+					break;
+			}
 			string[] sdks = Split(Sdks), packages = Split(PackageReferences);
 			if (sdks.Length > 0)
 				capabilities.Add(ProjectCapability.CPS);

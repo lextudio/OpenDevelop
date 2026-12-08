@@ -1486,6 +1486,9 @@ public class AddInManifestGeneratorTests
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF><UseWindowsForms>True</UseWindowsForms><UseMaui>false</UseMaui></PropertyGroup></Project>")).CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }.Concat(managed), new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CPS", "TestContainer" }, new ProjectFileFacts("MSTest.Sdk/3.6.1", "").CapabilitiesFor("Python"));
+		Assert.Equal(new[] { "VisualC" }, new ProjectFileFacts("", "").CapabilitiesFor("C++"));
+		Assert.Equal(new[] { "TypeScript" }, new ProjectFileFacts("", "").CapabilitiesFor("TypeScript"));
+		Assert.Equal(new[] { "JavaScript" }, new ProjectFileFacts("", "").CapabilitiesFor("js"));
 		Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("MultiTarget"),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net8.0; net10.0</TargetFrameworks></PropertyGroup></Project>")).CapabilitiesFor("C#"));
 		Assert.False(ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0;</TargetFrameworks></PropertyGroup></Project>")).MultiTarget);
