@@ -370,6 +370,15 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteTextMarkerTag[]>(nameof(IExtensionProcessRpc.GetTextViewTagsAsync), new object?[] { providerType, filePath, text }, cancellationToken);
 
+		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<CodeLensResult[]>(nameof(IExtensionProcessRpc.ProvideCodeLensesAsync), new object?[] { providerType, filePath, text, elements }, cancellationToken);
+
+		public Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.ExecuteCodeLensAsync), new object?[] { providerType, lensId }, cancellationToken);
+
+		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ReleaseCodeLensesAsync), new object?[] { providerType, filePath }, cancellationToken);
+
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateDebuggerVisualizerAsync), new object?[] { providerType, name, typeName, value }, cancellationToken);
 
@@ -391,6 +400,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		}
 
 		public void ReportError(string exceptionText) => host.ReportError(new RemoteExtensionException(exceptionText));
+
+		public void InvalidateCodeLens(string providerType) => host.InvalidateCodeLens(providerType);
 
 		void DisposeResources()
 		{

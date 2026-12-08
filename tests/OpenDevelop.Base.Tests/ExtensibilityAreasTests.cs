@@ -253,6 +253,99 @@ public class ExtensibilityAreasTests
 		Assert.Equal(new[] { "4" }, (await editor.GetEditorOptionValueAsync(doc, custom, ct)).Value);
 	}
 
+	sealed class Lens : InvokableCodeLens
+	{
+		public readonly List<string> Executed = new();
+		public bool Disposed;
+		readonly string text;
+		public Lens(string text) => this.text = text;
+		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult(new CodeLensLabel { Text = text + ":" + codeElementContext.Document.Text.Substring(codeElementContext.Range.Start, codeElementContext.Range.Length), Tooltip = "tip" });
+		public override Task ExecuteAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			Executed.Add(codeElementContext.Document.FilePath);
+			Invalidate();
+			return Task.CompletedTask;
+		}
+		protected override void Dispose(bool disposing) => Disposed = true;
+	}
+
+	sealed class PlainLens : CodeLens
+	{
+		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken) => Task.FromResult(new CodeLensLabel { Text = "plain" });
+	}
+
+	sealed class LensProvider : ICodeLensProvider
+	{
+		public readonly List<Lens> Created = new();
+		public readonly List<CodeElement> Asked = new();
+		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("test");
+		public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			Asked.Add(codeElement);
+			if (codeElement.Kind.IsOfKind(CodeElementKind.KnownValues.Type))
+				return Task.FromResult<CodeLens?>(new PlainLens());
+			if (!codeElement.Kind.IsOfKind(CodeElementKind.KnownValues.Method))
+				return Task.FromResult<CodeLens?>(null);
+			var lens = new Lens(codeElement.Description);
+			Created.Add(lens);
+			return Task.FromResult<CodeLens?>(lens);
+		}
+	}
+
+	[Fact]
+	public async Task CodeLensHost_KeepsEachDocumentsNewestLenses_RunsAndInvalidatesThem()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var provider = new LensProvider();
+		int invalidated = 0;
+		using var host = new CodeLensHost(provider, () => Interlocked.Increment(ref invalidated));
+		var elements = new[] {
+			new CodeLensElement("Type", "C", "C", new TextRange(0, 1)),
+			new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3)),
+			new CodeLensElement("Field", "f", "C.f", new TextRange(6, 1)),
+			new CodeLensElement("Method", "Gone", "C.Gone", new TextRange(5, 99)), // outside the text: skipped
+		};
+		var results = await host.ProvideAsync(Full("a.cs"), "C Mxy f", elements, ct);
+		Assert.Equal(new[] { (0, "plain", false), (1, "M:Mxy", true) }, results.Select(r => (r.ElementIndex, r.Text, r.Invokable)).ToArray());
+		Assert.Equal("tip", results[1].Tooltip);
+		Assert.Equal(new[] { "C", "C.M", "C.f" }, provider.Asked.Select(e => e.UniqueIdentifier).ToArray());
+		Assert.Equal("Method", provider.Asked[1].Kind.Name);
+		Assert.Null(provider.Asked[1].ProjectGuid);
+
+		// A click runs the lens with its context; its Invalidate reaches the IDE. A plain lens cannot be run.
+		Assert.True(await host.ExecuteAsync(results[1].LensId, ct));
+		Assert.Equal(new[] { Full("a.cs") }, provider.Created[0].Executed);
+		Assert.Equal(1, invalidated);
+		Assert.False(await host.ExecuteAsync(results[0].LensId, ct));
+
+		// Asking again disposes the document's previous lenses (no longer runnable or invalidating), not another document's.
+		var other = await host.ProvideAsync(Full("b.cs"), "C Mxy f", elements, ct);
+		var again = await host.ProvideAsync(Full("a.cs"), "C Mxy f", elements, ct);
+		Assert.True(provider.Created[0].Disposed);
+		Assert.False(provider.Created[1].Disposed);
+		Assert.False(await host.ExecuteAsync(results[1].LensId, ct));
+		provider.Created[0].Invalidate();
+		Assert.Equal(1, invalidated);
+		Assert.NotEqual(results[1].LensId, again[1].LensId);
+
+		// A closed document's lenses are disposed.
+		host.Release(Full("b.cs"));
+		Assert.True(provider.Created[1].Disposed);
+		Assert.False(await host.ExecuteAsync(other[1].LensId, ct));
+		Assert.True(await host.ExecuteAsync(again[1].LensId, ct));
+	}
+
+	[Fact]
+	public void CodeElementKind_ComparesByName_AndKnowsItsSubKinds()
+	{
+		Assert.Equal(CodeElementKind.KnownValues.Method, (CodeElementKind)"Method");
+		Assert.True(CodeElementKind.Custom("Type.Class").IsOfKind(CodeElementKind.KnownValues.Type));
+		Assert.False(CodeElementKind.Custom("Types").IsOfKind(CodeElementKind.KnownValues.Type));
+		Assert.Throws<ArgumentException>(() => CodeElementKind.Custom(" "));
+		Assert.Throws<ArgumentException>(() => new CodeLensProviderConfiguration(""));
+	}
+
 	[Fact]
 	public void TextDocumentSnapshot_Lines_SplitAtEveryLineBreakKind()
 	{

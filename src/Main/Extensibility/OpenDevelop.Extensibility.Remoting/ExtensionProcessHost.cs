@@ -139,6 +139,15 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
 			=> server.GetTextViewTagsAsync(providerType, filePath, text, cancellationToken);
 
+		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
+			=> server.ProvideCodeLensesAsync(providerType, filePath, text, elements, cancellationToken);
+
+		public Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken)
+			=> server.ExecuteCodeLensAsync(providerType, lensId, cancellationToken);
+
+		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
+			=> server.ReleaseCodeLensesAsync(providerType, filePath, cancellationToken);
+
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
 			=> server.CreateDebuggerVisualizerAsync(providerType, name, typeName, value, cancellationToken);
 

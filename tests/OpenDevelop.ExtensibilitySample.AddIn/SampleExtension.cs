@@ -996,3 +996,56 @@ public sealed class SampleTodoTagger : OpenDevelop.Extensibility.Editor.TextView
 		return Task.FromResult<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.TextMarkerTag>>(tags);
 	}
 }
+
+// A CodeLens provider (ICodeLensProvider, as in VisualStudio.Extensibility): in C# files every method gets a lens that
+// counts its lines; clicking it counts the clicks into the label and asks the IDE to show the labels again.
+[Contribution]
+public sealed class SampleLineCountCodeLensProvider : ExtensionPart, OpenDevelop.Extensibility.Editor.ICodeLensProvider,
+	OpenDevelop.Extensibility.Editor.ITextViewExtensionConfigurationProvider
+{
+	// Clicks per method, on the provider: the IDE asks for new lenses after an Invalidate, so a lens cannot keep them.
+	readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> clicks = new();
+
+	public OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Sample line count") { Priority = 10 };
+
+	public OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration TextViewExtensionConfiguration => new() {
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public Task<OpenDevelop.Extensibility.Editor.CodeLens?> TryCreateCodeLensAsync(OpenDevelop.Extensibility.Editor.CodeElement codeElement,
+		OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		=> Task.FromResult<OpenDevelop.Extensibility.Editor.CodeLens?>(
+			codeElement.Kind.IsOfKind(OpenDevelop.Extensibility.Editor.CodeElementKind.KnownValues.Method) ? new LineCountLens(this, codeElement.UniqueIdentifier, codeElement.Description) : null);
+
+	sealed class LineCountLens : OpenDevelop.Extensibility.Editor.InvokableCodeLens
+	{
+		readonly SampleLineCountCodeLensProvider provider;
+		readonly string id, name;
+
+		public LineCountLens(SampleLineCountCodeLensProvider provider, string id, string name)
+		{
+			this.provider = provider;
+			this.id = id;
+			this.name = name;
+		}
+
+		public override Task<OpenDevelop.Extensibility.Editor.CodeLensLabel> GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			var document = codeElementContext.Document;
+			int first = document.GetLineNumberFromPosition(codeElementContext.Range.Start);
+			int last = document.GetLineNumberFromPosition(codeElementContext.Range.End);
+			int clicks = provider.clicks.GetValueOrDefault(id);
+			return Task.FromResult(new OpenDevelop.Extensibility.Editor.CodeLensLabel {
+				Text = "sample: " + (last - first + 1) + " lines" + (clicks > 0 ? ", " + clicks + " clicks" : ""),
+				Tooltip = name,
+			});
+		}
+
+		public override Task ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			provider.clicks.AddOrUpdate(id, 1, (_, n) => n + 1);
+			Invalidate();
+			return Task.CompletedTask;
+		}
+	}
+}

@@ -46,6 +46,18 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// The CodeLenses the provider <paramref name="providerType"/> gives the code elements of the document at
+		/// <paramref name="filePath"/>; the document's previous lenses of that provider are disposed.
+		/// </summary>
+		Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken);
+
+		/// <summary>The user clicked the lens <paramref name="lensId"/>; false when it is gone or not invokable.</summary>
+		Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken);
+
+		/// <summary>The document closed: the provider's lenses of it are disposed.</summary>
+		Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken);
+
+		/// <summary>
 		/// Creates the contributed text view listener <paramref name="listenerType"/> once and starts telling it about text
 		/// views; activating it again does nothing.
 		/// </summary>
@@ -80,6 +92,7 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		readonly Assembly assembly;
 		readonly OpenDevelopExtensibility extensibility;
+		readonly IExtensibilityHost host;
 		readonly Lazy<IServiceProvider> provider;
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<Workspaces.CustomTool>>> customTools = new(StringComparer.Ordinal);
@@ -114,6 +127,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		ExtensionProcess(Assembly assembly, IExtensibilityHost host)
 		{
 			this.assembly = assembly;
+			this.host = host;
 			extensibility = ExtensibilityHosting.CreateExtensibility(host);
 			provider = new Lazy<IServiceProvider>(BuildProvider);
 		}
@@ -139,6 +153,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			foreach (int id in toolWindows.Keys.ToArray())
 				Guard(() => CloseToolWindow(id));
+			foreach (var lenses in codeLensHosts.Values)
+				DisposeCreated(lenses);
 			foreach (var listener in textViewListeners.Values)
 				DisposeCreated(listener);
 			foreach (var part in commands.Values)
@@ -216,6 +232,47 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 			var tags = await tagger.GetTagsAsync(new Editor.TextViewTaggerTarget(filePath, text), cancellationToken).ConfigureAwait(false);
 			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Where(t => t != null).Select(RemoteTextMarkerTag.From).ToArray();
+		}
+
+		readonly ConcurrentDictionary<string, Lazy<Task<CodeLensHost>>> codeLensHosts = new(StringComparer.Ordinal);
+
+		async Task<CodeLensHost> GetCodeLensHostAsync(string providerType)
+		{
+			Lazy<Task<CodeLensHost>> entry = codeLensHosts.GetOrAdd(providerType, typeName => new Lazy<Task<CodeLensHost>>(async () => {
+				Type type = assembly.GetType(typeName, throwOnError: false)
+					?? throw new ArgumentException($"{assembly.GetName().Name} has no type {typeName}.");
+				if (!typeof(Editor.ICodeLensProvider).IsAssignableFrom(type) || !typeof(ExtensionPart).IsAssignableFrom(type) || type.IsAbstract)
+					throw new ArgumentException(typeName + " is not an extension CodeLens provider.");
+				// The same instance as the type's other roles (a text view listener, say), as in VisualStudio.Extensibility.
+				var part = (Editor.ICodeLensProvider)await GetSharedPartAsync(type).ConfigureAwait(false);
+				return new CodeLensHost(part, () => host.InvalidateCodeLens(typeName));
+			}));
+			try {
+				return await entry.Value.ConfigureAwait(false);
+			} catch {
+				codeLensHosts.TryRemove(new(providerType, entry));
+				throw;
+			}
+		}
+
+		public async Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
+		{
+			CodeLensHost lenses = await GetCodeLensHostAsync(providerType).ConfigureAwait(false);
+			return await lenses.ProvideAsync(filePath, text, elements ?? Array.Empty<CodeLensElement>(), cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken)
+		{
+			CodeLensHost lenses = await GetCodeLensHostAsync(providerType).ConfigureAwait(false);
+			return await lenses.ExecuteAsync(lensId, cancellationToken).ConfigureAwait(false);
+		}
+
+		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
+		{
+			// Nothing to release for a provider that was never asked.
+			if (codeLensHosts.TryGetValue(providerType, out var entry) && entry.IsValueCreated && entry.Value.Status == TaskStatus.RanToCompletion)
+				entry.Value.Result.Release(filePath);
+			return Task.CompletedTask;
 		}
 
 		async Task<Editor.TextViewTaggerProvider> CreateTaggerAsync(string providerType)

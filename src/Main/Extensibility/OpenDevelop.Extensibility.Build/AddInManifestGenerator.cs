@@ -370,7 +370,13 @@ namespace OpenDevelop.Extensibility.Build
 			Type[] margins = contributions.Where(t => typeof(Editor.TextViewMarginProvider).IsAssignableFrom(t)).ToArray();
 			// And tagger providers, marked tagger="true": the IDE asks them for marker tags.
 			Type[] taggers = contributions.Where(t => typeof(Editor.TextViewTaggerProvider).IsAssignableFrom(t)).ToArray();
-			if (viewExtensions.Length > 0 || margins.Length > 0 || taggers.Length > 0) {
+			// And CodeLens providers, marked codeLens="true" with their priority: the IDE shows their lenses.
+			Type[] codeLensProviders = contributions.Where(t => typeof(Editor.ICodeLensProvider).IsAssignableFrom(t)).ToArray();
+			foreach (Type type in codeLensProviders) {
+				if (!typeof(ExtensionPart).IsAssignableFrom(type))
+					throw new InvalidOperationException($"{type.FullName} implements ICodeLensProvider but is not an ExtensionPart.");
+			}
+			if (viewExtensions.Length > 0 || margins.Length > 0 || taggers.Length > 0 || codeLensProviders.Length > 0) {
 				if (viewExtensions.Length > 0 && (metadata == null || !IsInProcess(extensions[0])))
 					throw new InvalidOperationException($"{assemblyName} contributes text view extensions ({string.Join(", ", viewExtensions.Select(t => t.FullName))}), which need an Extension with RequiresInProcessHosting.");
 				var editorExtensionPath = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
@@ -394,6 +400,19 @@ namespace OpenDevelop.Extensibility.Build
 						?? throw new InvalidOperationException($"{type.FullName}.TextViewTaggerProviderConfiguration returned null.");
 					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
 					codon.Add(new XAttribute("tagger", "true"));
+					editorExtensionPath.Add(codon);
+				}
+				foreach (Type type in codeLensProviders) {
+					object instance = RuntimeHelpers.GetUninitializedObject(type);
+					Editor.CodeLensProviderConfiguration configuration = ((Editor.ICodeLensProvider)instance).CodeLensProviderConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.CodeLensProviderConfiguration returned null.");
+					// The documents it applies to, as for a text view listener: ITextViewExtensionConfigurationProvider.
+					Editor.TextViewExtensionConfiguration documents = (instance as Editor.ITextViewExtensionConfigurationProvider)?.TextViewExtensionConfiguration
+						?? new Editor.TextViewExtensionConfiguration();
+					XElement codon = TextEditorExtension(type, documents.Extensions, documents.AppliesTo);
+					codon.Add(new XAttribute("codeLens", "true"));
+					if (configuration.Priority != 0)
+						codon.Add(new XAttribute("priority", configuration.Priority.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 					editorExtensionPath.Add(codon);
 				}
 				paths.Add((TextEditorExtensionsPath, editorExtensionPath));

@@ -5,6 +5,8 @@ using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Remoting;
 using OpenDevelop.Extensibility.ToolWindows;
 using Xunit;
+using CodeLensElement = OpenDevelop.Extensibility.Hosting.CodeLensElement;
+using CodeLensResult = OpenDevelop.Extensibility.Hosting.CodeLensResult;
 
 namespace OpenDevelop.Base.Tests;
 
@@ -562,6 +564,83 @@ public class ExtensionToolWindowTests
 		Assert.Equal(before + 1, Volatile.Read(ref WordTagger.Created));
 		await Assert.ThrowsAsync<ArgumentException>(() => factory.GetTextViewTagsAsync(typeof(CounterToolWindow),
 			new OpenDevelop.Extensibility.Editor.TextViewTaggerTarget("x", ""), ct));
+	}
+
+	// A CodeLens provider (ICodeLensProvider in VS): a TextEditorExtension codon marked codeLens="true" with its priority.
+	[Contribution]
+	public sealed class LengthCodeLensProvider : ExtensionPart, OpenDevelop.Extensibility.Editor.ICodeLensProvider, OpenDevelop.Extensibility.Editor.ITextViewExtensionConfigurationProvider
+	{
+		public static int Created;
+
+		public LengthCodeLensProvider() => Interlocked.Increment(ref Created);
+
+		public OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Length") { Priority = 5 };
+
+		public OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration TextViewExtensionConfiguration => new(".txt");
+
+		public Task<OpenDevelop.Extensibility.Editor.CodeLens?> TryCreateCodeLensAsync(OpenDevelop.Extensibility.Editor.CodeElement codeElement, OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult<OpenDevelop.Extensibility.Editor.CodeLens?>(new LengthLens());
+
+		sealed class LengthLens : OpenDevelop.Extensibility.Editor.InvokableCodeLens
+		{
+			public override Task<OpenDevelop.Extensibility.Editor.CodeLensLabel> GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
+				=> Task.FromResult(new OpenDevelop.Extensibility.Editor.CodeLensLabel { Text = codeElementContext.Range.Length + " chars" });
+
+			public override Task ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken) => Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public void Manifest_ListsACodeLensProvider_AsAMarkedTextEditorExtension()
+	{
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(LengthCodeLensProvider).FullName);
+		Assert.Equal(("true", "5", ".txt", (string?)null), ((string?)codon.Attribute("codeLens"), (string?)codon.Attribute("priority"), (string?)codon.Attribute("extensions"), (string?)codon.Attribute("tagger")));
+	}
+
+	[Fact]
+	public async Task CodeLensProvider_GivesLenses_InProcess_FromOneInstance_AndRunsThem()
+	{
+		var factory = new ExtensionCommandFactory(new NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		int before = Volatile.Read(ref LengthCodeLensProvider.Created);
+		var ct = TestContext.Current.CancellationToken;
+		var elements = new[] { new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(1, 3)) };
+		var lens = Assert.Single(await factory.ProvideCodeLensesAsync(typeof(LengthCodeLensProvider), "/a/notes.txt", "hello", elements, ct));
+		Assert.Equal((0, "3 chars", true), (lens.ElementIndex, lens.Text, lens.Invokable));
+		Assert.True(await factory.ExecuteCodeLensAsync(typeof(LengthCodeLensProvider), lens.LensId, ct));
+		await factory.ReleaseCodeLensesAsync(typeof(LengthCodeLensProvider), "/a/notes.txt");
+		Assert.False(await factory.ExecuteCodeLensAsync(typeof(LengthCodeLensProvider), lens.LensId, ct));
+		await factory.ProvideCodeLensesAsync(typeof(LengthCodeLensProvider), "/a/notes.txt", "hi", elements.Take(0).ToArray(), ct);
+		Assert.Equal(before + 1, Volatile.Read(ref LengthCodeLensProvider.Created));
+		await Assert.ThrowsAsync<ArgumentException>(() => factory.ProvideCodeLensesAsync(typeof(WordTagger), "x", "", elements, ct));
+	}
+
+	[Fact]
+	public void CodeLensAdapter_MapsAnchorsToElements_AndLensesToOpenLensItems()
+	{
+		var adapter = new ExtensionCodeLensProvider(typeof(LengthCodeLensProvider), 5);
+		var document = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId("/a/notes.txt", "net11.0");
+		// Lines of 10 characters: line L, column C is offset (L - 1) * 10 + C - 1.
+		var context = new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensDocumentContext(document, "/a/notes.txt", 0, p => (p.Line - 1) * 10 + p.Column - 1);
+		var span = new ICSharpCode.SharpDevelop.LanguageServices.TextSpan(new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(2, 3), new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(4, 1));
+		var anchors = new[] {
+			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a1", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Method, "M", "C.M", 0),
+			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a2", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Type, null, null, 0),
+		};
+		Assert.Equal(new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(12, 18)), ExtensionCodeLensProvider.ToElement(context, anchors[0], 100));
+		// No symbol: the anchor id identifies it; an end past the text is clamped.
+		Assert.Equal(new CodeLensElement("Type", "", "a2", new OpenDevelop.Extensibility.Editor.TextRange(12, 8)), ExtensionCodeLensProvider.ToElement(context, anchors[1], 20));
+
+		var items = adapter.ToItems(new[] {
+			new CodeLensResult(1, 7, "plain", null, false),
+			new CodeLensResult(0, 8, "click me", "tip", true),
+			new CodeLensResult(5, 9, "no anchor", null, false),
+		}, anchors);
+		Assert.Equal(new[] { ("a2", "plain", false), ("a1", "click me", true) }, items.Select(i => (i.AnchorId, i.Presentation.Title, i.Command != null)).ToArray());
+		Assert.All(items, i => Assert.Equal(("extension:" + typeof(LengthCodeLensProvider).FullName, 1005, true), (i.ProviderId, i.Order, i.IsResolved)));
+		Assert.Equal("tip", items[1].Presentation.Tooltip);
+		Assert.IsType<Action>(items[1].Command!.Argument);
+		Assert.NotEqual(items[0].LensId, items[1].LensId);
 	}
 
 	[Fact]

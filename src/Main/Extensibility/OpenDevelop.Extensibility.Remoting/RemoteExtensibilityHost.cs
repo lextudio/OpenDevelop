@@ -301,6 +301,12 @@ namespace OpenDevelop.Extensibility.Remoting
 			Notify(() => server.ReportError(exception.ToString()));
 		}
 
+		public void InvalidateCodeLens(string providerType)
+		{
+			ArgumentNullException.ThrowIfNull(providerType);
+			Notify(() => server.InvalidateCodeLens(providerType));
+		}
+
 		// One-way calls: a lost connection must not surface in an extension's output write or Dispose.
 		static void Notify(Action send)
 		{

@@ -152,6 +152,12 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateTextViewMarginAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.GetTextViewTagsAsync(type, target, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ProvideFactory =
+				(type, filePath, text, elements, cancellationToken) => extensionCommandFactory.Value.ProvideCodeLensesAsync(type, filePath, text, elements, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ExecuteFactory =
+				(type, lensId, cancellationToken) => extensionCommandFactory.Value.ExecuteCodeLensAsync(type, lensId, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ReleaseFactory =
+				(type, filePath) => extensionCommandFactory.Value.ReleaseCodeLensesAsync(type, filePath);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());

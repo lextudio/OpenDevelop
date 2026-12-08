@@ -203,6 +203,14 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot report editor options.");
 
+		/// <summary>
+		/// A CodeLens of the provider <paramref name="providerType"/> (its full type name) asked for its labels to be shown
+		/// again (<see cref="Editor.CodeLens.Invalidate"/>). One-way; a host without CodeLens support ignores it.
+		/// </summary>
+		void InvalidateCodeLens(string providerType)
+		{
+		}
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}

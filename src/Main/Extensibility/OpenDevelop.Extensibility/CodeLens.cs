@@ -1,0 +1,303 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace OpenDevelop.Extensibility.Editor
+{
+	/// <summary>
+	/// The kind of a code element a CodeLens is shown on, as VisualStudio.Extensibility's <c>CodeElementKind</c>: a name such
+	/// as <c>Type</c>, compared case-sensitively.
+	/// </summary>
+	public sealed class CodeElementKind : IEquatable<CodeElementKind>
+	{
+		CodeElementKind(string name)
+		{
+			Name = name;
+		}
+
+		public string Name { get; }
+
+		/// <summary>The kinds OpenDevelop's language services report.</summary>
+		public static class KnownValues
+		{
+			public static CodeElementKind File { get; } = new("File");
+			public static CodeElementKind Namespace { get; } = new("Namespace");
+			public static CodeElementKind Type { get; } = new("Type");
+			public static CodeElementKind Method { get; } = new("Method");
+			public static CodeElementKind Constructor { get; } = new("Constructor");
+			public static CodeElementKind Property { get; } = new("Property");
+			public static CodeElementKind Indexer { get; } = new("Indexer");
+			public static CodeElementKind Event { get; } = new("Event");
+			public static CodeElementKind Field { get; } = new("Field");
+			public static CodeElementKind Test { get; } = new("Test");
+			public static CodeElementKind Other { get; } = new("Other");
+		}
+
+		/// <summary>A kind of the extension's own.</summary>
+		public static CodeElementKind Custom(string name) =>
+			new CodeElementKind(string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A kind name is required.", nameof(name)) : name);
+
+		/// <summary>
+		/// True when this kind is <paramref name="kind"/> or one of its sub-kinds (a name that continues it after a dot, as
+		/// <c>Type.Class</c> is a <c>Type</c>).
+		/// </summary>
+		public bool IsOfKind(CodeElementKind kind)
+		{
+			if (kind == null)
+				throw new ArgumentNullException(nameof(kind));
+			return Name == kind.Name || Name.StartsWith(kind.Name + ".", StringComparison.Ordinal);
+		}
+
+		public static implicit operator CodeElementKind(string name) => Custom(name);
+
+		public bool Equals(CodeElementKind? other) => other != null && other.Name == Name;
+
+		public override bool Equals(object? obj) => Equals(obj as CodeElementKind);
+
+		public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+
+		public override string ToString() => Name;
+	}
+
+	/// <summary>A code element a CodeLens can be shown on, as VisualStudio.Extensibility's <c>CodeElement</c>.</summary>
+	public sealed class CodeElement
+	{
+		public CodeElement(CodeElementKind kind, string description, string uniqueIdentifier)
+		{
+			Kind = kind ?? throw new ArgumentNullException(nameof(kind));
+			Description = description ?? string.Empty;
+			UniqueIdentifier = uniqueIdentifier ?? throw new ArgumentNullException(nameof(uniqueIdentifier));
+		}
+
+		public CodeElementKind Kind { get; }
+
+		/// <summary>The element's display name, such as a method's name.</summary>
+		public string Description { get; }
+
+		/// <summary>Identifies the element (its symbol, when the language service knows one) within the document.</summary>
+		public string UniqueIdentifier { get; }
+
+		/// <summary>The project the document belongs to; OpenDevelop does not report it, so it is always null.</summary>
+		public Guid? ProjectGuid => null;
+	}
+
+	/// <summary>Where a code element is, as VisualStudio.Extensibility's <c>CodeElementContext</c>.</summary>
+	public sealed class CodeElementContext
+	{
+		public CodeElementContext(TextDocumentSnapshot document, TextRange range)
+		{
+			Document = document ?? throw new ArgumentNullException(nameof(document));
+			if (range.Start < 0 || range.Length < 0 || range.End > document.Length)
+				throw new ArgumentOutOfRangeException(nameof(range));
+			Range = range;
+		}
+
+		/// <summary>The document, as it was when the CodeLens was asked for.</summary>
+		public TextDocumentSnapshot Document { get; }
+
+		/// <summary>The element's range in <see cref="Document"/>.</summary>
+		public TextRange Range { get; }
+
+		/// <summary>More properties of the element; OpenDevelop reports none.</summary>
+		public IReadOnlyDictionary<string, string> Properties { get; } = new Dictionary<string, string>();
+	}
+
+	/// <summary>The text a CodeLens shows, as VisualStudio.Extensibility's <c>CodeLensLabel</c>.</summary>
+	public sealed class CodeLensLabel
+	{
+		public string Text { get; init; } = string.Empty;
+
+		public string? Tooltip { get; init; }
+	}
+
+	/// <summary>
+	/// A CodeLens on one code element, as VisualStudio.Extensibility's <c>CodeLens</c>. The IDE disposes it when the element's
+	/// lenses are asked for again (after an edit, say) or the document closes.
+	/// </summary>
+	public abstract class CodeLens : IDisposable
+	{
+		/// <summary>Raised by <see cref="Invalidate"/>.</summary>
+		internal event Action? Invalidated;
+
+		/// <summary>The label to show for <paramref name="codeElementContext"/>.</summary>
+		public abstract Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+
+		/// <summary>Asks the IDE to ask for the labels again (when what the label shows has changed).</summary>
+		public void Invalidate() => Invalidated?.Invoke();
+
+		public void Dispose()
+		{
+			Dispose(true);
+			GC.SuppressFinalize(this);
+		}
+
+		protected virtual void Dispose(bool disposing)
+		{
+		}
+	}
+
+	/// <summary>A CodeLens the user can click, as VisualStudio.Extensibility's <c>InvokableCodeLens</c>.</summary>
+	public abstract class InvokableCodeLens : CodeLens
+	{
+		/// <summary>Called on a background thread when the user clicks the lens.</summary>
+		public abstract Task ExecuteAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+	}
+
+	/// <summary>Describes an <see cref="ICodeLensProvider"/>, as VisualStudio.Extensibility's <c>CodeLensProviderConfiguration</c>.</summary>
+	public sealed class CodeLensProviderConfiguration
+	{
+		public CodeLensProviderConfiguration(string displayName)
+		{
+			DisplayName = string.IsNullOrWhiteSpace(displayName) ? throw new ArgumentException("A display name is required.", nameof(displayName)) : displayName;
+		}
+
+		public string DisplayName { get; }
+
+		/// <summary>Orders this provider's lenses among the others on an element: lower first.</summary>
+		public int Priority { get; init; }
+	}
+
+	/// <summary>
+	/// Gives code elements CodeLenses, as VisualStudio.Extensibility's <c>ICodeLensProvider</c>. Implement it on a
+	/// [Contribution] <see cref="ExtensionPart"/>; implement <see cref="ITextViewExtensionConfigurationProvider"/> too to limit
+	/// the documents it applies to. One instance serves every editor; it may run in the extension's own process.
+	/// </summary>
+	public interface ICodeLensProvider
+	{
+		/// <summary>Read at build time from an uninitialized instance: return a new object, using no fields.</summary>
+		CodeLensProviderConfiguration CodeLensProviderConfiguration { get; }
+
+		/// <summary>A lens for <paramref name="codeElement"/>, or null for none.</summary>
+		Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken);
+	}
+}
+
+namespace OpenDevelop.Extensibility.Hosting
+{
+	using OpenDevelop.Extensibility.Editor;
+
+	/// <summary>A code element the IDE asks a CodeLens provider about: its kind name, description, identifier and range.</summary>
+	public sealed record CodeLensElement(string Kind, string Description, string UniqueIdentifier, TextRange Range);
+
+	/// <summary>A lens a provider gave the element at <paramref name="ElementIndex"/> of the request.</summary>
+	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable);
+
+	/// <summary>
+	/// Keeps the CodeLenses one <see cref="ICodeLensProvider"/> instance gave, per document, for the IDE (in process or in the
+	/// extension's process): asking again for a document disposes its previous lenses, a click runs a lens by its id, and a
+	/// lens's <see cref="CodeLens.Invalidate"/> calls <paramref name="invalidated"/>.
+	/// </summary>
+	public sealed class CodeLensHost : IDisposable
+	{
+		readonly ICodeLensProvider provider;
+		readonly Action invalidated;
+		readonly object gate = new();
+		readonly Dictionary<string, List<int>> lensIdsByDocument = new(StringComparer.OrdinalIgnoreCase);
+		readonly Dictionary<int, (CodeLens Lens, CodeElementContext Context)> lenses = new();
+		int nextId;
+
+		public CodeLensHost(ICodeLensProvider provider, Action invalidated)
+		{
+			this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
+			this.invalidated = invalidated ?? throw new ArgumentNullException(nameof(invalidated));
+		}
+
+		/// <summary>The lenses of <paramref name="elements"/> in the document; the document's previous lenses are disposed.</summary>
+		public async Task<CodeLensResult[]> ProvideAsync(string filePath, string text, IReadOnlyList<CodeLensElement> elements, CancellationToken cancellationToken)
+		{
+			if (filePath == null)
+				throw new ArgumentNullException(nameof(filePath));
+			if (elements == null)
+				throw new ArgumentNullException(nameof(elements));
+			Release(filePath);
+			var document = new TextDocumentSnapshot(filePath, text ?? throw new ArgumentNullException(nameof(text)));
+			var results = new List<CodeLensResult>();
+			var created = new List<int>();
+			try {
+				for (int i = 0; i < elements.Count; i++) {
+					CodeLensElement element = elements[i];
+					if (element == null || element.Range.Start < 0 || element.Range.Length < 0 || element.Range.End > document.Length)
+						continue;
+					var context = new CodeElementContext(document, element.Range);
+					var codeElement = new CodeElement(CodeElementKind.Custom(element.Kind), element.Description, element.UniqueIdentifier);
+					CodeLens? lens = await provider.TryCreateCodeLensAsync(codeElement, context, cancellationToken).ConfigureAwait(false);
+					if (lens == null)
+						continue;
+					int id;
+					lock (gate) {
+						id = ++nextId;
+						lenses[id] = (lens, context);
+					}
+					created.Add(id);
+					lens.Invalidated += invalidated;
+					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false)
+						?? new CodeLensLabel();
+					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens));
+				}
+			} catch {
+				DisposeLenses(created);
+				throw;
+			}
+			lock (gate) {
+				// A concurrent request for the same document keeps only the newest lenses.
+				if (lensIdsByDocument.Remove(filePath, out List<int>? superseded))
+					DisposeLensesLocked(superseded);
+				lensIdsByDocument[filePath] = created;
+			}
+			return results.ToArray();
+		}
+
+		/// <summary>Runs the invokable lens <paramref name="lensId"/>; false when it is gone or cannot be invoked.</summary>
+		public async Task<bool> ExecuteAsync(int lensId, CancellationToken cancellationToken)
+		{
+			(CodeLens Lens, CodeElementContext Context) entry;
+			lock (gate) {
+				if (!lenses.TryGetValue(lensId, out entry))
+					return false;
+			}
+			if (entry.Lens is not InvokableCodeLens invokable)
+				return false;
+			await invokable.ExecuteAsync(entry.Context, cancellationToken).ConfigureAwait(false);
+			return true;
+		}
+
+		/// <summary>Disposes the document's lenses (it closed).</summary>
+		public void Release(string filePath)
+		{
+			lock (gate) {
+				if (lensIdsByDocument.Remove(filePath, out List<int>? ids))
+					DisposeLensesLocked(ids);
+			}
+		}
+
+		public void Dispose()
+		{
+			lock (gate) {
+				DisposeLensesLocked(lenses.Keys.ToList());
+				lensIdsByDocument.Clear();
+			}
+		}
+
+		void DisposeLenses(List<int> ids)
+		{
+			lock (gate)
+				DisposeLensesLocked(ids);
+		}
+
+		void DisposeLensesLocked(List<int> ids)
+		{
+			foreach (int id in ids) {
+				if (!lenses.Remove(id, out var entry))
+					continue;
+				entry.Lens.Invalidated -= invalidated;
+				try {
+					entry.Lens.Dispose();
+				} catch {
+					// A lens's Dispose failing must not keep the others alive.
+				}
+			}
+		}
+	}
+}

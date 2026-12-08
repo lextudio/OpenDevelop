@@ -88,6 +88,14 @@ public class ExtensionProcessHostTests
 
 		public void ReportError(Exception exception) { }
 
+		public readonly List<string> InvalidatedCodeLenses = new();
+		public readonly TaskCompletionSource<string> CodeLensInvalidated = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public void InvalidateCodeLens(string providerType)
+		{
+			lock (InvalidatedCodeLenses) InvalidatedCodeLenses.Add(providerType);
+			CodeLensInvalidated.TrySetResult(providerType);
+		}
+
 		public Func<object, string, string, DialogOption, Task<DialogResult>>? Dialog;
 
 		public Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken)
@@ -394,6 +402,32 @@ public class ExtensionProcessHostTests
 		Assert.Equal(new[] { (2, 4, "Suggestion"), (9, 4, "Suggestion") }, tags.Select(t => (t.Start, t.Length, t.Kind)).ToArray());
 		Assert.Equal("Sample: something to do", tags[0].ToolTip);
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.GetTextViewTagsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/a.cs", "", ct));
+	}
+
+	// A CodeLens provider in the real add-in host: the IDE passes the code elements, labels come back, a click runs the
+	// lens there, and its Invalidate comes back to the IDE.
+	[Fact]
+	public async Task SampleCodeLens_GivesLabels_RunsAndInvalidates_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		const string provider = "OpenDevelop.ExtensibilitySample.SampleLineCountCodeLensProvider";
+		string text = "class C\n{\n void M()\n {\n }\n}\n";
+		var elements = new[] {
+			new CodeLensElement("Type", "C", "C", new OpenDevelop.Extensibility.Editor.TextRange(0, text.Length - 1)),
+			new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(text.IndexOf("void", StringComparison.Ordinal), text.LastIndexOf(" }", StringComparison.Ordinal) + 2 - text.IndexOf("void", StringComparison.Ordinal))),
+		};
+		var lens = Assert.Single(await process.ProvideCodeLensesAsync(provider, "/tmp/a.cs", text, elements, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+		Assert.Equal((1, "sample: 3 lines", "M", true), (lens.ElementIndex, lens.Text, lens.Tooltip, lens.Invokable));
+		Assert.True(await process.ExecuteCodeLensAsync(provider, lens.LensId, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+		Assert.Equal(provider, await host.CodeLensInvalidated.Task.WaitAsync(TimeSpan.FromSeconds(60), ct));
+		var again = Assert.Single(await process.ProvideCodeLensesAsync(provider, "/tmp/a.cs", text, elements, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+		Assert.Equal("sample: 3 lines, 1 clicks", again.Text);
+		await process.ReleaseCodeLensesAsync(provider, "/tmp/a.cs", ct);
+		Assert.False(await process.ExecuteCodeLensAsync(provider, again.LensId, ct));
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ProvideCodeLensesAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/a.cs", "", elements, ct));
 	}
 
 	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,

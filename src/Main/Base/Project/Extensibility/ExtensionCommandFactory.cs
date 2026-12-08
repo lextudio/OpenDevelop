@@ -265,6 +265,82 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).Where(t => t != null).ToList();
 		}
 
+		/// <summary>True when <paramref name="type"/> is an extension CodeLens provider: an <see cref="ExtensionPart"/> implementing ICodeLensProvider.</summary>
+		public static bool IsCodeLensProvider(Type type)
+			=> type != null && typeof(OpenDevelop.Extensibility.Editor.ICodeLensProvider).IsAssignableFrom(type) && typeof(ExtensionPart).IsAssignableFrom(type) && !type.IsAbstract;
+
+		readonly ConcurrentDictionary<Type, AsyncLazy<CodeLensHost>> codeLensHosts = new ConcurrentDictionary<Type, AsyncLazy<CodeLensHost>>();
+
+		async Task<CodeLensHost> GetCodeLensHostAsync(Type type, CancellationToken cancellationToken)
+		{
+			var entry = codeLensHosts.GetOrAdd(type, t => new AsyncLazy<CodeLensHost>(async () => {
+				// The type's shared instance, so a provider that is also a text view listener is one object.
+				var part = (OpenDevelop.Extensibility.Editor.ICodeLensProvider)await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false);
+				return new CodeLensHost(part, () => ExtensionCodeLensProvider.RequestRefresh(t.FullName));
+			}, null));
+			try {
+				return await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
+			} catch {
+				codeLensHosts.TryRemove(new KeyValuePair<Type, AsyncLazy<CodeLensHost>>(type, entry));
+				throw;
+			}
+		}
+
+		/// <summary>
+		/// The CodeLenses the provider <paramref name="type"/> gives <paramref name="elements"/> of a document, in process or in
+		/// the extension's add-in host process; the document's previous lenses of that provider are disposed.
+		/// </summary>
+		public async Task<IReadOnlyList<CodeLensResult>> ProvideCodeLensesAsync(Type type, string filePath, string text, IReadOnlyList<CodeLensElement> elements, CancellationToken cancellationToken)
+		{
+			if (!IsCodeLensProvider(type))
+				throw new ArgumentException(type + " is not an extension CodeLens provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					return await process.ProvideCodeLensesAsync(type.FullName, filePath, text, elements.ToArray(), cancellationToken).ConfigureAwait(false)
+						?? Array.Empty<CodeLensResult>();
+				}
+			}
+			CodeLensHost host = await GetCodeLensHostAsync(type, cancellationToken).ConfigureAwait(false);
+			return await host.ProvideAsync(filePath, text, elements, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>Runs the invokable lens <paramref name="lensId"/> of the provider <paramref name="type"/>; false when it is gone.</summary>
+		public async Task<bool> ExecuteCodeLensAsync(Type type, int lensId, CancellationToken cancellationToken)
+		{
+			if (!IsCodeLensProvider(type))
+				throw new ArgumentException(type + " is not an extension CodeLens provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					return await process.ExecuteCodeLensAsync(type.FullName, lensId, cancellationToken).ConfigureAwait(false);
+				}
+			}
+			CodeLensHost host = await GetCodeLensHostAsync(type, cancellationToken).ConfigureAwait(false);
+			return await host.ExecuteAsync(lensId, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>The document closed: the provider's lenses of it are disposed (a provider never asked has none).</summary>
+		public async Task ReleaseCodeLensesAsync(Type type, string filePath)
+		{
+			if (!IsCodeLensProvider(type))
+				throw new ArgumentException(type + " is not an extension CodeLens provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				if (!remotes.TryGetValue(type.Assembly, out RemoteExtension remote))
+					return;
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					await process.ReleaseCodeLensesAsync(type.FullName, filePath, CancellationToken.None).ConfigureAwait(false);
+				}
+				return;
+			}
+			// A host whose creation failed was removed, so a completed one here was created.
+			if (codeLensHosts.TryGetValue(type, out var entry) && entry.IsValueFactoryCompleted)
+				(await entry.GetValueAsync(CancellationToken.None).ConfigureAwait(false)).Release(filePath);
+		}
+
 		readonly ConcurrentDictionary<Type, AsyncLazy<IDisposable>> textViewListeners = new ConcurrentDictionary<Type, AsyncLazy<IDisposable>>();
 
 		// One in-process instance per part type, as in VisualStudio.Extensibility: a margin provider that is also a text view

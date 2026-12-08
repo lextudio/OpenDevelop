@@ -75,6 +75,13 @@ namespace ICSharpCode.SharpDevelop.Editor
 					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type,
 						(OpenDevelop.Extensibility.Editor.TextViewMarginContainer)Enum.Parse(typeof(OpenDevelop.Extensibility.Editor.TextViewMarginContainer), margin));
 				}
+				// An extension's CodeLens provider (it may run out of process): the IDE shows its lenses with the OpenLens ones.
+				if (string.Equals(args.Codon.Properties["codeLens"], "true", StringComparison.OrdinalIgnoreCase)) {
+					Type type = args.AddIn.FindType(args.Codon["class"])
+						?? throw new InvalidOperationException("Cannot find the class of CodeLens provider " + args.Codon.Id);
+					int.TryParse(args.Codon.Properties["priority"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int priority);
+					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider(type, priority);
+				}
 				// An extension's tagger provider (it may run out of process): the IDE shows its tags as text markers.
 				if (string.Equals(args.Codon.Properties["tagger"], "true", StringComparison.OrdinalIgnoreCase)) {
 					Type type = args.AddIn.FindType(args.Codon["class"])

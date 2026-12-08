@@ -384,6 +384,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public void Dispose() => Interlocked.Exchange(ref dispose, null)?.Invoke();
 		}
 
+		public void InvalidateCodeLens(string providerType) => ExtensionCodeLensProvider.RequestRefresh(providerType);
+
 		public void ReportError(Exception exception)
 		{
 			LoggingService.Error("An OpenDevelop.Extensibility extension failed", exception);
