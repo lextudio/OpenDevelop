@@ -631,6 +631,21 @@ namespace OpenDevelop.Extensibility.Settings
 		/// </summary>
 		public virtual Task OpenBackingStoreAsync(Commands.IClientContext clientContext, CancellationToken cancellationToken) => Task.CompletedTask;
 
+		/// <summary>
+		/// Refreshes values the provider caches (VS's RefreshCacheAsync, whose ExternalSettingActionResult is an
+		/// <see cref="ExternalSettingOperationResult"/> here). The IDE calls it each time an options page reads the provider,
+		/// before the values; a failure is shown on every setting of the page instead of its value.
+		/// </summary>
+		public virtual Task<ExternalSettingOperationResult> RefreshCacheAsync(CancellationToken cancellationToken)
+			=> Task.FromResult(ExternalSettingOperationResult.Success());
+
+		/// <summary>VS's SuspendAsync: the IDE is about to store values from the options page; a provider watching its store
+		/// can stop reacting to its own writes until <see cref="ResumeAsync"/>.</summary>
+		public virtual Task SuspendAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+		/// <summary>VS's ResumeAsync: the IDE finished storing the options page's values (it is called even when one failed).</summary>
+		public virtual Task ResumeAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
 		// Raised by every Notify* call: an open options page of this provider reads its values and messages again.
 		internal event Action? Changed;
 
@@ -751,6 +766,18 @@ namespace OpenDevelop.Extensibility.Settings
 		public async Task<ExternalSettingValue[]> ReadAsync(CancellationToken cancellationToken)
 		{
 			var values = new List<ExternalSettingValue>();
+			string? refreshError;
+			try {
+				ExternalSettingOperationResult refreshed = await provider.RefreshCacheAsync(cancellationToken).ConfigureAwait(false);
+				refreshError = refreshed?.ErrorMessage;
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				refreshError = ex.Message;
+			}
+			if (refreshError != null) {
+				foreach (ExternalSetting setting in ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting))
+					values.Add(new ExternalSettingValue(setting.Id, null, refreshError, true, false, null));
+				return values.ToArray();
+			}
 			foreach (ExternalSetting setting in ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting)) {
 				try {
 					var (value, result, availability) = await setting.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -796,6 +823,19 @@ namespace OpenDevelop.Extensibility.Settings
 			if (values == null)
 				throw new ArgumentNullException(nameof(values));
 			var failures = new List<ExternalSettingWriteResult>();
+			if (values.Count == 0)
+				return failures.ToArray();
+			await provider.SuspendAsync(cancellationToken).ConfigureAwait(false);
+			try {
+				await WriteEachAsync(values, failures, cancellationToken).ConfigureAwait(false);
+			} finally {
+				await provider.ResumeAsync(CancellationToken.None).ConfigureAwait(false);
+			}
+			return failures.ToArray();
+		}
+
+		async Task WriteEachAsync(IReadOnlyDictionary<string, string> values, List<ExternalSettingWriteResult> failures, CancellationToken cancellationToken)
+		{
 			foreach (KeyValuePair<string, string> pair in values) {
 				ExternalSetting setting = ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting).FirstOrDefault(s => s.Id == pair.Key)
 					?? throw new ArgumentException($"{configuration.Id} has no setting {pair.Key}.", nameof(values));
@@ -807,7 +847,6 @@ namespace OpenDevelop.Extensibility.Settings
 					failures.Add(new ExternalSettingWriteResult(setting.Id, Array.Empty<string>(), ex.Message));
 				}
 			}
-			return failures.ToArray();
 		}
 	}
 }
