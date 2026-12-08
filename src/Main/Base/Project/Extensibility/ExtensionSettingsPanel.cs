@@ -39,7 +39,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
 
-		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringArrayKind = "StringArray", StringKind = "String", EnumKind = "Enum";
+		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringArrayKind = "StringArray", EnumArrayKind = "EnumArray", StringKind = "String", EnumKind = "Enum";
 
 		readonly Func<string, string> read;
 		readonly Action<string, string> write;
@@ -98,6 +98,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
 							combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
 						editor = combo;
+					} else if (setting.Kind == EnumArrayKind) {
+						// Every entry, selected or not, in the declared order.
+						var list = new ListBox { Margin = new Thickness(0, 4, 0, 4), SelectionMode = SelectionMode.Multiple };
+						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
+							list.Items.Add(new ListBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
+						editor = list;
 					} else if (setting.Kind == StringArrayKind) {
 						// One item per line.
 						editor = new TextBox {
@@ -146,7 +152,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public object Control => grid;
 
-		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, otherwise a TextBox.</summary>
+		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, a multi-select ListBox (likewise) for an EnumArray, otherwise a TextBox.</summary>
 		public Control Editor(string settingId) => editors[settingId].Editor;
 
 		public void LoadOptions()
@@ -155,7 +161,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				string value = Effective(setting, read(setting.Id));
 				if (editor is CheckBox box)
 					box.IsChecked = value == "True";
-				else if (editor is ComboBox combo)
+				else if (editor is ListBox list) {
+					var selected = new HashSet<string>(Items(value) ?? Array.Empty<string>(), StringComparer.Ordinal);
+					foreach (ListBoxItem item in list.Items)
+						item.IsSelected = selected.Contains((string)item.Tag);
+				} else if (editor is ComboBox combo)
 					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
 				else if (setting.Kind == StringArrayKind)
 					((TextBox)editor).Text = string.Join(Environment.NewLine, Items(value) ?? Array.Empty<string>());
@@ -174,6 +184,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && InRange(setting, i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
 				case DecimalKind:
 					return decimal.TryParse(stored, DecimalStyle, CultureInfo.InvariantCulture, out decimal d) && InRange(setting, d) ? d.ToString(CultureInfo.InvariantCulture) : setting.Default;
+				case EnumArrayKind:
+					return stored != null && Items(stored) is { } chosen && chosen.All(id => (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == id))
+						&& chosen.Distinct(StringComparer.Ordinal).Count() == chosen.Length ? JsonSerializer.Serialize(chosen) : setting.Default;
 				case StringArrayKind:
 					return stored != null && Items(stored) is { } items && ItemProblem(setting, items) == null ? JsonSerializer.Serialize(items) : setting.Default;
 				case EnumKind:
@@ -257,6 +270,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							return false;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(lines)));
+						break;
+					case ListBox list:
+						// The selected entries in the declared order.
+						values.Add((setting.Id, JsonSerializer.Serialize(list.Items.Cast<ListBoxItem>().Where(i => i.IsSelected).Select(i => (string)i.Tag).ToArray())));
 						break;
 					case ComboBox combo:
 						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));

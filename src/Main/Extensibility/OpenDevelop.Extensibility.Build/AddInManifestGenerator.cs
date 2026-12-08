@@ -980,6 +980,8 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.Setting<decimal> d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), d.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)) {
 					DecimalMinimum = d.DecimalMinimum, DecimalMaximum = d.DecimalMaximum,
 				},
+				Settings.Setting<string[]> { EnumEntries: { } selectable } m => new SettingDescription(m.Id, "EnumArray", Localized(m.DisplayName), System.Text.Json.JsonSerializer.Serialize(m.DefaultValue),
+					Choices: selectable.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
 				Settings.Setting<string[]> a => new SettingDescription(a.Id, "StringArray", Localized(a.DisplayName), System.Text.Json.JsonSerializer.Serialize(a.DefaultValue)) {
 					MinStringLength = a.MinStringLength == 0 ? null : a.MinStringLength, MaxStringLength = a.MaxStringLength, UniqueItems = a.UniqueItems ? true : null,
 				},

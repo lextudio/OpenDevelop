@@ -688,6 +688,29 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_EnumArraysSelectDistinctEntries()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var langs = OpenDevelop.Extensibility.Settings.Setting.EnumArray("sample.langs", "Languages",
+			new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("cs", "C#"), new("vb", "VB"), new("fs", "F#") }, new[] { "cs" });
+		Assert.Equal(new[] { "cs", "vb", "fs" }, langs.EnumEntries!.Select(e => e.Id));
+		Assert.True(langs.UniqueItems);
+
+		await settings.WriteValueAsync(langs, new[] { "fs", "cs" }, CancellationToken.None);
+		Assert.Equal("[\"fs\",\"cs\"]", host.Settings["sample.langs"]);
+		Assert.Equal(new[] { "fs", "cs" }, await settings.ReadEffectiveValueAsync(langs, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(langs, new[] { "cs", "cs" }, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(langs, new[] { "py" }, CancellationToken.None));
+
+		host.Settings["sample.langs"] = "[\"py\"]";
+		Assert.Equal(new[] { "cs" }, await settings.ReadEffectiveValueAsync(langs, CancellationToken.None));
+
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.EnumArray("sample.e", "E", new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("a", "A") }, new[] { "b" }));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.EnumArray("sample.e", "E", System.Array.Empty<OpenDevelop.Extensibility.Settings.EnumSettingEntry>(), System.Array.Empty<string>()));
+	}
+
+	[Fact]
 	public async Task SettingCategories_NestByFullId_AndDoNotMoveWhereAValueIsStored()
 	{
 		var outer = new OpenDevelop.Extensibility.Settings.SettingCategory("sample", "Sample");

@@ -103,6 +103,9 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<decimal> TimeoutSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Decimal("generatorTests.timeout", "A timeout", 2.5m, minimum: 0.1m);
 	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<string[]> UnitsSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.EnumArray("generatorTests.units", "Some units",
+		new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("px", "Pixels"), new("pt", "%GeneratorTests.Points%") }, new[] { "pt" });
+	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string[]> UrlsSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.StringArray("generatorTests.urls", "Some URLs", new[] { "a", "b" }, maxStringLength: 200, uniqueItems: true);
 	// Categorized settings come after uncategorized ones, grouped by each category level's Order, not by name.
 	static readonly OpenDevelop.Extensibility.Settings.SettingCategory GeneratorCategory = new("generatorTests", "Generator");
@@ -746,14 +749,17 @@ public class AddInManifestGeneratorTests
 		Assert.Null(style.Category);
 		var timeout = settings[4];
 		Assert.Equal(("generatorTests.timeout", ExtensionSettingsPanel.DecimalKind, "2.5", 0.1m, (decimal?)null), (timeout.Id, timeout.Kind, timeout.Default, timeout.DecimalMinimum, timeout.DecimalMaximum));
-		var urls = settings[5];
+		var units = settings[5];
+		Assert.Equal(("generatorTests.units", ExtensionSettingsPanel.EnumArrayKind, "[\"pt\"]"), (units.Id, units.Kind, units.Default));
+		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingChoice("px", "Pixels"), new ExtensionSettingsPanel.SettingChoice("pt", "${res:GeneratorTests.Points}") }, units.Choices);
+		var urls = settings[6];
 		Assert.Equal(("generatorTests.urls", ExtensionSettingsPanel.StringArrayKind, "[\"a\",\"b\"]", (int?)null, (int?)200, (bool?)true), (urls.Id, urls.Kind, urls.Default, urls.MinStringLength, urls.MaxStringLength, urls.UniqueItems));
-		Assert.Equal(new[] { "generatorTests.early", "generatorTests.late" }, settings.Skip(6).Select(s => s.Id));
-		Assert.Equal(new[] { "Generator", "${res:GeneratorTests.Early}" }, settings[6].Category);
-		Assert.Equal("${res:GeneratorTests.EarlyHelp}", settings[6].Description);
-		Assert.Equal(new[] { "Generator", "Late" }, settings[7].Category);
-		Assert.Null(settings[7].Description);
-		Assert.Equal(8, settings.Length);
+		Assert.Equal(new[] { "generatorTests.early", "generatorTests.late" }, settings.Skip(7).Select(s => s.Id));
+		Assert.Equal(new[] { "Generator", "${res:GeneratorTests.Early}" }, settings[7].Category);
+		Assert.Equal("${res:GeneratorTests.EarlyHelp}", settings[7].Description);
+		Assert.Equal(new[] { "Generator", "Late" }, settings[8].Category);
+		Assert.Null(settings[8].Description);
+		Assert.Equal(9, settings.Length);
 	}
 
 	// Options pages with the extension's own content: one at the top level, two under a shared category.

@@ -116,6 +116,27 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_SelectsEnumArrayEntries_InTheirDeclaredOrder()
+	{
+		const string json = """[{"Id":"t.langs","Kind":"EnumArray","DisplayName":"Languages","Default":"[\"cs\"]","Choices":[{"Id":"cs","DisplayName":"C#"},{"Id":"vb","DisplayName":"VB"},{"Id":"fs","DisplayName":"F#"}]}]""";
+		var stored = new Dictionary<string, string> { ["t.langs"] = "[\"fs\",\"gone\"]" };
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, _ => { });
+		panel.LoadOptions();
+
+		var langs = (ListBox)panel.Editor("t.langs");
+		Assert.Equal(SelectionMode.Multiple, langs.SelectionMode);
+		ListBoxItem[] items = langs.Items.Cast<ListBoxItem>().ToArray();
+		Assert.Equal(new[] { "C#", "VB", "F#" }, items.Select(i => (string)i.Content));
+		Assert.Equal(new[] { true, false, false }, items.Select(i => i.IsSelected)); // an unknown stored id: the default
+
+		items[0].IsSelected = false;
+		items[2].IsSelected = true;
+		items[1].IsSelected = true;
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("[\"vb\",\"fs\"]", stored["t.langs"]);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };

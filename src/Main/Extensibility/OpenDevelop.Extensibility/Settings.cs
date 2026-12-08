@@ -127,15 +127,7 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentException("The default is invalid: " + bad + ".", nameof(defaultValue));
 			return new(id, displayName, defaultValue.ToArray(),
 				v => Problem(v) is { } problem ? throw new ArgumentException($"{id}: {problem}.", "value") : System.Text.Json.JsonSerializer.Serialize(v),
-				s => {
-					string[]? items;
-					try {
-						items = System.Text.Json.JsonSerializer.Deserialize<string[]>(s);
-					} catch (System.Text.Json.JsonException) {
-						return null;
-					}
-					return Problem(items) == null ? items : null;
-				}) {
+				s => ParseList(s) is { } items && Problem(items) == null ? items : null) {
 				MinStringLength = minStringLength,
 				MaxStringLength = maxStringLength,
 				UniqueItems = uniqueItems,
@@ -143,10 +135,45 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>
-		/// A setting that is one of <paramref name="entries"/>, stored as the entry's id (VS's Setting.Enum). Writing
-		/// another value throws; a stored id that is not an entry reads as the default.
+		/// A selection of <paramref name="entries"/> (VS's Setting.EnumArray), stored as a JSON array of distinct entry
+		/// ids. Writing an id that is no entry, or one id twice, throws; a stored list that does so reads as the default.
 		/// </summary>
-		public static Setting<string> Enum(string id, string displayName, string defaultValue, params EnumSettingEntry[] entries)
+		public static Setting<string[]> EnumArray(string id, string displayName, EnumSettingEntry[] entries, string[] defaultValue)
+		{
+			HashSet<string> ids = EntryIds(entries);
+			if (defaultValue == null)
+				throw new ArgumentNullException(nameof(defaultValue));
+			string? Problem(string[]? items)
+			{
+				if (items == null)
+					return "the list is null";
+				foreach (string? item in items) {
+					if (item == null || !ids.Contains(item))
+						return $"\"{item}\" is not one of {string.Join(", ", entries.Select(e => e.Id))}";
+				}
+				return items.Distinct(StringComparer.Ordinal).Count() != items.Length ? "an entry is selected twice" : null;
+			}
+			if (Problem(defaultValue) is { } bad)
+				throw new ArgumentException("The default is invalid: " + bad + ".", nameof(defaultValue));
+			return new(id, displayName, defaultValue.ToArray(),
+				v => Problem(v) is { } problem ? throw new ArgumentException($"{id}: {problem}.", "value") : System.Text.Json.JsonSerializer.Serialize(v),
+				s => ParseList(s) is { } items && Problem(items) == null ? items : null) {
+				EnumEntries = entries.ToArray(),
+				UniqueItems = true,
+			};
+		}
+
+		// A stored list: a JSON string array, or null when the text is not one.
+		static string[]? ParseList(string stored)
+		{
+			try {
+				return System.Text.Json.JsonSerializer.Deserialize<string[]>(stored);
+			} catch (System.Text.Json.JsonException) {
+				return null;
+			}
+		}
+
+		static HashSet<string> EntryIds(EnumSettingEntry[] entries)
 		{
 			if (entries == null || entries.Length == 0)
 				throw new ArgumentException("An enum setting needs at least one entry.", nameof(entries));
@@ -157,6 +184,16 @@ namespace OpenDevelop.Extensibility.Settings
 				if (!ids.Add(entry.Id))
 					throw new ArgumentException("Entry id " + entry.Id + " is used twice.", nameof(entries));
 			}
+			return ids;
+		}
+
+		/// <summary>
+		/// A setting that is one of <paramref name="entries"/>, stored as the entry's id (VS's Setting.Enum). Writing
+		/// another value throws; a stored id that is not an entry reads as the default.
+		/// </summary>
+		public static Setting<string> Enum(string id, string displayName, string defaultValue, params EnumSettingEntry[] entries)
+		{
+			HashSet<string> ids = EntryIds(entries);
 			if (defaultValue == null || !ids.Contains(defaultValue))
 				throw new ArgumentException("The default is not one of the entries: " + defaultValue, nameof(defaultValue));
 			return new(id, displayName, defaultValue,
@@ -204,7 +241,7 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Whether a <see cref="Setting.StringArray"/> setting's items must be distinct.</summary>
 		public bool UniqueItems { get; internal init; }
 
-		/// <summary>An <see cref="Setting.Enum"/> setting's entries; null for other settings.</summary>
+		/// <summary>An <see cref="Setting.Enum"/> or <see cref="Setting.EnumArray"/> setting's entries; null for other settings.</summary>
 		public IReadOnlyList<EnumSettingEntry>? EnumEntries { get; internal init; }
 
 		internal string Format(T value) => format(value);
