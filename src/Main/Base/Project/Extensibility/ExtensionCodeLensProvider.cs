@@ -153,7 +153,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			int start = Clamp(context.ResolveOffset(anchor.Range.Span.Start), textLength);
 			int end = Math.Max(start, Clamp(context.ResolveOffset(anchor.Range.Span.End), textLength));
 			return new CodeLensElement(anchor.Kind.ToString(), anchor.DisplayName ?? string.Empty, anchor.SymbolKey ?? anchor.AnchorId,
-				new TextRange(start, end - start));
+				new TextRange(start, end - start), Properties: anchor.Properties is { Count: > 0 } properties ? new Dictionary<string, string>(properties) : null);
 		}
 
 		/// <summary>The GUID of the project containing <paramref name="fileName"/>, or null for a file of no project.</summary>

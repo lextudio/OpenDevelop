@@ -369,10 +369,12 @@ public class ExtensibilityAreasTests
 	sealed class ProjectRecorder : ICodeLensProvider
 	{
 		public readonly List<Guid?> Projects = new();
+		public readonly List<IReadOnlyDictionary<string, string>> Properties = new();
 		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("project");
 		public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
 		{
 			Projects.Add(codeElement.ProjectGuid);
+			Properties.Add(codeElementContext.Properties);
 			return Task.FromResult<CodeLens?>(null);
 		}
 	}
@@ -386,10 +388,12 @@ public class ExtensibilityAreasTests
 		using var host = new CodeLensHost(provider, () => { });
 		var guid = Guid.NewGuid();
 		await host.ProvideAsync(Full("p.cs"), "C Mxy", new[] {
-			new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3), guid),
+			new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3), guid, new Dictionary<string, string> { ["k"] = "v" }),
 			new CodeLensElement("Type", "C", "C", new TextRange(0, 1)),
 		}, ct);
 		Assert.Equal(new Guid?[] { guid, null }, provider.Projects);
+		Assert.Equal("v", provider.Properties[0]["k"]);
+		Assert.Empty(provider.Properties[1]);
 	}
 
 	// A visual lens is clickable; a click shows its control titled with its label, and disposes the control afterwards.

@@ -1091,7 +1091,7 @@ public sealed class SampleLineCountCodeLensProvider : ExtensionPart, OpenDevelop
 			int clicks = provider.clicks.GetValueOrDefault(id);
 			return Task.FromResult(new OpenDevelop.Extensibility.Editor.CodeLensLabel {
 				Text = "sample: " + (last - first + 1) + " lines" + (clicks > 0 ? ", " + clicks + " clicks" : ""),
-				Tooltip = name,
+				Tooltip = name + (codeElementContext.Properties.TryGetValue("note", out string? note) ? " (" + note + ")" : ""),
 			});
 		}
 

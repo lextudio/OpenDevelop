@@ -15,10 +15,12 @@ public class ExtensionCodeLensTagTests
 	public void CodeLensTag_CrossesTheAddInHost_AndBecomesAnAnchor()
 	{
 		var element = new CodeElement(CodeElementKind.KnownValues.Method, "Run", "Sample.Run()");
-		var tag = new TextMarkerTag(new TextRange(6, 3), new CodeLensTag(element));
+		var tag = new TextMarkerTag(new TextRange(6, 3), new CodeLensTag(element) { Properties = { ["owner"] = "me" } });
 		var back = RemoteTextMarkerTag.From(tag).ToTag();
 		Assert.Equal(TextMarkerKind.CodeLens, back.Kind);
 		Assert.Equal(("Method", "Run", "Sample.Run()"), (back.CodeLens!.Kind.Name, back.CodeLens.Description, back.CodeLens.UniqueIdentifier));
+		Assert.Equal(new Dictionary<string, string> { ["owner"] = "me" }, back.CodeLens.Properties);
+		Assert.Empty(RemoteTextMarkerTag.From(new TextMarkerTag(new TextRange(0, 0), new CodeLensTag(element))).ToTag().CodeLens!.Properties);
 		Assert.Throws<System.ArgumentException>(() => new TextMarkerTag(new TextRange(0, 1), TextMarkerKind.CodeLens));
 
 		var document = new ICSharpCode.AvalonEdit.Document.TextDocument("line1\nRun()\n");
@@ -29,5 +31,7 @@ public class ExtensionCodeLensTagTests
 		Assert.Equal(2, anchors.Count);
 		Assert.Equal(("p:Sample.Run()", OpenLensAnchorKind.Method, "Run", "Sample.Run()", 2, 1), (anchors[0].AnchorId, anchors[0].Kind, anchors[0].DisplayName, anchors[0].SymbolKey, anchors[0].Range.Span.Start.Line, anchors[0].Range.Span.Start.Column));
 		Assert.Equal(("p:@0", OpenLensAnchorKind.Other, (string?)null), (anchors[1].AnchorId, anchors[1].Kind, anchors[1].SymbolKey));
+		Assert.Equal("me", anchors[0].Properties!["owner"]);
+		Assert.Null(anchors[1].Properties);
 	}
 }

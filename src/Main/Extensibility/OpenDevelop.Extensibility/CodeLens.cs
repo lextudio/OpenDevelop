@@ -112,7 +112,7 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>Identifies the element within the document; a tag without one is identified by its position.</summary>
 		public string UniqueIdentifier { get; set; } = string.Empty;
 
-		/// <summary>Extra values for the CodeLens providers; kept with the tag, not passed on yet.</summary>
+		/// <summary>Extra values for the CodeLens providers: their <see cref="CodeElementContext.Properties"/>.</summary>
 		public Dictionary<string, string> Properties { get; set; } = new Dictionary<string, string>();
 
 		/// <summary>VS shows a placeholder before the lenses are created; OpenDevelop always shows the lenses when they come.</summary>
@@ -139,8 +139,8 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>The element's range in <see cref="Document"/>.</summary>
 		public TextRange Range { get; }
 
-		/// <summary>More properties of the element; OpenDevelop reports none.</summary>
-		public IReadOnlyDictionary<string, string> Properties { get; } = new Dictionary<string, string>();
+		/// <summary>More properties of the element: those of the tagger's <see cref="CodeLensTag"/>, if one reported it.</summary>
+		public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>();
 	}
 
 	/// <summary>The text a CodeLens shows, as VisualStudio.Extensibility's <c>CodeLensLabel</c>.</summary>
@@ -230,8 +230,9 @@ namespace OpenDevelop.Extensibility.Hosting
 {
 	using OpenDevelop.Extensibility.Editor;
 
-	/// <summary>A code element the IDE asks a CodeLens provider about: its kind name, description, identifier, range and project.</summary>
-	public sealed record CodeLensElement(string Kind, string Description, string UniqueIdentifier, TextRange Range, Guid? ProjectGuid = null);
+	/// <summary>A code element the IDE asks a CodeLens provider about: its kind name, description, identifier, range, project and tag properties.</summary>
+	public sealed record CodeLensElement(string Kind, string Description, string UniqueIdentifier, TextRange Range, Guid? ProjectGuid = null,
+		Dictionary<string, string>? Properties = null);
 
 	/// <summary>A lens a provider gave the element at <paramref name="ElementIndex"/> of the request.</summary>
 	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable, string? Image = null);
@@ -280,7 +281,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					CodeLensElement element = elements[i];
 					if (element == null || element.Range.Start < 0 || element.Range.Length < 0 || element.Range.End > document.Length)
 						continue;
-					var context = new CodeElementContext(document, element.Range);
+					var context = new CodeElementContext(document, element.Range) { Properties = element.Properties ?? new Dictionary<string, string>() };
 					var codeElement = new CodeElement(CodeElementKind.Custom(element.Kind), element.Description, element.UniqueIdentifier) { ProjectGuid = element.ProjectGuid };
 					CodeLens? lens = await provider.TryCreateCodeLensAsync(codeElement, context, cancellationToken).ConfigureAwait(false);
 					if (lens == null)

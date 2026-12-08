@@ -743,10 +743,13 @@ public class ExtensionToolWindowTests
 		var context = new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensDocumentContext(document, "/a/notes.txt", 0, p => (p.Line - 1) * 10 + p.Column - 1);
 		var span = new ICSharpCode.SharpDevelop.LanguageServices.TextSpan(new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(2, 3), new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(4, 1));
 		var anchors = new[] {
-			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a1", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Method, "M", "C.M", 0),
+			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a1", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Method, "M", "C.M", 0,
+				Properties: new Dictionary<string, string> { ["k"] = "v" }),
 			new ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchor("a2", document, new(span), ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensAnchorKind.Type, null, null, 0),
 		};
-		Assert.Equal(new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(12, 18)), ExtensionCodeLensProvider.ToElement(context, anchors[0], 100));
+		var first = ExtensionCodeLensProvider.ToElement(context, anchors[0], 100);
+		Assert.Equal(new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(12, 18)), first with { Properties = null });
+		Assert.Equal(new Dictionary<string, string> { ["k"] = "v" }, first.Properties);
 		// No symbol: the anchor id identifies it; an end past the text is clamped.
 		Assert.Equal(new CodeLensElement("Type", "", "a2", new OpenDevelop.Extensibility.Editor.TextRange(12, 8)), ExtensionCodeLensProvider.ToElement(context, anchors[1], 20));
 
