@@ -257,6 +257,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					appResourceRoot.Resources.MergedDictionaries.Add(appResources);
 				version = snapshot.Version;
 				RepairUnappliedStyles(current.RootItem?.View as FrameworkElement);
+				ShowWindowClientAreaOnly(current.RootItem);
 				RebuildTreeAndRender(state);
 				// The parser reports recoverable errors (an unresolvable type, a bad attribute value)
 				// to XamlErrorService instead of throwing, and can then produce no root item at all.
@@ -404,6 +405,34 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				MaximizeBox = !toolWindow && resizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip,
 				CloseBox = true,
 			};
+		}
+
+		/// <summary>
+		/// Strips the emulated frame (title bar, caption buttons, edge) from a Window root's
+		/// <c>WindowClone</c>, so the render is the client area only. The IDE draws the window
+		/// frame around the render from <see cref="DescribeWindowChrome"/>; leaving the clone's
+		/// own frame in the bitmap showed two title bars. A template the document sets itself is
+		/// design content and stays.
+		/// </summary>
+		static void ShowWindowClientAreaOnly(DesignItem? root)
+		{
+			if (root?.View is not ICSharpCode.WpfDesign.Designer.Controls.WindowClone clone)
+				return;
+			try {
+				if (root.Properties[Control.TemplateProperty].IsSet)
+					return;
+			} catch (Exception) {
+			}
+			var border = new FrameworkElementFactory(typeof(Border));
+			border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
+			border.SetValue(UIElement.ClipToBoundsProperty, true);
+			var decorator = new FrameworkElementFactory(typeof(AdornerDecorator));
+			var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+			presenter.SetValue(ContentPresenter.ContentProperty, new TemplateBindingExtension(ContentControl.ContentProperty));
+			presenter.SetValue(ContentPresenter.ContentTemplateProperty, new TemplateBindingExtension(ContentControl.ContentTemplateProperty));
+			decorator.AppendChild(presenter);
+			border.AppendChild(decorator);
+			clone.Template = new ControlTemplate(typeof(ICSharpCode.WpfDesign.Designer.Controls.WindowClone)) { VisualTree = border };
 		}
 
 		static void RepairUnappliedStyles(FrameworkElement? root)

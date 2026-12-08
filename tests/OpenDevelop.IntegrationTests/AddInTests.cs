@@ -3507,6 +3507,14 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             var x = frame.GetProperty("x").GetDouble() + frame.GetProperty("width").GetDouble() / 3;
             var y = frame.GetProperty("y").GetDouble() - 6;
 
+            // The render is the client area only: PrimaryButton (Margin top 45, Height 51) starts
+            // 45 DIPs below the frame's top. The WindowClone's own title bar inside the render
+            // pushed it ~31 DIPs lower, under a second title bar.
+            var element = geometry.GetProperty("element");
+            var scale = element.GetProperty("height").GetDouble() / 51;
+            var buttonTop = (element.GetProperty("y").GetDouble() - frame.GetProperty("y").GetDouble()) / scale;
+            Assert.True(Math.Abs(buttonTop - 45) <= 3, "The render is not the client area only (a second title bar?): PrimaryButton is " + buttonTop + " DIPs below the frame top. Geometry: " + geometry);
+
             // A native click can be lost while the window is still becoming active; re-activate
             // and retry, as the other native pointer journeys do.
             var selected = false;
