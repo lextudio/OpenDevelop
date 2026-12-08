@@ -37,7 +37,7 @@
 			<!-- A fused macOS window (MacWindow.ExtendsContentIntoTitleBar) has no system title text: the
 			     window title is drawn here instead, centred in the title-bar strip. -->
 			<TextBlock x:Name="fusedTitle" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center"
-			           FontSize="13" FontWeight="SemiBold" IsHitTestVisible="False" Visibility="Collapsed"
+			           FontSize="13" FontWeight="SemiBold" IsHitTestVisible="False" Visibility="Collapsed" TextTrimming="CharacterEllipsis"
 			           Foreground="{DynamicResource Foreground}"
 			           Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
 			<Border x:Name="administratorBadge" Grid.Column="1"

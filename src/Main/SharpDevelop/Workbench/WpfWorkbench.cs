@@ -267,6 +267,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			double left = MacWindowIntegration.IsEnabled ? MacWindow.GetCaptionInsets(this).Left : 0;
 			topStrip.Margin = new Thickness(left, 0, 0, 0);
+			// The strip is inset past the traffic lights; the same inset on the right centres the title on the
+			// whole window and keeps a long one (trimmed) clear of the buttons.
+			fusedTitle.Margin = new Thickness(0, 0, left, 0);
 		}
 
 		public void Initialize()
