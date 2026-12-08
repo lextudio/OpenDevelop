@@ -142,6 +142,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<IReadOnlyDictionary<string, string>> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync<IReadOnlyDictionary<string, string>>(() => {
+				ITextEditor editor = FindEditor(path);
+				if (editor == null)
+					return null;
+				// Names and invariant-culture text as OpenDevelop.Extensibility's KnownDocumentOptions read them.
+				return new Dictionary<string, string>(StringComparer.Ordinal) {
+					["Tabs/TabSize"] = editor.Options.IndentationSize.ToString(System.Globalization.CultureInfo.InvariantCulture),
+					["Tabs/ConvertTabsToSpaces"] = editor.Options.ConvertTabsToSpaces ? "True" : "False",
+				};
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

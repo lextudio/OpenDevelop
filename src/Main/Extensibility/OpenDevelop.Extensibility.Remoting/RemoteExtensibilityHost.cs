@@ -141,6 +141,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => server.GetTextViewAsync(path, cancellationToken));
 
+		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
+			=> Call(() => server.GetEditorOptionsAsync(path, cancellationToken));
+
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 			=> Call(() => server.ApplyEditsAsync(edits, cancellationToken));
 

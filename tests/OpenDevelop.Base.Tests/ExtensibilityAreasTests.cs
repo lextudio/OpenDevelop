@@ -126,6 +126,11 @@ public class ExtensibilityAreasTests
 		/// <summary>More files open in a text editor besides a.cs, with their text.</summary>
 		public readonly Dictionary<string, string> TextViews = new();
 
+		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken) =>
+			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs")
+				? new Dictionary<string, string> { ["Tabs/TabSize"] = "4", ["Tabs/ConvertTabsToSpaces"] = "True", ["Custom/Bad"] = "x" }
+				: null);
+
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
 			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5)
 				: TextViews.TryGetValue(path, out string? text) ? new TextViewSnapshot(new TextDocumentSnapshot(path, text), new TextRange(0, 0), 0) : null);
@@ -219,6 +224,33 @@ public class ExtensibilityAreasTests
 		Assert.Equal(5, view.CaretOffset);
 		Assert.Null(await editor.GetActiveTextViewAsync(new Context(null), CancellationToken.None));
 		Assert.Null(await editor.GetActiveTextViewAsync(new Context(Full("other.cs")), CancellationToken.None));
+	}
+
+	[Fact]
+	public async Task Editor_GetEditorOptionValueAsync_ReadsKnownOptions_AndFailsSoftly()
+	{
+		var editor = ExtensibilityHosting.CreateExtensibility(new Host()).Editor();
+		var ct = TestContext.Current.CancellationToken;
+		var doc = new TextDocumentSnapshot(Full("a.cs"), "");
+
+		var tabSize = await editor.GetEditorOptionValueAsync(doc, KnownDocumentOptions.TabSizeOption, ct);
+		Assert.True(tabSize.Succeeded);
+		Assert.Equal(4, tabSize.Value);
+		Assert.True((await editor.GetEditorOptionValueAsync(doc, KnownDocumentOptions.ConvertTabsToSpacesOption, ct)).Value);
+
+		// Not reported, unparsable, or no text editor: a failed value with a reason, never an exception.
+		var spacing = await editor.GetEditorOptionValueAsync(doc, KnownViewOptions.LineSpacingOption, ct);
+		Assert.False(spacing.Succeeded);
+		Assert.Contains("TextView/LineSpacing", spacing.Error);
+		Assert.Equal(0d, spacing.ValueOrDefault);
+		Assert.Throws<InvalidOperationException>(() => spacing.Value);
+		Assert.False((await editor.GetEditorOptionValueAsync(doc, new TextDocumentOption<int>("Custom/Bad"), ct)).Succeeded);
+		var closed = await editor.GetEditorOptionValueAsync(new TextDocumentSnapshot(Full("other.cs"), ""), KnownDocumentOptions.TabSizeOption, ct);
+		Assert.Contains("not open", closed.Error);
+
+		// A custom option with its own parser.
+		var custom = new TextViewOption<string[]>("Tabs/TabSize", text => new[] { text });
+		Assert.Equal(new[] { "4" }, (await editor.GetEditorOptionValueAsync(doc, custom, ct)).Value);
 	}
 
 	[Fact]

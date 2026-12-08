@@ -393,6 +393,24 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 
 		/// <summary>
+		/// Reads an editor option of the text editor open on <paramref name="document"/>'s file, as VisualStudio.Extensibility's
+		/// <c>ITextDocumentSnapshot.GetEditorOptionValueAsync</c>, such as <see cref="KnownDocumentOptions.TabSizeOption"/>.
+		/// The value is the editor's current one, which may be newer than the snapshot. Fails (without throwing) when the file
+		/// is no longer open in a text editor or OpenDevelop does not report the option.
+		/// </summary>
+		public async Task<EditorOptionValue<T>> GetEditorOptionValueAsync<T>(TextDocumentSnapshot document, IEditorOption<T> option, CancellationToken cancellationToken)
+		{
+			if (document == null)
+				throw new ArgumentNullException(nameof(document));
+			if (option == null)
+				throw new ArgumentNullException(nameof(option));
+			IReadOnlyDictionary<string, string>? values = await extensibility.Host.GetEditorOptionsAsync(document.FilePath, cancellationToken).ConfigureAwait(false);
+			return values == null
+				? EditorOptionValue<T>.Failed(document.FilePath + " is not open in a text editor.")
+				: option.GetValue(values);
+		}
+
+		/// <summary>
 		/// Subscribes <paramref name="listener"/> to text changes of open text views whose full path matches
 		/// <paramref name="filterRegex"/> (case-insensitive; null for every file). Dispose the result to stop.
 		/// </summary>

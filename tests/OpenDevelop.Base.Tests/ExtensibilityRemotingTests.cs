@@ -94,6 +94,9 @@ public class ExtensibilityRemotingTests
 			lock (Written) Written.Add(text);
 		}
 
+		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken) =>
+			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs") ? new Dictionary<string, string> { ["Tabs/TabSize"] = "8" } : null);
+
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
 			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5) : null);
 
@@ -427,6 +430,8 @@ public class ExtensibilityRemotingTests
 		Assert.Equal(new TextRange(2, 3), view.Selection);
 		Assert.Equal(5, view.CaretOffset);
 		Assert.Null(await remote.GetTextViewAsync(Full("none.cs"), ct));
+		Assert.Equal(8, (await extensibility.Editor().GetEditorOptionValueAsync(view.Document, KnownDocumentOptions.TabSizeOption, ct)).Value);
+		Assert.Null(await remote.GetEditorOptionsAsync(Full("none.cs"), ct));
 		await extensibility.Editor().EditAsync(batch => batch.Replace(view.Document, new TextRange(0, 1), "X"), ct);
 		var edit = Assert.Single(host.Applied);
 		Assert.Equal(Full("a.cs"), edit.Document.FilePath);

@@ -196,6 +196,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot show diagnostics.");
 
+		/// <summary>
+		/// The editor options of the text editor open on <paramref name="path"/>, by option name (such as
+		/// <c>Tabs/TabSize</c>), as invariant-culture text; null when the file is not open in a text editor.
+		/// </summary>
+		Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot report editor options.");
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}
