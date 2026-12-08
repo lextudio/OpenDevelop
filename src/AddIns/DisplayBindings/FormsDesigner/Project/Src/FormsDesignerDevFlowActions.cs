@@ -241,13 +241,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 
 			if (!viewContent.TryGetRemoteComponentScreenBounds(controlName, out var bounds))
 				return JsonSerializer.Serialize(new { success = false, error = "Control not found: " + controlName });
-			return JsonSerializer.Serialize(new {
-				success = true,
-				x = bounds.X,
-				y = bounds.Y,
-				width = bounds.Width,
-				height = bounds.Height
-			});
+			return JsonSerializer.Serialize(DesignerSurfaceGeometryProbe.ScreenBoundsToJson(bounds));
 		}
 
 		[DevFlowAction("od.forms-designer.routed-command", Description = "Run cut/copy/paste/delete/selectall/undo/redo/help on the design surface through the WPF routed command, exactly as the menu item and the keyboard shortcut do - which is what exercises the surface's CommandBinding rather than calling IClipboardHandler/IUndoHandler directly. Reports whether the command was enabled; a keystroke cannot be used for this under OD_TEST_MODE, where the window does not take focus and the key goes to another window")]
@@ -306,16 +300,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 					success = false,
 					error = "No tab header " + tabIndex + " on " + tabControlName + " (not a TabControl, or the index is out of range)"
 				});
-			return JsonSerializer.Serialize(new {
-				success = true,
-				x = bounds.X,
-				y = bounds.Y,
-				width = bounds.Width,
-				height = bounds.Height,
-				// The point a synthetic click should actually use, so callers never re-derive it.
-				centerX = bounds.X + bounds.Width / 2,
-				centerY = bounds.Y + bounds.Height / 2
-			});
+			return JsonSerializer.Serialize(DesignerSurfaceGeometryProbe.ScreenBoundsToJson(bounds));
 		}
 
 		[DevFlowAction("od.forms-designer.set-property", Description = "Set a component property in the active out-of-process WinForms designer and refresh its rendered frame")]
@@ -608,12 +593,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			}
 			// The descriptor definition's binding to the selected object carries
 			// ValidatesOnExceptions. Its error is not copied to PropertyItem's forwarding binding.
-			string bindingError = null;
-			var bindingTarget = item.GetBindingExpression(PropertyItem.ValueProperty)?.DataItem as DependencyObject;
-			if (bindingTarget != null && System.Windows.Controls.Validation.GetHasError(bindingTarget)) {
-				var errors = System.Windows.Controls.Validation.GetErrors(bindingTarget);
-				bindingError = errors.Count > 0 ? errors[0].ErrorContent?.ToString() : "Unknown validation error";
-			}
+			var bindingError = DesignerSurfaceGeometryProbe.ValueBindingError(item, PropertyItem.ValueProperty);
 			var outcome = await viewContent.WaitForRemotePropertyEditsAsync(sequence);
 			return JsonSerializer.Serialize(new {
 				success = bindingError == null && outcome is { Accepted: true },

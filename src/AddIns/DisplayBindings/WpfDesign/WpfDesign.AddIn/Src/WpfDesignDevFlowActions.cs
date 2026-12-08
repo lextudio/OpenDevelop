@@ -583,15 +583,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			if (node == null || surface.ScreenBoundsOf(node.Id) is not { } bounds)
 				return JsonSerializer.Serialize(new { success = false, error = "Designer element not found: " + elementName });
 
-			return JsonSerializer.Serialize(new {
-				success = true,
-				x = bounds.X,
-				y = bounds.Y,
-				width = bounds.Width,
-				height = bounds.Height,
-				centerX = bounds.X + bounds.Width / 2,
-				centerY = bounds.Y + bounds.Height / 2
-			});
+			return JsonSerializer.Serialize(DesignerSurfaceGeometryProbe.ScreenBoundsToJson(bounds));
 		}
 
 		static object GetScreenBounds(FrameworkElement element)
@@ -611,15 +603,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				var delta = new Vector(nativeOrigin.X - reportedOrigin.X, nativeOrigin.Y - reportedOrigin.Y);
 				bounds.Offset(delta.X, delta.Y);
 			}
-			return new {
-				success = true,
-				x = bounds.X,
-				y = bounds.Y,
-				width = bounds.Width,
-				height = bounds.Height,
-				centerX = bounds.X + bounds.Width / 2,
-				centerY = bounds.Y + bounds.Height / 2
-			};
+			return DesignerSurfaceGeometryProbe.ScreenBoundsToJson(bounds);
 		}
 
 		/// <summary>
@@ -824,12 +808,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			// it propagate here. `after` still reflects the target-side DP's own local value
 			// regardless, so a caller checking only before/after cannot tell a real commit from a
 			// silently-failed one. Surface that explicitly instead of assuming success.
-			string bindingError = null;
-			var bindingTarget = item.GetBindingExpression(PropertyItem.ValueProperty)?.DataItem as DependencyObject;
-			if (bindingTarget != null && System.Windows.Controls.Validation.GetHasError(bindingTarget)) {
-				var errors = System.Windows.Controls.Validation.GetErrors(bindingTarget);
-				bindingError = errors.Count > 0 ? errors[0].ErrorContent?.ToString() : "Unknown validation error";
-			}
+			var bindingError = DesignerSurfaceGeometryProbe.ValueBindingError(item, PropertyItem.ValueProperty);
 
 			var noOp = outcome == null && String.Equals(before?.ToString(), convertedValue?.ToString(), StringComparison.Ordinal);
 			return JsonSerializer.Serialize(new {

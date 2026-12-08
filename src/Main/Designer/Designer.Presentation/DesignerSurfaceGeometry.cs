@@ -61,6 +61,40 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 		}
 
 		/// <summary>
+		/// The answer every designer's <c>query-*-screen-bounds</c> DevFlow action gives for a
+		/// found target: its screen rectangle plus the centre, so a caller aiming a synthetic
+		/// pointer never derives the point itself.
+		/// </summary>
+		public static object ScreenBoundsToJson(Rect bounds)
+		{
+			return new {
+				success = true,
+				x = bounds.X,
+				y = bounds.Y,
+				width = bounds.Width,
+				height = bounds.Height,
+				centerX = bounds.X + bounds.Width / 2,
+				centerY = bounds.Y + bounds.Height / 2
+			};
+		}
+
+		/// <summary>
+		/// The validation error of the binding that feeds <paramref name="valueProperty"/> on a
+		/// Properties pad row, or null when there is none. The row's value binding to the selected
+		/// design object validates on exceptions, so a setter that throws (a rejected designer
+		/// edit) surfaces only here: the row keeps the typed value and nothing is thrown at the
+		/// caller. Every designer's <c>properties-pad.edit</c> action reports it.
+		/// </summary>
+		public static string? ValueBindingError(DependencyObject row, DependencyProperty valueProperty)
+		{
+			var source = System.Windows.Data.BindingOperations.GetBindingExpression(row, valueProperty)?.DataItem as DependencyObject;
+			if (source == null || !System.Windows.Controls.Validation.GetHasError(source))
+				return null;
+			var errors = System.Windows.Controls.Validation.GetErrors(source);
+			return errors.Count > 0 ? errors[0].ErrorContent?.ToString() : "Unknown validation error";
+		}
+
+		/// <summary>
 		/// The JSON payload of the <c>surface-geometry</c> DevFlow actions (identical shape on
 		/// all three designers: <c>frame</c> is the whole design bitmap, <c>element</c> the
 		/// selected element's bounds, <c>selection</c> its outline, <c>handle</c> the bottom-right

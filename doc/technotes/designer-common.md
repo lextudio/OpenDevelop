@@ -1722,8 +1722,16 @@ scaffolding, and DevFlow plumbing.
    explicit viewport across a shared-child restart and a following source-only update.
    `design/add-element` and `design/delete-elements` now also use the common `proposedName` /
    `dropTarget` / `elementIds` fields, and theme/state mutations carry `baseVersion`.
-   Remaining backend-specific mutation payloads still need convergence toward the superset; WinForms/Uno then converge into
-   a shared template. (open)
+   **Done at the name level (re-checked 2026-12-08):** every envelope of the five clients
+   (`FormsDesignerHostClient`, `WpfSurfaceHostClient`, `UnoDesignClient`, `GtkDesignerHostClient`
+   and `MewUIDesignerHostClient`, which sends most calls through the shared
+   `DesignerDocumentRpcClient`) carries `sessionId`, `documentId`, `baseVersion` and
+   `elementId`/`elementIds`; no `version`, `componentName`, `elementName` (as an element
+   identifier), `controlType` or `itemXaml` field is left. What still differs is the set of
+   operations each backend has (TableLayout tracks, Grid tracks, binding options, GtkGrid spans),
+   which is intended. One small leftover: the GTK and MewUI grid-track calls name the axis flag
+   `row` where Forms and WPF say `isRow`; renaming it needs each client and its host changed
+   together in `../opendevelop-addins`.
 3. ~~**WPF event-binding capability declaration.**~~ Done: `design/set-event` lives on the
    optional `IDesignHostEventBinding`. Forms, Uno, GTK, MewUI and (since the WPF event-binding
    work) WPF all opt in.
@@ -1798,13 +1806,20 @@ scaffolding, and DevFlow plumbing.
 - **`RegisterDevFlowActionsCommand`** — **mostly done (re-checked 2026-12-08):**
   `ICSharpCode.Core`'s `DevFlowActionRegistrationCommand` is the shared base, and only three
   in-tree classes remain (FormsDesigner, ILSpy, PackageManagement), all deriving from it. The WinUI
-  designer's copy in `../opendevelop-addins` still derives from `AbstractCommand`. Original
+  designer's class of the same name in `../opendevelop-addins` is not an instance of the pattern:
+  its `Run` registers the WinUI runtime hosts, so it correctly stays an `AbstractCommand`. Original
   finding: empty-`Run` classes duplicated across 11+ addins.
 - **Action bodies** — **partly done (re-checked 2026-12-08):** the
   `FindRealizedContainer`/`WaitUntilHitTestableAt` hardening is shared now
   (`DisplayBindings/DesignerCanvas/DesignerToolboxHitTest.cs`) and both the WPF and WinUI toolbox
-  bounds actions call it. `query-element-screen-bounds` and `properties-pad.edit` are still one
-  body per designer (Forms, WPF, WinUI, GTK). ~~The three outline probes should all go through one
+  bounds actions call it. For `query-*-screen-bounds` and `properties-pad.edit` the parts that were
+  really the same are shared in `DesignerSurfaceGeometryProbe` (`Designer.Presentation`):
+  `ScreenBoundsToJson` (the `x`/`y`/`width`/`height`/`centerX`/`centerY` answer; the Forms
+  control-bounds action gained the two centre fields) and `ValueBindingError` (the validation
+  error of a Properties pad row's value binding). Forms and WPF use both. The rest of each body is
+  backend work (finding the element, converting the value, waiting for that designer's edit
+  sequence) and stays per designer. WinUI and GTK keep their copies until `../opendevelop-addins`
+  builds against an IDE release that has the two helpers. ~~The three outline probes should all go through one
   `DocumentOutlineControl.Snapshot()`.~~ **Done (2026-10-08):** Forms, WPF and WinUI status
   probes now project the same mounted, filtered Outline-pad tree through that API.
 
@@ -1812,10 +1827,10 @@ scaffolding, and DevFlow plumbing.
 
 > **Re-triage (2026-12-08), by reading the code, no test run.** Closed since this list was
 > written: P0-1 (the test asks a DevFlow action for the row), both P1-4 regressions at code
-> level, P2-5, P2-6 and P3-10. Still open: P1-4's fresh full run, the WinUI half of P3-11, the
-> `properties-pad.edit` / `query-element-screen-bounds` half of P3-12 and drift item 2 (mutation
-> payload names). The WPF engine reference (Part II "Legacy baggage") was removed the same day.
-> Each item below carries its own note.
+> level, P2-5, P2-6, P3-10, P3-11, P3-12 and drift item 2 (mutation payload names). The WPF
+> engine reference (Part II "Legacy baggage") was removed the same day. Still open: P1-4's fresh
+> full run, and two follow-ups that belong to `../opendevelop-addins` (see "Priority"). Each item
+> below carries its own note.
 >
 > **Earlier status (2026-10-12): needs re-triage.** The 2026-10 designer slices (see
 > [in-process-analysis.md](in-process-analysis.md)) changed several areas below: the shared
@@ -1937,17 +1952,18 @@ acceptance check, so the list can be resumed by a fresh session at any point.
 11. **`RegisterDevFlowActionsCommand` collapse.** The empty `Run` classes are duplicated
     across 11+ addins; a shared base class or assembly attribute removes the pattern.
     **Acceptance:** no new addin adds a fourth copy.
-    **Mostly done (re-checked 2026-12-08):** `DevFlowActionRegistrationCommand` (`ICSharpCode.Core`)
-    is the base; the WinUI designer's command in `../opendevelop-addins` has not adopted it.
+    **Done (re-checked 2026-12-08):** `DevFlowActionRegistrationCommand` (`ICSharpCode.Core`) is
+    the base of every empty registration command. The WinUI designer's `RegisterDevFlowActionsCommand`
+    does real start-up work and is not one of them.
 
 12. **Action-body convergence.** `query-toolbox-item-bounds`, `query-element-screen-bounds`,
     and `properties-pad.edit` are near-duplicates between WinUI and WPF; back-port the WPF
     `FindRealizedContainer`/`WaitUntilHitTestableAt` hardening into their shared implementation.
     **Done (outline portion, 2026-10-08):** Forms, WPF and WinUI now use
     `DocumentOutlineControl.Snapshot()` for the visible outline tree.
-    **Done (toolbox portion, re-checked 2026-12-08):** the hardening is the shared
-    `DesignerToolboxHitTest`. `query-element-screen-bounds` and `properties-pad.edit` remain one
-    body per designer.
+    **Done (2026-12-08):** the hardening is the shared `DesignerToolboxHitTest`, and the bounds
+    answer and the Properties pad binding error are `DesignerSurfaceGeometryProbe.ScreenBoundsToJson`
+    / `ValueBindingError` (Part IV "DevFlow plumbing").
 
 ### Done (2026-08-18)
 
@@ -2176,14 +2192,16 @@ acceptance check, so the list can be resumed by a fresh session at any point.
 
 As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
 
-1. P1-4: one fresh full designer integration run, now that both recorded regressions are fixed
-   in code. It is the only evidence still missing for the closed items above.
-2. Part IV drift item 2: converge the remaining backend-specific mutation payload names.
-3. ~~WPF engine reference~~ — closed 2026-12-08 (Part II "Legacy baggage").
-4. P3-12 remainder: one shared body for `query-element-screen-bounds` and `properties-pad.edit`;
-   P3-11 remainder: move the WinUI designer's registration command onto
-   `DevFlowActionRegistrationCommand`.
-5. P4 is implemented by the `TypeScriptBinding` addin (see item 13); `ICSharpCode.Scripting`
+1. P1-4: one fresh full designer integration run. It is the only evidence still missing for the
+   closed items above. Single journeys run on macOS (LibreWPF/LibreWinForms) on 2026-12-08, all
+   green: `OpenXamlFile_LoadsDesignerWithToolboxAndOutline`,
+   `DragToolboxItem_OntoDesignSurface_InsertsAndPersistsControl_LibreWpf`,
+   `WinFormsDesigner_MultiSelectAlignNudgeUndoRedo_LandAsDesignerEdits_LibreWinForms` and
+   `WpfStripEditingLibreWpfTests.PropertiesPad_BindingOptions_EditDelayModeAndStringFormat`.
+2. In `../opendevelop-addins`, once it builds against an IDE release with the helpers: use
+   `ScreenBoundsToJson` and `ValueBindingError` in the WinUI and GTK DevFlow actions, and rename
+   the grid-track flag `row` to `isRow` in the GTK and MewUI clients and hosts together.
+3. P4 is implemented by the `TypeScriptBinding` addin (see item 13); `ICSharpCode.Scripting`
    stays, because PackageManagement uses it.
 
 The product-facing backlog (parity gaps between the five designers) is the
