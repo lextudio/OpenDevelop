@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <None Update="LspRequestFixture.js" CopyToOutputDirectory="PreserveNewest" />
+    <!-- A remote control's resource dictionary, read by ResourceDictionaryCollection.AddEmbeddedResource. -->
+    <EmbeddedResource Include="Resources\RemoteDictionary.xml" />
     <!-- The highlighting a [Contribution] FileType of AddInManifestGeneratorTests names. -->
     <PackageReference Include="Markdig.Signed" />
     <PackageReference Include="xunit.v3" />

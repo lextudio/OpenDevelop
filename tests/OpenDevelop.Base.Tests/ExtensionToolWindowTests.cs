@@ -200,6 +200,45 @@ public class ExtensionToolWindowTests
 		public System.Collections.ObjectModel.ObservableCollection<string> Items { get; } = new();
 	}
 
+	const string Dictionary = """
+		<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+			<x:String x:Key="Greeting">from a dictionary</x:String>
+			<x:String x:Key="Own">overridden?</x:String>
+		</ResourceDictionary>
+		""";
+
+	static string Resolve(string xaml, string key)
+		=> (string)((System.Windows.FrameworkElement)System.Windows.Markup.XamlReader.Parse(xaml)).FindResource(key);
+
+	// Dictionaries are merged into the XAML the IDE parses, whatever resources the control declares itself.
+	[Xunit.UIFactAttribute]
+	public void RemoteUserControl_MergesItsResourceDictionaries_IntoItsXaml()
+	{
+		const string bare = """<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><TextBlock Text="{StaticResource Greeting}"/></Grid>""";
+		const string loose = """<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid.Resources><x:String x:Key="Own">own</x:String></Grid.Resources><TextBlock Text="{StaticResource Greeting}"/></Grid>""";
+		const string explicitDictionary = """<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid.Resources><ResourceDictionary><x:String x:Key="Own">own</x:String></ResourceDictionary></Grid.Resources></Grid>""";
+
+		using var plain = new RemoteUserControl(new object(), bare);
+		Assert.Equal(bare, plain.Xaml); // nothing added: the XAML as given
+
+		foreach (string xaml in new[] { bare, loose, explicitDictionary }) {
+			using var control = new RemoteUserControl(new object(), xaml);
+			control.ResourceDictionaries.AddXamlString(Dictionary);
+			control.ResourceDictionaries.AddEmbeddedResource("Resources.RemoteDictionary.xml");
+			Assert.Equal(2, control.ResourceDictionaries.Count);
+			Assert.Equal("from a dictionary", Resolve(control.Xaml, "Greeting"));
+			Assert.Equal("from the assembly", Resolve(control.Xaml, "Embedded"));
+			if (xaml != bare)
+				Assert.Equal("own", Resolve(control.Xaml, "Own")); // the control's own resource wins
+		}
+
+		using var checks = new RemoteUserControl(new object(), bare);
+		Assert.Throws<ArgumentException>(() => checks.ResourceDictionaries.AddXamlString("<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"/>"));
+		Assert.Throws<ArgumentException>(() => checks.ResourceDictionaries.AddXamlString("<ResourceDictionary"));
+		Assert.Throws<System.IO.FileNotFoundException>(() => checks.ResourceDictionaries.AddEmbeddedResource("Missing.xml"));
+		Assert.Equal(0, checks.ResourceDictionaries.Count);
+	}
+
 	sealed class RangeData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 	{
 		public OpenDevelop.Extensibility.ToolWindows.ObservableList<string> Items { get; } = new(new[] { "a" });

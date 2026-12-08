@@ -188,14 +188,26 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	/// </summary>
 	public class RemoteUserControl : IDisposable
 	{
+		readonly string xaml;
+
 		public RemoteUserControl(object dataContext, string xaml)
 		{
 			DataContext = dataContext ?? throw new ArgumentNullException(nameof(dataContext));
-			Xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
+			this.xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
+			ResourceDictionaries = new ResourceDictionaryCollection(GetType().Assembly);
 		}
 
 		public object DataContext { get; }
-		public string Xaml { get; }
+
+		/// <summary>
+		/// The XAML the IDE parses: the control's own, with every <see cref="ResourceDictionaries"/> entry merged into
+		/// its root's resources. A resource the control declares itself takes precedence; among the added dictionaries a
+		/// later one wins a duplicate key.
+		/// </summary>
+		public string Xaml => ResourceDictionaries.Count == 0 ? xaml : ResourceDictionaryCollection.Merge(xaml, ResourceDictionaries);
+
+		/// <summary>Resource dictionaries the control's XAML can use (VS's ResourceDictionaries); add them before the control is shown.</summary>
+		public ResourceDictionaryCollection ResourceDictionaries { get; }
 
 		public virtual void Dispose()
 		{
