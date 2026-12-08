@@ -221,7 +221,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			ClassificationColors colors = tag.ClassificationStyle?.ColorsFor(dark);
 			Color? foreground = ToColor(colors?.ForegroundColor) ?? ClassificationColor(tag.Classification, dark) ?? ClassificationColor(tag.BaseClassification, dark);
 			OpenDevelop.Extensibility.Editor.TextStyle style = tag.ClassificationStyle?.TextStyle ?? OpenDevelop.Extensibility.Editor.TextStyle.None;
-			return (foreground, ToColor(colors?.BackgroundColor),
+			return (WithOpacity(foreground, tag.ClassificationStyle?.ForegroundOpacity), WithOpacity(ToColor(colors?.BackgroundColor), tag.ClassificationStyle?.BackgroundOpacity),
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Bold) != 0 ? FontWeights.Bold : null,
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Italic) != 0 ? FontStyles.Italic : null);
 		}
@@ -234,6 +234,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			bool border = !(tag.MarkerStyle?.BorderThickness <= 0);
 			return (ToColor(colors?.BackgroundColor), border ? ToColor(colors?.BorderColor) : null);
 		}
+
+		// A style's opacity (0 to 1, VS's ForegroundOpacity / BackgroundOpacity) as the color's alpha; null keeps it opaque.
+		static Color? WithOpacity(Color? color, double? opacity)
+			=> color is { } c && opacity is double o && !double.IsNaN(o) ? Color.FromArgb((byte)Math.Round(Math.Clamp(o, 0, 1) * 255), c.R, c.G, c.B) : color;
 
 		/// <summary>An RGB color as is; a system color as the platform's current one (WPF's SystemColors); null for none.</summary>
 		public static Color? ToColor(UIColor color)

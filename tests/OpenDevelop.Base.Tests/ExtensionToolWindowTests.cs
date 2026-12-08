@@ -763,6 +763,22 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void ClassificationOpacities_CrossTheWire_AsAlpha()
+	{
+		var faded = OpenDevelop.Extensibility.Editor.ClassificationType.FromConfiguration(new OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration("faded") {
+			Style = new OpenDevelop.Extensibility.Editor.ClassificationStyle("Faded") {
+				ThemedColors = { [OpenDevelop.Extensibility.Editor.Theme.KnownValues.Light] = new(0x102030u, 0x405060u) },
+				ForegroundOpacity = 0.5, BackgroundOpacity = 2,
+			},
+		});
+		var back = RemoteTextMarkerTag.From(new OpenDevelop.Extensibility.Editor.ClassificationTag(new OpenDevelop.Extensibility.Editor.TextRange(0, 1), faded)).ToTag();
+		Assert.Equal((0.5, 2.0), (back.ClassificationStyle!.ForegroundOpacity, back.ClassificationStyle.BackgroundOpacity));
+		var look = ExtensionTextViewTagger.ClassificationLook(back, dark: false);
+		Assert.Equal(System.Windows.Media.Color.FromArgb(128, 0x10, 0x20, 0x30), look.Foreground); // half
+		Assert.Equal(System.Windows.Media.Color.FromArgb(255, 0x40, 0x50, 0x60), look.Background); // clamped to opaque
+	}
+
+	[Fact]
 	public void ConfiguredClassificationTypes_CarryTheirStyle_AcrossTheWire_AndAreDrawnWithIt()
 	{
 		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);
