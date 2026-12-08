@@ -473,6 +473,18 @@ public class ExtensibilityAreasTests
 		Assert.Throws<ArgumentException>(() => new CodeLensProviderConfiguration(""));
 	}
 
+	// VS's Uri: a file URI for a full path, an untitled: URI for an unsaved document's name.
+	[Fact]
+	public void Snapshots_GiveTheDocumentsUri()
+	{
+		string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "a b.cs");
+		var document = new TextDocumentSnapshot(path, "x");
+		Assert.Equal((true, path), (document.Uri.IsFile, document.Uri.LocalPath));
+		Assert.Equal(document.Uri, new TextViewSnapshot(document, new TextRange(0, 0), 0).Uri);
+		var unsaved = new TextDocumentSnapshot("Untitled 1.cs", "");
+		Assert.Equal(("untitled", "Untitled 1.cs"), (unsaved.Uri.Scheme, Uri.UnescapeDataString(unsaved.Uri.AbsolutePath)));
+	}
+
 	[Fact]
 	public async Task Editor_SetSelections_SelectsThePrimaryRange_AfterTheBatchsEdits()
 	{

@@ -74,6 +74,16 @@ namespace OpenDevelop.Extensibility.Editor
 		public int Length => Text.Length;
 
 		/// <summary>
+		/// The document's location as VisualStudio.Extensibility's <c>ITextDocumentSnapshot.Uri</c>: a file URI for a full
+		/// path; an unsaved document's name (no full path) becomes an <c>untitled:</c> URI.
+		/// </summary>
+		[System.Runtime.Serialization.IgnoreDataMember]
+		public Uri Uri => UriOf(FilePath);
+
+		internal static Uri UriOf(string filePath)
+			=> System.IO.Path.IsPathFullyQualified(filePath) ? new Uri(filePath, UriKind.Absolute) : new Uri("untitled:" + Uri.EscapeDataString(filePath), UriKind.Absolute);
+
+		/// <summary>
 		/// Whether the document had unsaved changes when the snapshot was taken, as VisualStudio.Extensibility's
 		/// <c>ITextDocumentSnapshot.IsDirty</c>.
 		/// </summary>
@@ -208,6 +218,10 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>The document's full path, as VisualStudio.Extensibility's <c>ITextViewSnapshot.FilePath</c>.</summary>
 		[System.Runtime.Serialization.IgnoreDataMember]
 		public string FilePath => Document.FilePath;
+
+		/// <summary>The document's location, as VisualStudio.Extensibility's <c>ITextViewSnapshot.Uri</c>; see <see cref="TextDocumentSnapshot.Uri"/>.</summary>
+		[System.Runtime.Serialization.IgnoreDataMember]
+		public Uri Uri => Document.Uri;
 
 		/// <summary>
 		/// The view's selections, as VisualStudio.Extensibility's <c>ITextViewSnapshot.Selections</c>; OpenDevelop's editor has
