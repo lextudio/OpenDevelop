@@ -6,22 +6,52 @@ using System.Threading.Tasks;
 namespace OpenDevelop.Extensibility.Editor
 {
 	/// <summary>How the editor draws a <see cref="TextMarkerTag"/>.</summary>
-	public enum TextMarkerKind
+	public readonly struct TextMarkerKind : IEquatable<TextMarkerKind>
 	{
+		static readonly string[] Names = { "Error", "Warning", "Suggestion", "Highlight", "Classification", "Styled", "CodeLens" };
+
+		// 0 is Error, so a default value is an error marker as the enum this replaces was.
+		readonly int kind;
+
+		TextMarkerKind(int kind)
+		{
+			this.kind = kind;
+		}
+
 		/// <summary>A red squiggle, as for a compiler error.</summary>
-		Error,
+		public static TextMarkerKind Error => new(0);
 		/// <summary>A green squiggle.</summary>
-		Warning,
+		public static TextMarkerKind Warning => new(1);
 		/// <summary>A gray underline, as for a suggestion (solid: LibreWPF cannot yet hit-test a dotted one).</summary>
-		Suggestion,
+		public static TextMarkerKind Suggestion => new(2);
 		/// <summary>A background highlight.</summary>
-		Highlight,
+		public static TextMarkerKind Highlight => new(3);
 		/// <summary>Text colored by its <see cref="TextMarkerTag.Classification"/>, as a syntax highlighter colors it.</summary>
-		Classification,
+		public static TextMarkerKind Classification => new(4);
 		/// <summary>Text drawn in an extension's own <see cref="TextMarkerTag.MarkerStyle"/>.</summary>
-		Styled,
+		public static TextMarkerKind Styled => new(5);
 		/// <summary>Not drawn: a code element (<see cref="TextMarkerTag.CodeLens"/>) the CodeLens providers show lenses on.</summary>
-		CodeLens,
+		public static TextMarkerKind CodeLens => new(6);
+
+		/// <summary>The kind named <paramref name="name"/> (its <see cref="ToString"/>, case-insensitive).</summary>
+		public static TextMarkerKind Parse(string name)
+		{
+			int index = Array.FindIndex(Names, n => string.Equals(n, name?.Trim(), StringComparison.OrdinalIgnoreCase));
+			return index >= 0 ? new(index) : throw new ArgumentException("Unknown text marker kind: " + name, nameof(name));
+		}
+
+		public bool Equals(TextMarkerKind other) => other.kind == kind;
+
+		public override bool Equals(object? obj) => obj is TextMarkerKind other && Equals(other);
+
+		public override int GetHashCode() => kind;
+
+		public static bool operator ==(TextMarkerKind left, TextMarkerKind right) => left.Equals(right);
+
+		public static bool operator !=(TextMarkerKind left, TextMarkerKind right) => !left.Equals(right);
+
+		/// <summary>The kind's name, as it crosses the process boundary.</summary>
+		public override string ToString() => Names[kind];
 	}
 
 	/// <summary>

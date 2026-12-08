@@ -121,7 +121,7 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Editor.TextMarkerTag ToTag()
 		{
-			var kind = (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind);
+			var kind = Editor.TextMarkerKind.Parse(Kind);
 			var range = new Editor.TextRange(Start, Length);
 			if (kind == Editor.TextMarkerKind.CodeLens)
 				return new Editor.TextMarkerTag(range, new Editor.CodeLensTag(Editor.CodeElementKind.Custom(string.IsNullOrEmpty(CodeElementKind) ? "Other" : CodeElementKind)) {

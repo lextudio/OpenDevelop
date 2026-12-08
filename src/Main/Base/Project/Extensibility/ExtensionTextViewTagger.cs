@@ -158,37 +158,30 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (tag.Range.Start > length || tag.Range.End > length)
 					continue;
 				ITextMarker marker = markerService.Create(tag.Range.Start, tag.Range.Length);
-				switch (tag.Kind) {
-					case TextMarkerKind.Error:
-						marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
-						marker.MarkerColor = Colors.Red;
-						break;
-					case TextMarkerKind.Warning:
-						marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
-						marker.MarkerColor = Colors.Green;
-						break;
-					case TextMarkerKind.Suggestion:
-						// Not DottedUnderline: under LibreWPF its dashed pen makes ProGPU's native stroke query fail while
-						// hit testing the text view ("Native stroke query failed"), which crashes the IDE.
+				if (tag.Kind == TextMarkerKind.Error) {
+					marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
+					marker.MarkerColor = Colors.Red;
+				} else if (tag.Kind == TextMarkerKind.Warning) {
+					marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
+					marker.MarkerColor = Colors.Green;
+				} else if (tag.Kind == TextMarkerKind.Suggestion) {
+					// Not DottedUnderline: under LibreWPF its dashed pen makes ProGPU's native stroke query fail while
+					// hit testing the text view ("Native stroke query failed"), which crashes the IDE.
+					marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
+					marker.MarkerColor = Colors.Gray;
+				} else if (tag.Kind == TextMarkerKind.Classification) {
+					ApplyClassification(marker, tag, IsDarkBackground());
+				} else if (tag.Kind == TextMarkerKind.Styled) {
+					var look = MarkerStyleLook(tag, IsDarkBackground());
+					if (look.Background != null)
+						marker.BackgroundColor = look.Background;
+					if (look.Border is Color border) {
+						// A solid underline: under LibreWPF a dashed pen fails ProGPU's stroke hit test (see Suggestion).
 						marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
-						marker.MarkerColor = Colors.Gray;
-						break;
-					case TextMarkerKind.Classification:
-						ApplyClassification(marker, tag, IsDarkBackground());
-						break;
-					case TextMarkerKind.Styled:
-						var look = MarkerStyleLook(tag, IsDarkBackground());
-						if (look.Background != null)
-							marker.BackgroundColor = look.Background;
-						if (look.Border is Color border) {
-							// A solid underline: under LibreWPF a dashed pen fails ProGPU's stroke hit test (see Suggestion).
-							marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
-							marker.MarkerColor = border;
-						}
-						break;
-					default:
-						marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
-						break;
+						marker.MarkerColor = border;
+					}
+				} else {
+					marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
 				}
 				marker.ToolTip = tag.ToolTip;
 				marker.Tag = this;
