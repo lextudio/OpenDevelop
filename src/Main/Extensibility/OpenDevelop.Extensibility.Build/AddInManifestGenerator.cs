@@ -1066,6 +1066,7 @@ namespace OpenDevelop.Extensibility.Build
 				Description = property.Description is { Length: > 0 } text ? Localized(text) : null,
 				ReadOnly = property.IsEditable ? null : true,
 				Uniqueness = property.Uniqueness?.Name,
+				EnabledWhen = property.EnabledWhen?.ToJson(),
 			};
 		}
 

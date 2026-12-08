@@ -191,3 +191,69 @@ namespace OpenDevelop.Extensibility.Settings
 		public SettingRule? VisibleWhen { get; init; }
 	}
 }
+
+namespace OpenDevelop.Extensibility.Settings
+{
+	/// <summary>
+	/// When an item property of an <see cref="Setting.ObjectArray"/> setting can be edited (VS's ArraySettingItemPropertyRule):
+	/// the same conditions as <see cref="SettingRule"/>, where an id that names a property of the same item reads that item's
+	/// value and any other id reads the setting with that full id.
+	/// </summary>
+	public sealed class ArraySettingItemPropertyRule
+	{
+		readonly SettingRule rule;
+
+		ArraySettingItemPropertyRule(SettingRule rule) => this.rule = rule;
+
+		/// <summary>True while the item property or setting <paramref name="id"/> has <paramref name="value"/>.</summary>
+		public static ArraySettingItemPropertyRule Equal(string id, object value) => new(SettingRule.Equal(id, value));
+
+		public static ArraySettingItemPropertyRule Equal<T>(Setting<T> setting, T value) => new(SettingRule.Equal(setting, value));
+
+		public static ArraySettingItemPropertyRule NotEqual(string id, object value) => new(SettingRule.NotEqual(id, value));
+
+		public static ArraySettingItemPropertyRule NotEqual<T>(Setting<T> setting, T value) => new(SettingRule.NotEqual(setting, value));
+
+		public static ArraySettingItemPropertyRule Matches(string id, string pattern) => new(SettingRule.Matches(id, pattern));
+
+		public static ArraySettingItemPropertyRule Matches(Setting<string> setting, string pattern) => new(SettingRule.Matches(setting, pattern));
+
+		public static ArraySettingItemPropertyRule EnvironmentVariableEqual(string name, string value) => new(SettingRule.EnvironmentVariableEqual(name, value));
+
+		public static ArraySettingItemPropertyRule EnvironmentVariableNotEqual(string name, string value) => new(SettingRule.EnvironmentVariableNotEqual(name, value));
+
+		public static ArraySettingItemPropertyRule EnvironmentVariableMatches(string name, string pattern) => new(SettingRule.EnvironmentVariableMatches(name, pattern));
+
+		/// <inheritdoc cref="SettingRule.FeatureFlag"/>
+		public static ArraySettingItemPropertyRule FeatureFlag(string name, bool expectedValue) => new(SettingRule.FeatureFlag(name, expectedValue));
+
+		/// <inheritdoc cref="SettingRule.UIContext"/>
+		public static ArraySettingItemPropertyRule UIContext(Guid context, bool expectedValue) => new(SettingRule.UIContext(context, expectedValue));
+
+		public static ArraySettingItemPropertyRule And(params ArraySettingItemPropertyRule[] rules) => new(SettingRule.And(Unwrap(rules)));
+
+		public static ArraySettingItemPropertyRule Or(params ArraySettingItemPropertyRule[] rules) => new(SettingRule.Or(Unwrap(rules)));
+
+		public static ArraySettingItemPropertyRule operator &(ArraySettingItemPropertyRule left, ArraySettingItemPropertyRule right) => And(left, right);
+
+		public static ArraySettingItemPropertyRule operator |(ArraySettingItemPropertyRule left, ArraySettingItemPropertyRule right) => Or(left, right);
+
+		static SettingRule[] Unwrap(ArraySettingItemPropertyRule[] rules)
+		{
+			if (rules == null || rules.Length == 0 || rules.Any(r => r == null))
+				throw new ArgumentException("A combined rule needs at least one rule.", nameof(rules));
+			return rules.Select(r => r.rule).ToArray();
+		}
+
+		/// <summary>The rule as JSON, in the same form as <see cref="SettingRule.ToJson"/>.</summary>
+		public string ToJson() => rule.ToJson();
+
+		/// <summary>A rule from <see cref="ToJson"/>; throws on text that is not one.</summary>
+		public static ArraySettingItemPropertyRule FromJson(string json) => new(SettingRule.FromJson(json));
+
+		/// <summary>Whether the rule holds; <paramref name="value"/> gives an item property's or a setting's value as stored text.</summary>
+		public bool Evaluate(Func<string, string?> value, Func<string, string?> environmentVariable) => rule.Evaluate(value, environmentVariable);
+
+		public override string ToString() => ToJson();
+	}
+}

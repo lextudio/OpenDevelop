@@ -558,7 +558,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		// An ObjectArray editor: one column per item property, booleans as check boxes and enums as drop-downs of their entries.
-		static DataGrid ObjectArrayGrid(SettingDescription setting)
+		DataGrid ObjectArrayGrid(SettingDescription setting)
 		{
 			var grid = new DataGrid {
 				Margin = new Thickness(0, 4, 0, 4), AutoGenerateColumns = false,
@@ -583,6 +583,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);
+				if (Rule(property.EnabledWhen) is { } enabledWhen) {
+					// An item property's rule reads that row's values (and, for other ids, the page's): an edit it refuses is cancelled.
+					grid.BeginningEdit += (_, e) => {
+						if (e.Column == column && e.Row?.Item is System.Data.DataRowView row && !ItemRuleHolds(enabledWhen, row))
+							e.Cancel = true;
+					};
+				}
 				if (property.Id == setting.InitialFocusProperty) {
 					// A new row starts editing in this column rather than the first.
 					grid.InitializingNewItem += (_, e) => grid.Dispatcher.BeginInvoke(new Action(() => {
@@ -592,6 +599,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 			}
 			return grid;
+		}
+
+		bool ItemRuleHolds(OpenDevelop.Extensibility.Settings.SettingRule rule, System.Data.DataRowView row)
+			=> rule.Evaluate(id => row.Row.Table.Columns.Contains(id) ? (row[id] is DBNull or null ? null : Invariant(row[id])) : CurrentValue(id),
+				Environment.GetEnvironmentVariable);
+
+		/// <summary>Whether the item property <paramref name="propertyId"/> of row <paramref name="rowIndex"/> of an ObjectArray
+		/// setting can be edited now, as its EnabledWhen rule says.</summary>
+		public bool ItemPropertyEnabled(string settingId, int rowIndex, string propertyId)
+		{
+			var (setting, editor) = editors[settingId];
+			SettingDescription property = setting.ItemProperties.Single(p => p.Id == propertyId);
+			var row = (System.Data.DataRowView)((System.Data.DataView)((DataGrid)editor).ItemsSource)[rowIndex];
+			return Rule(property.EnabledWhen) is not { } rule || ItemRuleHolds(rule, row);
 		}
 
 		// Shows the items of a (valid) stored list; a new row starts with every property's default.

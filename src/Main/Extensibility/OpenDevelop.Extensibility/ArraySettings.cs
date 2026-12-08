@@ -87,6 +87,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>When set, no two items of the list may have the same value for this property; null for no constraint.</summary>
 		public SettingUniquenessConstraint? Uniqueness { get; set; }
 
+		/// <summary>When the options page lets the user edit this property of an item (VS's EnabledWhen); null for always.</summary>
+		public ArraySettingItemPropertyRule? EnabledWhen { get; set; }
+
 		public Uri? HelpUri { get; set; }
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
