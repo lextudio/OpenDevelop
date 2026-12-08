@@ -193,14 +193,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, objectSourceId, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
-				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion) {
+					NotifyTargetState = state => process.NotifyVisualizerTargetState(content.Id, (int)state),
+				};
 			}
 			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 			var visualizer = (OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider)ActivatorUtilities.CreateInstance(provider, type);
 			ExtensibilityHosting.AttachPart(visualizer, extensibility);
 			await visualizer.InitializeAsync(cancellationToken).ConfigureAwait(false);
 			var control = await visualizer.CreateVisualizerAsync(OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.ConnectObjectSource(target, extensibility, objectSourceId), cancellationToken).ConfigureAwait(false);
-			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+			Task tail = Task.CompletedTask;
+			return new ToolWindowSession(control.Xaml, control.DataContext, () => { control.Dispose(); target.Dispose(); }) {
+				// In order, as out of process; a failing handler is reported, not thrown at the debugger.
+				NotifyTargetState = state => {
+					Task delivery;
+					lock (target)
+						tail = delivery = tail.ContinueWith(_ => target.RaiseStateChangedAsync(state), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+					_ = delivery.ContinueWith(t => reportError?.Invoke(t.Exception.GetBaseException()), CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+				},
+			};
 		}
 
 		/// <summary>

@@ -184,6 +184,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <inheritdoc cref="ExtensibilityHostServer.SetToolWindowVisible"/>
 		public void SetToolWindowVisible(int id, bool visible) => server.SetToolWindowVisible(id, visible);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.NotifyVisualizerTargetState"/>
+		public void NotifyVisualizerTargetState(int id, int state) => server.NotifyVisualizerTargetState(id, state);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.ExternalSettingsChanged"/>
 		public event Action<string>? ExternalSettingsChanged {
 			add => server.ExternalSettingsChanged += value;

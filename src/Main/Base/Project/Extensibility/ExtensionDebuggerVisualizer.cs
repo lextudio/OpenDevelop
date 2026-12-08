@@ -89,7 +89,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			Type type = codon.AddIn.FindType(codon.Properties["class"])
 				?? throw new InvalidOperationException("Cannot find the class of debugger visualizer " + Id);
 			int objectSourceId = objectSource != null ? VisualizerObjectSources.Register(objectSource) : 0;
-			var content = new ExtensionToolWindowPad(type, cancellationToken => factory(type, target, objectSourceId, cancellationToken));
+			ToolWindowSession session = null;
+			bool closed = false;
+			var content = new ExtensionToolWindowPad(type, async cancellationToken => {
+				ToolWindowSession created = await factory(type, target, objectSourceId, cancellationToken).ConfigureAwait(true);
+				Volatile.Write(ref session, created);
+				if (!Volatile.Read(ref closed))
+					Track(created);
+				return created;
+			});
 			var window = new Window {
 				Title = DisplayName + " - " + target.Name,
 				Content = content.Control,
@@ -100,6 +108,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Owner = SD.Workbench?.MainWindow,
 			};
 			window.Closed += (_, _) => {
+				Volatile.Write(ref closed, true);
+				if (Volatile.Read(ref session) is { } opened)
+					Untrack(opened);
 				content.Dispose();
 				if (objectSourceId != 0)
 					VisualizerObjectSources.Unregister(objectSourceId);
@@ -109,6 +120,39 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			else
 				window.Show();
 			return window;
+		}
+
+		static readonly List<ToolWindowSession> openSessions = new List<ToolWindowSession>();
+		static bool listening;
+
+		static void Track(ToolWindowSession session)
+		{
+			lock (openSessions) {
+				openSessions.Add(session);
+				if (!listening && SD.GetService<ICSharpCode.SharpDevelop.Debugging.IDebuggerService>() is { } debugger) {
+					// Breaking makes the value readable again; running or stopping makes it unreadable (VS's StateChanged).
+					debugger.IsProcessRunningChanged += (_, _) => NotifyOpenVisualizers(debugger.IsProcessRunning
+						? VisualizerTargetStateNotification.Unavailable : VisualizerTargetStateNotification.Available);
+					debugger.DebugStopped += (_, _) => NotifyOpenVisualizers(VisualizerTargetStateNotification.Unavailable);
+					listening = true;
+				}
+			}
+		}
+
+		static void Untrack(ToolWindowSession session)
+		{
+			lock (openSessions)
+				openSessions.Remove(session);
+		}
+
+		/// <summary>Tells every open extension visualizer's target its value changed state.</summary>
+		public static void NotifyOpenVisualizers(VisualizerTargetStateNotification state)
+		{
+			ToolWindowSession[] sessions;
+			lock (openSessions)
+				sessions = openSessions.ToArray();
+			foreach (ToolWindowSession session in sessions)
+				session.NotifyTarget(state);
 		}
 	}
 }

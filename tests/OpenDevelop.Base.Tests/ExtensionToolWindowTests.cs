@@ -492,7 +492,8 @@ public class ExtensionToolWindowTests
 		Assert.Equal(ExtensionDebuggerVisualizer.DebuggerVisualizersPath, OpenDevelop.Extensibility.Build.AddInManifestGenerator.DebuggerVisualizersPath);
 		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
 		var path = Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == ExtensionDebuggerVisualizer.DebuggerVisualizersPath);
-		var codon = Assert.Single(path.Elements("DebuggerVisualizer"));
+		// Other tests in this assembly declare visualizers too (VisualizerObjectSourceTests); this one is LengthVisualizer's.
+		var codon = Assert.Single(path.Elements("DebuggerVisualizer"), c => (string?)c.Attribute("class") == typeof(LengthVisualizer).FullName);
 		Assert.Equal((typeof(LengthVisualizer).FullName, "Length", "System.String;System.Collections.Generic.List"),
 			((string?)codon.Attribute("class"), (string?)codon.Attribute("label"), (string?)codon.Attribute("targetTypes")));
 		Assert.Equal("ModalDialog", (string?)codon.Attribute("style"));

@@ -898,15 +898,27 @@ public sealed class SampleStringVisualizer : OpenDevelop.Extensibility.DebuggerV
 
 public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 {
+	string state = "Available";
+
 	public SampleVisualizerData(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target)
 	{
 		Header = $"{target.Name} ({target.TypeName}), {target.Value.Length} characters";
 		Value = target.Value;
+		// As VS's StateChanged: the IDE says when the debugger breaks (Available) or runs (Unavailable).
+		target.StateChanged += (_, notification) => {
+			State = notification.ToString();
+			return Task.CompletedTask;
+		};
 	}
 
 	public string Header { get; }
 
 	public string Value { get; }
+
+	public string State {
+		get => state;
+		private set => SetProperty(ref state, value);
+	}
 }
 
 // A text view margin (TextViewMarginProvider, as VisualStudio.Extensibility's ITextViewMarginProvider): C# editors get

@@ -133,6 +133,21 @@ public class VisualizerObjectSourceTests
 		} finally {
 			VisualizerObjectSources.Unregister(id);
 		}
+		// In process, the session tells the target its state; after the session ends, nothing is raised.
+		var target = new VisualizerTarget("b", "Sample.Box", "{Box}");
+		var states = new List<VisualizerTargetStateNotification>();
+		var raised = new TaskCompletionSource();
+		target.StateChanged += (_, state) => { lock (states) { states.Add(state); if (states.Count == 2) raised.TrySetResult(); } return Task.CompletedTask; };
+		var notified = await factory.CreateDebuggerVisualizerAsync(typeof(SourcedVisualizer), target, ct);
+		notified.NotifyTarget(VisualizerTargetStateNotification.Unavailable);
+		notified.NotifyTarget(VisualizerTargetStateNotification.Available);
+		await raised.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+		Assert.Equal(new[] { VisualizerTargetStateNotification.Unavailable, VisualizerTargetStateNotification.Available }, states);
+		notified.Dispose();
+		notified.NotifyTarget(VisualizerTargetStateNotification.Unavailable);
+		await Task.Delay(100, ct);
+		Assert.Equal(2, states.Count);
+
 		// Without an object source the target has none; a closed window's id is gone.
 		using var plain = await factory.CreateDebuggerVisualizerAsync(typeof(SourcedVisualizer), new VisualizerTarget("b", "Sample.Box", "{Box}"), ct);
 		Assert.False(Assert.IsType<Shown>(plain.DataContext).HasObjectSource);

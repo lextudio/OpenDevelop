@@ -385,6 +385,15 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		void OnToolWindowTitleChanged(int id, string title) => ToolWindowTitleChanged?.Invoke(id, title);
 
+		/// <summary>Tells the extension a debugger visualizer's value changed state (a notification).</summary>
+		public void NotifyVisualizerTargetState(int id, int state)
+		{
+			try {
+				_ = rpc.NotifyAsync(nameof(IExtensionProcessRpc.NotifyVisualizerTargetState), id, state);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
+
 		/// <summary>Tells the extension a tool window's content became visible or not (a notification).</summary>
 		public void SetToolWindowVisible(int id, bool visible)
 		{

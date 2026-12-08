@@ -371,7 +371,20 @@ public class ExtensionProcessHostTests
 		Assert.Equal("greeting (string), 5 characters", content.Root.Properties["Header"].Value);
 		Assert.Equal("hello", content.Root.Properties["Value"].Value);
 		Assert.Contains("{Binding Header}", content.Xaml);
+		Assert.Equal("Available", content.Root.Properties["State"].Value);
+
+		// The debugger's break and resume reach the target's StateChanged, in order.
+		var states = new System.Collections.Concurrent.ConcurrentQueue<object?>();
+		process.DataContextChanged += (id, objectId, name, value) => { if (id == content.Id && name == "State") states.Enqueue(value.Value); };
+		process.NotifyVisualizerTargetState(content.Id, (int)OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetStateNotification.Unavailable);
+		process.NotifyVisualizerTargetState(content.Id, (int)OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetStateNotification.Available);
+		for (int i = 0; i < 400 && states.Count < 2; i++)
+			await Task.Delay(25, ct);
+		Assert.Equal(new object?[] { "Unavailable", "Available" }, states);
 		process.CloseToolWindow(content.Id);
+		process.NotifyVisualizerTargetState(content.Id, (int)OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetStateNotification.Unavailable); // closed: nothing runs
+		await Task.Delay(200, ct);
+		Assert.Equal(2, states.Count);
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", "x", "string", "y", 0, ct));
 	}
 

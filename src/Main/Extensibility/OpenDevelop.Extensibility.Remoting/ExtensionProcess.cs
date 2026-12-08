@@ -104,6 +104,12 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>The tool window's content became visible or not: its OnShowAsync or OnHideAsync runs.</summary>
 		void SetToolWindowVisible(int id, bool visible);
+
+		/// <summary>
+		/// The value of the debugger visualizer whose content is <paramref name="id"/> changed state (a
+		/// <see cref="DebuggerVisualizers.VisualizerTargetStateNotification"/>): its target raises StateChanged.
+		/// </summary>
+		void NotifyVisualizerTargetState(int id, int state);
 	}
 
 	/// <summary>
@@ -145,6 +151,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<string, Lazy<Task<Editor.TextViewTaggerProvider>>> taggers = new(StringComparer.Ordinal);
 		// Tool windows, and dialogs (without a window or content of their own: the extension owns a dialog's content).
 		readonly ConcurrentDictionary<int, (ToolWindows.ToolWindow? Window, ToolWindows.RemoteUserControl? Content, DataContextMirror Mirror)> toolWindows = new();
+		// Debugger visualizers' targets by content id, with the tail of their StateChanged deliveries (kept in order).
+		readonly ConcurrentDictionary<int, (DebuggerVisualizers.VisualizerTarget Target, Task Tail)> visualizerTargets = new();
 		JsonRpc? rpc;
 		int nextToolWindowId;
 
@@ -426,8 +434,11 @@ namespace OpenDevelop.Extensibility.Remoting
 			var provider = (DebuggerVisualizers.DebuggerVisualizerProvider)ActivatorUtilities.CreateInstance(this.provider.Value, type);
 			ExtensibilityHosting.AttachPart(provider, extensibility);
 			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
-			ToolWindows.RemoteUserControl content = await provider.CreateVisualizerAsync(Hosting.ExtensibilityHosting.ConnectObjectSource(new DebuggerVisualizers.VisualizerTarget(name, typeName, value), extensibility, objectSourceId), cancellationToken).ConfigureAwait(false);
-			return Register(content);
+			var target = Hosting.ExtensibilityHosting.ConnectObjectSource(new DebuggerVisualizers.VisualizerTarget(name, typeName, value), extensibility, objectSourceId);
+			ToolWindows.RemoteUserControl content = await provider.CreateVisualizerAsync(target, cancellationToken).ConfigureAwait(false);
+			RemoteToolWindowContent registered = Register(content);
+			visualizerTargets[registered.Id] = (target, Task.CompletedTask);
+			return registered;
 		}
 
 		public async Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken)
@@ -521,8 +532,26 @@ namespace OpenDevelop.Extensibility.Remoting
 				_ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(entry.Window, visible);
 		}
 
+		public void NotifyVisualizerTargetState(int id, int state)
+		{
+			lock (visualizerTargets) {
+				if (!visualizerTargets.TryGetValue(id, out var entry))
+					return;
+				var notification = (DebuggerVisualizers.VisualizerTargetStateNotification)state;
+				Task tail = entry.Tail.ContinueWith(_ => entry.Target.RaiseStateChangedAsync(notification), CancellationToken.None,
+					TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+				_ = tail.ContinueWith(t => Console.Error.WriteLine("A visualizer's StateChanged handler failed: " + t.Exception!.GetBaseException()),
+					CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+				visualizerTargets[id] = (entry.Target, tail);
+			}
+		}
+
 		public void CloseToolWindow(int id)
 		{
+			lock (visualizerTargets) {
+				if (visualizerTargets.TryRemove(id, out var visualizer))
+					visualizer.Target.Dispose();
+			}
 			if (toolWindows.TryRemove(id, out var entry)) {
 				entry.Mirror.Dispose();
 				entry.Content?.Dispose();

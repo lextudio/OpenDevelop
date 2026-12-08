@@ -63,6 +63,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The extension's own data context in process; a <see cref="RemoteDataContext"/>'s object out of process.</summary>
 		public object DataContext { get; }
 
+		/// <summary>
+		/// Tells a debugger visualizer's target its value changed state (it raises StateChanged); null for other content.
+		/// Ignored after <see cref="Dispose"/>.
+		/// </summary>
+		public Action<OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetStateNotification> NotifyTargetState { get; set; }
+
+		/// <summary>Calls <see cref="NotifyTargetState"/> unless the session ended.</summary>
+		public void NotifyTarget(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetStateNotification state)
+		{
+			if (Volatile.Read(ref disposed) == 0)
+				NotifyTargetState?.Invoke(state);
+		}
+
 		public void Dispose()
 		{
 			if (Interlocked.Exchange(ref disposed, 1) == 0)
