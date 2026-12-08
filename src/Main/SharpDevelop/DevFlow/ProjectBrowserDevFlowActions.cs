@@ -167,6 +167,21 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.project.capabilities", Description = "The VS project capabilities the IDE reports for each project of the open solution (what ActiveProjectCapability and SolutionHasProjectCapability constraints match), keyed by project name")]
+		public static string GetProjectCapabilities()
+		{
+			try {
+				var projects = SD.ProjectService.CurrentSolution?.Projects.ToList() ?? new List<IProject>();
+				return JsonSerializer.Serialize(new {
+					success = true,
+					projects = projects.ToDictionary(p => p.Name, p => ICSharpCode.SharpDevelop.Extensibility.ProjectFileFacts
+						.Read(p.FileName?.ToString()).CapabilitiesFor(p.Language)),
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.project-browser.show-unloaded", Description = "Show or hide the projects a .slnf left out (the Projects pad's Show Unloaded Projects toggle) and report the new state")]
 		public static async Task<string> SetShowUnloaded(bool show)
 		{

@@ -856,6 +856,35 @@ public sealed class WorkbenchTests
         }
     }
 
+    // The capabilities the IDE reports for a loaded project, which extensions' ActiveProjectCapability constraints match.
+    [Fact]
+    public async Task ProjectCapabilities_ReportWhatTheProjectFileAndFolderShow()
+    {
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-capabilities-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(System.IO.Path.Combine(folder, "Properties"));
+        var ct = TestContext.Current.CancellationToken;
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "Caps.csproj"), """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+              </PropertyGroup>
+            </Project>
+            """, ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "Properties", "launchSettings.json"), "{}", ct);
+        await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(folder, "Caps.slnx"), "<Solution>\n  <Project Path=\"Caps.csproj\" />\n</Solution>\n", ct);
+        try {
+            Assert.True((await _app.InvokeAsync("od.open-solution", System.IO.Path.Combine(folder, "Caps.slnx"))).GetProperty("success").GetBoolean());
+            var result = await _app.InvokeAsync("od.project.capabilities");
+            Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+            var capabilities = result.GetProperty("projects").GetProperty("Caps").EnumerateArray().Select(c => c.GetString()).ToList();
+            foreach (var expected in new[] { "CSharp", "Managed", "CPS", "OpenProjectFile", "PackageReferences", "DependenciesTree", "MultiTarget", "LaunchProfiles", "EditAndContinue" })
+                Assert.Contains(expected, capabilities);
+            Assert.DoesNotContain("FolderPublish", capabilities);
+        } finally {
+            try { System.IO.Directory.Delete(folder, true); } catch (System.IO.IOException) { }
+        }
+    }
+
     // CustomTool: saving a project item whose Generator metadata names the sample's tool writes its output beside it
     // and adds it to the project as a dependent item; the tool runs in the sample's add-in host process.
     [Fact]
