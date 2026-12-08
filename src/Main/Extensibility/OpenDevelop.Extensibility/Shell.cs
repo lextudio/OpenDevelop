@@ -542,8 +542,8 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 
 		/// <summary>
-		/// Closes the extension tool window whose type has this full name, if it is open in the document area
-		/// (<c>ToolWindowPlacement.Document</c>). A pad cannot be closed this way: <see cref="NotSupportedException"/>.
+		/// Closes the extension tool window whose type has this full name, as VS's CloseToolWindowAsync: one in the
+		/// document area (<c>ToolWindowPlacement.Document</c>) is closed, a docked one (a pad) is hidden.
 		/// </summary>
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 		{

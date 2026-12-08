@@ -697,14 +697,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		// As in VS, closing a docked tool window hides it (it keeps its state and reopens where it was).
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
-		{
-			return SD.MainThread.InvokeAsync(() => {
-				if (SD.Workbench.GetPad(toolWindowType) != null)
-					throw new NotSupportedException("A pad cannot be closed: " + toolWindowType);
-				ExtensionDocumentView.Find(toolWindowType)?.WorkbenchWindow?.CloseWindow(true);
-			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
-		}
+			=> HideToolWindowAsync(toolWindowType, cancellationToken);
 
 		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 		{
