@@ -1582,18 +1582,23 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			lock (SyncRoot) {
 				SuspendChangeWatcher();
-				watcher.Rename(fileName);
-				// we need the global lock - if the file is being renamed,
-				// MSBuild will update the global project collection
-				lock (MSBuildInternals.SolutionProjectCollectionLock) {
-					projectFile.Save(fileName);
-					//bool userProjectDirty = userProjectFile.HasUnsavedChanges;
-					string userFile = fileName + ".user";
-					if (File.Exists(userFile) || userProjectFile.Count > 0) {
-						userProjectFile.Save(userFile);
+				try {
+					watcher.Rename(fileName);
+					// we need the global lock - if the file is being renamed,
+					// MSBuild will update the global project collection
+					lock (MSBuildInternals.SolutionProjectCollectionLock) {
+						// A design-time build or the language host may still be reading the file (Windows
+						// then refuses the write with a sharing violation); wait for it briefly.
+						SharingViolationRetry.Run(() => projectFile.Save(fileName));
+						//bool userProjectDirty = userProjectFile.HasUnsavedChanges;
+						string userFile = fileName + ".user";
+						if (File.Exists(userFile) || userProjectFile.Count > 0) {
+							SharingViolationRetry.Run(() => userProjectFile.Save(userFile));
+						}
 					}
+				} finally {
+					ResumeChangeWatcher();
 				}
-				ResumeChangeWatcher();
 			}
 			FileUtility.RaiseFileSaved(new FileNameEventArgs(fileName));
 		}
