@@ -559,6 +559,42 @@ namespace OpenDevelop.Extensibility.Commands
 		/// editor's document for the editor's context menu, otherwise the active document; <c>null</c> when there is none.
 		/// </summary>
 		Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken);
+
+		/// <summary>
+		/// The value of a <see cref="ClientContextKey"/> captured when the command was invoked, as VisualStudio.Extensibility's
+		/// <c>IClientContext.TryGetValue</c>: the <see cref="ClientContextKey.Shell"/> path keys (as text, empty when there is
+		/// none). False for a key the context does not carry.
+		/// </summary>
+		bool TryGetValue(string key, out object? value)
+		{
+			value = null;
+			Task<string?> active = GetActiveDocumentPathAsync(CancellationToken.None);
+			Task<string?> selected = GetSelectedPathAsync(CancellationToken.None);
+			// The IDE captures the paths when the command is invoked; a context that would have to wait has no values here.
+			if (!active.IsCompletedSuccessfully || !selected.IsCompletedSuccessfully)
+				return false;
+			string selection = selected.Result ?? string.Empty;
+			switch (key) {
+				case ClientContextKey.Shell.ActiveEditorFileName:
+					value = active.Result ?? string.Empty;
+					return true;
+				case ClientContextKey.Shell.ActiveSelectionPath:
+					value = selection;
+					return true;
+				case ClientContextKey.Shell.ActiveSelectionFileName:
+					value = selection.Length == 0 ? selection : System.IO.Path.GetFileName(selection);
+					return true;
+				case ClientContextKey.Shell.ActiveSelectionUri:
+					value = selection.Length == 0 || !System.IO.Path.IsPathRooted(selection) ? selection : new Uri(selection, UriKind.Absolute).AbsoluteUri;
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		/// <summary>The value of <paramref name="key"/>, as VisualStudio.Extensibility's <c>IClientContext</c> indexer.</summary>
+		/// <exception cref="KeyNotFoundException">The context does not carry <paramref name="key"/>.</exception>
+		object? this[string key] => TryGetValue(key, out object? value) ? value : throw new KeyNotFoundException("The client context has no value for " + key + ".");
 	}
 }
 

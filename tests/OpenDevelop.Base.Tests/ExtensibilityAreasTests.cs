@@ -220,6 +220,31 @@ public class ExtensibilityAreasTests
 		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(path);
 	}
 
+	sealed class PendingContext : IClientContext
+	{
+		public Task<string?> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => new TaskCompletionSource<string?>().Task;
+		public Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+	}
+
+	[Fact]
+	public void ClientContext_LooksUpTheShellPathKeys_AsVSDoes()
+	{
+		string path = Full("a b.cs");
+		IClientContext context = new Context(path);
+		Assert.Equal(path, context[ClientContextKey.Shell.ActiveEditorFileName]);
+		Assert.Equal(path, context[ClientContextKey.Shell.ActiveSelectionPath]);
+		Assert.Equal("a b.cs", context[ClientContextKey.Shell.ActiveSelectionFileName]);
+		Assert.Equal(new Uri(path).AbsoluteUri, context[ClientContextKey.Shell.ActiveSelectionUri]);
+		Assert.Contains("a%20b.cs", (string)context[ClientContextKey.Shell.ActiveSelectionUri]!);
+
+		IClientContext empty = new Context(null);
+		Assert.Equal("", empty[ClientContextKey.Shell.ActiveSelectionUri]);
+		Assert.False(empty.TryGetValue(ClientContextKey.Debugger.IsDebugging, out _));
+		Assert.Throws<KeyNotFoundException>(() => empty[ClientContextKey.Debugger.IsDebugging]);
+		// A context whose paths are not at hand carries no values.
+		Assert.False(((IClientContext)new PendingContext()).TryGetValue(ClientContextKey.Shell.ActiveSelectionPath, out _));
+	}
+
 	[Fact]
 	public async Task Editor_ActiveTextView_IsTheSnapshotOfTheInvocationDocument()
 	{
