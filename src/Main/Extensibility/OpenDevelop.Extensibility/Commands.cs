@@ -7,11 +7,29 @@ using OpenDevelop.Extensibility.Hosting;
 
 namespace OpenDevelop.Extensibility.Commands
 {
+	/// <summary>A command's state, as VisualStudio.Extensibility's <c>ICommand</c>; implemented by <see cref="Command"/>.</summary>
+	public interface ICommand
+	{
+		bool IsVisible { get; }
+
+		void SetVisibilityState(bool? visible);
+	}
+
+	/// <summary>A command that runs, as VisualStudio.Extensibility's <c>IExecutableCommand</c>; implemented by <see cref="Command"/>.</summary>
+	public interface IExecutableCommand : ICommand
+	{
+		bool IsEnabled { get; }
+
+		void SetEnabledState(bool? enabled);
+
+		Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken);
+	}
+
 	/// <summary>
 	/// A command contributed by an extension. Mark the class with <see cref="ContributionAttribute"/>.
 	/// <see cref="ExecuteCommandAsync"/> runs on a background thread; the IDE's UI is reached only through the API.
 	/// </summary>
-	public abstract class Command : ExtensionPart
+	public abstract class Command : ExtensionPart, IExecutableCommand
 	{
 		/// <summary>How the command is shown: its name and where it is placed.</summary>
 		public abstract CommandConfiguration CommandConfiguration { get; }

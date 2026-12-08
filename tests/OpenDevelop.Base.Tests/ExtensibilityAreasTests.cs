@@ -248,6 +248,22 @@ public class ExtensibilityAreasTests
 		Assert.Equal(document.Uri, view.Uri);
 	}
 
+	sealed class StateCommand : OpenDevelop.Extensibility.Commands.Command
+	{
+		public override OpenDevelop.Extensibility.Commands.CommandConfiguration CommandConfiguration => new("Test");
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	[Fact]
+	public void Command_ImplementsTheVSCommandInterfaces()
+	{
+		OpenDevelop.Extensibility.Commands.IExecutableCommand command = new StateCommand();
+		command.SetEnabledState(false);
+		command.SetVisibilityState(false);
+		Assert.False(command.IsEnabled);
+		Assert.False(((OpenDevelop.Extensibility.Commands.ICommand)command).IsVisible);
+	}
+
 	[Fact]
 	public void ClientContext_IsTheVSClassOverCapturedPaths()
 	{
