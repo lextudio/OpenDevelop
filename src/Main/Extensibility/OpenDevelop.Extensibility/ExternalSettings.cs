@@ -39,9 +39,9 @@ namespace OpenDevelop.Extensibility.Settings
 	}
 
 	/// <summary>The outcome of writing an external setting (VS's ExternalSettingOperationResult).</summary>
-	public class ExternalSettingOperationResult
+	public readonly struct ExternalSettingOperationResult
 	{
-		private protected ExternalSettingOperationResult(string? errorMessage, ExternalSettingsErrorScope scope, bool isTransient)
+		ExternalSettingOperationResult(string? errorMessage, ExternalSettingsErrorScope scope, bool isTransient)
 		{
 			ErrorMessage = errorMessage;
 			Scope = scope;
@@ -67,26 +67,46 @@ namespace OpenDevelop.Extensibility.Settings
 	}
 
 	/// <summary>The outcome of reading an external setting: its value and availability, or a failure (VS's ExternalSettingOperationResult&lt;T&gt;).</summary>
-	public sealed class ExternalSettingOperationResult<T> : ExternalSettingOperationResult
+	public readonly struct ExternalSettingOperationResult<T>
 	{
+		readonly ExternalSettingAvailability? availability;
+
 		ExternalSettingOperationResult(T value, ExternalSettingAvailability? availability, string? errorMessage, ExternalSettingsErrorScope scope, bool isTransient)
-			: base(errorMessage, scope, isTransient)
 		{
 			Value = value;
-			Availability = availability ?? ExternalSettingAvailability.Available;
+			this.availability = availability;
+			ErrorMessage = errorMessage;
+			Scope = scope;
+			IsTransient = isTransient;
 		}
+
+		/// <summary>Why the operation failed; null on success.</summary>
+		public string? ErrorMessage { get; }
+
+		public ExternalSettingsErrorScope Scope { get; }
+
+		/// <summary>Whether trying again later may succeed.</summary>
+		public bool IsTransient { get; }
+
+		public bool IsFailure => ErrorMessage != null;
+
+		public bool IsSuccess => ErrorMessage == null;
 
 		/// <summary>The value read; the type's default on failure.</summary>
 		public T Value { get; }
 
-		public ExternalSettingAvailability Availability { get; }
+		public ExternalSettingAvailability Availability => availability ?? ExternalSettingAvailability.Available;
 
 		public static ExternalSettingOperationResult<T> Success(T value, ExternalSettingAvailability? availability = null) => new(value, availability, null, ExternalSettingsErrorScope.Setting, false);
 
-		public static new ExternalSettingOperationResult<T> Failure(string errorMessage, ExternalSettingsErrorScope scope = ExternalSettingsErrorScope.Setting, bool isTransient = false)
+		public static ExternalSettingOperationResult<T> Failure(string errorMessage, ExternalSettingsErrorScope scope = ExternalSettingsErrorScope.Setting, bool isTransient = false)
 			=> new(default!, null, string.IsNullOrEmpty(errorMessage) ? throw new ArgumentException("A failure needs a message.", nameof(errorMessage)) : errorMessage, scope, isTransient);
 
 		public static implicit operator ExternalSettingOperationResult<T>(T value) => Success(value);
+
+		/// <summary>The outcome without the value (VS's result type derives from it; a struct converts instead).</summary>
+		public static implicit operator ExternalSettingOperationResult(ExternalSettingOperationResult<T> result)
+			=> result.IsSuccess ? ExternalSettingOperationResult.Success() : ExternalSettingOperationResult.Failure(result.ErrorMessage!, result.Scope, result.IsTransient);
 
 		/// <summary>The same result with the value boxed.</summary>
 		public ExternalSettingOperationResult<object?> ToUntyped()
@@ -190,8 +210,7 @@ namespace OpenDevelop.Extensibility.Settings
 			{
 				if (GetValue == null)
 					return (null, ExternalSettingOperationResult.Failure($"{Id} has no GetValue."), ExternalSettingAvailability.Available);
-				ExternalSettingOperationResult<T> result = await GetValue(Id, cancellationToken).ConfigureAwait(false)
-					?? ExternalSettingOperationResult<T>.Failure($"{Id}'s GetValue returned null.");
+				ExternalSettingOperationResult<T> result = await GetValue(Id, cancellationToken).ConfigureAwait(false);
 				ExternalSettingAvailability availability = result.Availability;
 				if (SetValue == null && availability.IsEnabled)
 					availability = new ExternalSettingAvailability(availability.IsVisible, false, availability.DisabledMessage);
@@ -211,8 +230,7 @@ namespace OpenDevelop.Extensibility.Settings
 					if (errors.Length > 0)
 						return (errors, null);
 				}
-				ExternalSettingOperationResult result = await SetValue(parsed, Id, cancellationToken).ConfigureAwait(false)
-					?? ExternalSettingOperationResult.Failure($"{Id}'s SetValue returned null.");
+				ExternalSettingOperationResult result = await SetValue(parsed, Id, cancellationToken).ConfigureAwait(false);
 				return (Array.Empty<SettingMessage>(), result);
 			}
 		}
@@ -799,7 +817,7 @@ namespace OpenDevelop.Extensibility.Settings
 			string? refreshError;
 			try {
 				ExternalSettingOperationResult refreshed = await provider.RefreshCacheAsync(cancellationToken).ConfigureAwait(false);
-				refreshError = refreshed?.ErrorMessage;
+				refreshError = refreshed.ErrorMessage;
 			} catch (Exception ex) when (ex is not OperationCanceledException) {
 				refreshError = ex.Message;
 			}
