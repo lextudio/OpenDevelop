@@ -6,8 +6,40 @@ using System.Threading.Tasks;
 
 namespace OpenDevelop.Extensibility.Workspaces
 {
+	/// <summary>
+	/// The open solution as a query sees it, after VS's project query <c>ISolutionSnapshot</c>; implemented by
+	/// <see cref="SolutionSnapshot"/>.
+	/// </summary>
+	public interface ISolutionSnapshot
+	{
+		string Path { get; }
+
+		IReadOnlyList<IProjectSnapshot> Projects { get; }
+	}
+
+	/// <summary>
+	/// A project as a query sees it, after VS's project query <c>IProjectSnapshot</c>; implemented by
+	/// <see cref="ProjectSnapshot"/>.
+	/// </summary>
+	public interface IProjectSnapshot
+	{
+		string Name { get; }
+
+		string Path { get; }
+
+		Guid Guid { get; }
+
+		string Language { get; }
+
+		IReadOnlyList<string> Capabilities { get; }
+
+		IReadOnlyList<string> TargetFrameworks { get; }
+
+		IReadOnlyList<ProjectFileSnapshot> Files { get; }
+	}
+
 	/// <summary>An immutable copy of the open solution: its file and its projects.</summary>
-	public sealed class SolutionSnapshot
+	public sealed class SolutionSnapshot : ISolutionSnapshot
 	{
 		public SolutionSnapshot(string filePath, IReadOnlyList<ProjectSnapshot> projects)
 		{
@@ -17,10 +49,15 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		public string FilePath { get; }
 		public IReadOnlyList<ProjectSnapshot> Projects { get; }
+
+		/// <summary>The solution file's full path (VS's ISolutionSnapshot.Path).</summary>
+		public string Path => FilePath;
+
+		IReadOnlyList<IProjectSnapshot> ISolutionSnapshot.Projects => Projects;
 	}
 
 	/// <summary>An immutable copy of one project.</summary>
-	public sealed class ProjectSnapshot
+	public sealed class ProjectSnapshot : IProjectSnapshot
 	{
 		public ProjectSnapshot(string name, string filePath, string language, string assemblyName, IReadOnlyList<ProjectFileSnapshot> files)
 		{
@@ -53,6 +90,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>Its capabilities (<see cref="ProjectCapability"/>), as <c>ActiveProjectCapability</c> tests them.</summary>
 		public IReadOnlyList<string> Capabilities { get; init; } = Array.Empty<string>();
+
+		/// <summary>The project file's full path (VS's IProjectSnapshot.Path).</summary>
+		public string Path => FilePath;
+
+		/// <summary>The project's GUID (VS's IProjectSnapshot.Guid).</summary>
+		public Guid Guid => ProjectGuid;
 	}
 
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>

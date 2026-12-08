@@ -1401,6 +1401,19 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public void WorkspaceSnapshots_ImplementTheVSQueryInterfaces()
+	{
+		var guid = Guid.NewGuid();
+		var project = new OpenDevelop.Extensibility.Workspaces.ProjectSnapshot("P", Full("p.csproj"), "C#", "P", Array.Empty<OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot>()) {
+			ProjectGuid = guid, Capabilities = new[] { "CSharp" },
+		};
+		OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot solution = new OpenDevelop.Extensibility.Workspaces.SolutionSnapshot(Full("s.sln"), new[] { project });
+		Assert.Equal(Full("s.sln"), solution.Path);
+		var queried = Assert.Single(solution.Projects);
+		Assert.Equal((Full("p.csproj"), guid, "CSharp"), (queried.Path, queried.Guid, Assert.Single(queried.Capabilities)));
+	}
+
+	[Fact]
 	public async Task Workspaces_TrackProjectsAsync_ReportsTheResultsWhenTheyChange()
 	{
 		var host = new Host();
