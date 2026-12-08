@@ -1480,7 +1480,7 @@ public class ExtensibilityAreasTests
 
 	static List<(FakeProject Project, OpenDevelop.Extensibility.Workspaces.ProjectChange Change)> Plan(FakeProject[] projects, HashSet<string> onDisk, params OpenDevelop.Extensibility.Workspaces.ProjectChange[] changes) =>
 		ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.PlanWorkspaceChanges(changes,
-			path => projects.FirstOrDefault(p => p.Path == path)!, (p, f) => p.Globbed.Contains(f), (p, f) => p.Files.Contains(f) || p.Globbed.Contains(f), onDisk.Contains);
+			path => projects.FirstOrDefault(p => p.Path == path)!, (p, f) => p.Files.Contains(f) || p.Globbed.Contains(f), onDisk.Contains);
 
 	static OpenDevelop.Extensibility.Workspaces.ProjectChange AddChange(string project, string file) => new(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddFile, Full(project), Full(file), null);
 	static OpenDevelop.Extensibility.Workspaces.ProjectChange RemoveChange(string project, string file) => new(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.RemoveFile, Full(project), Full(file), null);
@@ -1505,9 +1505,9 @@ public class ExtensibilityAreasTests
 
 		Assert.Throws<ArgumentException>(() => Plan(projects, disk, AddChange("other.csproj", "new.cs")));
 		Assert.Throws<FileNotFoundException>(() => Plan(projects, disk, AddChange("legacy.csproj", "missing.cs")));
-		Assert.Throws<NotSupportedException>(() => Plan(projects, disk, AddChange("legacy.csproj", "new.cs"), RemoveChange("sdk.csproj", "globbed.cs")));
-		// An explicit item of an SDK-style project (outside its globs) can be removed.
+		// An SDK-style project's files can be removed, explicit ones and those its globs include (with a Remove item).
 		Assert.Single(Plan(projects, disk, RemoveChange("sdk.csproj", "linked.cs")));
+		Assert.Single(Plan(projects, disk, RemoveChange("sdk.csproj", "globbed.cs")));
 
 		// A custom tool runs for a file the project has (also one added earlier in the batch); otherwise it is dropped.
 		static OpenDevelop.Extensibility.Workspaces.ProjectChange RunChange(string project, string file) => new(OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.RunCustomTool, Full(project), Full(file), null);

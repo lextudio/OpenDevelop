@@ -584,7 +584,7 @@ public sealed class WorkbenchTests
     }
 
     // Update batches (phase 2): on an isolated copy of the sample app, the sample adds a file outside the SDK-style
-    // project's directory, removes it again on the second run, and has the removal of a glob-included file rejected.
+    // project's directory, removes it again on the second run, and excludes a glob-included file with a Remove item.
     [Fact]
     public async Task ExtensionCommand_UpdatesTheWorkspaceThroughBatches()
     {
@@ -603,8 +603,12 @@ public sealed class WorkbenchTests
             string output = await RunAsync();
             Assert.Contains("workspace update: added " + linked, output);
             Assert.Contains("ExtensibilityLinked.cs", File.ReadAllText(sample.ProjectFilePath));
-            Assert.Contains("workspace update: rejected globbed ", output);
-            Assert.DoesNotContain("workspace update: removed globbed ", output);
+            // A glob-included file is removed with a Remove item, as VS's project system does; the file stays on disk.
+            Assert.DoesNotContain("workspace update: rejected globbed ", output);
+            string globbed = output.Split('\n').Last(l => l.StartsWith("workspace update: removed globbed ", StringComparison.Ordinal))
+                .Substring("workspace update: removed globbed ".Length).TrimEnd('\r');
+            Assert.Contains("Remove=\"" + Path.GetRelativePath(Path.GetDirectoryName(sample.ProjectFilePath)!, globbed) + "\"", File.ReadAllText(sample.ProjectFilePath));
+            Assert.True(File.Exists(globbed), "Excluding a globbed file must keep it on disk.");
 
             output = await RunAsync();
             Assert.Contains("workspace update: removed " + linked, output);
