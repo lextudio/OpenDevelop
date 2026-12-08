@@ -12,6 +12,13 @@ namespace OpenDevelop.Base.Tests;
 public class ExtensionCodeLensTagTests
 {
 	[Fact]
+	public void Tags_AreITags_AsInVS()
+	{
+		ITag[] tags = { new TextMarkerTag(new TextRange(0, 1), TextMarkerKind.Error), new ClassificationTag(new TextRange(0, 1), ClassificationType.KnownValues.Keyword), new CodeLensTag(CodeElementKind.KnownValues.Type) };
+		Assert.Equal(3, tags.Length);
+	}
+
+	[Fact]
 	public void CodeLensTag_CrossesTheAddInHost_AndBecomesAnAnchor()
 	{
 		var element = new CodeElement(CodeElementKind.KnownValues.Method, "Run", "Sample.Run()");

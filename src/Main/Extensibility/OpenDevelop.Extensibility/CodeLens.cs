@@ -96,7 +96,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// on the language service's elements. A tagger returns it inside a <see cref="TextMarkerTag"/> whose range is where the
 	/// element starts.
 	/// </summary>
-	public readonly struct CodeLensTag
+	public readonly struct CodeLensTag : ITag
 	{
 		public CodeLensTag(CodeElementKind kind)
 		{

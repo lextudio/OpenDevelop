@@ -5,6 +5,11 @@ using System.Threading.Tasks;
 
 namespace OpenDevelop.Extensibility.Editor
 {
+	/// <summary>A tag a tagger reports on a range of text, as VisualStudio.Extensibility's <c>ITag</c>.</summary>
+	public interface ITag
+	{
+	}
+
 	/// <summary>How the editor draws a <see cref="TextMarkerTag"/>.</summary>
 	public readonly struct TextMarkerKind : IEquatable<TextMarkerKind>
 	{
@@ -120,7 +125,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// A range of text and what it is, as VisualStudio.Extensibility's <c>ClassificationTag</c>. A tagger returns it as a
 	/// <see cref="TextMarkerTag"/> (it converts implicitly), and the editor colors the text.
 	/// </summary>
-	public readonly struct ClassificationTag
+	public readonly struct ClassificationTag : ITag
 	{
 		public ClassificationTag(TextRange range, ClassificationType type)
 		{
@@ -142,7 +147,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// A range of a document the editor marks, as VisualStudio.Extensibility's marker tags: drawn by <see cref="Kind"/>, with
 	/// <see cref="ToolTip"/> shown when the mouse rests on it.
 	/// </summary>
-	public readonly struct TextMarkerTag
+	public readonly struct TextMarkerTag : ITag
 	{
 		public TextMarkerTag(TextRange range, TextMarkerKind kind, string? toolTip = null)
 		{
