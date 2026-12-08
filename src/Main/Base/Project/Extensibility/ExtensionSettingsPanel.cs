@@ -134,6 +134,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 		Func<string, int, string, Task> runItemAction;
 		readonly List<Button> itemActionButtons = new List<Button>();
+		readonly List<Button> moveButtons = new List<Button>();
 
 		readonly List<(string Source, ContentControl Slot)> previewSlots = new List<(string Source, ContentControl Slot)>();
 
@@ -383,6 +384,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var note = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 4) };
 					AddRow(note, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, note);
+				}
+				if (setting.Kind == ObjectArrayKind && setting.ItemsAreOrdered == true && setting.AllowItemEditing != false) {
+					// An ordered table's rows can be moved (VS's ItemsAreOrdered); a string list is reordered by editing its lines.
+					var order = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+					string settingId = setting.Id;
+					foreach (var (text, delta) in new[] { ("Move up", -1), ("Move down", 1) }) {
+						var move = new Button { Content = text, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0) };
+						move.Click += (_, _) => MoveSelectedRow(settingId, delta);
+						order.Children.Add(move);
+						moveButtons.Add(move);
+					}
+					AddRow(order, column: 1);
+					Part(setting.Id, order);
 				}
 				if (setting.RequiresRestart == true) {
 					var restart = new TextBlock { Text = RestartNote, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 4) };
@@ -705,6 +719,33 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, a multi-select ListBox (likewise) for an EnumArray, otherwise a TextBox.</summary>
 		public Control Editor(string settingId) => editors[settingId].Editor;
+
+		/// <summary>The Move up and Move down buttons of an ordered ObjectArray setting; empty for others.</summary>
+		public IReadOnlyList<Button> MoveButtons(string settingId)
+			=> parts.TryGetValue(settingId, out var list) ? list.OfType<WrapPanel>().SelectMany(p => p.Children.OfType<Button>()).Where(moveButtons.Contains).ToList() : Array.Empty<Button>();
+
+		/// <summary>
+		/// Moves the selected row of the ObjectArray setting <paramref name="settingId"/> up (-1) or down (+1) and keeps it
+		/// selected; false when nothing is selected or the row is already at that end.
+		/// </summary>
+		public bool MoveSelectedRow(string settingId, int delta)
+		{
+			if (!(editors[settingId].Editor is DataGrid grid) || !(grid.SelectedItem is System.Data.DataRowView view))
+				return false;
+			System.Data.DataTable table = view.Row.Table;
+			int from = table.Rows.IndexOf(view.Row);
+			int to = from + delta;
+			if (from < 0 || to < 0 || to >= table.Rows.Count)
+				return false;
+			object[] values = view.Row.ItemArray;
+			table.Rows.RemoveAt(from);
+			System.Data.DataRow moved = table.NewRow();
+			moved.ItemArray = values;
+			table.Rows.InsertAt(moved, to);
+			grid.SelectedItem = ((System.Data.DataView)grid.ItemsSource).Cast<System.Data.DataRowView>().First(v => v.Row == moved);
+			MarkUserChange();
+			return true;
+		}
 
 		/// <summary>The text under a setting that says a change needs a restart.</summary>
 		public const string RestartNote = "Takes effect after OpenDevelop restarts.";
