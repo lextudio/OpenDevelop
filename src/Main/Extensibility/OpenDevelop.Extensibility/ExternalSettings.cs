@@ -148,6 +148,11 @@ namespace OpenDevelop.Extensibility.Settings
 		internal virtual Task RunItemActionAsync(int actionIndex, string itemListText, Commands.IClientContext clientContext, CancellationToken cancellationToken)
 			=> throw new InvalidOperationException(Id + " has no item actions.");
 
+		/// <summary>Whether item action <paramref name="actionIndex"/> is available for the single item <paramref name="itemListText"/>
+		/// holds: false for no such action or an invalid item, else the action's IsEnabled (true when it has none).</summary>
+		internal virtual Task<bool> IsItemActionEnabledAsync(int actionIndex, string itemListText, CancellationToken cancellationToken)
+			=> Task.FromResult(false);
+
 		/// <summary>The value as invariant text, as the IDE's own settings store it.</summary>
 		internal abstract Task<(string? Value, ExternalSettingOperationResult Result, ExternalSettingAvailability Availability)> ReadAsync(CancellationToken cancellationToken);
 
@@ -333,6 +338,16 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>Buttons the options page shows under the list, each acting on the selected item (VS's ItemActions).</summary>
 		public ExternalArrayItemAction<T>[] ItemActions { get; set; } = Array.Empty<ExternalArrayItemAction<T>>();
+
+		internal sealed override async Task<bool> IsItemActionEnabledAsync(int actionIndex, string itemListText, CancellationToken cancellationToken)
+		{
+			if (ItemActions == null || actionIndex < 0 || actionIndex >= ItemActions.Length || ItemActions[actionIndex] is not { } action || itemListText == null)
+				return false;
+			T[]? items = ParseItems(itemListText);
+			if (items is not { Length: 1 } || ItemProblem(items[0]) is not null)
+				return false;
+			return action.IsEnabled == null || await action.IsEnabled(items[0], Id, cancellationToken).ConfigureAwait(false);
+		}
 
 		internal sealed override async Task RunItemActionAsync(int actionIndex, string itemListText, Commands.IClientContext clientContext, CancellationToken cancellationToken)
 		{
@@ -834,6 +849,14 @@ namespace OpenDevelop.Extensibility.Settings
 			ExternalSetting setting = ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting).FirstOrDefault(s => s.Id == settingId)
 				?? throw new ArgumentException($"{configuration.Id} has no setting {settingId}.", nameof(settingId));
 			return setting.RunItemActionAsync(actionIndex, itemListText, clientContext, cancellationToken);
+		}
+
+		/// <summary>Whether item action <paramref name="actionIndex"/> of the list <paramref name="settingId"/> is available for the one
+		/// item <paramref name="itemListText"/> holds; false for an unknown setting or action.</summary>
+		public Task<bool> IsItemActionEnabledAsync(string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken)
+		{
+			ExternalSetting? setting = ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting).FirstOrDefault(s => s.Id == settingId);
+			return setting == null ? Task.FromResult(false) : setting.IsItemActionEnabledAsync(actionIndex, itemListText, cancellationToken);
 		}
 
 		/// <summary>Stores the changed values in order; the results of those that were not stored.</summary>

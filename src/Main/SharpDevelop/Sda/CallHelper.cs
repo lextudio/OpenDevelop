@@ -166,6 +166,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				type => extensionCommandFactory.Value.OpenExternalBackingStoreAsync(type, CancellationToken.None);
 			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.ItemActionFactory =
 				(type, settingId, index, item) => extensionCommandFactory.Value.RunExternalItemActionAsync(type, settingId, index, item, CancellationToken.None);
+			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.ItemActionEnabledFactory =
+				(type, settingId, index, item) => extensionCommandFactory.Value.IsExternalItemActionEnabledAsync(type, settingId, index, item, CancellationToken.None);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionSettingsPanel.PreviewFactory =
 				(type, property, categoryId, cancellationToken) => extensionCommandFactory.Value.CreateSettingPreviewAsync(type, property, categoryId, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionSettingsPanel.InvokeActionFactory =

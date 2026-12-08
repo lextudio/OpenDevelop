@@ -77,6 +77,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Runs an item action of an external list setting on one item (a one-item list as invariant text).</summary>
 		Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken);
 
+		/// <summary>Whether an item action of an external list setting is available for one item (a one-item list as invariant text).</summary>
+		Task<bool> IsExternalItemActionEnabledAsync(string providerType, string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken);
+
 		/// <summary>
 		/// Runs action <paramref name="index"/> of the setting in the static property <paramref name="property"/> of
 		/// <paramref name="declaringType"/> (its full name), with the client context the IDE captured.
@@ -333,6 +336,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public async Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false))
 				.RunItemActionAsync(settingId, actionIndex, itemListText, new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
+
+		public async Task<bool> IsExternalItemActionEnabledAsync(string providerType, string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken)
+			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false))
+				.IsItemActionEnabledAsync(settingId, actionIndex, itemListText, cancellationToken).ConfigureAwait(false);
 
 		public Task InvokeSettingActionAsync(string declaringType, string property, string? categoryId, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 		{

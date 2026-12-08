@@ -442,6 +442,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.RunExternalItemActionAsync), new object?[] { providerType, settingId, actionIndex, itemListText, activeDocumentPath, selectedPath }, cancellationToken);
 
+		public Task<bool> IsExternalItemActionEnabledAsync(string providerType, string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.IsExternalItemActionEnabledAsync), new object?[] { providerType, settingId, actionIndex, itemListText }, cancellationToken);
+
 		public Task InvokeSettingActionAsync(string declaringType, string property, string? categoryId, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeSettingActionAsync), new object?[] { declaringType, property, categoryId, index, activeDocumentPath, selectedPath }, cancellationToken);
 

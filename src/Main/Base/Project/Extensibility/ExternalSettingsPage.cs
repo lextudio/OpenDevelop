@@ -23,6 +23,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// or in its add-in host; installed at startup.</summary>
 		public static Func<Type, string, int, string, Task> ItemActionFactory { get; set; }
 
+		/// <summary>Whether an item action of a provider's list setting is available for one item; installed at startup.</summary>
+		public static Func<Type, string, int, string, Task<bool>> ItemActionEnabledFactory { get; set; }
+
 		/// <summary>The page of the provider <paramref name="providerType"/>, its settings described by <paramref name="settingsJson"/>.</summary>
 		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, string backingStore = null)
 		{
@@ -94,6 +97,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			panel.LoadOptions();
 			if (ItemActionFactory is { } itemAction)
 				panel.RunItemAction = (settingId, index, item) => itemAction(providerType, settingId, index, item);
+			if (ItemActionEnabledFactory is { } itemActionEnabled)
+				panel.ItemActionEnabled = (settingId, index, item) => itemActionEnabled(providerType, settingId, index, item);
 			ShowState(panel, values, providerError);
 			var page = new OpenPage(providerType, new WeakReference<ExtensionSettingsPanel>(panel), values);
 			lock (openPages)

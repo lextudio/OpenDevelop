@@ -490,6 +490,8 @@ public class ExtensionProcessHostTests
 			// The action's NotifySettingValuesChanged reaches the IDE.
 			Assert.Equal(provider, await changed.Task.WaitAsync(TimeSpan.FromSeconds(30), ct));
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 0, "[\"locked\"]", document, null, ct));
+			Assert.False(await process.IsExternalItemActionEnabledAsync(provider, "paths", 0, "[\"locked\"]", ct));
+			Assert.True(await process.IsExternalItemActionEnabledAsync(provider, "paths", 0, "[\"b\"]", ct));
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 1, "[\"b\"]", document, null, ct));
 			// The provider's backing store opens in the add-in host too.
 			await process.OpenExternalBackingStoreAsync(provider, document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);

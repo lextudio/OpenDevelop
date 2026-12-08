@@ -442,6 +442,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			await host.RunItemActionAsync(settingId, actionIndex, itemListText, context, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Whether an item action of an external list setting is available for one item, asked in process or in the add-in host.</summary>
+		public async Task<bool> IsExternalItemActionEnabledAsync(Type type, string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken)
+		{
+			if (!IsExternalSettingsProvider(type))
+				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					return await process.IsExternalItemActionEnabledAsync(type.FullName, settingId, actionIndex, itemListText, cancellationToken).ConfigureAwait(false);
+				}
+			}
+			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
+			return await host.IsItemActionEnabledAsync(settingId, actionIndex, itemListText, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension CodeLens provider: an <see cref="ExtensionPart"/> implementing ICodeLensProvider.</summary>
 		public static bool IsCodeLensProvider(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Editor.ICodeLensProvider).IsAssignableFrom(type) && typeof(ExtensionPart).IsAssignableFrom(type) && !type.IsAbstract;

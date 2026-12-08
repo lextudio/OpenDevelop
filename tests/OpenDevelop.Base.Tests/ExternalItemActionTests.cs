@@ -66,6 +66,44 @@ public class ExternalItemActionTests
 	}
 
 	[Fact]
+	public async Task Host_AnswersWhetherAnItemActionIsEnabled()
+	{
+		var host = new ExternalSettingsHost(new Lists());
+		Assert.True(await host.IsItemActionEnabledAsync("names", 0, "[\"b\"]", CancellationToken.None));
+		Assert.False(await host.IsItemActionEnabledAsync("names", 0, "[\"no\"]", CancellationToken.None));
+		Assert.False(await host.IsItemActionEnabledAsync("names", 0, "[\"toolong\"]", CancellationToken.None));
+		Assert.False(await host.IsItemActionEnabledAsync("names", 1, "[\"b\"]", CancellationToken.None));
+		Assert.False(await host.IsItemActionEnabledAsync("flag", 0, "[\"b\"]", CancellationToken.None));
+		Assert.False(await host.IsItemActionEnabledAsync("missing", 0, "[\"b\"]", CancellationToken.None));
+		var factory = new ExtensionCommandFactory(new ExtensionToolWindowTests.NullHost(), _ => new Context(null), work => Task.Run(work), _ => { });
+		Assert.False(await factory.IsExternalItemActionEnabledAsync(typeof(Lists), "names", 0, "[\"no\"]", CancellationToken.None));
+		Assert.True(await factory.IsExternalItemActionEnabledAsync(typeof(Lists), "names", 0, "[\"a\"]", CancellationToken.None));
+	}
+
+	[Xunit.UIFactAttribute]
+	public async Task Page_GreysItemActionsTheSelectedItemDoesNotAllow()
+	{
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] {
+			new ExtensionSettingsPanel.SettingDescription("names", ExtensionSettingsPanel.StringArrayKind, "Names", "[]") {
+				ItemActions = new[] { new ExtensionSettingsPanel.SettingActionDescription("Open", null) },
+			},
+		});
+		var stored = new Dictionary<string, string> { ["names"] = "[\"a\",\"no\"]" };
+		var panel = new ExtensionSettingsPanel(json, id => stored.GetValueOrDefault(id), (_, _) => { }, _ => { });
+		panel.LoadOptions();
+		panel.RunItemAction = (_, _, _) => Task.CompletedTask;
+		panel.ItemActionEnabled = (_, _, item) => Task.FromResult(item != "[\"no\"]");
+		var button = Assert.Single(panel.ItemActionButtons("names"));
+		var names = (TextBox)panel.Editor("names");
+		names.CaretIndex = names.Text.Length; // on "no"
+		await Task.Yield();
+		Assert.False(button.IsEnabled);
+		names.CaretIndex = 0;
+		await Task.Yield();
+		Assert.True(button.IsEnabled);
+	}
+
+	[Fact]
 	public async Task Factory_RunsAnInProcessItemAction()
 	{
 		Runs.Clear();

@@ -149,6 +149,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 		Func<string, int, string, Task> runItemAction;
 		readonly List<Button> itemActionButtons = new List<Button>();
+
+		/// <summary>Whether item action <c>index</c> of a list setting is available for its selected item (VS's IsEnabled), asked
+		/// whenever the selection changes; buttons it answers false for are greyed. Null leaves them enabled.</summary>
+		public Func<string, int, string, Task<bool>> ItemActionEnabled {
+			get => itemActionEnabled;
+			set { itemActionEnabled = value; foreach (string id in itemActionSettings.Keys.ToList()) _ = RefreshItemActionsAsync(id); }
+		}
+		Func<string, int, string, Task<bool>> itemActionEnabled;
+		// Per list setting, its item action buttons with their action indexes, and the version of the last refresh.
+		readonly Dictionary<string, List<(Button Button, int Index)>> itemActionSettings = new Dictionary<string, List<(Button, int)>>();
+		readonly Dictionary<string, int> itemActionRefreshes = new Dictionary<string, int>();
+		readonly HashSet<Button> unavailableItemActions = new HashSet<Button>();
 		readonly List<Button> moveButtons = new List<Button>();
 
 		readonly List<(string Source, ContentControl Slot)> previewSlots = new List<(string Source, ContentControl Slot)>();
@@ -472,6 +484,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						button.Click += async (_, _) => await RunItemActionAsync(button, settingId, actionIndex);
 						itemButtons.Children.Add(button);
 						itemActionButtons.Add(button);
+						if (!itemActionSettings.TryGetValue(settingId, out var listed))
+							itemActionSettings[settingId] = listed = new List<(Button, int)>();
+						listed.Add((button, actionIndex));
+					}
+					string refreshId = setting.Id;
+					switch (editors[setting.Id].Editor) {
+						case DataGrid grid:
+							grid.SelectionChanged += (_, _) => _ = RefreshItemActionsAsync(refreshId);
+							break;
+						case TextBox text:
+							text.SelectionChanged += (_, _) => _ = RefreshItemActionsAsync(refreshId);
+							break;
 					}
 					AddRow(itemButtons, column: 1);
 					Part(setting.Id, itemButtons);
@@ -575,6 +599,35 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
+		// Asks which item actions the selected item allows and greys the others; a newer selection's answer wins.
+		async Task RefreshItemActionsAsync(string settingId)
+		{
+			if (!itemActionSettings.TryGetValue(settingId, out var buttons))
+				return;
+			int version = itemActionRefreshes[settingId] = (itemActionRefreshes.TryGetValue(settingId, out int last) ? last : 0) + 1;
+			var ask = itemActionEnabled;
+			string item = ask == null ? null : SelectedItem(settingId);
+			var unavailable = new List<Button>();
+			if (item != null) {
+				foreach (var (button, index) in buttons) {
+					bool available;
+					try {
+						available = await ask(settingId, index, item);
+					} catch (Exception ex) when (ex is not OperationCanceledException) {
+						available = true; // the click reports why
+					}
+					if (itemActionRefreshes[settingId] != version)
+						return;
+					if (!available)
+						unavailable.Add(button);
+				}
+			}
+			foreach (var (button, _) in buttons)
+				unavailableItemActions.Remove(button);
+			unavailableItemActions.UnionWith(unavailable);
+			ApplyRules();
+		}
+
 		/// <summary>The item action buttons under a list setting, in order.</summary>
 		public IReadOnlyList<Button> ItemActionButtons(string settingId)
 			=> parts.TryGetValue(settingId, out var list) ? list.OfType<WrapPanel>().SelectMany(p => p.Children.OfType<Button>()).Where(itemActionButtons.Contains).ToList() : Array.Empty<Button>();
@@ -663,7 +716,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				editors[setting.Id].Editor.IsEnabled = enable;
 			}
 			foreach (Button button in itemActionButtons)
-				button.IsEnabled = runItemAction != null;
+				button.IsEnabled = runItemAction != null && !unavailableItemActions.Contains(button);
 			foreach (var (settingId, button, enabled) in actionButtons)
 				button.IsEnabled = runAction != null && (enabled?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true);
 			foreach (var (settingId, block, visible) in messages) {
