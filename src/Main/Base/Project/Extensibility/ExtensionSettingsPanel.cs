@@ -17,7 +17,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	public sealed class ExtensionSettingsPanel : IOptionPanel
 	{
 		/// <summary>One setting, as the manifest describes it.</summary>
-		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[] Choices = null);
+		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[] Choices = null)
+		{
+			/// <summary>Shown under the setting; null for none.</summary>
+			public string Description { get; init; }
+
+			/// <summary>The display names of the setting's categories, outermost first; null when it has none. The manifest
+			/// lists a category's settings together, and the page heads each run with the path.</summary>
+			public string[] Category { get; init; }
+		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
@@ -51,7 +59,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			Settings = JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>();
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+			string currentCategory = null;
 			foreach (SettingDescription setting in Settings) {
+				string category = setting.Category is { Length: > 0 } names
+					? string.Join(" › ", names.Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)))
+					: null;
+				if (category != currentCategory) {
+					currentCategory = category;
+					if (category != null)
+						AddRow(new TextBlock {
+							Text = category, FontWeight = FontWeights.SemiBold,
+							Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
+						});
+				}
 				int row = grid.RowDefinitions.Count;
 				// A localized name is a ${res:...} reference (VS's "%Key%", converted by the manifest generator).
 				string displayName = ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty);
@@ -78,8 +98,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Grid.SetRow(editor, row);
 				grid.Children.Add(editor);
 				editors[setting.Id] = (setting, editor);
+				if (setting.Description is { Length: > 0 } description) {
+					string text = ICSharpCode.Core.StringParser.Parse(description);
+					editor.ToolTip = text;
+					var note = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 4) };
+					AddRow(note, column: setting.Kind == BooleanKind ? 0 : 1);
+				}
 			}
 		}
+
+		// A row of its own: a category heading across both columns, or a description under its editor.
+		void AddRow(FrameworkElement element, int column = 0)
+		{
+			int row = grid.RowDefinitions.Count;
+			grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+			Grid.SetRow(element, row);
+			Grid.SetColumn(element, column);
+			Grid.SetColumnSpan(element, 2 - column);
+			grid.Children.Add(element);
+			Captions.Add(element);
+		}
+
+		/// <summary>The category headings and descriptions the page shows, in order.</summary>
+		public List<FrameworkElement> Captions { get; } = new List<FrameworkElement>();
 
 		/// <summary>The x:Name of a setting's editor: its id with the dots replaced.</summary>
 		public static string ElementName(string settingId) => "Setting_" + settingId.Replace('.', '_');

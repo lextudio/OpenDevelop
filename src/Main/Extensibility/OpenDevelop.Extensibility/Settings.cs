@@ -31,6 +31,25 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string DisplayName { get; }
 
+		/// <summary>As VisualStudio.Extensibility's <c>FullId</c>: here the same as <see cref="Id"/>, which already is the full dotted id.</summary>
+		public string FullId => Id;
+
+		// Declaration data, as VisualStudio.Extensibility's Setting has it. OpenDevelop stores and reads the value by Id
+		// alone and has no Options page for extension settings yet, so these do not change behavior.
+
+		public string? Description { get; set; }
+
+		/// <summary>The category the setting is shown under; it does not change where the value is stored.</summary>
+		public SettingCategory? ParentCategory { get; set; }
+
+		public int? Order { get; set; }
+
+		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
+
+		public bool? RequiresRestart { get; set; }
+
+		public Uri? HelpUri { get; set; }
+
 		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
 		internal abstract object? ParseValue(string? stored);
 
@@ -145,6 +164,48 @@ namespace OpenDevelop.Extensibility.Settings
 			cancellationToken.ThrowIfCancellationRequested();
 			handler(setting.Parse(stored));
 		}
+	}
+
+	/// <summary>
+	/// A group of settings, as VisualStudio.Extensibility's <c>SettingCategory</c>: an id, a display name and an optional
+	/// parent. OpenDevelop keeps it as declaration data (settings are stored by their own id).
+	/// </summary>
+	public sealed class SettingCategory
+	{
+		static readonly Regex IdPattern = new(@"^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.CultureInvariant);
+
+		public SettingCategory(string id, string displayName, SettingCategory? parentCategory = null)
+		{
+			if (id == null || !IdPattern.IsMatch(id))
+				throw new ArgumentException("A category id is an identifier, such as \"myExtension\": " + id, nameof(id));
+			Id = id;
+			DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
+			ParentCategory = parentCategory;
+		}
+
+		public string Id { get; }
+
+		public string DisplayName { get; }
+
+		public SettingCategory? ParentCategory { get; }
+
+		/// <summary>The ids from the outermost category down to this one, joined by dots.</summary>
+		public string FullId => ParentCategory == null ? Id : ParentCategory.FullId + "." + Id;
+
+		public string? Description { get; set; }
+
+		public int? Order { get; set; }
+
+		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
+
+		public string[] Tags { get; set; } = Array.Empty<string>();
+
+		public Uri? HelpUri { get; set; }
+
+		public bool CanBeVisibleWhenEmpty { get; set; }
+
+		/// <summary>VS generates an observer class from this; OpenDevelop has no source generator for it and ignores it.</summary>
+		public bool GenerateObserverClass { get; set; }
 	}
 
 	/// <summary>One value of an <see cref="Setting.Enum"/> setting: the stored <see cref="Id"/> and the shown name.</summary>

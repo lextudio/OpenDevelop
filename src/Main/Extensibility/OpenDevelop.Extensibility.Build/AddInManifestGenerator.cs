@@ -815,7 +815,12 @@ namespace OpenDevelop.Extensibility.Build
 			var settings = staticContributions
 				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
 					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration))
-				.Select(DescribeSetting)
+				.Select((property, index) => (Property: property, Index: index, Setting: property.GetValue(null) as Settings.Setting))
+				// Grouped by category (each level in its Order, then first-seen order), then by the setting's Order.
+				.OrderBy(s => CategoryOrderKey(s.Setting), StringComparer.Ordinal)
+				.ThenBy(s => s.Setting?.Order ?? int.MaxValue)
+				.ThenBy(s => s.Index)
+				.Select(s => DescribeSetting(s.Property))
 				.ToArray();
 			if (settings.Length > 0) {
 				var duplicate = settings.GroupBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
@@ -926,7 +931,31 @@ namespace OpenDevelop.Extensibility.Build
 		}
 
 		/// <summary>A setting as the IDE's options page reads it from the manifest.</summary>
-		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[]? Choices = null);
+		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[]? Choices = null)
+		{
+			/// <summary>The setting's description, shown under it; null for none.</summary>
+			public string? Description { get; init; }
+
+			/// <summary>The display names of its categories, outermost first; null when it has none.</summary>
+			public string[]? Category { get; init; }
+		}
+
+		// A sortable key of a setting's category path: each level's Order (none last), then its full id.
+		static string CategoryOrderKey(Settings.Setting? setting)
+		{
+			var levels = new List<Settings.SettingCategory>();
+			for (Settings.SettingCategory? category = setting?.ParentCategory; category != null; category = category.ParentCategory)
+				levels.Insert(0, category);
+			return string.Join("/", levels.Select(c => ((long)(c.Order ?? int.MaxValue) - int.MinValue).ToString("D10", System.Globalization.CultureInfo.InvariantCulture) + ":" + c.FullId));
+		}
+
+		static string[]? CategoryNames(Settings.Setting setting)
+		{
+			var names = new List<string>();
+			for (Settings.SettingCategory? category = setting.ParentCategory; category != null; category = category.ParentCategory)
+				names.Insert(0, Localized(category.DisplayName));
+			return names.Count == 0 ? null : names.ToArray();
+		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
@@ -936,7 +965,7 @@ namespace OpenDevelop.Extensibility.Build
 			if (!typeof(Settings.Setting).IsAssignableFrom(property.PropertyType) || property.GetIndexParameters().Length != 0)
 				throw new InvalidOperationException($"[Contribution] property {property.DeclaringType!.FullName}.{property.Name} must be a static Setting.");
 			object? value = property.GetValue(null);
-			return value switch {
+			SettingDescription description = value switch {
 				Settings.Setting<bool> b => new SettingDescription(b.Id, "Boolean", Localized(b.DisplayName), b.DefaultValue ? "True" : "False"),
 				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
 				Settings.Setting<string> { EnumEntries: { } entries } e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
@@ -944,6 +973,11 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.Setting<string> s => new SettingDescription(s.Id, "String", Localized(s.DisplayName), s.DefaultValue),
 				null => throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name} returned null."),
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
+			};
+			var setting = (Settings.Setting)value;
+			return description with {
+				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
+				Category = CategoryNames(setting),
 			};
 		}
 

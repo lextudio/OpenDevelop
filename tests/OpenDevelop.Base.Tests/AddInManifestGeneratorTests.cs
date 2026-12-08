@@ -100,6 +100,20 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string> StyleSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Enum("generatorTests.style", "A style", "double",
 		new("single", "Single quotes"), new("double", "%GeneratorTests.Double%"));
+	// Categorized settings come after uncategorized ones, grouped by each category level's Order, not by name.
+	static readonly OpenDevelop.Extensibility.Settings.SettingCategory GeneratorCategory = new("generatorTests", "Generator");
+	static readonly OpenDevelop.Extensibility.Settings.SettingCategory LateCategory = new("late", "Late", GeneratorCategory) { Order = 2 };
+	static readonly OpenDevelop.Extensibility.Settings.SettingCategory EarlyCategory = new("early", "%GeneratorTests.Early%", GeneratorCategory) { Order = 1 };
+	static T InCategory<T>(T setting, OpenDevelop.Extensibility.Settings.SettingCategory category, string? description = null) where T : OpenDevelop.Extensibility.Settings.Setting
+	{
+		setting.ParentCategory = category;
+		setting.Description = description;
+		return setting;
+	}
+	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<bool> ZaLateSetting { get; } = InCategory(OpenDevelop.Extensibility.Settings.Setting.Boolean("generatorTests.late", "Late flag", false), LateCategory);
+	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<int> ZbEarlySetting { get; } = InCategory(OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.early", "Early count", 1), EarlyCategory, "%GeneratorTests.EarlyHelp%");
 	// File types: not settings, so not on the options page.
 	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.FileType Highlighted { get; } = new("generatorTests.highlighted", "Generator Test Files", ".gt1", ".gt2") {
@@ -725,7 +739,13 @@ public class AddInManifestGeneratorTests
 		var style = settings[3];
 		Assert.Equal(("generatorTests.style", ExtensionSettingsPanel.EnumKind, "A style", "double"), (style.Id, style.Kind, style.DisplayName, style.Default));
 		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingChoice("single", "Single quotes"), new ExtensionSettingsPanel.SettingChoice("double", "${res:GeneratorTests.Double}") }, style.Choices);
-		Assert.Equal(4, settings.Length);
+		Assert.Null(style.Category);
+		Assert.Equal(new[] { "generatorTests.early", "generatorTests.late" }, settings.Skip(4).Select(s => s.Id));
+		Assert.Equal(new[] { "Generator", "${res:GeneratorTests.Early}" }, settings[4].Category);
+		Assert.Equal("${res:GeneratorTests.EarlyHelp}", settings[4].Description);
+		Assert.Equal(new[] { "Generator", "Late" }, settings[5].Category);
+		Assert.Null(settings[5].Description);
+		Assert.Equal(6, settings.Length);
 	}
 
 	// Options pages with the extension's own content: one at the top level, two under a shared category.

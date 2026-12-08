@@ -21,6 +21,25 @@ public class ExtensionSettingsPanelTests
 		""";
 
 	[Xunit.UIFactAttribute]
+	public void Panel_HeadsEachCategory_AndShowsDescriptions()
+	{
+		const string json = """
+			[{"Id":"t.plain","Kind":"Boolean","DisplayName":"Plain","Default":"True"},
+			 {"Id":"t.a","Kind":"Integer","DisplayName":"A","Default":"1","Category":["Outer","Inner"],"Description":"About A"},
+			 {"Id":"t.b","Kind":"Boolean","DisplayName":"B","Default":"False","Category":["Outer","Inner"]},
+			 {"Id":"t.c","Kind":"String","DisplayName":"C","Default":"x","Category":["Outer"]}]
+			""";
+		var panel = new ExtensionSettingsPanel(json, _ => null, (_, _) => { }, _ => { });
+		Assert.Equal(new[] { "Outer \u203A Inner", "About A", "Outer" }, panel.Captions.Select(h => ((TextBlock)h).Text));
+		Assert.Equal("About A", panel.Editor("t.a").ToolTip);
+		// Heading, then A's editor, then its description: each its own grid row, in order.
+		int Row(System.Windows.UIElement e) => System.Windows.Controls.Grid.GetRow(e);
+		Assert.True(Row(panel.Captions[0]) < Row(panel.Editor("t.a")) && Row(panel.Editor("t.a")) < Row(panel.Captions[1]) && Row(panel.Captions[1]) < Row(panel.Editor("t.b")));
+		Assert.True(Row(panel.Editor("t.b")) < Row(panel.Captions[2]) && Row(panel.Captions[2]) < Row(panel.Editor("t.c")));
+		Assert.Equal(0, Row(panel.Editor("t.plain")));
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ListsEnumEntries_AndRefusesIntegersOutsideTheRange()
 	{
 		var stored = new Dictionary<string, string> { ["t.range"] = "42", ["t.style"] = "gone" };

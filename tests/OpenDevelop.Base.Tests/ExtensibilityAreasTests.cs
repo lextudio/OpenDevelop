@@ -632,6 +632,25 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task SettingCategories_NestByFullId_AndDoNotMoveWhereAValueIsStored()
+	{
+		var outer = new OpenDevelop.Extensibility.Settings.SettingCategory("sample", "Sample");
+		var inner = new OpenDevelop.Extensibility.Settings.SettingCategory("formatting", "Formatting", outer) { Order = 2 };
+		Assert.Equal(("sample.formatting", 2), (inner.FullId, inner.Order));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Settings.SettingCategory("a.b", "Dotted"));
+
+		var width = OpenDevelop.Extensibility.Settings.Setting.Integer("sample.width", "Width", 80);
+		width.ParentCategory = inner;
+		width.Description = "Wrap column";
+		Assert.Equal(("sample.width", "Wrap column", "sample.formatting"), (width.FullId, width.Description, width.ParentCategory.FullId));
+
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		await settings.WriteValueAsync(width, 100, CancellationToken.None);
+		Assert.Equal(100, await settings.ReadEffectiveValueAsync(width, CancellationToken.None));
+	}
+
+	[Fact]
 	public async Task Workspaces_ReturnsTheHostsSnapshot_OrNullWithoutASolution()
 	{
 		var host = new Host();
