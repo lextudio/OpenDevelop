@@ -90,7 +90,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// A range of text and what it is, as VisualStudio.Extensibility's <c>ClassificationTag</c>. A tagger returns it as a
 	/// <see cref="TextMarkerTag"/> (it converts implicitly), and the editor colors the text.
 	/// </summary>
-	public sealed class ClassificationTag
+	public readonly struct ClassificationTag
 	{
 		public ClassificationTag(TextRange range, ClassificationType type)
 		{
@@ -105,7 +105,7 @@ namespace OpenDevelop.Extensibility.Editor
 		public ClassificationType Type { get; }
 
 		public static implicit operator TextMarkerTag(ClassificationTag tag)
-			=> new TextMarkerTag((tag ?? throw new ArgumentNullException(nameof(tag))).Range, tag.Type);
+			=> new TextMarkerTag(tag.Range, tag.Type);
 	}
 
 	/// <summary>

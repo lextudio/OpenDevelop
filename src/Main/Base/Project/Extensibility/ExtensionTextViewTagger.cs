@@ -224,7 +224,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>How a classification tag is drawn on a light or dark editor (see <see cref="ApplyClassification"/>).</summary>
 		public static (Color? Foreground, Color? Background, FontWeight? Weight, FontStyle? Style) ClassificationLook(TextMarkerTag tag, bool dark)
 		{
-			ClassificationColors colors = tag.ClassificationStyle?.ColorsFor(dark);
+			ClassificationColors? colors = tag.ClassificationStyle?.ColorsFor(dark);
 			Color? foreground = ToColor(colors?.ForegroundColor) ?? ClassificationColor(tag.Classification, dark) ?? ClassificationColor(tag.BaseClassification, dark);
 			Color? background = ToColor(colors?.BackgroundColor);
 			// A user-visible style is listed on the Fonts and Colors page, whose colors replace the extension's.

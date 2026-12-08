@@ -116,7 +116,7 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>The colors of a classification in one theme, as VisualStudio.Extensibility's <c>ClassificationColors</c>.</summary>
-	public sealed class ClassificationColors
+	public readonly struct ClassificationColors
 	{
 		public ClassificationColors(UIColor? foregroundColor, UIColor? backgroundColor)
 		{
@@ -194,7 +194,7 @@ namespace OpenDevelop.Extensibility.Editor
 		{
 			Theme wanted = dark ? Theme.KnownValues.Dark : Theme.KnownValues.Light;
 			Theme other = dark ? Theme.KnownValues.Light : Theme.KnownValues.Dark;
-			return ThemedColors.TryGetValue(wanted, out ClassificationColors? colors) ? colors
+			return ThemedColors.TryGetValue(wanted, out ClassificationColors colors) ? colors
 				: ThemedColors.TryGetValue(other, out colors) ? colors : null;
 		}
 	}
