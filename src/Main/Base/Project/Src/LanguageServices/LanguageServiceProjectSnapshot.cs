@@ -254,7 +254,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             // Source-generator inputs (XAML for the XAML source generator). Without them the host's
             // generators produce nothing, so its compilation lacks every generated member and a
             // Hot Reload delta for an edited XAML file cannot be computed.
+            // An XSG project's pages reach the compiler through a LibreWPF.Sdk target (they are AdditionalFiles
+            // only while CoreCompile runs), so the evaluated project names them as Page/ApplicationDefinition.
+            var usesXamlSourceGenerator = UsesXamlSourceGenerator(msbuildProject?.GetEvaluatedProperty(XamlSourceGeneratorProperty));
             var additionalFiles = project.GetItemsOfType(new ItemType("AdditionalFiles"))
+                .Concat(usesXamlSourceGenerator
+                    ? project.GetItemsOfType(new ItemType("ApplicationDefinition")).Concat(project.GetItemsOfType(new ItemType("Page")))
+                    : Enumerable.Empty<ProjectItem>())
                 .Select(item => item.FileName?.ToString())
                 .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path))
                 .Cast<string>()
@@ -303,6 +309,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         : "global::" + item.Include.Trim())
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
+
+        const string XamlSourceGeneratorProperty = "UseLibreWpfXamlSourceGenerator";
+
+        static bool UsesXamlSourceGenerator(string? propertyValue)
+            => string.Equals(propertyValue?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
         static LanguageServiceProjectSnapshot? TryEvaluateForTargetFramework(IProject project, string projectFileName, string language, string targetFramework)
         {
@@ -356,7 +367,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         .Where(File.Exists))
                     .ToArray();
 
+                // See FromProject: an XSG project's pages are AdditionalFiles only inside the build.
                 var additionalFiles = evaluated.GetItems("AdditionalFiles")
+                    .Concat(UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty))
+                        ? evaluated.GetItems("ApplicationDefinition").Concat(evaluated.GetItems("Page"))
+                        : Enumerable.Empty<Microsoft.Build.Evaluation.ProjectItem>())
                     .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude))
                     .Where(File.Exists)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
