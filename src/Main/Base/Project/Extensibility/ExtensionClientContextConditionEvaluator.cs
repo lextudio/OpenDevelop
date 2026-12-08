@@ -168,9 +168,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>What the project keys read from a project file: its SDKs and package references, each ';'-separated.</summary>
 	public readonly struct ProjectFileFacts
 	{
-		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false)
+		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false, bool sharedProjectReferences = false)
 		{
 			MultiTarget = multiTarget;
+			SharedProjectReferences = sharedProjectReferences;
 			Sdks = sdks;
 			PackageReferences = packageReferences;
 			EnabledFrameworks = enabledFrameworks ?? string.Empty;
@@ -183,6 +184,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>True when the project's TargetFrameworks property names more than one framework.</summary>
 		public bool MultiTarget { get; }
+
+		/// <summary>True when the project file imports a shared project's items (a .projitems file).</summary>
+		public bool SharedProjectReferences { get; }
 
 		public string PackageReferences { get; }
 
@@ -231,6 +235,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 				if (MultiTarget)
 					capabilities.Add(ProjectCapability.MultiTarget);
+				if (SharedProjectReferences)
+					capabilities.Add(ProjectCapability.SharedProjectReferences);
 			}
 			return capabilities;
 		}
@@ -265,7 +271,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				.Select(e => e.Name.LocalName).Distinct(StringComparer.OrdinalIgnoreCase);
 			bool multiTarget = root.Descendants().Where(e => e.Name.LocalName == "TargetFrameworks")
 				.Any(e => Split(e.Value).Count(f => !string.IsNullOrWhiteSpace(f)) > 1);
-			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages), string.Join(";", frameworks), multiTarget);
+			bool shared = root.Descendants().Where(e => e.Name.LocalName == "Import")
+				.Any(e => ((string)e.Attribute("Project") ?? string.Empty).Trim().EndsWith(".projitems", StringComparison.OrdinalIgnoreCase));
+			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages), string.Join(";", frameworks), multiTarget, shared);
 		}
 	}
 }
