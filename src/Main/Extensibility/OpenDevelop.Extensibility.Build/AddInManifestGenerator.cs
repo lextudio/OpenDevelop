@@ -963,6 +963,18 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>The setting's messages; null for none.</summary>
 			public SettingMessageDescription[]? Messages { get; init; }
+
+			/// <summary>A list setting's item count limits; null for none.</summary>
+			public int? MinArrayLength { get; init; }
+			public int? MaxArrayLength { get; init; }
+
+			/// <summary>False when the user cannot add, remove or change a list setting's items; null when they can.</summary>
+			public bool? AllowAdditions { get; init; }
+			public bool? AllowRemovals { get; init; }
+			public bool? AllowItemEditing { get; init; }
+
+			/// <summary>True when a list setting's item order matters; null otherwise.</summary>
+			public bool? ItemsAreOrdered { get; init; }
 		}
 
 		/// <summary>A note under a setting: its (localized) text, severity name and SettingRule JSON (null for always).</summary>
@@ -1052,6 +1064,18 @@ namespace OpenDevelop.Extensibility.Build
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
 			};
 			var setting = (Settings.Setting)value;
+			if (description.Kind is "StringArray" or "EnumArray" or "ObjectArray") {
+				if (setting.MinArrayLength < 0 || setting.MaxArrayLength < setting.MinArrayLength)
+					throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name}: MinArrayLength {setting.MinArrayLength} and MaxArrayLength {setting.MaxArrayLength} are not a range.");
+				description = description with {
+					MinArrayLength = setting.MinArrayLength == 0 ? null : setting.MinArrayLength,
+					MaxArrayLength = setting.MaxArrayLength,
+					AllowAdditions = setting.AllowAdditions ?? setting.AllowAdditionsAndRemovals ? null : false,
+					AllowRemovals = setting.AllowRemovals ?? setting.AllowAdditionsAndRemovals ? null : false,
+					AllowItemEditing = setting.AllowItemEditing ? null : false,
+					ItemsAreOrdered = setting.ItemsAreOrdered ? true : null,
+				};
+			}
 			return description with {
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
 				Category = CategoryNames(setting),

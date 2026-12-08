@@ -759,6 +759,33 @@ public class ExtensibilityAreasTests
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.EnumArray("sample.e", "E", System.Array.Empty<OpenDevelop.Extensibility.Settings.EnumSettingEntry>(), System.Array.Empty<string>()));
 	}
 
+	[Fact]
+	public async Task Settings_ListLengthLimits_RejectWritesAndFallBackOnRead()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var hosts = OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.hosts", "Hosts", new[] { "a" });
+		hosts.MinArrayLength = 1;
+		hosts.MaxArrayLength = 2;
+		Assert.True(hosts.AcceptsArrayLength(2));
+		Assert.False(hosts.AcceptsArrayLength(0));
+		Assert.False(hosts.AcceptsArrayLength(3));
+
+		await settings.WriteValueAsync(hosts, new[] { "x", "y" }, CancellationToken.None);
+		Assert.Equal("[\"x\",\"y\"]", host.Settings["sample.hosts"]);
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(hosts, new[] { "x", "y", "z" }, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(hosts, System.Array.Empty<string>(), CancellationToken.None));
+
+		host.Settings["sample.hosts"] = "[]";
+		Assert.Equal(new[] { "a" }, await settings.ReadEffectiveValueAsync(hosts, CancellationToken.None));
+
+		// The limits apply to lists only.
+		var name = OpenDevelop.Extensibility.Settings.Setting.String("sample.n", "N", "x");
+		name.MinArrayLength = 5;
+		await settings.WriteValueAsync(name, "y", CancellationToken.None);
+		Assert.Equal("y", await settings.ReadEffectiveValueAsync(name, CancellationToken.None));
+	}
+
 	[Theory]
 	[InlineData("date", "2026-12-08", "2026-13-01")]
 	[InlineData("time", "07:30", "7.30")]

@@ -59,6 +59,31 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Notes the options page shows under the setting, each while its own rule holds.</summary>
 		public SettingMessage[] Messages { get; set; } = Array.Empty<SettingMessage>();
 
+		/// <summary>A list setting's fewest items (VS's MinArrayLength); ignored by other settings.</summary>
+		public int MinArrayLength { get; set; }
+
+		/// <summary>A list setting's most items, or null for no limit (VS's MaxArrayLength); ignored by other settings.</summary>
+		public int? MaxArrayLength { get; set; }
+
+		/// <summary>Whether the options page lets the user add and remove a list setting's items; <see cref="AllowAdditions"/> and
+		/// <see cref="AllowRemovals"/> override it one way each.</summary>
+		public bool AllowAdditionsAndRemovals { get; set; } = true;
+
+		/// <summary>Whether the user can add items; null follows <see cref="AllowAdditionsAndRemovals"/>.</summary>
+		public bool? AllowAdditions { get; set; }
+
+		/// <summary>Whether the user can remove items; null follows <see cref="AllowAdditionsAndRemovals"/>.</summary>
+		public bool? AllowRemovals { get; set; }
+
+		/// <summary>Whether the user can change a list setting's existing items.</summary>
+		public bool AllowItemEditing { get; set; } = true;
+
+		/// <summary>Whether a list setting's item order matters (VS's ItemsAreOrdered); lists always keep their order.</summary>
+		public bool ItemsAreOrdered { get; set; }
+
+		/// <summary>True when <paramref name="length"/> items are within <see cref="MinArrayLength"/> and <see cref="MaxArrayLength"/>.</summary>
+		public bool AcceptsArrayLength(int length) => length >= MinArrayLength && !(length > MaxArrayLength);
+
 		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
 		internal abstract object? ParseValue(string? stored);
 
@@ -332,10 +357,12 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>An <see cref="Setting.Enum"/> or <see cref="Setting.EnumArray"/> setting's entries; null for other settings.</summary>
 		public IReadOnlyList<EnumSettingEntry>? EnumEntries { get; internal init; }
 
-		internal string Format(T value) => format(value);
+		internal string Format(T value) => value is System.Array list && !AcceptsArrayLength(list.Length)
+			? throw new ArgumentException($"{Id} takes {MinArrayLength} to {MaxArrayLength?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "any number of"} items, not {list.Length}.", "value")
+			: format(value);
 
-		/// <summary>The stored text as a value; the default when nothing (or nothing readable) is stored.</summary>
-		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : Copy(DefaultValue);
+		/// <summary>The stored text as a value; the default when nothing (or nothing readable, or a list of the wrong length) is stored.</summary>
+		public T Parse(string? stored) => stored != null && parse(stored) is T value && (value is not System.Array list || AcceptsArrayLength(list.Length)) ? value : Copy(DefaultValue);
 
 		// A list default is handed out as a copy, so a caller changing it does not change the declaration.
 		static T Copy(T value) => value switch {

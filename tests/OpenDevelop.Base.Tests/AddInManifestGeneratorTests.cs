@@ -103,12 +103,22 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<decimal> TimeoutSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Decimal("generatorTests.timeout", "A timeout", 2.5m, minimum: 0.1m);
 	[Contribution]
-	public static OpenDevelop.Extensibility.Settings.Setting<OpenDevelop.Extensibility.Settings.ArraySettingItem[]> RulesSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("generatorTests.rules", "Some rules",
+	public static OpenDevelop.Extensibility.Settings.Setting<OpenDevelop.Extensibility.Settings.ArraySettingItem[]> RulesSetting { get; } = WithListOptions(OpenDevelop.Extensibility.Settings.Setting.ObjectArray("generatorTests.rules", "Some rules",
 		new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] {
 			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("pattern", "%GeneratorTests.Pattern%", "*") { MaxStringLength = 40, Description = "Glob" },
 			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Integer("weight", "Weight", 1) { Minimum = 0, IsEditable = false },
 		},
-		new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new System.Collections.Generic.Dictionary<string, object> { ["pattern"] = "*.cs" }) }, uniqueItems: true);
+		new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new System.Collections.Generic.Dictionary<string, object> { ["pattern"] = "*.cs" }) }, uniqueItems: true));
+	static T WithListOptions<T>(T setting) where T : OpenDevelop.Extensibility.Settings.Setting
+	{
+		setting.MinArrayLength = 1;
+		setting.MaxArrayLength = 5;
+		setting.AllowAdditionsAndRemovals = false;
+		setting.AllowRemovals = true;
+		setting.AllowItemEditing = false;
+		setting.ItemsAreOrdered = true;
+		return setting;
+	}
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string> TokenSetting { get; } = WithRules(OpenDevelop.Extensibility.Settings.Setting.FormattedString("generatorTests.token", "A token", OpenDevelop.Extensibility.Settings.SettingStringFormat.Secret(), ""));
 	static T WithRules<T>(T setting) where T : OpenDevelop.Extensibility.Settings.Setting
@@ -768,6 +778,7 @@ public class AddInManifestGeneratorTests
 			new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "${res:GeneratorTests.Pattern}", "*") { MaxStringLength = 40, Description = "Glob" },
 			new ExtensionSettingsPanel.SettingDescription("weight", ExtensionSettingsPanel.IntegerKind, "Weight", "1", 0) { ReadOnly = true },
 		}, rules.ItemProperties);
+		Assert.Equal(((int?)1, (int?)5, (bool?)false, (bool?)null, (bool?)false, (bool?)true), (rules.MinArrayLength, rules.MaxArrayLength, rules.AllowAdditions, rules.AllowRemovals, rules.AllowItemEditing, rules.ItemsAreOrdered));
 		settings = settings.Where(s => s != rules).ToArray();
 		Assert.Equal(new[] {
 			new ExtensionSettingsPanel.SettingDescription("generatorTests.flag", ExtensionSettingsPanel.BooleanKind, "A flag", "True"),
@@ -796,6 +807,7 @@ public class AddInManifestGeneratorTests
 		var urls = settings[7];
 		Assert.Equal(("generatorTests.urls", ExtensionSettingsPanel.StringArrayKind, "[\"a\",\"b\"]", (int?)null, (int?)200, (bool?)true), (urls.Id, urls.Kind, urls.Default, urls.MinStringLength, urls.MaxStringLength, urls.UniqueItems));
 		Assert.Null(urls.Format);
+		Assert.Equal(((int?)null, (int?)null, (bool?)null, (bool?)null, (bool?)null, (bool?)null), (urls.MinArrayLength, urls.MaxArrayLength, urls.AllowAdditions, urls.AllowRemovals, urls.AllowItemEditing, urls.ItemsAreOrdered));
 		var when = settings[8];
 		Assert.Equal(("generatorTests.when", ExtensionSettingsPanel.StringArrayKind, "[\"2026-01-01\"]", "date", (bool?)null), (when.Id, when.Kind, when.Default, when.Format, when.UniqueItems));
 		Assert.Equal(new[] { "generatorTests.early", "generatorTests.late" }, settings.Skip(9).Select(s => s.Id));

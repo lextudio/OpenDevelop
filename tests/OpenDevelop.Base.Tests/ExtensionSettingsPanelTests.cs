@@ -137,6 +137,46 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_EnforcesListLengthsAndEditingFlags()
+	{
+		const string json = """[{"Id":"t.paths","Kind":"StringArray","DisplayName":"Paths","Default":"[\"bin\"]","MinArrayLength":1,"MaxArrayLength":2},"""
+			+ """{"Id":"t.fixed","Kind":"StringArray","DisplayName":"Fixed","Default":"[\"a\"]","AllowAdditions":false},"""
+			+ """{"Id":"t.langs","Kind":"EnumArray","DisplayName":"Languages","Default":"[\"cs\"]","AllowRemovals":false,"MaxArrayLength":2,"Choices":[{"Id":"cs","DisplayName":"C#"},{"Id":"vb","DisplayName":"VB"},{"Id":"fs","DisplayName":"F#"}]},"""
+			+ """{"Id":"t.rows","Kind":"ObjectArray","DisplayName":"Rows","Default":"[]","AllowAdditions":false,"AllowItemEditing":false,"ItemProperties":[{"Id":"n","Kind":"String","DisplayName":"N","Default":""}]}]""";
+		var stored = new Dictionary<string, string> { ["t.paths"] = "[]" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var paths = (TextBox)panel.Editor("t.paths");
+		Assert.Equal("bin", paths.Text); // an empty stored list is too short: the default
+		Assert.False(paths.IsReadOnly);
+		Assert.True(((TextBox)panel.Editor("t.fixed")).IsReadOnly);
+
+		ListBoxItem[] langs = ((ListBox)panel.Editor("t.langs")).Items.Cast<ListBoxItem>().ToArray();
+		Assert.Equal(new[] { false, true, true }, langs.Select(i => i.IsEnabled)); // the selected entry cannot be removed
+
+		var rows = (DataGrid)panel.Editor("t.rows");
+		Assert.False(rows.CanUserAddRows);
+		Assert.True(rows.CanUserDeleteRows);
+		Assert.All(rows.Columns, c => Assert.True(c.IsReadOnly));
+
+		paths.Text = "a\nb\nc";
+		Assert.False(panel.SaveOptions());
+		paths.Text = "";
+		Assert.False(panel.SaveOptions());
+		paths.Text = "a\nb";
+		langs[1].IsSelected = true;
+		langs[2].IsSelected = true;
+		Assert.False(panel.SaveOptions());
+		Assert.Equal(3, warnings.Count);
+		langs[2].IsSelected = false;
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("[\"a\",\"b\"]", stored["t.paths"]);
+		Assert.Equal("[\"cs\",\"vb\"]", stored["t.langs"]);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_EditsFormattedStrings_WithTheirOwnEditorAndCheck()
 	{
 		const string json = """

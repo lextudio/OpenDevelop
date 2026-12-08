@@ -50,6 +50,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			/// <summary>Notes shown under the setting.</summary>
 			public SettingMessageDescription[] Messages { get; init; }
+
+			/// <summary>A list setting's item count limits; null for none.</summary>
+			public int? MinArrayLength { get; init; }
+			public int? MaxArrayLength { get; init; }
+
+			/// <summary>False when the user cannot add, remove or change a list setting's items; null when they can.</summary>
+			public bool? AllowAdditions { get; init; }
+			public bool? AllowRemovals { get; init; }
+			public bool? AllowItemEditing { get; init; }
+
+			/// <summary>True when a list setting's item order matters.</summary>
+			public bool? ItemsAreOrdered { get; init; }
 		}
 
 		/// <summary>A note under a setting: its text, severity (info, warning or error) and SettingRule JSON for when it is shown.</summary>
@@ -135,9 +147,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						editor = list;
 					} else if (setting.Kind == StringArrayKind) {
 						// One item per line.
+						// Free text cannot tell an addition from an edit, so any locked operation locks the list.
 						editor = new TextBox {
 							Margin = new Thickness(0, 4, 0, 4), AcceptsReturn = true, MinLines = 3,
 							VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+							IsReadOnly = setting.AllowAdditions == false || setting.AllowRemovals == false || setting.AllowItemEditing == false,
 						};
 					} else if (setting.Format == "secret") {
 						// Masked on the page; the value is still stored as plain text, as every setting is.
@@ -300,8 +314,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					FillTable(setting, table, value);
 				else if (editor is ListBox list) {
 					var selected = new HashSet<string>(Items(value) ?? Array.Empty<string>(), StringComparer.Ordinal);
-					foreach (ListBoxItem item in list.Items)
+					// Selecting an entry adds it and clearing one removes it, so each follows its own flag.
+					foreach (ListBoxItem item in list.Items) {
 						item.IsSelected = selected.Contains((string)item.Tag);
+						item.IsEnabled = item.IsSelected ? setting.AllowRemovals != false : setting.AllowAdditions != false;
+					}
 				} else if (editor is ComboBox combo)
 					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
 				else if (setting.Kind == StringArrayKind)
@@ -326,7 +343,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return stored != null && ReadObjects(setting, stored) is { } objects && ObjectsProblem(setting, objects) == null ? WriteObjects(setting, objects) : setting.Default;
 				case EnumArrayKind:
 					return stored != null && Items(stored) is { } chosen && chosen.All(id => (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == id))
-						&& chosen.Distinct(StringComparer.Ordinal).Count() == chosen.Length ? JsonSerializer.Serialize(chosen) : setting.Default;
+						&& chosen.Distinct(StringComparer.Ordinal).Count() == chosen.Length && LengthProblem(setting, chosen.Length) == null ? JsonSerializer.Serialize(chosen) : setting.Default;
 				case StringArrayKind:
 					return stored != null && Items(stored) is { } items && ItemProblem(setting, items) == null ? JsonSerializer.Serialize(items) : setting.Default;
 				case EnumKind:
@@ -354,9 +371,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
+		// Why a list of this many items breaks the setting's length limits, or null.
+		static string LengthProblem(SettingDescription setting, int count)
+			=> count < (setting.MinArrayLength ?? 0) || count > setting.MaxArrayLength
+				? "it takes " + (setting.MinArrayLength ?? 0) + " to " + (setting.MaxArrayLength?.ToString(CultureInfo.InvariantCulture) ?? "any number of") + " items, not " + count
+				: null;
+
 		// Why a list breaks the setting's item rules, or null.
 		static string ItemProblem(SettingDescription setting, string[] items)
 		{
+			if (LengthProblem(setting, items.Length) is { } lengthProblem)
+				return lengthProblem;
 			int min = setting.MinStringLength ?? 0;
 			OpenDevelop.Extensibility.Settings.SettingStringFormat format = Format(setting);
 			foreach (string item in items) {
@@ -374,7 +399,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		static DataGrid ObjectArrayGrid(SettingDescription setting)
 		{
 			var grid = new DataGrid {
-				Margin = new Thickness(0, 4, 0, 4), AutoGenerateColumns = false, CanUserAddRows = true, CanUserDeleteRows = true,
+				Margin = new Thickness(0, 4, 0, 4), AutoGenerateColumns = false,
+				CanUserAddRows = setting.AllowAdditions != false, CanUserDeleteRows = setting.AllowRemovals != false,
 				MinHeight = 80, HeadersVisibility = DataGridHeadersVisibility.Column,
 			};
 			foreach (SettingDescription property in setting.ItemProperties ?? Array.Empty<SettingDescription>()) {
@@ -392,7 +418,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					column = new DataGridTextColumn { Binding = binding };
 				}
 				column.Header = header;
-				column.IsReadOnly = property.ReadOnly == true;
+				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
+				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);
 			}
 			return grid;
@@ -481,8 +508,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		static string ObjectsProblem(SettingDescription setting, List<object[]> rows)
-			=> setting.UniqueItems == true && rows.Select(r => string.Join("\u0001", r.Select(Invariant))).Distinct(StringComparer.Ordinal).Count() != rows.Count
-				? "the items are not unique" : null;
+			=> LengthProblem(setting, rows.Count) ?? (setting.UniqueItems == true && rows.Select(r => string.Join("\u0001", r.Select(Invariant))).Distinct(StringComparer.Ordinal).Count() != rows.Count
+				? "the items are not unique" : null);
 
 		// The same JSON the extension's setting writes: one object per item, members in the declared order.
 		static string WriteObjects(SettingDescription setting, List<object[]> rows)
@@ -583,7 +610,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case ListBox list:
 						// The selected entries in the declared order.
-						values.Add((setting.Id, JsonSerializer.Serialize(list.Items.Cast<ListBoxItem>().Where(i => i.IsSelected).Select(i => (string)i.Tag).ToArray())));
+						string[] chosen = list.Items.Cast<ListBoxItem>().Where(i => i.IsSelected).Select(i => (string)i.Tag).ToArray();
+						if (LengthProblem(setting, chosen.Length) is { } chosenProblem) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + chosenProblem + ".");
+							return false;
+						}
+						values.Add((setting.Id, JsonSerializer.Serialize(chosen)));
 						break;
 					case ComboBox combo:
 						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));
