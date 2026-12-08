@@ -33,6 +33,18 @@ public class EvaluatorObjectSourceChannelTests
 		Assert.Equal(OpenDevelop.DebuggerVisualizers.ObjectSourceAgent.SlotPrefix, EvaluatorObjectSourceChannel.SlotPrefix);
 	}
 
+	[Fact]
+	public void TheTargetTypesModule_IsAskedOfTheDebugger()
+	{
+		Assert.Equal("(box.Inner).GetType().Module.Name", VisualizerTargetModule.NameExpression("box.Inner"));
+		Assert.Equal("(box).GetType().Assembly.GetName().Version.ToString()", VisualizerTargetModule.VersionExpression("box"));
+		Assert.Equal("System.Private.CoreLib.dll", VisualizerTargetModule.ReadString(" \"System.Private.CoreLib.dll\" "));
+		Assert.Null(VisualizerTargetModule.ReadString("error: NullReferenceException"));
+		Assert.Null(VisualizerTargetModule.ReadString("null"));
+		Assert.Null(VisualizerTargetModule.ReadString("\"\""));
+		Assert.Null(VisualizerTargetModule.ReadString(null!));
+	}
+
 	[Theory]
 	[InlineData("\"AQID\"")]
 	[InlineData("AQID")]

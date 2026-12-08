@@ -440,7 +440,10 @@ namespace OpenDevelop.Extensibility.Remoting
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateSettingPreviewAsync), new object?[] { declaringType, property, categoryId }, cancellationToken);
 
 		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateDebuggerVisualizerAsync), new object?[] { providerType, name, typeName, value, objectSourceId }, cancellationToken);
+			=> CreateDebuggerVisualizerAsync(providerType, name, typeName, value, objectSourceId, null, null, cancellationToken);
+
+		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, string? moduleName, string? moduleVersion, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateDebuggerVisualizerAsync), new object?[] { providerType, name, typeName, value, objectSourceId, moduleName, moduleVersion }, cancellationToken);
 
 		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.SetDataContextValueAsync), new object?[] { id, objectId, name, value }, cancellationToken);

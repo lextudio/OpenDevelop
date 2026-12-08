@@ -925,6 +925,7 @@ public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows
 	{
 		Header = $"{target.Name} ({target.TypeName}), {target.Value.Length} characters";
 		Value = target.Value;
+		Module = target.TargetTypeModuleName == null ? "" : $"{target.TargetTypeModuleName} {target.TargetTypeModuleVersion}";
 		// As VS's StateChanged: the IDE says when the debugger breaks (Available) or runs (Unavailable).
 		target.StateChanged += (_, notification) => {
 			State = notification.ToString();
@@ -935,6 +936,9 @@ public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows
 	public string Header { get; }
 
 	public string Value { get; }
+
+	/// <summary>The value's type's module and version (VS's TargetTypeModuleName/Version); empty when unknown.</summary>
+	public string Module { get; }
 
 	public string State {
 		get => state;

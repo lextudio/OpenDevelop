@@ -689,6 +689,12 @@ public sealed class DebuggerIntegrationTests
             Assert.True(System.Text.RegularExpressions.Regex.IsMatch(value.Trim().Trim('"'), "^[A-Za-z0-9+/]*={0,2}$"), evaluated.ToString());
             byte[] data = Convert.FromBase64String(value.Trim().Trim('"'));
             Assert.Equal("Hello, Debugger!", System.Text.Encoding.UTF8.GetString(data));
+
+            // The value's type's module and version (VisualizerTargetModule's expressions, pinned in EvaluatorObjectSourceChannelTests).
+            var module = await _app.InvokeAsync("od.debug.evaluate", "(greeting).GetType().Module.Name");
+            Assert.Equal("\"System.Private.CoreLib.dll\"", module.GetProperty("Value").GetString()!.Trim());
+            var version = await _app.InvokeAsync("od.debug.evaluate", "(greeting).GetType().Assembly.GetName().Version.ToString()");
+            Assert.True(Version.TryParse(version.GetProperty("Value").GetString()!.Trim().Trim('"'), out _), version.ToString());
         }
         finally
         {

@@ -103,6 +103,15 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 		public string TargetTypeFullName => TypeName;
 
 		/// <summary>
+		/// The file name of the module that defines the value's runtime type, such as <c>System.Private.CoreLib.dll</c>
+		/// (VS's TargetTypeModuleName); null when the debugger could not tell.
+		/// </summary>
+		public string? TargetTypeModuleName { get; init; }
+
+		/// <summary>The version of the assembly that defines the value's runtime type (VS's TargetTypeModuleVersion); null when unknown.</summary>
+		public Version? TargetTypeModuleVersion { get; init; }
+
+		/// <summary>
 		/// Whether <see cref="VisualizerObjectSourceClient.ReplaceTargetObjectAsync"/> can replace the value (VS's
 		/// IsTargetReplaceable): true when the visualizer has an object source.
 		/// </summary>

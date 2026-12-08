@@ -38,7 +38,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// Creates the content of one window of the debugger visualizer <paramref name="providerType"/> for a value; like a
 		/// tool window's, its data context's changes come back for the id, and <see cref="CloseToolWindow"/> disposes it.
 		/// </summary>
-		Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, CancellationToken cancellationToken);
+		/// <param name="moduleName">The value's type's module file name (VisualizerTarget.TargetTypeModuleName); null when unknown.</param>
+		/// <param name="moduleVersion">Its assembly version as text (VisualizerTarget.TargetTypeModuleVersion); null when unknown.</param>
+		Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, string? moduleName, string? moduleVersion, CancellationToken cancellationToken);
 		/// <summary>
 		/// Creates the preview of the setting category <paramref name="categoryId"/> (a full id) that the static setting
 		/// <paramref name="declaringType"/>.<paramref name="property"/> belongs to; <see cref="CloseToolWindow"/> disposes it.
@@ -425,7 +427,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		public async Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, CancellationToken cancellationToken)
+		public async Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, string? moduleName, string? moduleVersion, CancellationToken cancellationToken)
 		{
 			Type type = assembly.GetType(providerType, throwOnError: false)
 				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
@@ -434,7 +436,9 @@ namespace OpenDevelop.Extensibility.Remoting
 			var provider = (DebuggerVisualizers.DebuggerVisualizerProvider)ActivatorUtilities.CreateInstance(this.provider.Value, type);
 			ExtensibilityHosting.AttachPart(provider, extensibility);
 			await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
-			var target = Hosting.ExtensibilityHosting.ConnectObjectSource(new DebuggerVisualizers.VisualizerTarget(name, typeName, value), extensibility, objectSourceId);
+			var target = Hosting.ExtensibilityHosting.ConnectObjectSource(new DebuggerVisualizers.VisualizerTarget(name, typeName, value) {
+				TargetTypeModuleName = moduleName, TargetTypeModuleVersion = Version.TryParse(moduleVersion, out Version? version) ? version : null,
+			}, extensibility, objectSourceId);
 			ToolWindows.RemoteUserControl content = await provider.CreateVisualizerAsync(target, cancellationToken).ConfigureAwait(false);
 			RemoteToolWindowContent registered = Register(content);
 			visualizerTargets[registered.Id] = (target, Task.CompletedTask);

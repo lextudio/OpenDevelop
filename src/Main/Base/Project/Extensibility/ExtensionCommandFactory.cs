@@ -192,7 +192,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				RemoteToolWindowContent content;
 				using (joinRemoteHostCalls?.Invoke()) {
 					process = await remote.GetProcessAsync().ConfigureAwait(false);
-					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, objectSourceId, cancellationToken).ConfigureAwait(false);
+					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, objectSourceId,
+						target.TargetTypeModuleName, target.TargetTypeModuleVersion?.ToString(), cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
 				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion, visible => process.SetToolWindowVisible(content.Id, visible)) {

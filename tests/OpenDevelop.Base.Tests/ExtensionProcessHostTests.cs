@@ -366,8 +366,9 @@ public class ExtensionProcessHostTests
 		var ct = TestContext.Current.CancellationToken;
 		var (dotnet, hostAssembly, sample) = Paths();
 		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
-		var content = await process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "greeting", "string", "hello", 0, ct)
-			.WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var content = await process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "greeting", "string", "hello", 0,
+			"System.Private.CoreLib.dll", "11.0.0.0", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Equal("System.Private.CoreLib.dll 11.0.0.0", content.Root.Properties["Module"].Value);
 		Assert.Equal("greeting (string), 5 characters", content.Root.Properties["Header"].Value);
 		Assert.Equal("hello", content.Root.Properties["Value"].Value);
 		Assert.Contains("{Binding Header}", content.Xaml);
