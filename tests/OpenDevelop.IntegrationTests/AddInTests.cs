@@ -1096,7 +1096,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         // check - the row texts and counts below still are. Otherwise take the tail of the full
         // 25/27/30/32 pattern that matches however many rows came into view.
         if (bottomRows.Count >= 2) {
-            var bottomGapPattern = new[] { 2, 3, 2 };
+            // The whole fixture's pattern (lines 15..32): a tall pane shows more than the last four rows.
+            var bottomGapPattern = new[] { 2, 3, 2, 3, 2, 3, 2 };
             AssertLensGapPattern(bottomRows,
                 bottomGapPattern.Skip(bottomGapPattern.Length - (bottomRows.Count - 1)).ToArray());
         }
@@ -1106,15 +1107,10 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         // failed resolution should not silently render "0 references". The two windows together
         // expose exactly the eight declarations of the fixture; in the 4-row window Gamma's row
         // overlaps the top window, so drop that duplicate before comparing.
-        var allTexts = topRows.Concat(bottomRows).Select(r => r.Text).ToList();
-        // Gamma (line 25) is the only declaration that can appear in BOTH windows, and only when
-        // each window is big enough to reach it: a 5-row top window AND a 4-row bottom window.
-        // Dropping a "1 reference" whenever the bottom window has 4 rows was wrong on a shorter
-        // window, where the top shows 4 rows (Alpha/One/Beta/Two) and Gamma is reached only from
-        // the bottom - there it deleted a real row and shifted every later count by one.
-        var gammaCountedTwice = topRows.Count == 5 && bottomRows.Count == 4;
-        if (gammaCountedTwice)
-            allTexts.Remove("1 reference");
+        // The top window covers declarations startIndex.. and the bottom window the last bottomRows.Count;
+        // drop the top rows of any declaration both windows show, so each is counted once.
+        int overlap = Math.Max(0, startIndex + topRows.Count - (8 - bottomRows.Count));
+        var allTexts = topRows.Take(topRows.Count - overlap).Concat(bottomRows).Select(r => r.Text).ToList();
         allTexts.Sort();
 
         // The two windows only add up to all eight declarations when the pane is tall enough to
@@ -1123,7 +1119,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         // just one level up. Every row that DID render has already been checked for text, order and
         // spacing by its own window, so when the fixture is not fully visible require only that
         // each observed count is a real one, which still catches a miscounted or bogus lens.
-        var everyDeclarationVisible = topRows.Count + bottomRows.Count - (gammaCountedTwice ? 1 : 0) == 8;
+        var everyDeclarationVisible = topRows.Count - overlap + bottomRows.Count == 8;
         if (!everyDeclarationVisible) {
             Assert.All(allTexts, text =>
                 Assert.True(text is "0 references" or "1 reference" or "2 references",
