@@ -26,9 +26,33 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 			}
 			VisualizerDisplayName = visualizerDisplayName;
 			TargetTypes = targetTypes;
+			Targets = Array.ConvertAll(targetTypes, t => new VisualizerTargetType(visualizerDisplayName, t));
 		}
 
+		/// <summary>A visualizer for one type, as VS's constructor taking a <see cref="Type"/>.</summary>
+		public DebuggerVisualizerProviderConfiguration(string visualizerDisplayName, Type targetType)
+			: this(visualizerDisplayName, VisualizerTargetType.NameOf(targetType))
+		{
+		}
+
+		/// <summary>
+		/// A visualizer for several types (VS's constructor taking targets). OpenDevelop shows one entry per visualizer:
+		/// the first target's display name names it for every target type.
+		/// </summary>
+		public DebuggerVisualizerProviderConfiguration(params VisualizerTargetType[] targets)
+			: this(First(targets).VisualizerDisplayName, Array.ConvertAll(targets, t => (t ?? throw new ArgumentNullException(nameof(targets))).TargetType))
+		{
+			Targets = (VisualizerTargetType[])targets.Clone();
+		}
+
+		static VisualizerTargetType First(VisualizerTargetType[] targets)
+			=> targets is { Length: > 0 } && targets[0] != null ? targets[0] : throw new ArgumentException("A visualizer needs at least one target.", nameof(targets));
+
 		public string VisualizerDisplayName { get; }
+
+		/// <summary>The targets: one per target type, each with the visualizer's display name unless given by the targets constructor.</summary>
+		public VisualizerTargetType[] Targets { get; }
+
 
 		/// <summary>How the visualizer's window opens (VS's Style). OpenDevelop's default stays
 		/// <see cref="VisualizerStyle.ToolWindow"/>, a window beside the IDE that does not block debugging.</summary>
@@ -59,6 +83,40 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 					return true;
 			}
 			return false;
+		}
+	}
+
+	/// <summary>A type a visualizer applies to, with the visualizer's display name for it (VS's VisualizerTargetType).</summary>
+	public sealed class VisualizerTargetType
+	{
+		public VisualizerTargetType(string visualizerDisplayName, string targetType)
+		{
+			VisualizerDisplayName = string.IsNullOrWhiteSpace(visualizerDisplayName) ? throw new ArgumentException("A visualizer needs a display name.", nameof(visualizerDisplayName)) : visualizerDisplayName;
+			TargetType = string.IsNullOrWhiteSpace(targetType) ? throw new ArgumentException("A target type name is required.", nameof(targetType)) : targetType;
+		}
+
+		public VisualizerTargetType(string visualizerDisplayName, Type targetType)
+			: this(visualizerDisplayName, NameOf(targetType))
+		{
+		}
+
+		public string VisualizerDisplayName { get; }
+
+		/// <summary>The type name as the debugger reports it; a generic type is named without its arguments.</summary>
+		public string TargetType { get; }
+
+		/// <summary>
+		/// <paramref name="type"/>'s name as the debugger reports it: its full name with nested types joined by '.', and a
+		/// generic type without its arity or arguments (<c>System.Collections.Generic.List</c>), which matches every instance.
+		/// </summary>
+		public static string NameOf(Type type)
+		{
+			if (type == null)
+				throw new ArgumentNullException(nameof(type));
+			if (type.IsGenericType)
+				type = type.GetGenericTypeDefinition();
+			string name = (type.FullName ?? type.Name).Replace('+', '.');
+			return System.Text.RegularExpressions.Regex.Replace(name, @"`\d+", string.Empty);
 		}
 	}
 

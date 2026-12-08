@@ -478,6 +478,27 @@ public class ExtensionToolWindowTests
 		=> Assert.Equal(expected, OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration.Matches(
 			new[] { "System.String", "System.Collections.Generic.List" }, typeName));
 
+	// VS's other constructors: a Type is named as the debugger reports it, and targets carry their display names.
+	[Fact]
+	public void DebuggerVisualizerConfiguration_TakesTypesAndTargets()
+	{
+		var byType = new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration("Lists", typeof(List<int>));
+		Assert.Equal(new[] { "System.Collections.Generic.List" }, byType.TargetTypes);
+		Assert.Equal(("Lists", "System.Collections.Generic.List"), (Assert.Single(byType.Targets).VisualizerDisplayName, byType.Targets[0].TargetType));
+		Assert.Equal("System.Collections.Generic.Dictionary.KeyCollection",
+			OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType.NameOf(typeof(Dictionary<int, int>.KeyCollection)));
+
+		var targets = new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration(
+			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType("Text", typeof(string)),
+			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType("Builder", "System.Text.StringBuilder"));
+		Assert.Equal("Text", targets.VisualizerDisplayName);
+		Assert.Equal(new[] { "System.String", "System.Text.StringBuilder" }, targets.TargetTypes);
+		Assert.Equal("Builder", targets.Targets[1].VisualizerDisplayName);
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration(
+			System.Array.Empty<OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType>()));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType("", "x"));
+	}
+
 	[Fact]
 	public void DebuggerVisualizerConfiguration_RejectsMissingNamesAndTypes()
 	{
