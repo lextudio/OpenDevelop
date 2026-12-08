@@ -41,6 +41,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public IReadOnlyList<string> TargetTypes { get; }
 
+		/// <summary>True when the visualizer opens as a modal dialog (its configuration's Style).</summary>
+		public bool IsModal => string.Equals(codon.Properties["style"], "ModalDialog", StringComparison.Ordinal);
+
 		/// <summary>True for a value whose type, as the debugger reports it, is one of <see cref="TargetTypes"/>.</summary>
 		public bool AppliesTo(string typeName) => DebuggerVisualizerProviderConfiguration.Matches(TargetTypes, typeName);
 
@@ -63,7 +66,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Owner = SD.Workbench?.MainWindow,
 			};
 			window.Closed += (_, _) => content.Dispose();
-			window.Show();
+			if (IsModal)
+				window.ShowDialog();
+			else
+				window.Show();
 			return window;
 		}
 	}

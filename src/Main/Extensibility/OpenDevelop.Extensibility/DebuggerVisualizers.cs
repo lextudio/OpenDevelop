@@ -30,6 +30,10 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 
 		public string VisualizerDisplayName { get; }
 
+		/// <summary>How the visualizer's window opens (VS's Style). OpenDevelop's default stays
+		/// <see cref="VisualizerStyle.ToolWindow"/>, a window beside the IDE that does not block debugging.</summary>
+		public VisualizerStyle Style { get; init; } = VisualizerStyle.ToolWindow;
+
 		/// <summary>
 		/// Type names as the debugger reports them (<c>System.String</c>, <c>string</c>). A name matches a value's type
 		/// exactly, or names its generic type: <c>System.Collections.Generic.List</c> matches
@@ -50,6 +54,16 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 			}
 			return false;
 		}
+	}
+
+	/// <summary>How a visualizer's window opens (VS's VisualizerStyle).</summary>
+	public enum VisualizerStyle
+	{
+		/// <summary>A dialog the user closes before going on.</summary>
+		ModalDialog,
+
+		/// <summary>A window beside the IDE.</summary>
+		ToolWindow,
 	}
 
 	/// <summary>The value a visualizer shows, as the debugger reports it.</summary>

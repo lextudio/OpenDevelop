@@ -500,7 +500,8 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", type.FullName!),
 						new XAttribute("class", type.FullName!),
 						new XAttribute("label", configuration.VisualizerDisplayName),
-						new XAttribute("targetTypes", string.Join(";", configuration.TargetTypes))));
+						new XAttribute("targetTypes", string.Join(";", configuration.TargetTypes)),
+						configuration.Style == DebuggerVisualizers.VisualizerStyle.ModalDialog ? new XAttribute("style", "ModalDialog") : null));
 				}
 				paths.Add((DebuggerVisualizersPath, path));
 			}

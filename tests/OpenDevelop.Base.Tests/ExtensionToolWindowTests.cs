@@ -461,7 +461,7 @@ public class ExtensionToolWindowTests
 	public sealed class LengthVisualizer : OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider
 	{
 		public override OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration DebuggerVisualizerProviderConfiguration
-			=> new("Length", "System.String", "System.Collections.Generic.List");
+			=> new("Length", "System.String", "System.Collections.Generic.List") { Style = OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerStyle.ModalDialog };
 
 		public override Task<RemoteUserControl> CreateVisualizerAsync(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
 			=> Task.FromResult(new RemoteUserControl(target, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Text=\"{Binding Value}\" />"));
@@ -495,6 +495,8 @@ public class ExtensionToolWindowTests
 		var codon = Assert.Single(path.Elements("DebuggerVisualizer"));
 		Assert.Equal((typeof(LengthVisualizer).FullName, "Length", "System.String;System.Collections.Generic.List"),
 			((string?)codon.Attribute("class"), (string?)codon.Attribute("label"), (string?)codon.Attribute("targetTypes")));
+		Assert.Equal("ModalDialog", (string?)codon.Attribute("style"));
+		Assert.Equal(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerStyle.ToolWindow, new OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration("V", "T").Style);
 	}
 
 	[Fact]
