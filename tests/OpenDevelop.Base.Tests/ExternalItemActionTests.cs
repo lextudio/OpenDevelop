@@ -103,6 +103,38 @@ public class ExternalItemActionTests
 		Assert.True(button.IsEnabled);
 	}
 
+	[Xunit.UIFactAttribute]
+	public async Task Page_RunsEnumListActionsOnTheCurrentEntry()
+	{
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] {
+			new ExtensionSettingsPanel.SettingDescription("langs", ExtensionSettingsPanel.EnumArrayKind, "Languages", "[]",
+				Choices: new[] { new ExtensionSettingsPanel.SettingChoice("cs", "C#"), new ExtensionSettingsPanel.SettingChoice("vb", "VB") }) {
+				ItemActions = new[] { new ExtensionSettingsPanel.SettingActionDescription("Open", null) },
+			},
+		});
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, _ => null, (_, _) => { }, warnings.Add);
+		panel.LoadOptions();
+		var ran = new List<string>();
+		panel.RunItemAction = (_, _, item) => { ran.Add(item); return Task.CompletedTask; };
+		panel.ItemActionEnabled = (_, _, item) => Task.FromResult(item != "[\"vb\"]");
+		var button = Assert.Single(panel.ItemActionButtons("langs"));
+		Assert.Null(panel.SelectedItem("langs"));
+		button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+		Assert.Equal(new[] { "Select an item first." }, warnings);
+
+		var entries = ((ListBox)panel.Editor("langs")).Items.Cast<ListBoxItem>().ToArray();
+		panel.SetCurrentEntry("langs", entries[1]);
+		await Task.Yield();
+		Assert.False(button.IsEnabled);
+		panel.SetCurrentEntry("langs", entries[0]);
+		await Task.Yield();
+		Assert.True(button.IsEnabled);
+		button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+		await Task.Yield();
+		Assert.Equal(new[] { "[\"cs\"]" }, ran);
+	}
+
 	[Fact]
 	public async Task Factory_RunsAnInProcessItemAction()
 	{

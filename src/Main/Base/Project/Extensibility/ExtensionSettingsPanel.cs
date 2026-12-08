@@ -418,8 +418,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					} else if (setting.Kind == EnumArrayKind) {
 						// Every entry, selected or not, in the declared order.
 						var list = new ListBox { Margin = new Thickness(0, 4, 0, 4), SelectionMode = SelectionMode.Multiple };
-						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
-							list.Items.Add(new ListBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
+						string listId = setting.Id;
+						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>()) {
+							var entry = new ListBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id };
+							// The entry last clicked or focused is the one item actions act on (selection here means "in the list").
+							entry.GotKeyboardFocus += (_, _) => SetCurrentEntry(listId, entry);
+							entry.PreviewMouseLeftButtonDown += (_, _) => SetCurrentEntry(listId, entry);
+							list.Items.Add(entry);
+						}
 						editor = list;
 					} else if (setting.Kind == StringArrayKind) {
 						// One item per line. Saving refuses items added or removed against the setting's flags; an edited line is a
@@ -514,7 +520,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					AddRow(buttons, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, buttons);
 				}
-				if (setting.ItemActions is { Length: > 0 } itemActions && (setting.Kind == StringArrayKind || setting.Kind == ObjectArrayKind)) {
+				if (setting.ItemActions is { Length: > 0 } itemActions && (setting.Kind == StringArrayKind || setting.Kind == ObjectArrayKind || setting.Kind == EnumArrayKind)) {
 					var itemButtons = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
 					for (int index = 0; index < itemActions.Length; index++) {
 						if (itemActions[index]?.Title == null)
@@ -584,7 +590,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return buttons;
 		}
 
-		/// <summary>The selected item of a StringArray (the line at the caret) or ObjectArray (the selected row) setting as a
+		/// <summary>The selected item of a StringArray (the line at the caret) or ObjectArray (the selected row) or EnumArray (the entry last clicked or focused) setting as a
 		/// one-item list in stored form; null when nothing is selected or the row is not valid.</summary>
 		public string SelectedItem(string settingId)
 		{
@@ -596,6 +602,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					int end = text.Text.IndexOf('\n', start);
 					string line = (end < 0 ? text.Text.Substring(start) : text.Text.Substring(start, end - start)).TrimEnd('\r');
 					return line.Length == 0 ? null : JsonSerializer.Serialize(new[] { line });
+				case ListBox when setting.Kind == EnumArrayKind:
+					return currentEntries.TryGetValue(settingId, out ListBoxItem entry) && entry.Tag is string id ? JsonSerializer.Serialize(new[] { id }) : null;
 				case DataGrid table when table.SelectedItem is System.Data.DataRowView view:
 					var row = new object[setting.ItemProperties.Length];
 					for (int c = 0; c < row.Length; c++) {
@@ -759,6 +767,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (removed && setting.AllowRemovals == false)
 				return added && setting.AllowItemEditing == false ? "items cannot be edited" : "items cannot be removed";
 			return null;
+		}
+
+		// Per enum list, the entry item actions act on.
+		readonly Dictionary<string, ListBoxItem> currentEntries = new Dictionary<string, ListBoxItem>(StringComparer.Ordinal);
+
+		/// <summary>Makes <paramref name="entry"/> the entry an enum list's item actions act on (as clicking or focusing it does).</summary>
+		public void SetCurrentEntry(string settingId, ListBoxItem entry)
+		{
+			if (currentEntries.TryGetValue(settingId, out ListBoxItem current) && current == entry)
+				return;
+			currentEntries[settingId] = entry;
+			_ = RefreshItemActionsAsync(settingId);
 		}
 
 		/// <summary>Brings a setting's editor into view and focuses it, as a placement link does.</summary>
