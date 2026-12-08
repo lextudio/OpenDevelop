@@ -95,6 +95,23 @@ public class VisualizerObjectSourceTests
 	}
 
 	[Fact]
+	public async Task ATarget_RaisesItsEvents_InOrder()
+	{
+		var target = new VisualizerTarget("x", "int", "1");
+		var seen = new List<string>();
+		target.StateChanged += (sender, state) => { Assert.Same(target, sender); seen.Add("state:" + state); return Task.CompletedTask; };
+		target.VisualizedExpressionChanged += (_, expression) => { seen.Add("expr:" + expression); return Task.CompletedTask; };
+		target.Changed += (_, _) => { seen.Add("changed"); return Task.CompletedTask; };
+		await target.RaiseStateChangedAsync(VisualizerTargetStateNotification.Unavailable);
+		await target.RaiseVisualizedExpressionChangedAsync("y");
+		Assert.Equal(new[] { "state:Unavailable", "changed", "expr:y", "changed" }, seen);
+
+		target.Dispose();
+		await target.RaiseStateChangedAsync(VisualizerTargetStateNotification.Available);
+		Assert.Equal(4, seen.Count);
+	}
+
+	[Fact]
 	public async Task AnUnconnectedClient_Throws()
 	{
 		await Assert.ThrowsAsync<InvalidOperationException>(() => new VisualizerObjectSourceClient().RequestDataAsync(null, CancellationToken.None));

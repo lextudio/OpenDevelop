@@ -108,8 +108,62 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 		/// </summary>
 		public bool IsTargetReplaceable => ObjectSource != null;
 
-		/// <summary>Disconnects <see cref="ObjectSource"/>; the visualizer's window owns the rest of the session.</summary>
-		public void Dispose() => ObjectSource = null;
+		/// <summary>
+		/// Raised when the value becomes available or unavailable, or is updated, for example when the debugger breaks or
+		/// resumes (VS's StateChanged). Handlers run one after another.
+		/// </summary>
+		public event Func<object?, VisualizerTargetStateNotification, Task>? StateChanged;
+
+		/// <summary>Raised when the visualized expression changes (VS's VisualizedExpressionChanged).</summary>
+		public event Func<object?, string, Task>? VisualizedExpressionChanged;
+
+		/// <summary>Raised with <see cref="StateChanged"/>, for listeners that only need to know something changed (VS's Changed).</summary>
+		public event Func<object?, EventArgs, Task>? Changed;
+
+		/// <summary>Raises <see cref="StateChanged"/> and <see cref="Changed"/> (VS's RaiseStateChangedAsync).</summary>
+		public async Task RaiseStateChangedAsync(VisualizerTargetStateNotification notification)
+		{
+			if (StateChanged is { } stateChanged)
+				foreach (Func<object?, VisualizerTargetStateNotification, Task> handler in stateChanged.GetInvocationList())
+					await handler(this, notification).ConfigureAwait(false);
+			await RaiseChangedAsync().ConfigureAwait(false);
+		}
+
+		/// <summary>Raises <see cref="VisualizedExpressionChanged"/> and <see cref="Changed"/> (VS's RaiseVisualizedExpressionChangedAsync).</summary>
+		public async Task RaiseVisualizedExpressionChangedAsync(string expression)
+		{
+			if (VisualizedExpressionChanged is { } expressionChanged)
+				foreach (Func<object?, string, Task> handler in expressionChanged.GetInvocationList())
+					await handler(this, expression).ConfigureAwait(false);
+			await RaiseChangedAsync().ConfigureAwait(false);
+		}
+
+		async Task RaiseChangedAsync()
+		{
+			if (Changed is { } changed)
+				foreach (Func<object?, EventArgs, Task> handler in changed.GetInvocationList())
+					await handler(this, EventArgs.Empty).ConfigureAwait(false);
+		}
+
+		/// <summary>Disconnects <see cref="ObjectSource"/> and drops the event handlers; the visualizer's window owns the rest of the session.</summary>
+		public void Dispose()
+		{
+			ObjectSource = null;
+			StateChanged = null;
+			VisualizedExpressionChanged = null;
+			Changed = null;
+		}
+	}
+
+	/// <summary>What happened to a visualizer's value (VS's VisualizerTargetStateNotification).</summary>
+	public enum VisualizerTargetStateNotification
+	{
+		/// <summary>The value can be read again, for example because the debugger broke.</summary>
+		Available,
+		/// <summary>The value cannot be read, for example because the program runs or the debugger stopped.</summary>
+		Unavailable,
+		/// <summary>The value changed.</summary>
+		ValueUpdated,
 	}
 
 	/// <summary>
