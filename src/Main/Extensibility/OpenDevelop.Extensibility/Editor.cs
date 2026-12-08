@@ -12,6 +12,34 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <summary>A range of a document: <see cref="Start"/> offset and <see cref="Length"/> in UTF-16 code units.</summary>
 	public readonly record struct TextRange(int Start, int Length)
 	{
+		/// <summary>A range of <paramref name="document"/>, as VS's ranges are (see <see cref="Document"/>).</summary>
+		public TextRange(TextDocumentSnapshot document, int start, int length)
+			: this(start, length)
+		{
+			Document = document ?? throw new ArgumentNullException(nameof(document));
+			if (start < 0 || length < 0 || start + length > document.Length)
+				throw new ArgumentOutOfRangeException(nameof(start), "The range must lie within the document.");
+		}
+
+		/// <summary>
+		/// The document the range was made on (VS's TextRange.Document), or null for a range of plain offsets. It does
+		/// not take part in equality or serialization, and the operations that compute a new range return plain offsets.
+		/// </summary>
+		[System.Text.Json.Serialization.JsonIgnore, System.Runtime.Serialization.IgnoreDataMember]
+		public TextDocumentSnapshot? Document { get; init; }
+
+		/// <summary>The character at <paramref name="index"/> within the range (VS's indexer); needs <see cref="Document"/>.</summary>
+		public char this[int index] => (uint)index < (uint)Length
+			? (Document ?? throw new InvalidOperationException("The range has no document.")).Text[Start + index]
+			: throw new ArgumentOutOfRangeException(nameof(index));
+
+		/// <summary>The range's text (VS's CopyToString); needs <see cref="Document"/>.</summary>
+		public string CopyToString() => GetText(Document ?? throw new InvalidOperationException("The range has no document."));
+
+		public bool Equals(TextRange other) => Start == other.Start && Length == other.Length;
+
+		public override int GetHashCode() => HashCode.Combine(Start, Length);
+
 		public int End => Start + Length;
 
 		/// <summary>True for a range of no characters.</summary>

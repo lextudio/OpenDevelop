@@ -237,6 +237,23 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public void TextRange_OnADocument_ReadsItsCharacters_AsVSDoes()
+	{
+		var document = new TextDocumentSnapshot(Full("r.cs"), "hello world");
+		var range = new TextRange(document, 6, 5);
+		Assert.Same(document, range.Document);
+		Assert.Equal(('w', 'd'), (range[0], range[4]));
+		Assert.Equal("world", range.CopyToString());
+		Assert.Equal(new TextRange(6, 5), range); // the document is not part of equality
+		Assert.Throws<ArgumentOutOfRangeException>(() => range[5]);
+		Assert.Throws<InvalidOperationException>(() => new TextRange(0, 1)[0]);
+		Assert.Throws<ArgumentOutOfRangeException>(() => new TextRange(document, 8, 5));
+		// Over the wire a range is its offsets (and the derived End and IsEmpty), never its document.
+		Assert.Equal("{\"Start\":6,\"Length\":5,\"End\":11,\"IsEmpty\":false}", Newtonsoft.Json.JsonConvert.SerializeObject(range));
+		Assert.Equal("{\"Start\":6,\"Length\":5,\"End\":11,\"IsEmpty\":false}", System.Text.Json.JsonSerializer.Serialize(range));
+	}
+
+	[Fact]
 	public void Snapshots_ImplementTheVSInterfaces()
 	{
 		var document = new TextDocumentSnapshot(Full("s.cs"), "ab\ncd");
