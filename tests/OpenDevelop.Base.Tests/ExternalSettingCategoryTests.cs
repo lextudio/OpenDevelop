@@ -37,6 +37,11 @@ public class ExternalSettingCategoryTests
 		}) {
 			VisibleWhen = SettingRule.NotEqual("name", "hidden"),
 			EnabledWhen = SettingRule.Equal("name", "on"),
+			DynamicMessages = new[] {
+				new ExternalDynamicMessage("state") { GetText = ct => Task.FromResult("Read from the store.") },
+				new ExternalDynamicMessage("empty") { GetText = ct => Task.FromResult("") },
+				new ExternalDynamicMessage("broken") { GetText = ct => throw new InvalidOperationException("No store.") },
+			},
 		};
 	}
 
@@ -46,10 +51,17 @@ public class ExternalSettingCategoryTests
 		Store.Clear();
 		var host = new ExternalSettingsHost(new GroupedSettings());
 		// The host reads in declaration order; the page orders by Order.
-		Assert.Equal(new[] { "indent", "column", "tabs", "name" }, (await host.ReadAsync(CancellationToken.None)).Select(v => v.Id));
+		Assert.Equal(new[] { "indent", "column", "tabs", "name" }, (await host.ReadAsync(CancellationToken.None)).Select(v => v.Id).Where(id => !id.StartsWith(ExternalSettingValue.DynamicMessagePrefix)));
 		Assert.Empty(await host.WriteAsync(new Dictionary<string, string> { ["column"] = "80" }, CancellationToken.None));
 		Assert.Equal("80", Store["column"]);
 		await Assert.ThrowsAsync<ArgumentException>(() => host.WriteAsync(new Dictionary<string, string> { ["wrap"] = "x" }, CancellationToken.None));
+		// Dynamic messages come after the values, under ids no setting can have; an empty or failed one is not shown.
+		var messages = (await host.ReadAsync(CancellationToken.None)).Where(v => v.Id.StartsWith(ExternalSettingValue.DynamicMessagePrefix)).ToArray();
+		Assert.Equal(new[] { ("#state", "Read from the store.", true), ("#empty", "", false), ("#broken", (string?)null, false) }, messages.Select(m => (m.Id, m.Value, m.IsVisible)));
+		Assert.Equal("No store.", messages[2].ErrorMessage);
+		Assert.Throws<ArgumentException>(() => new ExternalSettingsProviderConfiguration("p", "P", null, Array.Empty<ExternalSetting>()) {
+			DynamicMessages = new[] { new ExternalDynamicMessage("a"), new ExternalDynamicMessage("a") },
+		});
 	}
 
 	[Fact]

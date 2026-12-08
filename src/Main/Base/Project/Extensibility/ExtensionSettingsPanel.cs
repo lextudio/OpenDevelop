@@ -446,7 +446,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public object Owner { get; set; }
 
-		public object Control => grid;
+		public object Control {
+			get {
+				if (root == null) {
+					DockPanel.SetDock(notes, Dock.Top);
+					root = new DockPanel { Children = { notes, grid } };
+				}
+				return root;
+			}
+		}
+		DockPanel root;
+		// Page-level notes above the settings, such as an external provider's dynamic messages.
+		readonly StackPanel notes = new StackPanel { Margin = new Thickness(8, 8, 8, 0) };
+
+		/// <summary>Shows <paramref name="texts"/> above the settings, replacing any shown before.</summary>
+		public void ShowNotes(IEnumerable<string> texts)
+		{
+			notes.Children.Clear();
+			foreach (string text in texts ?? Enumerable.Empty<string>())
+				notes.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+		}
+
+		/// <summary>The notes shown above the settings.</summary>
+		public IReadOnlyList<string> Notes => notes.Children.OfType<TextBlock>().Select(t => t.Text).ToList();
 
 		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, a multi-select ListBox (likewise) for an EnumArray, otherwise a TextBox.</summary>
 		public Control Editor(string settingId) => editors[settingId].Editor;

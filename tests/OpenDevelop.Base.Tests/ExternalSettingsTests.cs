@@ -187,6 +187,20 @@ public class ExternalSettingsTests
 		Assert.Equal(2, written.Count); // 120 is now what the provider holds: nothing to write
 	}
 
+	[Xunit.UIFactAttribute]
+	public void Page_ShowsTheProvidersDynamicMessages_AboveTheSettings()
+	{
+		var host = new ExternalSettingsHost(new ExternalSettingCategoryTests.GroupedSettings());
+		ExternalSettingsPage.ReadFactory = async (type, ct) => await host.ReadAsync(ct);
+		ExternalSettingsPage.WriteFactory = async (type, values, ct) => await host.WriteAsync(values, ct);
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] { new ExtensionSettingsPanel.SettingDescription("name", "String", "Name", "") });
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(ExternalSettingCategoryTests.GroupedSettings), run => run().GetAwaiter().GetResult(), _ => { });
+		Assert.Equal(new[] { "Read from the store." }, panel.Notes);
+		Assert.Equal("name", ((TextBox)panel.Editor("name")).Text);
+		var root = Assert.IsType<System.Windows.Controls.DockPanel>(panel.Control);
+		Assert.Equal(2, root.Children.Count);
+	}
+
 	[Fact]
 	public async Task Factory_ReadsAndWritesAnInProcessProvider()
 	{

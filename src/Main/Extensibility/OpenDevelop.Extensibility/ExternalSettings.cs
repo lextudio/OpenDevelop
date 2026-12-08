@@ -564,6 +564,19 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string? Description { get; set; }
 
+		/// <summary>Notes whose text the extension gives each time the page opens (VS's DynamicMessages), shown above the settings.</summary>
+		public ExternalDynamicMessage[] DynamicMessages {
+			get => dynamicMessages;
+			set {
+				ExternalDynamicMessage[] messages = value ?? throw new ArgumentNullException(nameof(value));
+				var duplicate = messages.GroupBy(m => m?.Id).FirstOrDefault(g => g.Count() > 1);
+				if (messages.Any(m => m == null) || duplicate != null)
+					throw new ArgumentException("The dynamic messages must be distinct and not null" + (duplicate != null ? ": " + duplicate.Key : "."), nameof(value));
+				dynamicMessages = messages;
+			}
+		}
+		ExternalDynamicMessage[] dynamicMessages = Array.Empty<ExternalDynamicMessage>();
+
 		/// <summary>When the page shows the provider's settings; null for always. Its rules name settings of the provider by id.</summary>
 		public SettingRule? VisibleWhen { get; set; }
 
@@ -588,8 +601,31 @@ namespace OpenDevelop.Extensibility.Settings
 		public abstract ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration { get; }
 	}
 
-	/// <summary>One external setting's value as the options page receives it.</summary>
-	public sealed record ExternalSettingValue(string Id, string? Value, string? ErrorMessage, bool IsVisible, bool IsEnabled, string? DisabledMessage);
+	/// <summary>A note on an external settings page whose text the extension gives when the page opens (VS's ExternalDynamicMessage).</summary>
+	public sealed class ExternalDynamicMessage
+	{
+		/// <summary>Gives the note's text; null or empty shows nothing.</summary>
+		public delegate Task<string> GetTextDelegate(CancellationToken cancellationToken);
+
+		public ExternalDynamicMessage(string id)
+		{
+			if (string.IsNullOrWhiteSpace(id) || !char.IsLetter(id[0]) || id.Any(c => !char.IsLetterOrDigit(c) && c != '_'))
+				throw new ArgumentException("A dynamic message id is an identifier, such as \"storeState\": " + id, nameof(id));
+			Id = id;
+		}
+
+		public string Id { get; }
+
+		public GetTextDelegate? GetText { get; init; }
+	}
+
+	/// <summary>One external setting's value as the options page receives it. A dynamic message comes as an entry whose id is
+	/// <see cref="DynamicMessagePrefix"/> and the message's id, its text as the value.</summary>
+	public sealed record ExternalSettingValue(string Id, string? Value, string? ErrorMessage, bool IsVisible, bool IsEnabled, string? DisabledMessage)
+	{
+		/// <summary>Starts the id of a dynamic message's entry; no setting id can start with it.</summary>
+		public const string DynamicMessagePrefix = "#";
+	}
 
 	/// <summary>Why an external setting value was not stored: the messages that refused it, or the provider's error.</summary>
 	public sealed record ExternalSettingWriteResult(string Id, string[] Problems, string? ErrorMessage);
@@ -616,6 +652,15 @@ namespace OpenDevelop.Extensibility.Settings
 					values.Add(new ExternalSettingValue(setting.Id, value, result.ErrorMessage, availability.IsVisible, availability.IsEnabled, availability.DisabledMessage));
 				} catch (Exception ex) when (ex is not OperationCanceledException) {
 					values.Add(new ExternalSettingValue(setting.Id, null, ex.Message, true, false, null));
+				}
+			}
+			foreach (ExternalDynamicMessage message in configuration.DynamicMessages) {
+				string id = ExternalSettingValue.DynamicMessagePrefix + message.Id;
+				try {
+					string? text = message.GetText == null ? null : await message.GetText(cancellationToken).ConfigureAwait(false);
+					values.Add(new ExternalSettingValue(id, text, null, !string.IsNullOrEmpty(text), true, null));
+				} catch (Exception ex) when (ex is not OperationCanceledException) {
+					values.Add(new ExternalSettingValue(id, null, ex.Message, false, true, null));
 				}
 			}
 			return values.ToArray();

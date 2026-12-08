@@ -65,6 +65,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				},
 				warn);
 			panel.LoadOptions();
+			panel.ShowNotes(values.Values.Where(v => v.Id.StartsWith(ExternalSettingValue.DynamicMessagePrefix, StringComparison.Ordinal) && v.IsVisible && !string.IsNullOrEmpty(v.Value))
+				.Select(v => v.Value));
 			foreach (SettingDescriptionAvailability item in panel.Settings.Select(s => Availability(s.Id, values, providerError)))
 				panel.SetAvailability(item.Id, item.Visible, item.Enabled, item.Note);
 			return panel;
