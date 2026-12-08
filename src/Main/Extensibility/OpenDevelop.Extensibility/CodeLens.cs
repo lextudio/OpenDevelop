@@ -79,8 +79,8 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>Identifies the element (its symbol, when the language service knows one) within the document.</summary>
 		public string UniqueIdentifier { get; }
 
-		/// <summary>The project the document belongs to; OpenDevelop does not report it, so it is always null.</summary>
-		public Guid? ProjectGuid => null;
+		/// <summary>The project the document belongs to, or null when it belongs to none.</summary>
+		public Guid? ProjectGuid { get; init; }
 	}
 
 	/// <summary>
@@ -230,8 +230,8 @@ namespace OpenDevelop.Extensibility.Hosting
 {
 	using OpenDevelop.Extensibility.Editor;
 
-	/// <summary>A code element the IDE asks a CodeLens provider about: its kind name, description, identifier and range.</summary>
-	public sealed record CodeLensElement(string Kind, string Description, string UniqueIdentifier, TextRange Range);
+	/// <summary>A code element the IDE asks a CodeLens provider about: its kind name, description, identifier, range and project.</summary>
+	public sealed record CodeLensElement(string Kind, string Description, string UniqueIdentifier, TextRange Range, Guid? ProjectGuid = null);
 
 	/// <summary>A lens a provider gave the element at <paramref name="ElementIndex"/> of the request.</summary>
 	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable, string? Image = null);
@@ -281,7 +281,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					if (element == null || element.Range.Start < 0 || element.Range.Length < 0 || element.Range.End > document.Length)
 						continue;
 					var context = new CodeElementContext(document, element.Range);
-					var codeElement = new CodeElement(CodeElementKind.Custom(element.Kind), element.Description, element.UniqueIdentifier);
+					var codeElement = new CodeElement(CodeElementKind.Custom(element.Kind), element.Description, element.UniqueIdentifier) { ProjectGuid = element.ProjectGuid };
 					CodeLens? lens = await provider.TryCreateCodeLensAsync(codeElement, context, cancellationToken).ConfigureAwait(false);
 					if (lens == null)
 						continue;

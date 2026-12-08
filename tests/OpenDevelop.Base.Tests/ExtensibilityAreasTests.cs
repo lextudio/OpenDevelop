@@ -366,6 +366,32 @@ public class ExtensibilityAreasTests
 			=> Task.FromResult<CodeLens?>(Lens);
 	}
 
+	sealed class ProjectRecorder : ICodeLensProvider
+	{
+		public readonly List<Guid?> Projects = new();
+		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("project");
+		public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			Projects.Add(codeElement.ProjectGuid);
+			return Task.FromResult<CodeLens?>(null);
+		}
+	}
+
+	// The provider sees each element's project, or null for a file of none.
+	[Fact]
+	public async Task CodeLensHost_GivesTheProviderTheElementsProject()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var provider = new ProjectRecorder();
+		using var host = new CodeLensHost(provider, () => { });
+		var guid = Guid.NewGuid();
+		await host.ProvideAsync(Full("p.cs"), "C Mxy", new[] {
+			new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3), guid),
+			new CodeLensElement("Type", "C", "C", new TextRange(0, 1)),
+		}, ct);
+		Assert.Equal(new Guid?[] { guid, null }, provider.Projects);
+	}
+
 	// A visual lens is clickable; a click shows its control titled with its label, and disposes the control afterwards.
 	[Fact]
 	public async Task CodeLensHost_ShowsAVisualLensesControl_WhenItIsClicked()

@@ -1068,7 +1068,8 @@ public sealed class SampleLineCountCodeLensProvider : ExtensionPart, OpenDevelop
 	public Task<OpenDevelop.Extensibility.Editor.CodeLens?> TryCreateCodeLensAsync(OpenDevelop.Extensibility.Editor.CodeElement codeElement,
 		OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
 		=> Task.FromResult<OpenDevelop.Extensibility.Editor.CodeLens?>(
-			codeElement.Kind.IsOfKind(OpenDevelop.Extensibility.Editor.CodeElementKind.KnownValues.Method) ? new LineCountLens(this, codeElement.UniqueIdentifier, codeElement.Description) : null);
+			codeElement.Kind.IsOfKind(OpenDevelop.Extensibility.Editor.CodeElementKind.KnownValues.Method) ? new LineCountLens(this, codeElement.UniqueIdentifier,
+				codeElement.Description + (codeElement.ProjectGuid is { } project ? " in " + project.ToString("D") : "")) : null);
 
 	sealed class LineCountLens : OpenDevelop.Extensibility.Editor.InvokableCodeLens
 	{

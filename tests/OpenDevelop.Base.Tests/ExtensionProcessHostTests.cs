@@ -442,10 +442,11 @@ public class ExtensionProcessHostTests
 		string text = "class C\n{\n void M()\n {\n }\n}\n";
 		var elements = new[] {
 			new CodeLensElement("Type", "C", "C", new OpenDevelop.Extensibility.Editor.TextRange(0, text.Length - 1)),
-			new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(text.IndexOf("void", StringComparison.Ordinal), text.LastIndexOf(" }", StringComparison.Ordinal) + 2 - text.IndexOf("void", StringComparison.Ordinal))),
+			new CodeLensElement("Method", "M", "C.M", new OpenDevelop.Extensibility.Editor.TextRange(text.IndexOf("void", StringComparison.Ordinal), text.LastIndexOf(" }", StringComparison.Ordinal) + 2 - text.IndexOf("void", StringComparison.Ordinal)),
+				new Guid("11111111-2222-3333-4444-555555555555")),
 		};
 		var lens = Assert.Single(await process.ProvideCodeLensesAsync(provider, "/tmp/a.cs", text, elements, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
-		Assert.Equal((1, "sample: 3 lines", "M", true), (lens.ElementIndex, lens.Text, lens.Tooltip, lens.Invokable));
+		Assert.Equal((1, "sample: 3 lines", "M in 11111111-2222-3333-4444-555555555555", true), (lens.ElementIndex, lens.Text, lens.Tooltip, lens.Invokable));
 		Assert.True(await process.ExecuteCodeLensAsync(provider, lens.LensId, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
 		Assert.Equal(provider, await host.CodeLensInvalidated.Task.WaitAsync(TimeSpan.FromSeconds(60), ct));
 		var again = Assert.Single(await process.ProvideCodeLensesAsync(provider, "/tmp/a.cs", text, elements, ct).WaitAsync(TimeSpan.FromSeconds(60), ct));

@@ -97,10 +97,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var current = editor;
 			if (factory == null || current == null || anchors.Count == 0)
 				return Array.Empty<OpenLensItem>();
-			string text = await SD.MainThread.InvokeAsync(() => current.Document.Text).ConfigureAwait(false);
+			var (text, projectGuid) = await SD.MainThread.InvokeAsync(() => (current.Document.Text, ProjectGuidOf(context.FileName))).ConfigureAwait(false);
 			var elements = new List<CodeLensElement>(anchors.Count);
 			foreach (OpenLensAnchor anchor in anchors)
-				elements.Add(ToElement(context, anchor, text.Length));
+				elements.Add(ToElement(context, anchor, text.Length) with { ProjectGuid = projectGuid });
 			IReadOnlyList<CodeLensResult> results;
 			try {
 				results = await factory(ProviderType, context.FileName, text, elements, cancellationToken).ConfigureAwait(false);
@@ -154,6 +154,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			int end = Math.Max(start, Clamp(context.ResolveOffset(anchor.Range.Span.End), textLength));
 			return new CodeLensElement(anchor.Kind.ToString(), anchor.DisplayName ?? string.Empty, anchor.SymbolKey ?? anchor.AnchorId,
 				new TextRange(start, end - start));
+		}
+
+		/// <summary>The GUID of the project containing <paramref name="fileName"/>, or null for a file of no project.</summary>
+		static Guid? ProjectGuidOf(string? fileName)
+		{
+			if (string.IsNullOrEmpty(fileName))
+				return null;
+			try {
+				return SD.ProjectService.FindProjectContainingFile(ICSharpCode.Core.FileName.Create(fileName))?.IdGuid;
+			} catch (Exception ex) {
+				LoggingService.Warn("CodeLens: no project for " + fileName + ": " + ex.Message);
+				return null;
+			}
 		}
 
 		static int Clamp(int offset, int length) => Math.Min(Math.Max(offset, 0), length);
