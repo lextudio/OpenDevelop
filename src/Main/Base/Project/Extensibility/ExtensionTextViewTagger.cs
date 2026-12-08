@@ -157,7 +157,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				marker.FontWeight = look.Weight;
 			if (look.Style != null)
 				marker.FontStyle = look.Style;
+			if (marker is ITextMarkerFont font && ClassificationFont(tag) is var (family, size) && (family != null || size != null)) {
+				if (family != null)
+					font.FontFamily = SD.GetService<IFontService>()?.ResolveFamily(family) ?? new FontFamily(family);
+				font.FontSize = size;
+			}
 		}
+
+		/// <summary>The font family name and size (in device-independent pixels) an extension classification's style asks for.</summary>
+		public static (string Family, double? Size) ClassificationFont(TextMarkerTag tag)
+			=> (tag.ClassificationStyle?.FontFamily?.Name, tag.ClassificationStyle?.FontSize * 96.0 / 72.0);
 
 		/// <summary>How a classification tag is drawn on a light or dark editor (see <see cref="ApplyClassification"/>).</summary>
 		public static (Color? Foreground, Color? Background, FontWeight? Weight, FontStyle? Style) ClassificationLook(TextMarkerTag tag, bool dark)

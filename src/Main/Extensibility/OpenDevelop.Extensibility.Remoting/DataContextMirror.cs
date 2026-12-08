@@ -32,6 +32,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public string? DarkForeground { get; set; }
 		public string? DarkBackground { get; set; }
 		public int TextStyle { get; set; }
+		/// <summary>The style's font family name and size in points; null for the editor's.</summary>
+		public string? FontFamily { get; set; }
+		public double? FontSize { get; set; }
 		/// <summary>A Styled tag's marker style: its name, the border colors as <c>#RRGGBB</c> ("" for a system color; the backgrounds use the fields above), thickness, dash style and z-order.</summary>
 		public string? MarkerStyle { get; set; }
 		public string? LightBorder { get; set; }
@@ -50,6 +53,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			if (tag.ClassificationStyle is { } style) {
 				remote.StyleName = style.DisplayName;
 				remote.TextStyle = (int)style.TextStyle;
+				remote.FontFamily = style.FontFamily?.Name;
+				remote.FontSize = style.FontSize;
 				if (style.ThemedColors.TryGetValue(Editor.Theme.KnownValues.Light, out var light)) {
 					remote.LightForeground = ToHex(light.ForegroundColor);
 					remote.LightBackground = ToHex(light.BackgroundColor);
@@ -111,7 +116,10 @@ namespace OpenDevelop.Extensibility.Remoting
 			if (DarkForeground != null || DarkBackground != null)
 				themed[Editor.Theme.KnownValues.Dark] = new Editor.ClassificationColors(FromHex(DarkForeground), FromHex(DarkBackground));
 			var configuration = new Editor.ClassificationTypeConfiguration(name) {
-				Style = StyleName == null ? null : new Editor.ClassificationStyle(StyleName) { ThemedColors = themed, TextStyle = (Editor.TextStyle)TextStyle },
+				Style = StyleName == null ? null : new Editor.ClassificationStyle(StyleName) {
+					ThemedColors = themed, TextStyle = (Editor.TextStyle)TextStyle, FontSize = FontSize,
+					FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? null : new Editor.TextFontFamily(FontFamily),
+				},
 				ParentClassifications = string.IsNullOrWhiteSpace(BaseClassification) ? Array.Empty<Editor.ClassificationType>() : new[] { Editor.ClassificationType.Custom(BaseClassification) },
 			};
 			return new Editor.TextMarkerTag(range, Editor.ClassificationType.FromConfiguration(configuration), ToolTip);

@@ -127,10 +127,28 @@ namespace OpenDevelop.Extensibility.Editor
 		Italic = 2,
 	}
 
+	/// <summary>A font family by name (VS's TextFontFamily); the IDE resolves it through its font service.</summary>
+	public readonly struct TextFontFamily : IEquatable<TextFontFamily>
+	{
+		public TextFontFamily(string name) => Name = string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A font family needs a name.", nameof(name)) : name;
+
+		public string Name { get; }
+
+		public static implicit operator TextFontFamily(string name) => new(name);
+
+		public bool Equals(TextFontFamily other) => Name == other.Name;
+
+		public override bool Equals(object? obj) => obj is TextFontFamily other && Equals(other);
+
+		public override int GetHashCode() => Name?.GetHashCode() ?? 0;
+
+		public override string ToString() => Name ?? string.Empty;
+	}
+
 	/// <summary>
 	/// How text of an extension's classification type is drawn, as VisualStudio.Extensibility's <c>ClassificationStyle</c>.
-	/// OpenDevelop draws <see cref="ThemedColors"/> for the light and dark themes and <see cref="TextStyle"/>; the font size,
-	/// opacities and user visibility are kept but not drawn.
+	/// OpenDevelop draws <see cref="ThemedColors"/> for the light and dark themes, <see cref="TextStyle"/>,
+	/// <see cref="FontFamily"/> and <see cref="FontSize"/>; the opacities and user visibility are kept but not drawn.
 	/// </summary>
 	public sealed class ClassificationStyle
 	{
@@ -146,7 +164,11 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public TextStyle TextStyle { get; init; }
 
+		/// <summary>The text's size in points (VS's FontSize); null for the editor's.</summary>
 		public double? FontSize { get; init; }
+
+		/// <summary>The text's font family (VS's FontFamily); null for the editor's.</summary>
+		public TextFontFamily? FontFamily { get; init; }
 
 		public double? ForegroundOpacity { get; init; }
 

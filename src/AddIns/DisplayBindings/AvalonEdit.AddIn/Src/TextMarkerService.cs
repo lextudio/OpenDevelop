@@ -135,8 +135,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 							element.TextRunProperties.SetForegroundBrush(foregroundBrush);
 						}
 						Typeface tf = element.TextRunProperties.Typeface;
+						if (marker.FontSize is double size && size > 0)
+							element.TextRunProperties.SetFontRenderingEmSize(size);
 						element.TextRunProperties.SetTypeface(new Typeface(
-							tf.FontFamily,
+							marker.FontFamily ?? tf.FontFamily,
 							marker.FontStyle ?? tf.Style,
 							marker.FontWeight ?? tf.Weight,
 							tf.Stretch
@@ -266,7 +268,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		#endregion
 	}
 	
-	public sealed class TextMarker : TextSegment, ITextMarker
+	public sealed class TextMarker : TextSegment, ITextMarker, ITextMarkerFont
 	{
 		readonly TextMarkerService service;
 		
@@ -326,6 +328,30 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		FontFamily fontFamily;
+
+		public FontFamily FontFamily {
+			get { return fontFamily; }
+			set {
+				if (fontFamily != value) {
+					fontFamily = value;
+					Redraw();
+				}
+			}
+		}
+
+		double? fontSize;
+
+		public double? FontSize {
+			get { return fontSize; }
+			set {
+				if (fontSize != value) {
+					fontSize = value;
+					Redraw();
+				}
+			}
+		}
+
 		FontWeight? fontWeight;
 		
 		public FontWeight? FontWeight {

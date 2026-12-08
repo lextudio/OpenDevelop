@@ -166,4 +166,14 @@ namespace ICSharpCode.SharpDevelop.Editor
 		/// </summary>
 		IEnumerable<ITextMarker> GetMarkersAtOffset(int offset);
 	}
+
+	/// <summary>A text marker that can also change its text's font family and size (the AvalonEdit editor's markers).</summary>
+	public interface ITextMarkerFont
+	{
+		/// <summary>The family the marked text is drawn in; null for the editor's.</summary>
+		FontFamily FontFamily { get; set; }
+
+		/// <summary>The marked text's size in device-independent pixels; null for the editor's.</summary>
+		double? FontSize { get; set; }
+	}
 }

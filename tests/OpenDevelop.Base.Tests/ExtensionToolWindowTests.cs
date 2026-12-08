@@ -742,6 +742,7 @@ public class ExtensionToolWindowTests
 					[OpenDevelop.Extensibility.Editor.Theme.KnownValues.Dark] = new(OpenDevelop.Extensibility.Editor.UIColor.SysColors.COLOR_WINDOWTEXT, null),
 				},
 				TextStyle = OpenDevelop.Extensibility.Editor.TextStyle.Bold | OpenDevelop.Extensibility.Editor.TextStyle.Italic,
+				FontFamily = "Consolas", FontSize = 9,
 			},
 			ParentClassifications = [OpenDevelop.Extensibility.Editor.ClassificationType.KnownValues.Comment],
 		});
@@ -755,6 +756,7 @@ public class ExtensionToolWindowTests
 		Assert.Equal(System.Windows.Media.Color.FromRgb(0xFF, 0xEE, 0xDD), light.Background);
 		Assert.Equal(System.Windows.FontWeights.Bold, light.Weight);
 		Assert.Equal(System.Windows.FontStyles.Italic, light.Style);
+		Assert.Equal(("Consolas", (double?)12), ExtensionTextViewTagger.ClassificationFont(back));
 		// A system color is not resolved: the text falls back to its parent's palette color.
 		var dark = ExtensionTextViewTagger.ClassificationLook(back, dark: true);
 		Assert.Equal(System.Windows.Media.Color.FromRgb(0x6A, 0x99, 0x55), dark.Foreground);
@@ -764,6 +766,7 @@ public class ExtensionToolWindowTests
 		var plain = ExtensionTextViewTagger.ClassificationLook(RemoteTextMarkerTag.From(new OpenDevelop.Extensibility.Editor.ClassificationTag(range, "mine")).ToTag(), dark: false);
 		Assert.Equal(((System.Windows.Media.Color?)null, (System.Windows.Media.Color?)null), (plain.Foreground, plain.Background));
 		Assert.Null(plain.Weight);
+		Assert.Equal(((string?)null, (double?)null), ExtensionTextViewTagger.ClassificationFont(RemoteTextMarkerTag.From(new OpenDevelop.Extensibility.Editor.ClassificationTag(range, "mine")).ToTag()));
 	}
 
 	[Fact]
