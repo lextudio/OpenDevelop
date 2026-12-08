@@ -94,7 +94,7 @@ public class ExtensionToolWindowTests
 		public Uri Link { get; } = new("https://example.invalid/");
 	}
 
-	sealed class RecordingSink : IDataContextChangeSink
+	internal sealed class RecordingSink : IDataContextChangeSink
 	{
 		public readonly List<(int Object, string Name, RemoteValue Value)> Properties = new();
 		public readonly List<(int Collection, RemoteCollectionChange Change)> Collections = new();

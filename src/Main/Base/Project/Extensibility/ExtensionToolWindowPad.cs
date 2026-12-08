@@ -67,6 +67,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					OnSessionTitleChanged(created, EventArgs.Empty);
 				try {
 					var root = (FrameworkElement)XamlReader.Parse(created.Xaml);
+					AddXamlFragmentTemplate(root.Resources);
 					root.DataContext = created.DataContext;
 					Root = root;
 					control.Content = root;
@@ -191,6 +192,40 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public object InitiallyFocusedControl => null;
 
 		public object GetService(Type serviceType) => null;
+
+		/// <summary>
+		/// Lets a <see cref="OpenDevelop.Extensibility.ToolWindows.XamlFragment"/> in the data context show as its parsed XAML
+		/// wherever content is presented (an implicit data template); XAML that does not parse shows its error as text.
+		/// </summary>
+		public static void AddXamlFragmentTemplate(ResourceDictionary resources)
+		{
+			var key = new DataTemplateKey(typeof(OpenDevelop.Extensibility.ToolWindows.XamlFragment));
+			if (resources.Contains(key))
+				return;
+			var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+			presenter.SetBinding(ContentPresenter.ContentProperty, new System.Windows.Data.Binding { Converter = XamlFragmentConverter.Instance });
+			resources.Add(key, new DataTemplate(typeof(OpenDevelop.Extensibility.ToolWindows.XamlFragment)) { VisualTree = presenter });
+		}
+
+		/// <summary>Parses a fragment into a new element each time it is shown.</summary>
+		public sealed class XamlFragmentConverter : System.Windows.Data.IValueConverter
+		{
+			public static readonly XamlFragmentConverter Instance = new XamlFragmentConverter();
+
+			public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+			{
+				if (value is not OpenDevelop.Extensibility.ToolWindows.XamlFragment fragment)
+					return value;
+				try {
+					return XamlReader.Parse(fragment.Xaml);
+				} catch (Exception ex) when (ex is XamlParseException || ex is System.Xml.XmlException) {
+					return new TextBlock { Text = ex.Message };
+				}
+			}
+
+			public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+				=> throw new NotSupportedException();
+		}
 
 		public void Dispose()
 		{

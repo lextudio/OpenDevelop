@@ -156,7 +156,7 @@ namespace OpenDevelop.Extensibility.Remoting
 	/// </summary>
 	public sealed class RemoteValue
 	{
-		public const string ValueKind = "value", ObjectKind = "object", CollectionKind = "collection";
+		public const string ValueKind = "value", ObjectKind = "object", CollectionKind = "collection", XamlKind = "xaml";
 
 		public string Kind { get; set; } = ValueKind;
 		public object? Value { get; set; }
@@ -267,6 +267,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (value is null || IsPlain(value.GetType()))
 				return new RemoteValue { Value = value };
+			if (value is ToolWindows.XamlFragment fragment)
+				return new RemoteValue { Kind = RemoteValue.XamlKind, Value = fragment.Xaml };
 			if (nodesByTarget.TryGetValue(value, out Node? known)) {
 				return known.CollectionHandler != null
 					? new RemoteValue { Kind = RemoteValue.CollectionKind, Collection = new RemoteCollectionDescription { Id = known.Id } }
@@ -384,7 +386,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		}
 
 		static bool IsReference(PropertyInfo property)
-			=> property.SetMethod is { IsPublic: true } && !IsPlain(property.PropertyType)
+			=> property.SetMethod is { IsPublic: true } && !IsPlain(property.PropertyType) && property.PropertyType != typeof(ToolWindows.XamlFragment)
 				&& !typeof(IList).IsAssignableFrom(property.PropertyType) && !typeof(System.Windows.Input.ICommand).IsAssignableFrom(property.PropertyType);
 
 		/// <summary>

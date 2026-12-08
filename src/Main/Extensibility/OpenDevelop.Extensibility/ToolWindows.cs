@@ -178,6 +178,23 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	}
 
 	/// <summary>
+	/// A piece of XAML as a data context value (VS's XamlFragment): where a <c>ContentControl</c> or <c>ContentPresenter</c>
+	/// of a <see cref="RemoteUserControl"/> shows it, the IDE parses it into elements. Like the control's own XAML it may
+	/// use only the IDE's UI framework types.
+	/// </summary>
+	public sealed class XamlFragment
+	{
+		public XamlFragment(string xaml)
+		{
+			Xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
+		}
+
+		public string Xaml { get; }
+
+		public override string ToString() => Xaml;
+	}
+
+	/// <summary>
 	/// UI described as data: XAML the IDE parses and a data context it binds to. The XAML may use only the IDE's UI
 	/// framework types and bindings; it never loads code from the extension. Out of process the IDE binds to a copy
 	/// of the data context's object graph: objects implementing <see cref="INotifyPropertyChanged"/> (such as

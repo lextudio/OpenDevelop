@@ -109,6 +109,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			switch (value?.Kind) {
 				case RemoteValue.ObjectKind when value.Object != null:
 					return MaterializeObject(value.Object);
+				case RemoteValue.XamlKind when value.Value != null:
+					return new OpenDevelop.Extensibility.ToolWindows.XamlFragment(Convert.ToString(value.Value, System.Globalization.CultureInfo.InvariantCulture));
 				case RemoteValue.CollectionKind when value.Collection != null:
 					if (collections.TryGetValue(value.Collection.Id, out var known))
 						return known;
