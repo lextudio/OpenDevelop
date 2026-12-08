@@ -276,6 +276,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					capabilities.Add(ProjectCapability.LaunchProfiles);
 				if (FolderPublish)
 					capabilities.Add(ProjectCapability.FolderPublish);
+				// The debugger applies C# edits to a running process (CSharpHotReloadSession).
+				if (capabilities.Contains(ProjectCapability.CSharp))
+					capabilities.Add(ProjectCapability.EditAndContinue);
 			}
 			return capabilities;
 		}

@@ -1477,24 +1477,24 @@ public class AddInManifestGeneratorTests
 		// Every .NET project also has OpenDevelop's references and declared items; an SDK-style one packages and globs.
 		string[] managed = { "AssemblyReferences", "ProjectReferences", "DeclaredSourceItems", "UserSourceItems", "OpenProjectFile", "ReferenceManagerProjects", "ReferenceManagerBrowse" };
 		string[] sdk = managed.Concat(new[] { "PackageReferences", "UseFileGlobs", "DependenciesTree" }).ToArray();
-		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "TestContainer" }.Concat(sdk),
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "TestContainer" }.Concat(sdk).Append("EditAndContinue"),
 			new ProjectFileFacts("Microsoft.NET.Sdk", "xunit;Microsoft.NET.Test.Sdk").CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "FSharp", "Managed", "CPS", "AspNetCore" }.Concat(sdk),
 			new ProjectFileFacts("Microsoft.NET.Sdk.Web", "").CapabilitiesFor("F#"));
 		Assert.Equal(new[] { "VB", "Managed" }.Concat(managed), new ProjectFileFacts("", "").CapabilitiesFor("VB"));
-		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "WPF", "WindowsForms" }.Concat(sdk),
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "WPF", "WindowsForms" }.Concat(sdk).Append("EditAndContinue"),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF><UseWindowsForms>True</UseWindowsForms><UseMaui>false</UseMaui></PropertyGroup></Project>")).CapabilitiesFor("C#"));
-		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }.Concat(managed), new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
+		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }.Concat(managed).Append("EditAndContinue"), new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CPS", "TestContainer" }, new ProjectFileFacts("MSTest.Sdk/3.6.1", "").CapabilitiesFor("Python"));
 		Assert.Equal(new[] { "VisualC" }, new ProjectFileFacts("", "").CapabilitiesFor("C++"));
 		Assert.Equal(new[] { "TypeScript" }, new ProjectFileFacts("", "").CapabilitiesFor("TypeScript"));
 		Assert.Equal(new[] { "JavaScript" }, new ProjectFileFacts("", "").CapabilitiesFor("js"));
-		Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("MultiTarget"),
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("MultiTarget").Append("EditAndContinue"),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net8.0; net10.0</TargetFrameworks></PropertyGroup></Project>")).CapabilitiesFor("C#"));
 		Assert.False(ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0;</TargetFrameworks></PropertyGroup></Project>")).MultiTarget);
 		Assert.Equal(new[] { "VB", "Managed" }.Concat(managed).Append("SharedProjectReferences"),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project><Import Project=\"..\\Shared\\Shared.projitems\" Label=\"Shared\" /></Project>")).CapabilitiesFor("VB"));
-		Assert.Equal(new[] { "CSharp", "Managed" }.Concat(managed).Concat(new[] { "COMReferences", "SDKReferences" }),
+		Assert.Equal(new[] { "CSharp", "Managed" }.Concat(managed).Concat(new[] { "COMReferences", "SDKReferences" }).Append("EditAndContinue"),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project><ItemGroup><SDKReference Include=\"A\" /><COMReference Include=\"B\" /><COMReference Include=\"C\" /></ItemGroup></Project>")).CapabilitiesFor("C#"));
 		string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-launch-" + Guid.NewGuid().ToString("N"));
 		System.IO.Directory.CreateDirectory(System.IO.Path.Combine(folder, "Properties"));
@@ -1503,11 +1503,11 @@ public class AddInManifestGeneratorTests
 			System.IO.File.WriteAllText(projectFile, "<Project Sdk=\"Microsoft.NET.Sdk\" />");
 			Assert.DoesNotContain("LaunchProfiles", ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
 			System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "Properties", "launchSettings.json"), "{}");
-			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
+			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles").Append("EditAndContinue"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
 			System.IO.Directory.CreateDirectory(System.IO.Path.Combine(folder, "Properties", "PublishProfiles"));
 			Assert.DoesNotContain("FolderPublish", ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
 			System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "Properties", "PublishProfiles", "Folder.pubxml"), "<Project />");
-			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles").Append("FolderPublish"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
+			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles").Append("FolderPublish").Append("EditAndContinue"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
 		} finally {
 			System.IO.Directory.Delete(folder, true);
 		}
