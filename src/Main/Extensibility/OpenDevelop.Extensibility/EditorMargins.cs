@@ -41,6 +41,27 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>Margins of the same container this one is placed after (VS's After).</summary>
 		public IReadOnlyList<MarginPlacement> After { get; init; } = Array.Empty<MarginPlacement>();
+
+		/// <summary>The margin's size across its container (width for Left, Right and BottomRightCorner, height for Top
+		/// and Bottom), in device-independent pixels when <see cref="GridUnitType"/> is <see cref="TextViewMarginGridUnitType.Pixel"/>.</summary>
+		public double GridCellLength { get; init; } = 1.0;
+
+		/// <summary>How <see cref="GridCellLength"/> is read (VS's GridUnitType). OpenDevelop's margin containers stack their
+		/// margins, so <see cref="TextViewMarginGridUnitType.Star"/> sizes the margin to its content, as Auto does.</summary>
+		public TextViewMarginGridUnitType GridUnitType { get; init; } = TextViewMarginGridUnitType.Auto;
+	}
+
+	/// <summary>How a margin's <see cref="TextViewMarginProviderConfiguration.GridCellLength"/> is read (VS's TextViewMarginGridUnitType).</summary>
+	public enum TextViewMarginGridUnitType
+	{
+		/// <summary>Sized to its content.</summary>
+		Auto,
+
+		/// <summary>A fixed size in device-independent pixels.</summary>
+		Pixel,
+
+		/// <summary>A share of the remaining space; a stacked margin sizes to its content instead.</summary>
+		Star,
 	}
 
 	/// <summary>

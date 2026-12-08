@@ -48,6 +48,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public IReadOnlyList<string> Before { get; init; } = Array.Empty<string>();
 		public IReadOnlyList<string> After { get; init; } = Array.Empty<string>();
 
+		/// <summary>A fixed size across the container (a Pixel GridCellLength), or null to size to the content.</summary>
+		public double? Length { get; init; }
+
+		/// <summary>Gives <paramref name="element"/> the fixed <paramref name="length"/> across <paramref name="container"/>:
+		/// its height in the Top and Bottom containers, its width in the others.</summary>
+		public static void ApplyLength(FrameworkElement element, TextViewMarginContainer container, double? length)
+		{
+			if (length is not { } value)
+				return;
+			if (container == TextViewMarginContainer.Top || container == TextViewMarginContainer.Bottom)
+				element.Height = value;
+			else
+				element.Width = value;
+		}
+
 		string Name => ProviderType.FullName;
 
 		/// <summary>
@@ -125,6 +140,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			content = new ExtensionToolWindowPad(ProviderType, cancellationToken => factory(ProviderType, target, cancellationToken));
 			Element = (FrameworkElement)content.Control;
 			Element.Tag = this;
+			ApplyLength(Element, Container, Length);
 			switch (Container) {
 				case TextViewMarginContainer.Left:
 					textArea.LeftMargins.Add(Element);

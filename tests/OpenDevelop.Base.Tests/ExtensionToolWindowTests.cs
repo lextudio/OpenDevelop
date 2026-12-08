@@ -516,6 +516,7 @@ public class ExtensionToolWindowTests
 		public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
 			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.md")],
 			Before = [OpenDevelop.Extensibility.Editor.MarginPlacement.FromTextViewMarginProvider<ListeningMargin>(), "Other.Margin"],
+			GridCellLength = 24.5, GridUnitType = OpenDevelop.Extensibility.Editor.TextViewMarginGridUnitType.Pixel,
 		};
 
 		public override Task<RemoteUserControl> CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
@@ -529,8 +530,24 @@ public class ExtensionToolWindowTests
 		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(PathMargin).FullName);
 		Assert.Equal(("Left", ""), ((string?)codon.Attribute("margin"), (string?)codon.Attribute("extensions")));
 		Assert.Equal((typeof(ListeningMargin).FullName + ";Other.Margin", (string?)null), ((string?)codon.Attribute("marginBefore"), (string?)codon.Attribute("marginAfter")));
+		Assert.Equal("24.5", (string?)codon.Attribute("marginLength"));
 		Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/docs/README.md"));
 		Assert.False(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/src/a.cs"));
+	}
+
+	// TextViewMarginGridUnitType.Pixel (VS's GridCellLength): a fixed width beside the text, a fixed height above or below it.
+	[Xunit.UIFactAttribute]
+	public void TextViewMargins_TakeTheirPixelLength_AcrossTheirContainer()
+	{
+		var side = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(side, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Right, 30);
+		Assert.Equal((30.0, double.NaN), (side.Width, side.Height));
+		var bottom = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(bottom, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom, 12);
+		Assert.Equal((double.NaN, 12.0), (bottom.Width, bottom.Height));
+		var auto = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.ApplyLength(auto, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Left, null);
+		Assert.True(double.IsNaN(auto.Width));
 	}
 
 	[Fact]

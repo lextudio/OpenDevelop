@@ -396,6 +396,11 @@ namespace OpenDevelop.Extensibility.Build
 						codon.Add(new XAttribute("marginBefore", string.Join(";", configuration.Before.Select(p => p.Name))));
 					if (configuration.After.Count > 0)
 						codon.Add(new XAttribute("marginAfter", string.Join(";", configuration.After.Select(p => p.Name))));
+					if (configuration.GridUnitType == Editor.TextViewMarginGridUnitType.Pixel) {
+						if (!(configuration.GridCellLength > 0) || double.IsInfinity(configuration.GridCellLength))
+							throw new InvalidOperationException($"{type.FullName}: a Pixel margin needs a positive, finite GridCellLength.");
+						codon.Add(new XAttribute("marginLength", configuration.GridCellLength.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+					}
 					editorExtensionPath.Add(codon);
 				}
 				foreach (Type type in taggers) {
