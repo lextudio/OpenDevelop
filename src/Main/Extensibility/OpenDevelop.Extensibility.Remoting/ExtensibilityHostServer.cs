@@ -116,6 +116,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task ReloadDocumentAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => host.ReloadDocumentAsync(path, cancellationToken));
 
+		public Task<bool> SaveDocumentAsAsync(string path, string newPath, CancellationToken cancellationToken)
+			=> Call(() => host.SaveDocumentAsAsync(path, newPath, cancellationToken));
+
+		public Task<bool> RenameDocumentAsync(string path, string newPath, CancellationToken cancellationToken)
+			=> Call(() => host.RenameDocumentAsync(path, newPath, cancellationToken));
+
 		public Task SaveAllDocumentsAsync(CancellationToken cancellationToken)
 			=> Call(() => host.SaveAllDocumentsAsync(cancellationToken));
 

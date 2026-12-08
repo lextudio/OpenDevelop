@@ -96,6 +96,30 @@ namespace OpenDevelop.Extensibility.Documents
 			return extensibility.Host.ReloadDocumentAsync(path, cancellationToken);
 		}
 
+		/// <summary>
+		/// Saves the file open in the IDE under <paramref name="newPath"/> (VS's <c>ITextDocumentEditor.SaveAs</c>); the
+		/// document is then that file. False when the file is not open or could not be saved.
+		/// </summary>
+		public Task<bool> SaveDocumentAsAsync(string path, string newPath, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			CheckPath(newPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SaveDocumentAsAsync(path, newPath, cancellationToken);
+		}
+
+		/// <summary>
+		/// Renames the file on disk to <paramref name="newPath"/>, as the IDE renames files (projects and open documents
+		/// follow; VS's <c>ITextDocumentEditor.Rename</c>). False when it was not renamed.
+		/// </summary>
+		public Task<bool> RenameDocumentAsync(string path, string newPath, CancellationToken cancellationToken)
+		{
+			CheckPath(path);
+			CheckPath(newPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.RenameDocumentAsync(path, newPath, cancellationToken);
+		}
+
 		/// <summary>Saves every open file with unsaved changes.</summary>
 		public Task SaveAllAsync(CancellationToken cancellationToken)
 		{

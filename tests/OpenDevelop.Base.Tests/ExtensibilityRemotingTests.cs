@@ -66,6 +66,18 @@ public class ExtensibilityRemotingTests
 			return Task.CompletedTask;
 		}
 
+		public Task<bool> SaveDocumentAsAsync(string path, string newPath, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("saveas:" + path + ">" + newPath);
+			return Task.FromResult(true);
+		}
+
+		public Task<bool> RenameDocumentAsync(string path, string newPath, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add("rename:" + path + ">" + newPath);
+			return Task.FromResult(false);
+		}
+
 		public Task ReloadDocumentAsync(string path, CancellationToken cancellationToken)
 		{
 			lock (Calls) Calls.Add("reload:" + path);
@@ -855,6 +867,11 @@ public class ExtensibilityRemotingTests
 		await documents.ReloadDocumentAsync(Full("a.cs"), ct);
 		Assert.Contains("reload:" + Full("a.cs"), host.Calls);
 		Assert.Throws<ArgumentException>(() => { _ = documents.ReloadDocumentAsync("a.cs", ct); });
+		Assert.True(await documents.SaveDocumentAsAsync(Full("a.cs"), Full("b.cs"), ct));
+		Assert.Contains("saveas:" + Full("a.cs") + ">" + Full("b.cs"), host.Calls);
+		Assert.False(await documents.RenameDocumentAsync(Full("b.cs"), Full("c.cs"), ct));
+		Assert.Contains("rename:" + Full("b.cs") + ">" + Full("c.cs"), host.Calls);
+		Assert.Throws<ArgumentException>(() => { _ = documents.RenameDocumentAsync(Full("b.cs"), "c.cs", ct); });
 		Assert.Throws<ArgumentException>(() => { _ = documents.SaveDocumentAsync("a.cs", ct); });
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.CloseDocumentAsync(Full("a.cs"), (SaveDocumentOption)7, ct); });
 	}
