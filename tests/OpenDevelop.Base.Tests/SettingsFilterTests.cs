@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Xml.Linq;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Settings;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+// VS's SearchKeywords and Tags: the settings page's filter finds a setting by them, as by its name and description.
+public class SettingsFilterTests
+{
+	[Contribution]
+	public static Setting<bool> Fast { get; } = WithKeywords(Setting.Boolean("filterTests.fast", "Fast mode", false));
+
+	static Setting<bool> WithKeywords(Setting<bool> setting)
+	{
+		setting.SearchKeywords = new[] { "speed", " " };
+		setting.Tags = new[] { SettingTag.Performance };
+		return setting;
+	}
+
+	[Fact]
+	public void Generator_WritesTheKeywordsAndTags()
+	{
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(SettingsFilterTests).Assembly).Root!;
+		var setting = addIn.Descendants("OptionPanel")
+			.Select(e => (string?)e.Attribute("extensionSettings"))
+			.Where(json => json != null)
+			.SelectMany(json => System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>(json!)!)
+			.Single(s => s.Id == "filterTests.fast");
+		Assert.Equal(new[] { "speed" }, setting.SearchKeywords);
+		Assert.Equal(new[] { "performance" }, setting.Tags);
+	}
+
+	[Contribution]
+	public sealed class Provider : ExternalSettingsProvider
+	{
+		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("filterTests", "Filter tests", null, new ExternalSetting[] {
+			new ExternalSetting.Boolean("wrap", "Wrap") {
+				GetValue = (id, ct) => System.Threading.Tasks.Task.FromResult<ExternalSettingOperationResult<bool>>(true),
+				SetValue = (value, id, ct) => System.Threading.Tasks.Task.FromResult(ExternalSettingOperationResult.Success()),
+				SearchKeywords = new[] { "lines" },
+				Tags = new[] { SettingTag.Accessibility },
+			},
+		});
+	}
+
+	[Fact]
+	public void Generator_WritesAnExternalSettingsKeywordsAndTags()
+	{
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(SettingsFilterTests).Assembly).Root!;
+		XElement page = addIn.Descendants("OptionPanel").Single(e => (string?)e.Attribute("externalSettingsProvider") == typeof(Provider).FullName);
+		var setting = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)page.Attribute("extensionSettings")!)!.Single(s => s.Id == "wrap");
+		Assert.Equal(new[] { "lines" }, setting.SearchKeywords);
+		Assert.Equal(new[] { "accessibility" }, setting.Tags);
+	}
+
+	[Fact]
+	public void Matches_LooksAtNameIdDescriptionKeywordsAndTags()
+	{
+		var setting = new ExtensionSettingsPanel.SettingDescription("a.fast", ExtensionSettingsPanel.BooleanKind, "Fast mode", "False") {
+			Description = "Skips checks", SearchKeywords = new[] { "speed" }, Tags = new[] { "performance" },
+		};
+		Assert.Equal(new[] { true, true, true, true, true, true, true, false },
+			new[] { "", "  ", "FAST", "a.f", "checks", "Speed", "perf", "slow" }.Select(f => ExtensionSettingsPanel.Matches(setting, f)).ToArray());
+	}
+
+	[Xunit.UIFactAttribute]
+	public void TheFilter_HidesSettingsThatDoNotMatch_AndKeepsTheirRules()
+	{
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] {
+			new ExtensionSettingsPanel.SettingDescription("a.fast", ExtensionSettingsPanel.BooleanKind, "Fast mode", "False") { SearchKeywords = new[] { "speed" } },
+			new ExtensionSettingsPanel.SettingDescription("a.level", ExtensionSettingsPanel.IntegerKind, "Level", "1") {
+				VisibleWhen = SettingRule.Equal("a.fast", true).ToJson(),
+			},
+		});
+		var stored = new Dictionary<string, string> { ["a.fast"] = "True" };
+		var panel = new ExtensionSettingsPanel(json, id => stored.GetValueOrDefault(id)!, (id, value) => stored[id] = value, _ => { });
+		panel.LoadOptions();
+		bool Shown(string id) => panel.Editor(id).Visibility == Visibility.Visible;
+		Assert.Equal((true, true), (Shown("a.fast"), Shown("a.level")));
+		panel.Filter = "speed";
+		Assert.Equal((true, false), (Shown("a.fast"), Shown("a.level")));
+		panel.Filter = "lev";
+		Assert.Equal((false, true), (Shown("a.fast"), Shown("a.level")));
+		((System.Windows.Controls.CheckBox)panel.Editor("a.fast")).IsChecked = false; // the rule still hides it
+		Assert.False(Shown("a.level"));
+		panel.Filter = "";
+		Assert.Equal((true, false), (Shown("a.fast"), Shown("a.level")));
+	}
+}

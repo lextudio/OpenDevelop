@@ -198,7 +198,8 @@ public class ExternalSettingsTests
 		Assert.Equal(new[] { "Read from the store." }, panel.Notes);
 		Assert.Equal("name", ((TextBox)panel.Editor("name")).Text);
 		var root = Assert.IsType<System.Windows.Controls.DockPanel>(panel.Control);
-		Assert.Equal(2, root.Children.Count);
+		Assert.Equal(3, root.Children.Count); // the filter row, the notes and the settings
+		Assert.Contains(panel.Notes.Single(), ((System.Windows.Controls.StackPanel)root.Children[1]).Children.OfType<TextBlock>().Select(t => t.Text));
 	}
 
 	[Fact]

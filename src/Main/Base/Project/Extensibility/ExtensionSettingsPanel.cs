@@ -34,6 +34,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// lists a category's settings together, and the page heads each run with the path.</summary>
 			public string[] Category { get; init; }
 
+			/// <summary>Further words <see cref="Filter"/> finds the setting by (VS's SearchKeywords); null for none.</summary>
+			public string[] SearchKeywords { get; init; }
+
+			/// <summary>The setting's tags (VS's Tags), which <see cref="Filter"/> also finds it by; null for none.</summary>
+			public string[] Tags { get; init; }
+
 			/// <summary>A Decimal setting's range; null for none.</summary>
 			public decimal? DecimalMinimum { get; init; }
 			public decimal? DecimalMaximum { get; init; }
@@ -297,6 +303,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.write = write ?? throw new ArgumentNullException(nameof(write));
 			this.warn = warn ?? throw new ArgumentNullException(nameof(warn));
 			Settings = JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>();
+			filterBox.TextChanged += (_, _) => ApplyRules();
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			string currentCategory = null;
@@ -631,8 +638,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Shows and enables each setting as its rules say, for the values now on the page.</summary>
 		public void ApplyRules()
 		{
+			// Settings without rules: shown unless the filter leaves them out.
+			foreach (SettingDescription setting in Settings) {
+				if (!parts.TryGetValue(setting.Id, out List<UIElement> settingParts) || rules.Any(r => r.Setting == setting))
+					continue;
+				foreach (UIElement element in settingParts)
+					element.Visibility = MatchesFilter(setting) ? Visibility.Visible : Visibility.Collapsed;
+			}
 			foreach (var (setting, visible, enabled) in rules) {
-				bool show = visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true;
+				bool show = MatchesFilter(setting) && (visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true);
 				bool enable = enabled?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true;
 				if (availability.TryGetValue(setting.Id, out var reported)) {
 					show &= reported.Visible;
@@ -651,6 +665,32 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				block.Visibility = settingShown && (visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true) ? Visibility.Visible : Visibility.Collapsed;
 			}
 		}
+
+		/// <summary>
+		/// The text of the page's filter box: only settings whose display name, id, description, search keywords or tags
+		/// contain it (ignoring case) are shown. Empty shows every setting.
+		/// </summary>
+		public string Filter {
+			get => filterBox.Text;
+			set => filterBox.Text = value ?? string.Empty;
+		}
+
+		readonly TextBox filterBox = new TextBox { Margin = new Thickness(0, 0, 0, 4), ToolTip = "Filter the settings by name, description, keywords or tags" };
+
+		/// <summary>True when <paramref name="setting"/> matches <paramref name="filter"/> as <see cref="Filter"/> describes.</summary>
+		public static bool Matches(SettingDescription setting, string filter)
+		{
+			if (string.IsNullOrWhiteSpace(filter))
+				return true;
+			string query = filter.Trim();
+			bool Has(string text) => !string.IsNullOrEmpty(text) && text.Contains(query, StringComparison.OrdinalIgnoreCase);
+			return Has(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty)) || Has(setting.Id)
+				|| Has(setting.Description == null ? null : ICSharpCode.Core.StringParser.Parse(setting.Description))
+				|| (setting.SearchKeywords ?? Array.Empty<string>()).Any(k => Has(ICSharpCode.Core.StringParser.Parse(k ?? string.Empty)))
+				|| (setting.Tags ?? Array.Empty<string>()).Any(Has);
+		}
+
+		bool MatchesFilter(SettingDescription setting) => Matches(setting, filterBox.Text);
 
 		// A setting's value as stored text: what its editor holds now, or for a setting not on this page its stored value.
 		string CurrentValue(string settingId)
@@ -697,7 +737,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			get {
 				if (root == null) {
 					DockPanel.SetDock(notes, Dock.Top);
-					root = new DockPanel { Children = { notes, grid } };
+					var filterRow = new DockPanel { Margin = new Thickness(8, 8, 8, 0) };
+					var filterLabel = new Label { Content = "Filter:", Padding = new Thickness(0, 2, 8, 2), Target = filterBox };
+					DockPanel.SetDock(filterLabel, Dock.Left);
+					filterRow.Children.Add(filterLabel);
+					filterRow.Children.Add(filterBox);
+					DockPanel.SetDock(filterRow, Dock.Top);
+					root = new DockPanel { Children = { filterRow, notes, grid } };
 				}
 				return root;
 			}

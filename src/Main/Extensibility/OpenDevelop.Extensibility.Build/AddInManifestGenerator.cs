@@ -984,6 +984,12 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The display names of its categories, outermost first; null when it has none.</summary>
 			public string[]? Category { get; init; }
 
+			/// <summary>Further words the page's filter finds the setting by (VS's SearchKeywords); null for none.</summary>
+			public string[]? SearchKeywords { get; init; }
+
+			/// <summary>The setting's tags (VS's Tags), which the page's filter also finds it by; null for none.</summary>
+			public string[]? Tags { get; init; }
+
 			/// <summary>A Decimal setting's range; null for none.</summary>
 			public decimal? DecimalMinimum { get; init; }
 			public decimal? DecimalMaximum { get; init; }
@@ -1185,6 +1191,8 @@ namespace OpenDevelop.Extensibility.Build
 				RequiresRestart = setting.RequiresRestart == true ? true : null,
 				HelpUri = setting.HelpUri?.ToString(),
 				Category = CategoryNames(setting),
+				SearchKeywords = setting.SearchKeywords is { Length: > 0 } keywords ? keywords.Where(k => !string.IsNullOrWhiteSpace(k)).Select(Localized).ToArray() : null,
+				Tags = setting.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,
 				VisibleWhen = setting.VisibleWhen?.ToJson(),
 				EnabledWhen = setting.EnabledWhen?.ToJson(),
 				Messages = setting.Messages is { Length: > 0 } messages
@@ -1305,6 +1313,8 @@ namespace OpenDevelop.Extensibility.Build
 			};
 			return description with {
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
+				SearchKeywords = setting.SearchKeywords is { Length: > 0 } keywords ? keywords.Where(k => !string.IsNullOrWhiteSpace(k)).Select(Localized).ToArray() : null,
+				Tags = setting.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,
 				VisibleWhen = setting.VisibleWhen?.ToJson(),
 				EnabledWhen = setting.EnabledWhen?.ToJson(),
 				Messages = setting.Messages is { Length: > 0 } messages
