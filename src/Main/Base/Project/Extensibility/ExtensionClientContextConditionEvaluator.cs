@@ -168,8 +168,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>What the project keys read from a project file: its SDKs and package references, each ';'-separated.</summary>
 	public readonly struct ProjectFileFacts
 	{
-		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "")
+		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false)
 		{
+			MultiTarget = multiTarget;
 			Sdks = sdks;
 			PackageReferences = packageReferences;
 			EnabledFrameworks = enabledFrameworks ?? string.Empty;
@@ -179,6 +180,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public string EnabledFrameworks { get; }
 
 		public string Sdks { get; }
+
+		/// <summary>True when the project's TargetFrameworks property names more than one framework.</summary>
+		public bool MultiTarget { get; }
 
 		public string PackageReferences { get; }
 
@@ -225,6 +229,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					capabilities.Add(ProjectCapability.PackageReferences);
 					capabilities.Add(ProjectCapability.UseFileGlobs);
 				}
+				if (MultiTarget)
+					capabilities.Add(ProjectCapability.MultiTarget);
 			}
 			return capabilities;
 		}
@@ -257,7 +263,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var frameworks = root.Descendants().Where(e => e.Name.LocalName is "UseWPF" or "UseWindowsForms" or "UseMaui"
 					&& string.Equals(e.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase))
 				.Select(e => e.Name.LocalName).Distinct(StringComparer.OrdinalIgnoreCase);
-			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages), string.Join(";", frameworks));
+			bool multiTarget = root.Descendants().Where(e => e.Name.LocalName == "TargetFrameworks")
+				.Any(e => Split(e.Value).Count(f => !string.IsNullOrWhiteSpace(f)) > 1);
+			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages), string.Join(";", frameworks), multiTarget);
 		}
 	}
 }
