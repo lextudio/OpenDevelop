@@ -168,8 +168,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>What the project keys read from a project file: its SDKs and package references, each ';'-separated.</summary>
 	public readonly struct ProjectFileFacts
 	{
-		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false, bool sharedProjectReferences = false, string referenceKinds = "")
+		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false, bool sharedProjectReferences = false, string referenceKinds = "", bool launchProfiles = false)
 		{
+			LaunchProfiles = launchProfiles;
 			ReferenceKinds = referenceKinds ?? string.Empty;
 			MultiTarget = multiTarget;
 			SharedProjectReferences = sharedProjectReferences;
@@ -191,6 +192,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>The extra reference item types the project file declares (COMReference, SDKReference), ";"-separated.</summary>
 		public string ReferenceKinds { get; }
+
+		/// <summary>True when the project has a Properties/launchSettings.json beside its file.</summary>
+		public bool LaunchProfiles { get; }
 
 		public string PackageReferences { get; }
 
@@ -246,9 +250,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					capabilities.Add(ProjectCapability.COMReferences);
 				if (references.Contains("SDKReference", StringComparer.OrdinalIgnoreCase))
 					capabilities.Add(ProjectCapability.SDKReferences);
+				if (LaunchProfiles)
+					capabilities.Add(ProjectCapability.LaunchProfiles);
 			}
 			return capabilities;
 		}
+
+		ProjectFileFacts WithLaunchProfiles()
+			=> new ProjectFileFacts(Sdks, PackageReferences, EnabledFrameworks, MultiTarget, SharedProjectReferences, ReferenceKinds, true);
 
 		static string[] Split(string list) => (list ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -258,7 +267,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (string.IsNullOrEmpty(projectFile) || !System.IO.File.Exists(projectFile))
 				return new ProjectFileFacts(string.Empty, string.Empty);
 			try {
-				return Parse(System.Xml.Linq.XDocument.Load(projectFile));
+				var facts = Parse(System.Xml.Linq.XDocument.Load(projectFile));
+				string launchSettings = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(projectFile) ?? string.Empty, "Properties", "launchSettings.json");
+				return System.IO.File.Exists(launchSettings) ? facts.WithLaunchProfiles() : facts;
 			} catch (Exception ex) when (ex is System.IO.IOException || ex is System.Xml.XmlException || ex is UnauthorizedAccessException) {
 				return new ProjectFileFacts(string.Empty, string.Empty);
 			}

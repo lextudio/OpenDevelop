@@ -1493,6 +1493,17 @@ public class AddInManifestGeneratorTests
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project><Import Project=\"..\\Shared\\Shared.projitems\" Label=\"Shared\" /></Project>")).CapabilitiesFor("VB"));
 		Assert.Equal(new[] { "CSharp", "Managed" }.Concat(managed).Concat(new[] { "COMReferences", "SDKReferences" }),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project><ItemGroup><SDKReference Include=\"A\" /><COMReference Include=\"B\" /><COMReference Include=\"C\" /></ItemGroup></Project>")).CapabilitiesFor("C#"));
+		string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-launch-" + Guid.NewGuid().ToString("N"));
+		System.IO.Directory.CreateDirectory(System.IO.Path.Combine(folder, "Properties"));
+		try {
+			string projectFile = System.IO.Path.Combine(folder, "App.csproj");
+			System.IO.File.WriteAllText(projectFile, "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+			Assert.DoesNotContain("LaunchProfiles", ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
+			System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "Properties", "launchSettings.json"), "{}");
+			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
+		} finally {
+			System.IO.Directory.Delete(folder, true);
+		}
 	}
 
 	// A <Path> defines its own name and, for each nested MenuItem type="Menu" (through conditions), "<path>/<id>".
