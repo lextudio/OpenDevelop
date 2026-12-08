@@ -256,4 +256,21 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public override string ToString() => ToJson();
 	}
+
+	/// <summary>A note on an item property of an ObjectArray setting (VS's ArraySettingItemPropertyMessage), shown for an item
+	/// while its <see cref="VisibleWhen"/> rule holds for that item.</summary>
+	public sealed class ArraySettingItemPropertyMessage
+	{
+		public ArraySettingItemPropertyMessage(string text)
+		{
+			Text = text ?? throw new ArgumentNullException(nameof(text));
+		}
+
+		public string Text { get; }
+
+		public SettingMessageSeverity Severity { get; init; } = SettingMessageSeverity.Info;
+
+		/// <summary>When the note is shown; null for always.</summary>
+		public ArraySettingItemPropertyRule? VisibleWhen { get; init; }
+	}
 }

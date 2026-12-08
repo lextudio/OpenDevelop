@@ -21,6 +21,7 @@ public class ItemPropertyRuleTests
 				new ArraySettingItemProperty.Boolean("secure", "Secure", false),
 				new ArraySettingItemProperty.String("certificate", "Certificate", "") {
 					EnabledWhen = ArraySettingItemPropertyRule.Equal("secure", true) & ArraySettingItemPropertyRule.Equal("itemRuleTests.allow", true),
+					Messages = new[] { new ArraySettingItemPropertyMessage("%ItemRuleTests.Needed%") { Severity = SettingMessageSeverity.Warning, VisibleWhen = ArraySettingItemPropertyRule.Equal("secure", true) } },
 				},
 			},
 			Array.Empty<ArraySettingItem>());
@@ -46,6 +47,8 @@ public class ItemPropertyRuleTests
 			.Single(s => s.Id == "itemRuleTests.servers");
 		Assert.Null(servers.ItemProperties![0].EnabledWhen);
 		Assert.Equal(Declarations.Servers.ItemProperties![1].EnabledWhen!.ToJson(), servers.ItemProperties[1].EnabledWhen);
+		var message = Assert.Single(servers.ItemProperties[1].Messages!);
+		Assert.Equal(("${res:ItemRuleTests.Needed}", "warning", ArraySettingItemPropertyRule.Equal("secure", true).ToJson()), (message.Text, message.Severity, message.VisibleWhen));
 	}
 
 	[Xunit.UIFactAttribute]
@@ -58,6 +61,10 @@ public class ItemPropertyRuleTests
 					new ExtensionSettingsPanel.SettingDescription("secure", ExtensionSettingsPanel.BooleanKind, "Secure", "False"),
 					new ExtensionSettingsPanel.SettingDescription("certificate", ExtensionSettingsPanel.StringKind, "Certificate", "") {
 						EnabledWhen = (ArraySettingItemPropertyRule.Equal("secure", true) & ArraySettingItemPropertyRule.Equal("t.allow", true)).ToJson(),
+						Messages = new[] {
+							new ExtensionSettingsPanel.SettingMessageDescription("Needs a file.", "info", ArraySettingItemPropertyRule.Equal("secure", true).ToJson()),
+							new ExtensionSettingsPanel.SettingMessageDescription("Always.", "info", null),
+						},
 					},
 				},
 			},
@@ -68,6 +75,17 @@ public class ItemPropertyRuleTests
 		Assert.True(panel.ItemPropertyEnabled("t.servers", 0, "certificate"));
 		Assert.False(panel.ItemPropertyEnabled("t.servers", 1, "certificate"));
 		Assert.True(panel.ItemPropertyEnabled("t.servers", 1, "secure"));
+		Assert.Equal(new[] { "Needs a file.", "Always." }, panel.ItemPropertyMessages("t.servers", 0, "certificate"));
+		Assert.Equal(new[] { "Always." }, panel.ItemPropertyMessages("t.servers", 1, "certificate"));
+		// The table's tooltip follows the current cell, and a cell of a property without notes clears it.
+		var grid = (System.Windows.Controls.DataGrid)panel.Editor("t.servers");
+		var view = (System.Data.DataView)grid.ItemsSource;
+		grid.CurrentCell = new System.Windows.Controls.DataGridCellInfo(view[0], grid.Columns[1]);
+		Assert.Equal("Needs a file." + Environment.NewLine + "Always.", grid.ToolTip);
+		grid.CurrentCell = new System.Windows.Controls.DataGridCellInfo(view[0], grid.Columns[0]);
+		Assert.Null(grid.ToolTip);
+		grid.CurrentCell = new System.Windows.Controls.DataGridCellInfo(view[1], grid.Columns[1]);
+		Assert.Equal("Always.", grid.ToolTip);
 		((System.Windows.Controls.CheckBox)panel.Editor("t.allow")).IsChecked = false;
 		Assert.False(panel.ItemPropertyEnabled("t.servers", 0, "certificate"));
 	}

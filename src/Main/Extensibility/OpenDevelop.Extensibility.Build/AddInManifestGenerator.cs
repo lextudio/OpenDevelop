@@ -1067,6 +1067,9 @@ namespace OpenDevelop.Extensibility.Build
 				ReadOnly = property.IsEditable ? null : true,
 				Uniqueness = property.Uniqueness?.Name,
 				EnabledWhen = property.EnabledWhen?.ToJson(),
+				Messages = property.Messages is { Length: > 0 } messages
+					? messages.Where(m => m != null).Select(m => new SettingMessageDescription(Localized(m.Text), m.Severity, m.VisibleWhen?.ToJson())).ToArray()
+					: null,
 			};
 		}
 

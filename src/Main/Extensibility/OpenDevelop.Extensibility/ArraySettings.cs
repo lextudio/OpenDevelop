@@ -90,6 +90,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>When the options page lets the user edit this property of an item (VS's EnabledWhen); null for always.</summary>
 		public ArraySettingItemPropertyRule? EnabledWhen { get; set; }
 
+		/// <summary>Notes the options page shows for this property of an item, each while its rule holds for that item (VS's Messages).</summary>
+		public ArraySettingItemPropertyMessage[] Messages { get; set; } = Array.Empty<ArraySettingItemPropertyMessage>();
+
 		public Uri? HelpUri { get; set; }
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();

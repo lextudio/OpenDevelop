@@ -565,6 +565,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				CanUserAddRows = setting.AllowAdditions != false, CanUserDeleteRows = setting.AllowRemovals != false,
 				MinHeight = 80, HeadersVisibility = DataGridHeadersVisibility.Column,
 			};
+			var columnProperties = new Dictionary<DataGridColumn, SettingDescription>();
+			if ((setting.ItemProperties ?? Array.Empty<SettingDescription>()).Any(p => p.Messages is { Length: > 0 })) {
+				// The notes of the current cell's property that hold for its row, as the table's tooltip; none clears it.
+				grid.CurrentCellChanged += (_, _) => {
+					grid.ToolTip = grid.CurrentCell.Column is { } current && columnProperties.TryGetValue(current, out SettingDescription currentProperty)
+						&& grid.CurrentCell.Item is System.Data.DataRowView row && ItemMessages(currentProperty, row) is { Count: > 0 } notes
+						? string.Join(Environment.NewLine, notes) : null;
+				};
+			}
 			foreach (SettingDescription property in setting.ItemProperties ?? Array.Empty<SettingDescription>()) {
 				string header = ICSharpCode.Core.StringParser.Parse(property.DisplayName ?? property.Id);
 				var binding = new System.Windows.Data.Binding("[" + property.Id + "]");
@@ -583,6 +592,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);
+				columnProperties[column] = property;
 				if (Rule(property.EnabledWhen) is { } enabledWhen) {
 					// An item property's rule reads that row's values (and, for other ids, the page's): an edit it refuses is cancelled.
 					grid.BeginningEdit += (_, e) => {
@@ -604,6 +614,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		bool ItemRuleHolds(OpenDevelop.Extensibility.Settings.SettingRule rule, System.Data.DataRowView row)
 			=> rule.Evaluate(id => row.Row.Table.Columns.Contains(id) ? (row[id] is DBNull or null ? null : Invariant(row[id])) : CurrentValue(id),
 				Environment.GetEnvironmentVariable);
+
+		List<string> ItemMessages(SettingDescription property, System.Data.DataRowView row)
+			=> (property.Messages ?? Array.Empty<SettingMessageDescription>())
+				.Where(m => m?.Text != null && (Rule(m.VisibleWhen) is not { } rule || ItemRuleHolds(rule, row)))
+				.Select(m => ICSharpCode.Core.StringParser.Parse(m.Text)).ToList();
+
+		/// <summary>The notes of item property <paramref name="propertyId"/> shown for row <paramref name="rowIndex"/> of an ObjectArray setting.</summary>
+		public IReadOnlyList<string> ItemPropertyMessages(string settingId, int rowIndex, string propertyId)
+		{
+			var (setting, editor) = editors[settingId];
+			var row = (System.Data.DataRowView)((System.Data.DataView)((DataGrid)editor).ItemsSource)[rowIndex];
+			return ItemMessages(setting.ItemProperties.Single(p => p.Id == propertyId), row);
+		}
 
 		/// <summary>Whether the item property <paramref name="propertyId"/> of row <paramref name="rowIndex"/> of an ObjectArray
 		/// setting can be edited now, as its EnabledWhen rule says.</summary>
