@@ -53,8 +53,9 @@
     <PackageVersion Include="LeXtudio.Fonts.OpenMonoNerd" Version="1.1.0" />
     <PackageVersion Include="LeXtudio.Fonts.MapleMonoCN" Version="7.9.0" />
     <!-- The WinUI Surface renderer and SurfaceProvisioner (microsoft/WinAppVSCE previewer PR 323), trimmed and packed by
-         the lextudio/WinAppVSCE fork's release-surface workflow: HostSDK/ plus the bundled surface per architecture.
-         Content only; consumed by WinUIXamlDesigner.SurfaceHost.Child. See doc/technotes/winui-designer-landscape.md. -->
+         the lextudio/WinAppVSCE fork's release-surface workflow. No project here references it any more: the WinUI designer
+         moved to the opendevelop-addins repository, which restores it from this checkout's local feed, so the pin only tells
+         sync-openavalon-feed.ps1 which version to fetch. Move it with that add-in's WinUIXamlDesigner.SurfaceHost.Child. -->
     <PackageVersion Include="LeXtudio.WinUISurface" Version="0.7.1" />
     <!-- ILSpy's decompiler and its non-UI service layer, taken from the published packages instead
          of from the externals/ilspy submodule. The two OpenDevelop patches that used to force a
@@ -110,7 +111,6 @@
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.21" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
     <PackageVersion Include="Microsoft.Msagl" Version="1.1.6" />
     <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.4.0" />
     <PackageVersion Include="Microsoft.TemplateEngine.Abstractions" Version="10.0.302" />
@@ -154,13 +154,6 @@
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
     <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.109.1" />
-    <!-- Only the Microsoft WinUI host references this explicitly; it pins the same version
-         Uno.Sdk already brings into WinUIXamlDesigner.UnoHost, so the DesignHost.cs both hosts
-         share encodes exported PNGs through one identical Skia build. -->
-    <PackageVersion Include="SkiaSharp" Version="4.156.0" />
-	<!-- The Uno design-host tests compile a converter into the simulated user assembly. Keep its
-	     reference on the exact Uno 7 runtime resolved by the host SDK. -->
-	<PackageVersion Include="Uno.WinUI" Version="7.0.65" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
     <PackageVersion Include="System.CodeDom" Version="10.0.10" />
     <!-- Must match what the ILSpy addin binds to. Transitive pinning is off, so ILSpyAddIn's

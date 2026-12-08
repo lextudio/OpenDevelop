@@ -45,7 +45,6 @@
     <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
-    <Compile Include="..\..\src\AddIns\DisplayBindings\WinUIXamlDesigner\WinUIXamlDesigner.AddIn\WinUIRuntimeSelection.cs" Link="Designer\WinUIRuntimeSelection.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -96,7 +95,6 @@
     <!-- Exercise the public DesignerToolboxScope boundary, rather than only its SharedToolbox
          implementation detail. -->
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\ICSharpCode.DesignerCanvas.csproj" />
-    <ProjectReference Include="..\..\src\AddIns\DisplayBindings\WinUIXamlDesigner\WinUIXamlDesigner.AddIn\ICSharpCode.WinUIXamlDesigner.csproj" />
     <!-- Pure designer presentation logic (DesignerVerbMenuPlanner, ...), testable without booting
          any design surface. -->
     <ProjectReference Include="..\..\src\Main\Designer\Designer.Presentation\Designer.Presentation.csproj" />
@@ -157,27 +155,6 @@
           Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <MSBuild Projects="$(MSBuildThisFileDirectory)../../src/Main/HotReload/WpfHotReload.Agent.Microsoft/WpfHotReload.Agent.Microsoft.csproj"
              Targets="Build" Properties="Configuration=$(Configuration)" />
-  </Target>
-
-  <!-- WinUI Hot Reload: the agent (which also builds its native TAP for x86/x64/ARM64 through
-       Visual Studio's MSBuild) and the fixture application for x64, x86 and ARM64. The test skips
-       an architecture this machine cannot run, but ARM64 is built on x64 too: CI builds once on
-       Windows x64 and the Windows ARM64 lane tests that output. Windows only: WinUI does not run
-       anywhere else, and WinUIHotReloadEndToEndTests skips there. -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <_WinUIHotReloadFixtureArch Include="x64" Rid="win-x64" />
-    <_WinUIHotReloadFixtureArch Include="x86" Rid="win-x86" />
-    <_WinUIHotReloadFixtureArch Include="ARM64" Rid="win-arm64" />
-  </ItemGroup>
-  <Target Name="BuildWinUIHotReloadForTests" BeforeTargets="Build" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <MSBuild Projects="$(MSBuildThisFileDirectory)../../src/Main/HotReload/WinUIHotReload.Agent/WinUIHotReload.Agent.csproj"
-             Targets="Restore" Properties="Configuration=$(Configuration);_RestoreOnly=true" />
-    <MSBuild Projects="$(MSBuildThisFileDirectory)../../src/Main/HotReload/WinUIHotReload.Agent/WinUIHotReload.Agent.csproj"
-             Targets="Build" Properties="Configuration=$(Configuration)" />
-    <MSBuild Projects="../fixtures/WinUIHotReloadFixture/WinUIHotReloadFixture.csproj" Targets="Restore"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;_RestoreOnly=true" />
-    <MSBuild Projects="../fixtures/WinUIHotReloadFixture/WinUIHotReloadFixture.csproj" Targets="Build"
-             Properties="Configuration=$(Configuration);Platform=%(_WinUIHotReloadFixtureArch.Identity);RuntimeIdentifier=%(_WinUIHotReloadFixtureArch.Rid)" />
   </Target>
 
   <Target Name="RemoveDesktopRuntimeFramework" AfterTargets="ProcessFrameworkReferences" BeforeTargets="FixupRuntimeFrameworkVersions">

@@ -59,7 +59,6 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
     public string FixtureSolutionPath => LocateFixtureProject();
     public string SolutionExplorerFixturePath => LocateSolutionExplorerFixture();
     public string DebugTestProjectPath => LocateDebugTestProject();
-	public string UnoHotReloadFixturePath => LocateUnoHotReloadFixture();
 	public string WpfHotReloadFixturePath => LocateWpfHotReloadFixture();
 	public string WpfHotReloadClassLibFixturePath => LocateFixtureFile("WpfHotReloadClassLibFixture", "WpfHotReloadClassLibFixture.slnx");
 	// The Microsoft-adapter twin of the same class-library shape (issue #18). Windows-only in
@@ -90,7 +89,6 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
     // are links to WinFormsSample's, which the WinForms designer attributes to this project.
     public string LibreWinFormsSampleSolutionPath => LocateSample(Path.Combine("src", "Samples", "LibreWinFormsSample", "LibreWinFormsSample.slnx"));
     public string MicrosoftWpfSampleSolutionPath => LocateMicrosoftWpfSampleSolution();
-    public string MicrosoftWinUIHostSampleSolutionPath => LocateMicrosoftWinUIHostSampleSolution();
     public string WinFormsSampleSolutionPath => LocateWinFormsSampleSolution();
     // The solution the WinForms designer tests design Form1 through: the Microsoft WinForms sample on
     // Windows, elsewhere its LibreWinForms counterpart, which links the same Form1 sources (so every
@@ -120,14 +118,8 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
             if (!File.Exists(path) || !File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes))
                 File.WriteAllBytes(path, bytes);
     }
-    public string UnoXamlSampleSolutionPath => LocateUnoXamlSampleSolution();
-    public string WinUISampleSolutionPath => LocateWinUISampleSolution();
-    // Null when no WinUI-Gallery checkout is present. The Gallery corpus tests
-    // (WinUIGalleryDesignerTests) are optional and skip rather than fail in that case - the real
-    // Gallery is a large external repo, not a fixture this repository can vendor.
-    public string? WinUIGalleryRoot => TryLocateWinUIGalleryRoot();
-    // Null when no WPF-Samples checkout is present. WpfGalleryDesignerTests is the WPF-designer
-    // counterpart of WinUIGalleryDesignerTests and is optional/skips the same way - the WPFGallery
+    // Null when no WPF-Samples checkout is present. WpfGalleryDesignerTests is optional and skips
+    // rather than fails in that case - the WPFGallery
     // sample app (part of the official microsoft/WPF-Samples repo) is a large external checkout,
     // not a fixture this repository vendors.
     public string? WpfGalleryRoot => TryLocateWpfGalleryRoot();
@@ -1314,18 +1306,6 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
             "Could not locate tests/fixtures/DebugTestApp/DebugTestApp.csproj by walking up from " + AppContext.BaseDirectory);
     }
 
-	static string LocateUnoHotReloadFixture()
-	{
-		var dir = AppContext.BaseDirectory;
-		while (dir is not null)
-		{
-			var candidate = Path.Combine(dir, "tests", "fixtures", "UnoHotReloadFixture", "UnoHotReloadFixture.slnx");
-			if (File.Exists(candidate)) return candidate;
-			dir = Path.GetDirectoryName(dir);
-		}
-		throw new FileNotFoundException("Could not locate tests/fixtures/UnoHotReloadFixture/UnoHotReloadFixture.slnx by walking up from " + AppContext.BaseDirectory);
-	}
-
 	static string LocateFixtureFile(string fixture, string file)
 	{
 		var dir = AppContext.BaseDirectory;
@@ -1492,54 +1472,10 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
             "Could not locate src/Samples/WinFormsSample/WinFormsSample.sln by walking up from " + AppContext.BaseDirectory);
     }
 
-    static string LocateUnoXamlSampleSolution()
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir, "tests", "fixtures", "WinUIDesignerFixture", "Uno", "UnoXamlSample.slnx");
-            if (File.Exists(candidate)) return candidate;
-            dir = Path.GetDirectoryName(dir);
-        }
-        throw new FileNotFoundException("Could not locate tests/fixtures/WinUIDesignerFixture/Uno/UnoXamlSample.slnx");
-    }
-
-    static string LocateWinUISampleSolution()
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir, "tests", "fixtures", "WinUIDesignerFixture", "Microsoft", "WinUISample.slnx");
-            if (File.Exists(candidate)) return candidate;
-            dir = Path.GetDirectoryName(dir);
-        }
-        throw new FileNotFoundException("Could not locate tests/fixtures/WinUIDesignerFixture/Microsoft/WinUISample.slnx");
-    }
-
-    // The real WinUI-Gallery checkout is optional. Order: explicit OD_WINUI_GALLERY_ROOT, then a
-    // sibling "WinUI-Gallery" directory at any ancestor of the test binary (the usual layout is
-    // <repos>/WinUI-Gallery next to <repos>/wpf-tools/OpenDevelop).
-    static string? TryLocateWinUIGalleryRoot()
-    {
-        var configured = Environment.GetEnvironmentVariable("OD_WINUI_GALLERY_ROOT");
-        if (!string.IsNullOrWhiteSpace(configured))
-            return File.Exists(Path.Combine(configured, "WinUIGallery.slnx")) ? configured : null;
-
-        var dir = AppContext.BaseDirectory;
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir, "WinUI-Gallery");
-            if (File.Exists(Path.Combine(candidate, "WinUIGallery.slnx"))) return candidate;
-            dir = Path.GetDirectoryName(dir);
-        }
-        return null;
-    }
-
     // The real WPF-Samples checkout (microsoft/WPF-Samples) is optional. Order: explicit
     // OD_WPF_GALLERY_ROOT (pointing directly at the "Sample Applications/WPFGallery" folder), then
     // a sibling "WPF-Samples" directory at any ancestor of the test binary (the usual layout is
-    // <repos>/WPF-Samples next to <repos>/wpf-tools/OpenDevelop) - same discovery pattern as
-    // TryLocateWinUIGalleryRoot.
+    // <repos>/WPF-Samples next to <repos>/wpf-tools/OpenDevelop).
     static string? TryLocateWpfGalleryRoot()
     {
         const string RelativeGalleryProject = "WPFGallery.csproj";
@@ -1569,18 +1505,6 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
             dir = Path.GetDirectoryName(dir);
         }
         throw new FileNotFoundException("Could not locate tests/fixtures/WpfDesignerFixture/Microsoft/MicrosoftWpfSample.slnx");
-    }
-
-    static string LocateMicrosoftWinUIHostSampleSolution()
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir, "tests", "fixtures", "WinUIDesignerFixture", "MicrosoftHost", "MicrosoftWinUISample.slnx");
-            if (File.Exists(candidate)) return candidate;
-            dir = Path.GetDirectoryName(dir);
-        }
-        throw new FileNotFoundException("Could not locate tests/fixtures/WinUIDesignerFixture/MicrosoftHost/MicrosoftWinUISample.slnx");
     }
 
     static string LocateXmlFixtureFile()

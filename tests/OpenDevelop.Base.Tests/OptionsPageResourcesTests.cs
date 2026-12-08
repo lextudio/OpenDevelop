@@ -23,8 +23,6 @@ public sealed class OptionsPageResourcesTests
 		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/Options/SyntaxThemeOptions.xaml",
 		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/FormsDesignerExtension.cs",
 		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/Gui/OptionPanels/LocalizationModelOptionsPanel.xaml",
-		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/RegisterDevFlowActionsCommand.cs",
-		"src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/WinUIXamlDesignerExtension.cs",
 		"src/Main/Base/Project/ICSharpCode.SharpDevelop.addin",
 		"src/Main/SharpDevelop/OptionPanels/IdeThemeOptions.xaml",
 		"src/Main/SharpDevelop/OptionPanels/UpdatesOptions.xaml",
@@ -32,11 +30,6 @@ public sealed class OptionsPageResourcesTests
 	};
 
 	static readonly string[] Keys = {
-		"Dialog.Options.IDEOptions.ExperimentalFeatures.Description",
-		"Dialog.Options.IDEOptions.ExperimentalFeatures.MicrosoftHost",
-		"Dialog.Options.IDEOptions.ExperimentalFeatures.PanelName",
-		"Dialog.Options.IDEOptions.ExperimentalFeatures.SurfaceHost",
-		"Dialog.Options.IDEOptions.ExperimentalFeatures.Title",
 		"Dialog.Options.IDEOptions.IdeTheme.Blue",
 		"Dialog.Options.IDEOptions.IdeTheme.Dark",
 		"Dialog.Options.IDEOptions.IdeTheme.Description",

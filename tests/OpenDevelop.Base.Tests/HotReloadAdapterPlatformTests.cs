@@ -2,7 +2,6 @@ using System.Reflection;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.HotReload;
-using ICSharpCode.WinUIXamlDesigner.HotReload;
 using ICSharpCode.WpfDesign.AddIn.HotReload;
 using Xunit;
 
@@ -31,21 +30,6 @@ public class HotReloadAdapterPlatformTests : IDisposable
         var context = Context("MsWpf", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF></PropertyGroup></Project>");
 
         var handled = new WpfApplicationHotReloadAdapter().CanHandle(context, out var diagnostic);
-
-        if (OperatingSystem.IsWindows()) {
-            Assert.DoesNotContain(WindowsOnly, diagnostic ?? "");
-        } else {
-            Assert.False(handled);
-            Assert.Contains(WindowsOnly, diagnostic);
-        }
-    }
-
-    [Fact]
-    public void WinUI_IsOfferedOnlyOnWindows()
-    {
-        var context = Context("WinUI", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0-windows10.0.19041.0</TargetFramework><UseWinUI>true</UseWinUI></PropertyGroup></Project>");
-
-        var handled = new WinUIApplicationHotReloadAdapter().CanHandle(context, out var diagnostic);
 
         if (OperatingSystem.IsWindows()) {
             Assert.DoesNotContain(WindowsOnly, diagnostic ?? "");

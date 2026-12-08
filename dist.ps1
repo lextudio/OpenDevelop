@@ -227,17 +227,6 @@ function Test-DistributionLegalFiles {
         if (-not (Test-Path -LiteralPath $legalPath)) { throw "Distribution payload lacks required legal file: $legalPath" }
     }
 
-    # Uno.Sdk injects these into Exe projects. Neither package declares a license and Hot Design is
-    # a commercial Uno Platform Studio feature, so a payload must never carry them (see
-    # WinUIXamlDesigner.UnoHost.csproj and doc/technotes/licensing-audit.md).
-    $unoHost = Join-Path $Destination 'AddIns/DisplayBindings/WinUIXamlDesigner/UnoHost'
-    if (Test-Path -LiteralPath $unoHost) {
-        foreach ($excluded in 'Uno.UI.HotDesign*.dll', 'Uno.UI.App.Mcp*.dll') {
-            $match = Get-ChildItem -LiteralPath $unoHost -Recurse -File -Filter $excluded -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($match) { throw "Distribution payload contains $($match.Name) ($($match.FullName)), which has no open-source license." }
-        }
-    }
-
     # The three Android agents are native payloads restored from a package; verify the ABI of the
     # copies that actually ship (ELF class/machine) and the runtime notices beside them.
     & (Join-Path $repoRoot 'build/verify-android-debug-agent.ps1') -AgentRoot (Join-Path $Destination 'AddIns/Debugger/android')
@@ -696,16 +685,12 @@ function Test-PackagedAppStartup {
 function Get-ExpectedHotReloadFiles {
     # Relative to the directory holding OpenDevelop.dll. Each framework addin builds its agents and
     # deploys them beside itself (the agent projects' DeployAgentToAddIn); the solution build brings
-    # them in through those addins' non-referencing ProjectReferences. The WinUI TAP is native and
-    # must match the user's application, so all three Windows App SDK architectures ship.
+    # them in through those addins' non-referencing ProjectReferences. (The WinUI agent and its TAPs
+    # moved out with the WinUI designer add-in, to the opendevelop-addins repository.)
     if (-not $IsWindows) { return @('AddIns/DisplayBindings/WpfDesign/HotReload/librewpf/WpfHotReload.Agent.dll') }
     return @(
         'AddIns\DisplayBindings\WpfDesign\HotReload\librewpf\WpfHotReload.Agent.dll',
-        'AddIns\DisplayBindings\WpfDesign\HotReload\microsoft\WpfHotReload.Agent.dll',
-        'AddIns\DisplayBindings\WinUIXamlDesigner\HotReload\winui\WinUIHotReload.Agent.dll',
-        'AddIns\DisplayBindings\WinUIXamlDesigner\HotReload\winui\tap\x86\WinUIHotReload.Tap.dll',
-        'AddIns\DisplayBindings\WinUIXamlDesigner\HotReload\winui\tap\x64\WinUIHotReload.Tap.dll',
-        'AddIns\DisplayBindings\WinUIXamlDesigner\HotReload\winui\tap\arm64\WinUIHotReload.Tap.dll'
+        'AddIns\DisplayBindings\WpfDesign\HotReload\microsoft\WpfHotReload.Agent.dll'
     )
 }
 
@@ -815,42 +800,23 @@ function Test-WindowsDistributionPayload {
         }
     }
 
-    # The Windows Forms and WinUI designers each have their own genuine-Microsoft-framework
-    # backend, neither referenced by OpenDevelop.Mvp.slnx (WinForms.MicrosoftHost needs the
-    # .NET Desktop Runtime; WinUIXamlDesigner.MicrosoftHost additionally needs UseWinUI's
-    # MrtCore.PriGen.targets, which only ships with Visual Studio - see "Building
-    # WinUIXamlDesigner.MicrosoftHost" in CLAUDE.md). Both are built by a dedicated
-    # Build-MicrosoftDesignerHosts step, not the normal solution build, so verify their output
-    # lands in the payload the same way the WPF check above does - a silent gap here is exactly
-    # how this backend went unbuilt/unshipped before.
+    # The Windows Forms designer has its own genuine-Microsoft-framework backend, not referenced by
+    # OpenDevelop.Mvp.slnx (WinForms.MicrosoftHost needs the .NET Desktop Runtime). It is built by a
+    # dedicated Build-MicrosoftDesignerHosts step, not the normal solution build, so verify its output
+    # lands in the payload the same way the WPF check above does - a silent gap here is exactly how
+    # this backend went unbuilt/unshipped before.
     $formsDesignerHostExe = Join-Path $addIns 'DisplayBindings\FormsDesigner\MicrosoftHost\MicrosoftFormsDesigner.Host.dll'
     if (-not (Test-Path -LiteralPath $formsDesignerHostExe)) {
         throw "Distribution payload is missing the Microsoft Windows Forms design host: $formsDesignerHostExe. " +
             "Check that Build-MicrosoftDesignerHosts built " +
             "src/AddIns/DisplayBindings/FormsDesigner/MicrosoftHost/Host/MicrosoftFormsDesigner.Host.csproj."
     }
-    # The real WinUI 3 child is architecture-specific, so the single payload must carry one per
-    # supported Windows RID under MicrosoftHost\<CLR major>\<rid>\. The bootstrap picks by CLR major
-    # (from the designed app's runtimeconfig) and then by process architecture.
-    $winUiHostRoot = Join-Path $addIns 'DisplayBindings\WinUIXamlDesigner\MicrosoftHost'
-    foreach ($tfmDir in @('net10.0')) {
-        foreach ($rid in 'win-x64', 'win-arm64') {
-            $winUiHostExe = Join-Path $winUiHostRoot "$tfmDir\$rid\WinUIXamlDesigner.MicrosoftHost.dll"
-            if (-not (Test-Path -LiteralPath $winUiHostExe)) {
-                throw "Distribution payload is missing the Microsoft WinUI design host ($tfmDir/$rid): $winUiHostExe. " +
-                    "Check that Build-MicrosoftDesignerHosts built " +
-                    "src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.MicrosoftHost/WinUIXamlDesigner.MicrosoftHost.csproj " +
-                    "with Visual Studio's own MSBuild.exe (dotnet build cannot build UseWinUI projects) for both win-x64 and win-arm64."
-            }
-        }
-    }
-
     # Hot Reload is offered only when the matching agent is found beside the IDE, so a missing
     # agent fails no build of its own - it just quietly disables the feature. Check for every one.
     foreach ($hotReloadFile in Get-ExpectedHotReloadFiles) {
         $path = Join-Path $PayloadRoot $hotReloadFile
         if (-not (Test-Path -LiteralPath $path)) {
-            throw "Distribution payload is missing a Hot Reload agent file: $path. The framework addin (WpfDesign / WinUIXamlDesigner) builds and deploys it."
+            throw "Distribution payload is missing a Hot Reload agent file: $path. The WPF designer addin builds and deploys it."
         }
     }
 
@@ -944,11 +910,6 @@ function Test-WindowsDistributionArchive {
             foreach ($path in @("server/$rid/roslyn-language-server.dll", "server/$rid/Targets/Microsoft.CSharpExtension.DesignTime.targets", "extensions/$rid/Microsoft.VisualStudioCode.RazorExtension.dll")) {
                 $expected += "${razorPrefix}$path"
             }
-        }
-    }
-    foreach ($tfmDir in @('net10.0')) {
-        foreach ($rid in 'win-x64', 'win-arm64') {
-            $expected += "${prefix}AddIns/DisplayBindings/WinUIXamlDesigner/MicrosoftHost/$tfmDir/$rid/WinUIXamlDesigner.MicrosoftHost.dll"
         }
     }
     foreach ($path in $expected) {
@@ -1102,7 +1063,7 @@ function Invoke-MacPayload {
     # fails no build of its own - it just quietly disables the feature. Check for every one.
     foreach ($hotReloadFile in Get-ExpectedHotReloadFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "OpenDevelop.app/Contents/MacOS/$hotReloadFile"))) {
-            throw "App bundle is missing a Hot Reload agent file: $hotReloadFile. The framework addin (WpfDesign / WinUIXamlDesigner) builds and deploys it."
+            throw "App bundle is missing a Hot Reload agent file: $hotReloadFile. The WPF designer addin builds and deploys it."
         }
     }
     return (Join-Path $repoRoot 'OpenDevelop.app')
@@ -1618,7 +1579,7 @@ function Invoke-WindowsPayload {
     $addInsSource = (Resolve-Path (Join-Path $repoRoot 'AddIns')).Path
     $addInsTarget = Join-Path $payloadRoot 'AddIns'
 
-    # OpenDevelopAddinKind=OutOfProcessHost projects (WinForms/WPF/WinUI design-surface hosts) run
+    # OpenDevelopAddinKind=OutOfProcessHost projects (WinForms/WPF design-surface hosts) run
     # as their own separate "dotnet exec" child process with its own working directory - unlike an
     # InProcess addin, they cannot resolve a same-named dependency from files sitting beside the
     # app dll, so the by-name dedup below must not strip files out of their deployment folders.
@@ -1630,15 +1591,9 @@ function Invoke-WindowsPayload {
     $outOfProcessHostDirs = @(
         'DisplayBindings\FormsDesigner\Host',
         'DisplayBindings\FormsDesigner\MicrosoftHost',
-        'DisplayBindings\WinUIXamlDesigner\UnoHost',
-        'DisplayBindings\WinUIXamlDesigner\UnoHost.Android',
-        'DisplayBindings\WinUIXamlDesigner\UnoHost.iOS',
-        'DisplayBindings\WinUIXamlDesigner\MicrosoftHost',
         'DisplayBindings\WpfDesign\Host',
         'DisplayBindings\WpfDesign\MicrosoftHost',
         'LanguageServices\XamlLanguageServer.Wpf',
-        'LanguageServices\WinUIXamlLanguageServer',
-        'LanguageServices\UnoXamlLanguageServer',
         'LanguageServices\LibreWpfXamlLanguageServer'
     )
 
@@ -1876,11 +1831,6 @@ function Invoke-RestorePhase {
     $microsoftHotReloadAgent = Join-Path $repoRoot 'src/Main/HotReload/WpfHotReload.Agent.Microsoft/WpfHotReload.Agent.Microsoft.csproj'
     Write-Host '==> Restoring Microsoft WPF hot-reload agent...'
     Invoke-Native $dotnet restore $microsoftHotReloadAgent '-p:ProGpuWpfUseCurrentRuntimeIdentifier=false'
-
-    if ($IsWindows) {
-        Write-Host '==> Restoring WinUI hot-reload agent...'
-        Invoke-Native $dotnet restore (Join-Path $repoRoot 'src/Main/HotReload/WinUIHotReload.Agent/WinUIHotReload.Agent.csproj')
-    }
 }
 
 function Invoke-HostPhase {

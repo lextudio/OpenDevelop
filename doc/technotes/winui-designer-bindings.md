@@ -1,5 +1,10 @@
 # Live `{x:Bind}` values in the WinUI designer
 
+> The WinUI/Uno designer (`WinUIXamlDesigner/*`, `WinUIHotReload.Agent`/`.Tap`, its unit and document tests, its
+> integration journeys and the `UnoHotReloadFixture`, `WinUIDesignerFixture` and `WinUIHotReloadFixture` fixtures) moved to
+> the sibling `opendevelop-addins` repository, where it builds against an installed OpenDevelop with the Addin SDK and
+> ships as `WinUIXamlDesigner.odaddin`. This note keeps its design history; paths below refer to the old layout.
+
 Companion to `winui-designer-plan.md` (step 8) and `winui-designer-landscape.md`. It answers one
 question: **what is the best mechanism for showing real `x:Bind` values in a text-authoritative
 designer preview, without rebuilding the project on every edit?**

@@ -1,5 +1,10 @@
 # WinUI Designer Runtimes: Uno and Windows App SDK (and the removed ProGPU profile)
 
+> The WinUI/Uno designer (`WinUIXamlDesigner/*`, `WinUIHotReload.Agent`/`.Tap`, its unit and document tests, its
+> integration journeys and the `UnoHotReloadFixture`, `WinUIDesignerFixture` and `WinUIHotReloadFixture` fixtures) moved to
+> the sibling `opendevelop-addins` repository, where it builds against an installed OpenDevelop with the Addin SDK and
+> ships as `WinUIXamlDesigner.odaddin`. This note keeps its design history; paths below refer to the old layout.
+
 > **2026-11-09: the in-process ProGPU WinUI profile was deleted** (`WinUIXamlDesigner.ProGPUHost`,
 > `LanguageServer.ProGpu`, `XamlStudio.Toolkit.ProGPU`, `UseProGpuWinUI` detection,
 > `OD_WINUI_RUNTIME=progpu`). It depended on ProGPU's XAML compiler packages, which upstream removed

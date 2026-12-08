@@ -6,9 +6,8 @@ namespace OpenDevelop.IntegrationTests;
 
 /// <summary>
 /// Drives the WPF design surface (<c>od.wpf-designer.*</c>) against the real WPFGallery
-/// application from the official microsoft/WPF-Samples repo - the WPF counterpart of
-/// <see cref="WinUIGalleryDesignerTests"/>, which does the same thing for the WinUI-Gallery corpus
-/// against the Microsoft WinUI design host.
+/// application from the official microsoft/WPF-Samples repo (the WinUI-Gallery counterpart moved
+/// with the WinUI designer to the opendevelop-addins repository).
 ///
 /// The Gallery's control pages (<c>Views/BasicInput/ButtonPage.xaml</c> etc.) are plain <c>Page</c>
 /// documents, each wrapping its sample controls in the app's own <c>controls:ControlExample</c> -
@@ -33,7 +32,7 @@ namespace OpenDevelop.IntegrationTests;
 /// unavailable (Windows-only, same gate as <c>AddInTests.MicrosoftDesignerBackendsAvailable</c>).
 ///
 /// The Gallery must be built once (<c>OD_WPF_GALLERY_BUILD=1</c> builds it through DevFlow before
-/// the first page opens, same opt-in as WinUIGalleryDesignerTests's own build gate) - measured
+/// the first page opens, the opt-in WinUIGalleryDesignerTests also uses) - measured
 /// directly: against an UNBUILT checkout, the design host cannot resolve the app's own
 /// <c>controls:ControlExample</c> custom control, and every page's outline silently stops at
 /// <c>Page &gt; ContentPagePane &gt; ScrollViewer &gt; StackPanel</c> with NONE of the actual sample

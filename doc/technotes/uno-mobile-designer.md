@@ -1,5 +1,10 @@
 # Uno designer: iOS Simulator and Android Emulator previews
 
+> The WinUI/Uno designer (`WinUIXamlDesigner/*`, `WinUIHotReload.Agent`/`.Tap`, its unit and document tests, its
+> integration journeys and the `UnoHotReloadFixture`, `WinUIDesignerFixture` and `WinUIHotReloadFixture` fixtures) moved to
+> the sibling `opendevelop-addins` repository, where it builds against an installed OpenDevelop with the Addin SDK and
+> ships as `WinUIXamlDesigner.odaddin`. This note keeps its design history; paths below refer to the old layout.
+
 Status: project charter and design (2026-11-03), updated 2026-11-04. Implemented so far: the shared device layer, the shared
 iOS/Android host-process classes in `Designer.Remote`, the Uno 6.7.30 baseline, an opt-in Skia-based iOS head of the Uno design host, and the
 IDE side for iOS and Android: the Uno designer offers the shared device picker and progress card for a project that targets iOS or Android, and

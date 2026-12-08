@@ -113,7 +113,7 @@ links into `/private`, which breaks Razor namespaces and file mapping). The two 
 `[Trait("Category", "Browser")]`, need an installed Chrome, Edge, Chromium or Arc, and skip otherwise; they kill every
 debug browser they started, because a leftover single-instance Arc makes the next attach fail.
 
-Tests carrying `[Trait("DesignerBackend", "Microsoft")]` exercise the Microsoft WinForms/WPF/WinUI
+Tests carrying `[Trait("DesignerBackend", "Microsoft")]` exercise the Microsoft WinForms/WPF
 backends, which only exist on Windows. They skip themselves elsewhere (see
 `AddInTests.MicrosoftDesignerBackendsAvailable`), so an unfiltered run is correct on every
 platform. On Windows, run them via the csproj's own MSBuild target - not `dotnet run` with the
@@ -124,15 +124,14 @@ dotnet msbuild tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.c
 ```
 
 That target is a complete, fresh-checkout-safe entry point (Visual Studio installed is the one
-real prerequisite it cannot route around - a WinUI/PRI toolchain genuinely needs it). It first
-builds the three Microsoft out-of-process design hosts (WPF/WinUI/WinForms) via Visual Studio's own
-MSBuild - `dotnet build`/`dotnet run` on this project deliberately never touches them, the same way
-it deliberately skips `WinUIXamlDesigner.MicrosoftHost` for the default cross-platform run - then
-sets `OD_FORMS_RUNTIME`/`OD_WPF_RUNTIME`/`OD_WINUI_RUNTIME=microsoft` and runs the
+real prerequisite it cannot route around). It first builds the Microsoft out-of-process design
+hosts (WPF/WinForms) via Visual Studio's own MSBuild - `dotnet build`/`dotnet run` on this project
+deliberately never touches them - then sets `OD_FORMS_RUNTIME`/`OD_WPF_RUNTIME=microsoft` and runs the
 `DesignerBackend=Microsoft`-traited tests. Skipping that first step does not skip the tests: every
 one of them still runs and fails at first render with "Could not locate the ... design host under
 this assembly's MicrosoftHost subfolder" - which reads exactly like a real designer regression, not
-a missing prerequisite. The tell that it is the latter: it fails every WPF/WinUI/WinForms
+a missing prerequisite. The tell that it is the latter: it fails every WPF/WinForms
 `DesignerBackend=Microsoft` test at once, all with the identical error, the moment any of them opens
-a designer - one missing build step presenting as three simultaneous "backends", not three
-independent bugs.
+a designer - one missing build step presenting as simultaneous "backends", not
+independent bugs. (The Microsoft WinUI host and its journeys moved with the WinUI designer to
+`../opendevelop-addins`.)

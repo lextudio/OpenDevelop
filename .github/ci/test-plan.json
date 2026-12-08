@@ -122,23 +122,15 @@
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
       "allowAllFailures": true,
-      "note": "Entries with known hosted failures or under investigation: macOS Terminal pointer input and debugger-journeys on Windows ARM64 (one flaky stop, fixed in c7497292df, awaiting a second green run). base-tests-arm, add-reference-journey and debugger-feature-journeys are required on every platform since 2026-10-28 but stay here for now: moving them into integration-stable would lengthen a lane with a 55-minute timeout that nobody has re-measured, and a full run is not due yet. Plan order runs the required entries first, then Hot Reload; keep any entry that can hang for tens of minutes after the required ones. The WinUI observe entries moved to the integration-winui and integration-winui-microsoft lanes. It is the last lane of the shared fast job, so its pointer journeys run after the other lanes of that job: a leftover IDE window from an observe entry must not sit in front of a designer drag."
+      "note": "Entries with known hosted failures or under investigation: macOS Terminal pointer input and debugger-journeys on Windows ARM64 (one flaky stop, fixed in c7497292df, awaiting a second green run). base-tests-arm, add-reference-journey and debugger-feature-journeys are required on every platform since 2026-10-28 but stay here for now: moving them into integration-stable would lengthen a lane with a 55-minute timeout that nobody has re-measured, and a full run is not due yet. Plan order runs the required entries first, then Hot Reload; keep any entry that can hang for tens of minutes after the required ones. It is the last lane of the shared fast job, so its pointer journeys run after the other lanes of that job: a leftover IDE window from an observe entry must not sit in front of a designer drag."
     },
-    "integration-winui": {
-      "job": "winui",
-      "timeoutMinutes": 120,
+    "integration-microsoft-designer": {
+      "job": "microsoft-designer",
+      "timeoutMinutes": 60,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
       "allowAllFailures": true,
-      "note": "Surface, host selection and Uno (entries winui-surface-designer-journeys, winui-host-selection, winui-uno-cell), split out of the former single winui job (the rest is integration-winui-microsoft) so the two jobs run in parallel with about equal length (measured run 44308680459: 427+191+778 s here against 299+393+225+121+663 s there, each plus about 12 minutes of preparation). Surface runs first: a leftover IDE window must not sit in front of its real-pointer drag. The job timeout is the lane budget plus 30 minutes of headroom, and that headroom also has to hold about 12 minutes of preparation and the best-effort Visual Studio MSBuild host build (bounded to 25 minutes); the entries measured about 23 minutes in total. The entry budgets sum to 105 minutes, so the lane budget of 120 is never the limit; the risk is the job timeout of 150: up to 21 minutes of preparation plus the 25-minute host build plus 105 minutes of entries is 151, which would cancel the job and lose its summary. Reaching it needs every entry to run to its own budget, which is far from the measured 23 minutes (accepted risk). Windows x64 only; observe, allowAllFailures because the runner may lack the Windows App Runtime or the interactive desktop; promote after two green runner runs."
-    },
-    "integration-winui-microsoft": {
-      "job": "winui-microsoft",
-      "timeoutMinutes": 320,
-      "entryTimeoutMinutes": 5,
-      "needsNuGetCache": true,
-      "allowAllFailures": true,
-      "note": "The Microsoft WinUI cell and the real WinUI-Gallery and WPF-Gallery corpora (the other half of the former single winui job; see integration-winui) in a job of their own, so their long first renders and Windows App SDK prerequisites cannot stretch the fast job. ci.yml clones the Gallery for this job. Windows x64 only; every entry starts as observe. allowAllFailures because the runner may lack Visual Studio MSBuild or the Windows App SDK, which fails every entry at once; promote entries, and drop this flag, after two green runner runs. The job also runs a best-effort Visual Studio MSBuild step that builds the Microsoft design hosts before the lane (bounded to 25 minutes, not yet measured); the job timeout is the lane budget plus 30 minutes of preparation headroom, so if that build plus the usual 11-15 minutes of archive preparation exceeds the headroom, raise the lane timeoutMinutes after the first runner run."
+      "note": "The real WPF-Gallery corpus against the Microsoft WPF design host, in a job of its own so its long first renders cannot stretch the fast job. The WinUI cells and the WinUI-Gallery corpus that used to share this job moved with the WinUI designer to the opendevelop-addins repository. Windows x64 only; observe. allowAllFailures because the runner may lack Visual Studio MSBuild, which fails the entry; promote it, and drop this flag, after two green runner runs. The job also runs a best-effort Visual Studio MSBuild step that builds the Microsoft design hosts before the lane (bounded to 25 minutes); the job timeout is the lane budget plus 30 minutes of preparation headroom."
     }
   },
   "buildFirst": [
@@ -236,29 +228,6 @@
       "measuredSeconds": 1,
       "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
       "note": "38 tests when measured on macOS arm64: the Container Manager add-in's JSON parsing, command mapping and WSL SDK seam against fake command runners (doc/technotes/container-manager.md); no container runtime is needed. New entry, so every platform starts as observe."
-    },
-    {
-      "id": "surfacehost-tests",
-      "batch": 1,
-      "lane": "unit",
-      "kind": "xunit-exe",
-      "project": "src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost.Tests/WinUIXamlDesigner.SurfaceHost.Tests.csproj",
-      "target": "src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost.Tests/bin/Debug/net11.0/WinUIXamlDesigner.SurfaceHost.Tests.dll",
-      "measuredSeconds": 20,
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "excluded", "linux-x64": "excluded", "linux-arm64": "excluded" },
-      "reason": "The Surface renderer and its provisioner are Windows-only, and two tests create their root under the drive root, which a non-Windows runner cannot write.",
-      "note": "53 tests on Windows x64 when measured locally with every gated test enabled; on a runner the tests that need OD_SURFACE_EXE, OD_SURFACE_HOST_DIR, OD_SURFACE_HOST_SDK/OD_SURFACE_PROJECT (a built surface, a provisioned host, the unpacked package) skip, so what runs is the fake-surface, child-process, launch and provisioner-result suites. The child test launches `dotnet` and the IDE-client test links the standalone UnoDesignClient (MicrosoftHost.Remote). Building it restores LeXtudio.WinUISurface from the lextudio_github feed (the SurfaceHost.Child project's package reference). Starts as observe."
-    },
-    {
-      "id": "winui-document-tests",
-      "batch": 1,
-      "lane": "unit",
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.WinUIXamlDocument.Tests/OpenDevelop.WinUIXamlDocument.Tests.csproj",
-      "target": "tests/OpenDevelop.WinUIXamlDocument.Tests/bin/Debug/net11.0/OpenDevelop.WinUIXamlDocument.Tests.dll",
-      "measuredSeconds": 3,
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "WinUI source round-trip measurement (pure managed, links WinUIXamlDocumentEditor). 42 tests on Windows x64; the line-ending expectation is platform-aware."
     },
     {
       "id": "xamldom-tests-librewpf",
@@ -1202,66 +1171,9 @@
       "note": "Exercises real WPF application and class-library Hot Reload journeys; Microsoft WPF variants run only on Windows. macOS ARM64 locally passed four journeys with two Windows-only skips. The 95 s were measured on macOS, where the Microsoft WPF cases skip; on Windows x64 (run 45881760452) the class was still working when the earlier 8-minute budget killed it, so the budget is 20 minutes until a hosted Windows run is measured."
     },
     {
-      "id": "winui-surface-designer-journeys",
-      "batch": 4,
-      "lane": "integration-winui",
-      "timeoutMinutes": 45,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-trait", "Runtime=SurfaceWinUI", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "The WinUI Surface host and its provisioner are Windows-only.",
-      "note": "The whole Surface cell (-trait Runtime=SurfaceWinUI): six journeys - the five of WinUISurfaceDesignerTests (render with outline, source edit refresh, Properties pad edit with undo/redo, element selection geometry, real-drag toolbox drop) and the resize-handle drag of AddInTests - passed locally on Windows 11 x64, 100-300 s each (about 15-20 minutes on a developer machine, more with a cold provisioning cache), hence the 45-minute budget. The trait selection is accepted by tests/verify-no-device-journeys.ps1 only on Windows entries (the device journeys sharing AddInTests skip themselves there). The Surface is the default WinUI selection, so no OD_WINUI_RUNTIME pin is needed. It sits in integration-winui (allowAllFailures) because the runner may lack the prerequisites that would make this entry fail while it is observe: the Windows App Runtime (windowsappruntimeinstall-x64.exe --quiet --force), a .NET SDK the provisioner can build the matched host with, and the interactive desktop that prepare-windows-desktop.ps1 sets up for the real-pointer journeys. The first open provisions a matched host (about a minute cold). run-test-plan.ps1 fails the entry if every test skipped (a missing Surface payload). Starts as observe; promote after two green runner runs."
-    },
-    {
-      "id": "winui-host-selection",
-      "batch": 4,
-      "lane": "integration-winui",
-      "timeoutMinutes": 15,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-class", "OpenDevelop.IntegrationTests.WinUIHostSelectionTests", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "Both WinUI hosts these tests select between are Windows-only.",
-      "note": "Two journeys, each in an IDE of its own (own config directory and environment): with the Surface payload missing the designer reports why and nothing renders through another host (no fallback), and a stored Tools > Options choice of microsoft selects the Microsoft host, not the Surface. Both passed locally on Windows 11 x64 (about 150 s each). The second needs the Microsoft host built with Visual Studio MSBuild (build.ps1 microsofthost), which the CI build may not have produced, so it can fail on a runner for that reason; the first does not need it. Starts as observe."
-    },
-    {
-      "id": "winui-microsoft-cell",
-      "batch": 4,
-      "lane": "integration-winui-microsoft",
-      "timeoutMinutes": 40,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-trait", "Runtime=MicrosoftWinUI", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "env": { "OD_WINUI_RUNTIME": "microsoft", "OD_WINUI_GALLERY_ROOT": "gallery-not-cloned-for-this-entry" },
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "The Microsoft WinUI host is Windows-only.",
-      "note": "The whole Microsoft cell (-trait Runtime=MicrosoftWinUI) against the Microsoft WinUI host: 36 tests, 9 run and 27 Gallery tests skipped when last measured locally (all passing). OD_WINUI_GALLERY_ROOT is pinned to a deliberately absent path (an empty value would fall back to a sibling WinUI-Gallery directory) so the Gallery tests skip; the winui-gallery-* entries run them. run-test-plan.ps1 fails an entry whose every test skipped. The Microsoft cell contains no device journey; the guard (tests/verify-no-device-journeys.ps1) accepts the Runtime traits only on Windows entries because the Uno cell's iOS Simulator and Android Emulator journeys skip themselves there. Needs Visual Studio MSBuild, the Windows App SDK and the host built by build.ps1 microsofthost; observe until promoted."
-    },
-    {
-      "id": "winui-uno-cell",
-      "batch": 4,
-      "lane": "integration-winui",
-      "timeoutMinutes": 45,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-trait", "Runtime=Uno", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "env": { "OD_WINUI_RUNTIME": "uno" },
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "The Uno cell on macOS and Linux is the separate entry winui-uno-cell-linux.",
-      "note": "The whole Uno cell (-trait Runtime=Uno) against the Uno Skia Win32 host: 25 tests, 23 passed and 2 skipped (the iOS Simulator and Android Emulator device journeys, which skip off their OS) when last measured locally. The toolbox-drag test failed when run alone three times yet passes within the full cell (unexplained order dependence), so this entry runs the whole cell, never a single test. Observe until promoted."
-    },    {
       "id": "wpf-gallery-corpus",
       "batch": 4,
-      "lane": "integration-winui-microsoft",
+      "lane": "integration-microsoft-designer",
       "timeoutMinutes": 20,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
@@ -1271,71 +1183,8 @@
       "env": { "OD_WPF_GALLERY_BUILD": "1" },
       "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
       "reason": "The Microsoft WPF design host is Windows-only.",
-      "note": "The real WPFGallery application of microsoft/WPF-Samples against the Microsoft WPF design host (WpfGalleryDesignerTests, the WPF counterpart of the WinUI Gallery corpus; its opt-in full sweep stays off). ci.yml sparse-clones Sample Applications/WPFGallery of WPF-Samples into the runner temp folder and exports OD_WPF_GALLERY_ROOT; OD_WPF_GALLERY_BUILD=1 makes the class build the Gallery through DevFlow before the first page opens (an unbuilt checkout renders pages without their sample controls). Needs the Microsoft WPF design host (MicrosoftWpfDesign.SurfaceHost), which the plan's build job does not produce: the best-effort step Build the Microsoft designer hosts of the winui and winui-microsoft jobs runs the integration project's BuildMicrosoftDesignerHostsForIntegrationTests target (build.ps1 with Visual Studio MSBuild for the WPF, WinUI and WinForms hosts and the WinUI sample), and without that host every case fails at first render (WPF designer never finished loading). It sits in integration-winui-microsoft only to share that job's archive preparation. READ THE ENTRY'S ROW: the clone step is best-effort, so a failed clone skips every case, which run-test-plan.ps1 records as failed (every test skipped). Starts as observe; promote after two green runner runs."
+      "note": "The real WPFGallery application of microsoft/WPF-Samples against the Microsoft WPF design host (WpfGalleryDesignerTests; its opt-in full sweep stays off). ci.yml sparse-clones Sample Applications/WPFGallery of WPF-Samples into the runner temp folder and exports OD_WPF_GALLERY_ROOT; OD_WPF_GALLERY_BUILD=1 makes the class build the Gallery through DevFlow before the first page opens (an unbuilt checkout renders pages without their sample controls). Needs the Microsoft WPF design host (MicrosoftWpfDesign.SurfaceHost), which the plan's build job does not produce: the best-effort step Build the Microsoft designer hosts of the microsoft-designer job runs the integration project's BuildMicrosoftDesignerHostsForIntegrationTests target (build.ps1 with Visual Studio MSBuild for the WPF and WinForms hosts), and without that host every case fails at first render (WPF designer never finished loading). READ THE ENTRY'S ROW: the clone step is best-effort, so a failed clone skips every case, which run-test-plan.ps1 records as failed (every test skipped). Starts as observe; promote after two green runner runs."
     },    {
-      "id": "winui-gallery-basics",
-      "noSkips": true,
-      "batch": 4,
-      "lane": "integration-winui-microsoft",
-      "timeoutMinutes": 25,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-method", "OpenDevelop.IntegrationTests.WinUIGalleryDesignerTests.Gallery_OpensAndIsRoutedToTheMicrosoftWinUIBackend", "-method", "OpenDevelop.IntegrationTests.WinUIGalleryDesignerTests.GallerySettingsPage_UsesApplicationMetadataAndRendersRealToolkitControl", "-method", "OpenDevelop.IntegrationTests.WinUIGalleryDesignerTests.VisualStates_AreListedForAPageThatDeclaresThem", "-method", "OpenDevelop.IntegrationTests.WinUIGalleryDesignerTests.VisualStateSwitch_AppliesStateAndShowsLoadingChrome", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "env": { "OD_WINUI_RUNTIME": "microsoft", "OD_WINUI_GALLERY_BUILD": "1" },
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "The Microsoft WinUI host and the Windows App SDK Gallery are Windows-only.",
-      "note": "The four single-page Gallery cases (routing, settings page, visual states). Split out of the former winui-gallery-corpus entry, whose single 90-minute budget let a host that never starts burn 150 s on each of 24 pages. Setup is unchanged: ci.yml fetches the WinUI Gallery at a pinned commit (the one on the host's Windows App SDK version; see the clone step) and exports OD_WINUI_GALLERY_ROOT; OD_WINUI_GALLERY_BUILD=1 makes each case build the Gallery (Debug-Unpackaged, x64) through od.build-solution first; each page opens in a fresh Microsoft design host. Needs Visual Studio MSBuild, the Windows App SDK and the Microsoft hosts. Budget basis: four cases at the roughly 10 minutes per 25 cases doc/technotes/winui-designer.md records for a developer machine, plus one cold Gallery build and a runner's slower host start; no runner has measured it, so read a timeout here as an unmeasured budget before a host regression. Observe until promoted; read the entry row in the job summary, because the lane stays green on allowAllFailures."
-    },
-    {
-      "id": "winui-uno-cell-linux",
-      "batch": 5,
-      "lane": "integration-winui",
-      "measuredSeconds": 60,
-      "timeoutMinutes": 45,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "args": ["-trait", "Runtime=Uno", "-nomethod", "OpenDevelop.IntegrationTests.AddInTests.WinUIDesigner_UnoOnIosSimulator_RendersOnTheDeviceAndSwitchesBack", "-nomethod", "OpenDevelop.IntegrationTests.AddInTests.WinUIDesigner_UnoOnAndroidEmulator_RendersOnTheDeviceAndSwitchesBack", "-parallel", "none"],
-      "env": { "OD_WINUI_RUNTIME": "uno" },
-      "platforms": { "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "The Uno cell on Linux without its two device journeys (iOS Simulator and Android Emulator), which have no device on this runner. The surface and hosts are Windows-only in the tests today, so most of the cell is expected to skip until the Uno Skia host runs on Linux; the result shows how much does. Starts as observe."
-    },
-    {
-      "id": "winui-gallery-abstract-root",
-      "noSkips": true,
-      "batch": 4,
-      "lane": "integration-winui-microsoft",
-      "timeoutMinutes": 15,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-method", "OpenDevelop.IntegrationTests.WinUIGalleryDesignerTests.GalleryPage_AbstractRootFailsWithAnExplanation", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "env": { "OD_WINUI_RUNTIME": "microsoft", "OD_WINUI_GALLERY_BUILD": "1" },
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "The Microsoft WinUI host and the Windows App SDK Gallery are Windows-only.",
-      "note": "The Gallery pages whose root is an abstract class and must fail with an explanation. Split out of the former winui-gallery-corpus entry, whose single 90-minute budget let a host that never starts burn 150 s on each of 24 pages. Setup is unchanged: ci.yml fetches the WinUI Gallery at a pinned commit (the one on the host's Windows App SDK version; see the clone step) and exports OD_WINUI_GALLERY_ROOT; OD_WINUI_GALLERY_BUILD=1 makes each case build the Gallery (Debug-Unpackaged, x64) through od.build-solution first; each page opens in a fresh Microsoft design host. Needs Visual Studio MSBuild, the Windows App SDK and the Microsoft hosts. Budget basis: two cases of the same per-case cost as the render entry, plus a cold Gallery build when this entry runs first; unmeasured on a runner. Observe until promoted; read the entry row in the job summary, because the lane stays green on allowAllFailures."
-    },
-    {
-      "id": "winui-gallery-render",
-      "noSkips": true,
-      "batch": 4,
-      "lane": "integration-winui-microsoft",
-      "timeoutMinutes": 90,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-method", "OpenDevelop.IntegrationTests.WinUIGalleryDesignerTests.GalleryPage_RendersWithRealContent", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "env": { "OD_WINUI_RUNTIME": "microsoft", "OD_WINUI_GALLERY_BUILD": "1" },
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe" },
-      "reason": "The Microsoft WinUI host and the Windows App SDK Gallery are Windows-only.",
-      "note": "The Gallery pages that must render real content (21 cases at the 3.75 minutes the failing run of 2026-11-17 averaged is about 79 minutes, hence the 90-minute budget). Split out of the former winui-gallery-corpus entry, whose single 90-minute budget let a host that never starts burn 150 s on each of 24 pages. Setup is unchanged: ci.yml fetches the WinUI Gallery at a pinned commit (the one on the host's Windows App SDK version; see the clone step) and exports OD_WINUI_GALLERY_ROOT; OD_WINUI_GALLERY_BUILD=1 makes each case build the Gallery (Debug-Unpackaged, x64) through od.build-solution first; each page opens in a fresh Microsoft design host. Needs Visual Studio MSBuild, the Windows App SDK and the Microsoft hosts. Observe until promoted; read the entry row in the job summary, because the lane stays green on allowAllFailures."
-    },
-    {
       "id": "wpf-designer-assembly-lock-integration",
       "batch": 4,
       "lane": "integration-stable-2",

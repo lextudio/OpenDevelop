@@ -75,30 +75,22 @@ populate_repo_payload() {
 
   # Out-of-process child deployments: folders that carry their own
   # *.runtimeconfig.json/*.deps.json and are spawned via `dotnet exec` as separate
-  # processes (Uno design host, WinForms design host, SharpDbg.Cli DAP debugger).
+  # processes (WPF and WinForms design hosts, SharpDbg.Cli DAP debugger).
   # Such a process resolves dependencies ONLY from its own folder - unlike regular
   # AddIn dlls, which fall back to the application base directory - so the basename
   # dedup above would strip exactly the assemblies it needs and the child crashes
   # at startup (FileNotFoundException for StreamJsonRpc.dll / 
-  # Microsoft.VisualStudio.Validation.dll in the Uno design host). Keep these
+  # Microsoft.VisualStudio.Validation.dll in a design host). Keep these
   # folders' contents intact; add any future out-of-process child host here.
   # Entries are rsync include patterns relative to AddIns/; `dir/***` keeps the
   # whole folder. rsync applies rules in order, so these includes must precede the
   # exclude-from below.
   local keep_addin_folders=(
-    "DisplayBindings/WinUIXamlDesigner/UnoHost"
-    # The opt-in iOS/Android heads of the Uno design host (an .app bundle and an APK, built with
-    # -p:UnoDesignHostMobile=true). They are never loaded by the IDE: the designer installs them into a
-    # simulator/emulator. Dedup by basename would corrupt an app bundle, so keep both folders intact.
-    "DisplayBindings/WinUIXamlDesigner/UnoHost.iOS"
-    "DisplayBindings/WinUIXamlDesigner/UnoHost.Android"
     "DisplayBindings/FormsDesigner/Host"
     "DisplayBindings/WpfDesign/Host"
     "DisplayBindings/WorkflowDesigner/Host"
     "Debugger"
     "LanguageServices/XamlLanguageServer.Wpf"
-    "LanguageServices/WinUIXamlLanguageServer"
-    "LanguageServices/UnoXamlLanguageServer"
     "LanguageServices/LibreWpfXamlLanguageServer"
   )
   local keep_args=()

@@ -1,5 +1,10 @@
 # WinUI designer: where it stands and the plan
 
+> The WinUI/Uno designer (`WinUIXamlDesigner/*`, `WinUIHotReload.Agent`/`.Tap`, its unit and document tests, its
+> integration journeys and the `UnoHotReloadFixture`, `WinUIDesignerFixture` and `WinUIHotReloadFixture` fixtures) moved to
+> the sibling `opendevelop-addins` repository, where it builds against an installed OpenDevelop with the Addin SDK and
+> ships as `WinUIXamlDesigner.odaddin`. This note keeps its design history; paths below refer to the old layout.
+
 Companion to `winui-designer-landscape.md` (the evaluation and the measurements behind every claim here) and `hot-reload.md`
 (the XAML Diagnostics agent). This note is the plan: what is built, what is next, in what order, and what we decided not to do.
 Dates are 2026-11.

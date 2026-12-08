@@ -1,5 +1,10 @@
 # WinUI designer landscape: XAML Studio, OpenDevelop, WinAppVSCE and WinUIDesigner
 
+> The WinUI/Uno designer (`WinUIXamlDesigner/*`, `WinUIHotReload.Agent`/`.Tap`, its unit and document tests, its
+> integration journeys and the `UnoHotReloadFixture`, `WinUIDesignerFixture` and `WinUIHotReloadFixture` fixtures) moved to
+> the sibling `opendevelop-addins` repository, where it builds against an installed OpenDevelop with the Addin SDK and
+> ships as `WinUIXamlDesigner.odaddin`. This note keeps its design history; paths below refer to the old layout.
+
 Measured 2026-11-11/12 against:
 
 | Tree | Revision | Notes |

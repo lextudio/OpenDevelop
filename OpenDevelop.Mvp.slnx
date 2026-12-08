@@ -88,23 +88,8 @@
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/MicrosoftHost/Engine/MicrosoftWpfDesign.Engine.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/MicrosoftHost/SurfaceHost/MicrosoftWpfDesign.SurfaceHost.csproj" />
   </Folder>
-  <Folder Name="/src/AddIns/DisplayBindings/WinUIXamlDesigner/">
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.AddIn/ICSharpCode.WinUIXamlDesigner.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.LanguageServer.WinUI/WinUIXamlDesigner.LanguageServer.WinUI.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.LanguageServer.Uno/WinUIXamlDesigner.LanguageServer.Uno.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.UnoHost/WinUIXamlDesigner.UnoHost.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.UnoDesignHost/ICSharpCode.WinUIXamlDesigner.UnoDesignHost.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.UnoDesignHost.Remote/WinUIXamlDesigner.UnoDesignHost.Remote.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.UnoHost.Tests/WinUIXamlDesigner.UnoHost.Tests.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost/WinUIXamlDesigner.SurfaceHost.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost.Child/WinUIXamlDesigner.SurfaceHost.Child.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/WinUIXamlDesigner/WinUIXamlDesigner.SurfaceHost.Tests/WinUIXamlDesigner.SurfaceHost.Tests.csproj" />
-  </Folder>
   <Folder Name="/tests/OpenDevelop.EditorConfigResolver.Tests/">
     <Project Path="tests/OpenDevelop.EditorConfigResolver.Tests/OpenDevelop.EditorConfigResolver.Tests.csproj" />
-  </Folder>
-  <Folder Name="/tests/OpenDevelop.WinUIXamlDocument.Tests/">
-    <Project Path="tests/OpenDevelop.WinUIXamlDocument.Tests/OpenDevelop.WinUIXamlDocument.Tests.csproj" />
   </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/FormsDesigner/">
     <Project Path="src/AddIns/DisplayBindings/FormsDesigner/Project/FormsDesigner.csproj" />

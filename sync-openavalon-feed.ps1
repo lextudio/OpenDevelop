@@ -98,7 +98,8 @@ $forkPackages = @(
     'ICSharpCode.AvalonEdit.LibreWPF',
     'ICSharpCode.AvalonEdit.TextMate.LibreWPF',
     'LeXtudio.Wpf.Toolkit',
-    # The lextudio/WinAppVSCE fork's Surface payload (content only), used by the WinUI Surface design backend.
+    # The lextudio/WinAppVSCE fork's Surface payload (content only), used by the WinUI Surface design backend of the
+    # WinUI designer add-in in opendevelop-addins, which restores it from this feed.
     'LeXtudio.WinUISurface',
     'Dirkster.AvalonDock.Core', 'Dirkster.AvalonDock.LibreWPF', 'Dirkster.AvalonDock.Serializer.Xml',
     # Themes.VS2013 depends on the VS theme package: synchronize the complete restore closure.

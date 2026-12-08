@@ -316,7 +316,7 @@ verification targets. Run the full integration suite only when asked and do not 
 One workflow, `.github/workflows/ci.yml`, driven by `.github/ci/test-plan.json`; the scripts that read it are in
 `.github/ci/`. Its build and test jobs live in `.github/workflows/ci-platform.yml`, which `ci.yml` calls once per packaging
 unit (`windows` = windows-x64 with ARM64, `macos`, `linux-x64`, `linux-arm64`), so a unit's lanes wait only for its own build;
-the UI prefixes their names with the unit (`Windows / Build (windows-x64)`). `doc/technotes/ci-test-plan.md` explains the shape. Job names: `Plan`, `Build (<platform>)`, `winui (windows-x64)` (the Surface and Uno cells and host selection) and `winui-microsoft (windows-x64)` (the Microsoft cell and the WinUI and WPF Gallery corpora),
+the UI prefixes their names with the unit (`Windows / Build (windows-x64)`). `doc/technotes/ci-test-plan.md` explains the shape. Job names: `Plan`, `Build (<platform>)`, `microsoft-designer (windows-x64)` (the WPF Gallery corpus on the Microsoft WPF host; the WinUI lanes moved with the WinUI designer to `../opendevelop-addins`),
 `Release grade`, and per platform the test jobs its lanes are grouped into: `fast (<platform>)` (unit and unstable lanes), `stable (<platform>)` and `stable-2 (<platform>)` (the two halves of `integration-stable`) and
 `designer (<platform>)` on Windows, Linux and macOS (plus `designer-2`, the web debugging lane, on Windows only; a lane's `jobOn` picks a different job per platform), `mobile-android (linux-x64)`, and `mobile-ios (macos-arm64)` on its
 own. macOS once ran every lane in one `singleJob` job, which timed out, so it is split like the others. The Simulator lane is
@@ -362,7 +362,7 @@ means filling its whole row or column, not one cell:
 - One entry per suite in `test-plan.json`, with a status for every platform. A new platform's entries start `observe` and
   are promoted after two green runs; an entry that cannot run on an OS says `"excluded"` with a `reason` (for example
   `xamldom-tests-microsoftwpf` needs Microsoft WPF). Never copy an entry per platform (the old `*-arm` entries were merged).
-- No lane compiles for itself (the one exception is the best-effort Visual Studio MSBuild step of the `winui` and `winui-microsoft` jobs that builds the Microsoft design hosts, which the build job cannot produce; each job unpacks its own archive, so it still compiles once per output folder; do not move it elsewhere): a second compile of the same tree is waste and lets the unit suites test a build no lane
+- No lane compiles for itself (the one exception is the best-effort Visual Studio MSBuild step of the `microsoft-designer` job that builds the Microsoft design hosts, which the build job cannot produce; each job unpacks its own archive, so it still compiles once per output folder; do not move it elsewhere): a second compile of the same tree is waste and lets the unit suites test a build no lane
   ships. A `buildFrom` platform's lanes unpack the provider's archive, which is the build that platform ships.
 - Linux runner setup is `.github/ci/install-linux-prerequisites.sh` in both workflows; `run-test-plan.ps1` starts each
   entry under `xvfb-run` when there is no display.
@@ -382,7 +382,7 @@ Layout, so a change goes in the right place:
   the folder ends up without `PresentationFramework.dll`. Measured on the runner: 193 DLLs present after the first build,
   173 and missing after a rebuild.
 - A lane can declare `allowAllFailures` in its plan definition: every entry still reports (warnings, summary table) but an
-  all-failed lane stays green. `integration-unstable`, `integration-winui`, `integration-winui-microsoft`, `mobile-ios` and `mobile-android` use it; `integration-stable` dropped it when its entries became
+  all-failed lane stays green. `integration-unstable`, `integration-microsoft-designer`, `mobile-ios` and `mobile-android` use it; `integration-stable` dropped it when its entries became
   `required` on all three platforms. Do not add it back as a permanent escape hatch. While many entries still fail, the
   plan's `"focus": true` skips every `required` entry that no other architecture of the same OS still observes, so x64 and
   ARM64 cover the same entries (`.github/ci/run-statuses.ps1` `Test-EntryRuns`; dispatch with `full=true` for one full
@@ -396,7 +396,7 @@ Layout, so a change goes in the right place:
   architecture, and `.github/ci/verify-bitness.ps1` checks both directions per job - the payload is AnyCPU with the
   expected RID trees, and the lane's `dotnet` RID and process architecture match its platform. A machine tests every
   architecture it can execute: Windows x64 runs the x86 and x64 cases, Windows ARM64 runs x86 and x64 (under emulation)
-  and ARM64 (for example the three `WinUIHotReloadEndToEndTests` platforms). A test skips an architecture only when the
+  and ARM64. A test skips an architecture only when the
   machine cannot run it (ARM64 on x64); never move a case off a machine because it is flaky there - make the test wait
   for the application (retry the transient agent answer) instead.
 - `.github/ci/patch-host-deps.ps1` adds the LibreWPF payload as app-local library entries when the host manifest cannot
@@ -462,51 +462,31 @@ Highlight, Known issues, Full Changelog).
 
 ## Designer rules
 
-For blank/missing/disconnected WinUI loads, read `od.output-text` (`WinUI Designer`) and
-`od.winui-designer.child-log` before changing XAML or native debugging. Distinguish CLR tag
-resolution from compiled-XAML materialisation: generated `IXamlMetadataProvider` and compatible
-TFM/RID/Windows App SDK runtime graph are required. Do not replace a real failing control with a
-synthetic template. WinDbg attaches only to the actual matching-architecture child after logs name
-the triggering control. Framework-neutral discovery belongs in `Designer.Remote`; metadata
-adaptation belongs in the Microsoft host.
+The WinUI/Uno designer (its hosts, language servers, Hot Reload agent and journeys) lives in
+`../opendevelop-addins` (`src/AddIns/DisplayBindings/WinUIXamlDesigner`); its WinUI-specific rules
+moved to that folder's `README.md`.
 
-Manual WinUI repro: port 9299, match the observed backend. For `microsoft`, first build its host
-with Visual Studio MSBuild (below); then launch the already-built shell with `--no-build`:
-
-```bash
-OD_TEST_MODE=1 OD_WINUI_RUNTIME=microsoft dotnet run --project src/Main/SharpDevelop/SharpDevelop.csproj -f net11.0-windows --no-build
-```
-
-WinUI needs a built Unpackaged profile. After a configuration change, close all document views and
+After a designer configuration change, close all document views and
 reopen XAML; check each action's `success`. Zoom `1` is absolute 100%, while `fit` is a mode.
 `WpfSurfaceHostService.cs` is source-linked into both WPF hosts; new RPCs also need
 `MultiDocumentWpfSurfaceHostService` forwarding, and client changes need `WpfDesign.AddIn.csproj`.
 Kill pooled child `dotnet` processes, rebuild the actual backend and client, then relaunch. Protocol
 node-shape changes require a matching protocol version and host-pool generation update.
 
-The Microsoft WinUI host needs Visual Studio MSBuild (not plain `dotnet`), matching RID and
-`-p:DisableGitVersionTask=true`. Build the shared WinUI client through
-`WinUIXamlDesigner.UnoDesignHost`, not merely the AddIn project. Keep Uno and Microsoft host
-projects separate, sharing only explicit source links.
-
 ## .NET 11 with net10 stragglers
 
 The IDE product — shell, Base/Core, every AddIn, the AddIn SDK and tools — targets
 `net11.0`/`net11.0-windows` (commit `0f522a1576`). Anything that can run on net11 does; the
-designer child hosts are net11 too (`WinUIXamlDesigner.UnoHost` is `net11.0-desktop`, and a net11
-host loads a net10 designed app's assemblies). A net10 target may only survive where the code must
+designer child hosts are net11 too (a net11 host loads a net10 designed app's assemblies). A net10 target may only survive where the code must
 execute inside *another process's* runtime graph, or where it is a compatibility fixture:
 
 | Path | TFM | Why |
 |---|---|---|
 | `WpfHotReload.Agent` + `.Microsoft` (`WpfHotReload.Agent.Shared.props`) | `net10.0-windows` | injected into the debuggee |
-| `WinUIXamlDesigner.MicrosoftHost` | `net10.0`/`net11.0-windows10.0.19041.0` (net8/net9 apps unsupported) | one child per supported designed-app CLR major; `UnoDesignRuntimeHostBootstrap.RuntimeDirectoryFor` picks it from the app runtimeconfig |
-| `src/Main/Designer/Designer.Remote` + `Designer.Server` | `net10.0;net11.0` | the protocol those WinUI children load at their own CLR; net11 serves the IDE's own hosts |
+| `src/Main/Designer/Designer.Remote` + `Designer.Server` | `net10.0;net11.0` | shipped as `DesignerProtocol/<tfm>` for out-of-tree design hosts that run at the designed app's CLR (the WinUI designer's Microsoft host in `../opendevelop-addins`); net11 serves the IDE's own hosts |
 | `tests/fixtures/**` | net10 | compatibility fixtures |
 
-These are current targets, not stale output: never upgrade or delete their `bin`/`obj`. The
-Microsoft WinUI host cannot be built on macOS (Windows App SDK plus Visual Studio MSBuild only), so
-a change there is verified by the Windows CI lanes, not locally.
+These are current targets, not stale output: never upgrade or delete their `bin`/`obj`.
 
 Package-internal `lib/net10.0` and `runtimes/*/lib/net10.0` folders are the LibreWPF closure's only
 assets, not TFM choices: `Directory.Build.props` pins `_ProGpuWpf*RuntimeTfm` back to net10. Never
