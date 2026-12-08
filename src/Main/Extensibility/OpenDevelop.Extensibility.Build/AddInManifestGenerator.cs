@@ -853,10 +853,8 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", type.FullName!),
 						new XAttribute("label", Localized(configuration.DisplayName)),
 						new XAttribute("externalSettingsProvider", type.FullName!),
-						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(configuration.Settings
-							.Select((setting, index) => (Setting: setting, Index: index))
-							.OrderBy(s => s.Setting.Order ?? int.MaxValue).ThenBy(s => s.Index)
-							.Select(s => DescribeExternalSetting(s.Setting)).ToArray())));
+						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(FlattenExternal(configuration.Settings, Array.Empty<Settings.ExternalSetting.Category>())
+							.Select(s => InExternalCategories(DescribeExternalSetting(s.Setting), s.Path)).ToArray())));
 					if (configuration.ParentCategory == null)
 						dialog.Add(panel);
 					else
@@ -1187,6 +1185,28 @@ namespace OpenDevelop.Extensibility.Build
 
 		// An external setting as the settings page describes a setting of its kind; the value comes from the provider, so the
 		// default only fills a value the provider could not give.
+		// The settings that hold values with their categories (outermost first): each level by Order, then as declared,
+		// as ExternalSettingsHost reads them.
+		static IEnumerable<(Settings.ExternalSetting Setting, Settings.ExternalSetting.Category[] Path)> FlattenExternal(IEnumerable<Settings.ExternalSetting> settings, Settings.ExternalSetting.Category[] path)
+			=> settings.Select((s, i) => (Setting: s, Index: i)).OrderBy(s => s.Setting.Order ?? int.MaxValue).ThenBy(s => s.Index)
+				.SelectMany(s => s.Setting is Settings.ExternalSetting.Category category
+					? FlattenExternal(category.Settings, path.Append(category).ToArray())
+					: new[] { (s.Setting, path) });
+
+		// A setting inside categories: headed by their names, and shown only while their VisibleWhen rules hold as well.
+		static SettingDescription InExternalCategories(SettingDescription description, Settings.ExternalSetting.Category[] path)
+		{
+			if (path.Length == 0)
+				return description;
+			var rules = path.Where(c => c.VisibleWhen != null).Select(c => c.VisibleWhen!).ToList();
+			if (description.VisibleWhen != null)
+				rules.Add(Settings.SettingRule.FromJson(description.VisibleWhen));
+			return description with {
+				Category = path.Select(c => Localized(c.DisplayName)).ToArray(),
+				VisibleWhen = rules.Count == 0 ? null : rules.Count == 1 ? rules[0].ToJson() : Settings.SettingRule.And(rules.ToArray()).ToJson(),
+			};
+		}
+
 		static SettingDescription DescribeExternalSetting(Settings.ExternalSetting setting)
 		{
 			SettingDescription description = setting switch {

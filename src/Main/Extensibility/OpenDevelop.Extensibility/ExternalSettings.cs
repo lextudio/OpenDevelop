@@ -360,6 +360,46 @@ namespace OpenDevelop.Extensibility.Settings
 
 	public abstract partial class ExternalSetting
 	{
+		/// <summary>
+		/// A group of external settings shown under its own heading (VS's ExternalSetting.Category). It holds no value; its
+		/// settings' ids stay unique across the whole provider, and its <see cref="VisibleWhen"/> also hides its settings.
+		/// </summary>
+		public sealed class Category : ExternalSetting
+		{
+			public Category(string id, string displayName, ExternalSetting[] settings) : base(id, displayName)
+			{
+				Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+				if (settings.Any(s => s == null))
+					throw new ArgumentException("A category's settings must not be null.", nameof(settings));
+			}
+
+			public ExternalSetting[] Settings { get; }
+
+			public override string Type => "category";
+
+			internal override Task<(string? Value, ExternalSettingOperationResult Result, ExternalSettingAvailability Availability)> ReadAsync(CancellationToken cancellationToken)
+				=> throw new InvalidOperationException(Id + " is a category and holds no value.");
+
+			internal override Task<(IReadOnlyList<SettingMessage> Problems, ExternalSettingOperationResult? Result)> WriteAsync(string value, CancellationToken cancellationToken)
+				=> throw new InvalidOperationException(Id + " is a category and holds no value.");
+		}
+
+		/// <summary>
+		/// The settings that hold values, each with its categories (outermost first), in declaration order.
+		/// </summary>
+		internal static IEnumerable<(ExternalSetting Setting, Category[] Path)> Flatten(IEnumerable<ExternalSetting> settings, Category[]? path = null)
+		{
+			path ??= Array.Empty<Category>();
+			foreach (ExternalSetting setting in settings) {
+				if (setting is Category category) {
+					foreach (var inner in Flatten(category.Settings, path.Append(category).ToArray()))
+						yield return inner;
+				} else {
+					yield return (setting, path);
+				}
+			}
+		}
+
 		public sealed class FormattedString : Setting<string>
 		{
 			public FormattedString(string id, string displayName, SettingStringFormat format) : base(id, displayName)
@@ -500,9 +540,14 @@ namespace OpenDevelop.Extensibility.Settings
 			DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
 			ParentCategory = parentCategory;
 			Settings = settings ?? throw new ArgumentNullException(nameof(settings));
-			var duplicate = settings.GroupBy(s => s?.Id).FirstOrDefault(g => g.Count() > 1);
-			if (settings.Any(s => s == null) || duplicate != null)
-				throw new ArgumentException("The settings must be distinct and not null" + (duplicate != null ? ": " + duplicate.Key : "."), nameof(settings));
+			if (settings.Any(s => s == null))
+				throw new ArgumentException("The settings must be distinct and not null.", nameof(settings));
+			// Ids are unique across categories too: the page and the rules name a setting by its id alone.
+			static IEnumerable<ExternalSetting> All(IEnumerable<ExternalSetting> level)
+				=> level.SelectMany(s => s is ExternalSetting.Category c ? All(c.Settings).Prepend(s) : new[] { s });
+			var duplicate = All(settings).GroupBy(s => s.Id).FirstOrDefault(g => g.Count() > 1);
+			if (duplicate != null)
+				throw new ArgumentException("The settings must be distinct and not null: " + duplicate.Key, nameof(settings));
 		}
 
 		public string Id { get; }
@@ -559,7 +604,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public async Task<ExternalSettingValue[]> ReadAsync(CancellationToken cancellationToken)
 		{
 			var values = new List<ExternalSettingValue>();
-			foreach (ExternalSetting setting in configuration.Settings) {
+			foreach (ExternalSetting setting in ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting)) {
 				try {
 					var (value, result, availability) = await setting.ReadAsync(cancellationToken).ConfigureAwait(false);
 					values.Add(new ExternalSettingValue(setting.Id, value, result.ErrorMessage, availability.IsVisible, availability.IsEnabled, availability.DisabledMessage));
@@ -577,7 +622,7 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentNullException(nameof(values));
 			var failures = new List<ExternalSettingWriteResult>();
 			foreach (KeyValuePair<string, string> pair in values) {
-				ExternalSetting setting = configuration.Settings.FirstOrDefault(s => s.Id == pair.Key)
+				ExternalSetting setting = ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting).FirstOrDefault(s => s.Id == pair.Key)
 					?? throw new ArgumentException($"{configuration.Id} has no setting {pair.Key}.", nameof(values));
 				try {
 					var (problems, result) = await setting.WriteAsync(pair.Value ?? string.Empty, cancellationToken).ConfigureAwait(false);
