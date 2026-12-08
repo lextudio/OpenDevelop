@@ -254,6 +254,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				capabilities.Add(ProjectCapability.UserSourceItems);
 				// Project Browser's "Edit Project File" opens any project's file in the editor while it stays loaded.
 				capabilities.Add(ProjectCapability.OpenProjectFile);
+				// The Add Reference window offers the solution's projects and browsing for assembly files.
+				capabilities.Add(ProjectCapability.ReferenceManagerProjects);
+				capabilities.Add(ProjectCapability.ReferenceManagerBrowse);
 				if (sdks.Length > 0) {
 					capabilities.Add(ProjectCapability.PackageReferences);
 					capabilities.Add(ProjectCapability.UseFileGlobs);
