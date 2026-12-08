@@ -517,6 +517,10 @@ namespace OpenDevelop.Extensibility.Editor
 			if (snapshot == null)
 				return;
 			bool known = open.TryGetValue(e.Path, out TextViewSnapshot? previous);
+			// A repeated open of a known view tells the listener nothing: keep the snapshot it last saw, which the next
+			// change reports as Before and a close carries.
+			if (known && e.Kind != Kind.Changed)
+				return;
 			open[e.Path] = snapshot;
 			// An edit of a view the listener was not told about (opened as it was being activated) opens it first.
 			if (!known && openClosed != null)
