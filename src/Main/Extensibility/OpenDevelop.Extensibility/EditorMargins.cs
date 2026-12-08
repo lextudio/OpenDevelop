@@ -35,6 +35,42 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>The documents whose editors get the margin, as a text view extension's; none for every document.</summary>
 		public IReadOnlyList<DocumentFilter> AppliesTo { get; init; } = Array.Empty<DocumentFilter>();
+
+		/// <summary>Margins of the same container this one is placed before (nearer the text's start edge, VS's Before).</summary>
+		public IReadOnlyList<MarginPlacement> Before { get; init; } = Array.Empty<MarginPlacement>();
+
+		/// <summary>Margins of the same container this one is placed after (VS's After).</summary>
+		public IReadOnlyList<MarginPlacement> After { get; init; } = Array.Empty<MarginPlacement>();
+	}
+
+	/// <summary>
+	/// Names another margin to order a margin against (VS's MarginPlacement). OpenDevelop orders extension margins among
+	/// themselves; a name that is no extension margin of the same editor and container is ignored.
+	/// </summary>
+	public readonly struct MarginPlacement : IEquatable<MarginPlacement>
+	{
+		MarginPlacement(string name) => Name = name ?? throw new ArgumentNullException(nameof(name));
+
+		/// <summary>The margin's name: its provider's full type name for an extension margin.</summary>
+		public string Name { get; }
+
+		/// <summary>A margin by name.</summary>
+		public static MarginPlacement Custom(string name) => new(name);
+
+		/// <summary>The margin of the provider <typeparamref name="T"/>.</summary>
+		public static MarginPlacement FromTextViewMarginProvider<T>() where T : TextViewMarginProvider => new(typeof(T).FullName!);
+
+		public static implicit operator MarginPlacement(string name) => new(name);
+
+		public static implicit operator string(MarginPlacement placement) => placement.Name;
+
+		public bool Equals(MarginPlacement other) => Name == other.Name;
+
+		public override bool Equals(object? obj) => obj is MarginPlacement other && Equals(other);
+
+		public override int GetHashCode() => Name?.GetHashCode() ?? 0;
+
+		public override string ToString() => Name;
 	}
 
 	/// <summary>The editor a margin is created for.</summary>

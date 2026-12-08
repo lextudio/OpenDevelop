@@ -515,6 +515,7 @@ public class ExtensionToolWindowTests
 	{
 		public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
 			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.md")],
+			Before = [OpenDevelop.Extensibility.Editor.MarginPlacement.FromTextViewMarginProvider<ListeningMargin>(), "Other.Margin"],
 		};
 
 		public override Task<RemoteUserControl> CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
@@ -527,8 +528,24 @@ public class ExtensionToolWindowTests
 		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
 		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(PathMargin).FullName);
 		Assert.Equal(("Left", ""), ((string?)codon.Attribute("margin"), (string?)codon.Attribute("extensions")));
+		Assert.Equal((typeof(ListeningMargin).FullName + ";Other.Margin", (string?)null), ((string?)codon.Attribute("marginBefore"), (string?)codon.Attribute("marginAfter")));
 		Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/docs/README.md"));
 		Assert.False(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)codon.Attribute("fileNamePattern")!, "/src/a.cs"));
+	}
+
+	[Fact]
+	public void TextViewMargins_AreOrderedByTheirBeforeAndAfterNames()
+	{
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin Margin(Type type, string[]? before = null, string[]? after = null)
+			=> new(type, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Left) { Before = before ?? Array.Empty<string>(), After = after ?? Array.Empty<string>() };
+		var a = Margin(typeof(PathMargin));
+		var b = Margin(typeof(ListeningMargin), before: [typeof(PathMargin).FullName!, "Unknown"]);
+		var c = Margin(typeof(CounterToolWindow), after: [typeof(PathMargin).FullName!]);
+		Assert.Equal(new[] { b, a, c }, ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.Order([c, a, b]));
+		// A cycle keeps the given order.
+		var d = Margin(typeof(PathMargin), before: [typeof(ListeningMargin).FullName!]);
+		var e = Margin(typeof(ListeningMargin), before: [typeof(PathMargin).FullName!]);
+		Assert.Equal(new[] { e, d }, ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.Order([e, d]));
 	}
 
 	[Fact]

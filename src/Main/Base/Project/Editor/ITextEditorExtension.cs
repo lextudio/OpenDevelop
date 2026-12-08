@@ -73,7 +73,10 @@ namespace ICSharpCode.SharpDevelop.Editor
 					Type type = args.AddIn.FindType(args.Codon["class"])
 						?? throw new InvalidOperationException("Cannot find the class of text view margin " + args.Codon.Id);
 					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type,
-						(OpenDevelop.Extensibility.Editor.TextViewMarginContainer)Enum.Parse(typeof(OpenDevelop.Extensibility.Editor.TextViewMarginContainer), margin));
+						(OpenDevelop.Extensibility.Editor.TextViewMarginContainer)Enum.Parse(typeof(OpenDevelop.Extensibility.Editor.TextViewMarginContainer), margin)) {
+						Before = (args.Codon.Properties["marginBefore"] ?? string.Empty).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries),
+						After = (args.Codon.Properties["marginAfter"] ?? string.Empty).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries),
+					};
 				}
 				// An extension's CodeLens provider (it may run out of process): the IDE shows its lenses with the OpenLens ones.
 				if (string.Equals(args.Codon.Properties["codeLens"], "true", StringComparison.OrdinalIgnoreCase)) {

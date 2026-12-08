@@ -392,6 +392,10 @@ namespace OpenDevelop.Extensibility.Build
 						?? throw new InvalidOperationException($"{type.FullName}.TextViewMarginProviderConfiguration returned null.");
 					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
 					codon.Add(new XAttribute("margin", configuration.MarginContainer.ToString()));
+					if (configuration.Before.Count > 0)
+						codon.Add(new XAttribute("marginBefore", string.Join(";", configuration.Before.Select(p => p.Name))));
+					if (configuration.After.Count > 0)
+						codon.Add(new XAttribute("marginAfter", string.Join(";", configuration.After.Select(p => p.Name))));
 					editorExtensionPath.Add(codon);
 				}
 				foreach (Type type in taggers) {
