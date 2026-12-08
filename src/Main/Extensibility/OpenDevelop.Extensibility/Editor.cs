@@ -60,6 +60,32 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 	}
 
+	/// <summary>Where a position inside changed text goes (VS's TextPositionTrackingMode).</summary>
+	public enum TextPositionTrackingMode
+	{
+		/// <summary>To the end of the new text.</summary>
+		Positive,
+
+		/// <summary>To the start of the new text.</summary>
+		Negative,
+	}
+
+	/// <summary>How a range's edges follow changes at them (VS's TextRangeTrackingMode).</summary>
+	public enum TextRangeTrackingMode
+	{
+		/// <summary>Text inserted at either edge is outside the range.</summary>
+		EdgeExclusive,
+
+		/// <summary>Text inserted at either edge is inside the range.</summary>
+		EdgeInclusive,
+
+		/// <summary>Both edges move to the end of text inserted at them.</summary>
+		EdgePositive,
+
+		/// <summary>Both edges stay before text inserted at them.</summary>
+		EdgeNegative,
+	}
+
 	/// <summary>An immutable copy of a document's text at one moment. Edits are made against a snapshot.</summary>
 	public sealed class TextDocumentSnapshot
 	{
@@ -91,6 +117,62 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>The character at <paramref name="position"/>.</summary>
 		public char this[int position] => Text[position];
+
+		/// <summary>
+		/// The offset in this snapshot of <paramref name="position"/> in <paramref name="source"/>, an earlier or later snapshot
+		/// of the same document, as VisualStudio.Extensibility's <c>TranslatePositionTo</c>. OpenDevelop's snapshots keep no
+		/// version history: the two texts are compared and their difference is treated as one replaced region (the text
+		/// between their common start and common end). A position before it stays, one after it moves by the change in
+		/// length, and one inside it goes to the region's end (<see cref="TextPositionTrackingMode.Positive"/>) or start
+		/// (<see cref="TextPositionTrackingMode.Negative"/>).
+		/// </summary>
+		public int TranslatePositionFrom(TextDocumentSnapshot source, int position, TextPositionTrackingMode trackingMode)
+		{
+			if (source == null)
+				throw new ArgumentNullException(nameof(source));
+			if (position < 0 || position > source.Length)
+				throw new ArgumentOutOfRangeException(nameof(position));
+			if (ReferenceEquals(source, this) || string.Equals(source.Text, Text, StringComparison.Ordinal))
+				return position;
+			var (start, oldEnd, newEnd) = ChangedRegion(source.Text, Text);
+			if (position < start || (position == start && trackingMode == TextPositionTrackingMode.Negative))
+				return position;
+			if (position > oldEnd || (position == oldEnd && oldEnd > start))
+				return position + (newEnd - oldEnd);
+			return trackingMode == TextPositionTrackingMode.Positive ? newEnd : start;
+		}
+
+		/// <summary>
+		/// <paramref name="range"/> of <paramref name="source"/> in this snapshot, as VisualStudio.Extensibility's
+		/// <c>TranslateRangeTo</c>: each end is translated as <see cref="TranslatePositionFrom"/> does, the start and end
+		/// following <paramref name="trackingMode"/> (text inserted at an edge is inside an EdgeInclusive range, outside an
+		/// EdgeExclusive one).
+		/// </summary>
+		public TextRange TranslateRangeFrom(TextDocumentSnapshot source, TextRange range, TextRangeTrackingMode trackingMode)
+		{
+			var (startMode, endMode) = trackingMode switch {
+				TextRangeTrackingMode.EdgeInclusive => (TextPositionTrackingMode.Negative, TextPositionTrackingMode.Positive),
+				TextRangeTrackingMode.EdgePositive => (TextPositionTrackingMode.Positive, TextPositionTrackingMode.Positive),
+				TextRangeTrackingMode.EdgeNegative => (TextPositionTrackingMode.Negative, TextPositionTrackingMode.Negative),
+				_ => (TextPositionTrackingMode.Positive, TextPositionTrackingMode.Negative),
+			};
+			int start = TranslatePositionFrom(source, range.Start, startMode);
+			int end = Math.Max(start, TranslatePositionFrom(source, range.End, endMode));
+			return new TextRange(start, end - start);
+		}
+
+		// The one region two texts differ in: from their common start to their common end, in each text.
+		static (int Start, int OldEnd, int NewEnd) ChangedRegion(string oldText, string newText)
+		{
+			int max = Math.Min(oldText.Length, newText.Length);
+			int start = 0;
+			while (start < max && oldText[start] == newText[start])
+				start++;
+			int suffix = 0;
+			while (suffix < max - start && oldText[oldText.Length - 1 - suffix] == newText[newText.Length - 1 - suffix])
+				suffix++;
+			return (start, oldText.Length - suffix, newText.Length - suffix);
+		}
 
 		int[]? lineStarts;
 

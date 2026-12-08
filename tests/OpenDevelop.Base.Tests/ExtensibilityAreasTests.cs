@@ -473,6 +473,27 @@ public class ExtensibilityAreasTests
 		Assert.Throws<ArgumentException>(() => new CodeLensProviderConfiguration(""));
 	}
 
+	// VS's TranslatePositionTo/TranslateRangeTo, between two snapshots of one document.
+	[Fact]
+	public void Snapshots_TranslatePositionsAndRanges()
+	{
+		var before = new TextDocumentSnapshot("/a.cs", "int x = 1;");
+		var inserted = new TextDocumentSnapshot("/a.cs", "int xyz = 1;"); // "yz" inserted at 5
+		Assert.Equal(new[] { 4, 5, 7, 10, 12 }, new[] { 4, 5, 5, 8, 10 }.Select((p, i) => inserted.TranslatePositionFrom(before, p, i == 1 ? TextPositionTrackingMode.Negative : TextPositionTrackingMode.Positive)).ToArray());
+		var replaced = new TextDocumentSnapshot("/a.cs", "int x = 42;"); // "1" -> "42"
+		Assert.Equal((8, 10), (replaced.TranslatePositionFrom(before, 8, TextPositionTrackingMode.Negative), replaced.TranslatePositionFrom(before, 9, TextPositionTrackingMode.Positive)));
+		var deleted = new TextDocumentSnapshot("/a.cs", "int  = 1;"); // "x" deleted
+		Assert.Equal((4, 4, 5), (deleted.TranslatePositionFrom(before, 4, TextPositionTrackingMode.Positive), deleted.TranslatePositionFrom(before, 5, TextPositionTrackingMode.Negative), deleted.TranslatePositionFrom(before, 6, TextPositionTrackingMode.Negative)));
+
+		var word = new TextRange(4, 1); // "x"
+		var grown = new TextDocumentSnapshot("/a.cs", "int _x_ = 1;"); // "_" before and after it
+		Assert.Equal(new TextRange(4, 3), grown.TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgeInclusive));
+		Assert.Equal(new TextRange(5, 1), new TextDocumentSnapshot("/a.cs", "int _x = 1;").TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgeExclusive));
+		Assert.Equal(new TextRange(4, 2), new TextDocumentSnapshot("/a.cs", "int _x = 1;").TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgeInclusive));
+		Assert.Equal(word, before.TranslateRangeFrom(before, word, TextRangeTrackingMode.EdgePositive));
+		Assert.Throws<ArgumentOutOfRangeException>(() => inserted.TranslatePositionFrom(before, 11, TextPositionTrackingMode.Positive));
+	}
+
 	// VS's Uri: a file URI for a full path, an untitled: URI for an unsaved document's name.
 	[Fact]
 	public void Snapshots_GiveTheDocumentsUri()
