@@ -701,6 +701,51 @@ public class ExtensibilityRemotingTests
 		await Assert.ThrowsAsync<ArgumentNullException>(() => settings.SubscribeAsync(level, ct, null!));
 	}
 
+	sealed record LevelSnapshot(int Level, bool Other, int Updates);
+
+	sealed class LevelObserver : OpenDevelop.Extensibility.Settings.SettingCategoryObserver<LevelSnapshot>
+	{
+		public LevelObserver(OpenDevelop.Extensibility.OpenDevelopExtensibility extensibility, params OpenDevelop.Extensibility.Settings.Setting[] settings)
+			: base(extensibility, "sample", settings, new LevelSnapshot(0, false, 0)) { }
+
+		protected override LevelSnapshot HandleUpdate(LevelSnapshot snapshot, IReadOnlyDictionary<string, object?> values)
+			=> new((int)values["sample.level"]!, (bool)values["sample.other"]!, snapshot.Updates + 1);
+	}
+
+	[Fact]
+	public async Task SettingCategoryObserver_KeepsASnapshot_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var settings = extensibility.Settings();
+		var level = OpenDevelop.Extensibility.Settings.Setting.Integer("sample.level", "Level", 5, minimum: 1, maximum: 9);
+		var other = OpenDevelop.Extensibility.Settings.Setting.Boolean("sample.other", "Other", false);
+		var unrelated = OpenDevelop.Extensibility.Settings.Setting.Boolean("sample.unrelated", "Unrelated", false);
+
+		var observer = new LevelObserver(extensibility, level, other);
+		Assert.Equal("sample", observer.CategoryId);
+		Assert.Equal(new LevelSnapshot(5, false, 1), await observer.GetSnapshotAsync(ct)); // built from the current values
+		var changed = new List<LevelSnapshot>();
+		var arrived = new SemaphoreSlim(0);
+		observer.Changed += snapshot => { lock (changed) changed.Add(snapshot); arrived.Release(); return Task.CompletedTask; };
+
+		await settings.WriteValueAsync(level, 7, ct);
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		await settings.WriteValueAsync(unrelated, true, ct); // not observed
+		await settings.WriteValueAsync(other, true, ct);
+		Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (changed)
+			Assert.Equal(new[] { new LevelSnapshot(7, false, 2), new LevelSnapshot(7, true, 3) }, changed);
+		Assert.Equal(new LevelSnapshot(7, true, 3), await observer.GetSnapshotAsync(ct));
+
+		observer.Dispose();
+		await Eventually(() => Volatile.Read(ref host.SettingSink) == null);
+		await settings.WriteValueAsync(level, 3, ct);
+		Assert.False(await arrived.WaitAsync(TimeSpan.FromMilliseconds(300), ct));
+	}
+
 	sealed class SampleWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
 	{
 		public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Sample");
