@@ -1474,14 +1474,17 @@ public class AddInManifestGeneratorTests
 	[Fact]
 	public void ProjectCapabilities_ComeFromTheLanguageSdksAndPackages()
 	{
-		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "TestContainer" },
+		// Every .NET project also has OpenDevelop's references and declared items; an SDK-style one packages and globs.
+		string[] managed = { "AssemblyReferences", "ProjectReferences", "DeclaredSourceItems", "UserSourceItems" };
+		string[] sdk = managed.Concat(new[] { "PackageReferences", "UseFileGlobs" }).ToArray();
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "TestContainer" }.Concat(sdk),
 			new ProjectFileFacts("Microsoft.NET.Sdk", "xunit;Microsoft.NET.Test.Sdk").CapabilitiesFor("C#"));
-		Assert.Equal(new[] { "FSharp", "Managed", "CPS", "AspNetCore" },
+		Assert.Equal(new[] { "FSharp", "Managed", "CPS", "AspNetCore" }.Concat(sdk),
 			new ProjectFileFacts("Microsoft.NET.Sdk.Web", "").CapabilitiesFor("F#"));
-		Assert.Equal(new[] { "VB", "Managed" }, new ProjectFileFacts("", "").CapabilitiesFor("VB"));
-		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "WPF", "WindowsForms" },
+		Assert.Equal(new[] { "VB", "Managed" }.Concat(managed), new ProjectFileFacts("", "").CapabilitiesFor("VB"));
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "WPF", "WindowsForms" }.Concat(sdk),
 			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF><UseWindowsForms>True</UseWindowsForms><UseMaui>false</UseMaui></PropertyGroup></Project>")).CapabilitiesFor("C#"));
-		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }, new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
+		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }.Concat(managed), new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CPS", "TestContainer" }, new ProjectFileFacts("MSTest.Sdk/3.6.1", "").CapabilitiesFor("Python"));
 	}
 

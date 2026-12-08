@@ -214,6 +214,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				capabilities.Add(ProjectCapability.WindowsForms);
 			if (frameworks.Contains("UseMaui", StringComparer.OrdinalIgnoreCase))
 				capabilities.Add(ProjectCapability.Maui);
+			// What OpenDevelop's project system offers every .NET project: references and source items declared in the
+			// project file, which the user may add to; an SDK-style project adds package references and file globs.
+			if (capabilities.Contains(ProjectCapability.Managed)) {
+				capabilities.Add(ProjectCapability.AssemblyReferences);
+				capabilities.Add(ProjectCapability.ProjectReferences);
+				capabilities.Add(ProjectCapability.DeclaredSourceItems);
+				capabilities.Add(ProjectCapability.UserSourceItems);
+				if (sdks.Length > 0) {
+					capabilities.Add(ProjectCapability.PackageReferences);
+					capabilities.Add(ProjectCapability.UseFileGlobs);
+				}
+			}
 			return capabilities;
 		}
 
