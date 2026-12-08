@@ -318,6 +318,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return await host.WriteAsync(values, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>
+		/// Runs action <paramref name="index"/> of the setting in the static property <paramref name="property"/> of
+		/// <paramref name="declaringType"/>, in process or in its add-in host. Call it on the UI thread: the client context
+		/// is captured before the first wait. Exceptions are the caller's to report.
+		/// </summary>
+		public async Task InvokeSettingActionAsync(Type declaringType, string property, int index, CancellationToken cancellationToken)
+		{
+			if (declaringType == null)
+				throw new ArgumentNullException(nameof(declaringType));
+			IClientContext context = clientContextFactory(null);
+			if (startExtensionProcess != null && !RequiresInProcessHosting(declaringType.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(declaringType.Assembly, a => new RemoteExtension(this, a));
+				string activeDocument = await context.GetActiveDocumentPathAsync(cancellationToken).ConfigureAwait(false);
+				string selectedPath = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					await process.InvokeSettingActionAsync(declaringType.FullName, property, index, activeDocument, selectedPath, cancellationToken).ConfigureAwait(false);
+				}
+				return;
+			}
+			await OpenDevelop.Extensibility.Settings.SettingActionHost.InvokeAsync(declaringType, property, index, context, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension CodeLens provider: an <see cref="ExtensionPart"/> implementing ICodeLensProvider.</summary>
 		public static bool IsCodeLensProvider(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Editor.ICodeLensProvider).IsAssignableFrom(type) && typeof(ExtensionPart).IsAssignableFrom(type) && !type.IsAbstract;

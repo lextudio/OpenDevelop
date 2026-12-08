@@ -447,6 +447,23 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ReadExternalSettingsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", ct));
 	}
 
+	// A setting action in the real add-in host: it runs with the IDE's client context; a missing action is an error.
+	[Fact]
+	public async Task SampleSettingAction_Runs_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		string document = Path.Combine(Path.GetTempPath(), "od-setting-action-" + Guid.NewGuid().ToString("N") + ".txt");
+		try {
+			await process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", 0, document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Equal("extensibilitySample.greeting", File.ReadAllText(document + ".marked"));
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", 1, document, null, ct));
+		} finally {
+			File.Delete(document + ".marked");
+		}
+	}
+
 	// The Start Page in the real add-in host: it lists the recent solutions that exist, with the banner as file URIs,
 	// forgets one, runs the IDE's New Solution command, and closes itself when a solution opens.
 	[Fact]

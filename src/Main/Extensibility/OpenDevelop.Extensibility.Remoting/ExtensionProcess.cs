@@ -65,6 +65,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// Runs action <paramref name="index"/> of the setting in the static property <paramref name="property"/> of
+		/// <paramref name="declaringType"/> (its full name), with the client context the IDE captured.
+		/// </summary>
+		Task InvokeSettingActionAsync(string declaringType, string property, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken);
+
+		/// <summary>
 		/// Creates the contributed text view listener <paramref name="listenerType"/> once and starts telling it about text
 		/// views; activating it again does nothing.
 		/// </summary>
@@ -295,6 +301,13 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public async Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).ReadAsync(cancellationToken).ConfigureAwait(false);
+
+		public Task InvokeSettingActionAsync(string declaringType, string property, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+		{
+			Type type = assembly.GetType(declaringType, throwOnError: false)
+				?? throw new InvalidOperationException($"{assembly.GetName().Name} has no type {declaringType}.");
+			return Settings.SettingActionHost.InvokeAsync(type, property, index, new ClientContext(activeDocumentPath, selectedPath), cancellationToken);
+		}
 
 		public async Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).WriteAsync(values ?? new Dictionary<string, string>(), cancellationToken).ConfigureAwait(false);

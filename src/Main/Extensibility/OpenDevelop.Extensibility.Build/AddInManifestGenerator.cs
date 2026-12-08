@@ -1018,7 +1018,16 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>True when a list setting's item order matters; null otherwise.</summary>
 			public bool? ItemsAreOrdered { get; init; }
+
+			/// <summary>The setting's action buttons; null for none.</summary>
+			public SettingActionDescription[]? Actions { get; init; }
+
+			/// <summary>Where the IDE finds the actions: the declaring type's full name and the static property, joined by "|".</summary>
+			public string? ActionSource { get; init; }
 		}
+
+		/// <summary>An action button: its (localized) title and SettingRule JSON for when it is enabled (null for always).</summary>
+		public sealed record SettingActionDescription(string Title, string? EnabledWhen);
 
 		/// <summary>A note under a setting: its (localized) text, severity name and SettingRule JSON (null for always).</summary>
 		public sealed record SettingMessageDescription(string Text, string Severity, string? VisibleWhen);
@@ -1137,6 +1146,13 @@ namespace OpenDevelop.Extensibility.Build
 				Messages = setting.Messages is { Length: > 0 } messages
 					? messages.Where(m => m != null).Select(m => new SettingMessageDescription(Localized(m.Text), m.Severity, m.VisibleWhen?.ToJson())).ToArray()
 					: null,
+				// Indexes must match setting.Actions at run time, so a null entry is an error rather than skipped.
+				Actions = setting.Actions is { Length: > 0 } actions
+					? actions.Select(a => a == null
+						? throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name}: Actions holds null.")
+						: new SettingActionDescription(Localized(a.Title), a.EnabledWhen?.ToJson())).ToArray()
+					: null,
+				ActionSource = setting.Actions is { Length: > 0 } ? property.DeclaringType!.FullName + "|" + property.Name : null,
 			};
 		}
 

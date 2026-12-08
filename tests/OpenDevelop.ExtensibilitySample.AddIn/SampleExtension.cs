@@ -357,7 +357,14 @@ public sealed class SampleSettingsCommand : Command
 		.InCategory(Output, "Writes more lines to the sample's output.", order: 2);
 	[Contribution]
 	public static Setting<string> Greeting { get; } = Setting.String("extensibilitySample.greeting", "Sample greeting", "Hello")
-		.InCategory(Output, "Shown by the greeting command.", order: 1);
+		.InCategory(Output, "Shown by the greeting command.", order: 1).WithAction(new SettingAction("Mark the active document") {
+			// Proves the action ran in the add-in host with the IDE's context: a marker file beside the active document.
+			Execute = async (id, context, ct) => {
+				string? path = await context.GetActiveDocumentPathAsync(ct);
+				if (path != null)
+					await System.IO.File.WriteAllTextAsync(path + ".marked", id, ct);
+			},
+		});
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: settings") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
@@ -1057,6 +1064,12 @@ public sealed class SampleLineCountCodeLensProvider : ExtensionPart, OpenDevelop
 // Sets a setting's category, description and order where it is declared.
 static class SampleSettingDeclarations
 {
+	public static T WithAction<T>(this T setting, SettingAction action) where T : Setting
+	{
+		setting.Actions = setting.Actions.Append(action).ToArray();
+		return setting;
+	}
+
 	public static T InCategory<T>(this T setting, SettingCategory category, string description, int order) where T : Setting
 	{
 		setting.ParentCategory = category;

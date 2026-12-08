@@ -76,7 +76,10 @@ namespace ICSharpCode.SharpDevelop
 				}
 				if (args.Codon.Properties.Contains("extensionSettings")) {
 					string settings = args.Codon["extensionSettings"];
-					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings));
+					AddIn addIn = args.AddIn;
+					return new DefaultOptionPanelDescriptor(id, StringParser.Parse(label), () => new Extensibility.ExtensionSettingsPanel(settings) {
+						RunAction = Extensibility.ExtensionSettingsPanel.ActionRunner(addIn.FindType),
+					});
 				}
 				// An extension's own options page (OptionsPage): its content is rendered like an extension tool window's.
 				if (args.Codon.Properties.Contains("extensionOptionsPage")) {

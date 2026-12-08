@@ -59,6 +59,10 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Notes the options page shows under the setting, each while its own rule holds.</summary>
 		public SettingMessage[] Messages { get; set; } = Array.Empty<SettingMessage>();
 
+		/// <summary>Buttons the options page shows under the setting, each running its <see cref="SettingAction.Execute"/>
+		/// in the extension (VS's Actions).</summary>
+		public SettingAction[] Actions { get; set; } = Array.Empty<SettingAction>();
+
 		/// <summary>A sample value the options page shows as a hint for a text or list setting (VS's Example); null for none.</summary>
 		public string? Example { get; set; }
 

@@ -800,12 +800,15 @@ public class AddInManifestGeneratorTests
 	public void Settings_BecomeOneOptionsPage_ThatTheIdePanelReadsBack()
 	{
 		XElement options = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Dialogs/OptionsDialog");
-		XElement panel = Assert.Single(options.Elements("OptionPanel"), e => e.Attribute("extensionSettings") != null);
+		// The extension's own settings page; an ExternalSettingsProvider's page carries settings too.
+		XElement panel = Assert.Single(options.Elements("OptionPanel"), e => e.Attribute("extensionSettings") != null && e.Attribute("externalSettingsProvider") == null);
 		string name = typeof(AddInManifestGeneratorTests).Assembly.GetName().Name!;
 		Assert.Equal((name + ".Settings", name), ((string?)panel.Attribute("id"), (string?)panel.Attribute("label")));
 		Assert.Null(panel.Attribute("class"));
 
-		var settings = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)panel.Attribute("extensionSettings")!)!;
+		// Other test classes in this assembly declare settings too; this test checks its own.
+		var settings = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)panel.Attribute("extensionSettings")!)!
+			.Where(s => s.Id.StartsWith("generatorTests.", StringComparison.Ordinal)).ToArray();
 		var rules = Assert.Single(settings, s => s.Id == "generatorTests.rules");
 		Assert.Equal(("generatorTests.rules", ExtensionSettingsPanel.ObjectArrayKind, """[{"pattern":"*.cs","weight":1}]""", (bool?)true), (rules.Id, rules.Kind, rules.Default, rules.UniqueItems));
 		Assert.Equal(new[] {

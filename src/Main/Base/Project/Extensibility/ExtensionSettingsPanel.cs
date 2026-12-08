@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -74,6 +75,44 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			/// <summary>True when a list setting's item order matters.</summary>
 			public bool? ItemsAreOrdered { get; init; }
+
+			/// <summary>The setting's action buttons; null for none.</summary>
+			public SettingActionDescription[] Actions { get; init; }
+
+			/// <summary>Where the actions are found: the declaring type's full name and the static property, joined by "|".</summary>
+			public string ActionSource { get; init; }
+		}
+
+		/// <summary>An action button: its title and SettingRule JSON for when it is enabled (null for always).</summary>
+		public sealed record SettingActionDescription(string Title, string EnabledWhen);
+
+		/// <summary>
+		/// Runs a setting action in its extension, in process or in its add-in host: the declaring type, the static
+		/// property and the action's index. Installed at startup.
+		/// </summary>
+		public static Func<Type, string, int, Task> InvokeActionFactory { get; set; }
+
+		/// <summary>Runs action <c>index</c> of the setting whose <see cref="SettingDescription.ActionSource"/> is given; set by
+		/// whoever creates the page, since only it knows the add-in that declares the types. Null shows the buttons disabled.</summary>
+		public Func<string, int, Task> RunAction {
+			get => runAction;
+			set { runAction = value; ApplyRules(); }
+		}
+		Func<string, int, Task> runAction;
+
+		/// <summary>A <see cref="RunAction"/> over <see cref="InvokeActionFactory"/>, finding types with <paramref name="findType"/>.</summary>
+		public static Func<string, int, Task> ActionRunner(Func<string, Type> findType)
+		{
+			if (findType == null)
+				throw new ArgumentNullException(nameof(findType));
+			return (source, index) => {
+				int bar = source?.LastIndexOf('|') ?? -1;
+				if (bar <= 0)
+					throw new FormatException("Not a setting action source: " + source);
+				Type type = findType(source.Substring(0, bar)) ?? throw new InvalidOperationException("Cannot find the type " + source.Substring(0, bar));
+				var invoke = InvokeActionFactory ?? throw new InvalidOperationException("No setting action factory is installed.");
+				return invoke(type, source.Substring(bar + 1), index);
+			};
 		}
 
 		/// <summary>A note under a setting: its text, severity (info, warning or error) and SettingRule JSON for when it is shown.</summary>
@@ -98,6 +137,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// Each message's block, shown while its setting is shown and its own rule holds.
 		readonly List<(string SettingId, TextBlock Block, OpenDevelop.Extensibility.Settings.SettingRule Visible)> messages
 			= new List<(string, TextBlock, OpenDevelop.Extensibility.Settings.SettingRule)>();
+		// Each action button with its EnabledWhen rule; it is shown with its setting.
+		readonly List<(string SettingId, Button Button, OpenDevelop.Extensibility.Settings.SettingRule Enabled)> actionButtons
+			= new List<(string, Button, OpenDevelop.Extensibility.Settings.SettingRule)>();
 		readonly List<(SettingDescription Setting, OpenDevelop.Extensibility.Settings.SettingRule Visible, OpenDevelop.Extensibility.Settings.SettingRule Enabled)> rules
 			= new List<(SettingDescription, OpenDevelop.Extensibility.Settings.SettingRule, OpenDevelop.Extensibility.Settings.SettingRule)>();
 
@@ -241,10 +283,46 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					AddRow(block, column: setting.Kind == BooleanKind ? 0 : 1);
 					messages.Add((setting.Id, block, Rule(message.VisibleWhen)));
 				}
+				if (setting.Actions is { Length: > 0 } actions && setting.ActionSource != null) {
+					var buttons = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+					for (int index = 0; index < actions.Length; index++) {
+						if (actions[index]?.Title == null)
+							continue;
+						var button = new Button {
+							Content = ICSharpCode.Core.StringParser.Parse(actions[index].Title), Padding = new Thickness(8, 2, 8, 2),
+							Margin = new Thickness(0, 0, 6, 0), Name = ElementName(setting.Id) + "_action" + index,
+						};
+						int actionIndex = index;
+						string source = setting.ActionSource;
+						button.Click += async (_, _) => await RunActionAsync(button, source, actionIndex);
+						buttons.Children.Add(button);
+						actionButtons.Add((setting.Id, button, Rule(actions[index].EnabledWhen)));
+					}
+					AddRow(buttons, column: setting.Kind == BooleanKind ? 0 : 1);
+					Part(setting.Id, buttons);
+					if (!rules.Any(r => r.Setting == setting))
+						rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
+				}
 				if (setting.VisibleWhen != null && !rules.Any(r => r.Setting == setting))
 					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 			}
 			ApplyRules();
+		}
+
+		// One click at a time per button; a failure is reported, not thrown into the dispatcher.
+		async Task RunActionAsync(Button button, string source, int index)
+		{
+			var run = runAction;
+			if (run == null)
+				return;
+			button.IsEnabled = false;
+			try {
+				await run(source, index);
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				warn(ex.Message);
+			} finally {
+				ApplyRules();
+			}
 		}
 
 		void Part(string settingId, UIElement element)
@@ -299,6 +377,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 				editors[setting.Id].Editor.IsEnabled = enable;
 			}
+			foreach (var (settingId, button, enabled) in actionButtons)
+				button.IsEnabled = runAction != null && (enabled?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true);
 			foreach (var (settingId, block, visible) in messages) {
 				bool settingShown = parts[settingId].All(p => p.Visibility == Visibility.Visible);
 				block.Visibility = settingShown && (visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true) ? Visibility.Visible : Visibility.Collapsed;
@@ -350,6 +430,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>The editor of a setting: a CheckBox for a Boolean, a ComboBox (items tagged with their ids) for an Enum, a multi-select ListBox (likewise) for an EnumArray, otherwise a TextBox.</summary>
 		public Control Editor(string settingId) => editors[settingId].Editor;
+
+		/// <summary>The action buttons under a setting, in order; empty when it has none.</summary>
+		public IReadOnlyList<Button> ActionButtons(string settingId)
+			=> actionButtons.Where(b => b.SettingId == settingId).Select(b => b.Button).ToList();
 
 		public void LoadOptions()
 		{
