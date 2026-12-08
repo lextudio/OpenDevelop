@@ -106,8 +106,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Update();
 			};
 			textArea.Document.TextChanged += OnTextChanged;
+			ExtensionClassificationColors.Changed += OnColorsChanged;
 			Update();
 		}
+
+		// The Fonts and Colors page changed a classification's colors: draw the tags again.
+		void OnColorsChanged(object sender, EventArgs e) => Update();
 
 		void OnTextChanged(object sender, EventArgs e)
 		{
@@ -222,8 +226,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			ClassificationColors colors = tag.ClassificationStyle?.ColorsFor(dark);
 			Color? foreground = ToColor(colors?.ForegroundColor) ?? ClassificationColor(tag.Classification, dark) ?? ClassificationColor(tag.BaseClassification, dark);
+			Color? background = ToColor(colors?.BackgroundColor);
+			// A user-visible style is listed on the Fonts and Colors page, whose colors replace the extension's.
+			if (tag.ClassificationStyle is { IsUserVisible: true } visible && !string.IsNullOrWhiteSpace(tag.Classification)) {
+				ExtensionClassificationColors.Register(tag.Classification, visible.DisplayName);
+				foreground = ExtensionClassificationColors.Override(tag.Classification, false) ?? foreground;
+				background = ExtensionClassificationColors.Override(tag.Classification, true) ?? background;
+			}
 			OpenDevelop.Extensibility.Editor.TextStyle style = tag.ClassificationStyle?.TextStyle ?? OpenDevelop.Extensibility.Editor.TextStyle.None;
-			return (WithOpacity(foreground, tag.ClassificationStyle?.ForegroundOpacity), WithOpacity(ToColor(colors?.BackgroundColor), tag.ClassificationStyle?.BackgroundOpacity),
+			return (WithOpacity(foreground, tag.ClassificationStyle?.ForegroundOpacity), WithOpacity(background, tag.ClassificationStyle?.BackgroundOpacity),
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Bold) != 0 ? FontWeights.Bold : null,
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Italic) != 0 ? FontStyles.Italic : null);
 		}
@@ -351,6 +362,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			pending?.Cancel();
 			timer?.Stop();
+			ExtensionClassificationColors.Changed -= OnColorsChanged;
 			if (anchorRegistration != null) {
 				anchorRegistration.Dispose();
 				anchorRegistration = null;

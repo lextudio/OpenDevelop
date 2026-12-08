@@ -2183,6 +2183,10 @@
 		             insertafter="Behavior"
 		             label = "${res:Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName}"
 		             class = "ICSharpCode.SharpDevelop.Editor.CodeCompletion.CodeCompletionOptionPanel"/>
+		<OptionPanel id = "ExtensionClassificationColors"
+		             insertafter="CodeCompletion"
+		             label = "Fonts and Colors"
+		             class = "ICSharpCode.SharpDevelop.Extensibility.ExtensionClassificationColorsPanel"/>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/BookmarkPad/Toolbar">
