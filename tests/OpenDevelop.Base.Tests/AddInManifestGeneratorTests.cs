@@ -1366,6 +1366,24 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { capabilities }));
 	}
 
+	// VS's EnvironmentVariableDefault: while nothing is stored, a set and valid variable gives the value.
+	[Fact]
+	public void EnvironmentVariableDefault_GivesTheValue_WhileNothingIsStored()
+	{
+		string variable = "OD_TEST_SETTING_" + Guid.NewGuid().ToString("N");
+		var limit = OpenDevelop.Extensibility.Settings.Setting.Integer("envTests.limit", "Limit", 7, minimum: 1, maximum: 99);
+		limit.EnvironmentVariableDefault = variable;
+		try {
+			Assert.Equal(7, limit.Parse(null));
+			Environment.SetEnvironmentVariable(variable, "42");
+			Assert.Equal((42, 42, 5), (limit.Parse(null), limit.Read(null).Value, limit.Parse("5")));
+			Environment.SetEnvironmentVariable(variable, "not a number");
+			Assert.Equal(7, limit.Parse(null));
+		} finally {
+			Environment.SetEnvironmentVariable(variable, null);
+		}
+	}
+
 	// A setting constraint compares the stored text exactly; nothing stored is the default value.
 	[Fact]
 	public void SettingConstraint_MatchesTheStoredValue_OrNothingStoredForTheDefault()

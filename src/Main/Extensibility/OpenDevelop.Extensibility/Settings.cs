@@ -57,6 +57,12 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public bool? RequiresRestart { get; set; }
 
+		/// <summary>
+		/// An environment variable whose value, when it is set and valid, is the setting's value while nothing is stored
+		/// (VS's EnvironmentVariableDefault); otherwise <c>DefaultValue</c> applies. Read in the extension's process.
+		/// </summary>
+		public string? EnvironmentVariableDefault { get; set; }
+
 		public Uri? HelpUri { get; set; }
 
 		/// <summary>When the options page shows the setting; null for always.</summary>
@@ -395,7 +401,22 @@ namespace OpenDevelop.Extensibility.Settings
 			: format(value);
 
 		/// <summary>The stored text as a value; the default when nothing (or nothing readable, or a list of the wrong length) is stored.</summary>
-		public T Parse(string? stored) => stored != null && parse(stored) is T value && (value is not System.Array list || AcceptsArrayLength(list.Length)) ? value : Copy(DefaultValue);
+		public T Parse(string? stored) => stored != null && TryParse(stored, out T value) ? value : CurrentDefault();
+
+		bool TryParse(string text, out T value)
+		{
+			if (parse(text) is T parsed && (parsed is not System.Array list || AcceptsArrayLength(list.Length))) {
+				value = parsed;
+				return true;
+			}
+			value = default!;
+			return false;
+		}
+
+		/// <summary>The value while nothing is stored: <see cref="Setting.EnvironmentVariableDefault"/>'s value when it is set and valid, else the default.</summary>
+		T CurrentDefault()
+			=> !string.IsNullOrEmpty(EnvironmentVariableDefault) && Environment.GetEnvironmentVariable(EnvironmentVariableDefault) is { Length: > 0 } text && TryParse(text, out T value)
+				? value : Copy(DefaultValue);
 
 		// A list default is handed out as a copy, so a caller changing it does not change the declaration.
 		static T Copy(T value) => value switch {
@@ -410,7 +431,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public SettingValue<T> Read(string? stored)
 		{
 			if (stored == null)
-				return new SettingValue<T>(Id, Copy(DefaultValue), null);
+				return new SettingValue<T>(Id, CurrentDefault(), null);
 			if (parse(stored) is not T value)
 				return new SettingValue<T>(Id, Copy(DefaultValue), new SettingsReadValueConversionException(Id, $"{Id}: the stored value is not a valid {typeof(T).Name}."));
 			if (value is System.Array list && !AcceptsArrayLength(list.Length))
