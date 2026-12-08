@@ -153,6 +153,33 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_NewRowsStartFromValidEnvironmentVariableDefaults()
+	{
+		string name = "OD_TEST_ROW_DEFAULT_" + Guid.NewGuid().ToString("N");
+		Environment.SetEnvironmentVariable(name + "_PORT", "8080");
+		Environment.SetEnvironmentVariable(name + "_TLS", "true");
+		Environment.SetEnvironmentVariable(name + "_BAD", "not a number");
+		try {
+			string json = """[{"Id":"t.rows","Kind":"ObjectArray","DisplayName":"Rows","Default":"[]","ItemProperties":["""
+				+ $$"""{"Id":"port","Kind":"Integer","DisplayName":"Port","Default":"80","EnvironmentVariableDefault":"{{name}}_PORT"},"""
+				+ $$"""{"Id":"tls","Kind":"Boolean","DisplayName":"TLS","Default":"False","EnvironmentVariableDefault":"{{name}}_TLS"},"""
+				+ $$"""{"Id":"weight","Kind":"Integer","DisplayName":"Weight","Default":"1","EnvironmentVariableDefault":"{{name}}_BAD"},"""
+				+ """{"Id":"name","Kind":"String","DisplayName":"Name","Default":"n"}]}]""";
+			var panel = new ExtensionSettingsPanel(json, _ => null, (_, _) => { }, _ => { });
+			panel.LoadOptions();
+
+			System.Data.DataRowView row = ((System.Data.DataView)((DataGrid)panel.Editor("t.rows")).ItemsSource).AddNew();
+			Assert.Equal("8080", row["port"]);
+			Assert.Equal(true, row["tls"]);
+			Assert.Equal("1", row["weight"]);
+			Assert.Equal("n", row["name"]);
+		} finally {
+			foreach (string suffix in new[] { "_PORT", "_TLS", "_BAD" })
+				Environment.SetEnvironmentVariable(name + suffix, null);
+		}
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_RefusesRowsSharingAUniqueItemProperty()
 	{
 		const string json = """[{"Id":"t.rows","Kind":"ObjectArray","DisplayName":"Rows","Default":"[]","InitialFocusProperty":"v","ItemProperties":[{"Id":"n","Kind":"String","DisplayName":"N","Default":"","Uniqueness":"caseInsensitive"},{"Id":"v","Kind":"String","DisplayName":"V","Default":""}]}]""";

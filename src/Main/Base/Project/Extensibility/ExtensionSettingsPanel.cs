@@ -58,6 +58,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>An ObjectArray setting's item properties (the table's columns), each described like a setting of its kind.</summary>
 			public SettingDescription[] ItemProperties { get; init; }
 
+			/// <summary>An item property's environment variable whose valid value a new row starts from instead of <see cref="Default"/>; null for none.</summary>
+			public string EnvironmentVariableDefault { get; init; }
+
 			/// <summary>True for an item property the user cannot change.</summary>
 			public bool? ReadOnly { get; init; }
 
@@ -1060,11 +1063,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var table = new System.Data.DataTable();
 			foreach (SettingDescription property in setting.ItemProperties ?? Array.Empty<SettingDescription>()) {
 				var column = table.Columns.Add(property.Id, property.Kind == BooleanKind ? typeof(bool) : typeof(string));
-				column.DefaultValue = property.Kind == BooleanKind ? property.Default == "True" : property.Default;
+				column.DefaultValue = NewRowDefault(property, Environment.GetEnvironmentVariable);
 			}
 			foreach (object[] row in ReadObjects(setting, json) ?? new List<object[]>())
 				table.Rows.Add(row.Select(v => v is bool b ? (object)b : Invariant(v)).ToArray());
 			grid.ItemsSource = table.DefaultView;
+		}
+
+		// What a new row's cell starts with: the property's environment variable when it holds a valid value, else its default.
+		internal static object NewRowDefault(SettingDescription property, Func<string, string> environment)
+		{
+			string text = string.IsNullOrEmpty(property.EnvironmentVariableDefault) ? null : environment(property.EnvironmentVariableDefault);
+			object typed = string.IsNullOrEmpty(text) ? null
+				: property.Kind == BooleanKind ? (bool.TryParse(text.Trim(), out bool b) ? b : null)
+				: Cell(property, text);
+			if (typed != null)
+				return typed is bool flag ? flag : Invariant(typed);
+			return property.Kind == BooleanKind ? property.Default == "True" : property.Default;
 		}
 
 		static string Invariant(object value) => value switch {

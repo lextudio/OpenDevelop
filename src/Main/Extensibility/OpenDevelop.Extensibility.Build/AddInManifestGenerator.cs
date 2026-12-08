@@ -993,6 +993,9 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The setting's tags (VS's Tags), which the page's filter also finds it by; null for none.</summary>
 			public string[]? Tags { get; init; }
 
+			/// <summary>An item property's environment variable whose valid value a new options-page row starts from; null for none.</summary>
+			public string? EnvironmentVariableDefault { get; init; }
+
 			/// <summary>The search keywords and tags of its categories and its external provider, which the filter also finds it by; null for none.</summary>
 			public string[]? CategoryTerms { get; init; }
 
@@ -1110,6 +1113,7 @@ namespace OpenDevelop.Extensibility.Build
 				Description = property.Description is { Length: > 0 } text ? Localized(text) : null,
 				ReadOnly = property.IsEditable ? null : true,
 				Tags = property.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,
+				EnvironmentVariableDefault = string.IsNullOrEmpty(property.EnvironmentVariableDefault) ? null : property.EnvironmentVariableDefault,
 				Uniqueness = property.Uniqueness?.Name,
 				EnabledWhen = property.EnabledWhen?.ToJson(),
 				Messages = property.Messages is { Length: > 0 } messages
