@@ -883,6 +883,20 @@ public class ExtensibilityAreasTests
 		Assert.Equal(80, (await settings.ReadEffectiveValueAsync(servers, CancellationToken.None))[0]["port"]);
 	}
 
+	[Fact]
+	public async Task Settings_OpenEnumItemProperties_StoreValuesOutsideTheirEntries()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var shell = new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Enum("shell", "Shell", new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("bash", "Bash") }, "bash");
+		var hosts = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.hosts", "Hosts", new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] { shell }, System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItem>());
+		var fish = new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new Dictionary<string, object> { ["shell"] = "fish" }) };
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(hosts, fish, CancellationToken.None));
+		shell.AllowsFreeformInput = true;
+		await settings.WriteValueAsync(hosts, fish, CancellationToken.None);
+		Assert.Equal("fish", (await settings.ReadEffectiveValueAsync(hosts, CancellationToken.None))[0]["shell"]);
+	}
+
 	sealed class Rule : OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible
 	{
 		public string Name = "";

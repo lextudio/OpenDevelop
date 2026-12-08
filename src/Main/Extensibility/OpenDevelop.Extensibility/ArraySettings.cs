@@ -263,13 +263,17 @@ namespace OpenDevelop.Extensibility.Settings
 
 			public override string Type => "enum";
 
+			/// <summary>When the user may type a value that is none of the entries (VS's AllowsFreeformInput); the entries are then suggestions.</summary>
+			public bool AllowsFreeformInput { get; set; }
+
 			public EnumSettingEntry[] Values { get; }
 
 			public IEnumerable<string> EnumIds => Values.Select(v => v.Id);
 
 			public IEnumerable<string> EnumDisplayNames => Values.Select(v => v.DisplayName);
 
-			internal override object? Normalize(object? value) => Text(value) is { } s && Values.Any(v => v.Id == s) ? s : null;
+			internal override object? Normalize(object? value)
+				=> Text(value) is { } s && (Values.Any(v => v.Id == s) || (AllowsFreeformInput && s.Length > 0)) ? s : null;
 		}
 	}
 

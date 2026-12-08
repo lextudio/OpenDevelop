@@ -1008,6 +1008,9 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The item property an ObjectArray table focuses in a new row; null for the first.</summary>
 			public string? InitialFocusProperty { get; init; }
 
+			/// <summary>An enum item property that also takes values outside its choices; null for no.</summary>
+			public bool? AllowsFreeformInput { get; init; }
+
 			/// <summary>A sample value shown as a hint; null for none.</summary>
 			public string? Example { get; init; }
 
@@ -1067,7 +1070,9 @@ namespace OpenDevelop.Extensibility.Build
 					DecimalMinimum = d.Minimum, DecimalMaximum = d.Maximum,
 				},
 				Settings.ArraySettingItemProperty.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
-					Choices: e.Values.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
+					Choices: e.Values.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()) {
+					AllowsFreeformInput = e.AllowsFreeformInput ? true : null,
+				},
 				Settings.ArraySettingItemProperty.FormattedString f => new SettingDescription(f.Id, "String", Localized(f.DisplayName), f.DefaultValue) {
 					Format = f.Format.Name, Example = f.Example,
 				},

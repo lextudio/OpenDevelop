@@ -58,6 +58,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>The item property an ObjectArray table focuses in a new row; null for the first.</summary>
 			public string InitialFocusProperty { get; init; }
 
+			/// <summary>An enum item property that also takes values outside its choices: edited as text, the choices shown as a hint.</summary>
+			public bool? AllowsFreeformInput { get; init; }
+
 			/// <summary>A sample value shown as a hint; null for none.</summary>
 			public string Example { get; init; }
 
@@ -749,6 +752,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				DataGridColumn column;
 				if (property.Kind == BooleanKind) {
 					column = new DataGridCheckBoxColumn { Binding = binding };
+				} else if (property.Kind == EnumKind && property.AllowsFreeformInput == true) {
+					column = new DataGridTextColumn { Binding = binding };
 				} else if (property.Kind == EnumKind) {
 					column = new DataGridComboBoxColumn {
 						ItemsSource = (property.Choices ?? Array.Empty<SettingChoice>()).Select(c => new SettingChoice(c.Id, ICSharpCode.Core.StringParser.Parse(c.DisplayName ?? c.Id))).ToArray(),
@@ -757,7 +762,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				} else {
 					column = new DataGridTextColumn { Binding = binding };
 				}
-				column.Header = property.Example == null ? header : new TextBlock { Text = header, ToolTip = "Example: " + property.Example };
+				string hint = property.Example != null ? "Example: " + property.Example
+					: property.Kind == EnumKind && property.AllowsFreeformInput == true
+						? "For example: " + string.Join(", ", (property.Choices ?? Array.Empty<SettingChoice>()).Select(c => c.Id)) : null;
+				column.Header = hint == null ? header : new TextBlock { Text = header, ToolTip = hint };
 				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);
@@ -853,7 +861,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return (decimal.TryParse(text?.Trim(), DecimalStyle, CultureInfo.InvariantCulture, out decimal d)
 						|| value is string && decimal.TryParse(text?.Trim(), DecimalStyle, CultureInfo.CurrentCulture, out d)) && InRange(property, d) ? d : null;
 				case EnumKind:
-					return value is not JsonElement { ValueKind: JsonValueKind.Number } && text != null && (property.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == text) ? text : null;
+					return value is not JsonElement { ValueKind: JsonValueKind.Number } && text != null
+						&& ((property.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == text) || (property.AllowsFreeformInput == true && text.Length > 0)) ? text : null;
 				default:
 					if (value is JsonElement { ValueKind: JsonValueKind.Number } || text == null)
 						return null;

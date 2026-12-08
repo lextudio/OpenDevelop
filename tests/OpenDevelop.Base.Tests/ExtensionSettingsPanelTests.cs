@@ -292,6 +292,28 @@ public class ExtensionSettingsPanelTests
 		Assert.Equal(2, warnings.Count);
 	}
 
+	// ArraySettingItemProperty.Enum.AllowsFreeformInput (VS's): the column takes any text; its choices are a hint.
+	[Xunit.UIFactAttribute]
+	public void Panel_TakesFreeformValues_ForAnOpenEnumColumn()
+	{
+		const string json = """
+			[{"Id":"t.hosts","Kind":"ObjectArray","DisplayName":"Hosts","Default":"[]",
+			  "ItemProperties":[{"Id":"shell","Kind":"Enum","DisplayName":"Shell","Default":"bash","AllowsFreeformInput":true,"Choices":[{"Id":"bash","DisplayName":"Bash"},{"Id":"zsh","DisplayName":"Zsh"}]}]}]
+			""";
+		var stored = new Dictionary<string, string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, _ => { });
+		panel.LoadOptions();
+		var grid = (DataGrid)panel.Editor("t.hosts");
+		Assert.IsType<DataGridTextColumn>(grid.Columns[0]);
+		Assert.Equal("For example: bash, zsh", ((TextBlock)grid.Columns[0].Header).ToolTip);
+		var table = ((System.Data.DataView)grid.ItemsSource).Table!;
+		table.Rows.Add("fish");
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("""[{"shell":"fish"}]""", stored["t.hosts"]);
+		table.Rows[0]["shell"] = "";
+		Assert.False(panel.SaveOptions());
+	}
+
 	[Xunit.UIFactAttribute]
 	public void Panel_ShowsAndEnablesSettingsByTheirRules_AsTheUserEdits()
 	{
