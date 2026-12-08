@@ -881,17 +881,6 @@
       "reason": "Observed on enabled platforms; inspect per-entry lane summaries before promoting to required."
     },
     {
-      "id": "profiler-tests",
-      "batch": 3,
-      "lane": "unit",
-      "measuredSeconds": 44,
-      "kind": "xunit-exe",
-      "target": "tests/OpenDevelop.Profiler.Tests/bin/Debug/net11.0/OpenDevelop.Profiler.Tests.dll",
-      "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required", "linux-x64": "observe", "linux-arm64": "observe" },
-      "project": "tests/OpenDevelop.Profiler.Tests/OpenDevelop.Profiler.Tests.csproj",
-      "note": "The data layer attaches to a real .NET process, so it needs no IDE host and shares the unit lane. Its cross-platform matrix (Linux and macOS) was retired with profiler.yml and comes back as platform entries. Windows ARM64 and macOS ARM64 (formerly the separate profiler-tests-arm entry, merged so each suite is one entry with every platform): macOS ARM64: 143 passed, including real process captures. Linux starts as observe."
-    },
-    {
       "id": "terminal-integration",
       "batch": 3,
       "lane": "integration-stable-2",
@@ -1014,27 +1003,6 @@
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required" },
       "note": "Protects integration fixture port ownership and cleanup on initialization failure."
-    },
-    {
-      "id": "profiler-journeys",
-      "batch": 4,
-      "lane": "integration-stable-2",
-      "measuredSeconds": 378,
-      "timeoutMinutes": 10,
-      "kind": "xunit-exe",
-      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
-      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-class", "OpenDevelop.IntegrationTests.ProfilerIntegrationTests", "-parallel", "none"],
-      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
-      "additionalProjects": [
-        { "project": "tests/fixtures/ProfilerFixture/ProfilerFixture.csproj" },
-        { "project": "tests/fixtures/ProfilerWebFixture/ProfilerWebFixture.csproj" },
-        { "project": "tests/fixtures/ProfilerWpfFixture/ProfilerWpfFixture.csproj", "platforms": ["windows-x64"] },
-        { "project": "tests/fixtures/SampleTestProject/SampleTestProject.csproj" },
-        { "project": "tests/fixtures/DebugTestApp/DebugTestApp.csproj" }
-      ],
-      "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required" },
-      "note": "Full profiler journeys, including capture isolation, web service, heap, launch and test-host profiling. macOS ARM64 locally passed 21 cases with the Windows WPF case skipped in 107 seconds."
     },
     {
       "id": "librewpf-designer-editing",

@@ -295,7 +295,7 @@ tree: test their content through semantic actions, not a screenshot/tree query.
 
 | Scope | Run with |
 |---|---|
-| `tests/OpenDevelop.Base.Tests`, `OpenDevelop.VSEditorCompat.Tests`, `OpenDevelop.Profiler.Tests` | `dotnet test --project <csproj> -c Debug` |
+| `tests/OpenDevelop.Base.Tests`, `OpenDevelop.VSEditorCompat.Tests` | `dotnet test --project <csproj> -c Debug` |
 | `tests/OpenDevelop.AddinSdk.Tests` | build its two `.proj` files |
 | `tests/OpenDevelop.IntegrationTests` | follow its `TESTING.md` xUnit v3 runner exactly |
 

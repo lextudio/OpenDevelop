@@ -18,8 +18,8 @@ name: CI
 #
 # Jobs run in parallel, each on its own fresh machine, so they cannot interfere through ports, config directories
 # or temp files; the lanes of a job and the entries inside a lane run one after another.  What runs is decided by the plan, not by this file:
-# enabling more tests is a reviewed edit of the plan (a new batch starts as 'observe').  The Profiler tests and the
-# Terminal journey are plan entries now; their own workflows are gone.
+# enabling more tests is a reviewed edit of the plan (a new batch starts as 'observe').  The Terminal journey is a
+# plan entry now; its own workflow is gone.
 on:
   push:
     branches: [master]

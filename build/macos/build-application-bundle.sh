@@ -104,9 +104,8 @@ populate_repo_payload() {
   # Static archives are link-time inputs. CoreCLR and macOS's dynamic loader cannot load a
   # .a file at runtime, so retaining the ProGPU SDK archives in every AddIn only bloats the
   # bundle (notably the 34 MiB ICU archive replicated across the AddIns tree).
-  # The debugger's full-folder inclusion also contains a PE helper, while the profiler keeps
-  # Windows-only DIA readers in architecture folders. Exclude them before the full-folder
-  # includes so --delete-excluded removes stale copies during incremental macOS builds.
+  # The debugger's full-folder inclusion also contains a PE helper. Exclude it before the
+  # full-folder includes so --delete-excluded removes stale copies during incremental macOS builds.
   rsync -a \
     --delete \
     --delete-excluded \
@@ -119,9 +118,6 @@ populate_repo_payload() {
     --exclude 'LeXtudio.DevFlow.*' \
     --exclude 'CliclickSharp' \
     --exclude 'Debugger/CliclickSharp.exe' \
-    --exclude 'Analysis/Profiler/x86/***' \
-    --exclude 'Analysis/Profiler/amd64/***' \
-    --exclude 'Analysis/Profiler/arm64/***' \
     --exclude 'DisplayBindings/WorkflowDesigner/***' \
     --exclude 'DisplayBindings/StrideGameStudio/***' \
     "${keep_args[@]}" \

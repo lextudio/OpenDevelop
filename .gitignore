@@ -11,12 +11,6 @@ bin/
 /data/resources/StringResources.*.resources
 # Written by the host build from the LeXtudio.Fonts.* packages (SharpDevelop.csproj, PlaceBundledFonts).
 /data/fonts/*/
-/src/AddIns/Analysis/Profiler/Controller/Data/UnmanagedCallTreeNode64.cs
-/src/AddIns/Analysis/Profiler/Controller/Profiler64.cs
-/src/AddIns/Analysis/Profiler/Controller/structs64.cs
-/src/AddIns/Analysis/Profiler/Hook/Callback.x64.obj
-/src/AddIns/Analysis/Profiler/Hook/x64
-/src/AddIns/Analysis/Profiler/Hook/Win32
 /src/Tools/UpdateAssemblyInfo/bin
 /src/Setup/SharpDevelop.Setup.wixproj.user
 /src/Main/ICSharpCode.SharpDevelop.Sda/ICSharpCode.SharpDevelop.Sda.dll.config
