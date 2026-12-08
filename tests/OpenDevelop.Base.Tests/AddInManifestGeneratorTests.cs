@@ -1476,6 +1476,9 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(new[] { "FSharp", "Managed", "CPS", "AspNetCore" },
 			new ProjectFileFacts("Microsoft.NET.Sdk.Web", "").CapabilitiesFor("F#"));
 		Assert.Equal(new[] { "VB", "Managed" }, new ProjectFileFacts("", "").CapabilitiesFor("VB"));
+		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "WPF", "WindowsForms" },
+			ProjectFileFacts.Parse(System.Xml.Linq.XDocument.Parse("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF><UseWindowsForms>True</UseWindowsForms><UseMaui>false</UseMaui></PropertyGroup></Project>")).CapabilitiesFor("C#"));
+		Assert.Equal(new[] { "CSharp", "Managed", "Maui" }, new ProjectFileFacts("", "", "UseMaui").CapabilitiesFor("C#"));
 		Assert.Equal(new[] { "CPS", "TestContainer" }, new ProjectFileFacts("MSTest.Sdk/3.6.1", "").CapabilitiesFor("Python"));
 	}
 

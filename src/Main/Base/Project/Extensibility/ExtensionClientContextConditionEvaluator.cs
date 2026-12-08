@@ -168,11 +168,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>What the project keys read from a project file: its SDKs and package references, each ';'-separated.</summary>
 	public readonly struct ProjectFileFacts
 	{
-		public ProjectFileFacts(string sdks, string packageReferences)
+		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "")
 		{
 			Sdks = sdks;
 			PackageReferences = packageReferences;
+			EnabledFrameworks = enabledFrameworks ?? string.Empty;
 		}
+
+		/// <summary>The UI framework switches the project sets to true (UseWPF, UseWindowsForms, UseMaui), ";"-separated.</summary>
+		public string EnabledFrameworks { get; }
 
 		public string Sdks { get; }
 
@@ -203,6 +207,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				capabilities.Add(ProjectCapability.TestContainer);
 			if (sdks.Any(s => s.Equals("Microsoft.NET.Sdk.Web", StringComparison.OrdinalIgnoreCase)))
 				capabilities.Add(ProjectCapability.AspNetCore);
+			string[] frameworks = Split(EnabledFrameworks);
+			if (frameworks.Contains("UseWPF", StringComparer.OrdinalIgnoreCase))
+				capabilities.Add(ProjectCapability.WPF);
+			if (frameworks.Contains("UseWindowsForms", StringComparer.OrdinalIgnoreCase))
+				capabilities.Add(ProjectCapability.WindowsForms);
+			if (frameworks.Contains("UseMaui", StringComparer.OrdinalIgnoreCase))
+				capabilities.Add(ProjectCapability.Maui);
 			return capabilities;
 		}
 
@@ -231,7 +242,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var packages = root.Descendants().Where(e => e.Name.LocalName == "PackageReference")
 				.Select(e => (string)e.Attribute("Include") ?? (string)e.Attribute("Update"))
 				.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim());
-			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages));
+			var frameworks = root.Descendants().Where(e => e.Name.LocalName is "UseWPF" or "UseWindowsForms" or "UseMaui"
+					&& string.Equals(e.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase))
+				.Select(e => e.Name.LocalName).Distinct(StringComparer.OrdinalIgnoreCase);
+			return new ProjectFileFacts(string.Join(";", sdks), string.Join(";", packages), string.Join(";", frameworks));
 		}
 	}
 }

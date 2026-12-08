@@ -169,6 +169,12 @@ namespace OpenDevelop.Extensibility
 		public static ProjectCapability TestContainer { get; } = new("TestContainer");
 		/// <summary>An ASP.NET Core project: it uses the <c>Microsoft.NET.Sdk.Web</c> SDK.</summary>
 		public static ProjectCapability AspNetCore { get; } = new("AspNetCore");
+		/// <summary>A WPF project: it sets <c>UseWPF</c>.</summary>
+		public static ProjectCapability WPF { get; } = new("WPF");
+		/// <summary>A Windows Forms project: it sets <c>UseWindowsForms</c>.</summary>
+		public static ProjectCapability WindowsForms { get; } = new("WindowsForms");
+		/// <summary>A .NET MAUI project: it sets <c>UseMaui</c>.</summary>
+		public static ProjectCapability Maui { get; } = new("Maui");
 
 		/// <summary>A capability by name (VS's Custom), for one the list above does not name.</summary>
 		public static ProjectCapability Custom(string name)
