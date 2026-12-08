@@ -1026,12 +1026,19 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The actions of the setting's innermost category, shown under its heading; null for none.</summary>
 			public SettingActionDescription[]? CategoryActions { get; init; }
 
+			/// <summary>An external list's item actions, acting on the selected item; null for none.</summary>
+			public SettingActionDescription[]? ItemActions { get; init; }
+
 			/// <summary>Where the IDE finds them: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
 			public string? CategoryActionSource { get; init; }
 		}
 
 		/// <summary>An action button: its (localized) title and SettingRule JSON for when it is enabled (null for always).</summary>
-		public sealed record SettingActionDescription(string Title, string? EnabledWhen);
+		public sealed record SettingActionDescription(string Title, string? EnabledWhen)
+		{
+			/// <summary>The button's tooltip; null for none.</summary>
+			public string? Description { get; init; }
+		}
 
 		/// <summary>A note under a setting: its (localized) text, severity name and SettingRule JSON (null for always).</summary>
 		public sealed record SettingMessageDescription(string Text, string Severity, string? VisibleWhen);
@@ -1175,6 +1182,10 @@ namespace OpenDevelop.Extensibility.Build
 		{
 			if (list.MinArrayLength < 0 || list.MaxArrayLength < list.MinArrayLength)
 				throw new InvalidOperationException($"{list.Id}: MinArrayLength {list.MinArrayLength} and MaxArrayLength {list.MaxArrayLength} are not a range.");
+			if (list.ItemActions?.Any(a => a == null) == true)
+				throw new InvalidOperationException($"{list.Id}: ItemActions holds null.");
+			if (list.ItemActions is { Length: > 0 } itemActions)
+				description = description with { ItemActions = itemActions.Select(a => new SettingActionDescription(Localized(a.Title), null) { Description = a.Description is { } d ? Localized(d) : null }).ToArray() };
 			return description with {
 				MinArrayLength = list.MinArrayLength == 0 ? null : list.MinArrayLength, MaxArrayLength = list.MaxArrayLength,
 				AllowAdditions = list.AllowAdditions ?? list.AllowAdditionsAndRemovals ? null : false,

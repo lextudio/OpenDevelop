@@ -447,6 +447,25 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.ReadExternalSettingsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", ct));
 	}
 
+	// An external list's item action in the real add-in host: it gets the item and the IDE's context; IsEnabled can refuse.
+	[Fact]
+	public async Task SampleExternalItemAction_Runs_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		const string provider = "OpenDevelop.ExtensibilitySample.SampleListSettingsProvider";
+		string document = Path.Combine(Path.GetTempPath(), "od-item-action-" + Guid.NewGuid().ToString("N") + ".txt");
+		try {
+			await process.RunExternalItemActionAsync(provider, "paths", 0, "[\"b\"]", document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Equal("paths:b", File.ReadAllText(document + ".marked"));
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 0, "[\"locked\"]", document, null, ct));
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.RunExternalItemActionAsync(provider, "paths", 1, "[\"b\"]", document, null, ct));
+		} finally {
+			File.Delete(document + ".marked");
+		}
+	}
+
 	// A setting action in the real add-in host: it runs with the IDE's client context; a missing action is an error.
 	[Fact]
 	public async Task SampleSettingAction_Runs_InTheAddInHost()

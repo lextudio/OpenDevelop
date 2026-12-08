@@ -341,6 +341,30 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			await OpenDevelop.Extensibility.Settings.SettingActionHost.InvokeAsync(declaringType, property, categoryId, index, context, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>
+		/// Runs item action <paramref name="actionIndex"/> of the list <paramref name="settingId"/> of the external settings
+		/// provider <paramref name="type"/> on the one item <paramref name="itemListText"/> holds, in process or in its add-in
+		/// host. Call it on the UI thread: the client context is captured before the first wait.
+		/// </summary>
+		public async Task RunExternalItemActionAsync(Type type, string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken)
+		{
+			if (!IsExternalSettingsProvider(type))
+				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
+			IClientContext context = clientContextFactory(null);
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				string activeDocument = await context.GetActiveDocumentPathAsync(cancellationToken).ConfigureAwait(false);
+				string selectedPath = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					await process.RunExternalItemActionAsync(type.FullName, settingId, actionIndex, itemListText, activeDocument, selectedPath, cancellationToken).ConfigureAwait(false);
+				}
+				return;
+			}
+			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
+			await host.RunItemActionAsync(settingId, actionIndex, itemListText, context, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>True when <paramref name="type"/> is an extension CodeLens provider: an <see cref="ExtensionPart"/> implementing ICodeLensProvider.</summary>
 		public static bool IsCodeLensProvider(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Editor.ICodeLensProvider).IsAssignableFrom(type) && typeof(ExtensionPart).IsAssignableFrom(type) && !type.IsAbstract;

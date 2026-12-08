@@ -1087,6 +1087,28 @@ static class SampleSettingDeclarations
 // An external settings provider (ExternalSettingsProvider, as in VisualStudio.Extensibility): its values live in the
 // extension's own store, here a dictionary of the add-in host process, and the IDE's options page reads and writes them
 // through the provider.
+// An external list whose item action runs in the add-in host: it writes the item next to the active document.
+[Contribution]
+public sealed class SampleListSettingsProvider : ExternalSettingsProvider
+{
+	public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("sampleList", "Sample list", null, new ExternalSetting[] {
+		new ExternalSetting.StringArray("paths", "Paths") {
+			GetValue = (id, ct) => Task.FromResult<ExternalSettingOperationResult<string[]>>(new[] { "a", "b" }),
+			SetValue = (value, id, ct) => Task.FromResult(ExternalSettingOperationResult.Success()),
+			ItemActions = new[] {
+				new ExternalArrayItemAction<string>("Mark") {
+					IsEnabled = (item, id, ct) => Task.FromResult(item != "locked"),
+					Execute = async (item, id, context, ct) => {
+						string? path = await context.GetActiveDocumentPathAsync(ct);
+						if (path != null)
+							await System.IO.File.WriteAllTextAsync(path + ".marked", id + ":" + item, ct);
+					},
+				},
+			},
+		},
+	});
+}
+
 [Contribution]
 public sealed class SampleExternalSettingsProvider : ExternalSettingsProvider
 {

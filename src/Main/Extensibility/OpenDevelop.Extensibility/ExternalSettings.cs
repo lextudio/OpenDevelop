@@ -132,6 +132,13 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>The value's kind, as VS names it: boolean, string, integer, number or enum.</summary>
 		public abstract string Type { get; }
 
+		/// <summary>
+		/// Runs item action <paramref name="actionIndex"/> of a list setting on the single item that
+		/// <paramref name="itemListText"/> (a one-item list as invariant text) holds.
+		/// </summary>
+		internal virtual Task RunItemActionAsync(int actionIndex, string itemListText, Commands.IClientContext clientContext, CancellationToken cancellationToken)
+			=> throw new InvalidOperationException(Id + " has no item actions.");
+
 		/// <summary>The value as invariant text, as the IDE's own settings store it.</summary>
 		internal abstract Task<(string? Value, ExternalSettingOperationResult Result, ExternalSettingAvailability Availability)> ReadAsync(CancellationToken cancellationToken);
 
@@ -314,6 +321,24 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>Whether <see cref="ValidateItem"/> is set.</summary>
 		public bool HasArrayItemValidation => ValidateItem != null;
+
+		/// <summary>Buttons the options page shows under the list, each acting on the selected item (VS's ItemActions).</summary>
+		public ExternalArrayItemAction<T>[] ItemActions { get; set; } = Array.Empty<ExternalArrayItemAction<T>>();
+
+		internal sealed override async Task RunItemActionAsync(int actionIndex, string itemListText, Commands.IClientContext clientContext, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(clientContext);
+			if (ItemActions == null || actionIndex < 0 || actionIndex >= ItemActions.Length || ItemActions[actionIndex] == null)
+				throw new InvalidOperationException($"{Id} has no item action {actionIndex}.");
+			T[]? items = ParseItems(itemListText ?? throw new ArgumentNullException(nameof(itemListText)));
+			if (items is not { Length: 1 } || ItemProblem(items[0]) is not null)
+				throw new FormatException($"\"{itemListText}\" is not one valid item of {Id}.");
+			ExternalArrayItemAction<T> action = ItemActions[actionIndex];
+			if (action.IsEnabled != null && !await action.IsEnabled(items[0], Id, cancellationToken).ConfigureAwait(false))
+				throw new InvalidOperationException($"{action.Title} is not available for this item.");
+			if (action.Execute != null)
+				await action.Execute(items[0], Id, clientContext, cancellationToken).ConfigureAwait(false);
+		}
 
 		/// <summary>Why one item is not valid for this list, or null.</summary>
 		private protected abstract string? ItemProblem(T item);
@@ -601,6 +626,47 @@ namespace OpenDevelop.Extensibility.Settings
 		public abstract ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration { get; }
 	}
 
+	/// <summary>A button under an external list setting that acts on the selected item (VS's ExternalArrayItemAction).</summary>
+	public abstract class ExternalArrayItemAction
+	{
+		private protected ExternalArrayItemAction(string title)
+		{
+			if (string.IsNullOrWhiteSpace(title))
+				throw new ArgumentException("An item action needs a title.", nameof(title));
+			Title = title;
+		}
+
+		/// <summary>The button's text; "%Key%" is localized as other display names are.</summary>
+		public string Title { get; }
+
+		/// <summary>The button's tooltip; null for none.</summary>
+		public string? Description { get; init; }
+
+		/// <summary>VS's priority among an item's actions; OpenDevelop keeps the declared order.</summary>
+		public int DefaultActionPriority { get; init; }
+
+		/// <summary>The list's item type.</summary>
+		public abstract Type ItemType { get; }
+	}
+
+	/// <inheritdoc cref="ExternalArrayItemAction"/>
+	public sealed class ExternalArrayItemAction<T> : ExternalArrayItemAction
+	{
+		/// <summary>Runs the action on <paramref name="item"/> of the list <paramref name="settingId"/> (VS passes a SettingIdentifier).</summary>
+		public delegate Task ExecuteDelegate(T item, string settingId, Commands.IClientContext clientContext, CancellationToken cancellationToken);
+
+		/// <summary>Whether the action may run on <paramref name="item"/>; checked when it is clicked.</summary>
+		public delegate Task<bool> IsEnabledDelegate(T item, string settingId, CancellationToken cancellationToken);
+
+		public ExternalArrayItemAction(string title) : base(title) { }
+
+		public ExecuteDelegate? Execute { get; init; }
+
+		public IsEnabledDelegate? IsEnabled { get; init; }
+
+		public override Type ItemType => typeof(T);
+	}
+
 	/// <summary>A note on an external settings page whose text the extension gives when the page opens (VS's ExternalDynamicMessage).</summary>
 	public sealed class ExternalDynamicMessage
 	{
@@ -664,6 +730,15 @@ namespace OpenDevelop.Extensibility.Settings
 				}
 			}
 			return values.ToArray();
+		}
+
+		/// <summary>Runs item action <paramref name="actionIndex"/> of the list <paramref name="settingId"/> on the one item
+		/// <paramref name="itemListText"/> holds (a one-item list as invariant text).</summary>
+		public Task RunItemActionAsync(string settingId, int actionIndex, string itemListText, Commands.IClientContext clientContext, CancellationToken cancellationToken)
+		{
+			ExternalSetting setting = ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting).FirstOrDefault(s => s.Id == settingId)
+				?? throw new ArgumentException($"{configuration.Id} has no setting {settingId}.", nameof(settingId));
+			return setting.RunItemActionAsync(actionIndex, itemListText, clientContext, cancellationToken);
 		}
 
 		/// <summary>Stores the changed values in order; the results of those that were not stored.</summary>

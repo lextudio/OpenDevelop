@@ -19,6 +19,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Stores changed values through a provider and returns those it refused; installed at startup.</summary>
 		public static Func<Type, IReadOnlyDictionary<string, string>, CancellationToken, Task<IReadOnlyList<ExternalSettingWriteResult>>> WriteFactory { get; set; }
 
+		/// <summary>Runs an item action of a provider's list setting on one item (a one-item list in stored form), in process
+		/// or in its add-in host; installed at startup.</summary>
+		public static Func<Type, string, int, string, Task> ItemActionFactory { get; set; }
+
 		/// <summary>The page of the provider <paramref name="providerType"/>, its settings described by <paramref name="settingsJson"/>.</summary>
 		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType)
 			=> Create(settingsJson, providerType, run => SD.JoinableTaskFactory.Run(run), message => SD.MessageService.ShowWarning(message));
@@ -65,6 +69,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				},
 				warn);
 			panel.LoadOptions();
+			if (ItemActionFactory is { } itemAction)
+				panel.RunItemAction = (settingId, index, item) => itemAction(providerType, settingId, index, item);
 			panel.ShowNotes(values.Values.Where(v => v.Id.StartsWith(ExternalSettingValue.DynamicMessagePrefix, StringComparison.Ordinal) && v.IsVisible && !string.IsNullOrEmpty(v.Value))
 				.Select(v => v.Value));
 			foreach (SettingDescriptionAvailability item in panel.Settings.Select(s => Availability(s.Id, values, providerError)))

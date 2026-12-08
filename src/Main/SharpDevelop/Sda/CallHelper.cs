@@ -162,6 +162,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, cancellationToken) => extensionCommandFactory.Value.ReadExternalSettingsAsync(type, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.WriteFactory =
 				(type, values, cancellationToken) => extensionCommandFactory.Value.WriteExternalSettingsAsync(type, values, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.ItemActionFactory =
+				(type, settingId, index, item) => extensionCommandFactory.Value.RunExternalItemActionAsync(type, settingId, index, item, CancellationToken.None);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionSettingsPanel.InvokeActionFactory =
 				(type, property, categoryId, index) => extensionCommandFactory.Value.InvokeSettingActionAsync(type, property, categoryId, index, CancellationToken.None);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);

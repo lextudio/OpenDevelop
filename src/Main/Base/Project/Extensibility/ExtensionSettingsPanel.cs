@@ -87,10 +87,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			/// <summary>Where they are found: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
 			public string CategoryActionSource { get; init; }
+
+			/// <summary>An external list's item actions, acting on the selected item; null for none.</summary>
+			public SettingActionDescription[] ItemActions { get; init; }
 		}
 
 		/// <summary>An action button: its title and SettingRule JSON for when it is enabled (null for always).</summary>
-		public sealed record SettingActionDescription(string Title, string EnabledWhen);
+		public sealed record SettingActionDescription(string Title, string EnabledWhen)
+		{
+			/// <summary>The button's tooltip; null for none.</summary>
+			public string Description { get; init; }
+		}
 
 		/// <summary>
 		/// Runs a setting action in its extension, in process or in its add-in host: the declaring type, the static
@@ -105,6 +112,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			set { runAction = value; ApplyRules(); }
 		}
 		Func<string, int, Task> runAction;
+
+		/// <summary>Runs item action <c>index</c> of a list setting on its selected item, given as a one-item list in stored
+		/// form; set by the external settings page. Null shows the item action buttons disabled.</summary>
+		public Func<string, int, string, Task> RunItemAction {
+			get => runItemAction;
+			set { runItemAction = value; ApplyRules(); }
+		}
+		Func<string, int, string, Task> runItemAction;
+		readonly List<Button> itemActionButtons = new List<Button>();
 
 		/// <summary>A <see cref="RunAction"/> over <see cref="InvokeActionFactory"/>, finding types with <paramref name="findType"/>.</summary>
 		public static Func<string, int, Task> ActionRunner(Func<string, Type> findType)
@@ -299,6 +315,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var buttons = ActionButtonRow(setting.Id, actions, setting.ActionSource);
 					AddRow(buttons, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, buttons);
+				}
+				if (setting.ItemActions is { Length: > 0 } itemActions && (setting.Kind == StringArrayKind || setting.Kind == ObjectArrayKind)) {
+					var itemButtons = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+					for (int index = 0; index < itemActions.Length; index++) {
+						if (itemActions[index]?.Title == null)
+							continue;
+						var button = new Button {
+							Content = ICSharpCode.Core.StringParser.Parse(itemActions[index].Title), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0),
+							ToolTip = itemActions[index].Description is { } tip ? ICSharpCode.Core.StringParser.Parse(tip) : null,
+						};
+						int actionIndex = index;
+						string settingId = setting.Id;
+						button.Click += async (_, _) => await RunItemActionAsync(button, settingId, actionIndex);
+						itemButtons.Children.Add(button);
+						itemActionButtons.Add(button);
+					}
+					AddRow(itemButtons, column: 1);
+					Part(setting.Id, itemButtons);
 					if (!rules.Any(r => r.Setting == setting))
 						rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 				}
@@ -328,6 +362,57 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			return buttons;
 		}
+
+		/// <summary>The selected item of a StringArray (the line at the caret) or ObjectArray (the selected row) setting as a
+		/// one-item list in stored form; null when nothing is selected or the row is not valid.</summary>
+		public string SelectedItem(string settingId)
+		{
+			var (setting, editor) = editors[settingId];
+			switch (editor) {
+				case TextBox text when setting.Kind == StringArrayKind:
+					int caret = Math.Min(text.CaretIndex, text.Text.Length);
+					int start = caret == 0 ? 0 : text.Text.LastIndexOf('\n', caret - 1) + 1;
+					int end = text.Text.IndexOf('\n', start);
+					string line = (end < 0 ? text.Text.Substring(start) : text.Text.Substring(start, end - start)).TrimEnd('\r');
+					return line.Length == 0 ? null : JsonSerializer.Serialize(new[] { line });
+				case DataGrid table when table.SelectedItem is System.Data.DataRowView view:
+					var row = new object[setting.ItemProperties.Length];
+					for (int c = 0; c < row.Length; c++) {
+						SettingDescription property = setting.ItemProperties[c];
+						object cell = view[property.Id];
+						if (Cell(property, cell is DBNull ? (property.Kind == BooleanKind ? (object)(property.Default == "True") : property.Default) : cell) is not { } typed)
+							return null;
+						row[c] = typed;
+					}
+					return WriteObjects(setting, new List<object[]> { row });
+				default:
+					return null;
+			}
+		}
+
+		async Task RunItemActionAsync(Button button, string settingId, int index)
+		{
+			var run = runItemAction;
+			if (run == null)
+				return;
+			string item = SelectedItem(settingId);
+			if (item == null) {
+				warn("Select an item first.");
+				return;
+			}
+			button.IsEnabled = false;
+			try {
+				await run(settingId, index, item);
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				warn(ex.Message);
+			} finally {
+				ApplyRules();
+			}
+		}
+
+		/// <summary>The item action buttons under a list setting, in order.</summary>
+		public IReadOnlyList<Button> ItemActionButtons(string settingId)
+			=> parts.TryGetValue(settingId, out var list) ? list.OfType<WrapPanel>().SelectMany(p => p.Children.OfType<Button>()).Where(itemActionButtons.Contains).ToList() : Array.Empty<Button>();
 
 		// One click at a time per button; a failure is reported, not thrown into the dispatcher.
 		async Task RunActionAsync(Button button, string source, int index)
@@ -397,6 +482,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 				editors[setting.Id].Editor.IsEnabled = enable;
 			}
+			foreach (Button button in itemActionButtons)
+				button.IsEnabled = runItemAction != null;
 			foreach (var (settingId, button, enabled) in actionButtons)
 				button.IsEnabled = runAction != null && (enabled?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true);
 			foreach (var (settingId, block, visible) in messages) {

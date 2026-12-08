@@ -64,6 +64,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Stores changed values (setting id to invariant text) through the provider; those it refused.</summary>
 		Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken);
 
+		/// <summary>Runs an item action of an external list setting on one item (a one-item list as invariant text).</summary>
+		Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken);
+
 		/// <summary>
 		/// Runs action <paramref name="index"/> of the setting in the static property <paramref name="property"/> of
 		/// <paramref name="declaringType"/> (its full name), with the client context the IDE captured.
@@ -301,6 +304,10 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public async Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).ReadAsync(cancellationToken).ConfigureAwait(false);
+
+		public async Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false))
+				.RunItemActionAsync(settingId, actionIndex, itemListText, new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
 
 		public Task InvokeSettingActionAsync(string declaringType, string property, string? categoryId, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 		{
