@@ -1829,7 +1829,7 @@ scaffolding, and DevFlow plumbing.
 > written: P0-1 (the test asks a DevFlow action for the row), both P1-4 regressions at code
 > level, P2-5, P2-6, P3-10, P3-11, P3-12 and drift item 2 (mutation payload names). The WPF
 > engine reference (Part II "Legacy baggage") was removed the same day. Still open: P1-4's fresh
-> full run, and two follow-ups that belong to `../opendevelop-addins` (see "Priority"). Each item
+> full run, and one follow-up that belongs to `../opendevelop-addins` (see "Priority"). Each item
 > below carries its own note.
 >
 > **Earlier status (2026-10-12): needs re-triage.** The 2026-10 designer slices (see
@@ -2198,9 +2198,14 @@ As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
    `DragToolboxItem_OntoDesignSurface_InsertsAndPersistsControl_LibreWpf`,
    `WinFormsDesigner_MultiSelectAlignNudgeUndoRedo_LandAsDesignerEdits_LibreWinForms` and
    `WpfStripEditingLibreWpfTests.PropertiesPad_BindingOptions_EditDelayModeAndStringFormat`.
-2. In `../opendevelop-addins`, once it builds against an IDE release with the helpers: use
-   `ScreenBoundsToJson` and `ValueBindingError` in the WinUI and GTK DevFlow actions, and rename
-   the grid-track flag `row` to `isRow` in the GTK and MewUI clients and hosts together.
+2. In `../opendevelop-addins`: use `ScreenBoundsToJson` and `ValueBindingError` in the WinUI and GTK
+   DevFlow actions. Blocked until an OpenDevelop release ships them: that repository compiles
+   against a released IDE (`OPENDEVELOP_TAG`, `v5.9.8` today), whose
+   `ICSharpCode.Designer.Presentation` does not have the two helpers. The other follow-up is done:
+   the GTK and MewUI grid-track calls send `elementId` and `isRow` like the WPF designer
+   (`opendevelop-addins` `8fb0e0cc`; the GTK journey
+   `GtkDesigner_GridChild_LayoutProperties_AreEditable_AndGtkAppliesThem` passed, MewUI's
+   `design/set-grid-track-unit` has no journey and was checked by build and by reading both sides).
 3. P4 is implemented by the `TypeScriptBinding` addin (see item 13); `ICSharpCode.Scripting`
    stays, because PackageManagement uses it.
 
