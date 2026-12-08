@@ -65,6 +65,32 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_EditsDecimals_InTheirRange_AndStoresThemInvariantly()
+	{
+		const string json = """[{"Id":"t.ratio","Kind":"Decimal","DisplayName":"Ratio","Default":"1.5","DecimalMinimum":0.5,"DecimalMaximum":2.25}]""";
+		var stored = new Dictionary<string, string> { ["t.ratio"] = "9" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var ratio = (TextBox)panel.Editor("t.ratio");
+		Assert.Equal("1.5", ratio.Text); // out of range: the default
+
+		ratio.Text = " 2.25 ";
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("2.25", stored["t.ratio"]);
+
+		ratio.Text = "2.5";
+		Assert.False(panel.SaveOptions());
+		ratio.Text = "lots";
+		Assert.False(panel.SaveOptions());
+		ratio.Text = "1,000,5";
+		Assert.False(panel.SaveOptions()); // not 10005 through thousands separators, in any culture
+		Assert.Equal(3, warnings.Count);
+		Assert.Equal("2.25", stored["t.ratio"]);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };

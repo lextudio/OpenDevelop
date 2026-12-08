@@ -100,6 +100,8 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string> StyleSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Enum("generatorTests.style", "A style", "double",
 		new("single", "Single quotes"), new("double", "%GeneratorTests.Double%"));
+	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<decimal> TimeoutSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Decimal("generatorTests.timeout", "A timeout", 2.5m, minimum: 0.1m);
 	// Categorized settings come after uncategorized ones, grouped by each category level's Order, not by name.
 	static readonly OpenDevelop.Extensibility.Settings.SettingCategory GeneratorCategory = new("generatorTests", "Generator");
 	static readonly OpenDevelop.Extensibility.Settings.SettingCategory LateCategory = new("late", "Late", GeneratorCategory) { Order = 2 };
@@ -740,12 +742,14 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(("generatorTests.style", ExtensionSettingsPanel.EnumKind, "A style", "double"), (style.Id, style.Kind, style.DisplayName, style.Default));
 		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingChoice("single", "Single quotes"), new ExtensionSettingsPanel.SettingChoice("double", "${res:GeneratorTests.Double}") }, style.Choices);
 		Assert.Null(style.Category);
-		Assert.Equal(new[] { "generatorTests.early", "generatorTests.late" }, settings.Skip(4).Select(s => s.Id));
-		Assert.Equal(new[] { "Generator", "${res:GeneratorTests.Early}" }, settings[4].Category);
-		Assert.Equal("${res:GeneratorTests.EarlyHelp}", settings[4].Description);
-		Assert.Equal(new[] { "Generator", "Late" }, settings[5].Category);
-		Assert.Null(settings[5].Description);
-		Assert.Equal(6, settings.Length);
+		var timeout = settings[4];
+		Assert.Equal(("generatorTests.timeout", ExtensionSettingsPanel.DecimalKind, "2.5", 0.1m, (decimal?)null), (timeout.Id, timeout.Kind, timeout.Default, timeout.DecimalMinimum, timeout.DecimalMaximum));
+		Assert.Equal(new[] { "generatorTests.early", "generatorTests.late" }, settings.Skip(5).Select(s => s.Id));
+		Assert.Equal(new[] { "Generator", "${res:GeneratorTests.Early}" }, settings[5].Category);
+		Assert.Equal("${res:GeneratorTests.EarlyHelp}", settings[5].Description);
+		Assert.Equal(new[] { "Generator", "Late" }, settings[6].Category);
+		Assert.Null(settings[6].Description);
+		Assert.Equal(7, settings.Length);
 	}
 
 	// Options pages with the extension's own content: one at the top level, two under a shared category.

@@ -79,6 +79,25 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>
+		/// A decimal setting (VS's Setting.Decimal), stored in the invariant culture; with <paramref name="minimum"/> or
+		/// <paramref name="maximum"/>, a value outside the range cannot be written and a stored one reads as the default.
+		/// </summary>
+		public static Setting<decimal> Decimal(string id, string displayName, decimal defaultValue, decimal? minimum = null, decimal? maximum = null)
+		{
+			if (minimum > maximum)
+				throw new ArgumentException("The minimum is greater than the maximum.", nameof(minimum));
+			bool InRange(decimal v) => !(v < minimum) && !(v > maximum);
+			if (!InRange(defaultValue))
+				throw new ArgumentOutOfRangeException(nameof(defaultValue), "The default is outside the setting's range.");
+			return new(id, displayName, defaultValue,
+				v => InRange(v) ? v.ToString(CultureInfo.InvariantCulture) : throw new ArgumentOutOfRangeException("value", v, $"{id} accepts {minimum?.ToString(CultureInfo.InvariantCulture) ?? "any"} to {maximum?.ToString(CultureInfo.InvariantCulture) ?? "any"}."),
+				s => decimal.TryParse(s, NumberStyles.Number & ~NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out decimal v) && InRange(v) ? v : null) {
+				DecimalMinimum = minimum,
+				DecimalMaximum = maximum,
+			};
+		}
+
+		/// <summary>
 		/// A setting that is one of <paramref name="entries"/>, stored as the entry's id (VS's Setting.Enum). Writing
 		/// another value throws; a stored id that is not an entry reads as the default.
 		/// </summary>
@@ -124,6 +143,12 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>An <see cref="Setting.Integer"/> setting's highest value, or null.</summary>
 		public int? Maximum { get; internal init; }
+
+		/// <summary>A <see cref="Setting.Decimal"/> setting's lowest value, or null.</summary>
+		public decimal? DecimalMinimum { get; internal init; }
+
+		/// <summary>A <see cref="Setting.Decimal"/> setting's highest value, or null.</summary>
+		public decimal? DecimalMaximum { get; internal init; }
 
 		/// <summary>An <see cref="Setting.Enum"/> setting's entries; null for other settings.</summary>
 		public IReadOnlyList<EnumSettingEntry>? EnumEntries { get; internal init; }

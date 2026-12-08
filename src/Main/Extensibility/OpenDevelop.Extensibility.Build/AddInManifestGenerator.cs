@@ -938,6 +938,10 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>The display names of its categories, outermost first; null when it has none.</summary>
 			public string[]? Category { get; init; }
+
+			/// <summary>A Decimal setting's range; null for none.</summary>
+			public decimal? DecimalMinimum { get; init; }
+			public decimal? DecimalMaximum { get; init; }
 		}
 
 		// A sortable key of a setting's category path: each level's Order (none last), then its full id.
@@ -968,6 +972,9 @@ namespace OpenDevelop.Extensibility.Build
 			SettingDescription description = value switch {
 				Settings.Setting<bool> b => new SettingDescription(b.Id, "Boolean", Localized(b.DisplayName), b.DefaultValue ? "True" : "False"),
 				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
+				Settings.Setting<decimal> d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), d.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)) {
+					DecimalMinimum = d.DecimalMinimum, DecimalMaximum = d.DecimalMaximum,
+				},
 				Settings.Setting<string> { EnumEntries: { } entries } e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
 					Choices: entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
 				Settings.Setting<string> s => new SettingDescription(s.Id, "String", Localized(s.DisplayName), s.DefaultValue),

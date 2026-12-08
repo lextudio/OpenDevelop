@@ -632,6 +632,30 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_DecimalsKeepTheirRange_AndTheInvariantCulture()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var ratio = OpenDevelop.Extensibility.Settings.Setting.Decimal("sample.ratio", "Ratio", 1.5m, minimum: 0.5m, maximum: 2.25m);
+		Assert.Equal((0.5m, 2.25m), (ratio.DecimalMinimum, ratio.DecimalMaximum));
+
+		await settings.WriteValueAsync(ratio, 2.25m, CancellationToken.None);
+		Assert.Equal("2.25", host.Settings["sample.ratio"]);
+		Assert.Equal(2.25m, await settings.ReadEffectiveValueAsync(ratio, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => settings.WriteValueAsync(ratio, 2.26m, CancellationToken.None));
+
+		host.Settings["sample.ratio"] = "0.4";
+		Assert.Equal(1.5m, await settings.ReadEffectiveValueAsync(ratio, CancellationToken.None));
+		// A comma is neither a decimal point nor a thousands separator in storage, even without a maximum.
+		var open = OpenDevelop.Extensibility.Settings.Setting.Decimal("sample.open", "Open", 1.5m);
+		host.Settings["sample.open"] = "1,75";
+		Assert.Equal(1.5m, await settings.ReadEffectiveValueAsync(open, CancellationToken.None));
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => OpenDevelop.Extensibility.Settings.Setting.Decimal("sample.d", "D", 0m, minimum: 1m));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.Decimal("sample.d", "D", 0m, minimum: 1m, maximum: -1m));
+	}
+
+	[Fact]
 	public async Task SettingCategories_NestByFullId_AndDoNotMoveWhereAValueIsStored()
 	{
 		var outer = new OpenDevelop.Extensibility.Settings.SettingCategory("sample", "Sample");

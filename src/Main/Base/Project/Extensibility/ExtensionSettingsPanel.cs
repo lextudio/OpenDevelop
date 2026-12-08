@@ -25,12 +25,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>The display names of the setting's categories, outermost first; null when it has none. The manifest
 			/// lists a category's settings together, and the page heads each run with the path.</summary>
 			public string[] Category { get; init; }
+
+			/// <summary>A Decimal setting's range; null for none.</summary>
+			public decimal? DecimalMinimum { get; init; }
+			public decimal? DecimalMaximum { get; init; }
 		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
 
-		public const string BooleanKind = "Boolean", IntegerKind = "Integer", StringKind = "String", EnumKind = "Enum";
+		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringKind = "String", EnumKind = "Enum";
 
 		readonly Func<string, string> read;
 		readonly Action<string, string> write;
@@ -155,6 +159,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return bool.TryParse(stored, out bool b) ? (b ? "True" : "False") : setting.Default;
 				case IntegerKind:
 					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && InRange(setting, i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
+				case DecimalKind:
+					return decimal.TryParse(stored, DecimalStyle, CultureInfo.InvariantCulture, out decimal d) && InRange(setting, d) ? d.ToString(CultureInfo.InvariantCulture) : setting.Default;
 				case EnumKind:
 					return stored != null && (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == stored) ? stored : setting.Default;
 				default:
@@ -163,6 +169,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		static bool InRange(SettingDescription setting, int value) => !(value < setting.Minimum) && !(value > setting.Maximum);
+
+		// No thousands separators: "1,75" is not 175 in either culture.
+		const NumberStyles DecimalStyle = NumberStyles.Number & ~NumberStyles.AllowThousands;
+
+		static bool InRange(SettingDescription setting, decimal value) => !(value < setting.DecimalMinimum) && !(value > setting.DecimalMaximum);
 
 		/// <summary>Writes every setting; refuses (and writes nothing) while an integer field holds no integer in its range.</summary>
 		public bool SaveOptions()
@@ -184,6 +195,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							return false;
 						}
 						values.Add((setting.Id, number.ToString(CultureInfo.InvariantCulture)));
+						break;
+					case TextBox text when setting.Kind == DecimalKind:
+						// The invariant culture, as stored; the user's own decimal separator is accepted too.
+						if (!decimal.TryParse(text.Text.Trim(), DecimalStyle, CultureInfo.InvariantCulture, out decimal amount)
+							&& !decimal.TryParse(text.Text.Trim(), DecimalStyle, CultureInfo.CurrentCulture, out amount)) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a number.");
+							return false;
+						}
+						if (!InRange(setting, amount)) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + amount.ToString(CultureInfo.InvariantCulture)
+								+ " is outside " + (setting.DecimalMinimum?.ToString(CultureInfo.InvariantCulture) ?? "...") + " to " + (setting.DecimalMaximum?.ToString(CultureInfo.InvariantCulture) ?? "...") + ".");
+							return false;
+						}
+						values.Add((setting.Id, amount.ToString(CultureInfo.InvariantCulture)));
 						break;
 					case ComboBox combo:
 						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));
