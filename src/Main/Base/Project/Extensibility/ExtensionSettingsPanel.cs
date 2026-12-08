@@ -422,12 +422,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							list.Items.Add(new ListBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
 						editor = list;
 					} else if (setting.Kind == StringArrayKind) {
-						// One item per line.
-						// Free text cannot tell an addition from an edit, so any locked operation locks the list.
+						// One item per line. Saving refuses items added or removed against the setting's flags; an edited line is a
+						// removal and an addition, so with AllowItemEditing off it needs both (VS's edit is the same pair of steps).
 						editor = new TextBox {
 							Margin = new Thickness(0, 4, 0, 4), AcceptsReturn = true, MinLines = 3,
 							VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-							IsReadOnly = setting.AllowAdditions == false || setting.AllowRemovals == false || setting.AllowItemEditing == false,
+							IsReadOnly = setting.AllowAdditions == false && setting.AllowRemovals == false,
 						};
 					} else if (setting.Format == "secret") {
 						// Masked on the page; the value is still stored as plain text, as every setting is.
@@ -738,6 +738,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
+		// The items of each string list as loaded, so saving can tell additions and removals apart.
+		readonly Dictionary<string, string[]> loadedItems = new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+		/// <summary>Why a string list may not change from <paramref name="loaded"/> to <paramref name="items"/> under its
+		/// AllowAdditions and AllowRemovals flags (counting repeated items), or null.</summary>
+		public static string ChangeProblem(SettingDescription setting, IReadOnlyList<string> loaded, IReadOnlyList<string> items)
+		{
+			var remaining = loaded.GroupBy(i => i, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+			bool added = false;
+			foreach (string item in items) {
+				if (remaining.TryGetValue(item, out int count) && count > 0)
+					remaining[item] = count - 1;
+				else
+					added = true;
+			}
+			bool removed = remaining.Values.Any(c => c > 0);
+			if (added && setting.AllowAdditions == false)
+				return removed && setting.AllowItemEditing == false ? "items cannot be edited" : "items cannot be added";
+			if (removed && setting.AllowRemovals == false)
+				return added && setting.AllowItemEditing == false ? "items cannot be edited" : "items cannot be removed";
+			return null;
+		}
+
 		/// <summary>Brings a setting's editor into view and focuses it, as a placement link does.</summary>
 		public void FocusSetting(string settingId)
 		{
@@ -991,8 +1014,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					}
 				} else if (editor is ComboBox combo)
 					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
-				else if (setting.Kind == StringArrayKind)
-					((TextBox)editor).Text = string.Join(Environment.NewLine, Items(value) ?? Array.Empty<string>());
+				else if (setting.Kind == StringArrayKind) {
+					loadedItems[setting.Id] = Items(value) ?? Array.Empty<string>();
+					((TextBox)editor).Text = string.Join(Environment.NewLine, loadedItems[setting.Id]);
+				}
 				else
 					((TextBox)editor).Text = value;
 			}
@@ -1350,7 +1375,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case TextBox text when setting.Kind == StringArrayKind:
 						// One item per line; blank lines are not items.
 						string[] lines = text.Text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToArray();
-						if (ItemProblem(setting, lines) is { } problem) {
+						if ((ItemProblem(setting, lines) ?? ChangeProblem(setting, loadedItems.TryGetValue(setting.Id, out var loaded) ? loaded : Array.Empty<string>(), lines)) is { } problem) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + problem + ".");
 							return false;
 						}

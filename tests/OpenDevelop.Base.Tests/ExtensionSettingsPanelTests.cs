@@ -216,7 +216,13 @@ public class ExtensionSettingsPanelTests
 		var paths = (TextBox)panel.Editor("t.paths");
 		Assert.Equal("bin", paths.Text); // an empty stored list is too short: the default
 		Assert.False(paths.IsReadOnly);
-		Assert.True(((TextBox)panel.Editor("t.fixed")).IsReadOnly);
+		var fixedList = (TextBox)panel.Editor("t.fixed");
+		Assert.False(fixedList.IsReadOnly); // items can still be removed; an added one is refused on saving
+		fixedList.Text = "a\nz";
+		Assert.False(panel.SaveOptions());
+		Assert.Equal("Fixed: items cannot be added.", warnings[^1]);
+		warnings.Clear();
+		fixedList.Text = "a";
 
 		ListBoxItem[] langs = ((ListBox)panel.Editor("t.langs")).Items.Cast<ListBoxItem>().ToArray();
 		Assert.Equal(new[] { false, true, true }, langs.Select(i => i.IsEnabled)); // the selected entry cannot be removed
@@ -239,6 +245,20 @@ public class ExtensionSettingsPanelTests
 		Assert.True(panel.SaveOptions());
 		Assert.Equal("[\"a\",\"b\"]", stored["t.paths"]);
 		Assert.Equal("[\"cs\",\"vb\"]", stored["t.langs"]);
+	}
+
+	[Fact]
+	public void ChangeProblem_FollowsTheAdditionRemovalAndEditingFlags()
+	{
+		static ExtensionSettingsPanel.SettingDescription L(bool? add, bool? remove, bool? edit)
+			=> new("l", ExtensionSettingsPanel.StringArrayKind, "L", "[]") { AllowAdditions = add, AllowRemovals = remove, AllowItemEditing = edit };
+		string[] loaded = { "a", "b", "b" };
+		Assert.Null(ExtensionSettingsPanel.ChangeProblem(L(false, false, false), loaded, new[] { "b", "a", "b" }));
+		Assert.Equal("items cannot be added", ExtensionSettingsPanel.ChangeProblem(L(false, null, null), loaded, new[] { "a", "b", "b", "b" }));
+		Assert.Null(ExtensionSettingsPanel.ChangeProblem(L(false, null, null), loaded, new[] { "a" }));
+		Assert.Equal("items cannot be removed", ExtensionSettingsPanel.ChangeProblem(L(null, false, null), loaded, new[] { "a", "b" }));
+		Assert.Equal("items cannot be edited", ExtensionSettingsPanel.ChangeProblem(L(null, false, false), loaded, new[] { "a", "b", "c" }));
+		Assert.Null(ExtensionSettingsPanel.ChangeProblem(L(null, null, false), loaded, new[] { "a", "b", "c" }));
 	}
 
 	[Xunit.UIFactAttribute]
