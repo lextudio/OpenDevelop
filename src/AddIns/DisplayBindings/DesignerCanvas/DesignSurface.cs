@@ -135,7 +135,8 @@ public class DesignSurface : DesignerCanvas
 	// Inline text-edit state.
 	bool textEditing;
 	Rect textEditRect;
-	// Manual double-click detection (LibreWPF does not populate ClickCount).
+	// Manual double-click detection (LibreWPF does not populate ClickCount), within the
+	// system double-click interval (see SystemDoubleClickTime).
 	DateTime lastPressUtc;
 	Point lastPressPosition;
 	// Pointer injection and window deactivation can deliver the matching key-up before the
@@ -1986,7 +1987,7 @@ public class DesignSurface : DesignerCanvas
 			return;
 		}
 		var now = DateTime.UtcNow;
-		var isDoubleClick = now - lastPressUtc < TimeSpan.FromMilliseconds(500)
+		var isDoubleClick = now - lastPressUtc < SystemDoubleClickTime.Interval
 			&& Math.Abs(position.X - lastPressPosition.X) < 8
 			&& Math.Abs(position.Y - lastPressPosition.Y) < 8;
 		lastPressUtc = now;
