@@ -145,6 +145,16 @@ namespace OpenDevelop.Extensibility.Editor
 		public abstract Task ExecuteAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
 	}
 
+	/// <summary>
+	/// A CodeLens that shows UI when the user clicks it, as VisualStudio.Extensibility's <c>VisualCodeLens</c>: the IDE
+	/// shows the control in a dialog titled with the lens's label, and disposes it when the dialog closes.
+	/// </summary>
+	public abstract class VisualCodeLens : CodeLens
+	{
+		/// <summary>Called on a background thread when the user clicks the lens; returns the UI to show.</summary>
+		public abstract Task<ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+	}
+
 	/// <summary>Describes an <see cref="ICodeLensProvider"/>, as VisualStudio.Extensibility's <c>CodeLensProviderConfiguration</c>.</summary>
 	public sealed class CodeLensProviderConfiguration
 	{
@@ -193,15 +203,23 @@ namespace OpenDevelop.Extensibility.Hosting
 	{
 		readonly ICodeLensProvider provider;
 		readonly Action invalidated;
+		readonly Func<ToolWindows.RemoteUserControl, string, CancellationToken, Task>? showVisualization;
 		readonly object gate = new();
 		readonly Dictionary<string, List<int>> lensIdsByDocument = new(StringComparer.OrdinalIgnoreCase);
 		readonly Dictionary<int, (CodeLens Lens, CodeElementContext Context)> lenses = new();
 		int nextId;
 
-		public CodeLensHost(ICodeLensProvider provider, Action invalidated)
+		/// <param name="showVisualization">
+		/// Shows a <see cref="VisualCodeLens"/>'s control with a title and completes when it is closed; by default a dialog of
+		/// the provider's own <c>Shell()</c> (a provider that is no <see cref="ExtensionPart"/> then has no visual lenses).
+		/// </param>
+		public CodeLensHost(ICodeLensProvider provider, Action invalidated, Func<ToolWindows.RemoteUserControl, string, CancellationToken, Task>? showVisualization = null)
 		{
 			this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
 			this.invalidated = invalidated ?? throw new ArgumentNullException(nameof(invalidated));
+			if (showVisualization == null && provider is ExtensionPart part)
+				showVisualization = (control, title, ct) => part.Extensibility.Shell().ShowDialogAsync(control, title, Shell.DialogOption.Close, ct);
+			this.showVisualization = showVisualization;
 		}
 
 		/// <summary>The lenses of <paramref name="elements"/> in the document; the document's previous lenses are disposed.</summary>
@@ -234,7 +252,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					lens.Invalidated += invalidated;
 					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false)
 						?? new CodeLensLabel();
-					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens));
+					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null));
 				}
 			} catch {
 				DisposeLenses(created);
@@ -249,13 +267,21 @@ namespace OpenDevelop.Extensibility.Hosting
 			return results.ToArray();
 		}
 
-		/// <summary>Runs the invokable lens <paramref name="lensId"/>; false when it is gone or cannot be invoked.</summary>
+		/// <summary>Runs the invokable lens <paramref name="lensId"/>, or shows a visual one; false when it is gone or cannot be invoked.</summary>
 		public async Task<bool> ExecuteAsync(int lensId, CancellationToken cancellationToken)
 		{
 			(CodeLens Lens, CodeElementContext Context) entry;
 			lock (gate) {
 				if (!lenses.TryGetValue(lensId, out entry))
 					return false;
+			}
+			if (entry.Lens is VisualCodeLens visual && showVisualization != null) {
+				CodeLensLabel label = await visual.GetLabelAsync(entry.Context, cancellationToken).ConfigureAwait(false) ?? new CodeLensLabel();
+				ToolWindows.RemoteUserControl control = await visual.GetVisualizationAsync(entry.Context, cancellationToken).ConfigureAwait(false)
+					?? throw new InvalidOperationException(visual.GetType().FullName + ".GetVisualizationAsync returned null.");
+				using (control)
+					await showVisualization(control, label.Text ?? string.Empty, cancellationToken).ConfigureAwait(false);
+				return true;
 			}
 			if (entry.Lens is not InvokableCodeLens invokable)
 				return false;

@@ -325,6 +325,54 @@ public class ExtensibilityAreasTests
 		}
 	}
 
+	sealed class Visual : VisualCodeLens
+	{
+		public OpenDevelop.Extensibility.ToolWindows.RemoteUserControl? Shown;
+		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult(new CodeLensLabel { Text = "3 refs" });
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult(Shown = new DisposeTracking(codeElementContext.Range.Start));
+	}
+
+	sealed class DisposeTracking : OpenDevelop.Extensibility.ToolWindows.RemoteUserControl
+	{
+		public bool Disposed;
+		public DisposeTracking(int start) : base(start, "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"/>") { }
+		public override void Dispose() => Disposed = true;
+	}
+
+	sealed class VisualProvider : ICodeLensProvider
+	{
+		public readonly Visual Lens = new();
+		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("visual");
+		public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult<CodeLens?>(Lens);
+	}
+
+	// A visual lens is clickable; a click shows its control titled with its label, and disposes the control afterwards.
+	[Fact]
+	public async Task CodeLensHost_ShowsAVisualLensesControl_WhenItIsClicked()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var provider = new VisualProvider();
+		var shown = new List<(object DataContext, string Title, bool DisposedWhileShown)>();
+		using var host = new CodeLensHost(provider, () => { }, (control, title, _) => {
+			shown.Add((control.DataContext, title, ((DisposeTracking)control).Disposed));
+			return Task.CompletedTask;
+		});
+		var results = await host.ProvideAsync(Full("v.cs"), "C Mxy", new[] { new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3)) }, ct);
+		Assert.True(Assert.Single(results).Invokable);
+		Assert.True(await host.ExecuteAsync(results[0].LensId, ct));
+		Assert.Equal(new[] { ((object)2, "3 refs", false) }, shown);
+		Assert.True(((DisposeTracking)provider.Lens.Shown!).Disposed);
+
+		// Without a way to show it (a provider that is no ExtensionPart, and none given), a visual lens is not clickable.
+		using var bare = new CodeLensHost(new VisualProvider(), () => { });
+		var plain = await bare.ProvideAsync(Full("v.cs"), "C Mxy", new[] { new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3)) }, ct);
+		Assert.False(plain[0].Invokable);
+		Assert.False(await bare.ExecuteAsync(plain[0].LensId, ct));
+	}
+
 	[Fact]
 	public async Task CodeLensHost_KeepsEachDocumentsNewestLenses_RunsAndInvalidatesThem()
 	{
