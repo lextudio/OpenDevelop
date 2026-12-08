@@ -23,7 +23,7 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>
 		/// The document the range was made on (VS's TextRange.Document), or null for a range of plain offsets. It does
-		/// not take part in equality or serialization, and the operations that compute a new range return plain offsets.
+		/// not take part in equality or serialization; Intersection, Overlap and Slice keep it, and TranslateTo(target) sets it to the target.
 		/// </summary>
 		[System.Text.Json.Serialization.JsonIgnore, System.Runtime.Serialization.IgnoreDataMember]
 		public TextDocumentSnapshot? Document { get; init; }
@@ -63,7 +63,7 @@ namespace OpenDevelop.Extensibility.Editor
 			if (!IntersectsWith(range))
 				return null;
 			int start = Math.Max(Start, range.Start);
-			return new TextRange(start, Math.Min(End, range.End) - start);
+			return new TextRange(start, Math.Min(End, range.End) - start) { Document = Document };
 		}
 
 		/// <summary>The characters both ranges cover; null when they share none.</summary>
@@ -74,7 +74,7 @@ namespace OpenDevelop.Extensibility.Editor
 		{
 			if (start < 0 || length < 0 || start + length > Length)
 				throw new ArgumentOutOfRangeException(nameof(start), "The slice is outside the range.");
-			return new TextRange(Start + start, length);
+			return new TextRange(Start + start, length) { Document = Document };
 		}
 
 		/// <summary>The range's text in <paramref name="document"/>.</summary>
@@ -97,6 +97,13 @@ namespace OpenDevelop.Extensibility.Editor
 				throw new ArgumentNullException(nameof(target));
 			return target.TranslateRangeFrom(source, this, trackingMode);
 		}
+
+		/// <summary>This range in the later (or earlier) snapshot <paramref name="target"/> of its <see cref="Document"/> (VS's TranslateTo).</summary>
+		public TextRange TranslateTo(TextDocumentSnapshot target, TextRangeTrackingMode trackingMode)
+			=> TranslateTo(Document ?? throw new InvalidOperationException("The range has no document."), target, trackingMode) with { Document = target };
+
+		/// <summary>The range's characters, in order (VS's TextRange enumeration); needs <see cref="Document"/>.</summary>
+		public IEnumerable<char> GetCharacters() => CopyToString();
 
 		/// <summary>The range's characters in <paramref name="document"/>, in order (VS's TextRange enumeration).</summary>
 		public IEnumerable<char> GetCharacters(TextDocumentSnapshot document) => GetText(document);

@@ -248,6 +248,15 @@ public class ExtensibilityAreasTests
 		Assert.Throws<ArgumentOutOfRangeException>(() => range[5]);
 		Assert.Throws<InvalidOperationException>(() => new TextRange(0, 1)[0]);
 		Assert.Throws<ArgumentOutOfRangeException>(() => new TextRange(document, 8, 5));
+		// Derived ranges keep the document, and translating moves the range onto the target snapshot.
+		Assert.Equal("or", range.Slice(1, 2).CopyToString());
+		Assert.Same(document, range.Intersection(new TextRange(0, 8))!.Value.Document);
+		Assert.Equal("world", new string(range.GetCharacters().ToArray()));
+		var later = new TextDocumentSnapshot(Full("r.cs"), "hello, world");
+		var moved = range.TranslateTo(later, TextRangeTrackingMode.EdgeExclusive);
+		Assert.Equal((7, 5, "world"), (moved.Start, moved.Length, moved.CopyToString()));
+		Assert.Same(later, moved.Document);
+		Assert.Throws<InvalidOperationException>(() => new TextRange(0, 1).TranslateTo(later, TextRangeTrackingMode.EdgeExclusive));
 		// Over the wire a range is its offsets (and the derived End and IsEmpty), never its document.
 		Assert.Equal("{\"Start\":6,\"Length\":5,\"End\":11,\"IsEmpty\":false}", Newtonsoft.Json.JsonConvert.SerializeObject(range));
 		Assert.Equal("{\"Start\":6,\"Length\":5,\"End\":11,\"IsEmpty\":false}", System.Text.Json.JsonSerializer.Serialize(range));
