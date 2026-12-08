@@ -864,7 +864,10 @@ namespace OpenDevelop.Extensibility.Build
 						Settings.ExternalSettingsProvider.CanOpenBackingStore(type)
 							? new XAttribute("backingStore", Localized(configuration.BackingStoreDescription ?? configuration.DisplayName)) : null,
 						new XAttribute("extensionSettings", System.Text.Json.JsonSerializer.Serialize(FlattenExternal(configuration.Settings, Array.Empty<Settings.ExternalSetting.Category>())
-							.Select(s => WithProviderRules(InExternalCategories(DescribeExternalSetting(s.Setting), s.Path), configuration)).ToArray())));
+							.Select(s => WithProviderRules(InExternalCategories(DescribeExternalSetting(s.Setting), s.Path), configuration) with {
+								CategoryTerms = Terms(s.Path.SelectMany(c => c.SearchKeywords.Concat(c.Tags.Select(t => (string)t)))
+									.Concat(configuration.SearchKeywords).Concat(configuration.Tags.Select(t => (string)t))),
+							}).ToArray())));
 					if (configuration.ParentCategory == null)
 						dialog.Add(panel);
 					else
@@ -989,6 +992,9 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>The setting's tags (VS's Tags), which the page's filter also finds it by; null for none.</summary>
 			public string[]? Tags { get; init; }
+
+			/// <summary>The search keywords and tags of its categories and its external provider, which the filter also finds it by; null for none.</summary>
+			public string[]? CategoryTerms { get; init; }
 
 			/// <summary>A Decimal setting's range; null for none.</summary>
 			public decimal? DecimalMinimum { get; init; }
@@ -1129,6 +1135,19 @@ namespace OpenDevelop.Extensibility.Build
 			return names.Count == 0 ? null : names.ToArray();
 		}
 
+		static IEnumerable<Settings.SettingCategory> Ancestors(Settings.Setting setting)
+		{
+			for (Settings.SettingCategory? category = setting.ParentCategory; category != null; category = category.ParentCategory)
+				yield return category;
+		}
+
+		// Search terms for the page's filter: localized, without blanks or repeats; null for none.
+		static string[]? Terms(IEnumerable<string?> terms)
+		{
+			string[] list = terms.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => Localized(t!)).Distinct(StringComparer.Ordinal).ToArray();
+			return list.Length == 0 ? null : list;
+		}
+
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
 
@@ -1192,6 +1211,7 @@ namespace OpenDevelop.Extensibility.Build
 				RequiresRestart = setting.RequiresRestart == true ? true : null,
 				HelpUri = setting.HelpUri?.ToString(),
 				Category = CategoryNames(setting),
+				CategoryTerms = Terms(Ancestors(setting).SelectMany(c => c.SearchKeywords.Concat(c.Tags))),
 				SearchKeywords = setting.SearchKeywords is { Length: > 0 } keywords ? keywords.Where(k => !string.IsNullOrWhiteSpace(k)).Select(Localized).ToArray() : null,
 				Tags = setting.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,
 				VisibleWhen = setting.VisibleWhen?.ToJson(),

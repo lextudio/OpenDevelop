@@ -40,6 +40,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>The setting's tags (VS's Tags), which <see cref="Filter"/> also finds it by; null for none.</summary>
 			public string[] Tags { get; init; }
 
+			/// <summary>The search keywords and tags of its categories and its external provider, which <see cref="Filter"/> also finds it by.</summary>
+			public string[] CategoryTerms { get; init; }
+
 			/// <summary>A Decimal setting's range; null for none.</summary>
 			public decimal? DecimalMinimum { get; init; }
 			public decimal? DecimalMaximum { get; init; }
@@ -688,6 +691,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				|| Has(setting.Description == null ? null : ICSharpCode.Core.StringParser.Parse(setting.Description))
 				|| (setting.SearchKeywords ?? Array.Empty<string>()).Any(k => Has(ICSharpCode.Core.StringParser.Parse(k ?? string.Empty)))
 				|| (setting.Tags ?? Array.Empty<string>()).Any(Has)
+				|| (setting.Category ?? Array.Empty<string>()).Any(c => Has(ICSharpCode.Core.StringParser.Parse(c ?? string.Empty)))
+				|| (setting.CategoryTerms ?? Array.Empty<string>()).Any(t => Has(ICSharpCode.Core.StringParser.Parse(t ?? string.Empty)))
 				|| (setting.ItemProperties ?? Array.Empty<SettingDescription>()).Any(p => p != null
 					&& (Has(ICSharpCode.Core.StringParser.Parse(p.DisplayName ?? string.Empty)) || (p.Tags ?? Array.Empty<string>()).Any(Has)));
 		}

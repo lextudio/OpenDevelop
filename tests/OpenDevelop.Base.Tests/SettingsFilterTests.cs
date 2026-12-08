@@ -45,7 +45,39 @@ public class SettingsFilterTests
 				SearchKeywords = new[] { "lines" },
 				Tags = new[] { SettingTag.Accessibility },
 			},
-		});
+			new ExternalSetting.Category("layout", "Layout", new ExternalSetting[] {
+				new ExternalSetting.Boolean("indent", "Indent") {
+					GetValue = (id, ct) => System.Threading.Tasks.Task.FromResult<ExternalSettingOperationResult<bool>>(true),
+					SetValue = (value, id, ct) => System.Threading.Tasks.Task.FromResult(ExternalSettingOperationResult.Success()),
+				},
+			}) { SearchKeywords = new[] { "whitespace" } },
+		}) { Tags = new[] { SettingTag.Performance } };
+	}
+
+	public static SettingCategory Editing { get; } = new("filterTestsEditing", "Editing") { SearchKeywords = new[] { "typing" }, Tags = new[] { "keyboard" } };
+
+	[Contribution]
+	public static Setting<bool> Smart { get; } = InEditing(Setting.Boolean("filterTests.smart", "Smart", true));
+
+	static Setting<bool> InEditing(Setting<bool> setting)
+	{
+		setting.ParentCategory = Editing;
+		return setting;
+	}
+
+	[Fact]
+	public void Generator_WritesTheCategoryAndProviderTerms()
+	{
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(SettingsFilterTests).Assembly).Root!;
+		var all = addIn.Descendants("OptionPanel").Select(e => (string?)e.Attribute("extensionSettings")).Where(json => json != null)
+			.SelectMany(json => System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>(json!)!).ToList();
+		Assert.Equal(new[] { "typing", "keyboard" }, all.Single(s => s.Id == "filterTests.smart").CategoryTerms);
+		XElement page = addIn.Descendants("OptionPanel").Single(e => (string?)e.Attribute("externalSettingsProvider") == typeof(Provider).FullName);
+		var external = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)page.Attribute("extensionSettings")!)!;
+		var indent = external.Single(s => s.Id == "indent");
+		Assert.Equal(new[] { "whitespace", "performance" }, indent.CategoryTerms);
+		Assert.Equal(new[] { "performance" }, external.Single(s => s.Id == "wrap").CategoryTerms);
+		Assert.Equal(new[] { true, true, true, false }, new[] { "whites", "Layout", "perf", "slow" }.Select(f => ExtensionSettingsPanel.Matches(indent, f)).ToArray());
 	}
 
 	[Fact]
