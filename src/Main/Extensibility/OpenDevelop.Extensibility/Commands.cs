@@ -594,16 +594,16 @@ namespace OpenDevelop.Extensibility.Commands
 				return false;
 			string selection = selected.Result ?? string.Empty;
 			switch (key) {
-				case ClientContextKey.Shell.ActiveEditorFileName:
+				case var _ when key == ClientContextKey.Shell.ActiveEditorFileName.Name:
 					value = active.Result ?? string.Empty;
 					return true;
-				case ClientContextKey.Shell.ActiveSelectionPath:
+				case var _ when key == ClientContextKey.Shell.ActiveSelectionPath.Name:
 					value = selection;
 					return true;
-				case ClientContextKey.Shell.ActiveSelectionFileName:
+				case var _ when key == ClientContextKey.Shell.ActiveSelectionFileName.Name:
 					value = selection.Length == 0 ? selection : System.IO.Path.GetFileName(selection);
 					return true;
-				case ClientContextKey.Shell.ActiveSelectionUri:
+				case var _ when key == ClientContextKey.Shell.ActiveSelectionUri.Name:
 					value = selection.Length == 0 || !System.IO.Path.IsPathRooted(selection) ? selection : new Uri(selection, UriKind.Absolute).AbsoluteUri;
 					return true;
 				default:

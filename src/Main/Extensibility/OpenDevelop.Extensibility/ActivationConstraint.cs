@@ -336,70 +336,97 @@ namespace OpenDevelop.Extensibility
 	}
 
 	/// <summary>Keys for <see cref="ActivationConstraint.ClientContext"/>.</summary>
-	public static class ClientContextKey
+	public readonly struct ClientContextKey : IEquatable<ClientContextKey>
 	{
+		readonly string? name;
+
+		/// <summary>A key by its name, such as <c>Shell.ActiveEditorFileName</c>.</summary>
+		public ClientContextKey(string name)
+		{
+			this.name = string.IsNullOrEmpty(name) ? throw new ArgumentException("A key name is required.", nameof(name)) : name;
+		}
+
+		/// <summary>The key's name, as the client context and the add-in manifest hold it.</summary>
+		public string Name => name ?? string.Empty;
+
+		public static implicit operator string(ClientContextKey key) => key.Name;
+
+		public static implicit operator ClientContextKey(string name) => new(name);
+
+		public bool Equals(ClientContextKey other) => string.Equals(other.Name, Name, StringComparison.Ordinal);
+
+		public override bool Equals(object? obj) => obj is ClientContextKey other && Equals(other);
+
+		public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+
+		public static bool operator ==(ClientContextKey left, ClientContextKey right) => left.Equals(right);
+
+		public static bool operator !=(ClientContextKey left, ClientContextKey right) => !left.Equals(right);
+
+		public override string ToString() => Name;
+
 		public static class Shell
 		{
 			/// <summary>The full path of the active editor's file; empty when no file is active.</summary>
-			public const string ActiveEditorFileName = "Shell.ActiveEditorFileName";
+			public static ClientContextKey ActiveEditorFileName => new("Shell.ActiveEditorFileName");
 
 			/// <summary>
 			/// The full type name of the active document view, such as an in-process extension's designer view (one of a
 			/// file's views, a <see cref="HostContributionKind.DisplayBinding"/>'s); empty when no document is active.
 			/// </summary>
-			public const string ActiveViewType = "Shell.ActiveViewType";
+			public static ClientContextKey ActiveViewType => new("Shell.ActiveViewType");
 
 			/// <summary>
 			/// The content type of the active text editor's document: its language id (the TextMate/language service id, such
 			/// as <c>XML</c> or <c>C#</c>); empty when no text editor is active.
 			/// </summary>
-			public const string ActiveEditorContentType = "Shell.ActiveEditorContentType";
+			public static ClientContextKey ActiveEditorContentType => new("Shell.ActiveEditorContentType");
 
 			/// <summary>
 			/// The full path of the selected item: the Solution Explorer node a context menu was opened on, else the active
 			/// editor's file; empty when there is none.
 			/// </summary>
-			public const string ActiveSelectionPath = "Shell.ActiveSelectionPath";
+			public static ClientContextKey ActiveSelectionPath => new("Shell.ActiveSelectionPath");
 
 			/// <summary>The file name (without folder) of <see cref="ActiveSelectionPath"/>; empty when there is none.</summary>
-			public const string ActiveSelectionFileName = "Shell.ActiveSelectionFileName";
+			public static ClientContextKey ActiveSelectionFileName => new("Shell.ActiveSelectionFileName");
 
 			/// <summary>
 			/// <see cref="ActiveSelectionPath"/> as a <c>file:</c> URI (VS's ActiveSelectionUri), such as
 			/// <c>file:///home/me/app/Program.cs</c>; empty when there is none.
 			/// </summary>
-			public const string ActiveSelectionUri = "Shell.ActiveSelectionUri";
+			public static ClientContextKey ActiveSelectionUri => new("Shell.ActiveSelectionUri");
 
 			/// <summary><c>true</c> while the active document view is a text editor, else <c>false</c>.</summary>
-			public const string TextEditorActive = "Shell.TextEditorActive";
+			public static ClientContextKey TextEditorActive => new("Shell.TextEditorActive");
 
 			/// <summary>
 			/// The kind of symbol a context menu was opened on, or the symbol at the active editor's caret: <c>type</c>,
 			/// <c>member</c>, <c>namespace</c> or <c>local</c>; empty when there is none.
 			/// </summary>
-			public const string SymbolKindAtCaret = "Shell.SymbolKindAtCaret";
+			public static ClientContextKey SymbolKindAtCaret => new("Shell.SymbolKindAtCaret");
 
 			/// <summary><c>true</c> while the active text editor has a selection, else <c>false</c>.</summary>
-			public const string IsTextSelected = "Shell.IsTextSelected";
+			public static ClientContextKey IsTextSelected => new("Shell.IsTextSelected");
 
 			/// <summary>The operating system the IDE runs on: <c>windows</c>, <c>macos</c> or <c>linux</c>.</summary>
-			public const string OperatingSystem = "Shell.OperatingSystem";
+			public static ClientContextKey OperatingSystem => new("Shell.OperatingSystem");
 		}
 
 		/// <summary>Keys of the debugger.</summary>
 		public static class Debugger
 		{
 			/// <summary><c>true</c> while a debugging session is going, else <c>false</c>.</summary>
-			public const string IsDebugging = "Debugger.IsDebugging";
+			public static ClientContextKey IsDebugging => new("Debugger.IsDebugging");
 
 			/// <summary><c>true</c> while the debuggee runs (it is not paused), else <c>false</c>.</summary>
-			public const string IsProcessRunning = "Debugger.IsProcessRunning";
+			public static ClientContextKey IsProcessRunning => new("Debugger.IsProcessRunning");
 
 			/// <summary>
 			/// The breakpoint on the active text editor's caret line: <c>enabled</c> when one there is enabled, else
 			/// <c>disabled</c>; empty when there is none.
 			/// </summary>
-			public const string BreakpointAtCaret = "Debugger.BreakpointAtCaret";
+			public static ClientContextKey BreakpointAtCaret => new("Debugger.BreakpointAtCaret");
 		}
 
 		/// <summary>
@@ -409,28 +436,28 @@ namespace OpenDevelop.Extensibility
 		public static class Project
 		{
 			/// <summary>The project's MSBuild SDKs (its <c>Sdk</c> attribute and <c>&lt;Sdk&gt;</c> elements), separated by ';'.</summary>
-			public const string Sdks = "Project.Sdks";
+			public static ClientContextKey Sdks => new("Project.Sdks");
 
 			/// <summary>The ids of the project's <c>PackageReference</c> items, separated by ';'.</summary>
-			public const string PackageReferences = "Project.PackageReferences";
+			public static ClientContextKey PackageReferences => new("Project.PackageReferences");
 
 			/// <summary>The project's language, the id of its <see cref="Projects.ProjectLanguage"/> (such as <c>C#</c> or <c>F#</c>).</summary>
-			public const string Language = "Project.Language";
+			public static ClientContextKey Language => new("Project.Language");
 
 			/// <summary><c>true</c> when the project cannot be changed, <c>false</c> when it can; empty without a project.</summary>
-			public const string IsReadOnly = "Project.IsReadOnly";
+			public static ClientContextKey IsReadOnly => new("Project.IsReadOnly");
 
 			/// <summary>The project's target frameworks (such as <c>net11.0-ios</c>), separated by ';'.</summary>
-			public const string TargetFrameworks = "Project.TargetFrameworks";
+			public static ClientContextKey TargetFrameworks => new("Project.TargetFrameworks");
 
 			/// <summary>
 			/// The full paths of the project's items. This key has many values: a constraint on it is true when the pattern
 			/// matches any one of them (see <see cref="ActivationConstraint.ProjectAddedItem"/>).
 			/// </summary>
-			public const string ItemPaths = "Project.ItemPaths";
+			public static ClientContextKey ItemPaths => new("Project.ItemPaths");
 
 			/// <summary>The project's capabilities (<see cref="ProjectCapability"/>), separated by ';'.</summary>
-			public const string Capabilities = "Project.Capabilities";
+			public static ClientContextKey Capabilities => new("Project.Capabilities");
 
 			/// <summary>The key prefix of <see cref="BuildProperty"/>.</summary>
 			public const string BuildPropertyPrefix = "Project.BuildProperty.";
@@ -453,22 +480,22 @@ namespace OpenDevelop.Extensibility
 		public static class Solution
 		{
 			/// <summary><c>true</c> when the open solution cannot be changed, <c>false</c> when it can; empty without one.</summary>
-			public const string IsReadOnly = "Solution.IsReadOnly";
+			public static ClientContextKey IsReadOnly => new("Solution.IsReadOnly");
 
 			/// <summary>The startup project's target frameworks, separated by ';'; empty without one.</summary>
-			public const string StartupProjectTargetFrameworks = "Solution.StartupProjectTargetFrameworks";
+			public static ClientContextKey StartupProjectTargetFrameworks => new("Solution.StartupProjectTargetFrameworks");
 
 			/// <summary><c>true</c> while a build runs, else <c>false</c>.</summary>
-			public const string IsBuilding = "Solution.IsBuilding";
+			public static ClientContextKey IsBuilding => new("Solution.IsBuilding");
 
 			/// <summary>The number of projects in the open solution; empty without one.</summary>
-			public const string ProjectCount = "Solution.ProjectCount";
+			public static ClientContextKey ProjectCount => new("Solution.ProjectCount");
 
 			/// <summary>
 			/// Each project's capabilities (<see cref="ProjectCapability"/>), separated by ';'. This key has a value per project of
 			/// the open solution: a constraint on it is true when the pattern matches any one of them.
 			/// </summary>
-			public const string ProjectCapabilities = "Solution.ProjectCapabilities";
+			public static ClientContextKey ProjectCapabilities => new("Solution.ProjectCapabilities");
 
 			/// <summary>The key prefix of <see cref="ProjectBuildProperty"/>.</summary>
 			public const string ProjectBuildPropertyPrefix = "Solution.ProjectBuildProperty.";

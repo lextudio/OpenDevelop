@@ -1311,9 +1311,9 @@ public class AddInManifestGeneratorTests
 		}
 		Assert.Equal((ActivationConstraintKind.SolutionExists, (string?)null, (string?)null), Shape(SolutionState.Exists));
 		Assert.Equal((ActivationConstraintKind.SolutionExists, (string?)null, (string?)null), Shape(SolutionState.FullyLoaded));
-		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.IsBuilding, "^true$"), Shape(SolutionState.Building));
-		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCount, "^0$"), Shape(SolutionState.Empty));
-		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCount, "^1$"), Shape(SolutionState.SingleProject));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.IsBuilding.Name, "^true$"), Shape(SolutionState.Building));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCount.Name, "^0$"), Shape(SolutionState.Empty));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCount.Name, "^1$"), Shape(SolutionState.SingleProject));
 		var multiple = ActivationConstraint.SolutionState(SolutionState.MultipleProject);
 		Assert.Equal(new[] { false, false, false, true, true, true },
 			new[] { "", "0", "1", "2", "10", "123" }.Select(n => ExtensionClientContextConditionEvaluator.Matches(multiple.Key!, multiple.Pattern!, _ => n)).ToArray());
@@ -1324,7 +1324,7 @@ public class AddInManifestGeneratorTests
 	public void ProjectAddedItem_MatchesAnyItemPath()
 	{
 		var constraint = ActivationConstraint.ProjectAddedItem(@"\.xaml$");
-		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Project.ItemPaths), (constraint.Kind, constraint.Key));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Project.ItemPaths.Name), (constraint.Kind, constraint.Key));
 		Assert.True(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { "/p/A.cs", null!, "/p/Main.XAML" }));
 		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { "/p/A.cs" }));
 		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, null!));
@@ -1362,7 +1362,7 @@ public class AddInManifestGeneratorTests
 	public void SolutionHasProjectCapability_MatchesAProjectsCapabilityList(string expression, string capabilities, bool expected)
 	{
 		var constraint = ActivationConstraint.SolutionHasProjectCapability(expression);
-		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCapabilities), (constraint.Kind, constraint.Key));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCapabilities.Name), (constraint.Kind, constraint.Key));
 		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { capabilities }));
 	}
 
@@ -1437,7 +1437,7 @@ public class AddInManifestGeneratorTests
 	public void EditorContentType_MatchesTheWholeLanguageId_IgnoringCase()
 	{
 		var constraint = ActivationConstraint.EditorContentType("C#");
-		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Shell.ActiveEditorContentType), (constraint.Kind, constraint.Key));
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Shell.ActiveEditorContentType.Name), (constraint.Kind, constraint.Key));
 		Assert.Equal(new[] { true, true, false, false },
 			new[] { "C#", "c#", "C#X", "" }.Select(v => ExtensionClientContextConditionEvaluator.Matches(constraint.Key!, constraint.Pattern!, _ => v)).ToArray());
 		Assert.Throws<ArgumentException>(() => ActivationConstraint.EditorContentType(""));

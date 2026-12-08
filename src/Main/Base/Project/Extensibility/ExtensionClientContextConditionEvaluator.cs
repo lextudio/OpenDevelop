@@ -40,38 +40,38 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		static string GetValue(string key, object parameter)
 		{
 			switch (key) {
-				case ClientContextKey.Shell.ActiveEditorFileName:
+				case var _ when key == ClientContextKey.Shell.ActiveEditorFileName.Name:
 					return SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
-				case ClientContextKey.Shell.ActiveViewType:
+				case var _ when key == ClientContextKey.Shell.ActiveViewType.Name:
 					return SD.Workbench?.ActiveViewContent?.GetType().FullName ?? string.Empty;
-				case ClientContextKey.Shell.ActiveEditorContentType: {
+				case var _ when key == ClientContextKey.Shell.ActiveEditorContentType.Name: {
 					// As the legacy TextContent condition reads it.
 					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
 					return (editor != null ? SD.EditorControlService.GetLanguageId(editor.Document) : null) ?? string.Empty;
 				}
-				case ClientContextKey.Shell.TextEditorActive:
+				case var _ when key == ClientContextKey.Shell.TextEditorActive.Name:
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>() != null);
-				case ClientContextKey.Shell.SymbolKindAtCaret:
+				case var _ when key == ClientContextKey.Shell.SymbolKindAtCaret.Name:
 					return ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator.SymbolKindOf(parameter);
-				case ClientContextKey.Shell.ActiveSelectionPath:
+				case var _ when key == ClientContextKey.Shell.ActiveSelectionPath.Name:
 					return SelectionPathOf(parameter);
-				case ClientContextKey.Shell.ActiveSelectionFileName: {
+				case var _ when key == ClientContextKey.Shell.ActiveSelectionFileName.Name: {
 					string path = SelectionPathOf(parameter);
 					return path.Length == 0 ? path : System.IO.Path.GetFileName(path);
 				}
-				case ClientContextKey.Shell.ActiveSelectionUri: {
+				case var _ when key == ClientContextKey.Shell.ActiveSelectionUri.Name: {
 					string path = SelectionPathOf(parameter);
 					return path.Length == 0 ? path : new Uri(path, UriKind.Absolute).AbsoluteUri;
 				}
-				case ClientContextKey.Shell.IsTextSelected:
+				case var _ when key == ClientContextKey.Shell.IsTextSelected.Name:
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>()?.SelectionLength > 0);
-				case ClientContextKey.Shell.OperatingSystem:
+				case var _ when key == ClientContextKey.Shell.OperatingSystem.Name:
 					return OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
-				case ClientContextKey.Debugger.IsDebugging:
+				case var _ when key == ClientContextKey.Debugger.IsDebugging.Name:
 					return Flag(SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging);
-				case ClientContextKey.Debugger.IsProcessRunning:
+				case var _ when key == ClientContextKey.Debugger.IsProcessRunning.Name:
 					return Flag(SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsProcessRunning);
-				case ClientContextKey.Debugger.BreakpointAtCaret: {
+				case var _ when key == ClientContextKey.Debugger.BreakpointAtCaret.Name: {
 					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
 					if (editor == null)
 						return string.Empty;
@@ -80,27 +80,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						.Cast<ICSharpCode.SharpDevelop.Editor.Bookmarks.IBreakpointBookmark>().ToArray();
 					return onCaret.Length == 0 ? string.Empty : onCaret.Any(b => b.IsEnabled) ? "enabled" : "disabled";
 				}
-				case ClientContextKey.Project.TargetFrameworks:
+				case var _ when key == ClientContextKey.Project.TargetFrameworks.Name:
 					return TargetFrameworksOf(ProjectOf(parameter));
-				case ClientContextKey.Solution.StartupProjectTargetFrameworks:
+				case var _ when key == ClientContextKey.Solution.StartupProjectTargetFrameworks.Name:
 					return TargetFrameworksOf(SD.ProjectService.CurrentSolution?.StartupProject);
-				case ClientContextKey.Project.Sdks:
+				case var _ when key == ClientContextKey.Project.Sdks.Name:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
-				case ClientContextKey.Project.PackageReferences:
+				case var _ when key == ClientContextKey.Project.PackageReferences.Name:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).PackageReferences;
-				case ClientContextKey.Project.Capabilities:
+				case var _ when key == ClientContextKey.Project.Capabilities.Name:
 					return CapabilitiesOf(ProjectOf(parameter));
-				case ClientContextKey.Project.Language:
+				case var _ when key == ClientContextKey.Project.Language.Name:
 					return ProjectOf(parameter)?.Language ?? string.Empty;
-				case ClientContextKey.Project.IsReadOnly:
+				case var _ when key == ClientContextKey.Project.IsReadOnly.Name:
 					return Flag(ProjectOf(parameter)?.IsReadOnly);
-				case ClientContextKey.Solution.IsBuilding:
+				case var _ when key == ClientContextKey.Solution.IsBuilding.Name:
 					return Flag(SD.BuildService.IsBuilding);
-				case ClientContextKey.Solution.ProjectCount: {
+				case var _ when key == ClientContextKey.Solution.ProjectCount.Name: {
 					var solution = SD.ProjectService.CurrentSolution;
 					return solution == null ? string.Empty : solution.Projects.Count().ToString(System.Globalization.CultureInfo.InvariantCulture);
 				}
-				case ClientContextKey.Solution.IsReadOnly:
+				case var _ when key == ClientContextKey.Solution.IsReadOnly.Name:
 					return Flag(SD.ProjectService.CurrentSolution?.IsReadOnly);
 				default:
 					if (key.StartsWith(ClientContextKey.ExtensionSetting.Prefix, StringComparison.Ordinal))

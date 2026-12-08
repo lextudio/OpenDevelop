@@ -245,6 +245,7 @@ public class ExtensibilityAreasTests
 		Assert.Equal(path, context[ClientContextKey.Shell.ActiveSelectionPath]);
 		Assert.Equal("a b.cs", context[ClientContextKey.Shell.ActiveSelectionFileName]);
 		Assert.Equal(new Uri(path).AbsoluteUri, context[ClientContextKey.Shell.ActiveSelectionUri]);
+		Assert.False(context.TryGetValue("", out _)); // an empty key is unknown, not an error
 		Assert.Contains("a%20b.cs", (string)context[ClientContextKey.Shell.ActiveSelectionUri]!);
 
 		IClientContext empty = new Context(null);
@@ -256,8 +257,8 @@ public class ExtensibilityAreasTests
 
 		// AsDictionary lists the keys the context carries.
 		var all = context.AsDictionary();
-		Assert.Equal(new[] { ClientContextKey.Shell.ActiveEditorFileName, ClientContextKey.Shell.ActiveSelectionPath, ClientContextKey.Shell.ActiveSelectionFileName, ClientContextKey.Shell.ActiveSelectionUri },
-			all.Keys.OrderBy(k => k switch { ClientContextKey.Shell.ActiveEditorFileName => 0, ClientContextKey.Shell.ActiveSelectionPath => 1, ClientContextKey.Shell.ActiveSelectionFileName => 2, _ => 3 }));
+		string[] expected = { ClientContextKey.Shell.ActiveEditorFileName, ClientContextKey.Shell.ActiveSelectionPath, ClientContextKey.Shell.ActiveSelectionFileName, ClientContextKey.Shell.ActiveSelectionUri };
+		Assert.Equal(expected, all.Keys.OrderBy(k => System.Array.IndexOf(expected, k)));
 		Assert.Equal("a b.cs", all[ClientContextKey.Shell.ActiveSelectionFileName]);
 		Assert.Empty(((IClientContext)new PendingContext()).AsDictionary());
 	}
