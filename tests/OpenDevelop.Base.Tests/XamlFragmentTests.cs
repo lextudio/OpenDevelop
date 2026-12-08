@@ -18,6 +18,16 @@ public class XamlFragmentTests
 	}
 
 	[Fact]
+	public void ObjectConstructor_TakesText_AndRefusesAnythingElse()
+	{
+		Assert.Equal("<TextBlock/>", new XamlFragment((object)"<TextBlock/>").Xaml);
+		using var json = System.Text.Json.JsonDocument.Parse("\"<Border/>\"");
+		Assert.Equal("<Border/>", new XamlFragment((object)json.RootElement).Xaml);
+		Assert.Throws<System.ArgumentException>(() => new XamlFragment((object)42));
+		Assert.Throws<System.ArgumentNullException>(() => new XamlFragment((object)null!));
+	}
+
+	[Fact]
 	public void Mirror_SendsAFragmentAsXaml_NotAsAReference()
 	{
 		using var mirror = new DataContextMirror(new Card(), new ExtensionToolWindowTests.RecordingSink());

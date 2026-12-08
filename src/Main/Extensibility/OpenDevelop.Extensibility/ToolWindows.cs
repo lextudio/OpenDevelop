@@ -189,6 +189,21 @@ namespace OpenDevelop.Extensibility.ToolWindows
 			Xaml = xaml ?? throw new ArgumentNullException(nameof(xaml));
 		}
 
+		/// <summary>
+		/// XAML given as an object, as VS's <c>XamlFragment(object)</c> takes it when read from serialized data: a string, or a
+		/// JSON string value (<see cref="System.Text.Json.JsonElement"/>). Anything else is refused, since the IDE parses
+		/// only XAML text and never loads extension types.
+		/// </summary>
+		public XamlFragment(object xaml)
+			: this(xaml switch {
+				null => throw new ArgumentNullException(nameof(xaml)),
+				string text => text,
+				System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.String } element => element.GetString()!,
+				_ => throw new ArgumentException("XAML must be given as text, not " + xaml.GetType() + ".", nameof(xaml)),
+			})
+		{
+		}
+
 		public string Xaml { get; }
 
 		public override string ToString() => Xaml;
