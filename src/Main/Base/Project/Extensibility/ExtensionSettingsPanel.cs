@@ -81,6 +81,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			/// <summary>Where the actions are found: the declaring type's full name and the static property, joined by "|".</summary>
 			public string ActionSource { get; init; }
+
+			/// <summary>The actions of the setting's innermost category, shown under its heading; null for none.</summary>
+			public SettingActionDescription[] CategoryActions { get; init; }
+
+			/// <summary>Where they are found: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
+			public string CategoryActionSource { get; init; }
 		}
 
 		/// <summary>An action button: its title and SettingRule JSON for when it is enabled (null for always).</summary>
@@ -88,9 +94,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>
 		/// Runs a setting action in its extension, in process or in its add-in host: the declaring type, the static
-		/// property and the action's index. Installed at startup.
+		/// property, the category's full id (null for the setting's own actions) and the action's index. Installed at startup.
 		/// </summary>
-		public static Func<Type, string, int, Task> InvokeActionFactory { get; set; }
+		public static Func<Type, string, string, int, Task> InvokeActionFactory { get; set; }
 
 		/// <summary>Runs action <c>index</c> of the setting whose <see cref="SettingDescription.ActionSource"/> is given; set by
 		/// whoever creates the page, since only it knows the add-in that declares the types. Null shows the buttons disabled.</summary>
@@ -106,12 +112,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (findType == null)
 				throw new ArgumentNullException(nameof(findType));
 			return (source, index) => {
-				int bar = source?.LastIndexOf('|') ?? -1;
-				if (bar <= 0)
+				// "type|property" or "type|property|category"; none of the three contains a bar.
+				string[] parts = source?.Split('|') ?? Array.Empty<string>();
+				if (parts.Length is < 2 or > 3 || parts.Any(p => p.Length == 0))
 					throw new FormatException("Not a setting action source: " + source);
-				Type type = findType(source.Substring(0, bar)) ?? throw new InvalidOperationException("Cannot find the type " + source.Substring(0, bar));
+				Type type = findType(parts[0]) ?? throw new InvalidOperationException("Cannot find the type " + parts[0]);
 				var invoke = InvokeActionFactory ?? throw new InvalidOperationException("No setting action factory is installed.");
-				return invoke(type, source.Substring(bar + 1), index);
+				return invoke(type, parts[1], parts.Length == 3 ? parts[2] : null, index);
 			};
 		}
 
@@ -198,11 +205,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					: null;
 				if (category != currentCategory) {
 					currentCategory = category;
-					if (category != null)
+					if (category != null) {
 						AddRow(new TextBlock {
 							Text = category, FontWeight = FontWeights.SemiBold,
 							Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
 						});
+						if (setting.CategoryActions is { Length: > 0 } && setting.CategoryActionSource != null) {
+							var buttons = ActionButtonRow(CategoryKey(category), setting.CategoryActions, setting.CategoryActionSource);
+							AddRow(buttons);
+						}
+					}
 				}
 				int row = grid.RowDefinitions.Count;
 				// A localized name is a ${res:...} reference (VS's "%Key%", converted by the manifest generator).
@@ -284,20 +296,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					messages.Add((setting.Id, block, Rule(message.VisibleWhen)));
 				}
 				if (setting.Actions is { Length: > 0 } actions && setting.ActionSource != null) {
-					var buttons = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
-					for (int index = 0; index < actions.Length; index++) {
-						if (actions[index]?.Title == null)
-							continue;
-						var button = new Button {
-							Content = ICSharpCode.Core.StringParser.Parse(actions[index].Title), Padding = new Thickness(8, 2, 8, 2),
-							Margin = new Thickness(0, 0, 6, 0), Name = ElementName(setting.Id) + "_action" + index,
-						};
-						int actionIndex = index;
-						string source = setting.ActionSource;
-						button.Click += async (_, _) => await RunActionAsync(button, source, actionIndex);
-						buttons.Children.Add(button);
-						actionButtons.Add((setting.Id, button, Rule(actions[index].EnabledWhen)));
-					}
+					var buttons = ActionButtonRow(setting.Id, actions, setting.ActionSource);
 					AddRow(buttons, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, buttons);
 					if (!rules.Any(r => r.Setting == setting))
@@ -307,6 +306,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 			}
 			ApplyRules();
+		}
+
+		// The category headings' buttons are keyed apart from any setting id.
+		static string CategoryKey(string heading) => "\u0001" + heading;
+
+		WrapPanel ActionButtonRow(string key, SettingActionDescription[] actions, string source)
+		{
+			var buttons = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+			for (int index = 0; index < actions.Length; index++) {
+				if (actions[index]?.Title == null)
+					continue;
+				var button = new Button {
+					Content = ICSharpCode.Core.StringParser.Parse(actions[index].Title), Padding = new Thickness(8, 2, 8, 2),
+					Margin = new Thickness(0, 0, 6, 0),
+				};
+				int actionIndex = index;
+				button.Click += async (_, _) => await RunActionAsync(button, source, actionIndex);
+				buttons.Children.Add(button);
+				actionButtons.Add((key, button, Rule(actions[index].EnabledWhen)));
+			}
+			return buttons;
 		}
 
 		// One click at a time per button; a failure is reported, not thrown into the dispatcher.
@@ -434,6 +454,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The action buttons under a setting, in order; empty when it has none.</summary>
 		public IReadOnlyList<Button> ActionButtons(string settingId)
 			=> actionButtons.Where(b => b.SettingId == settingId).Select(b => b.Button).ToList();
+
+		/// <summary>The action buttons under a category heading (its shown path), in order; empty when it has none.</summary>
+		public IReadOnlyList<Button> CategoryActionButtons(string heading)
+			=> ActionButtons(CategoryKey(heading));
 
 		public void LoadOptions()
 		{

@@ -163,7 +163,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.WriteFactory =
 				(type, values, cancellationToken) => extensionCommandFactory.Value.WriteExternalSettingsAsync(type, values, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionSettingsPanel.InvokeActionFactory =
-				(type, property, index) => extensionCommandFactory.Value.InvokeSettingActionAsync(type, property, index, CancellationToken.None);
+				(type, property, categoryId, index) => extensionCommandFactory.Value.InvokeSettingActionAsync(type, property, categoryId, index, CancellationToken.None);
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());

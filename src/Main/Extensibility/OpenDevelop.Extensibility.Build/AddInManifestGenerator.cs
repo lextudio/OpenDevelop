@@ -1024,6 +1024,12 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>Where the IDE finds the actions: the declaring type's full name and the static property, joined by "|".</summary>
 			public string? ActionSource { get; init; }
+
+			/// <summary>The actions of the setting's innermost category, shown under its heading; null for none.</summary>
+			public SettingActionDescription[]? CategoryActions { get; init; }
+
+			/// <summary>Where the IDE finds them: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
+			public string? CategoryActionSource { get; init; }
 		}
 
 		/// <summary>An action button: its (localized) title and SettingRule JSON for when it is enabled (null for always).</summary>
@@ -1153,6 +1159,13 @@ namespace OpenDevelop.Extensibility.Build
 						: new SettingActionDescription(Localized(a.Title), a.EnabledWhen?.ToJson())).ToArray()
 					: null,
 				ActionSource = setting.Actions is { Length: > 0 } ? property.DeclaringType!.FullName + "|" + property.Name : null,
+				CategoryActions = setting.ParentCategory?.Actions is { Length: > 0 } categoryActions
+					? categoryActions.Select(a => a == null
+						? throw new InvalidOperationException($"Category {setting.ParentCategory.FullId}: Actions holds null.")
+						: new SettingActionDescription(Localized(a.Title), a.EnabledWhen?.ToJson())).ToArray()
+					: null,
+				CategoryActionSource = setting.ParentCategory?.Actions is { Length: > 0 }
+					? property.DeclaringType!.FullName + "|" + property.Name + "|" + setting.ParentCategory.FullId : null,
 			};
 		}
 

@@ -405,8 +405,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<Settings.ExternalSettingValue[]>(nameof(IExtensionProcessRpc.ReadExternalSettingsAsync), new object?[] { providerType }, cancellationToken);
 
-		public Task InvokeSettingActionAsync(string declaringType, string property, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeSettingActionAsync), new object?[] { declaringType, property, index, activeDocumentPath, selectedPath }, cancellationToken);
+		public Task InvokeSettingActionAsync(string declaringType, string property, string? categoryId, int index, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.InvokeSettingActionAsync), new object?[] { declaringType, property, categoryId, index, activeDocumentPath, selectedPath }, cancellationToken);
 
 		public Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<Settings.ExternalSettingWriteResult[]>(nameof(IExtensionProcessRpc.WriteExternalSettingsAsync), new object?[] { providerType, values }, cancellationToken);

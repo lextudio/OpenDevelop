@@ -456,9 +456,12 @@ public class ExtensionProcessHostTests
 		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		string document = Path.Combine(Path.GetTempPath(), "od-setting-action-" + Guid.NewGuid().ToString("N") + ".txt");
 		try {
-			await process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", 0, document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			await process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", null, 0, document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 			Assert.Equal("extensibilitySample.greeting", File.ReadAllText(document + ".marked"));
-			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", 1, document, null, ct));
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", null, 1, document, null, ct));
+			// The category's action runs with the category's full id.
+			await process.InvokeSettingActionAsync("OpenDevelop.ExtensibilitySample.SampleSettingsCommand", "Greeting", "extensibilitySample.output", 0, document, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Equal("extensibilitySample.output", File.ReadAllText(document + ".marked"));
 		} finally {
 			File.Delete(document + ".marked");
 		}

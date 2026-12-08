@@ -351,7 +351,9 @@ public sealed class SampleSettingsCommand : Command
 	[Contribution]
 	public static Setting<int> RunCount { get; } = Setting.Integer("extensibilitySample.runCount", "Sample run count", 0);
 	// Grouped under a category heading on that page, each with its description.
-	static readonly SettingCategory Output = new("output", "Sample output", new SettingCategory("extensibilitySample", "Extensibility sample"));
+	static readonly SettingCategory Output = new("output", "Sample output", new SettingCategory("extensibilitySample", "Extensibility sample")) {
+		Actions = new[] { new SettingAction("Mark the active document") { Execute = MarkActiveDocument } },
+	};
 	[Contribution]
 	public static Setting<bool> Verbose { get; } = Setting.Boolean("extensibilitySample.verbose", "Verbose sample output", false)
 		.InCategory(Output, "Writes more lines to the sample's output.", order: 2);
@@ -359,12 +361,15 @@ public sealed class SampleSettingsCommand : Command
 	public static Setting<string> Greeting { get; } = Setting.String("extensibilitySample.greeting", "Sample greeting", "Hello")
 		.InCategory(Output, "Shown by the greeting command.", order: 1).WithAction(new SettingAction("Mark the active document") {
 			// Proves the action ran in the add-in host with the IDE's context: a marker file beside the active document.
-			Execute = async (id, context, ct) => {
-				string? path = await context.GetActiveDocumentPathAsync(ct);
-				if (path != null)
-					await System.IO.File.WriteAllTextAsync(path + ".marked", id, ct);
-			},
+			Execute = MarkActiveDocument,
 		});
+
+	static async Task MarkActiveDocument(string id, IClientContext context, CancellationToken ct)
+	{
+		string? path = await context.GetActiveDocumentPathAsync(ct);
+		if (path != null)
+			await System.IO.File.WriteAllTextAsync(path + ".marked", id, ct);
+	}
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: settings") {
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],

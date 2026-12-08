@@ -460,6 +460,10 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public bool CanBeVisibleWhenEmpty { get; set; }
 
+		/// <summary>Buttons the options page shows under the category's heading (VS's Actions); their
+		/// <see cref="SettingAction.Execute"/> receives the category's <see cref="FullId"/>.</summary>
+		public SettingAction[] Actions { get; set; } = Array.Empty<SettingAction>();
+
 		/// <summary>VS generates an observer class from this; OpenDevelop has no source generator for it and ignores it.</summary>
 		public bool GenerateObserverClass { get; set; }
 	}

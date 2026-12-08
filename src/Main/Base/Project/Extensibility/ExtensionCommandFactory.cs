@@ -323,7 +323,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <paramref name="declaringType"/>, in process or in its add-in host. Call it on the UI thread: the client context
 		/// is captured before the first wait. Exceptions are the caller's to report.
 		/// </summary>
-		public async Task InvokeSettingActionAsync(Type declaringType, string property, int index, CancellationToken cancellationToken)
+		public async Task InvokeSettingActionAsync(Type declaringType, string property, string categoryId, int index, CancellationToken cancellationToken)
 		{
 			if (declaringType == null)
 				throw new ArgumentNullException(nameof(declaringType));
@@ -334,11 +334,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				string selectedPath = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
 				using (joinRemoteHostCalls?.Invoke()) {
 					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
-					await process.InvokeSettingActionAsync(declaringType.FullName, property, index, activeDocument, selectedPath, cancellationToken).ConfigureAwait(false);
+					await process.InvokeSettingActionAsync(declaringType.FullName, property, categoryId, index, activeDocument, selectedPath, cancellationToken).ConfigureAwait(false);
 				}
 				return;
 			}
-			await OpenDevelop.Extensibility.Settings.SettingActionHost.InvokeAsync(declaringType, property, index, context, cancellationToken).ConfigureAwait(false);
+			await OpenDevelop.Extensibility.Settings.SettingActionHost.InvokeAsync(declaringType, property, categoryId, index, context, cancellationToken).ConfigureAwait(false);
 		}
 
 		/// <summary>True when <paramref name="type"/> is an extension CodeLens provider: an <see cref="ExtensionPart"/> implementing ICodeLensProvider.</summary>
