@@ -651,6 +651,64 @@ public sealed class DebuggerIntegrationTests
         }
     }
 
+    // A debugger visualizer's object source runs in the program being debugged (VS's VisualizerObjectSource): the
+    // debugger evaluates a reflection call into the object source agent, which loads the source and sends its data
+    // back as base64 text. ToStringObjectSource sends the visualized value's whole text.
+    [Fact]
+    public async Task VisualizerObjectSource_RunsInTheDebuggee()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        string agent = FindAgent(Path.GetDirectoryName(_app.DebugTestProjectPath)!);
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        Assert.True((await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine)).GetProperty("success").GetBoolean());
+
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            // The expressions EvaluatorObjectSourceChannel.TransferExpressions builds (EvaluatorObjectSourceChannelTests pins
+            // them): the arguments go into AppDomain data slots, then a parameterless agent entry point runs.
+            const string slot = "OpenDevelop.DebuggerVisualizers.ObjectSource.";
+            string[] steps = {
+                "System.AppDomain.CurrentDomain.SetData(@\"" + slot + "SourceAssembly\", @\"" + agent + "\")",
+                "System.AppDomain.CurrentDomain.SetData(@\"" + slot + "SourceType\", @\"OpenDevelop.DebuggerVisualizers.ToStringObjectSource\")",
+                "System.AppDomain.CurrentDomain.SetData(@\"" + slot + "Target\", (object)(greeting))",
+                "System.AppDomain.CurrentDomain.SetData(@\"" + slot + "Message\", null)",
+                "(string)System.Reflection.Assembly.LoadFrom(@\"" + agent + "\").GetType(@\"OpenDevelop.DebuggerVisualizers.ObjectSourceAgent\")"
+                    + ".GetMethod(@\"TransferPending\").Invoke(null, null)",
+            };
+            System.Text.Json.JsonElement evaluated = default;
+            foreach (string step in steps)
+                evaluated = await _app.InvokeAsync("od.debug.evaluate", step);
+            string value = evaluated.GetProperty("Value").GetString()!;
+            Assert.True(System.Text.RegularExpressions.Regex.IsMatch(value.Trim().Trim('"'), "^[A-Za-z0-9+/]*={0,2}$"), evaluated.ToString());
+            byte[] data = Convert.FromBase64String(value.Trim().Trim('"'));
+            Assert.Equal("Hello, Debugger!", System.Text.Encoding.UTF8.GetString(data));
+        }
+        finally
+        {
+            try { await _app.InvokeAsync("od.debug.stop"); } catch (Exception) { }
+            await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        }
+    }
+
+    // The agent deployed beside the Debugger add-in, in the repository the fixture project lives in.
+    static string FindAgent(string from)
+    {
+        for (var dir = new DirectoryInfo(from); dir != null; dir = dir.Parent)
+        {
+            string candidate = Path.Combine(dir.FullName, "AddIns", "Debugger", "OpenDevelop.DebuggerVisualizers.ObjectSource.dll");
+            if (File.Exists(candidate))
+                return candidate;
+        }
+        throw new FileNotFoundException("The object source agent is not deployed; build Debugger.AddIn first.");
+    }
+
     [Fact]
     public async Task BreakpointHit_ExposesInspectionPadsThreadsModulesAndOutput()
     {

@@ -51,10 +51,31 @@ public class ObjectSourceAgentTests
 	}
 
 	[Fact]
+	public void ThePendingEntryPoints_TakeTheirArgumentsFromTheSlots()
+	{
+		var domain = AppDomain.CurrentDomain;
+		domain.SetData(ObjectSourceAgent.SourceAssemblySlot, AssemblyPath);
+		domain.SetData(ObjectSourceAgent.SourceTypeSlot, typeof(TextSource).FullName);
+		domain.SetData(ObjectSourceAgent.TargetSlot, new Box { Text = "hello" });
+		domain.SetData(ObjectSourceAgent.MessageSlot, Encode("ping"));
+		Assert.Equal("ping:hello", Decode(ObjectSourceAgent.TransferPending()));
+		Assert.Null(domain.GetData(ObjectSourceAgent.TargetSlot));
+		Assert.Null(domain.GetData(ObjectSourceAgent.MessageSlot));
+	}
+
+	[Fact]
 	public void Replace_CreatesTheReplacement()
 	{
 		var replacement = Assert.IsType<Box>(ObjectSourceAgent.Replace(AssemblyPath, typeof(TextSource).FullName!, new Box(), Encode("new")));
 		Assert.Equal("new", replacement.Text);
+	}
+
+	[Fact]
+	public void TheBuiltInToStringSource_SendsTheWholeText()
+	{
+		string agent = typeof(ObjectSourceAgent).Assembly.Location;
+		string text = new string('x', 100_000);
+		Assert.Equal(text, Decode(ObjectSourceAgent.Transfer(agent, typeof(ToStringObjectSource).FullName!, new System.Text.StringBuilder(text), null)));
 	}
 
 	[Fact]

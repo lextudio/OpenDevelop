@@ -35,6 +35,14 @@ namespace Debugger.AddIn.Visualizers
 
 		public override string ToString() => visualizer.DisplayName;
 
-		public override void Execute() => visualizer.Show(new VisualizerTarget(ValueName, TypeName, Value));
+		public override void Execute()
+		{
+			// A visualizer with an object source reaches it in the program being debugged while its window is open.
+			IVisualizerObjectSourceChannel objectSource = visualizer.ObjectSourceTypeName is { } sourceType
+				? new EvaluatorObjectSourceChannel(EvaluatorObjectSourceChannel.DefaultAgentPath, visualizer.ObjectSourceAssemblyPath, sourceType, ValueName, TypeName,
+					expression => ICSharpCode.SharpDevelop.Services.WindowsDebugger.EvaluateAsync(expression))
+				: null;
+			visualizer.Show(new VisualizerTarget(ValueName, TypeName, Value), objectSource);
+		}
 	}
 }

@@ -86,6 +86,7 @@
     <Compile Include="Visualizers\Commands\IVisualizerDescriptor.cs" />
     <Compile Include="Visualizers\Commands\VisualizerDescriptors.cs" />
     <Compile Include="Visualizers\Commands\ExtensionVisualizerCommand.cs" />
+    <Compile Include="Visualizers\Commands\EvaluatorObjectSourceChannel.cs" />
     <Compile Include="Visualizers\Commands\ExpressionVisualizerCommand.cs" />
     <Compile Include="Visualizers\Commands\TextVisualizerCommand.cs" />
     <Compile Include="Visualizers\Commands\XmlVisualizerCommand.cs" />

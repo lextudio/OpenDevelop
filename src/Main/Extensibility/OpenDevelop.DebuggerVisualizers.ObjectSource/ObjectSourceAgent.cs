@@ -11,6 +11,43 @@ namespace OpenDevelop.DebuggerVisualizers
 	public static class ObjectSourceAgent
 	{
 		/// <summary>
+		/// The prefix of the AppDomain data slots <see cref="TransferPending"/> and <see cref="ReplacePending"/> read their
+		/// arguments from. Some expression evaluators (SharpDbg's CIL interpreter) cannot build the argument array a
+		/// reflection call with parameters needs, so the IDE sets each argument with AppDomain.SetData and calls a
+		/// parameterless entry point instead.
+		/// </summary>
+		public const string SlotPrefix = "OpenDevelop.DebuggerVisualizers.ObjectSource.";
+
+		/// <summary>The slot names: the source assembly path, the source type name, the target and the base64 message.</summary>
+		public const string SourceAssemblySlot = SlotPrefix + "SourceAssembly", SourceTypeSlot = SlotPrefix + "SourceType",
+			TargetSlot = SlotPrefix + "Target", MessageSlot = SlotPrefix + "Message";
+
+		/// <summary><see cref="Transfer"/> with the arguments in the slots, which it clears.</summary>
+		public static string TransferPending()
+		{
+			TakeSlots(out string sourceAssemblyPath, out string sourceTypeName, out object target, out string? message);
+			return Transfer(sourceAssemblyPath, sourceTypeName, target, message);
+		}
+
+		/// <summary><see cref="Replace"/> with the arguments in the slots, which it clears.</summary>
+		public static object ReplacePending()
+		{
+			TakeSlots(out string sourceAssemblyPath, out string sourceTypeName, out object target, out string? message);
+			return Replace(sourceAssemblyPath, sourceTypeName, target, message!);
+		}
+
+		static void TakeSlots(out string sourceAssemblyPath, out string sourceTypeName, out object target, out string? message)
+		{
+			AppDomain domain = AppDomain.CurrentDomain;
+			sourceAssemblyPath = (string)domain.GetData(SourceAssemblySlot)!;
+			sourceTypeName = (string)domain.GetData(SourceTypeSlot)!;
+			target = domain.GetData(TargetSlot)!;
+			message = (string?)domain.GetData(MessageSlot);
+			foreach (string slot in new[] { SourceAssemblySlot, SourceTypeSlot, TargetSlot, MessageSlot })
+				domain.SetData(slot, null);
+		}
+
+		/// <summary>
 		/// Runs the object source <paramref name="sourceTypeName"/> from <paramref name="sourceAssemblyPath"/> on
 		/// <paramref name="target"/>: <see cref="VisualizerObjectSource.GetData"/> when <paramref name="message"/> is null,
 		/// otherwise <see cref="VisualizerObjectSource.TransferData"/> with the decoded message. Returns its output as base64.
