@@ -1,0 +1,116 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.DebuggerVisualizers;
+using OpenDevelop.Extensibility.ToolWindows;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+// VisualizerObjectSourceType / VisualizerObjectSourceClient (VS's): a visualizer asks its object source in the program
+// being debugged for data, through the host, to the debugger's channel for the value.
+[Collection(ProcessWideStateCollection.Name)]
+public class VisualizerObjectSourceTests
+{
+	public sealed class Shown
+	{
+		public string Data { get; set; } = "";
+		public string Answer { get; set; } = "";
+		public bool HasObjectSource { get; set; }
+	}
+
+	public sealed record Ask(string Question);
+
+	[Contribution]
+	public sealed class SourcedVisualizer : DebuggerVisualizerProvider
+	{
+		public override DebuggerVisualizerProviderConfiguration DebuggerVisualizerProviderConfiguration
+			=> new("Sourced", "Sample.Box") { VisualizerObjectSourceType = new VisualizerObjectSourceType("Sample.BoxSource, Sample.ObjectSources") };
+
+		public override async Task<RemoteUserControl> CreateVisualizerAsync(VisualizerTarget target, CancellationToken cancellationToken)
+		{
+			var shown = new Shown { HasObjectSource = target.ObjectSource != null };
+			if (target.ObjectSource is { } source) {
+				shown.Data = await source.RequestDataAsync<string>(null, cancellationToken) ?? "";
+				shown.Answer = await source.RequestDataAsync<Ask, string>(new Ask("why"), null, cancellationToken) ?? "";
+				await source.ReplaceTargetObjectAsync(new Ask("new"), null, cancellationToken);
+			}
+			return new RemoteUserControl(shown, "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" Text=\"{Binding Data}\" />");
+		}
+	}
+
+	// The debugger's side for one value: GetData answers "box", a message is echoed back in JSON.
+	sealed class FakeChannel : IVisualizerObjectSourceChannel
+	{
+		public readonly List<string?> Transfers = new();
+		public readonly List<string> Replacements = new();
+
+		public Task<byte[]> TransferAsync(byte[] message, CancellationToken cancellationToken)
+		{
+			string? text = message == null ? null : Encoding.UTF8.GetString(message);
+			lock (Transfers)
+				Transfers.Add(text);
+			string answer = text == null ? "\"box\"" : System.Text.Json.JsonSerializer.Serialize("re:" + System.Text.Json.JsonSerializer.Deserialize<Ask>(text)!.Question);
+			return Task.FromResult(Encoding.UTF8.GetBytes(answer));
+		}
+
+		public Task ReplaceAsync(byte[] message, CancellationToken cancellationToken)
+		{
+			lock (Replacements)
+				Replacements.Add(Encoding.UTF8.GetString(message));
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public void Generator_NamesTheObjectSource()
+	{
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(VisualizerObjectSourceTests).Assembly).Root!;
+		var codon = Assert.Single(addIn.Descendants("DebuggerVisualizer"), e => (string?)e.Attribute("class") == typeof(SourcedVisualizer).FullName);
+		Assert.Equal("Sample.BoxSource, Sample.ObjectSources", (string?)codon.Attribute("objectSource"));
+		Assert.All(addIn.Descendants("DebuggerVisualizer").Where(e => e != codon), e => Assert.Null(e.Attribute("objectSource")));
+	}
+
+	[Fact]
+	public void ObjectSourceType_NamesTheTypeAndItsAssembly()
+	{
+		Assert.Equal(typeof(Ask).FullName + ", " + typeof(Ask).Assembly.GetName().Name, new VisualizerObjectSourceType(typeof(Ask)).Type);
+		Assert.Throws<ArgumentException>(() => new VisualizerObjectSourceType("NoAssembly"));
+		Assert.Throws<ArgumentException>(() => new VisualizerObjectSourceType("Type,"));
+		Assert.Throws<ArgumentNullException>(() => new VisualizerObjectSourceType((Type)null!));
+	}
+
+	[Fact]
+	public async Task AnUnconnectedClient_Throws()
+	{
+		await Assert.ThrowsAsync<InvalidOperationException>(() => new VisualizerObjectSourceClient().RequestDataAsync(null, CancellationToken.None));
+	}
+
+	[Fact]
+	public async Task InProcess_TheVisualizerReachesTheChannel()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var factory = new ExtensionCommandFactory(new ExtensionToolWindowTests.NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		var channel = new FakeChannel();
+		int id = VisualizerObjectSources.Register(channel);
+		try {
+			using var session = await factory.CreateDebuggerVisualizerAsync(typeof(SourcedVisualizer), new VisualizerTarget("b", "Sample.Box", "{Box}"), id, ct);
+			var shown = Assert.IsType<Shown>(session.DataContext);
+			Assert.Equal(("box", "re:why", true), (shown.Data, shown.Answer, shown.HasObjectSource));
+			Assert.Equal(new string?[] { null, "{\"Question\":\"why\"}" }, channel.Transfers);
+			Assert.Equal(new[] { "{\"Question\":\"new\"}" }, channel.Replacements);
+		} finally {
+			VisualizerObjectSources.Unregister(id);
+		}
+		// Without an object source the target has none; a closed window's id is gone.
+		using var plain = await factory.CreateDebuggerVisualizerAsync(typeof(SourcedVisualizer), new VisualizerTarget("b", "Sample.Box", "{Box}"), ct);
+		Assert.False(Assert.IsType<Shown>(plain.DataContext).HasObjectSource);
+		Assert.Throws<InvalidOperationException>(() => VisualizerObjectSources.Get(id));
+	}
+}

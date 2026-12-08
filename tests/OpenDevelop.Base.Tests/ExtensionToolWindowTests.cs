@@ -852,6 +852,11 @@ public class ExtensionToolWindowTests
 	internal sealed class NullHost : OpenDevelop.Extensibility.Hosting.IExtensibilityHost
 	{
 		public Task<int> ShowPromptAsync(OpenDevelop.Extensibility.Hosting.PromptRequest request, CancellationToken cancellationToken) => Task.FromResult(0);
+		// As SDExtensibilityHost: the channels of the open visualizers.
+		public Task<byte[]> RequestVisualizerDataAsync(int objectSourceId, byte[]? message, CancellationToken cancellationToken)
+			=> VisualizerObjectSources.Get(objectSourceId).TransferAsync(message!, cancellationToken);
+		public Task ReplaceVisualizerTargetAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken)
+			=> VisualizerObjectSources.Get(objectSourceId).ReplaceAsync(message, cancellationToken);
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken) => Task.CompletedTask;
 		public Task<string> GetDocumentTextAsync(string path, CancellationToken cancellationToken) => Task.FromResult("");
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());

@@ -19,7 +19,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public const string DebuggerVisualizersPath = "/OpenDevelop/Extensibility/DebuggerVisualizers";
 
 		/// <summary>Creates a visualizer window's session; installed at startup next to the tool window one.</summary>
-		public static Func<Type, VisualizerTarget, CancellationToken, Task<ToolWindowSession>> SessionFactory { get; set; }
+		/// <summary>
+		/// Creates a visualizer window's session for a type, a target and the id its object source channel is registered
+		/// under in <see cref="VisualizerObjectSources"/> (0 for none); installed at startup next to the tool window one.
+		/// </summary>
+		public static Func<Type, VisualizerTarget, int, CancellationToken, Task<ToolWindowSession>> SessionFactory { get; set; }
 
 		readonly Codon codon;
 
@@ -44,18 +48,48 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>True when the visualizer opens as a modal dialog (its configuration's Style).</summary>
 		public bool IsModal => string.Equals(codon.Properties["style"], "ModalDialog", StringComparison.Ordinal);
 
+		/// <summary>
+		/// The visualizer's object source, "Namespace.Type, AssemblyName", that the debugger runs in the program being
+		/// debugged; null when it has none.
+		/// </summary>
+		public string ObjectSource => codon.Properties["objectSource"] is { Length: > 0 } source ? source : null;
+
+		/// <summary>The object source's class name, without its assembly; null when there is none.</summary>
+		public string ObjectSourceTypeName => ObjectSource is { } source ? source.Substring(0, source.IndexOf(',')).Trim() : null;
+
+		/// <summary>
+		/// The object source's assembly file, shipped in the visualizer's add-in directory; null when there is no object
+		/// source or the file is missing.
+		/// </summary>
+		public string ObjectSourceAssemblyPath {
+			get {
+				if (ObjectSource is not { } source || codon.AddIn?.FileName is not { } addInFile)
+					return null;
+				string assemblyName = source.Substring(source.IndexOf(',') + 1).Trim();
+				string path = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(addInFile) ?? string.Empty, assemblyName + ".dll");
+				return System.IO.File.Exists(path) ? path : null;
+			}
+		}
+
 		/// <summary>True for a value whose type, as the debugger reports it, is one of <see cref="TargetTypes"/>.</summary>
 		public bool AppliesTo(string typeName) => DebuggerVisualizerProviderConfiguration.Matches(TargetTypes, typeName);
 
 		/// <summary>Opens a window with the visualizer's content for <paramref name="target"/>; closing it disposes the content.</summary>
-		public Window Show(VisualizerTarget target)
+		public Window Show(VisualizerTarget target) => Show(target, null);
+
+		/// <summary>
+		/// As <see cref="Show(VisualizerTarget)"/>, with the visualizer's object source reached through
+		/// <paramref name="objectSource"/> while the window is open (null for none).
+		/// </summary>
+		public Window Show(VisualizerTarget target, IVisualizerObjectSourceChannel objectSource)
 		{
 			if (target == null)
 				throw new ArgumentNullException(nameof(target));
 			var factory = SessionFactory ?? throw new InvalidOperationException("No extension debugger visualizer session factory is installed.");
 			Type type = codon.AddIn.FindType(codon.Properties["class"])
 				?? throw new InvalidOperationException("Cannot find the class of debugger visualizer " + Id);
-			var content = new ExtensionToolWindowPad(type, cancellationToken => factory(type, target, cancellationToken));
+			int objectSourceId = objectSource != null ? VisualizerObjectSources.Register(objectSource) : 0;
+			var content = new ExtensionToolWindowPad(type, cancellationToken => factory(type, target, objectSourceId, cancellationToken));
 			var window = new Window {
 				Title = DisplayName + " - " + target.Name,
 				Content = content.Control,
@@ -65,7 +99,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ShowInTaskbar = false,
 				Owner = SD.Workbench?.MainWindow,
 			};
-			window.Closed += (_, _) => content.Dispose();
+			window.Closed += (_, _) => {
+				content.Dispose();
+				if (objectSourceId != 0)
+					VisualizerObjectSources.Unregister(objectSourceId);
+			};
 			if (IsModal)
 				window.ShowDialog();
 			else

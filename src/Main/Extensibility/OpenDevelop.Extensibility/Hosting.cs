@@ -97,6 +97,17 @@ namespace OpenDevelop.Extensibility.Hosting
 				await WriteSettingAsync(value.Key, value.Value, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>
+		/// Runs the debugger visualizer object source registered under <paramref name="objectSourceId"/> on its value in the
+		/// program being debugged: its GetData output when <paramref name="message"/> is null, otherwise its answer.
+		/// </summary>
+		Task<byte[]> RequestVisualizerDataAsync(int objectSourceId, byte[]? message, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no debugger visualizer object sources.");
+
+		/// <summary>Replaces the value of the object source <paramref name="objectSourceId"/> with the one it creates from <paramref name="message"/>.</summary>
+		Task ReplaceVisualizerTargetAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no debugger visualizer object sources.");
+
 		/// <summary>The recently opened solutions and projects, most recent first.</summary>
 		Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken);
 
@@ -296,6 +307,23 @@ namespace OpenDevelop.Extensibility.Hosting
 	public static class ExtensibilityHosting
 	{
 		public static OpenDevelopExtensibility CreateExtensibility(IExtensibilityHost host) => new OpenDevelopExtensibility(host);
+
+		/// <summary>
+		/// Connects <paramref name="target"/> to the object source the host registered under <paramref name="objectSourceId"/>
+		/// (0 for none), so its <see cref="DebuggerVisualizers.VisualizerTarget.ObjectSource"/> reaches the debugger.
+		/// </summary>
+		public static DebuggerVisualizers.VisualizerTarget ConnectObjectSource(DebuggerVisualizers.VisualizerTarget target, OpenDevelopExtensibility extensibility, int objectSourceId)
+		{
+			ArgumentNullException.ThrowIfNull(target);
+			ArgumentNullException.ThrowIfNull(extensibility);
+			if (objectSourceId != 0) {
+				IExtensibilityHost host = extensibility.Host;
+				target.ObjectSource = new DebuggerVisualizers.VisualizerObjectSourceClient(
+					(message, ct) => host.RequestVisualizerDataAsync(objectSourceId, message, ct),
+					(message, ct) => host.ReplaceVisualizerTargetAsync(objectSourceId, message, ct));
+			}
+			return target;
+		}
 
 		public static void AttachPart(ExtensionPart part, OpenDevelopExtensibility extensibility)
 		{

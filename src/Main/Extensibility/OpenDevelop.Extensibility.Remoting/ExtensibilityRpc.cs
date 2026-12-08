@@ -38,6 +38,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken);
 		Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken);
 		Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken);
+		/// <summary>As <see cref="IExtensibilityHost.RequestVisualizerDataAsync"/>, with the bytes as base64 text.</summary>
+		Task<string> RequestVisualizerDataAsync(int objectSourceId, string? message, CancellationToken cancellationToken);
+		/// <summary>As <see cref="IExtensibilityHost.ReplaceVisualizerTargetAsync"/>, with the bytes as base64 text.</summary>
+		Task ReplaceVisualizerTargetAsync(int objectSourceId, string message, CancellationToken cancellationToken);
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
 		Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken);
 		Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken);

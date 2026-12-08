@@ -167,8 +167,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken)
 			=> server.CreateSettingPreviewAsync(declaringType, property, categoryId, cancellationToken);
 
-		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
-			=> server.CreateDebuggerVisualizerAsync(providerType, name, typeName, value, cancellationToken);
+		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, CancellationToken cancellationToken)
+			=> server.CreateDebuggerVisualizerAsync(providerType, name, typeName, value, objectSourceId, cancellationToken);
 
 		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 			=> server.SetDataContextValueAsync(id, objectId, name, value, cancellationToken);

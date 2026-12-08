@@ -504,6 +504,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return plan;
 		}
 
+		public Task<byte[]> RequestVisualizerDataAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken)
+			=> VisualizerObjectSources.Get(objectSourceId).TransferAsync(message, cancellationToken);
+
+		public Task ReplaceVisualizerTargetAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken)
+			=> VisualizerObjectSources.Get(objectSourceId).ReplaceAsync(message ?? throw new ArgumentNullException(nameof(message)), cancellationToken);
+
 		/// <summary>The PropertyService key an extension setting is stored under.</summary>
 		public static string SettingKey(string id) => "OpenDevelop.Extensibility.Settings." + id;
 

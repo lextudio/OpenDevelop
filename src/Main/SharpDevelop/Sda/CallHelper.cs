@@ -147,7 +147,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionDocumentView.SessionFactory =
 				(type, cancellationToken) => extensionCommandFactory.Value.CreateToolWindowAsync(type, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionDebuggerVisualizer.SessionFactory =
-				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateDebuggerVisualizerAsync(type, target, cancellationToken);
+				(type, target, objectSourceId, cancellationToken) => extensionCommandFactory.Value.CreateDebuggerVisualizerAsync(type, target, objectSourceId, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.SessionFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateTextViewMarginAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =

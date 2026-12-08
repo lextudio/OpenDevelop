@@ -136,6 +136,12 @@ public class ExtensibilityRemotingTests
 
 		public Action<string>? SettingSink;
 
+		public Task<byte[]> RequestVisualizerDataAsync(int objectSourceId, byte[]? message, CancellationToken cancellationToken)
+			=> ICSharpCode.SharpDevelop.Extensibility.VisualizerObjectSources.Get(objectSourceId).TransferAsync(message!, cancellationToken);
+
+		public Task ReplaceVisualizerTargetAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken)
+			=> ICSharpCode.SharpDevelop.Extensibility.VisualizerObjectSources.Get(objectSourceId).ReplaceAsync(message, cancellationToken);
+
 		public Task<IDisposable> SubscribeSettingChangesAsync(Action<string> sink, CancellationToken cancellationToken)
 		{
 			SettingSink = sink;
@@ -699,6 +705,48 @@ public class ExtensibilityRemotingTests
 		await settings.WriteValueAsync(level, 3, ct);
 		Assert.False(await arrived.WaitAsync(TimeSpan.FromMilliseconds(300), ct));
 		await Assert.ThrowsAsync<ArgumentNullException>(() => settings.SubscribeAsync(level, ct, null!));
+	}
+
+	sealed class EchoChannel : ICSharpCode.SharpDevelop.Extensibility.IVisualizerObjectSourceChannel
+	{
+		public byte[]? Replaced;
+
+		public Task<byte[]> TransferAsync(byte[] message, CancellationToken cancellationToken)
+			=> Task.FromResult(message == null ? new byte[] { 1, 2, 3 } : message.Reverse().ToArray());
+
+		public Task ReplaceAsync(byte[] message, CancellationToken cancellationToken)
+		{
+			Replaced = message;
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public async Task VisualizerObjectSource_CarriesBytes_OverTheWire()
+	{
+		var (_, server, remote, extensibility) = Connect();
+		using var serverScope = server;
+		using var remoteScope = remote;
+		var ct = TestContext.Current.CancellationToken;
+		var channel = new EchoChannel();
+		int id = ICSharpCode.SharpDevelop.Extensibility.VisualizerObjectSources.Register(channel);
+		try {
+			var target = OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.ConnectObjectSource(
+				new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget("b", "T", "v"), extensibility, id);
+			var source = Assert.IsType<OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerObjectSourceClient>(target.ObjectSource);
+			Assert.Equal(new byte[] { 1, 2, 3 }, System.Buffers.BuffersExtensions.ToArray((await source.RequestDataAsync(null, ct))!.Value));
+			Assert.Equal(new byte[] { 9, 8 }, System.Buffers.BuffersExtensions.ToArray((await source.RequestDataAsync(new System.Buffers.ReadOnlySequence<byte>(new byte[] { 8, 9 }), ct))!.Value));
+			await source.ReplaceTargetObjectAsync(new System.Buffers.ReadOnlySequence<byte>(new byte[] { 7 }), ct);
+			Assert.Equal(new byte[] { 7 }, channel.Replaced);
+		} finally {
+			ICSharpCode.SharpDevelop.Extensibility.VisualizerObjectSources.Unregister(id);
+		}
+		// Once the window closes, the extension's call fails in the IDE and the failure comes back.
+		var gone = OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.ConnectObjectSource(
+			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget("b", "T", "v"), extensibility, id);
+		await Assert.ThrowsAnyAsync<Exception>(() => gone.ObjectSource!.RequestDataAsync(null, ct));
+		Assert.Null(OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.ConnectObjectSource(
+			new OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget("b", "T", "v"), extensibility, 0).ObjectSource);
 	}
 
 	sealed record LevelSnapshot(int Level, bool Other, int Updates);

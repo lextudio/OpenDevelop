@@ -161,6 +161,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken)
 			=> Call(() => server.ReadSettingAsync(id, cancellationToken));
 
+		public async Task<byte[]> RequestVisualizerDataAsync(int objectSourceId, byte[]? message, CancellationToken cancellationToken)
+			=> Convert.FromBase64String(await Call(() => server.RequestVisualizerDataAsync(objectSourceId, message == null ? null : Convert.ToBase64String(message), cancellationToken)).ConfigureAwait(false));
+
+		public Task ReplaceVisualizerTargetAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken)
+			=> Call(() => server.ReplaceVisualizerTargetAsync(objectSourceId, Convert.ToBase64String(message ?? throw new ArgumentNullException(nameof(message))), cancellationToken));
+
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
 			=> Call(() => server.WriteSettingAsync(id, value, cancellationToken));
 

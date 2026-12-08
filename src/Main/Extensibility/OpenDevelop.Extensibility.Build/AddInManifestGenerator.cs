@@ -501,7 +501,8 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("class", type.FullName!),
 						new XAttribute("label", configuration.VisualizerDisplayName),
 						new XAttribute("targetTypes", string.Join(";", configuration.TargetTypes)),
-						configuration.Style == DebuggerVisualizers.VisualizerStyle.ModalDialog ? new XAttribute("style", "ModalDialog") : null));
+						configuration.Style == DebuggerVisualizers.VisualizerStyle.ModalDialog ? new XAttribute("style", "ModalDialog") : null,
+						configuration.VisualizerObjectSourceType is { } objectSource ? new XAttribute("objectSource", objectSource.Type) : null));
 				}
 				paths.Add((DebuggerVisualizersPath, path));
 			}

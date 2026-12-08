@@ -366,13 +366,13 @@ public class ExtensionProcessHostTests
 		var ct = TestContext.Current.CancellationToken;
 		var (dotnet, hostAssembly, sample) = Paths();
 		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
-		var content = await process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "greeting", "string", "hello", ct)
+		var content = await process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleStringVisualizer", "greeting", "string", "hello", 0, ct)
 			.WaitAsync(TimeSpan.FromSeconds(60), ct);
 		Assert.Equal("greeting (string), 5 characters", content.Root.Properties["Header"].Value);
 		Assert.Equal("hello", content.Root.Properties["Value"].Value);
 		Assert.Contains("{Binding Header}", content.Xaml);
 		process.CloseToolWindow(content.Id);
-		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", "x", "string", "y", ct));
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.CreateDebuggerVisualizerAsync("OpenDevelop.ExtensibilitySample.SampleDialogCommand", "x", "string", "y", 0, ct));
 	}
 
 	// A text view margin in the real add-in host: the IDE passes the editor's file, the extension's content comes back.

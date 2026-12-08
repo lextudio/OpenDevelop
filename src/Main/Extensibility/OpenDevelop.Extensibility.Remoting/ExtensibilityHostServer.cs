@@ -154,6 +154,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string?> ReadSettingAsync(string id, CancellationToken cancellationToken)
 			=> Call(() => host.ReadSettingAsync(id, cancellationToken));
 
+		public Task<string> RequestVisualizerDataAsync(int objectSourceId, string? message, CancellationToken cancellationToken)
+			=> Call(async () => Convert.ToBase64String(await host.RequestVisualizerDataAsync(objectSourceId, message == null ? null : Convert.FromBase64String(message), cancellationToken).ConfigureAwait(false)));
+
+		public Task ReplaceVisualizerTargetAsync(int objectSourceId, string message, CancellationToken cancellationToken)
+			=> Call(() => host.ReplaceVisualizerTargetAsync(objectSourceId, Convert.FromBase64String(message ?? throw new ArgumentNullException(nameof(message))), cancellationToken));
+
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken)
 			=> Call(() => host.WriteSettingAsync(id, value, cancellationToken));
 
@@ -424,8 +430,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteToolWindowContent> CreateSettingPreviewAsync(string declaringType, string property, string categoryId, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateSettingPreviewAsync), new object?[] { declaringType, property, categoryId }, cancellationToken);
 
-		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateDebuggerVisualizerAsync), new object?[] { providerType, name, typeName, value }, cancellationToken);
+		public Task<RemoteToolWindowContent> CreateDebuggerVisualizerAsync(string providerType, string name, string typeName, string value, int objectSourceId, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<RemoteToolWindowContent>(nameof(IExtensionProcessRpc.CreateDebuggerVisualizerAsync), new object?[] { providerType, name, typeName, value, objectSourceId }, cancellationToken);
 
 		public Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.SetDataContextValueAsync), new object?[] { id, objectId, name, value }, cancellationToken);

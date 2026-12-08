@@ -35,6 +35,12 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 		public VisualizerStyle Style { get; init; } = VisualizerStyle.ToolWindow;
 
 		/// <summary>
+		/// The object source that runs in the program being debugged and sends the visualizer its data (VS's
+		/// VisualizerObjectSourceType); null when the visualizer works from the value's text alone.
+		/// </summary>
+		public VisualizerObjectSourceType? VisualizerObjectSourceType { get; init; }
+
+		/// <summary>
 		/// Type names as the debugger reports them (<c>System.String</c>, <c>string</c>). A name matches a value's type
 		/// exactly, or names its generic type: <c>System.Collections.Generic.List</c> matches
 		/// <c>System.Collections.Generic.List&lt;int&gt;</c>.
@@ -83,6 +89,108 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 
 		/// <summary>The value's text.</summary>
 		public string Value { get; }
+
+		/// <summary>
+		/// Talks to the visualizer's object source in the program being debugged (VS's ObjectSource); null when the
+		/// visualizer names no <see cref="DebuggerVisualizerProviderConfiguration.VisualizerObjectSourceType"/>.
+		/// </summary>
+		public VisualizerObjectSourceClient? ObjectSource { get; internal set; }
+	}
+
+	/// <summary>
+	/// Names a visualizer's object source (VS's VisualizerObjectSourceType): a subclass of
+	/// <c>OpenDevelop.DebuggerVisualizers.VisualizerObjectSource</c> in an assembly the extension ships beside its own,
+	/// which the debugger loads into the program being debugged.
+	/// </summary>
+	public sealed class VisualizerObjectSourceType
+	{
+		/// <param name="type">The object source class; its assembly must ship with the extension.</param>
+		public VisualizerObjectSourceType(Type type)
+		{
+			if (type == null)
+				throw new ArgumentNullException(nameof(type));
+			Type = type.FullName + ", " + type.Assembly.GetName().Name;
+		}
+
+		/// <param name="type">"Namespace.Type, AssemblyName", the assembly shipped beside the extension's.</param>
+		public VisualizerObjectSourceType(string type)
+		{
+			if (string.IsNullOrWhiteSpace(type) || type.IndexOf(',') <= 0 || type.IndexOf(',') == type.Length - 1)
+				throw new ArgumentException("An object source type is \"Namespace.Type, AssemblyName\": " + type, nameof(type));
+			Type = type;
+		}
+
+		/// <summary>"Namespace.Type, AssemblyName".</summary>
+		public string Type { get; }
+	}
+
+	/// <summary>
+	/// The visualizer's side of its object source (VS's VisualizerObjectSourceClient): each call runs the object source
+	/// in the program being debugged, which must be stopped. Messages and answers are bytes; the generic overloads carry
+	/// JSON (System.Text.Json, where VS uses Newtonsoft.Json).
+	/// </summary>
+	public class VisualizerObjectSourceClient
+	{
+		readonly Func<byte[]?, CancellationToken, Task<byte[]>>? transfer;
+		readonly Func<byte[], CancellationToken, Task>? replace;
+
+		/// <summary>A client connected to no object source, for tests; its calls throw <see cref="InvalidOperationException"/>.</summary>
+		public VisualizerObjectSourceClient()
+		{
+		}
+
+		internal VisualizerObjectSourceClient(Func<byte[]?, CancellationToken, Task<byte[]>> transfer, Func<byte[], CancellationToken, Task> replace)
+		{
+			this.transfer = transfer;
+			this.replace = replace;
+		}
+
+		/// <summary>
+		/// The object source's data: what its GetData writes when <paramref name="message"/> is null, otherwise its
+		/// TransferData answer to the message.
+		/// </summary>
+		public virtual async Task<System.Buffers.ReadOnlySequence<byte>?> RequestDataAsync(System.Buffers.ReadOnlySequence<byte>? message, CancellationToken cancellationToken)
+		{
+			var send = transfer ?? throw NotConnected();
+			byte[] answer = await send(message is { } bytes ? System.Buffers.BuffersExtensions.ToArray(bytes) : null, cancellationToken).ConfigureAwait(false);
+			return new System.Buffers.ReadOnlySequence<byte>(answer);
+		}
+
+		/// <summary>Replaces the visualized object with the one the object source's CreateReplacementObject makes from <paramref name="message"/>.</summary>
+		public virtual Task ReplaceTargetObjectAsync(System.Buffers.ReadOnlySequence<byte> message, CancellationToken cancellationToken)
+		{
+			var send = replace ?? throw NotConnected();
+			return send(System.Buffers.BuffersExtensions.ToArray(message), cancellationToken);
+		}
+
+		/// <summary>The object source's GetData output, read as JSON.</summary>
+		public async Task<TResponse?> RequestDataAsync<TResponse>(System.Text.Json.JsonSerializerOptions? options, CancellationToken cancellationToken)
+		{
+			System.Buffers.ReadOnlySequence<byte>? answer = await RequestDataAsync(null, cancellationToken).ConfigureAwait(false);
+			return Deserialize<TResponse>(answer, options);
+		}
+
+		/// <summary>Sends <paramref name="message"/> as JSON and reads the object source's answer as JSON.</summary>
+		public async Task<TResponse?> RequestDataAsync<TMessage, TResponse>(TMessage message, System.Text.Json.JsonSerializerOptions? options, CancellationToken cancellationToken)
+		{
+			var bytes = new System.Buffers.ReadOnlySequence<byte>(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(message, options));
+			System.Buffers.ReadOnlySequence<byte>? answer = await RequestDataAsync(bytes, cancellationToken).ConfigureAwait(false);
+			return Deserialize<TResponse>(answer, options);
+		}
+
+		/// <summary>Replaces the visualized object, sending <paramref name="message"/> as JSON.</summary>
+		public Task ReplaceTargetObjectAsync<TMessage>(TMessage message, System.Text.Json.JsonSerializerOptions? options, CancellationToken cancellationToken)
+			=> ReplaceTargetObjectAsync(new System.Buffers.ReadOnlySequence<byte>(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(message, options)), cancellationToken);
+
+		static TResponse? Deserialize<TResponse>(System.Buffers.ReadOnlySequence<byte>? answer, System.Text.Json.JsonSerializerOptions? options)
+		{
+			if (answer is not { } bytes || bytes.IsEmpty)
+				return default;
+			var reader = new System.Text.Json.Utf8JsonReader(bytes);
+			return System.Text.Json.JsonSerializer.Deserialize<TResponse>(ref reader, options);
+		}
+
+		static InvalidOperationException NotConnected() => new("This visualizer object source client is not connected to a debugger.");
 	}
 
 	/// <summary>

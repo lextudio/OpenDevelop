@@ -170,7 +170,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// Creates the content of one window of the debugger visualizer <paramref name="type"/> for <paramref name="target"/>:
 		/// in process with the extension's own data context, out of process bound to the add-in host's copy.
 		/// </summary>
-		public async Task<ToolWindowSession> CreateDebuggerVisualizerAsync(Type type, OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
+		public Task<ToolWindowSession> CreateDebuggerVisualizerAsync(Type type, OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
+			=> CreateDebuggerVisualizerAsync(type, target, 0, cancellationToken);
+
+		/// <summary>
+		/// As <see cref="CreateDebuggerVisualizerAsync(Type, OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget, CancellationToken)"/>,
+		/// with the target's object source registered under <paramref name="objectSourceId"/> (0 for none) in
+		/// <see cref="VisualizerObjectSources"/>.
+		/// </summary>
+		public async Task<ToolWindowSession> CreateDebuggerVisualizerAsync(Type type, OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, int objectSourceId, CancellationToken cancellationToken)
 		{
 			if (!IsDebuggerVisualizer(type))
 				throw new ArgumentException(type + " is not an extension debugger visualizer.", nameof(type));
@@ -182,7 +190,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				RemoteToolWindowContent content;
 				using (joinRemoteHostCalls?.Invoke()) {
 					process = await remote.GetProcessAsync().ConfigureAwait(false);
-					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, cancellationToken).ConfigureAwait(false);
+					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, objectSourceId, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
 				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
@@ -191,7 +199,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var visualizer = (OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider)ActivatorUtilities.CreateInstance(provider, type);
 			ExtensibilityHosting.AttachPart(visualizer, extensibility);
 			await visualizer.InitializeAsync(cancellationToken).ConfigureAwait(false);
-			var control = await visualizer.CreateVisualizerAsync(target, cancellationToken).ConfigureAwait(false);
+			var control = await visualizer.CreateVisualizerAsync(OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.ConnectObjectSource(target, extensibility, objectSourceId), cancellationToken).ConfigureAwait(false);
 			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
 		}
 

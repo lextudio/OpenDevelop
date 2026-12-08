@@ -53,6 +53,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IDisposable> SubscribeEditorOptionChangesAsync(Action sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeEditorOptionChangesAsync(sink, cancellationToken));
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken) => Run(() => inner.ApplyEditsAsync(edits, cancellationToken));
 		public Task<string> ReadSettingAsync(string id, CancellationToken cancellationToken) => Run(() => inner.ReadSettingAsync(id, cancellationToken));
+		public Task<byte[]> RequestVisualizerDataAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken) => Run(() => inner.RequestVisualizerDataAsync(objectSourceId, message, cancellationToken));
+		public Task ReplaceVisualizerTargetAsync(int objectSourceId, byte[] message, CancellationToken cancellationToken) => Run(() => inner.ReplaceVisualizerTargetAsync(objectSourceId, message, cancellationToken));
 		public Task<IDisposable> SubscribeSettingChangesAsync(Action<string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeSettingChangesAsync(sink, cancellationToken));
 		public Task WriteSettingsAsync(IReadOnlyList<KeyValuePair<string, string>> values, CancellationToken cancellationToken) => Run(() => inner.WriteSettingsAsync(values, cancellationToken));
 		public Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken) => Run(() => inner.WriteSettingAsync(id, value, cancellationToken));
