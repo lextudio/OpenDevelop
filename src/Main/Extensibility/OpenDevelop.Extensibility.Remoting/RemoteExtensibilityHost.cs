@@ -191,8 +191,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken)
 			=> Call(() => server.GetSolutionAsync(cancellationToken));
 
-		public Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
-			=> Call(() => server.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, cancellationToken));
+		public Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, bool includeItems, CancellationToken cancellationToken)
+			=> Call(() => server.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, includeItems, cancellationToken));
 
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
 		{

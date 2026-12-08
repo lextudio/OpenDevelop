@@ -175,11 +175,11 @@ public class ExtensibilityRemotingTests
 		public static readonly Guid PGuid = new("6c0f3a52-1b0e-4e83-9a53-0a4b9a8d6f11");
 
 		// The narrowed lookups tell the host which projects they need; it still answers with all of them, which is allowed.
-		public (string[]? Paths, Guid[]? Guids, string? Capabilities) LastProjectLookup;
+		public (string[]? Paths, Guid[]? Guids, string? Capabilities, bool IncludeItems) LastProjectLookup;
 
-		public Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
+		public Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, bool includeItems, CancellationToken cancellationToken)
 		{
-			LastProjectLookup = (projectPaths, projectGuids, capabilities);
+			LastProjectLookup = (projectPaths, projectGuids, capabilities, includeItems);
 			return GetSolutionAsync(cancellationToken);
 		}
 
@@ -508,11 +508,15 @@ public class ExtensibilityRemotingTests
 		// Project queries run over that snapshot.
 		Assert.Equal(new[] { "P" }, await extensibility.Workspaces().QueryProjectsAsync(
 			projects => projects.Where(p => p.Language == "C#" && p.TargetFrameworks.Contains("net11.0")).Select(p => p.Name), ct));
+		Assert.False(host.LastProjectLookup.IncludeItems); // the query reads no files or references, so the host may leave them out
 		Assert.Equal(new[] { "Q.csproj" }, await extensibility.Workspaces().QueryProjectsAsync(
-			projects => projects.SelectMany(p => p.ProjectReferences).Select(System.IO.Path.GetFileName), ct));
+			projects => projects.SelectMany(p => p.ProjectReferences).Select(r => System.IO.Path.GetFileName(r)), ct));
+		Assert.True(host.LastProjectLookup.IncludeItems);
+		Assert.Equal(2, (await extensibility.Workspaces().QueryProjectsAsync(projects => projects.Where(p => p.Name != ""), ct)).Count);
+		Assert.True(host.LastProjectLookup.IncludeItems); // whole snapshots are results
 		// The lookups by path, GUID and capabilities filter the same snapshot.
 		var workspaces = extensibility.Workspaces();
-		Func<IEnumerable<ProjectSnapshot>, IEnumerable<string>> names = projects => projects.Select(p => p.Name);
+		Func<IQueryable<ProjectSnapshot>, IEnumerable<string>> names = projects => projects.Select(p => p.Name);
 		Assert.Equal(Host.PGuid, project.ProjectGuid);
 		Assert.Equal(new[] { "CSharp", "Managed" }, project.Capabilities);
 		Assert.Equal(new[] { "Q" }, await workspaces.QueryProjectByPathAsync(names, Full("Q.csproj"), ct));

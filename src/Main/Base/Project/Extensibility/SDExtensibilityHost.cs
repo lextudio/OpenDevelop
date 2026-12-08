@@ -283,21 +283,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken)
-			=> SnapshotAsync(project => true, cancellationToken);
+			=> SnapshotAsync(project => true, true, cancellationToken);
 
 		// Only the asked-for projects are copied: their items are what makes a snapshot large.
-		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, string capabilities, CancellationToken cancellationToken)
+		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, string capabilities, bool includeItems, CancellationToken cancellationToken)
 		{
+			if (projectPaths == null && projectGuids == null && capabilities == null)
+				return SnapshotAsync(project => true, includeItems, cancellationToken);
 			if (capabilities != null)
 				OpenDevelop.Extensibility.ProjectCapability.Satisfies(capabilities, Array.Empty<string>()); // an invalid expression throws here, not per project
 			return SnapshotAsync(project =>
 				(projectPaths != null && project.FileName != null && projectPaths.Any(path => !string.IsNullOrEmpty(path) && FileUtility.IsEqualFileName(project.FileName.ToString(), path)))
 				|| (projectGuids != null && project.IdGuid != Guid.Empty && projectGuids.Contains(project.IdGuid))
 				|| (capabilities != null && OpenDevelop.Extensibility.ProjectCapability.Satisfies(capabilities,
-					ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language))), cancellationToken);
+					ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language))), includeItems, cancellationToken);
 		}
 
-		Task<SolutionSnapshot> SnapshotAsync(Func<IProject, bool> include, CancellationToken cancellationToken)
+		Task<SolutionSnapshot> SnapshotAsync(Func<IProject, bool> include, bool includeItems, CancellationToken cancellationToken)
 		{
 			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.
 			return SD.MainThread.InvokeAsync(() => {
@@ -309,12 +311,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					project.FileName?.ToString() ?? string.Empty,
 					project.Language,
 					project.AssemblyName,
-					project.Items.OfType<FileProjectItem>()
+					!includeItems ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
 						.Where(item => item.FileName != null)
 						.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
 						.ToArray()) {
 					TargetFrameworks = TargetFrameworksOf(project),
-					ProjectReferences = project.Items.OfType<ProjectReferenceProjectItem>()
+					ProjectReferences = !includeItems ? Array.Empty<string>() : project.Items.OfType<ProjectReferenceProjectItem>()
 						.Where(reference => reference.FileName != null)
 						.Select(reference => reference.FileName.ToString())
 						.ToArray(),

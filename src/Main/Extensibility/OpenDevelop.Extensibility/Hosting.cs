@@ -136,10 +136,11 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>
 		/// A snapshot of the open solution that needs to hold only the projects with one of these full paths or GUIDs, or
 		/// whose capabilities satisfy <paramref name="capabilities"/> (<see cref="OpenDevelop.Extensibility.ProjectCapability.Satisfies"/>);
-		/// a null key matches nothing. The host can skip copying the rest; callers still filter, so the default, the
-		/// whole solution, is correct too. Null when no solution is open.
+		/// a null key matches nothing, and with no key at all every project is wanted. Without <paramref name="includeItems"/>
+		/// the projects' Files and ProjectReferences may be left empty. The host can skip copying the rest; callers still
+		/// filter, so the default, the whole solution, is correct too. Null when no solution is open.
 		/// </summary>
-		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
+		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, bool includeItems, CancellationToken cancellationToken)
 			=> GetSolutionAsync(cancellationToken);
 
 		/// <summary>

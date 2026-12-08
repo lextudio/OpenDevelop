@@ -123,30 +123,29 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>
 		/// Queries the open solution's projects, after VisualStudio.Extensibility's <c>Workspaces().QueryProjectsAsync</c>:
-		/// <paramref name="query"/> filters and projects a snapshot of them (with LINQ, say), and an empty list is the
-		/// answer when no solution is open.
+		/// <paramref name="query"/> filters and projects them with LINQ, and an empty list is the answer when no solution
+		/// is open. Like VS's query, it is read before it runs: the host leaves each project's files and project references
+		/// out of the snapshot unless the query uses them (or the projects themselves), so the query is called twice, the
+		/// first time over no projects, and should have no side effects.
 		/// </summary>
-		public async Task<IReadOnlyList<T>> QueryProjectsAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<T>> QueryProjectsAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(query);
-			var solution = await GetSolutionAsync(cancellationToken).ConfigureAwait(false);
-			if (solution == null)
-				return Array.Empty<T>();
-			return new List<T>(query(solution.Projects));
+			return QueryAsync(query, null, null, null, cancellationToken);
 		}
 
 		/// <summary>
 		/// <see cref="QueryProjectsAsync{T}"/> over the project with this full path (none when it is not in the solution),
 		/// as VisualStudio.Extensibility's QueryProjectByPathAsync.
 		/// </summary>
-		public Task<IReadOnlyList<T>> QueryProjectByPathAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string projectPath, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<T>> QueryProjectByPathAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, string projectPath, CancellationToken cancellationToken)
 		{
 			CheckProjectPath(projectPath);
 			return QueryProjectsByPathAsync(query, new[] { projectPath }, cancellationToken);
 		}
 
 		/// <summary><see cref="QueryProjectsAsync{T}"/> over the projects with these full paths.</summary>
-		public Task<IReadOnlyList<T>> QueryProjectsByPathAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string[] projectPaths, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<T>> QueryProjectsByPathAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, string[] projectPaths, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ArgumentNullException.ThrowIfNull(projectPaths);
@@ -156,23 +155,25 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary><see cref="QueryProjectsAsync{T}"/> over the project with this GUID, as VS's QueryProjectByGuidAsync.</summary>
-		public Task<IReadOnlyList<T>> QueryProjectByGuidAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Guid projectGuid, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<T>> QueryProjectByGuidAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, Guid projectGuid, CancellationToken cancellationToken)
 			=> QueryProjectsByGuidAsync(query, new[] { projectGuid }, cancellationToken);
 
 		/// <summary><see cref="QueryProjectsAsync{T}"/> over the projects with these GUIDs.</summary>
-		public Task<IReadOnlyList<T>> QueryProjectsByGuidAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Guid[] projectGuids, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<T>> QueryProjectsByGuidAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, Guid[] projectGuids, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ArgumentNullException.ThrowIfNull(projectGuids);
 			return QueryAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), null, projectGuids, null, cancellationToken);
 		}
 
-		// The host copies only the named projects; the query still filters, as a host may send them all.
-		async Task<IReadOnlyList<T>> QueryAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
+		// The host copies only the named projects (all of them without a key), and their items only when the query reads
+		// them; the query still filters, as a host may send everything.
+		async Task<IReadOnlyList<T>> QueryAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			var solution = await extensibility.Host.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, cancellationToken).ConfigureAwait(false);
-			return solution == null ? Array.Empty<T>() : new List<T>(query(solution.Projects));
+			bool includeItems = ProjectQueryReader.NeedsItems(query);
+			var solution = await extensibility.Host.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, includeItems, cancellationToken).ConfigureAwait(false);
+			return solution == null ? Array.Empty<T>() : new List<T>(query(solution.Projects.AsQueryable()));
 		}
 
 		/// <summary>
@@ -180,7 +181,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// an expression as <c>ActivationConstraint.ActiveProjectCapability</c> takes (<c>CSharp &amp; !TestContainer</c>).
 		/// </summary>
 		/// <exception cref="ArgumentException">The expression is not valid.</exception>
-		public Task<IReadOnlyList<T>> QueryProjectsByCapabilitiesAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string capabilities, CancellationToken cancellationToken)
+		public Task<IReadOnlyList<T>> QueryProjectsByCapabilitiesAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, string capabilities, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ActivationConstraint expression = ActivationConstraint.ActiveProjectCapability(capabilities);
@@ -284,7 +285,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// a solution event (a solution opened or closed, a project added or removed) changes them. Dispose the result to
 		/// stop. Edits inside a project (its files or properties) raise no event, so they are seen at the next one.
 		/// </summary>
-		public async Task<IDisposable> TrackProjectsAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged, CancellationToken cancellationToken)
+		public async Task<IDisposable> TrackProjectsAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ArgumentNullException.ThrowIfNull(onChanged);
@@ -302,12 +303,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		sealed class QueryTracker<T> : ISolutionEventsListener
 		{
 			readonly WorkspacesExtensibility workspaces;
-			readonly Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query;
+			readonly Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query;
 			readonly Func<IReadOnlyList<T>, Task> onChanged;
 			readonly SemaphoreSlim gate = new(1, 1);
 			IReadOnlyList<T>? last;
 
-			internal QueryTracker(WorkspacesExtensibility workspaces, Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged)
+			internal QueryTracker(WorkspacesExtensibility workspaces, Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged)
 			{
 				this.workspaces = workspaces;
 				this.query = query;
@@ -436,6 +437,80 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <c>projects.With(p => p.Name).Where(...)</c> reads the same. A snapshot already holds every property, so
 	/// <see cref="With"/> selects nothing; <see cref="Get"/> moves to child items (a project's files, say).
 	/// </summary>
+	/// <summary>Reads a project query before it runs, to tell the host what the snapshot must hold.</summary>
+	static class ProjectQueryReader
+	{
+		/// <summary>
+		/// Whether the query reads a project's <see cref="ProjectSnapshot.Files"/> or <see cref="ProjectSnapshot.ProjectReferences"/>,
+		/// or hands project snapshots on (as results, or to code it cannot see into). When in doubt, true.
+		/// </summary>
+		public static bool NeedsItems<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query)
+		{
+			if (typeof(T) == typeof(ProjectSnapshot) || typeof(T) == typeof(IProjectSnapshot) || typeof(T) == typeof(object))
+				return true;
+			IEnumerable<T> result;
+			try {
+				result = query(Array.Empty<ProjectSnapshot>().AsQueryable());
+			} catch (Exception) {
+				return true;
+			}
+			if (result is not IQueryable queryable)
+				return true;
+			var visitor = new Visitor();
+			visitor.Visit(queryable.Expression);
+			return visitor.NeedsItems;
+		}
+
+		static bool IsProject(Type type) => typeof(IProjectSnapshot).IsAssignableFrom(type);
+
+		sealed class Visitor : System.Linq.Expressions.ExpressionVisitor
+		{
+			public bool NeedsItems { get; private set; }
+
+			protected override System.Linq.Expressions.Expression VisitMember(System.Linq.Expressions.MemberExpression node)
+			{
+				if (node.Expression != null && IsProject(node.Expression.Type)
+					&& node.Member.Name is nameof(ProjectSnapshot.Files) or nameof(ProjectSnapshot.ProjectReferences))
+					NeedsItems = true;
+				return base.VisitMember(node);
+			}
+
+			protected override System.Linq.Expressions.Expression VisitMethodCall(System.Linq.Expressions.MethodCallExpression node)
+			{
+				// A project passed to a method outside LINQ itself could read anything.
+				if (node.Method.DeclaringType != typeof(Queryable) && node.Method.DeclaringType != typeof(Enumerable)
+					&& (node.Arguments.Any(a => IsProject(a.Type)) || (node.Object != null && IsProject(node.Object.Type))))
+					NeedsItems = true;
+				return base.VisitMethodCall(node);
+			}
+
+			protected override System.Linq.Expressions.Expression VisitLambda<TDelegate>(System.Linq.Expressions.Expression<TDelegate> node)
+			{
+				// A selector that returns a project (or a sequence of them) hands snapshots to the results.
+				if (IsProject(node.Body.Type) || node.Body.Type.GetInterfaces().Concat(new[] { node.Body.Type })
+						.Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>) && IsProject(i.GetGenericArguments()[0])))
+					NeedsItems = NeedsItems || !IsFilter(node);
+				return base.VisitLambda(node);
+			}
+
+			static bool IsFilter<TDelegate>(System.Linq.Expressions.Expression<TDelegate> node) => node.Body.Type == typeof(bool);
+
+			protected override System.Linq.Expressions.Expression VisitNew(System.Linq.Expressions.NewExpression node)
+			{
+				if (node.Arguments.Any(a => IsProject(a.Type)))
+					NeedsItems = true;
+				return base.VisitNew(node);
+			}
+
+			protected override System.Linq.Expressions.MemberAssignment VisitMemberAssignment(System.Linq.Expressions.MemberAssignment node)
+			{
+				if (IsProject(node.Expression.Type))
+					NeedsItems = true;
+				return base.VisitMemberAssignment(node);
+			}
+		}
+	}
+
 	public static class ProjectQueryExtensions
 	{
 		/// <summary>Asks for a property (VS's With); OpenDevelop's snapshots carry them all, so the query is unchanged.</summary>
