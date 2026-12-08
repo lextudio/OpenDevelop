@@ -243,6 +243,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		public abstract void ToggleBreakpointAt(ITextEditor editor, int lineNumber);
 
+		public virtual void ToggleBreakpointAt(ITextEditor editor, int lineNumber, int column)
+		{
+			ToggleBreakpointAt(editor, lineNumber);
+		}
+
 		public abstract void RemoveCurrentLineMarker();
 
 		public virtual void JumpToCurrentLine(string sourceFullFilename, int startLine, int startColumn, int endLine, int endColumn)

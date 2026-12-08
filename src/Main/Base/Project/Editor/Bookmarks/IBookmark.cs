@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Windows;
 using System.Windows.Input;
 
 namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
@@ -70,5 +71,23 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		/// Creates the tooltip content for the bookmark.
 		/// </summary>
 		object CreateTooltipContent();
+	}
+
+	/// <summary>
+	/// A bookmark for a position within its line. Besides the icon the margin shows for the line, the editor shows
+	/// its glyph in the text, in front of the position, so that several of one line can be told apart and used.
+	/// </summary>
+	public interface IInlineGlyphBookmark : IBookmark
+	{
+		int ColumnNumber { get; }
+
+		/// <summary>Whether the glyph is shown now; a bookmark for its whole line has none.</summary>
+		bool ShowsInlineGlyph { get; }
+
+		/// <summary>Changes whenever the glyph should look different: the editor lays the text out again only then.</summary>
+		string InlineGlyphKey { get; }
+
+		/// <summary>A new element for the glyph, with its own mouse handling. Called once per text view and layout.</summary>
+		UIElement CreateInlineGlyph();
 	}
 }

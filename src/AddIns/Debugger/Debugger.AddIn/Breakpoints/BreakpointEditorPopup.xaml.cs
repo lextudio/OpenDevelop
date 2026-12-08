@@ -37,14 +37,35 @@ namespace Debugger.AddIn.Breakpoints
 	/// </summary>
 	public partial class BreakpointEditorPopup : Popup, ITooltip
 	{
+		/// <summary>The editor that is open now, for the DevFlow "od.debug.breakpoint-popup" test action.</summary>
+		internal static BreakpointEditorPopup Current { get; private set; }
+
+		internal string StatementHeaderText => statementHeader.Visibility == Visibility.Visible ? statementHeader.Text : null;
+
+		/// <summary>What choosing "Conditional" and typing the expression does.</summary>
+		internal void SetConditionForTest(string expression)
+		{
+			conditionalAction.IsChecked = true;
+			((BreakpointBookmark)DataContext).Condition = expression;
+		}
+
 		public BreakpointEditorPopup(BreakpointBookmark target)
 		{
 			InitializeComponent();
+			Opened += delegate { Current = this; };
+			Closed += delegate {
+				if (Current == this)
+					Current = null;
+			};
 			this.DataContext = target;
 			condition.ContextFileName = target.FileName;
 			condition.ContextTextLocation = target.Location;
 			condition.FontFamily = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
 			condition.FontSize = SD.EditorControlService.GlobalOptions.FontSize;
+			if (target.IsColumnBreakpoint || target.Neighbours.GetEnumerator().MoveNext()) {
+				statementHeader.Text = target.LineNumber + ":" + target.ColumnNumber + "   " + target.StatementText;
+				statementHeader.Visibility = Visibility.Visible;
+			}
 			if (target.Condition == null)
 				breakAction.IsChecked = true;
 			else

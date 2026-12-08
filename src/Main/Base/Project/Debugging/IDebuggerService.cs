@@ -133,6 +133,15 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		
 		void ToggleBreakpointAt(ITextEditor editor, int lineNumber);
 		
+		/// <summary>
+		/// Toggles the breakpoint of the statement at a position: a line with several statements can hold one
+		/// breakpoint each. A debugger without such breakpoints toggles the line's.
+		/// </summary>
+		void ToggleBreakpointAt(ITextEditor editor, int lineNumber, int column)
+		{
+			ToggleBreakpointAt(editor, lineNumber);
+		}
+
 		void RemoveCurrentLineMarker();
 		
 		void JumpToCurrentLine(string sourceFullFilename, int startLine, int startColumn, int endLine, int endColumn);

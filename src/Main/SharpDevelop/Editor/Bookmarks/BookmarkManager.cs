@@ -87,7 +87,10 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 				return false;
 			if (a.FileName != b.FileName)
 				return false;
-			return a.LineNumber == b.LineNumber;
+			if (a.LineNumber != b.LineNumber)
+				return false;
+			// One per line, unless the bookmark is for a position within the line
+			return !(a.IsDistinguishedByColumn || b.IsDistinguishedByColumn) || a.ColumnNumber == b.ColumnNumber;
 		}
 		
 		public void RemoveMark(SDBookmark bookmark)

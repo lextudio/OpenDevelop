@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -33,7 +34,7 @@ using ICSharpCode.SharpDevelop.Editor;
 
 namespace Debugger.AddIn.Breakpoints
 {
-	public class BreakpointBookmark : SDMarkerBookmark, IBreakpointBookmark
+	public class BreakpointBookmark : SDMarkerBookmark, IBreakpointBookmark, IInlineGlyphBookmark
 	{
 		bool isHealthy = true;
 		bool isEnabled = true;
@@ -90,6 +91,191 @@ namespace Debugger.AddIn.Breakpoints
 		
 		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public object InternalBreakpointObject { get; set; }
+
+		bool isColumnBreakpoint;
+		TextLocation resolvedEnd;
+		ITextAnchor resolvedEndAnchor;
+		IDocument resolvedEndDocument;
+
+		/// <summary>
+		/// Whether the breakpoint is for the statement at its column instead of whatever its line starts with. Such a
+		/// breakpoint sends its column to the debug adapter, shares its line with other breakpoints and marks only
+		/// its own statement.
+		/// </summary>
+		[DefaultValue(false)]
+		public bool IsColumnBreakpoint {
+			get { return isColumnBreakpoint; }
+			set {
+				if (isColumnBreakpoint != value) {
+					isColumnBreakpoint = value;
+					SetMarker();
+				}
+			}
+		}
+
+		public override bool IsDistinguishedByColumn {
+			get { return isColumnBreakpoint; }
+		}
+
+		/// <summary>
+		/// Records where the statement the debug adapter bound this breakpoint to ends (1-based, the column after its
+		/// last character), which is what a column breakpoint marks. Not saved: the next session reports it again.
+		/// </summary>
+		public void SetResolvedEnd(int endLine, int endColumn)
+		{
+			resolvedEnd = endLine > 0 && endColumn > 0 ? new TextLocation(endLine, endColumn) : TextLocation.Empty;
+			resolvedEndAnchor = null;
+			SetMarker();
+		}
+
+		/// <summary>Re-creates the markers of the breakpoints on a line: each one's range depends on its neighbours.</summary>
+		public static void RefreshMarkers(FileName fileName, int line)
+		{
+			if (fileName == null) return;
+			foreach (var breakpoint in SD.BookmarkManager.GetBookmarks(fileName).OfType<BreakpointBookmark>().Where(b => b.LineNumber == line).ToList()) {
+				breakpoint.SetMarker();
+				breakpoint.Redraw();
+			}
+		}
+
+		/// <summary>The offsets this breakpoint marks: its statement for a column breakpoint, otherwise its line up to the next column breakpoint.</summary>
+		void GetMarkedRange(out int start, out int end)
+		{
+			IDocumentLine line = this.Document.GetLineByNumber(this.LineNumber);
+			start = line.Offset;
+			end = line.EndOffset;
+			if (isColumnBreakpoint) {
+				start = Math.Min(line.EndOffset, line.Offset + Math.Max(0, this.ColumnNumber - 1));
+				int resolved = GetResolvedEndOffset();
+				if (resolved > start) {
+					end = resolved;
+					return;
+				}
+			}
+			// Up to the next breakpoint of the line, so that neighbours stay distinguishable before the adapter has bound them
+			int from = isColumnBreakpoint ? this.ColumnNumber : 0;
+			if (this.FileName == null) return;
+			int next = SD.BookmarkManager.GetBookmarks(this.FileName).OfType<BreakpointBookmark>()
+				.Where(b => b != this && b.isColumnBreakpoint && b.LineNumber == this.LineNumber && b.ColumnNumber > from)
+				.Select(b => b.ColumnNumber).DefaultIfEmpty(0).Min();
+			if (next > 0) {
+				int nextOffset = Math.Min(line.EndOffset, line.Offset + next - 1);
+				if (nextOffset > start) end = nextOffset;
+			}
+		}
+
+		/// <summary>The other breakpoints of this one's line.</summary>
+		internal IEnumerable<BreakpointBookmark> Neighbours {
+			get {
+				if (this.FileName == null) return Enumerable.Empty<BreakpointBookmark>();
+				int line = this.LineNumber;
+				return SD.BookmarkManager.GetBookmarks(this.FileName).OfType<BreakpointBookmark>().Where(b => b != this && b.LineNumber == line);
+			}
+		}
+
+		/// <summary>The text this breakpoint marks, shortened: what tells the breakpoints of one line apart in a list.</summary>
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public string StatementText {
+			get {
+				if (this.Document == null || this.LineNumber < 1 || this.LineNumber > this.Document.LineCount) return string.Empty;
+				GetMarkedRange(out int start, out int end);
+				string text = this.Document.GetText(start, Math.Max(0, end - start)).Trim();
+				int newLine = text.IndexOfAny(new[] { '\r', '\n' });
+				if (newLine >= 0) text = text.Substring(0, newLine).TrimEnd() + " \u2026";
+				return text.Length > 60 ? text.Substring(0, 60) + "\u2026" : text;
+			}
+		}
+
+		/// <summary>The location for lists: with the column when the line alone does not identify the breakpoint.</summary>
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public string LocationText {
+			get { return isColumnBreakpoint ? this.FileNameAndLineNumber + " : " + this.ColumnNumber : this.FileNameAndLineNumber; }
+		}
+
+		/// <summary>What the breakpoint does when hit, in one line; empty for a plain breakpoint.</summary>
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public string BehaviourText {
+			get {
+				var parts = new List<string>();
+				if (!string.IsNullOrEmpty(condition)) parts.Add(condition);
+				if (!string.IsNullOrEmpty(hitCondition)) parts.Add("#" + hitCondition);
+				if (!string.IsNullOrEmpty(logMessage)) parts.Add("\u00bb " + logMessage);
+				return string.Join("   ", parts);
+			}
+		}
+
+		#region Glyph in the text
+		// A breakpoint for a statement shows its icon in front of that statement, and so does the line's own breakpoint
+		// once it shares the line: the margin has room for one icon only.
+		bool IInlineGlyphBookmark.ShowsInlineGlyph {
+			get { return isColumnBreakpoint || Neighbours.Any(); }
+		}
+
+		string IInlineGlyphBookmark.InlineGlyphKey {
+			get { return (isEnabled ? "e" : "d") + (isHealthy ? "h" : "u") + "|" + BehaviourText; }
+		}
+
+		UIElement IInlineGlyphBookmark.CreateInlineGlyph()
+		{
+			string behaviour = BehaviourText;
+			var glyph = new Image {
+				Source = this.Image.ImageSource,
+				Width = 11, Height = 11,
+				Margin = new Thickness(1, 0, 2, 0),
+				VerticalAlignment = VerticalAlignment.Center,
+				Cursor = Cursors.Arrow,
+				ToolTip = behaviour.Length > 0 ? StatementText + "\n" + behaviour : StatementText
+			};
+			// The text area would otherwise move the caret and start a selection
+			glyph.MouseLeftButtonDown += (sender, e) => e.Handled = true;
+			glyph.MouseLeftButtonUp += (sender, e) => {
+				e.Handled = true;
+				Remove();
+			};
+			glyph.MouseRightButtonDown += (sender, e) => e.Handled = true;
+			glyph.MouseRightButtonUp += (sender, e) => {
+				e.Handled = true;
+				OpenEditor(glyph, PlacementMode.Bottom);
+			};
+			return glyph;
+		}
+
+		/// <summary>Removes the breakpoint, also from a running debug session.</summary>
+		public void Remove()
+		{
+			var fileName = this.FileName;
+			int line = this.LineNumber;
+			SD.BookmarkManager.RemoveMark(this);
+			ICSharpCode.SharpDevelop.Services.WindowsDebugger.BreakpointsChanged(fileName, line);
+		}
+
+		/// <summary>Opens the condition, hit count and log message editor next to an element showing this breakpoint.</summary>
+		public void OpenEditor(UIElement target, PlacementMode placement)
+		{
+			var popup = new BreakpointEditorPopup(this) {
+				MinWidth = 300,
+				StaysOpen = false,
+				Placement = placement,
+				PlacementTarget = target
+			};
+			// What was edited reaches a running session when the editor closes
+			popup.Closed += delegate { ICSharpCode.SharpDevelop.Services.WindowsDebugger.BreakpointsChanged(this.FileName, this.LineNumber); };
+			popup.IsOpen = true;
+		}
+		#endregion
+
+		int GetResolvedEndOffset()
+		{
+			if (resolvedEnd.IsEmpty) return -1;
+			if (resolvedEndAnchor == null || resolvedEndDocument != this.Document) {
+				resolvedEndAnchor = null;
+				resolvedEndDocument = this.Document;
+				if (resolvedEnd.Line > this.Document.LineCount) return -1;
+				IDocumentLine endLine = this.Document.GetLineByNumber(resolvedEnd.Line);
+				resolvedEndAnchor = this.Document.CreateAnchor(Math.Min(endLine.EndOffset, endLine.Offset + resolvedEnd.Column - 1));
+			}
+			return resolvedEndAnchor.IsDeleted ? -1 : resolvedEndAnchor.Offset;
+		}
 		
 		[DefaultValue(true)]
 		public virtual bool IsHealthy {
@@ -164,8 +350,8 @@ namespace Debugger.AddIn.Breakpoints
 		
 		protected override ITextMarker CreateMarker(ITextMarkerService markerService)
 		{
-			IDocumentLine line = this.Document.GetLineByNumber(this.LineNumber);
-			ITextMarker marker = markerService.Create(line.Offset, line.Length);
+			GetMarkedRange(out int start, out int end);
+			ITextMarker marker = markerService.Create(start, end - start);
 			IHighlighter highlighter = this.Document.GetService(typeof(IHighlighter)) as IHighlighter;
 			marker.BackgroundColor = BookmarkBase.BreakpointDefaultBackground;
 			marker.MarkerColor = BookmarkBase.BreakpointScrollBarColor;
@@ -184,7 +370,9 @@ namespace Debugger.AddIn.Breakpoints
 		
 		public override string ToString()
 		{
-			return string.Format("{0} @{1}", this.FileName, this.LineNumber);
+			return isColumnBreakpoint
+				? string.Format("{0} @{1},{2}", this.FileName, this.LineNumber, this.ColumnNumber)
+				: string.Format("{0} @{1}", this.FileName, this.LineNumber);
 		}
 		
 		public override bool DisplaysTooltip {
@@ -209,15 +397,33 @@ namespace Debugger.AddIn.Breakpoints
 		public override void MouseDown(MouseButtonEventArgs e)
 		{
 			if (e.ChangedButton == MouseButton.Right) {
-				var popup = new BreakpointEditorPopup(this) {
-					MinWidth = 300,
-					StaysOpen = false,
-					Placement = PlacementMode.MousePoint,
-					PlacementTarget = e.OriginalSource as UIElement
-				};
-				popup.IsOpen = true;
+				var target = e.OriginalSource as UIElement;
+				// The margin shows one icon for the line: with several breakpoints there, ask which one is meant
+				if (Neighbours.Any())
+					BreakpointLinePopup.Show(this, target);
+				else
+					OpenEditor(target, PlacementMode.MousePoint);
 				e.Handled = true;
 			}
+		}
+
+		/// <summary>
+		/// A click on the margin icon removes the line's breakpoint. Where the line holds several, the icon stands for
+		/// all of them and the click lists them instead: removing them all at once would be an expensive slip.
+		/// </summary>
+		public override void MouseUp(MouseButtonEventArgs e)
+		{
+			if (e.ChangedButton == MouseButton.Left && Neighbours.Any()) {
+				BreakpointLinePopup.Show(this, e.OriginalSource as UIElement);
+				e.Handled = true;
+				return;
+			}
+			if (e.ChangedButton == MouseButton.Left && CanToggle) {
+				Remove();
+				e.Handled = true;
+				return;
+			}
+			base.MouseUp(e);
 		}
 	}
 }

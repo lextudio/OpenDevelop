@@ -58,6 +58,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			control.listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "35;50%;50%");
 		}
 
+		/// <summary>Goes to the statement of the breakpoint: its line can hold several.</summary>
+		protected override void OnItemActivated(SDBookmark bm)
+		{
+			SD.FileService.JumpToFilePosition(bm.FileName, bm.LineNumber, bm.ColumnNumber);
+		}
+
 		protected override bool ShowBookmarkInThisPad(SDBookmark mark)
 		{
 			return mark.ShowInPad(this) && mark is BreakpointBookmark;

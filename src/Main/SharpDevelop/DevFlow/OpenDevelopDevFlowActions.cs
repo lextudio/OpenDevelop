@@ -3177,8 +3177,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, remaining = GetAllBreakpointDtos() });
 		}
 		
-		[DevFlowAction("od.debug.set-breakpoint", Description = "Set a breakpoint at file:line and return breakpoint lines for that file")]
-		public static string SetDebugBreakpoint(string filePath, int line)
+		[DevFlowAction("od.debug.set-breakpoint", Description = "Set a breakpoint at file:line and return breakpoint lines for that file. With column, toggles the breakpoint of the statement at that position, as F9 does with the caret there")]
+		public static string SetDebugBreakpoint(string filePath, int line, int column = 0)
 		{
 			var fileName = FileName.Create(filePath);
 			var viewContent = SD.FileService.OpenFile(fileName);
@@ -3190,14 +3190,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			bool exists = SD.BookmarkManager.GetBookmarks(fileName)
 				.Where(IsBreakpointBookmark)
 				.Any(b => b.LineNumber == line);
-			if (!exists) {
+			if (column > 0) {
+				SD.Debugger.ToggleBreakpointAt(editor, line, column);
+			} else if (!exists) {
 				SD.Debugger.ToggleBreakpointAt(editor, line);
 			}
 			
 			return JsonSerializer.Serialize(new {
 				success = true,
 				file = filePath,
-				lines = GetBreakpointLines(fileName)
+				lines = GetBreakpointLines(fileName),
+				// One entry per breakpoint: a line can hold several, each for a statement of its own
+				positions = SD.BookmarkManager.GetBookmarks(fileName).Where(IsBreakpointBookmark)
+					.Select(b => new { line = b.LineNumber, column = b.ColumnNumber, statement = b.IsDistinguishedByColumn }).ToArray()
 			});
 		}
 		

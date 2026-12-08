@@ -60,7 +60,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		{
 			IEnumerable<object> items = SD.BookmarkManager.Bookmarks
 				.OfType<BreakpointBookmark>()
-				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, b.IsEnabled, b.IsHealthy, b.Condition });
+				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition });
 			return Task.FromResult(items);
 		}
 	}

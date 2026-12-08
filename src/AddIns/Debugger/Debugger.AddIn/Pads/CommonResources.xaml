@@ -115,7 +115,8 @@
 				<DataTemplate>
 					<StackPanel Orientation="Horizontal">
 						<Image Source="{Binding ImageSource}" Margin="1, 1, 5, 1" />
-						<TextBlock Text="{Binding FileNameAndLineNumber}" />
+						<TextBlock Text="{Binding LocationText}" />
+						<TextBlock Text="{Binding StatementText}" Margin="10,0,0,0" Opacity="0.6" />
 					</StackPanel>
 				</DataTemplate>
 			</GridViewColumn.CellTemplate>

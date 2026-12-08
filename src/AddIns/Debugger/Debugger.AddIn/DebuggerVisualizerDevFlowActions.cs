@@ -37,6 +37,66 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = true, count = all.Count });
 		}
 
+		[DevFlowAction("od.debug.breakpoint-popup", Description = "The open breakpoint popup (the list of a line's breakpoints, or a breakpoint's editor), which is a window outside the UI tree. command: state, row-toggle, row-edit, row-remove, row-jump (with the row index), set-condition (with value), close")]
+		public static string BreakpointPopup(string command = "state", int index = 0, string value = "")
+		{
+			var list = BreakpointLinePopup.Current;
+			var editor = BreakpointEditorPopup.Current;
+			if (command == "state") {
+				return JsonSerializer.Serialize(new {
+					success = true,
+					kind = editor != null ? "editor" : list != null ? "list" : "none",
+					rows = list == null ? null : PopupRows(list).Select(row => new {
+						text = row.Children.OfType<TextBlock>().Single().Text,
+						enabled = row.Children.OfType<CheckBox>().Single().IsChecked == true
+					}).ToArray(),
+					header = editor?.StatementHeaderText,
+					condition = (editor?.DataContext as BreakpointBookmark)?.Condition
+				});
+			}
+			if (command == "close") {
+				if (editor != null) editor.IsOpen = false;
+				if (list != null) list.IsOpen = false;
+				return JsonSerializer.Serialize(new { success = editor != null || list != null });
+			}
+			if (command == "set-condition") {
+				if (editor == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No breakpoint editor is open" });
+				editor.SetConditionForTest(value);
+				return JsonSerializer.Serialize(new { success = true });
+			}
+			if (list == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No breakpoint list is open" });
+			var rows = PopupRows(list);
+			if (index < 0 || index >= rows.Count)
+				return JsonSerializer.Serialize(new { success = false, error = "No row " + index });
+			var target = rows[index];
+			switch (command) {
+				case "row-toggle":
+					var check = target.Children.OfType<CheckBox>().Single();
+					check.IsChecked = check.IsChecked != true;
+					check.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+					break;
+				case "row-edit":
+				case "row-remove":
+					var button = target.Children.OfType<Button>().Single(b => (string)b.Content == (command == "row-edit" ? "…" : "×"));
+					button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+					break;
+				case "row-jump":
+					target.Children.OfType<TextBlock>().Single().RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(
+						System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+					break;
+				default:
+					return JsonSerializer.Serialize(new { success = false, error = "Unknown command " + command });
+			}
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
+		static List<DockPanel> PopupRows(System.Windows.Controls.Primitives.Popup list)
+		{
+			return ((StackPanel)((Border)list.Child).Child).Children.OfType<DockPanel>().ToList();
+		}
+
 		[DevFlowAction("od.debug.add-watch", Description = "Add an expression to the Watch pad")]
 		public static string AddWatch(string expression)
 		{

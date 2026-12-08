@@ -158,6 +158,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				session.Continued -= SessionContinued;
 				session.Exited -= SessionExited;
 				session.SymbolsNeeded -= SessionSymbolsNeeded;
+				session.BreakpointChanged -= SessionBreakpointChanged;
 				session.OutputReceived -= PrintDebugMessage;
 				session.Stop();
 				SessionExited();
@@ -287,6 +288,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				CurrentSession.Continued += SessionContinued;
 				CurrentSession.Exited += SessionExited;
 				CurrentSession.SymbolsNeeded += SessionSymbolsNeeded;
+				CurrentSession.BreakpointChanged += SessionBreakpointChanged;
 				CurrentSession.OutputReceived += PrintDebugMessage;
 
 				string targetPath = processStartInfo.FileName;
@@ -628,7 +630,12 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		void SessionContinued()
 		{
+			var continuedSession = CurrentSession;
 			SD.MainThread.InvokeAsyncAndForget(() => {
+				// The next stop can follow within milliseconds (a breakpoint on the next statement of the line) and be
+				// handled before this runs: clearing the frame then would leave a stopped session looking like a running one
+				if (continuedSession != null && ReferenceEquals(CurrentSession, continuedSession) && continuedSession.IsPaused)
+					return;
 				OnIsProcessRunningChanged(EventArgs.Empty);
 				RemoveCurrentLineMarker();
 				if (ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external) {
@@ -652,6 +659,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				// happened before) made a dead session look like it was still stopped at a line.
 				RemoveCurrentLineMarker();
 				ActiveStatementReadOnly.Clear();
+				ClearBreakpointCandidates(null);
 				OnDebugStopped(EventArgs.Empty);
 				CurrentThread = null;
 				CurrentStackFrame = null;
@@ -753,6 +761,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				session.Continued += SessionContinued;
 				session.Exited += SessionExited;
 				session.SymbolsNeeded += SessionSymbolsNeeded;
+				session.BreakpointChanged += SessionBreakpointChanged;
 				session.OutputReceived += PrintDebugMessage;
 				if (!session.IsRunning) throw new IOException("The Android debug adapter disconnected during startup.");
 				await SyncAllBreakpointsBeforeLaunchAsync().ConfigureAwait(false);
@@ -825,6 +834,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				CurrentSession.Continued += SessionContinued;
 				CurrentSession.Exited += SessionExited;
 				CurrentSession.SymbolsNeeded += SessionSymbolsNeeded;
+				CurrentSession.BreakpointChanged += SessionBreakpointChanged;
 				CurrentSession.OutputReceived += PrintDebugMessage;
 
 				await CurrentSession.StartAsync(null, null, false, null, DapLaunchMode.AttachToProcess, default, null, false, processId,
@@ -1026,11 +1036,223 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (!SD.BookmarkManager.RemoveBookmarkAt(editor.FileName, lineNumber, b => b is BreakpointBookmark)) {
 				SD.BookmarkManager.AddMark(new BreakpointBookmark(), editor.Document, lineNumber);
 			}
+			BreakpointsOfLineChanged(editor, lineNumber);
+		}
 
-			if (IsDebugging) {
-				SyncBreakpointsForFileAsync(editor.FileName.ToString()).FireAndForget();
+		/// <summary>
+		/// Toggles the breakpoint of the statement the position is in. The first statement of a line keeps the plain
+		/// line breakpoint; a later one (or a lambda body) gets a column breakpoint of its own.
+		/// </summary>
+		public override void ToggleBreakpointAt(ITextEditor editor, int lineNumber, int column)
+		{
+			if (editor == null)
+				throw new ArgumentNullException("editor");
+			string fileName = editor.FileName != null ? editor.FileName.ToString() : null;
+			if (!BreakpointStatementLocator.SupportsColumnBreakpoints(fileName)) {
+				ToggleBreakpointAt(editor, lineNumber);
+				return;
+			}
+
+			var document = editor.Document;
+			var fromText = BreakpointStatementLocator.FromLineText(document.GetText(document.GetLineByNumber(lineNumber)), column);
+			var session = CurrentSession;
+			if (session == null || ReferenceEquals(session, sessionWithoutBreakpointLocations)) {
+				ToggleStatementBreakpoint(editor, lineNumber, fromText);
+				return;
+			}
+			// The adapter knows the real statements of the line, lambda bodies included
+			ToggleStatementBreakpointFromAdapterAsync(session, editor, fileName, lineNumber, column, fromText).FireAndForget();
+		}
+
+		async Task ToggleStatementBreakpointFromAdapterAsync(DapSession session, ITextEditor editor, string fileName, int lineNumber, int column, BreakpointStatement fromText)
+		{
+			BreakpointStatement statement = fromText;
+			var locations = await GetBreakpointLocationsOrNullAsync(session, fileName, lineNumber).ConfigureAwait(false);
+			if (locations != null) {
+				statement = BreakpointStatementLocator.FromAdapterLocations(
+					locations.Select(l => (l.Line, l.Column, l.EndLine, l.EndColumn)), lineNumber, column) ?? fromText;
+			}
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (lineNumber <= editor.Document.LineCount) ToggleStatementBreakpoint(editor, lineNumber, statement);
+			});
+		}
+
+		// The session whose adapter refused a breakpointLocations request. Asked once instead of trusting the
+		// capability: SharpDbg answers the request without declaring supportsBreakpointLocationsRequest.
+		DapSession sessionWithoutBreakpointLocations;
+
+		/// <summary>The positions the adapter offers on a line, or null when it does not answer such requests.</summary>
+		async Task<IReadOnlyList<DapBreakpointLocation>> GetBreakpointLocationsOrNullAsync(DapSession session, string fileName, int lineNumber)
+		{
+			if (ReferenceEquals(session, sessionWithoutBreakpointLocations)) return null;
+			try {
+				return await session.GetBreakpointLocationsAsync(fileName, lineNumber, lineNumber).ConfigureAwait(false);
+			} catch (Exception ex) {
+				if (session.IsRunning) sessionWithoutBreakpointLocations = session;
+				LoggingService.Info("breakpointLocations is not available: " + ex.Message);
+				return null;
 			}
 		}
+
+		void ToggleStatementBreakpoint(ITextEditor editor, int lineNumber, BreakpointStatement statement)
+		{
+			var onLine = SD.BookmarkManager.GetBookmarks(editor.FileName).OfType<BreakpointBookmark>().Where(b => b.LineNumber == lineNumber).ToList();
+			// A column breakpoint is this statement's when it starts inside it: the adapter may have moved it off the requested column
+			BreakpointBookmark existing = onLine.FirstOrDefault(b => b.IsColumnBreakpoint
+				&& (statement.EndColumn > 0 && !statement.IsFirst ? b.ColumnNumber >= statement.Column && b.ColumnNumber < statement.EndColumn : b.ColumnNumber == statement.Column));
+			if (existing == null && statement.IsFirst) {
+				existing = onLine.FirstOrDefault(b => !b.IsColumnBreakpoint);
+			}
+
+			if (existing != null) {
+				SD.BookmarkManager.RemoveMark(existing);
+			} else if (statement.IsFirst) {
+				SD.BookmarkManager.AddMark(new BreakpointBookmark(), editor.Document, lineNumber);
+			} else {
+				SD.BookmarkManager.AddMark(new BreakpointBookmark(editor.FileName, new ICSharpCode.AvalonEdit.Document.TextLocation(lineNumber, statement.Column)) { IsColumnBreakpoint = true });
+			}
+			BreakpointsOfLineChanged(editor, lineNumber);
+		}
+
+		void BreakpointsOfLineChanged(ITextEditor editor, int lineNumber)
+		{
+			BreakpointsChanged(editor.FileName, lineNumber);
+		}
+
+		/// <summary>
+		/// To be called after the breakpoints of a line were added, removed or changed outside
+		/// <see cref="ToggleBreakpointAt(ITextEditor, int)"/>: redraws the line's breakpoints and updates a running session.
+		/// </summary>
+		public static void BreakpointsChanged(FileName fileName, int lineNumber)
+		{
+			if (fileName == null) return;
+			BreakpointBookmark.RefreshMarkers(fileName, lineNumber);
+			var debugger = SD.Debugger as WindowsDebugger;
+			if (debugger != null && debugger.IsDebugging) {
+				debugger.SyncBreakpointsForFileAsync(fileName.ToString()).FireAndForget();
+			}
+		}
+
+		/// <summary>
+		/// Takes over what the adapter says about a breakpoint: whether it is bound and, for a column breakpoint, the
+		/// statement it was bound to, which may start elsewhere than the requested column.
+		/// </summary>
+		static void ApplyVerification(BreakpointBookmark bookmark, DapBreakpointVerification verification)
+		{
+			bookmark.InternalBreakpointObject = verification.Id;
+			bookmark.IsHealthy = verification.Verified;
+			if (!verification.Verified || !bookmark.IsColumnBreakpoint || verification.Line <= 0 || verification.Column <= 0)
+				return;
+
+			int oldLine = bookmark.LineNumber;
+			if (verification.Line != oldLine || verification.Column != bookmark.ColumnNumber) {
+				bool taken = SD.BookmarkManager.GetBookmarks(bookmark.FileName).OfType<BreakpointBookmark>()
+					.Any(b => b != bookmark && b.IsColumnBreakpoint && b.LineNumber == verification.Line && b.ColumnNumber == verification.Column);
+				if (taken) {
+					// Two requests bound to one statement: keep the breakpoint that is already there
+					SD.BookmarkManager.RemoveMark(bookmark);
+					BreakpointBookmark.RefreshMarkers(bookmark.FileName, oldLine);
+					return;
+				}
+				bookmark.Location = new ICSharpCode.AvalonEdit.Document.TextLocation(verification.Line, verification.Column);
+			}
+			bookmark.SetResolvedEnd(verification.EndLine, verification.EndColumn);
+			BreakpointBookmark.RefreshMarkers(bookmark.FileName, oldLine);
+			if (verification.Line != oldLine) BreakpointBookmark.RefreshMarkers(bookmark.FileName, verification.Line);
+		}
+
+		void SessionBreakpointChanged(DapBreakpointVerification verification)
+		{
+			if (verification.Id == null) return;
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				var bookmark = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>()
+					.FirstOrDefault(b => b.InternalBreakpointObject is int id && id == verification.Id.Value);
+				if (bookmark != null) {
+					ApplyVerification(bookmark, verification);
+					// Bound now: its module is loaded, so the adapter can tell the line's other statements
+					if (bookmark.FileName != null) RefreshBreakpointCandidatesAsync(bookmark.FileName).FireAndForget();
+				}
+			});
+		}
+
+		#region Breakpoint candidates
+		// While a session runs, a line that has a breakpoint shows the other positions the adapter offers on it
+		readonly List<(ICSharpCode.SharpDevelop.Editor.Bookmarks.IBookmarkMargin Margin, FileName File, BreakpointCandidateBookmark Candidate)> breakpointCandidates
+			= new List<(ICSharpCode.SharpDevelop.Editor.Bookmarks.IBookmarkMargin, FileName, BreakpointCandidateBookmark)>();
+		int breakpointCandidateGeneration;
+		const int MaxCandidateLines = 50;
+
+		void ClearBreakpointCandidates(FileName fileName)
+		{
+			SD.MainThread.VerifyAccess();
+			foreach (var entry in breakpointCandidates.Where(c => fileName == null || c.File == fileName).ToList()) {
+				entry.Margin.Bookmarks.Remove(entry.Candidate);
+				entry.Candidate.Document = null;
+				breakpointCandidates.Remove(entry);
+			}
+		}
+
+		async Task RefreshBreakpointCandidatesAsync(FileName fileName)
+		{
+			var session = CurrentSession;
+			if (session == null || !BreakpointStatementLocator.SupportsColumnBreakpoints(fileName.ToString())
+			    || ReferenceEquals(session, sessionWithoutBreakpointLocations)) {
+				return;
+			}
+			// Breakpoints bind one by one when a module loads: ask once they have settled
+			int generation = System.Threading.Interlocked.Increment(ref breakpointCandidateGeneration);
+			await Task.Delay(200).ConfigureAwait(false);
+			if (generation != breakpointCandidateGeneration) return;
+
+			var lines = SD.MainThread.InvokeIfRequired(() => SD.BookmarkManager.GetBookmarks(fileName).OfType<BreakpointBookmark>()
+				.Where(b => b.Document != null).Select(b => b.LineNumber).Distinct().Take(MaxCandidateLines).ToList());
+			var offered = new Dictionary<int, IReadOnlyList<DapBreakpointLocation>>();
+			foreach (int line in lines) {
+				var locations = await GetBreakpointLocationsOrNullAsync(session, fileName.ToString(), line).ConfigureAwait(false);
+				if (locations == null) break;
+				offered[line] = locations;
+			}
+
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (generation != breakpointCandidateGeneration || CurrentSession != session) return;
+				ClearBreakpointCandidates(fileName);
+				foreach (var pair in offered) {
+					int line = pair.Key;
+					var breakpoints = SD.BookmarkManager.GetBookmarks(fileName).OfType<BreakpointBookmark>().Where(b => b.LineNumber == line && b.Document != null).ToList();
+					var columns = pair.Value.Where(l => l.Line == line && l.Column > 0).Select(l => l.Column).Distinct().OrderBy(c => c).ToList();
+					if (breakpoints.Count == 0 || columns.Count < 2) continue;
+					var document = breakpoints[0].Document;
+					var margin = document.GetService(typeof(ICSharpCode.SharpDevelop.Editor.Bookmarks.IBookmarkMargin)) as ICSharpCode.SharpDevelop.Editor.Bookmarks.IBookmarkMargin;
+					if (margin == null) continue;
+					foreach (int column in columns) {
+						bool isFirst = column == columns[0];
+						bool taken = isFirst
+							? breakpoints.Any(b => !b.IsColumnBreakpoint || b.ColumnNumber == column)
+							: breakpoints.Any(b => b.IsColumnBreakpoint && b.ColumnNumber == column);
+						if (taken) continue;
+						var candidate = new BreakpointCandidateBookmark(new ICSharpCode.AvalonEdit.Document.TextLocation(line, column), isFirst,
+							c => SetBreakpointCandidate(fileName, c));
+						candidate.Document = document;
+						breakpointCandidates.Add((margin, fileName, candidate));
+						margin.Bookmarks.Add(candidate);
+					}
+				}
+			});
+		}
+
+		void SetBreakpointCandidate(FileName fileName, BreakpointCandidateBookmark candidate)
+		{
+			var document = candidate.Document;
+			int line = candidate.LineNumber;
+			if (document == null) return;
+			if (candidate.IsFirstOfLine) {
+				SD.BookmarkManager.AddMark(new BreakpointBookmark(), document, line);
+			} else {
+				SD.BookmarkManager.AddMark(new BreakpointBookmark(fileName, new ICSharpCode.AvalonEdit.Document.TextLocation(line, candidate.ColumnNumber)) { IsColumnBreakpoint = true });
+			}
+			BreakpointsChanged(fileName, line);
+		}
+		#endregion
 
 		async Task SyncAllBreakpointsBeforeLaunchAsync()
 		{
@@ -1069,14 +1291,26 @@ namespace ICSharpCode.SharpDevelop.Services
 			// calls .ToList(), not inside the InvokeIfRequired lambda that only protected the
 			// Bookmarks collection access itself.
 			var requested = SD.MainThread.InvokeIfRequired(() =>
-				bookmarks.Select(b => (Line: b.LineNumber, Condition: b.Condition, HitCondition: b.HitCondition, LogMessage: b.LogMessage)).ToList());
+				bookmarks.Select(b => new DapSourceBreakpoint {
+					Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0,
+					Condition = b.Condition, HitCondition = b.HitCondition, LogMessage = b.LogMessage
+				}).ToList());
 			var verified = await CurrentSession.SetBreakpointsAsync(fileName, requested).ConfigureAwait(false);
 
 			SD.MainThread.InvokeAsyncAndForget(() => {
-				foreach (var bookmark in bookmarks) {
-					var match = verified.FirstOrDefault(v => v.Line == bookmark.LineNumber);
-					bookmark.IsHealthy = match == null || match.Verified;
+				// The answer lists the breakpoints in the order they were sent. Several can share a line now, so a line
+				// identifies one only when the adapter answered with a different number of them.
+				bool inOrder = verified.Count == bookmarks.Count;
+				for (int i = 0; i < bookmarks.Count; i++) {
+					var bookmark = bookmarks[i];
+					var match = inOrder ? verified[i] : verified.FirstOrDefault(v => v.Line == bookmark.LineNumber);
+					if (match == null) {
+						bookmark.IsHealthy = true;
+					} else {
+						ApplyVerification(bookmark, match);
+					}
 				}
+				RefreshBreakpointCandidatesAsync(FileName.Create(fileName)).FireAndForget();
 			});
 		}
 

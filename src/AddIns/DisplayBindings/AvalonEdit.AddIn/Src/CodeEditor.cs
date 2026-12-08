@@ -422,6 +422,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			textView.Services.AddService(typeof(IEditorUIService), new AvalonEditEditorUIService(textView));
 			
 			codeEditorView.TextArea.LeftMargins.Insert(0, new IconBarMargin(iconBarManager));
+			textView.ElementGenerators.Add(new InlineBookmarkGlyphGenerator(iconBarManager, textView));
 			
 			if (changeWatcher != null) {
 				codeEditorView.TextArea.LeftMargins.Add(new ChangeMarkerMargin(changeWatcher));
@@ -444,6 +445,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		protected virtual void DisposeTextEditor(CodeEditorView textEditor)
 		{
 			foreach (var d in textEditor.TextArea.LeftMargins.OfType<IDisposable>())
+				d.Dispose();
+			foreach (var d in textEditor.TextArea.TextView.ElementGenerators.OfType<IDisposable>().ToList())
 				d.Dispose();
 			textEditor.TextArea.GetRequiredService<EnhancedScrollBar>().Dispose();
 			var highlighter = textEditor.TextArea.GetService<IHighlighter>();

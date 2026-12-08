@@ -114,8 +114,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (textView != null && textView.VisualLinesValid) {
 				// create a dictionary line number => first bookmark
 				Dictionary<int, IBookmark> bookmarkDict = new Dictionary<int, IBookmark>();
+				// A line can hold a breakpoint per statement, but shows one icon: the count says there are more
+				Dictionary<int, int> breakpointCounts = new Dictionary<int, int>();
 				foreach (IBookmark bm in manager.Bookmarks) {
 					int line = bm.LineNumber;
+					if (bm is IBreakpointBookmark) {
+						int count;
+						breakpointCounts.TryGetValue(line, out count);
+						breakpointCounts[line] = count + 1;
+					}
 					IBookmark existingBookmark;
 					if (!bookmarkDict.TryGetValue(line, out existingBookmark) || bm.ZOrder > existingBookmark.ZOrder)
 						bookmarkDict[line] = bm;
@@ -133,6 +140,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						drawingContext.DrawImage((bm.Image ?? BookmarkBase.DefaultBookmarkImage).ImageSource, rect);
 						if (dragDropBookmark == bm && dragStarted)
 							drawingContext.Pop();
+						int breakpoints;
+						if (breakpointCounts.TryGetValue(lineNumber, out breakpoints) && breakpoints > 1)
+							DrawCount(drawingContext, breakpoints, rect);
 					}
 				}
 				if (dragDropBookmark != null && dragStarted) {
@@ -143,6 +153,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		void DrawCount(DrawingContext drawingContext, int count, Rect icon)
+		{
+			var text = new FormattedText(count > 9 ? "+" : count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+				System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+				new Typeface(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
+				8, Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+			drawingContext.DrawText(text, new Point(icon.Left + (icon.Width - text.Width) / 2, icon.Top + (icon.Height - text.Height) / 2));
+		}
+
 		IBookmark dragDropBookmark; // bookmark being dragged (!=null if drag'n'drop is active)
 		double dragDropStartPoint;
 		double dragDropCurrentPoint;

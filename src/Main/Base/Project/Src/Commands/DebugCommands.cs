@@ -242,7 +242,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			
 			if (editor != null) {
 				if (!string.IsNullOrEmpty(editor.FileName)) {
-					SD.Debugger.ToggleBreakpointAt(editor, editor.Caret.Line);
+					SD.Debugger.ToggleBreakpointAt(editor, editor.Caret.Line, editor.Caret.Column);
 				}
 			}
 		}

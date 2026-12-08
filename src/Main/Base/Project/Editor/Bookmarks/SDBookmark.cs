@@ -58,6 +58,14 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			}
 		}
 		
+		/// <summary>
+		/// Whether the bookmark marks a position within its line instead of the line: a line can then hold several, one per column.
+		/// </summary>
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public virtual bool IsDistinguishedByColumn {
+			get { return false; }
+		}
+
 		public event EventHandler LineNumberChanged;
 		
 		internal void RaiseLineNumberChanged()

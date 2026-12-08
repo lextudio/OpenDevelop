@@ -11,6 +11,8 @@
 	<Border BorderBrush="Black" BorderThickness="1"
 	        Background="LightGray">
 		<StackPanel Orientation="Vertical" Background="White">
+			<!-- Which breakpoint this is: a line can hold one per statement -->
+			<TextBlock x:Name="statementHeader" Margin="4,3,4,2" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
 			<ToolBar ToolBarTray.IsLocked="True" ToolBar.OverflowMode="Never">
 				<RadioButton x:Name="breakAction"
 				             Checked="TypeChecked"

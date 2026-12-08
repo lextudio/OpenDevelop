@@ -150,9 +150,26 @@ namespace Debugger.AddIn.Service.Dap
 		public bool IsUnhandled { get; set; }
 	}
 
-	public sealed class DapBreakpointVerification
+	/// <summary>One entry of a <c>setBreakpoints</c> request.</summary>
+	public sealed class DapSourceBreakpoint
 	{
 		public int Line { get; set; }
+		/// <summary>1-based column of the statement to bind to; 0 leaves the choice on the line to the adapter.</summary>
+		public int Column { get; set; }
+		public string Condition { get; set; }
+		public string HitCondition { get; set; }
+		public string LogMessage { get; set; }
+	}
+
+	public sealed class DapBreakpointVerification
+	{
+		/// <summary>The adapter's id for the breakpoint, which its later <c>breakpoint</c> events refer to.</summary>
+		public int? Id { get; set; }
+		public int Line { get; set; }
+		/// <summary>Where the adapter bound the breakpoint; 0 when it did not say.</summary>
+		public int Column { get; set; }
+		public int EndLine { get; set; }
+		public int EndColumn { get; set; }
 		public bool Verified { get; set; }
 		public string Message { get; set; }
 	}

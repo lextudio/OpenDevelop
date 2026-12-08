@@ -137,6 +137,11 @@ namespace Debugger.AddIn.Service.Dap
 		/// <see cref="LoadSymbolsAsync"/>. Raised on the adapter's reader thread: do not block in a handler.
 		/// </summary>
 		public event Action<DapSession, DapSymbolsNeededEventArgs> SymbolsNeeded;
+		/// <summary>
+		/// The adapter changed a breakpoint after answering <c>setBreakpoints</c>, typically binding it once its module
+		/// loaded. Raised on the adapter's reader thread.
+		/// </summary>
+		public event Action<DapBreakpointVerification> BreakpointChanged;
 
 		/// <param name="clientId">Sent as the DAP "clientID"/"clientName" - purely informational
 		/// (shows up in adapter logs), but distinguishes which host started the session.</param>
@@ -622,7 +627,18 @@ namespace Debugger.AddIn.Service.Dap
 		/// and hit conditions are evaluated by the adapter itself, not by the IDE - and only sent
 		/// at all if <see cref="Capabilities"/> says the connected adapter supports them.
 		/// </summary>
-		public async Task<IReadOnlyList<DapBreakpointVerification>> SetBreakpointsAsync(string fileName, IReadOnlyList<(int Line, string Condition, string HitCondition, string LogMessage)> breakpoints)
+		public Task<IReadOnlyList<DapBreakpointVerification>> SetBreakpointsAsync(string fileName, IReadOnlyList<(int Line, string Condition, string HitCondition, string LogMessage)> breakpoints)
+		{
+			return SetBreakpointsAsync(fileName, breakpoints.Select(bp => new DapSourceBreakpoint {
+				Line = bp.Line, Condition = bp.Condition, HitCondition = bp.HitCondition, LogMessage = bp.LogMessage
+			}).ToList());
+		}
+
+		/// <summary>
+		/// As above, with an optional column per breakpoint: several statements of one line can each have their own
+		/// breakpoint. The result has one entry per requested breakpoint, in the same order.
+		/// </summary>
+		public async Task<IReadOnlyList<DapBreakpointVerification>> SetBreakpointsAsync(string fileName, IReadOnlyList<DapSourceBreakpoint> breakpoints)
 		{
 			if (client == null) {
 				return Array.Empty<DapBreakpointVerification>();
@@ -640,6 +656,9 @@ namespace Debugger.AddIn.Service.Dap
 			var breakpointsArray = new JsonArray();
 			foreach (var bp in breakpoints) {
 				var entry = new JsonObject { ["line"] = bp.Line };
+				if (bp.Column > 0) {
+					entry["column"] = bp.Column;
+				}
 				if (!string.IsNullOrEmpty(bp.Condition) && Capabilities.SupportsConditionalBreakpoints) {
 					entry["condition"] = bp.Condition;
 				}
@@ -663,14 +682,23 @@ namespace Debugger.AddIn.Service.Dap
 				foreach (var node in verified) {
 					var obj = node as JsonObject;
 					if (obj == null) continue;
-					result.Add(new DapBreakpointVerification {
-						Line = obj["line"] != null ? obj["line"].GetValue<int>() : 0,
-						Verified = obj["verified"] != null && obj["verified"].GetValue<bool>(),
-						Message = obj["message"] != null ? obj["message"].GetValue<string>() : null
-					});
+					result.Add(ReadBreakpoint(obj));
 				}
 			}
 			return result;
+		}
+
+		static DapBreakpointVerification ReadBreakpoint(JsonObject obj)
+		{
+			return new DapBreakpointVerification {
+				Id = obj["id"] != null ? obj["id"].GetValue<int>() : (int?)null,
+				Line = obj["line"] != null ? obj["line"].GetValue<int>() : 0,
+				Column = obj["column"] != null ? obj["column"].GetValue<int>() : 0,
+				EndLine = obj["endLine"] != null ? obj["endLine"].GetValue<int>() : 0,
+				EndColumn = obj["endColumn"] != null ? obj["endColumn"].GetValue<int>() : 0,
+				Verified = obj["verified"] != null && obj["verified"].GetValue<bool>(),
+				Message = obj["message"] != null ? obj["message"].GetValue<string>() : null
+			};
 		}
 
 		public async Task<IReadOnlyList<DapThreadInfo>> GetThreadsAsync()
@@ -1106,6 +1134,11 @@ namespace Debugger.AddIn.Service.Dap
 					break;
 				case "module":
 					HandleModuleEvent(body);
+					break;
+				case "breakpoint":
+					if (body?["breakpoint"] is JsonObject changed && body["reason"]?.GetValue<string>() != "removed") {
+						BreakpointChanged?.Invoke(ReadBreakpoint(changed));
+					}
 					break;
 				case "symbolsNeeded":
 					HandleSymbolsNeededEvent(body);
