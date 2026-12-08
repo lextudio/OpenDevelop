@@ -100,8 +100,31 @@ namespace OpenDevelop.Extensibility.Editor
 		EdgeNegative,
 	}
 
+	/// <summary>
+	/// A document's text at one moment, as VisualStudio.Extensibility's <c>ITextDocumentSnapshot</c>; implemented by
+	/// <see cref="TextDocumentSnapshot"/>.
+	/// </summary>
+	public interface ITextDocumentSnapshot
+	{
+		Uri Uri { get; }
+
+		string Text { get; }
+
+		int Length { get; }
+
+		bool IsDirty { get; }
+
+		char this[int position] { get; }
+
+		IReadOnlyList<TextDocumentSnapshotLine> Lines { get; }
+
+		TextDocumentSnapshotLine GetLineFromPosition(int position);
+
+		int GetLineNumberFromPosition(int position);
+	}
+
 	/// <summary>An immutable copy of a document's text at one moment. Edits are made against a snapshot.</summary>
-	public sealed class TextDocumentSnapshot
+	public sealed class TextDocumentSnapshot : ITextDocumentSnapshot
 	{
 		public TextDocumentSnapshot(string filePath, string text)
 		{
@@ -293,8 +316,25 @@ namespace OpenDevelop.Extensibility.Editor
 		public string GetLineBreakText() => Document.Text.Substring(Range.End, LineBreakLength);
 	}
 
+	/// <summary>
+	/// An editor's document, selection and caret at one moment, as VisualStudio.Extensibility's <c>ITextViewSnapshot</c>;
+	/// implemented by <see cref="TextViewSnapshot"/>.
+	/// </summary>
+	public interface ITextViewSnapshot
+	{
+		ITextDocumentSnapshot Document { get; }
+
+		TextRange Selection { get; }
+
+		IReadOnlyList<TextRange> Selections { get; }
+
+		Uri Uri { get; }
+
+		string FilePath { get; }
+	}
+
 	/// <summary>An immutable copy of an editor's state: its document, selection and caret.</summary>
-	public sealed class TextViewSnapshot
+	public sealed class TextViewSnapshot : ITextViewSnapshot
 	{
 		public TextViewSnapshot(TextDocumentSnapshot document, TextRange selection, int caretOffset)
 		{
@@ -325,6 +365,8 @@ namespace OpenDevelop.Extensibility.Editor
 		/// </summary>
 		[System.Runtime.Serialization.IgnoreDataMember]
 		public IReadOnlyList<TextRange> Selections => new[] { Selection };
+
+		ITextDocumentSnapshot ITextViewSnapshot.Document => Document;
 	}
 
 	/// <summary>

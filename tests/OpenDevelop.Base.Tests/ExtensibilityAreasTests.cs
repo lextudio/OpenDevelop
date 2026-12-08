@@ -237,6 +237,18 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public void Snapshots_ImplementTheVSInterfaces()
+	{
+		var document = new TextDocumentSnapshot(Full("s.cs"), "ab\ncd");
+		ITextViewSnapshot view = new TextViewSnapshot(document, new TextRange(3, 1), 3);
+		ITextDocumentSnapshot viewDocument = view.Document;
+		Assert.Same(document, viewDocument);
+		Assert.Equal(1, viewDocument.GetLineNumberFromPosition(4));
+		Assert.Equal('c', viewDocument[3]);
+		Assert.Equal(document.Uri, view.Uri);
+	}
+
+	[Fact]
 	public void ClientContext_IsTheVSClassOverCapturedPaths()
 	{
 		string path = Full("c.cs");
