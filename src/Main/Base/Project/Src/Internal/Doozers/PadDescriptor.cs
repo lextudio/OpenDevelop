@@ -81,6 +81,8 @@ namespace ICSharpCode.SharpDevelop
 			if (!string.IsNullOrEmpty(codon.Properties["defaultPosition"])) {
 				DefaultPosition = (DefaultPadPositions)Enum.Parse(typeof(DefaultPadPositions), codon.Properties["defaultPosition"]);
 			}
+			if (!string.IsNullOrEmpty(codon.Properties["dockedTo"]))
+				DockedTo = codon.Properties["dockedTo"];
 		}
 		
 		/// <summary>
@@ -190,6 +192,13 @@ namespace ICSharpCode.SharpDevelop
 		/// Gets/sets the default position of the pad.
 		/// </summary>
 		public DefaultPadPositions DefaultPosition { get; set; }
+
+		/// <summary>
+		/// The class of the pad this one is first shown beside, as a tab of the same pane (an extension tool window's
+		/// DockedTo placement); null to dock at <see cref="DefaultPosition"/>, which is also the fallback when that pad is
+		/// not shown.
+		/// </summary>
+		public string DockedTo { get; set; }
 		
 		/// <summary>
 		/// The conditions under which the pad is shown, for a pad whose codon says <c>visibleWhen="dynamic"</c> (an

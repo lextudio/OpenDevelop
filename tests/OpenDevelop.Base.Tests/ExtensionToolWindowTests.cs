@@ -773,7 +773,7 @@ public class ExtensionToolWindowTests
 			public override Task<OpenDevelop.Extensibility.Editor.CodeLensLabel> GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
 				=> Task.FromResult(new OpenDevelop.Extensibility.Editor.CodeLensLabel { Text = codeElementContext.Range.Length + " chars" });
 
-			public override Task ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken) => Task.CompletedTask;
+			public override Task ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, OpenDevelop.Extensibility.Commands.IClientContext clientContext, CancellationToken cancellationToken) => Task.CompletedTask;
 		}
 	}
 
@@ -946,6 +946,29 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void MarkerBorders_DrawVSDashStylesAsSeparateSolidDashes()
+	{
+		Assert.Null(ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.Solid));
+		Assert.Equal(new double[] { 2, 2 }, ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.Dash));
+		Assert.Equal(new double[] { 0, 2 }, ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.Dot));
+		Assert.Equal(new double[] { 2, 2, 0, 2, 0, 2 }, ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.DashDotDot));
+
+		var start = new System.Windows.Point(0, 5);
+		var end = new System.Windows.Point(10, 5);
+		// Solid: the whole edge.
+		Assert.Equal(new[] { (start, end) }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, null).ToArray());
+		// Dashes of 2 thicknesses (thickness 1), gaps of 2; the last dash is cut at the end.
+		Assert.Equal(new[] { 0.0, 4, 8 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, new double[] { 2, 2 }).Select(d => d.Start.X).ToArray());
+		Assert.Equal(new[] { 2.0, 6, 10 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, new double[] { 2, 2 }).Select(d => d.End.X).ToArray());
+		// Dots are one thickness long; thickness 2 scales the pattern.
+		Assert.Equal(new[] { 0.0, 6 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 2, new double[] { 0, 2 }).Select(d => d.Start.X).ToArray());
+		Assert.All(ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 2, new double[] { 0, 2 }), d => Assert.Equal(2, d.End.X - d.Start.X));
+		// A vertical edge, and a pattern of zeros is solid.
+		Assert.Equal(new[] { 0.0, 4 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(new(1, 0), new(1, 6), 1, new double[] { 2, 2 }).Select(d => d.Start.Y).ToArray());
+		Assert.Single(ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, new double[] { 0, 0 }));
+	}
+
+	[Fact]
 	public void ClassificationTags_BecomeMarkerTags_RoundTripTheWire_AndColorKnownTypes()
 	{
 		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);
@@ -963,6 +986,37 @@ public class ExtensionToolWindowTests
 		Assert.Equal(System.Windows.Media.Color.FromRgb(0x56, 0x9C, 0xD6), ExtensionTextViewTagger.ClassificationColor("Keyword", dark: true));
 		Assert.Equal(System.Windows.Media.Color.FromRgb(0xA3, 0x15, 0x15), ExtensionTextViewTagger.ClassificationColor("string", dark: false));
 		Assert.Null(ExtensionTextViewTagger.ClassificationColor("my type", dark: false));
+	}
+
+	static class ContributedClassifications
+	{
+		[OpenDevelop.Extensibility.Contribution]
+		public static OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration Todo => new("od test todo") {
+			Style = new OpenDevelop.Extensibility.Editor.ClassificationStyle("To do") {
+				ThemedColors = { [OpenDevelop.Extensibility.Editor.Theme.KnownValues.Light] = new(OpenDevelop.Extensibility.Editor.UIColor.Rgb(0xAA, 0x00, 0xAA), null) },
+			},
+			ParentClassifications = new[] { OpenDevelop.Extensibility.Editor.ClassificationType.KnownValues.Comment },
+		};
+
+		// Not a contribution: never registered.
+		public static OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration Hidden => new("od test hidden");
+	}
+
+	[Fact]
+	public void ContributedClassificationTypes_ColorTagsThatNameThem()
+	{
+		var range = new OpenDevelop.Extensibility.Editor.TextRange(0, 3);
+		OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration.RegisterContributions(typeof(ExtensionToolWindowTests).Assembly);
+		Assert.Null(OpenDevelop.Extensibility.Editor.ClassificationTypeConfiguration.Find("od test hidden"));
+
+		// A tag naming the type (any case) takes its contributed style and parent, across the wire too.
+		OpenDevelop.Extensibility.Editor.TextMarkerTag tag = new OpenDevelop.Extensibility.Editor.ClassificationTag(range, OpenDevelop.Extensibility.Editor.ClassificationType.Custom("OD Test Todo"));
+		Assert.Equal(("To do", "comment"), (tag.ClassificationStyle?.DisplayName, tag.BaseClassification));
+		var back = RemoteTextMarkerTag.From(tag).ToTag();
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0xAA, 0x00, 0xAA), ExtensionTextViewTagger.ClassificationLook(back, dark: false).Foreground);
+		// An unknown name stays uncolored.
+		OpenDevelop.Extensibility.Editor.TextMarkerTag other = new OpenDevelop.Extensibility.Editor.ClassificationTag(range, OpenDevelop.Extensibility.Editor.ClassificationType.Custom("od test other"));
+		Assert.Null(other.ClassificationStyle);
 	}
 
 	[Fact]

@@ -94,6 +94,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return problems.Select(p => Describe(panel, p)).ToArray();
 				},
 				warn);
+			SetChoices(panel, values);
 			panel.LoadOptions();
 			if (ItemActionFactory is { } itemAction)
 				panel.RunItemAction = (settingId, index, item) => itemAction(providerType, settingId, index, item);
@@ -104,6 +105,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			lock (openPages)
 				openPages.Add(page);
 			return panel;
+		}
+
+		/// <summary>The entries each enum setting's GetEnumValues callback gave.</summary>
+		static void SetChoices(ExtensionSettingsPanel panel, Dictionary<string, ExternalSettingValue> values)
+		{
+			foreach (ExternalSettingValue value in values.Values) {
+				if (value.Choices != null)
+					panel.SetChoices(value.Id, value.Choices.Select(c => new ExtensionSettingsPanel.SettingChoice(c.Id, c.DisplayName)).ToArray());
+			}
 		}
 
 		static void ShowState(ExtensionSettingsPanel panel, Dictionary<string, ExternalSettingValue> values, string providerError)
@@ -145,8 +155,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					page.Values.Clear();
 					foreach (ExternalSettingValue value in fresh)
 						page.Values[value.Id] = value;
-					if (!panel.HasUserChanges)
+					if (!panel.HasUserChanges) {
+						SetChoices(panel, page.Values);
 						panel.LoadOptions();
+					}
 				}
 				ShowState(panel, page.Values, providerError);
 			}

@@ -303,12 +303,9 @@ public sealed class SampleEditCommand : Command
 		TextViewSnapshot edited = (await editor.GetActiveTextViewAsync(context, cancellationToken))!;
 		bool inserted = edited.Document.Text == Line + original.Document.Text;
 
-		bool staleRejected = false;
-		try {
-			await editor.EditAsync(batch => batch.Insert(original.Document, 0, "stale"), cancellationToken);
-		} catch (DocumentChangedException) {
-			staleRejected = true;
-		}
+		// A stale snapshot is reported, not thrown, as in VS.
+		EditResponse stale = await editor.EditAsync(batch => batch.Insert(original.Document, 0, "stale"), cancellationToken);
+		bool staleRejected = !stale.Succeeded && stale.DocumentEditResults[original.Document].EditResult == EditResult.Failed;
 
 		await editor.EditAsync(batch => batch.Delete(edited.Document, new TextRange(0, Line.Length)), cancellationToken);
 		TextViewSnapshot restored = (await editor.GetActiveTextViewAsync(context, cancellationToken))!;
@@ -1130,7 +1127,7 @@ public sealed class SampleLineCountCodeLensProvider : ExtensionPart, OpenDevelop
 			});
 		}
 
-		public override Task ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		public override Task ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken)
 		{
 			provider.clicks.AddOrUpdate(id, 1, (_, n) => n + 1);
 			Invalidate();

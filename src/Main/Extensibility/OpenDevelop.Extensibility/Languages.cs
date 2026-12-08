@@ -13,11 +13,17 @@ namespace OpenDevelop.Extensibility.Languages
 	/// </summary>
 	/// <param name="LanguageId">The LSP language id, such as <c>blueprint</c>.</param>
 	/// <param name="Extensions">The file name extensions with their dot, such as <c>.blp</c>.</param>
-	/// <param name="Executable">The server program's full path.</param>
+	/// <param name="Executable">The server program's full path; empty when the IDE connects to <see cref="PipeName"/>.</param>
 	/// <param name="Arguments">Its command-line arguments, such as <c>lsp</c>.</param>
 	public sealed record LanguageServerRegistration(string LanguageId, IReadOnlyList<string> Extensions, string Executable, IReadOnlyList<string> Arguments)
 	{
 		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
+
+		/// <summary>
+		/// The local pipe (a <see cref="System.IO.Pipes.NamedPipeServerStream"/>) the IDE connects to for each server
+		/// session instead of starting <see cref="Executable"/>; a <see cref="LanguageServerProvider"/>'s connections.
+		/// </summary>
+		public string? PipeName { get; init; }
 
 		internal void Validate()
 		{
@@ -25,7 +31,10 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new ArgumentException("A language server needs a language id.");
 			if (Extensions == null || Extensions.Count == 0 || Extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))
 				throw new ArgumentException("A language server needs file name extensions that start with a dot, such as \".blp\".");
-			if (string.IsNullOrWhiteSpace(Executable) || !System.IO.Path.IsPathFullyQualified(Executable))
+			if (PipeName != null) {
+				if (string.IsNullOrWhiteSpace(PipeName) || !string.IsNullOrEmpty(Executable))
+					throw new ArgumentException("A language server reached through a pipe has a pipe name and no executable.");
+			} else if (string.IsNullOrWhiteSpace(Executable) || !System.IO.Path.IsPathFullyQualified(Executable))
 				throw new ArgumentException("A language server's executable must be a full path: " + Executable);
 			if (Arguments == null || Arguments.Any(a => a == null))
 				throw new ArgumentException("A language server's arguments cannot be null.");

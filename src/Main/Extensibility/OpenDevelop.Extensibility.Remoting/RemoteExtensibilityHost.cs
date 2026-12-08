@@ -164,8 +164,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<IReadOnlyDictionary<string, string>?> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
 			=> Call(() => server.GetEditorOptionsAsync(path, cancellationToken));
 
-		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
-			=> Call(() => server.SetSelectionAsync(path, expectedText, selection, cancellationToken));
+		public Task SetSelectionAsync(string path, string expectedText, IReadOnlyList<TextRange> selections, CancellationToken cancellationToken)
+			=> Call(() => server.SetSelectionAsync(path, expectedText, selections, cancellationToken));
 
 		public Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 			=> Call(() => server.ApplyEditsAsync(edits, cancellationToken));

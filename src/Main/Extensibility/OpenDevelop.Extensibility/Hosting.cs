@@ -234,10 +234,11 @@ namespace OpenDevelop.Extensibility.Hosting
 			=> throw new NotSupportedException("This host cannot show diagnostics.");
 
 		/// <summary>
-		/// Selects <paramref name="selection"/> in the text editor open on <paramref name="path"/>, if its text is still
-		/// <paramref name="expectedText"/>; otherwise throws <see cref="DocumentChangedException"/>.
+		/// Selects <paramref name="selections"/> in the text editor open on <paramref name="path"/>, if its text is still
+		/// <paramref name="expectedText"/>; otherwise throws <see cref="DocumentChangedException"/>. The last range is the
+		/// primary selection; a host whose editor cannot show all of them selects what it can and always the primary one.
 		/// </summary>
-		Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		Task SetSelectionAsync(string path, string expectedText, IReadOnlyList<TextRange> selections, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot set selections.");
 
 		/// <summary>
@@ -401,14 +402,27 @@ namespace OpenDevelop.Extensibility.Hosting
 				&& !typeof(OpenDevelop.Extensibility.ToolWindows.ToolWindow).IsAssignableFrom(type)
 				&& (typeof(ITextViewOpenClosedListener).IsAssignableFrom(type) || typeof(ITextViewChangedListener).IsAssignableFrom(type));
 
+		/// <summary>True for a contributed <see cref="Languages.LanguageServerProvider"/>.</summary>
+		public static bool IsLanguageServerProvider(Type type)
+			=> type != null && type.IsClass && !type.IsAbstract && typeof(Languages.LanguageServerProvider).IsAssignableFrom(type);
+
 		/// <summary>
-		/// Starts telling an attached and initialized text view listener about the views it applies to: the ones open now,
-		/// then each one opened, edited or closed, until the returned object is disposed.
+		/// True for a part the IDE activates once at startup instead of running it: a text view listener or a language
+		/// server provider (see <see cref="ActivateTextViewListenerAsync"/>).
+		/// </summary>
+		public static bool IsActivatedAtStartup(Type type) => IsTextViewListener(type) || IsLanguageServerProvider(type);
+
+		/// <summary>
+		/// Activates an attached and initialized part of <see cref="IsActivatedAtStartup"/> until the returned object is
+		/// disposed: a text view listener is told about the views it applies to (the ones open now, then each one opened,
+		/// edited or closed); a language server provider registers its documents and serves its server sessions.
 		/// </summary>
 		public static async Task<IDisposable> ActivateTextViewListenerAsync(ExtensionPart listener, CancellationToken cancellationToken)
 		{
 			if (listener == null)
 				throw new ArgumentNullException(nameof(listener));
+			if (listener is Languages.LanguageServerProvider provider)
+				return await Languages.LanguageServerProvider.StartAsync(provider, cancellationToken).ConfigureAwait(false);
 			if (!IsTextViewListener(listener.GetType()))
 				throw new ArgumentException(listener.GetType() + " is not a text view listener.", nameof(listener));
 			var activation = new TextViewListenerActivation(listener.Extensibility.Host, listener);
@@ -461,6 +475,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					ExtensionPart.Attach(anchor, (OpenDevelopExtensibility)provider.GetService(typeof(OpenDevelopExtensibility))!);
 					return anchor;
 				});
+			Editor.ClassificationTypeConfiguration.RegisterContributions(extension.GetType().Assembly);
 			extension.InitializeServices(services);
 		}
 	}

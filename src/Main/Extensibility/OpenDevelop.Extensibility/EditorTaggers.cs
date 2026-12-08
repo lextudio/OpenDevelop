@@ -61,8 +61,8 @@ namespace OpenDevelop.Extensibility.Editor
 
 	/// <summary>
 	/// What a piece of text is, for coloring it, as VisualStudio.Extensibility's <c>ClassificationType</c>: a name such as
-	/// <c>keyword</c>, compared case-insensitively. The editor colors the known types from its theme; other types are left
-	/// uncolored.
+	/// <c>keyword</c>, compared case-insensitively. The editor colors the known types from its theme, and an extension's
+	/// own types as their <see cref="ClassificationTypeConfiguration"/> says; other types are left uncolored.
 	/// </summary>
 	public readonly struct ClassificationType : IEquatable<ClassificationType>
 	{
@@ -95,7 +95,10 @@ namespace OpenDevelop.Extensibility.Editor
 			public static ClassificationType Other { get; } = new("other");
 		}
 
-		/// <summary>A type of the extension's own; the editor does not color it.</summary>
+		/// <summary>
+		/// A type of the extension's own: colored as the [Contribution] <see cref="ClassificationTypeConfiguration"/> of that
+		/// name says, otherwise left uncolored.
+		/// </summary>
 		public static ClassificationType Custom(string name) =>
 			new ClassificationType(string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A classification name is required.", nameof(name)) : name);
 
@@ -172,8 +175,10 @@ namespace OpenDevelop.Extensibility.Editor
 			Range = range;
 			Kind = TextMarkerKind.Classification;
 			Classification = classification.Name;
-			ClassificationStyle = classification.Configuration?.Style;
-			BaseClassification = classification.Configuration is { ParentClassifications: { Length: > 0 } parents } ? parents[0].Name : null;
+			// A type named without its configuration takes the one an extension contributed under that name.
+			ClassificationTypeConfiguration? configuration = classification.Configuration ?? ClassificationTypeConfiguration.Find(classification.Name);
+			ClassificationStyle = configuration?.Style;
+			BaseClassification = configuration is { ParentClassifications: { Length: > 0 } parents } ? parents[0].Name : null;
 			ToolTip = toolTip;
 		}
 

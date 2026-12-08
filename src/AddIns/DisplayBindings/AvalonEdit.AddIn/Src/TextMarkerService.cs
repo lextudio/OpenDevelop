@@ -170,7 +170,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return;
 			int viewStart = visualLines.First().FirstDocumentLine.Offset;
 			int viewEnd = visualLines.Last().LastDocumentLine.EndOffset;
-			foreach (TextMarker marker in markers.FindOverlappingSegments(viewStart, viewEnd - viewStart).OrderBy(m => (m.MarkerTypes & TextMarkerTypes.CircleInScrollBar) == 0)) {
+			foreach (TextMarker marker in markers.FindOverlappingSegments(viewStart, viewEnd - viewStart)
+				.OrderBy(m => (m.MarkerTypes & TextMarkerTypes.CircleInScrollBar) == 0).ThenBy(m => m.ZIndex)) {
 				if (marker.BackgroundColor != null) {
 					BackgroundGeometryBuilder geoBuilder = new BackgroundGeometryBuilder();
 					geoBuilder.AlignToWholePixels = true;
@@ -198,6 +199,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						drawingContext.DrawGeometry(brush, null, geometry);
 					}
 				}
+				if (marker.BorderColor is Color borderColor && marker.BorderThickness > 0)
+					DrawBorder(textView, drawingContext, marker, borderColor);
 				var underlineMarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.NormalUnderline | TextMarkerTypes.DottedUnderline;
 				if ((marker.MarkerTypes & underlineMarkerTypes) != 0) {
 					foreach (Rect r in BackgroundGeometryBuilder.GetRectsForSegment(textView, marker)) {
@@ -240,6 +243,39 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		/// <summary>
+		/// Draws a box around each visual row of the marker. Dashes are drawn as separate solid lines: ProGPU draws dashed
+		/// strokes, but its stroke hit test (StrokeContainsPoint/Widen) answers not_implemented for a dashed style, which
+		/// LibreWPF throws as "Native stroke query failed" when the text view is hit tested.
+		/// </summary>
+		static void DrawBorder(TextView textView, DrawingContext drawingContext, TextMarker marker, Color color)
+		{
+			var brush = new SolidColorBrush(color);
+			brush.Freeze();
+			var pen = new Pen(brush, marker.BorderThickness);
+			pen.Freeze();
+			double half = marker.BorderThickness / 2;
+			foreach (var row in BackgroundGeometryBuilder.GetRectsForSegment(textView, marker)
+				.Where(rect => !rect.IsEmpty)
+				.GroupBy(rect => (rect.Top, rect.Bottom))) {
+				var bounds = row.First();
+				foreach (var rect in row.Skip(1))
+					bounds.Union(rect);
+				// Inside the row, so a thick line does not cover the neighbouring rows.
+				var box = new Rect(bounds.Left + half, bounds.Top + half, Math.Max(0, bounds.Width - 2 * half), Math.Max(0, bounds.Height - 2 * half));
+				DrawEdge(drawingContext, pen, box.TopLeft, box.TopRight, marker.BorderDashes);
+				DrawEdge(drawingContext, pen, box.TopRight, box.BottomRight, marker.BorderDashes);
+				DrawEdge(drawingContext, pen, box.BottomRight, box.BottomLeft, marker.BorderDashes);
+				DrawEdge(drawingContext, pen, box.BottomLeft, box.TopLeft, marker.BorderDashes);
+			}
+		}
+
+		static void DrawEdge(DrawingContext drawingContext, Pen pen, Point start, Point end, double[] dashes)
+		{
+			foreach (var (from, to) in TextMarkerBorders.DashSegments(start, end, pen.Thickness, dashes))
+				drawingContext.DrawLine(pen, from, to);
+		}
+
 		IEnumerable<Point> CreatePoints(Point start, Point end, double offset, int count)
 		{
 			for (int i = 0; i < count; i++)
@@ -268,7 +304,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		#endregion
 	}
 	
-	public sealed class TextMarker : TextSegment, ITextMarker, ITextMarkerFont
+	public sealed class TextMarker : TextSegment, ITextMarker, ITextMarkerFont, ITextMarkerBorder
 	{
 		readonly TextMarkerService service;
 		
@@ -403,5 +439,51 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		
 		public object ToolTip { get; set; }
+
+		Color? borderColor;
+
+		public Color? BorderColor {
+			get { return borderColor; }
+			set {
+				if (borderColor != value) {
+					borderColor = value;
+					Redraw();
+				}
+			}
+		}
+
+		double borderThickness = 1;
+
+		public double BorderThickness {
+			get { return borderThickness; }
+			set {
+				if (borderThickness != value) {
+					borderThickness = value;
+					Redraw();
+				}
+			}
+		}
+
+		double[] borderDashes;
+
+		public double[] BorderDashes {
+			get { return borderDashes; }
+			set {
+				borderDashes = value;
+				Redraw();
+			}
+		}
+
+		int zIndex;
+
+		public int ZIndex {
+			get { return zIndex; }
+			set {
+				if (zIndex != value) {
+					zIndex = value;
+					Redraw();
+				}
+			}
+		}
 	}
 }

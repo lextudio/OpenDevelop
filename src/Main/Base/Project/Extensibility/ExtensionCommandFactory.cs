@@ -564,8 +564,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// </summary>
 		public async Task ActivateTextViewListenerAsync(Type type, CancellationToken cancellationToken)
 		{
-			if (!ExtensibilityHosting.IsTextViewListener(type))
-				throw new ArgumentException(type + " is not an extension text view listener.", nameof(type));
+			if (!ExtensibilityHosting.IsActivatedAtStartup(type))
+				throw new ArgumentException(type + " is not an extension text view listener or language server provider.", nameof(type));
 			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
 				using (joinRemoteHostCalls?.Invoke())
@@ -641,8 +641,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (type == null)
 				throw new ArgumentNullException(nameof(type));
-			// A text view listener's startup codon activates it (once); it is not a command of its own.
-			if (ExtensibilityHosting.IsTextViewListener(type))
+			// A text view listener's or language server provider's startup codon activates it (once); it is not a command.
+			if (ExtensibilityHosting.IsActivatedAtStartup(type))
 				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
 					context => ActivateTextViewListenerAsync(type, CancellationToken.None));
 			if (!IsCommand(type))

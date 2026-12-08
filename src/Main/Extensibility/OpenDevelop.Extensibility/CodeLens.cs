@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using OpenDevelop.Extensibility.Commands;
 
 namespace OpenDevelop.Extensibility.Editor
 {
@@ -205,8 +206,11 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <summary>A CodeLens the user can click, as VisualStudio.Extensibility's <c>InvokableCodeLens</c>.</summary>
 	public abstract class InvokableCodeLens : CodeLens
 	{
-		/// <summary>Called on a background thread when the user clicks the lens.</summary>
-		public abstract Task ExecuteAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+		/// <summary>
+		/// Called on a background thread when the user clicks the lens; <paramref name="clientContext"/> has the lens's
+		/// document as the active document and the selection.
+		/// </summary>
+		public abstract Task ExecuteAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken);
 	}
 
 	/// <summary>
@@ -215,8 +219,11 @@ namespace OpenDevelop.Extensibility.Editor
 	/// </summary>
 	public abstract class VisualCodeLens : CodeLens
 	{
-		/// <summary>Called on a background thread when the user clicks the lens; returns the UI to show.</summary>
-		public abstract Task<ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+		/// <summary>
+		/// Called on a background thread when the user clicks the lens; returns the UI to show. <paramref name="clientContext"/>
+		/// has the lens's document as the active document and the selection.
+		/// </summary>
+		public abstract Task<ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken);
 	}
 
 	/// <summary>Describes an <see cref="ICodeLensProvider"/>, as VisualStudio.Extensibility's <c>CodeLensProviderConfiguration</c>.</summary>
@@ -340,9 +347,12 @@ namespace OpenDevelop.Extensibility.Hosting
 				if (!lenses.TryGetValue(lensId, out entry))
 					return false;
 			}
+			// A lens is clicked in its document's editor, which is the active document.
+			string path = entry.Context.Document.FilePath;
+			var clientContext = new ClientContext(path, path);
 			if (entry.Lens is VisualCodeLens visual && showVisualization != null) {
 				CodeLensLabel label = await visual.GetLabelAsync(entry.Context, cancellationToken).ConfigureAwait(false);
-				ToolWindows.RemoteUserControl control = await visual.GetVisualizationAsync(entry.Context, cancellationToken).ConfigureAwait(false)
+				ToolWindows.RemoteUserControl control = await visual.GetVisualizationAsync(entry.Context, clientContext, cancellationToken).ConfigureAwait(false)
 					?? throw new InvalidOperationException(visual.GetType().FullName + ".GetVisualizationAsync returned null.");
 				using (control)
 					await showVisualization(control, label.Text ?? string.Empty, cancellationToken).ConfigureAwait(false);
@@ -350,7 +360,7 @@ namespace OpenDevelop.Extensibility.Hosting
 			}
 			if (entry.Lens is not InvokableCodeLens invokable)
 				return false;
-			await invokable.ExecuteAsync(entry.Context, cancellationToken).ConfigureAwait(false);
+			await invokable.ExecuteAsync(entry.Context, clientContext, cancellationToken).ConfigureAwait(false);
 			return true;
 		}
 

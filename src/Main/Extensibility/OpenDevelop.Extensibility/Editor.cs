@@ -371,15 +371,26 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <summary>An immutable copy of an editor's state: its document, selection and caret.</summary>
 	public sealed class TextViewSnapshot : ITextViewSnapshot
 	{
-		public TextViewSnapshot(TextDocumentSnapshot document, TextRange selection, int caretOffset)
+		/// <param name="selections">
+		/// All of the view's selections in document order, when it has more than one (a rectangular selection reports one
+		/// range per line); null or empty for just <paramref name="selection"/>.
+		/// </param>
+		public TextViewSnapshot(TextDocumentSnapshot document, TextRange selection, int caretOffset, IReadOnlyList<TextRange>? selections = null)
 		{
 			Document = document ?? throw new ArgumentNullException(nameof(document));
 			if (selection.Start < 0 || selection.Length < 0 || selection.End > document.Length)
 				throw new ArgumentOutOfRangeException(nameof(selection));
 			if (caretOffset < 0 || caretOffset > document.Length)
 				throw new ArgumentOutOfRangeException(nameof(caretOffset));
+			if (selections != null) {
+				foreach (TextRange range in selections) {
+					if (range.Start < 0 || range.Length < 0 || range.End > document.Length)
+						throw new ArgumentOutOfRangeException(nameof(selections), range, "A selection is outside the document.");
+				}
+			}
 			Selection = selection;
 			CaretOffset = caretOffset;
+			Selections = selections == null || selections.Count == 0 ? new[] { selection } : selections.ToArray();
 		}
 
 		public TextDocumentSnapshot Document { get; }
@@ -395,18 +406,18 @@ namespace OpenDevelop.Extensibility.Editor
 		public Uri Uri => Document.Uri;
 
 		/// <summary>
-		/// The view's selections, as VisualStudio.Extensibility's <c>ITextViewSnapshot.Selections</c>; OpenDevelop's editor has
-		/// one, <see cref="Selection"/>.
+		/// The view's selections in document order, as VisualStudio.Extensibility's <c>ITextViewSnapshot.Selections</c>: one
+		/// range per line of a rectangular selection, otherwise just <see cref="Selection"/>.
 		/// </summary>
-		[System.Runtime.Serialization.IgnoreDataMember]
-		public IReadOnlyList<TextRange> Selections => new[] { Selection };
+		public IReadOnlyList<TextRange> Selections { get; }
 
 		ITextDocumentSnapshot ITextViewSnapshot.Document => Document;
 	}
 
 	/// <summary>
-	/// Thrown by <see cref="EditorExtensibility.EditAsync"/> when a document no longer has the text of the snapshot an
-	/// edit was made against. No edit of the batch has been applied; take a new snapshot and try again.
+	/// Thrown by the host when a document no longer has the text of the snapshot an edit or selection was made against;
+	/// <see cref="EditorExtensibility.EditAsync"/> reports it as a failed <see cref="EditResponse"/>. No edit of the batch
+	/// has been applied; take a new snapshot and try again.
 	/// </summary>
 	public sealed class DocumentChangedException : InvalidOperationException
 	{
@@ -417,6 +428,69 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 
 		public string FilePath { get; }
+	}
+
+	/// <summary>How an edit of a document or view went, as VisualStudio.Extensibility's <c>EditResult</c>.</summary>
+	public enum EditResult
+	{
+		Applied,
+		Failed,
+	}
+
+	/// <summary>A document's part of an <see cref="EditResponse"/>, as VisualStudio.Extensibility's <c>TextDocumentSnapshotEditResponse</c>.</summary>
+	public sealed class TextDocumentSnapshotEditResponse
+	{
+		public TextDocumentSnapshotEditResponse(ITextDocumentSnapshot? after, EditResult editResult)
+		{
+			After = after;
+			EditResult = editResult;
+		}
+
+		/// <summary>The document after the edit; null when it failed.</summary>
+		public ITextDocumentSnapshot? After { get; }
+
+		public EditResult EditResult { get; }
+	}
+
+	/// <summary>A view's part of an <see cref="EditResponse"/>, as VisualStudio.Extensibility's <c>TextViewEditResponse</c>.</summary>
+	public sealed class TextViewEditResponse
+	{
+		public TextViewEditResponse(ITextViewSnapshot? after, EditResult editResult)
+		{
+			After = after;
+			EditResult = editResult;
+		}
+
+		/// <summary>The view after its selection was set; null when it failed or the view closed.</summary>
+		public ITextViewSnapshot? After { get; }
+
+		public EditResult EditResult { get; }
+	}
+
+	/// <summary>
+	/// What <see cref="EditorExtensibility.EditAsync"/> did, as VisualStudio.Extensibility's <c>EditResponse</c>: whether
+	/// the whole batch applied, why not, and the outcome per document and view, keyed by the snapshots the batch used.
+	/// </summary>
+	public sealed class EditResponse
+	{
+		public EditResponse(bool succeeded, string message,
+			IReadOnlyDictionary<ITextDocumentSnapshot, TextDocumentSnapshotEditResponse> documentEditResults,
+			IReadOnlyDictionary<ITextViewSnapshot, TextViewEditResponse> textViewEditResults)
+		{
+			Succeeded = succeeded;
+			Message = message ?? string.Empty;
+			DocumentEditResults = documentEditResults ?? throw new ArgumentNullException(nameof(documentEditResults));
+			TextViewEditResults = textViewEditResults ?? throw new ArgumentNullException(nameof(textViewEditResults));
+		}
+
+		public bool Succeeded { get; }
+
+		/// <summary>Why the batch failed; empty when it succeeded.</summary>
+		public string Message { get; }
+
+		public IReadOnlyDictionary<ITextDocumentSnapshot, TextDocumentSnapshotEditResponse> DocumentEditResults { get; }
+
+		public IReadOnlyDictionary<ITextViewSnapshot, TextViewEditResponse> TextViewEditResults { get; }
 	}
 
 	/// <summary>Collects the edits of one <see cref="EditorExtensibility.EditAsync"/> call.</summary>
@@ -449,14 +523,15 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public EditBatch Delete(TextDocumentSnapshot document, TextRange range) => Replace(document, range, string.Empty);
 
-		internal IReadOnlyList<(TextViewSnapshot View, TextRange Selection)> Selections => selections;
+		internal IReadOnlyList<(TextViewSnapshot View, IReadOnlyList<TextRange> Selections)> Selections => selections;
 
-		readonly List<(TextViewSnapshot View, TextRange Selection)> selections = new();
+		readonly List<(TextViewSnapshot View, IReadOnlyList<TextRange> Selections)> selections = new();
 
 		/// <summary>
 		/// Selects text in a view, as VisualStudio.Extensibility's <c>ITextViewEditor.SetSelections</c>; the ranges refer to the
-		/// view's snapshot. OpenDevelop's editor has one selection, so the last range (VS's primary selection) is the one
-		/// applied. A batch may not also edit that document, and sets one view's selection once.
+		/// view's snapshot and the last is the primary selection. OpenDevelop's editor shows several ranges as one
+		/// rectangular selection when they are the lines of one; otherwise it selects the primary range. A batch may not
+		/// also edit that document, and sets one view's selection once.
 		/// </summary>
 		public EditBatch SetSelections(TextViewSnapshot view, IReadOnlyList<TextRange> ranges)
 		{
@@ -470,7 +545,7 @@ namespace OpenDevelop.Extensibility.Editor
 			}
 			if (selections.Any(s => string.Equals(s.View.FilePath, view.FilePath, StringComparison.OrdinalIgnoreCase)))
 				throw new ArgumentException("The batch already sets this view's selection.", nameof(view));
-			selections.Add((view, ranges[ranges.Count - 1]));
+			selections.Add((view, ranges.ToArray()));
 			return this;
 		}
 	}
@@ -828,11 +903,13 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 
 		/// <summary>
-		/// Applies the edits <paramref name="buildBatch"/> adds. Edits of one document must not overlap; offsets refer to
-		/// the snapshot, so edits need no adjusting for each other.
+		/// Applies the edits <paramref name="buildBatch"/> adds and sets its selections, as VisualStudio.Extensibility's
+		/// <c>EditAsync</c>. Edits of one document must not overlap; offsets refer to the snapshot, so edits need no
+		/// adjusting for each other. A document that changed after its snapshot is not an error: the response says the
+		/// batch failed (and none of its edits was applied), as VS reports it.
 		/// </summary>
-		/// <exception cref="DocumentChangedException">A document changed after its snapshot; nothing was applied.</exception>
-		public Task EditAsync(Action<EditBatch> buildBatch, CancellationToken cancellationToken)
+		/// <exception cref="ArgumentException">The batch is malformed (overlapping edits, an edited view's selection).</exception>
+		public Task<EditResponse> EditAsync(Action<EditBatch> buildBatch, CancellationToken cancellationToken)
 		{
 			if (buildBatch == null)
 				throw new ArgumentNullException(nameof(buildBatch));
@@ -845,12 +922,8 @@ namespace OpenDevelop.Extensibility.Editor
 				if (edits.Any(e => string.Equals(e.Document.FilePath, view.FilePath, StringComparison.OrdinalIgnoreCase)))
 					throw new ArgumentException("A batch cannot both edit " + view.FilePath + " and set its selection.", nameof(buildBatch));
 			}
-			if (selections.Count > 0)
-				return ApplyThenSelectAsync(edits, selections, cancellationToken);
-			if (edits.Count == 0)
-				return Task.CompletedTask;
 			CheckOverlaps(edits);
-			return extensibility.Host.ApplyEditsAsync(edits, cancellationToken);
+			return ApplyThenSelectAsync(edits, selections, cancellationToken);
 		}
 
 		static void CheckOverlaps(IReadOnlyList<DocumentEdit> edits)
@@ -867,14 +940,49 @@ namespace OpenDevelop.Extensibility.Editor
 			}
 		}
 
-		async Task ApplyThenSelectAsync(IReadOnlyList<DocumentEdit> edits, IReadOnlyList<(TextViewSnapshot View, TextRange Selection)> selections, CancellationToken cancellationToken)
+		async Task<EditResponse> ApplyThenSelectAsync(IReadOnlyList<DocumentEdit> edits, IReadOnlyList<(TextViewSnapshot View, IReadOnlyList<TextRange> Selections)> selections, CancellationToken cancellationToken)
 		{
+			var documents = new Dictionary<ITextDocumentSnapshot, TextDocumentSnapshotEditResponse>(ReferenceEqualityComparer.Instance);
+			var views = new Dictionary<ITextViewSnapshot, TextViewEditResponse>(ReferenceEqualityComparer.Instance);
+			var edited = edits.Select(e => e.Document).Distinct<TextDocumentSnapshot>(ReferenceEqualityComparer.Instance).ToArray();
 			if (edits.Count > 0) {
-				CheckOverlaps(edits);
-				await extensibility.Host.ApplyEditsAsync(edits, cancellationToken).ConfigureAwait(false);
+				try {
+					await extensibility.Host.ApplyEditsAsync(edits, cancellationToken).ConfigureAwait(false);
+				} catch (DocumentChangedException ex) {
+					// The host applies all of a batch or none of it.
+					foreach (TextDocumentSnapshot document in edited)
+						documents[document] = new TextDocumentSnapshotEditResponse(null, EditResult.Failed);
+					foreach (var (view, _) in selections)
+						views[view] = new TextViewEditResponse(null, EditResult.Failed);
+					return new EditResponse(false, ex.Message, documents, views);
+				}
+				foreach (TextDocumentSnapshot document in edited)
+					documents[document] = new TextDocumentSnapshotEditResponse(await AfterAsync(document.FilePath, cancellationToken).ConfigureAwait(false), EditResult.Applied);
 			}
-			foreach (var (view, selection) in selections)
-				await extensibility.Host.SetSelectionAsync(view.FilePath, view.Document.Text, selection, cancellationToken).ConfigureAwait(false);
+			bool succeeded = true;
+			string message = string.Empty;
+			foreach (var (view, ranges) in selections) {
+				try {
+					await extensibility.Host.SetSelectionAsync(view.FilePath, view.Document.Text, ranges, cancellationToken).ConfigureAwait(false);
+				} catch (DocumentChangedException ex) {
+					views[view] = new TextViewEditResponse(null, EditResult.Failed);
+					succeeded = false;
+					message = ex.Message;
+					continue;
+				}
+				views[view] = new TextViewEditResponse(await extensibility.Host.GetTextViewAsync(view.FilePath, cancellationToken).ConfigureAwait(false), EditResult.Applied);
+			}
+			return new EditResponse(succeeded, message, documents, views);
+		}
+
+		async Task<TextDocumentSnapshot?> AfterAsync(string path, CancellationToken cancellationToken)
+		{
+			try {
+				return new TextDocumentSnapshot(path, await extensibility.Host.GetDocumentTextAsync(path, cancellationToken).ConfigureAwait(false));
+			} catch (System.IO.IOException) {
+				// A document closed and deleted right after the edit has no text to report.
+				return null;
+			}
 		}
 	}
 
@@ -955,8 +1063,15 @@ namespace OpenDevelop.Extensibility.Editor
 			if (string.IsNullOrWhiteSpace(glob))
 				throw new ArgumentException("A glob pattern is required.", nameof(glob));
 			string normalized = glob.Replace('\\', '/');
-			return new DocumentFilter(Array.Empty<string>(), GlobToRegex(normalized, relativePath), relativePath);
+			// "*.rs" or "**/*.rs" (any folder) names files by extension alone.
+			Match byExtension = Regex.Match(normalized, @"^(\*\*/)?\*(\.[A-Za-z0-9_+\-]+)$", RegexOptions.CultureInvariant);
+			return new DocumentFilter(Array.Empty<string>(), GlobToRegex(normalized, relativePath), relativePath) {
+				GlobExtension = relativePath && byExtension.Success ? byExtension.Groups[2].Value : null,
+			};
 		}
+
+		/// <summary>The extension, with its dot, of a relative glob that matches files by extension alone (<c>**/*.rs</c>); otherwise null.</summary>
+		internal string? GlobExtension { get; private init; }
 
 		static string GlobToRegex(string glob, bool relativePath)
 		{

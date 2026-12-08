@@ -13,10 +13,12 @@ namespace OpenDevelop.Extensibility.ToolWindows
 	{
 		// 0 is Left, so a default value docks on the left as the enum this replaces did.
 		readonly int kind;
+		readonly Guid dockedTo;
 
-		ToolWindowPlacement(int kind)
+		ToolWindowPlacement(int kind, Guid dockedTo = default)
 		{
 			this.kind = kind;
+			this.dockedTo = dockedTo;
 		}
 
 		public static ToolWindowPlacement Left => new(0);
@@ -34,11 +36,26 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>VS's name for <see cref="Document"/>.</summary>
 		public static ToolWindowPlacement DocumentWell => Document;
 
-		public bool Equals(ToolWindowPlacement other) => other.kind == kind;
+		/// <summary>
+		/// As a tab beside another tool window, as VisualStudio.Extensibility's <c>DockedTo</c>: VS's well-known tool window
+		/// GUIDs (Solution Explorer, Error List, Output, Properties, Toolbox, Task List, Class View, Document Outline, Find
+		/// Results, Bookmarks, Code Definition) name the IDE's matching pads, and an extension tool window class's own
+		/// <see cref="Type.GUID"/> names that tool window. When the other window is not shown, the tool window docks on the
+		/// configuration's <see cref="ToolWindowConfiguration.DockDirection"/> side, or on the right.
+		/// </summary>
+		public static ToolWindowPlacement DockedTo(Guid toolWindowGuid)
+			=> toolWindowGuid == Guid.Empty ? throw new ArgumentException("A tool window GUID is required.", nameof(toolWindowGuid)) : new(5, toolWindowGuid);
+
+		public static implicit operator ToolWindowPlacement(Guid toolWindowGuid) => DockedTo(toolWindowGuid);
+
+		/// <summary>The tool window a <see cref="DockedTo"/> placement docks beside; null for the other placements.</summary>
+		public Guid? DockedToWindow => kind == 5 ? dockedTo : null;
+
+		public bool Equals(ToolWindowPlacement other) => other.kind == kind && other.dockedTo == dockedTo;
 
 		public override bool Equals(object? obj) => obj is ToolWindowPlacement other && Equals(other);
 
-		public override int GetHashCode() => kind;
+		public override int GetHashCode() => HashCode.Combine(kind, dockedTo);
 
 		public static bool operator ==(ToolWindowPlacement left, ToolWindowPlacement right) => left.Equals(right);
 
@@ -50,6 +67,7 @@ namespace OpenDevelop.Extensibility.ToolWindows
 			2 => "Bottom",
 			3 => "Floating",
 			4 => "Document",
+			5 => "DockedTo:" + dockedTo.ToString("D"),
 			_ => "Left",
 		};
 	}

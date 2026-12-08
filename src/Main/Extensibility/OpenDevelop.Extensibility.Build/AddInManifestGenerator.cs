@@ -173,6 +173,33 @@ namespace OpenDevelop.Extensibility.Build
 		/// </param>
 		// The element a placement's items go in: its <Path>, or, for a submenu, the Menu item inside its parent's container
 		// (created by the first command placed in it), whose children the AddInTree finds under parent path + "/" + id.
+		/// <summary>The IDE pads that VS's well-known tool window GUIDs (ToolWindowGuids80) name.</summary>
+		static readonly Dictionary<Guid, string> KnownToolWindowPads = new() {
+			[new Guid("3AE79031-E1BC-11D0-8F78-00A0C9110057")] = "ICSharpCode.SharpDevelop.Project.ProjectBrowserPad", // Solution Explorer
+			[new Guid("D78612C7-9962-4B83-95D9-268046DAD23A")] = "ICSharpCode.SharpDevelop.Gui.ErrorListPad", // Error List
+			[new Guid("34E76E81-EE4A-11D0-AE2E-00A0C90FFFC3")] = "ICSharpCode.SharpDevelop.Gui.CompilerMessageView", // Output
+			[new Guid("EEFA5220-E298-11D0-8F78-00A0C9110057")] = "ICSharpCode.SharpDevelop.Gui.PropertyPad", // Properties
+			[new Guid("B1E99781-AB81-11D0-B683-00AA00A3EE26")] = "ICSharpCode.SharpDevelop.Gui.ToolsPad", // Toolbox
+			[new Guid("4A9B7E51-AA16-11D0-A8C5-00A0C921A4D2")] = "ICSharpCode.SharpDevelop.Gui.TaskListPad", // Task List
+			[new Guid("C9C0AE26-AA77-11D2-B3F0-0000F87570EE")] = "ICSharpCode.SharpDevelop.Dom.ClassBrowser.ClassBrowserPad", // Class View
+			[new Guid("25F7E850-FFA1-11D0-B63F-00A0C922E851")] = "ICSharpCode.SharpDevelop.Gui.OutlinePad", // Document Outline
+			[new Guid("0F887920-C2B6-11D2-9375-0080C747D9A0")] = "ICSharpCode.SharpDevelop.Editor.Search.SearchResultsPad", // Find Results 1
+			[new Guid("A0C5197D-0AC7-4B63-97CD-8872A789D233")] = "ICSharpCode.SharpDevelop.Editor.Bookmarks.BookmarkPad", // Bookmarks
+			[new Guid("588470CC-84F8-4A57-9AC4-86BCA0625FF4")] = "ICSharpCode.SharpDevelop.Gui.DefinitionViewPad", // Code Definition Window
+		};
+
+		/// <summary>The pad class a DockedTo placement names: a well-known VS tool window, or one of the assembly's tool windows by its type GUID.</summary>
+		static string DockTargetPad(Guid target, Type[] toolWindows, Type owner)
+		{
+			if (KnownToolWindowPads.TryGetValue(target, out string? known))
+				return known;
+			Type? window = toolWindows.FirstOrDefault(t => t.GUID == target);
+			if (window == owner)
+				throw new InvalidOperationException($"{owner.FullName} cannot be docked to itself.");
+			return window?.FullName
+				?? throw new InvalidOperationException($"{owner.FullName} is docked to tool window {target:D}, which is neither a known Visual Studio tool window nor a tool window of this extension.");
+		}
+
 		static XElement Container(List<(string Path, XElement Element)> paths, CommandPlacement placement)
 		{
 			if (placement.Parent is { } parent) {
@@ -328,9 +355,10 @@ namespace OpenDevelop.Extensibility.Build
 					startup ??= new XElement("Path", new XAttribute("name", startupPath));
 					startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
 				}
-				// Text view listeners are activated at startup too: the IDE's factory subscribes them instead of running them.
+				// Text view listeners and language server providers are activated at startup too: the IDE's factory
+				// subscribes or starts them instead of running them.
 				if (startupPath == StartupPath)
-					foreach (Type type in contributions.Where(Hosting.ExtensibilityHosting.IsTextViewListener)) {
+					foreach (Type type in contributions.Where(Hosting.ExtensibilityHosting.IsActivatedAtStartup)) {
 						startup ??= new XElement("Path", new XAttribute("name", startupPath));
 						startup.Add(new XElement("Class", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!)));
 					}
@@ -472,9 +500,11 @@ namespace OpenDevelop.Extensibility.Build
 					}
 					if (string.IsNullOrEmpty(configuration.Title))
 						throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration has no Title.");
-					// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on its side when re-docked.
+					// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on its side when re-docked, and a
+					// pad docked beside another one falls back to its side when that one is not shown.
+					string? dockedTo = configuration.Placement.DockedToWindow is Guid target ? DockTargetPad(target, toolWindows, type) : null;
 					string side = configuration.DockDirection?.ToString()
-						?? (configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right" : configuration.Placement.ToString());
+						?? (configuration.Placement == ToolWindows.ToolWindowPlacement.Floating || dockedTo != null ? "Right" : configuration.Placement.ToString());
 					string position = side + (configuration.Placement == ToolWindows.ToolWindowPlacement.Floating ? ", Floating" : "")
 						+ (configuration.AllowAutoCreation ? "" : ", Hidden");
 					var pad = new XElement("Pad",
@@ -483,6 +513,7 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("title", configuration.Title),
 						new XAttribute("class", type.FullName!),
 						new XAttribute("defaultPosition", position),
+						dockedTo == null ? null : new XAttribute("dockedTo", dockedTo),
 						// The pad is always built; the workbench shows and hides it as its conditions change.
 						configuration.VisibleWhen is null ? null : new XAttribute("visibleWhen", "dynamic"));
 					pads.Add(Constrain(pad, configuration.VisibleWhen, "Exclude"));
@@ -829,7 +860,9 @@ namespace OpenDevelop.Extensibility.Build
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var orderedSettings = staticContributions
 				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
-					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration))
+					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration)
+					// Classification types and marker styles are read by the extension itself (ClassificationTypeConfiguration.RegisterContributions).
+					&& p.PropertyType != typeof(Editor.ClassificationTypeConfiguration) && p.PropertyType != typeof(Editor.TextMarkerStyleConfiguration))
 				.Select((property, index) => (Property: property, Index: index, Setting: property.GetValue(null) as Settings.Setting))
 				// Grouped by category (each level in its Order, then first-seen order), then by the setting's Order.
 				.OrderBy(s => CategoryOrderKey(s.Setting), StringComparer.Ordinal)
@@ -1347,7 +1380,7 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.ExternalSetting.Decimal d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), (d.Minimum ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture)) {
 					DecimalMinimum = d.Minimum, DecimalMaximum = d.Maximum,
 				},
-				Settings.ExternalSetting.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.Entries[0].Id,
+				Settings.ExternalSetting.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.Entries.Count > 0 ? e.Entries[0].Id : string.Empty,
 					Choices: e.Entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
 				Settings.ExternalSetting.FormattedString f => new SettingDescription(f.Id, "String", Localized(f.DisplayName), string.Empty) {
 					Format = f.Format.Name, Example = f.Example,

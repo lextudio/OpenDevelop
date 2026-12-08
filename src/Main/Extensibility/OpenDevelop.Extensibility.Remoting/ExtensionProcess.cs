@@ -387,8 +387,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			Type type = assembly.GetType(listenerType, throwOnError: false)
 				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {listenerType}.");
-			if (!ExtensibilityHosting.IsTextViewListener(type))
-				throw new ArgumentException(listenerType + " is not a text view listener.");
+			if (!ExtensibilityHosting.IsActivatedAtStartup(type))
+				throw new ArgumentException(listenerType + " is not a text view listener or language server provider.");
 			ExtensionPart listener = await GetSharedPartAsync(type).ConfigureAwait(false);
 			return await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None).ConfigureAwait(false);
 		}

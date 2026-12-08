@@ -176,6 +176,26 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>The value as invariant text, as the IDE's own settings store it.</summary>
 		internal abstract Task<(string? Value, ExternalSettingOperationResult Result, ExternalSettingAvailability Availability)> ReadAsync(CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Asks an enum setting with a GetEnumValues callback for its current entries, which then check its values; null
+		/// entries for a setting whose entries are fixed, or with the error the callback reported.
+		/// </summary>
+		internal virtual Task<(IReadOnlyList<EnumSettingEntry>? Entries, string? Error)> RefreshEntriesAsync(CancellationToken cancellationToken)
+			=> Task.FromResult<(IReadOnlyList<EnumSettingEntry>?, string?)>((null, null));
+
+		/// <summary>Calls a GetEnumValues callback; the entries it gave, or the error.</summary>
+		private protected async Task<(IReadOnlyList<EnumSettingEntry>? Entries, string? Error)> GetEntriesAsync(
+			Func<string, CancellationToken, Task<ExternalSettingOperationResult<EnumSettingEntry[]>>> getEnumValues, CancellationToken cancellationToken)
+		{
+			ExternalSettingOperationResult<EnumSettingEntry[]> result = await getEnumValues(Id, cancellationToken).ConfigureAwait(false);
+			if (result.IsFailure)
+				return (null, result.ErrorMessage);
+			EnumSettingEntry[] entries = result.Value ?? Array.Empty<EnumSettingEntry>();
+			if (entries.Any(e => e == null || string.IsNullOrEmpty(e.Id)) || entries.Select(e => e.Id).Distinct(StringComparer.Ordinal).Count() != entries.Length)
+				return (null, $"{Id}: GetEnumValues gave an entry without an id, or an id twice.");
+			return (entries, null);
+		}
+
 		/// <summary>Checks and stores invariant text; a message list (possibly empty) when the value was refused before it was stored.</summary>
 		internal abstract Task<(IReadOnlyList<SettingMessage> Problems, ExternalSettingOperationResult? Result)> WriteAsync(string value, CancellationToken cancellationToken);
 
@@ -302,7 +322,10 @@ namespace OpenDevelop.Extensibility.Settings
 					? (value, null) : (0, $"\"{text}\" is not a number from {Minimum?.ToString(CultureInfo.InvariantCulture) ?? "any"} to {Maximum?.ToString(CultureInfo.InvariantCulture) ?? "any"}");
 		}
 
-		/// <summary>One of a fixed list of entries, stored by entry id.</summary>
+		/// <summary>
+		/// One of a list of entries, stored by entry id: fixed entries given to the constructor, or entries the
+		/// <see cref="GetEnumValues"/> callback gives each time the options page reads the provider (VS's form).
+		/// </summary>
 		public sealed class Enum : Setting<string>
 		{
 			public Enum(string id, string displayName, EnumSettingEntry[] entries) : base(id, displayName)
@@ -312,9 +335,29 @@ namespace OpenDevelop.Extensibility.Settings
 				Entries = entries.ToArray();
 			}
 
+			/// <summary>An enum setting whose entries come from <see cref="GetEnumValues"/>, as VS declares one.</summary>
+			public Enum(string id, string displayName) : base(id, displayName)
+			{
+				Entries = Array.Empty<EnumSettingEntry>();
+			}
+
 			public override string Type => "enum";
 
-			public IReadOnlyList<EnumSettingEntry> Entries { get; }
+			/// <summary>The entries: the fixed ones, or those <see cref="GetEnumValues"/> gave last.</summary>
+			public IReadOnlyList<EnumSettingEntry> Entries { get; private set; }
+
+			/// <summary>Gives the current entries (VS's GetEnumValues); <see cref="ExternalSettingsProvider.NotifyEnumSettingChoicesChanged"/> makes an open page ask again.</summary>
+			public Func<string, CancellationToken, Task<ExternalSettingOperationResult<EnumSettingEntry[]>>>? GetEnumValues { get; set; }
+
+			internal override async Task<(IReadOnlyList<EnumSettingEntry>? Entries, string? Error)> RefreshEntriesAsync(CancellationToken cancellationToken)
+			{
+				if (GetEnumValues == null)
+					return (null, null);
+				var (entries, error) = await GetEntriesAsync(GetEnumValues, cancellationToken).ConfigureAwait(false);
+				if (entries != null)
+					Entries = entries;
+				return (entries, error);
+			}
 
 			private protected override string FormatValue(string value) => value ?? string.Empty;
 
@@ -535,7 +578,10 @@ namespace OpenDevelop.Extensibility.Settings
 			private protected override string? ItemProblem(string item) => Format.Accepts(item) ? null : $"\"{item}\" is not in the {Format.Name} format";
 		}
 
-		/// <summary>A selection of fixed entries, stored as their ids (VS's EnumArray, whose entries come from a callback).</summary>
+		/// <summary>
+		/// A selection of entries, stored as their ids (VS's EnumArray): fixed entries given to the constructor, or entries
+		/// the <see cref="GetEnumValues"/> callback gives each time the options page reads the provider.
+		/// </summary>
 		public sealed class EnumArray : ExternalArraySetting<string>
 		{
 			public EnumArray(string id, string displayName, EnumSettingEntry[] entries) : base(id, displayName)
@@ -545,9 +591,29 @@ namespace OpenDevelop.Extensibility.Settings
 				Entries = entries.ToArray();
 			}
 
+			/// <summary>An enum array whose entries come from <see cref="GetEnumValues"/>, as VS declares one.</summary>
+			public EnumArray(string id, string displayName) : base(id, displayName)
+			{
+				Entries = Array.Empty<EnumSettingEntry>();
+			}
+
 			public override string Type => "array";
 
-			public IReadOnlyList<EnumSettingEntry> Entries { get; }
+			/// <summary>The entries: the fixed ones, or those <see cref="GetEnumValues"/> gave last.</summary>
+			public IReadOnlyList<EnumSettingEntry> Entries { get; private set; }
+
+			/// <summary>Gives the current entries (VS's GetEnumValues); <see cref="ExternalSettingsProvider.NotifyEnumSettingChoicesChanged"/> makes an open page ask again.</summary>
+			public Func<string, CancellationToken, Task<ExternalSettingOperationResult<EnumSettingEntry[]>>>? GetEnumValues { get; set; }
+
+			internal override async Task<(IReadOnlyList<EnumSettingEntry>? Entries, string? Error)> RefreshEntriesAsync(CancellationToken cancellationToken)
+			{
+				if (GetEnumValues == null)
+					return (null, null);
+				var (entries, error) = await GetEntriesAsync(GetEnumValues, cancellationToken).ConfigureAwait(false);
+				if (entries != null)
+					Entries = entries;
+				return (entries, error);
+			}
 
 			/// <summary>Whether a value the provider reports may name ids that are no entry; the page then skips them.</summary>
 			public bool ToleratesInvalidValues { get; set; }
@@ -709,8 +775,8 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <inheritdoc cref="NotifyDynamicMessageTextChanged()"/>
 		public void NotifyDynamicMessageTextChanged(string messageId) => RaiseChanged();
 
-		/// <summary>VS's NotifyEnumSettingChoicesChanged. OpenDevelop's enum choices are fixed when declared, so an open page
-		/// only reads the values again.</summary>
+		/// <summary>VS's NotifyEnumSettingChoicesChanged: an open page reads the values again, and asks each GetEnumValues
+		/// callback for its entries.</summary>
 		public void NotifyEnumSettingChoicesChanged(string settingId) => RaiseChanged();
 
 		/// <summary>An error the provider reported is gone: an open page reads the values again.</summary>
@@ -789,7 +855,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 	/// <summary>One external setting's value as the options page receives it. A dynamic message comes as an entry whose id is
 	/// <see cref="DynamicMessagePrefix"/> and the message's id, its text as the value.</summary>
-	public sealed record ExternalSettingValue(string Id, string? Value, string? ErrorMessage, bool IsVisible, bool IsEnabled, string? DisabledMessage)
+	/// <param name="Choices">An enum setting's entries from its GetEnumValues callback; null when its entries are fixed.</param>
+	public sealed record ExternalSettingValue(string Id, string? Value, string? ErrorMessage, bool IsVisible, bool IsEnabled, string? DisabledMessage,
+		EnumSettingEntry[]? Choices = null)
 	{
 		/// <summary>Starts the id of a dynamic message's entry; no setting id can start with it.</summary>
 		public const string DynamicMessagePrefix = "#";
@@ -832,8 +900,15 @@ namespace OpenDevelop.Extensibility.Settings
 					continue;
 				}
 				try {
+					// Entries first: they check the value, and the page lists them.
+					var (entries, entriesError) = await setting.RefreshEntriesAsync(cancellationToken).ConfigureAwait(false);
+					if (entriesError != null) {
+						values.Add(new ExternalSettingValue(setting.Id, null, entriesError, true, false, null));
+						continue;
+					}
 					var (value, result, availability) = await setting.ReadAsync(cancellationToken).ConfigureAwait(false);
-					values.Add(new ExternalSettingValue(setting.Id, value, result.ErrorMessage, availability.IsVisible, availability.IsEnabled, availability.DisabledMessage));
+					values.Add(new ExternalSettingValue(setting.Id, value, result.ErrorMessage, availability.IsVisible, availability.IsEnabled, availability.DisabledMessage,
+						entries?.ToArray()));
 				} catch (Exception ex) when (ex is not OperationCanceledException) {
 					values.Add(new ExternalSettingValue(setting.Id, null, ex.Message, true, false, null));
 				}
@@ -904,6 +979,12 @@ namespace OpenDevelop.Extensibility.Settings
 					continue;
 				}
 				try {
+					// A value is checked against the entries the callback gives now.
+					var (_, entriesError) = await setting.RefreshEntriesAsync(cancellationToken).ConfigureAwait(false);
+					if (entriesError != null) {
+						failures.Add(new ExternalSettingWriteResult(setting.Id, Array.Empty<string>(), entriesError));
+						continue;
+					}
 					var (problems, result) = await setting.WriteAsync(pair.Value ?? string.Empty, cancellationToken).ConfigureAwait(false);
 					if (problems.Count > 0 || result?.IsFailure == true)
 						failures.Add(new ExternalSettingWriteResult(setting.Id, problems.Select(p => p.Text).ToArray(), result?.ErrorMessage));

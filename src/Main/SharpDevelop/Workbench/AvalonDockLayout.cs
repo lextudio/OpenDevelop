@@ -323,7 +323,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// ShowInDefaultPosition docks would set) and gives a re-shown pad a usable pane again.
 		static void EnsureDefaultPositionSize(AvalonPadContent pad, PadDescriptor padDescriptor)
 		{
-			if (pad.Parent is not LayoutAnchorablePane pane)
+			// A pad docked beside another one shares that pane, whose size is the other pad's.
+			if (pad.Parent is not LayoutAnchorablePane pane || padDescriptor.DockedTo != null)
 				return;
 			if ((padDescriptor.DefaultPosition & DefaultPadPositions.Left) != 0)
 				pane.DockWidth = new GridLength(250);
@@ -572,6 +573,19 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			var contentId = GetMefToolPaneContentId(padDescriptor);
 			return contentId != null && dockWorkspace.ContainsToolPane(contentId);
+		}
+
+		/// <summary>
+		/// The docked pane that shows the pad of class <paramref name="padClass"/> (a legacy pad, or the tool pane a
+		/// migrated pad became); null when the pad is not docked in the layout.
+		/// </summary>
+		internal LayoutAnchorablePane FindPadPane(string padClass)
+		{
+			string mefContentId = dockWorkspace.ToolPanes.FirstOrDefault(p => p.LegacyPadClass == padClass)?.ContentId;
+			return dockWorkspace.Layout.Descendents().OfType<LayoutAnchorable>()
+				.Where(a => a.ContentId == padClass || (mefContentId != null && a.ContentId == mefContentId))
+				.Select(a => a.Parent as LayoutAnchorablePane)
+				.FirstOrDefault(p => p != null && p.FindParent<LayoutFloatingWindow>() == null);
 		}
 
 		bool TryShowMefToolPane(PadDescriptor padDescriptor)

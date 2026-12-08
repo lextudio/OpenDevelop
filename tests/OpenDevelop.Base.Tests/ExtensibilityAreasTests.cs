@@ -104,7 +104,12 @@ public class ExtensibilityAreasTests
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
-		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public readonly List<OpenDevelop.Extensibility.Languages.LanguageServerRegistration> LanguageServers = new();
+		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
+		{
+			lock (LanguageServers) LanguageServers.Add(registration);
+			return Task.CompletedTask;
+		}
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => throw new NotSupportedException();
@@ -136,10 +141,10 @@ public class ExtensibilityAreasTests
 		/// <summary>More files open in a text editor besides a.cs, with their text.</summary>
 		public readonly Dictionary<string, string> TextViews = new();
 
-		public readonly List<(string Path, string Text, TextRange Selection)> Selected = new();
-		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		public readonly List<(string Path, string Text, TextRange[] Selections)> Selected = new();
+		public Task SetSelectionAsync(string path, string expectedText, IReadOnlyList<TextRange> selections, CancellationToken cancellationToken)
 		{
-			Selected.Add((path, expectedText, selection));
+			Selected.Add((path, expectedText, selections.ToArray()));
 			return Task.CompletedTask;
 		}
 
@@ -374,8 +379,11 @@ public class ExtensibilityAreasTests
 		public Lens(string text) => this.text = text;
 		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			=> Task.FromResult(new CodeLensLabel { Text = text + ":" + codeElementContext.Document.Text.Substring(codeElementContext.Range.Start, codeElementContext.Range.Length), Tooltip = "tip", Image = "Icons.16x16.Find" });
-		public override Task ExecuteAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		public override Task ExecuteAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken)
 		{
+			// The lens's document is the active one and the selection.
+			Assert.True(clientContext.TryGetValue(ClientContextKey.Shell.ActiveEditorFileName.Name, out object? active));
+			Assert.Equal(codeElementContext.Document.FilePath, active);
 			Executed.Add(codeElementContext.Document.FilePath);
 			Invalidate();
 			return Task.CompletedTask;
@@ -411,8 +419,12 @@ public class ExtensibilityAreasTests
 		public OpenDevelop.Extensibility.ToolWindows.RemoteUserControl? Shown;
 		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			=> Task.FromResult(new CodeLensLabel { Text = "3 refs" });
-		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
-			=> Task.FromResult(Shown = new DisposeTracking(codeElementContext.Range.Start));
+		public string? SelectedPath;
+		public override async Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken)
+		{
+			SelectedPath = await clientContext.GetSelectedPathAsync(cancellationToken);
+			return Shown = new DisposeTracking(codeElementContext.Range.Start);
+		}
 	}
 
 	sealed class DisposeTracking : OpenDevelop.Extensibility.ToolWindows.RemoteUserControl
@@ -476,6 +488,7 @@ public class ExtensibilityAreasTests
 		Assert.True(await host.ExecuteAsync(results[0].LensId, ct));
 		Assert.Equal(new[] { ((object)2, "3 refs", false) }, shown);
 		Assert.True(((DisposeTracking)provider.Lens.Shown!).Disposed);
+		Assert.Equal(Full("v.cs"), provider.Lens.SelectedPath);
 
 		// Without a way to show it (a provider that is no ExtensionPart, and none given), a visual lens is not clickable.
 		using var bare = new CodeLensHost(new VisualProvider(), () => { });
@@ -573,7 +586,7 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
-	public async Task Editor_SetSelections_SelectsThePrimaryRange_AfterTheBatchsEdits()
+	public async Task Editor_SetSelections_PassesEveryRange_AfterTheBatchsEdits()
 	{
 		var host = new Host();
 		var editor = ExtensibilityHosting.CreateExtensibility(host).Editor();
@@ -585,7 +598,15 @@ public class ExtensibilityAreasTests
 		var other = new TextDocumentSnapshot(Full("b.cs"), "xy");
 		await editor.EditAsync(b => b.Insert(other, 0, "z").SetSelections(view, new[] { new TextRange(0, 1), new TextRange(4, 2) }), ct);
 		Assert.Single(host.Applied);
-		Assert.Equal((Full("a.cs"), "0123456789", new TextRange(4, 2)), Assert.Single(host.Selected));
+		var selected = Assert.Single(host.Selected);
+		Assert.Equal((Full("a.cs"), "0123456789"), (selected.Path, selected.Text));
+		Assert.Equal(new[] { new TextRange(0, 1), new TextRange(4, 2) }, selected.Selections);
+
+		// A snapshot with several selections (a rectangle's lines) reports each; the primary one stays Selection.
+		var rectangle = new TextViewSnapshot(view.Document, new TextRange(1, 6), 7, new[] { new TextRange(1, 2), new TextRange(5, 2) });
+		Assert.Equal(new[] { new TextRange(1, 2), new TextRange(5, 2) }, rectangle.Selections);
+		Assert.Equal(new TextRange(1, 6), rectangle.Selection);
+		Assert.Throws<ArgumentOutOfRangeException>(() => new TextViewSnapshot(view.Document, default, 0, new[] { new TextRange(8, 5) }));
 
 		// Not with an edit of the same document, not twice for one view, not outside the snapshot, not empty.
 		await Assert.ThrowsAsync<ArgumentException>(() => editor.EditAsync(b => b.Insert(view.Document, 0, "z").SetSelections(view, new[] { new TextRange(0, 0) }), ct));
@@ -681,8 +702,15 @@ public class ExtensibilityAreasTests
 		var editor = ExtensibilityHosting.CreateExtensibility(host).Editor();
 		var doc = new TextDocumentSnapshot(Full("a.cs"), "0123456789");
 
-		await editor.EditAsync(b => b.Insert(doc, 0, "x").Replace(doc, new TextRange(4, 2), "yy").Delete(doc, new TextRange(9, 1)), CancellationToken.None);
+		EditResponse response = await editor.EditAsync(b => b.Insert(doc, 0, "x").Replace(doc, new TextRange(4, 2), "yy").Delete(doc, new TextRange(9, 1)), CancellationToken.None);
 		Assert.Equal(3, host.Applied.Count);
+		Assert.True(response.Succeeded);
+		Assert.Equal("", response.Message);
+		var result = Assert.Single(response.DocumentEditResults);
+		Assert.Same(doc, result.Key);
+		Assert.Equal(EditResult.Applied, result.Value.EditResult);
+		Assert.Equal(Full("a.cs"), ((TextDocumentSnapshot)result.Value.After!).FilePath);
+		Assert.Empty(response.TextViewEditResults);
 		Assert.All(host.Applied, e => Assert.Same(doc, e.Document));
 
 		host.Applied.Clear();
@@ -1345,6 +1373,85 @@ public class ExtensibilityAreasTests
 			return Record("change:" + Path.GetFileName(e.FilePath) + "=" + e.After.Document.Text
 				+ " from " + (e.Before?.Document.Text ?? "?") + " " + string.Join(",", e.Edits.Select(x => x.Range.Start + "+" + x.Range.Length + ">" + x.Text)));
 		}
+	}
+
+	sealed class EchoLanguageServer : OpenDevelop.Extensibility.Languages.LanguageServerProvider
+	{
+		public readonly List<string> Results = new();
+		public bool Refuse;
+		public override OpenDevelop.Extensibility.Languages.LanguageServerProviderConfiguration LanguageServerProviderConfiguration
+			=> new("Echo", new[] { DocumentFilter.FromGlobPattern("**/*.echo"), DocumentFilter.FromGlobPattern("*.ech"), DocumentFilter.FromGlobPattern("docs/*.md") });
+
+		public override Task<System.IO.Pipelines.IDuplexPipe?> CreateServerConnectionAsync(CancellationToken cancellationToken)
+		{
+			if (Refuse)
+				return Task.FromResult<System.IO.Pipelines.IDuplexPipe?>(null);
+			// The server's end echoes what the client sends.
+			var toServer = new System.IO.Pipelines.Pipe();
+			var toClient = new System.IO.Pipelines.Pipe();
+			_ = Task.Run(async () => {
+				await toServer.Reader.CopyToAsync(toClient.Writer.AsStream());
+				await toClient.Writer.CompleteAsync();
+			});
+			return Task.FromResult<System.IO.Pipelines.IDuplexPipe?>(new DuplexPipe(toClient.Reader, toServer.Writer));
+		}
+
+		public override Task OnServerInitializationResultAsync(OpenDevelop.Extensibility.Languages.ServerInitializationResult serverInitializationResult,
+			OpenDevelop.Extensibility.Languages.LanguageServerInitializationFailureInfo? initializationFailureInfo, CancellationToken cancellationToken)
+		{
+			lock (Results) Results.Add(serverInitializationResult + (initializationFailureInfo?.StatusMessage is { } m ? ":" + m : ""));
+			return Task.CompletedTask;
+		}
+
+		sealed record DuplexPipe(System.IO.Pipelines.PipeReader Input, System.IO.Pipelines.PipeWriter Output) : System.IO.Pipelines.IDuplexPipe;
+	}
+
+	[Fact]
+	public async Task LanguageServerProvider_RegistersItsExtensions_AndRelaysEachSessionThroughAPipe()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		Assert.True(ExtensibilityHosting.IsActivatedAtStartup(typeof(EchoLanguageServer)));
+		Assert.True(ExtensibilityHosting.IsLanguageServerProvider(typeof(EchoLanguageServer)));
+		Assert.False(ExtensibilityHosting.IsTextViewListener(typeof(EchoLanguageServer)));
+		var host = new Host();
+		var provider = new EchoLanguageServer();
+		ExtensibilityHosting.AttachPart(provider, ExtensibilityHosting.CreateExtensibility(host));
+		using (await ExtensibilityHosting.ActivateTextViewListenerAsync(provider, ct)) {
+			var registration = Assert.Single(host.LanguageServers);
+			Assert.Equal(("echo", ""), (registration.LanguageId, registration.Executable));
+			Assert.Equal(new[] { ".echo", ".ech" }, registration.Extensions);
+			Assert.False(string.IsNullOrEmpty(registration.PipeName));
+
+			// A session: bytes the IDE sends reach the server and its answer comes back. Two sessions may overlap.
+			for (int session = 0; session < 2; session++) {
+				using var client = new System.IO.Pipes.NamedPipeClientStream(".", registration.PipeName!, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+				await client.ConnectAsync(10000, ct);
+				byte[] sent = System.Text.Encoding.ASCII.GetBytes("Content-Length: 2\r\n\r\n{}" + session);
+				await client.WriteAsync(sent, ct);
+				await client.FlushAsync(ct);
+				byte[] received = new byte[sent.Length];
+				int read = 0;
+				while (read < received.Length)
+					read += await client.ReadAsync(received.AsMemory(read), ct);
+				Assert.Equal(sent, received);
+			}
+			lock (provider.Results) Assert.Equal(new[] { "Succeeded", "Succeeded" }, provider.Results);
+
+			// No connection: the provider hears it failed, and the IDE's connection is closed.
+			provider.Refuse = true;
+			using (var refused = new System.IO.Pipes.NamedPipeClientStream(".", registration.PipeName!, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous)) {
+				await refused.ConnectAsync(10000, ct);
+				Assert.Equal(0, await refused.ReadAsync(new byte[1], ct));
+			}
+			lock (provider.Results) Assert.Equal("Failed:The provider returned no connection.", provider.Results[^1]);
+		}
+
+		// A disabled provider registers nothing.
+		var disabled = new EchoLanguageServer { Enabled = OpenDevelop.Extensibility.Languages.LanguageServerEnablementState.Disabled };
+		var quiet = new Host();
+		ExtensibilityHosting.AttachPart(disabled, ExtensibilityHosting.CreateExtensibility(quiet));
+		(await ExtensibilityHosting.ActivateTextViewListenerAsync(disabled, ct)).Dispose();
+		Assert.Empty(quiet.LanguageServers);
 	}
 
 	[Fact]

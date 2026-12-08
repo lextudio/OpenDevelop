@@ -1110,6 +1110,51 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(("ComplexCondition", "Exclude"), (condition.Name.LocalName, (string?)condition.Attribute("action")));
 	}
 
+	// Docked beside VS's Error List (a well-known GUID) and beside another tool window of the extension (its type GUID).
+	[Contribution]
+	public sealed class BesideErrorListToolWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+	{
+		public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new() {
+			Title = "Beside errors",
+			Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(new Guid("d78612c7-9962-4b83-95d9-268046dad23a")),
+			DockDirection = OpenDevelop.Extensibility.ToolWindows.ToolWindowDockDirection.Bottom,
+		};
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Contribution]
+	public sealed class BesideConstrainedToolWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
+	{
+		public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new() {
+			Title = "Beside constrained",
+			Placement = typeof(ConstrainedToolWindow).GUID,
+		};
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void ToolWindowPlacement_DockedTo_NamesThePadToShareAPaneWith()
+	{
+		var errors = new Guid("d78612c7-9962-4b83-95d9-268046dad23a");
+		Assert.Equal(OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(errors), (OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement)errors);
+		Assert.NotEqual(OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(errors), OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(Guid.NewGuid()));
+		Assert.Equal(errors, OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(errors).DockedToWindow);
+		Assert.Null(OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Right.DockedToWindow);
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(Guid.Empty));
+
+		XElement pads = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/Pads");
+		XElement beside = Assert.Single(pads.Descendants("Pad"), p => (string?)p.Attribute("id") == typeof(BesideErrorListToolWindow).FullName);
+		// The pad's class, and the side it docks on when that pad is not shown.
+		Assert.Equal(("ICSharpCode.SharpDevelop.Gui.ErrorListPad", "Bottom"), ((string?)beside.Attribute("dockedTo"), (string?)beside.Attribute("defaultPosition")));
+		XElement own = Assert.Single(pads.Descendants("Pad"), p => (string?)p.Attribute("id") == typeof(BesideConstrainedToolWindow).FullName);
+		Assert.Equal((typeof(ConstrainedToolWindow).FullName, "Right"), ((string?)own.Attribute("dockedTo"), (string?)own.Attribute("defaultPosition")));
+		Assert.Null(Assert.Single(pads.Descendants("Pad"), p => (string?)p.Attribute("id") == typeof(ConstrainedToolWindow).FullName).Attribute("dockedTo"));
+	}
+
 	sealed class FixedCondition : ICSharpCode.Core.ICondition
 	{
 		public bool Holds;

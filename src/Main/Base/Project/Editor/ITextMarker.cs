@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 
@@ -175,5 +176,60 @@ namespace ICSharpCode.SharpDevelop.Editor
 
 		/// <summary>The marked text's size in device-independent pixels; null for the editor's.</summary>
 		double? FontSize { get; set; }
+	}
+
+	/// <summary>
+	/// A text marker that can draw a box around its text and be drawn above or below other markers (the AvalonEdit
+	/// editor's markers).
+	/// </summary>
+	public interface ITextMarkerBorder
+	{
+		/// <summary>The box's color; null draws no box.</summary>
+		Color? BorderColor { get; set; }
+
+		/// <summary>The box's line width in device-independent pixels.</summary>
+		double BorderThickness { get; set; }
+
+		/// <summary>
+		/// Alternating dash and gap lengths in multiples of <see cref="BorderThickness"/>, as WPF's DashStyle.Dashes; null
+		/// or empty for a solid line.
+		/// </summary>
+		double[] BorderDashes { get; set; }
+
+		/// <summary>Markers with a higher z-index are drawn later, above those with a lower one.</summary>
+		int ZIndex { get; set; }
+	}
+
+	/// <summary>Geometry of <see cref="ITextMarkerBorder"/> boxes.</summary>
+	public static class TextMarkerBorders
+	{
+		/// <summary>
+		/// Splits the line from <paramref name="start"/> to <paramref name="end"/> into the dashes of
+		/// <paramref name="dashes"/> (see <see cref="ITextMarkerBorder.BorderDashes"/>); a solid line is one segment. The
+		/// segments are drawn with a plain pen: ProGPU draws dashed strokes but cannot hit test one (not_implemented), and
+		/// LibreWPF throws that as "Native stroke query failed" when the text view is hit tested.
+		/// </summary>
+		public static IEnumerable<(Point Start, Point End)> DashSegments(Point start, Point end, double thickness, double[] dashes)
+		{
+			Vector edge = end - start;
+			double length = edge.Length;
+			if (dashes == null || dashes.Length == 0 || length == 0 || !(thickness > 0) || dashes.Sum(d => Math.Max(0, d)) <= 0) {
+				yield return (start, end);
+				yield break;
+			}
+			Vector unit = edge / length;
+			double at = 0;
+			// Even counts are dashes and odd ones gaps; an odd-length pattern alternates on its repeat, as in WPF.
+			for (long k = 0; at < length; k++) {
+				double step = Math.Max(0, dashes[k % dashes.Length]) * thickness;
+				if (k % 2 == 0) {
+					// A zero-length dash is a dot: one thickness long, as a round-capped pen would draw it.
+					double dash = Math.Min(Math.Max(step, thickness), length - at);
+					yield return (start + unit * at, start + unit * (at + dash));
+					step = Math.Max(step, thickness);
+				}
+				at += step;
+			}
+		}
 	}
 }

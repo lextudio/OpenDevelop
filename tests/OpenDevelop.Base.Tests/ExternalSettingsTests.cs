@@ -202,6 +202,78 @@ public class ExternalSettingsTests
 		Assert.Contains(panel.Notes.Single(), ((System.Windows.Controls.StackPanel)root.Children[1]).Children.OfType<TextBlock>().Select(t => t.Text));
 	}
 
+	// Entries from VS's GetEnumValues callback: asked on every read and before every write.
+	[Contribution]
+	public sealed class DynamicEnumProvider : ExternalSettingsProvider
+	{
+		public static EnumSettingEntry[] Fonts = { new("mono", "Mono") };
+		public static readonly Dictionary<string, object> Values = new();
+
+		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("fonts", "Fonts", null, new ExternalSetting[] {
+			new ExternalSetting.Enum("font", "Font") {
+				GetEnumValues = (id, ct) => Task.FromResult(Fonts.Length == 0
+					? ExternalSettingOperationResult<EnumSettingEntry[]>.Failure("No fonts installed.")
+					: ExternalSettingOperationResult<EnumSettingEntry[]>.Success(Fonts)),
+				GetValue = (id, ct) => Task.FromResult<ExternalSettingOperationResult<string>>((string)Values.GetValueOrDefault(id, "mono")),
+				SetValue = (value, id, ct) => { Values[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+			},
+			new ExternalSetting.EnumArray("fallbacks", "Fallbacks") {
+				GetEnumValues = (id, ct) => Task.FromResult(ExternalSettingOperationResult<EnumSettingEntry[]>.Success(Fonts)),
+				GetValue = (id, ct) => Task.FromResult<ExternalSettingOperationResult<string[]>>((string[])Values.GetValueOrDefault(id, Array.Empty<string>())),
+				SetValue = (value, id, ct) => { Values[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+			},
+		});
+	}
+
+	[Fact]
+	public async Task Host_AsksGetEnumValuesForTheEntries_OnEveryReadAndWrite()
+	{
+		DynamicEnumProvider.Values.Clear();
+		DynamicEnumProvider.Fonts = new EnumSettingEntry[] { new("mono", "Mono") };
+		var host = new ExternalSettingsHost(new DynamicEnumProvider());
+		ExternalSettingValue font = (await host.ReadAsync(CancellationToken.None))[0];
+		Assert.Equal("mono", font.Value);
+		Assert.Equal(new[] { "mono" }, font.Choices!.Select(c => c.Id));
+		Assert.Single(await host.WriteAsync(new Dictionary<string, string> { ["font"] = "serif" }, CancellationToken.None));
+		Assert.Single(await host.WriteAsync(new Dictionary<string, string> { ["fallbacks"] = "[\"serif\"]" }, CancellationToken.None));
+
+		DynamicEnumProvider.Fonts = new EnumSettingEntry[] { new("mono", "Mono"), new("serif", "Serif") };
+		Assert.Empty(await host.WriteAsync(new Dictionary<string, string> { ["font"] = "serif", ["fallbacks"] = "[\"serif\"]" }, CancellationToken.None));
+		Assert.Equal("serif", DynamicEnumProvider.Values["font"]);
+		Assert.Equal(new[] { "mono", "serif" }, (await host.ReadAsync(CancellationToken.None))[1].Choices!.Select(c => c.Id));
+
+		DynamicEnumProvider.Fonts = Array.Empty<EnumSettingEntry>();
+		font = (await host.ReadAsync(CancellationToken.None))[0];
+		Assert.Equal(("No fonts installed.", false), (font.ErrorMessage, font.IsEnabled));
+		Assert.Equal("No fonts installed.", Assert.Single(await host.WriteAsync(new Dictionary<string, string> { ["font"] = "mono" }, CancellationToken.None)).ErrorMessage);
+	}
+
+	[Xunit.UIFactAttribute]
+	public void Page_ListsTheEntriesGetEnumValuesGave()
+	{
+		DynamicEnumProvider.Values.Clear();
+		DynamicEnumProvider.Fonts = new EnumSettingEntry[] { new("mono", "Mono"), new("serif", "Serif") };
+		DynamicEnumProvider.Values["font"] = "serif";
+		DynamicEnumProvider.Values["fallbacks"] = new[] { "mono" };
+		var host = new ExternalSettingsHost(new DynamicEnumProvider());
+		ExternalSettingsPage.ReadFactory = async (type, ct) => await host.ReadAsync(ct);
+		ExternalSettingsPage.WriteFactory = async (type, values, ct) => await host.WriteAsync(values, ct);
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExternalSettingsTests).Assembly).Root!;
+		XElement page = Assert.Single(addIn.Descendants("OptionPanel"), p => (string?)p.Attribute("externalSettingsProvider") == typeof(DynamicEnumProvider).FullName);
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create((string)page.Attribute("extensionSettings")!, typeof(DynamicEnumProvider), run => run().GetAwaiter().GetResult(), _ => { });
+
+		var combo = (ComboBox)panel.Editor("font");
+		Assert.Equal(new[] { "mono", "serif" }, combo.Items.OfType<ComboBoxItem>().Select(i => (string)i.Tag));
+		Assert.Equal("serif", (string)((ComboBoxItem)combo.SelectedItem).Tag);
+		var list = (ListBox)panel.Editor("fallbacks");
+		Assert.Equal(new[] { "mono", "serif" }, list.Items.OfType<ListBoxItem>().Select(i => (string)i.Tag));
+		Assert.Equal(new[] { "mono" }, list.SelectedItems.OfType<ListBoxItem>().Select(i => (string)i.Tag));
+
+		list.Items.OfType<ListBoxItem>().Last().IsSelected = true;
+		Assert.True(panel.SaveOptions());
+		Assert.Equal(new[] { "mono", "serif" }, (string[])DynamicEnumProvider.Values["fallbacks"]);
+	}
+
 	[Fact]
 	public async Task Factory_ReadsAndWritesAnInProcessProvider()
 	{

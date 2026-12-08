@@ -176,8 +176,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var look = MarkerStyleLook(tag, IsDarkBackground());
 					if (look.Background != null)
 						marker.BackgroundColor = look.Background;
-					if (look.Border is Color border) {
-						// A solid underline: under LibreWPF a dashed pen fails ProGPU's stroke hit test (see Suggestion).
+					if (marker is ITextMarkerBorder box) {
+						box.ZIndex = tag.MarkerStyle?.ZIndex ?? 0;
+						if (look.Border is Color boxColor) {
+							box.BorderColor = boxColor;
+							box.BorderThickness = tag.MarkerStyle?.BorderThickness ?? 1;
+							box.BorderDashes = Dashes(tag.MarkerStyle?.BorderDashStyle ?? OpenDevelop.Extensibility.Editor.PenDashStyle.Solid);
+						}
+					} else if (look.Border is Color border) {
+						// An editor without boxes: a solid underline (ProGPU cannot hit test a dashed stroke).
 						marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
 						marker.MarkerColor = border;
 					}
@@ -233,7 +240,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				(style & OpenDevelop.Extensibility.Editor.TextStyle.Italic) != 0 ? FontStyles.Italic : null);
 		}
 
-		/// <summary>How a styled tag is drawn on a light or dark editor: its style's background, and its border color (drawn as an underline).</summary>
+		/// <summary>The dash and gap lengths of a VS pen dash style, as WPF's DashStyles; null for a solid line.</summary>
+		public static double[] Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle style) => style.Name switch {
+			"dash" => new double[] { 2, 2 },
+			"dot" => new double[] { 0, 2 },
+			"dashDot" => new double[] { 2, 2, 0, 2 },
+			"dashDotDot" => new double[] { 2, 2, 0, 2, 0, 2 },
+			_ => null,
+		};
+
+		/// <summary>How a styled tag is drawn on a light or dark editor: its style's background, and its border color (a box around the text).</summary>
 		public static (Color? Background, Color? Border) MarkerStyleLook(TextMarkerTag tag, bool dark)
 		{
 			OpenDevelop.Extensibility.Editor.TextMarkerColors? colors = tag.MarkerStyle?.ColorsFor(dark);

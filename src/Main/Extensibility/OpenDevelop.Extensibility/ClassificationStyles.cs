@@ -160,8 +160,8 @@ namespace OpenDevelop.Extensibility.Editor
 
 	/// <summary>
 	/// How text of an extension's classification type is drawn, as VisualStudio.Extensibility's <c>ClassificationStyle</c>.
-	/// OpenDevelop draws <see cref="ThemedColors"/> for the light and dark themes, <see cref="TextStyle"/>,
-	/// <see cref="FontFamily"/> and <see cref="FontSize"/>; the opacities and user visibility are kept but not drawn.
+	/// OpenDevelop draws <see cref="ThemedColors"/> for the light and dark themes with their opacities, <see cref="TextStyle"/>,
+	/// <see cref="FontFamily"/> and <see cref="FontSize"/>; a user-visible style is listed on Text Editor > Fonts and Colors.
 	/// </summary>
 	public sealed class ClassificationStyle
 	{
@@ -201,11 +201,45 @@ namespace OpenDevelop.Extensibility.Editor
 
 	/// <summary>
 	/// An extension's own classification type with its style, as VisualStudio.Extensibility's
-	/// <c>ClassificationTypeConfiguration</c>. Tag text with <see cref="ClassificationType.FromConfiguration"/>; a type
-	/// without colors of its own is drawn as its first parent classification.
+	/// <c>ClassificationTypeConfiguration</c>. Declare it as a [Contribution] static property of a class in the extension's
+	/// assembly, as VS does, and tag text with <see cref="ClassificationType.Custom"/> of its name; or tag text with
+	/// <see cref="ClassificationType.FromConfiguration"/> directly. A type without colors of its own is drawn as its first
+	/// parent classification.
 	/// </summary>
 	public sealed class ClassificationTypeConfiguration
 	{
+		static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ClassificationTypeConfiguration> contributed = new(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>
+		/// Registers the [Contribution] static <see cref="ClassificationTypeConfiguration"/> properties of
+		/// <paramref name="assembly"/>; the host calls it when it initializes the assembly's extension. The first
+		/// registration of a name wins, as one classification type has one style in the editor.
+		/// </summary>
+		public static void RegisterContributions(System.Reflection.Assembly assembly)
+		{
+			if (assembly == null)
+				throw new ArgumentNullException(nameof(assembly));
+			Type[] types;
+			try {
+				types = assembly.GetTypes();
+			} catch (System.Reflection.ReflectionTypeLoadException ex) {
+				types = Array.FindAll(ex.Types, t => t != null)!;
+			}
+			foreach (Type type in types) {
+				foreach (var property in type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly)) {
+					if (property.PropertyType != typeof(ClassificationTypeConfiguration) || property.GetIndexParameters().Length != 0
+					    || !property.IsDefined(typeof(ContributionAttribute), inherit: false))
+						continue;
+					if (property.GetValue(null) is ClassificationTypeConfiguration configuration)
+						contributed.TryAdd(configuration.Name, configuration);
+				}
+			}
+		}
+
+		/// <summary>The contributed configuration named <paramref name="name"/>, or null.</summary>
+		public static ClassificationTypeConfiguration? Find(string name)
+			=> name != null && contributed.TryGetValue(name, out ClassificationTypeConfiguration? configuration) ? configuration : null;
+
 		public ClassificationTypeConfiguration(string name)
 		{
 			Name = string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A classification name is required.", nameof(name)) : name;
@@ -249,8 +283,9 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <summary>
 	/// An extension's own text marker style, as VisualStudio.Extensibility's <c>TextMarkerStyleConfiguration</c>; tag text
 	/// with it through the <see cref="TextMarkerTag"/> constructor that takes a style. OpenDevelop draws the background of
-	/// <see cref="ThemedColors"/> for the light and dark themes, and the border as an underline in its color (the editor
-	/// draws no boxes around text); the thickness, dash style, z-order and user visibility are kept but not drawn.
+	/// <see cref="ThemedColors"/> for the light and dark themes and a box in the border color, with
+	/// <see cref="BorderThickness"/> and <see cref="BorderDashStyle"/>; markers with a higher <see cref="ZIndex"/> are drawn
+	/// above the others. <see cref="IsUserVisible"/> is kept: OpenDevelop has no user-editable list of marker styles.
 	/// </summary>
 	public sealed class TextMarkerStyleConfiguration
 	{

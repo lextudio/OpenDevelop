@@ -332,7 +332,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.read = read ?? throw new ArgumentNullException(nameof(read));
 			this.write = write ?? throw new ArgumentNullException(nameof(write));
 			this.warn = warn ?? throw new ArgumentNullException(nameof(warn));
-			Settings = JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>();
+			settings = JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>();
 			filterBox.TextChanged += (_, _) => ApplyRules();
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -798,6 +798,55 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Dictionary<string, ListBoxItem> currentEntries = new Dictionary<string, ListBoxItem>(StringComparer.Ordinal);
 
 		/// <summary>Makes <paramref name="entry"/> the entry an enum list's item actions act on (as clicking or focusing it does).</summary>
+		/// <summary>
+		/// Replaces an enum or enum-array setting's entries with those its provider's GetEnumValues callback gave, keeping
+		/// the entries the editor shows chosen when they are still offered. Call before <see cref="LoadOptions"/>.
+		/// </summary>
+		public void SetChoices(string settingId, IReadOnlyList<SettingChoice> choices)
+		{
+			if (!editors.TryGetValue(settingId, out var current))
+				return;
+			SettingChoice[] next = (choices ?? Array.Empty<SettingChoice>()).ToArray();
+			if ((current.Setting.Choices ?? Array.Empty<SettingChoice>()).SequenceEqual(next))
+				return;
+			SettingDescription changed = current.Setting with { Choices = next };
+			if (changed.Kind == EnumKind && (changed.Default == null || !next.Any(c => c.Id == changed.Default)))
+				changed = changed with { Default = next.Length > 0 ? next[0].Id : string.Empty };
+			editors[settingId] = (changed, current.Editor);
+			for (int i = 0; i < settings.Length; i++) {
+				if (settings[i].Id == settingId)
+					settings[i] = changed;
+			}
+			for (int i = 0; i < rules.Count; i++) {
+				if (rules[i].Setting.Id == settingId)
+					rules[i] = (changed, rules[i].Visible, rules[i].Enabled);
+			}
+			bool wasLoading = loading;
+			loading = true;
+			try {
+				if (current.Editor is ComboBox combo) {
+					string chosen = (combo.SelectedItem as ComboBoxItem)?.Tag as string;
+					combo.Items.Clear();
+					foreach (SettingChoice choice in next)
+						combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
+					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == chosen);
+				} else if (current.Editor is ListBox list) {
+					var chosen = new HashSet<string>(list.SelectedItems.OfType<ListBoxItem>().Select(i => i.Tag as string), StringComparer.Ordinal);
+					list.Items.Clear();
+					foreach (SettingChoice choice in next) {
+						var entry = new ListBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id };
+						entry.GotKeyboardFocus += (_, _) => SetCurrentEntry(settingId, entry);
+						entry.PreviewMouseLeftButtonDown += (_, _) => SetCurrentEntry(settingId, entry);
+						list.Items.Add(entry);
+						if (chosen.Contains(choice.Id))
+							entry.IsSelected = true;
+					}
+				}
+			} finally {
+				loading = wasLoading;
+			}
+		}
+
 		public void SetCurrentEntry(string settingId, ListBoxItem entry)
 		{
 			if (currentEntries.TryGetValue(settingId, out ListBoxItem current) && current == entry)
@@ -955,7 +1004,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The x:Name of a setting's editor: its id with the dots replaced.</summary>
 		public static string ElementName(string settingId) => "Setting_" + settingId.Replace('.', '_');
 
-		public IReadOnlyList<SettingDescription> Settings { get; }
+		public IReadOnlyList<SettingDescription> Settings => settings;
+
+		SettingDescription[] settings;
 
 		public object Owner { get; set; }
 

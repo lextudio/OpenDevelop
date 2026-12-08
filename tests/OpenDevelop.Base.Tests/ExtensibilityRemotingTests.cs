@@ -118,9 +118,9 @@ public class ExtensibilityRemotingTests
 			lock (Written) Written.Add(text);
 		}
 
-		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		public Task SetSelectionAsync(string path, string expectedText, IReadOnlyList<TextRange> selections, CancellationToken cancellationToken)
 		{
-			lock (Calls) Calls.Add("select:" + path + ":" + expectedText.Length + ":" + selection);
+			lock (Calls) Calls.Add("select:" + path + ":" + expectedText.Length + ":" + string.Join(",", selections));
 			return Task.CompletedTask;
 		}
 
@@ -137,7 +137,8 @@ public class ExtensibilityRemotingTests
 		}
 
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
-			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789") { IsDirty = true }, new TextRange(2, 3), 5) : null);
+			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789") { IsDirty = true }, new TextRange(2, 3), 5,
+				new[] { new TextRange(2, 1), new TextRange(4, 1) }) : null);
 
 		public async Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 		{
@@ -483,12 +484,13 @@ public class ExtensibilityRemotingTests
 		// Lines are derived from the text, not sent (a line refers back to its document).
 		Assert.Equal("0123456789", Assert.Single(view.Document.Lines).Text);
 		Assert.Equal(new TextRange(2, 3), view.Selection);
+		Assert.Equal(new[] { new TextRange(2, 1), new TextRange(4, 1) }, view.Selections);
 		Assert.Equal(5, view.CaretOffset);
 		Assert.Null(await remote.GetTextViewAsync(Full("none.cs"), ct));
 		Assert.Equal(8, (await extensibility.Editor().GetEditorOptionValueAsync(view.Document, KnownDocumentOptions.TabSizeOption, ct)).Value);
 		Assert.Null(await remote.GetEditorOptionsAsync(Full("none.cs"), ct));
-		await extensibility.Editor().EditAsync(batch => batch.SetSelections(view, new[] { new TextRange(1, 2) }), ct);
-		Assert.Contains("select:" + Full("a.cs") + ":10:" + new TextRange(1, 2), host.Calls);
+		await extensibility.Editor().EditAsync(batch => batch.SetSelections(view, new[] { new TextRange(1, 2), new TextRange(6, 1) }), ct);
+		Assert.Contains("select:" + Full("a.cs") + ":10:" + new TextRange(1, 2) + "," + new TextRange(6, 1), host.Calls);
 		await extensibility.Editor().EditAsync(batch => batch.Replace(view.Document, new TextRange(0, 1), "X"), ct);
 		var edit = Assert.Single(host.Applied);
 		Assert.Equal(Full("a.cs"), edit.Document.FilePath);
@@ -579,8 +581,11 @@ public class ExtensibilityRemotingTests
 		var document = new TextDocumentSnapshot(Full("a.cs"), "abc");
 
 		host.NextFault = new DocumentChangedException(Full("a.cs"));
-		var changed = await Assert.ThrowsAsync<DocumentChangedException>(() => extensibility.Editor().EditAsync(b => b.Insert(document, 0, "x"), ct));
-		Assert.Equal(Full("a.cs"), changed.FilePath);
+		// The host's DocumentChangedException crosses the wire; EditAsync reports it as a failed response.
+		var changed = await extensibility.Editor().EditAsync(b => b.Insert(document, 0, "x"), ct);
+		Assert.False(changed.Succeeded);
+		Assert.Contains(Full("a.cs"), changed.Message);
+		Assert.Equal(EditResult.Failed, changed.DocumentEditResults[document].EditResult);
 
 		host.NextFault = new FileNotFoundException("gone", Full("n.cs"));
 		var missing = await Assert.ThrowsAsync<FileNotFoundException>(() => extensibility.Workspaces().UpdateAsync(b => b.AddFile(Full("P.csproj"), Full("n.cs")), ct));

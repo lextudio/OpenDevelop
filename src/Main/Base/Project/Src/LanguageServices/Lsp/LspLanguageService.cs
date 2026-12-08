@@ -58,6 +58,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             new(StringComparer.OrdinalIgnoreCase);
 
         Process? _process;
+        // The connection to a server the spec connects to instead of starting (LspServerLaunchSpec.ConnectAsync).
+        System.IO.Stream? _connection;
         JsonRpc? _rpc;
         volatile bool _unavailable;
         int _disposed;
@@ -122,6 +124,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             }
 
             _process?.Dispose();
+            _connection?.Dispose();
             // The gates are deliberately not disposed: a caller still holding this instance may be
             // waiting on one, and SemaphoreSlim needs no disposal unless its wait handle was used.
         }
@@ -739,39 +742,61 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     _process = null;
                 }
 
-                var startInfo = new ProcessStartInfo(_spec.Command)
-                {
-                    RedirectStandardInput = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = false,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-                if (!string.IsNullOrEmpty(_spec.WorkingDirectory))
-                    startInfo.WorkingDirectory = _spec.WorkingDirectory;
-
-                foreach (var variable in _spec.EnvironmentVariablesToRemove)
-                    startInfo.Environment.Remove(variable);
-
-                foreach (var argument in _spec.Arguments)
-                    startInfo.ArgumentList.Add(argument);
-
-                Process process;
-                try
-                {
-                    process = Process.Start(startInfo)
-                        ?? throw new InvalidOperationException($"Failed to start '{_spec.Command}'.");
-                }
-                catch (Exception ex)
-                {
-                    LoggingService.Warn($"LSP server '{_spec.Command}' unavailable ({ex.Message}); falling back to lexical-only highlighting for {_spec.LanguageId}.");
-                    _unavailable = true;
-                    return false;
-                }
-
-                _process = process;
+                _connection?.Dispose();
+                _connection = null;
+                HeaderDelimitedMessageHandler handler;
                 var formatter = new SystemTextJsonFormatter();
-                var handler = new HeaderDelimitedMessageHandler(process.StandardInput.BaseStream, process.StandardOutput.BaseStream, formatter);
+                if (_spec.ConnectAsync is { } connect)
+                {
+                    System.IO.Stream connection;
+                    try
+                    {
+                        connection = await connect(cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        LoggingService.Warn($"LSP server '{_spec.Command}' unavailable ({ex.Message}); falling back to lexical-only highlighting for {_spec.LanguageId}.");
+                        _unavailable = true;
+                        return false;
+                    }
+                    _connection = connection;
+                    handler = new HeaderDelimitedMessageHandler(connection, connection, formatter);
+                }
+                else
+                {
+                    var startInfo = new ProcessStartInfo(_spec.Command)
+                    {
+                        RedirectStandardInput = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = false,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    if (!string.IsNullOrEmpty(_spec.WorkingDirectory))
+                        startInfo.WorkingDirectory = _spec.WorkingDirectory;
+
+                    foreach (var variable in _spec.EnvironmentVariablesToRemove)
+                        startInfo.Environment.Remove(variable);
+
+                    foreach (var argument in _spec.Arguments)
+                        startInfo.ArgumentList.Add(argument);
+
+                    Process process;
+                    try
+                    {
+                        process = Process.Start(startInfo)
+                            ?? throw new InvalidOperationException($"Failed to start '{_spec.Command}'.");
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggingService.Warn($"LSP server '{_spec.Command}' unavailable ({ex.Message}); falling back to lexical-only highlighting for {_spec.LanguageId}.");
+                        _unavailable = true;
+                        return false;
+                    }
+
+                    _process = process;
+                    handler = new HeaderDelimitedMessageHandler(process.StandardInput.BaseStream, process.StandardOutput.BaseStream, formatter);
+                }
                 var rpc = new JsonRpc(handler);
                 // Notifications whose params are an object (publishDiagnostics, logMessage) must be bound as ONE object: with the
                 // default named-parameter binding a handler taking a single JsonElement is never invoked, and every pushed

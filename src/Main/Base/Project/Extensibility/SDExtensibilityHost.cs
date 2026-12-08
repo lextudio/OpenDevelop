@@ -180,23 +180,56 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				var document = new TextDocumentSnapshot(path, editor.Document.Text) {
 					IsDirty = SD.FileService.GetOpenedFile(path)?.IsDirty ?? false,
 				};
-				return new TextViewSnapshot(document, new TextRange(editor.SelectionStart, editor.SelectionLength), editor.Caret.Offset);
+				// A rectangular selection is one range per line; extensions see each, as VS reports its selections.
+				IReadOnlyList<TextRange> selections = null;
+				if (editor.GetService(typeof(ICSharpCode.AvalonEdit.Editing.TextArea)) is ICSharpCode.AvalonEdit.Editing.TextArea area
+				    && area.Selection is ICSharpCode.AvalonEdit.Editing.RectangleSelection rectangle)
+					selections = rectangle.Segments.Select(s => new TextRange(s.StartOffset, s.Length)).ToArray();
+				return new TextViewSnapshot(document, new TextRange(editor.SelectionStart, editor.SelectionLength), editor.Caret.Offset, selections);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
-		public Task SetSelectionAsync(string path, string expectedText, TextRange selection, CancellationToken cancellationToken)
+		public Task SetSelectionAsync(string path, string expectedText, IReadOnlyList<TextRange> selections, CancellationToken cancellationToken)
 		{
 			if (path == null)
 				throw new ArgumentNullException(nameof(path));
 			if (expectedText == null)
 				throw new ArgumentNullException(nameof(expectedText));
+			if (selections == null || selections.Count == 0)
+				throw new ArgumentException("At least one selection is required.", nameof(selections));
 			return SD.MainThread.InvokeAsync(() => {
 				ITextEditor editor = FindEditor(path);
 				// A closed view or changed text: the snapshot the selection refers to is gone.
 				if (editor == null || editor.Document.Text != expectedText)
 					throw new DocumentChangedException(path);
-				editor.Select(selection.Start, selection.Length);
+				if (selections.Count > 1 && TrySelectRectangle(editor, selections))
+					return;
+				// The editor has one selection besides a rectangle: the primary (last) range.
+				TextRange primary = selections[selections.Count - 1];
+				editor.Select(primary.Start, primary.Length);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		/// <summary>
+		/// Selects <paramref name="ranges"/> as one rectangular selection when they are its lines: the rectangle from the
+		/// first range's start to the last range's end must have exactly these ranges as its segments.
+		/// </summary>
+		static bool TrySelectRectangle(ITextEditor editor, IReadOnlyList<TextRange> ranges)
+		{
+			if (editor.GetService(typeof(ICSharpCode.AvalonEdit.Editing.TextArea)) is not ICSharpCode.AvalonEdit.Editing.TextArea area)
+				return false;
+			var ordered = ranges.OrderBy(r => r.Start).ToArray();
+			var document = area.Document;
+			var startLocation = document.GetLocation(ordered[0].Start);
+			var endLocation = document.GetLocation(ordered[ordered.Length - 1].End);
+			var rectangle = new ICSharpCode.AvalonEdit.Editing.RectangleSelection(area,
+				new ICSharpCode.AvalonEdit.TextViewPosition(startLocation), new ICSharpCode.AvalonEdit.TextViewPosition(endLocation));
+			var segments = rectangle.Segments.Select(s => new TextRange(s.StartOffset, s.Length)).ToArray();
+			if (!segments.SequenceEqual(ordered))
+				return false;
+			area.Caret.Offset = ordered[ordered.Length - 1].End;
+			area.Selection = rectangle;
+			return true;
 		}
 
 		public Task<IReadOnlyDictionary<string, string>> GetEditorOptionsAsync(string path, CancellationToken cancellationToken)
@@ -719,7 +752,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			cancellationToken.ThrowIfCancellationRequested();
 			// The same wiring a legacy language add-in did at Autostart: the launch spec for the shared LSP client, and the
 			// registry entry that makes the editor's language features ask it. Both last for the session.
-			var spec = new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, null, registration.Arguments.ToArray());
+			string pipeName = registration.PipeName;
+			var spec = pipeName == null
+				? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, null, registration.Arguments.ToArray())
+				// An extension's LanguageServerProvider: each server session is a connection to the pipe the extension serves.
+				: new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, "pipe:" + pipeName) {
+					ConnectAsync = async ct => {
+						var client = new System.IO.Pipes.NamedPipeClientStream(".", pipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+						try {
+							// A gone extension process leaves nothing to connect to: give up rather than wait for ever.
+							await client.ConnectAsync(10000, ct).ConfigureAwait(false);
+						} catch {
+							client.Dispose();
+							throw;
+						}
+						return client;
+					},
+				};
 			var services = SD.GetRequiredService<ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceRegistry>();
 			foreach (string extension in registration.Extensions) {
 				ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.RegisterExtension(extension, spec);

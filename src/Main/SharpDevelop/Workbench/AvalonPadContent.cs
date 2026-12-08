@@ -102,7 +102,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void ShowInDefaultPosition()
 		{
-			AddToLayout(layout.DockingManager, GetShowStrategy());
+			// Beside another pad, as a tab of its pane, when that pad is shown; otherwise at the default side.
+			if (descriptor.DockedTo != null && layout.FindPadPane(descriptor.DockedTo) is { } pane)
+				pane.Children.Add(this);
+			else
+				AddToLayout(layout.DockingManager, GetShowStrategy());
 			if ((descriptor.DefaultPosition & DefaultPadPositions.Hidden) != 0)
 				Hide();
 			else if ((descriptor.DefaultPosition & DefaultPadPositions.Floating) != 0)

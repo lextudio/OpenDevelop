@@ -130,7 +130,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			// Asked for every non-ICommand type a menu item or Class codon names (layout templates are built before the
 			// main thread's message loop exists): the factory is created only for an extension command.
 			CommandWrapper.AddInTypeCommandCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCommand(type)
-				|| OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.IsTextViewListener(type)
+				|| OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.IsActivatedAtStartup(type)
 				? extensionCommandFactory.Value.Create(type) : null;
 			ICSharpCode.Core.Presentation.MenuService.AddInTypeBuilderCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsDynamicCommandAnchor(type)
 				? extensionCommandFactory.Value.CreateDynamicCommandBuilder(type) : null;
