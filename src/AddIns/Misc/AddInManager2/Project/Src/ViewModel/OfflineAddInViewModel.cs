@@ -370,6 +370,11 @@ namespace ICSharpCode.AddInManager2.ViewModel
 					{
 						return SurroundWithParantheses(SD.ResourceService.GetString("AddInManager.AddInDependencyFailed"));
 					}
+					else if (_addIn.Action == AddInAction.CustomError && !String.IsNullOrEmpty(_addIn.CustomErrorMessage))
+					{
+						// Not loaded, and why (for example an add-in that does not support this operating system).
+						return SurroundWithParantheses(_addIn.CustomErrorMessage);
+					}
 					else if (IsRemoved)
 					{
 						return SurroundWithParantheses(SD.ResourceService.GetString("AddInManager.AddInRemoved"));

@@ -59,5 +59,23 @@ namespace OpenDevelop.Extensibility
 		public string PublisherName { get; }
 		public string DisplayName { get; }
 		public string? Description { get; }
+
+		/// <summary>
+		/// The operating systems the extension can be installed on; null (the default) means every one the IDE runs on.
+		/// The IDE refuses to install the package anywhere else and, should the files get there another way, does not
+		/// load it. The counterpart of VisualStudio.Extensibility's <c>InstallationTargetArchitecture</c>, for an IDE
+		/// that runs on more than one operating system.
+		/// </summary>
+		public OperatingSystems? InstallationTargetOperatingSystems { get; init; }
+	}
+
+	/// <summary>The operating systems of <see cref="ExtensionMetadata.InstallationTargetOperatingSystems"/>.</summary>
+	[Flags]
+	public enum OperatingSystems
+	{
+		None = 0,
+		Windows = 1,
+		MacOS = 2,
+		Linux = 4,
 	}
 }

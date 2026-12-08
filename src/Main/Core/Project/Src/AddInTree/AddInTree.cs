@@ -327,6 +327,13 @@ namespace ICSharpCode.Core
 					addIn.addInFileName = fileName;
 					addIn.CustomErrorMessage = ex.Message;
 				}
+				if (addIn.Action != AddInAction.CustomError && !addIn.IsSupportedOnCurrentOperatingSystem) {
+					// The AddIn manager refuses to install such a package; this covers files that got here another way
+					// (a copied profile, a shared add-in folder). Listed, with the reason, but not loaded.
+					addIn.CustomErrorMessage = "This add-in supports only " + addIn.SupportedOperatingSystems
+						+ " and is not loaded on " + AddIn.CurrentOperatingSystem + ".";
+					LoggingService.Warn("Not loading " + fileName + ": " + addIn.CustomErrorMessage);
+				}
 				if (addIn.Action == AddInAction.CustomError) {
 					list.Add(addIn);
 					continue;

@@ -447,6 +447,78 @@ public class OdAddinPackageTests : IDisposable
 		Assert.Equal(new Version(1, 0, 0), marked.OldVersion);
 	}
 
+	// ---- operating systems ---------------------------------------------------------------------------------
+
+	static string AnotherOperatingSystem => AddIn.CurrentOperatingSystem == "windows" ? "linux" : "windows";
+
+	[Theory]
+	[InlineData(null, true)]
+	[InlineData("", true)]
+	[InlineData("  ", true)]
+	[InlineData("windows", true)]
+	[InlineData("Windows", true)]
+	[InlineData("macos linux windows", true)]
+	[InlineData("linux;windows", true)]
+	[InlineData("linux, windows", true)]
+	[InlineData("linux", false)]
+	[InlineData("macos linux", false)]
+	[InlineData("windows11", false)]
+	[InlineData("freebsd", false)]
+	public void SupportsOperatingSystem_ReadsTheDeclaredNames(string declared, bool expected)
+	{
+		Assert.Equal(expected, AddIn.SupportsOperatingSystem(declared, "windows"));
+	}
+
+	[Fact]
+	public void InstallAddIn_ForAnotherOperatingSystem_IsRefusedBeforeAnythingIsUnpacked()
+	{
+		var (setup, management, _, errors) = NewSetup();
+
+		AddIn addIn = setup.InstallAddIn(GoodPackage(extraAttributes: $"supportedOperatingSystems=\"{AnotherOperatingSystem}\""), Release());
+
+		Assert.Null(addIn);
+		string error = Assert.Single(errors);
+		Assert.Contains(AnotherOperatingSystem, error);
+		Assert.Contains(AddIn.CurrentOperatingSystem, error);
+		Assert.Empty(management.AddedToTree);
+		Assert.Empty(setup.AddInsWithMarkedForInstallation);
+		Assert.False(Directory.Exists(management.Temp) && Directory.EnumerateFileSystemEntries(management.Temp).Any());
+	}
+
+	[Fact]
+	public void InstallAddIn_ThatNamesThisOperatingSystem_IsInstalled()
+	{
+		var (setup, management, _, errors) = NewSetup();
+
+		AddIn addIn = setup.InstallAddIn(GoodPackage(extraAttributes: $"supportedOperatingSystems=\"{AnotherOperatingSystem} {AddIn.CurrentOperatingSystem}\""), Release());
+
+		Assert.Empty(errors);
+		Assert.NotNull(addIn);
+		Assert.True(addIn.IsSupportedOnCurrentOperatingSystem);
+		Assert.Same(addIn, Assert.Single(management.AddedToTree));
+	}
+
+	[Fact]
+	public void AddInTreeLoad_ListsAnAddInForAnotherOperatingSystem_WithoutLoadingIt()
+	{
+		string other = Path.Combine(directory, "Other.addin");
+		string mine = Path.Combine(directory, "Mine.addin");
+		// No host dependency: this tree holds only these two add-ins.
+		File.WriteAllText(other, AddInTestSupport.Manifest("Vendor.Other", extraAttributes: $"supportedOperatingSystems=\"{AnotherOperatingSystem}\"", hostRange: null));
+		File.WriteAllText(mine, AddInTestSupport.Manifest("Vendor.Mine", extraAttributes: $"supportedOperatingSystems=\"{AddIn.CurrentOperatingSystem}\"", hostRange: null));
+		var tree = new AddInTreeImpl(null);
+
+		tree.Load(new List<string> { other, mine }, new List<string>());
+
+		AddIn refused = Assert.Single(tree.AddIns, a => a.FileName == other);
+		Assert.Equal(AddInAction.CustomError, refused.Action);
+		Assert.False(refused.Enabled);
+		Assert.Contains(AnotherOperatingSystem, refused.CustomErrorMessage);
+		AddIn loaded = Assert.Single(tree.AddIns, a => a.FileName == mine);
+		Assert.True(loaded.Enabled);
+		Assert.Null(loaded.CustomErrorMessage);
+	}
+
 	[Theory]
 	[InlineData("..")]
 	[InlineData("../escape")]

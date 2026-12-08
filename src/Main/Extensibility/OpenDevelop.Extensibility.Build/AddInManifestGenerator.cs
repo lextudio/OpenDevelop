@@ -214,6 +214,34 @@ namespace OpenDevelop.Extensibility.Build
 			return path;
 		}
 
+		/// <summary>
+		/// The root attribute that carries <see cref="ExtensionMetadata.InstallationTargetOperatingSystems"/>; the add-in
+		/// tree reads it (ICSharpCode.Core.AddIn.SupportedOperatingSystemsAttribute, which has no reference to this
+		/// assembly). An attribute, not a Manifest child: an IDE that predates it ignores an unknown root attribute but
+		/// rejects an unknown Manifest node.
+		/// </summary>
+		public const string SupportedOperatingSystemsAttribute = "supportedOperatingSystems";
+
+		/// <summary>
+		/// The attribute's value: the names the add-in tree compares ("windows", "macos", "linux"), separated by
+		/// spaces; null when the extension does not restrict its operating systems.
+		/// </summary>
+		public static string? SupportedOperatingSystemsValue(OperatingSystems? operatingSystems)
+		{
+			if (operatingSystems is not OperatingSystems value)
+				return null;
+			var names = new List<string>();
+			if (value.HasFlag(OperatingSystems.Windows))
+				names.Add("windows");
+			if (value.HasFlag(OperatingSystems.MacOS))
+				names.Add("macos");
+			if (value.HasFlag(OperatingSystems.Linux))
+				names.Add("linux");
+			if (names.Count == 0)
+				throw new InvalidOperationException("ExtensionMetadata.InstallationTargetOperatingSystems names no operating system; leave it null to support all of them.");
+			return string.Join(" ", names);
+		}
+
 		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null, IReadOnlyList<string>? addInImports = null)
 		{
 			ArgumentNullException.ThrowIfNull(assembly);
@@ -245,6 +273,9 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("version", ExtensibilityContract.DependencyRange))),
 				new XElement("Runtime",
 					new XElement("Import", new XAttribute("assembly", assemblyName + ".dll"))));
+
+			if (SupportedOperatingSystemsValue(metadata?.InstallationTargetOperatingSystems) is string operatingSystems)
+				addIn.Add(new XAttribute(SupportedOperatingSystemsAttribute, operatingSystems));
 
 			// One <Path> per placement, in first-seen order; items keep the type order within a path.
 			var paths = new List<(string Path, XElement Element)>();

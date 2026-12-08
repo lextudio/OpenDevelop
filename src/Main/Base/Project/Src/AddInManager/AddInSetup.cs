@@ -156,6 +156,18 @@ namespace ICSharpCode.AddInManager2.Model
 						return null;
 					}
 
+					if (!addIn.IsSupportedOnCurrentOperatingSystem)
+					{
+						// Before anything is unpacked or registered: the add-in tree would not load it either.
+						SD.Log.WarnFormatted("[AddInManager2] Refusing {0}: it supports only {1}.", fileName, addIn.SupportedOperatingSystems);
+						_events.OnAddInOperationError(
+							new AddInOperationErrorEventArgs(
+								StringParser.Format(
+									SD.ResourceService.GetString("AddInManager2.UnsupportedOperatingSystem"),
+									addIn.Name, addIn.SupportedOperatingSystems, AddIn.CurrentOperatingSystem)));
+						return null;
+					}
+
 					// Try to find this AddIn in current registry
 					string identity = addIn.Manifest.PrimaryIdentity;
 					AddIn foundAddIn = null;

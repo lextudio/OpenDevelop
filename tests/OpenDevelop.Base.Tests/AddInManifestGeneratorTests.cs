@@ -783,6 +783,22 @@ public class AddInManifestGeneratorTests
 		|| ((string?)a.Attribute("name"))?.EndsWith(".ListedToolbar") == true);
 
 	[Fact]
+	public void InstallationTargetOperatingSystems_BecomeTheNamesTheAddInTreeCompares()
+	{
+		Assert.Null(AddInManifestGenerator.SupportedOperatingSystemsValue(null));
+		Assert.Equal("windows", AddInManifestGenerator.SupportedOperatingSystemsValue(OperatingSystems.Windows));
+		Assert.Equal("windows macos linux", AddInManifestGenerator.SupportedOperatingSystemsValue(OperatingSystems.Linux | OperatingSystems.Windows | OperatingSystems.MacOS));
+		Assert.Throws<InvalidOperationException>(() => AddInManifestGenerator.SupportedOperatingSystemsValue(OperatingSystems.None));
+		// The generator and the add-in tree share no assembly, so the attribute name and each value are checked here.
+		Assert.Equal(ICSharpCode.Core.AddIn.SupportedOperatingSystemsAttribute, AddInManifestGenerator.SupportedOperatingSystemsAttribute);
+		Assert.True(ICSharpCode.Core.AddIn.SupportsOperatingSystem(AddInManifestGenerator.SupportedOperatingSystemsValue(OperatingSystems.MacOS), "macos"));
+		Assert.True(ICSharpCode.Core.AddIn.SupportsOperatingSystem(AddInManifestGenerator.SupportedOperatingSystemsValue(OperatingSystems.Linux), "linux"));
+		Assert.False(ICSharpCode.Core.AddIn.SupportsOperatingSystem(AddInManifestGenerator.SupportedOperatingSystemsValue(OperatingSystems.Windows), "linux"));
+		// The names the ExtensionClientContext condition reports for the same systems.
+		Assert.Contains(ICSharpCode.Core.AddIn.CurrentOperatingSystem, new[] { "windows", "macos", "linux" });
+	}
+
+	[Fact]
 	public void Manifest_ImportsTheAssembly_AndFallsBackToItsNameWithoutExtensionMetadata()
 	{
 		XElement addIn = Generate();

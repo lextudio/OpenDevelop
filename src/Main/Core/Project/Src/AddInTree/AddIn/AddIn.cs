@@ -147,6 +147,45 @@ namespace ICSharpCode.Core
 		{
 			return "[AddIn: " + Name + "]";
 		}
+
+		/// <summary>
+		/// The root attribute naming the operating systems the add-in supports ("windows", "macos", "linux", separated
+		/// by spaces, commas or semicolons). Without it the add-in supports all of them.
+		/// </summary>
+		public const string SupportedOperatingSystemsAttribute = "supportedOperatingSystems";
+
+		/// <summary>The name of the operating system this process runs on, as the attribute spells it.</summary>
+		public static string CurrentOperatingSystem {
+			get { return OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux"; }
+		}
+
+		/// <summary>The attribute's text, or null when the add-in does not restrict its operating systems.</summary>
+		public string SupportedOperatingSystems {
+			get {
+				string declared = properties[SupportedOperatingSystemsAttribute];
+				return string.IsNullOrWhiteSpace(declared) ? null : declared.Trim();
+			}
+		}
+
+		/// <summary>
+		/// False when the add-in declares its operating systems and this one is not among them. The AddIn manager
+		/// refuses to install such an add-in and <see cref="AddInTree.Load"/> does not load it.
+		/// </summary>
+		public bool IsSupportedOnCurrentOperatingSystem {
+			get { return SupportsOperatingSystem(SupportedOperatingSystems, CurrentOperatingSystem); }
+		}
+
+		/// <summary>Whether <paramref name="declared"/> (the attribute's text, or null) includes <paramref name="operatingSystem"/>.</summary>
+		public static bool SupportsOperatingSystem(string declared, string operatingSystem)
+		{
+			if (string.IsNullOrWhiteSpace(declared))
+				return true;
+			foreach (string name in declared.Split(new[] { ' ', ',', ';', '\t' }, StringSplitOptions.RemoveEmptyEntries)) {
+				if (string.Equals(name, operatingSystem, StringComparison.OrdinalIgnoreCase))
+					return true;
+			}
+			return false;
+		}
 		
 		string customErrorMessage;
 		
