@@ -22,7 +22,7 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>The outcome of reading an editor option, as VisualStudio.Extensibility's <c>EditorOptionValue&lt;T&gt;</c>.</summary>
-	public readonly struct EditorOptionValue<T> : IEditorOptionValue
+	public sealed class EditorOptionValue<T> : IEditorOptionValue
 	{
 		readonly T value;
 
