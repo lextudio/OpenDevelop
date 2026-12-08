@@ -176,6 +176,123 @@ namespace OpenDevelop.Extensibility
 		/// <summary>A .NET MAUI project: it sets <c>UseMaui</c>.</summary>
 		public static ProjectCapability Maui { get; } = new("Maui");
 
+		/// <summary>Project may contain or compile C++ source files. OpenDevelop does not report it.</summary>
+		public static ProjectCapability VisualC { get; } = new("VisualC");
+
+		/// <summary>Project contains and handles JavaScript source files. OpenDevelop does not report it.</summary>
+		public static ProjectCapability JavaScript { get; } = new("JavaScript");
+
+		/// <summary>Indicates that the TypeScript build targets are imported into the project and the project is capable of compiling TypeScript source files into JavaScript. OpenDevelop does not report it.</summary>
+		public static ProjectCapability TypeScript { get; } = new("TypeScript");
+
+		/// <summary>Indicates that the project supports JavaScript development. This capability also means that the project can manage JavaScript related project items. OpenDevelop does not report it.</summary>
+		public static ProjectCapability JavaScriptProject { get; } = new("JavaScriptProject");
+
+		/// <summary>The JavaScript project targets the Universal Windows Platform of Windows 10. OpenDevelop does not report it.</summary>
+		public static ProjectCapability JavaScriptUAPProject { get; } = new("JavaScriptUAPProject");
+
+		/// <summary>The JavaScript project targets Windows Phone 8.1 platform. OpenDevelop does not report it.</summary>
+		public static ProjectCapability JavaScriptWindowsPhoneProject { get; } = new("JavaScriptWindowsPhoneProject");
+
+		/// <summary>Indicates that the project is both "JavaScript" and "WindowsAppContainer", so all JavaScript projects that emit *.AppX bundles will declare this capability. OpenDevelop does not report it.</summary>
+		public static ProjectCapability JavaScriptWindowsAppContainerProject { get; } = new("JavaScriptWindowsAppContainerProject");
+
+		/// <summary>The JavaScript project targets Windows 8.1 desktop platform. OpenDevelop does not report it.</summary>
+		public static ProjectCapability JavaScriptWJProject { get; } = new("JavaScriptWJProject");
+
+		/// <summary>The project integrates with and depends on Apache Cordova. OpenDevelop does not report it.</summary>
+		public static ProjectCapability Cordova { get; } = new("Cordova");
+
+		/// <summary>Indicates that the Cordova project looks to the file system to determine the project content. This is the defining capability for the project system in Visual Studio Tools for Apache Cordova. OpenDevelop does not report it.</summary>
+		public static ProjectCapability FileSystemBasedCordovaProject { get; } = new("FileSystemBasedCordovaProject");
+
+		/// <summary>Indicates that the project is a typical MSBuild project (not DNX) in that it declares source items in the project itself (rather than a project.json file that assumes all files in the directory are part of a compilation). OpenDevelop does not report it.</summary>
+		public static ProjectCapability DeclaredSourceItems { get; } = new("DeclaredSourceItems");
+
+		/// <summary>Indicates that the user is allowed to add arbitrary files to their project. OpenDevelop does not report it.</summary>
+		public static ProjectCapability UserSourceItems { get; } = new("UserSourceItems");
+
+		/// <summary>Indicates that the project supports assembly references. OpenDevelop does not report it.</summary>
+		public static ProjectCapability AssemblyReferences { get; } = new("AssemblyReferences");
+
+		/// <summary>Indicates that the project supports COM references. OpenDevelop does not report it.</summary>
+		public static ProjectCapability COMReferences { get; } = new("COMReferences");
+
+		/// <summary>Indicates that the project supports project references. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ProjectReferences { get; } = new("ProjectReferences");
+
+		/// <summary>Indicates that the project supports package references. For eg: C# projects use PackageReference items for NuGet package references. OpenDevelop does not report it.</summary>
+		public static ProjectCapability PackageReferences { get; } = new("PackageReferences");
+
+		/// <summary>Indicates that the project supports SDK references. OpenDevelop does not report it.</summary>
+		public static ProjectCapability SDKReferences { get; } = new("SDKReferences");
+
+		/// <summary>Indicates that the project supports references to Shared Projects. OpenDevelop does not report it.</summary>
+		public static ProjectCapability SharedProjectReferences { get; } = new("SharedProjectReferences");
+
+		/// <summary>Indicates that the project references WinRT libraries. OpenDevelop does not report it.</summary>
+		public static ProjectCapability WinRTReferences { get; } = new("WinRTReferences");
+
+		/// <summary>(aka. #ifdef capability) Indicates that items in this project are compiled individually for every target platform. OpenDevelop does not report it.</summary>
+		public static ProjectCapability PerPlatformCompilation { get; } = new("PerPlatformCompilation");
+
+		/// <summary>Indicates that items in this project may be applied to multiple platforms. OpenDevelop does not report it.</summary>
+		public static ProjectCapability MultiTarget { get; } = new("MultiTarget");
+
+		/// <summary>Indicates a project that is capable of provisioning Azure resources using Azure Resource Manager that will create an environment for an application. OpenDevelop does not report it.</summary>
+		public static ProjectCapability DeploymentProject { get; } = new("DeploymentProject");
+
+		/// <summary>Indicates a project that represents a Service Fabric application. OpenDevelop does not report it.</summary>
+		public static ProjectCapability FabricApplication { get; } = new("FabricApplication");
+
+		/// <summary>Indicates a project that represents a LightSwitch JavaScript V4.5 project. OpenDevelop does not report it.</summary>
+		public static ProjectCapability LSJavaScript_v45 { get; } = new("LSJavaScript_v45");
+
+		/// <summary>Indicates a project that is capable of publishing the deployment artifacts to a folder. OpenDevelop does not report it.</summary>
+		public static ProjectCapability FolderPublish { get; } = new("FolderPublish");
+
+		/// <summary>Indicates that the project uses the app designer for managing project properties. OpenDevelop does not report it.</summary>
+		public static ProjectCapability AppDesigner { get; } = new("AppDesigner");
+
+		/// <summary>Indicates that the project can handle a reload by itself (potentially smartly) without the solution doing a full reload of the project when the project file changes on disk. OpenDevelop does not report it.</summary>
+		public static ProjectCapability HandlesOwnReload { get; } = new("HandlesOwnReload");
+
+		/// <summary>Indicates that the project file can include files using MSBuild file globbing patterns. OpenDevelop does not report it.</summary>
+		public static ProjectCapability UseFileGlobs { get; } = new("UseFileGlobs");
+
+		/// <summary>Indicates that the project supports the edit and continue debugging feature. OpenDevelop does not report it.</summary>
+		public static ProjectCapability EditAndContinue { get; } = new("EditAndContinue");
+
+		/// <summary>Indicates that the project is capable of handling the project file being edited live in an IDE while the project is already loaded. OpenDevelop does not report it.</summary>
+		public static ProjectCapability OpenProjectFile { get; } = new("OpenProjectFile");
+
+		/// <summary>Indicates that the project supports the dependencies node in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability DependenciesTree { get; } = new("DependenciesTree");
+
+		/// <summary>Indicates that the project supports multiple profiles for debugging. OpenDevelop does not report it.</summary>
+		public static ProjectCapability LaunchProfiles { get; } = new("LaunchProfiles");
+
+		/// <summary>Indicates that the project will show the Assemblies tab in the Reference manager dialog in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ReferenceManagerAssemblies { get; } = new("ReferenceManagerAssemblies");
+
+		/// <summary>Indicates that the project will show the Browse button in the Reference manager dialog in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ReferenceManagerBrowse { get; } = new("ReferenceManagerBrowse");
+
+		/// <summary>Indicates that the project will show the COM tab in the Reference manager dialog in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ReferenceManagerCOM { get; } = new("ReferenceManagerCOM");
+
+		/// <summary>Indicates that the project will show the Projects tab in the Reference manager dialog in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ReferenceManagerProjects { get; } = new("ReferenceManagerProjects");
+
+		/// <summary>Indicates that the project will show the Shared Projects tab in the Reference manager dialog in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ReferenceManagerSharedProjects { get; } = new("ReferenceManagerSharedProjects");
+
+		/// <summary>Indicates that the project will show the WinRT tab in the Reference manager dialog in Visual Studio. OpenDevelop does not report it.</summary>
+		public static ProjectCapability ReferenceManagerWinRT { get; } = new("ReferenceManagerWinRT");
+
+		/// <summary>Indicates that dependent files should have their own corresponding icons instead of generic one. OpenDevelop does not report it.</summary>
+		public static ProjectCapability NoGeneralDependentFileIcon { get; } = new("NoGeneralDependentFileIcon");
+
 		/// <summary>A capability by name (VS's Custom), for one the list above does not name.</summary>
 		public static ProjectCapability Custom(string name)
 			=> string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A capability name is required.", nameof(name)) : new(name);

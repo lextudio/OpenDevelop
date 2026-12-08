@@ -1410,6 +1410,9 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(ProjectCapability.Custom("Mine"), (ProjectCapability)"Mine");
 		Assert.NotEqual(ProjectCapability.VB, ProjectCapability.CSharp);
 		Assert.Throws<ArgumentException>(() => ProjectCapability.Custom(" "));
+		// Every name VS's ProjectCapability lists is there, by the same name.
+		Assert.Equal(("VisualC", "PackageReferences", "LaunchProfiles"), (ProjectCapability.VisualC.Name, ProjectCapability.PackageReferences.Name, ProjectCapability.LaunchProfiles.Name));
+		Assert.Equal(ProjectCapability.Custom("Cordova"), ProjectCapability.Cordova);
 		Assert.True(Evaluate(ActivationConstraint.ActiveProjectCapability(ProjectCapability.CSharp), "Managed;CSharp"));
 	}
 
