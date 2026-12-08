@@ -49,6 +49,12 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
 		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
 
+		/// <summary>
+		/// Further categories to show the setting in (VS's Placements); kept with the setting, while its options page shows
+		/// it once, under <see cref="ParentCategory"/>.
+		/// </summary>
+		public SettingPlacement[] Placements { get; set; } = Array.Empty<SettingPlacement>();
+
 		public bool? RequiresRestart { get; set; }
 
 		public Uri? HelpUri { get; set; }
@@ -435,6 +441,27 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>The value, or the setting's default when the stored value could not be read.</summary>
 		public T ValueOrDefault => valueOrDefault;
+	}
+
+	/// <summary>A further category a setting appears in (VS's SettingPlacement).</summary>
+	public sealed class SettingPlacement
+	{
+		/// <summary>A placement in the category with the full id <paramref name="category"/>.</summary>
+		public SettingPlacement(string category)
+		{
+			Category = category ?? throw new ArgumentNullException(nameof(category));
+		}
+
+		public SettingPlacement(SettingCategory category)
+			: this((category ?? throw new ArgumentNullException(nameof(category))).FullId)
+		{
+		}
+
+		/// <summary>The category's full id.</summary>
+		public string Category { get; }
+
+		/// <summary>The setting's position in that category; null to follow the declaration order.</summary>
+		public int? Order { get; set; }
 	}
 
 	/// <summary>A stored setting value could not be read (VS's SettingsReadException).</summary>

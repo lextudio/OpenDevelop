@@ -631,6 +631,12 @@ public class ExtensibilityAreasTests
 
 		host.Settings["sample.count"] = "not a number";
 		Assert.Equal(3, await settings.ReadEffectiveValueAsync(count, CancellationToken.None));
+		// A placement names a further category by its full id (VS's SettingPlacement).
+		var inner = new OpenDevelop.Extensibility.Settings.SettingCategory("inner", "Inner", new OpenDevelop.Extensibility.Settings.SettingCategory("outer", "Outer"));
+		count.Placements = new[] { new OpenDevelop.Extensibility.Settings.SettingPlacement(inner) { Order = 2 }, new OpenDevelop.Extensibility.Settings.SettingPlacement("other") };
+		Assert.Equal(new[] { ("outer.inner", (int?)2), ("other", null) }, count.Placements.Select(p => (p.Category, p.Order)));
+		Assert.Empty(name.Placements);
+
 		// A read result says why stored text could not be read (VS's SettingValue).
 		var read = await settings.ReadValueAsync(count, CancellationToken.None);
 		Assert.False(read.Succeeded);
