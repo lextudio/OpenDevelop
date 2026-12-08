@@ -103,6 +103,13 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<decimal> TimeoutSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Decimal("generatorTests.timeout", "A timeout", 2.5m, minimum: 0.1m);
 	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.Setting<OpenDevelop.Extensibility.Settings.ArraySettingItem[]> RulesSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("generatorTests.rules", "Some rules",
+		new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] {
+			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("pattern", "%GeneratorTests.Pattern%", "*") { MaxStringLength = 40, Description = "Glob" },
+			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Integer("weight", "Weight", 1) { Minimum = 0, IsEditable = false },
+		},
+		new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new System.Collections.Generic.Dictionary<string, object> { ["pattern"] = "*.cs" }) }, uniqueItems: true);
+	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string> TokenSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.FormattedString("generatorTests.token", "A token", OpenDevelop.Extensibility.Settings.SettingStringFormat.Secret(), "");
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string[]> UnitsSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.EnumArray("generatorTests.units", "Some units",
@@ -742,6 +749,13 @@ public class AddInManifestGeneratorTests
 		Assert.Null(panel.Attribute("class"));
 
 		var settings = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)panel.Attribute("extensionSettings")!)!;
+		var rules = Assert.Single(settings, s => s.Id == "generatorTests.rules");
+		Assert.Equal(("generatorTests.rules", ExtensionSettingsPanel.ObjectArrayKind, """[{"pattern":"*.cs","weight":1}]""", (bool?)true), (rules.Id, rules.Kind, rules.Default, rules.UniqueItems));
+		Assert.Equal(new[] {
+			new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "${res:GeneratorTests.Pattern}", "*") { MaxStringLength = 40, Description = "Glob" },
+			new ExtensionSettingsPanel.SettingDescription("weight", ExtensionSettingsPanel.IntegerKind, "Weight", "1", 0) { ReadOnly = true },
+		}, rules.ItemProperties);
+		settings = settings.Where(s => s != rules).ToArray();
 		Assert.Equal(new[] {
 			new ExtensionSettingsPanel.SettingDescription("generatorTests.flag", ExtensionSettingsPanel.BooleanKind, "A flag", "True"),
 			new ExtensionSettingsPanel.SettingDescription("generatorTests.limit", ExtensionSettingsPanel.IntegerKind, "A limit", "7", 1, 99),

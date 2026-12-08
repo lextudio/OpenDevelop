@@ -37,12 +37,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			/// <summary>A String or StringArray setting's SettingStringFormat name (its items' format for a list); null for free text.</summary>
 			public string Format { get; init; }
+
+			/// <summary>An ObjectArray setting's item properties (the table's columns), each described like a setting of its kind.</summary>
+			public SettingDescription[] ItemProperties { get; init; }
+
+			/// <summary>True for an item property the user cannot change.</summary>
+			public bool? ReadOnly { get; init; }
 		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
 
-		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringArrayKind = "StringArray", EnumArrayKind = "EnumArray", StringKind = "String", EnumKind = "Enum";
+		public const string BooleanKind = "Boolean", IntegerKind = "Integer", DecimalKind = "Decimal", StringArrayKind = "StringArray", EnumArrayKind = "EnumArray", ObjectArrayKind = "ObjectArray", StringKind = "String", EnumKind = "Enum";
 
 		readonly Func<string, string> read;
 		readonly Action<string, string> write;
@@ -101,6 +107,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
 							combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
 						editor = combo;
+					} else if (setting.Kind == ObjectArrayKind) {
+						editor = ObjectArrayGrid(setting);
 					} else if (setting.Kind == EnumArrayKind) {
 						// Every entry, selected or not, in the declared order.
 						var list = new ListBox { Margin = new Thickness(0, 4, 0, 4), SelectionMode = SelectionMode.Multiple };
@@ -174,6 +182,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					box.IsChecked = value == "True";
 				else if (editor is PasswordBox secret)
 					secret.Password = value;
+				else if (editor is DataGrid table)
+					FillTable(setting, table, value);
 				else if (editor is ListBox list) {
 					var selected = new HashSet<string>(Items(value) ?? Array.Empty<string>(), StringComparer.Ordinal);
 					foreach (ListBoxItem item in list.Items)
@@ -197,6 +207,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && InRange(setting, i) ? i.ToString(CultureInfo.InvariantCulture) : setting.Default;
 				case DecimalKind:
 					return decimal.TryParse(stored, DecimalStyle, CultureInfo.InvariantCulture, out decimal d) && InRange(setting, d) ? d.ToString(CultureInfo.InvariantCulture) : setting.Default;
+				case ObjectArrayKind:
+					return stored != null && ReadObjects(setting, stored) is { } objects && ObjectsProblem(setting, objects) == null ? WriteObjects(setting, objects) : setting.Default;
 				case EnumArrayKind:
 					return stored != null && Items(stored) is { } chosen && chosen.All(id => (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == id))
 						&& chosen.Distinct(StringComparer.Ordinal).Count() == chosen.Length ? JsonSerializer.Serialize(chosen) : setting.Default;
@@ -241,6 +253,144 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (setting.UniqueItems == true && items.Distinct(StringComparer.Ordinal).Count() != items.Length)
 				return "the items are not unique";
 			return null;
+		}
+
+		// An ObjectArray editor: one column per item property, booleans as check boxes and enums as drop-downs of their entries.
+		static DataGrid ObjectArrayGrid(SettingDescription setting)
+		{
+			var grid = new DataGrid {
+				Margin = new Thickness(0, 4, 0, 4), AutoGenerateColumns = false, CanUserAddRows = true, CanUserDeleteRows = true,
+				MinHeight = 80, HeadersVisibility = DataGridHeadersVisibility.Column,
+			};
+			foreach (SettingDescription property in setting.ItemProperties ?? Array.Empty<SettingDescription>()) {
+				string header = ICSharpCode.Core.StringParser.Parse(property.DisplayName ?? property.Id);
+				var binding = new System.Windows.Data.Binding("[" + property.Id + "]");
+				DataGridColumn column;
+				if (property.Kind == BooleanKind) {
+					column = new DataGridCheckBoxColumn { Binding = binding };
+				} else if (property.Kind == EnumKind) {
+					column = new DataGridComboBoxColumn {
+						ItemsSource = (property.Choices ?? Array.Empty<SettingChoice>()).Select(c => new SettingChoice(c.Id, ICSharpCode.Core.StringParser.Parse(c.DisplayName ?? c.Id))).ToArray(),
+						SelectedValuePath = nameof(SettingChoice.Id), DisplayMemberPath = nameof(SettingChoice.DisplayName), SelectedValueBinding = binding,
+					};
+				} else {
+					column = new DataGridTextColumn { Binding = binding };
+				}
+				column.Header = header;
+				column.IsReadOnly = property.ReadOnly == true;
+				grid.Columns.Add(column);
+			}
+			return grid;
+		}
+
+		// Shows the items of a (valid) stored list; a new row starts with every property's default.
+		static void FillTable(SettingDescription setting, DataGrid grid, string json)
+		{
+			var table = new System.Data.DataTable();
+			foreach (SettingDescription property in setting.ItemProperties ?? Array.Empty<SettingDescription>()) {
+				var column = table.Columns.Add(property.Id, property.Kind == BooleanKind ? typeof(bool) : typeof(string));
+				column.DefaultValue = property.Kind == BooleanKind ? property.Default == "True" : property.Default;
+			}
+			foreach (object[] row in ReadObjects(setting, json) ?? new List<object[]>())
+				table.Rows.Add(row.Select(v => v is bool b ? (object)b : Invariant(v)).ToArray());
+			grid.ItemsSource = table.DefaultView;
+		}
+
+		static string Invariant(object value) => value switch {
+			int i => i.ToString(CultureInfo.InvariantCulture),
+			decimal d => d.ToString(CultureInfo.InvariantCulture),
+			bool b => b ? "True" : "False",
+			_ => (string)value,
+		};
+
+		// A cell (or a stored JSON value) as the property's typed value - bool, int, decimal or string - or null when invalid.
+		static object Cell(SettingDescription property, object value)
+		{
+			string text = value switch {
+				string s => s,
+				JsonElement { ValueKind: JsonValueKind.String } e => e.GetString(),
+				JsonElement { ValueKind: JsonValueKind.Number } e => e.GetRawText(),
+				_ => null,
+			};
+			switch (property.Kind) {
+				case BooleanKind:
+					return value switch {
+						bool b => b,
+						JsonElement { ValueKind: JsonValueKind.True } => true,
+						JsonElement { ValueKind: JsonValueKind.False } => false,
+						_ => null,
+					};
+				case IntegerKind:
+					return value is not JsonElement { ValueKind: JsonValueKind.String }
+						&& int.TryParse(text?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) && InRange(property, i) ? i : null;
+				case DecimalKind:
+					if (value is JsonElement { ValueKind: JsonValueKind.String })
+						return null;
+					return (decimal.TryParse(text?.Trim(), DecimalStyle, CultureInfo.InvariantCulture, out decimal d)
+						|| value is string && decimal.TryParse(text?.Trim(), DecimalStyle, CultureInfo.CurrentCulture, out d)) && InRange(property, d) ? d : null;
+				case EnumKind:
+					return value is not JsonElement { ValueKind: JsonValueKind.Number } && text != null && (property.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == text) ? text : null;
+				default:
+					if (value is JsonElement { ValueKind: JsonValueKind.Number } || text == null)
+						return null;
+					return ItemProblem(property, new[] { text }) == null && (Format(property) is not { } format || format.Accepts(text)) ? text : null;
+			}
+		}
+
+		// The stored items as typed rows in the declared property order (a missing member takes its default), or null when invalid.
+		static List<object[]> ReadObjects(SettingDescription setting, string json)
+		{
+			SettingDescription[] properties = setting.ItemProperties ?? Array.Empty<SettingDescription>();
+			try {
+				using JsonDocument document = JsonDocument.Parse(json);
+				if (document.RootElement.ValueKind != JsonValueKind.Array)
+					return null;
+				var rows = new List<object[]>();
+				foreach (JsonElement item in document.RootElement.EnumerateArray()) {
+					if (item.ValueKind != JsonValueKind.Object || item.EnumerateObject().Any(m => !properties.Any(p => p.Id == m.Name)))
+						return null;
+					var row = new object[properties.Length];
+					for (int c = 0; c < properties.Length; c++) {
+						object value = item.TryGetProperty(properties[c].Id, out JsonElement member) ? Cell(properties[c], member)
+							: Cell(properties[c], properties[c].Kind == BooleanKind ? (object)(properties[c].Default == "True") : properties[c].Default);
+						if (value == null)
+							return null;
+						row[c] = value;
+					}
+					rows.Add(row);
+				}
+				return rows;
+			} catch (JsonException) {
+				return null;
+			}
+		}
+
+		static string ObjectsProblem(SettingDescription setting, List<object[]> rows)
+			=> setting.UniqueItems == true && rows.Select(r => string.Join("\u0001", r.Select(Invariant))).Distinct(StringComparer.Ordinal).Count() != rows.Count
+				? "the items are not unique" : null;
+
+		// The same JSON the extension's setting writes: one object per item, members in the declared order.
+		static string WriteObjects(SettingDescription setting, List<object[]> rows)
+		{
+			using var buffer = new System.IO.MemoryStream();
+			using (var writer = new Utf8JsonWriter(buffer)) {
+				writer.WriteStartArray();
+				foreach (object[] row in rows) {
+					writer.WriteStartObject();
+					for (int c = 0; c < row.Length; c++) {
+						writer.WritePropertyName(setting.ItemProperties[c].Id);
+						switch (row[c]) {
+							case bool b: writer.WriteBooleanValue(b); break;
+							case int i: writer.WriteNumberValue(i); break;
+							case decimal d: writer.WriteNumberValue(d); break;
+							default: writer.WriteStringValue((string)row[c]); break;
+						}
+					}
+					writer.WriteEndObject();
+				}
+				writer.WriteEndArray();
+			}
+			return System.Text.Encoding.UTF8.GetString(buffer.ToArray());
 		}
 
 		// The setting's format (shared with the extension's own checks), or null for free text and unknown names.
@@ -292,6 +442,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							return false;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(lines)));
+						break;
+					case DataGrid table:
+						table.CommitEdit(DataGridEditingUnit.Row, true);
+						var rows = new List<object[]>();
+						foreach (System.Data.DataRowView view in (table.ItemsSource as System.Data.DataView)?.Cast<System.Data.DataRowView>() ?? Enumerable.Empty<System.Data.DataRowView>()) {
+							var row = new object[setting.ItemProperties.Length];
+							for (int c = 0; c < row.Length; c++) {
+								SettingDescription property = setting.ItemProperties[c];
+								object cell = view[property.Id];
+								if (Cell(property, cell is System.DBNull ? (property.Kind == BooleanKind ? (object)(property.Default == "True") : property.Default) : cell) is not { } typed) {
+									warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + ICSharpCode.Core.StringParser.Parse(property.DisplayName ?? property.Id)
+										+ " \"" + cell + "\" is not a valid value.");
+									return false;
+								}
+								row[c] = typed;
+							}
+							rows.Add(row);
+						}
+						if (ObjectsProblem(setting, rows) is { } objectsProblem) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + objectsProblem + ".");
+							return false;
+						}
+						values.Add((setting.Id, WriteObjects(setting, rows)));
 						break;
 					case ListBox list:
 						// The selected entries in the declared order.

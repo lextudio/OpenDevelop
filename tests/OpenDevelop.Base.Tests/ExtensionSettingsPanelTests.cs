@@ -173,6 +173,48 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_EditsObjectArraysInATable()
+	{
+		const string json = """
+			[{"Id":"t.servers","Kind":"ObjectArray","DisplayName":"Servers","Default":"[{\"name\":\"a\",\"port\":80,\"tls\":false,\"kind\":\"web\"}]","UniqueItems":true,
+			  "ItemProperties":[{"Id":"name","Kind":"String","DisplayName":"Name","Default":"x","MinStringLength":1},
+			                    {"Id":"port","Kind":"Integer","DisplayName":"Port","Default":"80","Minimum":1,"Maximum":65535},
+			                    {"Id":"tls","Kind":"Boolean","DisplayName":"TLS","Default":"False","ReadOnly":true},
+			                    {"Id":"kind","Kind":"Enum","DisplayName":"Kind","Default":"web","Choices":[{"Id":"web","DisplayName":"Web"},{"Id":"db","DisplayName":"Database"}]}]}]
+			""";
+		var stored = new Dictionary<string, string> { ["t.servers"] = """[{"name":"b","port":"8080"}]""" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+
+		var grid = (DataGrid)panel.Editor("t.servers");
+		Assert.Equal(new object[] { "Name", "Port", "TLS", "Kind" }, grid.Columns.Select(c => c.Header));
+		Assert.IsType<DataGridCheckBoxColumn>(grid.Columns[2]);
+		Assert.True(grid.Columns[2].IsReadOnly);
+		Assert.IsType<DataGridComboBoxColumn>(grid.Columns[3]);
+		var table = ((System.Data.DataView)grid.ItemsSource).Table!;
+		// A port stored as text is no integer: the whole list reads as the default.
+		Assert.Equal(new object[] { "a", "80", false, "web" }, table.Rows[0].ItemArray);
+
+		table.Rows.Add("db1", " 5432 ", true, "db");
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("""[{"name":"a","port":80,"tls":false,"kind":"web"},{"name":"db1","port":5432,"tls":true,"kind":"db"}]""", stored["t.servers"]);
+
+		// A new row starts with the defaults.
+		var added = table.NewRow();
+		Assert.Equal(new object[] { "x", "80", false, "web" }, added.ItemArray);
+
+		table.Rows[1]["port"] = "0";
+		Assert.False(panel.SaveOptions());
+		table.Rows[1]["port"] = "80";
+		table.Rows[1]["name"] = "a";
+		table.Rows[1]["tls"] = false;
+		table.Rows[1]["kind"] = "web";
+		Assert.False(panel.SaveOptions()); // two equal items
+		Assert.Equal(2, warnings.Count);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };

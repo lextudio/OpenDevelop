@@ -950,6 +950,42 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>A formatted string (list) setting's SettingStringFormat name; null for other settings.</summary>
 			public string? Format { get; init; }
+
+			/// <summary>An ObjectArray setting's item properties, each described like a setting of its kind; null for other settings.</summary>
+			public SettingDescription[]? ItemProperties { get; init; }
+
+			/// <summary>True for an item property the user cannot change; null otherwise.</summary>
+			public bool? ReadOnly { get; init; }
+		}
+
+		static SettingDescription DescribeItemProperty(Settings.ArraySettingItemProperty property)
+		{
+			string Invariant(object value) => value switch {
+				bool b => b ? "True" : "False",
+				int i => i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+				decimal d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
+				_ => (string)value,
+			};
+			SettingDescription description = property switch {
+				Settings.ArraySettingItemProperty.Boolean b => new SettingDescription(b.Id, "Boolean", Localized(b.DisplayName), Invariant(b.DefaultValue)),
+				Settings.ArraySettingItemProperty.Integer i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), Invariant(i.DefaultValue), i.Minimum, i.Maximum),
+				Settings.ArraySettingItemProperty.Decimal d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), Invariant(d.DefaultValue)) {
+					DecimalMinimum = d.Minimum, DecimalMaximum = d.Maximum,
+				},
+				Settings.ArraySettingItemProperty.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
+					Choices: e.Values.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
+				Settings.ArraySettingItemProperty.FormattedString f => new SettingDescription(f.Id, "String", Localized(f.DisplayName), f.DefaultValue) {
+					Format = f.Format.Name,
+				},
+				Settings.ArraySettingItemProperty.String s => new SettingDescription(s.Id, "String", Localized(s.DisplayName), s.DefaultValue) {
+					MinStringLength = s.MinStringLength == 0 ? null : s.MinStringLength, MaxStringLength = s.MaxStringLength,
+				},
+				_ => throw new NotSupportedException("Unsupported item property type " + property.GetType()),
+			};
+			return description with {
+				Description = property.Description is { Length: > 0 } text ? Localized(text) : null,
+				ReadOnly = property.IsEditable ? null : true,
+			};
 		}
 
 		// A sortable key of a setting's category path: each level's Order (none last), then its full id.
@@ -982,6 +1018,11 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.Setting<int> i => new SettingDescription(i.Id, "Integer", Localized(i.DisplayName), i.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), i.Minimum, i.Maximum),
 				Settings.Setting<decimal> d => new SettingDescription(d.Id, "Decimal", Localized(d.DisplayName), d.DefaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture)) {
 					DecimalMinimum = d.DecimalMinimum, DecimalMaximum = d.DecimalMaximum,
+				},
+				Settings.Setting<Settings.ArraySettingItem[]> { ItemProperties: { } itemProperties } o => new SettingDescription(o.Id, "ObjectArray", Localized(o.DisplayName),
+					// The same JSON the setting stores: one object per item, its members in the declared property order.
+					System.Text.Json.JsonSerializer.Serialize(o.DefaultValue.Select(item => itemProperties.ToDictionary(p => p.Id, p => item[p.Id])))) {
+					ItemProperties = itemProperties.Select(DescribeItemProperty).ToArray(), UniqueItems = o.UniqueItems ? true : null,
 				},
 				Settings.Setting<string[]> { StringFormat: { } listFormat } fl => new SettingDescription(fl.Id, "StringArray", Localized(fl.DisplayName), System.Text.Json.JsonSerializer.Serialize(fl.DefaultValue)) {
 					Format = listFormat.Name, UniqueItems = fl.UniqueItems ? true : null,

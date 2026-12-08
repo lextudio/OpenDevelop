@@ -757,6 +757,55 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_ObjectArraysStoreTypedItems_AndCompleteMissingProperties()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var servers = OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.servers", "Servers",
+			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] {
+				new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("name", "Name", "local") { MinStringLength = 1 },
+				new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Integer("port", "Port", 80) { Minimum = 1, Maximum = 65535 },
+				new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Decimal("weight", "Weight", 1.5m),
+				new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Boolean("tls", "TLS", false),
+				new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Enum("kind", "Kind", new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("web", "Web"), new("db", "Database") }, "web"),
+				new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.FormattedString("url", "URL", OpenDevelop.Extensibility.Settings.SettingStringFormat.Uri(), ""),
+			},
+			new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new Dictionary<string, object> { ["name"] = "a" }) },
+			uniqueItems: true);
+		Assert.Equal(new[] { "name", "port", "weight", "tls", "kind", "url" }, servers.ItemProperties!.Select(p => p.Id));
+		Assert.Equal(new[] { "string", "integer", "number", "boolean", "enum", "string" }, servers.ItemProperties!.Select(p => p.Type));
+
+		// The default was completed with every property's default, and every read hands out new items.
+		var first = await settings.ReadEffectiveValueAsync(servers, CancellationToken.None);
+		Assert.Equal(("a", 80, 1.5m, false, "web", ""), (first[0].GetValue<string>("name"), first[0].GetValue<int>("port"), first[0].GetValue<decimal>("weight"), first[0].GetValue<bool>("tls"), first[0].GetValue<string>("kind"), first[0].GetValue<string>("url")));
+		first[0]["name"] = "changed";
+		Assert.Equal("a", (await settings.ReadEffectiveValueAsync(servers, CancellationToken.None))[0].GetValue<string>("name"));
+
+		var item = new OpenDevelop.Extensibility.Settings.ArraySettingItem(new Dictionary<string, object> { ["name"] = "db1", ["port"] = 5432, ["tls"] = true, ["kind"] = "db" });
+		Assert.True(item.TryGetValue("port", out int port) && port == 5432);
+		Assert.False(item.TryGetValue("port", out string _));
+		await settings.WriteValueAsync(servers, new[] { item }, CancellationToken.None);
+		Assert.Equal("""[{"name":"db1","port":5432,"weight":1.5,"tls":true,"kind":"db","url":""}]""", host.Settings["sample.servers"]);
+		var read = Assert.Single(await settings.ReadEffectiveValueAsync(servers, CancellationToken.None));
+		Assert.Equal(("db1", 5432, true, "db"), (read.GetValue<string>("name"), read.GetValue<int>("port"), read.GetValue<bool>("tls"), read.GetValue<string>("kind")));
+
+		OpenDevelop.Extensibility.Settings.ArraySettingItem With(string key, object value) => new(new Dictionary<string, object> { [key] = value });
+		foreach (var bad in new[] { With("port", 0), With("port", "80"), With("kind", "cache"), With("url", "relative"), With("name", ""), With("other", 1) })
+			await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(servers, new[] { bad }, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(servers, new[] { With("name", "x"), With("name", "x") }, CancellationToken.None));
+
+		foreach (string stored in new[] { "nope", "{}", "[1]", """[{"port":"80"}]""", """[{"other":1}]""", """[{"tls":"true"}]""" }) {
+			host.Settings["sample.servers"] = stored;
+			Assert.Equal("a", Assert.Single(await settings.ReadEffectiveValueAsync(servers, CancellationToken.None)).GetValue<string>("name"));
+		}
+		host.Settings["sample.servers"] = """[{"name":"b","port":8080}]""";
+		Assert.Equal(("b", 8080, "web"), (await settings.ReadEffectiveValueAsync(servers, CancellationToken.None)) is [var only] ? (only.GetValue<string>("name"), only.GetValue<int>("port"), only.GetValue<string>("kind")) : default);
+
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.o", "O", System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItemProperty>(), System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItem>()));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Enum("k", "K", new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("a", "A") }, "b"));
+	}
+
+	[Fact]
 	public async Task SettingCategories_NestByFullId_AndDoNotMoveWhereAValueIsStored()
 	{
 		var outer = new OpenDevelop.Extensibility.Settings.SettingCategory("sample", "Sample");

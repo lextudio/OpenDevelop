@@ -211,6 +211,31 @@ namespace OpenDevelop.Extensibility.Settings
 			};
 		}
 
+		/// <summary>
+		/// A list of items with the properties <paramref name="itemProperties"/> (VS's Setting.ObjectArray), stored as a
+		/// JSON array of objects. An item missing a property gets the property's default; an unknown property, a value
+		/// of the wrong type or out of its rules, or (with <paramref name="uniqueItems"/>) two equal items cannot be
+		/// written, and a stored list with one reads as the default. Every read hands out new item objects.
+		/// </summary>
+		public static Setting<ArraySettingItem[]> ObjectArray(string id, string displayName, ArraySettingItemProperty[] itemProperties, ArraySettingItem[] defaultValue, bool uniqueItems = false)
+		{
+			if (itemProperties == null || itemProperties.Length == 0 || itemProperties.Any(p => p == null))
+				throw new ArgumentException("An object array setting needs item properties.", nameof(itemProperties));
+			if (itemProperties.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != itemProperties.Length)
+				throw new ArgumentException("Item property ids must be distinct.", nameof(itemProperties));
+			ArraySettingItemProperty[] properties = itemProperties.ToArray();
+			var (defaults, bad) = ObjectArrayStorage.Complete(properties, defaultValue, uniqueItems);
+			if (defaults == null)
+				throw new ArgumentException("The default is invalid: " + bad + ".", nameof(defaultValue));
+			return new(id, displayName, defaults,
+				v => ObjectArrayStorage.Complete(properties, v, uniqueItems) is ({ } items, _) ? ObjectArrayStorage.Write(properties, items)
+					: throw new ArgumentException($"{id}: {ObjectArrayStorage.Complete(properties, v, uniqueItems).Problem}.", "value"),
+				s => ObjectArrayStorage.Read(s) is { } stored ? ObjectArrayStorage.Complete(properties, stored, uniqueItems).Items : null) {
+				ItemProperties = properties,
+				UniqueItems = uniqueItems,
+			};
+		}
+
 		// A stored list: a JSON string array, or null when the text is not one.
 		static string[]? ParseList(string stored)
 		{
@@ -283,6 +308,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>A <see cref="Setting.FormattedString"/> or <see cref="Setting.FormattedStringArray"/> setting's format (VS's Format); null for other settings.</summary>
 		public SettingStringFormat? StringFormat { get; internal init; }
 
+		/// <summary>A <see cref="Setting.ObjectArray"/> setting's item properties (VS's ItemProperties); null for other settings.</summary>
+		public IReadOnlyList<ArraySettingItemProperty>? ItemProperties { get; internal init; }
+
 		/// <summary>A <see cref="Setting.StringArray"/> setting's shortest item length.</summary>
 		public int MinStringLength { get; internal init; }
 
@@ -301,7 +329,11 @@ namespace OpenDevelop.Extensibility.Settings
 		public T Parse(string? stored) => stored != null && parse(stored) is T value ? value : Copy(DefaultValue);
 
 		// A list default is handed out as a copy, so a caller changing it does not change the declaration.
-		static T Copy(T value) => value is string[] items ? (T)(object)items.ToArray() : value;
+		static T Copy(T value) => value switch {
+			string[] items => (T)(object)items.ToArray(),
+			ArraySettingItem[] objects => (T)(object)objects.Select(o => o.Clone()).ToArray(),
+			_ => value,
+		};
 
 		internal override object? ParseValue(string? stored) => Parse(stored);
 	}
