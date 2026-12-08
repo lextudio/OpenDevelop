@@ -651,6 +651,8 @@ public class ExtensibilityAreasTests
 		Assert.Null(readName.Error);
 		var tags = OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.tags", "Tags", new[] { "a" });
 		tags.MinArrayLength = 1;
+		Assert.False(tags.HasUserSelectableDefaultItem);
+		tags.HasUserSelectableDefaultItem = true;
 		Assert.Equal(new[] { "a" }, (await settings.ReadValueAsync(tags, CancellationToken.None)).Value); // nothing stored: the default
 		host.Settings["sample.tags"] = "[]";
 		var tooShort = await settings.ReadValueAsync(tags, CancellationToken.None);

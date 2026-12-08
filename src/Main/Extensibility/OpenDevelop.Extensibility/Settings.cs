@@ -100,6 +100,12 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Whether a list setting's item order matters (VS's ItemsAreOrdered); lists always keep their order.</summary>
 		public bool ItemsAreOrdered { get; set; }
 
+		/// <summary>
+		/// Whether the user may pick one of a list setting's items as the default (VS's HasUserSelectableDefaultItem); kept
+		/// with the setting, while the list's value has no default item and the options page offers no way to pick one.
+		/// </summary>
+		public bool HasUserSelectableDefaultItem { get; set; }
+
 		/// <summary>True when <paramref name="length"/> items are within <see cref="MinArrayLength"/> and <see cref="MaxArrayLength"/>.</summary>
 		public bool AcceptsArrayLength(int length) => length >= MinArrayLength && !(length > MaxArrayLength);
 
