@@ -152,7 +152,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 			ArgumentNullException.ThrowIfNull(projectPaths);
 			foreach (string path in projectPaths)
 				CheckProjectPath(path);
-			return QueryAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.FilePath, path)))), projectPaths, null, cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.FilePath, path)))), projectPaths, null, null, cancellationToken);
 		}
 
 		/// <summary><see cref="QueryProjectsAsync{T}"/> over the project with this GUID, as VS's QueryProjectByGuidAsync.</summary>
@@ -164,14 +164,14 @@ namespace OpenDevelop.Extensibility.Workspaces
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ArgumentNullException.ThrowIfNull(projectGuids);
-			return QueryAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), null, projectGuids, cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), null, projectGuids, null, cancellationToken);
 		}
 
 		// The host copies only the named projects; the query still filters, as a host may send them all.
-		async Task<IReadOnlyList<T>> QueryAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string[]? projectPaths, Guid[]? projectGuids, CancellationToken cancellationToken)
+		async Task<IReadOnlyList<T>> QueryAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			var solution = await extensibility.Host.GetSolutionProjectsAsync(projectPaths, projectGuids, cancellationToken).ConfigureAwait(false);
+			var solution = await extensibility.Host.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, cancellationToken).ConfigureAwait(false);
 			return solution == null ? Array.Empty<T>() : new List<T>(query(solution.Projects));
 		}
 
@@ -184,7 +184,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ActivationConstraint expression = ActivationConstraint.ActiveProjectCapability(capabilities);
-			return QueryProjectsAsync(projects => query(projects.Where(p => CapabilityExpression.Matches(expression, p.Capabilities))), cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => CapabilityExpression.Matches(expression, p.Capabilities))), null, null, capabilities, cancellationToken);
 		}
 
 		/// <summary>

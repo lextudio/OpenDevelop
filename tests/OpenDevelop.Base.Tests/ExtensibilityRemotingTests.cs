@@ -175,11 +175,11 @@ public class ExtensibilityRemotingTests
 		public static readonly Guid PGuid = new("6c0f3a52-1b0e-4e83-9a53-0a4b9a8d6f11");
 
 		// The narrowed lookups tell the host which projects they need; it still answers with all of them, which is allowed.
-		public (string[]? Paths, Guid[]? Guids) LastProjectLookup;
+		public (string[]? Paths, Guid[]? Guids, string? Capabilities) LastProjectLookup;
 
-		public Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, CancellationToken cancellationToken)
+		public Task<SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
 		{
-			LastProjectLookup = (projectPaths, projectGuids);
+			LastProjectLookup = (projectPaths, projectGuids, capabilities);
 			return GetSolutionAsync(cancellationToken);
 		}
 
@@ -524,6 +524,7 @@ public class ExtensibilityRemotingTests
 		Assert.Equal(new[] { Host.PGuid }, host.LastProjectLookup.Guids);
 		Assert.Empty(await workspaces.QueryProjectsByGuidAsync(names, new[] { Guid.Empty }, ct)); // Q's unknown GUID matches nothing
 		Assert.Equal(new[] { "Q" }, await workspaces.QueryProjectsByCapabilitiesAsync(names, "managed & !CSharp", ct));
+		Assert.Equal("managed & !CSharp", host.LastProjectLookup.Capabilities);
 		Assert.Equal(new[] { "P", "Q" }, await workspaces.QueryProjectsByCapabilitiesAsync(names, "CSharp | TestContainer", ct));
 		Assert.Throws<ArgumentException>(() => { var t = workspaces.QueryProjectsByCapabilitiesAsync(names, "CSharp &", ct); });
 		Assert.Throws<ArgumentException>(() => { var t = workspaces.QueryProjectByPathAsync(names, "relative.csproj", ct); });

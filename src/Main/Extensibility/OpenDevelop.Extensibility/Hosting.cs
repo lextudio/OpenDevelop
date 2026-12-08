@@ -134,11 +134,12 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 
 		/// <summary>
-		/// A snapshot of the open solution that needs to hold only the projects with one of these full paths or GUIDs
-		/// (a null list matches nothing by that key), so the host can skip copying the rest; callers still filter, so
-		/// the default, the whole solution, is correct too. Null when no solution is open.
+		/// A snapshot of the open solution that needs to hold only the projects with one of these full paths or GUIDs, or
+		/// whose capabilities satisfy <paramref name="capabilities"/> (<see cref="OpenDevelop.Extensibility.ProjectCapability.Satisfies"/>);
+		/// a null key matches nothing. The host can skip copying the rest; callers still filter, so the default, the
+		/// whole solution, is correct too. Null when no solution is open.
 		/// </summary>
-		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, CancellationToken cancellationToken)
+		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, CancellationToken cancellationToken)
 			=> GetSolutionAsync(cancellationToken);
 
 		/// <summary>

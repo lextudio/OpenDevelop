@@ -65,7 +65,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => Run(() => inner.GetRecentSolutionsAsync(cancellationToken));
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenSolutionAsync(path, cancellationToken));
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken) => Run(() => inner.GetSolutionAsync(cancellationToken));
-		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, CancellationToken cancellationToken) => Run(() => inner.GetSolutionProjectsAsync(projectPaths, projectGuids, cancellationToken));
+		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, string capabilities, CancellationToken cancellationToken) => Run(() => inner.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, cancellationToken));
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeDocumentEventsAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeDocumentEventsAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeTextChangesAsync(sink, cancellationToken));

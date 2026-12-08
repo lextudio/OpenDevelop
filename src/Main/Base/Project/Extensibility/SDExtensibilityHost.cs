@@ -286,10 +286,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			=> SnapshotAsync(project => true, cancellationToken);
 
 		// Only the asked-for projects are copied: their items are what makes a snapshot large.
-		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, CancellationToken cancellationToken)
-			=> SnapshotAsync(project =>
+		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, string capabilities, CancellationToken cancellationToken)
+		{
+			if (capabilities != null)
+				OpenDevelop.Extensibility.ProjectCapability.Satisfies(capabilities, Array.Empty<string>()); // an invalid expression throws here, not per project
+			return SnapshotAsync(project =>
 				(projectPaths != null && project.FileName != null && projectPaths.Any(path => !string.IsNullOrEmpty(path) && FileUtility.IsEqualFileName(project.FileName.ToString(), path)))
-				|| (projectGuids != null && project.IdGuid != Guid.Empty && projectGuids.Contains(project.IdGuid)), cancellationToken);
+				|| (projectGuids != null && project.IdGuid != Guid.Empty && projectGuids.Contains(project.IdGuid))
+				|| (capabilities != null && OpenDevelop.Extensibility.ProjectCapability.Satisfies(capabilities,
+					ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language))), cancellationToken);
+		}
 
 		Task<SolutionSnapshot> SnapshotAsync(Func<IProject, bool> include, CancellationToken cancellationToken)
 		{

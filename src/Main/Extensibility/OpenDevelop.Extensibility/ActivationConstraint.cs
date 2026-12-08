@@ -307,6 +307,17 @@ namespace OpenDevelop.Extensibility
 		public static bool operator ==(ProjectCapability left, ProjectCapability right) => left.Equals(right);
 		public static bool operator !=(ProjectCapability left, ProjectCapability right) => !left.Equals(right);
 		public override string ToString() => Name ?? string.Empty;
+
+		/// <summary>
+		/// Whether <paramref name="capabilities"/> satisfy <paramref name="expression"/>, a capability expression as
+		/// <see cref="ActivationConstraint.ActiveProjectCapability(string)"/> takes (<c>CSharp &amp; !TestContainer</c>).
+		/// </summary>
+		/// <exception cref="ArgumentException">The expression is not valid.</exception>
+		public static bool Satisfies(string expression, IReadOnlyList<string> capabilities)
+		{
+			ArgumentNullException.ThrowIfNull(capabilities);
+			return CapabilityExpression.Matches(ActivationConstraint.ActiveProjectCapability(expression), capabilities);
+		}
 	}
 
 	/// <summary>Turns a capability expression into constraints on <see cref="ClientContextKey.Project.Capabilities"/>.</summary>

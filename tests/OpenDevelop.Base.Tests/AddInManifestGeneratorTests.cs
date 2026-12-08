@@ -1472,6 +1472,15 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void ProjectCapability_Satisfies_EvaluatesAnExpression()
+	{
+		Assert.True(ProjectCapability.Satisfies("CSharp & !TestContainer", new[] { "CSharp", "Managed" }));
+		Assert.False(ProjectCapability.Satisfies("CSharp & !TestContainer", new[] { "CSharp", "TestContainer" }));
+		Assert.True(ProjectCapability.Satisfies("VB | managed", new[] { "Managed" }));
+		Assert.Throws<ArgumentException>(() => ProjectCapability.Satisfies("CSharp &", new[] { "CSharp" }));
+	}
+
+	[Fact]
 	public void ProjectCapabilities_ComeFromTheLanguageSdksAndPackages()
 	{
 		// Every .NET project also has OpenDevelop's references and declared items; an SDK-style one packages and globs.
