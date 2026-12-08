@@ -1475,7 +1475,7 @@ public class AddInManifestGeneratorTests
 	public void ProjectCapabilities_ComeFromTheLanguageSdksAndPackages()
 	{
 		// Every .NET project also has OpenDevelop's references and declared items; an SDK-style one packages and globs.
-		string[] managed = { "AssemblyReferences", "ProjectReferences", "DeclaredSourceItems", "UserSourceItems" };
+		string[] managed = { "AssemblyReferences", "ProjectReferences", "DeclaredSourceItems", "UserSourceItems", "OpenProjectFile" };
 		string[] sdk = managed.Concat(new[] { "PackageReferences", "UseFileGlobs" }).ToArray();
 		Assert.Equal(new[] { "CSharp", "Managed", "CPS", "TestContainer" }.Concat(sdk),
 			new ProjectFileFacts("Microsoft.NET.Sdk", "xunit;Microsoft.NET.Test.Sdk").CapabilitiesFor("C#"));
