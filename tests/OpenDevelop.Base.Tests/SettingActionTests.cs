@@ -25,7 +25,9 @@ public class SettingActionTests
 
 		static Setting<bool> Declare(Setting<bool> setting)
 		{
-			setting.ParentCategory = new SettingCategory("inner", "Inner", new SettingCategory("actionTests", "Action tests")) {
+			setting.ParentCategory = new SettingCategory("inner", "Inner", new SettingCategory("actionTests", "Action tests") {
+				Actions = new[] { new SettingAction("Outer") { Execute = (id, context, ct) => { Runs.Add((id, null)); return Task.CompletedTask; } } },
+			}) {
 				Actions = new[] { new SettingAction("Reset all") { Execute = (id, context, ct) => { Runs.Add((id, null)); return Task.CompletedTask; } } },
 			};
 			setting.Actions = new[] {
@@ -54,6 +56,10 @@ public class SettingActionTests
 		Assert.All(settings.Where(s => s.Id != cache.Id), s => Assert.Null(s.ActionSource));
 		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingActionDescription("Reset all", null) }, cache.CategoryActions);
 		Assert.Equal(cache.ActionSource + "|actionTests.inner", cache.CategoryActionSource);
+		var outer = Assert.Single(cache.OuterCategoryActions!);
+		Assert.Equal(new[] { "Action tests" }, outer.Category);
+		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingActionDescription("Outer", null) }, outer.Actions);
+		Assert.Equal(cache.ActionSource + "|actionTests", outer.Source);
 	}
 
 	[Fact]
@@ -65,7 +71,9 @@ public class SettingActionTests
 		// A category action gets the category's full id; a category the setting is not in is an error.
 		await SettingActionHost.InvokeAsync(typeof(Declarations), nameof(Declarations.Cache), "actionTests.inner", 0, new Context(null), CancellationToken.None);
 		Assert.Equal(("actionTests.inner", (string?)null), Runs[1]);
-		await Assert.ThrowsAsync<InvalidOperationException>(() => SettingActionHost.InvokeAsync(typeof(Declarations), nameof(Declarations.Cache), "actionTests", 0, new Context(null), CancellationToken.None));
+		await SettingActionHost.InvokeAsync(typeof(Declarations), nameof(Declarations.Cache), "actionTests", 0, new Context(null), CancellationToken.None);
+		Assert.Equal(("actionTests", (string?)null), Runs[2]);
+		await Assert.ThrowsAsync<InvalidOperationException>(() => SettingActionHost.InvokeAsync(typeof(Declarations), nameof(Declarations.Cache), "actionTests", 1, new Context(null), CancellationToken.None));
 		await Assert.ThrowsAsync<InvalidOperationException>(() => SettingActionHost.InvokeAsync(typeof(Declarations), nameof(Declarations.Cache), "other", 0, new Context(null), CancellationToken.None));
 		await Assert.ThrowsAsync<InvalidOperationException>(() => SettingActionHost.InvokeAsync(typeof(Declarations), nameof(Declarations.Cache), null, 2, new Context(null), CancellationToken.None));
 		await Assert.ThrowsAsync<InvalidOperationException>(() => SettingActionHost.InvokeAsync(typeof(Declarations), "Missing", null, 0, new Context(null), CancellationToken.None));
@@ -113,6 +121,25 @@ public class SettingActionTests
 		Assert.Equal(new[] { ("T|P", 0), ("T|P", 1) }, ran);
 		Assert.Equal(new[] { "It broke." }, warnings);
 		Assert.True(buttons[1].IsEnabled);
+	}
+
+	[Xunit.UIFactAttribute]
+	public void Page_ShowsAnOuterCategorysButtons_UnderItsOwnHeading_Once()
+	{
+		var outer = new ExtensionSettingsPanel.OuterCategoryActions(new[] { "Action tests" }, new[] { new ExtensionSettingsPanel.SettingActionDescription("Outer", null) }, "T|P|actionTests");
+		string json = System.Text.Json.JsonSerializer.Serialize(new[] {
+			new ExtensionSettingsPanel.SettingDescription("a", ExtensionSettingsPanel.BooleanKind, "A", "True") { Category = new[] { "Action tests", "Inner" }, OuterCategoryActions = new[] { outer } },
+			new ExtensionSettingsPanel.SettingDescription("b", ExtensionSettingsPanel.BooleanKind, "B", "True") { Category = new[] { "Action tests", "Other" }, OuterCategoryActions = new[] { outer } },
+		});
+		var panel = new ExtensionSettingsPanel(json, _ => null, (_, _) => { }, _ => { });
+		var ran = new List<(string, int)>();
+		panel.RunAction = (source, index) => { ran.Add((source, index)); return Task.CompletedTask; };
+		var button = Assert.Single(panel.CategoryActionButtons("Action tests"));
+		Assert.Equal("Outer", button.Content);
+		int Row(System.Windows.UIElement e) => System.Windows.Controls.Grid.GetRow(e);
+		Assert.True(Row((System.Windows.UIElement)button.Parent) < Row(panel.Editor("a")));
+		button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+		Assert.Equal(new[] { ("T|P|actionTests", 0) }, ran);
 	}
 
 	[Xunit.UIFactAttribute]

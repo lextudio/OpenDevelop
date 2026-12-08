@@ -1060,6 +1060,9 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The actions of the setting's innermost category, shown under its heading; null for none.</summary>
 			public SettingActionDescription[]? CategoryActions { get; init; }
 
+			/// <summary>The actions of its outer categories, outermost first, each shown under that category's own heading; null for none.</summary>
+			public OuterCategoryActions[]? OuterCategoryActions { get; init; }
+
 			/// <summary>An external list's item actions, acting on the selected item; null for none.</summary>
 			public SettingActionDescription[]? ItemActions { get; init; }
 
@@ -1069,6 +1072,9 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>Where the IDE finds the preview of the setting's innermost category, in the same form; null for none.</summary>
 			public string? CategoryPreviewSource { get; init; }
 		}
+
+		/// <summary>An outer category's actions: its path of display names, its actions and where the IDE finds them.</summary>
+		public sealed record OuterCategoryActions(string[] Category, SettingActionDescription[] Actions, string Source);
 
 		/// <summary>An action button: its (localized) title and SettingRule JSON for when it is enabled (null for always).</summary>
 		public sealed record SettingActionDescription(string Title, string? EnabledWhen)
@@ -1137,6 +1143,15 @@ namespace OpenDevelop.Extensibility.Build
 			for (Settings.SettingCategory? category = setting.ParentCategory; category != null; category = category.ParentCategory)
 				names.Insert(0, Localized(category.DisplayName));
 			return names.Count == 0 ? null : names.ToArray();
+		}
+
+		// A category's display names, outermost first, as CategoryNames gives them for its own settings.
+		static string[] PathOf(Settings.SettingCategory category)
+		{
+			var names = new List<string>();
+			for (Settings.SettingCategory? c = category; c != null; c = c.ParentCategory)
+				names.Insert(0, Localized(c.DisplayName));
+			return names.ToArray();
 		}
 
 		static IEnumerable<Settings.SettingCategory> Ancestors(Settings.Setting setting)
@@ -1239,6 +1254,13 @@ namespace OpenDevelop.Extensibility.Build
 					? property.DeclaringType!.FullName + "|" + property.Name + "|" + setting.ParentCategory.FullId : null,
 				CategoryPreviewSource = setting.ParentCategory?.Preview?.Factory != null
 					? property.DeclaringType!.FullName + "|" + property.Name + "|" + setting.ParentCategory.FullId : null,
+				OuterCategoryActions = Ancestors(setting).Skip(1).Reverse().Where(c => c.Actions is { Length: > 0 })
+					.Select(c => new OuterCategoryActions(
+						PathOf(c),
+						c.Actions.Select(a => a == null
+							? throw new InvalidOperationException($"Category {c.FullId}: Actions holds null.")
+							: new SettingActionDescription(Localized(a.Title), a.EnabledWhen?.ToJson())).ToArray(),
+						property.DeclaringType!.FullName + "|" + property.Name + "|" + c.FullId)).ToArray() is { Length: > 0 } outer ? outer : null,
 			};
 		}
 

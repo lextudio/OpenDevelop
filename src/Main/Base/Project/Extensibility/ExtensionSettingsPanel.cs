@@ -110,12 +110,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>Where they are found: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
 			public string CategoryActionSource { get; init; }
 
+			/// <summary>The actions of its outer categories, outermost first, each under that category's heading; null for none.</summary>
+			public OuterCategoryActions[] OuterCategoryActions { get; init; }
+
 			/// <summary>Where the category's preview is found, in the same form; null for none.</summary>
 			public string CategoryPreviewSource { get; init; }
 
 			/// <summary>An external list's item actions, acting on the selected item; null for none.</summary>
 			public SettingActionDescription[] ItemActions { get; init; }
 		}
+
+		/// <summary>An outer category's actions: its path of display names, its actions and where they are found.</summary>
+		public sealed record OuterCategoryActions(string[] Category, SettingActionDescription[] Actions, string Source);
 
 		/// <summary>An action button: its title and SettingRule JSON for when it is enabled (null for always).</summary>
 		public sealed record SettingActionDescription(string Title, string EnabledWhen)
@@ -325,10 +331,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			string currentCategory = null;
+			// Headings whose category actions are shown, so each category's buttons appear once.
+			var shownCategoryActions = new HashSet<string>(StringComparer.Ordinal);
 			foreach (SettingDescription setting in Settings) {
 				string category = setting.Category is { Length: > 0 } names
 					? string.Join(" › ", names.Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)))
 					: null;
+				// An outer category's actions go under its own heading, before the first of its settings.
+				foreach (OuterCategoryActions outer in setting.OuterCategoryActions ?? Array.Empty<OuterCategoryActions>()) {
+					string heading = string.Join(" › ", (outer.Category ?? Array.Empty<string>()).Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)));
+					if (outer.Actions is not { Length: > 0 } || outer.Source == null || !shownCategoryActions.Add(heading))
+						continue;
+					AddRow(new TextBlock {
+						Text = heading, FontWeight = FontWeights.SemiBold,
+						Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
+					});
+					AddRow(ActionButtonRow(CategoryKey(heading), outer.Actions, outer.Source));
+					currentCategory = null;
+				}
 				if (category != currentCategory) {
 					currentCategory = category;
 					if (category != null) {
@@ -336,7 +356,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							Text = category, FontWeight = FontWeights.SemiBold,
 							Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
 						});
-						if (setting.CategoryActions is { Length: > 0 } && setting.CategoryActionSource != null) {
+						if (setting.CategoryActions is { Length: > 0 } && setting.CategoryActionSource != null && shownCategoryActions.Add(category)) {
 							var buttons = ActionButtonRow(CategoryKey(category), setting.CategoryActions, setting.CategoryActionSource);
 							AddRow(buttons);
 						}
