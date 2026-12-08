@@ -1401,6 +1401,36 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Workspaces_TrackProjectsAsync_ReportsTheResultsWhenTheyChange()
+	{
+		var host = new Host();
+		var workspaces = ExtensibilityHosting.CreateExtensibility(host).Workspaces();
+		var seen = new List<string>();
+		var changed = new SemaphoreSlim(0);
+		OpenDevelop.Extensibility.Workspaces.ProjectSnapshot Project(string name) => new(name, Full(name + ".csproj"), "C#", name, Array.Empty<OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot>());
+		using var tracking = await workspaces.TrackProjectsAsync(ps => ps.Select(p => p.Name), names => { seen.Add(string.Join(",", names)); changed.Release(); return Task.CompletedTask; }, CancellationToken.None);
+		Assert.Equal(new[] { "" }, seen); // no solution: empty results at once
+		Assert.True(changed.Wait(0));
+
+		host.Solution = new OpenDevelop.Extensibility.Workspaces.SolutionSnapshot(Full("s.sln"), new[] { Project("A") });
+		host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opened, Full("s.sln"), null);
+		Assert.True(await changed.WaitAsync(5000));
+		host.Solution = new OpenDevelop.Extensibility.Workspaces.SolutionSnapshot(Full("s.sln"), new[] { Project("A"), Project("B") });
+		host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.ProjectAdded, Full("s.sln"), Full("B.csproj"));
+		Assert.True(await changed.WaitAsync(5000));
+		// Two events, one change: whichever event sees it reports it, the other (same results) reports nothing.
+		host.Solution = new OpenDevelop.Extensibility.Workspaces.SolutionSnapshot(Full("s.sln"), new[] { Project("A") });
+		host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.ProjectRemoved, Full("s.sln"), Full("B.csproj"));
+		host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.ProjectRemoved, Full("s.sln"), Full("C.csproj"));
+		Assert.True(await changed.WaitAsync(5000));
+		Assert.False(await changed.WaitAsync(200));
+		Assert.Equal(new[] { "", "A", "A,B", "A" }, seen);
+
+		tracking.Dispose();
+		Assert.Equal(1, host.SolutionSinkDisposals);
+	}
+
+	[Fact]
 	public async Task Workspaces_UpdateAsync_ValidatesPathsAndSendsTheBatch()
 	{
 		var host = new Host();

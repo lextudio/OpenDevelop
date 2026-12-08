@@ -228,6 +228,63 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>
+		/// Tracks a query's results, after VisualStudio.Extensibility's tracked queries (<c>TrackUpdatesAsync</c>):
+		/// <paramref name="onChanged"/> receives the results of <see cref="QueryProjectsAsync{T}"/> now, and again each time
+		/// a solution event (a solution opened or closed, a project added or removed) changes them. Dispose the result to
+		/// stop. Edits inside a project (its files or properties) raise no event, so they are seen at the next one.
+		/// </summary>
+		public async Task<IDisposable> TrackProjectsAsync<T>(Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(query);
+			ArgumentNullException.ThrowIfNull(onChanged);
+			var tracker = new QueryTracker<T>(this, query, onChanged);
+			IDisposable subscription = await SubscribeAsync(tracker, cancellationToken).ConfigureAwait(false);
+			try {
+				await tracker.RefreshAsync(cancellationToken).ConfigureAwait(false);
+			} catch {
+				subscription.Dispose();
+				throw;
+			}
+			return subscription;
+		}
+
+		sealed class QueryTracker<T> : ISolutionEventsListener
+		{
+			readonly WorkspacesExtensibility workspaces;
+			readonly Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query;
+			readonly Func<IReadOnlyList<T>, Task> onChanged;
+			readonly SemaphoreSlim gate = new(1, 1);
+			IReadOnlyList<T>? last;
+
+			internal QueryTracker(WorkspacesExtensibility workspaces, Func<IEnumerable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged)
+			{
+				this.workspaces = workspaces;
+				this.query = query;
+				this.onChanged = onChanged;
+			}
+
+			/// <summary>Runs the query and reports its results when they differ from the last ones reported.</summary>
+			internal async Task RefreshAsync(CancellationToken cancellationToken)
+			{
+				await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+				try {
+					IReadOnlyList<T> results = await workspaces.QueryProjectsAsync(query, cancellationToken).ConfigureAwait(false);
+					if (last != null && last.SequenceEqual(results))
+						return;
+					last = results;
+					await onChanged(results).ConfigureAwait(false);
+				} finally {
+					gate.Release();
+				}
+			}
+
+			public Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
+			public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
+			public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
+			public Task ProjectRemovedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
+		}
+
+		/// <summary>
 		/// Applies the project changes <paramref name="buildBatch"/> adds, all or none: every change is checked before the
 		/// first is made, and each changed project is saved once.
 		/// </summary>
