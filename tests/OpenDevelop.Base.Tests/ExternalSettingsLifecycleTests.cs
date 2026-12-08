@@ -62,4 +62,28 @@ public class ExternalSettingsLifecycleTests
 		Assert.Single(await host.WriteAsync(new Dictionary<string, string> { ["name"] = "bad" }, CancellationToken.None));
 		Assert.Equal(new[] { "suspend", "set bad", "resume" }, provider.Calls);
 	}
+
+	[Fact]
+	public async Task UnsupportedSetting_IsDisabledWithItsMessage_AndNeverReadOrWritten()
+	{
+		var unsupported = new ExternalSettingsHost(new Unsupported());
+		var value = Assert.Single(await unsupported.ReadAsync(CancellationToken.None));
+		Assert.Equal((null, false, "Needs Windows."), (value.Value, value.IsEnabled, value.DisabledMessage));
+		var refused = Assert.Single(await unsupported.WriteAsync(new Dictionary<string, string> { ["name"] = "x" }, CancellationToken.None));
+		Assert.Equal("Needs Windows.", refused.ErrorMessage);
+		Assert.Equal(0, Unsupported.Touched);
+	}
+
+	sealed class Unsupported : ExternalSettingsProvider
+	{
+		public static int Touched;
+
+		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("unsupported", "Unsupported", null, new ExternalSetting[] {
+			new ExternalSetting.String("name", "Name") {
+				UnsupportedMessage = "Needs Windows.",
+				GetValue = (id, ct) => { Touched++; return Task.FromResult<ExternalSettingOperationResult<string>>("v"); },
+				SetValue = (value, id, ct) => { Touched++; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+			},
+		});
+	}
 }

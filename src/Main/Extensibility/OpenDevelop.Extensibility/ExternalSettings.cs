@@ -121,6 +121,12 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
 		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
 
+		/// <summary>
+		/// Why this setting cannot be used here (VS's UnsupportedMessage): when set, the options page shows the setting
+		/// disabled with this message and never reads or writes its value.
+		/// </summary>
+		public string? UnsupportedMessage { get; set; }
+
 		public Uri? HelpUri { get; set; }
 
 		/// <summary>When the options page shows the setting; null for always. Rules name other settings of the provider by their id.</summary>
@@ -785,6 +791,10 @@ namespace OpenDevelop.Extensibility.Settings
 				return values.ToArray();
 			}
 			foreach (ExternalSetting setting in ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting)) {
+				if (setting.UnsupportedMessage != null) {
+					values.Add(new ExternalSettingValue(setting.Id, null, null, true, false, setting.UnsupportedMessage));
+					continue;
+				}
 				try {
 					var (value, result, availability) = await setting.ReadAsync(cancellationToken).ConfigureAwait(false);
 					values.Add(new ExternalSettingValue(setting.Id, value, result.ErrorMessage, availability.IsVisible, availability.IsEnabled, availability.DisabledMessage));
@@ -845,6 +855,10 @@ namespace OpenDevelop.Extensibility.Settings
 			foreach (KeyValuePair<string, string> pair in values) {
 				ExternalSetting setting = ExternalSetting.Flatten(configuration.Settings).Select(s => s.Setting).FirstOrDefault(s => s.Id == pair.Key)
 					?? throw new ArgumentException($"{configuration.Id} has no setting {pair.Key}.", nameof(values));
+				if (setting.UnsupportedMessage != null) {
+					failures.Add(new ExternalSettingWriteResult(setting.Id, Array.Empty<string>(), setting.UnsupportedMessage));
+					continue;
+				}
 				try {
 					var (problems, result) = await setting.WriteAsync(pair.Value ?? string.Empty, cancellationToken).ConfigureAwait(false);
 					if (problems.Count > 0 || result?.IsFailure == true)
