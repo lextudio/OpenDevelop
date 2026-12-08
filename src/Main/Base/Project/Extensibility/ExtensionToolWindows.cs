@@ -33,9 +33,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Called by the renderer when the content becomes visible or not; ignored after <see cref="Dispose"/>.</summary>
 		public void SetVisible(bool visible)
 		{
-			if (Volatile.Read(ref disposed) == 0)
-				visibilityChanged?.Invoke(visible);
+			if (Volatile.Read(ref disposed) != 0)
+				return;
+			if (visible && Interlocked.Exchange(ref shown, 1) == 0)
+				ControlLoaded?.Invoke();
+			visibilityChanged?.Invoke(visible);
 		}
+
+		int shown;
+
+		/// <summary>Called (on the main thread) the first time the content becomes visible; null when nobody cares.</summary>
+		public Action ControlLoaded { get; set; }
 
 		/// <summary>The title the extension set, or null while it keeps the configured one.</summary>
 		public string Title => Volatile.Read(ref title);

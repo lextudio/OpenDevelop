@@ -151,7 +151,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					control.Dispose();
 					ExtensibilityHosting.ReleaseToolWindow(window, extensibility);
 					window.Dispose();
-				}, visibilityChanged: visible => _ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(window, visible));
+				}, visibilityChanged: visible => _ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(window, visible)) {
+					ControlLoaded = () => ReportFailure(ExtensibilityHosting.NotifyControlLoadedAsync(control)),
+				};
 				if (window.Title != window.ToolWindowConfiguration.Title)
 					session.SetTitle(window.Title);
 				return session;
@@ -193,7 +195,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					content = await process.CreateDebuggerVisualizerAsync(type.FullName, target.Name, target.TypeName, target.Value, objectSourceId, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
-				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion) {
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion, visible => process.SetToolWindowVisible(content.Id, visible)) {
 					NotifyTargetState = state => process.NotifyVisualizerTargetState(content.Id, (int)state),
 				};
 			}
@@ -204,6 +206,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var control = await visualizer.CreateVisualizerAsync(OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.ConnectObjectSource(target, extensibility, objectSourceId), cancellationToken).ConfigureAwait(false);
 			Task tail = Task.CompletedTask;
 			return new ToolWindowSession(control.Xaml, control.DataContext, () => { control.Dispose(); target.Dispose(); }) {
+				ControlLoaded = () => ReportFailure(ExtensibilityHosting.NotifyControlLoadedAsync(control)),
 				// In order, as out of process; a failing handler is reported, not thrown at the debugger.
 				NotifyTargetState = state => {
 					Task delivery;
@@ -231,11 +234,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					content = await process.CreateSettingPreviewAsync(declaringType.FullName, property, categoryId, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
-				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion, visible => process.SetToolWindowVisible(content.Id, visible));
 			}
 			var control = await OpenDevelop.Extensibility.Settings.SettingPreviewHost.CreateAsync(declaringType, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
-			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose) { ControlLoaded = () => ReportFailure(ExtensibilityHosting.NotifyControlLoadedAsync(control)) };
 		}
+
+		// A part's own asynchronous work (ControlLoadedAsync) reports its failure instead of losing it.
+		void ReportFailure(Task task)
+			=> _ = task.ContinueWith(t => reportError?.Invoke(t.Exception.GetBaseException()), CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 
 		/// <summary>True when <paramref name="type"/> is an extension text view margin provider.</summary>
 		public static bool IsTextViewMargin(Type type)
@@ -257,11 +264,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					content = await process.CreateTextViewMarginAsync(type.FullName, target.FilePath, cancellationToken).ConfigureAwait(false);
 				}
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
-				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion);
+				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion, visible => process.SetToolWindowVisible(content.Id, visible));
 			}
 			var margin = (OpenDevelop.Extensibility.Editor.TextViewMarginProvider)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
 			var control = await margin.CreateVisualElementAsync(target, cancellationToken).ConfigureAwait(false);
-			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose);
+			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose) { ControlLoaded = () => ReportFailure(ExtensibilityHosting.NotifyControlLoadedAsync(control)) };
 		}
 
 		/// <summary>True when <paramref name="type"/> is an extension tagger provider.</summary>

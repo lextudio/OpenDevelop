@@ -888,7 +888,7 @@ public sealed class SampleStringVisualizer : OpenDevelop.Extensibility.DebuggerV
 
 	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualizerAsync(
 		OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target, CancellationToken cancellationToken)
-		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleVisualizerData(target), """
+		=> Task.FromResult<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl>(new SampleVisualizerControl(new SampleVisualizerData(target), """
 			<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Margin="8">
 			  <TextBlock Text="{Binding Header}" />
 			  <TextBox Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" />
@@ -896,8 +896,29 @@ public sealed class SampleStringVisualizer : OpenDevelop.Extensibility.DebuggerV
 			"""));
 }
 
+// As VS's RemoteUserControl.ControlLoadedAsync: counts how often the IDE's first showing reaches the control (once).
+public sealed class SampleVisualizerControl : OpenDevelop.Extensibility.ToolWindows.RemoteUserControl
+{
+	readonly SampleVisualizerData data;
+
+	public SampleVisualizerControl(SampleVisualizerData data, string xaml) : base(data, xaml) => this.data = data;
+
+	public override Task ControlLoadedAsync(CancellationToken cancellationToken)
+	{
+		data.Loads++;
+		return Task.CompletedTask;
+	}
+}
+
 public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 {
+	int loads;
+
+	public int Loads {
+		get => loads;
+		set => SetProperty(ref loads, value);
+	}
+
 	string state = "Available";
 
 	public SampleVisualizerData(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget target)

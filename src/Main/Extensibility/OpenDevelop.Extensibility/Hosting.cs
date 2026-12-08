@@ -346,6 +346,14 @@ namespace OpenDevelop.Extensibility.Hosting
 				.Remove(new System.Collections.Generic.KeyValuePair<Type, OpenDevelop.Extensibility.ToolWindows.ToolWindow>(window.GetType(), window));
 		}
 
+		/// <summary>Tells <paramref name="control"/> the IDE showed it: its ControlLoadedAsync runs the first time only.</summary>
+		public static Task NotifyControlLoadedAsync(OpenDevelop.Extensibility.ToolWindows.RemoteUserControl control)
+		{
+			if (control == null)
+				throw new ArgumentNullException(nameof(control));
+			return control.LoadOnceAsync(CancellationToken.None);
+		}
+
 		/// <summary>
 		/// Tells a tool window its content became visible (true) or not: calls OnShowAsync or OnHideAsync once per change,
 		/// in order, on the thread pool. The task completes when that call has.

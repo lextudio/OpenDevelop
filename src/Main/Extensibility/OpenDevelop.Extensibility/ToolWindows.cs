@@ -226,7 +226,38 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>Resource dictionaries the control's XAML can use (VS's ResourceDictionaries); add them before the control is shown.</summary>
 		public ResourceDictionaryCollection ResourceDictionaries { get; }
 
+		/// <summary>The control's XAML (VS's GetXamlAsync): <see cref="Xaml"/> unless a subclass builds it differently.</summary>
+		public virtual Task<string> GetXamlAsync(CancellationToken cancellationToken) => Task.FromResult(Xaml);
+
+		/// <summary>
+		/// Runs once, after the IDE first shows the control (VS's ControlLoadedAsync): the place to start work that
+		/// only matters once the control is on screen.
+		/// </summary>
+		public virtual Task ControlLoadedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+		int loaded;
+
+		// The IDE's call: ControlLoadedAsync runs on the first one only.
+		internal Task LoadOnceAsync(CancellationToken cancellationToken)
+		{
+			if (Interlocked.Exchange(ref loaded, 1) != 0)
+				return Task.CompletedTask;
+			try {
+				return ControlLoadedAsync(cancellationToken);
+			} catch (Exception ex) {
+				// An override that throws before returning a task fails the task, as an async one would.
+				return Task.FromException(ex);
+			}
+		}
+
 		public virtual void Dispose()
+		{
+			Dispose(true);
+			GC.SuppressFinalize(this);
+		}
+
+		/// <summary>Releases the control's resources (VS's Dispose(bool)); <paramref name="disposing"/> is false from a finalizer.</summary>
+		protected virtual void Dispose(bool disposing)
 		{
 		}
 	}

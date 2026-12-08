@@ -381,6 +381,17 @@ public class ExtensionProcessHostTests
 		for (int i = 0; i < 400 && states.Count < 2; i++)
 			await Task.Delay(25, ct);
 		Assert.Equal(new object?[] { "Unavailable", "Available" }, states);
+
+		// Showing the content runs its ControlLoadedAsync once, however often it is shown again.
+		var loads = new System.Collections.Concurrent.ConcurrentQueue<object?>();
+		process.DataContextChanged += (id, objectId, name, value) => { if (id == content.Id && name == "Loads") loads.Enqueue(value.Value); };
+		process.SetToolWindowVisible(content.Id, true);
+		process.SetToolWindowVisible(content.Id, false);
+		process.SetToolWindowVisible(content.Id, true);
+		for (int i = 0; i < 400 && loads.IsEmpty; i++)
+			await Task.Delay(25, ct);
+		await Task.Delay(200, ct);
+		Assert.Equal(new object?[] { 1 }, loads.Select(v => (object?)Convert.ToInt32(v)).ToArray());
 		process.CloseToolWindow(content.Id);
 		process.NotifyVisualizerTargetState(content.Id, (int)OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetStateNotification.Unavailable); // closed: nothing runs
 		await Task.Delay(200, ct);

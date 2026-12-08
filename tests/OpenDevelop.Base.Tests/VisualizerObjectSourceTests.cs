@@ -86,6 +86,54 @@ public class VisualizerObjectSourceTests
 		Assert.Throws<ArgumentNullException>(() => new VisualizerObjectSourceType((Type)null!));
 	}
 
+	public sealed class LoadCount
+	{
+		public int Loads { get; set; }
+	}
+
+	sealed class LoadCountingControl : RemoteUserControl
+	{
+		public LoadCountingControl(LoadCount count) : base(count, "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />") { }
+
+		public override Task ControlLoadedAsync(CancellationToken cancellationToken)
+		{
+			((LoadCount)DataContext).Loads++;
+			return Task.CompletedTask;
+		}
+	}
+
+	[Contribution]
+	public sealed class LoadCountingVisualizer : DebuggerVisualizerProvider
+	{
+		public override DebuggerVisualizerProviderConfiguration DebuggerVisualizerProviderConfiguration => new("Counting", "Sample.Count");
+
+		public override Task<RemoteUserControl> CreateVisualizerAsync(VisualizerTarget target, CancellationToken cancellationToken)
+			=> Task.FromResult<RemoteUserControl>(new LoadCountingControl(new LoadCount()));
+	}
+
+	sealed class ThrowingControl : RemoteUserControl
+	{
+		public ThrowingControl() : base(new object(), "<Grid />") { }
+
+		public override Task ControlLoadedAsync(CancellationToken cancellationToken) => throw new InvalidOperationException("loaded");
+	}
+
+	[Fact]
+	public async Task AControlLoadedFailure_FailsTheTask_OnlyOnce()
+	{
+		using var control = new ThrowingControl();
+		Task first = OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.NotifyControlLoadedAsync(control);
+		await Assert.ThrowsAsync<InvalidOperationException>(() => first);
+		await OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.NotifyControlLoadedAsync(control);
+	}
+
+	[Fact]
+	public async Task GetXamlAsync_IsTheControlsXaml()
+	{
+		using var control = new RemoteUserControl(new object(), "<Grid />");
+		Assert.Equal(control.Xaml, await control.GetXamlAsync(TestContext.Current.CancellationToken));
+	}
+
 	[Fact]
 	public void ATarget_NamesItsExpressionAndType_TheVSWay()
 	{
@@ -147,6 +195,14 @@ public class VisualizerObjectSourceTests
 		notified.NotifyTarget(VisualizerTargetStateNotification.Unavailable);
 		await Task.Delay(100, ct);
 		Assert.Equal(2, states.Count);
+
+		// In process, the first showing runs the control's ControlLoadedAsync once.
+		using (var shownTwice = await factory.CreateDebuggerVisualizerAsync(typeof(LoadCountingVisualizer), new VisualizerTarget("b", "Sample.Box", "{Box}"), ct)) {
+			shownTwice.SetVisible(true);
+			shownTwice.SetVisible(false);
+			shownTwice.SetVisible(true);
+			Assert.Equal(1, Assert.IsType<LoadCount>(shownTwice.DataContext).Loads);
+		}
 
 		// Without an object source the target has none; a closed window's id is gone.
 		using var plain = await factory.CreateDebuggerVisualizerAsync(typeof(SourcedVisualizer), new VisualizerTarget("b", "Sample.Box", "{Box}"), ct);

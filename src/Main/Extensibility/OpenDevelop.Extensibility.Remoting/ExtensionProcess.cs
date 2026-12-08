@@ -528,7 +528,13 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public void SetToolWindowVisible(int id, bool visible)
 		{
-			if (toolWindows.TryGetValue(id, out var entry) && entry.Window != null)
+			if (!toolWindows.TryGetValue(id, out var entry))
+				return;
+			if (visible && entry.Content != null)
+				_ = ExtensibilityHosting.NotifyControlLoadedAsync(entry.Content).ContinueWith(
+					t => Console.Error.WriteLine("A control's ControlLoadedAsync failed: " + t.Exception!.GetBaseException()),
+					CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+			if (entry.Window != null)
 				_ = ExtensibilityHosting.NotifyToolWindowVisibilityAsync(entry.Window, visible);
 		}
 
