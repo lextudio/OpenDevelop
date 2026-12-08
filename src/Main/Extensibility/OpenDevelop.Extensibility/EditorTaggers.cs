@@ -112,7 +112,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// A range of a document the editor marks, as VisualStudio.Extensibility's marker tags: drawn by <see cref="Kind"/>, with
 	/// <see cref="ToolTip"/> shown when the mouse rests on it.
 	/// </summary>
-	public sealed class TextMarkerTag
+	public readonly struct TextMarkerTag
 	{
 		public TextMarkerTag(TextRange range, TextMarkerKind kind, string? toolTip = null)
 		{

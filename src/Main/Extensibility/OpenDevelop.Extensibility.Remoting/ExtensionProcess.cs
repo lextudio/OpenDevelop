@@ -268,7 +268,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				throw;
 			}
 			var tags = await tagger.GetTagsAsync(new Editor.TextViewTaggerTarget(filePath, text), cancellationToken).ConfigureAwait(false);
-			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Where(t => t != null).Select(RemoteTextMarkerTag.From).ToArray();
+			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Select(RemoteTextMarkerTag.From).ToArray();
 		}
 
 		readonly ConcurrentDictionary<string, Lazy<Task<CodeLensHost>>> codeLensHosts = new(StringComparer.Ordinal);

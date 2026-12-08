@@ -312,7 +312,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				throw;
 			}
 			var tags = await created.GetTagsAsync(target, cancellationToken).ConfigureAwait(false);
-			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).Where(t => t != null).ToList();
+			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).ToList();
 		}
 
 		/// <summary>An external settings provider, in process or in its add-in host, called a Notify* method; raised on any thread.</summary>
