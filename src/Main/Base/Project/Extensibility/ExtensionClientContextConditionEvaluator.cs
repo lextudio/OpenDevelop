@@ -168,8 +168,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>What the project keys read from a project file: its SDKs and package references, each ';'-separated.</summary>
 	public readonly struct ProjectFileFacts
 	{
-		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false, bool sharedProjectReferences = false, string referenceKinds = "", bool launchProfiles = false)
+		public ProjectFileFacts(string sdks, string packageReferences, string enabledFrameworks = "", bool multiTarget = false, bool sharedProjectReferences = false, string referenceKinds = "", bool launchProfiles = false, bool folderPublish = false)
 		{
+			FolderPublish = folderPublish;
 			LaunchProfiles = launchProfiles;
 			ReferenceKinds = referenceKinds ?? string.Empty;
 			MultiTarget = multiTarget;
@@ -195,6 +196,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>True when the project has a Properties/launchSettings.json beside its file.</summary>
 		public bool LaunchProfiles { get; }
+
+		/// <summary>True when the project has publish profiles (Properties/PublishProfiles/*.pubxml).</summary>
+		public bool FolderPublish { get; }
 
 		public string PackageReferences { get; }
 
@@ -263,12 +267,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					capabilities.Add(ProjectCapability.SDKReferences);
 				if (LaunchProfiles)
 					capabilities.Add(ProjectCapability.LaunchProfiles);
+				if (FolderPublish)
+					capabilities.Add(ProjectCapability.FolderPublish);
 			}
 			return capabilities;
 		}
 
-		ProjectFileFacts WithLaunchProfiles()
-			=> new ProjectFileFacts(Sdks, PackageReferences, EnabledFrameworks, MultiTarget, SharedProjectReferences, ReferenceKinds, true);
+		ProjectFileFacts WithFiles(bool launchProfiles, bool folderPublish)
+			=> new ProjectFileFacts(Sdks, PackageReferences, EnabledFrameworks, MultiTarget, SharedProjectReferences, ReferenceKinds, launchProfiles, folderPublish);
 
 		static string[] Split(string list) => (list ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -279,8 +285,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return new ProjectFileFacts(string.Empty, string.Empty);
 			try {
 				var facts = Parse(System.Xml.Linq.XDocument.Load(projectFile));
-				string launchSettings = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(projectFile) ?? string.Empty, "Properties", "launchSettings.json");
-				return System.IO.File.Exists(launchSettings) ? facts.WithLaunchProfiles() : facts;
+				string properties = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(projectFile) ?? string.Empty, "Properties");
+				string publishProfiles = System.IO.Path.Combine(properties, "PublishProfiles");
+				return facts.WithFiles(System.IO.File.Exists(System.IO.Path.Combine(properties, "launchSettings.json")),
+					System.IO.Directory.Exists(publishProfiles) && System.IO.Directory.EnumerateFiles(publishProfiles, "*.pubxml").Any());
 			} catch (Exception ex) when (ex is System.IO.IOException || ex is System.Xml.XmlException || ex is UnauthorizedAccessException) {
 				return new ProjectFileFacts(string.Empty, string.Empty);
 			}

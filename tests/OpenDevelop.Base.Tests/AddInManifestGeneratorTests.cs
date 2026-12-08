@@ -1504,6 +1504,10 @@ public class AddInManifestGeneratorTests
 			Assert.DoesNotContain("LaunchProfiles", ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
 			System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "Properties", "launchSettings.json"), "{}");
 			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
+			System.IO.Directory.CreateDirectory(System.IO.Path.Combine(folder, "Properties", "PublishProfiles"));
+			Assert.DoesNotContain("FolderPublish", ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
+			System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "Properties", "PublishProfiles", "Folder.pubxml"), "<Project />");
+			Assert.Equal(new[] { "CSharp", "Managed", "CPS" }.Concat(sdk).Append("LaunchProfiles").Append("FolderPublish"), ProjectFileFacts.Read(projectFile).CapabilitiesFor("C#"));
 		} finally {
 			System.IO.Directory.Delete(folder, true);
 		}
