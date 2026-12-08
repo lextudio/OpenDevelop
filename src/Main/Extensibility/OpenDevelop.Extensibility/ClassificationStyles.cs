@@ -76,15 +76,17 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>An editor color theme, as VisualStudio.Extensibility's <c>Theme</c>.</summary>
-	public sealed class Theme : IEquatable<Theme>
+	public readonly struct Theme : IEquatable<Theme>
 	{
 		Theme(string id)
 		{
-			Id = id;
+			this.id = id;
 		}
 
 		/// <summary>The theme's id: a known name or a GUID.</summary>
-		public string Id { get; }
+		public string Id => id ?? string.Empty;
+
+		readonly string? id;
 
 		/// <summary>The themes OpenDevelop tells apart: a light and a dark editor background.</summary>
 		public static class KnownValues
@@ -98,11 +100,15 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public static implicit operator Theme(Guid id) => Custom(id);
 
-		public static implicit operator string(Theme theme) => (theme ?? throw new ArgumentNullException(nameof(theme))).Id;
+		public static implicit operator string(Theme theme) => theme.Id;
 
-		public bool Equals(Theme? other) => other != null && string.Equals(other.Id, Id, StringComparison.OrdinalIgnoreCase);
+		public bool Equals(Theme other) => string.Equals(other.Id, Id, StringComparison.OrdinalIgnoreCase);
 
-		public override bool Equals(object? obj) => Equals(obj as Theme);
+		public override bool Equals(object? obj) => obj is Theme other && Equals(other);
+
+		public static bool operator ==(Theme left, Theme right) => left.Equals(right);
+
+		public static bool operator !=(Theme left, Theme right) => !left.Equals(right);
 
 		public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Id);
 

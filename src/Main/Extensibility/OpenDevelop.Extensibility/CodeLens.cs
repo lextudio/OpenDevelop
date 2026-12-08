@@ -10,14 +10,16 @@ namespace OpenDevelop.Extensibility.Editor
 	/// The kind of a code element a CodeLens is shown on, as VisualStudio.Extensibility's <c>CodeElementKind</c>: a name such
 	/// as <c>Type</c>, compared case-sensitively.
 	/// </summary>
-	public sealed class CodeElementKind : IEquatable<CodeElementKind>
+	public readonly struct CodeElementKind : IEquatable<CodeElementKind>
 	{
 		CodeElementKind(string name)
 		{
-			Name = name;
+			this.name = name;
 		}
 
-		public string Name { get; }
+		readonly string? name;
+
+		public string Name => name ?? string.Empty;
 
 		/// <summary>The kinds OpenDevelop's language services report.</summary>
 		public static class KnownValues
@@ -45,16 +47,18 @@ namespace OpenDevelop.Extensibility.Editor
 		/// </summary>
 		public bool IsOfKind(CodeElementKind kind)
 		{
-			if (kind == null)
-				throw new ArgumentNullException(nameof(kind));
 			return Name == kind.Name || Name.StartsWith(kind.Name + ".", StringComparison.Ordinal);
 		}
 
 		public static implicit operator CodeElementKind(string name) => Custom(name);
 
-		public bool Equals(CodeElementKind? other) => other != null && other.Name == Name;
+		public bool Equals(CodeElementKind other) => other.Name == Name;
 
-		public override bool Equals(object? obj) => Equals(obj as CodeElementKind);
+		public override bool Equals(object? obj) => obj is CodeElementKind other && Equals(other);
+
+		public static bool operator ==(CodeElementKind left, CodeElementKind right) => left.Equals(right);
+
+		public static bool operator !=(CodeElementKind left, CodeElementKind right) => !left.Equals(right);
 
 		public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
 
@@ -66,7 +70,7 @@ namespace OpenDevelop.Extensibility.Editor
 	{
 		public CodeElement(CodeElementKind kind, string description, string uniqueIdentifier)
 		{
-			Kind = kind ?? throw new ArgumentNullException(nameof(kind));
+			Kind = kind;
 			Description = description ?? string.Empty;
 			UniqueIdentifier = uniqueIdentifier ?? throw new ArgumentNullException(nameof(uniqueIdentifier));
 		}
@@ -92,7 +96,7 @@ namespace OpenDevelop.Extensibility.Editor
 	{
 		public CodeLensTag(CodeElementKind kind)
 		{
-			Kind = kind ?? throw new ArgumentNullException(nameof(kind));
+			Kind = kind;
 		}
 
 		public CodeLensTag(CodeElement codeElement)
