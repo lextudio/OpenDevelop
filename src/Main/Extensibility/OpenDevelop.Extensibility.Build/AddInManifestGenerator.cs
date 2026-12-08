@@ -1140,6 +1140,18 @@ namespace OpenDevelop.Extensibility.Build
 			};
 		}
 
+		static SettingDescription WithListOptions<T>(SettingDescription description, Settings.ExternalArraySetting<T> list)
+		{
+			if (list.MinArrayLength < 0 || list.MaxArrayLength < list.MinArrayLength)
+				throw new InvalidOperationException($"{list.Id}: MinArrayLength {list.MinArrayLength} and MaxArrayLength {list.MaxArrayLength} are not a range.");
+			return description with {
+				MinArrayLength = list.MinArrayLength == 0 ? null : list.MinArrayLength, MaxArrayLength = list.MaxArrayLength,
+				AllowAdditions = list.AllowAdditions ?? list.AllowAdditionsAndRemovals ? null : false,
+				AllowRemovals = list.AllowRemovals ?? list.AllowAdditionsAndRemovals ? null : false,
+				AllowItemEditing = list.AllowItemEditing ? null : false, ItemsAreOrdered = list.ItemsAreOrdered ? true : null,
+			};
+		}
+
 		// An external setting as the settings page describes a setting of its kind; the value comes from the provider, so the
 		// default only fills a value the provider could not give.
 		static SettingDescription DescribeExternalSetting(Settings.ExternalSetting setting)
@@ -1152,11 +1164,35 @@ namespace OpenDevelop.Extensibility.Build
 				},
 				Settings.ExternalSetting.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.Entries[0].Id,
 					Choices: e.Entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
+				Settings.ExternalSetting.FormattedString f => new SettingDescription(f.Id, "String", Localized(f.DisplayName), string.Empty) {
+					Format = f.Format.Name, Example = f.Example,
+				},
+				Settings.ExternalSetting.StringArray sa => new SettingDescription(sa.Id, "StringArray", Localized(sa.DisplayName), "[]") {
+					MinStringLength = sa.MinStringLength is null or 0 ? null : sa.MinStringLength, MaxStringLength = sa.MaxStringLength,
+					UniqueItems = sa.ItemsAreUnique ? true : null, Example = sa.Example,
+				},
+				Settings.ExternalSetting.FormattedStringArray fa => new SettingDescription(fa.Id, "StringArray", Localized(fa.DisplayName), "[]") {
+					Format = fa.Format.Name, UniqueItems = fa.ItemsAreUnique ? true : null, Example = fa.Example,
+				},
+				Settings.ExternalSetting.EnumArray ea => new SettingDescription(ea.Id, "EnumArray", Localized(ea.DisplayName), "[]",
+					Choices: ea.Entries.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()) {
+					ToleratesInvalidValues = ea.ToleratesInvalidValues ? true : null,
+				},
+				Settings.ExternalSetting.ObjectArray oa => new SettingDescription(oa.Id, "ObjectArray", Localized(oa.DisplayName), "[]") {
+					ItemProperties = oa.ItemProperties.Select(DescribeItemProperty).ToArray(),
+					InitialFocusProperty = oa.InitialFocusProperty != null && oa.ItemProperties.Any(p => p.Id == oa.InitialFocusProperty) ? oa.InitialFocusProperty
+						: oa.InitialFocusProperty == null ? null : throw new InvalidOperationException($"{oa.Id}: InitialFocusProperty {oa.InitialFocusProperty} is no item property."),
+				},
 				Settings.ExternalSetting.String t => new SettingDescription(t.Id, "String", Localized(t.DisplayName), string.Empty) {
 					MinStringLength = t.MinStringLength is null or 0 ? null : t.MinStringLength, MaxStringLength = t.MaxStringLength, Example = t.Example,
 				},
 				null => throw new InvalidOperationException("An external setting is null."),
 				_ => throw new NotSupportedException("Unsupported external setting type " + setting.GetType()),
+			};
+			description = setting switch {
+				Settings.ExternalArraySetting<string> strings => WithListOptions(description, strings),
+				Settings.ExternalArraySetting<Settings.ArraySettingItem> objects => WithListOptions(description, objects),
+				_ => description,
 			};
 			return description with {
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,

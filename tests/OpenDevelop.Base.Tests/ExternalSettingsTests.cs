@@ -42,6 +42,69 @@ public class ExternalSettingsTests
 		};
 	}
 
+	[Contribution]
+	public sealed class ListSettings : ExternalSettingsProvider
+	{
+		public static readonly Dictionary<string, object> Values = new();
+
+		static ExternalSettingOperationResult<T> Get<T>(string id, T fallback) => Values.TryGetValue(id, out var v) ? (T)v : fallback;
+
+		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("lists", "Lists", null, new ExternalSetting[] {
+			new ExternalSetting.StringArray("names", "Names") {
+				MaxArrayLength = 3, ItemsAreUnique = true, MaxStringLength = 5, AllowRemovals = false,
+				GetValue = (id, ct) => Task.FromResult(Get(id, new[] { "a" })),
+				SetValue = (value, id, ct) => { Values[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+				ValidateItem = (item, index, items, id, ct) => Task.FromResult<IReadOnlyList<SettingMessage>>(item == "bad"
+					? new[] { new SettingMessage($"Item {index} is bad.") { Severity = SettingMessageSeverity.Error } } : Array.Empty<SettingMessage>()),
+			},
+			new ExternalSetting.FormattedString("site", "Site", SettingStringFormat.Uri()) {
+				GetValue = (id, ct) => Task.FromResult(Get(id, "https://example.org/")),
+				SetValue = (value, id, ct) => { Values[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+			},
+			new ExternalSetting.EnumArray("langs", "Languages", new EnumSettingEntry[] { new("cs", "C#"), new("vb", "VB") }) {
+				ToleratesInvalidValues = true,
+				GetValue = (id, ct) => Task.FromResult(Get(id, new[] { "cs", "gone" })),
+				SetValue = (value, id, ct) => { Values[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+			},
+			new ExternalSetting.ObjectArray("rules", "Rules", new ArraySettingItemProperty[] { new ArraySettingItemProperty.String("glob", "Glob", "*") }) {
+				InitialFocusProperty = "glob", MinArrayLength = 1,
+				GetValue = (id, ct) => Task.FromResult(Get(id, new[] { new ArraySettingItem(new Dictionary<string, object> { ["glob"] = "*.cs" }) })),
+				SetValue = (value, id, ct) => { Values[id] = value; return Task.FromResult(ExternalSettingOperationResult.Success()); },
+			},
+		});
+	}
+
+	[Fact]
+	public async Task Host_HandlesListAndFormattedSettings()
+	{
+		ListSettings.Values.Clear();
+		var host = new ExternalSettingsHost(new ListSettings());
+		Assert.Equal(new[] { ("names", "[\"a\"]"), ("site", "https://example.org/"), ("langs", "[\"cs\"]"), ("rules", "[{\"glob\":\"*.cs\"}]") },
+			(await host.ReadAsync(CancellationToken.None)).Select(v => (v.Id, v.Value)));
+
+		Assert.Empty(await host.WriteAsync(new Dictionary<string, string> { ["names"] = "[\"x\",\"y\"]", ["rules"] = "[{\"glob\":\"*.md\"}]" }, CancellationToken.None));
+		Assert.Equal(new[] { "x", "y" }, (string[])ListSettings.Values["names"]);
+		Assert.Equal("*.md", ((ArraySettingItem[])ListSettings.Values["rules"])[0].GetValue<string>("glob"));
+		foreach (var (id, value) in new[] { ("names", "[\"a\",\"b\",\"c\",\"d\"]"), ("names", "[\"a\",\"a\"]"), ("names", "[\"toolong\"]"), ("names", "[\"ok\",\"bad\"]"),
+			("site", "relative"), ("langs", "[\"py\"]"), ("rules", "[]") })
+			Assert.Single(await host.WriteAsync(new Dictionary<string, string> { [id] = value }, CancellationToken.None));
+		Assert.Equal("Item 1 is bad.", Assert.Single(Assert.Single(await host.WriteAsync(new Dictionary<string, string> { ["names"] = "[\"ok\",\"bad\"]" }, CancellationToken.None)).Problems));
+	}
+
+	[Fact]
+	public void Manifest_DescribesListAndFormattedExternalSettings()
+	{
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExternalSettingsTests).Assembly).Root!;
+		XElement page = Assert.Single(addIn.Descendants("OptionPanel"), p => (string?)p.Attribute("externalSettingsProvider") == typeof(ListSettings).FullName);
+		var s = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)page.Attribute("extensionSettings")!)!;
+		Assert.Equal(new[] { ("names", "StringArray"), ("site", "String"), ("langs", "EnumArray"), ("rules", "ObjectArray") }, s.Select(d => (d.Id, d.Kind)));
+		Assert.Equal(((int?)3, (bool?)true, (int?)5, (bool?)false, (bool?)null), (s[0].MaxArrayLength, s[0].UniqueItems, s[0].MaxStringLength, s[0].AllowRemovals, s[0].AllowAdditions));
+		Assert.Equal("uri", s[1].Format);
+		Assert.True(s[2].ToleratesInvalidValues);
+		Assert.Equal(("glob", (int?)1), (s[3].InitialFocusProperty, s[3].MinArrayLength));
+		Assert.Equal("glob", Assert.Single(s[3].ItemProperties).Id);
+	}
+
 	sealed class Provider : ExternalSettingsProvider
 	{
 		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("formatter", "Formatter", null, FormatterSettings.Settings());

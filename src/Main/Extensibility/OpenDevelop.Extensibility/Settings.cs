@@ -282,7 +282,7 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		// A stored list: a JSON string array, or null when the text is not one.
-		static string[]? ParseList(string stored)
+		internal static string[]? ParseList(string stored)
 		{
 			try {
 				return System.Text.Json.JsonSerializer.Deserialize<string[]>(stored);

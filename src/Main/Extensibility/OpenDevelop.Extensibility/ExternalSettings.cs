@@ -97,7 +97,7 @@ namespace OpenDevelop.Extensibility.Settings
 	/// A setting whose value lives in the extension's own store, not the IDE's (VS's ExternalSetting): the options page asks
 	/// the <see cref="ExternalSettingsProvider"/> for the value when it opens and hands the new value back when it is saved.
 	/// </summary>
-	public abstract class ExternalSetting
+	public abstract partial class ExternalSetting
 	{
 		private protected ExternalSetting(string id, string displayName)
 		{
@@ -160,10 +160,10 @@ namespace OpenDevelop.Extensibility.Settings
 			/// <summary>Checks a value before it is stored; error messages refuse it. Null accepts every valid value.</summary>
 			public ValidateValueDelegate? ValidateValue { get; set; }
 
-			private protected abstract string Format(T value);
+			private protected abstract string FormatValue(T value);
 
 			/// <summary>The value of invariant text, or null with the reason it is not one.</summary>
-			private protected abstract (T Value, string? Problem) Parse(string text);
+			private protected abstract (T Value, string? Problem) ParseText(string text);
 
 			internal override async Task<(string? Value, ExternalSettingOperationResult Result, ExternalSettingAvailability Availability)> ReadAsync(CancellationToken cancellationToken)
 			{
@@ -174,12 +174,12 @@ namespace OpenDevelop.Extensibility.Settings
 				ExternalSettingAvailability availability = result.Availability;
 				if (SetValue == null && availability.IsEnabled)
 					availability = new ExternalSettingAvailability(availability.IsVisible, false, availability.DisabledMessage);
-				return (result.IsSuccess ? Format(result.Value) : null, result, availability);
+				return (result.IsSuccess ? FormatValue(result.Value) : null, result, availability);
 			}
 
 			internal override async Task<(IReadOnlyList<SettingMessage> Problems, ExternalSettingOperationResult? Result)> WriteAsync(string value, CancellationToken cancellationToken)
 			{
-				var (parsed, problem) = Parse(value);
+				var (parsed, problem) = ParseText(value);
 				if (problem != null)
 					return (new[] { new SettingMessage(problem) { Severity = SettingMessageSeverity.Error } }, null);
 				if (SetValue == null)
@@ -202,9 +202,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 			public override string Type => "boolean";
 
-			private protected override string Format(bool value) => value ? "True" : "False";
+			private protected override string FormatValue(bool value) => value ? "True" : "False";
 
-			private protected override (bool Value, string? Problem) Parse(string text)
+			private protected override (bool Value, string? Problem) ParseText(string text)
 				=> bool.TryParse(text, out bool value) ? (value, null) : (false, $"\"{text}\" is not true or false");
 		}
 
@@ -221,9 +221,9 @@ namespace OpenDevelop.Extensibility.Settings
 			/// <summary>A sample value the options page shows as a hint; null for none.</summary>
 			public string? Example { get; set; }
 
-			private protected override string Format(string value) => value ?? string.Empty;
+			private protected override string FormatValue(string value) => value ?? string.Empty;
 
-			private protected override (string Value, string? Problem) Parse(string text)
+			private protected override (string Value, string? Problem) ParseText(string text)
 				=> text.Length < (MinStringLength ?? 0) || text.Length > MaxStringLength
 					? (text, $"\"{text}\" is not {MinStringLength ?? 0} to {MaxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any"} characters long")
 					: (text, null);
@@ -239,9 +239,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 			public int? Maximum { get; set; }
 
-			private protected override string Format(int value) => value.ToString(CultureInfo.InvariantCulture);
+			private protected override string FormatValue(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-			private protected override (int Value, string? Problem) Parse(string text)
+			private protected override (int Value, string? Problem) ParseText(string text)
 				=> int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && !(value < Minimum) && !(value > Maximum)
 					? (value, null) : (0, $"\"{text}\" is not a whole number from {Minimum?.ToString(CultureInfo.InvariantCulture) ?? "any"} to {Maximum?.ToString(CultureInfo.InvariantCulture) ?? "any"}");
 		}
@@ -256,9 +256,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 			public decimal? Maximum { get; set; }
 
-			private protected override string Format(decimal value) => value.ToString(CultureInfo.InvariantCulture);
+			private protected override string FormatValue(decimal value) => value.ToString(CultureInfo.InvariantCulture);
 
-			private protected override (decimal Value, string? Problem) Parse(string text)
+			private protected override (decimal Value, string? Problem) ParseText(string text)
 				=> decimal.TryParse(text, NumberStyles.Number & ~NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out decimal value) && !(value < Minimum) && !(value > Maximum)
 					? (value, null) : (0, $"\"{text}\" is not a number from {Minimum?.ToString(CultureInfo.InvariantCulture) ?? "any"} to {Maximum?.ToString(CultureInfo.InvariantCulture) ?? "any"}");
 		}
@@ -277,10 +277,215 @@ namespace OpenDevelop.Extensibility.Settings
 
 			public IReadOnlyList<EnumSettingEntry> Entries { get; }
 
-			private protected override string Format(string value) => value ?? string.Empty;
+			private protected override string FormatValue(string value) => value ?? string.Empty;
 
-			private protected override (string Value, string? Problem) Parse(string text)
+			private protected override (string Value, string? Problem) ParseText(string text)
 				=> Entries.Any(e => e.Id == text) ? (text, null) : (text, $"\"{text}\" is not one of {string.Join(", ", Entries.Select(e => e.Id))}");
+		}
+	}
+
+	/// <summary>
+	/// A list external setting (VS's ExternalArraySetting&lt;T&gt;): the options page checks the length and the editing flags,
+	/// then each item through <see cref="ValidateItem"/>, then the whole list through ValidateValue.
+	/// </summary>
+	public abstract class ExternalArraySetting<T> : ExternalSetting.Setting<T[]>
+	{
+		/// <summary>Checks one item of the list being stored; error messages refuse the list.</summary>
+		public delegate Task<IReadOnlyList<SettingMessage>> ValidateItemDelegate(T item, int index, T[] items, string settingId, CancellationToken cancellationToken);
+
+		private protected ExternalArraySetting(string id, string displayName) : base(id, displayName) { }
+
+		public int MinArrayLength { get; set; }
+
+		public int? MaxArrayLength { get; set; }
+
+		public bool AllowAdditionsAndRemovals { get; set; } = true;
+
+		public bool? AllowAdditions { get; set; }
+
+		public bool? AllowRemovals { get; set; }
+
+		public bool AllowItemEditing { get; set; } = true;
+
+		public bool ItemsAreOrdered { get; set; }
+
+		/// <summary>Checks each item before the list is stored; null accepts every valid item.</summary>
+		public ValidateItemDelegate? ValidateItem { get; set; }
+
+		/// <summary>Whether <see cref="ValidateItem"/> is set.</summary>
+		public bool HasArrayItemValidation => ValidateItem != null;
+
+		/// <summary>Why one item is not valid for this list, or null.</summary>
+		private protected abstract string? ItemProblem(T item);
+
+		/// <summary>True when two items count as the same for <c>ItemsAreUnique</c>; false when duplicates are allowed.</summary>
+		private protected virtual bool RequiresUniqueItems => false;
+
+		private protected abstract T[]? ParseItems(string text);
+
+		private protected sealed override (T[] Value, string? Problem) ParseText(string text)
+		{
+			T[]? items = ParseItems(text);
+			if (items == null)
+				return (Array.Empty<T>(), $"\"{text}\" is not a list");
+			if (items.Length < MinArrayLength || items.Length > MaxArrayLength)
+				return (items, $"it takes {MinArrayLength} to {MaxArrayLength?.ToString(CultureInfo.InvariantCulture) ?? "any number of"} items, not {items.Length}");
+			foreach (T item in items) {
+				if (ItemProblem(item) is { } problem)
+					return (items, problem);
+			}
+			if (RequiresUniqueItems && items.Select(Format1).Distinct(StringComparer.Ordinal).Count() != items.Length)
+				return (items, "the items are not unique");
+			return (items, null);
+		}
+
+		private protected abstract string Format1(T item);
+
+		internal override async Task<(IReadOnlyList<SettingMessage> Problems, ExternalSettingOperationResult? Result)> WriteAsync(string value, CancellationToken cancellationToken)
+		{
+			if (ValidateItem != null) {
+				var (items, problem) = ParseText(value);
+				if (problem == null) {
+					for (int i = 0; i < items.Length; i++) {
+						IReadOnlyList<SettingMessage> messages = await ValidateItem(items[i], i, items, Id, cancellationToken).ConfigureAwait(false) ?? Array.Empty<SettingMessage>();
+						SettingMessage[] errors = messages.Where(m => m != null && m.Severity == SettingMessageSeverity.Error).ToArray();
+						if (errors.Length > 0)
+							return (errors, null);
+					}
+				}
+			}
+			return await base.WriteAsync(value, cancellationToken).ConfigureAwait(false);
+		}
+	}
+
+	public abstract partial class ExternalSetting
+	{
+		public sealed class FormattedString : Setting<string>
+		{
+			public FormattedString(string id, string displayName, SettingStringFormat format) : base(id, displayName)
+				=> Format = format ?? throw new ArgumentNullException(nameof(format));
+
+			public override string Type => "string";
+
+			public SettingStringFormat Format { get; }
+
+			public string? Example { get; set; }
+
+			private protected override string FormatValue(string value) => value ?? string.Empty;
+
+			private protected override (string Value, string? Problem) ParseText(string text)
+				=> Format.Accepts(text) ? (text, null) : (text, $"\"{text}\" is not in the {Format.Name} format");
+		}
+
+		public sealed class StringArray : ExternalArraySetting<string>
+		{
+			public StringArray(string id, string displayName) : base(id, displayName) { }
+
+			public override string Type => "array";
+
+			public int? MinStringLength { get; set; }
+
+			public int? MaxStringLength { get; set; }
+
+			public bool ItemsAreUnique { get; set; }
+
+			public string? Example { get; set; }
+
+			private protected override bool RequiresUniqueItems => ItemsAreUnique;
+
+			private protected override string FormatValue(string[] value) => System.Text.Json.JsonSerializer.Serialize(value ?? Array.Empty<string>());
+
+			private protected override string Format1(string item) => item;
+
+			private protected override string[]? ParseItems(string text) => Settings.Setting.ParseList(text);
+
+			private protected override string? ItemProblem(string item)
+				=> item.Length < (MinStringLength ?? 0) || item.Length > MaxStringLength
+					? $"\"{item}\" is not {MinStringLength ?? 0} to {MaxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any"} characters long" : null;
+		}
+
+		public sealed class FormattedStringArray : ExternalArraySetting<string>
+		{
+			public FormattedStringArray(string id, string displayName, SettingStringFormat format) : base(id, displayName)
+				=> Format = format ?? throw new ArgumentNullException(nameof(format));
+
+			public override string Type => "array";
+
+			public SettingStringFormat Format { get; }
+
+			public bool ItemsAreUnique { get; set; }
+
+			public string? Example { get; set; }
+
+			private protected override bool RequiresUniqueItems => ItemsAreUnique;
+
+			private protected override string FormatValue(string[] value) => System.Text.Json.JsonSerializer.Serialize(value ?? Array.Empty<string>());
+
+			private protected override string Format1(string item) => item;
+
+			private protected override string[]? ParseItems(string text) => Settings.Setting.ParseList(text);
+
+			private protected override string? ItemProblem(string item) => Format.Accepts(item) ? null : $"\"{item}\" is not in the {Format.Name} format";
+		}
+
+		/// <summary>A selection of fixed entries, stored as their ids (VS's EnumArray, whose entries come from a callback).</summary>
+		public sealed class EnumArray : ExternalArraySetting<string>
+		{
+			public EnumArray(string id, string displayName, EnumSettingEntry[] entries) : base(id, displayName)
+			{
+				if (entries == null || entries.Length == 0 || entries.Any(e => e == null))
+					throw new ArgumentException("An enum setting needs entries.", nameof(entries));
+				Entries = entries.ToArray();
+			}
+
+			public override string Type => "array";
+
+			public IReadOnlyList<EnumSettingEntry> Entries { get; }
+
+			/// <summary>Whether a value the provider reports may name ids that are no entry; the page then skips them.</summary>
+			public bool ToleratesInvalidValues { get; set; }
+
+			private protected override bool RequiresUniqueItems => true;
+
+			private protected override string FormatValue(string[] value)
+				=> System.Text.Json.JsonSerializer.Serialize((value ?? Array.Empty<string>()).Where(v => !ToleratesInvalidValues || Entries.Any(e => e.Id == v)).ToArray());
+
+			private protected override string Format1(string item) => item;
+
+			private protected override string[]? ParseItems(string text) => Settings.Setting.ParseList(text);
+
+			private protected override string? ItemProblem(string item)
+				=> Entries.Any(e => e.Id == item) ? null : $"\"{item}\" is not one of {string.Join(", ", Entries.Select(e => e.Id))}";
+		}
+
+		/// <summary>A list of items with typed properties (VS's ObjectArray, whose properties are ExternalArraySettingItemProperty).</summary>
+		public sealed class ObjectArray : ExternalArraySetting<ArraySettingItem>
+		{
+			public ObjectArray(string id, string displayName, ArraySettingItemProperty[] itemProperties) : base(id, displayName)
+			{
+				if (itemProperties == null || itemProperties.Length == 0 || itemProperties.Any(p => p == null))
+					throw new ArgumentException("An object array needs item properties.", nameof(itemProperties));
+				ItemProperties = itemProperties.ToArray();
+			}
+
+			public override string Type => "array";
+
+			public IReadOnlyList<ArraySettingItemProperty> ItemProperties { get; }
+
+			/// <summary>The property a new row starts editing in; null for the first.</summary>
+			public string? InitialFocusProperty { get; set; }
+
+			private protected override string FormatValue(ArraySettingItem[] value)
+				=> ObjectArrayStorage.Complete(ItemProperties, value ?? Array.Empty<ArraySettingItem>(), false) is ({ } items, _)
+					? ObjectArrayStorage.Write(ItemProperties, items)
+					: throw new InvalidOperationException($"{Id}: {ObjectArrayStorage.Complete(ItemProperties, value, false).Problem}.");
+
+			private protected override string Format1(ArraySettingItem item) => ObjectArrayStorage.Write(ItemProperties, new[] { item });
+
+			private protected override ArraySettingItem[]? ParseItems(string text)
+				=> ObjectArrayStorage.Read(text) is { } stored ? ObjectArrayStorage.Complete(ItemProperties, stored, false).Items : null;
+
+			private protected override string? ItemProblem(ArraySettingItem item) => null;
 		}
 	}
 
