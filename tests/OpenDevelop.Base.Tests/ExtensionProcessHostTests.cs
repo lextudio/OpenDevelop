@@ -468,32 +468,6 @@ public class ExtensionProcessHostTests
 		Assert.Contains("SessionList", content.Xaml);
 	}
 
-	// Container Manager in the real add-in host: its window mirrors (lists, the selected rows as references, every tool
-	// bar command), and the commands that need a selection start disabled.
-	[Fact]
-	public async Task ContainerManager_MirrorsItsWindow_InTheAddInHost()
-	{
-		var ct = TestContext.Current.CancellationToken;
-		var (dotnet, hostAssembly, _) = Paths();
-		string containers = Path.Combine(RepositoryRoot(), "AddIns", "Misc", "ContainerManager", "ContainerManager.dll");
-		Assert.True(File.Exists(containers), "ContainerManager not built: " + containers);
-		var host = new Host();
-		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, containers, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
-
-		var content = await process.CreateToolWindowAsync("ICSharpCode.ContainerManager.ContainersToolWindow", ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
-		var root = content.Root;
-		Assert.NotNull(root.Properties["Containers"].Collection);
-		Assert.NotNull(root.Properties["Images"].Collection);
-		Assert.Contains("SelectedContainer", root.References);
-		Assert.Contains("SelectedImage", root.References);
-		foreach (string command in new[] { "Refresh", "NewContainer", "Start", "Stop", "Kill", "Delete", "Shell", "Logs", "Inspect", "PullImage", "BuildImage", "DeleteImage", "StartService", "StopService" })
-			Assert.Contains(command, root.Commands);
-		foreach (string command in new[] { "Start", "Stop", "Delete", "Inspect", "DeleteImage" })
-			Assert.Contains(command, root.DisabledCommands);
-		Assert.Equal("Select a container to see its details.", root.Properties["Details"].Value);
-		Assert.Contains("ContainerList", content.Xaml);
-	}
-
 	[Fact]
 	public async Task RegExpTk_FindsMatchesAndShowsGroups_InTheAddInHost()
 	{

@@ -1,5 +1,9 @@
 # Container Manager add-in
 
+> Moved: the Container Manager add-in, its unit tests and its integration test now live in `../opendevelop-addins`
+> (`src/AddIns/Misc/ContainerManager`, `tests/IntegrationTests/ContainerManagerTests.cs`). Paths below refer to its
+> former location here; the add-in-host mirroring test was dropped (Chat and RegExpTk still cover that host path).
+
 ## Why
 
 macOS 26 ships the Containerization framework, and Apple's open-source `container` tool

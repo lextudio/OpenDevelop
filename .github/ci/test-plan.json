@@ -219,17 +219,6 @@
       "note": "59 tests when measured on macOS arm64: the pure EditorConfig resolver (doc/technotes/editorconfig.md) against a checked-in fixture tree and a mocked file system. New entry, so every platform starts as observe."
     },
     {
-      "id": "container-manager-tests",
-      "batch": 1,
-      "lane": "unit",
-      "kind": "xunit-exe",
-      "project": "src/AddIns/Misc/ContainerManager/Tests/ContainerManager.Tests.csproj",
-      "target": "src/AddIns/Misc/ContainerManager/Tests/bin/Debug/net11.0/ContainerManager.Tests.dll",
-      "measuredSeconds": 1,
-      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
-      "note": "38 tests when measured on macOS arm64: the Container Manager add-in's JSON parsing, command mapping and WSL SDK seam against fake command runners (doc/technotes/container-manager.md); no container runtime is needed. New entry, so every platform starts as observe."
-    },
-    {
       "id": "xamldom-tests-librewpf",
       "batch": 1,
       "lane": "unit",
