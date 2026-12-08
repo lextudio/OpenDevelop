@@ -380,6 +380,30 @@ public class ExtensibilityAreasTests
 		void Build(Action<EditBatch> build) => _ = editor.EditAsync(build, ct);
 	}
 
+	public sealed record PanelState(string Filter, int[] Widths);
+
+	[Fact]
+	public async Task Configuration_PersistsStateAsJson_UnderItsKey()
+	{
+		var host = new Host();
+		var configuration = ExtensibilityHosting.CreateExtensibility(host).Configuration();
+		var ct = TestContext.Current.CancellationToken;
+
+		Assert.Null(await configuration.GetPersistedStateAsync<PanelState>(ct));
+		await configuration.WritePersistedStateAsync(new PanelState("*.cs", new[] { 10, 20 }), ct);
+		var back = await configuration.GetPersistedStateAsync<PanelState>(ct);
+		Assert.Equal("*.cs", back!.Filter);
+		Assert.Equal(new[] { 10, 20 }, back.Widths);
+		Assert.Contains("persistedState." + typeof(PanelState).FullName, host.Settings.Keys);
+
+		// An explicit key, a plain value, and a stored value of another shape (read as nothing).
+		await configuration.WritePersistedStateAsync("count", 3, ct);
+		Assert.Equal(3, await configuration.GetPersistedStateAsync<int>("count", ct));
+		host.Settings["persistedState.broken"] = "{ not json";
+		Assert.Null(await configuration.GetPersistedStateAsync<PanelState>("broken", ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => configuration.GetPersistedStateAsync<int>(" ", ct));
+	}
+
 	[Fact]
 	public void TextRange_ContainsIntersectsAndOverlaps_AsVSDefinesThem()
 	{
