@@ -46,6 +46,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
 
+		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
+		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
+
 		public bool? RequiresRestart { get; set; }
 
 		public Uri? HelpUri { get; set; }

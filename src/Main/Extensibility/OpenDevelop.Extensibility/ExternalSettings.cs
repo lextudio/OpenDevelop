@@ -118,6 +118,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
 
+		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
+		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
+
 		public Uri? HelpUri { get; set; }
 
 		/// <summary>When the options page shows the setting; null for always. Rules name other settings of the provider by their id.</summary>
@@ -612,6 +615,9 @@ namespace OpenDevelop.Extensibility.Settings
 		public string? BackingStoreDescription { get; set; }
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
+
+		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
+		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
 
 		public Uri? HelpUri { get; set; }
 	}

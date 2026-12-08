@@ -97,6 +97,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
 
+		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
+		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
+
 		/// <summary>The default as a boxed bool, int, decimal or string.</summary>
 		internal abstract object DefaultObject { get; }
 
