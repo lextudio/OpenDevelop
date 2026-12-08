@@ -111,7 +111,6 @@
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.21" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Msagl" Version="1.1.6" />
     <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.4.0" />
     <PackageVersion Include="Microsoft.TemplateEngine.Abstractions" Version="10.0.302" />
     <PackageVersion Include="Microsoft.TemplateEngine.Edge" Version="10.0.302" />

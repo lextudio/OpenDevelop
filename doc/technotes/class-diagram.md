@@ -1,5 +1,8 @@
 # SharpDevelop Class Diagram WPF Migration Assessment
 
+> Moved: the Class Diagram add-in and its integration test now live in `../opendevelop-addins`
+> (`src/AddIns/DisplayBindings/ClassDiagram`). Paths below refer to its former location here.
+
 ## Implementation Status
 
 The OpenDevelop migration is now active in

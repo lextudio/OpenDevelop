@@ -172,7 +172,6 @@
     <_CoreAddinProject Include="../../src/AddIns/BackendBindings/CSharpBinding/Project/CSharpBinding.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/VersionControl/GitAddIn/GitAddIn.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/Analysis/UnitTesting/UnitTesting.csproj" />
-    <_CoreAddinProject Include="../../src/AddIns/DisplayBindings/ClassDiagram/ClassDiagramAddin/ClassDiagramAddin.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/WpfDesign.AddIn.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/DisplayBindings/ILSpyAddIn/ILSpyAddIn.csproj" />
     <!-- These three add-ins own the Device Manager, Android SDK Manager and Add-in Manager

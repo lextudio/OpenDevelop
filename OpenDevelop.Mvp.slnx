@@ -103,10 +103,6 @@
   <Folder Name="/src/AddIns/DisplayBindings/DesignerCanvas/">
     <Project Path="src/AddIns/DisplayBindings/DesignerCanvas/ICSharpCode.DesignerCanvas.csproj" />
   </Folder>
-  <Folder Name="/src/AddIns/DisplayBindings/ClassDiagram/">
-    <Project Path="src/AddIns/DisplayBindings/ClassDiagram/Core/ClassDiagram.Core.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/ClassDiagram/ClassDiagramAddin/ClassDiagramAddin.csproj" />
-  </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/XmlEditor/">
     <Project Path="src/AddIns/DisplayBindings/XmlEditor/Project/XmlEditor.csproj" />
   </Folder>
