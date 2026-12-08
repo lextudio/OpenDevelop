@@ -145,22 +145,45 @@ namespace OpenDevelop.Extensibility
 	/// The project capabilities the IDE reports (<see cref="ClientContextKey.Project.Capabilities"/>), named as Visual Studio names them, for
 	/// <see cref="ActivationConstraint.ActiveProjectCapability"/>.
 	/// </summary>
-	public static class ProjectCapability
+	public readonly struct ProjectCapability : IEquatable<ProjectCapability>
 	{
+		ProjectCapability(string name)
+		{
+			Name = name;
+		}
+
+		/// <summary>The capability's name, as the IDE reports it.</summary>
+		public string Name { get; }
+
 		/// <summary>A C# project.</summary>
-		public const string CSharp = "CSharp";
+		public static ProjectCapability CSharp { get; } = new("CSharp");
 		/// <summary>A Visual Basic project.</summary>
-		public const string VB = "VB";
+		public static ProjectCapability VB { get; } = new("VB");
 		/// <summary>An F# project.</summary>
-		public const string FSharp = "FSharp";
+		public static ProjectCapability FSharp { get; } = new("FSharp");
 		/// <summary>A .NET project (C#, Visual Basic or F#).</summary>
-		public const string Managed = "Managed";
+		public static ProjectCapability Managed { get; } = new("Managed");
 		/// <summary>An SDK-style project (one that names an MSBuild SDK), which Visual Studio loads with its Common Project System.</summary>
-		public const string CPS = "CPS";
+		public static ProjectCapability CPS { get; } = new("CPS");
 		/// <summary>A test project: it references <c>Microsoft.NET.Test.Sdk</c> or uses the MSTest SDK.</summary>
-		public const string TestContainer = "TestContainer";
+		public static ProjectCapability TestContainer { get; } = new("TestContainer");
 		/// <summary>An ASP.NET Core project: it uses the <c>Microsoft.NET.Sdk.Web</c> SDK.</summary>
-		public const string AspNetCore = "AspNetCore";
+		public static ProjectCapability AspNetCore { get; } = new("AspNetCore");
+
+		/// <summary>A capability by name (VS's Custom), for one the list above does not name.</summary>
+		public static ProjectCapability Custom(string name)
+			=> string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A capability name is required.", nameof(name)) : new(name);
+
+		public static implicit operator ProjectCapability(string name) => Custom(name);
+
+		public static implicit operator string(ProjectCapability capability) => capability.Name;
+
+		public bool Equals(ProjectCapability other) => string.Equals(Name, other.Name, StringComparison.Ordinal);
+		public override bool Equals(object? obj) => obj is ProjectCapability other && Equals(other);
+		public override int GetHashCode() => Name == null ? 0 : StringComparer.Ordinal.GetHashCode(Name);
+		public static bool operator ==(ProjectCapability left, ProjectCapability right) => left.Equals(right);
+		public static bool operator !=(ProjectCapability left, ProjectCapability right) => !left.Equals(right);
+		public override string ToString() => Name ?? string.Empty;
 	}
 
 	/// <summary>Turns a capability expression into constraints on <see cref="ClientContextKey.Project.Capabilities"/>.</summary>

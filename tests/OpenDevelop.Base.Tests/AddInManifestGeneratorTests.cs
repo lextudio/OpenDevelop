@@ -1403,6 +1403,17 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void ProjectCapability_IsAValueWithAName_ConvertingToAndFromText()
+	{
+		Assert.Equal("CSharp", (string)ProjectCapability.CSharp);
+		Assert.Equal(ProjectCapability.CSharp, (ProjectCapability)"CSharp");
+		Assert.Equal(ProjectCapability.Custom("Mine"), (ProjectCapability)"Mine");
+		Assert.NotEqual(ProjectCapability.VB, ProjectCapability.CSharp);
+		Assert.Throws<ArgumentException>(() => ProjectCapability.Custom(" "));
+		Assert.True(Evaluate(ActivationConstraint.ActiveProjectCapability(ProjectCapability.CSharp), "Managed;CSharp"));
+	}
+
+	[Fact]
 	public void SolutionHasProjectCapability_NeedsOneProjectToSatisfyTheWholeExpression()
 	{
 		var constraint = ActivationConstraint.SolutionHasProjectCapability("CSharp & TestContainer");
