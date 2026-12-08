@@ -257,6 +257,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (sdks.Length > 0) {
 					capabilities.Add(ProjectCapability.PackageReferences);
 					capabilities.Add(ProjectCapability.UseFileGlobs);
+					// Project Browser shows an SDK-style project's references under a "Dependencies" node.
+					capabilities.Add(ProjectCapability.DependenciesTree);
 				}
 				if (MultiTarget)
 					capabilities.Add(ProjectCapability.MultiTarget);
