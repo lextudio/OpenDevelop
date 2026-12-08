@@ -23,6 +23,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string key = condition.Properties["key"], pattern = condition.Properties["pattern"];
 			if (key == ClientContextKey.Project.ItemPaths) // many values: any one matching is enough
 				return MatchesAny(pattern, ProjectOf(parameter)?.Items.Select(i => i.FileName?.ToString()));
+			if (key == ClientContextKey.Solution.ProjectCapabilities) // a value per project
+				return MatchesAny(pattern, SD.ProjectService.CurrentSolution?.Projects.Select(CapabilitiesOf));
 			if (key != null && key.StartsWith(ClientContextKey.Solution.ProjectBuildPropertyPrefix, StringComparison.Ordinal)) {
 				string name = key.Substring(ClientContextKey.Solution.ProjectBuildPropertyPrefix.Length);
 				return MatchesAny(pattern, SD.ProjectService.CurrentSolution?.Projects.Select(p => BuildPropertyOf(p, name)));
@@ -86,11 +88,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).Sdks;
 				case ClientContextKey.Project.PackageReferences:
 					return ProjectFileFacts.Read(ProjectOf(parameter)?.FileName?.ToString()).PackageReferences;
-				case ClientContextKey.Project.Capabilities: {
-					var project = ProjectOf(parameter);
-					return project == null ? string.Empty
-						: string.Join(";", ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language));
-				}
+				case ClientContextKey.Project.Capabilities:
+					return CapabilitiesOf(ProjectOf(parameter));
 				case ClientContextKey.Project.Language:
 					return ProjectOf(parameter)?.Language ?? string.Empty;
 				case ClientContextKey.Project.IsReadOnly:
@@ -113,6 +112,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The project's evaluated MSBuild property, empty when it is not set or the project is not an MSBuild one.</summary>
 		static string BuildPropertyOf(IProject project, string name)
 			=> (project as MSBuildBasedProject)?.GetEvaluatedProperty(name) ?? string.Empty;
+
+		/// <summary>The project's capabilities, separated by ';'; empty without a project.</summary>
+		static string CapabilitiesOf(IProject project)
+			=> project == null ? string.Empty
+				: string.Join(";", ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language));
 
 		static string TargetFrameworksOf(IProject project)
 			=> project == null ? string.Empty : string.Join(";", ProjectTargetFrameworkService.GetTargetFrameworks(project));

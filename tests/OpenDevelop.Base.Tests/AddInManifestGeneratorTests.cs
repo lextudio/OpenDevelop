@@ -1346,6 +1346,36 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(expected, Evaluate(ActivationConstraint.ActiveProjectCapability(expression), capabilities));
 	}
 
+	// The same expression over the solution: one pattern per project's list, true when any project satisfies all of it.
+	[Theory]
+	[InlineData("CSharp", "CSharp;Managed", true)]
+	[InlineData("csharp", "CSharp;Managed", true)]
+	[InlineData("CSharp", "FSharp;Managed", false)]
+	[InlineData("CSharp & !TestContainer", "CSharp;Managed;CPS", true)]
+	[InlineData("CSharp & !TestContainer", "CSharp;Managed;CPS;TestContainer", false)]
+	[InlineData("VB | FSharp", "FSharp;Managed", true)]
+	[InlineData("(VB | FSharp) & CPS", "FSharp;Managed", false)]
+	[InlineData("CSharp | VB & CPS", "CSharp", true)]
+	[InlineData("Managed", "", false)]
+	[InlineData("CPS", "CPSX", false)]
+	[InlineData("!(CSharp | VB)", "FSharp", true)]
+	public void SolutionHasProjectCapability_MatchesAProjectsCapabilityList(string expression, string capabilities, bool expected)
+	{
+		var constraint = ActivationConstraint.SolutionHasProjectCapability(expression);
+		Assert.Equal((ActivationConstraintKind.ClientContext, ClientContextKey.Solution.ProjectCapabilities), (constraint.Kind, constraint.Key));
+		Assert.Equal(expected, ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { capabilities }));
+	}
+
+	[Fact]
+	public void SolutionHasProjectCapability_NeedsOneProjectToSatisfyTheWholeExpression()
+	{
+		var constraint = ActivationConstraint.SolutionHasProjectCapability("CSharp & TestContainer");
+		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { "CSharp;Managed", "VB;TestContainer" }));
+		Assert.True(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, new[] { "VB", "CSharp;TestContainer" }));
+		Assert.False(ExtensionClientContextConditionEvaluator.MatchesAny(constraint.Pattern!, System.Array.Empty<string>()));
+		Assert.Throws<ArgumentException>(() => ActivationConstraint.SolutionHasProjectCapability("CSharp &"));
+	}
+
 	// The constraint tree evaluated as the IDE's conditions would, with Project.Capabilities = capabilities.
 	static bool Evaluate(ActivationConstraint c, string capabilities) => c.Kind switch {
 		ActivationConstraintKind.ClientContext => ExtensionClientContextConditionEvaluator.Matches(c.Key!, c.Pattern!,

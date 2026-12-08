@@ -69,6 +69,15 @@ namespace OpenDevelop.Extensibility
 		public static ActivationConstraint ActiveProjectCapability(string expression) => CapabilityExpression.Parse(expression);
 
 		/// <summary>
+		/// True when any project of the open solution has the capabilities of <paramref name="expression"/>, as
+		/// VisualStudio.Extensibility's <c>SolutionHasProjectCapability</c>; the expression is the one
+		/// <see cref="ActiveProjectCapability"/> takes, and one project must satisfy all of it.
+		/// </summary>
+		/// <exception cref="ArgumentException">The expression is not valid.</exception>
+		public static ActivationConstraint SolutionHasProjectCapability(string expression)
+			=> ClientContext(ClientContextKey.Solution.ProjectCapabilities, CapabilityExpression.ToPattern(CapabilityExpression.Parse(expression)));
+
+		/// <summary>
 		/// True when the active text editor's content type (<see cref="ClientContextKey.Shell.ActiveEditorContentType"/>,
 		/// its language id) is <paramref name="contentType"/>, ignoring case. OpenDevelop's content types have no base types.
 		/// </summary>
@@ -219,6 +228,22 @@ namespace OpenDevelop.Extensibility
 					return ActivationConstraint.ClientContext(ClientContextKey.Project.Capabilities,
 						"(^|;)" + System.Text.RegularExpressions.Regex.Escape(token) + "(;|$)");
 			}
+		}
+
+		/// <summary>
+		/// One regular expression that matches a ';'-separated capability list exactly when it satisfies
+		/// <paramref name="expression"/> (built by <see cref="Parse"/>): every operand is a lookahead from the start.
+		/// </summary>
+		public static string ToPattern(ActivationConstraint expression)
+		{
+			string Compile(ActivationConstraint c) => c.Kind switch {
+				ActivationConstraintKind.And => string.Concat(c.Operands.Select(Compile)),
+				ActivationConstraintKind.Or => "(?:" + string.Join("|", c.Operands.Select(Compile)) + ")",
+				ActivationConstraintKind.Not => "(?!" + Compile(c.Operands[0]) + ")",
+				ActivationConstraintKind.ClientContext when c.Key == ClientContextKey.Project.Capabilities => "(?=.*" + c.Pattern + ")",
+				_ => throw new InvalidOperationException("Not a capability expression: " + c.Kind),
+			};
+			return "^" + Compile(expression);
 		}
 
 		/// <summary>Whether a set of capabilities satisfies an expression <see cref="Parse"/> built (case-insensitive).</summary>
@@ -383,6 +408,12 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The number of projects in the open solution; empty without one.</summary>
 			public const string ProjectCount = "Solution.ProjectCount";
+
+			/// <summary>
+			/// Each project's capabilities (<see cref="ProjectCapability"/>), separated by ';'. This key has a value per project of
+			/// the open solution: a constraint on it is true when the pattern matches any one of them.
+			/// </summary>
+			public const string ProjectCapabilities = "Solution.ProjectCapabilities";
 
 			/// <summary>The key prefix of <see cref="ProjectBuildProperty"/>.</summary>
 			public const string ProjectBuildPropertyPrefix = "Solution.ProjectBuildProperty.";
