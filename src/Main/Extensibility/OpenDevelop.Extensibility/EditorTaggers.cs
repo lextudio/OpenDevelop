@@ -29,14 +29,17 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <c>keyword</c>, compared case-insensitively. The editor colors the known types from its theme; other types are left
 	/// uncolored.
 	/// </summary>
-	public sealed class ClassificationType : IEquatable<ClassificationType>
+	public readonly struct ClassificationType : IEquatable<ClassificationType>
 	{
 		ClassificationType(string name)
 		{
-			Name = name;
+			this.name = name;
+			Configuration = null;
 		}
 
-		public string Name { get; }
+		readonly string? name;
+
+		public string Name => name ?? string.Empty;
 
 		/// <summary>The common types; the editor colors all but operator, text and other.</summary>
 		public static class KnownValues
@@ -70,9 +73,13 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>The configuration of a type made by <see cref="FromConfiguration"/>; otherwise null.</summary>
 		internal ClassificationTypeConfiguration? Configuration { get; private init; }
 
-		public bool Equals(ClassificationType? other) => other != null && string.Equals(other.Name, Name, StringComparison.OrdinalIgnoreCase);
+		public bool Equals(ClassificationType other) => string.Equals(other.Name, Name, StringComparison.OrdinalIgnoreCase);
 
-		public override bool Equals(object? obj) => Equals(obj as ClassificationType);
+		public override bool Equals(object? obj) => obj is ClassificationType other && Equals(other);
+
+		public static bool operator ==(ClassificationType left, ClassificationType right) => left.Equals(right);
+
+		public static bool operator !=(ClassificationType left, ClassificationType right) => !left.Equals(right);
 
 		public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Name);
 
@@ -90,7 +97,7 @@ namespace OpenDevelop.Extensibility.Editor
 			if (range.Start < 0 || range.Length < 0)
 				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
 			Range = range;
-			Type = type ?? throw new ArgumentNullException(nameof(type));
+			Type = type;
 		}
 
 		public TextRange Range { get; }
@@ -129,9 +136,9 @@ namespace OpenDevelop.Extensibility.Editor
 				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
 			Range = range;
 			Kind = TextMarkerKind.Classification;
-			Classification = (classification ?? throw new ArgumentNullException(nameof(classification))).Name;
+			Classification = classification.Name;
 			ClassificationStyle = classification.Configuration?.Style;
-			BaseClassification = classification.Configuration is { ParentClassifications: { Length: > 0 } parents } ? parents[0]?.Name : null;
+			BaseClassification = classification.Configuration is { ParentClassifications: { Length: > 0 } parents } ? parents[0].Name : null;
 			ToolTip = toolTip;
 		}
 

@@ -148,9 +148,15 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>The text a CodeLens shows, as VisualStudio.Extensibility's <c>CodeLensLabel</c>.</summary>
-	public sealed class CodeLensLabel
+	public readonly struct CodeLensLabel
 	{
-		public string Text { get; init; } = string.Empty;
+		public CodeLensLabel()
+		{
+		}
+
+		public string Text { get => text ?? string.Empty; init => text = value; }
+
+		readonly string? text;
 
 		public string? Tooltip { get; init; }
 
@@ -297,8 +303,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					}
 					created.Add(id);
 					lens.Invalidated += invalidated;
-					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false)
-						?? new CodeLensLabel();
+					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false);
 					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null,
 						string.IsNullOrEmpty(label.Image) ? null : label.Image));
 				}
@@ -324,7 +329,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					return false;
 			}
 			if (entry.Lens is VisualCodeLens visual && showVisualization != null) {
-				CodeLensLabel label = await visual.GetLabelAsync(entry.Context, cancellationToken).ConfigureAwait(false) ?? new CodeLensLabel();
+				CodeLensLabel label = await visual.GetLabelAsync(entry.Context, cancellationToken).ConfigureAwait(false);
 				ToolWindows.RemoteUserControl control = await visual.GetVisualizationAsync(entry.Context, cancellationToken).ConfigureAwait(false)
 					?? throw new InvalidOperationException(visual.GetType().FullName + ".GetVisualizationAsync returned null.");
 				using (control)
