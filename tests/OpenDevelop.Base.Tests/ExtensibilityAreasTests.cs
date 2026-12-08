@@ -1411,6 +1411,13 @@ public class ExtensibilityAreasTests
 		Assert.Equal(Full("s.sln"), solution.Path);
 		var queried = Assert.Single(solution.Projects);
 		Assert.Equal((Full("p.csproj"), guid, "CSharp"), (queried.Path, queried.Guid, Assert.Single(queried.Capabilities)));
+
+		// VS-shaped operators: With asks for a property, Get moves to child items.
+		var file = new OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot(Full("a.cs"), "Compile");
+		var withFile = new OpenDevelop.Extensibility.Workspaces.ProjectSnapshot("Q", Full("q.csproj"), "C#", "Q", new[] { file });
+		IEnumerable<OpenDevelop.Extensibility.Workspaces.IProjectSnapshot> all = new OpenDevelop.Extensibility.Workspaces.IProjectSnapshot[] { project, withFile };
+		Assert.Equal(new[] { "Q" }, OpenDevelop.Extensibility.Workspaces.ProjectQueryExtensions.With(all, p => p.Name).Where(p => p.Files.Count > 0).Select(p => p.Name));
+		Assert.Equal(new[] { file }, OpenDevelop.Extensibility.Workspaces.ProjectQueryExtensions.Get(all, p => p.Files));
 	}
 
 	[Fact]

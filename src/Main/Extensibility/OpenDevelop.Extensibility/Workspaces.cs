@@ -423,6 +423,30 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <summary>One change of a batch. <see cref="ItemType"/> is null for the project's default item type.</summary>
 	public sealed record ProjectChange(ProjectChangeKind Kind, string ProjectPath, string FilePath, string? ItemType);
 
+	/// <summary>
+	/// VS's project query operators over OpenDevelop's snapshots, so a query written as
+	/// <c>projects.With(p => p.Name).Where(...)</c> reads the same. A snapshot already holds every property, so
+	/// <see cref="With"/> selects nothing; <see cref="Get"/> moves to child items (a project's files, say).
+	/// </summary>
+	public static class ProjectQueryExtensions
+	{
+		/// <summary>Asks for a property (VS's With); OpenDevelop's snapshots carry them all, so the query is unchanged.</summary>
+		public static IEnumerable<T> With<T, TProperty>(this IEnumerable<T> source, Func<T, TProperty> property)
+		{
+			ArgumentNullException.ThrowIfNull(source);
+			ArgumentNullException.ThrowIfNull(property);
+			return source;
+		}
+
+		/// <summary>The child items of each item (VS's Get), such as <c>projects.Get(p => p.Files)</c>.</summary>
+		public static IEnumerable<TChild> Get<T, TChild>(this IEnumerable<T> source, Func<T, IEnumerable<TChild>> children)
+		{
+			ArgumentNullException.ThrowIfNull(source);
+			ArgumentNullException.ThrowIfNull(children);
+			return source.SelectMany(children);
+		}
+	}
+
 	/// <summary>Collects the changes of one <see cref="WorkspacesExtensibility.UpdateAsync"/> call.</summary>
 	public sealed class WorkspaceUpdateBatch
 	{
