@@ -17,7 +17,6 @@ bin/
 /src/Main/SharpDevelop/app.config
 /src/Main/GlobalAssemblyInfo.cs
 /src/Main/GlobalAssemblyInfo.vb
-/src/AddIns/Misc/UsageDataCollector/UsageDataCollector.AddIn/AnalyticsMonitor.AppProperties.cs
 
 /src/AddIns/Misc/PackageManagement/Packages/AvalonEdit/lib
 /packages/

@@ -1,9 +1,6 @@
 <Solution>
   <Folder Name="/AddIns/" />
   <Folder Name="/AddIns/Analysis/">
-    <Project Path="src/AddIns/Analysis/CodeAnalysis/CodeAnalysis.csproj" />
-    <Project Path="src/AddIns/Analysis/MachineSpecifications/MachineSpecifications/MachineSpecifications.csproj" />
-    <Project Path="src/AddIns/Analysis/SourceAnalysis/SourceAnalysis.csproj" />
     <Project Path="src/AddIns/Analysis/UnitTesting/UnitTesting.csproj" />
   </Folder>
   <Folder Name="/AddIns/Debugger/">
@@ -15,10 +12,8 @@
     <Project Path="src/AddIns/DisplayBindings/ClassDiagram/ClassDiagramAddin/ClassDiagramAddin.csproj" />
     <Project Path="src/AddIns/DisplayBindings/ClassDiagram/Core/ClassDiagram.Core.csproj" />
     <Project Path="src/AddIns/DisplayBindings/FormsDesigner/Project/FormsDesigner.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/HexEditor/Project/HexEditor.csproj" />
     <Project Path="src/AddIns/DisplayBindings/IconEditor/IconEditor.csproj" />
     <Project Path="src/AddIns/DisplayBindings/ILSpyAddIn/ILSpyAddIn.csproj" />
-    <Project Path="src/AddIns/DisplayBindings/ResourceEditor/Project/ResourceEditor.csproj" />
     <Project Path="src/AddIns/DisplayBindings/SettingsEditor/Project/SettingsEditor.csproj" />
     <Project Path="src/AddIns/DisplayBindings/XmlEditor/Project/XmlEditor.csproj" />
   </Folder>
@@ -37,22 +32,15 @@
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/WpfDesign.AddIn.csproj" />
   </Folder>
   <Folder Name="/AddIns/Language Bindings/">
-    <Project Path="src/AddIns/BackendBindings/AspNet.Mvc/Project/AspNet.Mvc.csproj" />
-    <Project Path="src/AddIns/BackendBindings/CppBinding/CppBinding/CppBinding.csproj" />
     <Project Path="src/AddIns/BackendBindings/CSharpBinding/Project/CSharpBinding.csproj" />
     <Project Path="src/AddIns/BackendBindings/FSharpBinding/FSharpBinding.csproj" />
-    <Project Path="src/AddIns/BackendBindings/Scripting/Project/ICSharpCode.Scripting.csproj" />
     <Project Path="src/AddIns/BackendBindings/TypeScript/Project/TypeScriptBinding.csproj" />
     <Project Path="src/AddIns/BackendBindings/VBBinding/Project/VBBinding.vbproj" />
-    <Project Path="src/AddIns/BackendBindings/WixBinding/Project/WixBinding.csproj" />
     <Project Path="src/AddIns/BackendBindings/XamlBinding/XamlBinding/XamlBinding.csproj" />
   </Folder>
   <Folder Name="/AddIns/Misc/">
     <Project Path="src/AddIns/Misc/AddInManager2/Project/AddInManager2.csproj" />
-    <Project Path="src/AddIns/Misc/AddinScout/Project/AddinScout.csproj" />
     <Project Path="src/AddIns/Misc/AndroidSdkManager/Project/AndroidSdkManager.csproj" />
-    <Project Path="src/AddIns/Misc/FiletypeRegisterer/Project/FiletypeRegisterer.csproj" />
-    <Project Path="src/AddIns/Misc/HelpViewer/HelpViewer.csproj" />
     <Project Path="src/AddIns/Misc/SearchAndReplace/Project/SearchAndReplace.csproj" />
     <Project Path="src/AddIns/Misc/StartPage/Project/StartPage.csproj" />
     <Project Path="src/AddIns/Misc/TextTemplating/Project/TextTemplating.csproj" />
@@ -66,14 +54,6 @@
       <Platform Project="x86" />
     </Project>
     <Project Path="src/AddIns/Misc/PackageManagement/SharpDevelop.EnvDTE/SharpDevelop.EnvDTE.vbproj" />
-  </Folder>
-  <Folder Name="/AddIns/Misc/Reports/">
-    <Project Path="src/AddIns/Misc/Reporting/ICSharpCode.Reporting.Addin/ICSharpCode.Reporting.Addin.csproj" />
-    <Project Path="src/AddIns/Misc/Reporting/ICSharpCode.Reporting/ICSharpCode.Reporting.csproj" />
-  </Folder>
-  <Folder Name="/AddIns/Misc/UsageDataCollector/">
-    <Project Path="src/AddIns/Misc/UsageDataCollector/UsageDataCollector.AddIn/UsageDataCollector.AddIn.csproj" />
-    <Project Path="src/AddIns/Misc/UsageDataCollector/UsageDataCollector/UsageDataCollector.csproj" />
   </Folder>
   <Folder Name="/AddIns/Version Control/">
     <Project Path="src/AddIns/VersionControl/GitAddIn/GitAddIn.csproj" />
