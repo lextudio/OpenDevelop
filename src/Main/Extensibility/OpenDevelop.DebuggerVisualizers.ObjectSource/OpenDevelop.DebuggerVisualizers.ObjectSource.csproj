@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Loaded into the program being debugged, never into the IDE: an extension's debugger visualizer object source
+       derives from VisualizerObjectSource here, and the IDE calls ObjectSourceAgent through the debugger's expression
+       evaluator to run it on the visualized value. net6.0, like Debugger.StartupHook: the oldest runtime the IDE debugs. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>OpenDevelop.DebuggerVisualizers.ObjectSource</AssemblyName>
+    <RootNamespace>OpenDevelop.DebuggerVisualizers</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- A plain copy beside Debugger.AddIn.dll, where the debugger looks for it. -->
+  <Target Name="DeployObjectSourceAgentToAddIn" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFolder="$(MSBuildThisFileDirectory)..\..\..\..\AddIns\Debugger\" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
