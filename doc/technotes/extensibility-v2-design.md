@@ -346,7 +346,7 @@ tooltip; toolbar buttons create their command through the same `CommandWrapper` 
 the shortcut, so a command has one key binding. `$(OpenDevelopAddInAttributes)` (`name=value;...`) adds
 attributes to the root `AddIn` element, such as `addInManagerHidden=preinstalled` for a shipped add-in.
 
-The in-repo proof is RegExpTk (`src/AddIns/Misc/RegExpTk`): a `[Contribution]` Tools menu command opens a floating
+The first proof was RegExpTk (`src/AddIns/Misc/RegExpTk`, now in the opendevelop-addins repository): a `[Contribution]` Tools menu command opens a floating
 Remote UI tool window (pattern, options, input, replacement, a quick-insert menu and a match list), and Show Groups
 opens a dialog through `Shell().ShowDialogAsync`. Its `.addin` is generated, its code runs in the add-in host, and the
 portable `RegexToolkitEvaluator` is unchanged. One Remote UI limit it found: `{core:Localize}` produces a binding, so
@@ -642,7 +642,7 @@ Remote UI windows:
 - CodeQuality draws its dependency matrix itself (`OnRender`, `IScrollInfo`) and uses `SharpTreeView`, which is step 5
   (in-process hosting with native controls).
 
-**Chat is an extension.** `src/AddIns/Misc/Chat` is now a `net11.0` extension running in the add-in host, where it
+**Chat is an extension.** `src/AddIns/Misc/Chat` (now in the opendevelop-addins repository) is a `net11.0` extension running in the add-in host, where it
 starts the OpenCode, Codex and Claude Code CLIs. It needed these IDE features first, each added to the API:
 - `{core:MarkdownConverter}` and `core:ScrollBehavior` (StickToEnd, ItemIndex), so the view has no code-behind;
 - clipboard, terminal, folder picker and workspace trust (`Shell()`, `Workspaces().IsTrustedForAsync`);

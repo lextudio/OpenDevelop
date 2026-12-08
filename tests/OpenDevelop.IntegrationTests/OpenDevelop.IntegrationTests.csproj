@@ -203,9 +203,6 @@
     <!-- Terminal owns the Terminal pad and od.terminal.*; undeployed, TerminalPadTests fail on a missing
          pad/DevFlow action rather than on terminal behaviour. -->
     <_CoreAddinProject Include="../../src/AddIns/Misc/Terminal/Project/Terminal.csproj" />
-    <!-- Chat owns the provider-neutral session browser and its OpenCode adapter; build it in the
-         same preparation graph so the CI archive and a clean integration checkout deploy it. -->
-    <_CoreAddinProject Include="../../src/AddIns/Misc/Chat/Project/OpenDevelop.Chat.csproj" />
     <!-- Test-only add-in on the OpenDevelop.Extensibility API; the fixture loads it with -addindir. -->
     <_CoreAddinProject Include="../OpenDevelop.ExtensibilitySample.AddIn/OpenDevelop.ExtensibilitySample.AddIn.csproj" />
   </ItemGroup>

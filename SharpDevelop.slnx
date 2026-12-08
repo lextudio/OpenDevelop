@@ -2,9 +2,6 @@
   <Folder Name="/AddIns/" />
   <Folder Name="/AddIns/Analysis/">
     <Project Path="src/AddIns/Analysis/CodeAnalysis/CodeAnalysis.csproj" />
-    <Project Path="src/AddIns/Analysis/CodeQuality/CodeQuality.csproj">
-      <Platform Project="x86" />
-    </Project>
     <Project Path="src/AddIns/Analysis/MachineSpecifications/MachineSpecifications/MachineSpecifications.csproj" />
     <Project Path="src/AddIns/Analysis/SourceAnalysis/SourceAnalysis.csproj" />
     <Project Path="src/AddIns/Analysis/UnitTesting/UnitTesting.csproj" />
@@ -56,7 +53,6 @@
     <Project Path="src/AddIns/Misc/AndroidSdkManager/Project/AndroidSdkManager.csproj" />
     <Project Path="src/AddIns/Misc/FiletypeRegisterer/Project/FiletypeRegisterer.csproj" />
     <Project Path="src/AddIns/Misc/HelpViewer/HelpViewer.csproj" />
-    <Project Path="src/AddIns/Misc/RegExpTk/Project/RegExpTk.csproj" />
     <Project Path="src/AddIns/Misc/SearchAndReplace/Project/SearchAndReplace.csproj" />
     <Project Path="src/AddIns/Misc/StartPage/Project/StartPage.csproj" />
     <Project Path="src/AddIns/Misc/TextTemplating/Project/TextTemplating.csproj" />

@@ -472,31 +472,6 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
     }
 
     [Fact]
-    public async Task Chat_Opens_AsAnExtensionToolWindow()
-    {
-        // Chat is an OpenDevelop.Extensibility extension: View > Chat shows its Remote UI tool window, whose view model
-        // runs in the add-in host and lists the providers there.
-        const string window = "OpenDevelop.Chat.ChatToolWindow";
-        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "OpenDevelop.Chat.ShowChatCommand");
-        Assert.True(ran.GetProperty("ran").GetBoolean(), "The Chat command did not run: " + ran);
-        JsonElement providers = default;
-        for (int i = 0; i < 100; i++) {
-            providers = await _app.InvokeAsync("od.extension-tool-window.read", window, "ProviderList");
-            if (providers.GetProperty("success").GetBoolean() && (providers.GetProperty("text").GetString() ?? "").Split('|').Length == 3)
-                break;
-            await Task.Delay(100, TestContext.Current.CancellationToken);
-        }
-        Assert.True(providers.GetProperty("success").GetBoolean(), "The Chat tool window did not show: " + providers);
-        // OpenCode, Codex and Claude Code.
-        Assert.Equal(3, (providers.GetProperty("text").GetString() ?? "").Split('|').Length);
-        // The session history stays hidden until the tool bar toggles it, as in VS Code.
-        var history = await _app.InvokeAsync("od.extension-tool-window.read", window, "SessionList");
-        Assert.True(history.GetProperty("success").GetBoolean(), "No session list: " + history);
-        var status = await _app.InvokeAsync("od.extension-tool-window.read", window, "StatusText");
-        Assert.False(string.IsNullOrEmpty(status.GetProperty("text").GetString()), "No status line: " + status);
-    }
-
-    [Fact]
     public async Task AddInManagerOptionsPage_LoadsAndSavesThroughTheExtensionOptionsPage()
     {
         // AddInManager2's Tools > Options > AddIns > General page is an OpenDevelop.Extensibility OptionsPage: its content is
@@ -535,26 +510,6 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             await Task.Delay(100, TestContext.Current.CancellationToken);
         }
         Assert.True(panel.GetProperty("success").GetBoolean(), "The Database Explorer did not render: " + panel);
-    }
-
-    [Fact]
-    public async Task CodeQuality_OpensFromTheAnalysisMenu()
-    {
-        // CodeQuality is an in-process OpenDevelop.Extensibility extension: Analysis > Analyze Code Quality opens its view.
-        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Analysis", "ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityCommand");
-        Assert.True(ran.GetProperty("ran").GetBoolean(), "The Code Quality command did not run: " + ran);
-        try {
-            string typeName = "";
-            for (int i = 0; i < 100 && typeName != "ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityViewContent"; i++) {
-                var view = await _app.InvokeAsync("od.active-view");
-                typeName = view.TryGetProperty("typeName", out var name) ? name.GetString() ?? "" : "";
-                if (typeName != "ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityViewContent")
-                    await Task.Delay(100, TestContext.Current.CancellationToken);
-            }
-            Assert.Equal("ICSharpCode.CodeQuality.Gui.AnalyzeCodeQualityViewContent", typeName);
-        } finally {
-            await _app.InvokeAsync("od.close-active-view");
-        }
     }
 
     [Fact]

@@ -31,18 +31,6 @@
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalShortcuts.cs" Link="Terminal\TerminalShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalSnapshot.cs" Link="Terminal\TerminalSnapshot.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalTextRenderer.cs" Link="Terminal\TerminalTextRenderer.cs" />
-    <!-- Provider-neutral chat models and the OpenCode adapter are pure; link them so the maintained
-         Base suite covers session/transcript parsing without booting the WPF Chat add-in. -->
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatSession.cs" Link="Chat\ChatSession.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatProviderRegistry.cs" Link="Chat\ChatProviderRegistry.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatCommandLine.cs" Link="Chat\ChatCommandLine.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatProcessRunner.cs" Link="Chat\ChatProcessRunner.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatStreamingProcess.cs" Link="Chat\ChatStreamingProcess.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\OpenCodeSessionProvider.cs" Link="Chat\OpenCodeSessionProvider.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\CodexAppServerClient.cs" Link="Chat\CodexAppServerClient.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Chat\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
   </ItemGroup>
@@ -77,11 +65,8 @@
     <!-- Built for ExtensionProcessHostTests, which starts the add-in host on the sample extension; not referenced. -->
     <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.Extensibility.AddInHost\OpenDevelop.Extensibility.AddInHost.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\OpenDevelop.ExtensibilitySample.AddIn\OpenDevelop.ExtensibilitySample.AddIn.csproj" ReferenceOutputAssembly="false" Private="false" />
-    <!-- RegExpTk, a shipped add-in on OpenDevelop.Extensibility, is run in the real add-in host (ExtensionProcessHostTests). -->
-    <ProjectReference Include="..\..\src\AddIns\Misc\RegExpTk\Project\RegExpTk.csproj" ReferenceOutputAssembly="false" Private="false" />
-    <!-- So is the Start Page. -->
+    <!-- The Start Page, a shipped add-in on OpenDevelop.Extensibility, is run in the real add-in host (ExtensionProcessHostTests). -->
     <ProjectReference Include="..\..\src\AddIns\Misc\StartPage\Project\StartPage.csproj" ReferenceOutputAssembly="false" Private="false" />
-    <ProjectReference Include="..\..\src\AddIns\Misc\Chat\Project\OpenDevelop.Chat.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\..\src\Main\LanguageServices\Roslyn.Host\Roslyn.Host.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\AddIns\Analysis\UnitTesting\UnitTesting.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\PackageManagement\Project\PackageManagement.csproj" />

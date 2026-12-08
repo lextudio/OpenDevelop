@@ -587,30 +587,6 @@ public sealed class WorkbenchTests
     // command (the count, a nested object's text and a list come back), and typing in a TextBox reaches the extension
     // (its greeting comes back).
     [Fact]
-    public async Task RegExpTk_FindsMatchesThroughTheNewApi()
-    {
-        const string window = "ICSharpCode.RegExpTk.RegExpTkToolWindow";
-        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "ICSharpCode.RegExpTk.RegExpTkCommand");
-        Assert.True(ran.GetProperty("ran").GetBoolean(), "The RegExpTk command did not run: " + ran);
-        async Task RetryAsync(string what, Func<Task<System.Text.Json.JsonElement>> action, Func<System.Text.Json.JsonElement, bool> done)
-        {
-            System.Text.Json.JsonElement result = default;
-            for (int i = 0; i < 100; i++) {
-                result = await action();
-                if (result.GetProperty("success").GetBoolean() && done(result))
-                    return;
-                await Task.Delay(100, TestContext.Current.CancellationToken);
-            }
-            Assert.Fail(what + ": " + result);
-        }
-        await RetryAsync("Ready", () => _app.InvokeAsync("od.extension-tool-window.read", window, "StatusText"), r => r.GetProperty("text").GetString() == "Ready");
-        await RetryAsync("Pattern", () => _app.InvokeAsync("od.extension-tool-window.set-text", window, "PatternBox", "a(b)"), _ => true);
-        await RetryAsync("Input", () => _app.InvokeAsync("od.extension-tool-window.set-text", window, "InputBox", "ab xab"), _ => true);
-        await RetryAsync("Find", () => _app.InvokeAsync("od.extension-tool-window.click", window, "FindButton"), r => r.GetProperty("executed").GetBoolean());
-        await RetryAsync("Status", () => _app.InvokeAsync("od.extension-tool-window.read", window, "StatusText"), r => r.GetProperty("text").GetString() == "2 matches");
-    }
-
-    [Fact]
     public async Task ExtensionToolWindow_ShowsTheToolbarItsConfigurationNames()
     {
         // SampleLifecycleToolWindow's ToolWindowConfiguration.Toolbar lists SampleCommand; describing the pad's toolbar
