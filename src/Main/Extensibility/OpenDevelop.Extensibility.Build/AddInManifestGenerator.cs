@@ -1103,6 +1103,7 @@ namespace OpenDevelop.Extensibility.Build
 			return description with {
 				Description = property.Description is { Length: > 0 } text ? Localized(text) : null,
 				ReadOnly = property.IsEditable ? null : true,
+				Tags = property.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,
 				Uniqueness = property.Uniqueness?.Name,
 				EnabledWhen = property.EnabledWhen?.ToJson(),
 				Messages = property.Messages is { Length: > 0 } messages

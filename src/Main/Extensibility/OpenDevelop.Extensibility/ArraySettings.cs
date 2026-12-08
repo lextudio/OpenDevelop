@@ -110,7 +110,7 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
 
-		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); kept with the setting, not shown yet.</summary>
+		/// <summary>Tags such as <see cref="SettingTag.Performance"/> (VS's Tags); the options page's filter finds the setting by its item properties' tags.</summary>
 		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
 
 		/// <summary>

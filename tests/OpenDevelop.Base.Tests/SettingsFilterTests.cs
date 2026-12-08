@@ -68,6 +68,31 @@ public class SettingsFilterTests
 			new[] { "", "  ", "FAST", "a.f", "checks", "Speed", "perf", "slow" }.Select(f => ExtensionSettingsPanel.Matches(setting, f)).ToArray());
 	}
 
+	[Fact]
+	public void Matches_LooksAtATablesColumnNamesAndTags()
+	{
+		var table = new ExtensionSettingsPanel.SettingDescription("a.rules", ExtensionSettingsPanel.ObjectArrayKind, "Rules", "[]") {
+			ItemProperties = new[] { new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "Pattern", "") { Tags = new[] { "performance" } } },
+		};
+		Assert.Equal(new[] { true, true, false }, new[] { "patt", "perf", "slow" }.Select(f => ExtensionSettingsPanel.Matches(table, f)).ToArray());
+	}
+
+	[Contribution]
+	public static Setting<ArraySettingItem[]> Rules { get; } = Setting.ObjectArray("filterTests.rules", "Rules",
+		new ArraySettingItemProperty[] { new ArraySettingItemProperty.String("pattern", "Pattern", "") { Tags = new[] { SettingTag.Performance } } },
+		System.Array.Empty<ArraySettingItem>());
+
+	[Fact]
+	public void Generator_WritesAnItemPropertysTags()
+	{
+		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(SettingsFilterTests).Assembly).Root!;
+		var setting = addIn.Descendants("OptionPanel")
+			.Select(e => (string?)e.Attribute("extensionSettings")).Where(json => json != null)
+			.SelectMany(json => System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>(json!)!)
+			.Single(s => s.Id == "filterTests.rules");
+		Assert.Equal(new[] { "performance" }, Assert.Single(setting.ItemProperties!).Tags);
+	}
+
 	[Xunit.UIFactAttribute]
 	public void TheFilter_HidesSettingsThatDoNotMatch_AndKeepsTheirRules()
 	{

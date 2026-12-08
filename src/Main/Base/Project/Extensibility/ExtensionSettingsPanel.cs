@@ -667,8 +667,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		/// <summary>
-		/// The text of the page's filter box: only settings whose display name, id, description, search keywords or tags
-		/// contain it (ignoring case) are shown. Empty shows every setting.
+		/// The text of the page's filter box: only settings whose display name, id, description, search keywords or tags,
+		/// or a table column's name or tags, contain it (ignoring case) are shown. Empty shows every setting.
 		/// </summary>
 		public string Filter {
 			get => filterBox.Text;
@@ -687,7 +687,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return Has(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty)) || Has(setting.Id)
 				|| Has(setting.Description == null ? null : ICSharpCode.Core.StringParser.Parse(setting.Description))
 				|| (setting.SearchKeywords ?? Array.Empty<string>()).Any(k => Has(ICSharpCode.Core.StringParser.Parse(k ?? string.Empty)))
-				|| (setting.Tags ?? Array.Empty<string>()).Any(Has);
+				|| (setting.Tags ?? Array.Empty<string>()).Any(Has)
+				|| (setting.ItemProperties ?? Array.Empty<SettingDescription>()).Any(p => p != null
+					&& (Has(ICSharpCode.Core.StringParser.Parse(p.DisplayName ?? string.Empty)) || (p.Tags ?? Array.Empty<string>()).Any(Has)));
 		}
 
 		bool MatchesFilter(SettingDescription setting) => Matches(setting, filterBox.Text);
