@@ -16,6 +16,78 @@ namespace OpenDevelop.Extensibility.Editor
 		Suggestion,
 		/// <summary>A background highlight.</summary>
 		Highlight,
+		/// <summary>Text colored by its <see cref="TextMarkerTag.Classification"/>, as a syntax highlighter colors it.</summary>
+		Classification,
+	}
+
+	/// <summary>
+	/// What a piece of text is, for coloring it, as VisualStudio.Extensibility's <c>ClassificationType</c>: a name such as
+	/// <c>keyword</c>, compared case-insensitively. The editor colors the known types from its theme; other types are left
+	/// uncolored.
+	/// </summary>
+	public sealed class ClassificationType : IEquatable<ClassificationType>
+	{
+		ClassificationType(string name)
+		{
+			Name = name;
+		}
+
+		public string Name { get; }
+
+		/// <summary>The common types; the editor colors all but operator, text and other.</summary>
+		public static class KnownValues
+		{
+			public static ClassificationType Keyword { get; } = new("keyword");
+			public static ClassificationType PreprocessorKeyword { get; } = new("preprocessor keyword");
+			public static ClassificationType Comment { get; } = new("comment");
+			public static ClassificationType ExcludedCode { get; } = new("excluded code");
+			public static ClassificationType StringLiteral { get; } = new("string");
+			public static ClassificationType NumberLiteral { get; } = new("number");
+			public static ClassificationType Literal { get; } = new("literal");
+			public static ClassificationType Operator { get; } = new("operator");
+			public static ClassificationType Identifier { get; } = new("identifier");
+			public static ClassificationType SymbolDefinition { get; } = new("symbol definition");
+			public static ClassificationType SymbolReference { get; } = new("symbol reference");
+			public static ClassificationType Type { get; } = new("type");
+			public static ClassificationType Text { get; } = new("text");
+			public static ClassificationType Other { get; } = new("other");
+		}
+
+		/// <summary>A type of the extension's own; the editor does not color it.</summary>
+		public static ClassificationType Custom(string name) =>
+			new ClassificationType(string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A classification name is required.", nameof(name)) : name);
+
+		public static implicit operator ClassificationType(string name) => Custom(name);
+
+		public bool Equals(ClassificationType? other) => other != null && string.Equals(other.Name, Name, StringComparison.OrdinalIgnoreCase);
+
+		public override bool Equals(object? obj) => Equals(obj as ClassificationType);
+
+		public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Name);
+
+		public override string ToString() => Name;
+	}
+
+	/// <summary>
+	/// A range of text and what it is, as VisualStudio.Extensibility's <c>ClassificationTag</c>. A tagger returns it as a
+	/// <see cref="TextMarkerTag"/> (it converts implicitly), and the editor colors the text.
+	/// </summary>
+	public sealed class ClassificationTag
+	{
+		public ClassificationTag(TextRange range, ClassificationType type)
+		{
+			if (range.Start < 0 || range.Length < 0)
+				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
+			Range = range;
+			Type = type ?? throw new ArgumentNullException(nameof(type));
+		}
+
+		public TextRange Range { get; }
+
+		public ClassificationType Type { get; }
+
+		public static implicit operator TextMarkerTag(ClassificationTag tag)
+			=> new TextMarkerTag((tag ?? throw new ArgumentNullException(nameof(tag))).Range, tag.Type);
 	}
 
 	/// <summary>
@@ -28,14 +100,30 @@ namespace OpenDevelop.Extensibility.Editor
 		{
 			if (range.Start < 0 || range.Length < 0)
 				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
+			if (kind == TextMarkerKind.Classification)
+				throw new ArgumentException("A classification tag needs its type: use the ClassificationType constructor.", nameof(kind));
 			Range = range;
 			Kind = kind;
+			ToolTip = toolTip;
+		}
+
+		/// <summary>A tag that colors its text as <paramref name="classification"/>.</summary>
+		public TextMarkerTag(TextRange range, ClassificationType classification, string? toolTip = null)
+		{
+			if (range.Start < 0 || range.Length < 0)
+				throw new ArgumentOutOfRangeException(nameof(range), "A tag's range starts at or after 0 and has no negative length.");
+			Range = range;
+			Kind = TextMarkerKind.Classification;
+			Classification = (classification ?? throw new ArgumentNullException(nameof(classification))).Name;
 			ToolTip = toolTip;
 		}
 
 		public TextRange Range { get; }
 
 		public TextMarkerKind Kind { get; }
+
+		/// <summary>For a <see cref="TextMarkerKind.Classification"/> tag, its classification type's name; otherwise null.</summary>
+		public string? Classification { get; }
 
 		public string? ToolTip { get; }
 	}

@@ -20,12 +20,20 @@ namespace OpenDevelop.Extensibility.Remoting
 		public int Length { get; set; }
 		public string Kind { get; set; } = "";
 		public string? ToolTip { get; set; }
+		/// <summary>The classification type's name of a Classification tag.</summary>
+		public string? Classification { get; set; }
 
 		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
-			=> new() { Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip };
+			=> new() { Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip, Classification = tag.Classification };
 
 		public Editor.TextMarkerTag ToTag()
-			=> new(new Editor.TextRange(Start, Length), (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind), ToolTip);
+		{
+			var kind = (Editor.TextMarkerKind)Enum.Parse(typeof(Editor.TextMarkerKind), Kind);
+			var range = new Editor.TextRange(Start, Length);
+			return kind == Editor.TextMarkerKind.Classification
+				? new Editor.TextMarkerTag(range, Editor.ClassificationType.Custom(string.IsNullOrWhiteSpace(Classification) ? "other" : Classification), ToolTip)
+				: new Editor.TextMarkerTag(range, kind, ToolTip);
+		}
 	}
 
 	/// <summary>What the IDE needs to render a remote tool window: its XAML and a copy of its data context.</summary>

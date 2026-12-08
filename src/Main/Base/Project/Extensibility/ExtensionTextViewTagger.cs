@@ -119,6 +119,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
 						marker.MarkerColor = Colors.Gray;
 						break;
+					case TextMarkerKind.Classification:
+						marker.ForegroundColor = ClassificationColor(tag.Classification, IsDarkBackground());
+						break;
 					default:
 						marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
 						break;
@@ -127,6 +130,46 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				marker.Tag = this;
 				markers.Add(marker);
 			}
+		}
+
+		/// <summary>
+		/// The color of a known classification type in the Light+ or Dark+ palette (the editor's default themes); null (the
+		/// text keeps its color) for other types.
+		/// </summary>
+		public static Color? ClassificationColor(string classification, bool dark)
+		{
+			switch (classification?.ToLowerInvariant()) {
+				case "keyword":
+				case "preprocessor keyword":
+					return dark ? Color.FromRgb(0x56, 0x9C, 0xD6) : Color.FromRgb(0x00, 0x00, 0xFF);
+				case "comment":
+					return dark ? Color.FromRgb(0x6A, 0x99, 0x55) : Color.FromRgb(0x00, 0x80, 0x00);
+				case "excluded code":
+					return Colors.Gray;
+				case "string":
+				case "literal":
+					return dark ? Color.FromRgb(0xCE, 0x91, 0x78) : Color.FromRgb(0xA3, 0x15, 0x15);
+				case "number":
+					return dark ? Color.FromRgb(0xB5, 0xCE, 0xA8) : Color.FromRgb(0x09, 0x86, 0x58);
+				case "type":
+					return dark ? Color.FromRgb(0x4E, 0xC9, 0xB0) : Color.FromRgb(0x26, 0x7F, 0x99);
+				case "identifier":
+				case "symbol definition":
+				case "symbol reference":
+					return dark ? Color.FromRgb(0x9C, 0xDC, 0xFE) : Color.FromRgb(0x00, 0x10, 0x80);
+				default:
+					return null;
+			}
+		}
+
+		// A theme with light text on a dark background.
+		bool IsDarkBackground()
+		{
+			if (textArea?.Foreground is SolidColorBrush brush) {
+				Color c = brush.Color;
+				return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B >= 128;
+			}
+			return false;
 		}
 
 		void RemoveMarkers()

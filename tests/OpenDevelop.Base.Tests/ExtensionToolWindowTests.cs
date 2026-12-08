@@ -644,6 +644,26 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void ClassificationTags_BecomeMarkerTags_RoundTripTheWire_AndColorKnownTypes()
+	{
+		var range = new OpenDevelop.Extensibility.Editor.TextRange(1, 4);
+		OpenDevelop.Extensibility.Editor.TextMarkerTag tag = new OpenDevelop.Extensibility.Editor.ClassificationTag(range, OpenDevelop.Extensibility.Editor.ClassificationType.KnownValues.Keyword);
+		Assert.Equal((range, OpenDevelop.Extensibility.Editor.TextMarkerKind.Classification, "keyword"), (tag.Range, tag.Kind, tag.Classification));
+		var back = RemoteTextMarkerTag.From(tag).ToTag();
+		Assert.Equal((tag.Range, tag.Kind, tag.Classification), (back.Range, back.Kind, back.Classification));
+		Assert.Null(RemoteTextMarkerTag.From(new OpenDevelop.Extensibility.Editor.TextMarkerTag(range, OpenDevelop.Extensibility.Editor.TextMarkerKind.Error)).ToTag().Classification);
+		// The Classification kind needs a type.
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Editor.TextMarkerTag(range, OpenDevelop.Extensibility.Editor.TextMarkerKind.Classification));
+		Assert.Equal(OpenDevelop.Extensibility.Editor.ClassificationType.KnownValues.Comment, (OpenDevelop.Extensibility.Editor.ClassificationType)"Comment");
+
+		// Known types take the Light+/Dark+ colors; an extension's own type keeps the text's color.
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0x00, 0x00, 0xFF), ExtensionTextViewTagger.ClassificationColor("keyword", dark: false));
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0x56, 0x9C, 0xD6), ExtensionTextViewTagger.ClassificationColor("Keyword", dark: true));
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0xA3, 0x15, 0x15), ExtensionTextViewTagger.ClassificationColor("string", dark: false));
+		Assert.Null(ExtensionTextViewTagger.ClassificationColor("my type", dark: false));
+	}
+
+	[Fact]
 	public void MarkerTags_RoundTripTheWire_AndRejectNegativeRanges()
 	{
 		var tag = new OpenDevelop.Extensibility.Editor.TextMarkerTag(new OpenDevelop.Extensibility.Editor.TextRange(2, 3), OpenDevelop.Extensibility.Editor.TextMarkerKind.Highlight, "tip");
