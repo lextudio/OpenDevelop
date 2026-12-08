@@ -18,6 +18,14 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
+  <!-- UI tests leave STA dispatchers that nobody shuts down, each with a thread-static WeakEventTable
+       listening for ProcessExit; at exit each Invokes onto its idle dispatcher with a 300 ms timeout,
+       which outlasted the xUnit v3 runner's 11 s exit wait (exit code 1 with every test passed).
+       WPF's compat switch skips that Invoke, as in OpenDevelop.VSEditorCompat.Tests. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Switch.MS.Internal.DoNotInvokeInWeakEventTableShutdownListener" Value="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="LspRequestFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <!-- A remote control's resource dictionary, read by ResourceDictionaryCollection.AddEmbeddedResource. -->
