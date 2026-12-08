@@ -73,6 +73,12 @@ namespace OpenDevelop.Extensibility.Editor
 		public string Text { get; }
 		public int Length => Text.Length;
 
+		/// <summary>
+		/// Whether the document had unsaved changes when the snapshot was taken, as VisualStudio.Extensibility's
+		/// <c>ITextDocumentSnapshot.IsDirty</c>.
+		/// </summary>
+		public bool IsDirty { get; init; }
+
 		/// <summary>The character at <paramref name="position"/>.</summary>
 		public char this[int position] => Text[position];
 

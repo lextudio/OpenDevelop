@@ -137,7 +137,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ITextEditor editor = FindEditor(path);
 				if (editor == null)
 					return null;
-				var document = new TextDocumentSnapshot(path, editor.Document.Text);
+				var document = new TextDocumentSnapshot(path, editor.Document.Text) {
+					IsDirty = SD.FileService.GetOpenedFile(path)?.IsDirty ?? false,
+				};
 				return new TextViewSnapshot(document, new TextRange(editor.SelectionStart, editor.SelectionLength), editor.Caret.Offset);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}

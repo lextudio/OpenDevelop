@@ -104,7 +104,7 @@ public class ExtensibilityRemotingTests
 			Task.FromResult<IReadOnlyDictionary<string, string>?>(path == Full("a.cs") ? new Dictionary<string, string> { ["Tabs/TabSize"] = "8" } : null);
 
 		public Task<TextViewSnapshot?> GetTextViewAsync(string path, CancellationToken cancellationToken) =>
-			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789"), new TextRange(2, 3), 5) : null);
+			Task.FromResult<TextViewSnapshot?>(path == Full("a.cs") ? new TextViewSnapshot(new TextDocumentSnapshot(path, "0123456789") { IsDirty = true }, new TextRange(2, 3), 5) : null);
 
 		public async Task ApplyEditsAsync(IReadOnlyList<DocumentEdit> edits, CancellationToken cancellationToken)
 		{
@@ -431,6 +431,7 @@ public class ExtensibilityRemotingTests
 		var view = await remote.GetTextViewAsync(Full("a.cs"), ct);
 		Assert.NotNull(view);
 		Assert.Equal("0123456789", view!.Document.Text);
+		Assert.True(view.Document.IsDirty);
 		// Lines are derived from the text, not sent (a line refers back to its document).
 		Assert.Equal("0123456789", Assert.Single(view.Document.Lines).Text);
 		Assert.Equal(new TextRange(2, 3), view.Selection);
