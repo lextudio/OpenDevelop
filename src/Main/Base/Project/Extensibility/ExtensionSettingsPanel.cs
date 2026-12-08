@@ -95,6 +95,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public bool? AllowRemovals { get; init; }
 			public bool? AllowItemEditing { get; init; }
 
+			/// <summary>True when the user may pick one item of the list as its default (VS's HasUserSelectableDefaultItem).</summary>
+			public bool? HasUserSelectableDefaultItem { get; init; }
+
 			/// <summary>True when a list setting's item order matters.</summary>
 			public bool? ItemsAreOrdered { get; init; }
 
@@ -563,6 +566,28 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					if (!rules.Any(r => r.Setting == setting))
 						rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 				}
+				if (setting.HasUserSelectableDefaultItem == true && writeBatch == null
+					&& (setting.Kind == StringArrayKind || setting.Kind == ObjectArrayKind || setting.Kind == EnumArrayKind)) {
+					// VS's HasUserSelectableDefaultItem: one item of the list, picked here, is its default.
+					string listId = setting.Id;
+					var defaultRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+					var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+					var pick = new Button { Content = "Set as default", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0) };
+					var clear = new Button { Content = "Clear default", Padding = new Thickness(8, 2, 8, 2) };
+					pick.Click += (_, _) => {
+						if (SelectedItem(listId) is { } item)
+							SetDefaultItem(listId, item);
+						else
+							warn("Select an item first.");
+					};
+					clear.Click += (_, _) => SetDefaultItem(listId, null);
+					defaultRow.Children.Add(label);
+					defaultRow.Children.Add(pick);
+					defaultRow.Children.Add(clear);
+					defaultItemLabels[listId] = label;
+					AddRow(defaultRow, column: 1);
+					Part(setting.Id, defaultRow);
+				}
 				if (setting.VisibleWhen != null && !rules.Any(r => r.Setting == setting))
 					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 			}
@@ -779,6 +804,43 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return;
 			currentEntries[settingId] = entry;
 			_ = RefreshItemActionsAsync(settingId);
+		}
+
+		// Per list offering a user-selected default: the picked item (a one-item list in stored form, or null) and its label.
+		readonly Dictionary<string, string> defaultItems = new Dictionary<string, string>(StringComparer.Ordinal);
+		readonly Dictionary<string, TextBlock> defaultItemLabels = new Dictionary<string, TextBlock>(StringComparer.Ordinal);
+
+		/// <summary>The item picked as a list's default, as a one-item list in stored form; null for none.</summary>
+		public string DefaultItem(string settingId) => defaultItems.TryGetValue(settingId, out string item) ? item : null;
+
+		/// <summary>Picks <paramref name="item"/> (a one-item list in stored form; null for none) as a list's default, saved with the page.</summary>
+		public void SetDefaultItem(string settingId, string item)
+		{
+			if (!defaultItemLabels.TryGetValue(settingId, out TextBlock label))
+				return;
+			defaultItems[settingId] = string.IsNullOrEmpty(item) ? null : item;
+			label.Text = "Default: " + (DescribeItem(editors[settingId].Setting, defaultItems[settingId]) ?? "none");
+			if (!loading)
+				HasUserChanges = true;
+		}
+
+		// A one-item list as shown: a string item as is, an enum entry by its name, an object by its JSON.
+		static string DescribeItem(SettingDescription setting, string item)
+		{
+			if (item == null)
+				return null;
+			try {
+				using var document = JsonDocument.Parse(item);
+				if (document.RootElement.ValueKind != JsonValueKind.Array || document.RootElement.GetArrayLength() != 1)
+					return item;
+				JsonElement element = document.RootElement[0];
+				if (element.ValueKind != JsonValueKind.String)
+					return element.GetRawText();
+				string text = element.GetString();
+				return setting.Choices?.FirstOrDefault(c => c.Id == text) is { } choice ? ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id) : text;
+			} catch (JsonException) {
+				return item;
+			}
 		}
 
 		/// <summary>Brings a setting's editor into view and focuses it, as a placement link does.</summary>
@@ -1008,6 +1070,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			loading = true;
 			try {
 				LoadValues();
+				foreach (string id in defaultItemLabels.Keys.ToList())
+					SetDefaultItem(id, read(OpenDevelop.Extensibility.Settings.SettingsExtensibility.DefaultItemId(id)));
 			} finally {
 				loading = false;
 			}
@@ -1467,6 +1531,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			foreach (var (id, value) in values) {
 				if (value != Effective(editors[id].Setting, read(id)) || read(id) != null)
 					write(id, value);
+			}
+			foreach (var (id, picked) in defaultItems) {
+				string key = OpenDevelop.Extensibility.Settings.SettingsExtensibility.DefaultItemId(id);
+				if (picked != read(key))
+					write(key, picked);
 			}
 			return true;
 		}

@@ -247,6 +247,29 @@ public class ExtensionSettingsPanelTests
 		Assert.Equal("[\"cs\",\"vb\"]", stored["t.langs"]);
 	}
 
+	[Xunit.UIFactAttribute]
+	public void Panel_PicksAListsDefaultItem_AndStoresItBesideTheList()
+	{
+		const string json = """[{"Id":"t.paths","Kind":"StringArray","DisplayName":"Paths","Default":"[\"bin\",\"obj\"]","HasUserSelectableDefaultItem":true},"""
+			+ """{"Id":"t.plain","Kind":"StringArray","DisplayName":"Plain","Default":"[]"}]""";
+		var stored = new Dictionary<string, string?> { ["t.paths#defaultItem"] = "[\"bin\"]" };
+		var warnings = new List<string>();
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, warnings.Add);
+		panel.LoadOptions();
+		Assert.Equal("[\"bin\"]", panel.DefaultItem("t.paths"));
+		Assert.Null(panel.DefaultItem("t.plain"));
+
+		var paths = (TextBox)panel.Editor("t.paths");
+		paths.CaretIndex = paths.Text.Length; // on "obj"
+		panel.SetDefaultItem("t.paths", panel.SelectedItem("t.paths"));
+		Assert.True(panel.SaveOptions());
+		Assert.Equal("[\"obj\"]", stored["t.paths#defaultItem"]);
+		Assert.False(stored.ContainsKey("t.plain#defaultItem"));
+		panel.SetDefaultItem("t.paths", null);
+		Assert.True(panel.SaveOptions());
+		Assert.Null(stored["t.paths#defaultItem"]);
+	}
+
 	[Fact]
 	public void ChangeProblem_FollowsTheAdditionRemovalAndEditingFlags()
 	{

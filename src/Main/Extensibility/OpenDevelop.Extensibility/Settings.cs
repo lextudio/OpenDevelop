@@ -107,8 +107,9 @@ namespace OpenDevelop.Extensibility.Settings
 		public bool ItemsAreOrdered { get; set; }
 
 		/// <summary>
-		/// Whether the user may pick one of a list setting's items as the default (VS's HasUserSelectableDefaultItem); kept
-		/// with the setting, while the list's value has no default item and the options page offers no way to pick one.
+		/// Whether the user may pick one of a list setting's items as the default (VS's HasUserSelectableDefaultItem): the
+		/// options page offers "Set as default" for the selected item, and
+		/// <see cref="SettingsExtensibility.ReadDefaultItemIndexAsync{T}"/> reads which item it is.
 		/// </summary>
 		public bool HasUserSelectableDefaultItem { get; set; }
 
@@ -740,6 +741,41 @@ namespace OpenDevelop.Extensibility.Settings
 			cancellationToken.ThrowIfCancellationRequested();
 			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
 			return setting.Parse(stored);
+		}
+
+		/// <summary>The stored id of a list setting's user-selected default item, beside the list itself.</summary>
+		public static string DefaultItemId(string settingId) => settingId + "#defaultItem";
+
+		/// <summary>
+		/// The index, in the list's effective value, of the item the user picked as its default on the options page (VS's
+		/// <c>ArraySettingContent.DefaultItemIndex</c>); null when the setting does not offer one
+		/// (<see cref="Setting.HasUserSelectableDefaultItem"/>), none was picked, or the picked item is no longer in the list.
+		/// </summary>
+		public async Task<int?> ReadDefaultItemIndexAsync<T>(Setting<T> setting, CancellationToken cancellationToken)
+		{
+			if (setting == null)
+				throw new ArgumentNullException(nameof(setting));
+			if (!typeof(T).IsArray)
+				throw new ArgumentException($"{setting.Id} is not a list setting.", nameof(setting));
+			cancellationToken.ThrowIfCancellationRequested();
+			if (!setting.HasUserSelectableDefaultItem)
+				return null;
+			string? picked = await extensibility.Host.ReadSettingAsync(DefaultItemId(setting.Id), cancellationToken).ConfigureAwait(false);
+			if (string.IsNullOrEmpty(picked))
+				return null;
+			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
+			string list = setting.Format(setting.Parse(stored));
+			try {
+				if (System.Text.Json.Nodes.JsonNode.Parse(picked) is not System.Text.Json.Nodes.JsonArray { Count: 1 } one
+					|| System.Text.Json.Nodes.JsonNode.Parse(list) is not System.Text.Json.Nodes.JsonArray items)
+					return null;
+				for (int index = 0; index < items.Count; index++) {
+					if (System.Text.Json.Nodes.JsonNode.DeepEquals(items[index], one[0]))
+						return index;
+				}
+			} catch (System.Text.Json.JsonException) {
+			}
+			return null;
 		}
 
 		/// <summary>

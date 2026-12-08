@@ -1058,6 +1058,9 @@ namespace OpenDevelop.Extensibility.Build
 			public bool? AllowRemovals { get; init; }
 			public bool? AllowItemEditing { get; init; }
 
+			/// <summary>True when the options page lets the user pick one item of the list as its default; null otherwise.</summary>
+			public bool? HasUserSelectableDefaultItem { get; init; }
+
 			/// <summary>True when a list setting's item order matters; null otherwise.</summary>
 			public bool? ItemsAreOrdered { get; init; }
 
@@ -1236,6 +1239,7 @@ namespace OpenDevelop.Extensibility.Build
 					AllowRemovals = setting.AllowRemovals ?? setting.AllowAdditionsAndRemovals ? null : false,
 					AllowItemEditing = setting.AllowItemEditing ? null : false,
 					ItemsAreOrdered = setting.ItemsAreOrdered ? true : null,
+					HasUserSelectableDefaultItem = setting.HasUserSelectableDefaultItem ? true : null,
 				};
 			}
 			return description with {

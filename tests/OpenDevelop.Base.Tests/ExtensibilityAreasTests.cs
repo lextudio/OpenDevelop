@@ -689,6 +689,28 @@ public class ExtensibilityAreasTests
 			new[] { new DocumentEdit(new TextDocumentSnapshot(Full("b.cs"), ""), new TextRange(0, 0), "x") }, Find, e => e.Text));
 	}
 
+	// HasUserSelectableDefaultItem (VS's): the options page stores the picked item beside the list; extensions read its index.
+	[Fact]
+	public async Task Settings_ReadTheUserSelectedDefaultItemsIndex()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var paths = OpenDevelop.Extensibility.Settings.Setting.StringArray("sample.defaults", "Paths", new[] { "bin", "obj" });
+		paths.HasUserSelectableDefaultItem = true;
+		string key = OpenDevelop.Extensibility.Settings.SettingsExtensibility.DefaultItemId(paths.Id);
+		Assert.Null(await settings.ReadDefaultItemIndexAsync(paths, CancellationToken.None));
+		host.Settings[key] = "[\"obj\"]";
+		Assert.Equal(1, await settings.ReadDefaultItemIndexAsync(paths, CancellationToken.None)); // in the default list
+		host.Settings[paths.Id] = "[\"src\",\"obj\",\"bin\"]";
+		Assert.Equal(1, await settings.ReadDefaultItemIndexAsync(paths, CancellationToken.None));
+		host.Settings[paths.Id] = "[\"src\"]";
+		Assert.Null(await settings.ReadDefaultItemIndexAsync(paths, CancellationToken.None)); // no longer in the list
+		paths.HasUserSelectableDefaultItem = false;
+		Assert.Null(await settings.ReadDefaultItemIndexAsync(paths, CancellationToken.None));
+		var flag = OpenDevelop.Extensibility.Settings.Setting.Boolean("sample.notalist", "Flag", true);
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.ReadDefaultItemIndexAsync(flag, CancellationToken.None));
+	}
+
 	[Fact]
 	public async Task Settings_ReadDefaults_RoundTripValues_AndFallBackOnUnreadableText()
 	{
