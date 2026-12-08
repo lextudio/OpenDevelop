@@ -823,7 +823,7 @@ namespace OpenDevelop.Extensibility.Build
 				}
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
-			var settings = staticContributions
+			var orderedSettings = staticContributions
 				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
 					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration))
 				.Select((property, index) => (Property: property, Index: index, Setting: property.GetValue(null) as Settings.Setting))
@@ -831,7 +831,17 @@ namespace OpenDevelop.Extensibility.Build
 				.OrderBy(s => CategoryOrderKey(s.Setting), StringComparer.Ordinal)
 				.ThenBy(s => s.Setting?.Order ?? int.MaxValue)
 				.ThenBy(s => s.Index)
-				.Select(s => DescribeSetting(s.Property))
+				.ToList();
+			// Placements name categories by full id; the page shows them by the categories' display-name paths.
+			var categoryPaths = new Dictionary<string, string[]>(StringComparer.Ordinal);
+			foreach (var s in orderedSettings.Where(s => s.Setting != null))
+				foreach (Settings.SettingCategory category in Ancestors(s.Setting!))
+					categoryPaths.TryAdd(category.FullId, PathOf(category));
+			var settings = orderedSettings
+				.Select(s => DescribeSetting(s.Property) is var description && s.Setting?.Placements is { Length: > 0 } placements
+					&& placements.Where(p => p != null && categoryPaths.ContainsKey(p.Category)).OrderBy(p => p.Order ?? int.MaxValue)
+						.Select(p => categoryPaths[p.Category]).ToArray() is { Length: > 0 } placed
+					? description with { Placements = placed } : description)
 				.ToArray();
 			if (settings.Length > 0) {
 				var duplicate = settings.GroupBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
@@ -1059,6 +1069,9 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>The actions of the setting's innermost category, shown under its heading; null for none.</summary>
 			public SettingActionDescription[]? CategoryActions { get; init; }
+
+			/// <summary>The display-name paths of further categories that show a link to the setting (VS's Placements); null for none.</summary>
+			public string[][]? Placements { get; init; }
 
 			/// <summary>The actions of its outer categories, outermost first, each shown under that category's own heading; null for none.</summary>
 			public OuterCategoryActions[]? OuterCategoryActions { get; init; }

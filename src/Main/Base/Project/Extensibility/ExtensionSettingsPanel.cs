@@ -110,6 +110,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>Where they are found: as <see cref="ActionSource"/>, then "|" and the category's full id.</summary>
 			public string CategoryActionSource { get; init; }
 
+			/// <summary>The display-name paths of further categories whose headings link to the setting (VS's Placements); null for none.</summary>
+			public string[][] Placements { get; init; }
+
 			/// <summary>The actions of its outer categories, outermost first, each under that category's heading; null for none.</summary>
 			public OuterCategoryActions[] OuterCategoryActions { get; init; }
 
@@ -333,6 +336,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string currentCategory = null;
 			// Headings whose category actions are shown, so each category's buttons appear once.
 			var shownCategoryActions = new HashSet<string>(StringComparer.Ordinal);
+			string Heading(string[] path) => string.Join(" › ", (path ?? Array.Empty<string>()).Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)));
+			// Settings placed under further categories (VS's Placements), linked from those categories' headings once.
+			var placed = Settings.SelectMany(s => (s.Placements ?? Array.Empty<string[]>()).Select(p => (Heading: Heading(p), Setting: s)))
+				.GroupBy(p => p.Heading, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(p => p.Setting).Distinct().ToList(), StringComparer.Ordinal);
+			var linkedHeadings = new HashSet<string>(StringComparer.Ordinal);
+			void AddPlacementLinks(string heading)
+			{
+				if (!placed.TryGetValue(heading, out var targets) || !linkedHeadings.Add(heading))
+					return;
+				foreach (SettingDescription target in targets) {
+					var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(ICSharpCode.Core.StringParser.Parse(target.DisplayName ?? target.Id)));
+					string targetId = target.Id;
+					link.Click += (_, _) => FocusSetting(targetId);
+					var block = new TextBlock(link) { Margin = new Thickness(0, 2, 0, 2) };
+					AddRow(block, column: 1);
+					Part(targetId, block);
+					placementLinks.Add((targetId, block));
+				}
+			}
 			foreach (SettingDescription setting in Settings) {
 				string category = setting.Category is { Length: > 0 } names
 					? string.Join(" › ", names.Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)))
@@ -347,6 +369,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						Margin = new Thickness(0, grid.RowDefinitions.Count == 0 ? 0 : 12, 0, 2),
 					});
 					AddRow(ActionButtonRow(CategoryKey(heading), outer.Actions, outer.Source));
+					AddPlacementLinks(heading);
 					currentCategory = null;
 				}
 				if (category != currentCategory) {
@@ -360,6 +383,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							var buttons = ActionButtonRow(CategoryKey(category), setting.CategoryActions, setting.CategoryActionSource);
 							AddRow(buttons);
 						}
+						AddPlacementLinks(category);
 						if (setting.CategoryPreviewSource != null) {
 							var slot = new ContentControl { Margin = new Thickness(0, 4, 0, 4), HorizontalContentAlignment = HorizontalAlignment.Stretch };
 							previewSlots.Add((setting.CategoryPreviewSource, slot));
@@ -713,6 +737,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					break;
 			}
 		}
+
+		/// <summary>Brings a setting's editor into view and focuses it, as a placement link does.</summary>
+		public void FocusSetting(string settingId)
+		{
+			if (!editors.TryGetValue(settingId, out var entry))
+				return;
+			entry.Editor.BringIntoView();
+			entry.Editor.Focus();
+		}
+
+		/// <summary>The placement links to a setting shown under other categories' headings.</summary>
+		public IReadOnlyList<TextBlock> PlacementLinks(string settingId)
+			=> placementLinks.Where(l => l.SettingId == settingId).Select(l => l.Block).ToList();
+		readonly List<(string SettingId, TextBlock Block)> placementLinks = new List<(string, TextBlock)>();
 
 		/// <summary>Shows and enables each setting as its rules say, for the values now on the page.</summary>
 		public void ApplyRules()
