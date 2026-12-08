@@ -110,7 +110,13 @@ public class AddInManifestGeneratorTests
 		},
 		new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new System.Collections.Generic.Dictionary<string, object> { ["pattern"] = "*.cs" }) }, uniqueItems: true);
 	[Contribution]
-	public static OpenDevelop.Extensibility.Settings.Setting<string> TokenSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.FormattedString("generatorTests.token", "A token", OpenDevelop.Extensibility.Settings.SettingStringFormat.Secret(), "");
+	public static OpenDevelop.Extensibility.Settings.Setting<string> TokenSetting { get; } = WithRules(OpenDevelop.Extensibility.Settings.Setting.FormattedString("generatorTests.token", "A token", OpenDevelop.Extensibility.Settings.SettingStringFormat.Secret(), ""));
+	static T WithRules<T>(T setting) where T : OpenDevelop.Extensibility.Settings.Setting
+	{
+		setting.VisibleWhen = OpenDevelop.Extensibility.Settings.SettingRule.Equal("generatorTests.flag", true);
+		setting.EnabledWhen = OpenDevelop.Extensibility.Settings.SettingRule.NotEqual("generatorTests.name", "");
+		return setting;
+	}
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string[]> UnitsSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.EnumArray("generatorTests.units", "Some units",
 		new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("px", "Pixels"), new("pt", "%GeneratorTests.Points%") }, new[] { "pt" });
@@ -769,6 +775,9 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(("generatorTests.timeout", ExtensionSettingsPanel.DecimalKind, "2.5", 0.1m, (decimal?)null), (timeout.Id, timeout.Kind, timeout.Default, timeout.DecimalMinimum, timeout.DecimalMaximum));
 		var token = settings[5];
 		Assert.Equal(("generatorTests.token", ExtensionSettingsPanel.StringKind, "", "secret"), (token.Id, token.Kind, token.Default, token.Format));
+		Assert.Equal(OpenDevelop.Extensibility.Settings.SettingRule.Equal("generatorTests.flag", true).ToJson(), token.VisibleWhen);
+		Assert.Equal(OpenDevelop.Extensibility.Settings.SettingRule.NotEqual("generatorTests.name", "").ToJson(), token.EnabledWhen);
+		Assert.Null(settings[0].VisibleWhen);
 		var units = settings[6];
 		Assert.Equal(("generatorTests.units", ExtensionSettingsPanel.EnumArrayKind, "[\"pt\"]"), (units.Id, units.Kind, units.Default));
 		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingChoice("px", "Pixels"), new ExtensionSettingsPanel.SettingChoice("pt", "${res:GeneratorTests.Points}") }, units.Choices);

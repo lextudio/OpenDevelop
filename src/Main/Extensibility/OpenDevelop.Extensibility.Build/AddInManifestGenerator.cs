@@ -956,6 +956,10 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>True for an item property the user cannot change; null otherwise.</summary>
 			public bool? ReadOnly { get; init; }
+
+			/// <summary>The setting's SettingRule JSON for when it is shown, and for when it can be changed; null for always.</summary>
+			public string? VisibleWhen { get; init; }
+			public string? EnabledWhen { get; init; }
 		}
 
 		static SettingDescription DescribeItemProperty(Settings.ArraySettingItemProperty property)
@@ -1045,6 +1049,8 @@ namespace OpenDevelop.Extensibility.Build
 			return description with {
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
 				Category = CategoryNames(setting),
+				VisibleWhen = setting.VisibleWhen?.ToJson(),
+				EnabledWhen = setting.EnabledWhen?.ToJson(),
 			};
 		}
 

@@ -215,6 +215,40 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_ShowsAndEnablesSettingsByTheirRules_AsTheUserEdits()
+	{
+		string visible = OpenDevelop.Extensibility.Settings.SettingRule.Equal("t.advanced", true).ToJson().Replace("\"", "\\\"");
+		string enabled = OpenDevelop.Extensibility.Settings.SettingRule.Equal("t.mode", "on").ToJson().Replace("\"", "\\\"");
+		string offPage = OpenDevelop.Extensibility.Settings.SettingRule.Equal("other.stored", "7").ToJson().Replace("\"", "\\\"");
+		string json = $$"""
+			[{"Id":"t.advanced","Kind":"Boolean","DisplayName":"Advanced","Default":"False"},
+			 {"Id":"t.mode","Kind":"Enum","DisplayName":"Mode","Default":"off","Choices":[{"Id":"off","DisplayName":"Off"},{"Id":"on","DisplayName":"On"}]},
+			 {"Id":"t.depth","Kind":"Integer","DisplayName":"Depth","Default":"1","Description":"How deep","VisibleWhen":"{{visible}}","EnabledWhen":"{{enabled}}"},
+			 {"Id":"t.extra","Kind":"String","DisplayName":"Extra","Default":"","VisibleWhen":"{{offPage}}"}]
+			""";
+		var stored = new Dictionary<string, string> { ["other.stored"] = "7" };
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, _ => { });
+		panel.LoadOptions();
+
+		var advanced = (CheckBox)panel.Editor("t.advanced");
+		var mode = (ComboBox)panel.Editor("t.mode");
+		var depth = panel.Editor("t.depth");
+		var note = (TextBlock)panel.Captions.Single(c => c is TextBlock { Text: "How deep" });
+		Assert.Equal((System.Windows.Visibility.Collapsed, System.Windows.Visibility.Collapsed, false), (depth.Visibility, note.Visibility, depth.IsEnabled));
+		Assert.Equal(System.Windows.Visibility.Visible, panel.Editor("t.extra").Visibility); // a stored value of a setting not on the page
+
+		advanced.IsChecked = true;
+		Assert.Equal((System.Windows.Visibility.Visible, System.Windows.Visibility.Visible, false), (depth.Visibility, note.Visibility, depth.IsEnabled));
+		mode.SelectedIndex = 1;
+		Assert.True(depth.IsEnabled);
+		advanced.IsChecked = false;
+		Assert.Equal(System.Windows.Visibility.Collapsed, depth.Visibility);
+		((TextBox)depth).Text = "4";
+		Assert.True(panel.SaveOptions()); // a hidden setting is still saved
+		Assert.Equal("4", stored["t.depth"]);
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Threading;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
@@ -851,6 +852,44 @@ public class ExtensibilityAreasTests
 
 		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.Setting.ObjectArray("sample.o", "O", System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItemProperty>(), System.Array.Empty<OpenDevelop.Extensibility.Settings.ArraySettingItem>()));
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Enum("k", "K", new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("a", "A") }, "b"));
+	}
+
+	[Fact]
+	public void SettingRules_EvaluateAgainstValuesAndTheEnvironment_AndSurviveJson()
+	{
+		var mode = OpenDevelop.Extensibility.Settings.Setting.Enum("sample.mode", "Mode", "simple", new("simple", "Simple"), new("advanced", "Advanced"));
+		var level = OpenDevelop.Extensibility.Settings.Setting.Integer("sample.level", "Level", 1);
+		var values = new Dictionary<string, string?> { ["sample.mode"] = "advanced", ["sample.level"] = "03", ["sample.on"] = "true", ["sample.name"] = "abc-1" };
+		var env = new Dictionary<string, string?> { ["OD_RULE"] = "yes" };
+		bool Holds(OpenDevelop.Extensibility.Settings.SettingRule rule)
+		{
+			var copy = OpenDevelop.Extensibility.Settings.SettingRule.FromJson(rule.ToJson());
+			bool direct = rule.Evaluate(id => values.GetValueOrDefault(id), n => env.GetValueOrDefault(n));
+			Assert.Equal(direct, copy.Evaluate(id => values.GetValueOrDefault(id), n => env.GetValueOrDefault(n)));
+			return direct;
+		}
+
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.Equal(mode, "advanced")));
+		Assert.False(Holds(OpenDevelop.Extensibility.Settings.SettingRule.NotEqual(mode, "advanced")));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.Equal(level, 3)));        // numbers compare as numbers
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.Equal("sample.on", true))); // booleans ignore case
+		Assert.False(Holds(OpenDevelop.Extensibility.Settings.SettingRule.Equal("sample.missing", "x")));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.Matches("sample.name", "^abc-[0-9]$")));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.EnvironmentVariableEqual("OD_RULE", "yes")));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.EnvironmentVariableNotEqual("OD_NONE", "x")));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.EnvironmentVariableMatches("OD_RULE", "^y")));
+		// No feature flags or UI contexts: they are off.
+		Assert.False(Holds(OpenDevelop.Extensibility.Settings.SettingRule.FeatureFlag("Flag", true)));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.UIContext(Guid.NewGuid(), false)));
+		var both = OpenDevelop.Extensibility.Settings.SettingRule.Equal(mode, "advanced") & OpenDevelop.Extensibility.Settings.SettingRule.Equal(level, 2);
+		var either = OpenDevelop.Extensibility.Settings.SettingRule.Equal(mode, "advanced") | OpenDevelop.Extensibility.Settings.SettingRule.Equal(level, 2);
+		Assert.False(Holds(both));
+		Assert.True(Holds(either));
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.Or(both, OpenDevelop.Extensibility.Settings.SettingRule.And(either))));
+
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Settings.SettingRule.And());
+		Assert.Throws<RegexParseException>(() => OpenDevelop.Extensibility.Settings.SettingRule.Matches("sample.name", "("));
+		Assert.Throws<FormatException>(() => OpenDevelop.Extensibility.Settings.SettingRule.FromJson("[]"));
 	}
 
 	[Fact]

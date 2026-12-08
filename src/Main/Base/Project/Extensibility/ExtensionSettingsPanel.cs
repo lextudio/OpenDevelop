@@ -43,6 +43,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			/// <summary>True for an item property the user cannot change.</summary>
 			public bool? ReadOnly { get; init; }
+
+			/// <summary>The setting's SettingRule JSON for when it is shown, and for when it can be changed; null for always.</summary>
+			public string VisibleWhen { get; init; }
+			public string EnabledWhen { get; init; }
 		}
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
@@ -55,6 +59,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Action<string> warn;
 		readonly Grid grid = new Grid { Margin = new Thickness(8) };
 		readonly Dictionary<string, (SettingDescription Setting, Control Editor)> editors = new Dictionary<string, (SettingDescription, Control)>(StringComparer.Ordinal);
+		// Each setting's label, editor and description, hidden together by its VisibleWhen rule.
+		readonly Dictionary<string, List<UIElement>> parts = new Dictionary<string, List<UIElement>>(StringComparer.Ordinal);
+		readonly List<(SettingDescription Setting, OpenDevelop.Extensibility.Settings.SettingRule Visible, OpenDevelop.Extensibility.Settings.SettingRule Enabled)> rules
+			= new List<(SettingDescription, OpenDevelop.Extensibility.Settings.SettingRule, OpenDevelop.Extensibility.Settings.SettingRule)>();
 
 		/// <summary>Uses the IDE's property service.</summary>
 		public ExtensionSettingsPanel(string settingsJson)
@@ -102,6 +110,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var label = new Label { Content = displayName + ":", Padding = new Thickness(0, 4, 8, 4) };
 					Grid.SetRow(label, row);
 					grid.Children.Add(label);
+					Part(setting.Id, label);
 					if (setting.Kind == EnumKind) {
 						var combo = new ComboBox { Margin = new Thickness(0, 4, 0, 4) };
 						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
@@ -138,12 +147,87 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Grid.SetRow(editor, row);
 				grid.Children.Add(editor);
 				editors[setting.Id] = (setting, editor);
+				Part(setting.Id, editor);
+				WatchForRules(editor);
+				if (setting.VisibleWhen != null || setting.EnabledWhen != null)
+					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 				if (setting.Description is { Length: > 0 } description) {
 					string text = ICSharpCode.Core.StringParser.Parse(description);
 					editor.ToolTip = text;
 					var note = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 4) };
 					AddRow(note, column: setting.Kind == BooleanKind ? 0 : 1);
+					Part(setting.Id, note);
 				}
+			}
+			ApplyRules();
+		}
+
+		void Part(string settingId, UIElement element)
+		{
+			if (!parts.TryGetValue(settingId, out List<UIElement> list))
+				parts[settingId] = list = new List<UIElement>();
+			list.Add(element);
+		}
+
+		static OpenDevelop.Extensibility.Settings.SettingRule Rule(string json)
+		{
+			if (string.IsNullOrEmpty(json))
+				return null;
+			try {
+				return OpenDevelop.Extensibility.Settings.SettingRule.FromJson(json);
+			} catch (Exception ex) when (ex is FormatException || ex is JsonException) {
+				return null; // a rule the page cannot read does not hide anything
+			}
+		}
+
+		// Rules follow the values as the user edits them.
+		void WatchForRules(Control editor)
+		{
+			switch (editor) {
+				case CheckBox box:
+					box.Checked += (_, _) => ApplyRules();
+					box.Unchecked += (_, _) => ApplyRules();
+					break;
+				case ComboBox combo:
+					combo.SelectionChanged += (_, _) => ApplyRules();
+					break;
+				case TextBox text:
+					text.TextChanged += (_, _) => ApplyRules();
+					break;
+				case PasswordBox secret:
+					secret.PasswordChanged += (_, _) => ApplyRules();
+					break;
+			}
+		}
+
+		/// <summary>Shows and enables each setting as its rules say, for the values now on the page.</summary>
+		public void ApplyRules()
+		{
+			foreach (var (setting, visible, enabled) in rules) {
+				bool show = visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true;
+				bool enable = enabled?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true;
+				foreach (UIElement element in parts[setting.Id])
+					element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+				editors[setting.Id].Editor.IsEnabled = enable;
+			}
+		}
+
+		// A setting's value as stored text: what its editor holds now, or for a setting not on this page its stored value.
+		string CurrentValue(string settingId)
+		{
+			if (!editors.TryGetValue(settingId, out var entry))
+				return read(settingId);
+			switch (entry.Editor) {
+				case CheckBox box:
+					return box.IsChecked == true ? "True" : "False";
+				case ComboBox combo:
+					return (combo.SelectedItem as ComboBoxItem)?.Tag as string;
+				case PasswordBox secret:
+					return secret.Password;
+				case TextBox text:
+					return entry.Setting.Kind == IntegerKind || entry.Setting.Kind == DecimalKind ? text.Text.Trim() : text.Text;
+				default:
+					return Effective(entry.Setting, read(settingId));
 			}
 		}
 
@@ -195,6 +279,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				else
 					((TextBox)editor).Text = value;
 			}
+			ApplyRules();
 		}
 
 		// The stored text when it is valid for the kind, else the default: what Settings() reads.

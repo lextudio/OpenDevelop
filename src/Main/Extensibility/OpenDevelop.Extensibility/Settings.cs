@@ -50,6 +50,12 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public Uri? HelpUri { get; set; }
 
+		/// <summary>When the options page shows the setting; null for always.</summary>
+		public SettingRule? VisibleWhen { get; set; }
+
+		/// <summary>When the options page lets the user change the setting; null for always.</summary>
+		public SettingRule? EnabledWhen { get; set; }
+
 		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
 		internal abstract object? ParseValue(string? stored);
 
