@@ -59,6 +59,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Notes the options page shows under the setting, each while its own rule holds.</summary>
 		public SettingMessage[] Messages { get; set; } = Array.Empty<SettingMessage>();
 
+		/// <summary>A sample value the options page shows as a hint for a text or list setting (VS's Example); null for none.</summary>
+		public string? Example { get; set; }
+
 		/// <summary>A list setting's fewest items (VS's MinArrayLength); ignored by other settings.</summary>
 		public int MinArrayLength { get; set; }
 
@@ -218,9 +221,10 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>
 		/// A selection of <paramref name="entries"/> (VS's Setting.EnumArray), stored as a JSON array of distinct entry
-		/// ids. Writing an id that is no entry, or one id twice, throws; a stored list that does so reads as the default.
+		/// ids. Writing an id that is no entry, or one id twice, throws; a stored list that does so reads as the default,
+		/// or, with <paramref name="toleratesInvalidValues"/>, as its valid ids, each once.
 		/// </summary>
-		public static Setting<string[]> EnumArray(string id, string displayName, EnumSettingEntry[] entries, string[] defaultValue)
+		public static Setting<string[]> EnumArray(string id, string displayName, EnumSettingEntry[] entries, string[] defaultValue, bool toleratesInvalidValues = false)
 		{
 			HashSet<string> ids = EntryIds(entries);
 			if (defaultValue == null)
@@ -239,9 +243,13 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentException("The default is invalid: " + bad + ".", nameof(defaultValue));
 			return new(id, displayName, defaultValue.ToArray(),
 				v => Problem(v) is { } problem ? throw new ArgumentException($"{id}: {problem}.", "value") : System.Text.Json.JsonSerializer.Serialize(v),
-				s => ParseList(s) is { } items && Problem(items) == null ? items : null) {
+				s => ParseList(s) is { } items
+					? toleratesInvalidValues ? items.Where(i => i != null && ids.Contains(i)).Distinct(StringComparer.Ordinal).ToArray()
+					: Problem(items) == null ? items : null
+					: null) {
 				EnumEntries = entries.ToArray(),
 				UniqueItems = true,
+				ToleratesInvalidValues = toleratesInvalidValues,
 			};
 		}
 
@@ -353,6 +361,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 		/// <summary>Whether a <see cref="Setting.StringArray"/> setting's items must be distinct.</summary>
 		public bool UniqueItems { get; internal init; }
+
+		/// <summary>Whether a <see cref="Setting.EnumArray"/> setting reads past stored ids that are no entry instead of falling back to the default.</summary>
+		public bool ToleratesInvalidValues { get; internal init; }
 
 		/// <summary>An <see cref="Setting.Enum"/> or <see cref="Setting.EnumArray"/> setting's entries; null for other settings.</summary>
 		public IReadOnlyList<EnumSettingEntry>? EnumEntries { get; internal init; }

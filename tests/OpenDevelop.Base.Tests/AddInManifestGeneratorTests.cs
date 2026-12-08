@@ -105,7 +105,7 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<OpenDevelop.Extensibility.Settings.ArraySettingItem[]> RulesSetting { get; } = WithListOptions(OpenDevelop.Extensibility.Settings.Setting.ObjectArray("generatorTests.rules", "Some rules",
 		new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty[] {
-			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("pattern", "%GeneratorTests.Pattern%", "*") { MaxStringLength = 40, Description = "Glob" },
+			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.String("pattern", "%GeneratorTests.Pattern%", "*") { MaxStringLength = 40, Description = "Glob", Example = "*.md" },
 			new OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Integer("weight", "Weight", 1) { Minimum = 0, IsEditable = false },
 		},
 		new[] { new OpenDevelop.Extensibility.Settings.ArraySettingItem(new System.Collections.Generic.Dictionary<string, object> { ["pattern"] = "*.cs" }) }, uniqueItems: true));
@@ -136,7 +136,7 @@ public class AddInManifestGeneratorTests
 	}
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string[]> UnitsSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.EnumArray("generatorTests.units", "Some units",
-		new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("px", "Pixels"), new("pt", "%GeneratorTests.Points%") }, new[] { "pt" });
+		new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("px", "Pixels"), new("pt", "%GeneratorTests.Points%") }, new[] { "pt" }, toleratesInvalidValues: true);
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<string[]> UrlsSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.StringArray("generatorTests.urls", "Some URLs", new[] { "a", "b" }, maxStringLength: 200, uniqueItems: true);
 	[Contribution]
@@ -775,7 +775,7 @@ public class AddInManifestGeneratorTests
 		var rules = Assert.Single(settings, s => s.Id == "generatorTests.rules");
 		Assert.Equal(("generatorTests.rules", ExtensionSettingsPanel.ObjectArrayKind, """[{"pattern":"*.cs","weight":1}]""", (bool?)true), (rules.Id, rules.Kind, rules.Default, rules.UniqueItems));
 		Assert.Equal(new[] {
-			new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "${res:GeneratorTests.Pattern}", "*") { MaxStringLength = 40, Description = "Glob" },
+			new ExtensionSettingsPanel.SettingDescription("pattern", ExtensionSettingsPanel.StringKind, "${res:GeneratorTests.Pattern}", "*") { MaxStringLength = 40, Description = "Glob", Example = "*.md" },
 			new ExtensionSettingsPanel.SettingDescription("weight", ExtensionSettingsPanel.IntegerKind, "Weight", "1", 0) { ReadOnly = true },
 		}, rules.ItemProperties);
 		Assert.Equal(((int?)1, (int?)5, (bool?)false, (bool?)null, (bool?)false, (bool?)true), (rules.MinArrayLength, rules.MaxArrayLength, rules.AllowAdditions, rules.AllowRemovals, rules.AllowItemEditing, rules.ItemsAreOrdered));
@@ -804,9 +804,11 @@ public class AddInManifestGeneratorTests
 		var units = settings[6];
 		Assert.Equal(("generatorTests.units", ExtensionSettingsPanel.EnumArrayKind, "[\"pt\"]"), (units.Id, units.Kind, units.Default));
 		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingChoice("px", "Pixels"), new ExtensionSettingsPanel.SettingChoice("pt", "${res:GeneratorTests.Points}") }, units.Choices);
+		Assert.True(units.ToleratesInvalidValues);
 		var urls = settings[7];
 		Assert.Equal(("generatorTests.urls", ExtensionSettingsPanel.StringArrayKind, "[\"a\",\"b\"]", (int?)null, (int?)200, (bool?)true), (urls.Id, urls.Kind, urls.Default, urls.MinStringLength, urls.MaxStringLength, urls.UniqueItems));
 		Assert.Null(urls.Format);
+		Assert.Null(urls.Example);
 		Assert.Equal(((int?)null, (int?)null, (bool?)null, (bool?)null, (bool?)null, (bool?)null), (urls.MinArrayLength, urls.MaxArrayLength, urls.AllowAdditions, urls.AllowRemovals, urls.AllowItemEditing, urls.ItemsAreOrdered));
 		var when = settings[8];
 		Assert.Equal(("generatorTests.when", ExtensionSettingsPanel.StringArrayKind, "[\"2026-01-01\"]", "date", (bool?)null), (when.Id, when.Kind, when.Default, when.Format, when.UniqueItems));

@@ -137,6 +137,22 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_ShowsExamples_AndReadsTolerantEnumArraysPastUnknownIds()
+	{
+		const string json = """[{"Id":"t.name","Kind":"String","DisplayName":"Name","Default":"","Description":"Who","Example":"Ada"},"""
+			+ """{"Id":"t.langs","Kind":"EnumArray","DisplayName":"Languages","Default":"[\"cs\"]","ToleratesInvalidValues":true,"Choices":[{"Id":"cs","DisplayName":"C#"},{"Id":"vb","DisplayName":"VB"}]},"""
+			+ """{"Id":"t.rows","Kind":"ObjectArray","DisplayName":"Rows","Default":"[]","ItemProperties":[{"Id":"n","Kind":"String","DisplayName":"N","Default":"","Example":"x"}]}]""";
+		var stored = new Dictionary<string, string> { ["t.langs"] = "[\"vb\",\"py\"]" };
+		var panel = new ExtensionSettingsPanel(json, id => stored.TryGetValue(id, out var v) ? v : null, (id, v) => stored[id] = v, _ => { });
+		panel.LoadOptions();
+
+		Assert.Equal("Who" + System.Environment.NewLine + "Example: Ada", panel.Editor("t.name").ToolTip);
+		Assert.Equal(new[] { false, true }, ((ListBox)panel.Editor("t.langs")).Items.Cast<ListBoxItem>().Select(i => i.IsSelected));
+		var header = Assert.IsType<TextBlock>(((DataGrid)panel.Editor("t.rows")).Columns[0].Header);
+		Assert.Equal(("N", (object)"Example: x"), (header.Text, header.ToolTip));
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_EnforcesListLengthsAndEditingFlags()
 	{
 		const string json = """[{"Id":"t.paths","Kind":"StringArray","DisplayName":"Paths","Default":"[\"bin\"]","MinArrayLength":1,"MaxArrayLength":2},"""

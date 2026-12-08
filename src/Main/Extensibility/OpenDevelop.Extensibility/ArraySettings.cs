@@ -131,6 +131,9 @@ namespace OpenDevelop.Extensibility.Settings
 
 			public int? MaxStringLength { get; set; }
 
+			/// <summary>A sample value the options page shows as a hint; null for none.</summary>
+			public string? Example { get; set; }
+
 			internal override object? Normalize(object? value)
 				=> Text(value) is { } s && s.Length >= MinStringLength && !(s.Length > MaxStringLength) ? s : null;
 		}
@@ -148,6 +151,9 @@ namespace OpenDevelop.Extensibility.Settings
 			public override string Type => "string";
 
 			public SettingStringFormat Format { get; }
+
+			/// <summary>A sample value the options page shows as a hint; null for none.</summary>
+			public string? Example { get; set; }
 
 			internal override object? Normalize(object? value) => Text(value) is { } s && Format.Accepts(s) ? s : null;
 		}

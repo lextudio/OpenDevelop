@@ -51,6 +51,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>Notes shown under the setting.</summary>
 			public SettingMessageDescription[] Messages { get; init; }
 
+			/// <summary>A sample value shown as a hint; null for none.</summary>
+			public string Example { get; init; }
+
+			/// <summary>True when an EnumArray setting reads past stored ids that are no entry; null otherwise.</summary>
+			public bool? ToleratesInvalidValues { get; init; }
+
 			/// <summary>A list setting's item count limits; null for none.</summary>
 			public int? MinArrayLength { get; init; }
 			public int? MaxArrayLength { get; init; }
@@ -181,6 +187,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					AddRow(note, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, note);
 				}
+				if (setting.Example is { Length: > 0 } example)
+					editor.ToolTip = (editor.ToolTip is string tip ? tip + Environment.NewLine : string.Empty) + "Example: " + example;
 				foreach (SettingMessageDescription message in setting.Messages ?? Array.Empty<SettingMessageDescription>()) {
 					if (message?.Text == null)
 						continue;
@@ -342,6 +350,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				case ObjectArrayKind:
 					return stored != null && ReadObjects(setting, stored) is { } objects && ObjectsProblem(setting, objects) == null ? WriteObjects(setting, objects) : setting.Default;
 				case EnumArrayKind:
+					if (setting.ToleratesInvalidValues == true && stored != null && Items(stored) is { } kept) {
+						// Stored ids that are no (longer an) entry are skipped, as the extension reads them.
+						string[] valid = kept.Where(id => (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == id)).Distinct(StringComparer.Ordinal).ToArray();
+						return LengthProblem(setting, valid.Length) == null ? JsonSerializer.Serialize(valid) : setting.Default;
+					}
 					return stored != null && Items(stored) is { } chosen && chosen.All(id => (setting.Choices ?? Array.Empty<SettingChoice>()).Any(c => c.Id == id))
 						&& chosen.Distinct(StringComparer.Ordinal).Count() == chosen.Length && LengthProblem(setting, chosen.Length) == null ? JsonSerializer.Serialize(chosen) : setting.Default;
 				case StringArrayKind:
@@ -417,7 +430,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				} else {
 					column = new DataGridTextColumn { Binding = binding };
 				}
-				column.Header = header;
+				column.Header = property.Example == null ? header : new TextBlock { Text = header, ToolTip = "Example: " + property.Example };
 				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
 				grid.Columns.Add(column);

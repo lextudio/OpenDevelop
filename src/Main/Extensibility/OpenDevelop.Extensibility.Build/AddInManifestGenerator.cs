@@ -964,6 +964,12 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The setting's messages; null for none.</summary>
 			public SettingMessageDescription[]? Messages { get; init; }
 
+			/// <summary>A sample value shown as a hint; null for none.</summary>
+			public string? Example { get; init; }
+
+			/// <summary>True when an EnumArray setting reads past stored ids that are no entry; null otherwise.</summary>
+			public bool? ToleratesInvalidValues { get; init; }
+
 			/// <summary>A list setting's item count limits; null for none.</summary>
 			public int? MinArrayLength { get; init; }
 			public int? MaxArrayLength { get; init; }
@@ -997,10 +1003,10 @@ namespace OpenDevelop.Extensibility.Build
 				Settings.ArraySettingItemProperty.Enum e => new SettingDescription(e.Id, "Enum", Localized(e.DisplayName), e.DefaultValue,
 					Choices: e.Values.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
 				Settings.ArraySettingItemProperty.FormattedString f => new SettingDescription(f.Id, "String", Localized(f.DisplayName), f.DefaultValue) {
-					Format = f.Format.Name,
+					Format = f.Format.Name, Example = f.Example,
 				},
 				Settings.ArraySettingItemProperty.String s => new SettingDescription(s.Id, "String", Localized(s.DisplayName), s.DefaultValue) {
-					MinStringLength = s.MinStringLength == 0 ? null : s.MinStringLength, MaxStringLength = s.MaxStringLength,
+					MinStringLength = s.MinStringLength == 0 ? null : s.MinStringLength, MaxStringLength = s.MaxStringLength, Example = s.Example,
 				},
 				_ => throw new NotSupportedException("Unsupported item property type " + property.GetType()),
 			};
@@ -1053,7 +1059,9 @@ namespace OpenDevelop.Extensibility.Build
 					Format = format.Name,
 				},
 				Settings.Setting<string[]> { EnumEntries: { } selectable } m => new SettingDescription(m.Id, "EnumArray", Localized(m.DisplayName), System.Text.Json.JsonSerializer.Serialize(m.DefaultValue),
-					Choices: selectable.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()),
+					Choices: selectable.Select(c => new SettingChoice(c.Id, Localized(c.DisplayName))).ToArray()) {
+					ToleratesInvalidValues = m.ToleratesInvalidValues ? true : null,
+				},
 				Settings.Setting<string[]> a => new SettingDescription(a.Id, "StringArray", Localized(a.DisplayName), System.Text.Json.JsonSerializer.Serialize(a.DefaultValue)) {
 					MinStringLength = a.MinStringLength == 0 ? null : a.MinStringLength, MaxStringLength = a.MaxStringLength, UniqueItems = a.UniqueItems ? true : null,
 				},
@@ -1064,6 +1072,8 @@ namespace OpenDevelop.Extensibility.Build
 				_ => throw new NotSupportedException($"{property.DeclaringType!.FullName}.{property.Name}: unsupported setting type {value.GetType()}."),
 			};
 			var setting = (Settings.Setting)value;
+			if (setting.Example != null && description.Kind is "String" or "StringArray")
+				description = description with { Example = setting.Example };
 			if (description.Kind is "StringArray" or "EnumArray" or "ObjectArray") {
 				if (setting.MinArrayLength < 0 || setting.MaxArrayLength < setting.MinArrayLength)
 					throw new InvalidOperationException($"{property.DeclaringType!.FullName}.{property.Name}: MinArrayLength {setting.MinArrayLength} and MaxArrayLength {setting.MaxArrayLength} are not a range.");

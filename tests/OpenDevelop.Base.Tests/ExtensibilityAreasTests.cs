@@ -760,6 +760,19 @@ public class ExtensibilityAreasTests
 	}
 
 	[Fact]
+	public async Task Settings_TolerantEnumArrays_SkipStoredIdsThatAreNoEntry()
+	{
+		var host = new Host();
+		var settings = ExtensibilityHosting.CreateExtensibility(host).Settings();
+		var langs = OpenDevelop.Extensibility.Settings.Setting.EnumArray("sample.langs", "Languages",
+			new OpenDevelop.Extensibility.Settings.EnumSettingEntry[] { new("cs", "C#"), new("vb", "VB") }, new[] { "cs" }, toleratesInvalidValues: true);
+		Assert.True(langs.ToleratesInvalidValues);
+		host.Settings["sample.langs"] = "[\"vb\",\"py\",\"vb\"]";
+		Assert.Equal(new[] { "vb" }, await settings.ReadEffectiveValueAsync(langs, CancellationToken.None));
+		await Assert.ThrowsAsync<ArgumentException>(() => settings.WriteValueAsync(langs, new[] { "py" }, CancellationToken.None));
+	}
+
+	[Fact]
 	public async Task Settings_ListLengthLimits_RejectWritesAndFallBackOnRead()
 	{
 		var host = new Host();
