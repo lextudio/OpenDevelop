@@ -614,6 +614,24 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>The value of <paramref name="key"/>, as VisualStudio.Extensibility's <c>IClientContext</c> indexer.</summary>
 		/// <exception cref="KeyNotFoundException">The context does not carry <paramref name="key"/>.</exception>
 		object? this[string key] => TryGetValue(key, out object? value) ? value : throw new KeyNotFoundException("The client context has no value for " + key + ".");
+
+		/// <summary>
+		/// Every <see cref="ClientContextKey.Shell"/> value the context carries, by key (VS's ClientContext.AsDictionary);
+		/// empty when the context would have to wait for its values.
+		/// </summary>
+		IReadOnlyDictionary<string, object?> AsDictionary()
+		{
+			var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+			foreach (string key in new[] {
+				ClientContextKey.Shell.ActiveEditorFileName, ClientContextKey.Shell.ActiveViewType, ClientContextKey.Shell.ActiveEditorContentType,
+				ClientContextKey.Shell.ActiveSelectionPath, ClientContextKey.Shell.ActiveSelectionFileName, ClientContextKey.Shell.ActiveSelectionUri,
+				ClientContextKey.Shell.TextEditorActive,
+			}) {
+				if (TryGetValue(key, out object? value))
+					values[key] = value;
+			}
+			return values;
+		}
 	}
 }
 

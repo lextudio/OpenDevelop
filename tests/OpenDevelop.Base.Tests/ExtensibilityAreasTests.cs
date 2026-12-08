@@ -253,6 +253,13 @@ public class ExtensibilityAreasTests
 		Assert.Throws<KeyNotFoundException>(() => empty[ClientContextKey.Debugger.IsDebugging]);
 		// A context whose paths are not at hand carries no values.
 		Assert.False(((IClientContext)new PendingContext()).TryGetValue(ClientContextKey.Shell.ActiveSelectionPath, out _));
+
+		// AsDictionary lists the keys the context carries.
+		var all = context.AsDictionary();
+		Assert.Equal(new[] { ClientContextKey.Shell.ActiveEditorFileName, ClientContextKey.Shell.ActiveSelectionPath, ClientContextKey.Shell.ActiveSelectionFileName, ClientContextKey.Shell.ActiveSelectionUri },
+			all.Keys.OrderBy(k => k switch { ClientContextKey.Shell.ActiveEditorFileName => 0, ClientContextKey.Shell.ActiveSelectionPath => 1, ClientContextKey.Shell.ActiveSelectionFileName => 2, _ => 3 }));
+		Assert.Equal("a b.cs", all[ClientContextKey.Shell.ActiveSelectionFileName]);
+		Assert.Empty(((IClientContext)new PendingContext()).AsDictionary());
 	}
 
 	[Fact]
