@@ -721,12 +721,12 @@ public class ExtensionToolWindowTests
 
 		var items = adapter.ToItems(new[] {
 			new CodeLensResult(1, 7, "plain", null, false),
-			new CodeLensResult(0, 8, "click me", "tip", true),
+			new CodeLensResult(0, 8, "click me", "tip", true, "Icons.16x16.Find"),
 			new CodeLensResult(5, 9, "no anchor", null, false),
 		}, anchors);
 		Assert.Equal(new[] { ("a2", "plain", false), ("a1", "click me", true) }, items.Select(i => (i.AnchorId, i.Presentation.Title, i.Command != null)).ToArray());
 		Assert.All(items, i => Assert.Equal(("extension:" + typeof(LengthCodeLensProvider).FullName, 1005, true), (i.ProviderId, i.Order, i.IsResolved)));
-		Assert.Equal("tip", items[1].Presentation.Tooltip);
+		Assert.Equal(("tip", "Icons.16x16.Find", (string?)null), (items[1].Presentation.Tooltip, items[1].Presentation.IconKey, items[0].Presentation.IconKey));
 		Assert.IsType<Action>(items[1].Command!.Argument);
 		Assert.NotEqual(items[0].LensId, items[1].LensId);
 	}

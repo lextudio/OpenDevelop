@@ -110,6 +110,9 @@ namespace OpenDevelop.Extensibility.Editor
 		public string Text { get; init; } = string.Empty;
 
 		public string? Tooltip { get; init; }
+
+		/// <summary>An IDE image resource shown before the text (VS's Image, which takes a moniker), for example <c>Icons.16x16.Find</c>; null for none.</summary>
+		public string? Image { get; init; }
 	}
 
 	/// <summary>
@@ -192,7 +195,7 @@ namespace OpenDevelop.Extensibility.Hosting
 	public sealed record CodeLensElement(string Kind, string Description, string UniqueIdentifier, TextRange Range);
 
 	/// <summary>A lens a provider gave the element at <paramref name="ElementIndex"/> of the request.</summary>
-	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable);
+	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable, string? Image = null);
 
 	/// <summary>
 	/// Keeps the CodeLenses one <see cref="ICodeLensProvider"/> instance gave, per document, for the IDE (in process or in the
@@ -252,7 +255,8 @@ namespace OpenDevelop.Extensibility.Hosting
 					lens.Invalidated += invalidated;
 					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false)
 						?? new CodeLensLabel();
-					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null));
+					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null,
+						string.IsNullOrEmpty(label.Image) ? null : label.Image));
 				}
 			} catch {
 				DisposeLenses(created);

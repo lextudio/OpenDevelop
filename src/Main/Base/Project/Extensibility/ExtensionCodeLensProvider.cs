@@ -126,7 +126,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					command = new OpenLensCommand("OpenLens.RunAction", (Action)(() => _ = ExecuteAsync(lensId)));
 				}
 				items.Add(new OpenLensItem(Id, Id + ":" + result.LensId, anchors[result.ElementIndex].AnchorId, Order,
-					new OpenLensPresentation(result.Text ?? string.Empty, result.Tooltip), command, ResolveData: null, IsResolved: true));
+					new OpenLensPresentation(result.Text ?? string.Empty, result.Tooltip, IconKey: result.Image), command, ResolveData: null, IsResolved: true));
 			}
 			return items;
 		}

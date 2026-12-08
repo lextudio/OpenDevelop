@@ -293,7 +293,7 @@ public class ExtensibilityAreasTests
 		readonly string text;
 		public Lens(string text) => this.text = text;
 		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
-			=> Task.FromResult(new CodeLensLabel { Text = text + ":" + codeElementContext.Document.Text.Substring(codeElementContext.Range.Start, codeElementContext.Range.Length), Tooltip = "tip" });
+			=> Task.FromResult(new CodeLensLabel { Text = text + ":" + codeElementContext.Document.Text.Substring(codeElementContext.Range.Start, codeElementContext.Range.Length), Tooltip = "tip", Image = "Icons.16x16.Find" });
 		public override Task ExecuteAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 		{
 			Executed.Add(codeElementContext.Document.FilePath);
@@ -389,7 +389,7 @@ public class ExtensibilityAreasTests
 		};
 		var results = await host.ProvideAsync(Full("a.cs"), "C Mxy f", elements, ct);
 		Assert.Equal(new[] { (0, "plain", false), (1, "M:Mxy", true) }, results.Select(r => (r.ElementIndex, r.Text, r.Invokable)).ToArray());
-		Assert.Equal("tip", results[1].Tooltip);
+		Assert.Equal(("tip", "Icons.16x16.Find"), (results[1].Tooltip, results[1].Image));
 		Assert.Equal(new[] { "C", "C.M", "C.f" }, provider.Asked.Select(e => e.UniqueIdentifier).ToArray());
 		Assert.Equal("Method", provider.Asked[1].Kind.Name);
 		Assert.Null(provider.Asked[1].ProjectGuid);
