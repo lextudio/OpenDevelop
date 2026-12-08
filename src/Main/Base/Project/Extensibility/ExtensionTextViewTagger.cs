@@ -235,10 +235,50 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (ToColor(colors?.BackgroundColor), border ? ToColor(colors?.BorderColor) : null);
 		}
 
-		static Color? ToColor(UIColor color)
+		/// <summary>An RGB color as is; a system color as the platform's current one (WPF's SystemColors); null for none.</summary>
+		public static Color? ToColor(UIColor color)
 		{
-			return color != null && color.TryGetRgb(out byte r, out byte g, out byte b) ? Color.FromRgb(r, g, b) : null;
+			if (color == null)
+				return null;
+			if (color.TryGetRgb(out byte r, out byte g, out byte b))
+				return Color.FromRgb(r, g, b);
+			return color.TryGetSysColor(out uint index) ? SystemColor(index) : null;
 		}
+
+		// GetSysColor indices (winuser.h COLOR_*) to WPF's system colors; null for an index WPF has no color for.
+		static Color? SystemColor(uint index) => index switch {
+			0 => SystemColors.ScrollBarColor,
+			1 => SystemColors.DesktopColor,
+			2 => SystemColors.ActiveCaptionColor,
+			3 => SystemColors.InactiveCaptionColor,
+			4 => SystemColors.MenuColor,
+			5 => SystemColors.WindowColor,
+			6 => SystemColors.WindowFrameColor,
+			7 => SystemColors.MenuTextColor,
+			8 => SystemColors.WindowTextColor,
+			9 => SystemColors.ActiveCaptionTextColor,
+			10 => SystemColors.ActiveBorderColor,
+			11 => SystemColors.InactiveBorderColor,
+			12 => SystemColors.AppWorkspaceColor,
+			13 => SystemColors.HighlightColor,
+			14 => SystemColors.HighlightTextColor,
+			15 => SystemColors.ControlColor,
+			16 => SystemColors.ControlDarkColor,
+			17 => SystemColors.GrayTextColor,
+			18 => SystemColors.ControlTextColor,
+			19 => SystemColors.InactiveCaptionTextColor,
+			20 => SystemColors.ControlLightLightColor,
+			21 => SystemColors.ControlDarkDarkColor,
+			22 => SystemColors.ControlLightColor,
+			23 => SystemColors.InfoTextColor,
+			24 => SystemColors.InfoColor,
+			26 => SystemColors.HotTrackColor,
+			27 => SystemColors.GradientActiveCaptionColor,
+			28 => SystemColors.GradientInactiveCaptionColor,
+			29 => SystemColors.MenuHighlightColor,
+			30 => SystemColors.MenuBarColor,
+			_ => null,
+		};
 
 		/// <summary>
 		/// The color of a known classification type in the Light+ or Dark+ palette (the editor's default themes); null (the

@@ -66,6 +66,13 @@ namespace OpenDevelop.Extensibility.Editor
 			(red, green, blue) = (R, G, B);
 			return IsRgb;
 		}
+
+		/// <summary>The <c>GetSysColor</c> index of a system color; false for an RGB color.</summary>
+		public bool TryGetSysColor(out uint index)
+		{
+			index = SysColorIndex;
+			return !IsRgb;
+		}
 	}
 
 	/// <summary>An editor color theme, as VisualStudio.Extensibility's <c>Theme</c>.</summary>

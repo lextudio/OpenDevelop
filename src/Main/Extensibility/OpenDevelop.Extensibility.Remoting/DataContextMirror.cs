@@ -26,7 +26,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		public string? BaseClassification { get; set; }
 		/// <summary>An extension classification's style (<see cref="Editor.TextMarkerTag.ClassificationStyle"/>): its display name, or null for none.</summary>
 		public string? StyleName { get; set; }
-		/// <summary>The style's colors as <c>#RRGGBB</c>; "" for a system color, which is not drawn.</summary>
+		/// <summary>The style's colors as <c>#RRGGBB</c>, or <c>sys:</c> and a system color's GetSysColor index.</summary>
 		public string? LightForeground { get; set; }
 		public string? LightBackground { get; set; }
 		public string? DarkForeground { get; set; }
@@ -92,12 +92,21 @@ namespace OpenDevelop.Extensibility.Remoting
 			return remote;
 		}
 
-		// "" stands for a system color: the theme has an entry, but OpenDevelop cannot draw that color.
+		// "#RRGGBB" for an RGB color, "sys:<index>" for a system color (its GetSysColor index; the IDE resolves it).
 		static string? ToHex(Editor.UIColor? color)
-			=> color == null ? null : color.TryGetRgb(out byte r, out byte g, out byte b) ? $"#{r:X2}{g:X2}{b:X2}" : "";
+			=> color == null ? null
+				: color.TryGetRgb(out byte r, out byte g, out byte b) ? $"#{r:X2}{g:X2}{b:X2}"
+				: color.TryGetSysColor(out uint index) ? "sys:" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
 
 		static Editor.UIColor? FromHex(string? hex)
-			=> hex is { Length: 7 } && hex[0] == '#' && uint.TryParse(hex.AsSpan(1), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out uint rgb) ? (Editor.UIColor)rgb : null;
+		{
+			if (hex is { Length: 7 } && hex[0] == '#' && uint.TryParse(hex.AsSpan(1), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out uint rgb))
+				return rgb;
+			if (hex != null && hex.StartsWith("sys:", StringComparison.Ordinal)
+				&& uint.TryParse(hex.AsSpan(4), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint index))
+				return Editor.UIColor.SysColor(index);
+			return null;
+		}
 
 		public Editor.TextMarkerTag ToTag()
 		{

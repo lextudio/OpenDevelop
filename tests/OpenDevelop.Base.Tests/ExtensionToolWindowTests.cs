@@ -487,6 +487,17 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
+	public void SystemColors_ResolveByTheirGetSysColorIndex()
+	{
+		Assert.Equal(System.Windows.SystemColors.HighlightColor, ExtensionTextViewTagger.ToColor(OpenDevelop.Extensibility.Editor.UIColor.SysColors.COLOR_HIGHLIGHT));
+		Assert.Equal(System.Windows.SystemColors.ControlTextColor, ExtensionTextViewTagger.ToColor(OpenDevelop.Extensibility.Editor.UIColor.SysColors.COLOR_BTNTEXT));
+		Assert.Null(ExtensionTextViewTagger.ToColor(OpenDevelop.Extensibility.Editor.UIColor.SysColor(25))); // no WPF color for it
+		Assert.True(OpenDevelop.Extensibility.Editor.UIColor.SysColors.COLOR_WINDOW.TryGetSysColor(out uint index));
+		Assert.Equal(5u, index);
+		Assert.False(OpenDevelop.Extensibility.Editor.UIColor.Rgb(1, 2, 3).TryGetSysColor(out _));
+	}
+
+	[Fact]
 	public void Manifest_ListsDebuggerVisualizers_WhereTheDebuggerReadsThem()
 	{
 		Assert.Equal(ExtensionDebuggerVisualizer.DebuggerVisualizersPath, OpenDevelop.Extensibility.Build.AddInManifestGenerator.DebuggerVisualizersPath);
@@ -777,9 +788,9 @@ public class ExtensionToolWindowTests
 		Assert.Equal(System.Windows.FontWeights.Bold, light.Weight);
 		Assert.Equal(System.Windows.FontStyles.Italic, light.Style);
 		Assert.Equal(("Consolas", (double?)12), ExtensionTextViewTagger.ClassificationFont(back));
-		// A system color is not resolved: the text falls back to its parent's palette color.
+		// A system color is the platform's current one.
 		var dark = ExtensionTextViewTagger.ClassificationLook(back, dark: true);
-		Assert.Equal(System.Windows.Media.Color.FromRgb(0x6A, 0x99, 0x55), dark.Foreground);
+		Assert.Equal(System.Windows.SystemColors.WindowTextColor, dark.Foreground);
 		Assert.Null(dark.Background);
 
 		// A plain custom type stays uncolored and unstyled.
@@ -809,8 +820,8 @@ public class ExtensionToolWindowTests
 
 		var light = ExtensionTextViewTagger.MarkerStyleLook(back, dark: false);
 		Assert.Equal((System.Windows.Media.Color.FromRgb(0xFF, 0xEE, 0xDD), System.Windows.Media.Color.FromRgb(0x12, 0x34, 0x56)), (light.Background!.Value, light.Border!.Value));
-		// A system color is not resolved, and the dark theme has no border.
-		Assert.Equal(((System.Windows.Media.Color?)null, (System.Windows.Media.Color?)null), ExtensionTextViewTagger.MarkerStyleLook(back, dark: true));
+		// A system color is the platform's current one, and the dark theme has no border.
+		Assert.Equal(((System.Windows.Media.Color?)System.Windows.SystemColors.WindowColor, (System.Windows.Media.Color?)null), ExtensionTextViewTagger.MarkerStyleLook(back, dark: true));
 		// Only light colors: a dark editor uses them; a zero thickness draws no border.
 		var lightOnly = new OpenDevelop.Extensibility.Editor.TextMarkerTag(range, new OpenDevelop.Extensibility.Editor.TextMarkerStyleConfiguration("thin", "Thin") {
 			ThemedColors = { [OpenDevelop.Extensibility.Editor.Theme.KnownValues.Light] = new(null, 0x000000u) }, BorderThickness = 0,
