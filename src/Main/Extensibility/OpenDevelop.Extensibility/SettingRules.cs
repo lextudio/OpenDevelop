@@ -158,4 +158,36 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public override string ToString() => ToJson();
 	}
+
+	/// <summary>How a <see cref="SettingMessage"/> is shown (VS's SettingMessageSeverity): as information, a warning or an error.</summary>
+	public readonly record struct SettingMessageSeverity(string Name)
+	{
+		public static SettingMessageSeverity Info { get; } = new("info");
+		public static SettingMessageSeverity Warning { get; } = new("warning");
+		public static SettingMessageSeverity Error { get; } = new("error");
+
+		public static implicit operator string(SettingMessageSeverity severity) => severity.Name ?? "info";
+
+		public override string ToString() => Name ?? "info";
+	}
+
+	/// <summary>
+	/// A note the options page shows under a setting (VS's SettingMessage), while its <see cref="VisibleWhen"/> rule holds
+	/// and the setting itself is shown. It does not stop the page from saving.
+	/// </summary>
+	public sealed class SettingMessage
+	{
+		public SettingMessage(string text)
+		{
+			Text = text ?? throw new ArgumentNullException(nameof(text));
+		}
+
+		/// <summary>The text; "%Key%" is localized as a setting's display name is.</summary>
+		public string Text { get; }
+
+		public SettingMessageSeverity Severity { get; init; } = SettingMessageSeverity.Info;
+
+		/// <summary>When the message is shown; null for always.</summary>
+		public SettingRule? VisibleWhen { get; init; }
+	}
 }

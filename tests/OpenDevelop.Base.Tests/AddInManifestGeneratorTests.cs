@@ -115,6 +115,13 @@ public class AddInManifestGeneratorTests
 	{
 		setting.VisibleWhen = OpenDevelop.Extensibility.Settings.SettingRule.Equal("generatorTests.flag", true);
 		setting.EnabledWhen = OpenDevelop.Extensibility.Settings.SettingRule.NotEqual("generatorTests.name", "");
+		setting.Messages = new[] {
+			new OpenDevelop.Extensibility.Settings.SettingMessage("%GeneratorTests.TokenNote%"),
+			new OpenDevelop.Extensibility.Settings.SettingMessage("Kept in plain text") {
+				Severity = OpenDevelop.Extensibility.Settings.SettingMessageSeverity.Warning,
+				VisibleWhen = OpenDevelop.Extensibility.Settings.SettingRule.Equal("generatorTests.flag", false),
+			},
+		};
 		return setting;
 	}
 	[Contribution]
@@ -778,6 +785,11 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(OpenDevelop.Extensibility.Settings.SettingRule.Equal("generatorTests.flag", true).ToJson(), token.VisibleWhen);
 		Assert.Equal(OpenDevelop.Extensibility.Settings.SettingRule.NotEqual("generatorTests.name", "").ToJson(), token.EnabledWhen);
 		Assert.Null(settings[0].VisibleWhen);
+		Assert.Equal(new[] {
+			new ExtensionSettingsPanel.SettingMessageDescription("${res:GeneratorTests.TokenNote}", "info", null),
+			new ExtensionSettingsPanel.SettingMessageDescription("Kept in plain text", "warning", OpenDevelop.Extensibility.Settings.SettingRule.Equal("generatorTests.flag", false).ToJson()),
+		}, token.Messages);
+		Assert.Null(settings[0].Messages);
 		var units = settings[6];
 		Assert.Equal(("generatorTests.units", ExtensionSettingsPanel.EnumArrayKind, "[\"pt\"]"), (units.Id, units.Kind, units.Default));
 		Assert.Equal(new[] { new ExtensionSettingsPanel.SettingChoice("px", "Pixels"), new ExtensionSettingsPanel.SettingChoice("pt", "${res:GeneratorTests.Points}") }, units.Choices);

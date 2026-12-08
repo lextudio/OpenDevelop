@@ -56,6 +56,9 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>When the options page lets the user change the setting; null for always.</summary>
 		public SettingRule? EnabledWhen { get; set; }
 
+		/// <summary>Notes the options page shows under the setting, each while its own rule holds.</summary>
+		public SettingMessage[] Messages { get; set; } = Array.Empty<SettingMessage>();
+
 		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
 		internal abstract object? ParseValue(string? stored);
 

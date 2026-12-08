@@ -960,7 +960,13 @@ namespace OpenDevelop.Extensibility.Build
 			/// <summary>The setting's SettingRule JSON for when it is shown, and for when it can be changed; null for always.</summary>
 			public string? VisibleWhen { get; init; }
 			public string? EnabledWhen { get; init; }
+
+			/// <summary>The setting's messages; null for none.</summary>
+			public SettingMessageDescription[]? Messages { get; init; }
 		}
+
+		/// <summary>A note under a setting: its (localized) text, severity name and SettingRule JSON (null for always).</summary>
+		public sealed record SettingMessageDescription(string Text, string Severity, string? VisibleWhen);
 
 		static SettingDescription DescribeItemProperty(Settings.ArraySettingItemProperty property)
 		{
@@ -1051,6 +1057,9 @@ namespace OpenDevelop.Extensibility.Build
 				Category = CategoryNames(setting),
 				VisibleWhen = setting.VisibleWhen?.ToJson(),
 				EnabledWhen = setting.EnabledWhen?.ToJson(),
+				Messages = setting.Messages is { Length: > 0 } messages
+					? messages.Where(m => m != null).Select(m => new SettingMessageDescription(Localized(m.Text), m.Severity, m.VisibleWhen?.ToJson())).ToArray()
+					: null,
 			};
 		}
 

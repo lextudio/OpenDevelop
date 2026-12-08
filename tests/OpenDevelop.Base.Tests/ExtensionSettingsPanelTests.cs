@@ -249,6 +249,31 @@ public class ExtensionSettingsPanelTests
 	}
 
 	[Xunit.UIFactAttribute]
+	public void Panel_ShowsSettingMessages_WhileTheirRuleAndTheirSettingAreShown()
+	{
+		string whenLarge = OpenDevelop.Extensibility.Settings.SettingRule.Matches("t.size", "^[0-9]{3,}$").ToJson().Replace("\"", "\\\"");
+		string whenOn = OpenDevelop.Extensibility.Settings.SettingRule.Equal("t.on", true).ToJson().Replace("\"", "\\\"");
+		string json = $$"""
+			[{"Id":"t.on","Kind":"Boolean","DisplayName":"On","Default":"True"},
+			 {"Id":"t.size","Kind":"Integer","DisplayName":"Size","Default":"10","VisibleWhen":"{{whenOn}}",
+			  "Messages":[{"Text":"Sizes are in pixels.","Severity":"info"},{"Text":"Large sizes are slow.","Severity":"warning","VisibleWhen":"{{whenLarge}}"}]}]
+			""";
+		var panel = new ExtensionSettingsPanel(json, _ => null, (_, _) => { }, _ => { });
+		panel.LoadOptions();
+		TextBlock Message(string text) => (TextBlock)panel.Captions.Single(c => c is TextBlock { Text: var t } && t == text);
+		var info = Message("Sizes are in pixels.");
+		var warning = Message("Large sizes are slow.");
+		Assert.Equal(("info", "warning"), ((string)info.Tag, (string)warning.Tag));
+		Assert.Equal((System.Windows.Visibility.Visible, System.Windows.Visibility.Collapsed), (info.Visibility, warning.Visibility));
+
+		((TextBox)panel.Editor("t.size")).Text = "500";
+		Assert.Equal(System.Windows.Visibility.Visible, warning.Visibility);
+		// A hidden setting hides its messages too.
+		((CheckBox)panel.Editor("t.on")).IsChecked = false;
+		Assert.Equal((System.Windows.Visibility.Collapsed, System.Windows.Visibility.Collapsed), (info.Visibility, warning.Visibility));
+	}
+
+	[Xunit.UIFactAttribute]
 	public void Panel_ShowsEffectiveValues_AndWritesOnlyWhatDiffersFromTheDefaultOrIsStored()
 	{
 		var stored = new Dictionary<string, string> { ["t.limit"] = "not a number", ["t.name"] = "kept" };

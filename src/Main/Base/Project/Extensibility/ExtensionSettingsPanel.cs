@@ -47,7 +47,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>The setting's SettingRule JSON for when it is shown, and for when it can be changed; null for always.</summary>
 			public string VisibleWhen { get; init; }
 			public string EnabledWhen { get; init; }
+
+			/// <summary>Notes shown under the setting.</summary>
+			public SettingMessageDescription[] Messages { get; init; }
 		}
+
+		/// <summary>A note under a setting: its text, severity (info, warning or error) and SettingRule JSON for when it is shown.</summary>
+		public sealed record SettingMessageDescription(string Text, string Severity, string VisibleWhen);
 
 		/// <summary>One entry of an enum setting: the stored id and the shown name.</summary>
 		public sealed record SettingChoice(string Id, string DisplayName);
@@ -61,6 +67,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Dictionary<string, (SettingDescription Setting, Control Editor)> editors = new Dictionary<string, (SettingDescription, Control)>(StringComparer.Ordinal);
 		// Each setting's label, editor and description, hidden together by its VisibleWhen rule.
 		readonly Dictionary<string, List<UIElement>> parts = new Dictionary<string, List<UIElement>>(StringComparer.Ordinal);
+		// Each message's block, shown while its setting is shown and its own rule holds.
+		readonly List<(string SettingId, TextBlock Block, OpenDevelop.Extensibility.Settings.SettingRule Visible)> messages
+			= new List<(string, TextBlock, OpenDevelop.Extensibility.Settings.SettingRule)>();
 		readonly List<(SettingDescription Setting, OpenDevelop.Extensibility.Settings.SettingRule Visible, OpenDevelop.Extensibility.Settings.SettingRule Enabled)> rules
 			= new List<(SettingDescription, OpenDevelop.Extensibility.Settings.SettingRule, OpenDevelop.Extensibility.Settings.SettingRule)>();
 
@@ -149,7 +158,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				editors[setting.Id] = (setting, editor);
 				Part(setting.Id, editor);
 				WatchForRules(editor);
-				if (setting.VisibleWhen != null || setting.EnabledWhen != null)
+				if (setting.EnabledWhen != null)
 					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 				if (setting.Description is { Length: > 0 } description) {
 					string text = ICSharpCode.Core.StringParser.Parse(description);
@@ -158,6 +167,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					AddRow(note, column: setting.Kind == BooleanKind ? 0 : 1);
 					Part(setting.Id, note);
 				}
+				foreach (SettingMessageDescription message in setting.Messages ?? Array.Empty<SettingMessageDescription>()) {
+					if (message?.Text == null)
+						continue;
+					var block = new TextBlock {
+						Text = ICSharpCode.Core.StringParser.Parse(message.Text), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4),
+						Foreground = message.Severity switch {
+							"error" => System.Windows.Media.Brushes.Firebrick,
+							"warning" => System.Windows.Media.Brushes.DarkOrange,
+							_ => System.Windows.SystemColors.GrayTextBrush,
+						},
+						Tag = message.Severity ?? "info",
+					};
+					AddRow(block, column: setting.Kind == BooleanKind ? 0 : 1);
+					messages.Add((setting.Id, block, Rule(message.VisibleWhen)));
+				}
+				if (setting.VisibleWhen != null && !rules.Any(r => r.Setting == setting))
+					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 			}
 			ApplyRules();
 		}
@@ -209,6 +235,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				foreach (UIElement element in parts[setting.Id])
 					element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 				editors[setting.Id].Editor.IsEnabled = enable;
+			}
+			foreach (var (settingId, block, visible) in messages) {
+				bool settingShown = parts[settingId].All(p => p.Visibility == Visibility.Visible);
+				block.Visibility = settingShown && (visible?.Evaluate(CurrentValue, Environment.GetEnvironmentVariable) ?? true) ? Visibility.Visible : Visibility.Collapsed;
 			}
 		}
 
