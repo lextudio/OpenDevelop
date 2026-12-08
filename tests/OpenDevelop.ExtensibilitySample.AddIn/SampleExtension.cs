@@ -1010,6 +1010,41 @@ public sealed class SampleCornerMargin : OpenDevelop.Extensibility.Editor.TextVi
 			"""));
 }
 
+// Two margins in the Bottom container, laid out side by side as VS's grid cells: a fixed 160 pixel one and a star one
+// taking the width left over.
+[Contribution]
+public sealed class SampleBottomFixedMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+{
+	public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
+		MarginContainer = OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom,
+		GridUnitType = OpenDevelop.Extensibility.Editor.TextViewMarginGridUnitType.Pixel,
+		GridCellLength = 160,
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualElementAsync(
+		OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleCornerData("bottom-fixed: " + System.IO.Path.GetFileName(textView.FilePath)), """
+			<TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Label}" />
+			"""));
+}
+
+[Contribution]
+public sealed class SampleBottomStarMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider
+{
+	public override OpenDevelop.Extensibility.Editor.TextViewMarginProviderConfiguration TextViewMarginProviderConfiguration => new() {
+		MarginContainer = OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Bottom,
+		GridUnitType = OpenDevelop.Extensibility.Editor.TextViewMarginGridUnitType.Star,
+		AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> CreateVisualElementAsync(
+		OpenDevelop.Extensibility.Editor.TextViewMarginTarget textView, CancellationToken cancellationToken)
+		=> Task.FromResult(new OpenDevelop.Extensibility.ToolWindows.RemoteUserControl(new SampleCornerData("bottom-star: " + System.IO.Path.GetFileName(textView.FilePath)), """
+			<TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Label}" />
+			"""));
+}
+
 public sealed class SampleCornerData(string label) : OpenDevelop.Extensibility.ToolWindows.NotifyPropertyChangedObject
 {
 	public string Label { get; } = label;

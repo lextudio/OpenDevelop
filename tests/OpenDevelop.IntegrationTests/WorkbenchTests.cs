@@ -279,6 +279,34 @@ public sealed class WorkbenchTests
             await WaitForAsync("sample: " + name + " (2 lines)");
             // A second provider's margin sits in the bottom-right corner container.
             await WaitForAsync("corner: " + name);
+            // Two Bottom margins sit side by side (VS's grid cells), not stacked: the fixed one first, the star one after it.
+            await WaitForAsync("bottom-star: " + name);
+            (double X, double Y) BoundsOf(System.Text.Json.JsonElement tree, string text)
+            {
+                foreach (var e in Flatten(tree))
+                    if (e.TryGetProperty("text", out var t) && t.GetString() == text && e.TryGetProperty("bounds", out var b))
+                        return (b.GetProperty("x").GetDouble(), b.GetProperty("y").GetDouble());
+                throw new Xunit.Sdk.XunitException("No element shows '" + text + "'");
+            }
+            static System.Collections.Generic.IEnumerable<System.Text.Json.JsonElement> Flatten(System.Text.Json.JsonElement e)
+            {
+                if (e.ValueKind == System.Text.Json.JsonValueKind.Array) {
+                    foreach (var item in e.EnumerateArray())
+                        foreach (var d in Flatten(item))
+                            yield return d;
+                } else if (e.ValueKind == System.Text.Json.JsonValueKind.Object) {
+                    yield return e;
+                    foreach (var p in e.EnumerateObject())
+                        if (p.Value.ValueKind is System.Text.Json.JsonValueKind.Array or System.Text.Json.JsonValueKind.Object)
+                            foreach (var d in Flatten(p.Value))
+                                yield return d;
+                }
+            }
+            var ui = await _app.GetUITreeAsync();
+            var fixedCell = BoundsOf(ui, "bottom-fixed: " + name);
+            var starCell = BoundsOf(ui, "bottom-star: " + name);
+            Assert.True(Math.Abs(fixedCell.Y - starCell.Y) < 1, $"Bottom margins are stacked: fixed {fixedCell}, star {starCell}");
+            Assert.True(starCell.X >= fixedCell.X + 159, $"The star margin does not follow the 160 px one: fixed {fixedCell}, star {starCell}");
             // The same provider instance is the view's text change listener: a new line updates its margin.
             var typed = await _app.InvokeAsync("od.editor.type-text", "\n", 0);
             Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
