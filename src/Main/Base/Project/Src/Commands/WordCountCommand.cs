@@ -19,6 +19,9 @@
 using System;
 using System.Text.RegularExpressions;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.SharpDevelop.Editor;
 
 namespace ICSharpCode.SharpDevelop.Commands
@@ -27,11 +30,18 @@ namespace ICSharpCode.SharpDevelop.Commands
 	/// Edit > Word Count: words, characters and lines of the selection, or of the whole document when
 	/// nothing is selected. Replaces the WinForms WordCountDialog (Src\Commands\EditCommands.cs).
 	/// </summary>
-	public class WordCount : AbstractMenuCommand
+	[Contribution]
+	public class WordCount : MainThreadCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.WordCount}") {
+			Placements = [CommandPlacement.KnownPlacements.EditMenu.WithInsertPosition(insertAfter: "Separator4")],
+			EnabledWhen = ShellExtension.DocumentActive | ShellExtension.SolutionOpen,
+			Order = 200,
+		};
+
 		static readonly Regex Word = new Regex(@"\w+", RegexOptions.Compiled);
 		
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor == null) {

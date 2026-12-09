@@ -24,6 +24,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ColorCanvas = Xceed.Wpf.Toolkit.ColorCanvas;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
@@ -33,9 +36,17 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	/// Color.X / Color.FromArgb(...) expression in .cs/.vb/.boo files, a name or #RRGGBB otherwise.
 	/// Rewritten on WPF (Xceed ColorCanvas) in place of the WinForms SharpDevelopColorDialog.
 	/// </summary>
-	public class ShowColorDialog : AbstractMenuCommand
+	[Contribution]
+	public class ShowColorDialog : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.InsColor}") {
+			Placements = [PasteAsCommand.InsertMenu],
+			EnabledWhen = ShellExtension.EditorActive,
+			SeparatorBefore = true,
+			Order = 30,
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor == null)

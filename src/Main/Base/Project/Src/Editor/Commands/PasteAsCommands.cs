@@ -26,12 +26,19 @@ using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Project;
 using Microsoft.CSharp;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
-	public abstract class PasteAsCommand : AbstractMenuCommand
+	public abstract class PasteAsCommand : MainThreadCommand
 	{
-		public override void Run()
+		/// <summary>Edit &gt; Insert. Its first item creates it, so every item of the IDE's names it through this property.</summary>
+		internal static CommandPlacement InsertMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.EditMenu, "Insert",
+			"${res:XML.MainMenu.EditMenu.Insert}", insertBefore: "FormatSeparator", order: 100);
+
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor == null)
@@ -58,8 +65,15 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	/// - If it's too long (according to the column ruler position), word-break
 	/// - Insert it
 	/// </summary>
+	[Contribution]
 	public class PasteAsCommentCommand : PasteAsCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.Paste.AsComment}") {
+			Placements = [InsertMenu],
+			EnabledWhen = ShellExtension.EditorActive,
+			Order = 10,
+		};
+
 		protected override void Run(ITextEditor editor, string clipboardText)
 		{
 			string indentation = DocumentUtilities.GetIndentation(editor.Document, editor.Caret.Line);
@@ -127,8 +141,15 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	/// - Convert to string literal using CodeGenerator
 	/// - Insert it
 	/// </summary>
+	[Contribution]
 	public class PasteAsStringCommand : PasteAsCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.Paste.AsString}") {
+			Placements = [InsertMenu],
+			EnabledWhen = ShellExtension.EditorActive,
+			Order = 20,
+		};
+
 		protected override void Run(ITextEditor editor, string clipboardText)
 		{
 			// TODO: reimplement as C#-specific refactoring with NR5;

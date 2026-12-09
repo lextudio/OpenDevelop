@@ -519,6 +519,37 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }
     }
 
+    // The IDE's own commands are contributions of its in-process extension: Insert GUID is disabled without an editor and
+    // types at the caret of the active one.
+    [Fact]
+    public async Task ShellCommands_InsertGuid_FollowsTheActiveEditor()
+    {
+        const string Insert = "/SharpDevelop/Workbench/MainMenu/Edit/Insert";
+        const string InsertGuid = "ICSharpCode.SharpDevelop.Editor.Commands.InsertGuidCommand";
+        var source = Path.Combine(Path.GetTempPath(), "od-shell-" + Guid.NewGuid().ToString("N") + ".cs");
+        await File.WriteAllTextAsync(source, "{ int x; }");
+        try
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            var disabled = await _app.InvokeAsync("od.menu.invoke-path", Insert, InsertGuid);
+            Assert.Equal("Disable", disabled.GetProperty("failedAction").GetString());
+
+            await _app.InvokeAsync("od.open-file", source);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.file.set-caret-offset", source, 1)).GetProperty("success").GetBoolean(), TimeSpan.FromSeconds(30)));
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", Insert, InsertGuid);
+            Assert.True(ran.GetProperty("success").GetBoolean() && ran.GetProperty("ran").GetBoolean(), ran.ToString());
+            Assert.Equal("in-process", ran.GetProperty("hosting").GetString());
+            var text = (await _app.InvokeAsync("od.file.query-vs-text-buffer", source)).GetProperty("text").GetString()!;
+            Assert.Matches("^\\{[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12} int x; \\}$", text);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            File.Delete(source);
+        }
+    }
+
     // Unit Testing's commands are OpenDevelop.Extensibility Commands that follow the test service with SetEnabledState: with a
     // solution open and no tests running, Run All is enabled and Stop is not, in Analysis > Test and on the pad's toolbar.
     [Fact]

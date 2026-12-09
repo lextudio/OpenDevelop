@@ -814,6 +814,22 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void TheIdesOwnCommands_AreGeneratedFromItsAssembly_AndImportItFromTheIde()
+	{
+		XElement addIn = AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true).Root!;
+		Assert.Equal(":ICSharpCode.SharpDevelop", (string?)Assert.Single(addIn.Element("Runtime")!.Elements("Import")).Attribute("assembly"));
+		Assert.Equal("OpenDevelop.Shell", (string?)addIn.Element("Manifest")!.Element("Identity")!.Attribute("name"));
+
+		// A command is in one manifest only: what is ported has left the hand-written ones.
+		string[] generated = addIn.Descendants().Where(e => e.Name.LocalName is "MenuItem" or "ToolbarItem").Select(e => (string?)e.Attribute("class")).OfType<string>().Distinct().ToArray();
+		Assert.Contains(typeof(ICSharpCode.SharpDevelop.Editor.Commands.InsertGuidCommand).FullName, generated);
+		foreach (string manifest in new[] { "src/Main/Base/Project/ICSharpCode.SharpDevelop.addin", "src/Main/SharpDevelop/ICSharpCode.SharpDevelop.ProjectBrowser.addin" }) {
+			var written = XDocument.Load(Path.Combine(RepositoryRoot(), manifest)).Descendants().Select(e => (string?)e.Attribute("class"));
+			Assert.DoesNotContain(written, c => generated.Contains(c));
+		}
+	}
+
+	[Fact]
 	public void AddInImports_BecomePreloadedDependenciesAndImportsOfTheirCopies()
 	{
 		XElement addIn = AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly, null,
@@ -1646,7 +1662,10 @@ public class AddInManifestGeneratorTests
 			root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("Repository root not found from " + AppContext.BaseDirectory);
 		var definedPaths = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.addin", SearchOption.AllDirectories)
 			.Where(f => !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
-			.SelectMany(f => XDocument.Load(f).Descendants("Path").SelectMany(p => DefinedPaths((string)p.Attribute("name")!, p)))
+			.Select(f => XDocument.Load(f))
+			// The IDE's own commands, whose manifest is generated.
+			.Append(AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true))
+			.SelectMany(m => m.Descendants("Path").SelectMany(p => DefinedPaths((string)p.Attribute("name")!, p)))
 			.ToHashSet(StringComparer.Ordinal);
 
 		var placements = typeof(CommandPlacement.KnownPlacements).GetProperties()

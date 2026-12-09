@@ -19,12 +19,22 @@
 using ICSharpCode.SharpDevelop.Gui;
 using System;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
-	public class GoToMatchingBrace : AbstractMenuCommand
+	[Contribution]
+	public class GoToMatchingBrace : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.SearchMenu.GotoBrace}") {
+			Placements = [CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertAfter: "Rename")],
+			Order = 200,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "B"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor != null) {

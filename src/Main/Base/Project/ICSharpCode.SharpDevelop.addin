@@ -1586,40 +1586,11 @@
 			          type = "Item"
 			          command = "Delete"/>
 			<MenuItem id = "Separator2" type = "Separator"  />
-			<Condition name = "WindowActive" activewindow="ICSharpCode.SharpDevelop.Editor.ITextEditor" action="Disable">
-				<MenuItem id = "Insert" label = "${res:XML.MainMenu.EditMenu.Insert}" type="Menu">
-					<MenuItem id = "PasteAsComment"
-					          label = "${res:XML.MainMenu.EditMenu.Paste.AsComment}"
-					          class="ICSharpCode.SharpDevelop.Editor.Commands.PasteAsCommentCommand"/>
-					<MenuItem id = "PasteAsString"
-					          label = "${res:XML.MainMenu.EditMenu.Paste.AsString}"
-					          class="ICSharpCode.SharpDevelop.Editor.Commands.PasteAsStringCommand"/>
-					
-					<MenuItem id="Separator1" type="Separator"/>
-					
-					<MenuItem id = "InsertColor"
-					          label = "${res:XML.MainMenu.ToolMenu.InsColor}"
-					          class = "ICSharpCode.SharpDevelop.Editor.Commands.ShowColorDialog"/>
-					<MenuItem id       = "InsertGuid"
-					          shortcut = "Control|Shift|G"
-					          label    = "${res:XML.MainMenu.ToolMenu.InsGUID}"
-					          class    = "ICSharpCode.SharpDevelop.Editor.Commands.InsertGuidCommand"/>
-				</MenuItem>
-			</Condition>
 			<MenuItem id = "SelectAll"
 			          label = "${res:XML.MainMenu.EditMenu.SelectAll}"
 			          type = "Item"
 			          command = "SelectAll"/>
 			<MenuItem id = "Separator4" type = "Separator"  />
-			<ComplexCondition action="Disable">
-				<Or>
-					<Condition name = "WindowActive" activewindow="*"/>
-					<Condition name = "SolutionOpen"/>
-				</Or>
-				<MenuItem id = "WordCount"
-				          label = "${res:XML.MainMenu.EditMenu.WordCount}"
-				          class = "ICSharpCode.SharpDevelop.Commands.WordCount"/>
-			</ComplexCondition>
 		</MenuItem> <!-- end EDIT menu -->
 		
 		<MenuItem id = "View" label = "${res:XML.MainMenu.ViewMenu}" type="Menu">
@@ -1907,11 +1878,6 @@
 			</Condition>
 			<MenuItem id = "Separator2" type = "Separator" />
 			
-			<MenuItem id = "GotoLineNr"
-			          label = "${res:XML.MainMenu.SearchMenu.Goto}"
-			          shortcut = "Control|G"
-			          class = "ICSharpCode.SharpDevelop.Editor.Commands.GotoLineNumber"/>
-			
 			<MenuItem id = "GotoDefinition"
 			          label = "${res:ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel}"
 			          shortcut = "Control|Return"
@@ -1929,10 +1895,6 @@
 			          shortcut="Ctrl+R"
 			          class = "ICSharpCode.SharpDevelop.Editor.Commands.RenameSymbolCommand"/>
 			
-			<MenuItem id = "GotoBrace"
-			          label = "${res:XML.MainMenu.SearchMenu.GotoBrace}"
-			          shortcut = "Control|B"
-			          class = "ICSharpCode.SharpDevelop.Editor.Commands.GoToMatchingBrace"/>
 			<!--			</Condition> -->
 		</MenuItem>
 		
@@ -2167,7 +2129,7 @@
 	</Path>
 	
 	<Path name = "/SharpDevelop/Workbench/MainMenu/Edit">
-		<MenuItem insertafter = "Delete" id = "Separator2" type = "Separator" />
+		<MenuItem insertafter = "Delete" id = "FormatSeparator" type = "Separator" />
 		<MenuItem id = "Format" label = "${res:XML.MainMenu.EditMenu.FormatMenu}" type="Menu">
 			<MenuItem id = "Separator4" type = "Separator" />
 			<Include id = "Comment" item = "/SharpDevelop/ViewContent/TextEditor/ContextMenu/Comment" />

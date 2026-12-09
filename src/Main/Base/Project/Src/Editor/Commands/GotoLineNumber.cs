@@ -18,13 +18,23 @@
 
 using System;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
-	public class GotoLineNumber : AbstractMenuCommand
+	[Contribution]
+	public class GotoLineNumber : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.SearchMenu.Goto}") {
+			Placements = [CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertBefore: "GotoDefinition")],
+			Order = 100,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "G"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			GotoDialog.ShowSingleInstance();
 		}

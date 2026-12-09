@@ -1067,8 +1067,16 @@ thread each time the menu opens, and it returns `DynamicMenuCommand`, `DynamicSu
 command's callback runs off the UI thread, as `ExecuteCommandAsync` does. The manifest generator refuses the override in
 an extension without `RequiresInProcessHosting`. `DynamicCommandAnchorConfiguration` gained `Order` and
 `SeparatorBefore`. The Unit Tests, Android device, iOS simulator, designer verb and resource key menus use it;
-`HostContribution.MenuItemBuilder` and its
-kind are removed. A project template's command is now any `ICommand`, run with the template's result as its parameter.
+`HostContribution.MenuItemBuilder` and its kind are
+removed. A project template's command is now any `ICommand`, run with the template's result as its parameter.
+
+**The IDE's own commands are contributions too (2026-12-09).** `ICSharpCode.SharpDevelop.dll` carries an in-process
+extension of its own, `ShellExtension`; its build runs the same manifest generator, with
+`$(OpenDevelopAddInHostAssembly)`, so the manifest imports `:ICSharpCode.SharpDevelop`, and writes
+`AddIns/ICSharpCode.SharpDevelop.Commands.addin`. Menus move there area by area; `ICSharpCode.SharpDevelop.addin` keeps
+the rest. `MainThreadCommand` is the base of a command that works on the IDE's model. Keep a ported command's class name:
+it is the key of the user's own shortcut. The items one manifest adds to a menu keep their declared order, so `Order` is
+an item's place in the whole menu even when it also names an insert position.
 
 ## References
 

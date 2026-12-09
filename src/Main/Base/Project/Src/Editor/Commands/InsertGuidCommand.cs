@@ -19,12 +19,23 @@
 using ICSharpCode.SharpDevelop.Gui;
 using System;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
-	public class InsertGuidCommand : AbstractMenuCommand
+	[Contribution]
+	public class InsertGuidCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.InsGUID}") {
+			Placements = [PasteAsCommand.InsertMenu],
+			EnabledWhen = ShellExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "G"),
+			Order = 40,
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor == null) {

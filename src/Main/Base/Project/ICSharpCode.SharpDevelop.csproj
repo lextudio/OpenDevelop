@@ -255,4 +255,15 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Designer\Designer.Presentation\Designer.Presentation.csproj" />
   </ItemGroup>
+  <!-- The IDE's own commands are [Contribution] classes of an in-process extension (Extensibility\ShellExtension.cs):
+       their manifest is generated into AddIns/, beside ICSharpCode.SharpDevelop.addin, which keeps what is not ported. -->
+  <PropertyGroup>
+    <OpenDevelopAddInHostAssembly>true</OpenDevelopAddInHostAssembly>
+    <OpenDevelopAddInAttributes>addInManagerHidden=true</OpenDevelopAddInAttributes>
+    <OpenDevelopAddInManifest>$(MSBuildProjectDirectory)\..\..\..\..\AddIns\ICSharpCode.SharpDevelop.Commands.addin</OpenDevelopAddInManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Import Project="..\..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

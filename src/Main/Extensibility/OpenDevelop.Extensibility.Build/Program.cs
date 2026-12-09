@@ -29,7 +29,9 @@ namespace OpenDevelop.Extensibility.Build
 					// '|'-separated: MSBuild's Exec separates its environment variables with ';'.
 					.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 				var document = AddInManifestGenerator.Generate(context.LoadFromAssemblyPath(assemblyPath),
-					args.Length == 3 ? AddInManifestGenerator.ParseAttributes(args[2]) : null, imports);
+					args.Length == 3 ? AddInManifestGenerator.ParseAttributes(args[2]) : null, imports,
+					// $(OpenDevelopAddInHostAssembly): one of the IDE's own assemblies, loaded from beside the IDE.
+					isHostAssembly: string.Equals(Environment.GetEnvironmentVariable("OPENDEVELOP_HOST_ASSEMBLY"), "true", StringComparison.OrdinalIgnoreCase));
 				string output = Path.GetFullPath(args[1]);
 				Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 				string text = document.ToString() + Environment.NewLine;

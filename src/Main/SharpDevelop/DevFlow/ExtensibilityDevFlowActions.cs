@@ -68,6 +68,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				enabled = menuItem.IsEnabled && (menuItem.Command == null || menuItem.Command.CanExecute(menuItem.CommandParameter)),
 				visible = menuItem.Visibility == System.Windows.Visibility.Visible,
 				isChecked = menuItem.IsChecked,
+				shortcut = string.IsNullOrEmpty(menuItem.InputGestureText) ? null : menuItem.InputGestureText,
 				items = menuItem.Items.Count == 0 ? null : menuItem.Items.Cast<object>().Select(DescribeMenuEntry).ToArray(),
 			},
 			_ => new { header = item?.ToString(), enabled = false, visible = true, isChecked = false, items = (object[])null },
@@ -115,7 +116,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state, recursively into submenus; a separator reads as \"-\"")]
+		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state and shortcut, recursively into submenus; a separator reads as \"-\"")]
 		public static string DescribeMenuPath(string path)
 		{
 			try {

@@ -317,7 +317,7 @@ namespace OpenDevelop.Extensibility.Build
 			return binding;
 		}
 
-		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null, IReadOnlyList<string>? addInImports = null)
+		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null, IReadOnlyList<string>? addInImports = null, bool isHostAssembly = false)
 		{
 			ArgumentNullException.ThrowIfNull(assembly);
 			Type[] contributions = GetLoadableTypes(assembly)
@@ -347,7 +347,7 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("addin", ExtensibilityContract.AddInIdentity),
 						new XAttribute("version", ExtensibilityContract.DependencyRange))),
 				new XElement("Runtime",
-					new XElement("Import", new XAttribute("assembly", assemblyName + ".dll"))));
+					new XElement("Import", new XAttribute("assembly", isHostAssembly ? ":" + assemblyName : assemblyName + ".dll"))));
 
 			if (SupportedOperatingSystemsValue(metadata?.InstallationTargetOperatingSystems) is string operatingSystems)
 				addIn.Add(new XAttribute(SupportedOperatingSystemsAttribute, operatingSystems));

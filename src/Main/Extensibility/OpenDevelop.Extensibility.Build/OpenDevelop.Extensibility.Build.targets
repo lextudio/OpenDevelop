@@ -18,7 +18,8 @@
       <!-- The contracts the tool loads: the manifest carries their version (ExtensibilityContract), so a contracts change
            alone must regenerate it. -->
       <OpenDevelopExtensibilityBuildContracts Condition="'$(OpenDevelopExtensibilityBuildContracts)' == ''">$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.dll</OpenDevelopExtensibilityBuildContracts>
-      <OpenDevelopAddInManifest>$(TargetDir)$(AssemblyName).addin</OpenDevelopAddInManifest>
+      <!-- Preset by the IDE's own assemblies, whose manifests go to AddIns/. -->
+      <OpenDevelopAddInManifest Condition="'$(OpenDevelopAddInManifest)' == ''">$(TargetDir)$(AssemblyName).addin</OpenDevelopAddInManifest>
     </PropertyGroup>
   </Target>
 
@@ -49,8 +50,9 @@
       <_OpenDevelopExtensionReferences>@(_OpenDevelopExtensionReference->'%(FullPath)', '|')</_OpenDevelopExtensionReferences>
     </PropertyGroup>
     <!-- $(OpenDevelopAddInImports), "AddInIdentity/Assembly.dll;...": other add-ins' assemblies an in-process extension
-         uses (referenced with Private="false"); each becomes a preloaded dependency and an import of that add-in's copy. -->
-    <Exec EnvironmentVariables="OPENDEVELOP_EXTENSION_REFERENCES=$(_OpenDevelopExtensionReferences);OPENDEVELOP_ADDIN_IMPORTS=$(OpenDevelopAddInImports.Replace(';','|'))" Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;$(OpenDevelopExtensibilityBuildTool)&quot; &quot;$(TargetPath)&quot; &quot;$(OpenDevelopAddInManifest)&quot; &quot;$(OpenDevelopAddInAttributes)&quot;" />
+         uses (referenced with Private="false"); each becomes a preloaded dependency and an import of that add-in's copy.
+         $(OpenDevelopAddInHostAssembly)=true: the assembly is the IDE's own, which the manifest imports as ":Name". -->
+    <Exec EnvironmentVariables="OPENDEVELOP_EXTENSION_REFERENCES=$(_OpenDevelopExtensionReferences);OPENDEVELOP_ADDIN_IMPORTS=$(OpenDevelopAddInImports.Replace(';','|'));OPENDEVELOP_HOST_ASSEMBLY=$(OpenDevelopAddInHostAssembly)" Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;$(OpenDevelopExtensibilityBuildTool)&quot; &quot;$(TargetPath)&quot; &quot;$(OpenDevelopAddInManifest)&quot; &quot;$(OpenDevelopAddInAttributes)&quot;" />
     <Touch Files="$(OpenDevelopAddInManifest)" />
     <ItemGroup>
       <FileWrites Include="$(OpenDevelopAddInManifest)" />
