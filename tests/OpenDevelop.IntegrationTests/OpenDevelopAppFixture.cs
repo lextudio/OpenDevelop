@@ -1035,19 +1035,20 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
     /// <summary>
     /// Whether od.activate actually put the window in front, per the reporting platform.
     ///
-    /// "foregrounded" is verified only on Windows (GetForegroundWindow() == hwnd after the
-    /// SetForegroundWindow dance); od.activate never sets it off Windows, so requiring it made
-    /// every synthetic-pointer test fail on macOS/Linux before cliclick was even reached - which
-    /// looked like broken synthetic input rather than a Windows-only precondition. On those
-    /// platforms the equivalent signal is "nativeFocused": od.activate drives the real native
-    /// (GLFW/Silk) window's Focus()/TopMost there, which is what CGEventPost injection targets.
+    /// "foregrounded" is verified on Windows (GetForegroundWindow() == hwnd after the
+    /// SetForegroundWindow dance) and on macOS (NSRunningApplication.isActive after activating the
+    /// application): CGEventPost goes to the frontmost application, so a window that is only
+    /// natively focused while another application is in front receives no pointer events, and a
+    /// test accepting that failed later with zero recorded mouse-downs instead of here. Only Linux,
+    /// where od.activate cannot verify the foreground, falls back to "nativeFocused" (the real
+    /// GLFW/Silk window's Focus()/TopMost).
     /// </summary>
     static bool IsForegrounded(JsonElement activation)
     {
         if (activation.TryGetProperty("foregrounded", out var foreground)
             && foreground.ValueKind == JsonValueKind.True)
             return true;
-        return !OperatingSystem.IsWindows()
+        return OperatingSystem.IsLinux()
             && activation.TryGetProperty("nativeFocused", out var native)
             && native.ValueKind == JsonValueKind.True;
     }
