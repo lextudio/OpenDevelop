@@ -3627,9 +3627,11 @@ public sealed class WorkbenchTests
             query = await WaitAsync(q =>
                 {
                     var shown = q.GetProperty("tabs").EnumerateArray().Where(tab => tab.GetProperty("isVisible").GetBoolean()).ToList();
-                    return shown.Count > 0 && shown.All(tab => tab.GetProperty("containerWidth").GetDouble() >= 259.5);
+                    // The selected tab stays in view: when it no longer fits, the layout brings it to the front.
+                    return shown.Count > 0 && shown.All(tab => tab.GetProperty("containerWidth").GetDouble() >= 259.5)
+                        && shown.Any(tab => tab.GetProperty("isSelected").GetBoolean());
                 },
-                "A tab is narrower than the minimum width");
+                "A tab is narrower than the minimum width, or the selected tab is hidden");
             Assert.Equal(260, query.GetProperty("minTabWidth").GetDouble());
             // A maximum below the minimum is not applied; one above it is.
             query = await SetAsync("max-width", "100");
