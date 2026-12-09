@@ -1055,6 +1055,11 @@ there; it is how a command is positioned on a toolbar, where the command's own a
 A `MenuConfiguration` and a dynamic command anchor take a placement's position the same way. Code Coverage's Run with
 Code Coverage button uses it to sit between the Unit Tests pad's Run and Stop buttons again.
 
+**The AddIn-tree API is obsolete (2026-12-09).** `AbstractCommand`, `AbstractMenuCommand`, `AbstractCheckableMenuCommand`,
+`ICheckableMenuCommand`, `IMenuItemBuilder`, `IConditionEvaluator` and `IDoozer` carry `[Obsolete]` with the diagnostic
+id `OD0001` (a warning). ICSharpCode.Core, which defines and runs the AddIn tree, suppresses it. Every other use is a
+caller still to move to OpenDevelop.Extensibility, the IDE's own menus and conditions included; a build lists them.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

@@ -27,6 +27,7 @@ namespace ICSharpCode.Core
 	/// 
 	/// TODO: make obsolete
 	/// </summary>
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility (shaped after VisualStudio.Extensibility): write a [Contribution] Command, ToggleCommand, ClientContextKey/ActivationConstraint or HostContribution instead. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractCommand : ICommand
 	{
 		public object Owner { get; set; }
@@ -56,6 +57,7 @@ namespace ICSharpCode.Core
 	/// 
 	/// TODO: make obsolete
 	/// </summary>
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility (shaped after VisualStudio.Extensibility): write a [Contribution] Command, ToggleCommand, ClientContextKey/ActivationConstraint or HostContribution instead. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractMenuCommand : ICommand
 	{
 		bool isEnabled = true;
@@ -96,6 +98,7 @@ namespace ICSharpCode.Core
 	/// 
 	/// TODO: make obsolete
 	/// </summary>
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility (shaped after VisualStudio.Extensibility): write a [Contribution] Command, ToggleCommand, ClientContextKey/ActivationConstraint or HostContribution instead. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractCheckableMenuCommand : AbstractMenuCommand, ICheckableMenuCommand
 	{
 		public virtual bool IsChecked { get; set; }

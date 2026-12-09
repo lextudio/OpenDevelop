@@ -25,6 +25,7 @@ namespace ICSharpCode.Core
 	/// Interface for classes that can build objects out of codons.
 	/// </summary>
 	/// <remarks>http://en.wikipedia.org/wiki/Fraggle_Rock#Doozers</remarks>
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility (shaped after VisualStudio.Extensibility): write a [Contribution] Command, ToggleCommand, ClientContextKey/ActivationConstraint or HostContribution instead. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public interface IDoozer
 	{
 		/// <summary>

@@ -21,6 +21,7 @@ using System.Windows.Input;
 
 namespace ICSharpCode.Core
 {
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility (shaped after VisualStudio.Extensibility): write a [Contribution] Command, ToggleCommand, ClientContextKey/ActivationConstraint or HostContribution instead. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public interface ICheckableMenuCommand : ICommand
 	{
 		bool IsChecked(object parameter);

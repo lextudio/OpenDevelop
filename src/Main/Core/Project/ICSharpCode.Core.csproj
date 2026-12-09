@@ -4,6 +4,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWPF>true</UseWPF>
     <NoWarn>$(NoWarn);CA1416;SYSLIB0051;1591;CS1591</NoWarn>
+    <!-- OD0001: this assembly defines and runs the AddIn-tree API it marks obsolete. -->
+    <NoWarn>$(NoWarn);OD0001</NoWarn>
     <RootNamespace>ICSharpCode.Core</RootNamespace>
     <AssemblyName>ICSharpCode.Core</AssemblyName>
     <OutputType>Library</OutputType>
