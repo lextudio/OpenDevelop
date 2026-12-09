@@ -56,3 +56,7 @@ OpenDevelop is licensed under the [MIT License](LICENSE); incorporated projects 
 
 - Copyright © 2002–2016 AlphaSierraPapa for the SharpDevelop team.
 - Copyright © 2026 LeXtudio Inc.
+
+## Acknowledgments
+
+Development of OpenDevelop is supported by Anthropic through the [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss) program.
