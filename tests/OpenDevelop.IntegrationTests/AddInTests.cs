@@ -132,7 +132,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 		Assert.True(razorOpened.GetProperty("opened").GetBoolean(), razorOpened.ToString());
 		var razorView = await _app.InvokeAsync("od.active-view");
 		Assert.True(razorView.GetProperty("isAvalonEdit").GetBoolean(), razorView.ToString());
-		Assert.Equal("ASP.NET Core Razor", razorView.GetProperty("syntaxHighlighting").GetString());
+		// The editor reports the TextMate language id of the file's grammar.
+		Assert.Equal("razor", razorView.GetProperty("syntaxHighlighting").GetString());
 		Assert.Contains("@code", razorView.GetProperty("textPreview").GetString());
 
 		var status = await _app.InvokeAsync("od.aspnetcore.status", "AspNetCoreSample");
@@ -200,7 +201,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Contains("module Program", textPreview);
         Assert.Contains("printfn", textPreview);
 
-        Assert.Equal("F#", activeView.GetProperty("syntaxHighlighting").GetString());
+        // The editor reports the TextMate language id of the file's grammar.
+        Assert.Equal("fsharp", activeView.GetProperty("syntaxHighlighting").GetString());
 
         var preBuild = Path.Combine(Path.GetDirectoryName(_app.FSharpFixtureSolutionPath)!, "bin", "Debug", "net10.0", "FSharpFixture.dll");
         if (File.Exists(preBuild))
@@ -4499,7 +4501,10 @@ EndGlobal
                 bulb.GetProperty("providers").EnumerateArray().Select(p => p.GetString()));
             var titles = bulb.GetProperty("actions").EnumerateArray().Select(a => a.GetProperty("title").GetString()).ToList();
             Assert.Contains("using System.Reflection;", titles);
-            Assert.Contains("Generate type 'Missing'", titles);
+            // A Roslyn action with nested choices is listed once per choice, titled "Parent > Child".
+            var generateNewFile = titles.FirstOrDefault(t => t!.StartsWith("Generate type 'Missing' > ", StringComparison.Ordinal)
+                && t.EndsWith("in new file", StringComparison.Ordinal));
+            Assert.True(generateNewFile != null, string.Join(" | ", titles));
 
             // The popup itself must open for those actions. It is positioned with Placement.Absolute, and
             // without an owner LibreWPF's portable popup path throws PlatformNotSupportedException (the
@@ -4527,8 +4532,8 @@ EndGlobal
                 $"The popup did not follow the caret line: line {higher.GetProperty("caretLine").GetInt32()} at {Number(higher, "popupY")}, line {popup.GetProperty("caretLine").GetInt32()} at {Number(popup, "popupY")}");
 
             // An action the language service cannot express as edits to existing files (it would create a
-            // new file, or has nested choices) must report failure and leave the buffer alone, not claim success.
-            var generate = await _app.InvokeAsync("od.editor.bulb-actions", probePath, offset, "Generate type 'Missing'");
+            // new file) must report failure and leave the buffer alone, not claim success.
+            var generate = await _app.InvokeAsync("od.editor.bulb-actions", probePath, offset, generateNewFile!);
             Assert.False(generate.GetProperty("applied").GetBoolean(), generate.ToString());
             Assert.Equal(source, (await _app.InvokeAsync("od.file.query-vs-text-buffer", probePath)).GetProperty("text").GetString());
 
@@ -6574,10 +6579,11 @@ EndGlobal
         Assert.False(string.IsNullOrEmpty(actionId));
 
         // Apply the first action.
+        // od.apply-code-action answers { count, editsByFile } (or { count, error }); it has no "success" field.
         var result = await _app.InvokeAsync("od.apply-code-action", _widgetPath, actionId);
-        Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
-        var editCount = result.GetProperty("editCount").GetInt32();
-        Assert.True(editCount >= 0, $"Expected non-negative edit count, got: {editCount}");
+        Assert.False(result.TryGetProperty("error", out _), result.ToString());
+        Assert.True(result.GetProperty("count").GetInt32() > 0, result.ToString());
+        Assert.True(result.GetProperty("editsByFile").EnumerateObject().Any(), result.ToString());
     }
 
     [Fact]
