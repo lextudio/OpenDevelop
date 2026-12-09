@@ -86,10 +86,23 @@ namespace CSharpBinding
 			// advance it again, which is what refuses any of this push's loads not yet queued by then.
 			// Read later (when the push actually starts) it could be the NEXT solution's epoch.
 			var epoch = (service as RemoteLanguageService)?.WorkspaceEpoch ?? 0;
-			solutionSync = PushSolutionAsync(solutionSync, solution, generation, epoch);
+			// Solution-wide queries (find references, rename) wait for this: until the push has loaded every project, the
+			// workspace holds only the open documents' projects, and a reference from a project not loaded yet is missed.
+			var projectsQueued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			(service as RemoteLanguageService)?.BeginSolutionLoad(projectsQueued.Task);
+			solutionSync = PushSolutionAsync(solutionSync, solution, generation, epoch, projectsQueued);
 		}
 
-		async Task PushSolutionAsync(Task previous, ISolution solution, long generation, long epoch)
+		async Task PushSolutionAsync(Task previous, ISolution solution, long generation, long epoch, TaskCompletionSource projectsQueued)
+		{
+			try {
+				await PushSolutionCoreAsync(previous, solution, generation, epoch, projectsQueued);
+			} finally {
+				projectsQueued.TrySetResult();
+			}
+		}
+
+		async Task PushSolutionCoreAsync(Task previous, ISolution solution, long generation, long epoch, TaskCompletionSource projectsQueued)
 		{
 			await previous;
 			if (generation != Volatile.Read(ref solutionGeneration))
@@ -131,6 +144,9 @@ namespace CSharpBinding
 						var orderedCache = PrioritizeOpenDocuments(cached, out var cachedPriority);
 						if (!await PushSnapshotsAsync(protocol, orderedCache, cachedPriority, generation, epoch, "roslyn-cached-open-documents-ready", "roslyn-cached-projects-pushed"))
 							return;
+						// The cache covers exactly the current project set, so every project is loaded now; the fresh
+						// snapshots below only refine them.
+						projectsQueued.TrySetResult();
 						warm = cached.ToDictionary(LanguageServiceProjectSnapshotFactory.SnapshotKey, SerializeSnapshot);
 					} else {
 						PerfTimeline.Mark(PerfTimeline.SolutionOpen, "roslyn-warm-start-skipped",

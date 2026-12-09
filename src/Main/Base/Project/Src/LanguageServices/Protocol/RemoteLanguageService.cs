@@ -14,6 +14,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         readonly Dictionary<DocumentId, WorkspaceDocumentInfo> states = new();
         readonly Func<DocumentId, CancellationToken, Task> refreshProject;
         Task updates = Task.CompletedTask;
+        Task solutionProjects = Task.CompletedTask;
         long workspaceRevision;
         long workspaceEpoch;
         bool disposed;
@@ -164,6 +165,32 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             }
         }
 
+        /// <summary>
+        /// Announces a solution whose projects are on their way through <see cref="TryLoadProjectsAsync"/>:
+        /// <paramref name="projectsQueued"/> completes once all of them are loaded or the push gave up. Until then the
+        /// workspace holds little more than the projects of open documents, so solution-wide answers (references, rename,
+        /// derived types, member lookup) wait for it instead of coming back silently incomplete. A close forgets it.
+        /// </summary>
+        public void BeginSolutionLoad(Task projectsQueued)
+        {
+            lock (sync) solutionProjects = projectsQueued ?? Task.CompletedTask;
+        }
+
+        async Task WaitForSolutionProjectsAsync(CancellationToken token)
+        {
+            Task projects;
+            lock (sync) projects = solutionProjects;
+            try { await projects.WaitAsync(token).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+            catch { } // a failed push is reported by its owner; answer from what did load
+        }
+
+        async Task<T> SolutionQuery<T>(DocumentId id, Func<Task<ProtocolResult<T>>> request, CancellationToken token)
+        {
+            await WaitForSolutionProjectsAsync(token).ConfigureAwait(false);
+            return await Query(id, request).ConfigureAwait(false);
+        }
+
         public Task CloseSolutionAsync(CancellationToken token)
         {
             lock (sync)
@@ -172,6 +199,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
                 states.Clear();
                 Interlocked.Increment(ref workspaceRevision);
                 workspaceEpoch++;
+                solutionProjects = Task.CompletedTask;
                 return updates = CloseSolutionCoreAsync(updates, token);
             }
         }
@@ -244,10 +272,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<QuickInfo?> GetQuickInfoAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentHoverAsync(Document(id), offset, token));
         public Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentDiagnosticsAsync(Document(id), token));
         public Task<IReadOnlyList<NavigationTarget>> GoToDefinitionAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentDefinitionAsync(Document(id), offset, token));
-        public Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentReferencesAsync(Document(id), offset, token));
+        public Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TextDocumentReferencesAsync(Document(id), offset, token), token);
         public Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId id, TextSpan? span, CancellationToken token) => Query(id, () => Protocol.TextDocumentFormattingAsync(Document(id), span, token));
         public Task<IReadOnlyList<DocumentOutlineNode>> GetDocumentOutlineAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentSymbolAsync(Document(id), token));
-        public Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> RenameSymbolAsync(DocumentId id, int offset, string newName, CancellationToken token, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false) => Query(id, () => Protocol.TextDocumentRenameAsync(Document(id), offset, newName, token, renameOverloads, renameInStrings, renameInComments));
+        public Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> RenameSymbolAsync(DocumentId id, int offset, string newName, CancellationToken token, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false) => SolutionQuery(id, () => Protocol.TextDocumentRenameAsync(Document(id), offset, newName, token, renameOverloads, renameInStrings, renameInComments), token);
         public Task<string?> GetSymbolNameAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynSymbolNameAsync(Document(id), offset, token));
         public Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynSymbolKindAsync(Document(id), offset, token));
         public Task<IReadOnlyList<SemanticToken>> GetSemanticTokensAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentSemanticTokensAsync(Document(id), token));
@@ -257,7 +285,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<ExtractInterfaceInfo?> GetExtractInterfaceInfoAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynExtractInterfaceInfoAsync(Document(id), offset, token));
         public Task<ExtractInterfaceResult?> ExtractInterfaceAsync(DocumentId id, int offset, string interfaceName, IReadOnlyList<string> memberIds, bool addInterfaceToClass, bool includeComments, CancellationToken token) => Query(id, () => Protocol.RoslynExtractInterfaceApplyAsync(Document(id), offset, interfaceName, memberIds, addInterfaceToClass, includeComments, token));
         public Task<SymbolHierarchyResult?> GetBaseSymbolsAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TypeHierarchySupertypesAsync(Document(id), offset, token));
-        public Task<SymbolHierarchyResult?> GetDerivedSymbolsAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TypeHierarchySubtypesAsync(Document(id), offset, token));
+        public Task<SymbolHierarchyResult?> GetDerivedSymbolsAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TypeHierarchySubtypesAsync(Document(id), offset, token), token);
         public Task<string?> GetHelpKeywordAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynHelpKeywordAsync(Document(id), offset, token));
         public Task<string?> GetContainingTypeNameAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynContainingTypeAsync(Document(id), offset, token));
         public Task RefreshProjectAsync(DocumentId id, CancellationToken token)
@@ -267,6 +295,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         }
         public async Task<IReadOnlyList<NavigationTarget>> FindMemberAsync(string typeFullName, string methodName, int? parameterCount, CancellationToken token)
         {
+            await WaitForSolutionProjectsAsync(token).ConfigureAwait(false);
             Task pending;
             lock (sync) pending = updates;
             await pending.ConfigureAwait(false);

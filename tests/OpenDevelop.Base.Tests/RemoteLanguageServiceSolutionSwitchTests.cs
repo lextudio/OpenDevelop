@@ -154,6 +154,66 @@ public class RemoteLanguageServiceSolutionSwitchTests
 		Assert.DoesNotContain(fixture.Hosts.Skip(1), host => host.ChangedDocuments().Any());
 	}
 
+	static bool AskedForReferences(Fixture fixture) =>
+		fixture.Hosts.Any(host => { lock (host.Calls) return host.Calls.Any(call => call.Method == RoslynProtocolMethods.References); });
+
+	static async Task IgnoreRecordingHostAnswerAsync(Task query)
+	{
+		// The recording host answers every request with default, which the service cannot unwrap; only the request matters.
+		try { await query; } catch (NullReferenceException) { }
+	}
+
+	[Fact]
+	public async Task FindReferencesWaitsUntilTheSolutionsProjectsAreLoaded()
+	{
+		// Until the solution push has loaded every project, the workspace holds only the open documents' projects, and a
+		// reference from a project still on its way was silently missing (AddInTests.FindReferences_AcrossProjectsOfOneSolution).
+		using var fixture = new Fixture();
+		var token = TestContext.Current.CancellationToken;
+		var service = fixture.Service;
+		await service.UpsertDocumentAsync(NextDocument, "class Program { }", token);
+		var projectsQueued = new TaskCompletionSource();
+		service.BeginSolutionLoad(projectsQueued.Task);
+
+		var references = service.FindReferencesAsync(NextDocument, 6, token);
+		await Task.Delay(200, token);
+		Assert.False(references.IsCompleted);
+		Assert.False(AskedForReferences(fixture), "the references request went out before the solution's projects were loaded");
+
+		projectsQueued.SetResult();
+		await IgnoreRecordingHostAnswerAsync(references);
+		Assert.True(AskedForReferences(fixture));
+	}
+
+	[Fact]
+	public async Task ClosingTheSolutionReleasesQueriesWaitingForItsProjects()
+	{
+		using var fixture = new Fixture();
+		var token = TestContext.Current.CancellationToken;
+		var service = fixture.Service;
+		service.BeginSolutionLoad(new TaskCompletionSource().Task);
+		await service.CloseSolutionAsync(token);
+		await service.UpsertDocumentAsync(NextDocument, "class Program { }", token);
+
+		await IgnoreRecordingHostAnswerAsync(service.FindReferencesAsync(NextDocument, 6, token).WaitAsync(TimeSpan.FromSeconds(5), token));
+		Assert.True(AskedForReferences(fixture));
+	}
+
+	[Fact]
+	public async Task AWaitingSolutionQueryHonoursItsCancellation()
+	{
+		using var fixture = new Fixture();
+		var service = fixture.Service;
+		service.BeginSolutionLoad(new TaskCompletionSource().Task);
+		using var cancellation = new CancellationTokenSource();
+
+		var references = service.FindReferencesAsync(NextDocument, 6, cancellation.Token);
+		await cancellation.CancelAsync();
+
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => references);
+		Assert.False(AskedForReferences(fixture));
+	}
+
 	static async Task WaitUntilAsync(Func<bool> condition, CancellationToken token)
 	{
 		var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
