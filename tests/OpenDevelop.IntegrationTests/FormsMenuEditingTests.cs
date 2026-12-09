@@ -182,14 +182,15 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
     async Task OpenFixture(string cell)
     {
         var microsoft = cell == RuntimeCell.MicrosoftWinForms;
-        // Never edit the user's Jexus solution or the tracked sample. Keep a unique temporary
-        // fixture for failure inspection; assembly fixture shutdown releases all its handles.
-        // Off Windows the fixture sits in the LibreWinForms sample's own obj/ (git-ignored, outside
-        // its compile globs) so it inherits the same SDK, package-version and feed configuration
-        // the real sample restores with; a system temp folder has none of them.
-        var directory = microsoft
+        // Never edit the user's Jexus solution or the tracked sample: each test designs a unique
+        // copy. The IDE keeps that copy open until another solution replaces it, so the fixture
+        // deletes it at shutdown, after the IDE has stopped (OD_TEST_KEEP_ARTIFACTS=1 keeps it for
+        // failure inspection). Off Windows the copy sits in the LibreWinForms sample's own obj/
+        // (git-ignored, outside its compile globs) so it inherits the same SDK, package-version and
+        // feed configuration the real sample restores with; a system temp folder has none of them.
+        var directory = app.RegisterRunArtifactDirectory(microsoft
             ? Directory.CreateTempSubdirectory("od-menu-edit-").FullName
-            : Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(app.LibreWinFormsSampleSolutionPath)!, "obj", "od-menu-edit-" + Guid.NewGuid().ToString("N"))).FullName;
+            : Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(app.LibreWinFormsSampleSolutionPath)!, "obj", "od-menu-edit-" + Guid.NewGuid().ToString("N"))).FullName);
         var sample = Path.GetDirectoryName(app.WinFormsSampleSolutionPath)!;
         foreach (var file in Directory.GetFiles(sample))
             File.Copy(file, Path.Combine(directory, Path.GetFileName(file)));

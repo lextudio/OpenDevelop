@@ -197,10 +197,29 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
     static bool KeepArtifacts =>
         Environment.GetEnvironmentVariable(KeepArtifactsVariable) is { Length: > 0 } value && value != "0";
 
+    readonly List<string> _runArtifactDirectories = new();
+
+    /// <summary>
+    /// Registers a directory a test created for this run (a copied fixture solution, for
+    /// instance). It is deleted with the private configuration directory at shutdown, once the
+    /// IDE that may still have it open has stopped; OD_TEST_KEEP_ARTIFACTS=1 keeps it.
+    /// </summary>
+    public string RegisterRunArtifactDirectory(string path)
+    {
+        lock (_runArtifactDirectories)
+            _runArtifactDirectories.Add(path);
+        return path;
+    }
+
     async Task CleanUpRunArtifactsAsync()
     {
         if (KeepArtifacts)
             return;
+        string[] directories;
+        lock (_runArtifactDirectories)
+            directories = _runArtifactDirectories.ToArray();
+        foreach (var directory in directories)
+            await TryDeleteDirectoryAsync(directory);
         await TryDeleteDirectoryAsync(_configDirectory);
     }
 
