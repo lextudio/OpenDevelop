@@ -16,22 +16,26 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.SharpDevelop.WinForms;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
-	public class CutXmlTreeNode : XmlTreeNodeClipboardCommand
+	/// <summary>
+	/// Cuts the selected node of the XML tree.
+	/// </summary>
+	[Contribution]
+	public sealed class CutXmlTreeNode : XmlTreeViewCommand
 	{
-		protected override bool GetEnabled(IClipboardHandler editable)
-		{
-			return editable.EnableCut;
-		}
-		
-		protected override void Run(IClipboardHandler editable)
-		{
-			editable.Cut();
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Cut}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Icon = "Icons.16x16.CutIcon",
+			Order = 10,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "X"),
+		};
+
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => view.EnableCut;
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.Cut();
 	}
 }

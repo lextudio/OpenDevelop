@@ -5461,6 +5461,23 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return value?.GetType().GetProperty(propertyName)?.GetValue(value) as string;
 		}
 
+		[DevFlowAction("od.xml-tree.select", Description = "Show the active file's XML tree view and select the element this XPath names, expanding its ancestors. Returns {success, selected, state}; poll until selected names the element")]
+		public static string XmlTreeSelect(string xpath) => InvokeXmlTreeDevFlowAction("Select", xpath);
+
+		[DevFlowAction("od.xml-tree.context-menu", Description = "Build the XML tree view's context menu (attributes=true: its attributes grid's) with the tree view as owner, evaluated as opening it does: {success, items:[{header, enabled}], clicked}; click >= 0 clicks that enabled item, whose extension command runs in the background")]
+		public static string XmlTreeContextMenu(bool attributes = false, int click = -1) => InvokeXmlTreeDevFlowAction("ContextMenu", attributes, click);
+
+		static string InvokeXmlTreeDevFlowAction(string methodName, params object[] args)
+		{
+			var type = AppDomain.CurrentDomain.GetAssemblies()
+				.Select(assembly => assembly.GetType("ICSharpCode.XmlEditor.XmlTreeDevFlowActions", throwOnError: false))
+				.FirstOrDefault(candidate => candidate != null);
+			var method = type?.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static);
+			if (method == null)
+				return JsonSerializer.Serialize(new { success = false, error = "XML editor AddIn is unavailable" });
+			return (string)method.Invoke(null, args);
+		}
+
 		[DevFlowAction("od.xml-tree-status", Description = "Check the XML Tree View secondary view for the active workbench window. Returns {found, title, viewType} JSON.")]
 		public static string GetXmlTreeStatus()
 		{

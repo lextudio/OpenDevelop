@@ -16,27 +16,24 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
 	/// Inserts a child element after the selected element in the XML tree.
 	/// </summary>
-	public class InsertElementAfterCommand : AbstractMenuCommand
-	{		
-		public override bool IsEnabled {
-			get { return XmlTreeViewContainerControl.OwnerHasSelected(Owner, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.CommentSelected, nonRootElement: true); }
-			set { }
-		}
+	[Contribution]
+	public sealed class InsertElementAfterCommand : XmlTreeViewCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.XmlTreeView.InsertElementAfterMenuLabel}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Order = 80,
+		};
 
-		public override void Run()
-		{
-			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;
-			if (view != null) {
-				view.InsertElementAfter();
-			}
-		}
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => XmlTreeViewContainerControl.OwnerHasSelected(view, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.CommentSelected, nonRootElement: true);
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.InsertElementAfter();
 	}
 }

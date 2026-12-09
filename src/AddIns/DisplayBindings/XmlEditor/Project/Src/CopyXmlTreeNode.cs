@@ -16,22 +16,26 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.SharpDevelop.WinForms;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
-	public class CopyXmlTreeNode : XmlTreeNodeClipboardCommand
+	/// <summary>
+	/// Copies the selected node of the XML tree.
+	/// </summary>
+	[Contribution]
+	public sealed class CopyXmlTreeNode : XmlTreeViewCommand
 	{
-		protected override bool GetEnabled(IClipboardHandler editable)
-		{
-			return editable.EnableCopy;
-		}
-		
-		protected override void Run(IClipboardHandler editable)
-		{
-			editable.Copy();
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Copy}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Icon = "Icons.16x16.CopyIcon",
+			Order = 20,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "C"),
+		};
+
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => view.EnableCopy;
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.Copy();
 	}
 }

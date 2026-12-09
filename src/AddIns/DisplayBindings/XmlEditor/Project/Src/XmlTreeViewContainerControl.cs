@@ -59,9 +59,9 @@ namespace ICSharpCode.XmlEditor
 		}
 
 		/// <summary>
-		/// Whether the tree view whose context menu runs a command (the command's owner) has a node selected that the
-		/// command acts on: one of <paramref name="any"/>, or an element other than the root when
-		/// <paramref name="nonRootElement"/> is set. This is the test the menu's Ownerstate conditions made.
+		/// Whether the tree view a context-menu command acts on has a node selected that the command acts on: one of
+		/// <paramref name="any"/>, or an element other than the root when <paramref name="nonRootElement"/> is set. This is
+		/// the test the menu's Ownerstate conditions made.
 		/// </summary>
 		internal static bool OwnerHasSelected(object owner, XmlTreeViewContainerControlStates any, bool nonRootElement = false)
 		{
@@ -75,6 +75,21 @@ namespace ICSharpCode.XmlEditor
 		}
 
 		public event EventHandler DirtyChanged;
+
+		/// <summary>
+		/// Raised on the main thread when what the tree's context-menu commands act on may have changed in a tree view:
+		/// its selected node or attribute, or the node it holds to paste.
+		/// </summary>
+		internal static event Action<XmlTreeViewContainerControl> CommandStateChanged;
+
+		/// <summary>
+		/// The tree view of the active view, the only one whose context menu can open; null when the active view is not
+		/// an XML tree view. Call on the main thread.
+		/// </summary>
+		internal static XmlTreeViewContainerControl Current
+			=> (SD.Workbench?.ActiveViewContent as XmlTreeView)?.Control as XmlTreeViewContainerControl;
+
+		void OnCommandStateChanged() => CommandStateChanged?.Invoke(this);
 
 		public XmlTreeViewContainerControl()
 			: this(new XmlSchemaCompletionCollection(), null)
@@ -491,21 +506,25 @@ namespace ICSharpCode.XmlEditor
 		public void Cut()
 		{
 			editor.Cut();
+			OnCommandStateChanged();
 		}
 
 		public void Copy()
 		{
 			editor.Copy();
+			OnCommandStateChanged();
 		}
 
 		public void Paste()
 		{
 			editor.Paste();
+			OnCommandStateChanged();
 		}
 
 		public void Delete()
 		{
 			editor.Delete();
+			OnCommandStateChanged();
 		}
 
 		/// <summary>
@@ -565,6 +584,7 @@ namespace ICSharpCode.XmlEditor
 
 			attributesGrid = new XceedPropertyGrid { IsCategorized = true };
 			attributesGrid.PropertyValueChanged += AttributesGridPropertyValueChanged;
+			attributesGrid.SelectedPropertyItemChanged += (s, e) => OnCommandStateChanged();
 
 			errorMessageTextBox = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, Visibility = Visibility.Collapsed };
 			textBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
@@ -610,6 +630,7 @@ namespace ICSharpCode.XmlEditor
 		protected void XmlElementTreeViewAfterSelect()
 		{
 			editor.SelectedNodeChanged();
+			OnCommandStateChanged();
 		}
 
 		protected void AttributesGridPropertyValueChanged(object sender, XceedPropertyValueChangedEventArgs e)

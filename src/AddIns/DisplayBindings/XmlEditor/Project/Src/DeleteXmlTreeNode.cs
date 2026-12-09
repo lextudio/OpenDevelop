@@ -16,22 +16,25 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.SharpDevelop.WinForms;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
-	public class DeleteXmlTreeNode : XmlTreeNodeClipboardCommand
+	/// <summary>
+	/// Deletes the selected node of the XML tree.
+	/// </summary>
+	[Contribution]
+	public sealed class DeleteXmlTreeNode : XmlTreeViewCommand
 	{
-		protected override bool GetEnabled(IClipboardHandler editable)
-		{
-			return editable.EnableDelete;
-		}
-		
-		protected override void Run(IClipboardHandler editable)
-		{
-			editable.Delete();
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.Delete}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Icon = "Icons.16x16.DeleteIcon",
+			Order = 40,
+		};
+
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => view.EnableDelete;
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.Delete();
 	}
 }

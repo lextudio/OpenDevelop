@@ -16,27 +16,24 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
 	/// Adds a new text node to selected element.
 	/// </summary>
-	public class AddChildTextNodeCommand : AbstractMenuCommand
-	{		
-		public override bool IsEnabled {
-			get { return XmlTreeViewContainerControl.OwnerHasSelected(Owner, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.ElementSelected); }
-			set { }
-		}
+	[Contribution]
+	public sealed class AddChildTextNodeCommand : XmlTreeViewCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.XmlTreeView.AddChildTextNodeAfterMenuLabel}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Order = 120,
+		};
 
-		public override void Run()
-		{
-			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;
-			if (view != null) {
-				view.AppendChildTextNode();
-			}
-		}
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => XmlTreeViewContainerControl.OwnerHasSelected(view, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.ElementSelected);
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.AppendChildTextNode();
 	}
 }

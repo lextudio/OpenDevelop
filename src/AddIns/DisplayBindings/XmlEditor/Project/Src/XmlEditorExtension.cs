@@ -87,59 +87,6 @@ namespace ICSharpCode.XmlEditor
 		public static HostContribution XPathPad { get; } = HostContribution.Pad(typeof(XPathQueryPad), "${res:ICSharpCode.XmlEditor.XPathQueryPad.Title}",
 			ToolWindowPlacement.Bottom, icon: "PadIcons.XPathQuery", category: "Tools", hidden: true);
 
-		// The tree view's attributes grid.
-		[Contribution]
-		public static HostContribution AddAttribute { get; } = HostContribution.MenuCommand(typeof(AddAttributeCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.AddAttributeMenuLabel}", AttributesMenu, order: 10);
-		[Contribution]
-		public static HostContribution RemoveAttribute { get; } = HostContribution.MenuCommand(typeof(RemoveAttributeCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.RemoveAttributeMenuLabel}", AttributesMenu, "Icons.16x16.DeleteIcon", order: 20);
-
-		// The tree view.
-		[Contribution]
-		public static HostContribution TreeCut { get; } = HostContribution.MenuCommand(typeof(CutXmlTreeNode), "${res:XML.TextAreaContextMenu.Cut}",
-			TreeMenu, "Icons.16x16.CutIcon", order: 10, shortcut: new CommandShortcut(ModifierKey.Control, "X"));
-		[Contribution]
-		public static HostContribution TreeCopy { get; } = HostContribution.MenuCommand(typeof(CopyXmlTreeNode), "${res:XML.TextAreaContextMenu.Copy}",
-			TreeMenu, "Icons.16x16.CopyIcon", order: 20, shortcut: new CommandShortcut(ModifierKey.Control, "C"));
-		[Contribution]
-		public static HostContribution TreePaste { get; } = HostContribution.MenuCommand(typeof(PasteXmlTreeNode), "${res:XML.TextAreaContextMenu.Paste}",
-			TreeMenu, "Icons.16x16.PasteIcon", order: 30, shortcut: new CommandShortcut(ModifierKey.Control, "V"));
-		[Contribution]
-		public static HostContribution TreeDelete { get; } = HostContribution.MenuCommand(typeof(DeleteXmlTreeNode), "${res:XML.MainMenu.EditMenu.Delete}",
-			TreeMenu, "Icons.16x16.DeleteIcon", order: 40);
-		[Contribution]
-		public static HostContribution TreeExpandAll { get; } = HostContribution.MenuCommand(typeof(ExpandAllCommand),
-			"${res:MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip}", TreeMenu, separatorBefore: true, order: 50);
-		[Contribution]
-		public static HostContribution TreeCollapseAll { get; } = HostContribution.MenuCommand(typeof(CollapseAllCommand),
-			"${res:MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip}", TreeMenu, order: 60);
-		[Contribution]
-		public static HostContribution InsertElementBefore { get; } = HostContribution.MenuCommand(typeof(InsertElementBeforeCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.InsertElementBeforeMenuLabel}", TreeMenu, separatorBefore: true, order: 70);
-		[Contribution]
-		public static HostContribution InsertElementAfter { get; } = HostContribution.MenuCommand(typeof(InsertElementAfterCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.InsertElementAfterMenuLabel}", TreeMenu, order: 80);
-		[Contribution]
-		public static HostContribution AddChildElement { get; } = HostContribution.MenuCommand(typeof(AddChildElementCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.AddChildElementMenuLabel}", TreeMenu, order: 90);
-		[Contribution]
-		public static HostContribution InsertTextNodeBefore { get; } = HostContribution.MenuCommand(typeof(InsertTextNodeBeforeCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeBeforeMenuLabel}", TreeMenu, separatorBefore: true, order: 100);
-		[Contribution]
-		public static HostContribution InsertTextNodeAfter { get; } = HostContribution.MenuCommand(typeof(InsertTextNodeAfterCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeAfterMenuLabel}", TreeMenu, order: 110);
-		[Contribution]
-		public static HostContribution AddChildTextNode { get; } = HostContribution.MenuCommand(typeof(AddChildTextNodeCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.AddChildTextNodeAfterMenuLabel}", TreeMenu, order: 120);
-		[Contribution]
-		public static HostContribution InsertCommentBefore { get; } = HostContribution.MenuCommand(typeof(InsertCommentBeforeCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.InsertCommentBeforeMenuLabel}", TreeMenu, separatorBefore: true, order: 130);
-		[Contribution]
-		public static HostContribution InsertCommentAfter { get; } = HostContribution.MenuCommand(typeof(InsertCommentAfterCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.InsertCommentAfterMenuLabel}", TreeMenu, order: 140);
-		[Contribution]
-		public static HostContribution AddChildComment { get; } = HostContribution.MenuCommand(typeof(AddChildCommentCommand),
-			"${res:ICSharpCode.XmlEditor.XmlTreeView.AddChildCommentMenuLabel}", TreeMenu, order: 150);
+		// The XML tree view's context-menu commands are [Contribution] Command classes (XmlTreeViewCommand).
 	}
 }

@@ -2899,6 +2899,62 @@ public sealed class WorkbenchTests
         }, TimeSpan.FromSeconds(30)), "The XML menu is still shown for a C# file: " + xml);
     }
 
+    // The XML tree view's context menus hold the XML editor's VS-shaped Commands: each is enabled from what the tree view
+    // has selected (the command tracks the selection and sets its state), and runs on the tree view the menu belongs to.
+    [Fact]
+    public async Task XmlEditor_XmlTreeContextMenu_FollowsTheSelectedNode()
+    {
+        await OpenSolutionAndFile();
+        Assert.True((await _app.InvokeAsync("od.open-file", _app.XmlFixtureFilePath)).GetProperty("opened").GetBoolean());
+        try
+        {
+            // Selects the element (again on each poll: the tree reloads its document once after it is first shown, which
+            // clears the selection) and polls its menu until each listed item has the expected enabled state.
+            async Task<JsonElement> MenuAsync(string xpath, string name, bool attributes, params (int Index, bool Enabled)[] expected)
+            {
+                JsonElement selected = default, menu = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    selected = await _app.InvokeAsync("od.xml-tree.select", xpath);
+                    if (!selected.GetProperty("success").GetBoolean() || selected.GetProperty("selected").GetString() != name)
+                        return false;
+                    menu = await _app.InvokeAsync("od.xml-tree.context-menu", attributes, -1);
+                    if (!menu.GetProperty("success").GetBoolean())
+                        return false;
+                    var items = menu.GetProperty("items").EnumerateArray().ToArray();
+                    return expected.All(e => e.Index < items.Length && items[e.Index].GetProperty("enabled").GetBoolean() == e.Enabled);
+                }, TimeSpan.FromSeconds(30)), "The XML tree menu for " + xpath + " does not have the expected states "
+                    + string.Join(", ", expected) + ": " + menu + " (selection: " + selected + ")");
+                return menu;
+            }
+
+            // Cut, Copy, Paste, Delete | Expand all, Collapse all | Insert element before, after, Add child element |
+            // Insert text before, after, Add child text | Insert comment before, after, Add child comment.
+            const int Cut = 0, Copy = 1, Paste = 2, ExpandAll = 5, InsertElementBefore = 8, AddChildElement = 10,
+                InsertTextBefore = 12, AddChildText = 14, InsertCommentBefore = 16;
+
+            // The root element: nothing to insert beside it, nothing copied to paste.
+            const string Root = "/configuration", Setting = "/configuration/application/settings/setting", Application = "/configuration/application";
+            var menu = await MenuAsync(Root, "configuration", false, (Cut, false), (Copy, true), (Paste, false), (ExpandAll, true),
+                (InsertElementBefore, false), (AddChildElement, true), (InsertTextBefore, false), (AddChildText, true), (InsertCommentBefore, true));
+            var headers = menu.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("header").GetString()).ToArray();
+            Assert.Equal(19, headers.Length);
+            Assert.All(new[] { 4, 7, 11, 15 }, i => Assert.Equal("-", headers[i]));
+            // The attributes grid: an element is selected, no attribute.
+            await MenuAsync(Root, "configuration", true, (0, true), (1, false));
+
+            // A nested element: cut and insert beside it; copying it (run on this tree view) makes paste available.
+            await MenuAsync(Setting, "setting", false, (Cut, true), (InsertElementBefore, true), (Paste, false));
+            var copy = await _app.InvokeAsync("od.xml-tree.context-menu", false, Copy);
+            Assert.True(copy.GetProperty("clicked").GetBoolean(), copy.ToString());
+            await MenuAsync(Application, "application", false, (Paste, true), (InsertElementBefore, true));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+        }
+    }
+
     // The text editor (AvalonEdit) extension's Edit > Folding and Edit > Format items come from its generated manifest:
     // classes, routed AvalonEditCommands and the Shell.TextEditorActive constraint that enables them in a text editor.
     [Fact]

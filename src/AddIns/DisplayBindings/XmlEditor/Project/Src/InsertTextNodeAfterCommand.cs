@@ -16,27 +16,24 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
 	/// Inserts a new text node to after the selected node.
 	/// </summary>
-	public class InsertTextNodeAfterCommand : AbstractMenuCommand
-	{		
-		public override bool IsEnabled {
-			get { return XmlTreeViewContainerControl.OwnerHasSelected(Owner, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.TextNodeSelected | XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.CommentSelected, nonRootElement: true); }
-			set { }
-		}
+	[Contribution]
+	public sealed class InsertTextNodeAfterCommand : XmlTreeViewCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeAfterMenuLabel}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Order = 110,
+		};
 
-		public override void Run()
-		{
-			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;
-			if (view != null) {
-				view.InsertTextNodeAfter();
-			}
-		}
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => XmlTreeViewContainerControl.OwnerHasSelected(view, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.TextNodeSelected | XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.CommentSelected, nonRootElement: true);
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.InsertTextNodeAfter();
 	}
 }

@@ -16,22 +16,23 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
 	/// Expands an element and its descendant elements the selected element in the XML tree.
 	/// </summary>
-	public class ExpandAllCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class ExpandAllCommand : XmlTreeViewCommand
 	{
-		public override void Run()
-		{
-			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;
-			if (view != null) {
-				view.ExpandAll();
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Order = 50,
+			SeparatorBefore = true,
+		};
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.ExpandAll();
 	}
 }

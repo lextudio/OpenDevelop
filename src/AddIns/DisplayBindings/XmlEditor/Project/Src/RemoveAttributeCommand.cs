@@ -16,28 +16,25 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
-	/// Removes the selected attribute from the xml document being 
-	/// displayed in the XML tree.
+	/// Removes the selected attribute from the xml document being  displayed in the XML tree.
 	/// </summary>
-	public class RemoveAttributeCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class RemoveAttributeCommand : XmlTreeViewCommand
 	{
-		public override bool IsEnabled {
-			get { return XmlTreeViewContainerControl.OwnerHasSelected(Owner, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.AttributeSelected); }
-			set { }
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.XmlTreeView.RemoveAttributeMenuLabel}") {
+			Placements = [XmlEditorExtension.AttributesMenu],
+			Icon = "Icons.16x16.DeleteIcon",
+			Order = 20,
+		};
 
-		public override void Run()
-		{
-			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;
-			if (view != null) {
-				view.RemoveAttribute();
-			}
-		}
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => XmlTreeViewContainerControl.OwnerHasSelected(view, XmlTreeViewContainerControl.XmlTreeViewContainerControlStates.AttributeSelected);
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.RemoveAttribute();
 	}
 }

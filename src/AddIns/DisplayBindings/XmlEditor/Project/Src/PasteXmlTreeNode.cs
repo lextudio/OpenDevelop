@@ -16,22 +16,26 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.SharpDevelop.WinForms;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
-	public class PasteXmlTreeNode: XmlTreeNodeClipboardCommand
+	/// <summary>
+	/// Pastes the cut or copied node into the selected node of the XML tree.
+	/// </summary>
+	[Contribution]
+	public sealed class PasteXmlTreeNode : XmlTreeViewCommand
 	{
-		protected override bool GetEnabled(IClipboardHandler editable)
-		{
-			return editable.EnablePaste;
-		}
-		
-		protected override void Run(IClipboardHandler editable)
-		{
-			editable.Paste();
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Paste}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Icon = "Icons.16x16.PasteIcon",
+			Order = 30,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "V"),
+		};
+
+		protected override bool IsEnabledFor(XmlTreeViewContainerControl view) => view.EnablePaste;
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.Paste();
 	}
 }

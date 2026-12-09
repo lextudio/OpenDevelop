@@ -16,22 +16,22 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
 	/// Collapses an element and its descendant elements of the selected element in the XML tree.
 	/// </summary>
-	public class CollapseAllCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class CollapseAllCommand : XmlTreeViewCommand
 	{
-		public override void Run()
-		{
-			XmlTreeViewContainerControl view = Owner as XmlTreeViewContainerControl;
-			if (view != null) {
-				view.CollapseAll();
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip}") {
+			Placements = [XmlEditorExtension.TreeMenu],
+			Order = 60,
+		};
+
+		protected override void Run(XmlTreeViewContainerControl view) => view.CollapseAll();
 	}
 }
