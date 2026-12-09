@@ -148,7 +148,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				AddOutlineBookmarks(child, document);
 		}
 
-		sealed class OutlineBookmark : IBookmark
+		internal sealed class OutlineBookmark : IBookmark
 		{
 			readonly DocumentOutlineNode node;
 			public OutlineBookmark(DocumentOutlineNode node) => this.node = node;
