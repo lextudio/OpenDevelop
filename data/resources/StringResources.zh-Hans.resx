@@ -1993,6 +1993,36 @@
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
     <value>在预览选项卡中打开导航到的文件(转到定义、搜索结果、调试器)(&amp;N)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowTabCloseButtonCheckBox" xml:space="preserve">
+    <value>在选项卡上显示关闭按钮(&amp;C)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox" xml:space="preserve">
+    <value>以粗体显示所选选项卡的标题(&amp;D)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" xml:space="preserve">
+    <value>选项卡着色依据(&amp;O):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension" xml:space="preserve">
+    <value>文件扩展名</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel" xml:space="preserve">
+    <value>最小选项卡宽度(&amp;I):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" xml:space="preserve">
+    <value>最大选项卡宽度(0 表示不限)(&amp;X):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" xml:space="preserve">
+    <value>按名称排序选项卡列表(选项卡位于左侧或右侧时)(&amp;Y)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.GroupTabListByProjectCheckBox" xml:space="preserve">
+    <value>按项目分组选项卡列表(选项卡位于左侧或右侧时)(&amp;G)</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
     <value>预览在项目面板中单击的文件(&amp;V)</value>
   </data>

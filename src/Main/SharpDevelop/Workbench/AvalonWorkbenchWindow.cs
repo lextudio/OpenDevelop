@@ -122,6 +122,44 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			set { SetProperty(ref isPreview, value); }
 		}
 
+		Brush tabColor;
+
+		/// <summary>The color of the tab (<see cref="DocumentTabOptions.Coloring"/>), bound to the tab's LayoutItem.TabColor; null for none.</summary>
+		public Brush TabColor {
+			get { return tabColor; }
+			private set { SetProperty(ref tabColor, value); }
+		}
+
+		string tabGroup;
+
+		/// <summary>The name of the project the shown file belongs to, bound to the tab's LayoutItem.TabGroup; null for none.</summary>
+		public string TabGroup {
+			get { return tabGroup; }
+			private set { SetProperty(ref tabGroup, value); }
+		}
+
+		/// <summary>
+		/// Works out <see cref="TabGroup"/> and <see cref="TabColor"/> again: after the shown file, its project
+		/// or the coloring option changed.
+		/// </summary>
+		internal void UpdateTabMarks()
+		{
+			FileName fileName = ActiveViewContent?.PrimaryFileName;
+			string project = fileName != null ? SD.ProjectService.FindProjectContainingFile(fileName)?.Name : null;
+			TabGroup = project;
+			switch (DocumentTabOptions.Coloring) {
+				case DocumentTabColoring.Project:
+					TabColor = DocumentTabColors.For(project);
+					break;
+				case DocumentTabColoring.FileExtension:
+					TabColor = DocumentTabColors.For(fileName != null ? Path.GetExtension(fileName) : null);
+					break;
+				default:
+					TabColor = null;
+					break;
+			}
+		}
+
 		#region IOwnerState
 		[Flags]
 		public enum OpenFileTabStates {
@@ -215,6 +253,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void UpdateActiveViewContent()
 		{
 			UpdateTitleAndInfoTip();
+			UpdateTabMarks();
 
 			IViewContent newActiveViewContent = this.ActiveViewContent;
 
@@ -831,6 +870,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (sender == ActiveViewContent) {
 				UpdateTitle();
+				// A file that was saved under another name may have another extension or project.
+				UpdateTabMarks();
 			}
 		}
 

@@ -50,6 +50,38 @@
 				<CheckBox Margin="2"
 					x:Name="previewNavigatedFilesCheckBox"
 					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="showTabCloseButtonCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.ShowTabCloseButtonCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="boldSelectedTabCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox}"></CheckBox>
+				<StackPanel Orientation="Horizontal" Margin="2">
+					<Label Padding="0,0,8,0" VerticalAlignment="Center"
+						Target="{Binding ElementName=documentTabColoringComboBox}"
+						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel}"></Label>
+					<ComboBox x:Name="documentTabColoringComboBox" MinWidth="120">
+						<ComboBoxItem Tag="None" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone}"></ComboBoxItem>
+						<ComboBoxItem Tag="Project" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject}"></ComboBoxItem>
+						<ComboBoxItem Tag="FileExtension" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension}"></ComboBoxItem>
+					</ComboBox>
+				</StackPanel>
+				<StackPanel Orientation="Horizontal" Margin="2">
+					<Label Padding="0,0,8,0" VerticalAlignment="Center"
+						Target="{Binding ElementName=minTabWidthTextBox}"
+						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel}"></Label>
+					<TextBox x:Name="minTabWidthTextBox" Width="60"></TextBox>
+					<Label Padding="16,0,8,0" VerticalAlignment="Center"
+						Target="{Binding ElementName=maxTabWidthTextBox}"
+						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel}"></Label>
+					<TextBox x:Name="maxTabWidthTextBox" Width="60"></TextBox>
+				</StackPanel>
+				<CheckBox Margin="2"
+					x:Name="sortTabListByNameCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="groupTabListByProjectCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.GroupTabListByProjectCheckBox}"></CheckBox>
 			</StackPanel>
 		</GroupBox>
 	

@@ -2373,6 +2373,36 @@ system. I don't think that it needs translation.</comment>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
     <value>Preview files opened by &amp;navigation (Go To Definition, search results, debugger)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowTabCloseButtonCheckBox" xml:space="preserve">
+    <value>Show the &amp;close button on tabs</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox" xml:space="preserve">
+    <value>Show the selected tab's title in bol&amp;d</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" xml:space="preserve">
+    <value>C&amp;olor tabs by:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension" xml:space="preserve">
+    <value>File extension</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel" xml:space="preserve">
+    <value>M&amp;inimum tab width:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" xml:space="preserve">
+    <value>Ma&amp;ximum tab width (0 for no limit):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" xml:space="preserve">
+    <value>Sort the tab list b&amp;y name (tabs on the left or right)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.GroupTabListByProjectCheckBox" xml:space="preserve">
+    <value>&amp;Group the tab list by project (tabs on the left or right)</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
     <value>Pre&amp;view files clicked in the Projects pad</value>
   </data>

@@ -93,6 +93,31 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			dockingManager.DocumentPinnedTabsInSeparateRow = DocumentTabOptions.PinnedTabsInSeparateRow;
 			dockingManager.ShowPinButtonOnUnpinnedDocumentTabs = DocumentTabOptions.ShowPinButtonOnUnpinnedTabs;
 			dockingManager.DocumentTabsWrap = DocumentTabOptions.WrapTabs;
+			dockingManager.ShowCloseButtonOnDocumentTabs = DocumentTabOptions.ShowCloseButton;
+			dockingManager.BoldSelectedDocumentTabs = DocumentTabOptions.BoldSelectedTab;
+			int minWidth = DocumentTabOptions.MinTabWidth, maxWidth = DocumentTabOptions.MaxTabWidth;
+			// The maximum first, without a limit, so that no order of the two assignments has the minimum above it.
+			dockingManager.DocumentTabMaxWidth = double.PositiveInfinity;
+			dockingManager.DocumentTabMinWidth = minWidth;
+			if (maxWidth > 0 && maxWidth >= minWidth)
+				dockingManager.DocumentTabMaxWidth = maxWidth;
+			dockingManager.DocumentTabListSort = DocumentTabOptions.SortTabListByName ? DocumentTabListSort.Alphabetical : DocumentTabListSort.None;
+			dockingManager.GroupDocumentTabList = DocumentTabOptions.GroupTabListByProject;
+			UpdateDocumentTabMarks();
+		}
+
+		// Which project a document belongs to decides its tab's group and, by option, its color.
+		void UpdateDocumentTabMarks()
+		{
+			if (workbench == null)
+				return;
+			foreach (AvalonWorkbenchWindow window in workbench.WorkbenchWindowCollection.OfType<AvalonWorkbenchWindow>())
+				window.UpdateTabMarks();
+		}
+
+		void OnProjectsChanged(object sender, EventArgs e)
+		{
+			UpdateDocumentTabMarks();
 		}
 
 		#if DEBUG
@@ -192,6 +217,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			PerfTimeline.Mark(PerfTimeline.Startup, "attach-sources-bound");
 			EnsureFloatingWindowsLocations();
 			SD.ResourceService.LanguageChanged += OnLanguageChanged;
+			SD.ProjectService.CurrentSolutionChanged += OnProjectsChanged;
+			SD.ProjectService.ProjectItemAdded += OnProjectsChanged;
+			SD.ProjectService.ProjectItemRemoved += OnProjectsChanged;
 		}
 
 		// Migrated pads are ToolPaneModels whose Title (bound to the tab header) is resolved once in
@@ -211,6 +239,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public void Detach()
 		{
 			SD.ResourceService.LanguageChanged -= OnLanguageChanged;
+			SD.ProjectService.CurrentSolutionChanged -= OnProjectsChanged;
+			SD.ProjectService.ProjectItemAdded -= OnProjectsChanged;
+			SD.ProjectService.ProjectItemRemoved -= OnProjectsChanged;
 			SD.PropertyService.PropertyChanged -= OnPropertyServicePropertyChanged;
 			StoreConfiguration();
 			this.workbench.mainContent.Content = null;
@@ -567,6 +598,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			style.Setters.Add(new Setter(LayoutItem.CanCloseProperty, new Binding("Model.IsCloseable") { Mode = BindingMode.TwoWay }));
 			style.Setters.Add(new Setter(LayoutItem.IsPinnedProperty, new Binding("Model.IsPinned") { Mode = BindingMode.TwoWay }));
 			style.Setters.Add(new Setter(LayoutItem.IsPreviewProperty, new Binding("Model.IsPreview") { Mode = BindingMode.TwoWay }));
+			style.Setters.Add(new Setter(LayoutItem.TabColorProperty, new Binding("Model.TabColor")));
+			style.Setters.Add(new Setter(LayoutItem.TabGroupProperty, new Binding("Model.TabGroup")));
 			return style;
 		}
 

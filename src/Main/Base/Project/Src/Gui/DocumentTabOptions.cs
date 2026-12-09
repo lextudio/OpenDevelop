@@ -23,6 +23,19 @@ using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Gui
 {
+	/// <summary>What a document tab's color stands for.</summary>
+	public enum DocumentTabColoring
+	{
+		/// <summary>Tabs are not colored.</summary>
+		None,
+
+		/// <summary>The tabs of one project share a color.</summary>
+		Project,
+
+		/// <summary>The tabs of files with the same extension share a color.</summary>
+		FileExtension,
+	}
+
 	/// <summary>
 	/// The user's options for the document tab strip. The Options dialog writes them and the workbench
 	/// layout applies them, also while the IDE runs (it listens for properties with <see cref="PropertyPrefix"/>).
@@ -38,6 +51,16 @@ namespace ICSharpCode.SharpDevelop.Gui
 		const string WrapTabsProperty = PropertyPrefix + "WrapTabs";
 		const string PreviewSelectedFilesProperty = PropertyPrefix + "PreviewSelectedFiles";
 		const string PreviewNavigatedFilesProperty = PropertyPrefix + "PreviewNavigatedFiles";
+		const string ShowCloseButtonProperty = PropertyPrefix + "ShowCloseButton";
+		const string BoldSelectedTabProperty = PropertyPrefix + "BoldSelectedTab";
+		const string MinTabWidthProperty = PropertyPrefix + "MinTabWidth";
+		const string MaxTabWidthProperty = PropertyPrefix + "MaxTabWidth";
+		const string ColoringProperty = PropertyPrefix + "Coloring";
+		const string SortTabListByNameProperty = PropertyPrefix + "SortTabListByName";
+		const string GroupTabListByProjectProperty = PropertyPrefix + "GroupTabListByProject";
+
+		/// <summary>The largest tab width limit the options accept, in device-independent pixels.</summary>
+		public const int LargestTabWidthLimit = 2000;
 
 		/// <summary>
 		/// Where the tabs are: <see cref="Dock.Top"/> (a strip above the documents), or <see cref="Dock.Left"/>
@@ -84,6 +107,56 @@ namespace ICSharpCode.SharpDevelop.Gui
 		public static bool PreviewNavigatedFiles {
 			get { return PropertyService.Get(PreviewNavigatedFilesProperty, true); }
 			set { PropertyService.Set(PreviewNavigatedFilesProperty, value); }
+		}
+
+		/// <summary>Whether a tab has a close button.</summary>
+		public static bool ShowCloseButton {
+			get { return PropertyService.Get(ShowCloseButtonProperty, true); }
+			set { PropertyService.Set(ShowCloseButtonProperty, value); }
+		}
+
+		/// <summary>Whether the title of the selected tab is bold.</summary>
+		public static bool BoldSelectedTab {
+			get { return PropertyService.Get(BoldSelectedTabProperty, false); }
+			set { PropertyService.Set(BoldSelectedTabProperty, value); }
+		}
+
+		/// <summary>The least width of a tab in device-independent pixels; 0 for none.</summary>
+		public static int MinTabWidth {
+			get { return Math.Clamp(PropertyService.Get(MinTabWidthProperty, 0), 0, LargestTabWidthLimit); }
+			set { PropertyService.Set(MinTabWidthProperty, Math.Clamp(value, 0, LargestTabWidthLimit)); }
+		}
+
+		/// <summary>
+		/// The greatest width of a tab in device-independent pixels; 0 for no limit. A limit below
+		/// <see cref="MinTabWidth"/> is not applied.
+		/// </summary>
+		public static int MaxTabWidth {
+			get { return Math.Clamp(PropertyService.Get(MaxTabWidthProperty, 0), 0, LargestTabWidthLimit); }
+			set { PropertyService.Set(MaxTabWidthProperty, Math.Clamp(value, 0, LargestTabWidthLimit)); }
+		}
+
+		/// <summary>What the tabs are colored by. Any unknown stored value reads as <see cref="DocumentTabColoring.None"/>.</summary>
+		public static DocumentTabColoring Coloring {
+			get {
+				return Enum.TryParse(PropertyService.Get(ColoringProperty, nameof(DocumentTabColoring.None)), out DocumentTabColoring coloring)
+					&& Enum.IsDefined(typeof(DocumentTabColoring), coloring)
+					? coloring
+					: DocumentTabColoring.None;
+			}
+			set { PropertyService.Set(ColoringProperty, value.ToString()); }
+		}
+
+		/// <summary>Whether a list of tabs beside the documents (<see cref="Placement"/>) is sorted by title.</summary>
+		public static bool SortTabListByName {
+			get { return PropertyService.Get(SortTabListByNameProperty, false); }
+			set { PropertyService.Set(SortTabListByNameProperty, value); }
+		}
+
+		/// <summary>Whether a list of tabs beside the documents (<see cref="Placement"/>) is grouped by project.</summary>
+		public static bool GroupTabListByProject {
+			get { return PropertyService.Get(GroupTabListByProjectProperty, false); }
+			set { PropertyService.Set(GroupTabListByProjectProperty, value); }
 		}
 	}
 }

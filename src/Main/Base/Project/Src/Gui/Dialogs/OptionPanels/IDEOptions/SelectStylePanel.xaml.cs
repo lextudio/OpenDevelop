@@ -61,6 +61,17 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			this.wrapDocumentTabsCheckBox.IsChecked = DocumentTabOptions.WrapTabs;
 			this.previewSelectedFilesCheckBox.IsChecked = DocumentTabOptions.PreviewSelectedFiles;
 			this.previewNavigatedFilesCheckBox.IsChecked = DocumentTabOptions.PreviewNavigatedFiles;
+			this.showTabCloseButtonCheckBox.IsChecked = DocumentTabOptions.ShowCloseButton;
+			this.boldSelectedTabCheckBox.IsChecked = DocumentTabOptions.BoldSelectedTab;
+			string coloring = DocumentTabOptions.Coloring.ToString();
+			foreach (ComboBoxItem item in this.documentTabColoringComboBox.Items) {
+				if ((string)item.Tag == coloring)
+					this.documentTabColoringComboBox.SelectedItem = item;
+			}
+			this.minTabWidthTextBox.Text = DocumentTabOptions.MinTabWidth.ToString(System.Globalization.CultureInfo.CurrentCulture);
+			this.maxTabWidthTextBox.Text = DocumentTabOptions.MaxTabWidth.ToString(System.Globalization.CultureInfo.CurrentCulture);
+			this.sortTabListByNameCheckBox.IsChecked = DocumentTabOptions.SortTabListByName;
+			this.groupTabListByProjectCheckBox.IsChecked = DocumentTabOptions.GroupTabListByProject;
 		}
 		
 		
@@ -79,6 +90,18 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			DocumentTabOptions.WrapTabs = this.wrapDocumentTabsCheckBox.IsChecked == true;
 			DocumentTabOptions.PreviewSelectedFiles = this.previewSelectedFilesCheckBox.IsChecked == true;
 			DocumentTabOptions.PreviewNavigatedFiles = this.previewNavigatedFilesCheckBox.IsChecked == true;
+			DocumentTabOptions.ShowCloseButton = this.showTabCloseButtonCheckBox.IsChecked == true;
+			DocumentTabOptions.BoldSelectedTab = this.boldSelectedTabCheckBox.IsChecked == true;
+			if (this.documentTabColoringComboBox.SelectedItem is ComboBoxItem selectedColoring
+			    && Enum.TryParse((string)selectedColoring.Tag, out DocumentTabColoring coloring))
+				DocumentTabOptions.Coloring = coloring;
+			// A width that is not a number leaves the stored one as it is.
+			if (int.TryParse(this.minTabWidthTextBox.Text.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.CurrentCulture, out int minTabWidth))
+				DocumentTabOptions.MinTabWidth = minTabWidth;
+			if (int.TryParse(this.maxTabWidthTextBox.Text.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.CurrentCulture, out int maxTabWidth))
+				DocumentTabOptions.MaxTabWidth = maxTabWidth;
+			DocumentTabOptions.SortTabListByName = this.sortTabListByNameCheckBox.IsChecked == true;
+			DocumentTabOptions.GroupTabListByProject = this.groupTabListByProjectCheckBox.IsChecked == true;
 			return true;
 		}
 	}

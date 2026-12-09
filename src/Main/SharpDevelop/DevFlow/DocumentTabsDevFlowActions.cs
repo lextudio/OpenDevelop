@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			get { return ((AvalonDockLayout)((WpfWorkbench)SD.Workbench).WorkbenchLayout).DockingManager; }
 		}
 
-		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's and the workbench window's pinned and preview state, whether it is selected and active, and the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown), plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs), the number of workbench windows and the type name of the active content")]
+		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's and the workbench window's pinned and preview state, whether it is selected and active, the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown) and containerWidth, the width of the tab the tab panel arranged around it, plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs, showCloseButton, boldSelectedTab, minTabWidth, maxTabWidth, listSort, groupList), each tab's color and group, the group headers a grouped tab list shows, the number of workbench windows and the type name of the active content")]
 		public static string Query()
 		{
 			try {
@@ -69,11 +69,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 						windowIsPreview = window != null && window.IsPreview,
 						isActive = document.IsActive,
 						isSelected = document.IsSelected,
+						tabColor = (document.TabColor as SolidColorBrush)?.Color.ToString() ?? "",
+						tabGroup = document.TabGroup ?? "",
 						isVisible = visible,
 						x = visible ? Math.Round(bounds.X, 1) : 0,
 						y = visible ? Math.Round(bounds.Y, 1) : 0,
 						width = visible ? Math.Round(bounds.Width, 1) : 0,
-						height = visible ? Math.Round(bounds.Height, 1) : 0
+						height = visible ? Math.Round(bounds.Height, 1) : 0,
+						// The tab as the tab panel arranges it, which is what the width limits apply to.
+						containerWidth = visible && TabContainer(tabItem) is TabItem container ? Math.Round(container.ActualWidth, 1) : 0
 					});
 				}
 				return JsonSerializer.Serialize(new {
@@ -82,6 +86,16 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					pinnedTabsInSeparateRow = manager.DocumentPinnedTabsInSeparateRow,
 					showPinButtonOnUnpinnedTabs = manager.ShowPinButtonOnUnpinnedDocumentTabs,
 					wrapTabs = manager.DocumentTabsWrap,
+					showCloseButton = manager.ShowCloseButtonOnDocumentTabs,
+					boldSelectedTab = manager.BoldSelectedDocumentTabs,
+					minTabWidth = manager.DocumentTabMinWidth,
+					maxTabWidth = double.IsInfinity(manager.DocumentTabMaxWidth) ? 0 : manager.DocumentTabMaxWidth,
+					listSort = manager.DocumentTabListSort.ToString(),
+					groupList = manager.GroupDocumentTabList,
+					groupHeaders = TabPanels(manager)
+						.SelectMany(panel => panel.ListGroupHeaders)
+						.Select(header => header.Key)
+						.ToList(),
 					workbenchWindowCount = SD.Workbench.WorkbenchWindowCollection.Count,
 					activeContent = manager.ActiveContent?.GetType().Name,
 					tabs
@@ -130,7 +144,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned, wrap, preview-selected-files or preview-navigated-files (True/False). The workbench layout applies it through the property service's change notification")]
+		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned, wrap, preview-selected-files, preview-navigated-files, close-button, bold-selected, sort-list or group-list (True/False), min-width or max-width (pixels, 0 for none), color-by (None/Project/FileExtension). The workbench layout applies it through the property service's change notification")]
 		public static string SetOption(string name, string value)
 		{
 			try {
@@ -141,6 +155,13 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					case "wrap": DocumentTabOptions.WrapTabs = bool.Parse(value); break;
 					case "preview-selected-files": DocumentTabOptions.PreviewSelectedFiles = bool.Parse(value); break;
 					case "preview-navigated-files": DocumentTabOptions.PreviewNavigatedFiles = bool.Parse(value); break;
+					case "close-button": DocumentTabOptions.ShowCloseButton = bool.Parse(value); break;
+					case "bold-selected": DocumentTabOptions.BoldSelectedTab = bool.Parse(value); break;
+					case "min-width": DocumentTabOptions.MinTabWidth = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
+					case "max-width": DocumentTabOptions.MaxTabWidth = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
+					case "color-by": DocumentTabOptions.Coloring = Enum.Parse<DocumentTabColoring>(value); break;
+					case "sort-list": DocumentTabOptions.SortTabListByName = bool.Parse(value); break;
+					case "group-list": DocumentTabOptions.GroupTabListByProject = bool.Parse(value); break;
 					default: return JsonSerializer.Serialize(new { success = false, error = "Unknown option " + name });
 				}
 				return JsonSerializer.Serialize(new { success = true });
@@ -197,6 +218,29 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			string fullPath = System.IO.Path.GetFullPath(path);
 			return SD.Workbench.WorkbenchWindowCollection.OfType<AvalonWorkbenchWindow>().FirstOrDefault(
 				window => string.Equals(FileOf(window), fullPath, StringComparison.OrdinalIgnoreCase));
+		}
+
+		static TabItem TabContainer(DependencyObject tabItem)
+		{
+			for (DependencyObject current = tabItem; current != null; current = VisualTreeHelper.GetParent(current)) {
+				if (current is TabItem container)
+					return container;
+			}
+			return null;
+		}
+
+		static IEnumerable<DocumentPaneTabPanel> TabPanels(DependencyObject parent)
+		{
+			int count = VisualTreeHelper.GetChildrenCount(parent);
+			for (int i = 0; i < count; i++) {
+				DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+				if (child is DocumentPaneTabPanel panel) {
+					yield return panel;
+				} else {
+					foreach (DocumentPaneTabPanel nested in TabPanels(child))
+						yield return nested;
+				}
+			}
 		}
 
 		static void CollectTabItems(DependencyObject parent, List<LayoutDocumentTabItem> found)

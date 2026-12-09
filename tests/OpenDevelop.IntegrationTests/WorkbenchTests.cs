@@ -3514,6 +3514,139 @@ public sealed class WorkbenchTests
             await _app.InvokeAsync("od.close-all-document-views");
         }
     }
+
+    /// <summary>
+    /// The tab options that follow Visual Studio's: tabs colored by project or by file extension, the tab list
+    /// beside the documents sorted by name and grouped by project, and the close button, bold title and width
+    /// limits reaching the docking layout. Read from the layout, not from the options.
+    /// </summary>
+    [Fact]
+    public async Task DocumentTabs_AreColoredSortedAndGroupedByTheOptions()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string projectDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName);
+        string widget = System.IO.Path.Combine(projectDir, "Models", "Widget.cs");
+        string service = System.IO.Path.Combine(projectDir, "Services", "WidgetService.cs");
+        // A file of no project, with another extension. Its name sorts before the two project files.
+        string notesDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-tab-options-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(notesDir);
+        string notes = System.IO.Path.Combine(notesDir, "Notes.txt");
+        System.IO.File.WriteAllText(notes, "notes");
+
+        async Task<JsonElement> QueryAsync()
+        {
+            var query = await _app.InvokeAsync("od.document-tabs.query");
+            Assert.True(query.GetProperty("success").GetBoolean(), "od.document-tabs.query failed: " + query);
+            return query;
+        }
+        async Task<JsonElement> SetAsync(string name, string value)
+        {
+            var set = await _app.InvokeAsync("od.document-tabs.set-option", name, value);
+            Assert.True(set.GetProperty("success").GetBoolean(), $"Setting {name}={value} failed: {set}");
+            return await QueryAsync();
+        }
+        static string Name(JsonElement tab) => System.IO.Path.GetFileName(tab.GetProperty("file").GetString()!);
+        // The Start Page can come back while the test runs; only the tabs of the three files count.
+        static IEnumerable<JsonElement> FileTabs(JsonElement query) => query.GetProperty("tabs").EnumerateArray()
+            .Where(tab => tab.GetProperty("file").ValueKind == JsonValueKind.String);
+        static Dictionary<string, JsonElement> ByName(JsonElement query) => FileTabs(query).ToDictionary(Name);
+        static string Color(JsonElement query, string name) => ByName(query)[name].GetProperty("tabColor").GetString()!;
+        // Polls until the arranged tabs satisfy the condition: an option reaches the tab items with the next layout pass.
+        async Task<JsonElement> WaitAsync(Func<JsonElement, bool> condition, string what)
+        {
+            JsonElement query = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                query = await QueryAsync();
+                return condition(query);
+            }, TimeSpan.FromSeconds(15)), what + ": " + query);
+            return query;
+        }
+
+        await _app.InvokeAsync("od.close-all-document-views");
+        try
+        {
+            // Opened in an order that is neither by name nor by project.
+            foreach (string file in new[] { widget, notes, service })
+                Assert.True((await _app.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean(), "Could not open " + file);
+            var query = await WaitAsync(q => FileTabs(q).Count() == 3, "The three files are not open");
+
+            // Every tab knows its project; nothing is colored until asked.
+            Assert.Equal(ProjectName, ByName(query)["Widget.cs"].GetProperty("tabGroup").GetString());
+            Assert.Equal(ProjectName, ByName(query)["WidgetService.cs"].GetProperty("tabGroup").GetString());
+            Assert.Equal("", ByName(query)["Notes.txt"].GetProperty("tabGroup").GetString());
+            Assert.All(ByName(query).Values, tab => Assert.Equal("", tab.GetProperty("tabColor").GetString()));
+
+            // By project: the project's files share a color, the file of no project has none.
+            query = await SetAsync("color-by", "Project");
+            Assert.NotEqual("", Color(query, "Widget.cs"));
+            Assert.Equal(Color(query, "Widget.cs"), Color(query, "WidgetService.cs"));
+            Assert.Equal("", Color(query, "Notes.txt"));
+
+            // By extension: the two .cs files share a color and the .txt file has another one.
+            query = await SetAsync("color-by", "FileExtension");
+            Assert.NotEqual("", Color(query, "Widget.cs"));
+            Assert.Equal(Color(query, "Widget.cs"), Color(query, "WidgetService.cs"));
+            Assert.NotEqual("", Color(query, "Notes.txt"));
+            Assert.NotEqual(Color(query, "Widget.cs"), Color(query, "Notes.txt"));
+
+            query = await SetAsync("color-by", "None");
+            Assert.All(ByName(query).Values, tab => Assert.Equal("", tab.GetProperty("tabColor").GetString()));
+
+            // The list beside the documents: in the order opened, then by name, then grouped by project
+            // with the file of no project first and one header for the project.
+            static string[] TopToBottom(JsonElement q) => FileTabs(q)
+                .Where(tab => tab.GetProperty("isVisible").GetBoolean())
+                .OrderBy(tab => tab.GetProperty("y").GetDouble()).Select(Name).ToArray();
+            await SetAsync("placement", "Left");
+            query = await WaitAsync(q => TopToBottom(q).SequenceEqual(new[] { "Widget.cs", "Notes.txt", "WidgetService.cs" }),
+                "The list is not in the order the files were opened");
+            Assert.Empty(query.GetProperty("groupHeaders").EnumerateArray());
+
+            await SetAsync("sort-list", "True");
+            await WaitAsync(q => TopToBottom(q).SequenceEqual(new[] { "Notes.txt", "Widget.cs", "WidgetService.cs" }),
+                "The list is not sorted by name");
+
+            await SetAsync("sort-list", "False");
+            await SetAsync("group-list", "True");
+            query = await WaitAsync(q => q.GetProperty("groupHeaders").GetArrayLength() == 1
+                    && TopToBottom(q).SequenceEqual(new[] { "Notes.txt", "Widget.cs", "WidgetService.cs" }),
+                "The list is not grouped by project");
+            Assert.Equal(ProjectName, query.GetProperty("groupHeaders")[0].GetString());
+
+            await SetAsync("group-list", "False");
+            await SetAsync("placement", "Top");
+
+            // The remaining options reach the docking layout, and a minimum width widens the arranged tabs
+            // (those that still fit: the others are hidden, as tabs that do not fit always are).
+            query = await SetAsync("close-button", "False");
+            Assert.False(query.GetProperty("showCloseButton").GetBoolean());
+            query = await SetAsync("bold-selected", "True");
+            Assert.True(query.GetProperty("boldSelectedTab").GetBoolean());
+            await SetAsync("min-width", "260");
+            query = await WaitAsync(q =>
+                {
+                    var shown = q.GetProperty("tabs").EnumerateArray().Where(tab => tab.GetProperty("isVisible").GetBoolean()).ToList();
+                    return shown.Count > 0 && shown.All(tab => tab.GetProperty("containerWidth").GetDouble() >= 259.5);
+                },
+                "A tab is narrower than the minimum width");
+            Assert.Equal(260, query.GetProperty("minTabWidth").GetDouble());
+            // A maximum below the minimum is not applied; one above it is.
+            query = await SetAsync("max-width", "100");
+            Assert.Equal(0, query.GetProperty("maxTabWidth").GetDouble());
+            query = await SetAsync("max-width", "400");
+            Assert.Equal(400, query.GetProperty("maxTabWidth").GetDouble());
+        }
+        finally
+        {
+            foreach (var (name, value) in new[] {
+                ("placement", "Top"), ("color-by", "None"), ("sort-list", "False"), ("group-list", "False"),
+                ("close-button", "True"), ("bold-selected", "False"), ("min-width", "0"), ("max-width", "0") })
+                await _app.InvokeAsync("od.document-tabs.set-option", name, value);
+            await _app.InvokeAsync("od.close-all-document-views");
+            try { System.IO.Directory.Delete(notesDir, recursive: true); } catch (System.IO.IOException) { }
+        }
+    }
 }
 
 // The collection orderer always runs this class first against the fresh assembly fixture, before
