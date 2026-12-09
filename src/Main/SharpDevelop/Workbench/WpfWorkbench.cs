@@ -211,6 +211,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				macMenuExpanded = true;
 			}
 			MacMenu.SetUsesNativeMenuBar(mainMenu, enabled);
+			// MacMenu collapses the in-window menu only once the native bar is installed, which is after the first
+			// frame: collapse it now so it does not flash, and bring it back if the install turns out to fail.
+			if (enabled) {
+				mainMenu.SetCurrentValue(VisibilityProperty, Visibility.Collapsed);
+				if (IsLoaded)
+					Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(RestoreMainMenuWithoutNativeBar));
+			} else {
+				mainMenu.InvalidateProperty(VisibilityProperty);
+			}
 			// A fused window has no system title bar, so the window title is drawn in the strip.
 			fusedTitle.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
 
@@ -233,11 +242,19 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					ApplyMacWindowIntegration();
 			};
 			// The bar is installed asynchronously after the window is loaded, so report once the dispatcher is idle.
-			Loaded += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() =>
+			Loaded += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => {
+				RestoreMainMenuWithoutNativeBar();
 				LoggingService.Info(
 					"macOS window integration: enabled=" + MacWindowIntegration.IsEnabled
 					+ " fused=" + MacWindow.GetExtendsContentIntoTitleBar(this)
-					+ " nativeMenuBarActive=" + MacMenu.GetIsNativeMenuBarActive(mainMenu))));
+					+ " nativeMenuBarActive=" + MacMenu.GetIsNativeMenuBarActive(mainMenu));
+			}));
+		}
+
+		void RestoreMainMenuWithoutNativeBar()
+		{
+			if (!MacMenu.GetIsNativeMenuBarActive(mainMenu))
+				mainMenu.InvalidateProperty(VisibilityProperty);
 		}
 
 		// The standard macOS title bar height; it is also the drag strip above the toolbars when fused.
