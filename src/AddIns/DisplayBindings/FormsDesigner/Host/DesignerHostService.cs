@@ -953,7 +953,7 @@ sealed class DesignerHostService : IDesignerChildService
 			var vbMoved = vbStatements[vbOwn];
 			vbStatements.RemoveAt(vbOwn);
 			vbStatements.Insert(VbCreation(ownerId) + 1, vbMoved);
-			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbStatements))).NormalizeWhitespace().ToFullString();
+			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbStatements))).ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -967,7 +967,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var moved = statements[own];
 		statements.RemoveAt(own);
 		statements.Insert(Creation(ownerId) + 1, moved);
-		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(statements)))).NormalizeWhitespace().ToFullString();
+		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(statements)))).ToDesignerSourceText();
 	}
 
 	/// <summary>The settings a kept node carries through a list edit, in source order, with
@@ -1076,7 +1076,7 @@ sealed class DesignerHostService : IDesignerChildService
 					&& l.Declarators.All(d => d.Names.All(n => vbNames.Contains(n.Identifier.ValueText))))
 				&& !(st is VbSyntax.AssignmentStatementSyntax a && a.Left is VbSyntax.MemberAccessExpressionSyntax { Expression: VbSyntax.IdentifierNameSyntax owner }
 					&& vbNames.Contains(owner.Identifier.ValueText))).ToList();
-			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbKept))).NormalizeWhitespace().ToFullString();
+			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbKept))).ToDesignerSourceText();
 			return true;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -1111,7 +1111,7 @@ sealed class DesignerHostService : IDesignerChildService
 				&& l.Declaration.Variables.All(v => names.Contains(v.Identifier.ValueText)))
 			&& !(st is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax owner } } }
 				&& names.Contains(owner.Identifier.ValueText))).ToList();
-		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(keptStatements)))).NormalizeWhitespace().ToFullString();
+		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(keptStatements)))).ToDesignerSourceText();
 		return true;
 	}
 
@@ -1159,7 +1159,7 @@ sealed class DesignerHostService : IDesignerChildService
 			vbAt -= vbStatements.Take(vbAt).Count(IsVbCall);
 			if (statement != null)
 				vbKept.Insert(vbAt, Vb.SyntaxFactory.ParseExecutableStatement(statement));
-			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbKept))).NormalizeWhitespace().ToFullString();
+			file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(Vb.SyntaxFactory.List(vbKept))).ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -1180,7 +1180,7 @@ sealed class DesignerHostService : IDesignerChildService
 		at -= statements.Take(at).Count(IsCall);
 		if (statement != null)
 			kept.Insert(at, SyntaxFactory.ParseStatement(statement));
-		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(kept)))).NormalizeWhitespace().ToFullString();
+		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(kept)))).ToDesignerSourceText();
 	}
 
 	/// <summary>Replaces every "&lt;id&gt;.Items.Add(...)"/"AddRange(...)" statement in
@@ -1214,7 +1214,7 @@ sealed class DesignerHostService : IDesignerChildService
 			kept.Insert(insertAt, SyntaxFactory.ParseStatement($"this.{elementId}.Items.AddRange(new object[] {{ {literals} }});"));
 		}
 		file.Text = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(SyntaxFactory.List(kept))))
-			.NormalizeWhitespace().ToFullString();
+			.ToDesignerSourceText();
 	}
 
 	void RewriteItemsVisualBasic(string elementId, string[] texts, bool addEach)
@@ -1243,7 +1243,7 @@ sealed class DesignerHostService : IDesignerChildService
 			kept.Insert(insertAt, Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Items.AddRange(New Object() {{{literals}}})"));
 		}
 		file.Text = root.ReplaceNode(method, method.WithStatements(Vb.SyntaxFactory.List(kept)))
-			.NormalizeWhitespace().ToFullString();
+			.ToDesignerSourceText();
 	}
 
 	/// <summary>Sets one authored TableLayoutPanel row/column style. The mutation is accepted only
@@ -2629,8 +2629,8 @@ sealed class DesignerHostService : IDesignerChildService
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(item => item.Identifier.ValueText == className);
 		var field = (FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!;
-		root = root.ReplaceNode(declaration, declaration.AddMembers(field));
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		root = root.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, field));
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	void RewriteAddedToolStripItemVisualBasic(string stripId, string parentItemId, Type type, string elementId)
@@ -2653,8 +2653,8 @@ sealed class DesignerHostService : IDesignerChildService
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().First(item => item.BlockStatement.Identifier.ValueText == className);
 		var field = ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}");
-		root = root.ReplaceNode(declaration, declaration.WithMembers(declaration.Members.Add(field)));
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		root = root.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, field));
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	/// <summary>Drag-to-reorder for a ToolStrip/StatusStrip/MenuStrip item: moves it to
@@ -2718,7 +2718,7 @@ sealed class DesignerHostService : IDesignerChildService
 			var newArray = ((ArrayCreationExpressionSyntax)addRange.ArgumentList.Arguments[0].Expression)
 				.WithInitializer(initializer.WithExpressions(SyntaxFactory.SeparatedList(reordered)));
 			root = root.ReplaceNode(addRange.ArgumentList.Arguments[0].Expression, newArray);
-			file.Text = root.NormalizeWhitespace().ToFullString();
+			file.Text = root.ToDesignerSourceText();
 			return;
 		}
 
@@ -2735,7 +2735,7 @@ sealed class DesignerHostService : IDesignerChildService
 			bodyStatements[positions[i]] = reorderedStatements[i];
 		var updatedMethod = method.WithBody(method.Body.WithStatements(SyntaxFactory.List(bodyStatements)));
 		root = root.ReplaceNode(method, updatedMethod);
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	/// <summary>Whether expression is "&lt;owner&gt;.Items"/"&lt;owner&gt;.DropDownItems" naming
@@ -2773,7 +2773,7 @@ sealed class DesignerHostService : IDesignerChildService
 			bodyStatements[positions[i]] = reorderedStatements[i];
 		var updatedMethod = method.WithStatements(Vb.SyntaxFactory.List(bodyStatements));
 		root = root.ReplaceNode(method, updatedMethod);
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	static bool IsVbTargetCollectionAccess(VbSyntax.ExpressionSyntax expression, string stripId, string parentItemId)
@@ -2937,7 +2937,7 @@ sealed class DesignerHostService : IDesignerChildService
 			SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression,
 				SyntaxFactory.ParseExpression("this." + target), expression));
 		file.Text = root.ReplaceNode(method, method.WithBody(method.Body!.AddStatements(statement)))
-			.NormalizeWhitespace().ToFullString();
+			.ToDesignerSourceText();
 	}
 
 	void RewritePropertyVisualBasic(string elementId, string propertyName, object? value, bool isRootComponent)
@@ -2959,7 +2959,7 @@ sealed class DesignerHostService : IDesignerChildService
 				&& ms.Identifier.ValueText == "InitializeComponent");
 		var statement = Vb.SyntaxFactory.ParseExecutableStatement($"Me.{target} = {expression}");
 		file.Text = root.ReplaceNode(method, method.WithStatements(method.Statements.Add(statement)))
-			.NormalizeWhitespace().ToFullString();
+			.ToDesignerSourceText();
 	}
 
 	void RewriteComponentName(string oldName, string newName)
@@ -2974,7 +2974,7 @@ sealed class DesignerHostService : IDesignerChildService
 					&& ms.Identifier.ValueText == "InitializeComponent")
 					|| token.Parent.AncestorsAndSelf().OfType<VbSyntax.FieldDeclarationSyntax>().Any())).ToArray();
 			vbRoot = vbRoot.ReplaceTokens(vbTokens, (token, _) => Vb.SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia));
-			file.Text = vbRoot.NormalizeWhitespace().ToFullString();
+			file.Text = vbRoot.ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -2983,7 +2983,7 @@ sealed class DesignerHostService : IDesignerChildService
 				.Any(method => method.Identifier.ValueText == "InitializeComponent")
 				|| token.Parent.AncestorsAndSelf().OfType<FieldDeclarationSyntax>().Any())).ToArray();
 		root = root.ReplaceTokens(tokens, (token, _) => SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia));
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	void RewriteResetProperty(string elementId, string propertyName, bool isRootComponent)
@@ -2994,7 +2994,7 @@ sealed class DesignerHostService : IDesignerChildService
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
 			var vbStatements = vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
 				.Where(statement => NormalizeTarget(statement.Left.ToString()) == target).ToArray();
-			file.Text = vbRoot.RemoveNodes(vbStatements, SyntaxRemoveOptions.KeepNoTrivia)!.NormalizeWhitespace().ToFullString();
+			file.Text = vbRoot.RemoveNodes(vbStatements, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -3002,7 +3002,7 @@ sealed class DesignerHostService : IDesignerChildService
 			statement.Expression is AssignmentExpressionSyntax assignment
 			&& assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
 			&& NormalizeTarget(assignment.Left.ToString()) == target).ToArray();
-		file.Text = root.RemoveNodes(statements, SyntaxRemoveOptions.KeepNoTrivia)!.NormalizeWhitespace().ToFullString();
+		file.Text = root.RemoveNodes(statements, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
 	}
 
 	static string NormalizeTarget(string target) => target.StartsWith("this.", StringComparison.Ordinal) ? target[5..]
@@ -3083,7 +3083,7 @@ sealed class DesignerHostService : IDesignerChildService
 				&& EventTargetMatches(NormalizeTarget(item.Left.ToString()), target, descriptor.Name, isRootComponent));
 		if (String.IsNullOrEmpty(handlerName)) {
 			if (existing?.Parent is StatementSyntax statement)
-				designerFile.Text = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia)!.NormalizeWhitespace().ToFullString();
+				designerFile.Text = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
 			return;
 		}
 		var handlerExpression = SyntaxFactory.ParseExpression(handlerName);
@@ -3096,7 +3096,7 @@ sealed class DesignerHostService : IDesignerChildService
 			var statement = SyntaxFactory.ParseStatement($"{sourceTarget} += {handlerName};\n");
 			root = root.ReplaceNode(initialize, initialize.WithBody(initialize.Body!.AddStatements(statement)));
 		}
-		designerFile.Text = root.NormalizeWhitespace().ToFullString();
+		designerFile.Text = root.ToDesignerSourceText();
 
 		var primaryFile = current!.Files.FirstOrDefault(item => item.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase));
 		if (primaryFile == null) return;
@@ -3110,7 +3110,7 @@ sealed class DesignerHostService : IDesignerChildService
 			(parameter.ParameterType.FullName ?? parameter.ParameterType.Name) + " " + (parameter.Name ?? "arg" + index)));
 		var method = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
 			$"private void {handlerName}({parameterList}) {{\n}}\n")!;
-		primaryFile.Text = primaryRoot.ReplaceNode(declaration, declaration.AddMembers(method)).NormalizeWhitespace().ToFullString();
+		primaryFile.Text = primaryRoot.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, method, blankLineBefore: true)).ToFullString();
 	}
 
 	void RewriteEventVisualBasic(string elementId, EventDescriptor descriptor, string handlerName)
@@ -3124,14 +3124,14 @@ sealed class DesignerHostService : IDesignerChildService
 				&& EventTargetMatches(NormalizeTarget(item.EventExpression.ToString()), target, descriptor.Name, isRootComponent));
 		if (String.IsNullOrEmpty(handlerName)) {
 			if (existing != null)
-				designerFile.Text = root.RemoveNode(existing, SyntaxRemoveOptions.KeepNoTrivia)!.NormalizeWhitespace().ToFullString();
+				designerFile.Text = root.RemoveNode(existing, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
 			return;
 		}
 		if (existing != null) {
 			var handlerExpression = Vb.SyntaxFactory.AddressOfExpression(
 				Vb.SyntaxFactory.ParseExpression("Me." + handlerName));
 			designerFile.Text = root.ReplaceNode(existing.DelegateExpression, handlerExpression.WithTriviaFrom(existing.DelegateExpression))
-				.NormalizeWhitespace().ToFullString();
+				.ToDesignerSourceText();
 		} else {
 			var initialize = root.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>()
 				.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax ms
@@ -3140,7 +3140,7 @@ sealed class DesignerHostService : IDesignerChildService
 			var sourceTarget = isRootComponent ? "Me." + descriptor.Name : "Me." + target;
 			var statement = Vb.SyntaxFactory.ParseExecutableStatement($"AddHandler {sourceTarget}, AddressOf Me.{handlerName}");
 			designerFile.Text = root.ReplaceNode(initialize, initialize.WithStatements(initialize.Statements.Add(statement)))
-				.NormalizeWhitespace().ToFullString();
+				.ToDesignerSourceText();
 		}
 
 		var primaryFile = current!.Files.FirstOrDefault(item => item.Kind.Equals("Source", StringComparison.OrdinalIgnoreCase));
@@ -3159,8 +3159,8 @@ sealed class DesignerHostService : IDesignerChildService
 		var parameterList = String.Join(", ", parameters.Select((parameter, index) =>
 			(parameter.Name ?? "arg" + index) + " As " + (parameter.ParameterType.FullName ?? parameter.ParameterType.Name)));
 		var member = ParseMemberMethod($"Private Sub {handlerName}({parameterList})\nEnd Sub");
-		primaryFile.Text = primaryRoot.ReplaceNode(declaration, declaration.WithMembers(declaration.Members.Add(member)))
-			.NormalizeWhitespace().ToFullString();
+		primaryFile.Text = primaryRoot.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, member, blankLineBefore: true))
+			.ToFullString();
 	}
 
 	/// <summary>Parses a single VB member declaration through a dummy partial class; the
@@ -3270,11 +3270,11 @@ sealed class DesignerHostService : IDesignerChildService
 				$"Me.{elementId} = New {type.FullName}({(usesContainer ? "Me.components" : "")})"));
 			vbRoot = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(vbStatements));
 			var vbClass = vbRoot.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().First(item => item.BlockStatement.Identifier.ValueText == vbClassName);
-			var vbMembers = vbClass.Members;
-			if (usesContainer && !vbMembers.OfType<VbSyntax.FieldDeclarationSyntax>().Any(field => field.Declarators.Any(d => d.Names.Any(n => n.Identifier.ValueText == "components"))))
-				vbMembers = vbMembers.Add(ParseMemberField("Private components As System.ComponentModel.IContainer"));
-			vbRoot = vbRoot.ReplaceNode(vbClass, vbClass.WithMembers(vbMembers.Add(ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}"))));
-			file.Text = vbRoot.NormalizeWhitespace().ToFullString();
+			var vbUpdatedClass = vbClass;
+			if (usesContainer && !vbClass.Members.OfType<VbSyntax.FieldDeclarationSyntax>().Any(field => field.Declarators.Any(d => d.Names.Any(n => n.Identifier.ValueText == "components"))))
+				vbUpdatedClass = DesignerSourceLayout.AddMember(vbUpdatedClass, ParseMemberField("Private components As System.ComponentModel.IContainer"));
+			vbRoot = vbRoot.ReplaceNode(vbClass, DesignerSourceLayout.AddMember(vbUpdatedClass, ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}")));
+			file.Text = vbRoot.ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -3293,12 +3293,14 @@ sealed class DesignerHostService : IDesignerChildService
 			$"this.{elementId} = new {type.FullName}({(usesContainer ? "this.components" : "")});\n"));
 		root = root.ReplaceNode(method, method.WithBody(method.Body.WithStatements(statements)));
 		var declaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(item => item.Identifier.ValueText == className);
-		var members = declaration.Members;
-		if (usesContainer && !members.OfType<FieldDeclarationSyntax>().Any(field => field.Declaration.Variables.Any(v => v.Identifier.ValueText == "components")))
-			members = members.Add((FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration("private System.ComponentModel.IContainer components = null;\n")!);
-		members = members.Add((FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!);
-		root = root.ReplaceNode(declaration, declaration.WithMembers(members));
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		var updatedDeclaration = declaration;
+		if (usesContainer && !declaration.Members.OfType<FieldDeclarationSyntax>().Any(field => field.Declaration.Variables.Any(v => v.Identifier.ValueText == "components")))
+			updatedDeclaration = DesignerSourceLayout.AddMember(updatedDeclaration,
+				(FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration("private System.ComponentModel.IContainer components = null;\n")!);
+		updatedDeclaration = DesignerSourceLayout.AddMember(updatedDeclaration,
+			(FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!);
+		root = root.ReplaceNode(declaration, updatedDeclaration);
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	void RewriteAddedControl(string parentId, Type type, string elementId, int x, int y, int width, int height)
@@ -3322,8 +3324,8 @@ sealed class DesignerHostService : IDesignerChildService
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(item => item.Identifier.ValueText == className);
 		var field = (FieldDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"private {type.FullName} {elementId};\n")!;
-		root = root.ReplaceNode(declaration, declaration.AddMembers(field));
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		root = root.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, field));
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	void RewriteAddedControlVisualBasic(string parentId, Type type, string elementId, int x, int y, int width, int height)
@@ -3347,8 +3349,8 @@ sealed class DesignerHostService : IDesignerChildService
 		root = root.ReplaceNode(method, updatedMethod);
 		var declaration = root.DescendantNodes().OfType<VbSyntax.ClassBlockSyntax>().First(item => item.BlockStatement.Identifier.ValueText == className);
 		var field = ParseMemberField($"Friend WithEvents {elementId} As {type.FullName}");
-		root = root.ReplaceNode(declaration, declaration.WithMembers(declaration.Members.Add(field)));
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		root = root.ReplaceNode(declaration, DesignerSourceLayout.AddMember(declaration, field));
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	/// <summary>Parses a single VB field declaration through a dummy partial class.</summary>
@@ -3400,7 +3402,7 @@ sealed class DesignerHostService : IDesignerChildService
 				&& ms.Identifier.ValueText == "InitializeComponent");
 			file.Text = vbRoot.ReplaceNode(vbInitialize, vbInitialize.WithStatements(vbInitialize.Statements.Add(
 				Vb.SyntaxFactory.ParseExecutableStatement($"Me.ClientSize = New System.Drawing.Size({width}, {height})"))))
-				.NormalizeWhitespace().ToFullString();
+				.ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -3419,7 +3421,7 @@ sealed class DesignerHostService : IDesignerChildService
 			.First(item => item.Identifier.ValueText == "InitializeComponent");
 		file.Text = root.ReplaceNode(initialize, initialize.WithBody(initialize.Body!.AddStatements(
 			SyntaxFactory.ParseStatement($"this.ClientSize = new System.Drawing.Size({width}, {height});\n"))))
-			.NormalizeWhitespace().ToFullString();
+			.ToDesignerSourceText();
 	}
 
 	/// <summary>The bare identifier a "this.foo"/"Me.foo" member-access expression (or a plain
@@ -3462,8 +3464,10 @@ sealed class DesignerHostService : IDesignerChildService
 			var vbFields = vbRoot.DescendantNodes().OfType<VbSyntax.FieldDeclarationSyntax>()
 				.Where(field => field.Declarators.SelectMany(declarator => declarator.Names)
 					.Any(name => name.Identifier.ValueText == elementId)).ToArray();
-			vbRoot = vbRoot.RemoveNodes(vbFields, SyntaxRemoveOptions.KeepNoTrivia)!;
-			file.Text = vbRoot.NormalizeWhitespace().ToFullString();
+			vbRoot = vbRoot.TrackNodes(vbFields);
+			foreach (var vbField in vbFields)
+				vbRoot = DesignerSourceLayout.RemoveMember(vbRoot, vbRoot.GetCurrentNode(vbField)!);
+			file.Text = vbRoot.ToDesignerSourceText();
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
@@ -3491,13 +3495,13 @@ sealed class DesignerHostService : IDesignerChildService
 				&& statement.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
 					.Any(identifier => identifier.Identifier.ValueText == elementId)).ToArray();
 		root = root.RemoveNodes(statements, SyntaxRemoveOptions.KeepNoTrivia)!;
-		var variables = root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-			.Where(variable => variable.Identifier.ValueText == elementId).ToArray();
-		foreach (var variable in variables) {
-			if (variable.Parent?.Parent is FieldDeclarationSyntax field)
-				root = root.RemoveNode(field, SyntaxRemoveOptions.KeepNoTrivia)!;
-		}
-		file.Text = root.NormalizeWhitespace().ToFullString();
+		var fields = root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+			.Where(variable => variable.Identifier.ValueText == elementId)
+			.Select(variable => variable.Parent?.Parent).OfType<FieldDeclarationSyntax>().Distinct().ToArray();
+		root = root.TrackNodes(fields);
+		foreach (var field in fields)
+			root = DesignerSourceLayout.RemoveMember(root, root.GetCurrentNode(field)!);
+		file.Text = root.ToDesignerSourceText();
 	}
 
 	void RewriteZOrder(string parentId, string elementId, int childIndex)
@@ -3517,7 +3521,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var parentExpression = String.IsNullOrEmpty(parentId) || parentId == initialize.Ancestors().OfType<ClassDeclarationSyntax>().First().Identifier.ValueText
 			? "this" : "this." + parentId;
 		body = body.AddStatements(SyntaxFactory.ParseStatement($"{parentExpression}.Controls.SetChildIndex(this.{elementId}, {childIndex});\n"));
-		file.Text = root.ReplaceNode(initialize, initialize.WithBody(body)).NormalizeWhitespace().ToFullString();
+		file.Text = root.ReplaceNode(initialize, initialize.WithBody(body)).ToDesignerSourceText();
 	}
 
 	void RewriteZOrderVisualBasic(string parentId, string elementId, int childIndex)
@@ -3539,7 +3543,7 @@ sealed class DesignerHostService : IDesignerChildService
 			? "Me" : "Me." + parentId;
 		body = body.WithStatements(body.Statements.Add(Vb.SyntaxFactory.ParseExecutableStatement(
 			$"{parentExpression}.Controls.SetChildIndex(Me.{elementId}, {childIndex})")));
-		file.Text = root.ReplaceNode(initialize, body).NormalizeWhitespace().ToFullString();
+		file.Text = root.ReplaceNode(initialize, body).ToDesignerSourceText();
 	}
 
 	DesignerSourceFileSnapshot CurrentDesignerFile() => current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))

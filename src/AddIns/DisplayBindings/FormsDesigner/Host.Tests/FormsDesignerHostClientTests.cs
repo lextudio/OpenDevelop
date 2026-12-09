@@ -675,7 +675,7 @@ public sealed class FormsDesignerHostClientTests
 	/// host (FormsDesigner/MicrosoftHost), which source-links the same host implementation. The
 	/// DDP contract is what is being verified and it is identical for both, so the tests are
 	/// shared rather than duplicated - only the child binary changes.</summary>
-	static string HostDll() =>
+	internal static string HostDll() =>
 		Environment.GetEnvironmentVariable("OPENDEVELOP_FORMSDESIGNER_HOST_DLL") is { Length: > 0 } overridden
 			? Path.GetFullPath(overridden)
 		#if MICROSOFT_FORMS_DESIGNER_HOST
