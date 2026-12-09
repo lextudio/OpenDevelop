@@ -67,9 +67,14 @@ namespace ICSharpCode.SharpDevelop.Editor
 			ITextEditor editor = (ITextEditor)args.Parameter;
 			string[] extensions = args.Codon["extensions"].Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 			if (CanAttach(extensions, args.Codon.Properties["fileNamePattern"], editor.FileName)) {
+				// An extension's margin, CodeLens or tagger provider is told the editor's file, so an editor without one (a
+				// decompiled view, say) gets none: the extension could not name its document.
+				bool namesFile = ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.IsDocumentFile(editor.FileName);
 				// An extension's margin provider (it may run out of process): the IDE renders its content in the editor.
 				string margin = args.Codon.Properties["margin"];
 				if (!string.IsNullOrEmpty(margin)) {
+					if (!namesFile)
+						return null;
 					Type type = args.AddIn.FindType(args.Codon["class"])
 						?? throw new InvalidOperationException("Cannot find the class of text view margin " + args.Codon.Id);
 					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type,
@@ -84,6 +89,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 				}
 				// An extension's CodeLens provider (it may run out of process): the IDE shows its lenses with the OpenLens ones.
 				if (string.Equals(args.Codon.Properties["codeLens"], "true", StringComparison.OrdinalIgnoreCase)) {
+					if (!namesFile)
+						return null;
 					Type type = args.AddIn.FindType(args.Codon["class"])
 						?? throw new InvalidOperationException("Cannot find the class of CodeLens provider " + args.Codon.Id);
 					int.TryParse(args.Codon.Properties["priority"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int priority);
@@ -91,6 +98,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 				}
 				// An extension's tagger provider (it may run out of process): the IDE shows its tags as text markers.
 				if (string.Equals(args.Codon.Properties["tagger"], "true", StringComparison.OrdinalIgnoreCase)) {
+					if (!namesFile)
+						return null;
 					Type type = args.AddIn.FindType(args.Codon["class"])
 						?? throw new InvalidOperationException("Cannot find the class of tagger " + args.Codon.Id);
 					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger(type);

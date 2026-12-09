@@ -362,6 +362,18 @@ public class ExtensionCommandFactoryTests
 		Assert.Null(SDExtensibilityHost.SelectedPathOf("a string caller"));
 	}
 
+	// The API names documents by their file's full path, so a view without a file (a decompiled ilspy: view) is not offered
+	// to extensions: a margin given its name would fail in Documents().GetDocumentTextAsync.
+	[Fact]
+	public void IsDocumentFile_OnlyForFullPaths()
+	{
+		Assert.True(SDExtensibilityHost.IsDocumentFile(System.IO.Path.GetFullPath("a.cs")));
+		Assert.False(SDExtensibilityHost.IsDocumentFile("ilspy:/Users/me/App.dll/module.cs"));
+		Assert.False(SDExtensibilityHost.IsDocumentFile("a.cs"));
+		Assert.False(SDExtensibilityHost.IsDocumentFile(""));
+		Assert.False(SDExtensibilityHost.IsDocumentFile(null));
+	}
+
 	[Fact]
 	public async Task Execute_PassesTheMenuCallerToTheClientContextFactory()
 	{

@@ -165,7 +165,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync<IReadOnlyList<string>>(
-				() => SD.FileService.OpenedFiles.Where(f => !f.IsUntitled).Select(f => f.FileName.ToString()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+				() => SD.FileService.OpenedFiles.Where(f => !f.IsUntitled).Select(f => f.FileName.ToString()).Where(IsDocumentFile).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
 				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
@@ -382,7 +382,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			EventHandler<FileNameEventArgs> saved = (sender, e) => Post(sink, OpenDevelop.Extensibility.Documents.DocumentEventKind.Saved, e.FileName);
 			// A renamed open file: the document keeps its view under the new name. A renamed folder is not a document.
 			EventHandler<FileRenameEventArgs> renamed = (sender, e) => {
-				if (!e.IsDirectory && e.SourceFile != null && e.TargetFile != null)
+				if (!e.IsDirectory && IsDocumentFile(e.SourceFile) && IsDocumentFile(e.TargetFile))
 					sink(OpenDevelop.Extensibility.Documents.DocumentEventKind.Renamed, e.TargetFile, e.SourceFile);
 			};
 			// The document shown in front: the one that was is hidden first (main thread only, so no lock).
@@ -437,7 +437,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						return;
 					SD.MainThread.InvokeAsyncAndForget(() => {
 						pending.Remove(editor);
-						if (!stopped && editor.FileName != null)
+						if (!stopped && IsDocumentFile(editor.FileName))
 							sink(editor.FileName.ToString());
 					}, System.Windows.Threading.DispatcherPriority.Background);
 				}
@@ -510,9 +510,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static void Post(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string, string> sink, OpenDevelop.Extensibility.Documents.DocumentEventKind kind, FileName file)
 		{
-			if (file != null)
+			if (IsDocumentFile(file))
 				sink(kind, file.ToString(), null);
 		}
+
+		/// <summary>
+		/// Whether an extension is told about this document: the API names documents by the full path of their file, so a
+		/// view without one (a decompiled <c>ilspy:</c> view, say) is not offered to extensions, whose calls into the
+		/// documents area would reject its name.
+		/// </summary>
+		public static bool IsDocumentFile(string name) => !string.IsNullOrEmpty(name) && Path.IsPathFullyQualified(name);
 
 		sealed class DelegateDisposable : IDisposable
 		{
@@ -1041,8 +1048,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public ClientContext(FileName activeDocument, object caller)
 			{
 				Caller = caller;
-				activeDocumentPath = activeDocument?.ToString();
-				selectedPath = SelectedPathOf(caller) ?? activeDocumentPath;
+				activeDocumentPath = IsDocumentFile(activeDocument) ? activeDocument.ToString() : null;
+				string selected = SelectedPathOf(caller);
+				selectedPath = IsDocumentFile(selected) ? selected : activeDocumentPath;
 			}
 
 			public Task<string> GetActiveDocumentPathAsync(CancellationToken cancellationToken) => Task.FromResult(activeDocumentPath);
