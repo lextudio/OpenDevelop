@@ -63,13 +63,6 @@ namespace OpenDevelop.Extensibility
 		/// creating its projects (<c>&lt;RunCommand path="..."/&gt;</c>); its owner is the template's result.</summary>
 		ProjectTemplateCommand,
 
-		/// <summary>A class implementing WPF's <c>System.Windows.Input.ICommand</c> (typically deriving from the IDE's
-		/// <c>ICSharpCode.Core.AbstractMenuCommand</c>), shown as a menu item in <see cref="HostContribution.Menu"/>: for a
-		/// command that acts on the IDE's objects and enables itself (<c>CanExecute</c>), such as a designer's alignment
-		/// commands. With <see cref="HostContribution.CheckBox"/> the class implements <c>ICSharpCode.Core.ICheckableMenuCommand</c>
-		/// and the item shows its checked state.</summary>
-		MenuCommand,
-
 		/// <summary>A class implementing the IDE's <c>ICSharpCode.Core.IMenuItemBuilder</c>, whose items are built each time
 		/// <see cref="HostContribution.Menu"/> opens: for menu items known only at run time, such as a designer's verbs.</summary>
 		MenuItemBuilder,
@@ -249,39 +242,7 @@ namespace OpenDevelop.Extensibility
 			};
 		}
 
-		/// <param name="displayName">The item's label (a <c>${res:...}</c> reference is resolved by the IDE).</param>
-		/// <param name="menu">A menu (not a toolbar): an IDE menu, a <see cref="Commands.CommandPlacement.Submenu"/> or the
-		/// extension's own <see cref="Commands.CommandPlacement.ContextMenu"/>.</param>
-		/// <param name="icon">The name of an IDE image resource, such as <c>Icons.16x16.Property</c>.</param>
-		/// <param name="checkBox">Whether the item shows the command's checked state (an <c>ICheckableMenuCommand</c>).</param>
-		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
-		/// <param name="order">Its place among the extension's own items in the menu, sorted with the
-		/// <see cref="Commands.CommandConfiguration.Order"/> of its commands there (lower first).</param>
-		/// <param name="enabledWhen">When set, the item is disabled while the constraint is false (as well as while the command's
-		/// own <c>CanExecute</c> is).</param>
-		/// <param name="insertBefore">The id of an item the command comes before (another extension's command's id is its type's full name).</param>
-		/// <param name="insertAfter">The id of an item the command comes after.</param>
-		/// <param name="visibleWhen">When set, the item is hidden while the constraint is false.</param>
-		/// <param name="shortcut">The item's default keyboard shortcut (the user can change it).</param>
-		/// <remarks>On a toolbar the item is a button showing <paramref name="icon"/> (required) with
-		/// <paramref name="displayName"/> as its tooltip.</remarks>
-		public static HostContribution MenuCommand(Type type, string displayName, Commands.CommandPlacement menu, string? icon = null, bool checkBox = false,
-			bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null, string? insertBefore = null, string? insertAfter = null,
-			ActivationConstraint? visibleWhen = null, Commands.CommandShortcut? shortcut = null)
-		{
-			if (string.IsNullOrWhiteSpace(displayName))
-				throw new ArgumentException("A menu command needs a label.", nameof(displayName));
-			if (menu == null)
-				throw new ArgumentNullException(nameof(menu));
-			if (menu.IsToolBar && string.IsNullOrEmpty(icon))
-				throw new ArgumentException("A toolbar command needs an icon.", nameof(icon));
-			return new(HostContributionKind.MenuCommand, type, displayName, enabledWhen) {
-				Menu = menu, Icon = icon, CheckBox = checkBox, SeparatorBefore = separatorBefore, Order = order,
-				InsertBefore = insertBefore, InsertAfter = insertAfter, VisibleWhen = visibleWhen, Shortcut = shortcut,
-			};
-		}
-
-		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
+		/// <param name="menu">A menu, not a toolbar.</param>
 		/// <param name="separatorBefore">Whether a separator line precedes the built items.</param>
 		/// <param name="order">The built items' place among the extension's own items in the menu.</param>
 		/// <param name="insertBefore">The id of an item the built items come before.</param>
@@ -339,7 +300,7 @@ namespace OpenDevelop.Extensibility
 		/// <param name="owner">The class holding the command, which may be in an assembly the extension imports (its
 		/// manifest's <c>OpenDevelopAddInImports</c>), such as <c>ICSharpCode.AvalonEdit.AvalonEditCommands</c>.</param>
 		/// <param name="commandName">The name of the public static property or field holding the <c>RoutedCommand</c>.</param>
-		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
+		/// <param name="menu">A menu, not a toolbar.</param>
 		public static HostContribution RoutedCommandItem(Type owner, string commandName, string displayName, Commands.CommandPlacement menu,
 			string? icon = null, bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null,
 			string? insertBefore = null, string? insertAfter = null, Commands.CommandShortcut? shortcut = null)
@@ -357,7 +318,7 @@ namespace OpenDevelop.Extensibility
 		}
 
 		/// <param name="command">The IDE command.</param>
-		/// <param name="menu">A menu (not a toolbar); see <see cref="MenuCommand"/>.</param>
+		/// <param name="menu">A menu, not a toolbar.</param>
 		/// <param name="separatorBefore">Whether a separator line precedes the item.</param>
 		/// <param name="order">Its place among the extension's own items in the menu.</param>
 		public static HostContribution HostCommandItem(HostCommand command, Commands.CommandPlacement menu, bool separatorBefore = false, int order = 0)
@@ -500,12 +461,9 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: its toolbar.</summary>
 		public Commands.CommandPlacement? ToolBar { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.MenuCommand"/>, <see cref="HostContributionKind.MenuItemBuilder"/>
+		/// <summary>For a <see cref="HostContributionKind.MenuItemBuilder"/>, <see cref="HostContributionKind.RoutedCommand"/>
 		/// or <see cref="HostContributionKind.HostCommand"/>: the menu its items go in.</summary>
 		public Commands.CommandPlacement? Menu { get; private init; }
-
-		/// <summary>For a <see cref="HostContributionKind.MenuCommand"/>: whether it is a check box item.</summary>
-		public bool CheckBox { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: its id when not its class's full name.</summary>
 		public string? Id { get; private init; }
@@ -529,10 +487,7 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes after, if any.</summary>
 		public string? InsertAfter { get; private init; }
 
-		/// <summary>For <see cref="HostContributionKind.MenuCommand"/>: when the item is shown.</summary>
-		public ActivationConstraint? VisibleWhen { get; private init; }
-
-		/// <summary>For <see cref="HostContributionKind.MenuCommand"/>: its default keyboard shortcut.</summary>
+		/// <summary>For a <see cref="HostContributionKind.RoutedCommand"/>: its default keyboard shortcut.</summary>
 		public Commands.CommandShortcut? Shortcut { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.ProjectOptionsPanel"/>, a <see cref="HostContributionKind.Pad"/>, an

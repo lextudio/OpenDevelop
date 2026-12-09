@@ -1045,6 +1045,14 @@ Then the two pieces first left out:
   extension over a copy, not in the IDE, and it has no tracking/subscription. `ExtensibilityRemotingTests` and
   `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` (SampleApp=net10.0) check it.
 
+**HostContribution.MenuCommand is removed (2026-12-09).** Every in-process add-in's menu and toolbar items, those of
+the add-ins in `opendevelop-addins` included, are now `[Contribution]` `Command` and `ToggleCommand` classes. A command
+whose state depended on its menu's owner follows that state itself through events and `SetEnabledState`/`IsChecked`,
+and reads the owner with `SDExtensibilityHost.CallerOf` when it runs. The escape hatch's kind and its `CheckBox` and
+`VisibleWhen` members went with it. One gap remains: a command's toolbar placement keeps no `InsertBefore`/`InsertAfter`
+(the generator writes them for menus only, and one command's anchors apply to all its placements), so Code Coverage's
+Run with Code Coverage button now follows the Unit Tests pad's own buttons.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

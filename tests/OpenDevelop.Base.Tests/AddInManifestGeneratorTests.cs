@@ -411,29 +411,18 @@ public class AddInManifestGeneratorTests
 	public void HostMenuItems_GoInMenus_AndTheIdeCommandsKeepTheIdeLabels()
 	{
 		var menu = CommandPlacement.ContextMenu("GeneratorTests.Host");
-		var command = HostContribution.MenuCommand(typeof(HostClass), "Lock", menu, "Icons.16x16.Lock", checkBox: true, separatorBefore: true, order: 5);
-		Assert.Equal((HostContributionKind.MenuCommand, "Lock", "Icons.16x16.Lock", true, true, 5),
-			(command.Kind, command.DisplayName, command.Icon, command.CheckBox, command.SeparatorBefore, command.Order));
-		Assert.Same(menu, command.Menu);
-		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), " ", menu));
-		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), "X", CommandPlacement.ToolBar("X")));
 		Assert.Equal(HostContributionKind.MenuItemBuilder, HostContribution.MenuItemBuilder(typeof(HostClass), menu).Kind);
 		var paste = HostContribution.HostCommandItem(HostCommand.Paste, menu, order: 3);
 		Assert.Equal((HostContributionKind.HostCommand, HostCommand.Paste, 3), (paste.Kind, paste.Command, paste.Order));
 		Assert.Throws<ArgumentOutOfRangeException>(() => HostContribution.HostCommandItem((HostCommand)99, menu));
-		// The IDE routes these names to its own commands (MenuCommand's "command" attribute); each one's label and icon
+		// The IDE routes these names to its own commands (a MenuItem's "command" attribute); each one's label and icon
 		// are the Edit menu's.
 		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
 		foreach (HostCommand known in Enum.GetValues<HostCommand>().Where(c => c != HostCommand.ToggleBreakpoint))
 			Assert.Contains("command = \"" + known + "\"", ide.Replace("command=\"", "command = \""));
 		// Toggle Breakpoint is the Debug menu's item, included where it is placed.
 		Assert.Matches(@"id\s*=\s*""Toggle Breakpoint""", ide);
-		// On a toolbar a command is a button, so it needs an icon; enabledWhen and the insert ids are kept.
 		var toolBar = CommandPlacement.PadToolBar("GeneratorTests");
-		Assert.Throws<ArgumentException>(() => HostContribution.MenuCommand(typeof(HostClass), "X", toolBar));
-		var button = HostContribution.MenuCommand(typeof(HostClass), "X", toolBar, "Icons.16x16.X",
-			enabledWhen: ActivationConstraint.SolutionState(SolutionState.Exists), insertBefore: "B", insertAfter: "A");
-		Assert.Equal(("B", "A", true), (button.InsertBefore, button.InsertAfter, button.When != null));
 		var builder = HostContribution.MenuItemBuilder(typeof(HostClass), menu, insertBefore: "B", insertAfter: "A");
 		Assert.Equal(("B", "A"), (builder.InsertBefore, builder.InsertAfter));
 		// A drop-down button is a menu placed on a toolbar.

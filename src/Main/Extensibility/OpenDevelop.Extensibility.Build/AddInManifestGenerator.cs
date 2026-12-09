@@ -740,8 +740,8 @@ namespace OpenDevelop.Extensibility.Build
 					Container(paths, contribution.ToolBar!).Add(Ordered(item, contribution.Order));
 				}
 				// Menu items of the IDE's own model join their menu's <Path> (or submenu) among the commands placed there.
-				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.MenuCommand
-					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)) {
+				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.MenuItemBuilder
+					or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)) {
 					string id = contribution.Kind switch {
 						HostContributionKind.HostCommand => typeof(HostCommand).FullName + "." + contribution.Command,
 						HostContributionKind.RoutedCommand => contribution.Type.FullName + "." + contribution.CommandName,
@@ -754,15 +754,6 @@ namespace OpenDevelop.Extensibility.Build
 						menu.Add(Ordered(new XElement(itemName, new XAttribute("type", "Separator"), new XAttribute("id", id + ".Separator"),
 							string.IsNullOrEmpty(contribution.InsertBefore) ? null : new XAttribute("insertbefore", contribution.InsertBefore)), contribution.Order));
 					XElement item = contribution.Kind switch {
-						HostContributionKind.MenuCommand => new XElement(itemName,
-							new XAttribute("id", id),
-							new XAttribute(toolBar ? "tooltip" : "label", contribution.DisplayName!),
-							contribution.CheckBox ? new XAttribute("type", "CheckBox") : null,
-							string.IsNullOrEmpty(contribution.Icon) ? null : new XAttribute("icon", contribution.Icon),
-							new XAttribute("class", contribution.Type.FullName!),
-							// The command decides whether it is enabled, and a lazy command reads as enabled until it is
-							// first run (CommandWrapper.CanExecute), so the IDE creates it with its menu.
-							new XAttribute("loadclasslazy", "false")),
 						HostContributionKind.MenuItemBuilder => new XElement("MenuItem",
 							new XAttribute("id", id),
 							new XAttribute("type", "Builder"),
@@ -780,10 +771,9 @@ namespace OpenDevelop.Extensibility.Build
 						item.Add(new XAttribute("insertafter", contribution.InsertAfter));
 					if (contribution.Shortcut != null)
 						item.Add(new XAttribute("shortcut", contribution.Shortcut.ToString()));
-					// A hidden item is excluded whatever its enabled state.
-					menu.Add(Ordered(Constrain(Constrain(item, contribution.When, "Disable"), contribution.VisibleWhen, "Exclude"), contribution.Order));
+					menu.Add(Ordered(Constrain(item, contribution.When, "Disable"), contribution.Order));
 				}
-				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl or HostContributionKind.MenuCommand
+				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl
 					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)).GroupBy(HostContributionPath)) {
 					string pathName = group.Key;
 					// Joins the <Path> other contributions already opened (document editors' display bindings, file types' completion).
