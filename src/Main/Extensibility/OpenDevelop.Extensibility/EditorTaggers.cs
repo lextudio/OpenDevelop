@@ -203,7 +203,21 @@ namespace OpenDevelop.Extensibility.Editor
 			CodeLens = codeLens;
 		}
 
-		public TextRange Range { get; }
+		/// <summary>The marked text; <c>with { Range = ... }</c> moves the tag and keeps the rest.</summary>
+		public TextRange Range {
+			get => range;
+			init => range = value.Start < 0 || value.Length < 0
+				? throw new ArgumentOutOfRangeException(nameof(value), "A tag's range starts at or after 0 and has no negative length.")
+				: value;
+		}
+
+		readonly TextRange range;
+
+		/// <summary>
+		/// How <see cref="Range"/> follows edits made after the text the tagger was given (VS's TrackingTextRange.TrackingMode):
+		/// tags of a text the user has changed since are moved to the current text instead of dropped.
+		/// </summary>
+		public TextRangeTrackingMode TrackingMode { get; init; }
 
 		public TextMarkerKind Kind { get; }
 
@@ -249,7 +263,9 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <summary>
 	/// Marks ranges of the documents it applies to ([Contribution]), as VisualStudio.Extensibility's
 	/// ITextViewTaggerProvider with marker tags. The IDE asks for the tags of an editor when it opens and again shortly
-	/// after each edit, and replaces the previous ones; ranges outside the text are dropped. It runs in process or in the
+	/// after each edit, and replaces the previous ones; tags of a text edited meanwhile are moved to the current text as
+	/// their <see cref="TextMarkerTag.TrackingMode"/> says, as VS tracks its TrackingTextRange, and ranges outside the
+	/// text are dropped. It runs in process or in the
 	/// extension's add-in host. Classification (coloring) tags are not supported.
 	/// </summary>
 	public abstract class TextViewTaggerProvider : ExtensionPart

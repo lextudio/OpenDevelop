@@ -119,9 +119,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			var from = (ToolWindowSession)sender;
 			SD.MainThread.InvokeAsyncAndForget(() => {
-				if (disposed || from != session || from.Title == null || from.Title == Title)
+				string title = from.Title == null ? null : ExtensionText.ToResourceReference(from.Title);
+				if (disposed || from != session || title == null || title == Title)
 					return;
-				Title = from.Title;
+				Title = title;
 				TitleChanged?.Invoke(this, EventArgs.Empty);
 			});
 		}

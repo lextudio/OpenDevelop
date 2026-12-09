@@ -1494,9 +1494,10 @@ namespace OpenDevelop.Extensibility.Build
 			XElement item;
 			string? tooltip = !string.IsNullOrEmpty(configuration.TooltipText) ? configuration.TooltipText
 				: !string.IsNullOrEmpty(configuration.Description) ? configuration.Description : null;
-			bool showsIcon = configuration.IconSettings != IconSettings.None && !string.IsNullOrEmpty(configuration.Icon);
+			string? icon = configuration.Icon is { Name.Length: > 0 } moniker ? moniker.Name : null;
+			bool showsIcon = configuration.IconSettings != IconSettings.None && icon != null;
 			if (isToolBar) {
-				if (string.IsNullOrEmpty(configuration.Icon) && configuration.IconSettings != IconSettings.None)
+				if (icon == null && configuration.IconSettings != IconSettings.None)
 					throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({where}) and needs an Icon (or IconSettings.None).");
 				item = new XElement("ToolbarItem",
 					new XAttribute("id", type.FullName!),
@@ -1516,7 +1517,7 @@ namespace OpenDevelop.Extensibility.Build
 			if (withShortcuts && shortcuts.Count > 0)
 				item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
 			if (showsIcon)
-				item.Add(new XAttribute("icon", configuration.Icon));
+				item.Add(new XAttribute("icon", icon));
 			if (withInsertPosition && !isToolBar) {
 				if (!string.IsNullOrEmpty(configuration.InsertBefore))
 					item.Add(new XAttribute("insertbefore", configuration.InsertBefore));

@@ -19,7 +19,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <summary>
 	/// An extension's tagger (<see cref="TextViewTaggerProvider"/>) in one editor: asks for the document's marker tags when
 	/// attached and again <see cref="UpdateDelay"/> after the last edit, and shows them as the editor's text markers,
-	/// replacing the previous ones. Tags of a text that changed meanwhile are dropped.
+	/// replacing the previous ones. Tags of a text that changed meanwhile are moved to the current text by their tracking
+	/// modes, as VS translates a TrackingTextRange.
 	/// </summary>
 	public sealed class ExtensionTextViewTagger : ITextEditorExtension, IOpenLensAnchorProvider
 	{
@@ -129,6 +130,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			pending?.Cancel();
 			var cancellation = pending = new CancellationTokenSource();
 			int requested = version;
+			ICSharpCode.AvalonEdit.Document.ITextSourceVersion requestedVersion = textArea.Document.Version;
 			var target = new TextViewTaggerTarget(editor.FileName?.ToString(), textArea.Document.Text);
 			Updated = SD.JoinableTaskFactory.RunAsync(async () => {
 				IReadOnlyList<TextMarkerTag> tags;
@@ -142,10 +144,45 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return;
 				}
 				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
-				if (cancellation.IsCancellationRequested || requested != version || markerService == null)
-					return; // detached, or the text changed: a newer request follows
+				if (cancellation.IsCancellationRequested || markerService == null)
+					return; // detached, or replaced by a newer request
+				if (requested != version) {
+					// The user typed meanwhile: show the tags where the edits moved them until the next request answers.
+					var current = textArea.Document.Version;
+					if (requestedVersion == null || current == null || !requestedVersion.BelongsToSameDocumentAs(current))
+						return;
+					tags = Translate(tags, requestedVersion.GetChangesTo(current).ToList());
+				}
 				Apply(tags);
 			}).Task;
+		}
+
+		/// <summary>
+		/// <paramref name="tags"/> of a text moved through <paramref name="changes"/> made to it since, each edge as its
+		/// tag's <see cref="TextMarkerTag.TrackingMode"/> says (VS's TrackingTextRange.TranslateTo).
+		/// </summary>
+		public static IReadOnlyList<TextMarkerTag> Translate(IReadOnlyList<TextMarkerTag> tags, IReadOnlyList<ICSharpCode.AvalonEdit.Document.TextChangeEventArgs> changes)
+		{
+			if (changes.Count == 0)
+				return tags;
+			const ICSharpCode.AvalonEdit.Document.AnchorMovementType Before = ICSharpCode.AvalonEdit.Document.AnchorMovementType.BeforeInsertion;
+			const ICSharpCode.AvalonEdit.Document.AnchorMovementType After = ICSharpCode.AvalonEdit.Document.AnchorMovementType.AfterInsertion;
+			var result = new List<TextMarkerTag>(tags.Count);
+			foreach (TextMarkerTag tag in tags) {
+				var (startMode, endMode) = tag.TrackingMode switch {
+					TextRangeTrackingMode.EdgeInclusive => (Before, After),
+					TextRangeTrackingMode.EdgePositive => (After, After),
+					TextRangeTrackingMode.EdgeNegative => (Before, Before),
+					_ => (After, Before),
+				};
+				int start = tag.Range.Start, end = tag.Range.End;
+				foreach (var change in changes) {
+					start = change.GetNewOffset(start, startMode);
+					end = Math.Max(start, change.GetNewOffset(end, endMode));
+				}
+				result.Add(start == tag.Range.Start && end == tag.Range.End ? tag : tag with { Range = new OpenDevelop.Extensibility.Editor.TextRange(start, end - start) });
+			}
+			return result;
 		}
 
 		void Apply(IReadOnlyList<TextMarkerTag> tags)

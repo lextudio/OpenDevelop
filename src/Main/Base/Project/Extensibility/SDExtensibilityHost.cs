@@ -27,9 +27,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (request.Choices == null || request.Choices.Count == 0)
 				throw new ArgumentException("A prompt needs at least one choice.", nameof(request));
 			cancellationToken.ThrowIfCancellationRequested();
-			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : request.Title;
+			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : ExtensionText.Localize(request.Title);
 			// The clicked button's index, or -1 when the dialog is closed without one.
-			return SD.MessageService.ShowCustomDialogAsync(title, request.Message, PromptIconName(request.Icon), request.DefaultChoiceIndex, request.CancelChoiceIndex, request.Choices.ToArray());
+			return SD.MessageService.ShowCustomDialogAsync(title, ExtensionText.Localize(request.Message), PromptIconName(request.Icon), request.DefaultChoiceIndex, request.CancelChoiceIndex,
+				request.Choices.Select(ExtensionText.Localize).ToArray());
 		}
 
 		// The IDE's icon resource for a prompt icon; Alert has no icon of its own and shows the warning one.
@@ -46,8 +47,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (request == null)
 				throw new ArgumentNullException(nameof(request));
 			cancellationToken.ThrowIfCancellationRequested();
-			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : request.Title;
-			return SD.MessageService.ShowInputBoxAsync(title, request.Message, request.DefaultText ?? "");
+			string title = string.IsNullOrEmpty(request.Title) ? SD.MessageService.DefaultMessageBoxTitle : ExtensionText.Localize(request.Title);
+			// A rejected text's error sits under the message.
+			string message = ExtensionText.Localize(request.Message);
+			if (!string.IsNullOrEmpty(request.Error))
+				message += Environment.NewLine + Environment.NewLine + ExtensionText.Localize(request.Error);
+			return SD.MessageService.ShowInputBoxAsync(title, message, request.DefaultText ?? "");
 		}
 
 		public Task OpenDocumentAsync(string path, CancellationToken cancellationToken)
@@ -167,7 +172,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public async Task<IOutputChannelSink> CreateOutputChannelAsync(string displayName, CancellationToken cancellationToken)
 		{
 			// The pad is created on the main thread; its categories are thread-safe afterwards.
-			IOutputCategory category = await SD.MainThread.InvokeAsync(() => SD.OutputPad.GetOrCreateCategory(displayName), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			IOutputCategory category = await SD.MainThread.InvokeAsync(() => SD.OutputPad.GetOrCreateCategory(ExtensionText.Localize(displayName)), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
 			return new OutputCategorySink(category);
 		}
 
@@ -704,7 +709,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public async Task<DialogResult> ShowDialogAsync(object dataContext, string xaml, string title, DialogOption options, CancellationToken cancellationToken)
 		{
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-			return ExtensionDialog.Show(dataContext, xaml, title, options, cancellationToken);
+			return ExtensionDialog.Show(dataContext, xaml, ExtensionText.Localize(title), options, cancellationToken);
 		}
 
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken)
@@ -812,7 +817,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			string prefix = string.IsNullOrEmpty(diagnostic.ErrorCode) ? "" : diagnostic.ErrorCode + ": ";
 			string suffix = string.IsNullOrEmpty(diagnostic.ProviderName) ? "" : " (" + diagnostic.ProviderName + ")";
-			return prefix + diagnostic.Message + suffix;
+			return prefix + ExtensionText.Localize(diagnostic.Message) + suffix;
 		}
 
 		static TaskType TaskTypeFor(OpenDevelop.Extensibility.Languages.DiagnosticSeverity severity) => severity switch {
@@ -893,6 +898,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				throw new ArgumentException("The work needs a display name.", nameof(workDisplayName));
 			if (onCanceled == null)
 				throw new ArgumentNullException(nameof(onCanceled));
+			workDisplayName = ExtensionText.Localize(workDisplayName);
 			return SD.MainThread.InvokeAsync<IProgressSink>(() => {
 				var cancellation = new CancellationTokenSource();
 				IProgressMonitor monitor = cancellable

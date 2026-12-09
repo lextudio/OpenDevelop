@@ -278,7 +278,11 @@ namespace OpenDevelop.Extensibility.Hosting
 	}
 
 	/// <summary>A text prompt as the host shows it.</summary>
-	public sealed record InputPromptRequest(string Message, string? Title, string? DefaultText);
+	public sealed record InputPromptRequest(string Message, string? Title, string? DefaultText)
+	{
+		/// <summary>Why the previous text was rejected, shown under <see cref="Message"/>; null on the first prompt.</summary>
+		public string? Error { get; init; }
+	}
 
 	/// <summary>A dynamic command as the IDE shows it; its states are kept under <c>DynamicCommand.DynamicStateKey</c>.</summary>
 	public sealed record DynamicCommandInfo(string Id, string DisplayName, string? TooltipText, string? IconName, Commands.CommandFlags Flags);

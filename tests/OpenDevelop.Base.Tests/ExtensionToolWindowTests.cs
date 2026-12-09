@@ -647,6 +647,38 @@ public class ExtensionToolWindowTests
 		Assert.Equal(new[] { e, d }, ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.Order([e, d]));
 	}
 
+	// VS's MarginPlacement.KnownValues: an extension margin goes before or after one of the editor's own margins, which
+	// keep their order; an unconstrained one keeps its place.
+	[Xunit.UIFactAttribute]
+	public void TextViewMargins_AreOrderedAgainstTheEditorsOwnMargins()
+	{
+		static System.Windows.UIElement Margin(Type type, string[]? before = null, string[]? after = null)
+			=> new System.Windows.Controls.Border {
+				Tag = new ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin(type, OpenDevelop.Extensibility.Editor.TextViewMarginContainer.Left) {
+					Before = before ?? Array.Empty<string>(), After = after ?? Array.Empty<string>(),
+				},
+			};
+		var glyph = new System.Windows.Controls.Border();
+		ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.SetMarginName(glyph, OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Glyph);
+		var lineNumbers = new ICSharpCode.AvalonEdit.Editing.LineNumberMargin();
+		var folding = new ICSharpCode.AvalonEdit.Folding.FoldingMargin();
+		var other = new System.Windows.Controls.Border(); // a margin with no name
+		var beforeGlyph = Margin(typeof(PathMargin), before: [OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Glyph]);
+		var afterLines = Margin(typeof(ListeningMargin), after: [OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.LineNumber],
+			before: [OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Outlining]);
+		var free = Margin(typeof(CounterToolWindow));
+		Assert.Equal("LineNumber", ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.BuiltInName(lineNumbers));
+		Assert.Equal("Outlining", ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.BuiltInName(folding));
+		Assert.Null(ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.BuiltInName(other));
+		Assert.Equal(new[] { beforeGlyph, glyph, lineNumbers, other, afterLines, folding, free },
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.Arrange([glyph, lineNumbers, other, folding, beforeGlyph, afterLines, free]));
+		// The editor's own margins never move against each other: a constraint that would need it is a cycle.
+		var between = Margin(typeof(PathMargin), after: [OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Outlining],
+			before: [OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.LineNumber]);
+		var given = new[] { lineNumbers, folding, between };
+		Assert.Equal(given, ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.Arrange(given));
+	}
+
 	[Fact]
 	public async Task TextViewMargin_CreatesItsContent_InProcess()
 	{

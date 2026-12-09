@@ -18,6 +18,8 @@ namespace OpenDevelop.Extensibility.Remoting
 	{
 		public int Start { get; set; }
 		public int Length { get; set; }
+		/// <summary>The range's <see cref="Editor.TextMarkerTag.TrackingMode"/> by name; null for EdgeExclusive.</summary>
+		public string? TrackingMode { get; set; }
 		public string Kind { get; set; } = "";
 		public string? ToolTip { get; set; }
 		/// <summary>The classification type's name of a Classification tag.</summary>
@@ -58,7 +60,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		public static RemoteTextMarkerTag From(Editor.TextMarkerTag tag)
 		{
 			var remote = new RemoteTextMarkerTag {
-				Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(), ToolTip = tag.ToolTip, Classification = tag.Classification,
+				Start = tag.Range.Start, Length = tag.Range.Length, Kind = tag.Kind.ToString(),
+				TrackingMode = tag.TrackingMode == Editor.TextRangeTrackingMode.EdgeExclusive ? null : tag.TrackingMode.ToString(), ToolTip = tag.ToolTip, Classification = tag.Classification,
 				BaseClassification = tag.BaseClassification,
 			};
 			if (tag.CodeLens is { } codeLens) {
@@ -122,7 +125,11 @@ namespace OpenDevelop.Extensibility.Remoting
 			return null;
 		}
 
-		public Editor.TextMarkerTag ToTag()
+		public Editor.TextMarkerTag ToTag() => ToUntrackedTag() with {
+			TrackingMode = Enum.TryParse(TrackingMode, out Editor.TextRangeTrackingMode mode) ? mode : Editor.TextRangeTrackingMode.EdgeExclusive,
+		};
+
+		Editor.TextMarkerTag ToUntrackedTag()
 		{
 			var kind = Editor.TextMarkerKind.Parse(Kind);
 			var range = new Editor.TextRange(Start, Length);

@@ -107,8 +107,11 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>
-	/// Names another margin to order a margin against (VS's MarginPlacement). OpenDevelop orders extension margins among
-	/// themselves; a name that is no extension margin of the same editor and container is ignored.
+	/// Names another margin to order a margin against (VS's MarginPlacement): an extension margin of the same container,
+	/// or one of the editor's own margins (<see cref="KnownValues"/>). OpenDevelop's code editor has
+	/// <see cref="KnownValues.Glyph"/>, <see cref="KnownValues.LineNumber"/> and <see cref="KnownValues.Outlining"/> in
+	/// the left container; its scroll bars are inside the editor, so the other containers hold extension margins only.
+	/// A name that matches no margin of the same container is ignored.
 	/// </summary>
 	public readonly struct MarginPlacement : IEquatable<MarginPlacement>
 	{
@@ -134,6 +137,70 @@ namespace OpenDevelop.Extensibility.Editor
 		public override int GetHashCode() => Name?.GetHashCode() ?? 0;
 
 		public override string ToString() => Name;
+
+		/// <summary>The names of the editor's own margins, as VS's PredefinedMarginNames.</summary>
+		public static class KnownValues
+		{
+			/// <summary>The folding margin (left container).</summary>
+			public static MarginPlacement Outlining => new("Outlining");
+
+			/// <summary>The line number margin (left container).</summary>
+			public static MarginPlacement LineNumber => new("LineNumber");
+
+			/// <summary>VS's HorizontalScrollBar margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement HorizontalScrollBar => new("HorizontalScrollBar");
+
+			/// <summary>VS's VerticalScrollBar margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement VerticalScrollBar => new("VerticalScrollBar");
+
+			/// <summary>VS's Spacer margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement Spacer => new("Spacer");
+
+			/// <summary>The icon bar with breakpoints and bookmarks (left container).</summary>
+			public static MarginPlacement Glyph => new("Glyph");
+
+			/// <summary>VS's Suggestion margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement Suggestion => new("Suggestion");
+
+			/// <summary>VS's ZoomControl margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement ZoomControl => new("ZoomControl");
+
+			/// <summary>VS's OverviewChangeTracking margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement OverviewChangeTracking => new("OverviewChangeTracking");
+
+			/// <summary>VS's OverviewMark margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement OverviewMark => new("OverviewMark");
+
+			/// <summary>VS's OverviewError margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement OverviewError => new("OverviewError");
+
+			/// <summary>VS's OverviewSourceImage margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement OverviewSourceImage => new("OverviewSourceImage");
+
+			/// <summary>VS's FileHealthIndicator margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement FileHealthIndicator => new("FileHealthIndicator");
+
+			/// <summary>VS's RowMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement RowMargin => new("RowMargin");
+
+			/// <summary>VS's ChrMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement ChrMargin => new("ChrMargin");
+
+			/// <summary>VS's ColMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement ColMargin => new("ColMargin");
+
+			/// <summary>VS's SelectionStateMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement SelectionStateMargin => new("SelectionStateMargin");
+
+			/// <summary>VS's InsertModeMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement InsertModeMargin => new("InsertModeMargin");
+
+			/// <summary>VS's LineEndingMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement LineEndingMargin => new("LineEndingMargin");
+
+			/// <summary>VS's IndentationCharacterMargin margin; OpenDevelop's code editor has none.</summary>
+			public static MarginPlacement IndentationCharacterMargin => new("IndentationCharacterMargin");
+		}
 	}
 
 	/// <summary>The editor a margin is created for.</summary>

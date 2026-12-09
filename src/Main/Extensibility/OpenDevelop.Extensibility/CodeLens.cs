@@ -173,8 +173,8 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public string? Tooltip { get; init; }
 
-		/// <summary>An IDE image resource shown before the text (VS's Image, which takes a moniker), for example <c>Icons.16x16.Find</c>; null for none.</summary>
-		public string? Image { get; init; }
+		/// <summary>The image shown before the text (VS's Image), for example <see cref="ImageMoniker.KnownValues"/>' FindSymbol; null for none.</summary>
+		public ImageMoniker? Image { get; init; }
 	}
 
 	/// <summary>
@@ -324,7 +324,7 @@ namespace OpenDevelop.Extensibility.Hosting
 					lens.Invalidated += invalidated;
 					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false);
 					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null,
-						string.IsNullOrEmpty(label.Image) ? null : label.Image));
+						label.Image is { Name.Length: > 0 } image ? image.Name : null));
 				}
 			} catch {
 				DisposeLenses(created);

@@ -44,7 +44,7 @@ public class ExtensibilityRemotingTests
 		}
 		public Task<string?> ShowInputPromptAsync(InputPromptRequest request, CancellationToken cancellationToken)
 		{
-			lock (Calls) Calls.Add($"input:{request.Message}:{request.Title ?? "-"}:{request.DefaultText ?? "-"}");
+			lock (Calls) Calls.Add($"input:{request.Message}{(request.Error == null ? "" : "|" + request.Error)}:{request.Title ?? "-"}:{request.DefaultText ?? "-"}");
 			return Task.FromResult(request.Message == "dismiss" ? null : (request.DefaultText ?? "") + "!");
 		}
 
@@ -971,8 +971,8 @@ public class ExtensibilityRemotingTests
 		Assert.True(await shell.ShowPromptAsync("custom", PromptOptions.OKCancel with { Icon = PromptIcon.Warning }, ct));
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = shell.ShowPromptAsync("bad", PromptOptions.OK with { Icon = (PromptIcon)42 }, ct); });
 
-		// The fake answers the previous text plus "!": "x!" fails the pattern, so the prompt reopens with the error and
-		// the text, and "x!!" passes. The callback then rejects anything shorter than five characters.
+		// The fake answers the previous text plus "!": "x!" fails the pattern, so the prompt reopens with the text and the
+		// error, which travels apart from the message so that the IDE can localize each; "x!!" passes. The callback then rejects anything shorter than five characters.
 		var validated = InputPromptOptions.Default with { DefaultText = "x", Validation = new InputValidation("x!!+", "Needs two marks.") };
 		Assert.Equal("x!!", await shell.ShowPromptAsync("Name?", validated, ct));
 		var checkedText = InputPromptOptions.Default with {
@@ -988,7 +988,6 @@ public class ExtensibilityRemotingTests
 		var failed = await Assert.ThrowsAsync<PromptException>(() => shell.ShowPromptAsync("fail", PromptOptions.OK, ct));
 		Assert.NotNull(failed.InnerException);
 
-		string twoLines = Environment.NewLine + Environment.NewLine;
 		Assert.Equal(new[] {
 			"prompt:a:OK:0:-1:-:Alert",
 			"prompt:e:OK:0:-1:-:Error",
@@ -997,11 +996,11 @@ public class ExtensibilityRemotingTests
 			"prompt:dismiss:OK:0:-1:-:Warning",
 			"prompt:custom:OK/Cancel:0:1:-:Warning",
 			"input:Name?:-:x",
-			"input:Name?" + twoLines + "Needs two marks.:-:x!",
+			"input:Name?|Needs two marks.:-:x!",
 			"input:Id?:-:y",
-			"input:Id?" + twoLines + "Too short: y!:-:y!",
-			"input:Id?" + twoLines + "Too short: y!!:-:y!!",
-			"input:Id?" + twoLines + "Too short: y!!!:-:y!!!",
+			"input:Id?|Too short: y!:-:y!",
+			"input:Id?|Too short: y!!:-:y!!",
+			"input:Id?|Too short: y!!!:-:y!!!",
 			"input:dismiss:-:x",
 			"prompt:fail:OK:0:-1:-",
 		}, Calls());

@@ -70,58 +70,116 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		string Name => ProviderType.FullName;
 
 		/// <summary>
+		/// The name a margin that is no extension margin answers to in Before and After (VS's MarginPlacement.KnownValues,
+		/// for example <c>Glyph</c>); an editor sets it on its own margins. AvalonEdit's line number and folding margins
+		/// are <c>LineNumber</c> and <c>Outlining</c> without it.
+		/// </summary>
+		public static readonly DependencyProperty MarginNameProperty = DependencyProperty.RegisterAttached("MarginName", typeof(string), typeof(ExtensionTextViewMargin));
+
+		public static string GetMarginName(UIElement element) => (string)element.GetValue(MarginNameProperty);
+
+		public static void SetMarginName(UIElement element, string value) => element.SetValue(MarginNameProperty, value);
+
+		/// <summary>The name of a margin that is no extension margin, or null.</summary>
+		public static string BuiltInName(UIElement element)
+		{
+			if (GetMarginName(element) is { Length: > 0 } name)
+				return name;
+			return element switch {
+				ICSharpCode.AvalonEdit.Editing.LineNumberMargin => OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.LineNumber.Name,
+				ICSharpCode.AvalonEdit.Folding.FoldingMargin => OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Outlining.Name,
+				_ => null,
+			};
+		}
+
+		/// <summary>
 		/// The extension margins among <paramref name="margins"/> in the order their Before/After constraints give, the
 		/// others keeping their relative order; with a cycle, the given order.
 		/// </summary>
 		public static IReadOnlyList<ExtensionTextViewMargin> Order(IReadOnlyList<ExtensionTextViewMargin> margins)
+			=> Sort(margins, m => m.Name, m => m.Before, m => m.After, _ => false);
+
+		/// <summary>
+		/// The children of a margin container in order: the extension margins (an element whose Tag is one) where their
+		/// Before/After constraints put them, among each other and among the container's other margins, which keep their
+		/// own order and are named by <see cref="BuiltInName"/>; unconstrained ones keep their place. With a cycle, the
+		/// given order.
+		/// </summary>
+		public static IReadOnlyList<UIElement> Arrange(IReadOnlyList<UIElement> children)
 		{
-			var byName = margins.GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.ToList());
+			static ExtensionTextViewMargin Extension(UIElement e) => (e as FrameworkElement)?.Tag as ExtensionTextViewMargin;
+			return Sort(children,
+				e => Extension(e)?.Name ?? BuiltInName(e),
+				e => Extension(e)?.Before ?? Array.Empty<string>(),
+				e => Extension(e)?.After ?? Array.Empty<string>(),
+				e => Extension(e) == null);
+		}
+
+		// A stable topological sort: each step takes the first node (in the given order) that no remaining node must
+		// precede. Fixed nodes keep their relative order.
+		static IReadOnlyList<T> Sort<T>(IReadOnlyList<T> nodes, Func<T, string> nameOf, Func<T, IEnumerable<string>> before, Func<T, IEnumerable<string>> after, Func<T, bool> isFixed) where T : class
+		{
+			var byName = nodes.Where(n => nameOf(n) != null).GroupBy(nameOf).ToDictionary(g => g.Key, g => g.ToList());
 			// Edges first -> second.
-			var after = margins.ToDictionary(m => m, _ => new HashSet<ExtensionTextViewMargin>());
-			void Edge(ExtensionTextViewMargin first, ExtensionTextViewMargin second)
+			var successors = nodes.ToDictionary(n => n, _ => new HashSet<T>());
+			void Edge(T first, T second)
 			{
 				if (first != second)
-					after[first].Add(second);
+					successors[first].Add(second);
 			}
-			foreach (ExtensionTextViewMargin margin in margins) {
-				foreach (string name in margin.Before)
-					if (byName.TryGetValue(name, out var others))
-						others.ForEach(o => Edge(margin, o));
-				foreach (string name in margin.After)
-					if (byName.TryGetValue(name, out var others))
-						others.ForEach(o => Edge(o, margin));
+			T previousFixed = null;
+			foreach (T node in nodes) {
+				foreach (string name in before(node))
+					if (name != null && byName.TryGetValue(name, out var others))
+						others.ForEach(o => Edge(node, o));
+				foreach (string name in after(node))
+					if (name != null && byName.TryGetValue(name, out var others))
+						others.ForEach(o => Edge(o, node));
+				if (isFixed(node)) {
+					if (previousFixed != null)
+						Edge(previousFixed, node);
+					previousFixed = node;
+				}
 			}
-			var result = new List<ExtensionTextViewMargin>();
-			var remaining = margins.ToList();
+			var result = new List<T>();
+			var remaining = nodes.ToList();
 			while (remaining.Count > 0) {
-				// The first margin (in the given order) that no remaining margin must precede.
-				ExtensionTextViewMargin next = remaining.FirstOrDefault(m => !remaining.Any(o => after[o].Contains(m)));
+				T next = remaining.FirstOrDefault(n => !remaining.Any(o => successors[o].Contains(n)));
 				if (next == null)
-					return margins; // a cycle
+					return nodes; // a cycle
 				result.Add(next);
 				remaining.Remove(next);
 			}
 			return result;
 		}
 
-		// Puts the extension margins of a container in their order, in the slots they already occupy.
+		// Puts a container's children in the order Arrange gives, moving only the extension margins.
 		static void Reorder(IList<UIElement> children)
 		{
-			var slots = new List<int>();
-			var margins = new List<ExtensionTextViewMargin>();
-			for (int i = 0; i < children.Count; i++) {
-				if (children[i] is FrameworkElement { Tag: ExtensionTextViewMargin margin }) {
-					slots.Add(i);
-					margins.Add(margin);
-				}
-			}
-			IReadOnlyList<ExtensionTextViewMargin> ordered = Order(margins);
-			if (ordered.SequenceEqual(margins))
+			IReadOnlyList<UIElement> ordered = Arrange(children.ToList());
+			if (ordered.SequenceEqual(children))
 				return;
-			for (int i = slots.Count - 1; i >= 0; i--)
-				children.RemoveAt(slots[i]);
-			for (int i = 0; i < slots.Count; i++)
-				children.Insert(slots[i], ordered[i].Element);
+			for (int i = children.Count - 1; i >= 0; i--)
+				if (children[i] is FrameworkElement { Tag: ExtensionTextViewMargin })
+					children.RemoveAt(i);
+			// What is left are the other margins, in their order; the extension ones go back in at their final indexes.
+			for (int i = 0; i < ordered.Count; i++)
+				if (ordered[i] is FrameworkElement { Tag: ExtensionTextViewMargin })
+					children.Insert(i, ordered[i]);
+		}
+
+		// A margin the editor adds later (line numbers switched on) may be one an extension margin is placed against.
+		void OnLeftMarginsChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+		{
+			if (e.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Add || e.NewItems == null
+				|| e.NewItems.OfType<FrameworkElement>().All(n => n.Tag is ExtensionTextViewMargin))
+				return;
+			TextArea area = textArea;
+			// Not while the collection raises its event.
+			area?.Dispatcher.BeginInvoke(new Action(() => {
+				if (textArea == area)
+					Reorder(area.LeftMargins);
+			}));
 		}
 
 		/// <summary>The rendered margin while attached.</summary>
@@ -148,6 +206,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (Container == TextViewMarginContainer.Left) {
 				textArea.LeftMargins.Add(Element);
 				Reorder(textArea.LeftMargins);
+				textArea.LeftMargins.CollectionChanged += OnLeftMarginsChanged;
 			} else {
 				host.AddMargin(Container, Element);
 				if (Element.Parent is Panel panel)
@@ -157,6 +216,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public void Detach()
 		{
+			if (textArea != null)
+				textArea.LeftMargins.CollectionChanged -= OnLeftMarginsChanged;
 			if (Element != null) {
 				if (host != null)
 					host.RemoveMargin(Element);

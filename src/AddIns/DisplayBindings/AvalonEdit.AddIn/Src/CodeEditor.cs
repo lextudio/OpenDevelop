@@ -420,7 +420,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			
 			textView.Services.AddService(typeof(IEditorUIService), new AvalonEditEditorUIService(textView));
 			
-			codeEditorView.TextArea.LeftMargins.Insert(0, new IconBarMargin(iconBarManager));
+			var iconBar = new IconBarMargin(iconBarManager);
+			// Extension margins can be placed against it (VS's MarginPlacement.KnownValues.Glyph).
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.SetMarginName(iconBar, OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Glyph.Name);
+			codeEditorView.TextArea.LeftMargins.Insert(0, iconBar);
 			textView.ElementGenerators.Add(new InlineBookmarkGlyphGenerator(iconBarManager, textView));
 			
 			if (changeWatcher != null) {

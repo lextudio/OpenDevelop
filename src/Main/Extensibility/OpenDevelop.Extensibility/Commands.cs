@@ -200,8 +200,11 @@ namespace OpenDevelop.Extensibility.Commands
 		/// </summary>
 		public bool RunAtStartup { get; init; }
 
-		/// <summary>The name of an IDE image resource shown next to the label, for example <c>Icons.16x16.Find</c>.</summary>
-		public string? Icon { get; init; }
+		/// <summary>
+		/// The image shown next to the label (VS's Icon): one of <see cref="ImageMoniker.KnownValues"/>, or an IDE image
+		/// resource by name, for example <c>Icons.16x16.Find</c>.
+		/// </summary>
+		public ImageMoniker? Icon { get; init; }
 
 		/// <summary>
 		/// The text of the command's tooltip, as VisualStudio.Extensibility's <c>TooltipText</c>: a toolbar button shows it in

@@ -496,18 +496,17 @@ namespace OpenDevelop.Extensibility.Shell
 
 		async Task<string?> PromptForTextAsync(string message, InputPromptOptions options, System.Text.RegularExpressions.Regex? pattern, CancellationToken cancellationToken)
 		{
-			string shown = message;
+			string? error = null;
 			string? text = options.DefaultText;
 			while (true) {
-				text = await Prompted(extensibility.Host.ShowInputPromptAsync(new Hosting.InputPromptRequest(shown, options.Title, text), cancellationToken), cancellationToken).ConfigureAwait(false);
+				text = await Prompted(extensibility.Host.ShowInputPromptAsync(new Hosting.InputPromptRequest(message, options.Title, text) { Error = error }, cancellationToken), cancellationToken).ConfigureAwait(false);
 				if (text == null)
 					return null;
-				string? error = pattern != null && !pattern.IsMatch(text) ? options.Validation!.ErrorMessage : null;
+				error = pattern != null && !pattern.IsMatch(text) ? options.Validation!.ErrorMessage : null;
 				if (error == null && options.ValidationCallback != null)
 					error = await options.ValidationCallback(text, cancellationToken).ConfigureAwait(false);
 				if (error == null)
 					return text;
-				shown = message + Environment.NewLine + Environment.NewLine + error;
 			}
 		}
 

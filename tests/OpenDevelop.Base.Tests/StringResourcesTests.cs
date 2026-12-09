@@ -17,6 +17,20 @@ public sealed class StringResourcesTests
 	public void Localized_TurnsAWholePercentKeyIntoAResourceReference(string text, string expected)
 		=> Assert.Equal(expected, AddInManifestGenerator.Localized(text));
 
+	// The same rule at run time, for texts an extension passes to the IDE (a tool window title, a prompt message).
+	[Theory]
+	[InlineData("%Sample.Title%", "${res:Sample.Title}")]
+	[InlineData("Plain text", "Plain text")]
+	[InlineData("50% off %x%", "50% off %x%")]
+	[InlineData("%two words%", "%two words%")]
+	[InlineData("", "")]
+	public void ExtensionText_TurnsAWholePercentKeyIntoAResourceReference(string text, string expected)
+	{
+		Assert.Equal(expected, ICSharpCode.SharpDevelop.Extensibility.ExtensionText.ToResourceReference(text));
+		if (expected == text)
+			Assert.Equal(text, ICSharpCode.SharpDevelop.Extensibility.ExtensionText.Localize(text)); // no lookup
+	}
+
 	[Fact]
 	public void JsonStrings_FollowTheLanguage_ThroughItsParentCultures_ToTheNeutralFile()
 	{
