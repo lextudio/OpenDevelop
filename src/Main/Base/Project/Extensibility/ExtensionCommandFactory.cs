@@ -34,6 +34,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Action<Action> postToMainThread;
 		readonly ConcurrentDictionary<Assembly, Lazy<IServiceProvider>> providers = new ConcurrentDictionary<Assembly, Lazy<IServiceProvider>>();
 		readonly ConcurrentDictionary<Assembly, RemoteExtension> remotes = new ConcurrentDictionary<Assembly, RemoteExtension>();
+		readonly ConcurrentDictionary<Assembly, bool> activatedAssemblies = new ConcurrentDictionary<Assembly, bool>();
+		readonly ConcurrentDictionary<Type, Lazy<(Command, AsyncLazy<bool>)>> inProcessCommands = new ConcurrentDictionary<Type, Lazy<(Command, AsyncLazy<bool>)>>();
 
 		/// <param name="host">The IDE services the API is built on.</param>
 		/// <param name="clientContextFactory">Captures the context of one command invocation (on the UI thread) from the menu's caller.</param>
@@ -654,6 +656,47 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
 					context => remote.ExecuteAsync(type.FullName, context)) { DisableDuringExecution = disableDuringExecution };
 			}
+			var (command, initialization) = InProcessCommand(type);
+			// The first command asked for loads the extension; as VS does then, every command it contributes is created and
+			// initialized, so a command that sets its own state (one a menu item creates only when clicked) has done so.
+			if (activatedAssemblies.TryAdd(type.Assembly, true)) {
+				foreach (Type other in ContributedCommands(type.Assembly)) {
+					try {
+						InProcessCommand(other);
+					} catch (Exception ex) {
+						// One command that cannot be created must not keep the one asked for from its menu.
+						reportError(ex);
+					}
+				}
+			}
+			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async context => {
+				await initialization.GetValueAsync().ConfigureAwait(false);
+				await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
+			}) { DisableDuringExecution = disableDuringExecution };
+		}
+
+		(Command Command, AsyncLazy<bool> Initialization) InProcessCommand(Type type)
+			=> inProcessCommands.GetOrAdd(type, t => new Lazy<(Command, AsyncLazy<bool>)>(() => CreateInProcessCommand(t))).Value;
+
+		/// <summary>The [Contribution] commands of an extension assembly.</summary>
+		static IEnumerable<Type> ContributedCommands(Assembly assembly)
+		{
+			Type[] types;
+			try {
+				types = assembly.GetTypes();
+			} catch (ReflectionTypeLoadException ex) {
+				types = ex.Types.Where(t => t != null).ToArray();
+			}
+			return types.Where(t => IsCommand(t) && t.IsDefined(typeof(ContributionAttribute), false));
+		}
+
+		/// <summary>
+		/// Creates the one instance of an in-process command, shared by every menu, toolbar and shortcut that shows it (as
+		/// VS has one per command), and starts its <see cref="ExtensionPart.InitializeAsync"/> at once rather than on its first
+		/// run, so a command can set its state there (<see cref="Command.SetEnabledState"/>) before it is first used.
+		/// </summary>
+		(Command, AsyncLazy<bool>) CreateInProcessCommand(Type type)
+		{
 			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 			var command = (Command)ActivatorUtilities.CreateInstance(provider, type);
 			ExtensibilityHosting.AttachPart(command, extensibility);
@@ -662,10 +705,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				await command.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
 				return true;
 			}, null);
-			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async context => {
-				await initialization.GetValueAsync().ConfigureAwait(false);
-				await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
-			}) { DisableDuringExecution = disableDuringExecution };
+			// A failure is reported now; each run awaits the same result and reports it again.
+			_ = Task.Run(() => initialization.GetValueAsync()).ContinueWith(t => reportError(t.Exception!.GetBaseException()),
+				CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+			return (command, initialization);
 		}
 
 		static Type ExtensionType(Assembly assembly)

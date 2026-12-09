@@ -18,100 +18,164 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ProjectService = ICSharpCode.SharpDevelop.Project.ProjectService;
 
 namespace ICSharpCode.UnitTesting
 {
-	public class RunAllTestsInProjectCommand : AbstractMenuCommand
-	{
-		public override bool IsEnabled {
-			get { return !RunningTests.IsRunning && ProjectService.CurrentProject != null; }
-			set { }
-		}
-
-		public override void Run()
-		{
-			ITestService testService = SD.GetRequiredService<ITestService>();
-			if (testService.OpenSolution != null) {
-				ITestProject project = testService.OpenSolution.GetTestProject(ProjectService.CurrentProject);
-				if (project != null)
-					testService.RunTestsAsync(new [] { project }, new TestExecutionOptions()).FireAndForget();
-			}
-		}
-	}
-	
-	public class RunAllTestsInSolutionCommand : AbstractMenuCommand
-	{
-		public override bool IsEnabled {
-			get { return !RunningTests.IsRunning; }
-			set { }
-		}
-
-		public override void Run()
-		{
-			ITestService testService = SD.GetRequiredService<ITestService>();
-			if (testService.OpenSolution != null)
-				testService.RunTestsAsync(new [] { testService.OpenSolution }, new TestExecutionOptions()).FireAndForget();
-		}
-	}
-	
-	public class RunSelectedTestCommand : AbstractMenuCommand
-	{
-		public override bool IsEnabled {
-			get { return !RunningTests.IsRunning; }
-			set { }
-		}
-
-		public override void Run()
-		{
-			ITestService testService = SD.GetRequiredService<ITestService>();
-			IEnumerable<ITest> tests = TestableCondition.GetTests(testService.OpenSolution, Owner);
-			testService.RunTestsAsync(tests, new TestExecutionOptions()).FireAndForget();
-		}
-	}
-	
-	public class RunSelectedTestWithDebuggerCommand : AbstractMenuCommand
-	{
-		public override bool IsEnabled {
-			get { return !RunningTests.IsRunning; }
-			set { }
-		}
-
-		public override void Run()
-		{
-			ITestService testService = SD.GetRequiredService<ITestService>();
-			IEnumerable<ITest> tests = TestableCondition.GetTests(testService.OpenSolution, Owner);
-			testService.RunTestsAsync(tests, new TestExecutionOptions { UseDebugger = true }).FireAndForget();
-		}
-	}
-	
-	public class StopTestsCommand : AbstractMenuCommand
-	{
-		public override bool IsEnabled {
-			get { return RunningTests.IsRunning; }
-			set { }
-		}
-
-		public override void Run()
-		{
-			ITestService testService = SD.GetRequiredService<ITestService>();
-			testService.CancelRunningTests();
-		}
-	}
-
 	/// <summary>
-	/// Whether tests are running: the commands enable themselves from it (the IDE requeries them as it does conditions),
-	/// in place of the RunningTests condition the add-in's manifest used to declare.
+	/// A test command that is enabled only while tests run (<see cref="EnabledWhileRunning"/>) or only while they do not:
+	/// as a VisualStudio.Extensibility command does with its own state, it follows the test service's
+	/// <see cref="ITestService.RunningTestsChanged"/> with <see cref="Command.SetEnabledState"/>; otherwise its
+	/// <see cref="CommandConfiguration.EnabledWhen"/> decides.
 	/// </summary>
-	public static class RunningTests
+	public abstract class TestRunStateCommand : Command
 	{
-		public static bool IsRunning {
-			get { return SD.GetService<ITestService>()?.IsRunningTests == true; }
+		ITestService testService;
+
+		/// <summary>True for a command that only makes sense while tests run (Stop).</summary>
+		protected virtual bool EnabledWhileRunning => false;
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			testService = SD.GetRequiredService<ITestService>();
+			testService.RunningTestsChanged += OnRunningTestsChanged;
+			UpdateState();
+			return Task.CompletedTask;
 		}
+
+		void OnRunningTestsChanged(object sender, EventArgs e) => UpdateState();
+
+		void UpdateState() => SetEnabledState(testService.IsRunningTests == EnabledWhileRunning ? null : false);
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing && testService != null)
+				testService.RunningTestsChanged -= OnRunningTestsChanged;
+			base.Dispose(isDisposing);
+		}
+
+		/// <summary>Runs <paramref name="action"/> on the IDE's main thread, where the test service is used.</summary>
+		protected static Task OnMainThread(Action action) => SD.MainThread.InvokeAsync(action);
+
+		/// <summary>The tests a menu's caller selects: the Unit Tests pad's selection, or the tests of a code entity.</summary>
+		protected static IEnumerable<ITest> SelectedTests(ITestService testService, IClientContext context)
+			=> TestableCondition.GetTests(testService.OpenSolution, SDExtensibilityHost.CallerOf(context));
+	}
+
+	/// <summary>Run All Tests, in Analysis &gt; Test and on the Unit Tests pad's toolbar.</summary>
+	[Contribution]
+	public sealed class RunAllTestsInSolutionCommand : TestRunStateCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:NUnitPad.NUnitPadContent.RunAllTests}") {
+			Placements = [UnitTestingExtension.TestMenu, UnitTestingExtension.PadToolBar],
+			Icon = "Icons.16x16.RunAllIcon",
+			Order = 10,
+			EnabledWhen = UnitTestingExtension.SolutionOpen,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> OnMainThread(() => {
+				ITestService testService = SD.GetRequiredService<ITestService>();
+				if (testService.OpenSolution != null)
+					testService.RunTestsAsync(new [] { testService.OpenSolution }, new TestExecutionOptions()).FireAndForget();
+			});
+	}
+
+	/// <summary>Run the current project's tests, in Analysis &gt; Test.</summary>
+	[Contribution]
+	public sealed class RunAllTestsInProjectCommand : TestRunStateCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.UnitTesting.RunProjectTests}") {
+			Placements = [UnitTestingExtension.TestMenu],
+			Icon = UnitTestingExtension.RunIcon,
+			Order = 20,
+			EnabledWhen = UnitTestingExtension.SolutionOpen & UnitTestingExtension.ProjectCurrent,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> OnMainThread(() => {
+				ITestService testService = SD.GetRequiredService<ITestService>();
+				if (testService.OpenSolution != null) {
+					ITestProject project = testService.OpenSolution.GetTestProject(ProjectService.CurrentProject);
+					if (project != null)
+						testService.RunTestsAsync(new [] { project }, new TestExecutionOptions()).FireAndForget();
+				}
+			});
+	}
+
+	/// <summary>Run Tests, for the selected tests: the pad's context menu and a code entity's Unit Tests submenu.</summary>
+	[Contribution]
+	public sealed class RunSelectedTestCommand : TestRunStateCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:NUnitPad.NUnitPadContent.RunTestsContextMenuLabel}") {
+			Placements = [UnitTestingExtension.CommonTestCommands],
+			Icon = UnitTestingExtension.RunIcon,
+			Order = 10,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> OnMainThread(() => {
+				ITestService testService = SD.GetRequiredService<ITestService>();
+				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions()).FireAndForget();
+			});
+	}
+
+	/// <summary>Run, on the Unit Tests pad's toolbar: the pad's selected tests.</summary>
+	[Contribution]
+	public sealed class RunSelectedTestToolBarCommand : TestRunStateCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:NUnitPad.NUnitPadContent.RunItem}") {
+			Placements = [UnitTestingExtension.PadToolBar],
+			Icon = UnitTestingExtension.RunIcon,
+			Order = 20,
+			EnabledWhen = UnitTestingExtension.SolutionOpen,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> OnMainThread(() => {
+				ITestService testService = SD.GetRequiredService<ITestService>();
+				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions()).FireAndForget();
+			});
+	}
+
+	/// <summary>Run with Debugger, for the selected tests.</summary>
+	[Contribution]
+	public sealed class RunSelectedTestWithDebuggerCommand : TestRunStateCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.UnitTesting.RunWithDebugger}") {
+			Placements = [UnitTestingExtension.CommonTestCommands],
+			Icon = "Icons.16x16.Debug.Bug",
+			Order = 20,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> OnMainThread(() => {
+				ITestService testService = SD.GetRequiredService<ITestService>();
+				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions { UseDebugger = true }).FireAndForget();
+			});
+	}
+
+	/// <summary>Stop Tests, while tests run: Analysis &gt; Test, the pad's context menu and its toolbar.</summary>
+	[Contribution]
+	public sealed class StopTestsCommand : TestRunStateCommand
+	{
+		protected override bool EnabledWhileRunning => true;
+
+		public override CommandConfiguration CommandConfiguration => new("${res:NUnitPad.NUnitPadContent.StopTests}") {
+			Placements = [UnitTestingExtension.TestMenu, UnitTestingExtension.TestsPadMenu, UnitTestingExtension.PadToolBar],
+			Icon = "Icons.16x16.Debug.StopProcess",
+			Order = 30,
+			EnabledWhen = UnitTestingExtension.SolutionOpen,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> OnMainThread(() => SD.GetRequiredService<ITestService>().CancelRunningTests());
 	}
 }

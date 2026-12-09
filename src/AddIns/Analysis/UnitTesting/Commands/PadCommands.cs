@@ -19,11 +19,15 @@
 using System;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpy.Controls.TreeView;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.UnitTesting
 {
@@ -65,52 +69,74 @@ namespace ICSharpCode.UnitTesting
 		}
 	}
 	
-	public class ExpandAllTestsCommand : AbstractMenuCommand
+	/// <summary>Expand All, on the Unit Tests pad's toolbar: expands every node of the pad's tree.</summary>
+	[Contribution]
+	public sealed class ExpandAllTestsCommand : Command
 	{
-		public override void Run()
-		{
-			if (!(this.Owner is SharpTreeView))
-				return;
-			
-			var treeView = (SharpTreeView)this.Owner;
-			if (treeView.Root != null) {
-				foreach (var n in treeView.Root.Descendants())
-					n.IsExpanded = true;
-			}
-		}
-	}
-	
-	public class CollapseAllTestsCommand : AbstractMenuCommand
-	{
-		public override void Run()
-		{
-			if (!(this.Owner is SharpTreeView))
-				return;
-			
-			var treeView = (SharpTreeView)this.Owner;
-			if (treeView.Root != null) {
-				foreach (var n in treeView.Root.Descendants())
-					n.IsExpanded = false;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip}") {
+			Placements = [UnitTestingExtension.PadToolBar],
+			Icon = "Icons.16x16.OpenCollection",
+			SeparatorBefore = true,
+			Order = 40,
+			EnabledWhen = UnitTestingExtension.SolutionOpen,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> TreeNodes.SetExpanded(context, true);
 	}
 
-	public class RefreshTestsCommand : AbstractMenuCommand
+	/// <summary>Collapse All, on the Unit Tests pad's toolbar.</summary>
+	[Contribution]
+	public sealed class CollapseAllTestsCommand : Command
 	{
-		public override async void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip}") {
+			Placements = [UnitTestingExtension.PadToolBar],
+			Icon = "Icons.16x16.Collection",
+			Order = 50,
+			EnabledWhen = UnitTestingExtension.SolutionOpen,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> TreeNodes.SetExpanded(context, false);
+	}
+
+	static class TreeNodes
+	{
+		/// <summary>Expands or collapses every node of the tree the toolbar belongs to (the command's caller).</summary>
+		public static Task SetExpanded(IClientContext context, bool expanded)
+			=> SD.MainThread.InvokeAsync(() => {
+				if (SDExtensibilityHost.CallerOf(context) is SharpTreeView treeView && treeView.Root != null) {
+					foreach (var n in treeView.Root.Descendants())
+						n.IsExpanded = expanded;
+				}
+			});
+	}
+
+	/// <summary>Refresh Tests, on the Unit Tests pad's toolbar: discovers the open solution's tests again.</summary>
+	[Contribution]
+	public sealed class RefreshTestsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Refresh Tests") {
+			Placements = [UnitTestingExtension.PadToolBar],
+			Icon = "Icons.16x16.Refresh",
+			SeparatorBefore = true,
+			Order = 60,
+			EnabledWhen = UnitTestingExtension.SolutionOpen,
+		};
+
+		// The refresh starts on the main thread, as it did from the menu, since it updates the pad's test tree.
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => RefreshAsync(cancellationToken)).Unwrap();
+
+		static async Task RefreshAsync(CancellationToken cancellationToken)
 		{
 			var testService = SD.Services.GetService(typeof(ITestService)) as ITestService;
 			if (testService?.OpenSolution == null)
 				return;
-
-			int refreshedCount = 0;
 			foreach (var test in testService.OpenSolution.NestedTests)
 			{
 				if (test is MtpTestProject mtpProject)
-				{
-					await mtpProject.RefreshAsync(CancellationToken.None);
-					refreshedCount++;
-				}
+					await mtpProject.RefreshAsync(cancellationToken);
 			}
 		}
 	}

@@ -59,6 +59,8 @@ public class ExtensionCommandFactoryTests
 	public sealed class RecordingCommand : Command
 	{
 		public static readonly List<string> Log = new();
+		/// <summary>This instance's calls, apart from those of instances other tests' factories create.</summary>
+		public readonly List<string> Calls = new();
 		readonly Greeting greeting;
 
 		public RecordingCommand(Greeting greeting) => this.greeting = greeting;
@@ -70,6 +72,7 @@ public class ExtensionCommandFactoryTests
 		public override Task InitializeAsync(CancellationToken cancellationToken)
 		{
 			lock (Log) Log.Add("init");
+			lock (Calls) Calls.Add("init");
 			return Task.CompletedTask;
 		}
 
@@ -78,7 +81,24 @@ public class ExtensionCommandFactoryTests
 			string? path = await context.GetActiveDocumentPathAsync(cancellationToken);
 			bool accepted = await Extensibility.Shell().ShowPromptAsync(greeting.Text + " " + path, PromptOptions.OKCancel, cancellationToken);
 			lock (Log) Log.Add("run:" + accepted);
+			lock (Calls) Calls.Add("run:" + accepted);
 		}
+	}
+
+	/// <summary>Counts its initializations, for the test that a command is initialized once, without a run.</summary>
+	public sealed class InitCountingCommand : Command
+	{
+		public static int Initialized;
+
+		public override CommandConfiguration CommandConfiguration => new("Count initializations");
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref Initialized);
+			return Task.CompletedTask;
+		}
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
 	public sealed class ThrowingCommand : Command
@@ -160,8 +180,25 @@ public class ExtensionCommandFactoryTests
 		await adapter.ExecuteAsync();
 
 		Assert.Empty(errors);
-		Assert.Equal(new[] { "init", "run:True", "run:True" }, RecordingCommand.Log);
+		var calls = ((RecordingCommand)adapter.Command!).Calls;
+		lock (calls) Assert.Equal(new[] { "init", "run:True", "run:True" }, calls);
 		Assert.Equal(new[] { "OK/Cancel:hello /src/a.cs", "OK/Cancel:hello /src/a.cs" }, host.Prompts);
+	}
+
+	// As in VS, a command has one instance, initialized when it is created rather than on its first run, so it can set its
+	// state (SetEnabledState, say) before a menu first shows it.
+	[Fact]
+	public void Create_SharesOneInstancePerCommand_AndInitializesItWithoutARun()
+	{
+		InitCountingCommand.Initialized = 0;
+		var factory = Factory(new Host(), new List<Exception>());
+		var first = factory.Create(typeof(InitCountingCommand))!;
+		var second = factory.Create(typeof(InitCountingCommand))!;
+
+		Assert.Same(first.Command, second.Command);
+		Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref InitCountingCommand.Initialized) > 0, TimeSpan.FromSeconds(10)));
+		Thread.Sleep(50);
+		Assert.Equal(1, Volatile.Read(ref InitCountingCommand.Initialized));
 	}
 
 	[Fact]
@@ -301,7 +338,7 @@ public class ExtensionCommandFactoryTests
 		Assert.Equal(2, Volatile.Read(ref BlockingCommand.Runs));
 		Assert.Empty(errors);
 		// Without the setting a command stays enabled and runs concurrently, as before.
-		Assert.False(Factory(new Host(), errors).Create(typeof(RecordingCommand))!.DisableDuringExecution);
+		Assert.False(Factory(new Host(), errors).Create(typeof(ThrowingCommand))!.DisableDuringExecution);
 	}
 
 	[Fact]

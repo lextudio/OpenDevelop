@@ -471,6 +471,34 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }, TimeSpan.FromSeconds(60)), "The Resource Toolkit commands did not enable with the solution: " + await ToolkitMenu());
     }
 
+    // Unit Testing's commands are OpenDevelop.Extensibility Commands that follow the test service with SetEnabledState: with a
+    // solution open and no tests running, Run All is enabled and Stop is not, in Analysis > Test and on the pad's toolbar.
+    [Fact]
+    public async Task UnitTestingCommands_EnableRunAndDisableStop_WhileNoTestsRun()
+    {
+        static JsonElement Entry(JsonElement items, string header) =>
+            items.EnumerateArray().Single(i => i.GetProperty("header").GetString() == header);
+        static JsonElement Button(JsonElement items, string toolTip) =>
+            items.EnumerateArray().Single(i => i.GetProperty("toolTip").GetString() == toolTip);
+
+        await _app.EnsureSolutionOpenAsync(_app.FixtureSolutionPath);
+        string last = "";
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            var test = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Analysis/Test");
+            var toolbar = await _app.InvokeAsync("od.pad-toolbar.describe", "ICSharpCode.UnitTesting.UnitTestsPad");
+            last = test + " " + toolbar;
+            if (!test.GetProperty("success").GetBoolean() || !toolbar.GetProperty("success").GetBoolean())
+                return false;
+            var menu = test.GetProperty("items");
+            var buttons = toolbar.GetProperty("items");
+            return Entry(menu, "Run all tests").GetProperty("enabled").GetBoolean()
+                && !Entry(menu, "Stop tests").GetProperty("enabled").GetBoolean()
+                && Button(buttons, "Run all tests").GetProperty("enabled").GetBoolean()
+                && !Button(buttons, "Stop tests").GetProperty("enabled").GetBoolean();
+        }, TimeSpan.FromSeconds(60)), "Run All and Stop did not show the not-running state: " + last);
+    }
+
     [Fact]
     public async Task AddInManagerOptionsPage_LoadsAndSavesThroughTheExtensionOptionsPage()
     {
