@@ -113,9 +113,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 
 		/// <summary>
 		/// Where the bulb goes for a document line, in screen device-independent units: vertically centred
-		/// on the text line that has the caret, and horizontally centred on the icon bar. When the icon bar
-		/// already shows a bookmark there (a breakpoint, the current statement), or the editor has no icon
-		/// bar, the bulb sits directly left of the text instead, so it never hides that bookmark.
+		/// on the text line that has the caret, and horizontally centred on the icon bar, over any bookmark
+		/// there (the bulb closes again on its own, so it does not move away for one). Only an editor without
+		/// an icon bar has the bulb directly left of the text instead.
 		/// </summary>
 		internal bool TryGetBulbScreenPosition(int line, out Point screenPosition)
 		{
@@ -139,7 +139,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			var iconBar = textArea.LeftMargins.OfType<IconBarMargin>().FirstOrDefault();
 			Visual anchor;
 			double left;
-			if (iconBar != null && iconBar.ActualWidth > 0 && !iconBar.HasBookmarkOnLine(line)) {
+			if (iconBar != null && iconBar.ActualWidth > 0) {
 				anchor = iconBar;
 				left = (iconBar.ActualWidth - BulbSize) / 2;
 			} else {

@@ -175,7 +175,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 						hasIconBar = iconBar != null,
 						iconBarX = iconBarLeft.X,
 						iconBarRightX = iconBarRight.X,
-						// Why the bulb is beside the text instead of on the icon bar: a bookmark already there.
+						// The bookmark the bulb covers on the icon bar, if any.
 						iconBarBookmark = iconBar?.BookmarkOnLine(caretLine)?.GetType().FullName,
 						textAreaX = topLeft.X,
 						textAreaY = topLeft.Y,
