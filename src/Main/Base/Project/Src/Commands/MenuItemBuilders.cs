@@ -190,23 +190,18 @@ namespace ICSharpCode.SharpDevelop.Commands
 				project => SD.ProjectService.OpenSolutionOrProjectAsync(project));
 	}
 	
-	public class ToolMenuBuilder : IMenuItemBuilder
+	[Contribution]
+	public sealed class ExternalToolsMenuAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
-		{
-			var visible = ToolLoader.Tool.Where(t => t.IsCurrentPlatform).ToList();
-			var items = new System.Windows.Controls.MenuItem[visible.Count];
-			for (int i = 0; i < visible.Count; ++i) {
-				ExternalTool tool = visible[i];
-				items[i] = new System.Windows.Controls.MenuItem {
-					Header = tool.ToString()
-				};
-				items[i].Click += delegate { RunTool(tool); };
-			}
-			return items;
-		}
-		
-		void RunTool(ExternalTool tool)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("External tools") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu.WithInsertPosition(insertBefore: "Separator1").WithPriority(10)],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+			=> ToolLoader.Tool.Where(tool => tool.IsCurrentPlatform)
+				.Select(tool => new DynamicMenuCommand(tool.ToString(), (_, _) => SD.MainThread.InvokeAsync(() => RunTool(tool)))).ToArray();
+
+		static void RunTool(ExternalTool tool)
 		{
 			// Set these to somewhat useful values in case StingParser.Parse() passes when being called on one of them.
 			string command = tool.Command;

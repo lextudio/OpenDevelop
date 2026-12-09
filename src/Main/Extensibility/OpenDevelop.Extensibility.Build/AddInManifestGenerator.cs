@@ -371,7 +371,7 @@ namespace OpenDevelop.Extensibility.Build
 					// The shortcuts go on the first placement only: the key bindings belong to the command, not to each item.
 					XElement item = CommandItem(type, configuration, placement.IsToolBar, placement.AddInTreePath,
 						withShortcuts: shortcutsWritten.Add(type), insertBefore, insertAfter);
-					path.Add(Ordered(item, order));
+					path.Add(Ordered(Constrain(item, placement.VisibleWhen, "Exclude"), order));
 				}
 			}
 			// Dynamic command anchors: a Builder item at each placement, for which the IDE creates the anchor's commands when

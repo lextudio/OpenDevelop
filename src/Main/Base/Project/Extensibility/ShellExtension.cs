@@ -36,6 +36,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			(ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "dirty") | ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "untitled"))
 			& !ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "viewonly");
 
+		/// <summary>No build is running: only one runs at a time, and the designer starts them too.</summary>
+		internal static ActivationConstraint NotBuilding { get; } = !ActivationConstraint.ClientContext(ClientContextKey.Solution.IsBuilding, "^true$");
+
+		/// <summary>The debugger has <paramref name="feature"/>.</summary>
+		internal static ActivationConstraint DebuggerSupports(string feature) => ShellContextKey.Has(ShellContextKey.DebuggerSupports, feature);
+
+		/// <summary>The toolbar's start buttons make way for Continue and Break while a debugger that has them runs.</summary>
+		internal static ActivationConstraint StartButtonsVisible => !IsDebugging | !DebuggerSupports("ExecutionControl");
+
 		internal static ActivationConstraint IsDebugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^true$");
 
 		internal static ActivationConstraint IsProcessRunning { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsProcessRunning, "^true$");

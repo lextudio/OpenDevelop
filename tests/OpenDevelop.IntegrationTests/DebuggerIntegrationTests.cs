@@ -897,6 +897,67 @@ public sealed class DebuggerIntegrationTests
         }
     }
 
+    // The IDE's own Build and Debug commands are contributions of its extension API: run them from their menus, and check
+    // that the toolbar trades its start buttons for Continue and Break while debugging.
+    [Fact]
+    public async Task ShellBuildAndDebugMenus_SetTheConfiguration_StepAndStop()
+    {
+        const string Build = "/SharpDevelop/Workbench/MainMenu/Build", Debug = "/SharpDevelop/Workbench/MainMenu/Debug";
+        var program = ProgramPath;
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        var writeLine = FindLine(program, "Console.WriteLine(message);");
+        async Task<string> CheckedConfiguration() => (await _app.InvokeAsync("od.menu.describe-path", Build + "/SetConfiguration")).GetProperty("items")
+            .EnumerateArray().Single(i => i.GetProperty("isChecked").GetBoolean()).GetProperty("header").GetString()!;
+        async Task<bool> IsOnToolBar(string toolTip) => (await _app.InvokeAsync("od.toolbar.describe-path", "/SharpDevelop/Workbench/ToolBar/Debug")).GetProperty("items")
+            .EnumerateArray().Any(i => i.GetProperty("toolTip").GetString()?.StartsWith(toolTip) == true && i.GetProperty("visible").GetBoolean());
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        Assert.Equal("Debug", await CheckedConfiguration());
+        Assert.True((await _app.InvokeAsync("od.menu.click-built-item", Build + "/SetConfiguration", "Release")).GetProperty("clicked").GetBoolean());
+        await WaitUntilAsync(async () => await CheckedConfiguration() == "Release");
+        Assert.True((await _app.InvokeAsync("od.menu.click-built-item", Build + "/SetConfiguration", "Debug")).GetProperty("clicked").GetBoolean());
+        await WaitUntilAsync(async () => await CheckedConfiguration() == "Debug");
+
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, callLine);
+        Assert.False(await IsOnToolBar("Continues the process"));
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.True(await IsOnToolBar("Continues the process"));
+            Assert.True(await IsOnToolBar("Break the debugging"));
+            Assert.Equal("Disable", (await _app.InvokeAsync("od.menu.invoke-path", Debug, "Run")).GetProperty("failedAction").GetString());
+
+            Assert.True((await _app.InvokeAsync("od.menu.invoke-path", Debug, "Step over")).GetProperty("ran").GetBoolean());
+            Assert.Equal(writeLine, (await WaitForTopFrameLineAsync(writeLine, 30)).GetProperty("Line").GetInt32());
+            Assert.True((await _app.InvokeAsync("od.menu.invoke-path", Debug, "Stop")).GetProperty("ran").GetBoolean());
+            await WaitUntilAsync(async () => !await IsOnToolBar("Continues the process"));
+            Assert.Equal("Disable", (await _app.InvokeAsync("od.menu.invoke-path", Debug, "Step out")).GetProperty("failedAction").GetString());
+
+            // Start Without Debugging builds first: its item is disabled until that build ends.
+            Assert.True((await _app.InvokeAsync("od.menu.invoke-path", Debug, "RunWithoutDebugger")).GetProperty("ran").GetBoolean());
+            await WaitUntilAsync(async () => (await _app.InvokeAsync("od.menu.describe-path", Build)).GetProperty("items").EnumerateArray()
+                .First().GetProperty("enabled").GetBoolean());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+
+        static async Task WaitUntilAsync(Func<Task<bool>> condition)
+        {
+            for (var i = 0; i < 100; i++)
+            {
+                if (await condition())
+                    return;
+                await Task.Delay(200);
+            }
+            Assert.Fail("Timed out waiting for the IDE.");
+        }
+    }
+
     [Fact]
     public async Task ContinueDebug_HitsSecondBreakpoint()
     {
@@ -1061,9 +1122,13 @@ public sealed class DebuggerIntegrationTests
         while (DateTime.UtcNow < deadline)
         {
             var stack = await _app.InvokeAsync("od.debug.call-stack");
-            result = stack.EnumerateArray().First();
-            if (result.GetProperty("Line").GetInt32() == expectedLine)
-                break;
+            // Empty while the debuggee runs, as during a step started from the menu.
+            if (stack.GetArrayLength() > 0)
+            {
+                result = stack.EnumerateArray().First();
+                if (result.GetProperty("Line").GetInt32() == expectedLine)
+                    break;
+            }
             await Task.Delay(100);
         }
         return result;

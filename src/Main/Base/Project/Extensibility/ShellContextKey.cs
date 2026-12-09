@@ -37,6 +37,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether a Hot Reload session can take changes.</summary>
 		public static ClientContextKey HotReloadSessionActive => new("OpenDevelop.HotReloadSessionActive");
 
+		/// <summary>Whether a debug session outside <see cref="IDebuggerService"/> runs (<see cref="ExternalDebugSessions"/>).</summary>
+		public static ClientContextKey ExternalDebugSession => new("OpenDevelop.ExternalDebugSession");
+
 		/// <summary>Where the navigation history leads: <c>back</c>, <c>forward</c>.</summary>
 		public static ClientContextKey Navigation => new("OpenDevelop.Navigation");
 
@@ -66,6 +69,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return Flag(HotReloadService.IsSupported(owner as IProject ?? ProjectService.OpenSolution?.StartupProject));
 			if (key == HotReloadSessionActive.Name)
 				return Flag(HotReloadWorkflow.DecideApplyAction(HotReloadService.CurrentSession) != HotReloadApplyAction.None);
+			if (key == ExternalDebugSession.Name)
+				return Flag(ExternalDebugSessions.Current != null);
 			if (key == Navigation.Name)
 				return (NavigationService.CanNavigateBack ? "back;" : "") + (NavigationService.CanNavigateForwards ? "forward" : "");
 			if (key == CanBuildWorkspace.Name)

@@ -10,5 +10,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static CommandPlacement FileRecentFiles { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/File/RecentFiles");
 		public static CommandPlacement FileRecentProjects { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/File/RecentProjects");
 		public static CommandPlacement Window { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Window");
+		public static CommandPlacement Build { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build");
+		public static CommandPlacement BuildSetConfiguration { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build/SetConfiguration");
+		public static CommandPlacement BuildSetPlatform { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build/SetPlatform");
 	}
 }

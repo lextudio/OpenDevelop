@@ -2769,7 +2769,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			// the designer starts its own when a XAML file opens). Run() does not check that itself,
 			// so ignoring it silently dropped the launch; report it the way the button would behave.
 			var command = new ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithHotReload();
-			if (!command.IsEnabled)
+			if (SD.BuildService.IsBuilding)
 				return JsonSerializer.Serialize(new { success = false, error = "The Start Hot Reload command is disabled (a build is running)." });
 			command.Run();
 			return JsonSerializer.Serialize(new { success = true });
@@ -2779,8 +2779,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.hot-reload.apply-command", Description = "Run the Apply Hot Reload command for the active document")]
 		public static string RunApplyHotReloadCommand()
 		{
+			// The menu item's EnabledWhen, which calling the command directly does not look at.
 			var command = new ICSharpCode.SharpDevelop.Project.HotReload.ApplyHotReloadCommand();
-			if (!command.IsEnabled)
+			if (ICSharpCode.SharpDevelop.Project.HotReload.HotReloadWorkflow.DecideApplyAction(ICSharpCode.SharpDevelop.Project.HotReload.HotReloadService.CurrentSession) == ICSharpCode.SharpDevelop.Project.HotReload.HotReloadApplyAction.None
+				|| SD.Workbench.ActiveViewContent?.PrimaryFileName == null)
 				return JsonSerializer.Serialize(new { success = false, error = "The Apply Hot Reload command is disabled." });
 			command.Run();
 			return JsonSerializer.Serialize(new { success = true });

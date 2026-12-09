@@ -31,15 +31,25 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor.Dialogs;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Roslyn;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
 	/// <summary>
 	/// Extracts a new interface from the public members of the class at the caret.
 	/// </summary>
-	public class ExtractInterfaceCommand : AbstractMenuCommand
+	[Contribution]
+	public class ExtractInterfaceCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.ExtractInterfaceCommand}") {
+			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertBefore: "DeclaringTypeContextMenu").WithPriority(50)],
+			ItemId = "ExtractInterface",
+			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.SymbolKindAtCaret, "^(type)$"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null || editor.FileName == null)

@@ -20,11 +20,21 @@ using System;
 using System.Diagnostics;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
-	public class OptionsCommand : AbstractMenuCommand
+	[Contribution]
+	public class OptionsCommand : MainThreadCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.Options}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu.WithInsertPosition(insertAfter: "LastSeparator").WithPriority(80)],
+			ItemId = "Options",
+			Icon = "Icons.16x16.Options",
+		};
+
 		public static bool? ShowTabbedOptions(string dialogTitle, AddInTreeNode node)
 		{
 			TabbedOptionsDialog o = new TabbedOptionsDialog(node.BuildChildItems<IOptionPanelDescriptor>(null));
@@ -50,7 +60,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 			return o.ShowDialog();
 		}
 		
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			bool? result = ShowTreeOptions(
 				ResourceService.GetString("Dialog.Options.TreeViewOptions.DialogName"),
@@ -62,9 +72,16 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class ToggleFullscreenCommand : AbstractMenuCommand
+	[Contribution]
+	public class ToggleFullscreenCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ViewMenu.FullScreen}") {
+			Placements = [CommandPlacement.KnownPlacements.ViewMenu.WithInsertPosition(insertAfter: "ViewItemsSeparator").WithPriority(40)],
+			ItemId = "FullScreen",
+			Icon = "Icons.16x16.FullScreen",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Workbench.FullScreen = !SD.Workbench.FullScreen;
 		}

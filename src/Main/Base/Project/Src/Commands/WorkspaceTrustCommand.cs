@@ -1,12 +1,21 @@
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
 	/// <summary>Tools > Workspace Trust: the state of the open workspace and every trusted folder, with revoke.</summary>
-	public class WorkspaceTrustCommand : AbstractMenuCommand
+	[Contribution]
+	public class WorkspaceTrustCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.WorkspaceTrust}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "ToolList").WithPriority(40)],
+			ItemId = "WorkspaceTrust",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var trust = SD.GetService<IWorkspaceTrustService>();
 			if (trust == null) {

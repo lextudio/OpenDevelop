@@ -286,18 +286,6 @@
 	</Path>
 	
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode">
-		<MenuItem id = "Build"
-		          label = "${res:XML.MainMenu.BuildMenu.BuildSolution}"
-		          shortcut = "F8"
-		          icon  = "Icons.16x16.BuildCombine"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.Build"/>
-		<MenuItem id = "Rebuild"
-		          label = "${res:XML.MainMenu.BuildMenu.RebuildSolution}"
-		          shortcut = "Alt|F8"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.Rebuild"/>
-		<MenuItem id = "Clean"
-		          label = "${res:XML.MainMenu.BuildMenu.CleanSolution}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.Clean"/>
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
 		<MenuItem id    = "ConfigureStartupProjects"
 		          label = "Configure Startup Projects..."
@@ -387,16 +375,6 @@
 	</Path>
 	
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode">
-		<MenuItem id = "Build project"
-		          label = "${res:ProjectComponent.ContextMenu.Build}"
-		          icon  = "Icons.16x16.BuildCurrentSelectedProject"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.BuildProject"/>
-		<MenuItem id = "Rebuild project"
-		          label = "${res:ProjectComponent.ContextMenu.Rebuild}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.RebuildProject"/>
-		<MenuItem id = "Clean project"
-		          label = "${res:ProjectComponent.ContextMenu.Clean}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.CleanProject"/>
 		<!--<MenuItem id = "Publish project"
 		          label = "${res:XML.MainMenu.BuildMenu.PublishProject}"
 		          class = "ICSharpCode.SharpDevelop.Project.Commands.PublishProject"/>-->
@@ -1016,21 +994,6 @@
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Build">
 
 		
-		<Condition name = "SolutionOpen" action = "Disable">
-			<ToolbarItem id      = "Compile"
-			             icon    = "Icons.16x16.BuildCombine"
-			             tooltip = "${res:XML.MainMenu.RunMenu.BuildSolution.Description}"
-			             class   = "ICSharpCode.SharpDevelop.Project.Commands.Build"/>
-		</Condition>
-		
-		<Condition name = "SolutionOpen" action = "Disable">
-			<Condition name = "ProjectActive" activeproject = "*" action = "Disable">
-				<ToolbarItem id      = "BuildProject"
-				             icon    = "Icons.16x16.BuildCurrentSelectedProject"
-				             tooltip = "${res:XML.MainMenu.RunMenu.BuildProject.Description}"
-				             class   = "ICSharpCode.SharpDevelop.Project.Commands.BuildProject"/>
-			</Condition>
-		</Condition>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Debug">
@@ -1045,64 +1008,18 @@
 			<Condition name="IsProcessRunning" isdebugging = "False" action = "Disable">
 				<Condition name = "SolutionOpen" action = "Disable">
 					<Condition name="DebuggerSupports" debuggersupports = "Start">
-						<ToolbarItem id      = "Run"
-						             icon    = "Icons.16x16.RunProgramIcon"
-						             tooltip = "${res:XML.MainMenu.RunMenu.Run.Description}"
-						             class   = "ICSharpCode.SharpDevelop.Project.Commands.Execute"/>
 						<!-- A Custom item gets no conditions from ToolBarService; the button disables itself while debugging. -->
 						<ToolbarItem id    = "LaunchTarget"
 						             type  = "Custom"
 						             class = "ICSharpCode.SharpDevelop.Workbench.LaunchTargetDropDownButton" />
 					</Condition>
 					
-					<Condition name="DebuggerSupports" debuggersupports = "StartWithoutDebugging">
-						<ToolbarItem id      = "RunWithoutDebugger"
-						             icon    = "Icons.16x16.Debug.StartWithoutDebugging"
-						             tooltip = "${res:XML.MainMenu.DebugMenu.RunWithoutDebug.Description}"
-						             class   = "ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger"/>
-					</Condition>
 					<!-- A disabled Hot Reload button is visual noise for non-XAML projects. The command
 					     only applies when the startup project has a WPF/LibreWPF/WinUI adapter, so omit
 					     it from the main toolbar until then. -->
-					<Condition name="HotReloadSupported" action="Exclude">
-						<ToolbarItem id      = "StartHotReload"
-						             icon    = "Icons.16x16.HotReload"
-						             tooltip = "${res:XML.MainMenu.DebugMenu.StartHotReload.Description}"
-						             class   = "ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithHotReload"/>
-					</Condition>
 				</Condition>
 			</Condition>
 		</ComplexCondition>
-		
-		<Condition name="IsProcessRunning" isdebugging = "True">
-			<Condition name="DebuggerSupports" debuggersupports = "ExecutionControl">
-				<Condition name="IsProcessRunning" isprocessrunning = "False" action = "Disable">
-					<ToolbarItem id      = "Continue"
-					             icon    = "Icons.16x16.Debug.Continue"
-					             tooltip = "${res:XML.MainMenu.DebugMenu.Continue.Description}"
-					             class   = "ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand"/>
-				</Condition>
-				<Condition name="IsProcessRunning" isprocessrunning = "True" action = "Disable">
-					<ToolbarItem id      = "Break"
-					             icon    = "Icons.16x16.Debug.Break"
-					             tooltip = "${res:XML.MainMenu.DebugMenu.Break.Description}"
-					             class   = "ICSharpCode.SharpDevelop.Project.Commands.BreakDebuggingCommand"/>
-				</Condition>
-			</Condition>
-		</Condition>
-		
-		<Condition name="DebuggerSupports" debuggersupports = "Stop">
-			<ComplexCondition action = "Disable">
-				<Or>
-					<Condition name="IsProcessRunning" isdebugging = "True"/>
-					<Condition name="IsProcessRunning" isprocessrunning = "True"/>
-				</Or>
-				<ToolbarItem id = "Stop"
-				             icon = "Icons.16x16.StopProcess"
-				             tooltip = "${res:XML.MainMenu.DebugMenu.Stop.Description}"
-				             class = "ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand"/>
-			</ComplexCondition>
-		</Condition>
 		
 		<Condition name="DebuggerSupports" debuggersupports = "Stepping">
 			<ComplexCondition action="Disable">
@@ -1114,20 +1031,6 @@
 					</And>
 				</Or>
 				<ToolbarItem id = "SteppingSeparator" type = "Separator"  />
-				<ToolbarItem id      = "Step over"
-				             icon    = "Icons.16x16.Debug.StepOver"
-				             tooltip = "${res:XML.MainMenu.DebugMenu.StepOver.Description}"
-				             class   = "ICSharpCode.SharpDevelop.Project.Commands.StepDebuggingCommand"/>
-				<ToolbarItem id      = "Step into"
-				             icon    = "Icons.16x16.Debug.StepInto"
-				             tooltip = "${res:XML.MainMenu.DebugMenu.StepInto.Description}"
-				             class   = "ICSharpCode.SharpDevelop.Project.Commands.StepIntoDebuggingCommand"/>
-				<Condition name="IsProcessRunning" isdebugging = "True" isprocessrunning="False" action="Disable">
-					<ToolbarItem id      = "Step out"
-					             icon    = "Icons.16x16.Debug.StepOut"
-					             tooltip = "${res:XML.MainMenu.DebugMenu.StepOut.Description}"
-					             class   = "ICSharpCode.SharpDevelop.Project.Commands.StepOutDebuggingCommand"/>
-				</Condition>
 			</ComplexCondition>
 		</Condition>
 	</Path>
@@ -1497,10 +1400,6 @@
 			</MenuItem>
 			
 			<MenuItem id = "ViewItemsSeparator" type = "Separator" />
-			<MenuItem id = "FullScreen"
-			          label         = "${res:XML.MainMenu.ViewMenu.FullScreen}"
-			          icon        = "Icons.16x16.FullScreen"
-			          class       = "ICSharpCode.SharpDevelop.Commands.ToggleFullscreenCommand" />
 		</MenuItem> <!-- end VIEW menu -->
 		
 		<!-- MVP: removed (RefactoringProviderSupports not registered)
@@ -1545,160 +1444,35 @@
 		
 		<MenuItem id = "Build" label = "${res:XML.MainMenu.BuildMenu}" type="Menu">
 			<Condition name = "SolutionOpen" action="Disable">
-				<MenuItem id       = "Build"
-				          label    = "${res:XML.MainMenu.BuildMenu.BuildSolution}"
-				          shortcut = "F8"
-				          icon     = "Icons.16x16.BuildCombine"
-				          class    = "ICSharpCode.SharpDevelop.Project.Commands.Build"/>
-				<MenuItem id       = "Rebuild"
-				          label    = "${res:XML.MainMenu.BuildMenu.RebuildSolution}"
-				          shortcut = "Alt|F8"
-				          class    = "ICSharpCode.SharpDevelop.Project.Commands.Rebuild"/>
-				<MenuItem id    = "Clean"
-				          label = "${res:XML.MainMenu.BuildMenu.CleanSolution}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.Clean"/>
 				<Condition name = "ProjectActive" activeproject="*">
 					<MenuItem id = "Separator1" type = "Separator" />
-					<MenuItem id       = "Build project"
-					          label    = "${res:XML.MainMenu.BuildMenu.BuildProject}"
-					          shortcut = "F9"
-					          icon     = "Icons.16x16.BuildCurrentSelectedProject"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.BuildProject"/>
-					<MenuItem id       = "Rebuild project"
-					          label    = "${res:XML.MainMenu.BuildMenu.RebuildProject}"
-					          shortcut = "Alt|F9"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.RebuildProject"/>
-					<MenuItem id    = "Clean project"
-					          label = "${res:XML.MainMenu.BuildMenu.CleanProject}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.CleanProject"/>
 					<!--<MenuItem id    = "Publish project"
 					          label = "${res:XML.MainMenu.BuildMenu.PublishProject}"
 					          class = "ICSharpCode.SharpDevelop.Project.Commands.PublishProject"/>-->
 				</Condition>
 				<MenuItem id = "Separator2" type = "Separator" />
-				<MenuItem id="AbortBuild"
-				          label="${res:XML.MainMenu.BuildMenu.AbortBuild}"
-				          shortcut="Pause"
-				          class="ICSharpCode.SharpDevelop.Project.Commands.AbortBuild"
-				          loadclasslazy="false"/>
 				<MenuItem id = "Separator3" type = "Separator" />
 				<MenuItem id = "SetConfiguration"
 				          label = "${res:XML.MainMenu.BuildMenu.SetConfiguration}"
 				          type = "Menu">
-					<MenuItem id = "ConfigurationBuilder" type = "Builder" class = "ICSharpCode.SharpDevelop.Project.Commands.SetConfigurationMenuBuilder"/>
 				</MenuItem>
 				<MenuItem id = "SetPlatform"
 				          label = "${res:XML.MainMenu.BuildMenu.SetPlatform}"
 				          type = "Menu">
-					<MenuItem id = "PlatformBuilder" type = "Builder" class = "ICSharpCode.SharpDevelop.Project.Commands.SetPlatformMenuBuilder"/>
 				</MenuItem>
-				<MenuItem id = "EditConfigurations"
-				          label = "${res:XML.MainMenu.BuildMenu.EditConfigurationsPlatforms}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.EditConfigurationsCommand"/>
 			</Condition>
 		</MenuItem> <!-- end BUILD menu -->
 		
 		<MenuItem id = "Debug" label = "${res:XML.MainMenu.DebugMenu}" type="Menu">
-			<Condition name="DebuggerSupports" debuggersupports = "Start">
-				<Condition name = "SolutionOpen" action="Disable">
-					<Condition name="IsProcessRunning" isdebugging="False" action="Disable">
-						<MenuItem id       = "Run"
-						          label    = "${res:XML.MainMenu.RunMenu.Run}"
-						          icon     = "Icons.16x16.RunProgramIcon"
-						          shortcut = "F5"
-						          class    = "ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand"/>
-					</Condition>
-				</Condition>
-			</Condition>
-			
-			<Condition name="DebuggerSupports" debuggersupports = "StartWithoutDebugging">
-				<Condition name = "SolutionOpen" action="Disable">
-					<Condition name="IsProcessRunning" isdebugging="False" action="Disable">
-						<MenuItem id       = "RunWithoutDebugger"
-						          label    = "${res:XML.MainMenu.DebugMenu.RunWithoutDebug}"
-						          icon     = "Icons.16x16.Debug.StartWithoutDebugging"
-						          shortcut = "Control|F5"
-						          class    = "ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger"/>
-					</Condition>
-				</Condition>
-			</Condition>
-
-			<Condition name = "SolutionOpen" action="Disable">
-				<Condition name="IsProcessRunning" isdebugging="False" action="Disable">
-					<Condition name="HotReloadSupported" action="Disable">
-						<MenuItem id       = "StartHotReload"
-						          label    = "${res:XML.MainMenu.DebugMenu.StartHotReload}"
-						          icon     = "Icons.16x16.HotReload"
-						          class    = "ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithHotReload"/>
-					</Condition>
-				</Condition>
-			</Condition>
-			<Condition name="HotReloadSessionActive" action="Disable">
-				<MenuItem id       = "ApplyHotReload"
-				          label    = "${res:XML.MainMenu.DebugMenu.ApplyHotReload}"
-				          icon     = "Icons.16x16.HotReload"
-				          class    = "ICSharpCode.SharpDevelop.Project.HotReload.ApplyHotReloadCommand"/>
-				<MenuItem id       = "StopHotReload"
-				          label    = "${res:XML.MainMenu.DebugMenu.StopHotReload}"
-				          class    = "ICSharpCode.SharpDevelop.Project.HotReload.StopHotReloadCommand"/>
-			</Condition>
 			<Condition name = "SolutionOpen" action="Disable">
 				<Condition name="IsProcessRunning" isdebugging="False" action="Disable">
 					<Condition name="HotReloadSupported" action="Disable">
 					</Condition>
-				</Condition>
-			</Condition>
-			
-			<Condition name = "SolutionOpen" action="Disable">
-				<Condition name="IsProcessRunning" isdebugging="False" action="Disable">
-					<MenuItem id       = "RunWithoutBuild"
-					          label    = "${res:XML.MainMenu.DebugMenu.RunLastBuild}"
-					          shortcut = "Control|Shift|F5"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.ExecuteLastBuild"/>
-				</Condition>
-			</Condition>
-			
-			<Condition name="DebuggerSupports" debuggersupports = "Stop">
-				<Condition name="IsProcessRunning" isdebugging="True" action="Disable">
-					<MenuItem id    = "Stop"
-					          label = "${res:XML.MainMenu.DebugMenu.Stop}"
-					          icon  = "Icons.16x16.StopProcess"
-					          shortcut = "Shift|F5"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand"/>
-				</Condition>
-			</Condition>
-			
-			<Condition name="DebuggerSupports" debuggersupports="Attaching">
-				<Condition name="IsProcessRunning" isprocessrunning="False" isdebugging="False" action="Disable">
-					<MenuItem id    = "Attach"
-					          label = "${res:XML.MainMenu.DebugMenu.Attach}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.AttachToProcessCommand"/>
-				</Condition>
-			</Condition>
-			
-			<Condition name="DebuggerSupports" debuggersupports="Detaching">
-				<Condition name="IsProcessRunning" isdebugging="True" action="Disable">
-					<MenuItem id    = "Detach"
-					          label = "${res:XML.MainMenu.DebugMenu.Detach}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.DetachFromProcessCommand"/>
 				</Condition>
 			</Condition>
 			
 			<Condition name="DebuggerSupports" debuggersupports = "ExecutionControl">
 				<MenuItem id = "ExecutionControlSeparator" type = "Separator" />
-				<Condition name="IsProcessRunning" isprocessrunning = "True" isdebugging = "True" action = "Disable">
-					<MenuItem id       = "Break"
-					          label    = "${res:XML.MainMenu.DebugMenu.Break}"
-					          icon     = "Icons.16x16.Debug.Break"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.BreakDebuggingCommand"/>
-				</Condition>
-				<Condition name="IsProcessRunning" isprocessrunning = "False" isdebugging = "True" action = "Disable">
-					<MenuItem id       = "Continue"
-					          label    = "${res:XML.MainMenu.DebugMenu.Continue}"
-					          icon     = "Icons.16x16.Debug.Continue"
-					          shortcut = "F5"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand"/>
-				</Condition>
 			</Condition>
 			
 			<Condition name="DebuggerSupports" debuggersupports = "Stepping">
@@ -1711,38 +1485,10 @@
 						</And>
 					</Or>
 					<MenuItem id = "BeforeSteppingSeparator" type = "Separator" />
-					<MenuItem id       = "Step over"
-					          label    = "${res:XML.MainMenu.DebugMenu.StepOver}"
-					          icon     = "Icons.16x16.Debug.StepOver"
-					          shortcut = "F10"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.StepDebuggingCommand"/>
-					<MenuItem id       = "Step into"
-					          label    = "${res:XML.MainMenu.DebugMenu.StepInto}"
-					          icon     = "Icons.16x16.Debug.StepInto"
-					          shortcut = "F11"
-					          class    = "ICSharpCode.SharpDevelop.Project.Commands.StepIntoDebuggingCommand"/>
-					<Condition name="IsProcessRunning" isdebugging = "True" isprocessrunning="False" action="Disable">
-						<MenuItem id       = "Step out"
-						          label    = "${res:XML.MainMenu.DebugMenu.StepOut}"
-						          icon     = "Icons.16x16.Debug.StepOut"
-						          shortcut = "Shift|F11"
-						          class    = "ICSharpCode.SharpDevelop.Project.Commands.StepOutDebuggingCommand"/>
-					</Condition>
 				</ComplexCondition>
 			</Condition>
 			
 			<MenuItem id = "ToggleBreakpointSeparator" type = "Separator" />
-			<ComplexCondition action="Disable">
-				<And>
-					<Condition name = "WindowActive" activewindow="ICSharpCode.SharpDevelop.Editor.ITextEditor"/>
-					<Condition name = "ActiveViewContentUntitled" activewindowuntitled="False"/>
-				</And>
-				<MenuItem id       = "Toggle Breakpoint"
-				          label    = "${res:XML.MainMenu.DebugMenu.ToggleBreakpoint}"
-				          shortcut = "F7"
-				          icon     = "Bookmarks.Breakpoint"
-				          class    = "ICSharpCode.SharpDevelop.Project.Commands.ToggleBreakpointCommand"/>
-			</ComplexCondition>
 		</MenuItem> <!-- end DEBUG menu -->
 		
 		<MenuItem id = "Search" label = "${res:XML.MainMenu.SearchMenu}" type="Menu">
@@ -1770,23 +1516,6 @@
 			</Condition>
 			<MenuItem id = "Separator2" type = "Separator" />
 			
-			<MenuItem id = "GotoDefinition"
-			          label = "${res:ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel}"
-			          shortcut = "Control|Return"
-			          icon="Icons.16x16.SelectionArrow"
-			          class = "ICSharpCode.SharpDevelop.Editor.Commands.GoToDefinition"/>
-			
-			<MenuItem id = "FindReferences"
-			          label = "${res:SharpDevelop.Refactoring.FindReferences}"
-			          shortcut = "F12"
-			          icon="Icons.16x16.SelectionArrow"
-			          class = "ICSharpCode.SharpDevelop.Editor.Commands.FindReferencesCommand"/>
-			
-			<MenuItem id = "Rename"
-			          label = "${res:SharpDevelop.Refactoring.RenameCommand}"
-			          shortcut="Ctrl+R"
-			          class = "ICSharpCode.SharpDevelop.Editor.Commands.RenameSymbolCommand"/>
-			
 			<!--			</Condition> -->
 		</MenuItem>
 		
@@ -1795,26 +1524,12 @@
 		</MenuItem>
 		
 		<MenuItem id = "Tools" label = "${res:XML.MainMenu.ToolMenu}" type="Menu">
-			<MenuItem id = "ToolBuilder" type="Builder" class = "ICSharpCode.SharpDevelop.Commands.ToolMenuBuilder" />
 			<MenuItem id = "Separator1" type = "Separator" />
 			<Include id = "ToolList" path = "/SharpDevelop/Workbench/Tools" />
-			<MenuItem id = "WorkspaceTrust"
-			          label = "${res:XML.MainMenu.ToolMenu.WorkspaceTrust}"
-			          class = "ICSharpCode.SharpDevelop.Commands.WorkspaceTrustCommand"/>
 			<MenuItem id = "Separator2" type = "Separator" />
-			
-			<Condition name = "SolutionOpen" action="Disable">
-				<MenuItem id = "Upgrade"
-				          label = "${res:ICSharpCode.SharpDevelop.Project.UpgradeView.Title}"
-				          class = "ICSharpCode.SharpDevelop.Project.Converter.ShowUpgradeView"/>
-			</Condition>
 			
 			<MenuItem id = "LastSeparator" type = "Separator" />
 			
-			<MenuItem id = "Options"
-			          label = "${res:XML.MainMenu.ToolMenu.Options}"
-			          icon = "Icons.16x16.Options"
-			          class = "ICSharpCode.SharpDevelop.Commands.OptionsCommand"/>
 		</MenuItem> <!-- end TOOLS menu -->
 		
 		<MenuItem id = "Window" label = "${res:XML.MainMenu.WindowMenu}" type="Menu">
@@ -1873,16 +1588,6 @@
 		<MenuItem id="Separator1" type="Separator" />
 		
 		<Include id="Rename" item="/SharpDevelop/Workbench/MainMenu/Search/Rename" />
-		<MenuItem id = "FindReferences"
-		          label = "${res:SharpDevelop.Refactoring.FindReferencesCommand}"
-		          class = "ICSharpCode.SharpDevelop.Editor.Commands.FindReferencesCommand"/>
-
-		<Condition name="SymbolTypeAtCaret" type="type">
-			<MenuItem id = "ExtractInterface"
-			          label = "${res:SharpDevelop.Refactoring.ExtractInterfaceCommand}"
-			          class = "ICSharpCode.SharpDevelop.Editor.Commands.ExtractInterfaceCommand"/>
-		</Condition>
-
 		<MenuItem id="DeclaringTypeContextMenu" type="Builder" class="ICSharpCode.SharpDevelop.Editor.Commands.DeclaringTypeSubMenuBuilder" />
 	</Path>
 	
@@ -1945,19 +1650,6 @@
 		
 		<MenuItem id = "Separator2" type = "Separator" />
 		-->
-		<MenuItem id = "Comment"
-		          icon  = "Icons.16x16.CommentRegion"
-		          label = "${res:XML.TextAreaContextMenu.CommentUncommentSelection}"
-		          shortcut="Control|OemQuestion"
-		          class = "ICSharpCode.SharpDevelop.Editor.Commands.CommentRegion"/>
-		<MenuItem id = "Indent"
-		          label = "${res:XML.TextAreaContextMenu.Indent}"
-		          shortcut = "Control|I"
-		          class = "ICSharpCode.SharpDevelop.Editor.Commands.IndentSelection" />
-		<MenuItem id = "Reformat"
-		          label = "${res:XML.TextAreaContextMenu.Reformat}"
-		          shortcut = "Control|Shift|I"
-		          class = "ICSharpCode.SharpDevelop.Editor.Commands.ReformatSelection" />
 	</Path>
 	
 	<Path name = "/SharpDevelop/ViewContent/TextEditor/ToolTips">
@@ -1965,12 +1657,6 @@
 	</Path>
 	
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Edit">
-		<Condition name = "WindowActive" activewindow="ICSharpCode.SharpDevelop.Editor.ITextEditor" action="Disable">
-			<ToolbarItem id = "Comment"
-			             icon = "Icons.16x16.CommentRegion"
-			             tooltip = "${res:XML.TextAreaContextMenu.CommentUncommentSelection}"
-			             class = "ICSharpCode.SharpDevelop.Editor.Commands.CommentRegion"/>
-		</Condition>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Bookmarks">

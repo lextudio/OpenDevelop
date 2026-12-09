@@ -21,18 +21,28 @@ using System;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
 	/// <summary>
 	/// Description of IndentSelection
 	/// </summary>
-	public class IndentSelection : AbstractMenuCommand
+	[Contribution]
+	public class IndentSelection : MainThreadCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Indent}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(90)],
+			ItemId = "Indent",
+			Shortcut = new CommandShortcut(ModifierKey.Control, "I"),
+		};
+
 		/// <summary>
 		/// Starts the command
 		/// </summary>
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null)

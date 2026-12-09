@@ -1077,11 +1077,12 @@ extension of its own, `ShellExtension`; its build runs the same manifest generat
 the rest. `MainThreadCommand` is the base of a command that works on the IDE's model. Keep a ported command's class name:
 it is the key of the user's own shortcut. The items one manifest adds to a menu keep their declared order, so `Order` is
 an item's place in the whole menu even when it also names an insert position. `ICSharpCode.SharpDevelop.addin` still
-declares the menus themselves, their separators and WPF's own commands (Print, Cut, Undo). Three additions serve the
+declares the menus themselves, their separators and WPF's own commands (Print, Cut, Undo). Four additions serve the
 port, for add-ins too: `CommandConfiguration.ItemId` keeps the id other add-ins anchor on, `CommandPlacement.WithPriority`
-(VS's name) orders a command per placement, and `CommandPlacement.AtPath` names a menu `KnownPlacements` does not. State
-that only the IDE's menus depend on (unsaved documents, debugger features) is read through `ShellContextKey`. In a label
-"&&" is now a literal "&".
+(VS's name) orders a command per placement, and `CommandPlacement.AtPath` names a menu `KnownPlacements` does not.
+`CommandPlacement.WithVisibleWhen` hides a command in one placement only, so a toolbar can drop a button its menu
+merely disables. State that only the IDE's menus depend on (unsaved documents, debugger features) is read through
+`ShellContextKey`. In a label "&&" is now a literal "&".
 
 ## References
 

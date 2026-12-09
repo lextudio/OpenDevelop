@@ -28,10 +28,13 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Gui;
 using System.Windows.Input;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
-	public abstract class AbstractBuildMenuCommand : AbstractMenuCommand
+	public abstract class AbstractBuildMenuCommand : MainThreadCommand
 	{
 		public virtual bool CanRunBuild {
 			get {
@@ -39,16 +42,6 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 		}
 
-		/// <summary>
-		/// Only one GUI build can run at a time (a second one is rejected with
-		/// MSBuildAlreadyRunning), and builds are also started outside these commands - e.g. by
-		/// the designer's build-before-load gate. Disable every build menu/toolbar item while any
-		/// such build runs instead of letting the user start one that is bound to fail.
-		/// </summary>
-		public override bool IsEnabled {
-			get { return !SD.BuildService.IsBuilding; }
-			set { }
-		}
 		public virtual void BeforeBuild()
 		{
 			TaskService.BuildMessageViewCategory.ClearText();
@@ -58,7 +51,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		
 		public virtual void AfterBuild() {}
 		
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			if (CanRunBuild) {
 				if (SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging) {
@@ -116,8 +109,22 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Contribution]
 	public class Build : AbstractBuildMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.BuildSolution}") {
+			Placements = [
+				ShellPlacements.Build.WithPriority(10),
+				CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithPriority(10),
+				CommandPlacement.ToolBar("Build").WithPriority(10),
+			],
+			ItemId = "Build",
+			Icon = "Icons.16x16.BuildCombine",
+			TooltipText = "${res:XML.MainMenu.RunMenu.BuildSolution.Description}",
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NotBuilding,
+			Shortcut = new CommandShortcut(ModifierKey.None, "F8"),
+		};
+
 		public override async void StartBuild()
 		{
 			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, new BuildOptions(BuildTarget.Build)));
@@ -126,13 +133,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	
 	public class BuildBeforeExecute : Build
 	{
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			if (BuildOptions.BuildOnExecute == BuildDetection.DoNotBuild) {
 				LastBuildResults = new BuildResults { Result = BuildResultCode.Success };
 				OnBuildComplete(EventArgs.Empty);
 			} else {
-				base.Run();
+				base.Run(context);
 			}
 		}
 		
@@ -149,13 +156,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 		}
 		
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			if (BuildOptions.BuildOnExecute == BuildDetection.DoNotBuild) {
 				LastBuildResults = new BuildResults { Result = BuildResultCode.Success };
 				OnBuildComplete(EventArgs.Empty);
 			} else {
-				base.Run();
+				base.Run(context);
 			}
 		}
 		
@@ -166,16 +173,37 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Contribution]
 	public class Rebuild : Build
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.RebuildSolution}") {
+			Placements = [
+				ShellPlacements.Build.WithPriority(20),
+				CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithPriority(20),
+			],
+			ItemId = "Rebuild",
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NotBuilding,
+			Shortcut = new CommandShortcut(ModifierKey.Alt, "F8"),
+		};
+
 		public override async void StartBuild()
 		{
 			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, new BuildOptions(BuildTarget.Rebuild)));
 		}
 	}
 	
+	[Contribution]
 	public class Clean : AbstractBuildMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.CleanSolution}") {
+			Placements = [
+				ShellPlacements.Build.WithInsertPosition(insertBefore: "Separator1").WithPriority(30),
+				CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "CombineBuildGroupSeparator").WithPriority(30),
+			],
+			ItemId = "Clean",
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NotBuilding,
+		};
+
 		public override async void StartBuild()
 		{
 			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, new BuildOptions(BuildTarget.Clean)));
@@ -197,8 +225,21 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 		}
 	}
+	[Contribution]
 	public class BuildProject : AbstractProjectBuildMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.BuildProject}") {
+			Placements = [
+				ShellPlacements.Build.WithInsertPosition(insertAfter: "Separator1").WithPriority(50).WithVisibleWhen(ShellExtension.ProjectActive),
+				CommandPlacement.ToolBar("Build").WithPriority(20),
+			],
+			ItemId = "Build project",
+			Icon = "Icons.16x16.BuildCurrentSelectedProject",
+			TooltipText = "${res:XML.MainMenu.RunMenu.BuildProject.Description}",
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.NotBuilding,
+			Shortcut = new CommandShortcut(ModifierKey.None, "F9"),
+		};
+
 		public BuildProject()
 		{
 		}
@@ -213,8 +254,18 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Contribution]
 	public class RebuildProject : BuildProject
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.RebuildProject}") {
+			Placements = [
+				ShellPlacements.Build.WithPriority(60).WithVisibleWhen(ShellExtension.ProjectActive),
+			],
+			ItemId = "Rebuild project",
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.NotBuilding,
+			Shortcut = new CommandShortcut(ModifierKey.Alt, "F9"),
+		};
+
 		public RebuildProject() {}
 		public RebuildProject(IProject targetProject) : base(targetProject) {}
 		
@@ -224,84 +275,120 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Contribution]
 	public class CleanProject : AbstractProjectBuildMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.CleanProject}") {
+			Placements = [
+				ShellPlacements.Build.WithInsertPosition(insertBefore: "Separator2").WithPriority(70).WithVisibleWhen(ShellExtension.ProjectActive),
+			],
+			ItemId = "Clean project",
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.NotBuilding,
+		};
+
 		public override async void StartBuild()
 		{
 			CallbackMethod(await SD.BuildService.BuildAsync(this.ProjectToBuild, new BuildOptions(BuildTarget.Clean)));
 		}
 	}
 	
-	public class AbortBuild : AbstractMenuCommand
+	/// <summary><see cref="BuildProject"/> in the project's own context menu, whose label need not name the project.</summary>
+	[Contribution]
+	public sealed class BuildProjectFromContextMenu : BuildProject
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.Build}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithPriority(10)],
+			ItemId = "Build project",
+			Icon = "Icons.16x16.BuildCurrentSelectedProject",
+			EnabledWhen = base.CommandConfiguration.EnabledWhen,
+		};
+	}
+
+	/// <summary><see cref="RebuildProject"/> in the project's own context menu, whose label need not name the project.</summary>
+	[Contribution]
+	public sealed class RebuildProjectFromContextMenu : RebuildProject
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.Rebuild}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithPriority(20)],
+			ItemId = "Rebuild project",
+			EnabledWhen = base.CommandConfiguration.EnabledWhen,
+		};
+	}
+
+	/// <summary><see cref="CleanProject"/> in the project's own context menu, whose label need not name the project.</summary>
+	[Contribution]
+	public sealed class CleanProjectFromContextMenu : CleanProject
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.Clean}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "CombineBuildGroupSeparator").WithPriority(30)],
+			ItemId = "Clean project",
+			EnabledWhen = base.CommandConfiguration.EnabledWhen,
+		};
+	}
+
+	[Contribution]
+	public class AbortBuild : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.AbortBuild}") {
+			Placements = [ShellPlacements.Build.WithInsertPosition(insertBefore: "Separator3", insertAfter: "Separator2").WithPriority(90)],
+			ItemId = "AbortBuild",
+			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.NotBuilding,
+			Shortcut = new CommandShortcut(ModifierKey.None, "Pause"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.BuildService.CancelBuild();
 		}
 		
-		public override bool IsEnabled {
-			get { return SD.BuildService.IsBuilding; }
-			set { }
-		}
 	}
 	
-	public class SetConfigurationMenuBuilder : IMenuItemBuilder
+	[Contribution]
+	public sealed class SetConfigurationMenuAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Solution configurations") {
+			Placements = [ShellPlacements.BuildSetConfiguration],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			if (ProjectService.OpenSolution == null)
-				return new MenuItem[0];
-			var configurationNames = ProjectService.OpenSolution.ConfigurationNames.ToList();
-			string activeConfiguration = ProjectService.OpenSolution.ActiveConfiguration.Configuration;
-			MenuItem[] items = new MenuItem[configurationNames.Count];
-			for (int i = 0; i < items.Length; i++) {
-				items[i] = new MenuItem {
-					Header = configurationNames[i],
-					IsChecked = activeConfiguration == configurationNames[i]
-				};
-				items[i].Click += SetConfigurationItemClick;
-			}
-			return items;
-		}
-		
-		static void SetConfigurationItemClick(object sender, EventArgs e)
-		{
-			MenuItem item = (MenuItem)sender;
 			ISolution solution = ProjectService.OpenSolution;
-			solution.ActiveConfiguration = new ConfigurationAndPlatform((string)item.Header, solution.ActiveConfiguration.Platform);
+			if (solution == null)
+				return [];
+			return solution.ConfigurationNames.Select(name => new DynamicMenuCommand(name.Replace("&", "&&"), (_, _) => SD.MainThread.InvokeAsync(() => {
+				solution.ActiveConfiguration = new ConfigurationAndPlatform(name, solution.ActiveConfiguration.Platform);
+			})) { IsChecked = name == solution.ActiveConfiguration.Configuration }).ToArray();
 		}
 	}
-	
-	public class SetPlatformMenuBuilder : IMenuItemBuilder
+
+	[Contribution]
+	public sealed class SetPlatformMenuAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Solution platforms") {
+			Placements = [ShellPlacements.BuildSetPlatform],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			if (ProjectService.OpenSolution == null)
-				return new MenuItem[0];
-			IList<string> platformNames = ProjectService.OpenSolution.PlatformNames.ToList();
-			string activePlatform = ProjectService.OpenSolution.ActiveConfiguration.Platform;
-			MenuItem[] items = new MenuItem[platformNames.Count];
-			for (int i = 0; i < items.Length; i++) {
-				items[i] = new MenuItem {
-					Header = platformNames[i],
-					IsChecked = activePlatform == platformNames[i]
-				};
-				items[i].Click += SetPlatformItemClick;
-			}
-			return items;
-		}
-		
-		static void SetPlatformItemClick(object sender, EventArgs e)
-		{
-			MenuItem item = (MenuItem)sender;
 			ISolution solution = ProjectService.OpenSolution;
-			solution.ActiveConfiguration = new ConfigurationAndPlatform(solution.ActiveConfiguration.Configuration, (string)item.Header);
+			if (solution == null)
+				return [];
+			return solution.PlatformNames.Select(name => new DynamicMenuCommand(name.Replace("&", "&&"), (_, _) => SD.MainThread.InvokeAsync(() => {
+				solution.ActiveConfiguration = new ConfigurationAndPlatform(solution.ActiveConfiguration.Configuration, name);
+			})) { IsChecked = name == solution.ActiveConfiguration.Platform }).ToArray();
 		}
 	}
-	
-	public class EditConfigurationsCommand : AbstractMenuCommand
+
+	[Contribution]
+	public class EditConfigurationsCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.EditConfigurationsPlatforms}") {
+			Placements = [ShellPlacements.Build.WithInsertPosition(insertAfter: "SetPlatform").WithPriority(130)],
+			ItemId = "EditConfigurations",
+			EnabledWhen = ShellExtension.SolutionOpen,
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			if (SD.ProjectService.CurrentSolution != null)
 				SD.UIService.ShowSolutionConfigurationEditorDialog(SD.ProjectService.CurrentSolution);

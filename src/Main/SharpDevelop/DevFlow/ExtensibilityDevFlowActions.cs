@@ -174,18 +174,20 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			=> PadToolBar(padClass).Items.OfType<DropDownButton>().FirstOrDefault(b => b.ToolTip?.ToString() == toolTip)
 				?? throw new ArgumentException("No drop-down button '" + toolTip + "' on " + padClass);
 
+		static bool IsVisible(object item) => item is not System.Windows.UIElement { Visibility: not System.Windows.Visibility.Visible };
+
 		static object[] DescribeToolBarItems(System.Windows.Controls.ToolBar toolBar)
 		{
 			ToolBarService.UpdateStatus(toolBar.Items);
 			foreach (var drop in toolBar.Items.OfType<DropDownButton>())
 				OpenedMenu(drop);
 			return toolBar.Items.Cast<object>().Select(item => item switch {
-				System.Windows.Controls.Separator => new { kind = "Separator", toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
-				DropDownButton drop => new { kind = "DropDown", toolTip = drop.ToolTip?.ToString(), enabled = drop.IsEnabled, isChecked = false,
+				System.Windows.Controls.Separator => new { kind = "Separator", toolTip = (string)null, enabled = false, isChecked = false, visible = IsVisible(item), items = (object[])null },
+				DropDownButton drop => new { kind = "DropDown", toolTip = drop.ToolTip?.ToString(), enabled = drop.IsEnabled, isChecked = false, visible = IsVisible(item),
 					items = drop.DropDownMenu?.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() },
-				System.Windows.Controls.Primitives.ToggleButton toggle => new { kind = "CheckBox", toolTip = toggle.ToolTip?.ToString(), enabled = toggle.IsEnabled, isChecked = toggle.IsChecked == true, items = (object[])null },
-				System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, items = (object[])null },
-				_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
+				System.Windows.Controls.Primitives.ToggleButton toggle => new { kind = "CheckBox", toolTip = toggle.ToolTip?.ToString(), enabled = toggle.IsEnabled, isChecked = toggle.IsChecked == true, visible = IsVisible(item), items = (object[])null },
+				System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, visible = IsVisible(item), items = (object[])null },
+				_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, visible = IsVisible(item), items = (object[])null },
 			}).ToArray();
 		}
 

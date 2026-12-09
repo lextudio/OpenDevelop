@@ -20,18 +20,33 @@ using ICSharpCode.SharpDevelop.Gui;
 using System;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
 	/// <summary>
 	/// Surrounds the selected text in a comment
 	/// </summary>
-	public class CommentRegion : AbstractMenuCommand
+	[Contribution]
+	public class CommentRegion : MainThreadCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.CommentUncommentSelection}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.TextEditorContextMenu.WithInsertPosition(insertAfter: "Separator1").WithPriority(80),
+				CommandPlacement.ToolBar("Edit").WithPriority(10),
+			],
+			ItemId = "Comment",
+			Icon = "Icons.16x16.CommentRegion",
+			EnabledWhen = ShellExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "OemQuestion"),
+		};
+
 		/// <summary>
 		/// Starts the command
 		/// </summary>
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null)

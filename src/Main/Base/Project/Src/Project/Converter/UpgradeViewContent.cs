@@ -21,6 +21,9 @@ using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Converter
 {
@@ -77,9 +80,16 @@ namespace ICSharpCode.SharpDevelop.Project.Converter
 		}
 	}
 	
-	public class ShowUpgradeView : AbstractMenuCommand
+	[Contribution]
+	public class ShowUpgradeView : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.SharpDevelop.Project.UpgradeView.Title}") {
+			Placements = [CommandPlacement.KnownPlacements.ToolsMenu.WithInsertPosition(insertBefore: "LastSeparator", insertAfter: "Separator2").WithPriority(60)],
+			ItemId = "Upgrade",
+			EnabledWhen = ShellExtension.SolutionOpen,
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			UpgradeViewContent.Show(ProjectService.OpenSolution);
 		}

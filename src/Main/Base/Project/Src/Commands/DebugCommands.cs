@@ -25,21 +25,27 @@ using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project.HotReload;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
-	public class Execute : AbstractMenuCommand
+	[Contribution]
+	public class Execute : MainThreadCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.RunMenu.Run.Description}") {
+			Placements = [CommandPlacement.ToolBar("Debug").WithInsertPosition(insertBefore: "LaunchTarget").WithPriority(10)],
+			ItemId = "Run",
+			Icon = "Icons.16x16.RunProgramIcon",
+			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging & ShellExtension.NotBuilding,
+			VisibleWhen = ShellExtension.DebuggerSupports("Start") & ShellExtension.StartButtonsVisible,
+		};
+
 		protected bool withDebugger = true;
 		protected bool withHotReload;
 
-		// Run builds first, which cannot start while another build is running.
-		public override bool IsEnabled {
-			get { return !SD.BuildService.IsBuilding; }
-			set { }
-		}
-
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			// A Node/TypeScript folder workspace has no MSBuild solution: F5 runs its start script or main file.
 			// F5 debugs the main file (or a plain "node <file>" start script); Ctrl+F5 and everything else runs the start script.
@@ -109,12 +115,26 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Contribution]
 	public class ExecuteWithoutDebugger : Execute
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.RunWithoutDebug}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithPriority(20),
+				CommandPlacement.ToolBar("Debug").WithInsertPosition(insertAfter: "LaunchTarget").WithPriority(30).WithVisibleWhen(ShellExtension.StartButtonsVisible),
+			],
+			ItemId = "RunWithoutDebugger",
+			Icon = "Icons.16x16.Debug.StartWithoutDebugging",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.RunWithoutDebug.Description}",
+			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging & ShellExtension.NotBuilding,
+			VisibleWhen = ShellExtension.DebuggerSupports("StartWithoutDebugging"),
+			Shortcut = new CommandShortcut(ModifierKey.Control, "F5"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			withDebugger = false;
-			base.Run();
+			base.Run(context);
 		}
 	}
 
@@ -122,25 +142,46 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	/// Starts the startup project in the explicit Hot Reload launch mode. This intentionally does
 	/// not change the behaviour of Run, F5, or Start Without Debugging.
 	/// </summary>
+	[Contribution]
 	public class ExecuteWithHotReload : Execute
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.StartHotReload}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithPriority(30),
+				CommandPlacement.ToolBar("Debug").WithPriority(40)
+					.WithVisibleWhen(ShellExtension.StartButtonsVisible & ActivationConstraint.ClientContext(ShellContextKey.HotReloadSupported, "^true$")),
+			],
+			ItemId = "StartHotReload",
+			Icon = "Icons.16x16.HotReload",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.StartHotReload.Description}",
+			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging & ActivationConstraint.ClientContext(ShellContextKey.HotReloadSupported, "^true$") & ShellExtension.NotBuilding,
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			withDebugger = false;
 			withHotReload = true;
-			base.Run();
+			base.Run(context);
 		}
 	}
 	
-	public class ContinueDebuggingCommand : AbstractMenuCommand
+	[Contribution]
+	public class ContinueDebuggingCommand : MainThreadCommand
 	{
-		// When not debugging this starts Execute, which builds first.
-		public override bool IsEnabled {
-			get { return ExternalDebugSessions.Current != null || SD.Debugger.IsDebugging || !SD.BuildService.IsBuilding; }
-			set { }
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Continue}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertBefore: "BeforeSteppingSeparator").WithPriority(120),
+				CommandPlacement.ToolBar("Debug").WithPriority(50).WithVisibleWhen(ShellExtension.IsDebugging),
+			],
+			ItemId = "Continue",
+			Icon = "Icons.16x16.Debug.Continue",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.Continue.Description}",
+			EnabledWhen = ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
+			VisibleWhen = ShellExtension.DebuggerSupports("ExecutionControl"),
+			Shortcut = new CommandShortcut(ModifierKey.None, "F5"),
+		};
 
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			var external = ExternalDebugSessions.Current;
 			if (ExternalDebugSessions.HandlesExecutionCommands(external, SD.Debugger.IsDebugging)) {
@@ -158,18 +199,61 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class BreakDebuggingCommand : AbstractMenuCommand
+	/// <summary><see cref="ContinueDebuggingCommand"/> under the name it has while nothing is being debugged: both are F5.</summary>
+	[Contribution]
+	public sealed class StartDebuggingCommand : ContinueDebuggingCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.RunMenu.Run}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(10)],
+			ItemId = "Run",
+			Icon = "Icons.16x16.RunProgramIcon",
+			// It builds first, unless it resumes a session outside the debugger.
+			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging
+				& (ShellExtension.NotBuilding | ActivationConstraint.ClientContext(ShellContextKey.ExternalDebugSession, "^true$")),
+			VisibleWhen = ShellExtension.DebuggerSupports("Start"),
+			Shortcut = new CommandShortcut(ModifierKey.None, "F5"),
+		};
+	}
+
+	[Contribution]
+	public class BreakDebuggingCommand : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Break}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertAfter: "ExecutionControlSeparator").WithPriority(110),
+				CommandPlacement.ToolBar("Debug").WithPriority(60).WithVisibleWhen(ShellExtension.IsDebugging),
+			],
+			ItemId = "Break",
+			Icon = "Icons.16x16.Debug.Break",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.Break.Description}",
+			EnabledWhen = ShellExtension.IsDebugging & ShellExtension.IsProcessRunning,
+			VisibleWhen = ShellExtension.DebuggerSupports("ExecutionControl"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Log.Info("Debugger Command: Break");
 			SD.Debugger.Break();
 		}
 	}
 	
-	public class StopDebuggingCommand : AbstractMenuCommand
+	[Contribution]
+	public class StopDebuggingCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Stop}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithPriority(70),
+				CommandPlacement.ToolBar("Debug").WithInsertPosition(insertBefore: "SteppingSeparator").WithPriority(70),
+			],
+			ItemId = "Stop",
+			Icon = "Icons.16x16.StopProcess",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.Stop.Description}",
+			EnabledWhen = ShellExtension.IsDebugging | ShellExtension.IsProcessRunning,
+			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stop"),
+			Shortcut = new CommandShortcut(ModifierKey.Shift, "F5"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Log.Info("Debugger Command: Stop");
 			var external = ExternalDebugSessions.Current;
@@ -183,9 +267,23 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class StepDebuggingCommand : AbstractMenuCommand
+	[Contribution]
+	public class StepDebuggingCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.StepOver}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertAfter: "BeforeSteppingSeparator").WithPriority(140),
+				CommandPlacement.ToolBar("Debug").WithInsertPosition(insertAfter: "SteppingSeparator").WithPriority(90),
+			],
+			ItemId = "Step over",
+			Icon = "Icons.16x16.Debug.StepOver",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.StepOver.Description}",
+			EnabledWhen = (ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning | (ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Start") & ShellExtension.SolutionOpen)),
+			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stepping"),
+			Shortcut = new CommandShortcut(ModifierKey.None, "F10"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Log.Info("Debugger Command: StepOver");
 			var external = ExternalDebugSessions.Current;
@@ -201,9 +299,23 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class StepIntoDebuggingCommand : AbstractMenuCommand
+	[Contribution]
+	public class StepIntoDebuggingCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.StepInto}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithPriority(150),
+				CommandPlacement.ToolBar("Debug").WithPriority(100),
+			],
+			ItemId = "Step into",
+			Icon = "Icons.16x16.Debug.StepInto",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.StepInto.Description}",
+			EnabledWhen = (ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning | (ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Start") & ShellExtension.SolutionOpen)),
+			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stepping"),
+			Shortcut = new CommandShortcut(ModifierKey.None, "F11"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Log.Info("Debugger Command: StepInto");
 			var external = ExternalDebugSessions.Current;
@@ -219,9 +331,23 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class StepOutDebuggingCommand : AbstractMenuCommand
+	[Contribution]
+	public class StepOutDebuggingCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.StepOut}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertBefore: "ToggleBreakpointSeparator").WithPriority(160),
+				CommandPlacement.ToolBar("Debug").WithPriority(110),
+			],
+			ItemId = "Step out",
+			Icon = "Icons.16x16.Debug.StepOut",
+			TooltipText = "${res:XML.MainMenu.DebugMenu.StepOut.Description}",
+			EnabledWhen = ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
+			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stepping"),
+			Shortcut = new CommandShortcut(ModifierKey.Shift, "F11"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Log.Info("Debugger Command: StepOut");
 			var external = ExternalDebugSessions.Current;
@@ -234,9 +360,18 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class ToggleBreakpointCommand : AbstractMenuCommand
+	[Contribution]
+	public class ToggleBreakpointCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.ToggleBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertAfter: "ToggleBreakpointSeparator").WithPriority(180)],
+			ItemId = "Toggle Breakpoint",
+			Icon = "Bookmarks.Breakpoint",
+			EnabledWhen = (ShellExtension.EditorActive & !ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "untitled")),
+			Shortcut = new CommandShortcut(ModifierKey.None, "F7"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			
@@ -248,25 +383,49 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class AttachToProcessCommand : AbstractMenuCommand
+	[Contribution]
+	public class AttachToProcessCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Attach}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(80)],
+			ItemId = "Attach",
+			EnabledWhen = !ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
+			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Attaching"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Debugger.ShowAttachDialog();
 		}
 	}
 	
-	public class DetachFromProcessCommand : AbstractMenuCommand
+	[Contribution]
+	public class DetachFromProcessCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Detach}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertBefore: "ExecutionControlSeparator").WithPriority(90)],
+			ItemId = "Detach",
+			EnabledWhen = ShellExtension.IsDebugging,
+			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Detaching"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Debugger.Detach();
 		}
 	}
 	
-	public class ExecuteLastBuild : AbstractMenuCommand
+	[Contribution]
+	public class ExecuteLastBuild : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.RunLastBuild}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(60)],
+			ItemId = "RunWithoutBuild",
+			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "F5"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			if (ProjectService.OpenSolution == null)
 				return;

@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.HotReload
 {
@@ -13,13 +16,17 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 	/// Applies the active document to the running application - or, for an adapter whose framework
 	/// watches the files itself, saves it, which is the only thing that can trigger a reload there.
 	/// </summary>
-	public sealed class ApplyHotReloadCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class ApplyHotReloadCommand : MainThreadCommand
 	{
-		public override bool IsEnabled =>
-			HotReloadWorkflow.DecideApplyAction(HotReloadService.CurrentSession) != HotReloadApplyAction.None
-			&& SD.Workbench.ActiveViewContent?.PrimaryFileName != null;
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.ApplyHotReload}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(40)],
+			ItemId = "ApplyHotReload",
+			Icon = "Icons.16x16.HotReload",
+			EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.HotReloadSessionActive, "^true$") & ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, "."),
+		};
 
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			var session = HotReloadService.CurrentSession;
 			var action = HotReloadWorkflow.DecideApplyAction(session);
@@ -126,11 +133,16 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 	}
 
 	/// <summary>Ends the current Hot Reload session without touching the running application.</summary>
-	public sealed class StopHotReloadCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class StopHotReloadCommand : MainThreadCommand
 	{
-		public override bool IsEnabled => HotReloadService.CurrentSession != null;
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.StopHotReload}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(50)],
+			ItemId = "StopHotReload",
+			EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.HotReloadSessionActive, "^true$"),
+		};
 
-		public override void Run() => HotReloadService.DisposeCurrentSession();
+		protected override void Run(IClientContext context) => HotReloadService.DisposeCurrentSession();
 	}
 
 	/// <summary>Enables UI that only makes sense while an application is running with Hot Reload.</summary>

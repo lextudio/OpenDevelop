@@ -355,7 +355,18 @@ namespace OpenDevelop.Extensibility.Commands
 			InsertBefore = other.InsertBefore;
 			InsertAfter = other.InsertAfter;
 			Priority = other.Priority;
+			VisibleWhen = other.VisibleWhen;
 		}
+
+		/// <summary>
+		/// This placement, shown only while <paramref name="visibleWhen"/> holds, beside the command's own
+		/// <see cref="CommandConfiguration.VisibleWhen"/>: a command can be hidden on a toolbar and only disabled in a menu.
+		/// </summary>
+		public CommandPlacement WithVisibleWhen(ActivationConstraint visibleWhen)
+			=> new CommandPlacement(this) { VisibleWhen = visibleWhen ?? throw new ArgumentNullException(nameof(visibleWhen)) };
+
+		/// <summary>When this placement is shown (<see cref="WithVisibleWhen"/>); null for whenever the command is visible.</summary>
+		public ActivationConstraint? VisibleWhen { get; private init; }
 
 		/// <summary>
 		/// This placement, with where an item placed in it comes among the extension's own items there: lower first, as VS's

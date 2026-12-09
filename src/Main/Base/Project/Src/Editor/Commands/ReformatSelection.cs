@@ -22,29 +22,38 @@ using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
 	/// <summary>
 	/// Menu command to reformat selected code or whole document according to formatter settings.
 	/// </summary>
-	public class ReformatSelection : AbstractMenuCommand
+	[Contribution]
+	public class ReformatSelection : MainThreadCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Reformat}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(100)],
+			ItemId = "Reformat",
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "I"),
+		};
+
 		/// <summary>
 		/// Starts the command.
 		/// </summary>
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			// Formatting must not block the UI thread on the language service; see
 			// roslyn-host-process.md §5.1 and the same pattern in FindReferencesCommand.
-			_ = RunAsync();
-		}
-
-		async Task RunAsync()
-		{
 			// The editor context menu passes its editor as the owner; with a designer as the active view
 			// content there is no ITextEditor on the active view.
-			ITextEditor editor = Owner as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
+			_ = RunAsync(SDExtensibilityHost.CallerOf(context) as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>());
+		}
+
+		async Task RunAsync(ITextEditor editor)
+		{
 			if (editor == null)
 				return;
 			

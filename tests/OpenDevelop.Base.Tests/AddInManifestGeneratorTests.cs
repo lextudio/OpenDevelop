@@ -490,7 +490,8 @@ public class AddInManifestGeneratorTests
 		foreach (HostCommand known in Enum.GetValues<HostCommand>().Where(c => c != HostCommand.ToggleBreakpoint))
 			Assert.Contains("command = \"" + known + "\"", ide.Replace("command=\"", "command = \""));
 		// Toggle Breakpoint is the Debug menu's item, included where it is placed.
-		Assert.Matches(@"id\s*=\s*""Toggle Breakpoint""", ide);
+		XElement shell = AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true).Root!;
+		Assert.Single(shell.Descendants("MenuItem"), i => (string?)i.Attribute("id") == "Toggle Breakpoint");
 		var toolBar = CommandPlacement.PadToolBar("GeneratorTests");
 		// A drop-down button is a menu placed on a toolbar.
 		var dropDown = CommandPlacement.ToolBarDropDown(toolBar, "Options", "Options", "Icons.16x16.Options", order: 7);
@@ -845,6 +846,22 @@ public class AddInManifestGeneratorTests
 		Assert.Equal((ushort?)7, placement.WithInsertPosition(insertBefore: "Y").Priority);
 		Assert.Throws<ArgumentException>(() => CommandPlacement.AtPath("A/B"));
 		Assert.Throws<ArgumentException>(() => CommandPlacement.AtPath("/A/"));
+	}
+
+	[Fact]
+	public void PlacementVisibleWhen_HidesTheCommandThereOnly()
+	{
+		XElement addIn = AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true).Root!;
+		// The keys of the conditions that hide (rather than disable) the item in this menu or toolbar.
+		string[] HiddenBy(string path, string id) => addIn.Elements("Path").Single(p => (string)p.Attribute("name")! == path)
+			.Descendants().Single(e => (string?)e.Attribute("id") == id).Ancestors("ComplexCondition").Where(c => (string)c.Attribute("action")! == "Exclude")
+			.SelectMany(c => c.Elements().First().DescendantsAndSelf("Condition")).Select(c => (string?)c.Attribute("key")).OfType<string>().Distinct().ToArray();
+		Assert.Contains("OpenDevelop.HotReloadSupported", HiddenBy("/SharpDevelop/Workbench/ToolBar/Debug", "StartHotReload"));
+		Assert.Empty(HiddenBy("/SharpDevelop/Workbench/MainMenu/Debug", "StartHotReload"));
+
+		ActivationConstraint constraint = ActivationConstraint.SolutionState(SolutionState.Exists);
+		Assert.Same(constraint, CommandPlacement.AtPath("/A/B").WithVisibleWhen(constraint).WithPriority(1).VisibleWhen);
+		Assert.Throws<ArgumentNullException>(() => CommandPlacement.AtPath("/A/B").WithVisibleWhen(null!));
 	}
 
 	[Theory]

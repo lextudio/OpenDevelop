@@ -8,23 +8,33 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Editor.ContextActions;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Refactoring;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
-	public class GoToDefinition : AbstractMenuCommand
+	[Contribution]
+	public class GoToDefinition : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel}") {
+			Placements = [CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertAfter: "Separator2").WithPriority(70)],
+			ItemId = "GotoDefinition",
+			Icon = "Icons.16x16.SelectionArrow",
+			Shortcut = new CommandShortcut(ModifierKey.Control, "Return"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			// Fire-and-forget onto RunAsync, the pattern FindReferencesCommand already uses here.
 			// F12 must not block the UI thread on the language service: in-process that is a stall
 			// for as long as Roslyn takes, and once the service moves out of process it becomes a
 			// cross-process round trip behind a keypress (roslyn-host-process.md §5.1).
-			_ = RunAsync();
+			_ = RunAsync(SDExtensibilityHost.CallerOf(context) as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>());
 		}
 
-		async Task RunAsync()
+		async Task RunAsync(ITextEditor editor)
 		{
-			var editor = Owner as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
 			var registry = SD.GetService<LanguageServiceRegistry>();
 			// Routed through the protocol rather than ILanguageService directly: this call site is
 			// then already written against the surface that survives the language service moving

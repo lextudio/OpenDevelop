@@ -32,6 +32,9 @@ using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using SemanticLanguageService = ICSharpCode.SharpDevelop.LanguageServices.ILanguageService;
 using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
@@ -39,13 +42,24 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	/// Finds every reference to the symbol at the caret across the whole solution and shows
 	/// them in the Search Results pad.
 	/// </summary>
-	public class FindReferencesCommand : AbstractMenuCommand
+	[Contribution]
+	public class FindReferencesCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.FindReferencesCommand}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertAfter: "GotoDefinition").WithPriority(80),
+				CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertAfter: "Rename").WithPriority(40),
+			],
+			ItemId = "FindReferences",
+			Icon = "Icons.16x16.SelectionArrow",
+			Shortcut = new CommandShortcut(ModifierKey.None, "F12"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			// The editor context menu passes its editor as the owner. The active view is not that
 			// editor when a designer (WinForms Form1.cs) is the active view content and has no ITextEditor.
-			var editor = Owner as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
+			var editor = SDExtensibilityHost.CallerOf(context) as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null || editor.FileName == null)
 				return;
 			_ = RunAsync(editor);
@@ -122,13 +136,20 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	/// replacement for the deleted NRefactory-era ResolveResult-based RenameSymbolCommand/
 	/// FindReferenceService.RenameSymbol.
 	/// </summary>
-	public class RenameSymbolCommand : AbstractMenuCommand
+	[Contribution]
+	public class RenameSymbolCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.RenameCommand}") {
+			Placements = [CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertAfter: "FindReferences").WithPriority(90)],
+			ItemId = "Rename",
+			Shortcut = new CommandShortcut(ModifierKey.Control, "R"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			// The editor context menu passes its editor as the owner. The active view is not that
 			// editor when a designer (WinForms Form1.cs) is the active view content and has no ITextEditor.
-			var editor = Owner as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
+			var editor = SDExtensibilityHost.CallerOf(context) as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null || editor.FileName == null)
 				return;
 			_ = RunAsync(editor);
