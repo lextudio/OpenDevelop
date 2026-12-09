@@ -2213,7 +2213,10 @@ As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
    their own shape, which carries `name`). Verified against a local IDE: MewUI's
    `MewUIDesigner_RendersRealMewUIControlsWithLayoutBounds` passes through the shared bounds answer;
    GTK's toolbox-drag journey fails identically before and after the change (no pointer events
-   reach a test-mode window that is not in front on macOS), so it says nothing about the helpers.
+   reach a test-mode window that is not in front on macOS), so it says nothing about the helpers;
+   called directly over DevFlow, GTK's `query-element-screen-bounds` and
+   `toolbox.query-item-bounds` answer the shared shape (centre = origin + size / 2) and keep their
+   own `success:false` errors for an unknown id or type.
    `opendevelop-addins` `70047598` moved its LibreWPF pins to 0.1.0-preview.69.121.1. The add-ins need an
    OpenDevelop release after `v5.9.8` for that anyway (the Designer contribution, protocol 72). The
    grid-track `row`/`isRow` follow-up no longer applies: GTK and MewUI use the IDE's generic design
