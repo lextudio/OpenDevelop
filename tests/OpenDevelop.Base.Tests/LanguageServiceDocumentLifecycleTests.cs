@@ -32,4 +32,37 @@ public sealed class LanguageServiceDocumentLifecycleTests
 		registry.NotifyDocumentClosed("/project/Program.cs");   // a service without the capability: nothing to call, nothing thrown
 		registry.NotifyDocumentClosed("");
 	}
+
+	// The bindings register from startup commands that run in parallel: an unsynchronised table lost languages for the whole session.
+	[Fact]
+	public void RegisterExtension_FromParallelStartupCommands_KeepsEveryLanguage()
+	{
+		for (int round = 0; round < 50; round++) {
+			var registry = new LanguageServiceRegistry();
+			var services = Enumerable.Range(0, 200).Select(_ => new FakeLanguageService()).ToArray();
+
+			Parallel.For(0, services.Length, i => registry.RegisterExtension(".x" + i, services[i]));
+
+			for (int i = 0; i < services.Length; i++) {
+				Assert.True(registry.TryGetService("/project/a.x" + i, out var service));
+				Assert.Same(services[i], service);
+			}
+		}
+	}
+
+	[Fact]
+	public void DisposingARegistration_KeepsALaterOneForTheSameExtension()
+	{
+		var registry = new LanguageServiceRegistry();
+		var later = new FakeLanguageService();
+		IDisposable first = registry.RegisterExtension(".ui", new FakeLanguageService());
+		IDisposable second = registry.RegisterExtension(".ui", later);
+
+		first.Dispose();
+		Assert.True(registry.TryGetService("/project/Main.ui", out var service));
+		Assert.Same(later, service);
+
+		second.Dispose();
+		Assert.False(registry.TryGetService("/project/Main.ui", out _));
+	}
 }

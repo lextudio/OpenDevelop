@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -11,7 +12,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 {
     public sealed class LanguageServiceRegistry
     {
-        readonly Dictionary<string, RegistrationEntry> _servicesByExtension;
+        // Concurrent: the language bindings register from startup commands that run in parallel, while editors already look services up.
+        readonly ConcurrentDictionary<string, RegistrationEntry> _servicesByExtension;
         readonly ILanguageService _fallbackService;
 
         public LanguageServiceRegistry()
@@ -22,7 +24,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public LanguageServiceRegistry(ILanguageService fallbackService)
         {
             _fallbackService = fallbackService ?? throw new ArgumentNullException(nameof(fallbackService));
-            _servicesByExtension = new Dictionary<string, RegistrationEntry>(StringComparer.OrdinalIgnoreCase);
+            _servicesByExtension = new ConcurrentDictionary<string, RegistrationEntry>(StringComparer.OrdinalIgnoreCase);
             // The registry is the one place that knows which service owns a file, so it alone relays
             // "the editor closed this file" instead of every service watching the workbench itself.
             MessageBus<DocumentClosedMessageEventArgs>.Subscribers += OnDocumentClosed;
@@ -191,8 +193,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 if (owner == null)
                     return;
                 registry = null;
-                if (owner._servicesByExtension.TryGetValue(extension, out var current) && ReferenceEquals(current, entry))
-                    owner._servicesByExtension.Remove(extension);
+                // Removes this registration only, not a later one for the same extension.
+                owner._servicesByExtension.TryRemove(new KeyValuePair<string, RegistrationEntry>(extension, entry));
             }
         }
 
