@@ -17,29 +17,35 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class ExtensibilityDevFlowActions
 	{
-		[DevFlowAction("od.menu.invoke-path", Description = "Run the MenuItem with this id under this AddInTree path through the menu's own command creation (CommandWrapper, including the OpenDevelop.Extensibility hook). An extension command is awaited to completion with JoinableTaskFactory.Run; a legacy command is executed. Returns the kind and type of the command that ran, or ran=false with the failed condition action (Disable, Exclude) when the codon's conditions fail")]
-		public static string InvokeMenuItem(string path, string id)
+		[DevFlowAction("od.menu.invoke-path", Description = "Run the MenuItem with this id under this AddInTree path through the menu's own command creation (CommandWrapper, including the OpenDevelop.Extensibility hook). An extension command is awaited to completion with JoinableTaskFactory.Run; a legacy command is executed. Returns the kind and type of the command that ran, or ran=false with the failed condition action (Disable, Exclude) when the codon's conditions fail. owner: see od.menu.describe-path")]
+		public static string InvokeMenuItem(string path, string id, string owner = "")
 		{
 			try {
+				object caller = MenuOwner(owner);
 				Codon codon = SD.AddInTree.GetTreeNode(path, throwOnNotFound: false)?.Codons.FirstOrDefault(c => c.Id == id);
 				if (codon == null)
 					return JsonSerializer.Serialize(new { success = false, error = "No codon '" + id + "' under " + path });
 				// The codon's own conditions (for an extension command, its generated EnabledWhen/VisibleWhen) decide as
 				// they do for the menu: a failed condition means the item is disabled or hidden, and nothing runs.
-				ConditionFailedAction failed = Condition.GetFailedAction(codon.Conditions, null);
+				ConditionFailedAction failed = Condition.GetFailedAction(codon.Conditions, caller);
 				if (failed != ConditionFailedAction.Nothing)
 					return JsonSerializer.Serialize(new { success = true, ran = false, failedAction = failed.ToString() });
 				System.Windows.Input.ICommand command = CommandWrapper.CreateLazyCommand(codon, codon.Conditions);
 				if (CommandWrapper.Unwrap(command) is ExtensionCommandAdapter adapter) {
-					SD.JoinableTaskFactory.Run(() => adapter.ExecuteAsync());
+					SD.JoinableTaskFactory.Run(() => adapter.ExecuteAsync(caller));
 					return JsonSerializer.Serialize(new { success = true, ran = true, kind = "extension", type = adapter.CommandType.FullName, hosting = adapter.IsOutOfProcess ? "out-of-process" : "in-process" });
 				}
-				command.Execute(null);
+				command.Execute(caller);
 				return JsonSerializer.Serialize(new { success = true, ran = true, kind = "legacy", type = CommandWrapper.Unwrap(command)?.GetType().FullName });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
 		}
+
+		/// <summary>The object a menu is opened for: a file's path names its document window, as for its tab's context menu; empty is none.</summary>
+		static object MenuOwner(string owner) => string.IsNullOrEmpty(owner) ? null
+			: SD.Workbench.WorkbenchWindowCollection.FirstOrDefault(w => w.ActiveViewContent?.PrimaryFileName == FileName.Create(owner))
+				?? throw new ArgumentException("No document window shows " + owner);
 
 		[DevFlowAction("od.menu.start-path", Description = "Start the MenuItem with this id under this AddInTree path like od.menu.invoke-path, but return as soon as an extension command is started instead of waiting for it, for commands that show a modal dialog")]
 		public static string StartMenuItem(string path, string id)
@@ -116,13 +122,13 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state and shortcut, recursively into submenus; a separator reads as \"-\"")]
-		public static string DescribeMenuPath(string path)
+		[DevFlowAction("od.menu.describe-path", Description = "Build the menu items of this AddInTree path as the main menu does (MenuService with the workbench as owner), update their status and return each one's header, enabled, visible and checked state and shortcut, recursively into submenus; a separator reads as \"-\". owner: the path of an open file shows the menu for its document window, as its tab does; empty for the workbench")]
+		public static string DescribeMenuPath(string path, string owner = "")
 		{
 			try {
 				var menu = new System.Windows.Controls.Menu();
 				// The path's own builders (dynamic command anchors among them) expand as opening its menu does.
-				foreach (object item in MenuService.ExpandBuilders(MenuService.CreateMenuItems(SD.Workbench.MainWindow, SD.Workbench, path, activationMethod: "MainMenu")))
+				foreach (object item in MenuService.ExpandBuilders(MenuService.CreateMenuItems(SD.Workbench.MainWindow, MenuOwner(owner) ?? SD.Workbench, path, activationMethod: "MainMenu")))
 					menu.Items.Add(item);
 				// Submenus fill when opened; build them now, then evaluate the conditions as opening the menu does.
 				MenuService.ExpandSubmenus(menu);

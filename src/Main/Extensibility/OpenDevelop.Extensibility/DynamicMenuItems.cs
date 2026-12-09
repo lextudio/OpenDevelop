@@ -21,7 +21,8 @@ namespace OpenDevelop.Extensibility.Commands
 		public static DynamicMenuItem Separator { get; } = new DynamicMenuSeparator();
 
 		/// <summary>The commands extensions placed in another menu, shown here for the same context.</summary>
-		public static DynamicMenuItem CommandsAt(CommandPlacement menu) => new DynamicMenuCommandsAt(menu);
+		/// <param name="owner">An IDE object the commands are shown for instead of this menu's own, for an extension that works with the IDE's object model.</param>
+		public static DynamicMenuItem CommandsAt(CommandPlacement menu, object? owner = null) => new DynamicMenuCommandsAt(menu, owner);
 	}
 
 	/// <summary>See <see cref="DynamicMenuItem.Separator"/>.</summary>
@@ -35,15 +36,19 @@ namespace OpenDevelop.Extensibility.Commands
 	/// <summary>See <see cref="DynamicMenuItem.CommandsAt"/>.</summary>
 	public sealed class DynamicMenuCommandsAt : DynamicMenuItem
 	{
-		internal DynamicMenuCommandsAt(CommandPlacement menu)
+		internal DynamicMenuCommandsAt(CommandPlacement menu, object? owner)
 		{
 			ArgumentNullException.ThrowIfNull(menu);
 			if (menu.IsToolBar)
 				throw new ArgumentException("Only a menu's commands can be shown in a menu.", nameof(menu));
 			Menu = menu;
+			Owner = owner;
 		}
 
 		public CommandPlacement Menu { get; }
+
+		/// <summary>The object the commands are shown for; null for this menu's own.</summary>
+		public object? Owner { get; }
 	}
 
 	/// <summary>An item that runs a callback.</summary>

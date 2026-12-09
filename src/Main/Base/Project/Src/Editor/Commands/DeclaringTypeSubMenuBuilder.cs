@@ -26,20 +26,22 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 
 using ICSharpCode.Core;
-using ICSharpCode.Core.Presentation;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Dom;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
 	/// <summary>
-	/// Builds context menu items with commands related to the declaring type of a member.
+	/// The commands of an entity's declaring type, in a submenu of the entity's context menu.
 	/// </summary>
-	public class DeclaringTypeSubMenuBuilder : IMenuItemBuilder
+	[Contribution]
+	public sealed class DeclaringTypeSubMenuBuilder : DynamicCommandAnchor
 	{
 		readonly struct CaretKey : IEquatable<CaretKey>
 		{
@@ -65,31 +67,45 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		static readonly Dictionary<CaretKey, DeclaringTypeMenuContext> cache = new Dictionary<CaretKey, DeclaringTypeMenuContext>();
 		static readonly HashSet<CaretKey> inFlight = new HashSet<CaretKey>();
 
-		public IEnumerable<object> BuildItems(Codon codon, object parameter)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Declaring type") {
+			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertAfter: "ExtractInterface").WithPriority(60)],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext clientContext)
 		{
-			if (parameter is IMemberModel) {
+			object owner = SDExtensibilityHost.CallerOf(clientContext);
+			if (owner is IMemberModel memberModel) {
 				// Menu is directly created from a member model (e.g. bookmarks etc.)
-				return BuildItemsForEntityModelMember((IMemberModel)parameter);
+				ITypeDefinition declaringType = memberModel.Resolve()?.DeclaringTypeDefinition;
+				return declaringType == null ? [] : Submenu(declaringType.Name, declaringType, declaringType.Kind switch {
+					TypeKind.Interface => "Icons.16x16.Interface",
+					TypeKind.Struct => "Icons.16x16.Struct",
+					TypeKind.Enum => "Icons.16x16.Enum",
+					TypeKind.Delegate => "Icons.16x16.Delegate",
+					_ => "Icons.16x16.Class",
+				});
 			}
 
-			// This invocation is the recursive builder call made while creating the submenu. The DTO
-			// still lets the condition evaluator decide type/member visibility, without re-entering us.
-			if (parameter is DeclaringTypeMenuContext)
-				return null;
+			// This is the recursive call made while creating the submenu. The DTO still lets the commands'
+			// conditions decide type/member visibility, without re-entering us.
+			if (owner is DeclaringTypeMenuContext)
+				return [];
 
-			var editor = parameter as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
+			var editor = owner as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null || editor.FileName == null)
-				return null;
+				return [];
 			var key = new CaretKey(editor.FileName.ToString(), editor.Caret.Offset, editor.Document.Version?.ToString());
-			DeclaringTypeMenuContext context;
 			lock (cacheLock) {
-				if (!cache.TryGetValue(key, out context)) {
-					BeginPopulate(editor, key);
-					return null;
-				}
+				if (cache.TryGetValue(key, out DeclaringTypeMenuContext context))
+					return Submenu(context.Name, context, "Icons.16x16.Class");
+				BeginPopulate(editor, key);
+				return [];
 			}
-			return BuildItemsForContext(context);
 		}
+
+		static IReadOnlyList<DynamicMenuItem> Submenu(string name, object owner, string icon)
+			=> [new DynamicSubmenu("${res:SharpDevelop.Refactoring.DeclaringType}: " + name.Replace("&", "&&"),
+				[DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.EntityContextMenu, owner)]) { IconName = icon }];
 
 		static void BeginPopulate(ITextEditor editor, CaretKey key)
 		{
@@ -124,43 +140,6 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 					}
 				}
 			});
-		}
-
-		IEnumerable<object> BuildItemsForContext(DeclaringTypeMenuContext context)
-		{
-			var declaringTypeItem = new MenuItem {
-				Header = SD.ResourceService.GetString("SharpDevelop.Refactoring.DeclaringType") + ": " + context.Name,
-				Icon = SD.ResourceService.GetImage("Icons.16x16.Class").CreateImage()
-			};
-			var subItems = MenuService.CreateMenuItems(null, context, "/SharpDevelop/EntityContextMenu");
-			if (subItems != null)
-				foreach (var item in subItems)
-					declaringTypeItem.Items.Add(item);
-			return new object[] { declaringTypeItem };
-		}
-
-		IEnumerable<object> BuildItemsForEntityModelMember(IMemberModel memberModel)
-		{
-			IMember member = memberModel.Resolve();
-			ITypeDefinition declaringType = member != null ? member.DeclaringTypeDefinition : null;
-			if (declaringType == null)
-				return null;
-
-			var items = new List<object>();
-			var declaringTypeItem = new MenuItem {
-				Header = SD.ResourceService.GetString("SharpDevelop.Refactoring.DeclaringType") + ": " + declaringType.Name,
-				Icon = new Image { Source = ClassBrowserIconService.GetIcon(declaringType).ImageSource }
-			};
-
-			var subItems = MenuService.CreateMenuItems(null, declaringType, "/SharpDevelop/EntityContextMenu");
-			if (subItems != null) {
-				foreach (var item in subItems) {
-					declaringTypeItem.Items.Add(item);
-				}
-			}
-			items.Add(declaringTypeItem);
-
-			return items;
 		}
 	}
 

@@ -1041,60 +1041,8 @@
 	<!-- end toolbars -->
 	
 	<Path name = "/SharpDevelop/Workbench/OpenFileTab/ContextMenu">
-		<MenuItem id = "Close"
-		          label = "${res:OpenFileTabEventHandler.ContextMenu.Close}"
-		          icon  = "Icons.16x16.CloseFileIcon"
-		          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.CloseFileTab"/>
-		<MenuItem id    = "CloseAllButThis"
-		          label = "${res:OpenFileTabEventHandler.ContextMenu.CloseAllButThis}"
-		          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.CloseAllButThisFileTab" />
-		
 		<MenuItem id = "CloseSeparator" type = "Separator" />
-		<ComplexCondition action="Disable">
-			<And>
-				<Condition name = "Ownerstate" ownerstate="FileDirty"/>
-				<Not>
-					<Condition name = "Ownerstate" ownerstate="FileUntitled"/>
-				</Not>
-			</And>
-			
-			<MenuItem id = "Save"
-			          label = "${res:OpenFileTabEventHandler.ContextMenu.Save}"
-			          icon  = "Icons.16x16.SaveIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.SaveFileTab"/>
-		</ComplexCondition>
-		<MenuItem id = "SaveAs"
-		          label = "${res:OpenFileTabEventHandler.ContextMenu.SaveAs}"
-		          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.SaveFileAsTab"/>
 		<MenuItem id = "SaveSeparator" type = "Separator" />
-		<ComplexCondition action="Disable">
-			<Not>
-				<Condition name = "Ownerstate" ownerstate="FileUntitled,ViewContentWithoutFile" />
-			</Not>
-			<MenuItem id = "CopyPathName"
-			          label = "${res:OpenFileTabEventHandler.CopyPathName}"
-			          icon  = "Icons.16x16.Copy"
-			          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.CopyPathName"/>
-			<!-- Out of MVP scope: depends on the legacy WinForms Solution Explorer, see
-			     NavigateToFileInProjectBrowserCommand.cs exclusion in ICSharpCode.SharpDevelop.csproj. -->
-			<MenuItem id = "OpenFolderContainingFileFromTab"
-			          label = "${res:OpenFileTabEventHandler.FileContainingFolderInExplorer}"
-			          icon  = "Icons.16x16.FolderOpen"
-			          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.OpenFolderContainingFile"/>
-			<MenuItem id = "OpenCommandPromptHereFromTab"
-			          label = "${res:OpenFileTabEventHandler.OpenCommandPromptHere}"
-			          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.OpenCommandPromptHere"/>
-		</ComplexCondition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Views/PropertyPad/ContextMenu">
-		<MenuItem id    = "ResetProperty"
-		          label = "${res:ICSharpCode.SharpDevelop.Gui.Pads.PropertyPad.ContextMenu.Reset}"
-		          class = "ICSharpCode.SharpDevelop.Gui.PropertyPadResetCommand"/>
-		<MenuItem id = "Separator"  type = "Separator" />
-		<MenuItem id    = "ShowDescription"
-		          label = "${res:ICSharpCode.SharpDevelop.Gui.Pads.PropertyPad.ContextMenu.ShowDescription}"
-		          class = "ICSharpCode.SharpDevelop.Gui.PropertyPadShowDescriptionCommand"/>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Dialogs/OptionsDialog">
@@ -1168,69 +1116,6 @@
 			             label = "${res:Dialog.Options.ServicesReferencesText}"
 			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.ServiceReference.ServiceReferenceOptionsPanel"/>
 		</OptionPanel>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/SharpDevelopSideBar/ContextMenu">
-		<Condition name = "Ownerstate" ownerstate = "TabCanBeDeleted" action="Disable">
-			<MenuItem id     = "DeleteTab"
-			          label = "${res:SideBarComponent.ContextMenu.DeleteTab}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarDeleteTabHeader"/>
-		</Condition>
-		
-		<Condition name = "Ownerstate" ownerstate="CanBeRenamed" action="Disable">
-			<MenuItem id    = "RenameTab"
-			          label = "${res:SideBarComponent.ContextMenu.RenameTab}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarRenameTabHeader"/>
-		</Condition>
-		
-		<MenuItem id = "Separator1" type = "Separator" />
-		<MenuItem id    = "AddTab"
-		          label = "${res:SideBarComponent.ContextMenu.AddTab}"
-		          class = "ICSharpCode.SharpDevelop.Commands.SideBarAddTabHeader"/>
-		
-		<MenuItem id = "Separator2" type = "Separator" />
-		<Condition name = "Ownerstate" ownerstate="CanMoveUp" action="Disable">
-			<MenuItem id    = "MoveTabUp"
-			          label = "${res:Global.MoveUp}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarMoveTabUp"/>
-		</Condition>
-		
-		<Condition name = "Ownerstate" ownerstate="CanMoveDown" action="Disable">
-			<MenuItem id    = "MoveTabDown"
-			          label = "${res:Global.MoveDown}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarMoveTabDown"/>
-		</Condition>
-		
-		<Include id="CommonContextMenu" path="/SharpDevelop/Workbench/SharpDevelopSideBar/CommonContextMenu"/>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/SharpDevelopSideBar/SideTab/ContextMenu">
-		<Condition name = "Ownerstate" ownerstate="TabCanBeDeleted" action="Disable">
-			<MenuItem id = "DeleteTabItem"
-			          label = "${res:SideBarComponent.ContextMenu.DeleteTabItem}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarDeleteTabItem"/>
-		</Condition>
-		
-		<Condition name = "Ownerstate" ownerstate="CanBeRenamed" action="Disable">
-			<MenuItem id = "RenameTabItem"
-			          label = "${res:SideBarComponent.ContextMenu.RenameTabItem}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarRenameTabItem" />
-		</Condition>
-		
-		<MenuItem id = "Separator1" type = "Separator" />
-		<Condition name = "Ownerstate" ownerstate="CanMoveItemUp" action="Disable">
-			<MenuItem id = "MoveItemUp"
-			          label = "${res:Global.MoveUp}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarMoveActiveItemUp"/>
-		</Condition>
-		
-		<Condition name = "Ownerstate" ownerstate="CanMoveItemDown" action="Disable">
-			<MenuItem id = "MoveItemDown"
-			          label = "${res:Global.MoveDown}"
-			          class = "ICSharpCode.SharpDevelop.Commands.SideBarMoveActiveItemDown"/>
-		</Condition>
-		
-		<Include id="CommonContextMenu" path="/SharpDevelop/Workbench/SharpDevelopSideBar/CommonContextMenu"/>
 	</Path>
 	
 	<!-- Main Menu -->
@@ -1504,7 +1389,6 @@
 		<MenuItem id="Separator1" type="Separator" />
 		
 		<Include id="Rename" item="/SharpDevelop/Workbench/MainMenu/Search/Rename" />
-		<MenuItem id="DeclaringTypeContextMenu" type="Builder" class="ICSharpCode.SharpDevelop.Editor.Commands.DeclaringTypeSubMenuBuilder" />
 	</Path>
 	
 	<!--

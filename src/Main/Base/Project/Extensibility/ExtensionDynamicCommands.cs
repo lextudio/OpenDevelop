@@ -74,7 +74,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						result.Add(new Separator());
 						break;
 					case DynamicMenuCommandsAt commands:
-						result.AddRange(MenuService.CreateMenuItems(null, parameter, commands.Menu.AddInTreePath).Cast<object>());
+						result.AddRange(MenuService.CreateMenuItems(null, commands.Owner ?? parameter, commands.Menu.AddInTreePath).Cast<object>());
 						break;
 					case DynamicSubmenu submenu:
 						result.Add(new MenuItem {

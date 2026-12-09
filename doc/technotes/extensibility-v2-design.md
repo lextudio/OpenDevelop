@@ -1084,7 +1084,8 @@ port, for add-ins too: `CommandConfiguration.ItemId` keeps the id other add-ins 
 merely disables. State that only the IDE's menus depend on (unsaved documents, debugger features) is read through
 `ShellContextKey`. In a label "&&" is now a literal "&". The workbench's assembly has its own extension,
 `WorkbenchExtension`, and manifest, `AddIns/OpenDevelop.Commands.addin`. `MainThreadToggleCommand` is the base of a check
-box for a state a pad holds: it asks the pad that shows it, so two consoles can differ.
+box for a state a pad holds: it asks the pad that shows it, so two consoles can differ. `DynamicMenuItem.CommandsAt` takes
+an optional owner, so a submenu can show another object's commands (a member's menu shows its declaring type's).
 
 ## References
 

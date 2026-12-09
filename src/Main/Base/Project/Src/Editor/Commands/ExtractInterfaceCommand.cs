@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	public class ExtractInterfaceCommand : MainThreadCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.ExtractInterfaceCommand}") {
-			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertBefore: "DeclaringTypeContextMenu").WithPriority(50)],
+			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertAfter: "Rename").WithPriority(50)],
 			ItemId = "ExtractInterface",
 			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.SymbolKindAtCaret, "^(type)$"),
 		};

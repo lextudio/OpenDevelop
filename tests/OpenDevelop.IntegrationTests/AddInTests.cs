@@ -587,6 +587,72 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }
     }
 
+    // The context menu of a document's tab acts on that document's window, whose state enables Save.
+    [Fact]
+    public async Task ShellTabMenu_SavesItsDocument_AndClosesTheOthers()
+    {
+        const string TabMenu = "/SharpDevelop/Workbench/OpenFileTab/ContextMenu";
+        string[] files = new[] { "a", "b" }.Select(n => Path.Combine(Path.GetTempPath(), "od_tab_" + n + Guid.NewGuid().ToString("N") + ".cs")).ToArray();
+        foreach (string file in files)
+            await File.WriteAllTextAsync(file, "class A { }");
+        Task<JsonElement> RunAsync(string id) => _app.InvokeAsync("od.menu.invoke-path", TabMenu, id, files[1]);
+        async Task<string[]> OpenAsync() => (await _app.InvokeAsync("od.document-tabs.query")).GetProperty("tabs").EnumerateArray().Select(t => t.GetProperty("file").GetString()!).Where(files.Contains).ToArray();
+        try
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            foreach (string file in files)
+                await _app.InvokeAsync("od.open-file", file);
+            Assert.Equal("Disable", (await RunAsync("Save")).GetProperty("failedAction").GetString());
+            Assert.True((await _app.InvokeAsync("od.file.edit-text", files[1], "// more")).GetProperty("isDirty").GetBoolean());
+            Assert.True((await RunAsync("Save")).GetProperty("ran").GetBoolean());
+            Assert.Equal("class A { }// more", await File.ReadAllTextAsync(files[1]));
+            Assert.True((await RunAsync("CloseAllButThis")).GetProperty("ran").GetBoolean());
+            Assert.Equal(new[] { files[1] }, await OpenAsync());
+            Assert.True((await RunAsync("Close")).GetProperty("ran").GetBoolean());
+            Assert.Empty(await OpenAsync());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            foreach (string file in files)
+                File.Delete(file);
+        }
+    }
+
+    // A member's context menu has a submenu for its declaring type with the entity commands, which does not nest again.
+    [Fact]
+    public async Task EntityContextMenu_OfAMember_HasASubmenuForItsDeclaringType()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string service = Path.Combine(Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, "SampleApp", "Services", "WidgetService.cs");
+        string text = await File.ReadAllTextAsync(service);
+        var member = System.Text.RegularExpressions.Regex.Match(text, @"public [\w<>]+ (\w+)\(");
+        Assert.True(member.Success, text);
+        static JsonElement? Find(JsonElement items, string header) => items.EnumerateArray().Cast<JsonElement?>().FirstOrDefault(i => i!.Value.GetProperty("header").GetString()!.StartsWith(header, StringComparison.Ordinal));
+        try
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            JsonElement items = default;
+            JsonElement? type = null;
+            // The language service names the type after the menu first asks for it; the Start Page may take the focus meanwhile.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                await _app.InvokeAsync("od.open-file", service);
+                await _app.InvokeAsync("od.file.set-caret-offset", service, member.Groups[1].Index + 1);
+                items = (await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/EntityContextMenu")).GetProperty("items");
+                type = Find(items, "Declaring type: ");
+                return type != null;
+            }, TimeSpan.FromSeconds(60), initialDelayMs: 500), "No declaring type submenu: " + items);
+            Assert.EndsWith("WidgetService", type!.Value.GetProperty("header").GetString());
+            Assert.NotNull(Find(type.Value.GetProperty("items"), "_Rename"));
+            Assert.Null(Find(type.Value.GetProperty("items"), "Declaring type: "));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+        }
+    }
+
     // The workbench's own commands on the pads' toolbars: they act on the pad that shows them (the bookmarks' selection), and a
     // check box shows the state of the pad, not only the last one its command set.
     [Fact]

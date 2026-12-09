@@ -25,25 +25,41 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 {
-	public class CloseFileTab : AbstractMenuCommand
+	[Contribution]
+	public class CloseFileTab : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.ContextMenu.Close}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithPriority(10)],
+			ItemId = "Close",
+			Icon = "Icons.16x16.CloseFileIcon",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow window = Owner as IWorkbenchWindow;
+			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			if (window != null) {
 				window.CloseWindow(false);
 			}
 		}
 	}
 	
-	public class CloseAllButThisFileTab : AbstractMenuCommand
+	[Contribution]
+	public class CloseAllButThisFileTab : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.ContextMenu.CloseAllButThis}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithInsertPosition(insertBefore: "CloseSeparator").WithPriority(20)],
+			ItemId = "CloseAllButThis",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow thisWindow = Owner as IWorkbenchWindow;
+			IWorkbenchWindow thisWindow = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			foreach (IWorkbenchWindow window in SD.Workbench.WorkbenchWindowCollection.ToArray()) {
 				if (window != thisWindow) {
 					if (!window.CloseWindow(false))
@@ -53,22 +69,36 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 		}
 	}
 	
-	public class SaveFileTab : AbstractMenuCommand
+	[Contribution]
+	public class SaveFileTab : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.ContextMenu.Save}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithInsertPosition(insertAfter: "CloseSeparator").WithPriority(40)],
+			ItemId = "Save",
+			Icon = "Icons.16x16.SaveIcon",
+			EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "FileDirty") & !ShellContextKey.Has(ShellContextKey.OwnerState, "FileUntitled"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow window = Owner as IWorkbenchWindow;
+			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			if (window != null) {
 				SaveFile.Save(window);
 			}
 		}
 	}
 	
-	public class SaveFileAsTab : AbstractMenuCommand
+	[Contribution]
+	public class SaveFileAsTab : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.ContextMenu.SaveAs}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithInsertPosition(insertBefore: "SaveSeparator").WithPriority(50)],
+			ItemId = "SaveAs",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow window = Owner as IWorkbenchWindow;
+			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			
 			if (window != null) {
 				SaveFileAs.Save(window);
@@ -79,11 +109,19 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 	/// <summary>
 	/// Copies the path to the clipboard.
 	/// </summary>
-	public class CopyPathName : AbstractMenuCommand
+	[Contribution]
+	public class CopyPathName : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.CopyPathName}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithInsertPosition(insertAfter: "SaveSeparator").WithPriority(70)],
+			ItemId = "CopyPathName",
+			Icon = "Icons.16x16.Copy",
+			EnabledWhen = !ShellContextKey.Has(ShellContextKey.OwnerState, "(FileUntitled|ViewContentWithoutFile)"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow window = Owner as IWorkbenchWindow;
+			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			SD.Clipboard.SetText(window.ActiveViewContent.PrimaryFileName ?? "");
 		}
 	}
@@ -91,11 +129,19 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 	/// <summary>
 	/// Opens the folder containing this file in the windows explorer.
 	/// </summary>
-	public class OpenFolderContainingFile : AbstractMenuCommand
+	[Contribution]
+	public class OpenFolderContainingFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.FileContainingFolderInExplorer}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithPriority(80)],
+			ItemId = "OpenFolderContainingFileFromTab",
+			Icon = "Icons.16x16.FolderOpen",
+			EnabledWhen = !ShellContextKey.Has(ShellContextKey.OwnerState, "(FileUntitled|ViewContentWithoutFile)"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow window = Owner as IWorkbenchWindow;
+			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			string fileName = window.ActiveViewContent.PrimaryFileName;
 			if (fileName != null && File.Exists(fileName)) {
 				Process.Start("explorer", "/select,\"" + fileName + "\"");
@@ -106,11 +152,18 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 	/// <summary>
 	/// Opens a command prompt at the file's location.
 	/// </summary>
-	public class OpenCommandPromptHere : AbstractMenuCommand
+	[Contribution]
+	public class OpenCommandPromptHere : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:OpenFileTabEventHandler.OpenCommandPromptHere}") {
+			Placements = [CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithPriority(90)],
+			ItemId = "OpenCommandPromptHereFromTab",
+			EnabledWhen = !ShellContextKey.Has(ShellContextKey.OwnerState, "(FileUntitled|ViewContentWithoutFile)"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			IWorkbenchWindow window = Owner as IWorkbenchWindow;
+			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			string fileName = window.ActiveViewContent.PrimaryFileName;
 			if (fileName == null)
 				return;
