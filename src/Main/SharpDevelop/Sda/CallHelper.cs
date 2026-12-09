@@ -132,6 +132,12 @@ namespace ICSharpCode.SharpDevelop.Sda
 			CommandWrapper.AddInTypeCommandCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCommand(type)
 				|| OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.IsActivatedAtStartup(type)
 				? extensionCommandFactory.Value.Create(type) : null;
+			// A menu that first shows an in-process extension command's item loads that extension, whose commands then set
+			// their states before any of them is clicked.
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandStateConditionEvaluator.CommandShown = type => {
+				if (ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsCommand(type))
+					extensionCommandFactory.Value.ActivateInProcess(type);
+			};
 			ICSharpCode.Core.Presentation.MenuService.AddInTypeBuilderCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsDynamicCommandAnchor(type)
 				? extensionCommandFactory.Value.CreateDynamicCommandBuilder(type) : null;
 			ICSharpCode.SharpDevelop.PadDescriptor.AddInTypePadCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory.IsToolWindow(type)

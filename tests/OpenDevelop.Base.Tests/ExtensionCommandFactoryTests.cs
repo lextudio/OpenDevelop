@@ -201,6 +201,24 @@ public class ExtensionCommandFactoryTests
 		Assert.Equal(1, Volatile.Read(ref InitCountingCommand.Initialized));
 	}
 
+	// A menu that first shows a command's item activates its in-process extension: the command is created and initialized
+	// before any click, and a later Create shares that instance.
+	[Fact]
+	public void ActivateInProcess_CreatesAndInitializesTheCommandBeforeItIsAskedFor()
+	{
+		InitCountingCommand.Initialized = 0;
+		var errors = new List<Exception>();
+		var factory = Factory(new Host(), errors);
+		factory.ActivateInProcess(typeof(InitCountingCommand));
+		factory.ActivateInProcess(typeof(string));
+
+		Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref InitCountingCommand.Initialized) > 0, TimeSpan.FromSeconds(10)));
+		factory.Create(typeof(InitCountingCommand));
+		Thread.Sleep(50);
+		Assert.Equal(1, Volatile.Read(ref InitCountingCommand.Initialized));
+		Assert.Empty(errors);
+	}
+
 	[Fact]
 	public async Task Execute_ReportsTheCommandsException_InsteadOfThrowing()
 	{

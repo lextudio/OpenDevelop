@@ -51,11 +51,35 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	public sealed class ExtensionCommandStateConditionEvaluator : IConditionEvaluator
 	{
+		static readonly ConcurrentDictionary<string, bool> shown = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
+
+		/// <summary>
+		/// Called once per command type, with the type, the first time a menu evaluates one of its state conditions (the IDE
+		/// sets it to load the command's in-process extension, so its commands set their states before they are clicked).
+		/// </summary>
+		public static Action<Type> CommandShown { get; set; }
+
 		public bool IsValid(object parameter, Condition condition)
 		{
 			if (condition == null)
 				throw new ArgumentNullException(nameof(condition));
+			NotifyShown(condition);
 			return Matches(condition.Properties["command"], condition.Properties["state"], condition.Properties["value"]);
+		}
+
+		static void NotifyShown(Condition condition)
+		{
+			Action<Type> commandShown = CommandShown;
+			string commandType = condition.Properties["command"];
+			if (commandShown == null || string.IsNullOrEmpty(commandType) || condition.AddIn == null || !shown.TryAdd(commandType, true))
+				return;
+			try {
+				Type type = condition.AddIn.FindType(commandType);
+				if (type != null)
+					commandShown(type);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not load extension command " + commandType, ex);
+			}
 		}
 
 		/// <summary>The condition's test, by its attributes; a malformed one never matches.</summary>

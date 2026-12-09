@@ -657,22 +657,48 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					context => remote.ExecuteAsync(type.FullName, context)) { DisableDuringExecution = disableDuringExecution };
 			}
 			var (command, initialization) = InProcessCommand(type);
-			// The first command asked for loads the extension; as VS does then, every command it contributes is created and
-			// initialized, so a command that sets its own state (one a menu item creates only when clicked) has done so.
-			if (activatedAssemblies.TryAdd(type.Assembly, true)) {
-				foreach (Type other in ContributedCommands(type.Assembly)) {
-					try {
-						InProcessCommand(other);
-					} catch (Exception ex) {
-						// One command that cannot be created must not keep the one asked for from its menu.
-						reportError(ex);
-					}
-				}
-			}
+			ActivateExtension(type.Assembly);
 			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async context => {
 				await initialization.GetValueAsync().ConfigureAwait(false);
 				await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
 			}) { DisableDuringExecution = disableDuringExecution };
+		}
+
+		/// <summary>
+		/// Loads the in-process extension that contributes <paramref name="type"/>, as <see cref="Create"/> does for its first
+		/// command: a menu calls it when it first shows the command's item (its state condition), which creates the command
+		/// only when clicked, so a command that sets its own state (<see cref="Command.SetEnabledState"/>) has done so before
+		/// then. Nothing happens for a type that is not a command or whose extension runs in an add-in host process.
+		/// </summary>
+		public void ActivateInProcess(Type type)
+		{
+			if (type == null || !IsCommand(type) || (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)))
+				return;
+			try {
+				InProcessCommand(type);
+			} catch (Exception ex) {
+				reportError(ex);
+				return;
+			}
+			ActivateExtension(type.Assembly);
+		}
+
+		/// <summary>
+		/// The first command asked for loads the extension; as VS does then, every command it contributes is created and
+		/// initialized, so a command that sets its own state (one a menu item creates only when clicked) has done so.
+		/// </summary>
+		void ActivateExtension(Assembly assembly)
+		{
+			if (!activatedAssemblies.TryAdd(assembly, true))
+				return;
+			foreach (Type other in ContributedCommands(assembly)) {
+				try {
+					InProcessCommand(other);
+				} catch (Exception ex) {
+					// One command that cannot be created must not keep the one asked for from its menu.
+					reportError(ex);
+				}
+			}
 		}
 
 		(Command Command, AsyncLazy<bool> Initialization) InProcessCommand(Type type)
