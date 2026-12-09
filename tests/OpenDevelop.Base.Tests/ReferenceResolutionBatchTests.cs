@@ -84,6 +84,29 @@ public class ReferenceResolutionBatchTests
     }
 
     [Fact]
+    public void ScratchDirectory_IsTheSolutionsOwnOdFolderWheneverTheSolutionSeesTheBatchsGlobalJson()
+    {
+        using var tree = new TempTree();
+        var root = tree.Dir("repo");
+        File.WriteAllText(Path.Combine(root, "global.json"), "{}");
+        var nested = tree.Dir("repo/samples/App/nested");
+        File.WriteAllText(Path.Combine(nested, "global.json"), "{}");
+        // A solution two levels below the global.json: its traversal goes next to the solution,
+        // not to the repository root, so the solution's caches and scratch share one .od folder.
+        var solution = tree.File("repo/samples/App/App.slnx");
+        var solutionOd = Path.Combine(Path.GetDirectoryName(solution)!, ".od");
+        Assert.Equal(solutionOd, ReferenceResolutionBatch.ScratchDirectory(solution, root));
+        // A solution sitting beside its global.json is the same case.
+        var atRoot = tree.File("repo/Repo.slnx");
+        Assert.Equal(Path.Combine(root, ".od"), ReferenceResolutionBatch.ScratchDirectory(atRoot, root));
+        // A batch whose own global.json the solution cannot see keeps the traversal under it: from
+        // the solution's .od the SDK resolver would find the other global.json.
+        Assert.Equal(Path.Combine(nested, ".od"), ReferenceResolutionBatch.ScratchDirectory(solution, nested));
+        Assert.Equal(Path.Combine(root, ".od"), ReferenceResolutionBatch.ScratchDirectory(null, root));
+        Assert.Equal(Path.GetTempPath(), ReferenceResolutionBatch.ScratchDirectory(solution, null));
+    }
+
+    [Fact]
     public void ResolveInGlobalJsonBatches_AFailedBatchLeavesOnlyItsOwnProjectsUnresolved()
     {
         using var tree = new TempTree();

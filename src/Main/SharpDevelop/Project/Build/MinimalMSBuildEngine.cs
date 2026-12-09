@@ -387,11 +387,11 @@ namespace ICSharpCode.SharpDevelop.Project
 		Dictionary<MSBuildBasedProject, IReadOnlyList<string>> ResolveAssemblyReferencePathsFrom(string globalJsonDirectory, IReadOnlyList<MSBuildBasedProject> projects)
 		{
 			var result = new Dictionary<MSBuildBasedProject, IReadOnlyList<string>>();
-			// Under the global.json's directory so the SDK resolver sees it; .od is OpenDevelop's own
-			// scratch folder (gitignored in this repository). Removed again afterwards, together with
-			// .od itself when this created it, so nothing is left in a repository that does not
-			// ignore it.
-			string scratch = globalJsonDirectory != null ? Path.Combine(globalJsonDirectory, ".od") : Path.GetTempPath();
+			// In the solution's .od folder (or, for a batch with its own global.json, next to that
+			// global.json) so the SDK resolver sees the right global.json. Removed again afterwards,
+			// together with .od itself when this created it, so nothing is left in a repository that
+			// does not ignore it.
+			string scratch = ReferenceResolutionBatch.ScratchDirectory(projects[0].ParentSolution?.FileName?.ToString(), globalJsonDirectory);
 			bool createdScratch = !Directory.Exists(scratch);
 			string traversal = Path.Combine(scratch, "resolve-references-" + Guid.NewGuid().ToString("N") + ".proj");
 			string analyzersTargets = Path.ChangeExtension(traversal, ".analyzers.targets");
@@ -783,7 +783,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			var withErrors = new HashSet<IProject>();
 			var seenDiagnostics = new HashSet<string>(StringComparer.Ordinal);
-			string scratch = globalJsonDirectory != null ? Path.Combine(globalJsonDirectory, ".od") : Path.GetTempPath();
+			string scratch = ReferenceResolutionBatch.ScratchDirectory(solutionFile, globalJsonDirectory);
 			bool createdScratch = !Directory.Exists(scratch);
 			string id = Guid.NewGuid().ToString("N");
 			string traversal = Path.Combine(scratch, "build-" + id + ".proj");

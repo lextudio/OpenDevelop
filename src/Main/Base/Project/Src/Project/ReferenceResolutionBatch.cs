@@ -29,6 +29,24 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
+		/// Where a batch's traversal project is written. It must sit under the global.json its projects
+		/// use (msbuild-sdks pins are read from the entry project's directory). The solution's own .od
+		/// folder - where the language-service and up-to-date caches already live - qualifies whenever
+		/// the solution itself sees that global.json, so everything OpenDevelop writes for a solution
+		/// stays in that one folder. Only a batch with its own global.json below or beside the solution
+		/// falls back to the .od folder next to that global.json; with no global.json the temp folder.
+		/// </summary>
+		public static string ScratchDirectory(string solutionFile, string globalJsonDirectory)
+		{
+			if (globalJsonDirectory == null)
+				return Path.GetTempPath();
+			if (!string.IsNullOrEmpty(solutionFile)
+				&& string.Equals(GlobalJsonDirectory(solutionFile), globalJsonDirectory, StringComparison.Ordinal))
+				return Path.Combine(Path.GetDirectoryName(solutionFile), ".od");
+			return Path.Combine(globalJsonDirectory, ".od");
+		}
+
+		/// <summary>
 		/// Resolves <paramref name="projects"/> one batch per global.json directory (projects without one
 		/// share a batch), the batches side by side, and merges what they return. A batch that returns
 		/// null failed as a whole: its projects are simply missing from the result, so the caller
