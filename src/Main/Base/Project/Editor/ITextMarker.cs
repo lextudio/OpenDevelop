@@ -199,37 +199,4 @@ namespace ICSharpCode.SharpDevelop.Editor
 		/// <summary>Markers with a higher z-index are drawn later, above those with a lower one.</summary>
 		int ZIndex { get; set; }
 	}
-
-	/// <summary>Geometry of <see cref="ITextMarkerBorder"/> boxes.</summary>
-	public static class TextMarkerBorders
-	{
-		/// <summary>
-		/// Splits the line from <paramref name="start"/> to <paramref name="end"/> into the dashes of
-		/// <paramref name="dashes"/> (see <see cref="ITextMarkerBorder.BorderDashes"/>); a solid line is one segment. The
-		/// segments are drawn with a plain pen: ProGPU draws dashed strokes but cannot hit test one (not_implemented), and
-		/// LibreWPF throws that as "Native stroke query failed" when the text view is hit tested.
-		/// </summary>
-		public static IEnumerable<(Point Start, Point End)> DashSegments(Point start, Point end, double thickness, double[] dashes)
-		{
-			Vector edge = end - start;
-			double length = edge.Length;
-			if (dashes == null || dashes.Length == 0 || length == 0 || !(thickness > 0) || dashes.Sum(d => Math.Max(0, d)) <= 0) {
-				yield return (start, end);
-				yield break;
-			}
-			Vector unit = edge / length;
-			double at = 0;
-			// Even counts are dashes and odd ones gaps; an odd-length pattern alternates on its repeat, as in WPF.
-			for (long k = 0; at < length; k++) {
-				double step = Math.Max(0, dashes[k % dashes.Length]) * thickness;
-				if (k % 2 == 0) {
-					// A zero-length dash is a dot: one thickness long, as a round-capped pen would draw it.
-					double dash = Math.Min(Math.Max(step, thickness), length - at);
-					yield return (start + unit * at, start + unit * (at + dash));
-					step = Math.Max(step, thickness);
-				}
-				at += step;
-			}
-		}
-	}
 }

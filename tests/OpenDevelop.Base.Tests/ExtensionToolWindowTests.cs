@@ -978,26 +978,12 @@ public class ExtensionToolWindowTests
 	}
 
 	[Fact]
-	public void MarkerBorders_DrawVSDashStylesAsSeparateSolidDashes()
+	public void MarkerBorders_MapVSDashStylesToDashPatterns()
 	{
 		Assert.Null(ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.Solid));
 		Assert.Equal(new double[] { 2, 2 }, ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.Dash));
 		Assert.Equal(new double[] { 0, 2 }, ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.Dot));
 		Assert.Equal(new double[] { 2, 2, 0, 2, 0, 2 }, ExtensionTextViewTagger.Dashes(OpenDevelop.Extensibility.Editor.PenDashStyle.DashDotDot));
-
-		var start = new System.Windows.Point(0, 5);
-		var end = new System.Windows.Point(10, 5);
-		// Solid: the whole edge.
-		Assert.Equal(new[] { (start, end) }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, null).ToArray());
-		// Dashes of 2 thicknesses (thickness 1), gaps of 2; the last dash is cut at the end.
-		Assert.Equal(new[] { 0.0, 4, 8 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, new double[] { 2, 2 }).Select(d => d.Start.X).ToArray());
-		Assert.Equal(new[] { 2.0, 6, 10 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, new double[] { 2, 2 }).Select(d => d.End.X).ToArray());
-		// Dots are one thickness long; thickness 2 scales the pattern.
-		Assert.Equal(new[] { 0.0, 6 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 2, new double[] { 0, 2 }).Select(d => d.Start.X).ToArray());
-		Assert.All(ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 2, new double[] { 0, 2 }), d => Assert.Equal(2, d.End.X - d.Start.X));
-		// A vertical edge, and a pattern of zeros is solid.
-		Assert.Equal(new[] { 0.0, 4 }, ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(new(1, 0), new(1, 6), 1, new double[] { 2, 2 }).Select(d => d.Start.Y).ToArray());
-		Assert.Single(ICSharpCode.SharpDevelop.Editor.TextMarkerBorders.DashSegments(start, end, 1, new double[] { 0, 0 }));
 	}
 
 	[Fact]

@@ -144,7 +144,7 @@
     <PackageVersion Include="NuGet.Protocol" Version="7.6.0" />
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
-    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.112.1" />
+    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.121.1" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
     <PackageVersion Include="System.CodeDom" Version="10.0.10" />
     <!-- Must match what the ILSpy addin binds to. Transitive pinning is off, so ILSpyAddIn's

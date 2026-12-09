@@ -244,15 +244,20 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		
 		/// <summary>
-		/// Draws a box around each visual row of the marker. Dashes are drawn as separate solid lines: ProGPU draws dashed
-		/// strokes, but its stroke hit test (StrokeContainsPoint/Widen) answers not_implemented for a dashed style, which
-		/// LibreWPF throws as "Native stroke query failed" when the text view is hit tested.
+		/// Draws a box around each visual row of the marker, with a dashed pen when the marker has dashes.
 		/// </summary>
 		static void DrawBorder(TextView textView, DrawingContext drawingContext, TextMarker marker, Color color)
 		{
 			var brush = new SolidColorBrush(color);
 			brush.Freeze();
 			var pen = new Pen(brush, marker.BorderThickness);
+			var dashes = marker.BorderDashes;
+			if (dashes != null && dashes.Length > 0 && dashes.Any(d => d > 0)) {
+				pen.DashStyle = new DashStyle(dashes, 0);
+				// A zero-length dash is a dot: a square cap makes it one thickness long.
+				if (dashes.Any(d => d == 0))
+					pen.DashCap = PenLineCap.Square;
+			}
 			pen.Freeze();
 			double half = marker.BorderThickness / 2;
 			foreach (var row in BackgroundGeometryBuilder.GetRectsForSegment(textView, marker)
@@ -263,17 +268,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					bounds.Union(rect);
 				// Inside the row, so a thick line does not cover the neighbouring rows.
 				var box = new Rect(bounds.Left + half, bounds.Top + half, Math.Max(0, bounds.Width - 2 * half), Math.Max(0, bounds.Height - 2 * half));
-				DrawEdge(drawingContext, pen, box.TopLeft, box.TopRight, marker.BorderDashes);
-				DrawEdge(drawingContext, pen, box.TopRight, box.BottomRight, marker.BorderDashes);
-				DrawEdge(drawingContext, pen, box.BottomRight, box.BottomLeft, marker.BorderDashes);
-				DrawEdge(drawingContext, pen, box.BottomLeft, box.TopLeft, marker.BorderDashes);
+				drawingContext.DrawRectangle(null, pen, box);
 			}
-		}
-
-		static void DrawEdge(DrawingContext drawingContext, Pen pen, Point start, Point end, double[] dashes)
-		{
-			foreach (var (from, to) in TextMarkerBorders.DashSegments(start, end, pen.Thickness, dashes))
-				drawingContext.DrawLine(pen, from, to);
 		}
 
 		IEnumerable<Point> CreatePoints(Point start, Point end, double offset, int count)

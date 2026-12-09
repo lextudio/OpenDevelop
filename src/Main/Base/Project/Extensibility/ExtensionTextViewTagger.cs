@@ -203,9 +203,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
 					marker.MarkerColor = Colors.Green;
 				} else if (tag.Kind == TextMarkerKind.Suggestion) {
-					// Not DottedUnderline: under LibreWPF its dashed pen makes ProGPU's native stroke query fail while
-					// hit testing the text view ("Native stroke query failed"), which crashes the IDE.
-					marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
+					marker.MarkerTypes = TextMarkerTypes.DottedUnderline;
 					marker.MarkerColor = Colors.Gray;
 				} else if (tag.Kind == TextMarkerKind.Classification) {
 					ApplyClassification(marker, tag, IsDarkBackground());
@@ -221,7 +219,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							box.BorderDashes = Dashes(tag.MarkerStyle?.BorderDashStyle ?? OpenDevelop.Extensibility.Editor.PenDashStyle.Solid);
 						}
 					} else if (look.Border is Color border) {
-						// An editor without boxes: a solid underline (ProGPU cannot hit test a dashed stroke).
+						// An editor without boxes: a solid underline.
 						marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
 						marker.MarkerColor = border;
 					}
