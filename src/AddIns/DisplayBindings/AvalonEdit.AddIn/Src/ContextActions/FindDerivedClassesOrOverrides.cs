@@ -8,21 +8,34 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.ContextActions;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 {
-	public class FindDerivedClassesOrOverrides : AbstractMenuCommand
+	[Contribution]
+	public sealed class FindDerivedClassesOrOverrides : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.FindDerivedClassesOrOverridesCommand}") {
+			Placements = [CommandPlacement.KnownPlacements.SearchMenu],
+			Icon = "Icons.16x16.Class",
+			Order = 10,
+			InsertAfter = "FindReferences",
+			Shortcut = new CommandShortcut(ModifierKey.None, "F6"),
+		};
+
+		// The language service is queried without blocking the UI thread (roslyn-host-process.md §5.1); the popup
+		// opens once the query completes. The editor context menu passes its editor as the caller.
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			// Expanding a context action must not block the UI thread on the language service
-			// (roslyn-host-process.md §5.1); the popup is opened once the query completes.
-			_ = RunAsync();
+			var owner = SDExtensibilityHost.CallerOf(context) as ITextEditor;
+			return SD.MainThread.InvokeAsync(() => RunAsync(owner)).Unwrap();
 		}
 
-		async Task RunAsync()
+		internal static async Task RunAsync(ITextEditor owner)
 		{
-			var result = await QueryAsync(Owner as ITextEditor);
+			var result = await QueryAsync(owner);
 			if (result == null) {
 				MessageService.ShowError("${res:ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError}");
 				return;
@@ -44,6 +57,25 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			var document = new ICSharpCode.SharpDevelop.LanguageServices.Protocol.TextDocumentIdentifier(editor.FileName);
 			await protocol.TextDocumentDidChangeAsync(document, editor.Document.Text, CancellationToken.None);
 			return (await protocol.TypeHierarchySubtypesAsync(document, editor.Caret.Offset, CancellationToken.None)).Value;
+		}
+	}
+
+	/// <summary>The same command on a type or member's context menu.</summary>
+	[Contribution]
+	public sealed class EntityFindDerivedClassesOrOverrides : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.FindDerivedClassesOrOverridesCommand}") {
+			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu],
+			Icon = "Icons.16x16.Class",
+			Order = 10,
+			InsertAfter = "FindReferences",
+			VisibleWhen = AvalonEditExtension.TypeOrMember,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			var owner = SDExtensibilityHost.CallerOf(context) as ITextEditor;
+			return SD.MainThread.InvokeAsync(() => FindDerivedClassesOrOverrides.RunAsync(owner)).Unwrap();
 		}
 	}
 }

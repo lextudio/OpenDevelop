@@ -21,15 +21,30 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Commands
 {
 	/// <summary>
 	/// Choose encoding, then save file.
 	/// </summary>
-	public class SaveFileWithEncoding : AbstractMenuCommand
+	[Contribution]
+	public sealed class SaveFileWithEncoding : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.SaveWithEncoding}") {
+			Placements = [CommandPlacement.KnownPlacements.FileMenu],
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			InsertAfter = "SaveAs",
+			InsertBefore = "SaveAll",
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			IViewContent vc = SD.Workbench.ActiveViewContent;
 			if (vc == null)

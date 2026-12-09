@@ -26,15 +26,29 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 using ICSharpCode.SharpDevelop.Gui;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Commands
 {
-	public class SurroundWithCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class SurroundWithCommand : Command
 	{
-		/// <summary>
-		/// Starts the command
-		/// </summary>
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:Edit.Format.SurroundWith}") {
+			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
+			Order = 140,
+			SeparatorBefore = true,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			InsertBefore = AvalonEditExtension.FormatTail,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "J"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null)

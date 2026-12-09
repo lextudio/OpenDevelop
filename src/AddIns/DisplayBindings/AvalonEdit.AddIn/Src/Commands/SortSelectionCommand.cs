@@ -25,12 +25,28 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Commands
 {
-	public class SortSelectionCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class SortSelectionCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FormatMenu.SortLines}") {
+			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
+			Order = 90,
+			SeparatorBefore = true,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			InsertBefore = AvalonEditExtension.FormatTail,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			SortOptionsDialog dlg = new SortOptionsDialog();
 			dlg.Owner = SD.Workbench.MainWindow;

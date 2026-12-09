@@ -13,14 +13,29 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.ContextActions;
 using ICSharpCode.SharpDevelop.Refactoring;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 {
 	// Never actually used its resolved symbol - just needed an editor - so this is a plain
-	// AbstractMenuCommand now instead of a ResolveResultMenuCommand (see doc/technotes/csharp-roslyn.md).
-	public class ClipboardRing : AbstractMenuCommand
+	// Command now instead of a ResolveResultMenuCommand (see doc/technotes/csharp-roslyn.md).
+	[Contribution]
+	public sealed class ClipboardRing : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.ClipboardRingCommand}") {
+			Placements = [CommandPlacement.KnownPlacements.EditInsertMenu],
+			SeparatorBefore = true,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "V"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if(editor == null)

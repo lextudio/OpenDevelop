@@ -23,12 +23,27 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Commands
 {
-	public class ToggleFolding : AbstractMenuCommand
+	[Contribution]
+	public sealed class ToggleFolding : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FoldingMenu.ToggleFolding}") {
+			Placements = [AvalonEditExtension.FoldingMenu],
+			Order = 10,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "M"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			FoldingManager foldingManager = editor.GetService(typeof(FoldingManager)) as FoldingManager;
@@ -47,9 +62,20 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		}
 	}
 	
-	public class ToggleAllFoldings : AbstractMenuCommand
+	[Contribution]
+	public sealed class ToggleAllFoldings : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FoldingMenu.ToggleAllFoldings}") {
+			Placements = [AvalonEditExtension.FoldingMenu],
+			Order = 20,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "L"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			FoldingManager foldingManager = editor.GetService(typeof(FoldingManager)) as FoldingManager;
@@ -69,9 +95,20 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		}
 	}
 	
-	public class ShowDefinitionsOnly : AbstractMenuCommand
+	[Contribution]
+	public sealed class ShowDefinitionsOnly : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions}") {
+			Placements = [AvalonEditExtension.FoldingMenu],
+			Order = 30,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "P"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			FoldingManager foldingManager = editor.GetService(typeof(FoldingManager)) as FoldingManager;

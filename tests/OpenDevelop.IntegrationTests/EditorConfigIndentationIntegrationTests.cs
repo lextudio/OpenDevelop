@@ -198,11 +198,13 @@ public sealed class EditorConfigIndentationIntegrationTests
 
             // 5. The rule disappears: after a reload the document is back on the shared global options and saves untrimmed.
             await File.WriteAllTextAsync(editorConfig, "root = true\n");
-            //    This time through the menu command class itself (od.menu.invoke instantiates the class named in the manifest and
-            //    runs it on the active document), not the DevFlow action.
+            //    This time through the Edit > Format menu item itself (od.menu.invoke-path runs its generated codon: the
+            //    EditorActive condition, then the extension Command on the active document), not the DevFlow action.
             await OpenAndReadAsync(ide, file);
-            var menu = await ide.InvokeAsync("od.menu.invoke", "ICSharpCode.AvalonEdit.AddIn.Commands.ReloadEditorConfig");
-            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            var menu = await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Edit/Format",
+                "ICSharpCode.AvalonEdit.AddIn.Commands.ReloadEditorConfig");
+            Assert.True(menu.GetProperty("ran").GetBoolean(), menu.ToString());
+            Assert.Equal("extension", menu.GetProperty("kind").GetString());
             AssertControl(await OpenAndReadAsync(ide, file), convertTabsToSpaces: false, size: 4, sharedWithIde: true);
             Assert.True((await ide.InvokeAsync("od.file.replace-text", file, "Y", "y")).GetProperty("success").GetBoolean());
             Assert.False((await ide.InvokeAsync("od.file.save", file)).GetProperty("isDirty").GetBoolean());

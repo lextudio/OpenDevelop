@@ -3,6 +3,10 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using OpenDevelop.EditorConfigResolver;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Commands
 {
@@ -10,9 +14,20 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 	/// EditorConfig: Show Effective Settings. Read-only: resolves the active document's .editorconfig again and
 	/// explains which values apply, which are left to language services, and where each came from.
 	/// </summary>
-	public class ShowEditorConfigSettings : AbstractMenuCommand
+	[Contribution]
+	public sealed class ShowEditorConfigSettings : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("EditorConfig: Show Effective Settings") {
+			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
+			Order = 30,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			InsertBefore = AvalonEditExtension.FormatTail,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			var fileName = SD.Workbench.ActiveViewContent?.PrimaryFileName;
 			string report = EditorConfigReport.Format(new EditorConfigResolver().Resolve(fileName?.ToString()));
@@ -24,9 +39,20 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 	/// EditorConfig: Reload. Reads the active document's .editorconfig files again (they are resolved when the file is opened,
 	/// never watched) and applies indentation and save rules. It does not touch the text or save anything.
 	/// </summary>
-	public class ReloadEditorConfig : AbstractMenuCommand
+	[Contribution]
+	public sealed class ReloadEditorConfig : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("EditorConfig: Reload") {
+			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
+			Order = 40,
+			EnabledWhen = AvalonEditExtension.EditorActive,
+			InsertBefore = AvalonEditExtension.FormatTail,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AvalonEditExtension.OnMainThread(Run);
+
+		void Run()
 		{
 			var codeEditor = SD.Workbench.ActiveViewContent?.GetService<CodeEditor>();
 			if (codeEditor != null && codeEditor.ReloadEditorConfiguration())
