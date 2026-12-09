@@ -653,12 +653,21 @@ namespace ICSharpCode.Core.Presentation
 				// A VS2026 Canvas can hold several Paths; combine every child
 				// instead of stopping at the first (the old behavior).
 				var group = new DrawingGroup();
+				// Keep the glyph's artboard (the Canvas's 16x16), as the VS2017 format does with its transparent
+				// first rectangle. Without it the image is only as big as its paths, so a narrow or small glyph
+				// gets a smaller image, and anything that scales the image to a fixed size enlarges it: icons of
+				// one nominal size then render at different sizes and leave buttons of different widths.
+				if (panel.Width > 0 && panel.Height > 0 && !double.IsInfinity(panel.Width) && !double.IsInfinity(panel.Height))
+					group.Children.Add(new GeometryDrawing(Brushes.Transparent, null, new RectangleGeometry(new Rect(0, 0, panel.Width, panel.Height))));
+				int glyphCount = 0;
 				foreach (UIElement child in panel.Children) {
 					var childDrawing = GetDrawing(child);
-					if (childDrawing != null)
+					if (childDrawing != null) {
 						group.Children.Add(childDrawing);
+						glyphCount++;
+					}
 				}
-				return group.Children.Count > 0 ? group : null;
+				return glyphCount > 0 ? group : null;
 			}
 			return null;
 		}

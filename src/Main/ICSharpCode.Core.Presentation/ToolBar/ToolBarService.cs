@@ -21,6 +21,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace ICSharpCode.Core.Presentation
 {
@@ -172,7 +173,13 @@ namespace ICSharpCode.Core.Presentation
 			{
 				image = new Image();
 				image.Source = PresentationResourceService.GetBitmapSource(StringParser.Parse(codon.Properties["icon"]));
+				// Every icon gets the same 16x16 cell, as in Visual Studio, so every icon button is the same size.
+				// The bitmaps are not all square (the step commands are narrow, some are wider than tall): sizing
+				// them by aspect ratio made their buttons differ in width. Uniform stretch keeps each icon's
+				// proportions inside the cell.
+				image.Width = 16;
 				image.Height = 16;
+				image.Stretch = Stretch.Uniform;
 				image.SetResourceReference(FrameworkElement.StyleProperty, ToolBarService.ImageStyleKey);
 				isImage = true;
 			}

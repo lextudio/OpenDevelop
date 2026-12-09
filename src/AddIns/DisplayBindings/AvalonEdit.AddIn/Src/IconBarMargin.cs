@@ -133,7 +133,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					IBookmark bm;
 					if (bookmarkDict.TryGetValue(lineNumber, out bm)) {
 						double lineMiddle = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextMiddle) - textView.VerticalOffset;
-						double iconSize = bm is IBreakpointBookmark ? 14 : 16;
+						// Every glyph is drawn in the same 16x16 cell. Glyphs keep their artboard (see
+						// PresentationResourceService.GetDrawing), so each brings its own margin: a breakpoint is a 12 px
+						// circle and a class or member symbol about as big, leaving air between neighbouring lines.
+						const double iconSize = 16;
 						Rect rect = new Rect((16 - iconSize) / 2, PixelSnapHelpers.Round(lineMiddle - iconSize / 2, pixelSize.Height), iconSize, iconSize);
 						if (dragDropBookmark == bm && dragStarted)
 							drawingContext.PushOpacity(0.5);
@@ -146,7 +149,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					}
 				}
 				if (dragDropBookmark != null && dragStarted) {
-					double iconSize = dragDropBookmark is IBreakpointBookmark ? 14 : 16;
+					const double iconSize = 16;
 					Rect rect = new Rect((16 - iconSize) / 2, PixelSnapHelpers.Round(dragDropCurrentPoint - iconSize / 2, pixelSize.Height), iconSize, iconSize);
 					drawingContext.DrawImage((dragDropBookmark.Image ?? BookmarkBase.DefaultBookmarkImage).ImageSource, rect);
 				}

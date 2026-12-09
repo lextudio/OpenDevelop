@@ -49,6 +49,29 @@ public sealed class PresentationResourceServiceTests
 		Assert.Null(PresentationResourceService.GetBitmapSource("KnownMonikers.NoSuchGlyph"));
 	}
 
+	[UIFact]
+	public void VectorGlyphs_KeepTheirSixteenPixelArtboard()
+	{
+		if (Application.Current == null)
+			_ = new Application();
+
+		// VS2026 glyphs (a Path on a 16x16 Canvas) must come out as big as their artboard, like the VS2017 ones
+		// (whose drawing starts with a transparent 16x16 rectangle). Sized by their paths alone, the narrow step
+		// glyphs made narrow toolbar buttons and the two Run triangles rendered at different sizes.
+		foreach (string name in new[] {
+			"Icons.16x16.RunProgramIcon",
+			"Icons.16x16.Debug.StartWithoutDebugging",
+			"Icons.16x16.Debug.StepInto",
+			"Icons.16x16.Debug.StepOver",
+			"Icons.16x16.Debug.StepOut",
+		}) {
+			ImageSource source = PresentationResourceService.GetBitmapSource(name);
+			Assert.NotNull(source);
+			// Rounded: some VS2017 drawings overhang their artboard by a few ten-thousandths of a pixel.
+			Assert.Equal((name, 16.0, 16.0), (name, Math.Round(source.Width, 2), Math.Round(source.Height, 2)));
+		}
+	}
+
 	static byte[] Pixels(ImageSource source)
 	{
 		var visual = new DrawingVisual();
