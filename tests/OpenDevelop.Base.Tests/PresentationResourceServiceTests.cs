@@ -35,6 +35,18 @@ public sealed class PresentationResourceServiceTests
 		// Pin the alias target: same pixels as the VS2026 Home glyph, different from the generic Application glyph.
 		Assert.Equal(Pixels(home), Pixels(resolved));
 		Assert.NotEqual(Pixels(application), Pixels(resolved));
+
+		// In this test because rendering on a second test's UI thread fails ("Cache raster policy belongs to its
+		// creating source thread"). An extension's ImageMoniker.KnownValues name (KnownMonikers.<Name>) is that Image
+		// Library glyph, untouched by the older naming rules: Icons.16x16.ImageIcon drops its "Icon" suffix and draws Image.
+		ImageSource imageIcon = PresentationResourceService.GetBitmapSource("KnownMonikers.ImageIcon");
+		ImageSource image = PresentationResourceService.GetBitmapSource("KnownMonikers.Image");
+		ImageSource legacy = PresentationResourceService.GetBitmapSource("Icons.16x16.ImageIcon");
+		Assert.NotNull(imageIcon);
+		Assert.NotNull(image);
+		Assert.Equal(Pixels(image), Pixels(legacy));
+		Assert.NotEqual(Pixels(image), Pixels(imageIcon));
+		Assert.Null(PresentationResourceService.GetBitmapSource("KnownMonikers.NoSuchGlyph"));
 	}
 
 	static byte[] Pixels(ImageSource source)

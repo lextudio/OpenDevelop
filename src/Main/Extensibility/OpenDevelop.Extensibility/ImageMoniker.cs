@@ -4,9 +4,9 @@ namespace OpenDevelop.Extensibility
 {
 	/// <summary>
 	/// An image the IDE shows, as VisualStudio.Extensibility's <c>ImageMoniker</c>: an IDE image resource by name. The
-	/// <see cref="KnownValues"/> carry VS's KnownMonikers names and resolve to <c>Icons.16x16.&lt;Name&gt;</c>, the IDE's
-	/// copies of the Visual Studio 2026 Image Library; a name the IDE does not ship shows no image. A string converts
-	/// implicitly, so <c>Icon = "Icons.16x16.Find"</c> still names a resource.
+	/// <see cref="KnownValues"/> carry VS's KnownMonikers names and name the IDE's copies of the Visual Studio 2026 Image
+	/// Library glyphs (<c>KnownMonikers.&lt;Name&gt;</c>); the 75 names the library has no image for show none. A string
+	/// converts implicitly, so <c>Icon = "Icons.16x16.Find"</c> still names a resource.
 	/// </summary>
 	public readonly partial struct ImageMoniker : IEquatable<ImageMoniker>
 	{

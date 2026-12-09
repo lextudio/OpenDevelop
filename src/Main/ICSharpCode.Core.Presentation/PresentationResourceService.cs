@@ -529,8 +529,16 @@ namespace ICSharpCode.Core.Presentation
 			return resourceInfo != null ? resourceInfo.Stream : null;
 		}
 
+		/// <summary>
+		/// The prefix of an extension's ImageMoniker.KnownValues: <c>KnownMonikers.Save</c> is the Image Library's Save glyph,
+		/// whatever the older names (aliases, an "Icon" suffix) would make of <c>Icons.16x16.Save</c>.
+		/// </summary>
+		public const string KnownMonikerPrefix = "KnownMonikers.";
+
 		static string GetXamlResourcePath(string name)
 		{
+			if (name != null && name.StartsWith(KnownMonikerPrefix, StringComparison.Ordinal))
+				return GetResourcePathForIconName(name.Substring(KnownMonikerPrefix.Length));
 			string resourcePath;
 			if (xamlResourceMap.TryGetValue(name, out resourcePath))
 				return resourcePath;
