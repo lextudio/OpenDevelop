@@ -87,12 +87,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				// GTK .ui files are XML.
 				Builtin("Xml", "xml", ".xml;.xsd;.manifest;.config;.addin;.xshd;.wxs;.wxi;.wxl;.proj;.csproj;.vbproj;.ilproj;.booproj;.build;.xfrm;.targets;.xaml;.xpt;.xft;.map;.wsdl;.disco;.ps1xml;.nuspec;.ui"),
 				Builtin("X86Asm", "x86asm", ".asm;.s"),
-				// Not in TextMateSharp's built-in package: MIT grammars bundled under Resources/TextMate (each folder
-				// carries its LICENSE and the upstream URL in package.json).
+				// Not in TextMateSharp's built-in package: MIT grammars bundled under Resources/TextMate (a folder taken
+				// from upstream carries its LICENSE and URL in package.json; IL, T4 and VB were written for OpenDevelop).
 				Bundled("Po", "Po", "po", ".po;.pot;.potx"),
 				Bundled("Blueprint", "Blueprint", "blueprint", ".blp"),
 				Bundled("IL", "IL", "il", ".il"),
 				Bundled("T4", "T4", "t4", ".tt;.t4;.ttinclude"),
+				Bundled("VB", "VB", "vb", ".vb"),
 				Bundled("IntegrationFixture", "IntegrationFixture", "opendevelop-textmate-integration", ".odtm"),
 				Bundled("IntegrationFixtureMalformed", "IntegrationFixtureMalformed", "opendevelop-textmate-malformed", ".odtmbad"),
 				Bundled("IntegrationFixtureXshd", "IntegrationFixture", "opendevelop-textmate-integration", ".patch"),

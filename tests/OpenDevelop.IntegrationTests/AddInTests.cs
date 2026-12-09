@@ -260,7 +260,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Contains("Public Class Class1", textPreview);
         Assert.Contains("AddNumbers", textPreview);
 
-        Assert.Equal("VB", activeView.GetProperty("syntaxHighlighting").GetString());
+        Assert.Equal("vb", activeView.GetProperty("syntaxHighlighting").GetString());
 
         // The actual point of this session's work: the shared ILanguageService (the integration
         // point GoToDefinition/completion/etc. actually use) has a language service registered for

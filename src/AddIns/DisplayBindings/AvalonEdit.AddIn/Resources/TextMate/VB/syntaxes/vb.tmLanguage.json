@@ -1,0 +1,273 @@
+{
+  "name": "VB",
+  "scopeName": "source.asp.vb.net",
+  "comment": "Visual Basic .NET grammar written for OpenDevelop (MIT). Keywords follow the Visual Basic language reference; the scope name matches the one other grammars (T4) embed.",
+  "patterns": [
+    {
+      "include": "#statement"
+    }
+  ],
+  "repository": {
+    "statement": {
+      "patterns": [
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#interpolated-string"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#date"
+        },
+        {
+          "include": "#attribute"
+        },
+        {
+          "include": "#declaration"
+        },
+        {
+          "include": "#keyword"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#operator"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "preprocessor": {
+      "name": "meta.preprocessor.vb",
+      "match": "(?i)^\\s*(#\\s*(?:If|ElseIf|Else|End\\s+If|Const|Region|End\\s+Region|ExternalSource|End\\s+ExternalSource|ExternalChecksum|Disable|Enable)\\b)(.*?)(?=\\s*(?:'|$))",
+      "captures": {
+        "1": {
+          "name": "keyword.control.directive.vb"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#string"
+            },
+            {
+              "include": "#keyword"
+            },
+            {
+              "include": "#number"
+            },
+            {
+              "include": "#operator"
+            }
+          ]
+        }
+      }
+    },
+    "comment": {
+      "patterns": [
+        {
+          "name": "comment.line.apostrophe.vb",
+          "match": "['‘’].*$"
+        },
+        {
+          "name": "comment.line.rem.vb",
+          "match": "(?i)(?<![\\w.])REM\\b.*$"
+        }
+      ]
+    },
+    "string": {
+      "name": "string.quoted.double.vb",
+      "begin": "[\"“”]",
+      "end": "[\"“”](?![\"“”])(c\\b)?",
+      "endCaptures": {
+        "1": {
+          "name": "storage.type.char-suffix.vb"
+        }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.vb",
+          "match": "[\"“”]{2}"
+        }
+      ]
+    },
+    "interpolated-string": {
+      "name": "string.quoted.double.interpolated.vb",
+      "begin": "\\$\"",
+      "end": "\"(?!\")",
+      "patterns": [
+        {
+          "name": "constant.character.escape.vb",
+          "match": "\"\"|\\{\\{|\\}\\}"
+        },
+        {
+          "name": "meta.interpolation.vb",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.vb"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.vb"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#interpolated-string"
+            },
+            {
+              "include": "#string"
+            },
+            {
+              "include": "#keyword"
+            },
+            {
+              "include": "#number"
+            },
+            {
+              "include": "#operator"
+            }
+          ]
+        }
+      ]
+    },
+    "date": {
+      "name": "constant.other.date.vb",
+      "match": "#\\s*\\d[^#\\n]*#"
+    },
+    "attribute": {
+      "match": "(?i)(<)\\s*((?:Assembly|Module)\\s*:\\s*)?([A-Za-z_][\\w.]*)(?=\\s*[(>,])",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.attribute.vb"
+        },
+        "2": {
+          "name": "keyword.other.attribute-target.vb"
+        },
+        "3": {
+          "name": "entity.name.type.attribute.vb"
+        }
+      }
+    },
+    "declaration": {
+      "patterns": [
+        {
+          "match": "(?i)\\b(Class|Structure|Module|Interface|Enum|Namespace|Delegate\\s+(?:Sub|Function))\\s+(\\[?[A-Za-z_][\\w.]*\\]?)",
+          "captures": {
+            "1": {
+              "name": "storage.type.vb"
+            },
+            "2": {
+              "name": "entity.name.type.vb"
+            }
+          }
+        },
+        {
+          "match": "(?i)\\b(Sub|Function|Operator|Property|Event)\\s+(\\[?[A-Za-z_]\\w*\\]?)",
+          "captures": {
+            "1": {
+              "name": "storage.type.vb"
+            },
+            "2": {
+              "name": "entity.name.function.vb"
+            }
+          }
+        }
+      ]
+    },
+    "keyword": {
+      "patterns": [
+        {
+          "name": "keyword.control.vb",
+          "match": "(?i)(?<!\\.)\\b(?:If|Then|Else|ElseIf|End|Select|Case|For|Each|In|Next|To|Step|While|Wend|Do|Loop|Until|Exit|Continue|Return|GoTo|Try|Catch|Finally|Throw|When|Using|With|SyncLock|Yield|Await|Stop|Resume|On|Error|Call)\\b"
+        },
+        {
+          "name": "storage.type.vb",
+          "match": "(?i)(?<!\\.)\\b(?:Class|Structure|Module|Interface|Enum|Namespace|Sub|Function|Property|Event|Delegate|Operator|Get|Set|AddHandler|RemoveHandler|RaiseEvent|Declare|Lib|Alias|Imports|Inherits|Implements|Of|As|New|Dim|Const|ReDim|Preserve|Erase|Handles|Option|Explicit|Strict|Compare|Infer|Off)\\b"
+        },
+        {
+          "name": "storage.modifier.vb",
+          "match": "(?i)(?<!\\.)\\b(?:Public|Private|Protected|Friend|Shared|Shadows|Overrides|Overridable|NotOverridable|MustOverride|MustInherit|NotInheritable|ReadOnly|WriteOnly|Overloads|Default|Static|ByVal|ByRef|Optional|ParamArray|Widening|Narrowing|Partial|Async|Iterator|WithEvents)\\b"
+        },
+        {
+          "name": "keyword.operator.word.vb",
+          "match": "(?i)(?<!\\.)\\b(?:And|AndAlso|Or|OrElse|Not|Xor|Mod|Is|IsNot|Like|TypeOf|GetType|NameOf|AddressOf|CType|DirectCast|TryCast|CBool|CByte|CChar|CDate|CDbl|CDec|CInt|CLng|CObj|CSByte|CShort|CSng|CStr|CUInt|CULng|CUShort|GetXmlNamespace)\\b"
+        },
+        {
+          "name": "constant.language.vb",
+          "match": "(?i)(?<!\\.)\\b(?:True|False|Nothing)\\b"
+        },
+        {
+          "name": "variable.language.vb",
+          "match": "(?i)(?<!\\.)\\b(?:Me|MyBase|MyClass)\\b"
+        },
+        {
+          "name": "storage.type.primitive.vb",
+          "match": "(?i)(?<!\\.)\\b(?:Boolean|Byte|Char|Date|Decimal|Double|Integer|Long|Object|SByte|Short|Single|String|UInteger|ULong|UShort)\\b"
+        }
+      ]
+    },
+    "number": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.vb",
+          "match": "(?i)&H[0-9A-F_]+(?:US|UI|UL|S|I|L)?\\b"
+        },
+        {
+          "name": "constant.numeric.octal.vb",
+          "match": "(?i)&O[0-7_]+(?:US|UI|UL|S|I|L)?\\b"
+        },
+        {
+          "name": "constant.numeric.binary.vb",
+          "match": "(?i)&B[01_]+(?:US|UI|UL|S|I|L)?\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.vb",
+          "match": "(?i)(?<![\\w.])(?:\\d[\\d_]*(?:\\.\\d[\\d_]*)?|\\.\\d[\\d_]*)(?:E[+-]?\\d+)?(?:US|UI|UL|S|I|L|D|F|R|[@!#%&])?(?![\\w.])"
+        }
+      ]
+    },
+    "operator": {
+      "patterns": [
+        {
+          "name": "keyword.operator.vb",
+          "match": "<<=?|>>=?|<>|<=|>=|:=|[-+*/\\\\^&]=?|[=<>]"
+        },
+        {
+          "name": "keyword.operator.line-continuation.vb",
+          "match": "\\s_(?=\\s*(?:'.*)?$)"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.comma.vb",
+          "match": ","
+        },
+        {
+          "name": "punctuation.accessor.vb",
+          "match": "\\.(?!\\d)"
+        },
+        {
+          "name": "punctuation.section.parens.vb",
+          "match": "[()]"
+        },
+        {
+          "name": "punctuation.section.braces.vb",
+          "match": "[{}]"
+        }
+      ]
+    }
+  }
+}

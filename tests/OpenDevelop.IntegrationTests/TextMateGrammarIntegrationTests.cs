@@ -51,6 +51,7 @@ public sealed class TextMateGrammarIntegrationTests
 	[InlineData(".po", "msgid")]
 	[InlineData(".blp", "using")]
 	[InlineData(".il", ".class")]
+	[InlineData(".vb", "Class")]
 	public async Task FormerXshdLanguages_UseTextMateWithColouredTokens(string extension, string token)
 	{
 		string text = extension switch {
@@ -62,6 +63,7 @@ public sealed class TextMateGrammarIntegrationTests
 			".xaml" => "<Grid></Grid>",
 			".po" => "msgid \"hello\"\nmsgstr \"\"",
 			".blp" => "using Gtk 4.0;\n\ntemplate $App : Gtk.Window { }",
+			".vb" => "Public Class C\n    Dim x As Integer = 1 ' note\nEnd Class",
 			".il" => ".class public auto ansi beforefieldinit C\n{\n  IL_0000: ldarg.0\n  ret\n}",
 			_ => "<root></root>"
 		};
@@ -93,6 +95,7 @@ public sealed class TextMateGrammarIntegrationTests
 	[InlineData(".tt", "t4")]
 	[InlineData(".razor", "razor")]
 	[InlineData(".il", "il")]
+	[InlineData(".vb", "vb")]
 	[InlineData(".po", "po")]
 	[InlineData(".unregistered", null)]
 	public async Task EditorLanguageId_FollowsTheTextMateRegistration(string extension, string expected)
