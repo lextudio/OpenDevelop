@@ -131,20 +131,22 @@ namespace ICSharpCode.XamlBinding
 	{
 		/// <summary>Projects a language-service outline node onto the shared Document Outline
 		/// model, the way the designers fill it: an element symbol's name is its XAML type, with
-		/// its x:Name appended in brackets ("Button [okButton]"), so it is split back into
-		/// Type="Button" and Name="okButton" - the row then reads "okButton" or "[Button]" with the
-		/// Button glyph, exactly like the designer's outline. Id keeps the symbol name, which is what
-		/// selection jumps by.</summary>
+		/// its x:Name appended ("Button (okButton)" from the WinAppVSCE servers, which report
+		/// elements as Class symbols; "Button [okButton]" with Object symbols from the servers
+		/// before them), so it is split back into Type="Button" and Name="okButton" - the row then
+		/// reads "okButton" or "[Button]" with the Button glyph, exactly like the designer's
+		/// outline. A property element ("Grid.Resources", a Property symbol) keeps its name as the
+		/// row text. Id keeps the symbol name, which is what selection jumps by.</summary>
 		public static DesignerElementNode ToElementNode(this DocumentOutlineNode node)
 		{
 			string name = node.Name, type = node.Kind;
-			if (node.Kind == "Object") {
+			if (node.Kind is "Class" or "Object") {
 				type = node.Name;
 				name = null;
-				var bracket = node.Name.IndexOf(" [", StringComparison.Ordinal);
-				if (bracket > 0 && node.Name.EndsWith("]", StringComparison.Ordinal)) {
-					type = node.Name.Substring(0, bracket);
-					name = node.Name.Substring(bracket + 2, node.Name.Length - bracket - 3);
+				if (SplitNameSuffix(node.Name, " (", ')', out var elementType, out var elementName)
+				    || SplitNameSuffix(node.Name, " [", ']', out elementType, out elementName)) {
+					type = elementType;
+					name = elementName;
 				}
 			}
 			return new DesignerElementNode {
@@ -154,6 +156,18 @@ namespace ICSharpCode.XamlBinding
 				IsDesignable = true,
 				Children = node.Children.Select(ToElementNode).ToList()
 			};
+		}
+
+		static bool SplitNameSuffix(string symbolName, string open, char close, out string type, out string name)
+		{
+			var start = symbolName.IndexOf(open, StringComparison.Ordinal);
+			if (start > 0 && symbolName.Length > start + open.Length + 1 && symbolName[symbolName.Length - 1] == close) {
+				type = symbolName.Substring(0, start);
+				name = symbolName.Substring(start + open.Length, symbolName.Length - start - open.Length - 1);
+				return true;
+			}
+			type = name = null;
+			return false;
 		}
 	}
 }
