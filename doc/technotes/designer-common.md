@@ -102,6 +102,9 @@ surface. The WinForms host (`FormsDesigner/Host/`), the Uno host
 (`WinUIXamlDesigner.UnoHost/`), and the WPF surface host (`WpfDesign.SurfaceHost/`) are the
 three data points this contract generalizes.
 
+How designers fit the `OpenDevelop.Extensibility` add-in model (a declarative `Designer` contribution and one
+generic design view) is a separate draft: [designer-extensibility.md](designer-extensibility.md).
+
 ## Shared-host lifecycle design (2026-08-23)
 
 This section is normative and implemented across all five backends: GTK4, MewUI, WinForms, WPF and WinUI/Uno. It replaces the accidental

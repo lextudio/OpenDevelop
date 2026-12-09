@@ -1,0 +1,21 @@
+// The extension point for how the IDE starts a contributed designer's host process: what must be on the machine first,
+// and the child's environment (a native toolkit's library paths, say). The generic host client starts the process;
+// the launcher an extension declares (Designer.HostLauncher) only prepares and describes it.
+
+using System;
+using System.Diagnostics;
+
+namespace ICSharpCode.SharpDevelop.Designer.Surface;
+
+/// <summary>An extension's preparation of its design host's process. One instance serves every host of the designer.</summary>
+public abstract class DesignerHostLauncher
+{
+	/// <summary>Runs before each host process starts. Throw (with what to install, say) when the host cannot run here.</summary>
+	public virtual void Prepare(string hostDll) { }
+
+	/// <summary>Adjusts the child process: environment variables, typically. The IDE's own environment is not changed.</summary>
+	public virtual void ConfigureProcess(ProcessStartInfo startInfo) { }
+
+	/// <summary>Explains a failed start (a missing native runtime, say); null keeps the original error.</summary>
+	public virtual Exception? DescribeStartFailure(Exception exception) => null;
+}

@@ -439,7 +439,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				// WPF's - dragging a WPF-only control (e.g. RadioButton's WPF ContentControl shape)
 				// onto a Uno document's markup would silently produce something the Uno compiler
 				// can't resolve. Same detector the Design-tab secondary view binding itself uses
-				// (WinUIXamlDesignerDisplayBinding.CanAttachTo) to decide WinUI/Uno vs WPF.
+				// (the WinUI designer declares the WinUI and Uno dialects, which this detector decides) to tell WinUI/Uno from WPF.
 				// An out-of-tree dialect (MAUI, ...) that registered its own toolbox gets it here;
 				// the built-in WPF/WinUI choice below is unchanged for everything else.
 				// The WPF and WinUI designer addins register their toolboxes at autostart, so this

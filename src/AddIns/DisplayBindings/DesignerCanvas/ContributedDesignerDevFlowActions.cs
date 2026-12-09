@@ -1,0 +1,136 @@
+// DevFlow actions that drive any designer an extension declared (OpenDevelop.Extensibility.Designers.Designer), so
+// one set of integration tests covers every such designer instead of one action family per framework. Static methods
+// on a [DevFlowUIThread] class are discovered by LeXtudio.DevFlow.Agent.Core and run on the UI thread; this assembly
+// is loaded at startup by DesignerCanvasStartupCommand, before discovery runs.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using LeXtudio.DevFlow.Agent.Core;
+using Microsoft.Maui.DevFlow.Agent.Core;
+
+namespace ICSharpCode.SharpDevelop.Designer.Surface;
+
+[DevFlowUIThread]
+public static class ContributedDesignerDevFlowActions
+{
+	[DevFlowAction("od.designer.status", Description = "Report the active extension-declared designer: its id, host process, runtime, recovery count, document version, element count, frame, selection, verbs and design themes")]
+	public static string Status()
+	{
+		var view = ActiveView();
+		if (view == null)
+			return JsonSerializer.Serialize(new { found = false });
+		return JsonSerializer.Serialize(new {
+			found = true,
+			designer = view.Descriptor.Id,
+			title = view.Descriptor.Title,
+			file = view.PrimaryFileName?.ToString(),
+			hostProcessId = view.HostProcessId,
+			hostRuntime = view.HostRuntime,
+			hostRecoveryCount = view.HostRecoveryCount,
+			activeLeases = ContributedDesignerHostClient.ActiveLeaseCount,
+			version = view.Version,
+			status = view.Status,
+			diagnostic = view.DiagnosticText,
+			elementCount = view.ElementCount,
+			hasFrame = view.HasFrame,
+			selectedIds = view.SelectedIds,
+			verbs = view.Verbs.Select(verb => new { verb.Index, verb.Text, verb.Enabled }),
+			designThemes = view.DesignThemes,
+			toolbox = view.ToolboxItems.Select(item => item.TypeName),
+		});
+	}
+
+	[DevFlowAction("od.designer.tree", Description = "Return the active extension-declared designer's element tree (id, name, type, bounds, layout mode)")]
+	public static string Tree()
+	{
+		static object Node(DesignerElementNode node) => new {
+			node.Id, node.Name, node.Type, node.X, node.Y, node.Width, node.Height,
+			layout = node.LayoutMode.ToString(),
+			children = node.Children.Select(Node),
+		};
+		var view = Require();
+		return JsonSerializer.Serialize(new { root = view.Tree == null ? null : Node(view.Tree) });
+	}
+
+	[DevFlowAction("od.designer.select", Description = "Select an element of the active extension-declared designer by id or name, as a click would")]
+	public static string Select(string id)
+	{
+		var view = Require();
+		return Result(view, view.SelectElement(id));
+	}
+
+	[DevFlowAction("od.designer.set-property", Description = "Set a property of an element of the active extension-declared designer, as the Properties pad would. Arguments: element id, property name, value text")]
+	public static string SetProperty(string id, string name, string value)
+	{
+		var view = Require();
+		return Result(view, view.SetElementProperty(id, name, value));
+	}
+
+	[DevFlowAction("od.designer.reset-property", Description = "Reset a property of an element of the active extension-declared designer to its default")]
+	public static string ResetProperty(string id, string name)
+	{
+		var view = Require();
+		return Result(view, view.ResetElementProperty(id, name));
+	}
+
+	[DevFlowAction("od.designer.add", Description = "Add a control from the host's toolbox catalogue (by type name or item name) into the selected container, as a toolbox double-click would")]
+	public static string Add(string typeName)
+	{
+		var view = Require();
+		return Result(view, view.AddByType(typeName));
+	}
+
+	[DevFlowAction("od.designer.delete-selected", Description = "Delete the selected elements of the active extension-declared designer")]
+	public static string DeleteSelected()
+	{
+		var view = Require();
+		return Result(view, view.DeleteSelected());
+	}
+
+	[DevFlowAction("od.designer.invoke-verb", Description = "Run one of the host's context-menu verbs for the selected element, by its text (access-key markers ignored)")]
+	public static async Task<string> InvokeVerb(string text)
+	{
+		var view = Require();
+		return Result(view, await view.InvokeVerbByTextAsync(text));
+	}
+
+	[DevFlowAction("od.designer.set-theme", Description = "Switch the active extension-declared designer's preview theme to one the host reported, as the toolbar theme combo would")]
+	public static string SetTheme(string theme)
+	{
+		var view = Require();
+		return Result(view, view.RequestTheme(theme));
+	}
+
+	[DevFlowAction("od.designer.restart-host", Description = "Replace the host process serving the active extension-declared designer, as a crash would, and report the recovered document")]
+	public static async Task<string> RestartHost()
+	{
+		var view = Require();
+		return Result(view, await view.RestartHostAsync());
+	}
+
+	static string Result(ContributedDesignerViewContent view, bool accepted)
+		=> JsonSerializer.Serialize(new {
+			accepted,
+			version = view.Version,
+			status = view.Status,
+			diagnostic = view.DiagnosticText,
+			selectedIds = view.SelectedIds,
+			hostProcessId = view.HostProcessId,
+		});
+
+	static ContributedDesignerViewContent Require()
+		=> ActiveView() ?? throw new InvalidOperationException("No extension-declared designer is open (or more than one is, and none is active).");
+
+	/// <summary>The active view when it is a contributed designer, otherwise the only one open; ambiguity answers null.</summary>
+	static ContributedDesignerViewContent? ActiveView()
+	{
+		if (SD.Workbench.ActiveViewContent is ContributedDesignerViewContent active)
+			return active;
+		var open = SD.Workbench.ViewContentCollection.OfType<ContributedDesignerViewContent>().ToArray();
+		return open.Length == 1 ? open[0] : null;
+	}
+}

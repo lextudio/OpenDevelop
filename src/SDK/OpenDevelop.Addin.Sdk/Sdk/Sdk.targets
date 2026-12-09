@@ -61,7 +61,9 @@
     </ItemGroup>
     <Error Condition="!Exists('%(_OpenDevelopHostReferencePath.Identity)')"
            Text="OpenDevelopHostReference: '%(_OpenDevelopHostReferencePath.Identity)' does not exist in this OpenDevelop." />
-    <ItemGroup>
+    <!-- Skipped without an OpenDevelopAddInReference: the unqualified %(Identity) below is still evaluated once over an empty
+         list, and Substring(0, -1) then fails the build of an add-in that references no other add-in. -->
+    <ItemGroup Condition="'@(OpenDevelopAddInReference)' != ''">
       <_OpenDevelopAddInReference Include="@(OpenDevelopAddInReference)">
         <AddInIdentity>$([System.String]::Copy('%(Identity)').Substring(0, $([System.String]::Copy('%(Identity)').IndexOf('/'))))</AddInIdentity>
         <AssemblyFile>$([System.String]::Copy('%(Identity)').Substring($([MSBuild]::Add($([System.String]::Copy('%(Identity)').IndexOf('/')), 1))))</AssemblyFile>

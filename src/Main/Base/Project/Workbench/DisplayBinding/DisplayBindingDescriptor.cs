@@ -22,6 +22,15 @@ using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
+	/// <summary>
+	/// A display binding class that several codons name, each configuring it through its own attributes: the IDE calls
+	/// <see cref="Configure"/> once, right after creating the binding for a codon.
+	/// </summary>
+	public interface ICodonConfiguredDisplayBinding
+	{
+		void Configure(Codon codon);
+	}
+
 	public class DisplayBindingDescriptor
 	{
 		object binding;
@@ -64,6 +73,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				var creator = AddInTypeBindingCreator;
 				Type type = creator != null ? codon.AddIn.FindType(codon.Properties["class"]) : null;
 				binding = (type != null ? creator(type) : null) ?? codon.AddIn.CreateObject(codon.Properties["class"]);
+				// A generic binding that one codon per document kind configures (the design canvas's contributed designers).
+				(binding as ICodonConfiguredDisplayBinding)?.Configure(codon);
 			}
 		}
 

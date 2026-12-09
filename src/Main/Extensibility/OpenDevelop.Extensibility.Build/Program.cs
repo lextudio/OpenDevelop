@@ -39,7 +39,9 @@ namespace OpenDevelop.Extensibility.Build
 				return 0;
 			} catch (Exception ex) {
 				// MSBuild shows "error XXX:" lines from Exec as build errors.
-				Console.Error.WriteLine("error ODEXT001: " + ex.Message);
+				// A contribution's static initializer fails inside reflection: report the cause, not the invocation wrapper.
+				var cause = ex is System.Reflection.TargetInvocationException or TypeInitializationException ? ex.GetBaseException() : ex;
+				Console.Error.WriteLine("error ODEXT001: " + cause.Message);
 				return 1;
 			}
 		}

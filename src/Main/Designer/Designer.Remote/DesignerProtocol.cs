@@ -119,7 +119,12 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		// v71 moves the simulated window title bar out of the rendered frame: a host reports a root
 		// window's chrome as DesignerSessionState.WindowChrome and renders only the client area, so
 		// surface coordinates are client coordinates and the IDE draws every framework's frame.
-	public const int Version = 71;
+		// v72 adds what the generic design view of extension-declared designers needs from a host, all optional:
+		// DesignerSessionState.RenderPending (ask design/render for the frame), DesignTheme, Toolbox (a per-document
+		// catalogue) and PreviewInputs (files whose change redraws the preview); DesignerVerbInfo.Input (a verb that
+		// takes a text argument) and submenu paths in its Text; elementIds/argument on design/list-verbs and
+		// design/invoke-verb; design/plan-drop and design/plan-source-drop; DesignerCapabilities.ControlConcepts.
+	public const int Version = 72;
 	}
 
 	/// <summary>Response to the <c>initialize</c> handshake.</summary>
@@ -330,6 +335,31 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// own titlebar widget). <see cref="Render"/> never contains it: the frame is drawn by the IDE
 		/// around the rendered client area, so every surface coordinate is a client coordinate.</summary>
 		public DesignerWindowChrome? WindowChrome { get; set; }
+
+		/// <summary>True when <see cref="Render"/> is older than <see cref="Version"/>: the host answered an edit without
+		/// drawing it, and the frame for this version comes from <c>design/render</c>.</summary>
+		public bool RenderPending { get; set; }
+
+		/// <summary>The preview theme the host is drawing with (one of <see cref="DesignThemes"/>), or empty when it
+		/// does not say.</summary>
+		public string DesignTheme { get; set; } = "";
+
+		/// <summary>The controls this document offers, when they depend on the document (GTK offers Libadwaita
+		/// widgets only to a document that requires libadwaita); null means the handshake catalogue.</summary>
+		public List<DesignerToolboxItemInfo>? Toolbox { get; set; }
+
+		/// <summary>Files outside the document that the preview reads (stylesheets, resource manifests and the files
+		/// they list, custom-control assemblies): a change to one redraws the preview, or restarts the host when the
+		/// input is loaded code.</summary>
+		public List<DesignerPreviewInput> PreviewInputs { get; set; } = new List<DesignerPreviewInput>();
+	}
+
+	/// <summary>A file the preview depends on; see <see cref="DesignerSessionState.PreviewInputs"/>.</summary>
+	public sealed class DesignerPreviewInput
+	{
+		public string Path { get; set; } = "";
+		/// <summary>A change needs a new host process (an assembly the host has loaded), not just a redraw.</summary>
+		public bool RestartsHost { get; set; }
 	}
 
 	/// <summary>
@@ -998,6 +1028,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public string Version { get; set; } = "";
 		public string SessionId { get; set; } = "";
 		public List<DesignerToolboxItemInfo> Toolbox { get; set; } = new List<DesignerToolboxItemInfo>();
+		/// <summary>The shared control concept ("Stack", "Button", "Text Input", ...) of each framework type, keyed by
+		/// its bare name (GTK's "GtkButton" is "Button"): what picks a type's Toolbox category and Outline glyph when the
+		/// IDE has no mapper of its own for the framework. Empty: every type is "Other".</summary>
+		public Dictionary<string, string> ControlConcepts { get; set; } = new Dictionary<string, string>();
 	}
 
 	/// <summary>Where a newly inserted or moved element goes inside a layout-structured container.
@@ -1301,6 +1335,18 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public string Description { get; set; } = "";
 		public bool Enabled { get; set; } = true;
 		public bool Visible { get; set; } = true;
+		/// <summary>When set, the verb takes a text argument the IDE asks for before <c>design/invoke-verb</c>.</summary>
+		public DesignerVerbInput? Input { get; set; }
+	}
+
+	/// <summary>The text a verb asks for. <see cref="Multiline"/> edits a block (a template, a menu outline) rather than
+	/// one value; <see cref="Default"/> is the current value.</summary>
+	public sealed class DesignerVerbInput
+	{
+		public string Title { get; set; } = "";
+		public string Prompt { get; set; } = "";
+		public string Default { get; set; } = "";
+		public bool Multiline { get; set; }
 	}
 
 	/// <summary>Response to <c>design/list-verbs</c>.</summary>

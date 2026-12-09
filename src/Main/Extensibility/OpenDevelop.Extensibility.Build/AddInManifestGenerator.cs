@@ -43,6 +43,14 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The editors files open in (DisplayBinding codons).</summary>
 		public const string DisplayBindingsPath = "/SharpDevelop/Workbench/DisplayBindings";
 
+		/// <summary>The shared design canvas add-in's import, which every extension with a Designer gets.</summary>
+		public const string DesignerCanvasImport = "ICSharpCode.DesignerCanvas/ICSharpCode.DesignerCanvas.dll";
+
+		/// <summary>The canvas add-in's generic display binding a Designer codon names.</summary>
+		public const string DesignerBindingClass = "ICSharpCode.SharpDevelop.Designer.Surface.ContributedDesignerDisplayBinding";
+		/// <summary>The binding of a designer that names a XAML dialect: it declares the dialect to the workbench's routing.</summary>
+		public const string XamlDesignerBindingClass = "ICSharpCode.SharpDevelop.Designer.Surface.ContributedXamlDesignerDisplayBinding";
+
 		/// <summary>The single-file generators project items name in their Generator metadata (CustomTool codons).</summary>
 		public const string CustomToolsPath = "/SharpDevelop/CustomTools";
 
@@ -267,6 +275,46 @@ namespace OpenDevelop.Extensibility.Build
 			if (names.Count == 0)
 				throw new InvalidOperationException("ExtensionMetadata.InstallationTargetOperatingSystems names no operating system; leave it null to support all of them.");
 			return string.Join(" ", names);
+		}
+
+		/// <summary>The <c>DisplayBinding</c> codon of a declared designer (see doc/technotes/designer-extensibility.md).</summary>
+		/// <param name="inProcess">Whether the extension declaring it is hosted in process, which a designer with its own view needs.</param>
+		public static XElement DesignerBinding(Designers.Designer designer, bool inProcess)
+		{
+			Designers.DesignerHost host = designer.Host
+				?? throw new InvalidOperationException($"Designer {designer.Id} names no Host.");
+			var binding = new XElement("DisplayBinding",
+				new XAttribute("id", designer.Id),
+				new XAttribute("type", "Secondary"),
+				new XAttribute("title", designer.DisplayName),
+				new XAttribute("class", designer.XamlDialects != null ? XamlDesignerBindingClass : DesignerBindingClass),
+				new XAttribute("fileNamePattern", designer.FileNamePattern
+					?? @"\.(" + string.Join("|", designer.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$"),
+				new XAttribute("designerHost", host.Path),
+				new XAttribute("designerRuntime", host.Runtime.ToString()),
+				new XAttribute("designerPoolKey", host.PoolKey ?? designer.Id));
+			if (designer.Claim != null)
+				binding.Add(new XAttribute("designerClaim", designer.Claim.Serialize()));
+			if (designer.CodeBehind != null)
+				binding.Add(new XAttribute("designerCodeBehind", designer.CodeBehind.FullName ?? designer.CodeBehind.Name));
+			if (designer.HostLauncher != null)
+				binding.Add(new XAttribute("designerHostLauncher", designer.HostLauncher.FullName ?? designer.HostLauncher.Name));
+			if (designer.XamlDialects != null)
+				binding.Add(new XAttribute("designerXamlDialects", string.Join(",", designer.XamlDialects)));
+			if (designer.DialectHosts is { Count: > 0 } dialectHosts) {
+				var unknown = dialectHosts.Keys.FirstOrDefault(dialect => designer.XamlDialects?.Contains(dialect, StringComparer.OrdinalIgnoreCase) != true);
+				if (unknown != null)
+					throw new InvalidOperationException($"Designer {designer.Id} has a host for dialect {unknown}, which is not one of its XamlDialects.");
+				// dialect=runtime|path|pool;...
+				binding.Add(new XAttribute("designerDialectHosts", string.Join(";", dialectHosts.Select(pair =>
+					$"{pair.Key}={pair.Value.Runtime}|{pair.Value.Path}|{pair.Value.PoolKey ?? designer.Id + "." + pair.Key}"))));
+			}
+			if (designer.View != null) {
+				if (!inProcess)
+					throw new InvalidOperationException($"Designer {designer.Id} has its own View ({designer.View.FullName}), which needs an Extension with RequiresInProcessHosting.");
+				binding.Add(new XAttribute("designerView", designer.View.FullName ?? designer.View.Name));
+			}
+			return binding;
 		}
 
 		public static XDocument Generate(Assembly assembly, IReadOnlyList<KeyValuePair<string, string>>? extraAttributes = null, IReadOnlyList<string>? addInImports = null)
@@ -633,6 +681,29 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("path", template.Folder)));
 				paths.Add((TemplatesPath, templateFiles));
 			}
+			// [Contribution] static Designer properties: a design tab beside the file's editor, drawn by the shared design
+			// canvas, whose content comes from the designer's host process. The codon names the canvas add-in's generic
+			// binding and carries the declaration, so none of the extension's code runs to open the tab.
+			Designers.Designer[] designers = staticContributions
+				.Where(p => p.PropertyType == typeof(Designers.Designer))
+				.Select(p => (Designers.Designer?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (designers.Length > 0) {
+				var duplicate = designers.GroupBy(d => d.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+				if (duplicate != null)
+					throw new InvalidOperationException($"Designer id {duplicate.Key} is declared more than once.");
+				XElement? bindings = paths.FirstOrDefault(p => p.Path == DisplayBindingsPath).Element;
+				if (bindings == null) {
+					bindings = new XElement("Path", new XAttribute("name", DisplayBindingsPath));
+					paths.Add((DisplayBindingsPath, bindings));
+				}
+				foreach (Designers.Designer designer in designers)
+					bindings.Add(DesignerBinding(designer, metadata != null && IsInProcess(extensions[0])));
+				// The binding class lives in the canvas add-in; AddIn.FindType looks for it only in the add-in's own imports.
+				addInImports = (addInImports ?? Array.Empty<string>())
+					.Where(i => !string.Equals(i, DesignerCanvasImport, StringComparison.OrdinalIgnoreCase))
+					.Append(DesignerCanvasImport).ToArray();
+			}
 			// [Contribution] static HostContribution properties: classes of the IDE's own model at a known extension point,
 			// in-process only; conditions become native conditions evaluated for the project concerned.
 			HostContribution[] hostContributions = staticContributions
@@ -859,7 +930,7 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var orderedSettings = staticContributions
-				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
+				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(Designers.Designer) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
 					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration)
 					// Classification types and marker styles are read by the extension itself (ClassificationTypeConfiguration.RegisterContributions).
 					&& p.PropertyType != typeof(Editor.ClassificationTypeConfiguration) && p.PropertyType != typeof(Editor.TextMarkerStyleConfiguration))

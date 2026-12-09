@@ -23,16 +23,20 @@ public sealed class DesignerCanvasExtension : Extension
 	};
 }
 
-/// <summary>The design surface's own shortcuts (undo, redo, delete, rename) for the Keyboard page of the Options dialog.</summary>
+/// <summary>The design surface's own shortcuts (undo, redo, delete, rename) for the Keyboard page of the Options dialog, and
+/// the XAML dialects declared designers name, registered before any document opens.</summary>
 [Contribution]
 public sealed class DesignerCanvasStartupCommand : Command
 {
-	public override CommandConfiguration CommandConfiguration => new("Register the designer shortcuts") {
+	public override CommandConfiguration CommandConfiguration => new("Register the designer shortcuts and XAML dialects") {
 		RunAtStartup = true,
 	};
 
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-		=> SD.MainThread.InvokeAsync(() => new RegisterDesignerKeyCommandsCommand().Run());
+		=> SD.MainThread.InvokeAsync(() => {
+			new RegisterDesignerKeyCommandsCommand().Run();
+			ContributedXamlDesignerDisplayBinding.RegisterDeclaredDialects();
+		});
 }
 
 /// <summary>The design surface's settings, on its Tools &gt; Options page; read synchronously here (in process).</summary>

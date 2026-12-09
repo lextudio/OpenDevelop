@@ -21,6 +21,14 @@
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Designer\Designer.Presentation\Designer.Presentation.csproj" />
     <ProjectReference Include="..\..\..\Main\Designer\Designer.Remote\Designer.Remote.csproj" Private="false" />
+    <!-- The generic view of extension-declared designers (ContributedDesignerViewContent) uses the shell controllers
+         and the outline control; the IDE ships both. -->
+    <ProjectReference Include="..\..\..\Main\Designer\Designer.Shell\Designer.Shell.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Main\ICSharpCode.SharpDevelop.Widgets\Project\ICSharpCode.SharpDevelop.Widgets.csproj" Private="false" />
+    <!-- [DevFlowUIThread]/[DevFlowAction] on ContributedDesignerDevFlowActions; the IDE ships the agent, as for
+         FormsDesigner. -->
+    <PackageReference Include="LeXtudio.Wpf.Toolkit" ExcludeAssets="runtime" />
+    <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
   </ItemGroup>
   <ItemGroup>
     <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from

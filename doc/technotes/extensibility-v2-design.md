@@ -872,6 +872,11 @@ Differences from the legacy add-in:
   items. The iOS and Android menus and project behaviors have no integration test here; their constraints were checked
   only against sample target framework lists.
 
+## Designers (draft, 2026-12-08)
+
+The out-of-process visual designers (DDP) are planned as a declarative `Designer` contribution served by one generic
+design view in the IDE, the way language servers are declared: see [designer-extensibility.md](designer-extensibility.md).
+
 ## Open questions
 
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
