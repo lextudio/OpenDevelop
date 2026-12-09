@@ -710,11 +710,11 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			// The container and position the indicator showed; the host re-plans from its own measured bounds.
 			if (plan != null && !string.IsNullOrEmpty(plan.ContainerId) && dropPlanKey is { } key && key.Type == item.TypeName)
 				AddTo(plan.ContainerId, item, design.X, design.Y, plan);
-			else {
-				var over = state.Tree == null ? null : NodeAt(state.Tree, new Point(design.X, design.Y));
-				if (over != null) Select(over);
-				Add(item);
-			}
+			// No answer yet for this drag (the drop came before the host answered a DragOver): plan the drop point
+			// now rather than adding to the first container, which may be one that takes no more children (a
+			// GTK window holds a single child).
+			else
+				DropAt(item.TypeName, design.X, design.Y);
 			e.Handled = true;
 		};
 	}
