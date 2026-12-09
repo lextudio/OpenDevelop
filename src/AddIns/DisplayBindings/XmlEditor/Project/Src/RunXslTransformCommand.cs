@@ -19,6 +19,10 @@
 using ICSharpCode.SharpDevelop.Editor;
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
@@ -29,15 +33,25 @@ namespace ICSharpCode.XmlEditor
 	/// <summary>
 	/// Runs an XSL transform on an xml document.
 	/// </summary>
-	public class RunXslTransformCommand : AbstractCommand
+	[Contribution]
+	public sealed class RunXslTransformCommand : Command
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.RunXSLT}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 60,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "T"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(Run);
+
 		/// <summary>
 		/// Runs the transform on the xml file using the assigned stylesheet.
 		/// If no stylesheet is assigned the user is prompted to choose one.
 		/// If the view represents a stylesheet that is currently assigned to an
 		/// opened document then run the transform on that document.
 		/// </summary>
-		public override void Run()
+		static void Run()
 		{
 			XmlView xmlView = XmlView.ActiveXmlView;
 			

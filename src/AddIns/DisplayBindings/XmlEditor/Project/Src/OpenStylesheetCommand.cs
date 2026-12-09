@@ -17,36 +17,65 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Gui;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
-	/// Opens the stylesheet associated with the active XML document.
+	/// Opens the stylesheet associated with the active XML document. It is disabled while the active document has no
+	/// stylesheet assigned.
 	/// </summary>
-	public class OpenStylesheetCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class OpenStylesheetCommand : Command
 	{
-		// An XML document with a stylesheet assigned is active.
-		public override bool IsEnabled {
-			get {
-				XmlView xmlView = XmlView.ActiveXmlView;
-				return xmlView != null && xmlView.StylesheetFileName != null;
-			}
-			set { }
-		}
+		bool subscribed;
 
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.OpenXSLT}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 50,
+		};
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(() => {
+				SD.Workbench.ActiveViewContentChanged += OnStateChanged;
+				XmlView.StylesheetChanged += OnStateChanged;
+				subscribed = true;
+				UpdateState();
+			});
+
+		void OnStateChanged(object sender, EventArgs e) => UpdateState();
+
+		void UpdateState()
 		{
 			XmlView xmlView = XmlView.ActiveXmlView;
-			if (xmlView != null && xmlView.StylesheetFileName != null) {
-				try {
-					FileService.OpenFile(xmlView.StylesheetFileName);
-				} catch (Exception ex) {
-					MessageService.ShowException(ex);
+			SetEnabledState(xmlView != null && xmlView.StylesheetFileName != null ? null : false);
+		}
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(() => {
+				XmlView xmlView = XmlView.ActiveXmlView;
+				if (xmlView != null && xmlView.StylesheetFileName != null) {
+					try {
+						FileService.OpenFile(xmlView.StylesheetFileName);
+					} catch (Exception ex) {
+						MessageService.ShowException(ex);
+					}
 				}
+			});
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing && subscribed) {
+				subscribed = false;
+				XmlView.StylesheetChanged -= OnStateChanged;
+				SD.MainThread.InvokeAsyncAndForget(() => SD.Workbench.ActiveViewContentChanged -= OnStateChanged);
 			}
+			base.Dispose(isDisposing);
 		}
 	}
 }

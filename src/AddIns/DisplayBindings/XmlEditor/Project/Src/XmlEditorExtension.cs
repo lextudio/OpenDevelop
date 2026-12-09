@@ -1,4 +1,6 @@
 using System;
+using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
@@ -9,7 +11,8 @@ namespace ICSharpCode.XmlEditor
 	/// <summary>
 	/// The XML editor, written against OpenDevelop.Extensibility: completion, formatting and validation of XML files, the
 	/// XML tree view, XSLT and XPath. It runs in the IDE's process. Its default schema associations are listed in code
-	/// (<see cref="DefaultXmlSchemaFileAssociations"/>); the commands of its tree view check the selected node themselves.
+	/// (<see cref="DefaultXmlSchemaFileAssociations"/>); the XML menu's items are
+	/// VS-shaped commands, and the commands of its tree view check the selected node themselves.
 	/// </summary>
 	[Contribution]
 	public sealed class XmlEditorExtension : Extension
@@ -37,13 +40,16 @@ namespace ICSharpCode.XmlEditor
 		}
 
 		/// <summary>An XML document is active: in its text editor, or in its XML tree view.</summary>
-		static ActivationConstraint XmlActive { get; } =
+		internal static ActivationConstraint XmlActive { get; } =
 			ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorContentType, "^XML$")
 			| ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveViewType, @"^ICSharpCode\.XmlEditor\.XmlTreeView$");
 
 		/// <summary>The XML menu, shown while an XML document is active.</summary>
-		static CommandPlacement XmlMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.MainMenu, "Xml", "&XML",
+		internal static CommandPlacement XmlMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.MainMenu, "Xml", "&XML",
 			insertBefore: "Tools", insertAfter: "View", visibleWhen: XmlActive);
+
+		/// <summary>Runs a command's work on the IDE's main thread, where the XML views live.</summary>
+		internal static Task OnMainThread(Action action) => SD.MainThread.InvokeAsync(action);
 
 		/// <summary>The XML tree view's context menu.</summary>
 		internal static CommandPlacement TreeMenu { get; } = CommandPlacement.ContextMenu("XmlEditor.XmlTree");
@@ -80,37 +86,6 @@ namespace ICSharpCode.XmlEditor
 		[Contribution]
 		public static HostContribution XPathPad { get; } = HostContribution.Pad(typeof(XPathQueryPad), "${res:ICSharpCode.XmlEditor.XPathQueryPad.Title}",
 			ToolWindowPlacement.Bottom, icon: "PadIcons.XPathQuery", category: "Tools", hidden: true);
-
-		// The XML menu.
-		[Contribution]
-		public static HostContribution CreateSchema { get; } = HostContribution.MenuCommand(typeof(CreateSchemaCommand),
-			"${res:ICSharpCode.XmlEditor.CreateSchemaMenuLabel}", XmlMenu, order: 10);
-		[Contribution]
-		public static HostContribution ValidateXml { get; } = HostContribution.MenuCommand(typeof(ValidateXmlCommand),
-			"${res:ICSharpCode.XmlEditor.ValidateXmlMenuLabel}", XmlMenu, order: 20);
-		[Contribution]
-		public static HostContribution GoToDefinition { get; } = HostContribution.MenuCommand(typeof(GoToSchemaDefinitionCommand),
-			"${res:ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel}", XmlMenu, order: 30);
-		[Contribution]
-		public static HostContribution AssignStylesheet { get; } = HostContribution.MenuCommand(typeof(AssignStylesheetCommand),
-			"${res:ICSharpCode.XmlEditor.AssignXSLT}", XmlMenu, separatorBefore: true, order: 40);
-		[Contribution]
-		public static HostContribution OpenStylesheet { get; } = HostContribution.MenuCommand(typeof(OpenStylesheetCommand),
-			"${res:ICSharpCode.XmlEditor.OpenXSLT}", XmlMenu, order: 50);
-		[Contribution]
-		public static HostContribution RunTransform { get; } = HostContribution.MenuCommand(typeof(RunXslTransformCommand),
-			"${res:ICSharpCode.XmlEditor.RunXSLT}", XmlMenu, order: 60, shortcut: new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "T"));
-		[Contribution]
-		public static HostContribution HideXPathResults { get; } = HostContribution.MenuCommand(typeof(RemoveXPathHighlightingCommand),
-			"${res:ICSharpCode.XmlEditor.HideXPathResults}", XmlMenu, separatorBefore: true, order: 70);
-		[Contribution]
-		public static HostContribution Format { get; } = HostContribution.MenuCommand(typeof(FormatXmlCommand),
-			"${res:XML.MainMenu.EditMenu.FormatMenu}", XmlMenu, order: 80);
-
-		// Edit > Format.
-		[Contribution]
-		public static HostContribution FormatMenuHideXPathResults { get; } = HostContribution.MenuCommand(typeof(RemoveXPathHighlightingCommand),
-			"${res:ICSharpCode.XmlEditor.HideXPathResults}", CommandPlacement.KnownPlacements.EditFormatMenu, visibleWhen: XmlActive);
 
 		// The tree view's attributes grid.
 		[Contribution]

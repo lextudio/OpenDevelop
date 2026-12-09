@@ -17,34 +17,30 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using ICSharpCode.Core;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
-using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.XmlEditor
 {
-	public class RemoveXPathHighlightingCommand : AbstractMenuCommand
+	/// <summary>XML &gt; Hide XPath Results: removes the XPath query's highlighting from every open editor.</summary>
+	[Contribution]
+	public sealed class RemoveXPathHighlightingCommand : Command
 	{
-		IWorkbench workbench;
-		
-		public RemoveXPathHighlightingCommand(IWorkbench workbench)
-		{
-			this.workbench = workbench;
-		}
-		
-		public RemoveXPathHighlightingCommand()
-			: this(SD.Workbench)
-		{
-		}
-		
-		public override void Run()
-		{
-			RemoveXPathNodeTextMarkers();
-		}
-		
-		public void RemoveXPathNodeTextMarkers()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.HideXPathResults}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 70,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(() => RemoveXPathNodeTextMarkers(SD.Workbench));
+
+		public static void RemoveXPathNodeTextMarkers(IWorkbench workbench)
 		{
 			foreach (IViewContent view in workbench.ViewContentCollection) {
 				ITextEditor textEditor = view.GetService<ITextEditor>();
@@ -53,5 +49,18 @@ namespace ICSharpCode.XmlEditor
 				}
 			}
 		}
+	}
+
+	/// <summary>The same command in Edit &gt; Format, shown while an XML document is active.</summary>
+	[Contribution]
+	public sealed class FormatMenuRemoveXPathHighlightingCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.HideXPathResults}") {
+			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
+			VisibleWhen = XmlEditorExtension.XmlActive,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(() => RemoveXPathHighlightingCommand.RemoveXPathNodeTextMarkers(SD.Workbench));
 	}
 }

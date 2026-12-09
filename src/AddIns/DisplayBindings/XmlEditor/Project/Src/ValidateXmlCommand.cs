@@ -18,6 +18,10 @@
 
 using ICSharpCode.SharpDevelop.Gui;
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.XmlEditor
@@ -25,12 +29,21 @@ namespace ICSharpCode.XmlEditor
 	/// <summary>
 	/// Validates the xml in the xml editor against the known schemas.
 	/// </summary>
-	public class ValidateXmlCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class ValidateXmlCommand : Command
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.ValidateXmlMenuLabel}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 20,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(Run);
+
 		/// <summary>
 		/// Validate the xml.
 		/// </summary>
-		public override void Run()
+		static void Run()
 		{
 			// Find active XmlView.
 			XmlView xmlView = XmlView.ActiveXmlView;

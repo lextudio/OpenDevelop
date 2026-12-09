@@ -17,6 +17,10 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using Microsoft.Win32;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -28,9 +32,19 @@ namespace ICSharpCode.XmlEditor
 	/// Allows the user to browse for an XSLT stylesheet.  The selected
 	/// stylesheet will be assigned to the currently open xml file.
 	/// </summary>
-	public class AssignStylesheetCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class AssignStylesheetCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.AssignXSLT}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 40,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			// Get active xml document.
 			XmlView xmlView = XmlView.ActiveXmlView;

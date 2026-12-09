@@ -18,6 +18,10 @@
 
 using ICSharpCode.SharpDevelop.Gui;
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.XmlEditor
@@ -27,9 +31,18 @@ namespace ICSharpCode.XmlEditor
 	/// finds the schema definition for it and then opens the schema and puts the cursor
 	/// on the definition.
 	/// </summary>
-	public class GoToSchemaDefinitionCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class GoToSchemaDefinitionCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 30,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			XmlView xmlView = XmlView.ActiveXmlView;
 			if (xmlView != null) {

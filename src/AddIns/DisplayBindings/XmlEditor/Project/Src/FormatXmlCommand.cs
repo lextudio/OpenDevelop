@@ -17,6 +17,10 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
@@ -26,9 +30,18 @@ namespace ICSharpCode.XmlEditor
 	/// <summary>
 	/// Pretty prints the xml.
 	/// </summary>
-	public class FormatXmlCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class FormatXmlCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.FormatMenu}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 80,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor != null) {

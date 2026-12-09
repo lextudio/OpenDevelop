@@ -92,7 +92,21 @@ namespace ICSharpCode.XmlEditor
 			}
 		}
 		
-		public string StylesheetFileName { get; set; }
+		string stylesheetFileName;
+
+		/// <summary>The XSLT stylesheet assigned to this XML document; null when none is.</summary>
+		public string StylesheetFileName {
+			get { return stylesheetFileName; }
+			set {
+				if (stylesheetFileName == value)
+					return;
+				stylesheetFileName = value;
+				StylesheetChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		/// <summary>Raised when any XML document's <see cref="StylesheetFileName"/> changes.</summary>
+		public static event EventHandler StylesheetChanged;
 				
 		public ITextEditor TextEditor
 		{

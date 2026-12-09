@@ -2876,6 +2876,19 @@ public sealed class WorkbenchTests
         Assert.Equal(10, headers.Length);
         Assert.Equal("-", headers[3]);
         Assert.Equal("-", headers[7]);
+        // The items are VS-shaped Commands: Open XSLT stays disabled while the document has no stylesheet assigned,
+        // the others are enabled, and Hide XPath results is also in Edit > Format.
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            xml = await XmlMenu();
+            var items = xml!.Value.GetProperty("items").EnumerateArray().ToArray();
+            return !items[5].GetProperty("enabled").GetBoolean()
+                && items[0].GetProperty("enabled").GetBoolean() && items[6].GetProperty("enabled").GetBoolean()
+                && items[9].GetProperty("enabled").GetBoolean();
+        }, TimeSpan.FromSeconds(30)), "Open XSLT is not the only disabled XML menu item: " + xml);
+        var format = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Edit/Format");
+        Assert.Contains(format.GetProperty("items").EnumerateArray(),
+            i => i.GetProperty("header").GetString() == headers[8] && i.GetProperty("enabled").GetBoolean());
 
         var csFile = Path.Combine(Path.GetDirectoryName(_app.FixtureSolutionPath)!, "PassTests.cs");
         Assert.True((await _app.InvokeAsync("od.open-file", csFile)).GetProperty("opened").GetBoolean());

@@ -19,6 +19,10 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -29,9 +33,18 @@ namespace ICSharpCode.XmlEditor
 	/// <summary>
 	/// Creates a schema based on the xml in the currently active view.
 	/// </summary>
-	public class CreateSchemaCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class CreateSchemaCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.XmlEditor.CreateSchemaMenuLabel}") {
+			Placements = [XmlEditorExtension.XmlMenu],
+			Order = 10,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> XmlEditorExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			// Find active XmlView.
 			XmlView xmlView = XmlView.ActiveXmlView;
