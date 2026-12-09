@@ -24,7 +24,7 @@ namespace Debugger.AddIn.Ios
 			return JsonSerializer.Serialize(new {
 				success = true,
 				project = project.Name,
-				menuVisible = new IosSimulatorStartupProjectCondition().IsValid(null, null),
+				menuVisible = IosSimulatorStartupProjectCondition.IsValid(),
 				choices = choices.Select(c => new { label = c.Label, udid = c.Udid, isChecked = c.IsChecked })
 			});
 		}

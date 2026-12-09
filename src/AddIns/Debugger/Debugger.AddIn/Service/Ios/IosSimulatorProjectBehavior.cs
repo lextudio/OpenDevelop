@@ -214,13 +214,14 @@ namespace Debugger.AddIn.Ios
 	}
 
 	/// <summary>A project that declares a net11.0-ios or later target framework, on macOS.</summary>
-	public sealed class IosSimulatorProjectCondition : IConditionEvaluator
+	public static class IosSimulatorProjectCondition
 	{
-		public bool IsValid(object owner, Condition condition)
+		/// <summary>Checks <paramref name="project"/>, or the current project when it is null.</summary>
+		public static bool IsValid(IProject project)
 		{
 			if (!OperatingSystem.IsMacOS())
 				return false;
-			var project = owner as IProject ?? ProjectService.CurrentProject;
+			project ??= ProjectService.CurrentProject;
 			return project != null && ProjectTargetFrameworkService.GetTargetFrameworks(project).Any(IosSimulatorDebugSupport.IsDebuggableTargetFramework);
 		}
 	}

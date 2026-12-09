@@ -73,11 +73,8 @@ namespace Debugger.AddIn.Ios
 	}
 
 	/// <summary>The startup project declares a net11.0-ios or later target framework, on macOS.</summary>
-	public sealed class IosSimulatorStartupProjectCondition : IConditionEvaluator
+	public static class IosSimulatorStartupProjectCondition
 	{
-		public bool IsValid(object owner, Condition condition)
-		{
-			return new IosSimulatorProjectCondition().IsValid(SD.ProjectService.CurrentSolution?.StartupProject, condition);
-		}
+		public static bool IsValid() => IosSimulatorProjectCondition.IsValid(SD.ProjectService.CurrentSolution?.StartupProject);
 	}
 }

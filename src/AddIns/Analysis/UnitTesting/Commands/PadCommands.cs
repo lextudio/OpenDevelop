@@ -31,23 +31,6 @@ using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.UnitTesting
 {
-	public class AddNUnitReferenceCommand : AbstractMenuCommand
-	{
-		public void Run(IProject project)
-		{
-			if (project != null) {
-				ReferenceProjectItem nunitRef = new ReferenceProjectItem(project, "nunit.framework");
-				ProjectService.AddProjectItem(project, nunitRef);
-				project.Save();
-			}
-		}
-		
-		public override void Run()
-		{
-			Run(ProjectService.CurrentProject);
-		}
-	}
-	
 	/// <summary>
 	/// Goes to the definition of the test selected in the Unit Tests pad. Enabled while the pad's selection has a test
 	/// that can go to its definition: the command follows the tree view's selection (it used to read the menu's owner,

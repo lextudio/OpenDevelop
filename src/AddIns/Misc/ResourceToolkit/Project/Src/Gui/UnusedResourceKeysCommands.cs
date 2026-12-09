@@ -5,25 +5,22 @@ using ICSharpCode.Core.Presentation;
 
 namespace Hornung.ResourceToolkit.Gui
 {
-    public class UnusedResourceKeysHideICSharpCodeCoreHostResourcesCommand : AbstractCheckableMenuCommand, IFilter<ResourceItem>
+    /// <summary>The unused resource keys view's filter that hides the keys of ICSharpCode.Core's host resources.</summary>
+    public sealed class HideHostResourcesFilter : IFilter<ResourceItem>
     {
         string icSharpCodeCoreHostResourceFileName;
 
-        public override void Run()
-        {
-            base.Run();
+        public bool IsActive { get; private set; }
 
-            var ownerButton = this.Owner as System.Windows.Controls.Primitives.ToggleButton;
-            if (ownerButton != null) {
-                var host = ownerButton.Tag as IFilterHost<ResourceItem>;
-                if (host != null) {
-                    if (this.IsChecked) {
-                        this.icSharpCodeCoreHostResourceFileName = ICSharpCodeCoreResourceResolver.GetICSharpCodeCoreHostResourceSet(null).FileName;
-                        host.RegisterFilter(this);
-                    } else {
-                        host.UnregisterFilter(this);
-                    }
-                }
+        /// <summary>Turns the filter on or off in <paramref name="host"/>.</summary>
+        public void Toggle(IFilterHost<ResourceItem> host)
+        {
+            IsActive = !IsActive;
+            if (IsActive) {
+                this.icSharpCodeCoreHostResourceFileName = ICSharpCodeCoreResourceResolver.GetICSharpCodeCoreHostResourceSet(null).FileName;
+                host.RegisterFilter(this);
+            } else {
+                host.UnregisterFilter(this);
             }
         }
 

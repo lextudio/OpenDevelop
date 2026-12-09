@@ -39,9 +39,9 @@ namespace FSharpBinding
 		internal bool foundCompiler => viewModel?.foundCompiler ?? false;
 	}
 
-	public class SentToFSharpInteractive : AbstractMenuCommand
+	public class SentToFSharpInteractive
 	{
-		public override void Run()
+		public void Run()
 		{
 			PadDescriptor pad = SD.Workbench.GetPad(typeof(FSharpInteractive));
 			pad.BringPadToFront();

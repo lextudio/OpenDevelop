@@ -13,9 +13,9 @@ namespace ICSharpCode.WpfDesign.AddIn.Commands
 	/// Opens the C# the XAML source generator wrote for the XAML file in the active designer or editor, read-only. Only projects that compile XAML
 	/// with the generator have such code.
 	/// </summary>
-	public class ViewGeneratedCode : AbstractMenuCommand
+	public class ViewGeneratedCode
 	{
-		public override async void Run()
+		public async void Run()
 		{
 			try {
 				var file = SD.Workbench.ActiveViewContent?.PrimaryFile;

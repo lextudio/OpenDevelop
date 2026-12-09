@@ -64,16 +64,16 @@ namespace ICSharpCode.AspNetCore.AddIn
 		[DevFlowAction("od.aspnetcore.debug-command", Description = "Run the Continue, Step Over, Step Into, Step Out or Stop debug command (continue, stepover, stepinto, stepout, stop): the same command objects F5, F10, F11, Shift+F11 and Shift+F5 run")]
 		public static string DebugCommand(string command)
 		{
-			ICSharpCode.Core.AbstractMenuCommand debugCommand;
+			Action debugCommand;
 			switch ((command ?? string.Empty).ToLowerInvariant()) {
-				case "continue": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand(); break;
-				case "stepover": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepDebuggingCommand(); break;
-				case "stepinto": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepIntoDebuggingCommand(); break;
-				case "stepout": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepOutDebuggingCommand(); break;
-				case "stop": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand(); break;
+				case "continue": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand().Run; break;
+				case "stepover": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepDebuggingCommand().Run; break;
+				case "stepinto": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepIntoDebuggingCommand().Run; break;
+				case "stepout": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StepOutDebuggingCommand().Run; break;
+				case "stop": debugCommand = new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand().Run; break;
 				default: return JsonSerializer.Serialize(new { success = false, error = "unknown command" });
 			}
-			debugCommand.Run();
+			debugCommand();
 			return JsonSerializer.Serialize(new { success = true });
 		}
 

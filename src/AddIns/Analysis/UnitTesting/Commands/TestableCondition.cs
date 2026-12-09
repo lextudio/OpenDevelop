@@ -28,27 +28,10 @@ using ICSharpCode.SharpDevelop.Editor.Commands;
 namespace ICSharpCode.UnitTesting
 {
 	/// <summary>
-	/// Supplies a "Unit test" menu item if the class is a test fixture.
+	/// Finds the tests a command is about: the Unit Tests pad's selection, or the tests of the symbol in the editor.
 	/// </summary>
-	public class TestableCondition : IConditionEvaluator
+	public static class TestableCondition
 	{
-		readonly ITestService testService;
-		
-		public TestableCondition()
-		{
-			this.testService = SD.GetRequiredService<ITestService>();
-		}
-		
-		public TestableCondition(ITestService testService)
-		{
-			this.testService = testService;
-		}
-		
-		public bool IsValid(object caller, Condition condition)
-		{
-			return GetTests(testService.OpenSolution, caller).Any();
-		}
-		
 		public static IEnumerable<ITest> GetTests(ITestSolution testSolution, object caller)
 		{
 			ITestTreeView testTreeView = caller as ITestTreeView;
