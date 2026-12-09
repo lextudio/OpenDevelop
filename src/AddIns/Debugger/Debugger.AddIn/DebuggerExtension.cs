@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Debugger.AddIn.Android;
 using Debugger.AddIn.HotReload;
 using Debugger.AddIn.Ios;
@@ -28,9 +29,9 @@ namespace Debugger.AddIn
 			RequiresInProcessHosting = true,
 		};
 
-		static ActivationConstraint Debugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^true$");
-		static ActivationConstraint NotDebugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^false$");
-		static ActivationConstraint Paused { get; } = Debugging & ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsProcessRunning, "^false$");
+		internal static ActivationConstraint Debugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^true$");
+		internal static ActivationConstraint NotDebugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^false$");
+		internal static ActivationConstraint Paused { get; } = Debugging & ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsProcessRunning, "^false$");
 
 		// The target frameworks IosSimulatorDebugSupport and AndroidDebugSupport debug: .NET 11 or later.
 		const string Net11OrLater = @"net(1[1-9]|[2-9]\d|\d{3,})\.\d+";
@@ -39,6 +40,9 @@ namespace Debugger.AddIn
 			& ActivationConstraint.ClientContext(key, "(^|;)" + Net11OrLater + "-ios");
 		static ActivationConstraint AndroidProject(string key) =>
 			ActivationConstraint.ClientContext(key, "(^|;)" + Net11OrLater + @"-android(\d+(\.\d+)*)?(;|$)");
+
+		/// <summary>Runs a command's work on the IDE's main thread, where the debugger, editors and pads live.</summary>
+		internal static Task OnMainThread(Action action) => ICSharpCode.SharpDevelop.SD.MainThread.InvokeAsync(action);
 
 		/// <summary>The Call Stack pad's context menu.</summary>
 		internal static CommandPlacement CallStackMenu { get; } = CommandPlacement.ContextMenu("Debugger.CallStack");
@@ -75,85 +79,17 @@ namespace Debugger.AddIn
 
 		// The text editor's context menu.
 		[Contribution]
-		public static HostContribution SetCurrentStatement { get; } = HostContribution.MenuCommand(typeof(SetCurrentStatementCommand),
-			"${res:MainWindow.Windows.Debug.SetCurrentStatement}", CommandPlacement.KnownPlacements.TextEditorContextMenu, icon: "Icons.16x16.Debug.StepInto",
-			order: 10, visibleWhen: Paused);
-		[Contribution]
-		public static HostContribution RunToCursor { get; } = HostContribution.MenuCommand(typeof(RunToCursorCommand),
-			"${res:MainWindow.Windows.Debug.RunToCursor}", CommandPlacement.KnownPlacements.TextEditorContextMenu, icon: "Icons.16x16.Debug.StepInto",
-			order: 20, visibleWhen: Debugging, shortcut: new CommandShortcut(ModifierKey.Control, "F10"));
-		[Contribution]
-		public static HostContribution InsertLogpoint { get; } = HostContribution.MenuCommand(typeof(InsertLogpointCommand),
-			"${res:MainWindow.Windows.Debug.InsertLogpoint}", CommandPlacement.KnownPlacements.TextEditorContextMenu, order: 30, separatorBefore: true);
-		[Contribution]
 		public static HostContribution ToggleBreakpoint { get; } = HostContribution.HostCommandItem(HostCommand.ToggleBreakpoint,
 			CommandPlacement.KnownPlacements.TextEditorContextMenu, order: 40);
-		[Contribution]
-		public static HostContribution DisableBreakpoint { get; } = HostContribution.MenuCommand(typeof(DisableBreakpointMenuCommand),
-			"${res:MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint}", CommandPlacement.KnownPlacements.TextEditorContextMenu, order: 50,
-			visibleWhen: ActivationConstraint.ClientContext(ClientContextKey.Debugger.BreakpointAtCaret, "^enabled$"));
-		[Contribution]
-		public static HostContribution EnableBreakpoint { get; } = HostContribution.MenuCommand(typeof(EnableBreakpointMenuCommand),
-			"${res:MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint}", CommandPlacement.KnownPlacements.TextEditorContextMenu, order: 60,
-			visibleWhen: ActivationConstraint.ClientContext(ClientContextKey.Debugger.BreakpointAtCaret, "^disabled$"));
 
 		// Debug
-		[Contribution]
-		public static HostContribution DebugExecutable { get; } = HostContribution.MenuCommand(typeof(DebugExecutableMenuCommand),
-			"${res:MainWindow.Windows.Debug.DebugExecutable}", CommandPlacement.KnownPlacements.DebugMenu, order: 10, enabledWhen: NotDebugging,
-			insertBefore: "ExecutionControlSeparator");
 		[Contribution]
 		public static HostContribution AndroidDeviceChoices { get; } = HostContribution.MenuItemBuilder(typeof(AndroidDebugDeviceMenuBuilder), AndroidDeviceMenu);
 		[Contribution]
 		public static HostContribution IosSimulatorChoices { get; } = HostContribution.MenuItemBuilder(typeof(IosSimulatorMenuBuilder), IosSimulatorMenu);
-		[Contribution]
-		public static HostContribution Restart { get; } = HostContribution.MenuCommand(typeof(RestartDebuggerCommand),
-			"${res:MainWindow.Windows.Debug.Restart}", CommandPlacement.KnownPlacements.DebugMenu, icon: "Icons.16x16.Debug.Restart", order: 20,
-			visibleWhen: Debugging, shortcut: new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "F5"));
-		[Contribution]
-		public static HostContribution AddWatchExpression { get; } = HostContribution.MenuCommand(typeof(AddWatchExpressionCommand),
-			"${res:MainWindow.Windows.Debug.AddWatchExpression}", CommandPlacement.KnownPlacements.DebugMenu, icon: "Icons.16x16.WatchAdd", order: 30,
-			enabledWhen: ActivationConstraint.ClientContext(ClientContextKey.Shell.IsTextSelected, "^true$"),
-			shortcut: new CommandShortcut(ModifierKey.Control, "F7"));
 
-		// Pads, their toolbars and context menus.
-		[Contribution]
-		public static HostContribution ShowExternalCode { get; } = HostContribution.MenuCommand(typeof(ToggleShowExternalCodeCommand),
-			"${res:MainWindow.Windows.Debug.CallStack.ShowExternalCode}", CallStackMenu, checkBox: true);
-		[Contribution]
-		public static HostContribution EnableAllBreakpoints { get; } = HostContribution.MenuCommand(typeof(EnableAllBreakpointsCommand),
-			"${res:MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint}", CommandPlacement.KnownPlacements.BreakpointsPadToolBar,
-			icon: "Icons.16x16.Debug.EnableAllBreakpoints", order: 10);
-		[Contribution]
-		public static HostContribution DisableAllBreakpoints { get; } = HostContribution.MenuCommand(typeof(DisableAllBreakpointsCommand),
-			"${res:MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint}", CommandPlacement.KnownPlacements.BreakpointsPadToolBar,
-			icon: "Icons.16x16.Debug.DisableAllBreakpoints", order: 20);
-		[Contribution]
-		public static HostContribution DeleteAllBreakpoints { get; } = HostContribution.MenuCommand(typeof(DeleteAllBreakpointsCommand),
-			"${res:MainWindow.Windows.Debug.DeleteAllBreakpoints}", CommandPlacement.KnownPlacements.BreakpointsPadToolBar,
-			icon: "Icons.16x16.Debug.DeleteAllBreakpoints", order: 30);
-		[Contribution]
-		public static HostContribution ClassBrowserDebugExecutable { get; } = HostContribution.MenuCommand(typeof(DebugExecutableMenuCommand),
-			"${res:MainWindow.Windows.Debug.DebugExecutable}", CommandPlacement.KnownPlacements.ClassBrowserToolBar, icon: "Icons.16x16.Debug.Assembly",
-			enabledWhen: NotDebugging);
-		[Contribution]
-		public static HostContribution AddWatch { get; } = HostContribution.MenuCommand(typeof(AddWatchCommand),
-			"${res:MainWindow.Windows.Debug.Watch.AddWatch}", WatchToolBar, icon: "Icons.16x16.WatchAdd", order: 10);
-		[Contribution]
-		public static HostContribution RemoveWatch { get; } = HostContribution.MenuCommand(typeof(RemoveWatchCommand),
-			"${res:MainWindow.Windows.Debug.Watch.RemoveWatch}", WatchToolBar, icon: "Icons.16x16.WatchDelete", order: 20);
-		[Contribution]
-		public static HostContribution ClearWatches { get; } = HostContribution.MenuCommand(typeof(ClearWatchesCommand),
-			"${res:MainWindow.Windows.Debug.Watch.RemoveAll}", WatchToolBar, icon: "Icons.16x16.WatchesDelete", order: 30, separatorBefore: true);
-		[Contribution]
-		public static HostContribution ShowFullError { get; } = HostContribution.MenuCommand(typeof(ShowFullErrorCommand),
-			"${res:MainWindow.Windows.Debug.LocalVariables.ShowFullError}", ErrorNodeMenu, order: 10);
-		[Contribution]
-		public static HostContribution CopyError { get; } = HostContribution.MenuCommand(typeof(CopyCommand),
-			"${res:MainWindow.Windows.Debug.LocalVariables.CopyToClipboard}", ErrorNodeMenu, icon: "Icons.16x16.CopyIcon", order: 20);
-		[Contribution]
-		public static HostContribution CopyValue { get; } = HostContribution.MenuCommand(typeof(CopyCommand),
-			"${res:MainWindow.Windows.Debug.LocalVariables.CopyToClipboard}", ValueNodeMenu, icon: "Icons.16x16.CopyIcon");
+		// The menu, toolbar and context menu commands are [Contribution] Command classes (Service/DebuggerCommands.cs,
+		// Pads/WatchPadCommands.cs, TreeModel/Commands.cs).
 
 		// The pads keep their tool pane ContentIds (BreakPointsPad, CallStackPad, ...), so saved layouts keep them.
 		[Contribution]

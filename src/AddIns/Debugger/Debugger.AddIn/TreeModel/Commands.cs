@@ -20,28 +20,46 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using ICSharpCode.SharpDevelop.Extensibility;
 using System.Windows.Controls;
 using ICSharpCode.SharpDevelop;
 
 namespace Debugger.AddIn.TreeModel
 {
-	public class CopyCommand : SimpleCommand
+	/// <summary>Copies a debugger value (a tooltip, Locals or Watch node) to the clipboard.</summary>
+	[Contribution]
+	public sealed class CopyCommand : Command
 	{
-		public override void Execute(object parameter)
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.LocalVariables.CopyToClipboard}") {
+			Placements = [DebuggerExtension.ErrorNodeMenu, DebuggerExtension.ValueNodeMenu],
+			Icon = "Icons.16x16.CopyIcon",
+			Order = 20,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			var node = parameter as ValueNode;
-			if (node == null) return;
-			SD.Clipboard.SetText(node.FullText);
+			var node = SDExtensibilityHost.CallerOf(context) as ValueNode;
+			return node == null ? Task.CompletedTask : DebuggerExtension.OnMainThread(() => SD.Clipboard.SetText(node.FullText));
 		}
 	}
-	
-	public class ShowFullErrorCommand : SimpleCommand
+
+	/// <summary>Shows the whole error of a value whose evaluation failed.</summary>
+	[Contribution]
+	public sealed class ShowFullErrorCommand : Command
 	{
-		public override void Execute(object parameter)
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.LocalVariables.ShowFullError}") {
+			Placements = [DebuggerExtension.ErrorNodeMenu],
+			Order = 10,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			var node = parameter as ValueNode;
-			if (node == null || node.ErrorMessage == null) return;
-			SD.MessageService.ShowError(node.ErrorMessage);
+			var node = SDExtensibilityHost.CallerOf(context) as ValueNode;
+			return node?.ErrorMessage == null ? Task.CompletedTask : DebuggerExtension.OnMainThread(() => SD.MessageService.ShowError(node.ErrorMessage));
 		}
 	}
 }

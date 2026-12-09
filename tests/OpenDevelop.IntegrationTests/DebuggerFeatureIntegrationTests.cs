@@ -532,6 +532,60 @@ public sealed class DebuggerFeatureIntegrationTests
         Assert.Equal(0, pad.GetProperty("items").GetArrayLength());
     }
 
+    // The Breakpoints pad's toolbar buttons and the Call Stack's Show External Code are VS-shaped Commands: run through
+    // their generated codons (CommandWrapper and the extension command factory), they change the breakpoints, and the
+    // check box follows the setting.
+    [Fact]
+    public async Task DebuggerCommands_RunThroughTheirMenuCodons()
+    {
+        const string toolbar = "/SharpDevelop/Pads/BreakpointPad/Toolbar";
+        async Task InvokeAsync(string path, string id)
+        {
+            var result = await _app.InvokeAsync("od.menu.invoke-path", path, id);
+            Assert.True(result.GetProperty("ran").GetBoolean(), result.ToString());
+            Assert.Equal("extension", result.GetProperty("kind").GetString());
+        }
+        async Task<bool[]> EnabledStatesAsync()
+        {
+            var pad = await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad");
+            return pad.GetProperty("items").EnumerateArray()
+                .Select(i => (i.TryGetProperty("isEnabled", out var e) ? e : i.GetProperty("IsEnabled")).GetBoolean()).ToArray();
+        }
+
+        var program = ProgramPath;
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, FindLine(program, "var greeting = \"Hello, Debugger!\";"));
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, FindLine(program, "var answer = 42;"));
+
+        await InvokeAsync(toolbar, "Debugger.AddIn.DisableAllBreakpointsCommand");
+        Assert.Equal(new[] { false, false }, await EnabledStatesAsync());
+        await InvokeAsync(toolbar, "Debugger.AddIn.EnableAllBreakpointsCommand");
+        Assert.Equal(new[] { true, true }, await EnabledStatesAsync());
+        await InvokeAsync(toolbar, "Debugger.AddIn.DeleteAllBreakpointsCommand");
+        Assert.Empty(await EnabledStatesAsync());
+
+        const string callStack = "/OpenDevelop/Extensibility/ContextMenus/Debugger.CallStack";
+        async Task<bool> ShowExternalCodeCheckedAsync()
+        {
+            var menu = await _app.InvokeAsync("od.menu.describe-path", callStack);
+            return menu.GetProperty("items").EnumerateArray().Single().GetProperty("isChecked").GetBoolean();
+        }
+        await _app.InvokeAsync("od.debug.show-external-code", false);
+        try {
+            await InvokeAsync(callStack, "Debugger.AddIn.ToggleShowExternalCodeCommand");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(ShowExternalCodeCheckedAsync, TimeSpan.FromSeconds(10)),
+                "Show External Code is not checked after the command turned it on");
+            // The setting changed elsewhere (od.debug.show-external-code) also moves the check box.
+            await _app.InvokeAsync("od.debug.show-external-code", false);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !await ShowExternalCodeCheckedAsync(), TimeSpan.FromSeconds(10)),
+                "Show External Code is still checked after the setting was turned off");
+        } finally {
+            await _app.InvokeAsync("od.debug.show-external-code", false);
+        }
+    }
+
     [Fact]
     public async Task Modules_CarrySymbolStatus()
     {

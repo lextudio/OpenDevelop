@@ -21,6 +21,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -35,9 +39,21 @@ namespace Debugger.AddIn
 	// RunToCursorCommand was removed: "run to cursor" has no standard DAP request and the bundled
 	// SharpDbg adapter does not implement a custom extension for it. Known capability gap.
 
-	public class SetCurrentStatementCommand : AbstractMenuCommand
+	/// <summary>Set Next Statement, in the text editor's context menu while paused.</summary>
+	[Contribution]
+	public sealed class SetCurrentStatementCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.SetCurrentStatement}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Icon = "Icons.16x16.Debug.StepInto",
+			Order = 10,
+			VisibleWhen = DebuggerExtension.Paused,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			
@@ -49,9 +65,21 @@ namespace Debugger.AddIn
 	}
 
 	/// <summary>Restart the current debug session (relaunch or re-attach), like VS's Ctrl+Shift+F5.</summary>
-	public class RestartDebuggerCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class RestartDebuggerCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Restart}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu],
+			Icon = "Icons.16x16.Debug.Restart",
+			Order = 20,
+			VisibleWhen = DebuggerExtension.Debugging,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "F5"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			if (SD.Debugger is ICSharpCode.SharpDevelop.Services.WindowsDebugger windowsDebugger)
 				windowsDebugger.RestartAsync().FireAndForget();
@@ -60,13 +88,25 @@ namespace Debugger.AddIn
 
 	/// <summary>Run to Cursor: continue until the caret line is reached, using a temporary
 	/// breakpoint that is removed once the debugger next stops (like VS's Ctrl+F10).</summary>
-	public class RunToCursorCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class RunToCursorCommand : Command
 	{
 		static ITextEditor runToCursorEditor;
 		static int runToCursorLine;
 		static bool runToCursorAdded;
 
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.RunToCursor}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Icon = "Icons.16x16.Debug.StepInto",
+			Order = 20,
+			VisibleWhen = DebuggerExtension.Debugging,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "F10"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null || SD.Debugger == null || !SD.Debugger.IsDebugging)
@@ -104,9 +144,19 @@ namespace Debugger.AddIn
 	}
 	
 	/// <summary>Insert a logpoint at the caret: a breakpoint that logs a message and continues.</summary>
-	public class InsertLogpointCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class InsertLogpointCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.InsertLogpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Order = 30,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null)
@@ -138,9 +188,19 @@ namespace Debugger.AddIn
 	}
 	
 	/// <summary>Enables every breakpoint.</summary>
-	public class EnableAllBreakpointsCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class EnableAllBreakpointsCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar],
+			Icon = "Icons.16x16.Debug.EnableAllBreakpoints",
+			Order = 10,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			foreach (BreakpointBookmark bp in SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>())
 				bp.IsEnabled = true;
@@ -148,9 +208,19 @@ namespace Debugger.AddIn
 	}
 
 	/// <summary>Disables every breakpoint.</summary>
-	public class DisableAllBreakpointsCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class DisableAllBreakpointsCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar],
+			Icon = "Icons.16x16.Debug.DisableAllBreakpoints",
+			Order = 20,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			foreach (BreakpointBookmark bp in SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>())
 				bp.IsEnabled = false;
@@ -158,9 +228,19 @@ namespace Debugger.AddIn
 	}
 
 	/// <summary>Deletes every breakpoint.</summary>
-	public class DeleteAllBreakpointsCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class DeleteAllBreakpointsCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.DeleteAllBreakpoints}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar],
+			Icon = "Icons.16x16.Debug.DeleteAllBreakpoints",
+			Order = 30,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			foreach (BreakpointBookmark bp in SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>().ToList())
 				SD.BookmarkManager.RemoveMark(bp);
@@ -169,24 +249,49 @@ namespace Debugger.AddIn
 
 	/// <summary>Toggles the Call Stack pad's "Show External Code" (VS-like): hides frames the
 	/// adapter marks as external until enabled.</summary>
-	public class ToggleShowExternalCodeCommand : AbstractCheckableMenuCommand
+	[Contribution]
+	public sealed class ToggleShowExternalCodeCommand : ToggleCommand
 	{
-		public override bool IsChecked {
-			get { return CallStackPadViewModel.ShowExternalCode; }
-			set {
-				if (CallStackPadViewModel.ShowExternalCode != value) {
-					CallStackPadViewModel.ShowExternalCode = value;
-					ICSharpCode.SharpDevelop.Services.WindowsDebugger.RefreshPads();
-				}
-			}
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.CallStack.ShowExternalCode}") {
+			Placements = [DebuggerExtension.CallStackMenu],
+		};
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			CallStackPadViewModel.ShowExternalCodeChanged += OnShowExternalCodeChanged;
+			IsChecked = CallStackPadViewModel.ShowExternalCode;
+			return Task.CompletedTask;
 		}
 
-		public override void Run() => IsChecked = !IsChecked;
+		void OnShowExternalCodeChanged(object sender, EventArgs e) => IsChecked = CallStackPadViewModel.ShowExternalCode;
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => {
+				CallStackPadViewModel.ShowExternalCode = !CallStackPadViewModel.ShowExternalCode;
+				ICSharpCode.SharpDevelop.Services.WindowsDebugger.RefreshPads();
+			});
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing)
+				CallStackPadViewModel.ShowExternalCodeChanged -= OnShowExternalCodeChanged;
+			base.Dispose(isDisposing);
+		}
 	}
 
-	public class EnableBreakpointMenuCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class EnableBreakpointMenuCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Order = 60,
+			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Debugger.BreakpointAtCaret, "^disabled$"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			foreach (BreakpointBookmark bp in BreakpointUtil.BreakpointsOnCaret) {
 				bp.IsEnabled = true;
@@ -194,9 +299,19 @@ namespace Debugger.AddIn
 		}
 	}
 	
-	public class DisableBreakpointMenuCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class DisableBreakpointMenuCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Order = 50,
+			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Debugger.BreakpointAtCaret, "^enabled$"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			foreach (BreakpointBookmark bp in BreakpointUtil.BreakpointsOnCaret) {
 				bp.IsEnabled = false;
@@ -204,9 +319,21 @@ namespace Debugger.AddIn
 		}
 	}
 	
-	public class DebugExecutableMenuCommand : AbstractMenuCommand
+	/// <summary>Debug &gt; Debug Executable: asks for an executable and debugs it.</summary>
+	[Contribution]
+	public sealed class DebugExecutableMenuCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.DebugExecutable}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu],
+			Order = 10,
+			EnabledWhen = DebuggerExtension.NotDebugging,
+			InsertBefore = "ExecutionControlSeparator",
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		internal static void Run()
 		{
 			if (DebuggingOptions.Instance.AskForArguments) {
 				var window = new ExecuteProcessWindow { Owner = SD.Workbench.MainWindow };
@@ -230,7 +357,7 @@ namespace Debugger.AddIn
 			}
 		}
 		
-		void StartExecutable(string fileName, string workingDirectory = null, string arguments = null)
+		static void StartExecutable(string fileName, string workingDirectory = null, string arguments = null)
 		{
 			SD.Debugger.BreakAtBeginning = DebuggingOptions.Instance.BreakAtBeginning;
 			SD.Debugger.Start(new ProcessStartInfo {
@@ -239,5 +366,19 @@ namespace Debugger.AddIn
 			                      	Arguments = arguments
 			                      });
 		}
+	}
+
+	/// <summary>The same command on the Class Browser's toolbar, with its icon.</summary>
+	[Contribution]
+	public sealed class ClassBrowserDebugExecutableCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.DebugExecutable}") {
+			Placements = [CommandPlacement.KnownPlacements.ClassBrowserToolBar],
+			Icon = "Icons.16x16.Debug.Assembly",
+			EnabledWhen = DebuggerExtension.NotDebugging,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(DebugExecutableMenuCommand.Run);
 	}
 }

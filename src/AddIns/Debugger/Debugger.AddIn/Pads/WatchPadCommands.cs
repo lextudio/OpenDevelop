@@ -18,6 +18,11 @@
 
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
@@ -32,45 +37,98 @@ using ICSharpCode.SharpDevelop.Services;
 
 namespace Debugger.AddIn
 {
-	public class AddWatchCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class AddWatchCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Watch.AddWatch}") {
+			Placements = [DebuggerExtension.WatchToolBar],
+			Icon = "Icons.16x16.WatchAdd",
+			Order = 10,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			object owner = SDExtensibilityHost.CallerOf(context);
+			return DebuggerExtension.OnMainThread(() => Run(owner));
+		}
+
+		static void Run(object owner)
 		{
 			// The toolbar is hosted by the migrated WatchPadViewModel now (legacy Pad migration,
 			// 2026-08-09), so the command Owner is the model, not the legacy WatchPad shim.
-			if (this.Owner is WatchPadViewModel) {
-				WatchPadViewModel pad = (WatchPadViewModel)this.Owner;
+			if (owner is WatchPadViewModel) {
+				WatchPadViewModel pad = (WatchPadViewModel)owner;
 				pad.AddWatch(focus: true);
 			}
 		}
 	}
 	
-	public class RemoveWatchCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class RemoveWatchCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Watch.RemoveWatch}") {
+			Placements = [DebuggerExtension.WatchToolBar],
+			Icon = "Icons.16x16.WatchDelete",
+			Order = 20,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			if (this.Owner is WatchPadViewModel) {
-				WatchPadViewModel pad = (WatchPadViewModel)this.Owner;
+			object owner = SDExtensibilityHost.CallerOf(context);
+			return DebuggerExtension.OnMainThread(() => Run(owner));
+		}
+
+		static void Run(object owner)
+		{
+			if (owner is WatchPadViewModel) {
+				WatchPadViewModel pad = (WatchPadViewModel)owner;
 				pad.Items.Remove(pad.Tree.SelectedItem as SharpTreeNodeAdapter);
 				WindowsDebugger.RefreshPads();
 			}
 		}
 	}
 	
-	public class ClearWatchesCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class ClearWatchesCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Watch.RemoveAll}") {
+			Placements = [DebuggerExtension.WatchToolBar],
+			Icon = "Icons.16x16.WatchesDelete",
+			Order = 30,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			if (this.Owner is WatchPadViewModel) {
-				WatchPadViewModel pad = (WatchPadViewModel)this.Owner;
+			object owner = SDExtensibilityHost.CallerOf(context);
+			return DebuggerExtension.OnMainThread(() => Run(owner));
+		}
+
+		static void Run(object owner)
+		{
+			if (owner is WatchPadViewModel) {
+				WatchPadViewModel pad = (WatchPadViewModel)owner;
 				pad.Items.Clear();
 			}
 		}
 	}
 
-	public class AddWatchExpressionCommand : AbstractMenuCommand
+	/// <summary>Debug &gt; Add Watch Expression: adds the editor's selected text to the Watch pad.</summary>
+	[Contribution]
+	public sealed class AddWatchExpressionCommand : Command
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.AddWatchExpression}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu],
+			Icon = "Icons.16x16.WatchAdd",
+			Order = 30,
+			EnabledWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.IsTextSelected, "^true$"),
+			Shortcut = new CommandShortcut(ModifierKey.Control, "F7"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
 		{
 			var editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null) return;

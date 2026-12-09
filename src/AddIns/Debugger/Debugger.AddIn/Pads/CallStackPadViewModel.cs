@@ -47,7 +47,20 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		/// <summary>VS's "Show External Code": when false (the default) frames the adapter marks as
 		/// external are hidden from the call stack.</summary>
-		public static bool ShowExternalCode { get; set; }
+		public static bool ShowExternalCode {
+			get { return showExternalCode; }
+			set {
+				if (showExternalCode == value)
+					return;
+				showExternalCode = value;
+				ShowExternalCodeChanged?.Invoke(null, EventArgs.Empty);
+			}
+		}
+
+		static bool showExternalCode;
+
+		/// <summary>Raised when <see cref="ShowExternalCode"/> changes (the Call Stack menu's check box follows it).</summary>
+		public static event EventHandler ShowExternalCodeChanged;
 
 		public CallStackPadViewModel()
 		{
