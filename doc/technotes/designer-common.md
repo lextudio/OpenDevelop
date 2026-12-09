@@ -2196,19 +2196,17 @@ acceptance check, so the list can be resumed by a fresh session at any point.
 As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
 
 1. P1-4: one fresh full designer integration run. It is the only evidence still missing for the
-   closed items above. Single journeys run on macOS (LibreWPF/LibreWinForms) on 2026-12-08, all
-   green: `OpenXamlFile_LoadsDesignerWithToolboxAndOutline`,
-   `DragToolboxItem_OntoDesignSurface_InsertsAndPersistsControl_LibreWpf`,
-   `WinFormsDesigner_MultiSelectAlignNudgeUndoRedo_LandAsDesignerEdits_LibreWinForms` and
-   `WpfStripEditingLibreWpfTests.PropertiesPad_BindingOptions_EditDelayModeAndStringFormat`.
-2. In `../opendevelop-addins`: use `ScreenBoundsToJson` and `ValueBindingError` in the WinUI and GTK
-   DevFlow actions. Blocked until an OpenDevelop release ships them: that repository compiles
-   against a released IDE (`OPENDEVELOP_TAG`, `v5.9.8` today), whose
-   `ICSharpCode.Designer.Presentation` does not have the two helpers. The other follow-up is done:
-   the GTK and MewUI grid-track calls send `elementId` and `isRow` like the WPF designer
-   (`opendevelop-addins` `8fb0e0cc`; the GTK journey
-   `GtkDesigner_GridChild_LayoutProperties_AreEditable_AndGtkAppliesThem` passed, MewUI's
-   `design/set-grid-track-unit` has no journey and was checked by build and by reading both sides).
+   closed items above. A full `AddInTests` run on macOS on 2026-12-08 does not count: it ran at a
+   load average above 20 beside other builds (159 tests, 17 failed, 6 of them designer journeys,
+   causes not examined), and the designers were then reworked into Extensibility contributions
+   (`8bfa41c6f0`, designer protocol 72; see `designer-extensibility.md`). Run it again on that
+   code, on an idle machine.
+2. In `../opendevelop-addins`: use `ScreenBoundsToJson` and `ValueBindingError` in the WinUI, GTK
+   and MewUI DevFlow actions, which still carry their own copies. Blocked until an OpenDevelop
+   release ships them: that repository compiles against a released IDE (`OPENDEVELOP_TAG`,
+   `v5.9.8` today), whose `ICSharpCode.Designer.Presentation` does not have the two helpers. The
+   grid-track `row`/`isRow` follow-up no longer applies: GTK and MewUI now use the IDE's generic
+   design view (`opendevelop-addins` `757a241e`) and their own host clients are gone.
 3. P4 is implemented by the `TypeScriptBinding` addin (see item 13); `ICSharpCode.Scripting`
    stays, because PackageManagement uses it.
 
