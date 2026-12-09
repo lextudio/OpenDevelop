@@ -3487,6 +3487,15 @@ public sealed class WorkbenchTests
             Assert.Equal(new[] { service, widget }, tabs.Select(FileOf));
             Assert.False(tabs[0].GetProperty("isPreview").GetBoolean());
 
+            // The Navigate Back button lists the history by file.
+            var navigation = await _app.InvokeAsync("od.toolbar.describe-path", "/SharpDevelop/Workbench/ToolBar/Navigation");
+            var history = navigation.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("kind").GetString() == "SplitButton").GetProperty("items").EnumerateArray().ToList();
+            Assert.Contains(history, i => i.GetProperty("header").GetString() == "WidgetService.cs" && i.GetProperty("items").GetArrayLength() > 0);
+            Assert.Equal("-", history[^2].GetProperty("header").GetString());
+
+            // The View menu's pads bind their shortcuts at startup, without the menu being opened: F4 shows the properties.
+            Assert.True((await _app.InvokeAsync("od.keybindings.invoke", "F4")).GetProperty("executed").GetBoolean());
+
             // Ctrl+Alt+Home keeps the active preview open.
             var kept = await _app.InvokeAsync("od.keybindings.invoke", "Control|Alt|Home");
             Assert.True(kept.GetProperty("bound").GetBoolean() && kept.GetProperty("executed").GetBoolean(), kept.ToString());

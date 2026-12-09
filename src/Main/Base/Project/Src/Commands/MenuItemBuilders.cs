@@ -39,121 +39,28 @@ using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
-	public class NavigationHistoryMenuBuilder : IMenuItemBuilder
+	/// <summary>The navigation history by file, in the menu of the Navigate Back split button.</summary>
+	[Contribution]
+	public sealed class NavigationHistoryMenuAnchor : DynamicCommandAnchor
 	{
-		// TODO: refactor BuildSubmenu to add a choice between flat and perfile, eventually per class/method sorting of the list
-		
-		/*ToolStripItem[] BuildMenuFlat(ICollection<INavigationPoint> points, int additionalItems)
-		{
-			ToolStripItem[] items = new ToolStripItem[points.Count+additionalItems];
-			MenuCommand cmd = null;
-			INavigationPoint p = null;
-			List<INavigationPoint> list = new List<INavigationPoint>(points);
-			
-			int n = points.Count-1; // the last point
-			int i = 0;
-			while (i<points.Count) {
-				p = list[n-i];
-				cmd = new MenuCommand(p.Description, new EventHandler(NavigateTo));
-				cmd.Tag = p;
-//					if (p == NavigationService.CurrentPosition) {
-//						cmd.Text = "*** "+cmd.Text;
-//					}
-				items[i++] = cmd;
-			}
-			return items;
-		}*/
-		List<FrameworkElement> BuildMenuByFile(ICollection<INavigationPoint> points)
-		{
-			List<FrameworkElement> items = new List<FrameworkElement>();
-			Dictionary<string, List<INavigationPoint>> files =
-				new Dictionary<string, List<INavigationPoint>>();
-			List<string> fileNames = new List<string>();
-			
-			foreach (INavigationPoint p in points) {
-				if (p.FileName==null) {
-					throw new ApplicationException("should not get here!");
-				}
-				if (!fileNames.Contains(p.FileName)) {
-					fileNames.Add(p.FileName);
-					files.Add(p.FileName, new List<INavigationPoint>());
-				}
-				if (!files[p.FileName].Contains(p)) {
-					files[p.FileName].Add(p);
-				}
-			}
-			
-			fileNames.Sort();
-			
-			MenuItem containerItem = null;
-			MenuItem cmd = null;
-			
-			foreach (string fname in fileNames) {
-				
-				// create a menu bucket
-				containerItem = new MenuItem();
-				containerItem.Header = System.IO.Path.GetFileName(fname);
-				containerItem.ToolTip = fname;
-				
-				// sort and populate the bucket's contents
-//				files[fname].Sort();
-				foreach(INavigationPoint p in files[fname]) {
-					cmd = new MenuItem();
-					cmd.Header = p.Description;
-					cmd.Click += NavigateTo;
-					cmd.Tag = p;
-					containerItem.Items.Add(cmd);
-				}
-				
-				// if there's only one nested item, add it
-				// to the result directly, ignoring the bucket
-//				if (containerItem.DropDownItems.Count==1) {
-//					items[i] = containerItem.DropDownItems[0];
-//					items[i].Text = ((INavigationPoint)items[i].Tag).FullDescription;
-//					i++;
-//				} else {
-//					// add the bucket to the result
-//					items[i++] = containerItem;
-//				}
-				// add the bucket to the result
-				items.Add(containerItem);
-			}
-			
-			return items;
-		}
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Navigation history") {
+			Placements = [ShellPlacements.NavigateBack],
+		};
 
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			if (NavigationService.CanNavigateBack || NavigationService.CanNavigateForwards) {
-				ICollection<INavigationPoint> points = NavigationService.Points;
-
-				//ToolStripItem[] items = BuildMenuFlat(points, numberOfAdditionalItems);
-				var result = BuildMenuByFile(points);
-				
-				// additional item 1
-				result.Add(new Separator());
-				
-				// additional item 2
-				MenuItem clearHistory = new MenuItem();
-				clearHistory.Header = StringParser.Parse("${res:XML.MainMenu.Navigation.ClearHistory}");
-				clearHistory.Click += delegate { NavigationService.ClearHistory(); };
-				result.Add(clearHistory);
-				
-				return result;
-			}
-			
-			// default is to disable the dropdown feature...
-			return null;
-		}
-		
-		public void NavigateTo(object sender, EventArgs e)
-		{
-			MenuItem item = (MenuItem)sender;
-			NavigationService.Go((INavigationPoint)item.Tag);
+			if (!NavigationService.CanNavigateBack && !NavigationService.CanNavigateForwards)
+				return [];
+			var files = NavigationService.Points.GroupBy(point => (string)point.FileName).OrderBy(file => file.Key)
+				.Select(file => new DynamicSubmenu(Path.GetFileName(file.Key).Replace("&", "&&"), file.Distinct().Select(point =>
+					new DynamicMenuCommand(point.Description.Replace("&", "&&"), (_, _) => SD.MainThread.InvokeAsync(() => NavigationService.Go(point))))) {
+					TooltipText = file.Key,
+				});
+			return [.. files, DynamicMenuItem.Separator,
+				new DynamicMenuCommand("${res:XML.MainMenu.Navigation.ClearHistory}", (_, _) => SD.MainThread.InvokeAsync(NavigationService.ClearHistory))];
 		}
 	}
 	
-	/// <summary>The recently opened files, or a disabled line when there are none.</summary>
 	[Contribution]
 	public sealed class RecentFilesMenuAnchor : DynamicCommandAnchor
 	{
@@ -268,81 +175,55 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class ToolsViewMenuBuilder : ViewMenuBuilder
+	[Contribution]
+	public sealed class MainPadsMenuAnchor : PadsMenuAnchor
 	{
-		protected override string Category {
-			get {
-				return "Tools";
-			}
-		}
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Main pads") {
+			Placements = [CommandPlacement.KnownPlacements.ViewMenu.WithInsertPosition(insertBefore: "Tools")],
+		};
+
+		protected override string Category => "Main";
 	}
-	
-	public class MainViewMenuBuilder : ViewMenuBuilder
+
+	[Contribution]
+	public sealed class ToolPadsMenuAnchor : PadsMenuAnchor
 	{
-		protected override string Category {
-			get {
-				return "Main";
-			}
-		}
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Tools pads") {
+			Placements = [ShellPlacements.ViewTools],
+		};
+
+		protected override string Category => "Tools";
 	}
-	
-	public class DebugViewMenuBuilder : ViewMenuBuilder
+
+	[Contribution]
+	public sealed class DebuggerPadsMenuAnchor : PadsMenuAnchor
 	{
-		protected override string Category {
-			get {
-				return "Debugger";
-			}
-		}
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Debugger pads") {
+			Placements = [ShellPlacements.ViewDebugger],
+		};
+
+		protected override string Category => "Debugger";
 	}
-	
-	public abstract class ViewMenuBuilder : IMenuItemBuilder
+
+	/// <summary>The pads of one category. Creating the items also binds the pads' shortcuts, so the main menu does it at startup.</summary>
+	public abstract class PadsMenuAnchor : DynamicCommandAnchor
 	{
-		class BringPadToFrontCommand : System.Windows.Input.ICommand
+		sealed class BringPadToFrontCommand(PadDescriptor pad) : System.Windows.Input.ICommand
 		{
-			PadDescriptor padDescriptor;
-			
-			public BringPadToFrontCommand(PadDescriptor padDescriptor)
-			{
-				this.padDescriptor = padDescriptor;
-			}
-			
 			public event EventHandler CanExecuteChanged { add {} remove {} }
-			
-			public void Execute(object parameter)
-			{
-				padDescriptor.BringPadToFront();
-			}
-			
-			public bool CanExecute(object parameter)
-			{
-				return true;
-			}
+			public void Execute(object parameter) => pad.BringPadToFront();
+			public bool CanExecute(object parameter) => true;
 		}
-		
-		protected abstract string Category {
-			get;
-		}
-		
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
-		{
-			List<object> list = new List<object>();
-			foreach (PadDescriptor padContent in SD.Workbench.PadContentCollection) {
-				if (padContent.Category == Category) {
-					var item = new System.Windows.Controls.MenuItem();
-					item.Header = ICSharpCode.Core.Presentation.MenuService.ConvertLabel(StringParser.Parse(padContent.Title));
-					if (!string.IsNullOrEmpty(padContent.Icon)) {
-						item.Icon = SD.ResourceService.GetImage(padContent.Icon).CreateImage();
-					}
-					item.Command = new BringPadToFrontCommand(padContent);
-					// Registered with or without a shortcut: an override can give the pad one
-					item.InputGestureText = Core.Presentation.KeyBindingService.Default.Register(
-						SD.Workbench.MainWindow, Core.Presentation.CommandKey.ForPad(padContent.Id, padContent.Class), padContent,
-						padContent.Shortcut, item.Command, null, text => item.InputGestureText = text);
-					
-					list.Add(item);
-				}
-			}
-			return list;
-		}
+
+		protected abstract string Category { get; }
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+			=> SD.Workbench.PadContentCollection.Where(pad => pad.Category == Category)
+				.Select(pad => new DynamicMenuCommand(pad.Title, (_, _) => SD.MainThread.InvokeAsync(pad.BringPadToFront)) {
+					IconName = pad.Icon,
+					// Registered with or without a shortcut: an override can give the pad one.
+					ShortcutText = KeyBindingService.Default.Register(SD.Workbench.MainWindow, CommandKey.ForPad(pad.Id, pad.Class), pad,
+						pad.Shortcut, new BringPadToFrontCommand(pad), null, _ => { }),
+				}).ToArray();
 	}
 }

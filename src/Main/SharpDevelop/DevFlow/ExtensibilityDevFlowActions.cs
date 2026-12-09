@@ -159,9 +159,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 		// A drop-down's menu builds its items, their text and state when it opens: raise Opened as opening it does, without
 		// showing the popup.
-		static System.Windows.Controls.ContextMenu OpenedMenu(DropDownButton drop)
+		static System.Windows.Controls.ContextMenu OpenedMenu(DropDownButton drop) => OpenedMenu(drop.DropDownMenu);
+
+		static System.Windows.Controls.ContextMenu OpenedMenu(System.Windows.Controls.ContextMenu menu)
 		{
-			var menu = drop.DropDownMenu;
 			if (menu == null)
 				return null;
 			menu.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.ContextMenu.OpenedEvent, menu));
@@ -185,6 +186,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				System.Windows.Controls.Separator => new { kind = "Separator", toolTip = (string)null, enabled = false, isChecked = false, visible = IsVisible(item), items = (object[])null },
 				DropDownButton drop => new { kind = "DropDown", toolTip = drop.ToolTip?.ToString(), enabled = drop.IsEnabled, isChecked = false, visible = IsVisible(item),
 					items = drop.DropDownMenu?.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() },
+				SplitButton split => new { kind = "SplitButton", toolTip = split.ToolTip?.ToString(), enabled = split.IsEnabled, isChecked = false, visible = IsVisible(item),
+					items = OpenedMenu(split.DropDownMenu)?.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() },
 				System.Windows.Controls.Primitives.ToggleButton toggle => new { kind = "CheckBox", toolTip = toggle.ToolTip?.ToString(), enabled = toggle.IsEnabled, isChecked = toggle.IsChecked == true, visible = IsVisible(item), items = (object[])null },
 				System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, visible = IsVisible(item), items = (object[])null },
 				_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, visible = IsVisible(item), items = (object[])null },

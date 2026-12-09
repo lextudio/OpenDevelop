@@ -10,6 +10,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static CommandPlacement FileRecentFiles { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/File/RecentFiles");
 		public static CommandPlacement FileRecentProjects { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/File/RecentProjects");
 		public static CommandPlacement Window { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Window");
+		/// <summary>The menu of the Navigate Back split button.</summary>
+		public static CommandPlacement NavigateBack { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/ToolBar/Navigation/NavigateBack");
+		public static CommandPlacement ViewDebugger { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/View/Debugger");
+		public static CommandPlacement ViewTools { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/View/Tools");
 		public static CommandPlacement Build { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build");
 		public static CommandPlacement BuildSetConfiguration { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build/SetConfiguration");
 		public static CommandPlacement BuildSetPlatform { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build/SetPlatform");

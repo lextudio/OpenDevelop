@@ -1055,9 +1055,6 @@
 			             loadclasslazy="false"
 			             class="ICSharpCode.SharpDevelop.Commands.NavigateBack"
 			>
-				<MenuItem id="NavigationHistoryBuilder"
-				          type="Builder"
-				          class="ICSharpCode.SharpDevelop.Commands.NavigationHistoryMenuBuilder"/>
 			</ToolbarItem>
 		</Condition>
 		<Condition name="CanNavigateForward" action="Disable">
@@ -1389,14 +1386,7 @@
 		</MenuItem> <!-- end EDIT menu -->
 		
 		<MenuItem id = "View" label = "${res:XML.MainMenu.ViewMenu}" type="Menu">
-			<MenuItem id    = "MainViewMenuBuilder"
-			          type  = "Builder"
-			          class = "ICSharpCode.SharpDevelop.Commands.MainViewMenuBuilder" />
-			
 			<MenuItem id = "Tools" label = "${res:XML.MainMenu.ViewMenu.ToolsMenu}" type="Menu">
-				<MenuItem id    = "ToolsViewMenuBuilder"
-				          type  = "Builder"
-				          class = "ICSharpCode.SharpDevelop.Commands.ToolsViewMenuBuilder" />
 			</MenuItem>
 			
 			<MenuItem id = "ViewItemsSeparator" type = "Separator" />
@@ -1839,9 +1829,6 @@
 		          type  = "Menu"
 		          insertafter  = "Tools"
 		          insertbefore = "ViewItemsSeparator">
-			<MenuItem id    = "DebugViewMenuBuilder"
-			          type  = "Builder"
-			          class = "ICSharpCode.SharpDevelop.Commands.DebugViewMenuBuilder"/>
 		</MenuItem>
 	</Path>
 	

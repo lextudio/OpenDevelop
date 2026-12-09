@@ -80,6 +80,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						result.Add(new MenuItem {
 							Header = Label(submenu.DisplayName),
 							Icon = CreateIcon(submenu.IconName),
+							ToolTip = ToolTip(submenu.TooltipText),
 							ItemsSource = BuildCreatedItems(submenu.Items, parameter),
 						});
 						break;
@@ -89,9 +90,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							Icon = CreateIcon(command.IconName),
 							IsEnabled = command.IsEnabled,
 							IsChecked = command.IsChecked,
+							ToolTip = ToolTip(command.TooltipText),
+							InputGestureText = command.ShortcutText ?? string.Empty,
 						};
-						if (!string.IsNullOrEmpty(command.TooltipText))
-							menuItem.ToolTip = StringParser.Parse(command.TooltipText);
 						menuItem.Click += (sender, e) => executeItem(command, parameter);
 						result.Add(menuItem);
 						break;
@@ -101,6 +102,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		static string Label(string displayName) => MenuService.ConvertLabel(StringParser.Parse(displayName));
+
+		static string ToolTip(string text) => string.IsNullOrEmpty(text) ? null : StringParser.Parse(text);
 
 		static Image CreateIcon(string iconName)
 		{
