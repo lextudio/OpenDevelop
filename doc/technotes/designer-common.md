@@ -1832,7 +1832,7 @@ scaffolding, and DevFlow plumbing.
 > written: P0-1 (the test asks a DevFlow action for the row), both P1-4 regressions at code
 > level, P2-5, P2-6, P3-10, P3-11, P3-12 and drift item 2 (mutation payload names). The WPF
 > engine reference (Part II "Legacy baggage") was removed the same day. Still open: P1-4's fresh
-> full run, and one follow-up that belongs to `../opendevelop-addins` (see "Priority"). Each item
+> full run and one follow-up in `../opendevelop-addins`; both were closed on 2026-12-09 (see "Priority"). Each item
 > below carries its own note.
 >
 > **Earlier status (2026-10-12): needs re-triage.** The 2026-10 designer slices (see
@@ -2195,18 +2195,25 @@ acceptance check, so the list can be resumed by a fresh session at any point.
 
 As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
 
-1. P1-4: one fresh full designer integration run. It is the only evidence still missing for the
-   closed items above. A full `AddInTests` run on macOS on 2026-12-08 does not count: it ran at a
-   load average above 20 beside other builds (159 tests, 17 failed, 6 of them designer journeys,
-   causes not examined), and the designers were then reworked into Extensibility contributions
-   (`8bfa41c6f0`, designer protocol 72; see `designer-extensibility.md`). Run it again on that
-   code, on an idle machine.
-2. In `../opendevelop-addins`: use `ScreenBoundsToJson` and `ValueBindingError` in the WinUI, GTK
-   and MewUI DevFlow actions, which still carry their own copies. Blocked until an OpenDevelop
-   release ships them: that repository compiles against a released IDE (`OPENDEVELOP_TAG`,
-   `v5.9.8` today), whose `ICSharpCode.Designer.Presentation` does not have the two helpers. The
-   grid-track `row`/`isRow` follow-up no longer applies: GTK and MewUI now use the IDE's generic
-   design view (`opendevelop-addins` `757a241e`) and their own host clients are gone.
+1. P1-4: closed on 2026-12-09 (macOS, LibreWPF/LibreWinForms). A full `AddInTests` run on
+   2026-12-08 (159 tests, 17 failed, 19 skipped as Windows-only) ran at a load average above 20
+   beside other builds and before the designers became Extensibility contributions (`8bfa41c6f0`).
+   Its six designer failures were rerun one at a time on the reworked code: five pass as they are
+   (`OpenXamlFile_LoadsDesignerWithToolboxAndOutline`,
+   `WpfDesigner_TitleBarClickSelectsWindowAndDoubleClickOpensLoaded_LibreWpf`,
+   `LibreWinFormsDesigner_DocumentOutline_ShowsControlTreeWithToolboxIcons`,
+   `WinFormsDesigner_TitleBarClickSelectsFormAndDoubleClickOpensLoad_LibreWinForms`,
+   `ContextMenu_GotoDefinition_InWinFormsForm_MovesToTheDesignerFileDeclaration`), and
+   `OpenAppXaml_ShowsCodeEditorOutline` was a real regression from the WinAppVSCE server switch
+   (`81e8a4ed75`: elements arrive as `Class` symbols named `Type (xName)`), fixed in `1184efd4d4`.
+   The other eleven failures are outside the designers (find references, code actions, F#/VB and
+   Razor language names, NuGet search, Database Explorer, CodeLens) and are not tracked here.
+2. Done in `../opendevelop-addins` `35ed8dc8`: the GTK and MewUI bounds actions and WinUI's
+   properties-pad edit use `ScreenBoundsToJson` and `ValueBindingError` (WinUI's bounds answers keep
+   their own shape, which carries `name`). Built against a local IDE; the add-ins need an
+   OpenDevelop release after `v5.9.8` for that anyway (the Designer contribution, protocol 72). The
+   grid-track `row`/`isRow` follow-up no longer applies: GTK and MewUI use the IDE's generic design
+   view (`757a241e`) and their own host clients are gone.
 3. P4 is implemented by the `TypeScriptBinding` addin (see item 13); `ICSharpCode.Scripting`
    stays, because PackageManagement uses it.
 
