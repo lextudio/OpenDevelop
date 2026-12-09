@@ -647,6 +647,10 @@ public sealed class DebuggerIntegrationTests
         finally
         {
             try { await _app.InvokeAsync("od.debug.stop"); } catch (Exception) { }
+            // The unloaded state is recorded in the solution's per-user preferences, like Visual Studio's, so a later
+            // test reopening DebugTestApp would get the UnloadedProject placeholder and fail to start it
+            // (VisualizerObjectSource_RunsInTheDebuggee: NotSupportedException from DefaultProjectBehavior.CreateStartInfo).
+            try { await _app.InvokeAsync("od.project.reload", project); } catch (Exception) { }
             await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
         }
     }
