@@ -3411,6 +3411,109 @@ public sealed class WorkbenchTests
             await _app.InvokeAsync("od.close-all-document-views");
         }
     }
+
+    /// <summary>
+    /// Navigation uses the preview tab too: Go To Definition into a file that is not open shows it as the preview,
+    /// Ctrl+Alt+Home (Keep Tab Open) keeps it, a file that is already open keeps its own tab, and with the option off
+    /// the definition opens in a normal tab.
+    /// </summary>
+    [Fact]
+    public async Task DocumentTabs_GoToDefinitionPreviewsTheFileItOpens_AndTheKeepTabOpenShortcutKeepsIt()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        string projectDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(_app.SolutionExplorerFixturePath)!, ProjectName);
+        string widget = System.IO.Path.Combine(projectDir, "Models", "Widget.cs");
+        string service = System.IO.Path.Combine(projectDir, "Services", "WidgetService.cs");
+        const string usageAnchor = "IEnumerable<Widget";
+        string serviceText = System.IO.File.ReadAllText(service);
+        // One character inside the identifier, counted in the file as it is on disk.
+        int usageOffset = serviceText.IndexOf(usageAnchor, StringComparison.Ordinal) + "IEnumerable<".Length + 1;
+        string[] before = serviceText.Substring(0, usageOffset).Split('\n');
+        int usageLine = before.Length, usageColumn = before[^1].Length + 1;
+
+        async Task<List<JsonElement>> TabsAsync()
+        {
+            var query = await _app.InvokeAsync("od.document-tabs.query");
+            Assert.True(query.GetProperty("success").GetBoolean(), "od.document-tabs.query failed: " + query);
+            return query.GetProperty("tabs").EnumerateArray().ToList();
+        }
+        static string FileOf(JsonElement tab) => tab.GetProperty("file").GetString()!;
+        async Task CloseEverythingAsync()
+        {
+            List<JsonElement> tabs = new();
+            int quietSamples = 0;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                await _app.InvokeAsync("od.close-all-document-views");
+                tabs = await TabsAsync();
+                quietSamples = tabs.Count == 0 ? quietSamples + 1 : 0;
+                return quietSamples >= 3;
+            }, TimeSpan.FromSeconds(20), initialDelayMs: 300), "Documents kept coming back: " + string.Join(" | ", tabs.Select(tab => tab.ToString())));
+        }
+        // Runs the editor's own Go To Definition command at the usage and waits for Widget.cs to be the active tab.
+        async Task<JsonElement> GoToDefinitionAsync()
+        {
+            Assert.True((await _app.InvokeAsync("od.file.set-caret-offset", service, usageOffset)).GetProperty("success").GetBoolean());
+            var ran = await _app.InvokeAsync("od.menu.invoke", "ICSharpCode.SharpDevelop.Editor.Commands.GoToDefinition");
+            Assert.True(ran.GetProperty("success").GetBoolean(), ran.ToString());
+            JsonElement target = default;
+            List<JsonElement> tabs = new();
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                tabs = await TabsAsync();
+                target = tabs.FirstOrDefault(tab => FileOf(tab) == widget);
+                return target.ValueKind == JsonValueKind.Object && target.GetProperty("isActive").GetBoolean();
+            }, TimeSpan.FromSeconds(20)), "Go To Definition did not show Widget.cs: " + string.Join(" | ", tabs.Select(tab => tab.ToString())));
+            return target;
+        }
+
+        await CloseEverythingAsync();
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.open-file", service)).GetProperty("opened").GetBoolean());
+            // The language service answers once the project is loaded into it.
+            JsonElement definition = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                definition = await _app.InvokeAsync("od.go-to-definition", service, usageLine, usageColumn);
+                return definition.TryGetProperty("count", out var count) && count.GetInt32() > 0;
+            }, TimeSpan.FromSeconds(60), initialDelayMs: 500), "No definition for the Widget usage: " + definition);
+
+            // The definition's file was not open: it becomes the preview, and the file navigated from keeps its tab.
+            var target = await GoToDefinitionAsync();
+            Assert.True(target.GetProperty("isPreview").GetBoolean(), "The navigated file is not the preview: " + target);
+            Assert.True(target.GetProperty("windowIsPreview").GetBoolean());
+            var tabs = await TabsAsync();
+            Assert.Equal(new[] { service, widget }, tabs.Select(FileOf));
+            Assert.False(tabs[0].GetProperty("isPreview").GetBoolean());
+
+            // Ctrl+Alt+Home keeps the active preview open.
+            var kept = await _app.InvokeAsync("od.keybindings.invoke", "Control|Alt|Home");
+            Assert.True(kept.GetProperty("bound").GetBoolean() && kept.GetProperty("executed").GetBoolean(), kept.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                var widgetTab = (await TabsAsync()).Single(tab => FileOf(tab) == widget);
+                return !widgetTab.GetProperty("isPreview").GetBoolean() && !widgetTab.GetProperty("windowIsPreview").GetBoolean();
+            }, TimeSpan.FromSeconds(10)), "Keep Tab Open left the tab a preview.");
+
+            // Navigating to a file that is already open only shows it.
+            target = await GoToDefinitionAsync();
+            Assert.False(target.GetProperty("isPreview").GetBoolean(), "An open file became the preview: " + target);
+            Assert.Equal(2, (await TabsAsync()).Count);
+
+            // With the option off the definition opens in a normal tab.
+            await CloseEverythingAsync();
+            Assert.True((await _app.InvokeAsync("od.document-tabs.set-option", "preview-navigated-files", "False")).GetProperty("success").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.open-file", service)).GetProperty("opened").GetBoolean());
+            target = await GoToDefinitionAsync();
+            Assert.False(target.GetProperty("isPreview").GetBoolean(), "The option did not turn the navigation preview off: " + target);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.document-tabs.set-option", "preview-navigated-files", "True");
+            await _app.InvokeAsync("od.close-all-document-views");
+        }
+    }
 }
 
 // The collection orderer always runs this class first against the fresh assembly fixture, before

@@ -35,6 +35,20 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
+	/// <summary>
+	/// Keeps the active document open when it is only being previewed: its tab stops being the preview tab,
+	/// so the next previewed file no longer replaces it.
+	/// </summary>
+	public class KeepTabOpen : AbstractMenuCommand
+	{
+		public override void Run()
+		{
+			var window = SD.Workbench.ActiveWorkbenchWindow;
+			if (window != null && window.IsPreview)
+				window.IsPreview = false;
+		}
+	}
+
 	public class SelectPrevWindow : AbstractMenuCommand
 	{
 		public override void Run()

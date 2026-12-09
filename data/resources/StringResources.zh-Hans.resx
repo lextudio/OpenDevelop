@@ -1990,6 +1990,9 @@
   <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
     <value>选项卡换行显示(&amp;W)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
+    <value>在预览选项卡中打开导航到的文件(转到定义、搜索结果、调试器)(&amp;N)</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
     <value>预览在项目面板中单击的文件(&amp;V)</value>
   </data>
@@ -7315,6 +7318,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
     <value>窗口(&amp;W)</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
+    <value>保持选项卡打开(&amp;K)</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.NxtWindow" xml:space="preserve">
     <value>下一个窗口(&amp;N)</value>

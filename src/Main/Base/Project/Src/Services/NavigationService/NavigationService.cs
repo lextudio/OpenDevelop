@@ -450,7 +450,7 @@ namespace ICSharpCode.SharpDevelop
 				return false;
 			}
 			
-			return FileService.JumpToFilePosition(region.FileName, region.BeginLine, region.BeginColumn) != null;
+			return FileService.PreviewFilePosition(region.FileName, region.BeginLine, region.BeginColumn) != null;
 		}
 		#endregion
 	}

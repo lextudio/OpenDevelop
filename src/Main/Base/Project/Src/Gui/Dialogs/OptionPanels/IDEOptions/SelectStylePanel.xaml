@@ -47,6 +47,9 @@
 				<CheckBox Margin="2"
 					x:Name="previewSelectedFilesCheckBox"
 					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox}"></CheckBox>
+				<CheckBox Margin="2"
+					x:Name="previewNavigatedFilesCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox}"></CheckBox>
 			</StackPanel>
 		</GroupBox>
 	

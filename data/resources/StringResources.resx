@@ -2370,6 +2370,9 @@ system. I don't think that it needs translation.</comment>
   <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
     <value>&amp;Wrap tabs onto several rows</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
+    <value>Preview files opened by &amp;navigation (Go To Definition, search results, debugger)</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
     <value>Pre&amp;view files clicked in the Projects pad</value>
   </data>
@@ -8353,6 +8356,9 @@ Error while starting:
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
     <value>&amp;Window</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
+    <value>&amp;Keep Tab Open</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.NxtWindow" xml:space="preserve">
     <value>&amp;Next Window</value>

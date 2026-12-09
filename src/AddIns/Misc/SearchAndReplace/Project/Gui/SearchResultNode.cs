@@ -120,7 +120,7 @@ namespace SearchAndReplace
 		
 		public override void ActivateItem()
 		{
-			FileService.JumpToFilePosition(anchor.FileName, anchor.Location.Line, anchor.Location.Column);
+			SD.FileService.PreviewFilePosition(anchor.FileName, anchor.Location.Line, anchor.Location.Column);
 		}
 	}
 }

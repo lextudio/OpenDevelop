@@ -1499,7 +1499,9 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (string.IsNullOrEmpty(sourceFullFilename))
 				return;
-			IViewContent viewContent = FileService.OpenFile(sourceFullFilename);
+			// Stepping into a file that is not open shows it in the preview tab, so a debugging session does not
+			// leave a tab behind for every file it passed through.
+			IViewContent viewContent = SD.FileService.OpenFileInPreview(FileName.Create(sourceFullFilename));
 			if (viewContent != null) {
 				IPositionable positionable = viewContent.GetService<IPositionable>();
 				if (positionable != null) {

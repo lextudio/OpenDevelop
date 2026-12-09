@@ -130,7 +130,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned, wrap or preview-selected-files (True/False). The workbench layout applies it through the property service's change notification")]
+		[DevFlowAction("od.document-tabs.set-option", Description = "Write one document tab option as the Options dialog does (DocumentTabOptions): placement (Top/Left/Right), pinned-separate-row, pin-button-on-unpinned, wrap, preview-selected-files or preview-navigated-files (True/False). The workbench layout applies it through the property service's change notification")]
 		public static string SetOption(string name, string value)
 		{
 			try {
@@ -140,6 +140,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					case "pin-button-on-unpinned": DocumentTabOptions.ShowPinButtonOnUnpinnedTabs = bool.Parse(value); break;
 					case "wrap": DocumentTabOptions.WrapTabs = bool.Parse(value); break;
 					case "preview-selected-files": DocumentTabOptions.PreviewSelectedFiles = bool.Parse(value); break;
+					case "preview-navigated-files": DocumentTabOptions.PreviewNavigatedFiles = bool.Parse(value); break;
 					default: return JsonSerializer.Serialize(new { success = false, error = "Unknown option " + name });
 				}
 				return JsonSerializer.Serialize(new { success = true });

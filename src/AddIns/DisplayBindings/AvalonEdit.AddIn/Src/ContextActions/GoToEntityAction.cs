@@ -26,7 +26,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 
 		public string GetDisplayName(EditorRefactoringContext context) => node.Name;
 
-		public void Execute(EditorRefactoringContext context) => FileService.JumpToFilePosition(
+		public void Execute(EditorRefactoringContext context) => SD.FileService.PreviewFilePosition(
 			FileName.Create(node.Target.FileName), node.Target.Position.Line, node.Target.Position.Column);
 
 		IContextActionProvider IContextAction.Provider => null;

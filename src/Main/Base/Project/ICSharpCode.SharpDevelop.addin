@@ -1976,6 +1976,11 @@
 				          shortcut = "Shift|Control|Tab"
 				          class = "ICSharpCode.SharpDevelop.Commands.SelectPrevWindow" />
 				<MenuItem id ="NxtPrvSeparator" type = "Separator" />
+				<!-- Visual Studio's Window.KeepTabOpen: promotes the preview tab to a normal one. -->
+				<MenuItem id    = "KeepTabOpen"
+				          label = "${res:XML.MainMenu.WindowMenu.KeepTabOpen}"
+				          shortcut = "Control|Alt|Home"
+				          class = "ICSharpCode.SharpDevelop.Commands.KeepTabOpen" />
 				<MenuItem id    = "CloseAll"
 				          label = "${res:XML.MainMenu.FileMenu.CloseAll}"
 				          icon  = "Icons.16x16.CloseAllDocuments"

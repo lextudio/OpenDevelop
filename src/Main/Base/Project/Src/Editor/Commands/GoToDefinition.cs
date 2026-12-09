@@ -52,7 +52,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			Comment = "(in " + Path.GetDirectoryName(target.FileName) + ")"
 		};
 
-		static void Jump(NavigationTarget target) => FileService.JumpToFilePosition(
+		static void Jump(NavigationTarget target) => SD.FileService.PreviewFilePosition(
 			FileName.Create(target.FileName), target.Position.Line, target.Position.Column);
 
 		sealed class GoToLocationAction : IContextAction

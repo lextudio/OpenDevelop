@@ -487,7 +487,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var targets = (await protocol.TextDocumentDefinitionAsync(document, Adapter.Document.GetOffset(location), CancellationToken.None)).Value;
 				var target = targets.FirstOrDefault();
 				if (target != null)
-					FileService.JumpToFilePosition(ICSharpCode.Core.FileName.Create(target.FileName), target.Position.Line, target.Position.Column);
+					SD.FileService.PreviewFilePosition(ICSharpCode.Core.FileName.Create(target.FileName), target.Position.Line, target.Position.Column);
 			} catch (Exception ex) {
 				LoggingService.Warn("Go to definition failed for '" + Adapter.FileName + "'. " + ex.Message);
 			}

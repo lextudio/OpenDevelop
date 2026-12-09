@@ -233,6 +233,19 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// Line and column start counting at 1.
 		/// </summary>
 		IViewContent JumpToFilePosition(FileName fileName, int line, int column);
+
+		/// <summary>
+		/// Opens the specified file as navigation does: a file that was not open yet goes to the preview tab
+		/// when <see cref="DocumentTabOptions.PreviewNavigatedFiles"/> is set. A file that is already open is
+		/// only shown and keeps its tab as it is.
+		/// </summary>
+		IViewContent OpenFileInPreview(FileName fileName) => OpenFile(fileName);
+
+		/// <summary>
+		/// <see cref="JumpToFilePosition"/> for navigation (Go To Definition, a search result): a file that
+		/// was not open yet goes to the preview tab, see <see cref="OpenFileInPreview"/>.
+		/// </summary>
+		IViewContent PreviewFilePosition(FileName fileName, int line, int column) => JumpToFilePosition(fileName, line, column);
 		#endregion
 		
 		#region Remove/Rename/Copy

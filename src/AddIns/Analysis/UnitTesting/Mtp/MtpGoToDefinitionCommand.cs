@@ -33,7 +33,7 @@ namespace ICSharpCode.UnitTesting.Mtp
 			if (resolved == null)
 				return;
 
-			SD.FileService.JumpToFilePosition(FileName.Create(resolved.FileName), resolved.Line, 1);
+			SD.FileService.PreviewFilePosition(FileName.Create(resolved.FileName), resolved.Line, 1);
 		}
 
 		FilePosition ResolveFile()

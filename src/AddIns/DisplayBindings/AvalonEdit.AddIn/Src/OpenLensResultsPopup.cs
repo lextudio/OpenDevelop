@@ -104,7 +104,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (listBox.SelectedItem is ResultRow row) {
 				try {
-					SD.FileService.JumpToFilePosition(row.Match.FileName, row.Match.StartLocation.Line, row.Match.StartLocation.Column);
+					SD.FileService.PreviewFilePosition(row.Match.FileName, row.Match.StartLocation.Line, row.Match.StartLocation.Column);
 				} catch (Exception ex) {
 					LoggingService.Warn("OpenLens: couldn't navigate to result. " + ex.Message);
 				}

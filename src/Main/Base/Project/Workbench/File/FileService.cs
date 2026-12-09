@@ -151,6 +151,15 @@ namespace ICSharpCode.SharpDevelop
 		{
 			return SD.FileService.JumpToFilePosition(FileName.Create(fileName), line, column);
 		}
+
+		/// <summary>
+		/// Opens the specified file and jumps to the specified file position as navigation does: a file that
+		/// was not open yet goes to the preview tab. Line and column start counting at 1.
+		/// </summary>
+		public static IViewContent PreviewFilePosition(string fileName, int line, int column)
+		{
+			return SD.FileService.PreviewFilePosition(FileName.Create(fileName), line, column);
+		}
 		
 		#region Static event firing methods
 		

@@ -559,6 +559,28 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		/// <inheritdoc/>
+		public IViewContent OpenFileInPreview(FileName fileName)
+		{
+			bool wasOpen = fileName != null && GetOpenFile(fileName) != null;
+			return MarkAsPreview(OpenFile(fileName), wasOpen);
+		}
+
+		/// <inheritdoc/>
+		public IViewContent PreviewFilePosition(FileName fileName, int line, int column)
+		{
+			bool wasOpen = fileName != null && GetOpenFile(fileName) != null;
+			return MarkAsPreview(JumpToFilePosition(fileName, line, column), wasOpen);
+		}
+
+		// Only a file this call opened becomes the preview: one the user already has open keeps its tab.
+		static IViewContent MarkAsPreview(IViewContent content, bool wasOpen)
+		{
+			if (!wasOpen && content?.WorkbenchWindow != null && DocumentTabOptions.PreviewNavigatedFiles)
+				content.WorkbenchWindow.IsPreview = true;
+			return content;
+		}
+
 		public IEnumerable<IViewContent> ShowOpenWithDialog(IEnumerable<FileName> fileNames, bool switchToOpenedView = true)
 		{
 			var fileNamesList = fileNames.ToList();

@@ -252,7 +252,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		public virtual void JumpToCurrentLine(string sourceFullFilename, int startLine, int startColumn, int endLine, int endColumn)
 		{
-			FileService.JumpToFilePosition(sourceFullFilename, startLine, startColumn);
+			FileService.PreviewFilePosition(sourceFullFilename, startLine, startColumn);
 		}
 	}
 }

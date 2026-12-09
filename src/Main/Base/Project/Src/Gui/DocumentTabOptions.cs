@@ -37,6 +37,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		const string ShowPinButtonOnUnpinnedTabsProperty = PropertyPrefix + "ShowPinButtonOnUnpinnedTabs";
 		const string WrapTabsProperty = PropertyPrefix + "WrapTabs";
 		const string PreviewSelectedFilesProperty = PropertyPrefix + "PreviewSelectedFiles";
+		const string PreviewNavigatedFilesProperty = PropertyPrefix + "PreviewNavigatedFiles";
 
 		/// <summary>
 		/// Where the tabs are: <see cref="Dock.Top"/> (a strip above the documents), or <see cref="Dock.Left"/>
@@ -74,6 +75,15 @@ namespace ICSharpCode.SharpDevelop.Gui
 		public static bool PreviewSelectedFiles {
 			get { return PropertyService.Get(PreviewSelectedFilesProperty, true); }
 			set { PropertyService.Set(PreviewSelectedFilesProperty, value); }
+		}
+
+		/// <summary>
+		/// Whether a file that navigation opens (Go To Definition, a search result, the debugger showing the
+		/// current statement) goes to the preview tab instead of getting a tab of its own.
+		/// </summary>
+		public static bool PreviewNavigatedFiles {
+			get { return PropertyService.Get(PreviewNavigatedFilesProperty, true); }
+			set { PropertyService.Set(PreviewNavigatedFilesProperty, value); }
 		}
 	}
 }
