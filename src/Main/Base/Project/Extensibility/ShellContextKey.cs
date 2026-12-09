@@ -46,6 +46,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether the workspace is trusted to build.</summary>
 		public static ClientContextKey CanBuildWorkspace => new("OpenDevelop.CanBuildWorkspace");
 
+		/// <summary>The help link of the task selected in the list that owns the menu (the Error List's); empty without one.</summary>
+		public static ClientContextKey TaskHelpLink => new("OpenDevelop.TaskHelpLink");
+
 		/// <summary>A constraint on one of these keys having <paramref name="value"/> among its values.</summary>
 		public static ActivationConstraint Has(ClientContextKey key, string value) => ActivationConstraint.ClientContext(key, "(^|;)" + value + "(;|$)");
 
@@ -75,6 +78,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return (NavigationService.CanNavigateBack ? "back;" : "") + (NavigationService.CanNavigateForwards ? "forward" : "");
 			if (key == CanBuildWorkspace.Name)
 				return Flag(WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild));
+			if (key == TaskHelpLink.Name)
+				return ((owner as System.Windows.Controls.ListView)?.SelectedItem as SDTask)?.HelpLink ?? string.Empty;
 			return null;
 		}
 

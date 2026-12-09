@@ -17,35 +17,37 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Windows.Controls;
+using System.Linq;
 
-using ICSharpCode.Core;
-using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Search
 {
-	public class LastSearchResultsBuilder : IMenuItemBuilder
+	/// <summary>The earlier searches, in the menu that shows one again.</summary>
+	[Contribution]
+	public sealed class LastSearchResultsAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
-		{
-			List<object> items = new List<object>();
-			foreach (ISearchResult searchResult in SearchResultsHost.Current.LastSearches) {
-				MenuItem menuItem = new MenuItem();
-				menuItem.Header = searchResult.Text;
-				// copy in local variable so that lambda refers to correct loop iteration
-				ISearchResult searchResultCopy = searchResult;
-				menuItem.Click += (sender, e) => SearchResultsHost.Current.ShowSearchResults(searchResultCopy);
-				items.Add(menuItem);
-			}
-			return items;
-		}
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Last searches") {
+			Placements = [ShellPlacements.SearchResultPadToolbarShowLast.WithInsertPosition(insertBefore: "Separator")],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+			=> SearchResultsHost.Current.LastSearches.Select(search => new DynamicMenuCommand(search.Text.Replace("&", "&&"),
+				(_, _) => SD.MainThread.InvokeAsync(() => SearchResultsHost.Current.ShowSearchResults(search)))).ToArray();
 	}
 	
-	public class ClearSearchResultsList : AbstractMenuCommand
+	[Contribution]
+	public class ClearSearchResultsList : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.SearchResultPanel.ClearHistory}") {
+			Placements = [ShellPlacements.SearchResultPadToolbarShowLast.WithInsertPosition(insertAfter: "Separator").WithPriority(30)],
+			ItemId = "ClearRecentList",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SearchResultsHost.Current.ClearLastSearchesList();
 		}

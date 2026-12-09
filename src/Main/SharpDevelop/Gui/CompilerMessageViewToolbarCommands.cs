@@ -4,6 +4,9 @@ using System.Windows.Controls;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Gui;
 
@@ -75,9 +78,19 @@ public class ShowOutputFromComboBox : ComboBox
     }
 }
 
-public class ClearOutputWindow : AbstractCommand
+[Contribution]
+public class ClearOutputWindow : MainThreadCommand
 {
-    public override void Run()
+    public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.CompilerMessageView.ClearAllButton.ToolTip}") {
+        Placements = [
+            ShellPlacements.CompilerMessageViewContextMenu.WithInsertPosition(insertAfter: "SelectAll").WithPriority(30),
+            ShellPlacements.CompilerMessageViewToolbar.WithInsertPosition(insertAfter: "CategorySelectSeparator").WithPriority(30),
+        ],
+        ItemId = "Clear",
+        Icon = "OutputPad.Toolbar.ClearOutputWindow",
+    };
+
+    protected override void Run(IClientContext context)
     {
         MessageViewCategory selectedMessageViewCategory = (SD.Services.GetService(typeof(IOutputPadHost)) as IOutputPadHost)?.SelectedMessageViewCategory;
         if (selectedMessageViewCategory != null) {
@@ -86,16 +99,18 @@ public class ClearOutputWindow : AbstractCommand
     }
 }
 
-public class ToggleMessageViewWordWrap : AbstractCheckableMenuCommand
+[Contribution]
+public class ToggleMessageViewWordWrap : MainThreadToggleCommand
 {
+    public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.CompilerMessageView.ToggleWordWrapButton.ToolTip}") {
+        Placements = [ShellPlacements.CompilerMessageViewToolbar.WithPriority(40)],
+        ItemId = "ToggleWordWrap",
+        Icon = "OutputPad.Toolbar.ToggleWordWrap",
+    };
+
     static IOutputPadHost Host => SD.Services.GetService(typeof(IOutputPadHost)) as IOutputPadHost;
 
-    public override bool IsChecked {
-        get {
-            return Host.WordWrap;
-        }
-        set {
-            Host.WordWrap = value;
-        }
-    }
+    public override bool GetIsChecked(object owner) => Host.WordWrap;
+
+    protected override void SetIsChecked(object owner, bool value) => Host.WordWrap = value;
 }

@@ -36,6 +36,9 @@ using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.AvalonEdit;
 using ICSharpCode.SharpDevelop.Workbench;
 using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Gui
 {
@@ -362,50 +365,55 @@ namespace ICSharpCode.SharpDevelop.Gui
 		}
 	}
 
-	class ClearConsoleCommand : AbstractMenuCommand
+	[Contribution]
+	class ClearConsoleCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:AddIns.Debugger.Console.ClearConsole}") {
+			Placements = [ShellPlacements.CommonConsoleToolBar.WithPriority(10)],
+			ItemId = "ClearConsole",
+			Icon = "OutputPad.Toolbar.ClearOutputWindow",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			var pad = this.Owner as IConsolePadHost;
+			var pad = SDExtensibilityHost.CallerOf(context) as IConsolePadHost;
 			if (pad != null)
 				pad.ClearConsole();
 		}
 	}
 
-	class DeleteHistoryCommand : AbstractMenuCommand
+	[Contribution]
+	class DeleteHistoryCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:AddIns.Debugger.Console.DeleteHistory}") {
+			Placements = [ShellPlacements.CommonConsoleToolBar.WithInsertPosition(insertBefore: "WordWrapSeparator").WithPriority(20)],
+			ItemId = "DeleteHistory",
+			Icon = "Icons.16x16.DeleteHistory",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			var pad = this.Owner as IConsolePadHost;
+			var pad = SDExtensibilityHost.CallerOf(context) as IConsolePadHost;
 			if (pad != null)
 				pad.DeleteHistory();
 		}
 	}
 
-	class ToggleConsoleWordWrapCommand : ICheckableMenuCommand
+	[Contribution]
+	class ToggleConsoleWordWrapCommand : MainThreadToggleCommand
 	{
-		public event EventHandler IsCheckedChanged = delegate {};
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.CompilerMessageView.ToggleWordWrapButton.ToolTip}") {
+			Placements = [ShellPlacements.CommonConsoleToolBar.WithInsertPosition(insertAfter: "WordWrapSeparator").WithPriority(40)],
+			ItemId = "ToggleWordWrap",
+			Icon = "OutputPad.Toolbar.ToggleWordWrap",
+		};
 
-		public event EventHandler CanExecuteChanged { add {} remove {} }
+		public override bool GetIsChecked(object owner) => owner is IConsolePadHost { WordWrap: true };
 
-		public bool IsChecked(object parameter)
+		protected override void SetIsChecked(object owner, bool value)
 		{
-			var pad = parameter as IConsolePadHost;
-			return pad != null && pad.WordWrap;
-		}
-
-		public bool CanExecute(object parameter)
-		{
-			return true;
-		}
-
-		public void Execute(object parameter)
-		{
-			var pad = parameter as IConsolePadHost;
-			if (pad == null)
-				return;
-			pad.WordWrap = !pad.WordWrap;
-			IsCheckedChanged(this, EventArgs.Empty);
+			if (owner is IConsolePadHost pad)
+				pad.WordWrap = value;
 		}
 	}
 }

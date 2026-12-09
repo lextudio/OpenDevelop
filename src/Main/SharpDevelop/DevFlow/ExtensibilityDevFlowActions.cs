@@ -217,6 +217,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.pad-toolbar.click", Description = "Click the button or check box with this tooltip on a pad's toolbar (see od.pad-toolbar.describe) as a mouse click would, with the pad as its command's owner; an extension command runs in the background, so poll for its effect")]
+		public static string ClickPadToolBarButton(string padClass, string toolTip)
+		{
+			try {
+				var button = PadToolBar(padClass).Items.OfType<System.Windows.Controls.Primitives.ButtonBase>().FirstOrDefault(b => b.ToolTip?.ToString() == toolTip)
+					?? throw new ArgumentException("No button '" + toolTip + "' on " + padClass);
+				typeof(System.Windows.Controls.Primitives.ButtonBase).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(button, null);
+				return JsonSerializer.Serialize(new { success = true });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.pad-toolbar.click-drop-down-item", Description = "Click the item with this header in the menu of the drop-down button with this tooltip on a pad's toolbar (see od.pad-toolbar.describe), as a click would: its command runs with the item's parameter. Returns the checked state of its command afterwards (the item shows it once commands are requeried)")]
 		public static string ClickPadDropDownItem(string padClass, string toolTip, string header)
 		{

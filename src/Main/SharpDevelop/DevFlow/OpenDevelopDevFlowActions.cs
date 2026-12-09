@@ -3051,7 +3051,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				line = t.Line,
 				column = t.Column,
 				helpLink = t.HelpLink,
-				canOpenHelpLink = new ICSharpCode.SharpDevelop.Gui.OpenTaskHelpLinkCommand().CanExecute(new System.Windows.Controls.ListView { ItemsSource = new[] { t }, SelectedIndex = 0 })
+				canOpenHelpLink = !string.IsNullOrEmpty(ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.GetValue(ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.TaskHelpLink.Name,
+					new System.Windows.Controls.ListView { ItemsSource = new[] { t }, SelectedIndex = 0 }))
 			}).ToArray();
 			return JsonSerializer.Serialize(new {
 				count = tasks.Length,

@@ -951,7 +951,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// </summary>
 		public bool IsChecked => CommandType != null && ExtensionCommandStates.Get(CommandType.FullName, OpenDevelop.Extensibility.Hosting.CommandState.Checked) == true;
 
-		bool ICSharpCode.Core.ICheckableMenuCommand.IsChecked(object parameter) => IsChecked;
+		bool ICSharpCode.Core.ICheckableMenuCommand.IsChecked(object parameter)
+			=> Command is MainThreadToggleCommand toggle ? toggle.GetIsChecked(parameter) : IsChecked;
 
 		public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
 

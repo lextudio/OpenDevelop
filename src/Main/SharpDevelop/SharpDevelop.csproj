@@ -407,4 +407,12 @@
           DestinationFiles="@(_BundledFont->'$(_BundledFontsRoot)%(Family)/%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
+  <!-- The commands that live in this assembly are [Contribution] classes of an in-process extension too
+       (Extensibility/WorkbenchExtension.cs); see the same block in Base/Project/ICSharpCode.SharpDevelop.csproj. -->
+  <PropertyGroup>
+    <OpenDevelopAddInHostAssembly>true</OpenDevelopAddInHostAssembly>
+    <OpenDevelopAddInAttributes>addInManagerHidden=true</OpenDevelopAddInAttributes>
+    <OpenDevelopAddInManifest>$(MSBuildProjectDirectory)\..\..\..\AddIns\OpenDevelop.Commands.addin</OpenDevelopAddInManifest>
+  </PropertyGroup>
+  <Import Project="..\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

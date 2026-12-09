@@ -587,6 +587,68 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }
     }
 
+    // The workbench's own commands on the pads' toolbars: they act on the pad that shows them (the bookmarks' selection), and a
+    // check box shows the state of the pad, not only the last one its command set.
+    [Fact]
+    public async Task ShellPadToolBars_DeleteBookmarks_AndToggleThePadsOptions()
+    {
+        const string Search = "/SharpDevelop/Workbench/MainMenu/Search", Bookmarks = "ICSharpCode.SharpDevelop.Editor.Bookmarks.BookmarkPad";
+        var source = Path.Combine(Path.GetTempPath(), "od_marks_" + Guid.NewGuid().ToString("N") + ".cs");
+        await File.WriteAllTextAsync(source, "class A\n{\n}\n");
+        async Task ClickAsync(string pad, string toolTip)
+        {
+            var clicked = await _app.InvokeAsync("od.pad-toolbar.click", pad, toolTip);
+            Assert.True(clicked.GetProperty("success").GetBoolean(), clicked.ToString());
+        }
+        async Task<int[]> MarkedLinesAsync() => (await _app.InvokeAsync("od.editor.icon-bar-bookmarks")).GetProperty("bookmarks").EnumerateArray()
+            .Where(b => b.GetProperty("type").GetString() == "Bookmark").Select(b => b.GetProperty("line").GetInt32()).Order().ToArray();
+        async Task WaitForMarksAsync(params int[] lines)
+            => Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await MarkedLinesAsync()).SequenceEqual(lines), TimeSpan.FromSeconds(10)),
+                "Bookmarks are on lines " + string.Join(", ", await MarkedLinesAsync()));
+        async Task<bool> CheckedAsync(string pad, string toolTip) => (await _app.InvokeAsync("od.pad-toolbar.describe", pad)).GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("toolTip").GetString() == toolTip).GetProperty("isChecked").GetBoolean();
+        try
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            Assert.Equal("Disable", (await _app.InvokeAsync("od.menu.invoke-path", Search, "ToggleBookmark")).GetProperty("failedAction").GetString());
+            await _app.InvokeAsync("od.open-file", source);
+            foreach (int offset in new[] { 0, 8, 10 })
+            {
+                await _app.InvokeAsync("od.file.set-caret-offset", source, offset);
+                Assert.True((await _app.InvokeAsync("od.menu.invoke-path", Search, "ToggleBookmark")).GetProperty("ran").GetBoolean());
+            }
+            await WaitForMarksAsync(1, 2, 3);
+
+            await _app.InvokeAsync("od.show-pad", Bookmarks); // builds its toolbar
+            // Next selects the pad's first bookmark, which Delete then removes.
+            await ClickAsync(Bookmarks, "Goto next bookmark");
+            await ClickAsync(Bookmarks, "Delete bookmark");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await MarkedLinesAsync()).Length == 2, TimeSpan.FromSeconds(10)),
+                "Bookmarks are on lines " + string.Join(", ", await MarkedLinesAsync()));
+            await ClickAsync(Bookmarks, "Delete all bookmarks in all buffers.");
+            await WaitForMarksAsync();
+
+            foreach (var (pad, toolTip) in new[] {
+                ("ICSharpCode.SharpDevelop.Gui.ErrorListPad", "Select whether warnings are displayed in the list."),
+                ("ICSharpCode.SharpDevelop.Gui.CompilerMessageView", "Toggle Word Wrap") })
+            {
+                bool before = await CheckedAsync(pad, toolTip);
+                foreach (bool expected in new[] { !before, before })
+                {
+                    await ClickAsync(pad, toolTip);
+                    Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await CheckedAsync(pad, toolTip) == expected, TimeSpan.FromSeconds(10)),
+                        toolTip + " is not " + (expected ? "checked" : "unchecked"));
+                }
+            }
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.hide-pad", Bookmarks);
+            await _app.InvokeAsync("od.close-all-document-views");
+            File.Delete(source);
+        }
+    }
+
     // Unit Testing's commands are OpenDevelop.Extensibility Commands that follow the test service with SetEnabledState: with a
     // solution open and no tests running, Run All is enabled and Stop is not, in Analysis > Test and on the pad's toolbar.
     [Fact]

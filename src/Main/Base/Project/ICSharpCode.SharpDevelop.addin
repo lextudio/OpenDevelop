@@ -904,51 +904,18 @@
 		
 		<ToolbarItem id    = "CategorySelectSeparator" type  = "Separator"/>
 		
-		<ToolbarItem id      = "Clear"
-		             icon    = "OutputPad.Toolbar.ClearOutputWindow"
-		             tooltip = "${res:MainWindow.Windows.CompilerMessageView.ClearAllButton.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Gui.ClearOutputWindow"/>
-		
-		<ToolbarItem id      = "ToggleWordWrap"
-		             type    = "CheckBox"
-		             icon    = "OutputPad.Toolbar.ToggleWordWrap"
-		             tooltip = "${res:MainWindow.Windows.CompilerMessageView.ToggleWordWrapButton.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Gui.ToggleMessageViewWordWrap"/>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/CompilerMessageView/ContextMenu">
 		<Include id = "Copy" item = "/SharpDevelop/Workbench/MainMenu/Edit/Copy"/>
 		<Include id = "SelectAll" item = "/SharpDevelop/Workbench/MainMenu/Edit/SelectAll"/>
-		<MenuItem id    = "Clear"
-		          icon  = "OutputPad.Toolbar.ClearOutputWindow"
-		          label = "${res:MainWindow.Windows.CompilerMessageView.ClearAllButton.ToolTip}"
-		          class = "ICSharpCode.SharpDevelop.Gui.ClearOutputWindow"/>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/ErrorList/Toolbar">
-		<ToolbarItem id      = "Errors"
-		             type    = "CheckBox"
-		             icon    = "Icons.16x16.Error"
-		             label   = "${res:MainWindow.Windows.ErrorList.ErrorButton.Label}"
-		             tooltip = "${res:MainWindow.Windows.ErrorList.ErrorButton.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Gui.ShowErrorsToggleButton"/>
-		
 		<ToolbarItem id    = "ErrorsSeparator" type  = "Separator"/>
 		
-		<ToolbarItem id    = "Warnings"
-		             type  = "CheckBox"
-		             icon  = "Icons.16x16.Warning"
-		             label = "${res:MainWindow.Windows.ErrorList.WarningButton.Label}"
-		             tooltip = "${res:MainWindow.Windows.ErrorList.WarningButton.ToolTip}"
-		             class = "ICSharpCode.SharpDevelop.Gui.ShowWarningsToggleButton"/>
 		<ToolbarItem id    = "WarningsSeparator" type  = "Separator"/>
 		
-		<ToolbarItem id    = "Messages"
-		             type  = "CheckBox"
-		             icon  = "Icons.16x16.Information"
-		             label = "${res:MainWindow.Windows.ErrorList.MessageButton.Label}"
-		             tooltip = "${res:MainWindow.Windows.ErrorList.MessageButton.ToolTip}"
-		             class = "ICSharpCode.SharpDevelop.Gui.ShowMessagesToggleButton"/>
 	</Path>
 	
 	<!-- MVP: removed entire ClassBrowser section (toolbar, searchbar, context menus) -->
@@ -1067,29 +1034,9 @@
 	</Path>
 	
 	<Path name="/SharpDevelop/Pads/BreakpointPad/Toolbar">
-		<ToolbarItem id      = "GotoPrev"
-		             icon    = "Bookmarks.PrevBreakpoint"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.PrevBookmarkPadCommand"/>
-		<ToolbarItem id      = "GotoNext"
-		             icon    = "Bookmarks.NextBreakpoint"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.GotoNext.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.NextBookmarkPadCommand"/>
 		<ToolbarItem id = "GotoInFolderSeparator" type = "Separator" />
-		<ToolbarItem id      = "DisableAllBreakpoints"
-		             icon    = "Bookmarks.DisableAllBreakpoints"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.EnableDisableAll"/>
 		<ToolbarItem id = "EnableDisableSeparator" type = "Separator" />
-		<ToolbarItem id      = "DeleteMark"
-		             icon    = "Icons.16x16.DeleteIcon"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.DeleteMark"/>
-		<ToolbarItem id = "EnableDisableSeparator" type = "Separator" />
-		<ToolbarItem id      = "DeleteAllBreakpoints"
-		             icon    = "Bookmarks.DeleteAllBreakpoints"
-		             tooltip = "${res:XML.MainMenu.DebugMenu.RemoveAllBreakpoints}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.DeleteAllMarks"/>
+		<ToolbarItem id = "DeleteMarkSeparator" type = "Separator" />
 	</Path>
 	<!-- end toolbars -->
 	
@@ -1483,27 +1430,6 @@
 		
 		<MenuItem id = "Search" label = "${res:XML.MainMenu.SearchMenu}" type="Menu">
 			<MenuItem id = "SearchSeparator" type = "Separator" />
-			<Condition name = "WindowActive" activewindow="ICSharpCode.SharpDevelop.Editor.ITextEditor" action="Disable">
-				<MenuItem id = "ToggleBookmark"
-				          label = "${res:XML.MainMenu.SearchMenu.ToggleBookmark}"
-				          shortcut = "Control|M"
-				          icon = "Bookmarks.ToggleMark"
-				          class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.ToggleBookmark"/>
-				<MenuItem id = "PrevBookmark"
-				          label = "${res:XML.MainMenu.SearchMenu.PrevBookmark}"
-				          shortcut = "Control|OemComma"
-				          icon = "Bookmarks.GotoPrevInFile"
-				          class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.PrevBookmark"/>
-				<MenuItem id = "NextBookmark"
-				          label = "${res:XML.MainMenu.SearchMenu.NextBookmark}"
-				          shortcut = "Control|OemPeriod"
-				          icon = "Bookmarks.GotoNextInFile"
-				          class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.NextBookmark"/>
-				<MenuItem id = "ClearBookmarks"
-				          label = "${res:XML.MainMenu.SearchMenu.ClrBookmark}"
-				          icon = "Bookmarks.ClearAll"
-				          class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.ClearBookmarks"/>
-			</Condition>
 			<MenuItem id = "Separator2" type = "Separator" />
 			
 			<!--			</Condition> -->
@@ -1650,24 +1576,6 @@
 	</Path>
 	
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Bookmarks">
-		<Condition name = "WindowActive" activewindow="ICSharpCode.SharpDevelop.Editor.ITextEditor" action="Disable">
-			<ToolbarItem id = "ToggleBookmark"
-			             icon = "Bookmarks.ToggleMark"
-			             tooltip = "${res:XML.MainMenu.SearchMenu.ToggleBookmark.Description}"
-			             class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.ToggleBookmark"/>
-			<ToolbarItem id = "PrevBookmark"
-			             icon = "Bookmarks.GotoPrevInFile"
-			             tooltip = "${res:XML.MainMenu.SearchMenu.PrevBookmark.Description}"
-			             class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.PrevBookmark"/>
-			<ToolbarItem id = "NextBookmark"
-			             icon = "Bookmarks.GotoNextInFile"
-			             tooltip = "${res:XML.MainMenu.SearchMenu.NextBookmark.Description}"
-			             class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.NextBookmark"/>
-			<ToolbarItem id = "ClearBookmarks"
-			             icon = "Bookmarks.ClearAll"
-			             tooltip = "${res:XML.MainMenu.SearchMenu.ClrBookmark.Description}"
-			             class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.ClearBookmarks"/>
-		</Condition>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Workbench/MainMenu/Edit">
@@ -1699,35 +1607,12 @@
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/BookmarkPad/Toolbar">
-		<Condition name = "WindowActive" activewindow="ICSharpCode.SharpDevelop.Editor.ITextEditor" action="Disable">
-			<ToolbarItem id = "ToggleBookmark"
-			             tooltip = "${res:XML.MainMenu.SearchMenu.ToggleBookmark}"
-			             icon = "Bookmarks.ToggleMark"
-			             class = "ICSharpCode.SharpDevelop.Editor.Bookmarks.ToggleBookmark"/>
-		</Condition>
-		
-		<ToolbarItem id      = "GotoPrev"
-		             icon    = "Bookmarks.GotoPrev"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.PrevBookmarkPadCommand"/>
-		<ToolbarItem id      = "GotoNext"
-		             icon    = "Bookmarks.GotoNext"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.GotoNext.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.NextBookmarkPadCommand"/>
 		<!--<ToolbarItem id = "GotoInFolderSeparator" type = "Separator" />
 		<ToolbarItem id      = "EnableDisableAll"
 		             icon    = "Bookmarks.EnableDisableAll"
 		             tooltip = "${res:MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip}"
 		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.EnableDisableAll"/>-->
 		<ToolbarItem id = "EnableDisableSeparator" type = "Separator" />
-		<ToolbarItem id      = "DeleteMark"
-		             icon    = "Bookmarks.DeleteMark"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.DeleteMark"/>
-		<ToolbarItem id      = "DeleteAllMarks"
-		             icon    = "Bookmarks.DeleteAllMarks"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.DeleteAllMarks"/>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/SearchResultPad/Toolbar">
@@ -1735,12 +1620,7 @@
 		             type    = "DropDownButton"
 		             icon    = "Icons.16x16.FindIcon"
 		             tooltip = "${res:MainWindow.Windows.SearchResultPanel.ShowLast.ToolTip}">
-			<MenuItem id="RecentList" type="Builder" class="ICSharpCode.SharpDevelop.Editor.Search.LastSearchResultsBuilder"/>
 			<MenuItem id="Separator" type="Separator"/>
-			<MenuItem id="ClearRecentList"
-			          type="Item"
-			          label="${res:MainWindow.Windows.SearchResultPanel.ClearHistory}"
-			          class="ICSharpCode.SharpDevelop.Editor.Search.ClearSearchResultsList" />
 		</ToolbarItem>
 	</Path>
 	
@@ -1871,10 +1751,6 @@
 		          type = "Item"
 		          icon = "Icons.16x16.CopyIcon"
 		          command = "Copy"/>
-		<MenuItem id = "OpenHelpLink"
-		          label = "Open Help Link"
-		          type = "Item"
-		          class = "ICSharpCode.SharpDevelop.Gui.OpenTaskHelpLinkCommand"/>
 	</Path>
 	
 	<Path name="/SharpDevelop/Pads/TaskList/Toolbar">
@@ -1892,20 +1768,7 @@
 	</Path>
 	
 	<Path name="/SharpDevelop/Pads/CommonConsole/ToolBar">
-		<ToolbarItem id = "ClearConsole"
-		             tooltip = "${res:AddIns.Debugger.Console.ClearConsole}"
-		             class = "ICSharpCode.SharpDevelop.Gui.ClearConsoleCommand"
-		             icon = "OutputPad.Toolbar.ClearOutputWindow" />
-		<ToolbarItem id = "DeleteHistory"
-		             tooltip = "${res:AddIns.Debugger.Console.DeleteHistory}"
-		             class = "ICSharpCode.SharpDevelop.Gui.DeleteHistoryCommand"
-		             icon = "Icons.16x16.DeleteHistory" />
-		<ToolbarItem type="Separator" />
-		<ToolbarItem id      = "ToggleWordWrap"
-		             type    = "CheckBox"
-		             icon    = "OutputPad.Toolbar.ToggleWordWrap"
-		             tooltip = "${res:MainWindow.Windows.CompilerMessageView.ToggleWordWrapButton.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Gui.ToggleConsoleWordWrapCommand"/>
+		<ToolbarItem id="WordWrapSeparator" type="Separator" />
 	</Path>
 	
 	<Path name = "/SharpDevelop/BackendBindings/Templates">

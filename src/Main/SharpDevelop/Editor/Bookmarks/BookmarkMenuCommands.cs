@@ -24,12 +24,15 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 {
-	abstract class BookmarkMenuCommand : AbstractMenuCommand
+	abstract class BookmarkMenuCommand : MainThreadCommand
 	{
-		public override void Run()
+		protected override void Run(IClientContext context)
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor != null) {
@@ -51,8 +54,22 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		protected abstract void Run(ITextEditor editor, IBookmarkMargin bookmarkMargin);
 	}
 	
+	[Contribution]
 	class ToggleBookmark : BookmarkMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.SearchMenu.ToggleBookmark}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "SearchSeparator").WithPriority(20),
+				CommandPlacement.ToolBar("Bookmarks").WithPriority(10),
+				ShellPlacements.BookmarkPadToolbar.WithInsertPosition(insertBefore: "GotoPrev").WithPriority(10),
+			],
+			ItemId = "ToggleBookmark",
+			Icon = "Bookmarks.ToggleMark",
+			TooltipText = "${res:XML.MainMenu.SearchMenu.ToggleBookmark.Description}",
+			EnabledWhen = ShellExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "M"),
+		};
+
 		protected override void Run(ITextEditor editor, IBookmarkMargin bookmarkMargin)
 		{
 			int lineNumber = editor.Caret.Line;
@@ -61,8 +78,21 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			}
 		}
 	}
+	[Contribution]
 	class PrevBookmark : BookmarkMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.SearchMenu.PrevBookmark}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "SearchSeparator").WithPriority(30),
+				CommandPlacement.ToolBar("Bookmarks").WithPriority(20),
+			],
+			ItemId = "PrevBookmark",
+			Icon = "Bookmarks.GotoPrevInFile",
+			TooltipText = "${res:XML.MainMenu.SearchMenu.PrevBookmark.Description}",
+			EnabledWhen = ShellExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "OemComma"),
+		};
+
 		protected override void Run(ITextEditor editor, IBookmarkMargin bookmarkMargin)
 		{
 			int line = editor.Caret.Line;
@@ -77,8 +107,21 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		}
 	}
 	
+	[Contribution]
 	class NextBookmark : BookmarkMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.SearchMenu.NextBookmark}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "SearchSeparator").WithPriority(40),
+				CommandPlacement.ToolBar("Bookmarks").WithPriority(30),
+			],
+			ItemId = "NextBookmark",
+			Icon = "Bookmarks.GotoNextInFile",
+			TooltipText = "${res:XML.MainMenu.SearchMenu.NextBookmark.Description}",
+			EnabledWhen = ShellExtension.EditorActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "OemPeriod"),
+		};
+
 		protected override void Run(ITextEditor editor, IBookmarkMargin bookmarkMargin)
 		{
 			int line = editor.Caret.Line;
@@ -93,8 +136,20 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		}
 	}
 	
+	[Contribution]
 	class ClearBookmarks : BookmarkMenuCommand
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.SearchMenu.ClrBookmark}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "SearchSeparator").WithPriority(50),
+				CommandPlacement.ToolBar("Bookmarks").WithPriority(40),
+			],
+			ItemId = "ClearBookmarks",
+			Icon = "Bookmarks.ClearAll",
+			TooltipText = "${res:XML.MainMenu.SearchMenu.ClrBookmark.Description}",
+			EnabledWhen = ShellExtension.EditorActive,
+		};
+
 		protected override void Run(ITextEditor editor, IBookmarkMargin bookmarkMargin)
 		{
 			var bookmarks = (from b in bookmarkMargin.Bookmarks.OfType<Bookmark>()

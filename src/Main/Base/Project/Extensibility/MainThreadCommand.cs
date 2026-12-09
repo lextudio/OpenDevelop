@@ -20,4 +20,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Runs the command for IDE code, which is on the main thread and has no menu's owner.</summary>
 		public void Run() => Run(null);
 	}
+
+	/// <summary>
+	/// A command with a check box for a state the IDE's own model holds, which may differ per menu's owner (one per
+	/// console, say) and change without the command: its check boxes read the state instead of the last one it set.
+	/// </summary>
+	public abstract class MainThreadToggleCommand : ToggleCommand
+	{
+		/// <summary>The state now, on the main thread, for the menu or toolbar of <paramref name="owner"/>.</summary>
+		public abstract bool GetIsChecked(object owner);
+
+		protected abstract void SetIsChecked(object owner, bool value);
+
+		public sealed override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				object owner = SDExtensibilityHost.CallerOf(context);
+				SetIsChecked(owner, !GetIsChecked(owner));
+				IsChecked = GetIsChecked(owner); // tells the check boxes
+			});
+	}
 }

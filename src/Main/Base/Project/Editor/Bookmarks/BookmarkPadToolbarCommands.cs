@@ -23,14 +23,27 @@ using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 {
-	public sealed class NextBookmarkPadCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class NextBookmarkPadCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.BookmarkPad.GotoNext.ToolTip}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.BreakpointsPadToolBar.WithInsertPosition(insertBefore: "GotoInFolderSeparator").WithPriority(20),
+				ShellPlacements.BookmarkPadToolbar.WithInsertPosition(insertBefore: "EnableDisableSeparator").WithPriority(30),
+			],
+			ItemId = "GotoNext",
+			Icon = "Bookmarks.GotoNext",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)this.Owner;
+			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			if (pad.ListView.Items.Count > 0) {
 				pad.ListView.SelectedIndex = (pad.ListView.SelectedIndex + 1) % pad.ListView.Items.Count;
 				SD.FileService.JumpToFilePosition(pad.SelectedItem.FileName, pad.SelectedItem.LineNumber, pad.SelectedItem.ColumnNumber);
@@ -38,11 +51,21 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		}
 	}
 	
-	public sealed class PrevBookmarkPadCommand : AbstractMenuCommand
+	[Contribution]
+	public sealed class PrevBookmarkPadCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.BreakpointsPadToolBar.WithPriority(10),
+				ShellPlacements.BookmarkPadToolbar.WithPriority(20),
+			],
+			ItemId = "GotoPrev",
+			Icon = "Bookmarks.GotoPrev",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)this.Owner;
+			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			if (pad.ListView.Items.Count > 0) {
 				pad.ListView.SelectedIndex = (pad.ListView.SelectedIndex - 1 + pad.ListView.Items.Count) % pad.ListView.Items.Count;
 				SD.FileService.JumpToFilePosition(pad.SelectedItem.FileName, pad.SelectedItem.LineNumber, pad.SelectedItem.ColumnNumber);
@@ -50,22 +73,36 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		}
 	}
 	
-	public class DeleteAllMarks : AbstractMenuCommand
+	[Contribution]
+	public class DeleteAllMarks : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.BookmarkPad.DeleteAllMarks.ToolTip}") {
+			Placements = [ShellPlacements.BookmarkPadToolbar.WithInsertPosition(insertAfter: "EnableDisableSeparator").WithPriority(60)],
+			ItemId = "DeleteAllMarks",
+			Icon = "Bookmarks.DeleteAllMarks",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)this.Owner;
+			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			foreach(SDBookmark bm in pad.Items.OfType<SDBookmark>().ToList()) {
 				SD.BookmarkManager.RemoveMark(bm);
 			}
 		}
 	}
 	
-	public class DeleteMark : AbstractMenuCommand
+	[Contribution]
+	public class DeleteMark : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip}") {
+			Placements = [ShellPlacements.BookmarkPadToolbar.WithInsertPosition(insertAfter: "EnableDisableSeparator").WithPriority(50)],
+			ItemId = "DeleteMark",
+			Icon = "Bookmarks.DeleteMark",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)this.Owner;
+			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			var selectedItems = pad.SelectedItems.ToList();
 			if (selectedItems.Any()) {
 				foreach (var selectedItem in selectedItems) {
@@ -75,11 +112,40 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		}
 	}
 	
-	public class EnableDisableAll : AbstractMenuCommand
+	/// <summary><see cref="DeleteMark"/> as the Breakpoints pad shows it.</summary>
+	[Contribution]
+	public sealed class DeleteSelectedBreakpoints : DeleteMark
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.BookmarkPad.DeleteMark.ToolTip}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar.WithInsertPosition(insertBefore: "DeleteMarkSeparator", insertAfter: "EnableDisableSeparator").WithPriority(60)],
+			ItemId = "DeleteMark",
+			Icon = "Icons.16x16.DeleteIcon",
+		};
+	}
+
+	/// <summary><see cref="DeleteAllMarks"/> as the Breakpoints pad shows it.</summary>
+	[Contribution]
+	public sealed class DeleteAllBreakpoints : DeleteAllMarks
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.RemoveAllBreakpoints}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar.WithInsertPosition(insertAfter: "DeleteMarkSeparator").WithPriority(80)],
+			ItemId = "DeleteAllBreakpoints",
+			Icon = "Bookmarks.DeleteAllBreakpoints",
+		};
+	}
+
+	[Contribution]
+	public class EnableDisableAll : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar.WithInsertPosition(insertBefore: "EnableDisableSeparator", insertAfter: "GotoInFolderSeparator").WithPriority(40)],
+			ItemId = "DisableAllBreakpoints",
+			Icon = "Bookmarks.DisableAllBreakpoints",
+		};
+
+		protected override void Run(IClientContext context)
 		{
-			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)Owner;
+			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			bool anyEnabled = pad.Items.OfType<IHaveStateEnabled>().Any(bp => bp.IsEnabled);
 			foreach (var bp in pad.Items.OfType<IHaveStateEnabled>()) {
 				bp.IsEnabled = !anyEnabled;

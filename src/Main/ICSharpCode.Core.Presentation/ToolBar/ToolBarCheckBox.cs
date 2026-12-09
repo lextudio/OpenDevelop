@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -30,7 +29,9 @@ namespace ICSharpCode.Core.Presentation
 	{
 		readonly Codon codon;
 		readonly object caller;
-		BindingExpressionBase isCheckedBinding;
+		readonly ICheckableMenuCommand checkable;
+		// IsCheckedChanged may be a weak event, so the handler is kept here
+		readonly EventHandler isCheckedChangedHandler;
 		readonly IEnumerable<ICondition> conditions;
 		
 		public ToolBarCheckBox(Codon codon, object caller, IReadOnlyCollection<ICondition> conditions)
@@ -42,9 +43,11 @@ namespace ICSharpCode.Core.Presentation
 			this.conditions = conditions;
 			this.Command = CommandWrapper.CreateCommand(codon, conditions);
 			this.CommandParameter = caller;
-			ICheckableMenuCommand cmd = CommandWrapper.Unwrap(this.Command) as ICheckableMenuCommand;
-			if (cmd != null) {
-				isCheckedBinding = SetBinding(IsCheckedProperty, new Binding("IsChecked") { Source = cmd, Mode = BindingMode.OneWay });
+			checkable = CommandWrapper.Unwrap(this.Command) as ICheckableMenuCommand;
+			if (checkable != null) {
+				isCheckedChangedHandler = (sender, e) => UpdateIsChecked();
+				checkable.IsCheckedChanged += isCheckedChangedHandler;
+				UpdateIsChecked();
 			}
 
 			this.Content = ToolBarService.CreateToolBarItemContent(codon);
@@ -72,8 +75,13 @@ namespace ICSharpCode.Core.Presentation
 				this.Visibility = Visibility.Collapsed;
 			else
 				this.Visibility = Visibility.Visible;
-			if (isCheckedBinding != null)
-				isCheckedBinding.UpdateTarget();
+			UpdateIsChecked();
+		}
+
+		void UpdateIsChecked()
+		{
+			if (checkable != null)
+				IsChecked = checkable.IsChecked(caller);
 		}
 		
 		protected override void OnClick()
@@ -81,11 +89,7 @@ namespace ICSharpCode.Core.Presentation
 			base.OnClick();
 			Dispatcher.BeginInvoke(
 				DispatcherPriority.DataBind,
-				new Action(
-					delegate {
-						if (isCheckedBinding != null)
-							isCheckedBinding.UpdateTarget();
-					}));
+				new Action(UpdateIsChecked));
 		}
 	}
 }

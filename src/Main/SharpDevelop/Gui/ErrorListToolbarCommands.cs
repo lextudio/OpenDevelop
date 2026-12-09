@@ -1,5 +1,8 @@
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Gui;
 
@@ -10,49 +13,70 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// constructed, which no longer happens on the common MEF-first path) - same pattern already used
 /// for <c>TaskListPadCommands.cs</c>.
 /// </summary>
-public class ShowErrorsToggleButton : AbstractCheckableMenuCommand
+[Contribution]
+public class ShowErrorsToggleButton : MainThreadToggleCommand
 {
-    public override bool IsChecked {
-        get => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowErrors;
-        set => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowErrors = value;
-    }
+    public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.ErrorList.ErrorButton.Label}") {
+        Placements = [ShellPlacements.ErrorListToolbar.WithInsertPosition(insertBefore: "ErrorsSeparator").WithPriority(10)],
+        ItemId = "Errors",
+        Icon = "Icons.16x16.Error",
+        IconSettings = IconSettings.IconAndText,
+        TooltipText = "${res:MainWindow.Windows.ErrorList.ErrorButton.ToolTip}",
+    };
+
+    public override bool GetIsChecked(object owner) => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowErrors;
+
+    protected override void SetIsChecked(object owner, bool value) => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowErrors = value;
 }
 
-public class ShowWarningsToggleButton : AbstractCheckableMenuCommand
+[Contribution]
+public class ShowWarningsToggleButton : MainThreadToggleCommand
 {
-    public override bool IsChecked {
-        get => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowWarnings;
-        set => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowWarnings = value;
-    }
+    public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.ErrorList.WarningButton.Label}") {
+        Placements = [ShellPlacements.ErrorListToolbar.WithInsertPosition(insertBefore: "WarningsSeparator", insertAfter: "ErrorsSeparator").WithPriority(30)],
+        ItemId = "Warnings",
+        Icon = "Icons.16x16.Warning",
+        IconSettings = IconSettings.IconAndText,
+        TooltipText = "${res:MainWindow.Windows.ErrorList.WarningButton.ToolTip}",
+    };
+
+    public override bool GetIsChecked(object owner) => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowWarnings;
+
+    protected override void SetIsChecked(object owner, bool value) => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowWarnings = value;
 }
 
-public class ShowMessagesToggleButton : AbstractCheckableMenuCommand
+[Contribution]
+public class ShowMessagesToggleButton : MainThreadToggleCommand
 {
-    public override bool IsChecked {
-        get => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowMessages;
-        set => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowMessages = value;
-    }
+    public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.ErrorList.MessageButton.Label}") {
+        Placements = [ShellPlacements.ErrorListToolbar.WithInsertPosition(insertAfter: "WarningsSeparator").WithPriority(50)],
+        ItemId = "Messages",
+        Icon = "Icons.16x16.Information",
+        IconSettings = IconSettings.IconAndText,
+        TooltipText = "${res:MainWindow.Windows.ErrorList.MessageButton.ToolTip}",
+    };
+
+    public override bool GetIsChecked(object owner) => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowMessages;
+
+    protected override void SetIsChecked(object owner, bool value) => OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().ShowMessages = value;
 }
 
 /// <summary>
 /// The Error List's Open Help Link item: opens the selected task's <see cref="SDTask.HelpLink"/> (an extension
 /// diagnostic's <c>DocumentDiagnostic.HelpLink</c>) in the system browser. The context menu's caller is the list.
 /// </summary>
-public sealed class OpenTaskHelpLinkCommand : SimpleCommand
+[Contribution]
+public sealed class OpenTaskHelpLinkCommand : MainThreadCommand
 {
-    public override event System.EventHandler CanExecuteChanged {
-        add => System.Windows.Input.CommandManager.RequerySuggested += value;
-        remove => System.Windows.Input.CommandManager.RequerySuggested -= value;
-    }
+    public override CommandConfiguration CommandConfiguration => new("Open Help Link") {
+        Placements = [ShellPlacements.ErrorListTaskContextMenu.WithInsertPosition(insertAfter: "Copy").WithPriority(20)],
+        ItemId = "OpenHelpLink",
+        EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.TaskHelpLink, "."),
+    };
 
-    internal static string HelpLinkOf(object parameter)
-        => ((parameter as System.Windows.Controls.ListView)?.SelectedItem as SDTask)?.HelpLink;
-
-    public override bool CanExecute(object parameter) => !string.IsNullOrEmpty(HelpLinkOf(parameter));
-
-    public override void Execute(object parameter)
+    protected override void Run(IClientContext context)
     {
-        string link = HelpLinkOf(parameter);
+        string link = ShellContextKey.GetValue(ShellContextKey.TaskHelpLink.Name, SDExtensibilityHost.CallerOf(context));
         if (string.IsNullOrEmpty(link))
             return;
         try {

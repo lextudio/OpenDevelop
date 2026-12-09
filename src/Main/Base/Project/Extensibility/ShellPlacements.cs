@@ -17,5 +17,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static CommandPlacement Build { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build");
 		public static CommandPlacement BuildSetConfiguration { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build/SetConfiguration");
 		public static CommandPlacement BuildSetPlatform { get; } = CommandPlacement.AtPath("/SharpDevelop/Workbench/MainMenu/Build/SetPlatform");
+		public static CommandPlacement BookmarkPadToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/BookmarkPad/Toolbar", isToolBar: true);
+		public static CommandPlacement CommonConsoleToolBar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/CommonConsole/ToolBar", isToolBar: true);
+		public static CommandPlacement CompilerMessageViewContextMenu { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/CompilerMessageView/ContextMenu");
+		public static CommandPlacement CompilerMessageViewToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/CompilerMessageView/Toolbar", isToolBar: true);
+		public static CommandPlacement ErrorListTaskContextMenu { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ErrorList/TaskContextMenu");
+		public static CommandPlacement ErrorListToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ErrorList/Toolbar", isToolBar: true);
+		public static CommandPlacement SearchResultPadToolbarShowLast { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/SearchResultPad/Toolbar/ShowLast");
 	}
 }
