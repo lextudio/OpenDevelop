@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Debugging;
+using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.HotReload;
+using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	/// <summary>
+	/// Client context keys of the IDE's own commands, beside the public ones of <see cref="ClientContextKey"/>:
+	/// state that only the IDE's menus depend on. A key with several values lists them separated by ";".
+	/// </summary>
+	static class ShellContextKey
+	{
+		/// <summary>What the active document is: <c>dirty</c>, <c>untitled</c>, <c>viewonly</c>; <c>clean</c> when none applies. Empty without a document.</summary>
+		public static ClientContextKey ActiveDocumentState => new("OpenDevelop.ActiveDocumentState");
+
+		/// <summary>Whether any open document has unsaved changes: <c>true</c> or <c>false</c>.</summary>
+		public static ClientContextKey AnyDocumentDirty => new("OpenDevelop.AnyDocumentDirty");
+
+		/// <summary>The names of the states set on the menu's owner (<see cref="IOwnerState"/>); empty for any other owner.</summary>
+		public static ClientContextKey OwnerState => new("OpenDevelop.OwnerState");
+
+		/// <summary>Whether the menu's owner can be changed: the solution for a solution folder, else the owner's or the current project.</summary>
+		public static ClientContextKey OwnerIsWriteable => new("OpenDevelop.OwnerIsWriteable");
+
+		/// <summary>The features the current debugger supports (<see cref="DebuggerFeatures"/>).</summary>
+		public static ClientContextKey DebuggerSupports => new("OpenDevelop.DebuggerSupports");
+
+		/// <summary>Whether the owning or startup project supports Hot Reload.</summary>
+		public static ClientContextKey HotReloadSupported => new("OpenDevelop.HotReloadSupported");
+
+		/// <summary>Whether a Hot Reload session can take changes.</summary>
+		public static ClientContextKey HotReloadSessionActive => new("OpenDevelop.HotReloadSessionActive");
+
+		/// <summary>Where the navigation history leads: <c>back</c>, <c>forward</c>.</summary>
+		public static ClientContextKey Navigation => new("OpenDevelop.Navigation");
+
+		/// <summary>Whether the workspace is trusted to build.</summary>
+		public static ClientContextKey CanBuildWorkspace => new("OpenDevelop.CanBuildWorkspace");
+
+		/// <summary>A constraint on one of these keys having <paramref name="value"/> among its values.</summary>
+		public static ActivationConstraint Has(ClientContextKey key, string value) => ActivationConstraint.ClientContext(key, "(^|;)" + value + "(;|$)");
+
+		/// <summary>The key's value for a menu of <paramref name="owner"/>, or null when it is not one of these.</summary>
+		public static string GetValue(string key, object owner)
+		{
+			if (key == ActiveDocumentState.Name)
+				return DocumentState(SD.Workbench?.ActiveWorkbenchWindow);
+			if (key == AnyDocumentDirty.Name)
+				return Flag(SD.Workbench != null && SD.Workbench.ViewContentCollection.Any(v => v.IsDirty));
+			if (key == OwnerState.Name)
+				return owner is IOwnerState { InternalState: { } state } ? StateNames(state) : string.Empty;
+			if (key == OwnerIsWriteable.Name) {
+				if (owner is ISolutionFolderNode)
+					return Flag(ProjectService.OpenSolution is { IsReadOnly: false });
+				return Flag((owner as IProject ?? ProjectService.CurrentProject) is { IsReadOnly: false });
+			}
+			if (key == DebuggerSupports.Name)
+				return string.Join(";", Enum.GetValues<DebuggerFeatures>().Where(SD.Debugger.Supports));
+			if (key == HotReloadSupported.Name)
+				return Flag(HotReloadService.IsSupported(owner as IProject ?? ProjectService.OpenSolution?.StartupProject));
+			if (key == HotReloadSessionActive.Name)
+				return Flag(HotReloadWorkflow.DecideApplyAction(HotReloadService.CurrentSession) != HotReloadApplyAction.None);
+			if (key == Navigation.Name)
+				return (NavigationService.CanNavigateBack ? "back;" : "") + (NavigationService.CanNavigateForwards ? "forward" : "");
+			if (key == CanBuildWorkspace.Name)
+				return Flag(WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild));
+			return null;
+		}
+
+		static string DocumentState(IWorkbenchWindow window)
+		{
+			if (window == null)
+				return string.Empty;
+			var states = new List<string>();
+			if (window.ViewContents.Any(v => v.IsDirty))
+				states.Add("dirty");
+			if (window.ActiveViewContent?.PrimaryFile is { IsUntitled: true })
+				states.Add("untitled");
+			if (window.ActiveViewContent is { IsViewOnly: true })
+				states.Add("viewonly");
+			return states.Count == 0 ? "clean" : string.Join(";", states);
+		}
+
+		/// <summary>The names of every value of the enumeration that shares a bit with <paramref name="state"/>.</summary>
+		internal static string StateNames(Enum state)
+		{
+			ulong value = Convert.ToUInt64(state);
+			return string.Join(";", Enum.GetNames(state.GetType()).Where(n => (Convert.ToUInt64(Enum.Parse(state.GetType(), n)) & value) != 0));
+		}
+
+		static string Flag(bool value) => value ? "true" : "false";
+	}
+}

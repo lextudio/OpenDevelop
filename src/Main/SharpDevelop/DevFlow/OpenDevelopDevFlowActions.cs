@@ -675,6 +675,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				if (type == null)
 					return JsonSerializer.Serialize(new { success = false, error = "Type not found: " + className });
 
+				if (typeof(global::OpenDevelop.Extensibility.Commands.Command).IsAssignableFrom(type)) {
+					// An extension command: the IDE creates its adapter, which runs it as a menu item does.
+					CommandWrapper.AddInTypeCommandCreator(type).Execute(null);
+					return JsonSerializer.Serialize(new { success = true, type = type.FullName });
+				}
 				if (!(Activator.CreateInstance(type) is System.Windows.Input.ICommand command))
 					return JsonSerializer.Serialize(new { success = false, error = "Type does not implement ICommand: " + className });
 

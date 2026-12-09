@@ -25,5 +25,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		internal static ActivationConstraint DocumentActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveViewType, ".");
 
 		internal static ActivationConstraint SolutionOpen { get; } = ActivationConstraint.SolutionState(SolutionState.Exists);
+
+		/// <summary>A project is the menu's owner, or the current one.</summary>
+		internal static ActivationConstraint ProjectActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, ".");
+
+		internal static ActivationConstraint OwnerIsWriteable { get; } = ActivationConstraint.ClientContext(ShellContextKey.OwnerIsWriteable, "^true$");
+
+		/// <summary>The active document can be saved and has something to save.</summary>
+		internal static ActivationConstraint DocumentNeedsSaving { get; } =
+			(ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "dirty") | ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "untitled"))
+			& !ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "viewonly");
+
+		internal static ActivationConstraint IsDebugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^true$");
+
+		internal static ActivationConstraint IsProcessRunning { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsProcessRunning, "^true$");
 	}
 }

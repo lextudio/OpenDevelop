@@ -19,12 +19,24 @@
 using System;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
-	public class SelectNextWindow : AbstractMenuCommand
+	[Contribution]
+	public class SelectNextWindow : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.WindowMenu.NxtWindow}") {
+			Placements = [ShellPlacements.Window.WithPriority(10)],
+			ItemId = "NextWindow",
+			Icon = "Icons.16x16.NextWindowIcon",
+			EnabledWhen = ShellExtension.DocumentActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "Tab"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			if (SD.Workbench.ActiveWorkbenchWindow == null ||
 			   		SD.Workbench.WorkbenchWindowCollection.Count == 0) {
@@ -39,9 +51,17 @@ namespace ICSharpCode.SharpDevelop.Commands
 	/// Keeps the active document open when it is only being previewed: its tab stops being the preview tab,
 	/// so the next previewed file no longer replaces it.
 	/// </summary>
-	public class KeepTabOpen : AbstractMenuCommand
+	[Contribution]
+	public class KeepTabOpen : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.WindowMenu.KeepTabOpen}") {
+			Placements = [ShellPlacements.Window.WithInsertPosition(insertAfter: "NxtPrvSeparator").WithPriority(40)],
+			ItemId = "KeepTabOpen",
+			EnabledWhen = ShellExtension.DocumentActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Alt, "Home"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var window = SD.Workbench.ActiveWorkbenchWindow;
 			if (window != null && window.IsPreview)
@@ -49,9 +69,18 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 
-	public class SelectPrevWindow : AbstractMenuCommand
+	[Contribution]
+	public class SelectPrevWindow : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.WindowMenu.PrvWindow}") {
+			Placements = [ShellPlacements.Window.WithInsertPosition(insertBefore: "NxtPrvSeparator").WithPriority(20)],
+			ItemId = "PrevWindow",
+			Icon = "Icons.16x16.PrevWindowIcon",
+			EnabledWhen = ShellExtension.DocumentActive,
+			Shortcut = new CommandShortcut(ModifierKey.Shift | ModifierKey.Control, "Tab"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			if (SD.Workbench.ActiveWorkbenchWindow == null ||
 					SD.Workbench.WorkbenchWindowCollection.Count == 0) {
@@ -62,9 +91,20 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class CloseAllWindows : AbstractMenuCommand
+	[Contribution]
+	public class CloseAllWindows : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.CloseAll}") {
+			Placements = [
+				ShellPlacements.Window.WithPriority(50),
+				CommandPlacement.KnownPlacements.DocumentTabContextMenu.WithInsertPosition(insertBefore: "CloseAllButThis", insertAfter: "Close").WithPriority(20),
+			],
+			ItemId = "CloseAll",
+			Icon = "Icons.16x16.CloseAllDocuments",
+			EnabledWhen = ShellExtension.DocumentActive,
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Workbench.CloseAllViews();
 		}

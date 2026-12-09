@@ -977,34 +977,7 @@
 	
 	<!-- toolbars -->
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Standard">
-		<ToolbarItem id      = "New"
-		             icon    = "Icons.16x16.NewDocumentIcon"
-		             tooltip = "${res:XML.MainMenu.FileMenu.New.File.Description}"
-		             class   = "ICSharpCode.SharpDevelop.Commands.CreateNewFile"/>
-		<ToolbarItem id      = "Open"
-		             icon    = "Icons.16x16.OpenFileIcon"
-		             tooltip = "${res:XML.MainMenu.FileMenu.Open.File.Description}"
-		             class   = "ICSharpCode.SharpDevelop.Commands.OpenFile"/>
 		
-		<ToolbarItem id      = "OpenProject"
-		             tooltip = "${res:XML.MainMenu.FileMenu.Open.Project.Description}"
-		             icon    = "Icons.16x16.OpenProjectIcon"
-		             class   = "ICSharpCode.SharpDevelop.Project.Commands.LoadSolution"
-		/>
-		
-		<Condition name = "ActiveWindowState" windowstate="Dirty,Untitled" nowindowstate="ViewOnly" action="Disable">
-			<ToolbarItem id      = "Save"
-			             icon    = "Icons.16x16.SaveIcon"
-			             tooltip = "${res:XML.MainMenu.FileMenu.Save.Description}"
-			             class   = "ICSharpCode.SharpDevelop.Commands.SaveFile"/>
-		</Condition>
-		
-		<Condition name = "OpenWindowState" openwindowstate="Dirty" action="Disable">
-			<ToolbarItem id = "SaveAll"
-			             icon = "Icons.16x16.SaveAllIcon"
-			             tooltip = "${res:XML.MainMenu.FileMenu.SaveAll.Description}"
-			             class = "ICSharpCode.SharpDevelop.Commands.SaveAllFiles"/>
-		</Condition>
 		
 		<ToolbarItem id = "Separator1" type = "Separator"/>
 	</Path>
@@ -1225,10 +1198,6 @@
 		          label = "${res:OpenFileTabEventHandler.ContextMenu.Close}"
 		          icon  = "Icons.16x16.CloseFileIcon"
 		          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.CloseFileTab"/>
-		<MenuItem id    = "CloseAll"
-		          icon  = "Icons.16x16.CloseAllDocuments"
-		          label = "${res:XML.MainMenu.FileMenu.CloseAll}"
-		          class = "ICSharpCode.SharpDevelop.Commands.CloseAllWindows" />
 		<MenuItem id    = "CloseAllButThis"
 		          label = "${res:OpenFileTabEventHandler.ContextMenu.CloseAllButThis}"
 		          class = "ICSharpCode.SharpDevelop.Commands.TabStrip.CloseAllButThisFileTab" />
@@ -1421,11 +1390,6 @@
 	<Path name = "/SharpDevelop/Workbench/MainMenu">
 		<MenuItem id = "File" label    = "${res:XML.MainMenu.FileMenu}" type="Menu">
 			<MenuItem id = "New" label = "${res:XML.MainMenu.FileMenu.New}" type="Menu">
-				<MenuItem id           = "File"
-				          label        = "${res:XML.MainMenu.FileMenu.New.File}"
-				          icon         = "Icons.16x16.NewDocumentIcon"
-				          shortcut     = "Control|N"
-				          class        = "ICSharpCode.SharpDevelop.Commands.CreateNewFile"/>
 				
 				<Condition name="SolutionOpen" action="Disable">
 					<MenuItem id          = "Project"
@@ -1434,83 +1398,23 @@
 					          class       = "ICSharpCode.SharpDevelop.Commands.NewProjectProjectBrowserCommand"/>
 				</Condition>
 				
-				<MenuItem id          = "Solution"
-				          label       = "${res:XML.MainMenu.FileMenu.New.Solution}"
-				          icon        = "Icons.16x16.SolutionIcon"
-				          shortcut    = "Control|Shift|N"
-				          class       = "ICSharpCode.SharpDevelop.Project.Commands.CreateNewSolution"/>
 			</MenuItem>
 			
 			
 			<MenuItem id = "Open" label = "${res:XML.MainMenu.FileMenu.Open}" type="Menu">
-				<MenuItem id          = "File"
-				          label       = "${res:XML.MainMenu.FileMenu.Open.File}"
-				          icon        = "Icons.16x16.OpenFileIcon"
-				          shortcut    = "Control|O"
-				          class       = "ICSharpCode.SharpDevelop.Commands.OpenFile"/>
 				
-				<MenuItem id          = "OpenWith"
-				          label       = "${res:Gui.ProjectBrowser.OpenWith}"
-				          class       = "ICSharpCode.SharpDevelop.Commands.OpenFileWith"/>
 				
-				<MenuItem id = "Project"
-				          label = "${res:XML.MainMenu.FileMenu.Open.Project}"
-				          icon = "Icons.16x16.OpenProjectIcon"
-				          shortcut = "Control|Shift|O"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.LoadSolution"/>
-				<MenuItem id = "JavaScriptFolder" label = "${res:JavaScriptWorkspace.Open}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenJavaScriptFolder"/>
 			</MenuItem>
 			
 			<MenuItem id = "Close" label = "${res:XML.MainMenu.FileMenu.Close}" type="Menu">
-				<MenuItem id = "JavaScriptFolder" label = "${res:JavaScriptWorkspace.Close}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.CloseJavaScriptFolder"/>
-				<Condition name = "WindowActive" activewindow="*" action="Disable">
-					<MenuItem id = "CloseFile"
-					          label = "${res:XML.MainMenu.FileMenu.Close.File}"
-					          icon  = "Icons.16x16.CloseFileIcon"
-					          shortcut = "Control|F4"
-					          class ="ICSharpCode.SharpDevelop.Commands.CloseFile"/>
-				</Condition>
-				<Condition name = "SolutionOpen" action="Disable">
-					<MenuItem id = "CloseCombine"
-					          label = "${res:XML.MainMenu.FileMenu.Close.Project}"
-					          shortcut = "Control|Shift|F4"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.CloseSolution"/>
-				</Condition>
 			</MenuItem>
 			
 			<MenuItem id = "ReloadSeparator" type = "Separator"  />
-			<Condition name = "WindowActive" activewindow="*" action="Disable">
-				<MenuItem id = "Reloadfile"
-				          label = "${res:XML.MainMenu.FileMenu.Reload}"
-				          shortcut = "Shift|Control|U"
-				          class = "ICSharpCode.SharpDevelop.Commands.ReloadFile" />
-			</Condition>
 			
 			<MenuItem id = "SaveSeparator" type = "Separator"  />
 			
-			<Condition name = "ActiveWindowState" windowstate="Dirty, Untitled" nowindowstate="ViewOnly" action="Disable">
-				<MenuItem id = "Save"
-				          label = "${res:XML.MainMenu.FileMenu.Save}"
-				          icon = "Icons.16x16.SaveIcon"
-				          shortcut = "Control|S"
-				          class = "ICSharpCode.SharpDevelop.Commands.SaveFile"/>
-			</Condition>
 			
-			<Condition name = "ActiveWindowState" windowstate="None" nowindowstate="ViewOnly" action="Disable">
-				<MenuItem id = "SaveAs"
-				          label = "${res:XML.MainMenu.FileMenu.SaveAs}"
-				          class = "ICSharpCode.SharpDevelop.Commands.SaveFileAs"/>
-			</Condition>
 			
-			<Condition name = "OpenWindowState" openwindowstate="Dirty" action="Disable">
-				<MenuItem id = "SaveAll"
-				          label = "${res:XML.MainMenu.FileMenu.SaveAll}"
-				          icon = "Icons.16x16.SaveAllIcon"
-				          shortcut = "Control|Shift|S"
-				          class = "ICSharpCode.SharpDevelop.Commands.SaveAllFiles"/>
-			</Condition>
 			
 			<MenuItem id = "PrintSeparator" type = "Separator"  />
 			<Condition name = "WindowActive" activewindow="*" action="Disable">
@@ -1527,26 +1431,14 @@
 			
 			<MenuItem id = "RecentSeparator" type = "Separator"  />
 			<MenuItem id = "RecentFiles"    attribute = "RecentFiles" label = "${res:XML.MainMenu.FileMenu.RecentFiles}" type="Menu">
-				<MenuItem id = "RecentFilesBuilder" type = "Builder" class = "ICSharpCode.SharpDevelop.Commands.RecentFilesMenuBuilder" />
 				<MenuItem id = "RecentFilesSeparator" type = "Separator"  />
-				<MenuItem id = "ClearRecentFiles"
-				          label = "${res:XML.MainMenu.FileMenu.ClearRecentFiles}"
-				          class = "ICSharpCode.SharpDevelop.Commands.ClearRecentFiles" />
 			</MenuItem>
 			
 			<MenuItem id = "RecentProjects" attribute = "RecentProjects" label = "${res:XML.MainMenu.FileMenu.RecentProjects}" type="Menu">
-				<MenuItem id = "RecentProjectsBuilder" type = "Builder" class = "ICSharpCode.SharpDevelop.Commands.RecentProjectsMenuBuilder" />
 				<MenuItem id = "RecentProjectsSeparator" type = "Separator"  />
-				<MenuItem id = "ClearRecentFiles"
-				          label = "${res:XML.MainMenu.FileMenu.ClearRecentProjects}"
-				          class = "ICSharpCode.SharpDevelop.Commands.ClearRecentProjects" />
 			</MenuItem>
 			
 			<MenuItem id = "ExitSeparator" type = "Separator"  />
-			<MenuItem id = "Exit"
-			          label = "${res:XML.MainMenu.FileMenu.Exit}"
-			          icon = "Icons.16x16.CancelIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.ExitWorkbenchCommand" />
 		</MenuItem> <!-- END File menu -->
 		
 		<MenuItem id = "Edit" label = "${res:XML.MainMenu.EditMenu}" type="Menu">
@@ -1927,28 +1819,9 @@
 		
 		<MenuItem id = "Window" label = "${res:XML.MainMenu.WindowMenu}" type="Menu">
 			<Condition name = "WindowActive" activewindow="*"  action="Disable">
-				<MenuItem id  = "NextWindow"
-				          label = "${res:XML.MainMenu.WindowMenu.NxtWindow}"
-				          icon = "Icons.16x16.NextWindowIcon"
-				          shortcut = "Control|Tab"
-				          class = "ICSharpCode.SharpDevelop.Commands.SelectNextWindow" />
-				<MenuItem id = "PrevWindow"
-				          label = "${res:XML.MainMenu.WindowMenu.PrvWindow}"
-				          icon = "Icons.16x16.PrevWindowIcon"
-				          shortcut = "Shift|Control|Tab"
-				          class = "ICSharpCode.SharpDevelop.Commands.SelectPrevWindow" />
 				<MenuItem id ="NxtPrvSeparator" type = "Separator" />
 				<!-- Visual Studio's Window.KeepTabOpen: promotes the preview tab to a normal one. -->
-				<MenuItem id    = "KeepTabOpen"
-				          label = "${res:XML.MainMenu.WindowMenu.KeepTabOpen}"
-				          shortcut = "Control|Alt|Home"
-				          class = "ICSharpCode.SharpDevelop.Commands.KeepTabOpen" />
-				<MenuItem id    = "CloseAll"
-				          label = "${res:XML.MainMenu.FileMenu.CloseAll}"
-				          icon  = "Icons.16x16.CloseAllDocuments"
-				          class = "ICSharpCode.SharpDevelop.Commands.CloseAllWindows" />
 			</Condition>
-			<MenuItem id = "ContentBuilder"  type="Builder" class="ICSharpCode.SharpDevelop.Commands.OpenContentsMenuBuilder"/>
 		</MenuItem>	 <!-- end WINDOW menu -->
 		
 		<MenuItem id = "Help" label = "${res:XML.MainMenu.HelpMenu}" type="Menu">
@@ -1977,14 +1850,7 @@
 				<MenuItem id = "SharpDbg" label = "SharpDbg" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/SharpDbg" />
 			</MenuItem>
 			<MenuItem id = "Separator2" type = "Separator" />
-			<MenuItem id = "CheckForUpdates"
-			          label = "${res:XML.MainMenu.HelpMenu.CheckForUpdates}"
-			          class = "ICSharpCode.SharpDevelop.Commands.CheckForUpdates" />
 			<MenuItem id = "Separator3" type = "Separator" />
-			<MenuItem id = "About"
-			          label = "${res:XML.MainMenu.HelpMenu.About}"
-			          icon = "Icons.16x16.AboutIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.AboutSharpDevelop" />
 		</MenuItem> <!-- end HELP menu -->
 	</Path> <!-- end Main Menu -->
 	

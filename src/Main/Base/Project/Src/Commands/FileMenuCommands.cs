@@ -20,20 +20,43 @@ using System;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project.Dialogs;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
-	public class CreateNewSolution : AbstractMenuCommand
+	[Contribution]
+	public class CreateNewSolution : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.New.Solution}") {
+			Placements = [ShellPlacements.FileNew.WithInsertPosition(insertAfter: "Project").WithPriority(30)],
+			ItemId = "Solution",
+			Icon = "Icons.16x16.SolutionIcon",
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "N"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.UIService.ShowNewProjectDialog(null);
 		}
 	}
 	
-	public class LoadSolution : AbstractMenuCommand
+	[Contribution]
+	public class LoadSolution : MainThreadCommand
 	{
-		public override async void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Open.Project}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.FileOpenMenu.WithPriority(30),
+				CommandPlacement.KnownPlacements.StandardToolBar.WithPriority(30),
+			],
+			ItemId = "Project",
+			Icon = "Icons.16x16.OpenProjectIcon",
+			TooltipText = "${res:XML.MainMenu.FileMenu.Open.Project.Description}",
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "O"),
+		};
+
+		protected override async void Run(IClientContext context)
 		{
 			var fdiag = new Microsoft.Win32.OpenFileDialog {
 				AddExtension = true,
@@ -47,9 +70,15 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
-	public class OpenJavaScriptFolder : AbstractMenuCommand
+	[Contribution]
+	public class OpenJavaScriptFolder : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:JavaScriptWorkspace.Open}") {
+			Placements = [CommandPlacement.KnownPlacements.FileOpenMenu.WithPriority(40)],
+			ItemId = "JavaScriptFolder",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			string folder;
 			if (TestMode.IsActive) {
@@ -68,14 +97,28 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 
-	public class CloseJavaScriptFolder : AbstractMenuCommand
+	[Contribution]
+	public class CloseJavaScriptFolder : MainThreadCommand
 	{
-		public override void Run() => JavaScriptFolderWorkspace.Close();
+		public override CommandConfiguration CommandConfiguration => new("${res:JavaScriptWorkspace.Close}") {
+			Placements = [ShellPlacements.FileClose.WithPriority(10)],
+			ItemId = "JavaScriptFolder",
+		};
+
+		protected override void Run(IClientContext context) => JavaScriptFolderWorkspace.Close();
 	}
 
-	public class CloseSolution : AbstractMenuCommand
+	[Contribution]
+	public class CloseSolution : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Close.Project}") {
+			Placements = [ShellPlacements.FileClose.WithPriority(30)],
+			ItemId = "CloseCombine",
+			EnabledWhen = ShellExtension.SolutionOpen,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "F4"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.ProjectService.CloseSolution();
 		}

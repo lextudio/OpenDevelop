@@ -550,6 +550,43 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }
     }
 
+    // The File and Window menus of the IDE's own extension: Save follows the document's unsaved changes and writes them, the
+    // Window menu lists the open document, checked, and Close closes it, after which Recent Files offers it first.
+    [Fact]
+    public async Task ShellFileMenu_SavesAndClosesTheDocument_AndListsItAsRecent()
+    {
+        const string File_ = "/SharpDevelop/Workbench/MainMenu/File";
+        var source = Path.Combine(Path.GetTempPath(), "od_file_" + Guid.NewGuid().ToString("N") + ".cs");
+        await File.WriteAllTextAsync(source, "class A { }");
+        static string[] Headers(JsonElement menu) => menu.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("header").GetString()!).ToArray();
+        try
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await _app.InvokeAsync("od.open-file", source);
+            Assert.Equal("Disable", (await _app.InvokeAsync("od.menu.invoke-path", File_, "Save")).GetProperty("failedAction").GetString());
+            Assert.True((await _app.InvokeAsync("od.file.edit-text", source, "// more")).GetProperty("isDirty").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.menu.invoke-path", File_, "Save")).GetProperty("ran").GetBoolean());
+            Assert.Equal("class A { }// more", await File.ReadAllTextAsync(source));
+
+            var window = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Window");
+            var document = window.GetProperty("items").EnumerateArray().Last();
+            Assert.Equal(Path.GetFileName(source).Replace("_", "__"), document.GetProperty("header").GetString());
+            Assert.True(document.GetProperty("isChecked").GetBoolean());
+
+            Assert.True((await _app.InvokeAsync("od.menu.invoke-path", File_ + "/Close", "CloseFile")).GetProperty("ran").GetBoolean());
+            Assert.Equal("Disable", (await _app.InvokeAsync("od.menu.invoke-path", File_ + "/Close", "CloseFile")).GetProperty("failedAction").GetString());
+            var recent = Headers(await _app.InvokeAsync("od.menu.describe-path", File_ + "/RecentFiles"));
+            Assert.StartsWith("_1 ", recent[0]);
+            Assert.EndsWith(Path.GetFileName(source).Replace("_", "__"), recent[0]);
+            Assert.Equal("-", recent[^2]);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            File.Delete(source);
+        }
+    }
+
     // Unit Testing's commands are OpenDevelop.Extensibility Commands that follow the test service with SetEnabledState: with a
     // solution open and no tests running, Run All is enabled and Stop is not, in Analysis > Test and on the pad's toolbar.
     [Fact]

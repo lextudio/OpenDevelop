@@ -1,11 +1,27 @@
 using System.IO;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands;
 
-public class SaveAllFiles : AbstractMenuCommand
+[Contribution]
+public class SaveAllFiles : MainThreadCommand
 {
+	public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.SaveAll}") {
+		Placements = [
+			CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "PrintSeparator").WithPriority(90),
+			CommandPlacement.KnownPlacements.StandardToolBar.WithInsertPosition(insertBefore: "Separator1").WithPriority(50),
+		],
+		ItemId = "SaveAll",
+		Icon = "Icons.16x16.SaveAllIcon",
+		TooltipText = "${res:XML.MainMenu.FileMenu.SaveAll.Description}",
+		EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.AnyDocumentDirty, "^true$"),
+		Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "S"),
+	};
+
 	public static void SaveAll()
 	{
 		foreach (IViewContent content in SD.Workbench.ViewContentCollection) {
@@ -21,7 +37,7 @@ public class SaveAllFiles : AbstractMenuCommand
 		}
 	}
 	
-	public override void Run()
+	protected override void Run(IClientContext context)
 	{
 		SaveAll();
 	}

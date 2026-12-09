@@ -33,6 +33,9 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Internal.ExternalTool;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
@@ -150,64 +153,41 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class RecentFilesMenuBuilder : IMenuItemBuilder
+	/// <summary>The recently opened files, or a disabled line when there are none.</summary>
+	[Contribution]
+	public sealed class RecentFilesMenuAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Recent files") {
+			Placements = [ShellPlacements.FileRecentFiles.WithInsertPosition(insertBefore: "RecentFilesSeparator")],
+			Order = 10,
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+			=> Items(SD.FileService.RecentOpen.RecentFiles, "${res:Dialog.Componnents.RichMenuItem.NoRecentFilesString}",
+				file => { FileService.OpenFile(file); return Task.CompletedTask; });
+
+		/// <summary>An item per file, the first ten with a digit as their access key.</summary>
+		internal static IReadOnlyList<DynamicMenuItem> Items(IReadOnlyList<FileName> files, string noFiles, Func<FileName, Task> open)
 		{
-			IRecentOpen recentOpen = SD.FileService.RecentOpen;
-			
-			if (recentOpen.RecentFiles.Count > 0) {
-				var items = new System.Windows.Controls.MenuItem[recentOpen.RecentFiles.Count];
-				
-				for (int i = 0; i < recentOpen.RecentFiles.Count; ++i) {
-					// variable inside loop, so that anonymous method refers to correct recent file
-					string recentFile = recentOpen.RecentFiles[i];
-					string accelaratorKeyPrefix = i < 10 ? "_" + ((i + 1) % 10) + " " : "";
-					items[i] = new System.Windows.Controls.MenuItem() {
-						Header = accelaratorKeyPrefix + recentFile
-					};
-					items[i].Click += delegate {
-						FileService.OpenFile(recentFile);
-					};
-				}
-				return items;
-			} else {
-				return new [] { new System.Windows.Controls.MenuItem {
-						Header = StringParser.Parse("${res:Dialog.Componnents.RichMenuItem.NoRecentFilesString}"),
-						IsEnabled = false
-					} };
-			}
+			if (files.Count == 0)
+				return [new DynamicMenuCommand(noFiles, (_, _) => Task.CompletedTask) { IsEnabled = false }];
+			return files.Select((file, i) => new DynamicMenuCommand((i < 10 ? "&" + ((i + 1) % 10) + " " : "") + file.ToString().Replace("&", "&&"),
+				(_, _) => SD.MainThread.InvokeAsync(() => open(file)).Unwrap())).ToArray();
 		}
 	}
 	
-	public class RecentProjectsMenuBuilder : IMenuItemBuilder
+	/// <summary>The recently opened solutions and projects, or a disabled line when there are none.</summary>
+	[Contribution]
+	public sealed class RecentProjectsMenuAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
-		{
-			IRecentOpen recentOpen = SD.FileService.RecentOpen;
-			
-			if (recentOpen.RecentProjects.Count > 0) {
-				var items = new System.Windows.Controls.MenuItem[recentOpen.RecentProjects.Count];
-				
-				for (int i = 0; i < recentOpen.RecentProjects.Count; ++i) {
-					// variable inside loop, so that anonymous method refers to correct recent file
-					FileName recentProject = recentOpen.RecentProjects[i];
-					string accelaratorKeyPrefix = i < 10 ? "_" + ((i + 1) % 10) + " " : "";
-					items[i] = new System.Windows.Controls.MenuItem() {
-						Header = accelaratorKeyPrefix + recentProject
-					};
-					items[i].Click += async delegate {
-						await SD.ProjectService.OpenSolutionOrProjectAsync(recentProject);
-					};
-				}
-				return items;
-			} else {
-				return new [] { new System.Windows.Controls.MenuItem {
-						Header = StringParser.Parse("${res:Dialog.Componnents.RichMenuItem.NoRecentProjectsString}"),
-						IsEnabled = false
-					} };
-			}
-		}
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Recent projects") {
+			Placements = [ShellPlacements.FileRecentProjects.WithInsertPosition(insertBefore: "RecentProjectsSeparator")],
+			Order = 10,
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+			=> RecentFilesMenuAnchor.Items(SD.FileService.RecentOpen.RecentProjects, "${res:Dialog.Componnents.RichMenuItem.NoRecentProjectsString}",
+				project => SD.ProjectService.OpenSolutionOrProjectAsync(project));
 	}
 	
 	public class ToolMenuBuilder : IMenuItemBuilder
@@ -274,126 +254,24 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class OpenContentsMenuBuilder : IMenuItemBuilder
+	/// <summary>The open documents, the active one checked, under a separator.</summary>
+	[Contribution]
+	public sealed class OpenDocumentsMenuAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Open documents") {
+			Placements = [ShellPlacements.Window],
+			Order = 100,
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			int windowCount = SD.Workbench.WorkbenchWindowCollection.Count;
-			if (windowCount == 0) {
-				return new object[] {};
-			}
-			var items = new object[windowCount + 1];
-			items[0] = new System.Windows.Controls.Separator();
-			for (int i = 0; i < windowCount; ++i) {
-				IWorkbenchWindow window = SD.Workbench.WorkbenchWindowCollection [i];
-				var item = new System.Windows.Controls.MenuItem() {
-					IsChecked = SD.Workbench.ActiveWorkbenchWindow == window,
-					IsCheckable = true,
-					Header = StringParser.Parse(window.Title).Replace("_", "__")
-				};
-				item.Click += delegate {
-					window.SelectWindow();
-				};
-				items[i + 1] = item;
-			}
-			return items;
+			var windows = SD.Workbench.WorkbenchWindowCollection;
+			if (windows.Count == 0)
+				return [];
+			return [DynamicMenuItem.Separator, .. windows.Select(window => new DynamicMenuCommand(window.Title.Replace("&", "&&"),
+				(_, _) => SD.MainThread.InvokeAsync(window.SelectWindow)) { IsChecked = SD.Workbench.ActiveWorkbenchWindow == window })];
 		}
 	}
-	
-//	public class IncludeFilesBuilder : ISubmenuBuilder
-//	{
-//		public ProjectBrowserView browser;
-//
-//		MyMenuItem includeInCompileItem;
-//		MyMenuItem includeInDeployItem;
-//
-//		class MyMenuItem : MenuCheckBox
-//		{
-//			IncludeFilesBuilder builder;
-//
-//			public MyMenuItem(IncludeFilesBuilder builder, string name, EventHandler handler) : base(null, null, name)
-//			{
-//				base.Click += handler;
-//				this.builder = builder;
-//			}
-//
-//			public override void UpdateStatus()
-//			{
-//				base.UpdateStatus();
-//				if (builder == null) {
-//					return;
-//				}
-//				AbstractBrowserNode node = builder.browser.SelectedNode as AbstractBrowserNode;
-//
-//				if (node == null) {
-//					return;
-//				}
-//
-//				ProjectFile finfo = node.UserData as ProjectFile;
-//				if (finfo == null) {
-//					builder.includeInCompileItem.Enabled = builder.includeInCompileItem.Enabled = false;
-//				} else {
-//					if (!builder.includeInCompileItem.Enabled) {
-//						builder.includeInCompileItem.Enabled = builder.includeInCompileItem.Enabled = true;
-//					}
-//					builder.includeInCompileItem.Checked = finfo.BuildAction == BuildAction.Compile;
-//					builder.includeInDeployItem.Checked  = !node.Project.DeployInformation.IsFileExcluded(finfo.Name);
-//				}
-//			}
-//		}
-//
-//		public ToolStripItem[] BuildSubmenu(Codon codon, object owner)
-//		{
-//			browser = (ProjectBrowserView)owner;
-//			includeInCompileItem = new MyMenuItem(this, "${res:ProjectComponent.ContextMenu.IncludeMenu.InCompile}", new EventHandler(ChangeCompileInclude));
-//			includeInDeployItem  = new MyMenuItem(this, "${res:ProjectComponent.ContextMenu.IncludeMenu.InDeploy}",  new EventHandler(ChangeDeployInclude));
-//
-//			return new ToolStripItem[] {
-//				includeInCompileItem,
-//				includeInDeployItem
-//			};
-//
-//		}
-//		void ChangeCompileInclude(object sender, EventArgs e)
-//		{
-//			AbstractBrowserNode node = browser.SelectedNode as AbstractBrowserNode;
-//
-//			if (node == null) {
-//				return;
-//			}
-//
-//			ProjectFile finfo = node.UserData as ProjectFile;
-//			if (finfo != null) {
-//				if (finfo.BuildAction == BuildAction.Compile) {
-//					finfo.BuildAction = BuildAction.Nothing;
-//				} else {
-//					finfo.BuildAction = BuildAction.Compile;
-//				}
-//			}
-//
-//			ProjectService.SaveCombine();
-//		}
-//
-//		void ChangeDeployInclude(object sender, EventArgs e)
-//		{
-//			AbstractBrowserNode node = browser.SelectedNode as AbstractBrowserNode;
-//
-//			if (node == null) {
-//				return;
-//			}
-//
-//			ProjectFile finfo = node.UserData as ProjectFile;
-//			if (finfo != null) {
-//				if (node.Project.DeployInformation.IsFileExcluded(finfo.Name)) {
-//					node.Project.DeployInformation.RemoveExcludedFile(finfo.Name);
-//				} else {
-//					node.Project.DeployInformation.AddExcludedFile(finfo.Name);
-//				}
-//			}
-//
-//			ProjectService.SaveCombine();
-//		}
-//	}
 	
 	public class ToolsViewMenuBuilder : ViewMenuBuilder
 	{

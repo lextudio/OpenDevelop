@@ -4,12 +4,22 @@ using System.Windows;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Updates;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
-	public class AboutSharpDevelop : AbstractMenuCommand
+	[Contribution]
+	public class AboutSharpDevelop : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.HelpMenu.About}") {
+			Placements = [CommandPlacement.KnownPlacements.HelpMenu.WithInsertPosition(insertAfter: "Separator3").WithPriority(80)],
+			ItemId = "About",
+			Icon = "Icons.16x16.AboutIcon",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var owner = Application.Current.MainWindow;
 			var dialog = new Gui.AboutDialog
@@ -27,9 +37,15 @@ namespace ICSharpCode.SharpDevelop.Commands
 	/// in WorkbenchStartup. Results are shown in the status bar so checking does not interrupt the
 	/// current work; an available update includes a Download button there.
 	/// </summary>
-	public class CheckForUpdates : AbstractMenuCommand
+	[Contribution]
+	public class CheckForUpdates : MainThreadCommand
 	{
-		public override async void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.HelpMenu.CheckForUpdates}") {
+			Placements = [CommandPlacement.KnownPlacements.HelpMenu.WithInsertPosition(insertBefore: "Separator3", insertAfter: "Separator2").WithPriority(60)],
+			ItemId = "CheckForUpdates",
+		};
+
+		protected override async void Run(IClientContext context)
 		{
 			SD.StatusBar.SetMessage("${res:Updates.StatusBar.Checking}");
 

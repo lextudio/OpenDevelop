@@ -364,13 +364,14 @@ namespace OpenDevelop.Extensibility.Build
 				foreach (CommandPlacement placement in configuration.Placements) {
 					XElement path = Container(paths, placement);
 					var (insertBefore, insertAfter) = InsertPosition(configuration, placement);
+					int order = placement.Priority ?? configuration.Order;
 					if (configuration.SeparatorBefore)
-						path.Add(Ordered(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
-							string.IsNullOrEmpty(insertBefore) ? null : new XAttribute("insertbefore", insertBefore)), configuration.Order));
+						path.Add(Ordered(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", ItemId(type, configuration) + ".Separator"),
+							string.IsNullOrEmpty(insertBefore) ? null : new XAttribute("insertbefore", insertBefore)), order));
 					// The shortcuts go on the first placement only: the key bindings belong to the command, not to each item.
 					XElement item = CommandItem(type, configuration, placement.IsToolBar, placement.AddInTreePath,
 						withShortcuts: shortcutsWritten.Add(type), insertBefore, insertAfter);
-					path.Add(Ordered(item, configuration.Order));
+					path.Add(Ordered(item, order));
 				}
 			}
 			// Dynamic command anchors: a Builder item at each placement, for which the IDE creates the anchor's commands when
@@ -386,13 +387,13 @@ namespace OpenDevelop.Extensibility.Build
 					XElement menu = Container(paths, placement);
 					if (configuration.SeparatorBefore)
 						menu.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", anchor.FullName + ".Separator"),
-							string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore)), configuration.Order));
+							string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore)), placement.Priority ?? configuration.Order));
 					menu.Add(Ordered(new XElement("MenuItem",
 						new XAttribute("id", anchor.FullName!),
 						new XAttribute("type", "Builder"),
 						new XAttribute("class", anchor.FullName!),
 						string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore),
-						string.IsNullOrEmpty(placement.InsertAfter) ? null : new XAttribute("insertafter", placement.InsertAfter)), configuration.Order));
+						string.IsNullOrEmpty(placement.InsertAfter) ? null : new XAttribute("insertafter", placement.InsertAfter)), placement.Priority ?? configuration.Order));
 				}
 			}
 			// [Contribution] static MenuConfiguration and ToolbarConfiguration properties: menus and toolbars that list their
@@ -1548,6 +1549,8 @@ namespace OpenDevelop.Extensibility.Build
 			: placement.IsToolBar ? (null, null)
 			: (configuration.InsertBefore, configuration.InsertAfter);
 
+		static string ItemId(Type type, CommandConfiguration configuration) => string.IsNullOrEmpty(configuration.ItemId) ? type.FullName! : configuration.ItemId;
+
 		/// <summary>Marks a toolbar item with its order; menu items keep the order they were added in.</summary>
 		static XElement Ordered(XElement item, int order)
 		{
@@ -1576,14 +1579,14 @@ namespace OpenDevelop.Extensibility.Build
 				if (icon == null && configuration.IconSettings != IconSettings.None)
 					throw new InvalidOperationException($"{type.FullName} is placed on a toolbar ({where}) and needs an Icon (or IconSettings.None).");
 				item = new XElement("ToolbarItem",
-					new XAttribute("id", type.FullName!),
+					new XAttribute("id", ItemId(type, configuration)),
 					new XAttribute("tooltip", tooltip ?? configuration.DisplayName),
 					new XAttribute("class", type.FullName!));
 				if (configuration.IconSettings != IconSettings.IconOnly)
 					item.Add(new XAttribute("label", configuration.DisplayName));
 			} else {
 				item = new XElement("MenuItem",
-					new XAttribute("id", type.FullName!),
+					new XAttribute("id", ItemId(type, configuration)),
 					new XAttribute("label", configuration.DisplayName),
 					new XAttribute("class", type.FullName!));
 				if (tooltip != null)

@@ -830,6 +830,29 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void ItemId_Priority_AndPath_PlaceACommandPerMenu()
+	{
+		XElement addIn = AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true).Root!;
+		string[] Ids(string path) => addIn.Elements("Path").Single(p => (string)p.Attribute("name")! == path)
+			.Descendants().Where(e => e.Name.LocalName is "MenuItem" or "ToolbarItem").Select(e => (string)e.Attribute("id")!).ToArray();
+		// An item keeps the id other add-ins anchor on, and each placement's priority orders it there.
+		Assert.Equal(new[] { "Reloadfile", "Save", "SaveAs", "SaveAll", "Exit" }, Ids("/SharpDevelop/Workbench/MainMenu/File"));
+		Assert.Equal(new[] { "NewFile", "Solution" }, Ids("/SharpDevelop/Workbench/MainMenu/File/New"));
+		Assert.Equal(new[] { "NewFile", "OpenFile", "Project", "Save", "SaveAll" }, Ids("/SharpDevelop/Workbench/ToolBar/Standard"));
+
+		CommandPlacement placement = CommandPlacement.AtPath("/A/B", isToolBar: true).WithInsertPosition(insertAfter: "X").WithPriority(7);
+		Assert.Equal(("/A/B", true, "X", (ushort?)7), (placement.AddInTreePath, placement.IsToolBar, placement.InsertAfter, placement.Priority));
+		Assert.Equal((ushort?)7, placement.WithInsertPosition(insertBefore: "Y").Priority);
+		Assert.Throws<ArgumentException>(() => CommandPlacement.AtPath("A/B"));
+		Assert.Throws<ArgumentException>(() => CommandPlacement.AtPath("/A/"));
+	}
+
+	[Theory]
+	[InlineData("&1 a_b && c", "_1 a__b & c")]
+	public void MenuLabels_MarkTheAccessKeyAndEscapeTheRest(string label, string header)
+		=> Assert.Equal(header, ICSharpCode.Core.Presentation.MenuService.ConvertLabel(label));
+
+	[Fact]
 	public void AddInImports_BecomePreloadedDependenciesAndImportsOfTheirCopies()
 	{
 		XElement addIn = AddInManifestGenerator.Generate(typeof(AddInManifestGeneratorTests).Assembly, null,

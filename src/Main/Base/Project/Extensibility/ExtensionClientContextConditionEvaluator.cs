@@ -107,7 +107,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						return SD.PropertyService.Get<string>(SDExtensibilityHost.SettingKey(key.Substring(ClientContextKey.ExtensionSetting.Prefix.Length)), null) ?? string.Empty;
 					if (key.StartsWith(ClientContextKey.Project.BuildPropertyPrefix, StringComparison.Ordinal))
 						return BuildPropertyOf(ProjectOf(parameter), key.Substring(ClientContextKey.Project.BuildPropertyPrefix.Length));
-					return null;
+					return ShellContextKey.GetValue(key, parameter);
 			}
 		}
 

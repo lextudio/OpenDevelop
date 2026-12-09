@@ -16,5 +16,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Runs the command on the main thread.</summary>
 		/// <param name="context">Where it was invoked; <see cref="SDExtensibilityHost.CallerOf"/> gives its menu's owner.</param>
 		protected abstract void Run(IClientContext context);
+
+		/// <summary>Runs the command for IDE code, which is on the main thread and has no menu's owner.</summary>
+		public void Run() => Run(null);
 	}
 }

@@ -174,22 +174,37 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			=> PadToolBar(padClass).Items.OfType<DropDownButton>().FirstOrDefault(b => b.ToolTip?.ToString() == toolTip)
 				?? throw new ArgumentException("No drop-down button '" + toolTip + "' on " + padClass);
 
+		static object[] DescribeToolBarItems(System.Windows.Controls.ToolBar toolBar)
+		{
+			ToolBarService.UpdateStatus(toolBar.Items);
+			foreach (var drop in toolBar.Items.OfType<DropDownButton>())
+				OpenedMenu(drop);
+			return toolBar.Items.Cast<object>().Select(item => item switch {
+				System.Windows.Controls.Separator => new { kind = "Separator", toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
+				DropDownButton drop => new { kind = "DropDown", toolTip = drop.ToolTip?.ToString(), enabled = drop.IsEnabled, isChecked = false,
+					items = drop.DropDownMenu?.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() },
+				System.Windows.Controls.Primitives.ToggleButton toggle => new { kind = "CheckBox", toolTip = toggle.ToolTip?.ToString(), enabled = toggle.IsEnabled, isChecked = toggle.IsChecked == true, items = (object[])null },
+				System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, items = (object[])null },
+				_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
+			}).ToArray();
+		}
+
+		[DevFlowAction("od.toolbar.describe-path", Description = "Build the toolbar of this AddInTree path (a main window strip such as /SharpDevelop/Workbench/ToolBar/Standard) and describe its items as od.pad-toolbar.describe does")]
+		public static string DescribeToolBar(string path)
+		{
+			try {
+				return JsonSerializer.Serialize(new { success = true, items = DescribeToolBarItems(ToolBarService.CreateToolBar(null, null, path)) });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.pad-toolbar.describe", Description = "The toolbar of the pad with this class (its content's first ToolBar, the pad created if needed): each item's kind (Button, CheckBox, DropDown, Separator), tooltip, enabled and checked state; a drop-down button's menu items are described as od.menu.describe-path does")]
 		public static string DescribePadToolBar(string padClass)
 		{
 			try {
 				var toolBar = PadToolBar(padClass);
-				ToolBarService.UpdateStatus(toolBar.Items);
-				foreach (var drop in toolBar.Items.OfType<DropDownButton>())
-					OpenedMenu(drop);
-				var items = toolBar.Items.Cast<object>().Select(item => item switch {
-					System.Windows.Controls.Separator => new { kind = "Separator", toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
-					DropDownButton drop => new { kind = "DropDown", toolTip = drop.ToolTip?.ToString(), enabled = drop.IsEnabled, isChecked = false,
-						items = drop.DropDownMenu?.Items.Cast<object>().Select(DescribeMenuEntry).ToArray() },
-					System.Windows.Controls.Primitives.ToggleButton toggle => new { kind = "CheckBox", toolTip = toggle.ToolTip?.ToString(), enabled = toggle.IsEnabled, isChecked = toggle.IsChecked == true, items = (object[])null },
-					System.Windows.Controls.Primitives.ButtonBase button => new { kind = "Button", toolTip = button.ToolTip?.ToString(), enabled = button.IsEnabled, isChecked = false, items = (object[])null },
-					_ => new { kind = item.GetType().Name, toolTip = (string)null, enabled = false, isChecked = false, items = (object[])null },
-				}).ToArray();
+				var items = DescribeToolBarItems(toolBar);
 				var pad = SD.Workbench.GetPad(padClass)?.PadContent as ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad;
 				return JsonSerializer.Serialize(new { success = true, items, edge = pad?.ToolBarEdge.ToString(), orientation = toolBar.Orientation.ToString() });
 			} catch (Exception ex) {

@@ -28,12 +28,27 @@ using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 
 using Microsoft.Win32;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
-	public class CreateNewFile : AbstractMenuCommand
+	[Contribution]
+	public class CreateNewFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.New.File}") {
+			Placements = [
+				ShellPlacements.FileNew.WithInsertPosition(insertBefore: "Project").WithPriority(10),
+				CommandPlacement.KnownPlacements.StandardToolBar.WithPriority(10),
+			],
+			ItemId = "NewFile",
+			Icon = "Icons.16x16.NewDocumentIcon",
+			TooltipText = "${res:XML.MainMenu.FileMenu.New.File.Description}",
+			Shortcut = new CommandShortcut(ModifierKey.Control, "N"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			IProject project = ProjectService.CurrentProject;
 			if (project != null) {
@@ -59,9 +74,18 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class CloseFile : AbstractMenuCommand
+	[Contribution]
+	public class CloseFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Close.File}") {
+			Placements = [ShellPlacements.FileClose.WithPriority(20)],
+			ItemId = "CloseFile",
+			Icon = "Icons.16x16.CloseFileIcon",
+			EnabledWhen = ShellExtension.DocumentActive,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "F4"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			if (SD.Workbench.ActiveWorkbenchWindow != null) {
 				SD.Workbench.ActiveWorkbenchWindow.CloseWindow(false);
@@ -69,9 +93,22 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 
-	public class SaveFile : AbstractMenuCommand
+	[Contribution]
+	public class SaveFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Save}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertAfter: "SaveSeparator").WithPriority(70),
+				CommandPlacement.KnownPlacements.StandardToolBar.WithPriority(40),
+			],
+			ItemId = "Save",
+			Icon = "Icons.16x16.SaveIcon",
+			TooltipText = "${res:XML.MainMenu.FileMenu.Save.Description}",
+			EnabledWhen = ShellExtension.DocumentNeedsSaving,
+			Shortcut = new CommandShortcut(ModifierKey.Control, "S"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			Save(SD.Workbench.ActiveWorkbenchWindow);
 		}
@@ -115,9 +152,17 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class ReloadFile : AbstractMenuCommand
+	[Contribution]
+	public class ReloadFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Reload}") {
+			Placements = [CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "SaveSeparator", insertAfter: "ReloadSeparator").WithPriority(50)],
+			ItemId = "Reloadfile",
+			EnabledWhen = ShellExtension.DocumentActive,
+			Shortcut = new CommandShortcut(ModifierKey.Shift | ModifierKey.Control, "U"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			IViewContent content = SD.Workbench.ActiveViewContent;
 			if (content == null)
@@ -141,9 +186,16 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class SaveFileAs : AbstractMenuCommand
+	[Contribution]
+	public class SaveFileAs : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.SaveAs}") {
+			Placements = [CommandPlacement.KnownPlacements.FileMenu.WithPriority(80)],
+			ItemId = "SaveAs",
+			EnabledWhen = ShellExtension.DocumentActive & !ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "viewonly"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			Save(SD.Workbench.ActiveWorkbenchWindow);
 		}
@@ -202,9 +254,21 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
-	public class OpenFile : AbstractMenuCommand
+	[Contribution]
+	public class OpenFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Open.File}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.FileOpenMenu.WithPriority(10),
+				CommandPlacement.KnownPlacements.StandardToolBar.WithPriority(20),
+			],
+			ItemId = "OpenFile",
+			Icon = "Icons.16x16.OpenFileIcon",
+			TooltipText = "${res:XML.MainMenu.FileMenu.Open.File.Description}",
+			Shortcut = new CommandShortcut(ModifierKey.Control, "O"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var fdiag = new OpenFileDialog {
 				AddExtension    = true,
@@ -227,33 +291,58 @@ namespace ICSharpCode.SharpDevelop.Commands
 		}
 	}
 	
+	[Contribution]
 	public class OpenFileWith : OpenFile
 	{
+		public override CommandConfiguration CommandConfiguration => new("${res:Gui.ProjectBrowser.OpenWith}") {
+			Placements = [CommandPlacement.KnownPlacements.FileOpenMenu.WithPriority(20)],
+			ItemId = "OpenWith",
+		};
+
 		protected override void OpenFiles(FileName[] fileNames)
 		{
 			SD.FileService.ShowOpenWithDialog(fileNames);
 		}
 	}
 
-	public class ExitWorkbenchCommand : AbstractMenuCommand
+	[Contribution]
+	public class ExitWorkbenchCommand : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Exit}") {
+			Placements = [CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertAfter: "ExitSeparator").WithPriority(170)],
+			ItemId = "Exit",
+			Icon = "Icons.16x16.CancelIcon",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.Workbench.MainWindow.Close();
 		}
 	}
 
-	public class ClearRecentFiles : AbstractMenuCommand
+	[Contribution]
+	public class ClearRecentFiles : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.ClearRecentFiles}") {
+			Placements = [ShellPlacements.FileRecentFiles.WithInsertPosition(insertAfter: "RecentFilesSeparator").WithPriority(20)],
+			ItemId = "ClearRecentFiles",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.FileService.RecentOpen.ClearRecentFiles();
 		}
 	}
 
-	public class ClearRecentProjects : AbstractMenuCommand
+	[Contribution]
+	public class ClearRecentProjects : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.ClearRecentProjects}") {
+			Placements = [ShellPlacements.FileRecentProjects.WithInsertPosition(insertAfter: "RecentProjectsSeparator").WithPriority(20)],
+			ItemId = "ClearRecentFiles",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			SD.FileService.RecentOpen.ClearRecentProjects();
 		}

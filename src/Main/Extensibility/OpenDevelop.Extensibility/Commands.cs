@@ -224,6 +224,13 @@ namespace OpenDevelop.Extensibility.Commands
 		/// </summary>
 		public CommandFlags Flags { get; init; }
 
+		/// <summary>
+		/// The id of the command's items, which other extensions name in <see cref="InsertBefore"/> and
+		/// <see cref="InsertAfter"/>; the command's full type name when null. An OpenDevelop addition, for a command whose items
+		/// had an id before it was an extension command.
+		/// </summary>
+		public string? ItemId { get; init; }
+
 		/// <summary>Whether a separator line comes before the command in each menu or toolbar it is placed in.</summary>
 		public bool SeparatorBefore { get; init; }
 
@@ -345,6 +352,29 @@ namespace OpenDevelop.Extensibility.Commands
 			SubmenuOrder = other.SubmenuOrder;
 			SubmenuSeparatorBefore = other.SubmenuSeparatorBefore;
 			DropDownIcon = other.DropDownIcon;
+			InsertBefore = other.InsertBefore;
+			InsertAfter = other.InsertAfter;
+			Priority = other.Priority;
+		}
+
+		/// <summary>
+		/// This placement, with where an item placed in it comes among the extension's own items there: lower first, as VS's
+		/// <c>WithPriority</c>. It replaces the command's <see cref="CommandConfiguration.Order"/> in this placement only.
+		/// </summary>
+		public CommandPlacement WithPriority(ushort priority) => new CommandPlacement(this) { Priority = priority };
+
+		/// <summary>Set by <see cref="WithPriority"/>; null when the command's own order holds.</summary>
+		public ushort? Priority { get; private init; }
+
+		/// <summary>
+		/// A menu or toolbar the IDE or another extension builds from the AddInTree path <paramref name="addInTreePath"/>, for
+		/// one that <see cref="KnownPlacements"/> does not name. An OpenDevelop addition (VS names such a menu by GUID and id).
+		/// </summary>
+		public static CommandPlacement AtPath(string addInTreePath, bool isToolBar = false)
+		{
+			if (string.IsNullOrEmpty(addInTreePath) || addInTreePath[0] != '/' || addInTreePath[^1] == '/')
+				throw new ArgumentException("An AddInTree path starts with '/' and names a menu or toolbar: " + addInTreePath, nameof(addInTreePath));
+			return new CommandPlacement(addInTreePath, isToolBar);
 		}
 
 		/// <summary>

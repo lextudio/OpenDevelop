@@ -326,7 +326,8 @@ namespace ICSharpCode.Core.Presentation
 		/// </summary>
 		public static string ConvertLabel(string label)
 		{
-			return label.Replace("_", "__").Replace("&", "_");
+			// "&" marks the access key and "&&" is a literal "&", as in Windows Forms.
+			return label.Replace("_", "__").Replace("&&", "\0").Replace("&", "_").Replace("\0", "&");
 		}
 		
 		/// <summary>
