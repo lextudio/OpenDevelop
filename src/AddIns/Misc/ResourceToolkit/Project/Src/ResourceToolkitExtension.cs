@@ -9,7 +9,7 @@ namespace Hornung.ResourceToolkit
 {
 	/// <summary>
 	/// The Resource Toolkit, written against OpenDevelop.Extensibility: resource key completion and tooltips in the text
-	/// editor, and commands that find missing and unused resource keys. It runs in the IDE's process. Its resolvers,
+	/// editor, and commands (VS-shaped <see cref="Command"/>s) that find missing and unused resource keys. It runs in the IDE's process. Its resolvers,
 	/// resource file readers and search locations are its own and listed in code; no other extension adds to them.
 	/// </summary>
 	[Contribution]
@@ -21,14 +21,20 @@ namespace Hornung.ResourceToolkit
 			RequiresInProcessHosting = true,
 		};
 
-		static ActivationConstraint SolutionOpen { get; } = ActivationConstraint.SolutionState(SolutionState.Exists);
+		internal static ActivationConstraint SolutionOpen { get; } = ActivationConstraint.SolutionState(SolutionState.Exists);
+
+		/// <summary>A current project: its read-only state is known only when there is one.</summary>
+		internal static ActivationConstraint ProjectCurrent { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.IsReadOnly, "^(true|false)$");
+
+		/// <summary>An active document window, of any kind.</summary>
+		internal static ActivationConstraint DocumentActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveViewType, ".");
 
 		/// <summary>Tools &gt; Resource Toolkit, where the IDE lists its tools.</summary>
-		static CommandPlacement ToolsMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.ToolsMenu, "ResourceToolkit",
+		internal static CommandPlacement ToolsMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.ToolsMenu, "ResourceToolkit",
 			"${res:Hornung.ResourceToolkit.ToolsMenuLabel}", insertBefore: "WorkspaceTrust", insertAfter: "ToolList");
 
 		/// <summary>Tools &gt; Resource Toolkit &gt; Find Missing Resource Keys.</summary>
-		static CommandPlacement FindMissingMenu { get; } = CommandPlacement.Submenu(ToolsMenu, "FindMissingResourceKeys",
+		internal static CommandPlacement FindMissingMenu { get; } = CommandPlacement.Submenu(ToolsMenu, "FindMissingResourceKeys",
 			"${res:Hornung.ResourceToolkit.FindMissingResourceKeys}", order: 10);
 
 		[Contribution]
@@ -43,21 +49,5 @@ namespace Hornung.ResourceToolkit
 		[Contribution]
 		public static HostContribution EditorMenu { get; } = HostContribution.MenuItemBuilder(typeof(TextEditorContextMenuBuilder),
 			CommandPlacement.KnownPlacements.TextEditorContextMenu);
-
-		[Contribution]
-		public static HostContribution FindMissingInSolution { get; } = HostContribution.MenuCommand(typeof(FindMissingResourceKeysWholeSolutionCommand),
-			"${res:Dialog.NewProject.SearchReplace.LookIn.WholeSolution}", FindMissingMenu, order: 10, enabledWhen: SolutionOpen);
-		[Contribution]
-		public static HostContribution FindMissingInProject { get; } = HostContribution.MenuCommand(typeof(FindMissingResourceKeysCurrentProjectCommand),
-			"${res:Dialog.NewProject.SearchReplace.LookIn.WholeProject}", FindMissingMenu, order: 20);
-		[Contribution]
-		public static HostContribution FindMissingInOpenFiles { get; } = HostContribution.MenuCommand(typeof(FindMissingResourceKeysOpenFilesCommand),
-			"${res:Dialog.NewProject.SearchReplace.LookIn.AllOpenDocuments}", FindMissingMenu, order: 30);
-		[Contribution]
-		public static HostContribution FindMissingInFile { get; } = HostContribution.MenuCommand(typeof(FindMissingResourceKeysCurrentFileCommand),
-			"${res:Dialog.NewProject.SearchReplace.LookIn.CurrentDocument}", FindMissingMenu, order: 40);
-		[Contribution]
-		public static HostContribution FindUnused { get; } = HostContribution.MenuCommand(typeof(FindUnusedResourceKeysCommand),
-			"${res:Hornung.ResourceToolkit.FindUnusedResourceKeys}", ToolsMenu, order: 20, enabledWhen: SolutionOpen);
 	}
 }

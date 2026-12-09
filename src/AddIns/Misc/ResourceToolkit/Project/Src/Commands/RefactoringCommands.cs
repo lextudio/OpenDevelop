@@ -1,75 +1,94 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Hornung.ResourceToolkit.Gui;
 using Hornung.ResourceToolkit.Refactoring;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
-using ProjectService = ICSharpCode.SharpDevelop.Project.ProjectService;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace Hornung.ResourceToolkit.Commands
 {
     public static class FindMissingResourceKeysHelper
     {
-        public static void Run(SearchScope scope) {
-            ResourceRefactoringService.FindReferencesToMissingKeys(null, scope);
-        }
+        public static Task RunAsync(SearchScope scope)
+            => SD.MainThread.InvokeAsync(() => ResourceRefactoringService.FindReferencesToMissingKeys(null, scope));
     }
 
-    public class FindMissingResourceKeysWholeSolutionCommand : AbstractMenuCommand
+    /// <summary>Tools &gt; Resource Toolkit &gt; Find Missing Resource Keys &gt; Whole Solution.</summary>
+    [Contribution]
+    public sealed class FindMissingResourceKeysWholeSolutionCommand : Command
     {
-        public override void Run()
-        {
-            FindMissingResourceKeysHelper.Run(SearchScope.WholeSolution);
-        }
+        public override CommandConfiguration CommandConfiguration => new("${res:Dialog.NewProject.SearchReplace.LookIn.WholeSolution}") {
+            Placements = [ResourceToolkitExtension.FindMissingMenu],
+            Order = 10,
+            EnabledWhen = ResourceToolkitExtension.SolutionOpen,
+        };
+
+        public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+            => FindMissingResourceKeysHelper.RunAsync(SearchScope.WholeSolution);
     }
 
-    public class FindMissingResourceKeysCurrentProjectCommand : AbstractMenuCommand
+    /// <summary>Whole Project: needs a current project.</summary>
+    [Contribution]
+    public sealed class FindMissingResourceKeysCurrentProjectCommand : Command
     {
-        // Needs a current project.
-        public override bool IsEnabled {
-            get { return ProjectService.CurrentProject != null; }
-            set { }
-        }
+        public override CommandConfiguration CommandConfiguration => new("${res:Dialog.NewProject.SearchReplace.LookIn.WholeProject}") {
+            Placements = [ResourceToolkitExtension.FindMissingMenu],
+            Order = 20,
+            EnabledWhen = ResourceToolkitExtension.ProjectCurrent,
+        };
 
-        public override void Run()
-        {
-            FindMissingResourceKeysHelper.Run(SearchScope.CurrentProject);
-        }
+        public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+            => FindMissingResourceKeysHelper.RunAsync(SearchScope.CurrentProject);
     }
 
-    public class FindMissingResourceKeysCurrentFileCommand : AbstractMenuCommand
+    /// <summary>All Open Documents: needs an open document window.</summary>
+    [Contribution]
+    public sealed class FindMissingResourceKeysOpenFilesCommand : Command
     {
-        // Needs an active document window.
-        public override bool IsEnabled {
-            get { return SD.Workbench.ActiveWorkbenchWindow != null; }
-            set { }
-        }
+        public override CommandConfiguration CommandConfiguration => new("${res:Dialog.NewProject.SearchReplace.LookIn.AllOpenDocuments}") {
+            Placements = [ResourceToolkitExtension.FindMissingMenu],
+            Order = 30,
+            EnabledWhen = ResourceToolkitExtension.DocumentActive,
+        };
 
-        public override void Run()
-        {
-            FindMissingResourceKeysHelper.Run(SearchScope.CurrentFile);
-        }
+        public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+            => FindMissingResourceKeysHelper.RunAsync(SearchScope.OpenFiles);
     }
 
-    public class FindMissingResourceKeysOpenFilesCommand : AbstractMenuCommand
+    /// <summary>Current Document: needs an active document window.</summary>
+    [Contribution]
+    public sealed class FindMissingResourceKeysCurrentFileCommand : Command
     {
-        // Needs an open document window (the IDE's WindowOpen test for any window).
-        public override bool IsEnabled {
-            get { return SD.Workbench.ActiveWorkbenchWindow != null; }
-            set { }
-        }
+        public override CommandConfiguration CommandConfiguration => new("${res:Dialog.NewProject.SearchReplace.LookIn.CurrentDocument}") {
+            Placements = [ResourceToolkitExtension.FindMissingMenu],
+            Order = 40,
+            EnabledWhen = ResourceToolkitExtension.DocumentActive,
+        };
 
-        public override void Run()
-        {
-            FindMissingResourceKeysHelper.Run(SearchScope.OpenFiles);
-        }
+        public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+            => FindMissingResourceKeysHelper.RunAsync(SearchScope.CurrentFile);
     }
 
-    public class FindUnusedResourceKeysCommand : AbstractMenuCommand
+    /// <summary>Tools &gt; Resource Toolkit &gt; Find Unused Resource Keys.</summary>
+    [Contribution]
+    public sealed class FindUnusedResourceKeysCommand : Command
     {
-        public override void Run()
+        public override CommandConfiguration CommandConfiguration => new("${res:Hornung.ResourceToolkit.FindUnusedResourceKeys}") {
+            Placements = [ResourceToolkitExtension.ToolsMenu],
+            Order = 20,
+            EnabledWhen = ResourceToolkitExtension.SolutionOpen,
+        };
+
+        public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+            => SD.MainThread.InvokeAsync(Run);
+
+        static void Run()
         {
             ICollection<ResourceItem> unusedKeys;
 
