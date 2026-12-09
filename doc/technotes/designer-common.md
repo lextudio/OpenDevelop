@@ -2210,7 +2210,11 @@ As re-triaged on 2026-12-08 (the P0-P3 items not listed here are closed):
    Razor language names, NuGet search, Database Explorer, CodeLens) and are not tracked here.
 2. Done in `../opendevelop-addins` `35ed8dc8`: the GTK and MewUI bounds actions and WinUI's
    properties-pad edit use `ScreenBoundsToJson` and `ValueBindingError` (WinUI's bounds answers keep
-   their own shape, which carries `name`). Built against a local IDE; the add-ins need an
+   their own shape, which carries `name`). Verified against a local IDE: MewUI's
+   `MewUIDesigner_RendersRealMewUIControlsWithLayoutBounds` passes through the shared bounds answer;
+   GTK's toolbox-drag journey fails identically before and after the change (no pointer events
+   reach a test-mode window that is not in front on macOS), so it says nothing about the helpers.
+   `opendevelop-addins` `70047598` moved its LibreWPF pins to 0.1.0-preview.69.121.1. The add-ins need an
    OpenDevelop release after `v5.9.8` for that anyway (the Designer contribution, protocol 72). The
    grid-track `row`/`isRow` follow-up no longer applies: GTK and MewUI use the IDE's generic design
    view (`757a241e`) and their own host clients are gone.
