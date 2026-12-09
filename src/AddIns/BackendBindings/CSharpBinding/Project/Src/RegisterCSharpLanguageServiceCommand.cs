@@ -12,7 +12,7 @@ using ICSharpCode.SharpDevelop.Project;
 
 namespace CSharpBinding
 {
-	public sealed class RegisterCSharpLanguageServiceCommand : AbstractCommand, IDisposable
+	public sealed class RegisterCSharpLanguageServiceCommand : IDisposable
 	{
 		ICSharpCode.SharpDevelop.LanguageServices.ILanguageService service;
 		IDisposable registration;
@@ -24,7 +24,7 @@ namespace CSharpBinding
 		long solutionGeneration;
 		Task solutionSync = Task.CompletedTask;
 
-		public override void Run()
+		public void Run()
 		{
 			registry = SD.GetRequiredService<LanguageServiceRegistry>();
 			projectService = SD.GetRequiredService<IProjectService>();

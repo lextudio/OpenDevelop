@@ -97,9 +97,9 @@ namespace OpenDevelop.Terminal
 	}
 
 	/// <summary>Registers the terminal's own shortcuts with the Keyboard page at startup.</summary>
-	public sealed class RegisterTerminalKeyCommandsCommand : ICSharpCode.Core.AbstractCommand
+	public sealed class RegisterTerminalKeyCommandsCommand
 	{
-		public override void Run()
+		public void Run()
 		{
 			ExternalCommands.Register(() => TerminalShortcuts.Describe(OperatingSystem.IsMacOS()));
 		}

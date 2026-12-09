@@ -3,13 +3,12 @@ Imports ICSharpCode.SharpDevelop
 Imports ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 
 Public NotInheritable Class RegisterVisualBasicOpenLensProvidersCommand
-    Inherits AbstractCommand
     Implements IDisposable
 
     Private anchorRegistration As IDisposable
     Private providerRegistration As IDisposable
 
-    Public Overrides Sub Run()
+    Public Sub Run()
         Dim registry = SD.GetRequiredService(Of OpenLensProviderRegistry)()
         anchorRegistration = registry.RegisterAnchorProvider(New LanguageOpenLensAnchorProvider("VisualBasic", ".vb"))
         providerRegistration = registry.RegisterProvider(New LanguageOpenLensProvider("VisualBasic", ".vb"))

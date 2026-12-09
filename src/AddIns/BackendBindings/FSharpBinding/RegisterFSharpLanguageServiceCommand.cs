@@ -6,12 +6,12 @@ using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 
 namespace FSharpBinding
 {
-	public sealed class RegisterFSharpLanguageServiceCommand : AbstractCommand, IDisposable
+	public sealed class RegisterFSharpLanguageServiceCommand : IDisposable
 	{
 		IDisposable fsRegistration;
 		IDisposable fsiRegistration;
 
-		public override void Run()
+		public void Run()
 		{
 			var registry = SD.GetRequiredService<LanguageServiceRegistry>();
 			fsRegistration = registry.RegisterExtension(".fs", LspServiceManager.GetService);

@@ -5,12 +5,12 @@ using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 
 namespace CSharpBinding
 {
-	public sealed class RegisterCSharpOpenLensProvidersCommand : AbstractCommand, IDisposable
+	public sealed class RegisterCSharpOpenLensProvidersCommand : IDisposable
 	{
 		IDisposable anchorRegistration;
 		IDisposable providerRegistration;
 
-		public override void Run()
+		public void Run()
 		{
 			var registry = SD.GetRequiredService<OpenLensProviderRegistry>();
 			anchorRegistration = registry.RegisterAnchorProvider(new LanguageOpenLensAnchorProvider("CSharp", ".cs"));

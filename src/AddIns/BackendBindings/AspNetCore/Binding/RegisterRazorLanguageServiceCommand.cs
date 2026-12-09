@@ -11,7 +11,7 @@ using ICSharpCode.SharpDevelop.Project.Sdk;
 namespace ICSharpCode.AspNetCore.AddIn;
 
 /// <summary>Registers the deployed Razor co-host without probing user SDK directories.</summary>
-public sealed class RegisterRazorLanguageServiceCommand : AbstractCommand, IDisposable
+public sealed class RegisterRazorLanguageServiceCommand : IDisposable
 {
 	IDisposable registration;
 	readonly System.Collections.Concurrent.ConcurrentDictionary<string, LspLanguageService> services = new(StringComparer.OrdinalIgnoreCase);
@@ -27,7 +27,7 @@ public sealed class RegisterRazorLanguageServiceCommand : AbstractCommand, IDisp
 		}
 		return Path.GetDirectoryName(Path.GetFullPath(fileName)) ?? AppDomain.CurrentDomain.BaseDirectory;
 	}
-	public override void Run()
+	public void Run()
 	{
 		var rid = GetRuntimeIdentifier(RuntimeInformation.IsOSPlatform(OSPlatform.Windows), RuntimeInformation.IsOSPlatform(OSPlatform.OSX), RuntimeInformation.OSArchitecture);
 		var root = FindDeployedPayload(AppContext.BaseDirectory, Environment.CurrentDirectory);

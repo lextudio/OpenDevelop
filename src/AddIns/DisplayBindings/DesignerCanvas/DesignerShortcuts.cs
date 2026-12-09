@@ -57,7 +57,7 @@ public static class DesignerShortcuts
 }
 
 /// <summary>Registers the design surface's own shortcuts with the Keyboard page at startup.</summary>
-public sealed class RegisterDesignerKeyCommandsCommand : AbstractCommand
+public sealed class RegisterDesignerKeyCommandsCommand
 {
-	public override void Run() => ExternalCommands.Register(DesignerShortcuts.Describe);
+	public void Run() => ExternalCommands.Register(DesignerShortcuts.Describe);
 }

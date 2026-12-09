@@ -267,9 +267,9 @@ namespace OpenDevelop.Terminal
 		}
 	}
 
-	public sealed class RegisterTerminalServicesCommand : AbstractCommand
+	public sealed class RegisterTerminalServicesCommand
 	{
-		public override void Run() => SD.Services.AddService(typeof(ITerminalHost), new TerminalHost());
+		public void Run() => SD.Services.AddService(typeof(ITerminalHost), new TerminalHost());
 	}
 
 }

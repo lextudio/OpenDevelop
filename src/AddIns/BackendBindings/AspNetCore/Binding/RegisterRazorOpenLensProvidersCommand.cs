@@ -6,12 +6,12 @@ using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 namespace ICSharpCode.AspNetCore.AddIn;
 
 /// <summary>Connects Razor document outlines and language-service lens counts to OpenLens.</summary>
-public sealed class RegisterRazorOpenLensProvidersCommand : AbstractCommand, IDisposable
+public sealed class RegisterRazorOpenLensProvidersCommand : IDisposable
 {
 	IDisposable anchorRegistration;
 	IDisposable providerRegistration;
 
-	public override void Run()
+	public void Run()
 	{
 		var registry = SD.GetRequiredService<OpenLensProviderRegistry>();
 		anchorRegistration = registry.RegisterAnchorProvider(new LanguageOpenLensAnchorProvider("Razor", ".razor"));

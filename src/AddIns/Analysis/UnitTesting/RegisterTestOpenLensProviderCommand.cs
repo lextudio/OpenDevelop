@@ -28,12 +28,12 @@ namespace ICSharpCode.UnitTesting
 	/// <see cref="OpenLensProviderRegistry"/>, mirroring
 	/// <c>CSharpBinding.RegisterCSharpOpenLensProvidersCommand</c>'s ownership pattern.
 	/// </summary>
-	public sealed class RegisterTestOpenLensProviderCommand : AbstractCommand, IDisposable
+	public sealed class RegisterTestOpenLensProviderCommand : IDisposable
 	{
 		IDisposable registration;
 		ITestService testService;
 
-		public override void Run()
+		public void Run()
 		{
 			var registry = SD.GetRequiredService<OpenLensProviderRegistry>();
 			registration = registry.RegisterProvider(new TestOpenLensProvider());

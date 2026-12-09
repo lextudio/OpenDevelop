@@ -13,11 +13,11 @@ namespace FSharpBinding
 	// the fsautocomplete server) and lenses resolve through FindReferencesAsync
 	// (textDocument/references) - the same LSP capabilities Roslyn provides for C#/VB, so .fs
 	// files get the same "N references" / "M implementations" lenses above declarations.
-	public sealed class RegisterFSharpOpenLensProvidersCommand : AbstractCommand, IDisposable
+	public sealed class RegisterFSharpOpenLensProvidersCommand : IDisposable
 	{
 		readonly List<IDisposable> registrations = new List<IDisposable>();
 
-		public override void Run()
+		public void Run()
 		{
 			var registry = SD.GetRequiredService<OpenLensProviderRegistry>();
 			registrations.Add(registry.RegisterAnchorProvider(new LanguageOpenLensAnchorProvider("FSharp", ".fs")));

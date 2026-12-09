@@ -32,7 +32,7 @@ namespace ICSharpCode.GitAddIn
 	/// since the working copy root can change) and a file save (<see cref="FileUtility.FileSaved"/>,
 	/// already used for the overlay-icon cache elsewhere in this AddIn).
 	/// </summary>
-	public sealed class RegisterGitOpenLensProviderCommand : AbstractCommand, IDisposable
+	public sealed class RegisterGitOpenLensProviderCommand : IDisposable
 	{
 		OpenLensProviderRegistry registry;
 		IDisposable registration;
@@ -40,7 +40,7 @@ namespace ICSharpCode.GitAddIn
 		IDisposable solutionClosedSubscription;
 		GitHeadWatcher headWatcher;
 
-		public override void Run()
+		public void Run()
 		{
 			registry = SD.GetRequiredService<OpenLensProviderRegistry>();
 			registration = registry.RegisterProvider(new GitOpenLensProvider());

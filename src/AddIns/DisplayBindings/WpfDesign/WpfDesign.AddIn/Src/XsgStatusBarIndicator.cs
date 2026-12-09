@@ -14,9 +14,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// Says in the status bar that the XAML file in front is compiled by the LibreWPF XAML source generator, and offers to open the C# it wrote. A
 	/// project that compiles XAML to BAML gets nothing, so the message never replaces another one for the project kind that has no such feature.
 	/// </summary>
-	public sealed class XsgStatusBarIndicator : AbstractCommand
+	public sealed class XsgStatusBarIndicator
 	{
-		public override void Run()
+		public void Run()
 		{
 			MessageBus<WorkbenchContextChangedEventArgs>.Subscribers += OnActiveViewContentChanged;
 		}

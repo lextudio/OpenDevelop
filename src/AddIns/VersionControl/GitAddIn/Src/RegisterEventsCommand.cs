@@ -23,9 +23,9 @@ using System.Threading.Tasks;
 
 namespace ICSharpCode.GitAddIn
 {
-	public class RegisterEventsCommand : AbstractCommand
+	public class RegisterEventsCommand
 	{
-		public override void Run()
+		public void Run()
 		{
 			LoggingService.Info("GIT_REGISTER starting");
 			var svc = SD.GetService<IProjectBrowserOverlayService>();

@@ -11,12 +11,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// server reading only its own. XamlBinding's ".xaml" resolver routes a file to the server
 	/// registered for its runtime (see <see cref="XamlLanguageServers"/>).
 	/// </summary>
-	public sealed class RegisterXamlLanguageServersCommand : AbstractCommand, IDisposable
+	public sealed class RegisterXamlLanguageServersCommand : IDisposable
 	{
 		IDisposable microsoftWpf;
 		IDisposable libreWpf;
 
-		public override void Run()
+		public void Run()
 		{
 			microsoftWpf = Register(XamlLanguageServers.MicrosoftWpf,
 				XamlLanguageServers.FindDeployedServer("MicrosoftWpfXamlLanguageServer", "WinUiXaml.LanguageServer.dll"),
