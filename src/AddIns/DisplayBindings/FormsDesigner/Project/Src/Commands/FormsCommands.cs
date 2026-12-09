@@ -19,6 +19,8 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 
@@ -27,33 +29,39 @@ using ICSharpCode.Core.WinForms;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.FormsDesigner.Commands
 {
 	/// <summary>
-	/// This is the base class for all designer menu commands
+	/// The base of the designer's menu commands, which act on the active designer view: the command's
+	/// <see cref="CommandID"/> goes to the out-of-process designer (a purpose-built RPC, else the child's own
+	/// IMenuCommandService). The items in the designer's context menus and the Format menu keep their order across
+	/// menus through one <see cref="CommandConfiguration.Order"/>: a command placed in several menus takes the same
+	/// relative place in each.
 	/// </summary>
-	public abstract class AbstractFormsDesignerCommand : AbstractMenuCommand
+	public abstract class FormsDesignerCommand : Command
 	{
-		public abstract CommandID CommandID {
-			get;
-		}
-		
+		protected abstract CommandID CommandID { get; }
+
 		protected virtual bool CanExecuteCommand(IDesignerHost host)
 		{
 			return true;
 		}
-		
-		FormsDesignerViewContent FormDesigner {
-			get {
-				return SD.Workbench.ActiveViewContent as FormsDesignerViewContent;
-			}
-		}
-		public override void Run()
+
+		/// <summary>The active designer view, the one the commands act on; null when another view is active.</summary>
+		internal static FormsDesignerViewContent ActiveDesigner
+			=> SD.Workbench.ActiveWorkbenchWindow?.ActiveViewContent as FormsDesignerViewContent;
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(Run);
+
+		/// <summary>Runs the command on the main thread.</summary>
+		protected virtual void Run()
 		{
-			
 			try {
-				FormsDesignerViewContent formDesigner = FormDesigner;
+				FormsDesignerViewContent formDesigner = ActiveDesigner;
 				if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.BringToFront)) {
 					formDesigner.SetRemoteZOrder(true);
 					return;
@@ -91,54 +99,37 @@ namespace ICSharpCode.FormsDesigner.Commands
 				MessageService.ShowException(e);
 			}
 		}
-
-		internal virtual void CommandCallBack(object sender, EventArgs e)
-		{
-			this.Run();
-		}
 	}
 
-	public class ViewCode : AbstractFormsDesignerCommand
+	/// <summary>Shows the source code behind the active designer view.</summary>
+	[Contribution]
+	public sealed class ViewCode : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.ViewCode;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand}") {
+			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.ContainerMenu, FormsDesignerExtension.TraySelectionMenu, FormsDesignerExtension.ComponentTrayMenu],
+			Icon = "Icons.16x16.FormsDesigner.ViewCode",
+			Order = 10,
+		};
 
-		FormsDesignerViewContent FormDesigner {
-			get {
-				IWorkbenchWindow window = SD.Workbench.ActiveWorkbenchWindow;
-				if (window == null) {
-					return null;
-				}
-				return window.ActiveViewContent as FormsDesignerViewContent;
-			}
-		}
-		
-		public override void Run()
-		{
-			IWorkbenchWindow window = SD.Workbench.ActiveWorkbenchWindow;
-			if (window == null) {
-				return;
-			}
-			
-			FormsDesignerViewContent formDesigner = FormDesigner;
-			if (formDesigner != null) {
-				formDesigner.ShowSourceCode();
-			}
-		}
+		protected override CommandID CommandID => StandardCommands.ViewCode;
+
+		protected override void Run() => ActiveDesigner?.ShowSourceCode();
 	}
 
-	public class ShowProperties : AbstractFormsDesignerCommand
+	/// <summary>Brings the Properties pad to the front.</summary>
+	[Contribution]
+	public sealed class ShowProperties : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.PropertiesWindow;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.ShowProperties}") {
+			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.ContainerMenu, FormsDesignerExtension.TraySelectionMenu],
+			Icon = "Icons.16x16.Property",
+			Order = 150,
+			SeparatorBefore = true,
+		};
 
-		public override void Run()
+		protected override CommandID CommandID => StandardCommands.PropertiesWindow;
+
+		protected override void Run()
 		{
 			// Looked up by class name, not typeof(...): PropertyPad's real implementation lives
 			// in the App project (doc/technotes/ilspy.md "Docking and layout replacement"), not
@@ -149,7 +140,50 @@ namespace ICSharpCode.FormsDesigner.Commands
 			}
 		}
 	}
-	
+
+	/// <summary>Shows or hides the tab order of the active designer view; checked while it is shown.</summary>
+	[Contribution]
+	public sealed class ViewTabOrder : ToggleCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.ShowTabOrder}") {
+			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.ContainerMenu, FormsDesignerExtension.Format],
+			Order = 80,
+			SeparatorBefore = true,
+		};
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				FormsDesignerViewContent.TabOrderModeChanged += UpdateChecked;
+				SD.Workbench.ActiveViewContentChanged += ActiveViewContentChanged;
+				UpdateChecked();
+			});
+
+		void ActiveViewContentChanged(object sender, EventArgs e) => UpdateChecked();
+
+		void UpdateChecked() => IsChecked = FormsDesignerCommand.ActiveDesigner?.IsTabOrderMode == true;
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				FormsDesignerViewContent formDesigner = FormsDesignerCommand.ActiveDesigner;
+				if (formDesigner == null)
+					return;
+				if (formDesigner.IsTabOrderMode)
+					formDesigner.HideTabOrder();
+				else
+					formDesigner.ShowTabOrder();
+			});
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing) {
+				FormsDesignerViewContent.TabOrderModeChanged -= UpdateChecked;
+				if (SD.Workbench is { } workbench) // gone when the IDE shuts down
+					workbench.ActiveViewContentChanged -= ActiveViewContentChanged;
+			}
+			base.Dispose(isDisposing);
+		}
+	}
+
 	/// <summary>
 	/// Contributes the selected component's designer verbs (TabControl's Add Tab/Remove Tab, a
 	/// strip's Edit Items, ...) to the designer context menus, at the position the .addin declares.
@@ -189,336 +223,345 @@ namespace ICSharpCode.FormsDesigner.Commands
 			return items;
 		}
 	}
-	
-	#region Align Commands
-	public class AlignToGrid : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignToGrid;
-			}
-		}
-	}
-	
-	public class AlignLeft : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignLeft;
-			}
-		}
-	}
-	
-	public class AlignRight : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignRight;
-			}
-		}
-	}
-	
-	public class AlignTop : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignTop;
-			}
-		}
-	}
-	
-	public class AlignBottom : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignBottom;
-			}
-		}
-	}
-	
-	public class AlignHorizontalCenters : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignHorizontalCenters;
-			}
-		}
-	}
-	
-	public class AlignVerticalCenters : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.AlignVerticalCenters;
-			}
-		}
-	}
-	#endregion
 
-	#region Make Same Size Commands
-	public class SizeToGrid : AbstractFormsDesignerCommand
+	[Contribution]
+	public sealed class SelectionBringToFront : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.SizeToGrid;
-			}
-		}
-	}
-	
-	public class SizeToControl : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.SizeToControl;
-			}
-		}
-	}
-	
-	public class SizeToControlHeight : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.SizeToControlHeight;
-			}
-		}
-	}
-	
-	public class SizeToControlWidth : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.SizeToControlWidth;
-			}
-		}
-	}
-	#endregion
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront}") {
+			Placements = [FormsDesignerExtension.SelectionMenu],
+			Icon = "Icons.16x16.FormsDesigner.BringToFront",
+			Order = 20,
+			SeparatorBefore = true,
+		};
 
-	#region Horizontal Spacing Commands
-	public class HorizSpaceMakeEqual : AbstractFormsDesignerCommand
+		protected override CommandID CommandID => StandardCommands.BringToFront;
+	}
+
+	[Contribution]
+	public sealed class SendToBack : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.HorizSpaceMakeEqual;
-			}
-		}
-		
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.OrderMenu.SendToBack}") {
+			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.OrderMenu],
+			Icon = "Icons.16x16.FormsDesigner.SendToBack",
+			Order = 30,
+		};
+
+		protected override CommandID CommandID => StandardCommands.SendToBack;
+	}
+
+	[Contribution]
+	public sealed class SelectionAlignToGrid : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.FormsDesigner.ContextMenus.SelectionMenu.AlignToGrid}") {
+			Placements = [FormsDesignerExtension.SelectionMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignToGrid",
+			Order = 40,
+			SeparatorBefore = true,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignToGrid;
+	}
+
+	[Contribution]
+	public sealed class LockControls : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.Lock}") {
+			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.ContainerMenu, FormsDesignerExtension.Format],
+			Icon = "Icons.16x16.FormsDesigner.LockControls",
+			Order = 90,
+		};
+
+		protected override CommandID CommandID => StandardCommands.LockControls;
+	}
+
+	[Contribution]
+	public sealed class ComponentTrayLockControls : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.Lock}") {
+			Placements = [FormsDesignerExtension.ComponentTrayMenu],
+			Icon = "Icons.16x16.FormsDesigner.LockControls",
+			Order = 90,
+			SeparatorBefore = true,
+		};
+
+		protected override CommandID CommandID => StandardCommands.LockControls;
+	}
+
+	[Contribution]
+	public sealed class AlignLeft : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalLeft}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignLefts",
+			Order = 10,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignLeft;
+	}
+
+	[Contribution]
+	public sealed class AlignVerticalCenters : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalCenters}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignCenters",
+			Order = 20,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignVerticalCenters;
+	}
+
+	[Contribution]
+	public sealed class AlignRight : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalRight}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignRights",
+			Order = 30,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignRight;
+	}
+
+	[Contribution]
+	public sealed class AlignTop : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignTop}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignTops",
+			Order = 40,
+			SeparatorBefore = true,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignTop;
+	}
+
+	[Contribution]
+	public sealed class AlignHorizontalCenters : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignVerticalCenters}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignMiddles",
+			Order = 50,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignHorizontalCenters;
+	}
+
+	[Contribution]
+	public sealed class AlignBottom : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignBottom}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignBottoms",
+			Order = 60,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignBottom;
+	}
+
+	[Contribution]
+	public sealed class AlignToGrid : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.AlignMenu.AlignToGrid}") {
+			Placements = [FormsDesignerExtension.AlignMenu],
+			Icon = "Icons.16x16.FormsDesigner.AlignToGrid",
+			Order = 70,
+			SeparatorBefore = true,
+		};
+
+		protected override CommandID CommandID => StandardCommands.AlignToGrid;
+	}
+
+	[Contribution]
+	public sealed class SizeToControlWidth : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlWidth}") {
+			Placements = [FormsDesignerExtension.SameSizeMenu],
+			Icon = "Icons.16x16.FormsDesigner.MakeSameWidth",
+			Order = 10,
+		};
+
+		protected override CommandID CommandID => StandardCommands.SizeToControlWidth;
+	}
+
+	[Contribution]
+	public sealed class SizeToGrid : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.SameSizeMenu.SizeToGrid}") {
+			Placements = [FormsDesignerExtension.SameSizeMenu],
+			Icon = "Icons.16x16.FormsDesigner.SizeToGrid",
+			Order = 20,
+		};
+
+		protected override CommandID CommandID => StandardCommands.SizeToGrid;
+	}
+
+	[Contribution]
+	public sealed class SizeToControlHeight : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControlHeight}") {
+			Placements = [FormsDesignerExtension.SameSizeMenu],
+			Icon = "Icons.16x16.FormsDesigner.MakeSameHeight",
+			Order = 30,
+		};
+
+		protected override CommandID CommandID => StandardCommands.SizeToControlHeight;
+	}
+
+	[Contribution]
+	public sealed class SizeToControl : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.SameSizeMenu.SizeToControl}") {
+			Placements = [FormsDesignerExtension.SameSizeMenu],
+			Icon = "Icons.16x16.FormsDesigner.MakeSameSize",
+			Order = 40,
+		};
+
+		protected override CommandID CommandID => StandardCommands.SizeToControl;
+	}
+
+	[Contribution]
+	public sealed class HorizSpaceMakeEqual : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceMakeEqual}") {
+			Placements = [FormsDesignerExtension.HorizontalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.EqualizeHorizontalSpace",
+			Order = 10,
+		};
+
+		protected override CommandID CommandID => StandardCommands.HorizSpaceMakeEqual;
+
 		protected override bool CanExecuteCommand(IDesignerHost host)
 		{
 			ISelectionService selectionService = (ISelectionService)host.GetService(typeof(ISelectionService));
 			return selectionService.SelectionCount > 1;
 		}
 	}
-	
-	public class HorizSpaceIncrease : AbstractFormsDesignerCommand
+
+	[Contribution]
+	public sealed class HorizSpaceIncrease : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.HorizSpaceIncrease;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceIncrease}") {
+			Placements = [FormsDesignerExtension.HorizontalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.IncreaseHorizontalSpace",
+			Order = 20,
+		};
+
+		protected override CommandID CommandID => StandardCommands.HorizSpaceIncrease;
 	}
-	
-	public class HorizSpaceDecrease : AbstractFormsDesignerCommand
+
+	[Contribution]
+	public sealed class HorizSpaceDecrease : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.HorizSpaceDecrease;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceDecrease}") {
+			Placements = [FormsDesignerExtension.HorizontalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.DecreaseHorizontalSpace",
+			Order = 30,
+		};
+
+		protected override CommandID CommandID => StandardCommands.HorizSpaceDecrease;
 	}
-	
-	public class HorizSpaceConcatenate : AbstractFormsDesignerCommand
+
+	[Contribution]
+	public sealed class HorizSpaceConcatenate : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.HorizSpaceConcatenate;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate}") {
+			Placements = [FormsDesignerExtension.HorizontalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.RemoveHorizontalSpace",
+			Order = 40,
+		};
+
+		protected override CommandID CommandID => StandardCommands.HorizSpaceConcatenate;
 	}
-	#endregion
-	
-	#region Vertical Spacing Commands
-	public class VertSpaceMakeEqual : AbstractFormsDesignerCommand
+
+	[Contribution]
+	public sealed class VertSpaceMakeEqual : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.VertSpaceMakeEqual;
-			}
-		}
-		
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceMakeEqual}") {
+			Placements = [FormsDesignerExtension.VerticalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.EqualizeVerticalSpace",
+			Order = 10,
+		};
+
+		protected override CommandID CommandID => StandardCommands.VertSpaceMakeEqual;
+
 		protected override bool CanExecuteCommand(IDesignerHost host)
 		{
 			ISelectionService selectionService = (ISelectionService)host.GetService(typeof(ISelectionService));
 			return selectionService.SelectionCount > 1;
 		}
-		
 	}
-	
-	public class VertSpaceIncrease : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.VertSpaceIncrease;
-			}
-		}
-	}
-	
-	public class VertSpaceDecrease : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.VertSpaceDecrease;
-			}
-		}
-	}
-	
-	public class VertSpaceConcatenate : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.VertSpaceConcatenate;
-			}
-		}
-	}
-	#endregion
 
-	#region Center Commands
-	public class CenterHorizontally : AbstractFormsDesignerCommand
+	[Contribution]
+	public sealed class VertSpaceIncrease : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.CenterHorizontally;
-			}
-		}
-	}
-	public class CenterVertically : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.CenterVertically;
-			}
-		}
-	}
-	#endregion
-	
-	#region Order Commands
-	public class SendToBack : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.SendToBack;
-			}
-		}
-	}
-	
-	public class BringToFront : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.BringToFront;
-			}
-		}
-	}
-	#endregion
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceIncrease}") {
+			Placements = [FormsDesignerExtension.VerticalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.IncreaseVerticalSpace",
+			Order = 20,
+		};
 
-	#region Tray Commands
-	
-	public class LineUpIcons : AbstractFormsDesignerCommand
-	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.LineupIcons;
-			}
-		}
+		protected override CommandID CommandID => StandardCommands.VertSpaceIncrease;
 	}
-	
-	public class ShowLargeIcons : AbstractCheckableMenuCommand
-	{
-		FormsDesignerViewContent FormDesigner {
-			get {
-				IWorkbenchWindow window = SD.Workbench.ActiveWorkbenchWindow;
-				if (window == null) {
-					return null;
-				}
-				return window.ActiveViewContent as FormsDesignerViewContent;
-			}
-		}
-		public override bool IsChecked {
-			get {
-				ComponentTray tray = Tray;
-				if (tray != null) {
-					return tray.ShowLargeIcons;
-				}
-				return false;
-			}
-			set {
-				ComponentTray tray = Tray;
-				if (tray != null) {
-					tray.ShowLargeIcons = value;
-				}
-			}
-		}
-		ComponentTray Tray {
-			get {
-				FormsDesignerViewContent formDesigner = FormDesigner;
-				if (formDesigner != null) {
-					return formDesigner.Host.GetService(typeof(ComponentTray)) as ComponentTray;
-				}
-				return null;
-				
-			}
-		}
-	}
-	#endregion
 
-	#region Global Commands
-	public class LockControls : AbstractFormsDesignerCommand
+	[Contribution]
+	public sealed class VertSpaceDecrease : FormsDesignerCommand
 	{
-		public override CommandID CommandID {
-			get {
-				return StandardCommands.LockControls;
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease}") {
+			Placements = [FormsDesignerExtension.VerticalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.DecreaseVerticalSpace",
+			Order = 30,
+		};
+
+		protected override CommandID CommandID => StandardCommands.VertSpaceDecrease;
 	}
-	
-	/// <summary>
-	/// Displays the tab order mode.
-	/// </summary>
-	public class ViewTabOrder : AbstractCheckableMenuCommand
+
+	[Contribution]
+	public sealed class VertSpaceConcatenate : FormsDesignerCommand
 	{
-		public override bool IsChecked {
-			get {
-				FormsDesignerViewContent formDesigner = FormDesigner;
-				if (formDesigner != null) {
-					return formDesigner.IsTabOrderMode;
-				}
-				return false;
-			}
-			set {
-				SetTabOrder(value);
-			}
-		}
-		FormsDesignerViewContent FormDesigner {
-			get {
-				IWorkbenchWindow window = SD.Workbench.ActiveWorkbenchWindow;
-				if (window == null) {
-					return null;
-				}
-				return window.ActiveViewContent as FormsDesignerViewContent;
-			}
-		}
-		
-		void SetTabOrder(bool show)
-		{
-			FormsDesignerViewContent formDesigner = FormDesigner;
-			if (formDesigner != null) {
-				if (show) {
-					formDesigner.ShowTabOrder();
-				} else {
-					formDesigner.HideTabOrder();
-				}
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate}") {
+			Placements = [FormsDesignerExtension.VerticalSpacingMenu],
+			Icon = "Icons.16x16.FormsDesigner.RemoveVerticalSpace",
+			Order = 40,
+		};
+
+		protected override CommandID CommandID => StandardCommands.VertSpaceConcatenate;
 	}
-	#endregion
+
+	[Contribution]
+	public sealed class CenterHorizontally : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.CenterMenu.CenterHorizontally}") {
+			Placements = [FormsDesignerExtension.CenterMenu],
+			Icon = "Icons.16x16.FormsDesigner.CenterHorizontally",
+			Order = 10,
+		};
+
+		protected override CommandID CommandID => StandardCommands.CenterHorizontally;
+	}
+
+	[Contribution]
+	public sealed class CenterVertically : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.CenterMenu.CenterVertically}") {
+			Placements = [FormsDesignerExtension.CenterMenu],
+			Icon = "Icons.16x16.FormsDesigner.CenterVertically",
+			Order = 20,
+		};
+
+		protected override CommandID CommandID => StandardCommands.CenterVertically;
+	}
+
+	[Contribution]
+	public sealed class BringToFront : FormsDesignerCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.OrderMenu.BringToFront}") {
+			Placements = [FormsDesignerExtension.OrderMenu],
+			Icon = "Icons.16x16.FormsDesigner.BringToFront",
+			Order = 10,
+		};
+
+		protected override CommandID CommandID => StandardCommands.BringToFront;
+	}
 }

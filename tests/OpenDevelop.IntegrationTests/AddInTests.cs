@@ -6898,6 +6898,56 @@ EndGlobal
 
     string FormsSampleFile(string name) => Path.Combine(Path.GetDirectoryName(_app.WinFormsSampleSolutionPath)!, name);
 
+    // The designer's commands are VS-shaped Commands: one Order places each in every menu it appears in, so the
+    // component's and the form's context menus keep their item order, and Show tab order is a ToggleCommand whose check
+    // follows the active designer view when it runs from the Format menu's codon.
+    [Fact]
+    public async Task WinFormsDesigner_CommandMenus_KeepTheirOrderAndToggleTabOrder()
+    {
+        await OpenFormsDesignerAsync();
+        static string[] Labels(JsonElement menu)
+        {
+            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            return menu.GetProperty("items").EnumerateArray().Select(i => i.GetString()!.Replace("_", "")).ToArray();
+        }
+        var component = Labels(await _app.InvokeAsync("od.forms-designer.describe-context-menu", "dropPanel"));
+        Assert.Equal(new[] { "View Code", "---", "Bring to Front", "Send to Back", "---", "Align to Grid", "---", "Show tab order", "Lock Controls", "---" },
+            component.Take(10));
+        Assert.Equal(new[] { "---", "Properties" }, component.TakeLast(2));
+        var form = Labels(await _app.InvokeAsync("od.forms-designer.describe-context-menu", "Form1"));
+        Assert.Equal(new[] { "View Code", "---", "Show tab order", "Lock Controls", "---" }, form.Take(5));
+        Assert.Equal(new[] { "---", "Properties" }, form.TakeLast(2));
+
+        const string Format = "/SharpDevelop/Workbench/MainMenu/Format";
+        async Task TabOrderCheckedAsync(bool expected)
+        {
+            JsonElement menu = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                menu = await _app.InvokeAsync("od.menu.describe-path", Format);
+                return menu.GetProperty("success").GetBoolean() && menu.GetProperty("items").EnumerateArray().Any(i =>
+                    i.GetProperty("header").GetString()?.Replace("_", "") == "Show tab order" && i.GetProperty("isChecked").GetBoolean() == expected);
+            }, TimeSpan.FromSeconds(30)), $"Show tab order is not {(expected ? "checked" : "unchecked")}: {menu}");
+        }
+        async Task ToggleTabOrderAsync()
+        {
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", Format, "ICSharpCode.FormsDesigner.Commands.ViewTabOrder");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), ran.ToString());
+            Assert.Equal("extension", ran.GetProperty("kind").GetString());
+        }
+        await TabOrderCheckedAsync(false);
+        try
+        {
+            await ToggleTabOrderAsync();
+            await TabOrderCheckedAsync(true);
+        }
+        finally
+        {
+            await ToggleTabOrderAsync();
+        }
+        await TabOrderCheckedAsync(false);
+    }
+
     [Fact]
     public async Task FindBaseClasses_InWinFormsForm_UsesTheContextMenuEditor()
     {

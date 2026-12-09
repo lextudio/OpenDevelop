@@ -499,7 +499,7 @@ namespace ICSharpCode.FormsDesigner
 		/// This is what replaces the in-process fallback that <see cref="Host"/> can never satisfy
 		/// (it returns null by design - the real IDesignerHost lives in the child process). Before
 		/// this existed, every declared menu command needed its own RPC and its own branch in
-		/// AbstractFormsDesignerCommand.Run, and anything without one silently did nothing - or, once
+		/// FormsDesignerCommand.Run, and anything without one silently did nothing - or, once
 		/// the null Host was dereferenced, surfaced as an exception dialog.
 		///
 		/// Returns false rather than throwing when the child reports the command unroutable, so the
@@ -2800,6 +2800,9 @@ namespace ICSharpCode.FormsDesigner
 
 		#region Tab Order Handling
 		bool tabOrderMode = false;
+
+		/// <summary>Raised on the main thread when a designer view shows or hides its tab order.</summary>
+		internal static event Action TabOrderModeChanged;
 		public virtual bool IsTabOrderMode {
 			get {
 				return tabOrderMode;
@@ -2811,6 +2814,7 @@ namespace ICSharpCode.FormsDesigner
 			if (!IsTabOrderMode && IsRemoteDesignerLoaded) {
 				remoteControl.SetTabOrderMode(true);
 				tabOrderMode = true;
+				TabOrderModeChanged?.Invoke();
 			}
 		}
 
@@ -2819,6 +2823,7 @@ namespace ICSharpCode.FormsDesigner
 			if (IsTabOrderMode && remoteControl != null) {
 				remoteControl.SetTabOrderMode(false);
 				tabOrderMode = false;
+				TabOrderModeChanged?.Invoke();
 			}
 		}
 		#endregion
