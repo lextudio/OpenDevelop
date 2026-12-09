@@ -378,15 +378,21 @@ namespace OpenDevelop.Extensibility.Build
 			foreach (Type anchor in contributions.Where(t => typeof(DynamicCommandAnchor).IsAssignableFrom(t))) {
 				DynamicCommandAnchorConfiguration configuration = ((DynamicCommandAnchor)RuntimeHelpers.GetUninitializedObject(anchor)).CommandConfiguration
 					?? throw new InvalidOperationException($"{anchor.FullName}.CommandConfiguration returned null.");
+				if (OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.CreatesMenuItems(anchor) && (metadata == null || !IsInProcess(extensions[0])))
+					throw new InvalidOperationException($"{anchor.FullName} overrides CreateMenuItems, which needs an Extension with RequiresInProcessHosting.");
 				foreach (CommandPlacement placement in configuration.Placements) {
 					if (placement.IsToolBar)
 						throw new InvalidOperationException($"{anchor.FullName} is placed on a toolbar ({placement.AddInTreePath}); dynamic command anchors go in menus.");
-					Container(paths, placement).Add(Ordered(new XElement("MenuItem",
+					XElement menu = Container(paths, placement);
+					if (configuration.SeparatorBefore)
+						menu.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", anchor.FullName + ".Separator"),
+							string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore)), configuration.Order));
+					menu.Add(Ordered(new XElement("MenuItem",
 						new XAttribute("id", anchor.FullName!),
 						new XAttribute("type", "Builder"),
 						new XAttribute("class", anchor.FullName!),
 						string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore),
-						string.IsNullOrEmpty(placement.InsertAfter) ? null : new XAttribute("insertafter", placement.InsertAfter)), 0));
+						string.IsNullOrEmpty(placement.InsertAfter) ? null : new XAttribute("insertafter", placement.InsertAfter)), configuration.Order));
 				}
 			}
 			// [Contribution] static MenuConfiguration and ToolbarConfiguration properties: menus and toolbars that list their

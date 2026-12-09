@@ -473,6 +473,52 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         }, TimeSpan.FromSeconds(60)), "The Resource Toolkit commands did not enable with the solution: " + await ToolkitMenu());
     }
 
+    // The resource key at the caret is a DynamicCommandAnchor that creates its submenu when the editor's context menu opens: it
+    // is there on a ${res:...} reference only, and offers to edit a key the project has and to add one it lacks.
+    [Fact]
+    public async Task ResourceToolkit_EditorContextMenu_OffersTheKeyAtTheCaret()
+    {
+        var directory = Directory.CreateTempSubdirectory("od-reskey-").FullName;
+        try
+        {
+            var project = Path.Combine(directory, "ResKey.csproj");
+            await File.WriteAllTextAsync(project, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+            await File.WriteAllTextAsync(Path.Combine(directory, "StringResources.resx"),
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?><root><resheader name=\"resmimetype\"><value>text/microsoft-resx</value></resheader>"
+                + "<resheader name=\"version\"><value>2.0</value></resheader>"
+                + "<resheader name=\"reader\"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>"
+                + "<resheader name=\"writer\"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>"
+                + "<data name=\"Demo.Known\" xml:space=\"preserve\"><value>Known</value></data></root>");
+            var source = Path.Combine(directory, "Keys.cs");
+            await File.WriteAllTextAsync(source, "class Keys\n{\n\tconst string A = \"${res:Demo.Known}\";\n\tconst string B = \"${res:Demo.Missing}\";\n}\n");
+            Assert.True((await _app.InvokeAsync("od.open-solution", project)).GetProperty("success").GetBoolean());
+
+            async Task<string[]> HeadersAsync(int line, int column, string expected)
+            {
+                JsonElement menu = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    menu = await _app.InvokeAsync("od.editor.context-menu", source, line, column);
+                    return menu.GetProperty("success").GetBoolean()
+                        && (expected == null || menu.GetProperty("headers").EnumerateArray().Any(h => h.GetString() == expected));
+                }, TimeSpan.FromSeconds(60)), $"no '{expected}' at {line}:{column}: {menu}");
+                return menu.GetProperty("headers").EnumerateArray().Select(h => h.GetString()!).ToArray();
+            }
+
+            var known = await HeadersAsync(3, 30, "Demo.Known");
+            Assert.Equal(new[] { "Edit resource", "Find references", "Rename" }, known.Skip(Array.IndexOf(known, "Demo.Known") + 1).Take(3));
+            var missing = await HeadersAsync(4, 30, "Demo.Missing");
+            Assert.Equal("Add this resource", missing[Array.IndexOf(missing, "Demo.Missing") + 1]);
+            Assert.DoesNotContain(await HeadersAsync(1, 3, null), h => h.StartsWith("Demo.", StringComparison.Ordinal));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await _app.InvokeAsync("od.close-solution");
+            Directory.Delete(directory, true);
+        }
+    }
+
     // Unit Testing's commands are OpenDevelop.Extensibility Commands that follow the test service with SetEnabledState: with a
     // solution open and no tests running, Run All is enabled and Stop is not, in Analysis > Test and on the pad's toolbar.
     [Fact]

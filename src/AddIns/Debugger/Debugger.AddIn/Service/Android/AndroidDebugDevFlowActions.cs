@@ -15,7 +15,7 @@ namespace Debugger.AddIn.Android
 			var project = SD.ProjectService.CurrentSolution?.StartupProject;
 			if (project == null) return JsonSerializer.Serialize(new { success = false, error = "No startup project." });
 			string preferred = project.Preferences.Get(AndroidDebugProjectBehavior.DevicePreferenceKey, string.Empty);
-			var choices = AndroidDebugDeviceMenuBuilder.BuildChoices(AndroidDebugDeviceMenuBuilder.ListDevices(), preferred, "Automatic");
+			var choices = AndroidDebugDeviceAnchor.BuildChoices(AndroidDebugDeviceAnchor.ListDevices(), preferred, "Automatic");
 			return JsonSerializer.Serialize(new { success = true, choices = choices.Select(c => new { label = c.Label, serial = c.Serial, isChecked = c.IsChecked }) });
 		}
 
@@ -24,7 +24,7 @@ namespace Debugger.AddIn.Android
 		{
 			var project = SD.ProjectService.CurrentSolution?.StartupProject;
 			if (project == null) return JsonSerializer.Serialize(new { success = false, error = "No startup project." });
-			AndroidDebugDeviceMenuBuilder.Select(project, serial);
+			AndroidDebugDeviceAnchor.Select(project, serial);
 			return JsonSerializer.Serialize(new { success = true, serial = serial ?? string.Empty });
 		}
 	}

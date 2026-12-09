@@ -24,7 +24,7 @@ namespace Hornung.ResourceToolkit.Refactoring
 
         /// <summary>
         /// Finds references to a resource key and shows them in the Search Results pad - the "Find
-        /// References" context menu command for resource keys (Commands/TextEditorContextMenuBuilder.cs)
+        /// References" context menu command for resource keys (Commands/ResourceKeyMenuAnchor.cs)
         /// used to call the now-deleted NRefactory-era FindReferencesAndRenameHelper with a hardcoded
         /// null entity instead of this, so clicking it never did anything.
         /// </summary>

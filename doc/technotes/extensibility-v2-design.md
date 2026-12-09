@@ -1060,6 +1060,15 @@ Code Coverage button uses it to sit between the Unit Tests pad's Run and Stop bu
 id `OD0001` (a warning). ICSharpCode.Core, which defines and runs the AddIn tree, suppresses it. Every other use is a
 caller still to move to OpenDevelop.Extensibility, the IDE's own menus and conditions included; a build lists them.
 
+**Menu items for what was clicked (2026-12-09).** A `DynamicCommandAnchor` of an in-process extension can override
+`CreateMenuItems(IClientContext)`, an OpenDevelop addition that replaces `IMenuItemBuilder`: the IDE calls it on its UI
+thread each time the menu opens, and it returns `DynamicMenuCommand`, `DynamicSubmenu`, `DynamicMenuItem.Separator` and
+`DynamicMenuItem.CommandsAt(placement)` (the commands extensions placed in another menu) instead of WPF controls. A
+command's callback runs off the UI thread, as `ExecuteCommandAsync` does. The manifest generator refuses the override in
+an extension without `RequiresInProcessHosting`. `DynamicCommandAnchorConfiguration` gained `Order` and
+`SeparatorBefore`. The Unit Tests, Android device, iOS simulator, designer verb and resource key menus use it;
+`HostContribution.MenuItemBuilder` has no user left.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

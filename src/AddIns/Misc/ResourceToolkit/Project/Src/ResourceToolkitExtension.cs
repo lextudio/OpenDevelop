@@ -45,9 +45,5 @@ namespace Hornung.ResourceToolkit
 		public static HostContribution CoreCompletion { get; } = HostContribution.CodeCompletionBindingForAllFiles(typeof(ICSharpCodeCoreResourceCodeCompletionBinding));
 		[Contribution]
 		public static HostContribution ToolTips { get; } = HostContribution.TextEditorToolTipProvider(typeof(ResourceToolTipProvider), insertAfter: "DefaultDebuggerToolTips");
-
-		[Contribution]
-		public static HostContribution EditorMenu { get; } = HostContribution.MenuItemBuilder(typeof(TextEditorContextMenuBuilder),
-			CommandPlacement.KnownPlacements.TextEditorContextMenu);
 	}
 }

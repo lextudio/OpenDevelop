@@ -6,25 +6,29 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace Debugger.AddIn.Android
 {
-	/// <summary>Selects the adb serial used by F5 for the startup project.</summary>
-	public sealed class AndroidDebugDeviceMenuBuilder : IMenuItemBuilder
+	/// <summary>Debug &gt; Android Device: selects the adb serial used by F5 for the startup project.</summary>
+	[Contribution]
+	public sealed class AndroidDebugDeviceAnchor : DynamicCommandAnchor
 	{
 		public sealed record Choice(string Label, string Serial, bool IsChecked);
 
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Android devices") {
+			Placements = [DebuggerExtension.AndroidDeviceMenu],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
 			var project = SD.ProjectService.CurrentSolution?.StartupProject;
-			if (project == null) return Array.Empty<object>();
+			if (project == null) return Array.Empty<DynamicMenuItem>();
 			string preferred = project.Preferences.Get(AndroidDebugProjectBehavior.DevicePreferenceKey, string.Empty);
 			return BuildChoices(ListDevices(), preferred, StringParser.Parse("${res:MainWindow.Windows.Debug.AndroidDevice.Automatic}"))
-				.Select(choice => {
-					var item = new System.Windows.Controls.MenuItem { Header = choice.Label, IsCheckable = true, IsChecked = choice.IsChecked };
-					item.Click += delegate { Select(project, choice.Serial); };
-					return (object)item;
-				}).ToArray();
+				.Select(choice => new DynamicMenuCommand(choice.Label, (_, _) => SD.MainThread.InvokeAsync(() => Select(project, choice.Serial))) { IsChecked = choice.IsChecked })
+				.ToArray();
 		}
 
 		public static IReadOnlyList<Choice> BuildChoices(IEnumerable<string> serials, string preferred, string automatic)

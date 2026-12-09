@@ -27,6 +27,7 @@ using System.Windows.Forms.Design;
 using ICSharpCode.Core;
 using ICSharpCode.Core.WinForms;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
@@ -195,31 +196,33 @@ namespace ICSharpCode.FormsDesigner.Commands
 	/// be tested there rather than through the menu, because a WPF ContextMenu is its own top-level
 	/// window and is invisible to both of DevFlow's observation channels.
 	///
-	/// The entries must be prepared BEFORE the menu is shown, because BuildItems is synchronous
+	/// The entries must be prepared BEFORE the menu is shown, because CreateMenuItems is synchronous
 	/// while listing verbs is an RPC to the designer's child process. FormsDesignerViewContent's
 	/// right-click handler awaits that round trip and only then calls MenuService.ShowContextMenu.
 	/// </remarks>
-	public class DesignerVerbSubmenuBuilder : IMenuItemBuilder
+	[Contribution]
+	public sealed class DesignerVerbsAnchor : DynamicCommandAnchor
 	{
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Designer verbs") {
+			Placements = [FormsDesignerExtension.SelectionMenu, FormsDesignerExtension.TraySelectionMenu],
+			SeparatorBefore = true,
+			Order = 100,
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			var entries = (owner as FormsDesignerViewContent)?.PendingVerbMenuEntries;
+			var entries = (SDExtensibilityHost.CallerOf(context) as FormsDesignerViewContent)?.PendingVerbMenuEntries;
 			if (entries == null || entries.Count == 0)
-				return null;
-			var items = new List<object>();
-			foreach (var entry in entries) {
-				var captured = entry;
-				var item = new System.Windows.Controls.MenuItem {
-					Header = captured.Text,
-					IsEnabled = captured.Enabled,
-					ToolTip = String.IsNullOrEmpty(captured.Description) ? null : captured.Description
-				};
-				item.Click += (_, _) => captured.Invoke();
-				items.Add(item);
-			}
+				return Array.Empty<DynamicMenuItem>();
+			var items = new List<DynamicMenuItem>();
+			foreach (var entry in entries)
+				items.Add(new DynamicMenuCommand(entry.Text, (_, _) => SD.MainThread.InvokeAsync(() => entry.Invoke())) {
+					IsEnabled = entry.Enabled,
+					TooltipText = entry.Description,
+				});
 			// Separator after the verbs, so they read as their own group rather than running into
-			// the Cut/Copy/Paste block the .addin declares next.
-			items.Add(new System.Windows.Controls.Separator());
+			// the Cut/Copy/Paste block that comes next.
+			items.Add(DynamicMenuItem.Separator);
 			return items;
 		}
 	}

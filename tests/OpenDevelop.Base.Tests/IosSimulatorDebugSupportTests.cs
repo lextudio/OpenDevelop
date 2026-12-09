@@ -74,15 +74,15 @@ public class IosSimulatorDebugSupportTests
 		var pad = Simulator("T", DeviceFamily.Tablet, "26.5", DeviceState.Shutdown);
 		var devices = new[] { Device.Host, pad, phone };
 
-		var automatic = IosSimulatorMenuBuilder.BuildChoices(devices, "", "Automatic");
+		var automatic = IosSimulatorAnchor.BuildChoices(devices, "", "Automatic");
 		Assert.Equal(new[] { "Automatic", "Sim P (iOS 26.5) \u2022", "Sim T (iOS 26.5)" }, automatic.Select(c => c.Label));
 		Assert.Equal(new[] { true, false, false }, automatic.Select(c => c.IsChecked));
 		Assert.Equal(new string?[] { null, "P", "T" }, automatic.Select(c => c.Udid));
 
-		Assert.Equal(new[] { false, false, true }, IosSimulatorMenuBuilder.BuildChoices(devices, "T", "Automatic").Select(c => c.IsChecked));
-		Assert.Equal(new[] { false, false, true }, IosSimulatorMenuBuilder.BuildChoices(devices, "ios:T", "Automatic").Select(c => c.IsChecked));
+		Assert.Equal(new[] { false, false, true }, IosSimulatorAnchor.BuildChoices(devices, "T", "Automatic").Select(c => c.IsChecked));
+		Assert.Equal(new[] { false, false, true }, IosSimulatorAnchor.BuildChoices(devices, "ios:T", "Automatic").Select(c => c.IsChecked));
 		// A stored simulator that was deleted falls back to Automatic, which is what F5 then does
-		Assert.Equal(new[] { true, false, false }, IosSimulatorMenuBuilder.BuildChoices(devices, "gone", "Automatic").Select(c => c.IsChecked));
+		Assert.Equal(new[] { true, false, false }, IosSimulatorAnchor.BuildChoices(devices, "gone", "Automatic").Select(c => c.IsChecked));
 	}
 
 	static Device Simulator(string udid, DeviceFamily family, string runtime, DeviceState state) =>

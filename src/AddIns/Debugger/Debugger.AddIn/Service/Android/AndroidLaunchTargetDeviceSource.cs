@@ -43,12 +43,12 @@ namespace Debugger.AddIn.Android
 		public IReadOnlyList<LaunchTargetDevice> GetDevices(IProject project)
 		{
 			string preferred = project.Preferences.Get(AndroidDebugProjectBehavior.DevicePreferenceKey, string.Empty);
-			return AndroidDebugDeviceMenuBuilder.BuildChoices(Volatile.Read(ref snapshot), preferred,
+			return AndroidDebugDeviceAnchor.BuildChoices(Volatile.Read(ref snapshot), preferred,
 					StringParser.Parse("${res:MainWindow.Windows.Debug.AndroidDevice.Automatic}"))
 				.Select(c => new LaunchTargetDevice(c.Serial, c.Label, c.IsChecked)).ToList();
 		}
 
-		public void Select(IProject project, string deviceId) => AndroidDebugDeviceMenuBuilder.Select(project, deviceId);
+		public void Select(IProject project, string deviceId) => AndroidDebugDeviceAnchor.Select(project, deviceId);
 
 		public void RequestRefresh()
 		{
@@ -56,7 +56,7 @@ namespace Debugger.AddIn.Android
 				return;
 			Task.Run(() => {
 				try {
-					var devices = AndroidDebugDeviceMenuBuilder.ListDevices().OrderBy(s => s, StringComparer.Ordinal).ToArray();
+					var devices = AndroidDebugDeviceAnchor.ListDevices().OrderBy(s => s, StringComparer.Ordinal).ToArray();
 					if (!devices.SequenceEqual(Volatile.Read(ref snapshot))) {
 						Volatile.Write(ref snapshot, devices);
 						DevicesChanged?.Invoke(this, EventArgs.Empty);

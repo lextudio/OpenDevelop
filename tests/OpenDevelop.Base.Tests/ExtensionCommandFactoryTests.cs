@@ -239,8 +239,33 @@ public class ExtensionCommandFactoryTests
 	public sealed class TestAnchor : DynamicCommandAnchor
 	{
 		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Test anchor") {
-			Placements = [CommandPlacement.ContextMenu("GeneratorTests.Dynamic")],
+			Placements = [CommandPlacement.ContextMenu("GeneratorTests.Dynamic").WithInsertPosition(insertBefore: "End")],
+			SeparatorBefore = true,
 		};
+	}
+
+	// Creates its items for what its menu opened for. Not a [Contribution]: this assembly's extension does not run in process.
+	public sealed class ContextAnchor : DynamicCommandAnchor
+	{
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Context anchor");
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+			=> [new DynamicSubmenu("Sub", [new DynamicMenuCommand("Item", (_, _) => Task.CompletedTask) { IsChecked = true }, DynamicMenuItem.Separator,
+				DynamicMenuItem.CommandsAt(CommandPlacement.ContextMenu("GeneratorTests.Toggles"))])];
+	}
+
+	[Fact]
+	public void Anchor_CreatesItsItems_WhenItsMenuOpens()
+	{
+		Assert.True(ExtensibilityHosting.CreatesMenuItems(typeof(ContextAnchor)));
+		Assert.False(ExtensibilityHosting.CreatesMenuItems(typeof(TestAnchor)));
+		using var provider = new ServiceCollection().AddSingleton<ContextAnchor>().BuildServiceProvider();
+		var submenu = Assert.IsType<DynamicSubmenu>(Assert.Single(ExtensibilityHosting.CreateMenuItems(provider, typeof(ContextAnchor), null!)));
+		Assert.Equal("Sub", submenu.DisplayName);
+		Assert.Collection(submenu.Items,
+			i => Assert.Equal(("Item", true, true), (((DynamicMenuCommand)i).DisplayName, ((DynamicMenuCommand)i).IsChecked, ((DynamicMenuCommand)i).IsEnabled)),
+			i => Assert.Same(DynamicMenuItem.Separator, i),
+			i => Assert.Equal(CommandPlacement.ContextMenu("GeneratorTests.Toggles").AddInTreePath, ((DynamicMenuCommandsAt)i).Menu.AddInTreePath));
 	}
 
 	// Receives the extension's anchor by constructor injection and adds a command at it on each run.

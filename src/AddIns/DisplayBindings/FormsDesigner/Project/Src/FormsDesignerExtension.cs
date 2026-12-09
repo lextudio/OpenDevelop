@@ -60,12 +60,10 @@ namespace ICSharpCode.FormsDesigner
 			"${res:ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.PanelName}", OptionsGroup);
 
 		// The designer's commands (View Code, Lock, Tab Order, the Format menu, ...) are [Contribution] Command classes in
-		// Commands/FormsCommands.cs; one Order places each in every menu it appears in. The context menus here add the
-		// selected component's verbs and the IDE's clipboard commands around them.
+		// Commands/FormsCommands.cs; one Order places each in every menu it appears in. The selected component's verbs are
+		// DesignerVerbsAnchor, and the context menus here add the IDE's clipboard commands after them.
 
 		// The context menu of a selected component on the surface.
-		[Contribution]
-		public static HostContribution SelectionVerbs { get; } = HostContribution.MenuItemBuilder(typeof(DesignerVerbSubmenuBuilder), SelectionMenu, separatorBefore: true, order: 100);
 		[Contribution]
 		public static HostContribution SelectionCut { get; } = HostContribution.HostCommandItem(HostCommand.Cut, SelectionMenu, order: 110);
 		[Contribution]
@@ -80,8 +78,6 @@ namespace ICSharpCode.FormsDesigner
 		public static HostContribution ContainerPaste { get; } = HostContribution.HostCommandItem(HostCommand.Paste, ContainerMenu, separatorBefore: true, order: 130);
 
 		// The context menu of a selected component in the component tray.
-		[Contribution]
-		public static HostContribution TrayVerbs { get; } = HostContribution.MenuItemBuilder(typeof(DesignerVerbSubmenuBuilder), TraySelectionMenu, separatorBefore: true, order: 100);
 		[Contribution]
 		public static HostContribution TrayCut { get; } = HostContribution.HostCommandItem(HostCommand.Cut, TraySelectionMenu, order: 110);
 		[Contribution]

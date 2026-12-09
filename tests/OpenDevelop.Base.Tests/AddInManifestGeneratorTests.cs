@@ -1318,8 +1318,11 @@ public class AddInManifestGeneratorTests
 	public void Manifest_PlacesDynamicCommandAnchorsAsBuilders()
 	{
 		XElement owned = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == CommandPlacement.OwnedContextMenusPath + "/GeneratorTests.Dynamic");
-		XElement builder = Assert.Single(owned.Elements());
 		string type = typeof(ExtensionCommandFactoryTests.TestAnchor).FullName!;
+		// SeparatorBefore puts a separator before the anchor, at the same position.
+		Assert.Equal(new[] { (type + ".Separator", "Separator", "End"), (type, "Builder", "End") },
+			owned.Elements().Select(i => ((string)i.Attribute("id")!, (string)i.Attribute("type")!, (string)i.Attribute("insertbefore")!)));
+		XElement builder = owned.Elements().Last();
 		Assert.Equal(("MenuItem", type, "Builder", type), (builder.Name.LocalName, (string?)builder.Attribute("id"), (string?)builder.Attribute("type"), (string?)builder.Attribute("class")));
 		Assert.Equal(new[] { type }, OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.DynamicCommandAnchorTypes(typeof(ExtensionCommandFactoryTests).Assembly).Select(t => t.FullName));
 		Assert.Throws<ArgumentException>(() => new DynamicCommandMetadata("a/b", "x"));
@@ -1660,8 +1663,8 @@ public class AddInManifestGeneratorTests
 				"\"" + CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath] = (Path.Combine(unitTesting, "Pad", "UnitTestsPad.cs"),
 				"\"" + CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath + "\""),
-			[CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath] = (Path.Combine(unitTesting, "Commands", "TestMenuBuilders.cs"),
-				"CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath"),
+			[CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath] = (Path.Combine(unitTesting, "Commands", "TestMenuAnchors.cs"),
+				"DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.UnitTestsContextMenu)"),
 			[CommandPlacement.KnownPlacements.ClassBrowserToolBar.AddInTreePath] = (Path.Combine("src", "Main", "SharpDevelop", "Dom", "ClassBrowser", "ClassBrowserPad.cs"),
 				"\"" + CommandPlacement.KnownPlacements.ClassBrowserToolBar.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.TestMenu.AddInTreePath] = (Path.Combine(unitTesting, "UnitTestingExtension.cs"),

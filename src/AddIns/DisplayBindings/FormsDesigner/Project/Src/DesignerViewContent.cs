@@ -1577,7 +1577,7 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		/// <summary>One designer verb as the context menu renders it, prepared here so
-		/// DesignerVerbSubmenuBuilder - which the AddIn tree calls synchronously - never has to make
+		/// DesignerVerbsAnchor - which the AddIn tree calls synchronously - never has to make
 		/// the RPC itself.</summary>
 		internal sealed class VerbMenuEntry
 		{
@@ -1588,13 +1588,13 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		/// <summary>Verbs for the component that was last right-clicked, read by
-		/// DesignerVerbSubmenuBuilder while the menu is being built.</summary>
+		/// DesignerVerbsAnchor while the menu is being built.</summary>
 		internal IReadOnlyList<VerbMenuEntry> PendingVerbMenuEntries { get; private set; }
 
 		/// <summary>Right-click on the design surface: show the designer context menu the AddIn tree
 		/// declares, with the clicked component's designer verbs (TabControlDesigner's Add
 		/// Tab/Remove Tab, and whatever any other component's designer exposes) spliced in where
-		/// DesignerVerbSubmenuBuilder sits.
+		/// DesignerVerbsAnchor sits.
 		///
 		/// The menus (FormsDesignerExtension's context menus) were declared for the old
 		/// in-process designer and then orphaned by the move out of process - nothing built them any

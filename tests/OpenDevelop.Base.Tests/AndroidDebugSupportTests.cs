@@ -19,7 +19,7 @@ public class AndroidDebugSupportTests
 	[Fact]
 	public void DeviceChoices_MapSelectedSerialWithoutFallingBackToAnotherDevice()
 	{
-		var choices = AndroidDebugDeviceMenuBuilder.BuildChoices(new[] { "emulator-5556", "R58M123", "emulator-5554" }, "emulator-5556", "Automatic");
+		var choices = AndroidDebugDeviceAnchor.BuildChoices(new[] { "emulator-5556", "R58M123", "emulator-5554" }, "emulator-5556", "Automatic");
 		Assert.Equal("emulator-5556", Assert.Single(choices, choice => choice.IsChecked).Serial);
 		Assert.Equal("emulator-5556", AndroidDebugProjectBehavior.SelectSerial(new[] { "emulator-5554", "emulator-5556" }, "emulator-5556"));
 		Assert.Equal("R58M123", AndroidDebugProjectBehavior.SelectSerial(new[] { "R58M123" }, ""));

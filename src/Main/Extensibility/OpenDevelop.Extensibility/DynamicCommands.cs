@@ -50,6 +50,12 @@ namespace OpenDevelop.Extensibility.Commands
 
 		/// <summary>The menus the anchor's commands appear in, where the anchor is placed. Toolbars are not supported.</summary>
 		public IReadOnlyList<CommandPlacement> Placements { get; init; } = Array.Empty<CommandPlacement>();
+
+		/// <summary>Where the anchor comes among the extension's items in each menu, as <see cref="CommandConfiguration.Order"/>.</summary>
+		public int Order { get; init; }
+
+		/// <summary>Puts a separator before the anchor in each menu.</summary>
+		public bool SeparatorBefore { get; init; }
 	}
 
 	/// <summary>
@@ -65,6 +71,15 @@ namespace OpenDevelop.Extensibility.Commands
 
 		/// <summary>Where the anchor is placed.</summary>
 		public abstract DynamicCommandAnchorConfiguration CommandConfiguration { get; }
+
+		/// <summary>
+		/// Creates the items the anchor shows each time its menu opens, for what the menu opened for, instead of the
+		/// commands added with <see cref="AddCommand"/>. Not in VS's DynamicCommandAnchor: the IDE calls it on its UI thread
+		/// and waits for it, so only an extension with RequiresInProcessHosting can override it, and it must be quick. Return
+		/// an empty list to show nothing.
+		/// </summary>
+		/// <param name="context">What the menu opened for; not to be kept.</param>
+		protected internal virtual IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context) => Array.Empty<DynamicMenuItem>();
 
 		/// <summary>Adds a command at the anchor; returns it so its state can be set.</summary>
 		/// <exception cref="ArgumentException">The anchor already has a command with this id.</exception>

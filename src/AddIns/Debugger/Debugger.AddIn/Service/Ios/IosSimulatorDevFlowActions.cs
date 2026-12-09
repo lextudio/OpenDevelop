@@ -20,7 +20,7 @@ namespace Debugger.AddIn.Ios
 				return JsonSerializer.Serialize(new { success = false, error = "No startup project." });
 			var devices = await DeviceService.Default.RefreshAsync();
 			var preferred = project.Preferences.Get(IosSimulatorProjectBehavior.SimulatorPreferenceKey, string.Empty);
-			var choices = IosSimulatorMenuBuilder.BuildChoices(devices, preferred, "Automatic");
+			var choices = IosSimulatorAnchor.BuildChoices(devices, preferred, "Automatic");
 			return JsonSerializer.Serialize(new {
 				success = true,
 				project = project.Name,
@@ -35,7 +35,7 @@ namespace Debugger.AddIn.Ios
 			var project = SD.ProjectService.CurrentSolution?.StartupProject;
 			if (project == null)
 				return JsonSerializer.Serialize(new { success = false, error = "No startup project." });
-			IosSimulatorMenuBuilder.Select(project, udid);
+			IosSimulatorAnchor.Select(project, udid);
 			return JsonSerializer.Serialize(new { success = true, project = project.Name, udid = udid ?? string.Empty });
 		}
 	}

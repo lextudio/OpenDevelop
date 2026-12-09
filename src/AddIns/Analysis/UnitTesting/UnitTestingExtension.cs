@@ -54,15 +54,8 @@ namespace ICSharpCode.UnitTesting
 		public static HostContribution Options { get; } = HostContribution.OptionsPanel(typeof(UnitTestingOptionsPanel),
 			"${res:ICSharpCode.NUnitPad.NUnitPadContent.PadName}", OptionsCategory.Tools);
 
-		// The commands for the selected tests in a code entity's Unit Tests submenu.
-		[Contribution]
-		public static HostContribution EntityTests { get; } = HostContribution.MenuItemBuilder(typeof(TestEntityMenuBuilder),
-			CommandPlacement.KnownPlacements.EntityContextMenu, insertBefore: "MenuBuilder");
-
-		// The pad's context menu: the selected tests' commands, then Stop (StopTestsCommand) and Go to Definition
-		// (GotoDefinitionCommand, which follows the pad's selection).
-		[Contribution]
-		public static HostContribution PadCommands { get; } = HostContribution.MenuItemBuilder(typeof(TestCommandsMenuBuilder), TestsPadMenu, order: 10);
+		// The pad's context menu: the selected tests' commands (TestCommandsAnchor), then Stop (StopTestsCommand) and Go to
+		// Definition (GotoDefinitionCommand, which follows the pad's selection).
 	}
 
 	/// <summary>Registers the test lens.</summary>

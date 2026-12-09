@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Devices;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace Debugger.AddIn.Ios
 {
@@ -13,32 +16,30 @@ namespace Debugger.AddIn.Ios
 	/// <see cref="IosSimulatorProjectBehavior.SimulatorPreferenceKey"/> preference. "Automatic" clears it, and
 	/// the behavior then takes a booted iPhone, else the newest one.
 	/// </summary>
-	public sealed class IosSimulatorMenuBuilder : IMenuItemBuilder
+	[Contribution]
+	public sealed class IosSimulatorAnchor : DynamicCommandAnchor
 	{
 		/// <param name="Udid">The simctl UDID to store, or null for "Automatic".</param>
 		public sealed record Choice(string Label, string Udid, bool IsChecked);
 
-		public IEnumerable<object> BuildItems(Codon codon, object owner)
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("iOS simulators") {
+			Placements = [DebuggerExtension.IosSimulatorMenu],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
 			var project = SD.ProjectService.CurrentSolution?.StartupProject;
 			if (project == null)
-				return Array.Empty<object>();
+				return Array.Empty<DynamicMenuItem>();
 			var devices = DeviceService.Default.Devices;
 			// The menu is built synchronously from the last device snapshot; an empty one is refreshed for next time
 			if (!devices.Any(d => d.Platform == DevicePlatform.IosSimulator)) {
 				DeviceService.Default.RefreshAsync().FireAndForget();
-				return new object[] { new System.Windows.Controls.MenuItem {
-					Header = StringParser.Parse("${res:MainWindow.Windows.Debug.IosSimulator.Refreshing}"),
-					IsEnabled = false
-				} };
+				return new[] { new DynamicMenuCommand("${res:MainWindow.Windows.Debug.IosSimulator.Refreshing}", (_, _) => Task.CompletedTask) { IsEnabled = false } };
 			}
 			var preferred = project.Preferences.Get(IosSimulatorProjectBehavior.SimulatorPreferenceKey, string.Empty);
 			return BuildChoices(devices, preferred, StringParser.Parse("${res:MainWindow.Windows.Debug.IosSimulator.Automatic}"))
-				.Select(choice => {
-					var item = new System.Windows.Controls.MenuItem { Header = choice.Label, IsCheckable = true, IsChecked = choice.IsChecked };
-					item.Click += delegate { Select(project, choice.Udid); };
-					return (object)item;
-				})
+				.Select(choice => new DynamicMenuCommand(choice.Label, (_, _) => SD.MainThread.InvokeAsync(() => Select(project, choice.Udid))) { IsChecked = choice.IsChecked })
 				.ToArray();
 		}
 

@@ -75,7 +75,39 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (!IsDynamicCommandAnchor(type))
 				throw new ArgumentException(type + " is not a dynamic command anchor.", nameof(type));
-			return new ExtensionDynamicCommandBuilder(type.FullName, (id, parameter) => _ = ExecuteDynamicCommandAsync(type, id, parameter));
+			return new ExtensionDynamicCommandBuilder(type.FullName, (id, parameter) => _ = ExecuteDynamicCommandAsync(type, id, parameter),
+				ExtensibilityHosting.CreatesMenuItems(type) ? parameter => CreateMenuItems(type, parameter) : null,
+				(command, parameter) => _ = ExecuteMenuCommandAsync(command, parameter));
+		}
+
+		/// <summary>
+		/// The items the anchor <paramref name="anchorType"/> of an in-process extension creates for a menu opening for
+		/// <paramref name="parameter"/>. An exception is reported and the anchor shows nothing.
+		/// </summary>
+		IReadOnlyList<DynamicMenuItem> CreateMenuItems(Type anchorType, object parameter)
+		{
+			try {
+				if (!RequiresInProcessHosting(anchorType.Assembly))
+					throw new InvalidOperationException(anchorType + " creates menu items, which needs an extension with RequiresInProcessHosting.");
+				IServiceProvider provider = providers.GetOrAdd(anchorType.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+				return ExtensibilityHosting.CreateMenuItems(provider, anchorType, clientContextFactory(parameter)) ?? Array.Empty<DynamicMenuItem>();
+			} catch (Exception ex) {
+				reportError(ex);
+				return Array.Empty<DynamicMenuItem>();
+			}
+		}
+
+		/// <summary>Runs a menu item an anchor created, off the UI thread; exceptions are reported, as from a menu click.</summary>
+		Task ExecuteMenuCommandAsync(DynamicMenuCommand command, object parameter)
+		{
+			IClientContext context = clientContextFactory(parameter);
+			return runInBackground(async () => {
+				try {
+					await command.Callback(context, CancellationToken.None).ConfigureAwait(false);
+				} catch (Exception ex) {
+					reportError(ex);
+				}
+			});
 		}
 
 		/// <summary>

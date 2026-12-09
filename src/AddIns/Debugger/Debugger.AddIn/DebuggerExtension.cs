@@ -53,10 +53,10 @@ namespace Debugger.AddIn
 		/// <summary>The Watch pad's toolbar.</summary>
 		internal static CommandPlacement WatchToolBar { get; } = CommandPlacement.PadToolBar("WatchPad");
 
-		static CommandPlacement AndroidDeviceMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "AndroidDebugDevice",
+		internal static CommandPlacement AndroidDeviceMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "AndroidDebugDevice",
 			"${res:MainWindow.Windows.Debug.AndroidDevice}", insertBefore: "ExecutionControlSeparator",
 			visibleWhen: AndroidProject(ClientContextKey.Solution.StartupProjectTargetFrameworks));
-		static CommandPlacement IosSimulatorMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "IosSimulator",
+		internal static CommandPlacement IosSimulatorMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "IosSimulator",
 			"${res:MainWindow.Windows.Debug.IosSimulator}", insertBefore: "ExecutionControlSeparator",
 			visibleWhen: IosProject(ClientContextKey.Solution.StartupProjectTargetFrameworks));
 
@@ -83,10 +83,7 @@ namespace Debugger.AddIn
 			CommandPlacement.KnownPlacements.TextEditorContextMenu, order: 40);
 
 		// Debug
-		[Contribution]
-		public static HostContribution AndroidDeviceChoices { get; } = HostContribution.MenuItemBuilder(typeof(AndroidDebugDeviceMenuBuilder), AndroidDeviceMenu);
-		[Contribution]
-		public static HostContribution IosSimulatorChoices { get; } = HostContribution.MenuItemBuilder(typeof(IosSimulatorMenuBuilder), IosSimulatorMenu);
+		// The items of the Android Device and iOS Simulator menus are AndroidDebugDeviceAnchor and IosSimulatorAnchor.
 
 		// The menu, toolbar and context menu commands are [Contribution] Command classes (Service/DebuggerCommands.cs,
 		// Pads/WatchPadCommands.cs, TreeModel/Commands.cs).

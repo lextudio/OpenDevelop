@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace OpenDevelop.Extensibility.Commands
+{
+	/// <summary>
+	/// An item a <see cref="DynamicCommandAnchor"/> shows for one opening of its menu
+	/// (<see cref="DynamicCommandAnchor.CreateMenuItems"/>): a <see cref="DynamicMenuCommand"/>, a
+	/// <see cref="DynamicSubmenu"/>, <see cref="Separator"/> or <see cref="CommandsAt"/>.
+	/// </summary>
+	public abstract class DynamicMenuItem
+	{
+		private protected DynamicMenuItem()
+		{
+		}
+
+		/// <summary>A separator line.</summary>
+		public static DynamicMenuItem Separator { get; } = new DynamicMenuSeparator();
+
+		/// <summary>The commands extensions placed in another menu, shown here for the same context.</summary>
+		public static DynamicMenuItem CommandsAt(CommandPlacement menu) => new DynamicMenuCommandsAt(menu);
+	}
+
+	/// <summary>See <see cref="DynamicMenuItem.Separator"/>.</summary>
+	public sealed class DynamicMenuSeparator : DynamicMenuItem
+	{
+		internal DynamicMenuSeparator()
+		{
+		}
+	}
+
+	/// <summary>See <see cref="DynamicMenuItem.CommandsAt"/>.</summary>
+	public sealed class DynamicMenuCommandsAt : DynamicMenuItem
+	{
+		internal DynamicMenuCommandsAt(CommandPlacement menu)
+		{
+			ArgumentNullException.ThrowIfNull(menu);
+			if (menu.IsToolBar)
+				throw new ArgumentException("Only a menu's commands can be shown in a menu.", nameof(menu));
+			Menu = menu;
+		}
+
+		public CommandPlacement Menu { get; }
+	}
+
+	/// <summary>An item that runs a callback.</summary>
+	public sealed class DynamicMenuCommand : DynamicMenuItem
+	{
+		/// <param name="displayName">The item's text.</param>
+		/// <param name="callback">Runs the item, off the UI thread, with the context its menu opened for.</param>
+		public DynamicMenuCommand(string displayName, Func<IClientContext, CancellationToken, Task> callback)
+		{
+			DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
+			Callback = callback ?? throw new ArgumentNullException(nameof(callback));
+		}
+
+		public string DisplayName { get; }
+		public Func<IClientContext, CancellationToken, Task> Callback { get; }
+		public string? TooltipText { get; init; }
+
+		/// <summary>The name of an IDE image resource, for example <c>Icons.16x16.Find</c>.</summary>
+		public string? IconName { get; init; }
+
+		public bool IsEnabled { get; init; } = true;
+		public bool IsChecked { get; init; }
+	}
+
+	/// <summary>An item that opens a submenu.</summary>
+	public sealed class DynamicSubmenu : DynamicMenuItem
+	{
+		public DynamicSubmenu(string displayName, IEnumerable<DynamicMenuItem> items)
+		{
+			DisplayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
+			Items = (items ?? throw new ArgumentNullException(nameof(items))).ToArray();
+		}
+
+		public string DisplayName { get; }
+		public IReadOnlyList<DynamicMenuItem> Items { get; }
+
+		/// <summary>The name of an IDE image resource, for example <c>Icons.16x16.Find</c>.</summary>
+		public string? IconName { get; init; }
+	}
+}

@@ -452,6 +452,16 @@ namespace OpenDevelop.Extensibility.Hosting
 				&& t.IsDefined(typeof(ContributionAttribute), inherit: false));
 		}
 
+		/// <summary>Whether the anchor creates its items when its menu opens (it overrides <c>CreateMenuItems</c>).</summary>
+		public static bool CreatesMenuItems(Type anchorType)
+			=> anchorType.GetMethod(nameof(Commands.DynamicCommandAnchor.CreateMenuItems),
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+				new[] { typeof(Commands.IClientContext) })!.DeclaringType != typeof(Commands.DynamicCommandAnchor);
+
+		/// <summary>The items the anchor shows for a menu opening for <paramref name="context"/>.</summary>
+		public static IReadOnlyList<Commands.DynamicMenuItem> CreateMenuItems(IServiceProvider provider, Type anchorType, Commands.IClientContext context)
+			=> ((Commands.DynamicCommandAnchor)provider.GetService(anchorType)!).CreateMenuItems(context);
+
 		/// <summary>
 		/// The command <paramref name="id"/> of the anchor whose full type name is <paramref name="anchorType"/>, from the
 		/// extension's service provider (built with <see cref="InitializeServices"/>).

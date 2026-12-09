@@ -40,12 +40,12 @@ namespace Debugger.AddIn.Ios
 		public IReadOnlyList<LaunchTargetDevice> GetDevices(IProject project)
 		{
 			string preferred = project.Preferences.Get(IosSimulatorProjectBehavior.SimulatorPreferenceKey, string.Empty);
-			return IosSimulatorMenuBuilder.BuildChoices(DeviceService.Default.Devices, preferred,
+			return IosSimulatorAnchor.BuildChoices(DeviceService.Default.Devices, preferred,
 					StringParser.Parse("${res:MainWindow.Windows.Debug.IosSimulator.Automatic}"))
 				.Select(c => new LaunchTargetDevice(c.Udid, c.Label, c.IsChecked)).ToList();
 		}
 
-		public void Select(IProject project, string deviceId) => IosSimulatorMenuBuilder.Select(project, deviceId);
+		public void Select(IProject project, string deviceId) => IosSimulatorAnchor.Select(project, deviceId);
 
 		public void RequestRefresh() => DeviceService.Default.RefreshAsync().FireAndForget();
 	}
