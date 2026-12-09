@@ -5988,6 +5988,35 @@ EndGlobal
         return snippet;
     }
 
+    // ILSpy's Search button is an OpenDevelop.Extensibility Command (IlSpyHostCommand): a plain toolbar button that enables
+    // itself once the hosted ILSpy is initialized, and activates ILSpy's Search pane when clicked.
+    [Fact]
+    public async Task IlSpySearchToolBarCommand_ActivatesTheSearchPane()
+    {
+        var switchResult = await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
+        Assert.True(switchResult.GetProperty("found").GetBoolean(), switchResult.ToString());
+        Assert.True((await _app.InvokeAsync("od.ilspy.is-initialized")).GetProperty("initialized").GetBoolean());
+        await _app.InvokeAsync("od.ilspy.hide-all-panes");
+
+        JsonElement click = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            click = await _app.InvokeAsync("od.toolbar.click", "ICSharpCode.ILSpyAddIn.Commands.IlSpyShowSearchCommand");
+            return click.GetProperty("success").GetBoolean() && click.GetProperty("found").GetBoolean()
+                && click.GetProperty("clicked").GetBoolean();
+        }, TimeSpan.FromSeconds(30)), "The ILSpy Search toolbar command was not found enabled: " + click);
+        Assert.Equal("Search", click.GetProperty("tooltip").GetString()?.Split(' ')[0]);
+
+        string last = "";
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            var status = await _app.InvokeAsync("od.ilspy.status");
+            last = status.ToString();
+            return status.GetProperty("panes").EnumerateArray()
+                .Any(p => p.GetProperty("title").GetString() == "Search" && p.GetProperty("isVisible").GetBoolean());
+        }, TimeSpan.FromSeconds(30)), "Clicking Search did not show ILSpy's Search pane: " + last);
+    }
+
     [Fact]
     public async Task SwitchToIlSpyLayout_ActivatesPanesWithoutPriorIlSpyInteraction()
     {

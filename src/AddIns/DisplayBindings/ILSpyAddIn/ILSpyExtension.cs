@@ -55,17 +55,15 @@ namespace ICSharpCode.ILSpyAddIn
 
 		// The toolbar, in real ILSpy's order: navigation, open (OpenAssemblyToolBarCommand, order 30) and refresh, the
 		// assembly list and language dropdowns, the API-visibility toggles, and last the View category, which real ILSpy
-		// appends to the end.
+		// appends to the end. Buttons that are plain commands are Commands (IlSpyHostCommand); Back and Forward stay
+		// controls because ILSpy's navigation history raises no change the IDE could follow, so they re-read it on each
+		// toolbar status update, and the toggles and dropdowns are controls by nature.
 		[Contribution]
 		public static HostContribution BrowseBack { get; } = HostContribution.ToolBarControl(typeof(IlSpyBrowseBackToolBarButton), Toolbar, order: 10);
 		[Contribution]
 		public static HostContribution BrowseForward { get; } = HostContribution.ToolBarControl(typeof(IlSpyBrowseForwardToolBarButton), Toolbar, order: 20);
 		[Contribution]
-		public static HostContribution Refresh { get; } = HostContribution.ToolBarControl(typeof(IlSpyRefreshToolBarButton), Toolbar, order: 40);
-		[Contribution]
 		public static HostContribution AssemblyList { get; } = HostContribution.ToolBarControl(typeof(IlSpyAssemblyListComboBox), Toolbar, separatorBefore: true, order: 50);
-		[Contribution]
-		public static HostContribution ManageAssemblyLists { get; } = HostContribution.ToolBarControl(typeof(IlSpyManageAssemblyListsToolBarButton), Toolbar, order: 60);
 		[Contribution]
 		public static HostContribution ShowPublicOnly { get; } = HostContribution.ToolBarControl(typeof(IlSpyShowPublicOnlyToggle), Toolbar, separatorBefore: true, order: 70);
 		[Contribution]
@@ -76,12 +74,6 @@ namespace ICSharpCode.ILSpyAddIn
 		public static HostContribution Language { get; } = HostContribution.ToolBarControl(typeof(IlSpyLanguageComboBox), Toolbar, separatorBefore: true, order: 100);
 		[Contribution]
 		public static HostContribution LanguageVersion { get; } = HostContribution.ToolBarControl(typeof(IlSpyLanguageVersionComboBox), Toolbar, order: 110);
-		[Contribution]
-		public static HostContribution SortAssemblyList { get; } = HostContribution.ToolBarControl(typeof(IlSpySortAssemblyListToolBarButton), Toolbar, separatorBefore: true, order: 120);
-		[Contribution]
-		public static HostContribution CollapseAll { get; } = HostContribution.ToolBarControl(typeof(IlSpyCollapseAllToolBarButton), Toolbar, order: 130);
-		[Contribution]
-		public static HostContribution ShowSearch { get; } = HostContribution.ToolBarControl(typeof(IlSpyShowSearchToolBarButton), Toolbar, order: 140);
 	}
 
 	/// <summary>File &gt; Open &gt; Assembly: loads an assembly into the hosted ILSpy.</summary>

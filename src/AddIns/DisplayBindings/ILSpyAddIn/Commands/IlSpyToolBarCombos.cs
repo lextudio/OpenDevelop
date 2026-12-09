@@ -166,24 +166,6 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 		}
 	}
 
-	/// <summary>Opens ILSpy's own Manage Assembly Lists dialog (Views/ManageAssemblyListsDialog).</summary>
-	public sealed class IlSpyManageAssemblyListsToolBarButton : IlSpyToolBarButtonBase
-	{
-		protected override string IconName => "Library_16x";
-		protected override string ToolTipText => ResourceService.GetString("ILSpy.Toolbar.ManageAssemblyLists");
-
-		protected override void Execute()
-		{
-			// What ILSpy's ManageAssemblyListsCommand does, minus its SimpleCommand/MEF wrapper: the
-			// dialog is linked source in this addin (see ILSpyAddIn.csproj's Views/** items plus the
-			// ManageAssemblyListsDialog.xaml Page), so it can simply be constructed.
-			var dialog = new ICSharpCode.ILSpy.ManageAssemblyListsDialog(IlSpyWorkspaceHost.SettingsService) {
-				Owner = System.Windows.Application.Current?.MainWindow
-			};
-			dialog.ShowDialog();
-		}
-	}
-
 	/// <summary>
 	/// ILSpy's language dropdown (C# / IL / ...). Writing <see cref="LanguageService.Language"/> is
 	/// what makes AssemblyTreeModel re-decompile the current view.

@@ -18,18 +18,22 @@
 // (which are `internal sealed` and bound to ILSpy's composition/DockWorkspace anyway). Same
 // behavior, no dependency on ILSpy's command plumbing.
 //
-// These are AddInTree type="Custom" items rather than ordinary type="Item" ones with an `icon=`
-// attribute, because `icon=` resolves through PresentationResourceService.GetBitmapSource - i.e.
-// the shell's *bitmap* resource bundle (data/resources/image/BitmapResources), which knows nothing
-// about the VS2017 Image Library XAML vector icons this addin embeds under Icons/. Going through
-// ICustomToolBarItem lets each button supply its own ImageSource via VsIconLoader, keeping the
-// icons vector and the whole thing self-contained in this addin (no shell change needed).
+// Reload, Manage Assembly Lists, Sort, Collapse and Search are OpenDevelop.Extensibility Commands
+// (IlSpyHostCommand) showing VS Image Library glyphs (ImageMoniker.KnownValues). Back and Forward
+// stay AddInTree type="Custom" items: ILSpy's navigation history raises no change event, so they
+// re-read it on each toolbar status update (IStatusUpdate). They and the visibility toggles keep
+// the VS2017 vector icons this addin embeds under Icons/, loaded through VsIconLoader.
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.ILSpyAddIn.Commands
 {
@@ -114,27 +118,99 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 		protected override void Execute() => IlSpyWorkspaceHost.AssemblyTreeModel.NavigateHistory(forward: true);
 	}
 
-	/// <summary>Mirrors ILSpy's Open/Reload toolbar command (RefreshCommand.cs).</summary>
-	public sealed class IlSpyRefreshToolBarButton : IlSpyToolBarButtonBase
+	/// <summary>
+	/// An ILSpy toolbar command that only works on the hosted ILSpy, so it stays disabled until that host is initialized
+	/// (by the ILSpy layout or the first ILSpy document): a VisualStudio.Extensibility command that sets its own state.
+	/// </summary>
+	public abstract class IlSpyHostCommand : Command
 	{
-		protected override string IconName => "Refresh_16x";
-		protected override string ToolTipText => ResourceService.GetString("ILSpy.Toolbar.ReloadAssemblies");
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			IlSpyWorkspaceHost.Initialized += OnHostInitialized;
+			// Checked after subscribing, so an initialization in between is not missed.
+			SetEnabledState(IlSpyWorkspaceHost.IsInitialized ? null : false);
+			return Task.CompletedTask;
+		}
+
+		void OnHostInitialized(object sender, EventArgs e) => SetEnabledState(null);
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing)
+				IlSpyWorkspaceHost.Initialized -= OnHostInitialized;
+			base.Dispose(isDisposing);
+		}
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				// A click queued before the host went away, or a shortcut, must not be what initializes ILSpy.
+				if (IlSpyWorkspaceHost.IsInitialized)
+					Execute();
+			});
+
+		/// <summary>Runs on the main thread.</summary>
+		protected abstract void Execute();
+	}
+
+	/// <summary>Mirrors ILSpy's Open/Reload toolbar command (RefreshCommand.cs).</summary>
+	[Contribution]
+	public sealed class IlSpyRefreshCommand : IlSpyHostCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.ReloadAssemblies}") {
+			Placements = [ILSpyExtension.Toolbar],
+			Icon = ImageMoniker.KnownValues.Refresh,
+			Order = 40,
+		};
+
 		protected override void Execute() => IlSpyWorkspaceHost.AssemblyTreeModel.Refresh();
 	}
 
-	/// <summary>Mirrors ILSpy's View/Sort toolbar command (SortAssemblyListCommand.cs).</summary>
-	public sealed class IlSpySortAssemblyListToolBarButton : IlSpyToolBarButtonBase
+	/// <summary>Opens ILSpy's own Manage Assembly Lists dialog (Views/ManageAssemblyListsDialog).</summary>
+	[Contribution]
+	public sealed class IlSpyManageAssemblyListsCommand : IlSpyHostCommand
 	{
-		protected override string IconName => "SortAscending_16x";
-		protected override string ToolTipText => ResourceService.GetString("ILSpy.Toolbar.SortAssemblies");
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.ManageAssemblyLists}") {
+			Placements = [ILSpyExtension.Toolbar],
+			Icon = ImageMoniker.KnownValues.Library,
+			Order = 60,
+		};
+
+		protected override void Execute()
+		{
+			// What ILSpy's ManageAssemblyListsCommand does, minus its SimpleCommand/MEF wrapper: the
+			// dialog is linked source in this addin (see ILSpyAddIn.csproj's Views/** items plus the
+			// ManageAssemblyListsDialog.xaml Page), so it can simply be constructed.
+			var dialog = new ICSharpCode.ILSpy.ManageAssemblyListsDialog(IlSpyWorkspaceHost.SettingsService) {
+				Owner = System.Windows.Application.Current?.MainWindow
+			};
+			dialog.ShowDialog();
+		}
+	}
+
+	/// <summary>Mirrors ILSpy's View/Sort toolbar command (SortAssemblyListCommand.cs).</summary>
+	[Contribution]
+	public sealed class IlSpySortAssemblyListCommand : IlSpyHostCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.SortAssemblies}") {
+			Placements = [ILSpyExtension.Toolbar],
+			Icon = ImageMoniker.KnownValues.SortAscending,
+			SeparatorBefore = true,
+			Order = 120,
+		};
+
 		protected override void Execute() => IlSpyWorkspaceHost.AssemblyTreeModel.SortAssemblyList();
 	}
 
 	/// <summary>Mirrors ILSpy's View/Collapse toolbar command (CollapseAllCommand in SortAssemblyListCommand.cs).</summary>
-	public sealed class IlSpyCollapseAllToolBarButton : IlSpyToolBarButtonBase
+	[Contribution]
+	public sealed class IlSpyCollapseAllCommand : IlSpyHostCommand
 	{
-		protected override string IconName => "CollapseAll_16x";
-		protected override string ToolTipText => ResourceService.GetString("ILSpy.Toolbar.CollapseTreeNodes");
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.CollapseTreeNodes}") {
+			Placements = [ILSpyExtension.Toolbar],
+			Icon = ImageMoniker.KnownValues.CollapseAll,
+			Order = 130,
+		};
+
 		protected override void Execute() => IlSpyWorkspaceHost.AssemblyTreeModel.CollapseAll();
 	}
 
@@ -143,10 +219,15 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 	/// non-destructive activation path - see IlSpyWorkspaceHost.ActivatePane's own note on why
 	/// re-registering an anchorable (od.ilspy.show-pane) must not be used for this.
 	/// </summary>
-	public sealed class IlSpyShowSearchToolBarButton : IlSpyToolBarButtonBase
+	[Contribution]
+	public sealed class IlSpyShowSearchCommand : IlSpyHostCommand
 	{
-		protected override string IconName => "Search";
-		protected override string ToolTipText => ResourceService.GetString("ILSpy.Toolbar.SearchAssemblies");
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.SearchAssemblies}") {
+			Placements = [ILSpyExtension.Toolbar],
+			Icon = ImageMoniker.KnownValues.Search,
+			Order = 140,
+		};
+
 		protected override void Execute() => IlSpyWorkspaceHost.ActivatePane("Search");
 	}
 

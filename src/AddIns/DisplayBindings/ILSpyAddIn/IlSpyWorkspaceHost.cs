@@ -65,6 +65,9 @@ namespace ICSharpCode.ILSpyAddIn
 		/// </summary>
 		public static bool IsInitialized => initialized;
 
+		/// <summary>Raised on the main thread once <see cref="EnsureInitialized"/> has made the host usable.</summary>
+		public static event EventHandler Initialized;
+
 		public static AssemblyTreeModel AssemblyTreeModel {
 			get {
 				EnsureInitialized();
@@ -367,6 +370,7 @@ namespace ICSharpCode.ILSpyAddIn
 			finally {
 				initializing = false;
 			}
+			Initialized?.Invoke(null, EventArgs.Empty);
 		}
 
 		// Phase 1 of "decompiled code as a normal OpenDevelop document" (doc/technotes/ilspy.md
