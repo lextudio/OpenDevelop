@@ -190,11 +190,22 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		
 		/// <summary>
-		/// Whether the icon bar shows a bookmark (breakpoint, current statement, ...) on a document line.
+		/// Whether the icon bar shows a bookmark (breakpoint, current statement, ...) on a document line. The
+		/// document outline's member glyphs do not count: they mark every declaration line and only decorate it.
 		/// </summary>
 		internal bool HasBookmarkOnLine(int line)
 		{
-			return GetBookmarkFromLine(line) != null;
+			foreach (IBookmark bm in manager.Bookmarks) {
+				if (bm.LineNumber == line && !(bm is IconBarManager.OutlineBookmark))
+					return true;
+			}
+			return false;
+		}
+
+		/// <summary>The bookmark the icon bar shows on a document line, or null.</summary>
+		internal IBookmark BookmarkOnLine(int line)
+		{
+			return GetBookmarkFromLine(line);
 		}
 
 		IBookmark GetBookmarkFromLine(int line)

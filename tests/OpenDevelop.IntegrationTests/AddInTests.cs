@@ -4520,10 +4520,10 @@ EndGlobal
             Assert.Equal("Absolute", popup.GetProperty("placement").GetString());
             double Number(JsonElement element, string name) => element.GetProperty(name).GetDouble();
             Assert.True(popup.GetProperty("hasIconBar").GetBoolean(), popup.ToString());
-            Assert.Equal((Number(popup, "iconBarX") + Number(popup, "iconBarRightX")) / 2,
-                Number(popup, "popupX") + Number(popup, "bulbWidth") / 2, 0.5);
-            Assert.Equal((Number(popup, "caretTopY") + Number(popup, "caretBottomY")) / 2,
-                Number(popup, "popupY") + Number(popup, "bulbHeight") / 2, 0.5);
+            Assert.True(Math.Abs((Number(popup, "iconBarX") + Number(popup, "iconBarRightX")) / 2
+                - (Number(popup, "popupX") + Number(popup, "bulbWidth") / 2)) <= 0.5, "Not centred on the icon bar: " + popup);
+            Assert.True(Math.Abs((Number(popup, "caretTopY") + Number(popup, "caretBottomY")) / 2
+                - (Number(popup, "popupY") + Number(popup, "bulbHeight") / 2)) <= 0.5, "Not centred on the caret line: " + popup);
             var braceOffset = source.IndexOf('{') + 1;   // caret on the line above
             var higher = await _app.InvokeAsync("od.editor.bulb-popup", probePath, braceOffset);
             Assert.True(higher.GetProperty("isOpen").GetBoolean(), higher.ToString());
