@@ -363,12 +363,13 @@ namespace OpenDevelop.Extensibility.Build
 			foreach (var (type, configuration) in commands) {
 				foreach (CommandPlacement placement in configuration.Placements) {
 					XElement path = Container(paths, placement);
+					var (insertBefore, insertAfter) = InsertPosition(configuration, placement);
 					if (configuration.SeparatorBefore)
 						path.Add(Ordered(new XElement(placement.IsToolBar ? "ToolbarItem" : "MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", type.FullName + ".Separator"),
-							string.IsNullOrEmpty(configuration.InsertBefore) ? null : new XAttribute("insertbefore", configuration.InsertBefore)), configuration.Order));
+							string.IsNullOrEmpty(insertBefore) ? null : new XAttribute("insertbefore", insertBefore)), configuration.Order));
 					// The shortcuts go on the first placement only: the key bindings belong to the command, not to each item.
 					XElement item = CommandItem(type, configuration, placement.IsToolBar, placement.AddInTreePath,
-						withShortcuts: shortcutsWritten.Add(type), withInsertPosition: true);
+						withShortcuts: shortcutsWritten.Add(type), insertBefore, insertAfter);
 					path.Add(Ordered(item, configuration.Order));
 				}
 			}
@@ -383,7 +384,9 @@ namespace OpenDevelop.Extensibility.Build
 					Container(paths, placement).Add(Ordered(new XElement("MenuItem",
 						new XAttribute("id", anchor.FullName!),
 						new XAttribute("type", "Builder"),
-						new XAttribute("class", anchor.FullName!)), 0));
+						new XAttribute("class", anchor.FullName!),
+						string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore),
+						string.IsNullOrEmpty(placement.InsertAfter) ? null : new XAttribute("insertafter", placement.InsertAfter)), 0));
 				}
 			}
 			// [Contribution] static MenuConfiguration and ToolbarConfiguration properties: menus and toolbars that list their
@@ -1534,6 +1537,16 @@ namespace OpenDevelop.Extensibility.Build
 
 		sealed record ToolBarOrder(int Value);
 
+		/// <summary>
+		/// Where a command's item goes in <paramref name="placement"/>: the placement's own position
+		/// (<see cref="CommandPlacement.WithInsertPosition"/>) when it has one, else the command's InsertBefore/InsertAfter in a
+		/// menu; a toolbar has none of the command's, whose anchors name menu items.
+		/// </summary>
+		static (string? InsertBefore, string? InsertAfter) InsertPosition(CommandConfiguration configuration, CommandPlacement placement) =>
+			placement.HasInsertPosition ? (placement.InsertBefore, placement.InsertAfter)
+			: placement.IsToolBar ? (null, null)
+			: (configuration.InsertBefore, configuration.InsertAfter);
+
 		/// <summary>Marks a toolbar item with its order; menu items keep the order they were added in.</summary>
 		static XElement Ordered(XElement item, int order)
 		{
@@ -1548,9 +1561,10 @@ namespace OpenDevelop.Extensibility.Build
 		/// </summary>
 		/// <param name="withShortcuts">Whether this item carries the command's shortcuts (the first item of the command only).
 		/// Several are separated by ';', which the IDE's key binding service reads as one command's list.</param>
-		/// <param name="withInsertPosition">Whether the command's InsertBefore/InsertAfter apply (a placement in an IDE menu,
-		/// not a child of the extension's own menu, whose children keep their declared order).</param>
-		static XElement CommandItem(Type type, CommandConfiguration configuration, bool isToolBar, string where, bool withShortcuts, bool withInsertPosition)
+		/// <param name="insertBefore">The id of the item it comes before, from <see cref="InsertPosition"/>; null for a child of
+		/// the extension's own menu or toolbar, whose children keep their declared order.</param>
+		/// <param name="insertAfter">The id of the item it comes after, likewise.</param>
+		static XElement CommandItem(Type type, CommandConfiguration configuration, bool isToolBar, string where, bool withShortcuts, string? insertBefore, string? insertAfter)
 		{
 			XElement item;
 			string? tooltip = !string.IsNullOrEmpty(configuration.TooltipText) ? configuration.TooltipText
@@ -1579,12 +1593,10 @@ namespace OpenDevelop.Extensibility.Build
 				item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
 			if (showsIcon)
 				item.Add(new XAttribute("icon", icon));
-			if (withInsertPosition && !isToolBar) {
-				if (!string.IsNullOrEmpty(configuration.InsertBefore))
-					item.Add(new XAttribute("insertbefore", configuration.InsertBefore));
-				if (!string.IsNullOrEmpty(configuration.InsertAfter))
-					item.Add(new XAttribute("insertafter", configuration.InsertAfter));
-			}
+			if (!string.IsNullOrEmpty(insertBefore))
+				item.Add(new XAttribute("insertbefore", insertBefore));
+			if (!string.IsNullOrEmpty(insertAfter))
+				item.Add(new XAttribute("insertafter", insertAfter));
 			if (typeof(ToggleCommand).IsAssignableFrom(type) || configuration.Flags.HasFlag(CommandFlags.CanToggle))
 				item.Add(new XAttribute("type", "CheckBox"));
 			item = ConstrainCommand(item, type, CommandState.Enabled, configuration.EnabledWhen, "Disable");
@@ -1643,7 +1655,7 @@ namespace OpenDevelop.Extensibility.Build
 							break;
 						case MenuChildKind.Command:
 							container.Add(CommandItem(child.CommandType!, ConfigurationOf(child.CommandType!, id), isToolBar, id,
-								withShortcuts: shortcutsWritten.Add(child.CommandType!), withInsertPosition: false));
+								withShortcuts: shortcutsWritten.Add(child.CommandType!), insertBefore: null, insertAfter: null));
 							previous = true;
 							break;
 						case MenuChildKind.Menu:
@@ -1704,12 +1716,13 @@ namespace OpenDevelop.Extensibility.Build
 						if (placement.IsToolBar)
 							throw new InvalidOperationException($"The menu {id} is placed on a toolbar ({placement.AddInTreePath}); use a ToolbarConfiguration.");
 						XElement container = Container(paths, placement);
+						var (insertBefore, insertAfter) = placement.HasInsertPosition ? (placement.InsertBefore, placement.InsertAfter) : (menu.InsertBefore, menu.InsertAfter);
 						var element = new XElement("MenuItem",
 							new XAttribute("id", id),
 							new XAttribute("label", menu.DisplayName),
 							new XAttribute("type", "Menu"),
-							string.IsNullOrEmpty(menu.InsertBefore) ? null : new XAttribute("insertbefore", menu.InsertBefore),
-							string.IsNullOrEmpty(menu.InsertAfter) ? null : new XAttribute("insertafter", menu.InsertAfter));
+							string.IsNullOrEmpty(insertBefore) ? null : new XAttribute("insertbefore", insertBefore),
+							string.IsNullOrEmpty(insertAfter) ? null : new XAttribute("insertafter", insertAfter));
 						AddChildren(element, menu.Children, id, false);
 						container.Add(Ordered(Constrain(element, menu.VisibleWhen, "Exclude"), menu.Order));
 					}

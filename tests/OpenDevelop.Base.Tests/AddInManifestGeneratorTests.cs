@@ -354,6 +354,76 @@ public class AddInManifestGeneratorTests
 		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBar("a/b"));
 	}
 
+	// A command positioned per placement (CommandPlacement.WithInsertPosition): on a pad toolbar between two of the pad's
+	// buttons, in an owned context menu by its own InsertBefore, and on a second toolbar with no position at all.
+	static CommandPlacement PositionedToolBar { get; } = CommandPlacement.PadToolBar("GeneratorTestsPad");
+	static CommandPlacement PositionedMenu { get; } = CommandPlacement.ContextMenu("GeneratorTests.Positioned");
+	static CommandPlacement UnpositionedToolBar { get; } = CommandPlacement.PadToolBar("GeneratorTestsPad2");
+
+	[Contribution]
+	public sealed class PositionedCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Positioned") {
+			Placements = [PositionedToolBar.WithInsertPosition(insertBefore: "PadStop", insertAfter: "PadRun"), PositionedMenu, UnpositionedToolBar],
+			Icon = "Icons.16x16.RunProgramIcon",
+			SeparatorBefore = true,
+			InsertBefore = "MenuAnchor",
+			InsertAfter = "MenuStart",
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	// A menu whose placement carries its own position, which replaces the menu's InsertBefore there.
+	[Contribution]
+	public static MenuConfiguration PositionedMenuConfiguration => new("Positioned Menu") {
+		Placements = [CommandPlacement.ContextMenu("GeneratorTests.PositionedMenuHost").WithInsertPosition(insertAfter: "HostFirst")],
+		Children = [MenuChild.Command<PositionedCommand>()],
+		InsertBefore = "Ignored",
+	};
+
+	static XElement PathOf(string name) => Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == name);
+
+	[Fact]
+	public void PlacementInsertPosition_PositionsAToolbarItem_AndReplacesTheCommandsOwnInThatPlacementOnly()
+	{
+		var toolBar = PathOf(PositionedToolBar.AddInTreePath).Elements().ToList();
+		Assert.Equal(2, toolBar.Count);
+		Assert.Equal(("Separator", "PadStop", null), ((string?)toolBar[0].Attribute("type"), (string?)toolBar[0].Attribute("insertbefore"), (string?)toolBar[0].Attribute("insertafter")));
+		XElement button = CommandItemIn(toolBar[1]);
+		Assert.Equal("ToolbarItem", button.Name.LocalName);
+		Assert.Equal(("PadStop", "PadRun"), ((string?)button.Attribute("insertbefore"), (string?)button.Attribute("insertafter")));
+
+		// In a menu without a position of its own the command's InsertBefore/InsertAfter still apply.
+		var menu = PathOf(PositionedMenu.AddInTreePath).Elements().ToList();
+		Assert.Equal("MenuAnchor", (string?)menu[0].Attribute("insertbefore"));
+		XElement item = CommandItemIn(menu[1]);
+		Assert.Equal(("MenuAnchor", "MenuStart"), ((string?)item.Attribute("insertbefore"), (string?)item.Attribute("insertafter")));
+
+		// On a toolbar without one the command's anchors, which name menu items, do not apply.
+		var unpositioned = PathOf(UnpositionedToolBar.AddInTreePath).Elements().ToList();
+		Assert.All(unpositioned.SelectMany(e => e.DescendantsAndSelf()), e =>
+			Assert.Equal((null, null), ((string?)e.Attribute("insertbefore"), (string?)e.Attribute("insertafter"))));
+	}
+
+	[Fact]
+	public void PlacementInsertPosition_ReplacesAMenusOwn_AndKeepsTheRestOfThePlacement()
+	{
+		XElement menu = CommandItemIn(PathOf("/OpenDevelop/Extensibility/ContextMenus/GeneratorTests.PositionedMenuHost").Elements().Single());
+		Assert.Equal((null, "HostFirst"), ((string?)menu.Attribute("insertbefore"), (string?)menu.Attribute("insertafter")));
+		// The children of the extension's own menu keep their declared order.
+		Assert.Null(CommandItemIn(menu.Elements().Last()).Attribute("insertbefore"));
+
+		var submenu = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, "S", "Sub", insertBefore: "End", order: 3, separatorBefore: true);
+		var positioned = submenu.WithInsertPosition(insertBefore: "X");
+		Assert.Equal((submenu.AddInTreePath, submenu.IsToolBar, submenu.Parent, submenu.SubmenuId, submenu.SubmenuDisplayName, submenu.SubmenuInsertBefore, submenu.SubmenuOrder, submenu.SubmenuSeparatorBefore),
+			(positioned.AddInTreePath, positioned.IsToolBar, positioned.Parent, positioned.SubmenuId, positioned.SubmenuDisplayName, positioned.SubmenuInsertBefore, positioned.SubmenuOrder, positioned.SubmenuSeparatorBefore));
+		Assert.Equal(("X", null, true), (positioned.InsertBefore, positioned.InsertAfter, positioned.HasInsertPosition));
+		Assert.False(submenu.HasInsertPosition);
+		Assert.True(PositionedToolBar.WithInsertPosition(insertAfter: "A").IsToolBar);
+		Assert.Throws<ArgumentException>(() => submenu.WithInsertPosition());
+	}
+
 	// A top-level menu shown only for one view, with a nested submenu that comes after a command, and an owned context menu.
 	static CommandPlacement FormatMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.MainMenu, "GeneratorFormat", "Format",
 		insertAfter: "Debug", insertBefore: "Tools",

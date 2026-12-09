@@ -236,10 +236,15 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>
 		/// The id of an IDE item the command comes before in each menu (not toolbar) it is placed in (such as
 		/// <c>SearchSeparator</c>, the line under the Search menu's find commands); otherwise it goes after the IDE's items.
+		/// A placement's own <see cref="CommandPlacement.WithInsertPosition"/> replaces it there, and is how a command is
+		/// positioned on a toolbar.
 		/// </summary>
 		public string? InsertBefore { get; init; }
 
-		/// <summary>The id of an IDE item the command comes after in each menu (not toolbar) it is placed in.</summary>
+		/// <summary>
+		/// The id of an IDE item the command comes after in each menu (not toolbar) it is placed in; a placement's own
+		/// <see cref="CommandPlacement.WithInsertPosition"/> replaces it there.
+		/// </summary>
 		public string? InsertAfter { get; init; }
 	}
 
@@ -326,6 +331,46 @@ namespace OpenDevelop.Extensibility.Commands
 			SubmenuDisplayName = displayName;
 			AddInTreePath = parent.AddInTreePath + "/" + id;
 		}
+
+		CommandPlacement(CommandPlacement other)
+		{
+			Parent = other.Parent;
+			SubmenuId = other.SubmenuId;
+			SubmenuDisplayName = other.SubmenuDisplayName;
+			AddInTreePath = other.AddInTreePath;
+			IsToolBar = other.IsToolBar;
+			SubmenuInsertBefore = other.SubmenuInsertBefore;
+			SubmenuInsertAfter = other.SubmenuInsertAfter;
+			SubmenuVisibleWhen = other.SubmenuVisibleWhen;
+			SubmenuOrder = other.SubmenuOrder;
+			SubmenuSeparatorBefore = other.SubmenuSeparatorBefore;
+			DropDownIcon = other.DropDownIcon;
+		}
+
+		/// <summary>
+		/// This placement, with where an item placed in it goes among the items already there: before the item with id
+		/// <paramref name="insertBefore"/>, after the item with id <paramref name="insertAfter"/>, or between the two. It holds
+		/// in this placement only, a toolbar as well as a menu, and replaces the command's
+		/// <see cref="CommandConfiguration.InsertBefore"/> and <see cref="CommandConfiguration.InsertAfter"/> there. The ids are
+		/// the IDE's item ids, or another extension's command type names (an extension command's id is its full type name).
+		/// </summary>
+		/// <param name="insertBefore">The id of the item the placed item comes before.</param>
+		/// <param name="insertAfter">The id of the item the placed item comes after.</param>
+		public CommandPlacement WithInsertPosition(string? insertBefore = null, string? insertAfter = null)
+		{
+			if (string.IsNullOrEmpty(insertBefore) && string.IsNullOrEmpty(insertAfter))
+				throw new ArgumentException("An insert position needs insertBefore, insertAfter or both.");
+			return new CommandPlacement(this) { InsertBefore = insertBefore, InsertAfter = insertAfter };
+		}
+
+		/// <summary>Set by <see cref="WithInsertPosition"/>: the id of the item an item placed here comes before.</summary>
+		public string? InsertBefore { get; private init; }
+
+		/// <summary>Set by <see cref="WithInsertPosition"/>: the id of the item an item placed here comes after.</summary>
+		public string? InsertAfter { get; private init; }
+
+		/// <summary>Whether <see cref="WithInsertPosition"/> gave this placement its own insert position.</summary>
+		public bool HasInsertPosition => !string.IsNullOrEmpty(InsertBefore) || !string.IsNullOrEmpty(InsertAfter);
 
 		static void CheckId(string id, string what)
 		{
@@ -706,10 +751,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>When set, the menu and everything in it are hidden while the constraint is false.</summary>
 		public ActivationConstraint? VisibleWhen { get; init; }
 
-		/// <summary>The id of an IDE item the menu comes before in each placement.</summary>
+		/// <summary>The id of an IDE item the menu comes before in each placement without its own
+		/// <see cref="CommandPlacement.WithInsertPosition"/>.</summary>
 		public string? InsertBefore { get; init; }
 
-		/// <summary>The id of an IDE item the menu comes after in each placement.</summary>
+		/// <summary>The id of an IDE item the menu comes after in each placement without its own
+		/// <see cref="CommandPlacement.WithInsertPosition"/>.</summary>
 		public string? InsertAfter { get; init; }
 
 		/// <summary>Its place among the extension's own items in each placement, sorted with their <see cref="CommandConfiguration.Order"/>.</summary>
