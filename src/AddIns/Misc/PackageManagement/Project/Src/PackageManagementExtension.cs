@@ -45,11 +45,9 @@ namespace ICSharpCode.PackageManagement
 		[Contribution]
 		public static HostContribution MissingPackageActions { get; } = HostContribution.TextEditorExtension(typeof(MissingPackageContextActionsExtension), ".cs", ".vb");
 
-		internal static Task Run(ICSharpCode.Core.AbstractMenuCommand command, IClientContext context)
-			=> SD.MainThread.InvokeAsync(() => {
-				command.Owner = SDExtensibilityHost.CallerOf(context);
-				command.Run();
-			});
+		internal static Task ManagePackagesAsync() => SD.MainThread.InvokeAsync(() => new ManagePackagesCommand().Run());
+
+		internal static Task RestorePackagesAsync() => SD.MainThread.InvokeAsync(() => new RestorePackagesCommand().Run());
 	}
 
 	/// <summary>Manage Packages for a project: its context menu, its References folder and the Project menu.</summary>
@@ -68,7 +66,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new ManagePackagesCommand(), context);
+			=> PackageManagementExtension.ManagePackagesAsync();
 	}
 
 	/// <summary>Restore Packages for a project.</summary>
@@ -87,7 +85,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new RestorePackagesCommand(), context);
+			=> PackageManagementExtension.RestorePackagesAsync();
 	}
 
 	/// <summary>Manage Packages in the context menu of a project's Packages folder.</summary>
@@ -100,7 +98,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new ManagePackagesCommand(), context);
+			=> PackageManagementExtension.ManagePackagesAsync();
 	}
 
 	/// <summary>Restore Packages in the context menu of a project's Packages folder.</summary>
@@ -113,7 +111,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new RestorePackagesCommand(), context);
+			=> PackageManagementExtension.RestorePackagesAsync();
 	}
 
 	/// <summary>Update, on a package reference: the package manager, showing that package's updates.</summary>
@@ -127,7 +125,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new UpdatePackageReferenceCommand(), context);
+			=> SD.MainThread.InvokeAsync(() => UpdatePackageReferenceCommand.Run(SDExtensibilityHost.CallerOf(context)));
 	}
 
 	/// <summary>Manage Packages, on a package reference.</summary>
@@ -141,7 +139,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new ManagePackagesCommand(), context);
+			=> PackageManagementExtension.ManagePackagesAsync();
 	}
 
 	/// <summary>Manage Packages for the solution.</summary>
@@ -156,7 +154,7 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new ManagePackagesCommand(), context);
+			=> PackageManagementExtension.ManagePackagesAsync();
 	}
 
 	/// <summary>Restore Packages for the solution.</summary>
@@ -171,10 +169,13 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> PackageManagementExtension.Run(new RestorePackagesCommand(), context);
+			=> PackageManagementExtension.RestorePackagesAsync();
 	}
 
-	/// <summary>Registers the package manager's DevFlow actions.</summary>
+	/// <summary>
+	/// Does nothing but load PackageManagement.dll at startup: DevFlow finds the od.nuget.* actions only in assemblies already loaded when
+	/// it looks for them, and this one otherwise loads when something of it is first used.
+	/// </summary>
 	[Contribution]
 	public sealed class PackageManagementStartupCommand : Command
 	{
@@ -183,6 +184,6 @@ namespace ICSharpCode.PackageManagement
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new RegisterDevFlowActionsCommand().Run());
+			=> Task.CompletedTask;
 	}
 }

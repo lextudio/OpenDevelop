@@ -450,7 +450,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
         // duplicate OPENDEVELOP_APP_PATH in its shell invocation.
         if (installedApp is not null)
             psi.Environment["OPENDEVELOP_APP_PATH"] = installedApp;
-        // Forwards the outer test-runner's own OD_WINUI_RUNTIME (see RegisterDevFlowActionsCommand)
+        // Forwards the outer test-runner's own OD_WINUI_RUNTIME
         // into the launched app, same pattern as DEVFLOW_AGENT_PORT above: one ambient override for
         // the whole test process, not a per-collection setting (xUnit constructs collection
         // fixtures itself with no constructor-injection point for that). Tests that need a specific

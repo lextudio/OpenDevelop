@@ -1067,7 +1067,8 @@ thread each time the menu opens, and it returns `DynamicMenuCommand`, `DynamicSu
 command's callback runs off the UI thread, as `ExecuteCommandAsync` does. The manifest generator refuses the override in
 an extension without `RequiresInProcessHosting`. `DynamicCommandAnchorConfiguration` gained `Order` and
 `SeparatorBefore`. The Unit Tests, Android device, iOS simulator, designer verb and resource key menus use it;
-`HostContribution.MenuItemBuilder` has no user left.
+`HostContribution.MenuItemBuilder` and its
+kind are removed. A project template's command is now any `ICommand`, run with the template's result as its parameter.
 
 ## References
 

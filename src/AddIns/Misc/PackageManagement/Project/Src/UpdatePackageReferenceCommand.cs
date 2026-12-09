@@ -11,11 +11,12 @@ using ICSharpCode.SharpDevelop.Services;
 namespace ICSharpCode.PackageManagement
 {
 	/// <summary>Opens the Updates tab for the package reference selected in Solution Explorer.</summary>
-	public sealed class UpdatePackageReferenceCommand : AbstractMenuCommand
+	public static class UpdatePackageReferenceCommand
 	{
-		public override void Run()
+		/// <param name="caller">What the context menu opened for.</param>
+		public static void Run(object caller)
 		{
-			if (!(Owner is IProjectBrowserPackageReferenceContext reference)
+			if (caller is not IProjectBrowserPackageReferenceContext reference
 				|| string.IsNullOrWhiteSpace(reference.PackageId))
 				return;
 

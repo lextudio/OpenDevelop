@@ -481,7 +481,6 @@ public class AddInManifestGeneratorTests
 	public void HostMenuItems_GoInMenus_AndTheIdeCommandsKeepTheIdeLabels()
 	{
 		var menu = CommandPlacement.ContextMenu("GeneratorTests.Host");
-		Assert.Equal(HostContributionKind.MenuItemBuilder, HostContribution.MenuItemBuilder(typeof(HostClass), menu).Kind);
 		var paste = HostContribution.HostCommandItem(HostCommand.Paste, menu, order: 3);
 		Assert.Equal((HostContributionKind.HostCommand, HostCommand.Paste, 3), (paste.Kind, paste.Command, paste.Order));
 		Assert.Throws<ArgumentOutOfRangeException>(() => HostContribution.HostCommandItem((HostCommand)99, menu));
@@ -493,8 +492,6 @@ public class AddInManifestGeneratorTests
 		// Toggle Breakpoint is the Debug menu's item, included where it is placed.
 		Assert.Matches(@"id\s*=\s*""Toggle Breakpoint""", ide);
 		var toolBar = CommandPlacement.PadToolBar("GeneratorTests");
-		var builder = HostContribution.MenuItemBuilder(typeof(HostClass), menu, insertBefore: "B", insertAfter: "A");
-		Assert.Equal(("B", "A"), (builder.InsertBefore, builder.InsertAfter));
 		// A drop-down button is a menu placed on a toolbar.
 		var dropDown = CommandPlacement.ToolBarDropDown(toolBar, "Options", "Options", "Icons.16x16.Options", order: 7);
 		Assert.Equal((toolBar.AddInTreePath + "/Options", false, "Icons.16x16.Options", 7), (dropDown.AddInTreePath, dropDown.IsToolBar, dropDown.DropDownIcon, dropDown.SubmenuOrder));

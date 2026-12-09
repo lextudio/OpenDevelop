@@ -26,7 +26,7 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.PackageManagement
 {
-	public class RestorePackagesCommand : AbstractMenuCommand
+	public class RestorePackagesCommand
 	{
 		IPackageManagementOutputMessagesView outputMessagesView;
 		IPackageManagementSolution solution;
@@ -44,7 +44,7 @@ namespace ICSharpCode.PackageManagement
 			this.solution = solution;
 		}
 		
-		public override void Run()
+		public void Run()
 		{
 			try {
 				ClearOutputWindow();

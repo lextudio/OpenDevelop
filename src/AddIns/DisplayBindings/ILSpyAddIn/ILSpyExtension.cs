@@ -121,7 +121,10 @@ namespace ICSharpCode.ILSpyAddIn
 		}
 	}
 
-	/// <summary>Registers ILSpy's DevFlow actions (od.ilspy.*).</summary>
+	/// <summary>
+	/// Does nothing but load ILSpyAddIn.dll at startup: DevFlow finds the od.ilspy.* actions only in assemblies already loaded when
+	/// it looks for them, and this one otherwise loads when something of it is first used.
+	/// </summary>
 	[Contribution]
 	public sealed class ILSpyStartupCommand : Command
 	{
@@ -130,6 +133,6 @@ namespace ICSharpCode.ILSpyAddIn
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new RegisterDevFlowActionsCommand().Run());
+			=> Task.CompletedTask;
 	}
 }

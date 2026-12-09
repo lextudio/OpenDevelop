@@ -83,7 +83,6 @@
          IToolsHost; WpfToolbox registers WinForms ToolboxItems with the real IToolboxService and
          bridges drops into the hosted WinForms DesignSurface. The excluded files below are only
          the obsolete SideBar UI/configuration implementation. -->
-    <Compile Remove="Src\Commands\SideBarCommands.cs" />
     <Compile Remove="Src\Gui\AddComponentsDialog.cs" />
     <Compile Remove="Src\Gui\ComponentLibraryLoader.cs" />
     <Compile Remove="Src\Gui\ConfigureSideBarDialog.cs" />

@@ -749,12 +749,11 @@ namespace OpenDevelop.Extensibility.Build
 					Container(paths, contribution.ToolBar!).Add(Ordered(item, contribution.Order));
 				}
 				// Menu items of the IDE's own model join their menu's <Path> (or submenu) among the commands placed there.
-				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.MenuItemBuilder
-					or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)) {
+				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.HostCommand
+					or HostContributionKind.RoutedCommand)) {
 					string id = contribution.Kind switch {
-						HostContributionKind.HostCommand => typeof(HostCommand).FullName + "." + contribution.Command,
 						HostContributionKind.RoutedCommand => contribution.Type.FullName + "." + contribution.CommandName,
-						_ => contribution.Type.FullName!,
+						_ => typeof(HostCommand).FullName + "." + contribution.Command,
 					};
 					XElement menu = Container(paths, contribution.Menu!);
 					bool toolBar = contribution.Menu!.IsToolBar;
@@ -763,10 +762,6 @@ namespace OpenDevelop.Extensibility.Build
 						menu.Add(Ordered(new XElement(itemName, new XAttribute("type", "Separator"), new XAttribute("id", id + ".Separator"),
 							string.IsNullOrEmpty(contribution.InsertBefore) ? null : new XAttribute("insertbefore", contribution.InsertBefore)), contribution.Order));
 					XElement item = contribution.Kind switch {
-						HostContributionKind.MenuItemBuilder => new XElement("MenuItem",
-							new XAttribute("id", id),
-							new XAttribute("type", "Builder"),
-							new XAttribute("class", contribution.Type.FullName!)),
 						HostContributionKind.RoutedCommand => new XElement("MenuItem",
 							new XAttribute("id", id),
 							new XAttribute("label", contribution.DisplayName!),
@@ -783,7 +778,7 @@ namespace OpenDevelop.Extensibility.Build
 					menu.Add(Ordered(Constrain(item, contribution.When, "Disable"), contribution.Order));
 				}
 				foreach (var group in hostContributions.Where(h => h.Kind is not (HostContributionKind.ToolBarControl
-					or HostContributionKind.MenuItemBuilder or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)).GroupBy(HostContributionPath)) {
+					or HostContributionKind.HostCommand or HostContributionKind.RoutedCommand)).GroupBy(HostContributionPath)) {
 					string pathName = group.Key;
 					// Joins the <Path> other contributions already opened (document editors' display bindings, file types' completion).
 					XElement? path = paths.FirstOrDefault(p => p.Path == pathName).Element;

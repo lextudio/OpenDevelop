@@ -16,11 +16,11 @@ namespace ICSharpCode.XamlBinding
 	/// themselves - they would replace one another. A file whose runtime has no server gets no
 	/// language service (lexical highlighting only) rather than another runtime's.
 	/// </summary>
-	public sealed class RegisterXamlLanguageServiceCommand : AbstractCommand, IDisposable
+	public sealed class RegisterXamlLanguageServiceCommand : IDisposable
 	{
 		IDisposable registration;
 
-		public override void Run()
+		public void Run()
 		{
 			registration = SD.GetRequiredService<LanguageServiceRegistry>()
 				.RegisterExtension(".xaml", Resolve);

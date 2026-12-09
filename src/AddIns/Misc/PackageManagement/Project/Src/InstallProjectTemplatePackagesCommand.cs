@@ -26,7 +26,8 @@ using ICSharpCode.SharpDevelop.Templates;
 
 namespace ICSharpCode.PackageManagement
 {
-	public class InstallProjectTemplatePackagesCommand : AbstractCommand
+	/// <summary>Run by project templates after they created projects, with their <see cref="ProjectTemplateResult"/>.</summary>
+	public class InstallProjectTemplatePackagesCommand : SimpleCommand
 	{
 		IPackageRepositoryCache packageRepositoryCache;
 		IPackageManagementProjectService projectService;
@@ -54,10 +55,10 @@ namespace ICSharpCode.PackageManagement
 			this.loggingService = loggingService;
 		}
 		
-		public override void Run()
+		public override void Execute(object parameter)
 		{
 			try {
-				InstallPackages();
+				InstallPackages(parameter as ProjectTemplateResult);
 			} catch (Exception ex) {
 				DisplayError(ex);
 			}
@@ -69,18 +70,17 @@ namespace ICSharpCode.PackageManagement
 			messageService.ShowError(ex.Message);
 		}
 		
-		void InstallPackages()
+		void InstallPackages(ProjectTemplateResult createInfo)
 		{
-			foreach (MSBuildBasedProject project in GetCreatedProjects()) {
+			foreach (MSBuildBasedProject project in GetCreatedProjects(createInfo)) {
 				IPackageReferencesForProject packageReferences = CreatePackageReferencesForProject(project);
 				packageReferences.RemovePackageReferences();
 				packageReferences.InstallPackages();
 			}
 		}
 		
-		IEnumerable<MSBuildBasedProject> GetCreatedProjects()
+		IEnumerable<MSBuildBasedProject> GetCreatedProjects(ProjectTemplateResult createInfo)
 		{
-			var createInfo = Owner as ProjectTemplateResult;
 			if (createInfo == null) {
 				return Enumerable.Empty<MSBuildBasedProject>();
 			}

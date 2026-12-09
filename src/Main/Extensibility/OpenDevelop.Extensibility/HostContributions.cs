@@ -59,13 +59,10 @@ namespace OpenDevelop.Extensibility
 		/// text editor of a file with <see cref="HostContribution.Extensions"/> (code actions, adorners, and the like).</summary>
 		TextEditorExtension,
 
-		/// <summary>A class deriving from the IDE's <c>ICSharpCode.Core.AbstractCommand</c> that a project template runs after
-		/// creating its projects (<c>&lt;RunCommand path="..."/&gt;</c>); its owner is the template's result.</summary>
+		/// <summary>A class implementing <c>System.Windows.Input.ICommand</c> (such as the IDE's
+		/// <c>ICSharpCode.Core.SimpleCommand</c>) that a project template runs after creating its projects
+		/// (<c>&lt;RunCommand path="..."/&gt;</c>), with the template's result as its parameter.</summary>
 		ProjectTemplateCommand,
-
-		/// <summary>A class implementing the IDE's <c>ICSharpCode.Core.IMenuItemBuilder</c>, whose items are built each time
-		/// <see cref="HostContribution.Menu"/> opens: for menu items known only at run time, such as a designer's verbs.</summary>
-		MenuItemBuilder,
 
 		/// <summary>One of the IDE's own commands (<see cref="HostContribution.Command"/>), such as Cut or Paste, shown in
 		/// <see cref="HostContribution.Menu"/> with the IDE's label, icon and shortcut; it acts on the focused view as the
@@ -241,17 +238,6 @@ namespace OpenDevelop.Extensibility
 				ToolBar = toolBar, InsertBefore = insertBefore, InsertAfter = insertAfter, SeparatorBefore = separatorBefore, Order = order,
 			};
 		}
-
-		/// <param name="menu">A menu, not a toolbar.</param>
-		/// <param name="separatorBefore">Whether a separator line precedes the built items.</param>
-		/// <param name="order">The built items' place among the extension's own items in the menu.</param>
-		/// <param name="insertBefore">The id of an item the built items come before.</param>
-		/// <param name="insertAfter">The id of an item the built items come after.</param>
-		public static HostContribution MenuItemBuilder(Type type, Commands.CommandPlacement menu, bool separatorBefore = false, int order = 0,
-			string? insertBefore = null, string? insertAfter = null)
-			=> new(HostContributionKind.MenuItemBuilder, type, null, null) {
-				Menu = CheckMenu(menu), SeparatorBefore = separatorBefore, Order = order, InsertBefore = insertBefore, InsertAfter = insertAfter,
-			};
 
 		/// <param name="contract">The public interface the extension offers, declared in its own assembly, or an IDE service
 		/// interface the extension implements (such as <c>IEditorControlService</c>).</param>
@@ -461,7 +447,7 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: its toolbar.</summary>
 		public Commands.CommandPlacement? ToolBar { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.MenuItemBuilder"/>, <see cref="HostContributionKind.RoutedCommand"/>
+		/// <summary>For a <see cref="HostContributionKind.RoutedCommand"/>
 		/// or <see cref="HostContributionKind.HostCommand"/>: the menu its items go in.</summary>
 		public Commands.CommandPlacement? Menu { get; private init; }
 

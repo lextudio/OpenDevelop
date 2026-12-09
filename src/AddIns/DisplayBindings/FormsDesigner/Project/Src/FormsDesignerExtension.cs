@@ -92,7 +92,10 @@ namespace ICSharpCode.FormsDesigner
 		public static HostContribution ComponentTrayPaste { get; } = HostContribution.HostCommandItem(HostCommand.Paste, ComponentTrayMenu, separatorBefore: true, order: 130);
 	}
 
-	/// <summary>Registers the designer's DevFlow actions.</summary>
+	/// <summary>
+	/// Does nothing but load FormsDesigner.dll at startup: DevFlow finds the designer's actions only in assemblies already loaded when
+	/// it looks for them, and this one otherwise loads when something of it is first used.
+	/// </summary>
 	[Contribution]
 	public sealed class FormsDesignerStartupCommand : Command
 	{
@@ -101,6 +104,6 @@ namespace ICSharpCode.FormsDesigner
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new RegisterDevFlowActionsCommand().Run());
+			=> Task.CompletedTask;
 	}
 }

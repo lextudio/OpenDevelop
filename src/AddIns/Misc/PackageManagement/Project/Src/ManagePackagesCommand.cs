@@ -24,7 +24,7 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.PackageManagement
 {
-	public class ManagePackagesCommand : AbstractMenuCommand
+	public class ManagePackagesCommand
 	{
 		IPackageManagementOutputMessagesView outputMessagesView;
 		
@@ -38,7 +38,7 @@ namespace ICSharpCode.PackageManagement
 			this.outputMessagesView = outputMessagesView;
 		}
 		
-		public override void Run()
+		public void Run()
 		{
 			outputMessagesView.Clear();
 			

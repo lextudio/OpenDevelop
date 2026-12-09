@@ -9,9 +9,9 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 	/// AssemblyTreeModel and shows its pads (Assemblies/Search/Analyzer/Decompiled Code)
 	/// alongside OpenDevelop's own.
 	/// </summary>
-	public sealed class OpenAssemblyCommand : AbstractMenuCommand
+	public sealed class OpenAssemblyCommand
 	{
-		public override void Run()
+		public void Run()
 		{
 			var dialog = new OpenFileDialog {
 				AddExtension = true,
