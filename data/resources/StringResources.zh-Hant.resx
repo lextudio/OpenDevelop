@@ -11149,6 +11149,12 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
     <value>視窗按鈕會覆蓋在視窗內容之上，選單移到螢幕頂端的 macOS 選單列。需要 LibreWPF 的 macOS 整合；設定立即生效。</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
+    <value>半透明視窗：標題列、工具列和工具窗格後方顯示 macOS 毛玻璃材質</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
+    <value>文件、選單和下拉清單保持不透明。關閉立即生效；開啟會在下次啟動 OpenDevelop 時生效。</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>此選項僅在 macOS 上可用。</value>
   </data>

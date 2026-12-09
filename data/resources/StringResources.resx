@@ -11601,6 +11601,12 @@ Trust the folder only if you know where it came from.</value>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
     <value>The traffic lights sit over the window content and the menu moves to the macOS menu bar at the top of the screen. Requires the macOS integration in LibreWPF; the change applies immediately.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
+    <value>Translucent window: the macOS material shows behind the title bar, toolbars and tool pads</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
+    <value>Documents, menus and drop-downs stay opaque. Turning it off applies immediately; turning it on applies the next time OpenDevelop starts.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>This option is available on macOS only.</value>
   </data>

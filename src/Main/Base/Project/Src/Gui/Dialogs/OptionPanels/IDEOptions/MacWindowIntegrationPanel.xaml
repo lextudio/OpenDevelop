@@ -15,6 +15,12 @@
 					Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox}" />
 				<TextBlock Margin="2,6,2,2" TextWrapping="Wrap"
 					Text="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.Description}" />
+				<CheckBox Margin="2,10,2,2"
+					x:Name="backdropCheckBox"
+					IsEnabled="{Binding IsChecked, ElementName=enableCheckBox}"
+					Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox}" />
+				<TextBlock Margin="2,6,2,2" TextWrapping="Wrap"
+					Text="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription}" />
 			</StackPanel>
 		</GroupBox>
 

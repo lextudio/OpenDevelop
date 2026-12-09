@@ -11181,6 +11181,12 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
     <value>窗口按钮会覆盖在窗口内容之上，菜单移到屏幕顶部的 macOS 菜单栏。需要 LibreWPF 的 macOS 集成；设置立即生效。</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
+    <value>半透明窗口：标题栏、工具栏和工具面板后面显示 macOS 毛玻璃材质</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
+    <value>文档、菜单和下拉列表保持不透明。关闭立即生效；开启在下次启动 OpenDevelop 时生效。</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>此选项仅在 macOS 上可用。</value>
   </data>

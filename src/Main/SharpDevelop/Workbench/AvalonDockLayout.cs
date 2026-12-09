@@ -58,6 +58,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public AvalonDockLayout()
 		{
 			IdeThemeService.Attach(dockingManager);
+			MacWindowGlass.AttachDockingManager(dockingManager);
 			dockWorkspace = new DockWorkspace(dockingManager);
 			ConfigureDockingManagerForWorkspace();
 			ApplyDocumentTabOptions();

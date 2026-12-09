@@ -13,6 +13,22 @@
     -->
     <SolidColorBrush x:Key="WindowBackground" Color="#FF2D2D30" />
     <SolidColorBrush x:Key="ToolWindowBackground" Color="#FF252526" />
+    <!-- Popups (menus, drop-downs, toolbar overflow) and the boxes of standard controls keep these opaque
+         colours when a translucent macOS window clears WindowBackground/ToolWindowBackground in a scope. -->
+    <SolidColorBrush x:Key="PopupBackground" Color="#FF252526" />
+    <SolidColorBrush x:Key="ControlBackground" Color="#FF2D2D30" />
+    <!-- Space around each horizontal toolbar strip in its tray. A translucent macOS window widens it to the
+         docking frame's 6 px gutter so the strips line up with the panes below them. -->
+    <Thickness x:Key="ToolBarStripMargin">3,1,1,1</Thickness>
+    <!-- Flat toolbar items, as in Visual Studio: no border or gradient at rest, a solid fill on hover and press,
+         and a fill with an accent outline while checked. -->
+    <SolidColorBrush x:Key="ToolBarHoverBackground" Color="#FF3E3E40" />
+    <SolidColorBrush x:Key="ToolBarPressedBackground" Color="#FF007ACC" />
+    <SolidColorBrush x:Key="ToolBarCheckedBackground" Color="#FF3E3E40" />
+    <SolidColorBrush x:Key="ToolBarCheckedBorder" Color="#FF007ACC" />
+    <SolidColorBrush x:Key="{ComponentResourceKey {x:Type core:DropDownButton}, ActiveBorder}" Color="#FF3E3E40" />
+    <SolidColorBrush x:Key="{ComponentResourceKey {x:Type core:DropDownButton}, ActiveBackground}" Color="#FF3E3E40" />
+    <SolidColorBrush x:Key="{ComponentResourceKey {x:Type core:SplitButton}, PressedBackground}" Color="#FF007ACC" />
     <SolidColorBrush x:Key="Border" Color="#FF3F3F46" />
     <SolidColorBrush x:Key="Foreground" Color="#FFF1F1F1" />
     <SolidColorBrush x:Key="MutedForeground" Color="#FFA0A0A0" />
@@ -185,7 +201,7 @@
                              template-trigger Cursor setter and the style-level one leave the arrow
                              cursor unchanged). Same mechanism as the ToolBarButton hover state. -->
                         <Trigger Property="IsMouseOver" Value="true">
-                            <Setter TargetName="GripBorder" Property="Background" Value="#210080FF" />
+                            <Setter TargetName="GripBorder" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -201,7 +217,6 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
                     <Border x:Name="Bd"
-                            CornerRadius="0,3,3,0"
                             Background="{TemplateBinding Background}"
                             SnapsToDevicePixels="True">
                         <Canvas Width="6" Height="7"
@@ -217,10 +232,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="true">
-                            <Setter TargetName="Bd" Property="Background" Value="#210080FF" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="true">
-                            <Setter TargetName="Bd" Property="Background" Value="#210080FF" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
@@ -237,8 +252,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToolBar}">
                     <Grid x:Name="Grid"
-                          Margin="3,1,1,1"
+                          Margin="{DynamicResource ToolBarStripMargin}"
                           SnapsToDevicePixels="True">
+                        <!-- The strip background spans the whole strip, overflow button included, so on a translucent macOS
+                             window no part of the strip (grip, buttons, overflow chevron) floats on its own. -->
+                        <Border x:Name="StripBackground" Background="{TemplateBinding Background}" />
                         <Grid x:Name="OverflowGrid" HorizontalAlignment="Right">
                             <ToggleButton x:Name="OverflowButton"
                                           FocusVisualStyle="{x:Null}"
@@ -253,7 +271,7 @@
                                    StaysOpen="false"
                                    Focusable="false"
                                    PopupAnimation="None">
-                                <Border Background="{DynamicResource ToolWindowBackground}"
+                                <Border Background="{DynamicResource PopupBackground}"
                                         BorderBrush="{DynamicResource Border}"
                                         BorderThickness="1"
                                         x:Name="ToolBarSubMenuBorder">
@@ -269,17 +287,15 @@
                             </Popup>
                         </Grid>
                         <Border x:Name="MainPanelBorder"
-                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}"
-                                Margin="0,0,11,0"
-                                CornerRadius="3,3,3,3">
+                                Margin="0,0,11,0">
                             <DockPanel KeyboardNavigation.TabIndex="1"
                                        KeyboardNavigation.TabNavigation="Local">
                                 <Thumb x:Name="ToolBarThumb"
                                        Style="{StaticResource SharpDevelopToolBarGripStyle}"
-                                       Margin="-3,-1,0,0"
+                                       Margin="0"
                                        Width="10"
                                        Padding="6,5,1,6" />
                                 <ContentPresenter x:Name="ToolBarHeader"
@@ -312,12 +328,106 @@
                             <Setter TargetName="ToolBarThumb" Property="DockPanel.Dock" Value="Top" />
                             <Setter TargetName="ToolBarThumb" Property="Height" Value="10" />
                             <Setter TargetName="ToolBarThumb" Property="Width" Value="Auto" />
-                            <Setter TargetName="ToolBarThumb" Property="Margin" Value="-1,-3,0,0" />
+                            <Setter TargetName="ToolBarThumb" Property="Margin" Value="0" />
                             <Setter TargetName="ToolBarHeader" Property="DockPanel.Dock" Value="Top" />
                             <Setter TargetName="ToolBarHeader" Property="Margin" Value="0,0,0,4" />
                             <Setter TargetName="PART_ToolBarPanel" Property="Margin" Value="1,0,2,2" />
                         </Trigger>
                     </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="SharpDevelopToolBarButtonTemplate" TargetType="{x:Type ButtonBase}">
+        <Border x:Name="Bd"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}"
+                SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"
+                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarPressedBackground}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="SharpDevelopToolBarToggleButtonTemplate" TargetType="{x:Type ToggleButton}">
+        <Border x:Name="Bd"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}"
+                SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"
+                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarCheckedBackground}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ToolBarCheckedBorder}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolBarPressedBackground}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="{x:Static ToolBar.ButtonStyleKey}" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template" Value="{StaticResource SharpDevelopToolBarButtonTemplate}" />
+    </Style>
+
+    <Style x:Key="{x:Static ToolBar.ToggleButtonStyleKey}" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template" Value="{StaticResource SharpDevelopToolBarToggleButtonTemplate}" />
+    </Style>
+
+    <Style x:Key="{x:Static ToolBar.CheckBoxStyleKey}" TargetType="{x:Type CheckBox}"
+           BasedOn="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}" />
+
+    <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}" TargetType="{x:Type Separator}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Width="1" Margin="4,3" Background="{DynamicResource Border}" SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -356,7 +466,7 @@
                        Placement="Bottom"
                        PlacementTarget="{Binding ElementName=templateRoot}">
                     <Border x:Name="SubMenuBorder"
-                            Background="{DynamicResource ToolWindowBackground}"
+                            Background="{DynamicResource PopupBackground}"
                             BorderBrush="{DynamicResource Border}"
                             BorderThickness="1"
                             Padding="2">
@@ -545,7 +655,7 @@
                        HorizontalOffset="-2"
                        VerticalOffset="-3">
                     <Border x:Name="SubMenuBorder"
-                            Background="{DynamicResource ToolWindowBackground}"
+                            Background="{DynamicResource PopupBackground}"
                             BorderBrush="{DynamicResource Border}"
                             BorderThickness="1"
                             Padding="2">
@@ -629,7 +739,7 @@
     </Style>
 
     <Style TargetType="{x:Type ContextMenu}">
-        <Setter Property="Background" Value="{DynamicResource ToolWindowBackground}" />
+        <Setter Property="Background" Value="{DynamicResource PopupBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -939,7 +1049,7 @@
 
     <Style TargetType="{x:Type Button}">
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
-        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="6,3" />
@@ -1044,7 +1154,7 @@
 
     <Style TargetType="{x:Type ComboBox}">
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
-        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="6,3,5,3" />
@@ -1070,7 +1180,7 @@
                                PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
                             <Border x:Name="DropDownBorder"
                                     BorderBrush="{DynamicResource Border}"
-                                    Background="{DynamicResource ToolWindowBackground}"
+                                    Background="{DynamicResource PopupBackground}"
                                     BorderThickness="1">
                                 <ScrollViewer x:Name="DropDownScrollViewer">
                                     <Grid x:Name="grid" RenderOptions.ClearTypeHint="Enabled">
@@ -1437,7 +1547,7 @@
     </Style>
 
     <Style TargetType="{x:Type CheckBox}">
-        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -1573,7 +1683,7 @@
 
     <Style TargetType="{x:Type ProgressBar}">
         <Setter Property="Foreground" Value="{DynamicResource Selection}" />
-        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">

@@ -229,16 +229,28 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				topStrip.ClearValue(HeightProperty);
 			UpdateMacWindowCaptionInsets();
 
+			// The material behind the window. The host adds it only to a window created with it, so this first
+			// call (before the window is shown) decides whether it can appear at all; the chrome turns
+			// translucent only while the host reports a material (ActualBackdrop), never on a request alone.
+			MacWindow.SetBackdrop(this, MacWindowIntegration.IsBackdropEnabled ? MacBackdrop.UnderWindowBackground : MacBackdrop.None);
+			UpdateMacWindowAppearance();
+			MacWindowGlass.AttachWindow(this, topStrip, toolBarTray, statusBar);
+			UpdateMacWindowGlass();
+
 			if (macWindowIntegrationHooked)
 				return;
 			macWindowIntegrationHooked = true;
+			System.ComponentModel.DependencyPropertyDescriptor
+				.FromProperty(MacWindow.ActualBackdropProperty, typeof(Window))
+				.AddValueChanged(this, (_, _) => UpdateMacWindowGlass());
+			IdeThemeService.ThemeChanged += (_, _) => UpdateMacWindowAppearance();
 			// The traffic-light inset follows full screen, appearance and the style mask, and arrives after the
 			// window exists; the strip must move with it or the first toolbar sits under the buttons.
 			System.ComponentModel.DependencyPropertyDescriptor
 				.FromProperty(MacWindow.CaptionInsetsProperty, typeof(Window))
 				.AddValueChanged(this, (_, _) => UpdateMacWindowCaptionInsets());
 			SD.PropertyService.PropertyChanged += (_, e) => {
-				if (e.PropertyName == MacWindowIntegration.PropertyName)
+				if (e.PropertyName == MacWindowIntegration.PropertyName || e.PropertyName == MacWindowIntegration.BackdropPropertyName)
 					ApplyMacWindowIntegration();
 			};
 			// The bar is installed asynchronously after the window is loaded, so report once the dispatcher is idle.
@@ -249,6 +261,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					+ " fused=" + MacWindow.GetExtendsContentIntoTitleBar(this)
 					+ " nativeMenuBarActive=" + MacMenu.GetIsNativeMenuBarActive(mainMenu));
 			}));
+		}
+
+		// The material follows the window's appearance, not the IDE theme: keep them the same, or a dark IDE
+		// would sit on a light material under a light system appearance.
+		void UpdateMacWindowAppearance()
+		{
+			MacWindow.SetAppearance(this, IdeThemeService.CurrentTheme == IdeThemeService.Dark ? MacAppearance.Dark : MacAppearance.Light);
+		}
+
+		void UpdateMacWindowGlass()
+		{
+			MacWindowGlass.SetActive(MacWindowIntegration.IsBackdropEnabled && MacWindow.GetActualBackdrop(this) != MacBackdrop.None);
 		}
 
 		void RestoreMainMenuWithoutNativeBar()
@@ -277,7 +301,37 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				stripHeight = double.IsNaN(topStrip.Height) ? (double?)null : topStrip.Height,
 				stripLeftInset = topStrip.Margin.Left,
 				captionInsetsLeft = MacWindow.GetCaptionInsets(this).Left,
+				backdropRequested = MacWindow.GetBackdrop(this).ToString(),
+				actualBackdrop = MacWindow.GetActualBackdrop(this).ToString(),
+				glassActive = MacWindowGlass.IsActive,
+				// What each surface paints now: a cleared surface reports #00FFFFFF (Transparent).
+				windowBackground = DescribeBrush(Background),
+				toolBarTrayBackground = DescribeBrush(toolBarTray.Background),
+				toolBarStripBackgrounds = toolBarTray.ToolBars.Where(t => t.IsVisible).Select(t => DescribeBrush(t.Background)).Distinct().ToArray(),
+				paneBackgrounds = FindVisuals<AvalonDock.Controls.LayoutAnchorablePaneControl>(mainContent)
+					.Select(p => DescribeBrush(p.Background)).Distinct().ToArray(),
+				documentPaneBackgrounds = FindVisuals<AvalonDock.Controls.LayoutDocumentPaneControl>(mainContent)
+					.Select(p => DescribeBrush(p.Background)).Distinct().ToArray(),
 			};
+		}
+
+		static string DescribeBrush(System.Windows.Media.Brush brush)
+		{
+			return brush is System.Windows.Media.SolidColorBrush solid ? solid.Color.ToString() : brush?.GetType().Name ?? "null";
+		}
+
+		static IEnumerable<T> FindVisuals<T>(DependencyObject root) where T : DependencyObject
+		{
+			if (root == null)
+				yield break;
+			int count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+			for (int i = 0; i < count; i++) {
+				var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+				if (child is T match)
+					yield return match;
+				foreach (var nested in FindVisuals<T>(child))
+					yield return nested;
+			}
 		}
 
 		void UpdateMacWindowCaptionInsets()

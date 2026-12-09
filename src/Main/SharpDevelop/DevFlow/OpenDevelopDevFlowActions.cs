@@ -636,18 +636,26 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			} catch (Exception ex) { return JsonSerializer.Serialize(new { success = false, error = ex.ToString() }); }
 		}
 
-		[DevFlowAction("od.mac-window-integration", Description = "macOS deep integration (fused title bar and native menu bar). Builds the real Tools > Options panel, loads it, optionally sets its check box to <enabled> (true/false) and saves it exactly as the options dialog does, then reports what the window did: whether it is fused, whether the native menu bar is active, the in-window menu, the drawn title and the strip insets. Call without an argument to only read the state.")]
-		public static string MacWindowIntegrationState(string enabled = null)
+		[DevFlowAction("od.mac-window-integration", Description = "macOS deep integration (fused title bar and native menu bar). Builds the real Tools > Options panel, loads it, optionally sets its check box to <enabled> (true/false) and the translucent-window check box to <backdrop> (true/false) and saves it exactly as the options dialog does, then reports what the window did: whether it is fused, whether the native menu bar is active, the in-window menu, the drawn title, the strip insets, the requested and actual material and the background each surface paints. Call without an argument to only read the state.")]
+		public static string MacWindowIntegrationState(string enabled = null, string backdrop = null)
 		{
 			try {
 				var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.MacWindowIntegrationPanel();
 				panel.LoadOptions();
 				var check = panel.FindName("enableCheckBox") as System.Windows.Controls.CheckBox;
 				bool? loaded = check?.IsChecked;
+				var backdropCheck = panel.FindName("backdropCheckBox") as System.Windows.Controls.CheckBox;
+				bool save = false;
 				if (!string.IsNullOrEmpty(enabled) && check != null && check.IsEnabled) {
 					check.IsChecked = string.Equals(enabled, "true", StringComparison.OrdinalIgnoreCase);
-					panel.SaveOptions();
+					save = true;
 				}
+				if (!string.IsNullOrEmpty(backdrop) && backdropCheck != null && check?.IsEnabled == true) {
+					backdropCheck.IsChecked = string.Equals(backdrop, "true", StringComparison.OrdinalIgnoreCase);
+					save = true;
+				}
+				if (save)
+					panel.SaveOptions();
 				// The property handler runs synchronously; give the dispatcher one turn for the native bar.
 				System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 				var state = (SD.Workbench as ICSharpCode.SharpDevelop.Workbench.WpfWorkbench)?.DescribeMacWindowIntegration();
@@ -1445,6 +1453,104 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
 		[return: MarshalAs(UnmanagedType.I1)]
 		static extern bool ObjCSendULongReturningBool(IntPtr receiver, IntPtr selector, ulong value);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern IntPtr ObjCSendULong(IntPtr receiver, IntPtr selector, ulong value);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern long ObjCSendReturningLong(IntPtr receiver, IntPtr selector);
+
+		[StructLayout(LayoutKind.Sequential)]
+		struct ObjCRect { public double X, Y, Width, Height; }
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern ObjCRect ObjCSendReturningRect(IntPtr receiver, IntPtr selector);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern IntPtr ObjCSendRect(IntPtr receiver, IntPtr selector, ObjCRect rect);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern void ObjCSendRectObject(IntPtr receiver, IntPtr selector, ObjCRect rect, IntPtr value);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern IntPtr ObjCSendLongLong(IntPtr receiver, IntPtr selector, long a, long b);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern IntPtr ObjCSendObject(IntPtr receiver, IntPtr selector, IntPtr value);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "objc_msgSend")]
+		static extern double ObjCSendReturningDouble(IntPtr receiver, IntPtr selector);
+
+		/// <summary>
+		/// Renders a window's close button into a bitmap in process (no screen capture needed) and returns the
+		/// sRGB colour at its centre as #RRGGBB: red when AppKit draws it active, grey when it draws it inactive.
+		/// </summary>
+		static string SampleCloseButtonColour(IntPtr window)
+		{
+			var button = ObjCSendULong(window, ObjCSelector("standardWindowButton:"), 0);
+			if (button == IntPtr.Zero)
+				return null;
+			var bounds = ObjCSendReturningRect(button, ObjCSelector("bounds"));
+			var rep = ObjCSendRect(button, ObjCSelector("bitmapImageRepForCachingDisplayInRect:"), bounds);
+			if (rep == IntPtr.Zero)
+				return null;
+			ObjCSendRectObject(button, ObjCSelector("cacheDisplayInRect:toBitmapImageRep:"), bounds, rep);
+			long width = ObjCSendReturningLong(rep, ObjCSelector("pixelsWide"));
+			long height = ObjCSendReturningLong(rep, ObjCSelector("pixelsHigh"));
+			var colour = ObjCSendLongLong(rep, ObjCSelector("colorAtX:y:"), width / 2, height / 2);
+			var srgb = ObjCSend(ObjCGetClass("NSColorSpace"), ObjCSelector("sRGBColorSpace"));
+			colour = colour == IntPtr.Zero ? IntPtr.Zero : ObjCSendObject(colour, ObjCSelector("colorUsingColorSpace:"), srgb);
+			if (colour == IntPtr.Zero)
+				return null;
+			int C(string component) => (int)Math.Round(ObjCSendReturningDouble(colour, ObjCSelector(component)) * 255);
+			return $"#{C("redComponent"):X2}{C("greenComponent"):X2}{C("blueComponent"):X2} alpha={ObjCSendReturningDouble(colour, ObjCSelector("alphaComponent")):0.00}";
+		}
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "class_getName")]
+		static extern IntPtr ObjCClassName(IntPtr cls);
+
+		[DllImport(ObjectiveCRuntime, EntryPoint = "object_getClass")]
+		static extern IntPtr ObjCObjectClass(IntPtr obj);
+
+		/// <summary>
+		/// The AppKit activation state on macOS: whether the application is active and, for every NSWindow,
+		/// its class, key/main state and whether it can become key. The title-bar buttons of a window that is
+		/// not key are drawn grey (until hovered), so this tells which window holds key status instead.
+		/// </summary>
+		[DevFlowAction("od.mac.window-key-state", Description = "macOS only: NSApp active state and each NSWindow's class, key/main state, canBecomeKey, visibility and level.")]
+		public static string MacWindowKeyState()
+		{
+			if (!OperatingSystem.IsMacOS())
+				return JsonSerializer.Serialize(new { supported = false });
+			return System.Windows.Application.Current.Dispatcher.Invoke(() => {
+				var app = ObjCSend(ObjCGetClass("NSApplication"), ObjCSelector("sharedApplication"));
+				var key = ObjCSend(app, ObjCSelector("keyWindow"));
+				var main = ObjCSend(app, ObjCSelector("mainWindow"));
+				var windows = ObjCSend(app, ObjCSelector("windows"));
+				long count = ObjCSendReturningLong(windows, ObjCSelector("count"));
+				var list = new List<object>();
+				for (ulong i = 0; i < (ulong)count; i++) {
+					var w = ObjCSendULong(windows, ObjCSelector("objectAtIndex:"), i);
+					list.Add(new {
+						cls = Marshal.PtrToStringUTF8(ObjCClassName(ObjCObjectClass(w))),
+						isKey = w == key,
+						isMain = w == main,
+						canBecomeKey = ObjCSendReturningBool(w, ObjCSelector("canBecomeKeyWindow")),
+						canBecomeMain = ObjCSendReturningBool(w, ObjCSelector("canBecomeMainWindow")),
+						visible = ObjCSendReturningBool(w, ObjCSelector("isVisible")),
+						level = ObjCSendReturningLong(w, ObjCSelector("level")),
+						closeButtonColour = SampleCloseButtonColour(w),
+					});
+				}
+				return JsonSerializer.Serialize(new {
+					supported = true,
+					appActive = ObjCSendReturningBool(app, ObjCSelector("isActive")),
+					hasKeyWindow = key != IntPtr.Zero,
+					hasMainWindow = main != IntPtr.Zero,
+					windows = list,
+				});
+			});
+		}
 
 		/// <summary>
 		/// [NSApp activateIgnoringOtherApps:YES], then reports NSRunningApplication
