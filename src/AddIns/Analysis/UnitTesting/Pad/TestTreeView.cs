@@ -97,6 +97,15 @@ namespace ICSharpCode.UnitTesting
 			}
 		}
 		
+		/// <summary>Raised on the main thread when a test tree view's selection changes.</summary>
+		internal static event Action<TestTreeView> SelectedTestsChanged;
+
+		protected override void OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs e)
+		{
+			base.OnSelectionChanged(e);
+			SelectedTestsChanged?.Invoke(this);
+		}
+
 		public IEnumerable<ITest> SelectedTests {
 			get {
 				return this.GetTopLevelSelection().OfType<UnitTestNode>().Select(n => n.Model);

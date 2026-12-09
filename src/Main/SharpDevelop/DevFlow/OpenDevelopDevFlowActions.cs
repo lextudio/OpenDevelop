@@ -5079,6 +5079,43 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				});
 			}
 
+			[DevFlowAction("od.unit-test.pad-context-menu", Description = "Select the Unit Tests pad node with this display name (expanding its ancestors), build the pad's context menu with the pad's tree view as owner as right-clicking it does, and return {success, selected, items:[{header, enabled}], clicked}; click is the header (access keys removed) of an enabled item to click, whose command runs in the background")]
+			public static string UnitTestPadContextMenu(string displayName, string click = null)
+			{
+				try {
+					var padContent = GetUnitTestPadContent();
+					if (padContent?.GetType().GetProperty("TreeView")?.GetValue(padContent) is not System.Windows.Controls.Primitives.Selector treeView)
+						return JsonSerializer.Serialize(new { success = false, error = "The Unit Tests pad has no tree view" });
+					var node = FindUnitTestPadNode(displayName);
+					if (node == null)
+						return JsonSerializer.Serialize(new { success = false, error = "No pad node " + displayName });
+					for (var parent = node.GetType().GetProperty("Parent")?.GetValue(node); parent != null; parent = parent.GetType().GetProperty("Parent")?.GetValue(parent))
+						parent.GetType().GetProperty("IsExpanded")?.SetValue(parent, true);
+					if (treeView.SelectedItem != node)
+						treeView.SelectedItem = node;
+					var items = ICSharpCode.Core.Presentation.MenuService.ExpandBuilders(ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(treeView, treeView,
+						OpenDevelop.Extensibility.Commands.CommandPlacement.OwnedContextMenusPath + "/UnitTesting.TestsPadMenu", "ContextMenu")).Cast<object>().ToArray();
+					ICSharpCode.Core.Presentation.MenuService.UpdateStatus(items);
+					static string Header(MenuItem item) => (item.Header?.ToString() ?? "").Replace("__", "\0").Replace("_", "").Replace("\0", "_");
+					static bool Enabled(MenuItem item) => item.IsEnabled && (item.Command == null || item.Command.CanExecute(item.CommandParameter));
+					bool clicked = false;
+					if (click != null && items.OfType<MenuItem>().FirstOrDefault(i => Header(i) == click) is { Command: not null } target && Enabled(target)) {
+						// What MenuItem.OnClick does for a command item.
+						target.Command.Execute(target.CommandParameter);
+						clicked = true;
+					}
+					var selectedModel = GetDeclaredProperty(treeView.SelectedItem, "Model");
+					return JsonSerializer.Serialize(new {
+						success = true,
+						selected = selectedModel?.GetType().GetProperty("DisplayName")?.GetValue(selectedModel) as string,
+						items = items.Select(i => i is MenuItem item ? new { header = Header(item), enabled = Enabled(item) } : new { header = "-", enabled = false }).ToArray(),
+						clicked,
+					});
+				} catch (Exception ex) {
+					return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+				}
+			}
+
 			static object GetUnitTestPadTreeNodeSnapshot(object node)
 			{
 				var model = GetDeclaredProperty(node, "Model");

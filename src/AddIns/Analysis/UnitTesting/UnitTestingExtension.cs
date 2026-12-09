@@ -59,13 +59,10 @@ namespace ICSharpCode.UnitTesting
 		public static HostContribution EntityTests { get; } = HostContribution.MenuItemBuilder(typeof(TestEntityMenuBuilder),
 			CommandPlacement.KnownPlacements.EntityContextMenu, insertBefore: "MenuBuilder");
 
-		// The pad's context menu: the selected tests' commands, then Stop (StopTestsCommand) and Go to Definition. Go to
-		// Definition stays an IDE menu command: it enables itself from the pad's selection, which no context key describes.
+		// The pad's context menu: the selected tests' commands, then Stop (StopTestsCommand) and Go to Definition
+		// (GotoDefinitionCommand, which follows the pad's selection).
 		[Contribution]
 		public static HostContribution PadCommands { get; } = HostContribution.MenuItemBuilder(typeof(TestCommandsMenuBuilder), TestsPadMenu, order: 10);
-		[Contribution]
-		public static HostContribution PadGotoDefinition { get; } = HostContribution.MenuCommand(typeof(GotoDefinitionCommand),
-			"${res:NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel}", TestsPadMenu, order: 40);
 	}
 
 	/// <summary>Registers the test lens.</summary>

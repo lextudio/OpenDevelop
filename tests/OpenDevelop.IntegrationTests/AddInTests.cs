@@ -582,6 +582,47 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Equal(6, activeView.GetProperty("caretLine").GetInt32());
     }
 
+    // The pad's Go to Definition is a VS-shaped Command that follows the pad's selection: disabled for the project node,
+    // enabled for a test method, and clicking it through the context menu's codon opens the method.
+    [Fact]
+    public async Task UnitTestsPadContextMenu_GoToDefinition_FollowsTheSelection()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.FixtureSolutionPath);
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            var tree = await _app.InvokeAsync("od.unit-test.tree");
+            return tree.GetProperty("tests").GetArrayLength() > 0 && FindTest(tree.GetProperty("tests")[0], "AlwaysPasses").HasValue;
+        }, TimeSpan.FromSeconds(60)), "AlwaysPasses was not discovered");
+        await _app.InvokeAsync("od.close-all-document-views");
+
+        // Go to Definition is the pad menu's last item; polls until it has the expected state for the node.
+        async Task<JsonElement> GoToDefinitionAsync(string node, bool enabled)
+        {
+            JsonElement menu = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                menu = await _app.InvokeAsync("od.unit-test.pad-context-menu", node, null);
+                return menu.GetProperty("success").GetBoolean() && menu.GetProperty("selected").GetString()?.EndsWith(node, StringComparison.Ordinal) == true
+                    && menu.GetProperty("items").EnumerateArray().Last().GetProperty("enabled").GetBoolean() == enabled;
+            }, TimeSpan.FromSeconds(30)), $"Go to Definition is not {(enabled ? "enabled" : "disabled")} for {node}: {menu}");
+            return menu.GetProperty("items").EnumerateArray().Last();
+        }
+
+        await GoToDefinitionAsync("SampleTestProject", false);
+        var header = (await GoToDefinitionAsync("AlwaysPasses", true)).GetProperty("header").GetString();
+        var click = await _app.InvokeAsync("od.unit-test.pad-context-menu", "AlwaysPasses", header);
+        Assert.True(click.GetProperty("clicked").GetBoolean(), click.ToString());
+
+        JsonElement activeView = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            activeView = await _app.InvokeAsync("od.active-view");
+            return activeView.TryGetProperty("fileName", out var file)
+                && file.GetString()?.EndsWith("/tests/fixtures/SampleTestProject/PassTests.cs", StringComparison.Ordinal) == true;
+        }, TimeSpan.FromSeconds(15)), "Go to Definition did not open PassTests.cs: " + activeView);
+        Assert.Equal(6, activeView.GetProperty("caretLine").GetInt32());
+    }
+
     [Fact]
     public async Task UnitTestRun_ProducesExpectedResults()
     {

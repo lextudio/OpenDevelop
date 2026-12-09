@@ -48,24 +48,45 @@ namespace ICSharpCode.UnitTesting
 		}
 	}
 	
-	public class GotoDefinitionCommand : AbstractMenuCommand, System.Windows.Input.ICommand
+	/// <summary>
+	/// Goes to the definition of the test selected in the Unit Tests pad. Enabled while the pad's selection has a test
+	/// that can go to its definition: the command follows the tree view's selection (it used to read the menu's owner,
+	/// but an extension command's state is global), and runs on the tree view the menu belongs to.
+	/// </summary>
+	[Contribution]
+	public sealed class GotoDefinitionCommand : Command
 	{
-		// Enabled for a selected test that can go to its definition: the menu passes the pad's tree view as the parameter
-		// (the legacy manifest's Ownerstate condition).
-		bool System.Windows.Input.ICommand.CanExecute(object parameter)
+		public override CommandConfiguration CommandConfiguration => new("${res:NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel}") {
+			Placements = [UnitTestingExtension.TestsPadMenu],
+			Order = 40,
+		};
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				TestTreeView.SelectedTestsChanged += SelectedTestsChanged;
+				SetEnabledState(false); // nothing is selected yet as far as the command knows
+			});
+
+		void SelectedTestsChanged(TestTreeView treeView) => SetEnabledState(TestOf(treeView) != null);
+
+		/// <summary>The tree view's first selected test when it can go to its definition, else null.</summary>
+		static ITest TestOf(ITestTreeView treeView)
 		{
-			ITest test = (parameter as ITestTreeView)?.SelectedTests.FirstOrDefault();
-			return test != null && test.GoToDefinition.CanExecute(null);
+			ITest test = treeView?.SelectedTests.FirstOrDefault();
+			return test != null && test.GoToDefinition.CanExecute(null) ? test : null;
 		}
 
-		public override void Run()
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			ITestTreeView treeView = Owner as ITestTreeView;
-			if (treeView != null) {
-				ITest test = treeView.SelectedTests.FirstOrDefault();
-				if (test != null && test.GoToDefinition.CanExecute(null))
-					test.GoToDefinition.Execute(null);
-			}
+			var treeView = SDExtensibilityHost.CallerOf(context) as ITestTreeView;
+			return SD.MainThread.InvokeAsync(() => TestOf(treeView)?.GoToDefinition.Execute(null));
+		}
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing)
+				TestTreeView.SelectedTestsChanged -= SelectedTestsChanged;
+			base.Dispose(isDisposing);
 		}
 	}
 	
