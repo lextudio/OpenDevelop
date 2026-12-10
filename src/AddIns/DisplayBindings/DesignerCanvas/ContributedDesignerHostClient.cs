@@ -63,6 +63,9 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 		lock (clientsGate) clients.Add(this);
 	}
 
+	/// <summary>The preview theme the user last chose for this document, reapplied when its host is replaced.</summary>
+	string requestedTheme = "";
+
 	public ContributedDesignerLaunch Launch { get; }
 
 	/// <summary>The controls the host offered in its handshake.</summary>
@@ -116,7 +119,12 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 	public Task<DesignerCopyResult> CopyElementsAsync(long v, string[] ids, CancellationToken t = default) => Document.CopyElementsAsync(v, ids, t);
 	public Task<DesignerSessionState> PasteElementsAsync(long v, string targetId, string[] snippets, string? afterId = null, CancellationToken t = default) => TrackMutationAsync(Document.PasteElementsAsync(v, targetId, snippets, afterId, t), t);
 	public Task<DesignerSessionState> SetItemsAsync(long v, string id, IReadOnlyList<DesignerCollectionItemEdit> items, CancellationToken t = default) => TrackMutationAsync(Document.SetItemsAsync(v, id, items, t), t);
-	public Task<DesignerSessionState> SetThemeAsync(long v, string theme, CancellationToken t = default) => TrackMutationAsync(Document.SetThemeAsync(v, theme, t), t);
+	public async Task<DesignerSessionState> SetThemeAsync(long v, string theme, CancellationToken t = default)
+	{
+		var state = await TrackMutationAsync(Document.SetThemeAsync(v, theme, t), t).ConfigureAwait(false);
+		if (state.Accepted) requestedTheme = theme;
+		return state;
+	}
 
 	/// <summary>The host's own context-menu verbs for the selection (<c>design/list-verbs</c>). Optional for a host: one
 	/// that does not implement the call answers <see langword="null"/>, and the view stops asking. A multi-element
@@ -198,6 +206,9 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 		RebindConnection(replacement);
 		replacement.HostExited += OnHostExited;
 		recoveredState = await Document.OpenAsync(RecoverySnapshot!, RecoveryViewport, token).ConfigureAwait(false);
+		// The preview theme is not part of the source snapshot: a new process starts with its default one.
+		if (recoveredState.Accepted && requestedTheme.Length > 0 && !string.Equals(recoveredState.DesignTheme, requestedTheme, StringComparison.OrdinalIgnoreCase))
+			recoveredState = await Document.SetThemeAsync(recoveredState.Version, requestedTheme, token).ConfigureAwait(false);
 		RecoveryCount++;
 		Recovered?.Invoke(this, recoveredState);
 	}

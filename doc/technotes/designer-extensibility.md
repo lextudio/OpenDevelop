@@ -1,6 +1,7 @@
 # Designers as OpenDevelop.Extensibility contributions
 
-Status: design draft (2026-12-08). First slice compiled, not yet run or tested (see "Implementation status").
+Status: implemented for GTK, MewUI, Workflow, MAUI, WinUI/Uno and WPF; one or two key journeys of each were run on macOS
+(2026-12-09, see "What was run" under "Implementation status").
 The open questions at the end still need the owner's decision before the API is released.
 Related: [extensibility-v2-design.md](extensibility-v2-design.md) (the add-in API),
 [designer-common.md](designer-common.md) (DDP, the designer out-of-process protocol),
@@ -218,11 +219,11 @@ integration suite has been run through the new bindings.
   source pane); `DesignerCapabilities.ControlConcepts` (type to shared concept, so Toolbox categories and Outline glyphs
   need no IDE-side mapper). The generic view also duplicates, and treats a non-designable root as a wrapper.
 
-### GTK 4 port (step 1 of the migration), switched, not yet run
+### GTK 4 port (step 1 of the migration)
 
 The GTK add-in declares `Designer Gtk4` (claim: an `<interface>` that requires gtk 4; host `Host/GtkDesigner.Host.dll`
 in pool `gtk4`; `GtkCodeBehindProvider`; `GtkHostLauncher`) and has no view, display binding, host client or property
-adapter of its own any more. Compiled only.
+adapter of its own any more.
 
 - The host implements every v72 call. Its context-menu commands (align, grid span and tracks, notebook action buttons,
   list item factory and template, column sorting, list models, selection model, menu editing, wrap and unwrap) are
@@ -242,11 +243,10 @@ adapter of its own any more. Compiled only.
 - Building against an installed OpenDevelop older than these sources fails: the add-in needs this canvas, these
   contracts and protocol v72.
 
-Left: running the GTK integration suites through the generic view (the suites assert on `od.gtk-designer.*` results
-and property type names, already updated); the Toolbox's "Containers first" ordering; the output-channel messages; a
-GResource manifest added after opening.
+Left: the rest of the GTK suite (only the journeys under "What was run" were run); the Toolbox's "Containers first"
+ordering; the output-channel messages; a GResource manifest added after opening.
 
-### MewUI port (step 2 of the migration), switched, not yet run
+### MewUI port (step 2 of the migration)
 
 The MewUI add-in is now an OpenDevelop.Extensibility extension (`OpenDevelopUseExtensibility`, generated manifest)
 declaring `Designer MewUI` (claim: a `<Window>` root with a non-empty `Class`; host `Host/MewUIDesigner.Host.dll`, or
@@ -276,9 +276,10 @@ empty DevFlow registration command are deleted.
   host-started/recovered/disposed messages no longer go to the MewUI output channel; a toolbox drop goes into the
   planned container instead of the one under the selection.
 
-Left: running the MewUI suite through the generic view.
+Left: the old MewUI suite (`MewUIDesigner.IntegrationTests`) starts an IDE without the packed add-in, so its actions answer
+404; its journeys still have to move to `tests/IntegrationTests`, as Workflow's and MAUI's did.
 
-### Workflow and MAUI port (step 3 of the migration), declared, not yet run
+### Workflow and MAUI port (step 3 of the migration)
 
 Both add-ins are OpenDevelop.Extensibility extensions now (generated `ICSharpCode.WorkflowDesigner.addin` and
 `ICSharpCode.MauiDesigner.addin`). Their display bindings, the autostart classes that registered the XAML dialect and
@@ -313,9 +314,9 @@ the empty DevFlow registration commands are deleted; the views, host clients and
   assemblies itself; the MAUI hosts are native apps, not .dlls run with the project's runtime graph. Both stay
   `Bundled` until a host can run on the project's graph.
 
-Left: running both suites; both views on the generic view, as above.
+Left: both views on the generic view, as above; MAUI's iOS and Android journeys and its XAML language service.
 
-### WinUI/Uno port (step 4 of the migration), declared, not yet run
+### WinUI/Uno port (step 4 of the migration)
 
 The WinUI/Uno add-in was already an OpenDevelop.Extensibility extension; its design tab was a
 `HostContribution.DisplayBinding` of its own `WinUIXamlDesignerDisplayBinding` (deleted). It now declares
@@ -341,10 +342,10 @@ The WinUI/Uno add-in was already an OpenDevelop.Extensibility extension; its des
   text editors, drop placement, the source-backed document editor and Hot Reload (2,760 lines in the view alone) have no
   counterpart in the generic view yet.
 
-Left: running the WinUI suites; moving the view onto the generic one (capability-gated visual states, themes and app
+Left: the rest of the WinUI suites, above all the Surface and Microsoft hosts on Windows; moving the view onto the generic one (capability-gated visual states, themes and app
 resources as host verbs or Remote UI, and the property editors as editor kinds).
 
-### WPF port (step 5 of the migration), declared, not yet run
+### WPF port (step 5 of the migration)
 
 The WPF designer (core, `WpfDesign.AddIn`) was already an in-process extension whose design tab was a
 `HostContribution.DisplayBinding` of `WpfSecondaryDisplayBinding`. It now declares `Designer Wpf`; `WpfDisplayBinding.cs`
@@ -363,7 +364,7 @@ is deleted, including `WpfPrimaryDisplayBinding`, which nothing registered.
 - The two WPF backends are one dialect, so `DialectHosts` cannot choose between them; a host choice by project and
   option would need a declared selector, which is not proposed.
 
-Left: running the WPF suites; the view on the generic one. WinForms (step 6) stays an in-process extension.
+Left: the rest of the WPF suites; the view on the generic one. WinForms (step 6) stays an in-process extension.
 
 Not done elsewhere: editor kinds beyond enum/suggestion lists, Remote UI from the host, the transport changes of
 section 5.
@@ -385,8 +386,28 @@ swaps only the host (case-insensitive dialect, everything else shared) and keeps
 `ResolveLaunch` starts the host of the file's registered dialect, with the default pool key for a dialect host;
 `HostDll` prefers `Host/<rid>/` for a bundled host only; `MatchesFile` checks the file name pattern, the claim and the
 file's existence; `ContributedXamlDesignerDisplayBinding` declares its dialects and reattaches only without a claim;
-`CreateView` refuses a view type with no file constructor. Still to add: one `od.designer.*` journey against a ported
-designer.
+`CreateView` refuses a view type with no file constructor.
+
+### What was run
+
+On macOS, one method at a time, from the packed add-ins of `opendevelop-addins` (`tests/IntegrationTests`), except WPF, which
+runs from this repository's suite:
+
+| Designer | Journeys |
+|---|---|
+| GTK | selection, pad edits, insert, undo, save; composite template; the full pads/toolbox/history journey with two documents and a host crash |
+| MewUI | the shared `od.designer.*` actions: edit, insert, delete, save, host restart |
+| Workflow | open, run, debug and edit an activity |
+| MAUI | edit, toolbox drop, move, undo, clipboard, host crash and save in the native macOS host |
+| WinUI/Uno | first open of a Uno page; toolbox, edit and undo |
+| WPF | open with Toolbox and Outline; transform, brush and resize handle edits |
+
+Not run: the other methods of these suites, the Windows-only hosts (Surface, Microsoft WinUI, Microsoft WPF), and MAUI's iOS
+and Android hosts, which were only built.
+
+Found and fixed on the way: the generic view lost edits made while another tab was in front when the document was saved, did
+not reapply the chosen preview theme after a host restart, and never drew the window frame the host describes; the GTK host
+did not mark containers, so a Toolbox insert was refused; the manifest generator did not see assemblies referenced by path.
 
 ## Risks
 

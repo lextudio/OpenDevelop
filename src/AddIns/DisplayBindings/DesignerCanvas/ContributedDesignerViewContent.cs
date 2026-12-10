@@ -189,6 +189,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	public bool CanvasHasKeyboardFocus => canvas.IsKeyboardFocusWithin;
 	public bool CanvasFrameShown => canvas.FrameShown;
 	public string CanvasDisplayDiagnostic => canvas.DisplayDiagnostic();
+	/// <summary>The window frame drawn around the design; null without one.</summary>
+	public DesignerDeviceChrome? WindowFrame => canvas.DeviceChrome;
 	public int ZoomComboSelectedIndex => canvas.ZoomCombo.SelectedIndex;
 	public bool IsOutlineHosted => ReferenceEquals((SD.Services.GetService(typeof(IOutlinePadHost)) as IOutlinePadHost)?.HostedContent, outline);
 	public bool RenderPending => state.RenderPending;
@@ -909,6 +911,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		canvas.Capabilities = BaseCapabilities | (state.SupportsThemeSwitch && themes.Length > 0 ? DesignerCanvasCapabilities.Theme : DesignerCanvasCapabilities.None);
 		if (canvas.Capabilities.HasFlag(DesignerCanvasCapabilities.Theme))
 			canvas.SetDesignThemes(themes);
+		// The host describes the window around its root only once it has rendered; keep the frame until then.
+		if (!state.RenderPending) canvas.ApplyWindowChrome(state.WindowChrome);
 		canvasController.ApplySnapshot(CanvasSnapshot());
 		canvasController.RestoreSelection(selection.SelectedIds);
 	}

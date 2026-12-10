@@ -37,6 +37,7 @@ public static class ContributedDesignerDevFlowActions
 			diagnostic = view.DiagnosticText,
 			elementCount = view.ElementCount,
 			hasFrame = view.HasFrame,
+			windowFrame = view.WindowFrame is { } frame ? new { title = frame.Title, style = frame.WindowStyle.ToString() } : null,
 			selectedIds = view.SelectedIds,
 			verbs = view.Verbs.Select(verb => new { verb.Index, verb.Text, verb.Enabled }),
 			designThemes = view.DesignThemes,
@@ -123,7 +124,17 @@ public static class ContributedDesignerDevFlowActions
 		});
 
 	static ContributedDesignerViewContent Require()
-		=> ActiveView() ?? throw new InvalidOperationException("No extension-declared designer is open (or more than one is, and none is active).");
+	{
+		var view = ActiveView() ?? throw new InvalidOperationException("No extension-declared designer is open (or more than one is, and none is active).");
+		// Bring the design tab to the front, as the gesture an action stands for needs: a save writes the text of the
+		// window's active view, so an edit made behind the source tab would be lost.
+		if (view.WorkbenchWindow is { } window && !ReferenceEquals(window.ActiveViewContent, view)) {
+			window.SelectWindow();
+			for (int i = 0; i < window.ViewContents.Count; i++)
+				if (ReferenceEquals(window.ViewContents[i], view)) { window.SwitchView(i); break; }
+		}
+		return view;
+	}
 
 	/// <summary>The active view when it is a contributed designer, otherwise the only one open; ambiguity answers null.</summary>
 	static ContributedDesignerViewContent? ActiveView()
