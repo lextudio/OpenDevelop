@@ -49,6 +49,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public string? WarningsNotAsErrors { get; init; }
 		public bool TreatWarningsAsErrors { get; init; }
 		public string? SolutionDirectory { get; init; }
+		/// <summary>The evaluated MSBuild <c>OutputType</c> (Exe, WinExe, Library, ...); null or empty when the project sets none.</summary>
+		public string? OutputType { get; init; }
 		/// <summary>
 		/// C# global using directive bodies (<c>global::System</c>, <c>static global::X</c>,
 		/// <c>A = global::B</c>) from the evaluated <c>Using</c> items: what the SDK's generated
@@ -60,6 +62,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				PreprocessorSymbols, LanguageVersion, NullableContext, TargetFramework, AnalyzerAssemblyFileNames,
 				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings,
 					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
-					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors };
+					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType };
 	}
 }

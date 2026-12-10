@@ -137,13 +137,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
         }
 
+        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType).
         static string? SolutionSnapshotsPath(ISolution solution)
         {
             var solutionFile = solution?.FileName?.ToString();
             if (solutionFile is null)
                 return null;
             var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFileName(solutionFile).ToUpperInvariant())));
-            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v1-" + name + ".json");
+            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v2-" + name + ".json");
         }
 
         /// <summary>
@@ -283,6 +284,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 AnalyzerConfigFileNames = msbuildProject is null ? Array.Empty<string>() : msbuildProject.GetEvaluatedProjectItems()
                     .Where(item => string.Equals(item.ItemType, "GlobalAnalyzerConfigFiles", StringComparison.OrdinalIgnoreCase) || string.Equals(item.ItemType, "EditorConfigFiles", StringComparison.OrdinalIgnoreCase))
                     .Select(item => ResolveFullPath(Path.GetDirectoryName(projectFileName)!, item.EvaluatedInclude)).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                OutputType = msbuildProject?.GetEvaluatedProperty("OutputType"),
                 NoWarn = msbuildProject?.GetEvaluatedProperty("NoWarn"),
                 WarningsAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsAsErrors"),
                 WarningsNotAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsNotAsErrors"),
@@ -395,6 +397,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 {
                     AnalyzerConfigFileNames = evaluated.GetItems("GlobalAnalyzerConfigFiles").Concat(evaluated.GetItems("EditorConfigFiles"))
                         .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude)).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                    OutputType = evaluated.GetPropertyValue("OutputType"),
                     NoWarn = evaluated.GetPropertyValue("NoWarn"),
                     WarningsAsErrors = evaluated.GetPropertyValue("WarningsAsErrors"),
                     WarningsNotAsErrors = evaluated.GetPropertyValue("WarningsNotAsErrors"),
@@ -736,6 +739,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public string[]? AdditionalFileNames { get; set; }
                 public string[]? GlobalUsings { get; set; }
                 public string[]? AnalyzerConfigFileNames { get; set; }
+                // Null in an entry written before OutputType was recorded: re-evaluate it, or an executable
+                // would be analysed as a library (CS8805 on top-level statements).
+                public string? OutputType { get; set; }
                 public string? NoWarn { get; set; }
                 public string? WarningsAsErrors { get; set; }
                 public string? WarningsNotAsErrors { get; set; }
@@ -754,7 +760,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null
+                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.OutputType is null
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -805,6 +811,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     {
                         GlobalUsings = entry.GlobalUsings,
                         AnalyzerConfigFileNames = entry.AnalyzerConfigFileNames,
+                        OutputType = entry.OutputType,
                         NoWarn = entry.NoWarn, WarningsAsErrors = entry.WarningsAsErrors,
                         WarningsNotAsErrors = entry.WarningsNotAsErrors, TreatWarningsAsErrors = entry.TreatWarningsAsErrors,
                     };
@@ -838,6 +845,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         AdditionalFileNames = snapshot.AdditionalFileNames.ToArray(),
                         GlobalUsings = snapshot.GlobalUsings.ToArray(),
                         AnalyzerConfigFileNames = snapshot.AnalyzerConfigFileNames.ToArray(),
+                        OutputType = snapshot.OutputType ?? "",
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
                         WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,
                         AnalyzersResolved = ResolvedAnalyzerPaths.Enabled,

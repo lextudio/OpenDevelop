@@ -1,0 +1,160 @@
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
+using Microsoft.CodeAnalysis.Text;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>
+/// The real Roslyn host process analyses a project as what it builds: top-level statements are an error (CS8805)
+/// in a library only, and an executable whose entry point the build generates reports no missing entry point.
+/// </summary>
+public sealed class RoslynHostOutputTypeTests : IDisposable
+{
+	const string TopLevelStatements = "int total = 0;\ntotal++;\n";
+
+	readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("RoslynOutputType-");
+	readonly RoslynHostProcessTransport transport;
+	readonly RemoteRoslynLanguageProtocol protocol;
+	readonly CancellationToken token = TestContext.Current.CancellationToken;
+
+	public RoslynHostOutputTypeTests()
+	{
+		var host = Path.Combine(AppContext.BaseDirectory, "RoslynHost", "ICSharpCode.Roslyn.Host.dll");
+		Assert.True(File.Exists(host), "The test build did not prepare its RoslynHost dependency: " + host);
+		transport = new RoslynHostProcessTransport(host, TimeSpan.FromSeconds(60));
+		protocol = new RemoteRoslynLanguageProtocol(transport);
+	}
+
+	public void Dispose()
+	{
+		transport.Dispose();
+		directory.Delete(true);
+	}
+
+	[Theory]
+	[InlineData("Exe", false)]
+	[InlineData("WinExe", false)]
+	[InlineData("winexe", false)]
+	[InlineData("Library", true)]
+	[InlineData("Module", true)]
+	[InlineData("", true)]
+	[InlineData(null, true)]
+	public async Task TopLevelStatements_AreAnErrorOnlyOutsideAnExecutable(string? outputType, bool reported)
+	{
+		var source = await LoadAsync("App", outputType, TopLevelStatements);
+		Assert.Equal(reported, (await DiagnosticsAsync(source)).Contains("CS8805"));
+	}
+
+	/// <summary>Changing the output type in the project options pushes a new snapshot of the same project.</summary>
+	[Fact]
+	public async Task ReloadingTheProject_AppliesItsNewOutputType()
+	{
+		var source = await LoadAsync("App", "Library", TopLevelStatements);
+		Assert.Contains("CS8805", await DiagnosticsAsync(source));
+		await LoadAsync("App", "Exe", TopLevelStatements);
+		Assert.DoesNotContain("CS8805", await DiagnosticsAsync(source));
+		await LoadAsync("App", "Library", TopLevelStatements);
+		Assert.Contains("CS8805", await DiagnosticsAsync(source));
+	}
+
+	/// <summary>WPF writes Main to App.g.cs during the build, and StartupObject picks one of several.</summary>
+	[Theory]
+	[InlineData("C#", "class App { }")]
+	[InlineData("C#", "class A { static void Main() { } } class B { static void Main() { } }")]
+	[InlineData("Visual Basic", "Class App\nEnd Class")]
+	public async Task AnExecutableWithoutAKnownEntryPoint_ReportsNoErrorAboutIt(string language, string text)
+	{
+		var executable = await LoadAsync("App", "WinExe", text, language);
+		var library = await LoadAsync("Lib", "Library", text, language);
+		Assert.Equal(await DiagnosticsAsync(library), await DiagnosticsAsync(executable));
+	}
+
+	[Fact]
+	public async Task AnExecutableWithoutAKnownEntryPoint_StillReportsItsOtherErrors()
+	{
+		var source = await LoadAsync("App", "Exe", "class App { Missing value; }");
+		Assert.Contains("CS0246", await DiagnosticsAsync(source));
+	}
+
+	[Fact]
+	public async Task AFileWithoutAProject_IsAnalysedAsALibrary()
+	{
+		var source = Path.Combine(directory.FullName, "Loose.cs");
+		await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), "class Loose { }", token);
+		Assert.Empty(await DiagnosticsAsync(source));
+	}
+
+	/// <summary>Roslyn refuses a project reference to a netmodule compilation, so a module is analysed as a library.</summary>
+	[Theory]
+	[InlineData("Module")]
+	[InlineData("Exe")]
+	public async Task AProjectCanReferenceOneOfAnyOutputType(string outputType)
+	{
+		await LoadAsync("Target", outputType, "public class Target { public static void Execute() { } }");
+		var caller = await LoadAsync("Caller", "Library", "class Caller { void Run() { Target.Execute(); } }", references: "Target");
+		Assert.Empty(await DiagnosticsAsync(caller));
+	}
+
+	/// <summary>Hot Reload refuses a project with errors, so a missing generated entry point must not be one.</summary>
+	[Theory]
+	[InlineData("public class View { public string Text() => \"v1\"; }")]
+	[InlineData("new View().Text(); public class View { public string Text() => \"v1\"; }")]
+	public async Task HotReload_ProducesADeltaForAnExecutable(string text)
+	{
+		var source = await LoadAsync("App", "Exe", text);
+		// The build of the first case also compiles the generated entry point, which the host never sees.
+		var trees = new List<SyntaxTree> { Parse(text) };
+		if (!text.StartsWith("new", StringComparison.Ordinal))
+			trees.Add(Parse("class Generated { static void Main() { } }"));
+		var compilation = CSharpCompilation.Create("App", trees, References().Select(path => MetadataReference.CreateFromFile(path)),
+			new CSharpCompilationOptions(OutputKind.ConsoleApplication));
+		using var image = new MemoryStream();
+		using var symbols = new MemoryStream();
+		var emitted = compilation.Emit(image, symbols, options: new EmitOptions(debugInformationFormat: DebugInformationFormat.PortablePdb), cancellationToken: token);
+		Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+
+		var project = new HotReloadProjectId(ProjectPath("App", "C#"), null);
+		var captured = await protocol.RoslynHotReloadCaptureBaselineAsync(new HotReloadBaselineRequest(project, image.ToArray(), symbols.ToArray()), token);
+		Assert.True(captured.Status == HotReloadDeltaStatus.Applied, captured.Status + ": " + captured.Diagnostic);
+		await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), text.Replace("v1", "v2"), token);
+		var delta = await protocol.RoslynHotReloadProduceDeltaAsync(new HotReloadDeltaRequest(project), token);
+		Assert.True(delta.Status == HotReloadDeltaStatus.Applied, delta.Status + ": " + delta.Diagnostic);
+
+		static SyntaxTree Parse(string code) => CSharpSyntaxTree.ParseText(SourceText.From(code, System.Text.Encoding.UTF8));
+	}
+
+	[Fact]
+	public void WithSolutionDirectory_KeepsTheOutputType()
+	{
+		var snapshot = new LanguageServiceProjectSnapshot("App.csproj", "C#", [], [], [], [], null, null) { OutputType = "Exe" };
+		Assert.Equal("Exe", snapshot.WithSolutionDirectory("folder").OutputType);
+	}
+
+	string ProjectPath(string name, string language) =>
+		Path.Combine(directory.FullName, name, name + (language == "C#" ? ".csproj" : ".vbproj"));
+
+	async Task<string> LoadAsync(string name, string? outputType, string text, string language = "C#", string? references = null)
+	{
+		var project = ProjectPath(name, language);
+		var source = Path.ChangeExtension(project, language == "C#" ? ".cs" : ".vb");
+		Directory.CreateDirectory(Path.GetDirectoryName(project)!);
+		await File.WriteAllTextAsync(source, text, token);
+		await protocol.RoslynProjectLoadAsync(new LanguageServiceProjectSnapshot(project, language, [source], References(),
+			references is null ? [] : [ProjectPath(references, "C#")], [], null, null) { OutputType = outputType }, token);
+		return source;
+	}
+
+	/// <summary>The ids of the errors the editor shows for the file.</summary>
+	async Task<string[]> DiagnosticsAsync(string source)
+	{
+		var result = await protocol.TextDocumentDiagnosticsAsync(new TextDocumentIdentifier(source), token);
+		return result.Value.Where(diagnostic => diagnostic.Severity == ICSharpCode.SharpDevelop.LanguageServices.DiagnosticSeverity.Error)
+			.Select(diagnostic => diagnostic.Id).ToArray();
+	}
+
+	static string[] References() => ManagedReferences.TrustedPlatform().ToArray();
+}

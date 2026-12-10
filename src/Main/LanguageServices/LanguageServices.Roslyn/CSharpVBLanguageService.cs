@@ -156,7 +156,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				projectId = id;
 			}
 			var project = _workspace.CurrentSolution.GetProject(projectId);
-			return project is null ? null : await project.GetCompilationAsync(cancellationToken).ConfigureAwait(false);
+			return project is null ? null : await GetAnalysisCompilationAsync(project, cancellationToken).ConfigureAwait(false);
 		}
 
         public void SetActiveTargetFramework(string projectFileName, string targetFramework)
@@ -746,7 +746,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// </summary>
         async Task<ImmutableArray<RoslynDiagnostic>> ComputeRoslynDiagnosticsAsync(Document document, CancellationToken cancellationToken)
         {
-            var compilation = await document.Project.GetCompilationAsync(cancellationToken);
+            var compilation = await GetAnalysisCompilationAsync(document.Project, cancellationToken);
             var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken);
             if (compilation is null || syntaxTree is null)
                 return ImmutableArray<RoslynDiagnostic>.Empty;
@@ -1279,7 +1279,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var id = ResolveActiveRoslynDocumentId(documentId);
             var document = id == null ? null : _workspace.CurrentSolution.GetDocument(id);
             if (document == null) return null;
-            var compilation = await document.Project.GetCompilationAsync(cancellationToken).ConfigureAwait(false);
+            var compilation = await GetAnalysisCompilationAsync(document.Project, cancellationToken).ConfigureAwait(false);
             return new WorkspaceDocumentInfo(GetDocumentReadiness(documentId), document.Project.FilePath,
                 document.Project.Documents.Select(d => d.FilePath).Where(f => f != null).ToArray()!) {
                 MetadataReferenceCount = document.Project.MetadataReferences.Count,
@@ -2113,11 +2113,45 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 : LanguageNames.CSharp;
         }
 
+        /// <summary>
+        /// The compilation kind for an evaluated MSBuild <c>OutputType</c>. A document without a project
+        /// and an unset or unknown value are a library, the SDK's own default. So is Module: the analysis
+        /// is the same, and Roslyn refuses a project reference to a compilation that is a netmodule.
+        /// </summary>
+        static OutputKind ToOutputKind(string? outputType) => outputType?.Trim().ToLowerInvariant() switch
+        {
+            "exe" => OutputKind.ConsoleApplication,
+            "winexe" => OutputKind.WindowsApplication,
+            _ => OutputKind.DynamicallyLinkedLibrary
+        };
+
+        // The library form of each executable compilation without an entry point, so repeated requests
+        // for an unchanged project (diagnostics, then code actions) bind it once.
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Compilation, Compilation> s_withoutEntryPoint = new();
+
+        /// <summary>
+        /// The project's compilation as diagnostics and Hot Reload need it. An executable whose entry
+        /// point is not in the sources known here is analysed as a library: the build generates that
+        /// entry point for WPF (App.g.cs) and test projects and picks one through StartupObject, so an
+        /// error about it (CS5001, CS0017, BC30420) would be false, and would refuse every Hot Reload
+        /// delta. Top-level statements are an entry point, so they keep the executable kind.
+        /// </summary>
+        static async Task<Compilation?> GetAnalysisCompilationAsync(Project project, CancellationToken cancellationToken)
+        {
+            var compilation = await project.GetCompilationAsync(cancellationToken).ConfigureAwait(false);
+            if (compilation is null
+                || compilation.Options.OutputKind is not (OutputKind.ConsoleApplication or OutputKind.WindowsApplication)
+                || compilation.GetEntryPoint(cancellationToken) is not null)
+                return compilation;
+            return s_withoutEntryPoint.GetValue(compilation,
+                static executable => executable.WithOptions(executable.Options.WithOutputKind(OutputKind.DynamicallyLinkedLibrary)));
+        }
+
         static CompilationOptions CreateCompilationOptions(string language, string? nullableContext = null, LanguageServiceProjectSnapshot? snapshot = null)
         {
             CompilationOptions options = language == LanguageNames.VisualBasic
-                ? new Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-                : new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                ? new Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions(ToOutputKind(snapshot?.OutputType))
+                : new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(ToOutputKind(snapshot?.OutputType))
                     .WithNullableContextOptions(string.Equals(nullableContext, "enable", StringComparison.OrdinalIgnoreCase) ? NullableContextOptions.Enable : NullableContextOptions.Disable);
             if (snapshot is null) return options;
             var specific = new Dictionary<string, ReportDiagnostic>(StringComparer.OrdinalIgnoreCase);

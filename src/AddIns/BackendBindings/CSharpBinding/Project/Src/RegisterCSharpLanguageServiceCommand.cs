@@ -19,6 +19,7 @@ namespace CSharpBinding
 		IDisposable solutionOpenedSubscription;
 		IDisposable solutionClosedSubscription;
 		IDisposable projectReloadedSubscription;
+		IDisposable outputTypeChangedSubscription;
 		IProjectService projectService;
 		LanguageServiceRegistry registry;
 		long solutionGeneration;
@@ -44,6 +45,7 @@ namespace CSharpBinding
 			solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpened);
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			projectReloadedSubscription = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectReloaded);
+			outputTypeChangedSubscription = MessageBus<ProjectOutputTypeChangedMessageEventArgs>.Subscribe(OnProjectOutputTypeChanged);
 			if (projectService.CurrentSolution != null)
 				QueueSolution(projectService.CurrentSolution);
 		}
@@ -53,13 +55,21 @@ namespace CSharpBinding
 
 		// A project re-read in place (its file changed outside the IDE): push just that project,
 		// chained behind any solution push still running so the two cannot interleave.
-		void OnProjectReloaded(object sender, ProjectReloadedMessageEventArgs e)
+		void OnProjectReloaded(object sender, ProjectReloadedMessageEventArgs e) => PushProject(e.Project);
+
+		// A project still being created is saved before its solution is the current one; opening it pushes it.
+		void OnProjectOutputTypeChanged(object sender, ProjectOutputTypeChangedMessageEventArgs e)
+		{
+			if (e.Project.ParentSolution != null && e.Project.ParentSolution == projectService.CurrentSolution)
+				PushProject(e.Project);
+		}
+
+		void PushProject(IProject project)
 		{
 			if (!(service is RemoteLanguageService remote))
 				return;
 			var generation = Volatile.Read(ref solutionGeneration);
 			var epoch = remote.WorkspaceEpoch;
-			var project = e.Project;
 			solutionSync = PushReloadedProjectAsync(solutionSync, remote, project, generation, epoch);
 		}
 
@@ -331,6 +341,7 @@ namespace CSharpBinding
 			solutionOpenedSubscription?.Dispose();
 			solutionClosedSubscription?.Dispose();
 			projectReloadedSubscription?.Dispose();
+			outputTypeChangedSubscription?.Dispose();
 			registration?.Dispose();
 			(service as IDisposable)?.Dispose();
 		}

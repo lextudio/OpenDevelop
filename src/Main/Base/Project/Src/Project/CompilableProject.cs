@@ -272,6 +272,20 @@ namespace ICSharpCode.SharpDevelop.Project
 				bool reparseReferences = reparseReferencesSensitiveProperties.Contains(e.PropertyName);
 				bool reparseCode = reparseCodeSensitiveProperties.Contains(e.PropertyName);
 				Reparse(reparseReferences, reparseCode);
+				if (MSBuildInternals.PropertyNameComparer.Equals(e.PropertyName, "OutputType"))
+					outputTypeChanged = true;
+			}
+		}
+
+		bool outputTypeChanged;
+
+		public override void Save(string fileName)
+		{
+			base.Save(fileName);
+			// Only now: a multi-targeted project's language-service slices are evaluated from the file.
+			if (outputTypeChanged) {
+				outputTypeChanged = false;
+				ICSharpCode.ILSpy.Util.MessageBus.Send(this, new ProjectOutputTypeChangedMessageEventArgs(this));
 			}
 		}
 		

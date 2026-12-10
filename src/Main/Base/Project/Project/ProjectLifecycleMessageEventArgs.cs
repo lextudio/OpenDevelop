@@ -66,6 +66,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		public IProject Project { get; }
 	}
 
+	/// <summary>
+	/// The project's <c>OutputType</c> was changed in the IDE (project options) and the project file is
+	/// saved. Listeners that keep a per-project model (the language service) refresh just this project;
+	/// the project's change watcher ignores the IDE's own saves, so no reload message follows.
+	/// </summary>
+	public sealed class ProjectOutputTypeChangedMessageEventArgs : EventArgs
+	{
+		public ProjectOutputTypeChangedMessageEventArgs(IProject project) => Project = project ?? throw new ArgumentNullException(nameof(project));
+		public IProject Project { get; }
+	}
+
 	public sealed class SolutionConfigurationChangedMessageEventArgs : ProjectLifecycleMessageEventArgs
 	{
 		public SolutionConfigurationChangedMessageEventArgs(ISolution solution, ConfigurationAndPlatform configuration, long revision) : base(revision)
