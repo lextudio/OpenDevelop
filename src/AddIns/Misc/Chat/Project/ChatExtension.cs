@@ -93,7 +93,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		var settings = Extensibility.Settings();
 		var last = await settings.ReadEffectiveValueAsync(LastProjectFolderSetting, CancellationToken.None);
 		var initial = !string.IsNullOrWhiteSpace(last) && Directory.Exists(last) ? last : await GetWorkspaceDirectoryAsync(CancellationToken.None);
-		var folder = await Extensibility.Shell().ShowFolderPickerAsync("New Project", initial, CancellationToken.None);
+		var folder = await Extensibility.Shell().ShowOpenFolderDialogAsync(new() { Title = "New Project", InitialDirectory = initial }, CancellationToken.None);
 		if (!string.IsNullOrWhiteSpace(folder))
 			await settings.WriteValueAsync(LastProjectFolderSetting, folder, CancellationToken.None);
 		return folder;
@@ -103,7 +103,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 	async Task<string> GetWorkspaceDirectoryAsync(CancellationToken cancellationToken)
 	{
 		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
-		var directory = solution == null ? null : Path.GetDirectoryName(solution.FilePath);
+		var directory = solution == null ? null : Path.GetDirectoryName(solution.Path);
 		return string.IsNullOrWhiteSpace(directory) ? Environment.CurrentDirectory : directory;
 	}
 
