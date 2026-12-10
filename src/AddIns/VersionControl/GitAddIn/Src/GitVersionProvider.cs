@@ -26,7 +26,6 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
-using Microsoft.Win32.SafeHandles;
 
 namespace ICSharpCode.GitAddIn
 {
@@ -41,43 +40,45 @@ namespace ICSharpCode.GitAddIn
 			if (git == null)
 				return null;
 			
-			return OpenOutput(git, fileName, await GetBlobHashAsync(git, fileName).ConfigureAwait(false));
+			string blobHash = await GetBlobHashAsync(git, fileName).ConfigureAwait(false);
+			if (blobHash == null)
+				return null;
+			return await ReadOutputAsync(git, fileName, "cat-file", "blob", blobHash).ConfigureAwait(false);
 		}
 		
 		internal static async Task<string> GetBlobHashAsync(string gitExe, FileName fileName)
 		{
-			if (!File.Exists(fileName))
+			using Stream output = await ReadOutputAsync(gitExe, fileName, "ls-tree", "HEAD", fileName.GetFileName()).ConfigureAwait(false);
+			if (output == null)
 				return null;
-			
-			ProcessRunner runner = new ProcessRunner();
-			runner.WorkingDirectory = fileName.GetParentDirectory();
-			runner.RedirectStandardOutput = true;
-			runner.Start(gitExe, "ls-tree", "HEAD", fileName.GetFileName());
-			using (var reader = runner.OpenStandardOutputReader()) {
-				string firstLine = await reader.ReadLineAsync().ConfigureAwait(false);
-				if (firstLine != null) {
-					string[] parts = firstLine.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-					if (parts.Length >= 3) {
-						if (parts[2].Length == 40)
-							return parts[2];
-					}
-				}
-			}
-			return null;
+			using var reader = new StreamReader(output);
+			string[] parts = reader.ReadLine()?.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+			return parts?.Length >= 3 && parts[2].Length == 40 ? parts[2] : null;
 		}
 		
-		Stream OpenOutput(string gitExe, FileName fileName, string blobHash)
+		// Change markers are decoration: after this long the file simply has none.
+		static readonly TimeSpan gitTimeout = TimeSpan.FromSeconds(30);
+
+		/// <summary>The whole output of a git command run beside the file, or null when the file is gone or git does not finish.</summary>
+		static async Task<Stream> ReadOutputAsync(string gitExe, FileName fileName, params string[] arguments)
 		{
-			if (blobHash == null)
-				return null;
 			if (!File.Exists(fileName))
 				return null;
 			
-			ProcessRunner runner = new ProcessRunner();
+			using var runner = new ProcessRunner();
 			runner.WorkingDirectory = fileName.GetParentDirectory();
 			runner.RedirectStandardOutput = true;
-			runner.Start(gitExe, "cat-file", "blob", blobHash);
-			return runner.StandardOutput;
+			runner.Start(gitExe, arguments);
+			var output = new MemoryStream();
+			try {
+				await runner.StandardOutput.CopyToAsync(output).WaitAsync(gitTimeout).ConfigureAwait(false);
+			} catch (TimeoutException) {
+				LoggingService.Warn($"git {arguments[0]} did not finish within {gitTimeout.TotalSeconds:0} s for {fileName}");
+				runner.Kill();
+				return null;
+			}
+			output.Position = 0;
+			return output;
 		}
 		
 		public IDisposable WatchBaseVersionChanges(FileName fileName, EventHandler callback)
@@ -91,7 +92,7 @@ namespace ICSharpCode.GitAddIn
 			if (git == null)
 				return null;
 			
-			return new BaseVersionChangeWatcher(fileName, GetBlobHashAsync(git, fileName).Result, callback);
+			return new BaseVersionChangeWatcher(fileName, Task.Run(() => GetBlobHashAsync(git, fileName)), callback);
 		}
 	}
 	
@@ -99,10 +100,11 @@ namespace ICSharpCode.GitAddIn
 	{
 		EventHandler callback;
 		FileName fileName;
-		string hash;
+		Task<string> hash;
+		bool disposed;
 		RepoChangeWatcher watcher;
 		
-		public BaseVersionChangeWatcher(FileName fileName, string hash, EventHandler callback)
+		public BaseVersionChangeWatcher(FileName fileName, Task<string> hash, EventHandler callback)
 		{
 			string root = Git.FindWorkingCopyRoot(fileName);
 			if (root == null)
@@ -126,18 +128,27 @@ namespace ICSharpCode.GitAddIn
 			watcher = RepoChangeWatcher.AddWatch(gitDir, HandleChanges);
 		}
 		
-		void HandleChanges()
+		// Runs on the UI thread, which must never wait for git.
+		async void HandleChanges()
 		{
-			string newHash = GitVersionProvider.GetBlobHashAsync(Git.FindGit(), fileName).Result;
-			if (newHash != hash) {
-				LoggingService.Info(fileName + " was changed!");
-				callback(this, EventArgs.Empty);
+			try {
+				string git = Git.FindGit();
+				if (git == null)
+					return;
+				Task<string> oldHash = hash;
+				Task<string> newHash = hash = Task.Run(() => GitVersionProvider.GetBlobHashAsync(git, fileName));
+				if (await newHash != await oldHash && !disposed) {
+					LoggingService.Info(fileName + " was changed!");
+					callback(this, EventArgs.Empty);
+				}
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not check the committed version of " + fileName, ex);
 			}
-			this.hash = newHash;
 		}
 		
 		public void Dispose()
 		{
+			disposed = true;
 			watcher.ReleaseWatch(HandleChanges);
 		}
 	}

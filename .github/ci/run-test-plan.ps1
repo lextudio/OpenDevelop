@@ -134,6 +134,22 @@ function Save-Screenshot([string]$path) {
     catch { Write-Host "::warning::Could not capture the screen: $($_.Exception.Message)" }
 }
 
+# The managed stacks of every IDE still running when an entry's budget ends: the log stops at the last thing that worked,
+# and only the stacks say what the process is waiting for. The workflow installs dotnet-stack; without it this does nothing.
+function Save-IdeStacks([string]$logBase) {
+    try {
+        $tool = Get-Command dotnet-stack -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $tool) { return }
+        foreach ($ide in @(Get-Process -Name OpenDevelop -ErrorAction SilentlyContinue)) {
+            $path = "$logBase.timeout-stacks-$($ide.Id).log"
+            $report = Start-Process -FilePath $tool.Source -ArgumentList 'report', '--process-id', $ide.Id -RedirectStandardOutput $path -PassThru
+            if (-not $report.WaitForExit(60000)) { $report.Kill($true); Write-Host "::warning::dotnet-stack did not finish for process $($ide.Id)." }
+            if (Test-Path $path) { Write-Host "Saved the stacks of the hung IDE: $path ($((Get-Item $path).Length) bytes)" }
+        }
+    }
+    catch { Write-Host "::warning::Could not capture the stacks: $($_.Exception.Message)" }
+}
+
 # Runs 'dotnet <arguments>' printing its output as it arrives and, past the budget, kills the whole process tree (the
 # fixture's IDE included). '& dotnet' printed nothing until exit, so a hang ended in a lane timeout that cancelled the job
 # and lost every result; this way a hung entry costs only its budget and the next entry still runs. .NET copies the two
@@ -222,6 +238,7 @@ function Invoke-Entry([string[]]$arguments, [int]$timeoutSeconds, [string]$logBa
             $timedOut = $true
             Write-Host "::warning::Budget of ${timeoutSeconds}s exceeded; killing the process tree."
             Save-Screenshot "$logBase.timeout.png"
+            Save-IdeStacks $logBase
             try { $process.Kill($true) } catch { Write-Host "Kill failed: $($_.Exception.Message)" }
             $null = $process.WaitForExit(30000)
             break

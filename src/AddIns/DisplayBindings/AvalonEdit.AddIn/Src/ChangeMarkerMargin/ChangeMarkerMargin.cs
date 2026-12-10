@@ -40,6 +40,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 	{
 		IChangeWatcher changeWatcher;
 		
+		internal IChangeWatcher ChangeWatcher => changeWatcher;
+
 		public ChangeMarkerMargin(IChangeWatcher changeWatcher)
 		{
 			this.changeWatcher = changeWatcher;

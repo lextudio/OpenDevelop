@@ -135,3 +135,10 @@ a missing prerequisite. The tell that it is the latter: it fails every WPF/WinFo
 a designer - one missing build step presenting as simultaneous "backends", not
 independent bugs. (The Microsoft WinUI host and its journeys moved with the WinUI designer to
 `../opendevelop-addins`.)
+
+## When the IDE stops answering
+
+A DevFlow request that times out while the IDE process lives writes `od-hang-<time>-pid<pid>.log` to `OD_TEST_LOG_DIR` (the
+temp folder's `od-test-logs` by default): the running processes and the managed stack of every thread. The failure message
+repeats the UI thread's stack. It needs `dotnet-stack` (`dotnet tool install --global dotnet-stack`), which CI installs. On CI,
+`run-test-plan.ps1` also saves the stacks (`<entry>.timeout-stacks-<pid>.log`) before it kills an entry that used up its budget.

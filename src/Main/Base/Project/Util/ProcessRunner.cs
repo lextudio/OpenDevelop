@@ -22,10 +22,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.IO.Pipes;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Security;
 using System.Text;
 using System.Threading;
 
@@ -94,89 +92,7 @@ namespace ICSharpCode.SharpDevelop
 		get { return RuntimeInformation.IsOSPlatform(OSPlatform.Windows); }
 	}
 
-	#region SafeProcessHandle
-		[SecurityCritical]
-		sealed class SafeProcessHandle : SafeHandleZeroOrMinusOneIsInvalid
-		{
-			// this private ctor is required for SafeHandle implementations
-			SafeProcessHandle() : base(true)
-			{
-			}
-			
-			internal SafeProcessHandle(IntPtr handle) : base(true)
-			{
-				base.SetHandle(handle);
-			}
-			
-			[SecurityCritical]
-			protected override bool ReleaseHandle()
-			{
-				return NativeMethods.CloseHandle(handle);
-			}
-		}
-		#endregion
-		
-		#region Native structures
-		[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-		protected struct STARTUPINFO
-		{
-			public uint cb;
-			public string lpReserved;
-			public string lpDesktop;
-			public string lpTitle;
-			public uint dwX;
-			public uint dwY;
-			public uint dwXSize;
-			public uint dwYSize;
-			public uint dwXCountChars;
-			public uint dwYCountChars;
-			public uint dwFillAttribute;
-			public uint dwFlags;
-			public short wShowWindow;
-			public short cbReserved2;
-			public IntPtr lpReserved2;
-			public SafePipeHandle hStdInput;
-			public SafePipeHandle hStdOutput;
-			public SafePipeHandle hStdError;
-		}
-		
-		[StructLayout(LayoutKind.Sequential)]
-		protected struct PROCESS_INFORMATION
-		{
-			public IntPtr hProcess;
-			public IntPtr hThread;
-			public int dwProcessId;
-			public int dwThreadId;
-		}
-		#endregion
-		
 		#region Native methods
-		[DllImport("kernel32.dll", EntryPoint = "CreateProcess", CharSet = CharSet.Unicode, SetLastError = true)]
-		[return: MarshalAs(UnmanagedType.Bool)]
-		static extern bool NativeCreateProcess(
-			string lpApplicationName,
-			StringBuilder lpCommandLine,
-			IntPtr lpProcessAttributes,
-			IntPtr lpThreadAttributes,
-			[MarshalAs(UnmanagedType.Bool)] bool bInheritHandles,
-			uint dwCreationFlags,
-			string lpEnvironment,
-			string lpCurrentDirectory,
-			[In] ref STARTUPINFO lpStartupInfo,
-			out PROCESS_INFORMATION lpProcessInformation
-		);
-		
-		[DllImport("kernel32.dll", SetLastError = true)]
-		[return: MarshalAs(UnmanagedType.Bool)]
-		static extern bool TerminateProcess(SafeProcessHandle processHandle, int exitCode);
-		
-		[DllImport("kernel32.dll", SetLastError = true)]
-		[return: MarshalAs(UnmanagedType.Bool)]
-		static extern bool GetExitCodeProcess(SafeProcessHandle processHandle, out int exitCode);
-
-		[DllImport("kernel32.dll", SetLastError = true)]
-		static extern IntPtr GetStdHandle(int nStdHandle);
-		
 		[DllImport("shell32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
 		static extern unsafe char** CommandLineToArgvW([MarshalAs(UnmanagedType.LPWStr)] string lpCmdLine, out int pNumArgs);
 		
@@ -238,6 +154,7 @@ namespace ICSharpCode.SharpDevelop
 				}
 				sb.Clear();
 				bool inQuotes = false;
+				bool hasArgument = false;
 				while (i < commandLine.Length)
 				{
 					char c = commandLine[i];
@@ -250,12 +167,12 @@ namespace ICSharpCode.SharpDevelop
 							backslashCount++;
 							j--;
 						}
-						// Append half the backslashes (integer division rounds down)
-						for (int k = 0; k < backslashCount / 2; k++)
-							sb.Append('\\');
+						// The backslashes are in the argument already; half of them (rounded down) stay.
+						sb.Length -= backslashCount - backslashCount / 2;
 						if (backslashCount % 2 == 0)
 						{
-							// Even backslashes: quote is a delimiter
+							// Even backslashes: quote is a delimiter, and "" is an empty argument
+							hasArgument = true;
 							inQuotes = !inQuotes;
 						}
 						else
@@ -275,7 +192,7 @@ namespace ICSharpCode.SharpDevelop
 						i++;
 					}
 				}
-				if (sb.Length > 0)
+				if (hasArgument || sb.Length > 0)
 					args.Add(sb.ToString());
 			}
 			return args.ToArray();
@@ -399,8 +316,7 @@ namespace ICSharpCode.SharpDevelop
 		
 	#region Start
 	bool wasStarted;
-	SafeProcessHandle safeProcessHandle;
-	Process managedProcess;
+	Process process;
 	
 	public void Start(string program, params string[] arguments)
 		{
@@ -424,156 +340,83 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
-	protected virtual void DoStart(string commandLine)
-	{
-		this.CommandLine = commandLine;
+		/// <summary>
+		/// Starts the process through <see cref="Process"/> on every platform. A handle of our own pipe must never be
+		/// inheritable while some other process may start: that process would inherit it, and the reader would wait for the
+		/// end of the output until that unrelated process ended too. <see cref="Process"/> makes the handles inheritable
+		/// only inside the lock that all its starts share, so nothing else started here can pick them up.
+		/// </summary>
+		protected virtual void DoStart(string commandLine)
+		{
+			this.CommandLine = commandLine;
 
-		if (!IsWindowsPlatform) {
-			DoStartManaged(commandLine);
-			return;
-		}
-
-		const uint STARTF_USESTDHANDLES = 0x00000100;
-			
-			const int STD_INPUT_HANDLE  = -10;
-			const int STD_OUTPUT_HANDLE = -11;
-			const int STD_ERROR_HANDLE  = -12;
-			
-			const int CREATE_UNICODE_ENVIRONMENT = 0x00000400;
-			
-			STARTUPINFO startupInfo = new STARTUPINFO();
-			startupInfo.cb = (uint)Marshal.SizeOf(typeof(STARTUPINFO));
-			startupInfo.dwFlags = STARTF_USESTDHANDLES;
-			
-			// Create pipes
-			startupInfo.hStdInput = new SafePipeHandle(GetStdHandle(STD_INPUT_HANDLE), ownsHandle: false);
-			if (RedirectStandardOutput || RedirectStandardOutputAndErrorToSingleStream) {
-				standardOutput = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
-				startupInfo.hStdOutput = standardOutput.ClientSafePipeHandle;
-			} else {
-				startupInfo.hStdOutput = new SafePipeHandle(GetStdHandle(STD_OUTPUT_HANDLE), ownsHandle: false);
-			}
-			if (RedirectStandardOutputAndErrorToSingleStream) {
-				standardError = standardOutput;
-				startupInfo.hStdError = standardError.ClientSafePipeHandle;
-			} else if (RedirectStandardError) {
-				standardError = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable);
-				startupInfo.hStdError = standardError.ClientSafePipeHandle;
-			} else {
-				startupInfo.hStdError = new SafePipeHandle(GetStdHandle(STD_ERROR_HANDLE), ownsHandle: false);
-			}
-			
-			uint flags = (uint)this.CreationFlags;
-			
-			string environmentBlock = null;
+			var startInfo = new ProcessStartInfo {
+				UseShellExecute = false,
+				// A GUI process has no console to share, so a console program gets a window of its own without this flag.
+				CreateNoWindow = (this.CreationFlags & ProcessCreationFlags.CreateNoWindow) == ProcessCreationFlags.CreateNoWindow,
+				WorkingDirectory = this.WorkingDirectory,
+			};
+			SetCommand(startInfo, commandLine);
 			if (environmentVariables != null) {
-				environmentBlock = BuildEnvironmentBlock(environmentVariables);
-				flags |= CREATE_UNICODE_ENVIRONMENT;
+				// The dictionary is the whole environment, so a variable the caller removed stays removed.
+				startInfo.Environment.Clear();
+				foreach (var pair in environmentVariables)
+					startInfo.Environment[pair.Key] = pair.Value;
 			}
-			
-			PROCESS_INFORMATION processInfo = new PROCESS_INFORMATION();
-			try {
-				CreateProcess(null, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero, true, flags, environmentBlock, WorkingDirectory, ref startupInfo, out processInfo);
-				wasStarted = true;
-			} finally {
-				if (processInfo.hProcess != IntPtr.Zero && processInfo.hProcess != new IntPtr(-1)) {
-					safeProcessHandle = new SafeProcessHandle(processInfo.hProcess);
+
+			if (!RedirectStandardOutputAndErrorToSingleStream) {
+				startInfo.RedirectStandardOutput = this.RedirectStandardOutput;
+				startInfo.RedirectStandardError = this.RedirectStandardError;
+				process = Process.Start(startInfo);
+				if (RedirectStandardOutput)
+					standardOutput = process.StandardOutput.BaseStream;
+				if (RedirectStandardError)
+					standardError = process.StandardError.BaseStream;
+			} else {
+				SafeFileHandle.CreateAnonymousPipe(out SafeFileHandle read, out SafeFileHandle write);
+				try {
+					startInfo.StandardOutputHandle = write;
+					startInfo.StandardErrorHandle = write;
+					process = Process.Start(startInfo);
+				} catch {
+					read.Dispose();
+					throw;
+				} finally {
+					// The process has its own copies; the reader sees the end only when ours is closed too.
+					write.Dispose();
 				}
-				if (processInfo.hThread != IntPtr.Zero && processInfo.hThread != new IntPtr(-1)) {
-					NativeMethods.CloseHandle(processInfo.hThread);
-				}
-				// Dispose the client side handles of the pipe.
-				// They got copied into the new process, we don't need our local copies anymore.
-				startupInfo.hStdInput.Dispose();
-				startupInfo.hStdOutput.Dispose();
-				startupInfo.hStdError.Dispose();
-				if (!wasStarted) {
-					// In case of error, dispose the server side of the pipes as well
-					if (standardOutput != null) {
-						standardOutput.Dispose();
-						standardOutput = null;
-					}
-					if (standardError != null) {
-						standardError.Dispose();
-						standardError = null;
-					}
-				}
+				standardOutput = standardError = new FileStream(read, FileAccess.Read);
 			}
-		//StartStreamCopyAfterProcessCreation();
-	}
-
-	void DoStartManaged(string commandLine)
-	{
-		string[] args = CommandLineToArgumentArray(commandLine);
-		if (args.Length == 0)
-			throw new InvalidOperationException("No program specified");
-
-		var psi = new ProcessStartInfo {
-			FileName = args[0],
-			UseShellExecute = false,
-			CreateNoWindow = (this.CreationFlags & ProcessCreationFlags.CreateNoWindow) == ProcessCreationFlags.CreateNoWindow,
-			WorkingDirectory = this.WorkingDirectory,
-			RedirectStandardOutput = this.RedirectStandardOutput || this.RedirectStandardOutputAndErrorToSingleStream,
-			RedirectStandardError = this.RedirectStandardError || this.RedirectStandardOutputAndErrorToSingleStream
-		};
-
-		for (int i = 1; i < args.Length; i++) {
-			psi.ArgumentList.Add(args[i]);
+			wasStarted = true;
 		}
 
-		if (environmentVariables != null) {
-			foreach (var pair in environmentVariables) {
-				psi.Environment[pair.Key] = pair.Value;
-			}
-		}
-
-		managedProcess = new Process { StartInfo = psi };
-		managedProcess.Start();
-		wasStarted = true;
-	}
-	
-	static string BuildEnvironmentBlock(IEnumerable<KeyValuePair<string, string>> environment)
+		static void SetCommand(ProcessStartInfo startInfo, string commandLine)
 		{
-			StringBuilder b = new StringBuilder();
-			foreach (var pair in environment.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)) {
-				b.Append(pair.Key);
-				b.Append('=');
-				b.Append(pair.Value);
-				b.Append('\0');
+			if (IsWindowsPlatform) {
+				// A Windows program parses its command line itself, so it gets the text as it was given.
+				string text = commandLine.TrimStart();
+				int end = text.StartsWith('"') ? text.IndexOf('"', 1) : text.IndexOfAny(new[] { ' ', '\t' }) - 1;
+				if (end < 0)
+					end = text.Length - 1;
+				startInfo.FileName = text.Substring(0, end + 1).Trim('"');
+				startInfo.Arguments = text.Substring(end + 1).TrimStart();
+			} else {
+				string[] args = CommandLineToArgumentArray(commandLine);
+				startInfo.FileName = args.FirstOrDefault();
+				foreach (string argument in args.Skip(1))
+					startInfo.ArgumentList.Add(argument);
 			}
-			b.Append('\0');
-			return b.ToString();
-		}
-		
-		protected virtual void CreateProcess(
-			string lpApplicationName,
-			StringBuilder lpCommandLine,
-			IntPtr lpProcessAttributes,
-			IntPtr lpThreadAttributes,
-			bool bInheritHandles,
-			uint dwCreationFlags,
-			string lpEnvironment,
-			string lpCurrentDirectory,
-			ref STARTUPINFO lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation)
-		{
-			if (!NativeCreateProcess(lpApplicationName, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags,
-			                         lpEnvironment, lpCurrentDirectory, ref lpStartupInfo, out lpProcessInformation)) {
-				throw new Win32Exception();
-			}
+			if (string.IsNullOrEmpty(startInfo.FileName))
+				throw new InvalidOperationException("No program specified");
 		}
 		#endregion
 		
-	public void Dispose()
-	{
-		if (safeProcessHandle != null)
-			safeProcessHandle.Dispose();
-		if (standardOutput != null)
-			standardOutput.Dispose();
-		if (standardError != null)
-			standardError.Dispose();
-		if (managedProcess != null)
-			managedProcess.Dispose();
-	}
+		public void Dispose()
+		{
+			standardOutput?.Dispose();
+			standardError?.Dispose();
+			process?.Dispose();
+		}
 		
 		#region HasExited / ExitCode / Kill
 		public bool HasExited {
@@ -595,35 +438,15 @@ namespace ICSharpCode.SharpDevelop
 		/// Sends the kill signal to the process.
 		/// Does not wait for the process to complete to exit after being killed.
 		/// </summary>
-	public void Kill()
-	{
-		if (!wasStarted)
-			throw new InvalidOperationException("Process was not started");
-		if (managedProcess != null) {
-			managedProcess.Kill();
-		} else if (!TerminateProcess(safeProcessHandle, -1)) {
-			int err = Marshal.GetLastWin32Error();
-			// If TerminateProcess fails, maybe it's because the process has already exited.
-			if (!WaitForExit(0))
-				throw new Win32Exception(err);
+		public void Kill()
+		{
+			if (!wasStarted)
+				throw new InvalidOperationException("Process was not started");
+			process.Kill();
 		}
-	}
 		#endregion
 		
 		#region WaitForExit
-		sealed class ProcessWaitHandle : WaitHandle
-		{
-			public ProcessWaitHandle(SafeProcessHandle processHandle)
-			{
-				var currentProcess = new HandleRef(this, NativeMethods.GetCurrentProcess());
-				SafeWaitHandle safeWaitHandle;
-				if (!NativeMethods.DuplicateHandle(currentProcess, processHandle, currentProcess, out safeWaitHandle, 0, false, NativeMethods.DUPLICATE_SAME_ACCESS)) {
-					throw new Win32Exception();
-				}
-				base.SafeWaitHandle = safeWaitHandle;
-			}
-		}
-		
 		bool hasExited;
 		int exitCode;
 		
@@ -632,113 +455,47 @@ namespace ICSharpCode.SharpDevelop
 			WaitForExit(Timeout.Infinite);
 		}
 		
-	public bool WaitForExit(int millisecondsTimeout)
-	{
-		if (hasExited)
-			return true;
-		if (!wasStarted)
-			throw new InvalidOperationException("Process was not yet started");
-		if (managedProcess != null) {
-			bool exited = managedProcess.WaitForExit(millisecondsTimeout);
-			if (exited) {
-				exitCode = managedProcess.ExitCode;
+		public bool WaitForExit(int millisecondsTimeout)
+		{
+			if (hasExited)
+				return true;
+			if (!wasStarted)
+				throw new InvalidOperationException("Process was not yet started");
+			if (process.WaitForExit(millisecondsTimeout)) {
+				exitCode = process.ExitCode;
 				hasExited = true;
 			}
 			return hasExited;
 		}
-		if (safeProcessHandle.IsClosed)
-			throw new ObjectDisposedException("ProcessRunner");
-		using (var waitHandle = new ProcessWaitHandle(safeProcessHandle)) {
-			if (waitHandle.WaitOne(millisecondsTimeout, false)) {
-				if (!GetExitCodeProcess(safeProcessHandle, out exitCode))
-					throw new Win32Exception();
-				// Wait until the output is processed
-//				if (standardOutputTask != null)
-//					standardOutputTask.Wait();
-//				if (standardErrorTask != null)
-//					standardErrorTask.Wait();
-				hasExited = true;
-			}
-		}
-		return hasExited;
-	}
-	
-	readonly object lockObj = new object();
-		TaskCompletionSource<object> waitForExitTCS;
-		ProcessWaitHandle waitForExitAsyncWaitHandle;
-		RegisteredWaitHandle waitForExitAsyncRegisteredWaitHandle;
+
+		readonly object lockObj = new object();
 		
 		/// <summary>
 		/// Asynchronously waits for the process to exit.
 		/// </summary>
-	public Task WaitForExitAsync()
-	{
-		if (hasExited)
-			return Task.FromResult(true);
-		if (!wasStarted)
-			throw new InvalidOperationException("Process was not yet started");
-		if (managedProcess != null) {
-			return managedProcess.WaitForExitAsync().ContinueWith(_ => {
-				exitCode = managedProcess.ExitCode;
-				hasExited = true;
-			}, TaskScheduler.Default);
-		}
-		if (safeProcessHandle.IsClosed)
-			throw new ObjectDisposedException("ProcessRunner");
-		lock (lockObj) {
-			if (waitForExitTCS == null) {
-				waitForExitTCS = new TaskCompletionSource<object>();
-				waitForExitAsyncWaitHandle = new ProcessWaitHandle(safeProcessHandle);
-				waitForExitAsyncRegisteredWaitHandle = ThreadPool.RegisterWaitForSingleObject(waitForExitAsyncWaitHandle, WaitForExitAsyncCallback, null, -1, true);
-			}
-			return waitForExitTCS.Task;
-		}
-	}
-		
-		void WaitForExitAsyncCallback(object context, bool wasSignaled)
+		public async Task WaitForExitAsync()
 		{
-			waitForExitAsyncRegisteredWaitHandle.Unregister(null);
-			waitForExitAsyncRegisteredWaitHandle = null;
-			waitForExitAsyncWaitHandle.Close();
-			waitForExitAsyncWaitHandle = null;
-			// Wait until the output is processed
-//			if (standardOutputTask != null)
-//				await standardOutputTask;
-//			if (standardErrorTask != null)
-//				await standardErrorTask;
-			waitForExitTCS.SetResult(null);
+			if (hasExited)
+				return;
+			if (!wasStarted)
+				throw new InvalidOperationException("Process was not yet started");
+			await process.WaitForExitAsync().ConfigureAwait(false);
+			exitCode = process.ExitCode;
+			hasExited = true;
 		}
 		#endregion
 		
 		#region StandardOutput/StandardError
-		AnonymousPipeServerStream standardOutput;
-		AnonymousPipeServerStream standardError;
+		Stream standardOutput;
+		Stream standardError;
 		
-	public Stream StandardOutput {
-		get {
-			if (managedProcess != null) {
-				if (!managedProcess.StartInfo.RedirectStandardOutput)
-					throw new InvalidOperationException(wasStarted ? "stdout was not redirected" : "Process not yet started");
-				return managedProcess.StandardOutput.BaseStream;
-			}
-			if (standardOutput == null)
-				throw new InvalidOperationException(wasStarted ? "stdout was not redirected" : "Process not yet started");
-			return standardOutput;
+		public Stream StandardOutput {
+			get { return standardOutput ?? throw new InvalidOperationException(wasStarted ? "stdout was not redirected" : "Process not yet started"); }
 		}
-	}
-	
-	public Stream StandardError {
-		get {
-			if (managedProcess != null) {
-				if (!managedProcess.StartInfo.RedirectStandardError)
-					throw new InvalidOperationException(wasStarted ? "stderr was not redirected" : "Process not yet started");
-				return managedProcess.StandardError.BaseStream;
-			}
-			if (standardError == null)
-				throw new InvalidOperationException(wasStarted ? "stderr was not redirected" : "Process not yet started");
-			return standardError;
+
+		public Stream StandardError {
+			get { return standardError ?? throw new InvalidOperationException(wasStarted ? "stderr was not redirected" : "Process not yet started"); }
 		}
-	}
 		
 		/// <summary>
 		/// Opens a text reader around the standard output.

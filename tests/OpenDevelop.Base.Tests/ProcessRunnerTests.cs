@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+public class ProcessRunnerTests
+{
+	static readonly bool windows = OperatingSystem.IsWindows();
+
+	static ProcessRunner Shell(string command, Action<ProcessRunner> setUp)
+	{
+		var runner = new ProcessRunner { WorkingDirectory = Path.GetTempPath() };
+		setUp(runner);
+		if (windows)
+			runner.StartCommandLine("cmd.exe /d /c " + command);
+		else
+			runner.Start("/bin/sh", "-c", command);
+		return runner;
+	}
+
+	/// <summary>
+	/// The IDE opens a file while a build starts: if the build's process inherits the pipe that git writes to, reading
+	/// git's output ends only when the build does, and the IDE hung there on a CI runner.
+	/// </summary>
+	[Fact]
+	public async Task OutputEnds_WhileLongRunningProcessesStart()
+	{
+		var longRunning = new ConcurrentBag<Process>();
+		using var stop = new CancellationTokenSource();
+		var starter = Task.Run(() => {
+			while (!stop.IsCancellationRequested && longRunning.Count < 60) {
+				var start = windows ? new ProcessStartInfo("ping", "-n 120 127.0.0.1") : new ProcessStartInfo("/bin/sleep", "120");
+				start.UseShellExecute = false;
+				start.CreateNoWindow = true;
+				start.RedirectStandardOutput = true;
+				longRunning.Add(Process.Start(start)!);
+			}
+		}, TestContext.Current.CancellationToken);
+		try {
+			for (int i = 0; i < 40; i++) {
+				using var runner = Shell("exit 0", r => {
+					r.RedirectStandardOutput = i % 2 == 0;
+					r.RedirectStandardOutputAndErrorToSingleStream = i % 2 != 0;
+				});
+				using var reader = runner.OpenStandardOutputReader();
+				Assert.Equal("", await reader.ReadToEndAsync(TestContext.Current.CancellationToken)
+					.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+			}
+		} finally {
+			stop.Cancel();
+			await starter;
+			foreach (var process in longRunning) {
+				process.Kill();
+				process.Dispose();
+			}
+		}
+		Assert.NotEmpty(longRunning);
+	}
+
+	[Fact]
+	public async Task SingleStream_HasOutputAndError_AndTheExitCode()
+	{
+		using var runner = Shell(windows ? "echo one& echo two 1>&2& exit 3" : "echo one; echo two 1>&2; exit 3",
+			r => r.RedirectStandardOutputAndErrorToSingleStream = true);
+		using var reader = runner.OpenStandardOutputReader();
+		var text = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+		await runner.WaitForExitAsync();
+
+		Assert.Contains("one", text);
+		Assert.Contains("two", text);
+		Assert.Equal(3, runner.ExitCode);
+	}
+
+	[Fact]
+	public async Task SeparateStreams_EnvironmentChangesReachTheProcess()
+	{
+		using var runner = Shell(windows ? "echo [%OD_ADDED%]& echo error 1>&2" : "echo \"[$OD_ADDED]\"; echo error 1>&2", r => {
+			r.RedirectStandardOutput = r.RedirectStandardError = true;
+			r.EnvironmentVariables["OD_ADDED"] = "value";
+		});
+		Assert.Equal("[value]", (await runner.OpenStandardOutputReader().ReadToEndAsync(TestContext.Current.CancellationToken)).Trim());
+		Assert.Equal("error", (await runner.OpenStandardErrorReader().ReadToEndAsync(TestContext.Current.CancellationToken)).Trim());
+		runner.WaitForExit();
+		Assert.Equal(0, runner.ExitCode);
+	}
+
+	[Fact]
+	public void Arguments_SurviveTheCommandLine()
+	{
+		string[] arguments = { "plain", "", "two words", "say \"hi\"", @"C:\folder\", @"C:\my folder\", @"a\""b", "\\\"" };
+		Assert.Equal(arguments, ProcessRunner.CommandLineToArgumentArray(ProcessRunner.ArgumentArrayToCommandLine(arguments)));
+	}
+
+	[Fact]
+	public async Task Kill_EndsTheProcess()
+	{
+		using var runner = new ProcessRunner();
+		runner.Start(windows ? "ping" : "/bin/sleep", windows ? new[] { "-n", "120", "127.0.0.1" } : new[] { "120" });
+		Assert.False(runner.HasExited);
+		runner.Kill();
+		await runner.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+		Assert.NotEqual(0, runner.ExitCode);
+	}
+}

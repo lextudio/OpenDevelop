@@ -277,7 +277,18 @@ internal sealed class IsolatedIde : IDisposable
     {
         using var cts = new CancellationTokenSource(timeout);
         using var content = new StringContent(JsonSerializer.Serialize(new { args }), Encoding.UTF8, "application/json");
-        using var response = await _http.PostAsync($"{_baseUrl}/api/v1/invoke/actions/{action}", content, cts.Token);
+        HttpResponseMessage posted;
+        try
+        {
+            posted = await _http.PostAsync($"{_baseUrl}/api/v1/invoke/actions/{action}", content, cts.Token);
+        }
+        catch (OperationCanceledException ex) when (!_process.HasExited)
+        {
+            var directory = Environment.GetEnvironmentVariable("OD_TEST_LOG_DIR") is { Length: > 0 } configured ? configured : Path.GetTempPath();
+            Directory.CreateDirectory(directory);
+            throw new TimeoutException($"Action '{action}' did not answer within {timeout}.\n{await HangReport.CaptureAsync(_process.Id, directory)}\n{Output}", ex);
+        }
+        using var response = posted;
         Assert.True(response.IsSuccessStatusCode,
             $"Action '{action}' failed ({(int)response.StatusCode}): {await response.Content.ReadAsStringAsync()}\n{Output}");
         var envelope = await response.Content.ReadFromJsonAsync<JsonElement>();

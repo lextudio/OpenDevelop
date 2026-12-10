@@ -185,6 +185,19 @@ jobs:
         with:
           global-json-file: global.json
           architecture: ${{ matrix.dotnet_architecture }}
+      # Diagnostics only: the fixture and run-test-plan.ps1 save the thread stacks of an IDE that stopped answering.
+      # Run outside the repository, whose NuGet.config names only the project's own feeds.
+      - name: Install dotnet-stack
+        continue-on-error: true
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          dotnet tool install --global dotnet-stack
+          $tools = Join-Path $HOME '.dotnet/tools'
+          $tools | Out-File -FilePath $env:GITHUB_PATH -Append
+          & (Join-Path $tools 'dotnet-stack') --version
       - name: Install macOS native input helper
         if: matrix.needs_cliclick && matrix.job != 'mobile-ios'
         shell: bash

@@ -1644,6 +1644,55 @@ public sealed class WorkbenchTests
     /// Operate on the returned copy instead; delete <see cref="IsolatedSampleApp.WorkingRoot"/>
     /// in a finally.
     /// </summary>
+    /// <summary>The margin compares a file with its committed version, which git provides in the background; a file git does
+    /// not know opens as well and has no marker.</summary>
+    [Fact]
+    public async Task ChangeMarkers_ShowWhatDiffersFromTheCommittedVersion()
+    {
+        var directory = Directory.CreateTempSubdirectory("od-change-markers-").FullName;
+        try
+        {
+            var tracked = Path.Combine(directory, "tracked.txt");
+            var untracked = Path.Combine(directory, "untracked.txt");
+            await File.WriteAllTextAsync(tracked, "one\ntwo\nthree\n", TestContext.Current.CancellationToken);
+            RunGit(directory, "init", "--quiet");
+            RunGit(directory, "add", "tracked.txt");
+            RunGit(directory, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--quiet", "-m", "Initial");
+            await File.WriteAllTextAsync(tracked, "one\nchanged\nthree\nadded\n", TestContext.Current.CancellationToken);
+            await File.WriteAllTextAsync(untracked, "one\n", TestContext.Current.CancellationToken);
+
+            Assert.True((await _app.InvokeAsync("od.open-file", untracked)).GetProperty("opened").GetBoolean());
+            var none = await _app.InvokeAsync("od.editor.change-markers");
+            Assert.True(none.GetProperty("success").GetBoolean(), none.ToString());
+            Assert.Equal(0, none.GetProperty("markers").GetArrayLength());
+
+            Assert.True((await _app.InvokeAsync("od.open-file", tracked)).GetProperty("opened").GetBoolean());
+            string markers = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                var result = await _app.InvokeAsync("od.editor.change-markers");
+                markers = string.Join(" ", result.GetProperty("markers").EnumerateArray()
+                    .Select(marker => marker.GetProperty("line").GetInt32() + ":" + marker.GetProperty("change").GetString()));
+                return markers == "2:Modified 4:Added";
+            }, TimeSpan.FromSeconds(30)), markers);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-active-view");
+            await _app.InvokeAsync("od.close-active-view");
+            try { Directory.Delete(directory, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    static void RunGit(string directory, params string[] arguments)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo("git") { WorkingDirectory = directory, UseShellExecute = false };
+        foreach (var argument in arguments)
+            start.ArgumentList.Add(argument);
+        using var process = System.Diagnostics.Process.Start(start)!;
+        process.WaitForExit();
+        Assert.Equal(0, process.ExitCode);
+    }
+
     async Task<IsolatedSampleApp> OpenIsolatedSampleAppCopyAsync()
     {
         var workingRoot = Path.Combine(Path.GetTempPath(), "WorkbenchTests-" + Guid.NewGuid().ToString("N"));

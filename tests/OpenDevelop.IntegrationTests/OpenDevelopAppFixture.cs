@@ -952,7 +952,9 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		}
 		catch (Exception ex)
 		{
-			throw new InvalidOperationException($"Action '{action}' request failed. {DescribeAppFailureContext()}\nRecent app output:\n{GetRecentAppOutput()}", ex);
+			// The request timed out while the process lives: its UI thread is stuck, and only its stacks say where.
+			var hang = ex is OperationCanceledException && _app is { HasExited: false } app ? "\n" + await HangReport.CaptureAsync(app.Id, ResolveLogDirectory()) : "";
+			throw new InvalidOperationException($"Action '{action}' request failed. {DescribeAppFailureContext()}{hang}\nRecent app output:\n{GetRecentAppOutput()}", ex);
 		}
 		using (resp)
 		{
@@ -1758,6 +1760,73 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		lock (_outputLock)
 		{
 			return _appOutput.ToString();
+		}
+	}
+}
+
+/// <summary>
+/// What an IDE that stopped answering is doing: the managed stack of every thread (dotnet-stack) and the processes
+/// running beside it, written to one log file that CI uploads. Kept in this file because the external add-in suites
+/// link it by name.
+/// </summary>
+static class HangReport
+{
+	const int MaxReports = 3;
+	static int reports;
+
+	/// <summary>Writes the report and returns a summary with the UI thread's stack. Never throws.</summary>
+	public static async Task<string> CaptureAsync(int processId, string directory)
+	{
+		if (Interlocked.Increment(ref reports) > MaxReports)
+			return "Hang report: skipped, this run already wrote " + MaxReports + ".";
+		try
+		{
+			var processes = OperatingSystem.IsWindows()
+				? await RunAsync("powershell", "-NoProfile", "-Command",
+					"Get-CimInstance Win32_Process | Sort-Object CreationDate | ForEach-Object { '{0,7} {1,7} {2:HH:mm:ss.fff} {3} {4}' -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate, $_.Name, $_.CommandLine }")
+				: await RunAsync("ps", "-axo", "pid,ppid,etime,command");
+			var tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dotnet", "tools",
+				OperatingSystem.IsWindows() ? "dotnet-stack.exe" : "dotnet-stack");
+			var stacks = File.Exists(tool)
+				? await RunAsync(tool, "report", "--process-id", processId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+				: $"No stacks: {tool} is missing (dotnet tool install --global dotnet-stack).";
+			var path = Path.Combine(directory, $"od-hang-{DateTime.UtcNow:yyyyMMdd-HHmmss}-pid{processId}.log");
+			await File.WriteAllTextAsync(path, $"IDE process {processId}, {DateTime.UtcNow:O}\n\n== processes ==\n{processes}\n== stacks ==\n{stacks}\n");
+			return $"Hang report: {path}\nUI thread:\n{FindUiThread(stacks)}";
+		}
+		catch (Exception ex)
+		{
+			return "Hang report failed: " + ex.Message;
+		}
+	}
+
+	// dotnet-stack prints one block per thread, starting with "Thread (0x...):", the innermost frame first.
+	static string FindUiThread(string stacks)
+	{
+		var threads = stacks.ReplaceLineEndings("\n").Split("\nThread (");
+		var ui = threads.FirstOrDefault(thread => thread.Contains("SharpDevelopMain.", StringComparison.Ordinal));
+		return ui == null ? "(not found) " + stacks[..Math.Min(stacks.Length, 2000)] : ui.TrimEnd();
+	}
+
+	static async Task<string> RunAsync(string fileName, params string[] arguments)
+	{
+		var start = new ProcessStartInfo(fileName) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+		foreach (var argument in arguments)
+			start.ArgumentList.Add(argument);
+		// The tool may target an older runtime than the ones installed.
+		start.Environment["DOTNET_ROLL_FORWARD"] = "Major";
+		using var process = Process.Start(start)!;
+		var output = process.StandardOutput.ReadToEndAsync();
+		var error = process.StandardError.ReadToEndAsync();
+		try
+		{
+			await Task.WhenAll(output, error).WaitAsync(TimeSpan.FromSeconds(60));
+			return await output + await error;
+		}
+		catch (TimeoutException)
+		{
+			process.Kill(entireProcessTree: true);
+			return $"{Path.GetFileName(fileName)} did not finish within 60 s.";
 		}
 	}
 }

@@ -19,6 +19,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
+using System.Threading.Tasks;
 
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Utils;
@@ -35,7 +37,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		IDocument document;
 		TextDocument textDocument;
 		IDocument baseDocument;
-		IDocumentVersionProvider usedProvider;
 		IDisposable watcher;
 		FileName currentFileName;
 		
@@ -61,14 +62,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				this.changeList = new CompressingTreeList<LineChangeInfo>((x, y) => x.Equals(y));
 			}
 			
-			
-			InitializeBaseDocument(fileName);
-			if (watcher != null)
-				watcher.Dispose();
-			
-			if (usedProvider != null)
-				watcher = usedProvider.WatchBaseVersionChanges(fileName, HandleBaseVersionChanges);
-			
+			// Until the committed version arrives (and for good, when there is none), the document is compared with itself as opened.
+			if (baseDocument == null)
+				baseDocument = document.CreateDocumentSnapshot();
 			SetupInitialFileState(fileName != currentFileName);
 			currentFileName = fileName;
 			
@@ -76,26 +72,56 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				this.textDocument.LineTrackers.Add(this);
 				this.textDocument.UndoStack.PropertyChanged += UndoStackPropertyChanged;
 			}
+			LoadBaseVersionAsync(fileName, watch: true).FireAndForget();
 		}
 		
 		void HandleBaseVersionChanges(object sender, EventArgs e)
 		{
-			InitializeBaseDocument(currentFileName);
-			SetupInitialFileState(true);
+			LoadBaseVersionAsync(currentFileName, watch: false).FireAndForget();
 		}
 		
-		void InitializeBaseDocument(FileName fileName)
+		int loadRequest;
+
+		/// <summary>
+		/// Reads the committed version in the background and then compares the document with it. The version control provider
+		/// runs an external program for this, which the UI thread must never wait for.
+		/// </summary>
+		async Task LoadBaseVersionAsync(FileName fileName, bool watch)
 		{
-			Stream baseFileStream = GetBaseVersion(fileName);
-			if (baseFileStream != null) {
-				// ReadAll() is taking care of closing the stream
-				baseDocument = new ReadOnlyDocument(new StringTextSource(ReadAll(baseFileStream)), fileName);
-			} else {
-				// if the file is not under subversion, the document is the opened document
-				if (baseDocument == null) {
-					baseDocument = document.CreateDocumentSnapshot();
+			int request = ++loadRequest;
+			var providers = VersioningServices.Instance.DocumentVersionProviders;
+			if (watch) {
+				watcher?.Dispose();
+				watcher = null;
+			}
+			if (providers.Count == 0)
+				return;
+			try {
+				Encoding encoding = SD.FileService.DefaultFileEncoding;
+				var (provider, text) = await Task.Run(() => ReadBaseVersionAsync(providers, fileName, encoding));
+				if (disposed || request != loadRequest || provider == null)
+					return;
+				baseDocument = new ReadOnlyDocument(new StringTextSource(text), fileName);
+				watcher ??= provider.WatchBaseVersionChanges(fileName, HandleBaseVersionChanges);
+				SetupInitialFileState(true);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not read the committed version of " + fileName, ex);
+			}
+		}
+
+		static async Task<(IDocumentVersionProvider provider, string text)> ReadBaseVersionAsync(
+			List<IDocumentVersionProvider> providers, FileName fileName, Encoding encoding)
+		{
+			foreach (IDocumentVersionProvider provider in providers) {
+				using Stream stream = await provider.OpenBaseVersionAsync(fileName).ConfigureAwait(false);
+				if (stream != null) {
+					var memory = new MemoryStream();
+					await stream.CopyToAsync(memory).ConfigureAwait(false);
+					memory.Position = 0;
+					return (provider, FileReader.ReadFileContent(memory, encoding));
 				}
 			}
+			return (null, null);
 		}
 		
 		LineChangeInfo TransformLineChangeInfo(LineChangeInfo info)
@@ -143,28 +169,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 			
 			OnChangeOccurred(EventArgs.Empty);
-		}
-		
-		string ReadAll(Stream stream)
-		{
-			var memory = new MemoryStream();
-			stream.CopyTo(memory);
-			stream.Close();
-			memory.Position = 0;
-			return FileReader.ReadFileContent(memory, SD.FileService.DefaultFileEncoding);
-		}
-		
-		Stream GetBaseVersion(FileName fileName)
-		{
-			foreach (IDocumentVersionProvider provider in VersioningServices.Instance.DocumentVersionProviders) {
-				var result = provider.OpenBaseVersionAsync(fileName).GetAwaiter().GetResult();
-				if (result != null) {
-					usedProvider = provider;
-					return result;
-				}
-			}
-
-			return null;
 		}
 		
 		void UndoStackPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
