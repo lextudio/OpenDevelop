@@ -64,6 +64,11 @@ namespace OpenDevelop.Extensibility
 		/// (<c>&lt;RunCommand path="..."/&gt;</c>), with the template's result as its parameter.</summary>
 		ProjectTemplateCommand,
 
+		/// <summary>The IDE's own file and project templates (<c>.xft</c> and <c>.xpt</c>) embedded in the extension's assembly under
+		/// <see cref="HostContribution.TemplatesResourceNamespace"/>, for an extension without a project language of its own.
+		/// <c>dotnet new</c> templates are a <see cref="Documents.Templates"/> instead.</summary>
+		EmbeddedTemplates,
+
 		/// <summary>One of the IDE's own commands (<see cref="HostContribution.Command"/>), such as Cut or Paste, shown in
 		/// <see cref="HostContribution.Menu"/> with the IDE's label, icon and shortcut; it acts on the focused view as the
 		/// IDE's Edit menu does.</summary>
@@ -220,6 +225,16 @@ namespace OpenDevelop.Extensibility
 			if (slash <= 0 || slash == addInTreePath!.Length - 1 || addInTreePath[0] != '/')
 				throw new ArgumentException("A template command's path is /Parent/Path/Id: " + addInTreePath, nameof(addInTreePath));
 			return new(HostContributionKind.ProjectTemplateCommand, type, null, null) { TemplateCommandPath = addInTreePath };
+		}
+
+		/// <param name="type">A class of the assembly the templates are embedded in, such as the <see cref="Extension"/> itself.</param>
+		/// <param name="resourceNamespace">The resource names' common prefix, without the last dot, such as
+		/// <c>ICSharpCode.Reporting.Addin.Templates</c>.</param>
+		public static HostContribution EmbeddedTemplates(Type type, string resourceNamespace)
+		{
+			if (string.IsNullOrWhiteSpace(resourceNamespace))
+				throw new ArgumentException("Embedded templates need their resource namespace.", nameof(resourceNamespace));
+			return new(HostContributionKind.EmbeddedTemplates, type, null, null) { TemplatesResourceNamespace = resourceNamespace };
 		}
 
 		/// <param name="toolBar">A toolbar placement, such as <see cref="Commands.CommandPlacement.PadToolBar"/>.</param>
@@ -440,6 +455,9 @@ namespace OpenDevelop.Extensibility
 
 		/// <summary>For a <see cref="HostContributionKind.ProjectTemplateCommand"/>: the path templates run it by.</summary>
 		public string? TemplateCommandPath { get; private init; }
+
+		/// <summary>For <see cref="HostContributionKind.EmbeddedTemplates"/>: the prefix of their resource names.</summary>
+		public string? TemplatesResourceNamespace { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.OptionsPanel"/>: the node it is listed under.</summary>
 		public OptionsCategory OptionsCategory { get; private init; }

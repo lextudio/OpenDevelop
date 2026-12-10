@@ -642,6 +642,9 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("/AddIns/X/TemplateCommands", AddInManifestGenerator.HostContributionPath(templateCommand));
 		Assert.Throws<ArgumentException>(() => HostContribution.ProjectTemplateCommand(typeof(HostClass), "Install"));
 		Assert.Throws<ArgumentException>(() => HostContribution.ProjectTemplateCommand(typeof(HostClass), "/AddIns/"));
+		var templates = HostContribution.EmbeddedTemplates(typeof(HostClass), "X.Templates");
+		Assert.Equal(("X.Templates", AddInManifestGenerator.BackendTemplatesPath), (templates.TemplatesResourceNamespace, AddInManifestGenerator.HostContributionPath(templates)));
+		Assert.Throws<ArgumentException>(() => HostContribution.EmbeddedTemplates(typeof(HostClass), " "));
 		var grouped = HostContribution.OptionsPanel(typeof(HostClass), "General", "${res:X.Options}");
 		Assert.Equal(("${res:X.Options}", AddInManifestGenerator.OptionsDialogPath), (grouped.OptionsGroup, AddInManifestGenerator.HostContributionPath(grouped)));
 		Assert.Throws<ArgumentException>(() => HostContribution.OptionsPanel(typeof(HostClass), "General", " "));
