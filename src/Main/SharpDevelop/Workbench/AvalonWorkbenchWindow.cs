@@ -377,9 +377,31 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>
 		/// (Re)builds the window body from the current view contents: a bare control for a single
 		/// view, or the split host. Rebuilds from scratch so a view control is never parented in
-		/// two places when the layout changes.
+		/// two places when the layout changes. A view that adds or removes another view while its
+		/// control is being hosted only asks for one more pass: the views on screen are then those
+		/// of the last pass, and no pass ever tears down a body that is still being built.
 		/// </summary>
 		void RebuildContent()
+		{
+			if (rebuildingContent) {
+				rebuildContentAgain = true;
+				return;
+			}
+			rebuildingContent = true;
+			try {
+				do {
+					rebuildContentAgain = false;
+					RebuildContentOnce();
+				} while (rebuildContentAgain);
+			} finally {
+				rebuildingContent = false;
+			}
+		}
+
+		bool rebuildingContent;
+		bool rebuildContentAgain;   // the views changed while the current pass was running
+
+		void RebuildContentOnce()
 		{
 			int previousActive = splitActiveIndex;
 
@@ -450,25 +472,36 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (splitSecondCollapsed && splitActiveIndex == secondIndex)
 				splitActiveIndex = firstIndex;
 
-			splitHost = new Grid();
+			IViewContent firstView = ViewContents[firstIndex];
+			IViewContent secondView = ViewContents[secondIndex];
+
+			// The grid gets its three lanes, with the remembered proportions, before any view code
+			// runs: whatever a view throws from here on, DetachContentHosts can still tear it down.
+			var host = new Grid();
+			if (splitHorizontal) {
+				host.RowDefinitions.Add(new RowDefinition { Height = splitFirstLength });
+				host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+				host.RowDefinitions.Add(new RowDefinition { Height = splitSecondLength });
+			} else {
+				host.ColumnDefinitions.Add(new ColumnDefinition { Width = splitFirstLength });
+				host.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+				host.ColumnDefinitions.Add(new ColumnDefinition { Width = splitSecondLength });
+			}
+			splitHost = host;
 			splitHost.PreviewKeyDown += OnSplitHostPreviewKeyDown;
-			splitTopHost = CreateSplitPane(ViewContents[firstIndex], firstIndex);
-			splitBottomHost = CreateSplitPane(ViewContents[secondIndex], secondIndex);
-			PrepareVisibleSplitView(ViewContents[firstIndex]);
-			PrepareVisibleSplitView(ViewContents[secondIndex]);
+			splitTopHost = CreateSplitPane(firstView, firstIndex);
+			splitBottomHost = CreateSplitPane(secondView, secondIndex);
+			PrepareVisibleSplitView(firstView);
+			PrepareVisibleSplitView(secondView);
+			if (rebuildContentAgain)
+				return;   // the indices above are stale; the next pass builds the split
 			splitBar = BuildSplitBar();
 
 			if (splitHorizontal) {
-				splitHost.RowDefinitions.Add(new RowDefinition());
-				splitHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-				splitHost.RowDefinitions.Add(new RowDefinition());
 				Grid.SetRow(splitTopHost, 0);
 				Grid.SetRow(splitBar, 1);
 				Grid.SetRow(splitBottomHost, 2);
 			} else {
-				splitHost.ColumnDefinitions.Add(new ColumnDefinition());
-				splitHost.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-				splitHost.ColumnDefinitions.Add(new ColumnDefinition());
 				Grid.SetColumn(splitTopHost, 0);
 				Grid.SetColumn(splitBar, 1);
 				Grid.SetColumn(splitBottomHost, 2);
@@ -500,7 +533,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		void InitializeVisibleSplitViews(int firstIndex, int secondIndex)
 		{
-			Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => {
+			Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => {
 				if (!splitActive || splitHost == null)
 					return;
 				foreach (int index in new[] { firstIndex, secondIndex }.Distinct()) {
@@ -836,10 +869,26 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		ContentControl CreateSplitPane(IViewContent view, int index)
 		{
 			var pane = new ContentControl();
-			if (view.Control is UIElement)
-				pane.Content = view.Control;
-			else
-				SD.WinForms.SetContent(pane, view.Control, view);
+			try {
+				object control = view.Control;
+				if (control is UIElement)
+					pane.Content = control;
+				else
+					SD.WinForms.SetContent(pane, control, view);
+			} catch (Exception ex) {
+				// For example a WinForms control whose native library this platform does not have.
+				// The document's other view still works, so say so in this pane instead of failing
+				// the whole document.
+				LoggingService.Error("Could not show the view " + view.GetType().FullName, ex);
+				pane = new ContentControl {
+					Content = new TextBox {
+						Text = ex.ToString(),
+						IsReadOnly = true,
+						TextWrapping = TextWrapping.Wrap,
+						VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+					}
+				};
+			}
 			// The window's active view drives the designer's lazy Load (OpenedFile.SwitchedToView)
 			// and the save owner, so clicking or focusing a pane activates its view — the same
 			// contract the tabs use, just without a tab switch.
