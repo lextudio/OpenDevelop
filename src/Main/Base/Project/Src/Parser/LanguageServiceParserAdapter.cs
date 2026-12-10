@@ -336,6 +336,8 @@ public sealed class LanguageServiceParserAdapter : IParserService
 
 	static bool IsCSharpOrVisualBasic(FileName fileName)
 	{
+		if (FileUtility.IsUrl(fileName)) // decompiled code; see LanguageServiceRegistry.TryGetService
+			return false;
 		var extension = Path.GetExtension(fileName);
 		return string.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(extension, ".vb", StringComparison.OrdinalIgnoreCase);

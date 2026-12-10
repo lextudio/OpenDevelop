@@ -33,6 +33,19 @@ public sealed class LanguageServiceDocumentLifecycleTests
 		registry.NotifyDocumentClosed("");
 	}
 
+	// ILSpy's decompiled C# is named by a URL and belongs to no project: Roslyn must not analyse it.
+	[Fact]
+	public void TryGetService_ServesNoDocumentNamedByAUrl()
+	{
+		var registry = new LanguageServiceRegistry();
+		registry.RegisterExtension(".cs", new FakeLanguageService());
+
+		Assert.True(registry.TryGetService("/project/Program.cs", out _));
+		Assert.False(registry.TryGetService(ICSharpCode.Core.FileName.Create("ilspy://Users/me/App.dll/module.cs"), out _));
+		Assert.False(registry.TryGetProtocol(ICSharpCode.Core.FileName.Create("ilspy://selection.cs"), out _));
+		Assert.Same(registry.FallbackService, registry.GetService(ICSharpCode.Core.FileName.Create("ilspy://C:/lib/App.dll/N.Type.cs")));
+	}
+
 	// The bindings register from startup commands that run in parallel: an unsynchronised table lost languages for the whole session.
 	[Fact]
 	public void RegisterExtension_FromParallelStartupCommands_KeepsEveryLanguage()

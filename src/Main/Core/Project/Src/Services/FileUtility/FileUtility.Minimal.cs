@@ -68,6 +68,8 @@ namespace ICSharpCode.Core
 			}
 			int levelsBack = 0;
 			int segmentStartPos = i;
+			// A URL keeps its empty segments: the "//" after the scheme is one. A path may already start with its root separator.
+			bool NeedsSeparator() => result.Length > 0 && (isWeb || result[result.Length - 1] != outputSeparator);
 			for (; i <= fileName.Length; i++) {
 				if (i == fileName.Length || fileName[i] == '/' || fileName[i] == '\\') {
 					int segmentLength = i - segmentStartPos;
@@ -81,7 +83,7 @@ namespace ICSharpCode.Core
 						case 1:
 							// ignore /./ segment, but append other one-letter segments
 							if (fileName[segmentStartPos] != '.') {
-								if (result.Length > 0 && result[result.Length - 1] != outputSeparator) result.Append(outputSeparator);
+								if (NeedsSeparator()) result.Append(outputSeparator);
 								result.Append(fileName[segmentStartPos]);
 							}
 							break;
@@ -104,7 +106,7 @@ namespace ICSharpCode.Core
 								goto default;
 							}
 						default:
-							if (result.Length > 0 && result[result.Length - 1] != outputSeparator) result.Append(outputSeparator);
+							if (NeedsSeparator()) result.Append(outputSeparator);
 							result.Append(fileName, segmentStartPos, segmentLength);
 							break;
 					}

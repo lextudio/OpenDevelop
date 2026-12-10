@@ -128,6 +128,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 languageService = null!;
                 return false;
             }
+            // A document named by a URL is no file of any project: ILSpy's decompiled "ilspy://..." C#, for one. Roslyn would
+            // only report errors and offer fixes for code nobody can edit, so no service serves it.
+            if (!string.IsNullOrEmpty(fileNameOrExtension) && FileUtility.IsUrl(fileNameOrExtension))
+            {
+                languageService = null!;
+                return false;
+            }
             var extension = NormalizeExtension(ExtractExtension(fileNameOrExtension));
             if (_servicesByExtension.TryGetValue(extension, out var entry))
             {

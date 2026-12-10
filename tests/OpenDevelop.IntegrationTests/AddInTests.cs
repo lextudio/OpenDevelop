@@ -5824,6 +5824,28 @@ EndGlobal
         }, TimeSpan.FromSeconds(30));
     }
 
+    // Decompiled C# belongs to no project: Roslyn has no references for it, so its light bulb, icons, tooltips and
+    // diagnostics are only noise there. No language service may serve an ilspy:// document.
+    [Fact]
+    public async Task DecompiledDocument_IsNotServedByRoslyn()
+    {
+        var opened = await _app.InvokeAsync("od.ilspy.open-assembly", typeof(Assert).Assembly.Location);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+        JsonElement view = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            view = await _app.InvokeAsync("od.active-view");
+            return view.TryGetProperty("fileName", out var name) && name.GetString()?.StartsWith("ilspy://", StringComparison.Ordinal) == true;
+        }, TimeSpan.FromSeconds(60)), "No decompiled document is active: " + view);
+        string file = view.GetProperty("fileName").GetString();
+
+        Assert.False((await _app.InvokeAsync("od.parser.status", file)).GetProperty("hasDocument").GetBoolean(), "A language service serves " + file);
+        var bulb = await _app.InvokeAsync("od.editor.bulb-actions", file, 0);
+        Assert.True(bulb.GetProperty("success").GetBoolean(), bulb.ToString());
+        Assert.DoesNotContain(bulb.GetProperty("actions").EnumerateArray(),
+            a => a.GetProperty("provider").GetString() == "ICSharpCode.SharpDevelop.LanguageServices.CodeActions");
+    }
+
     [Fact]
     public async Task OpenAssembly_ShowsIlSpyPadsWithRealContent()
     {
