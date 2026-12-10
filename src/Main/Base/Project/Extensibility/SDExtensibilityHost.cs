@@ -535,6 +535,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public void InvalidateCodeLens(string providerType) => ExtensionCodeLensProvider.RequestRefresh(providerType);
 
+		/// <summary>Starts an instance of an extension's shared service and returns its pipe's name; installed by <see cref="CreateCommandFactory"/>.</summary>
+		static Func<BrokeredServiceDescriptor, CancellationToken, Task<string>> serveBrokeredService;
+
+		public Task<string> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken)
+		{
+			BrokeredServiceDescriptor service = serveBrokeredService == null ? null
+				: BrokeredServiceDescriptor.Find(AddInTree.BuildItems<BrokeredServiceDescriptor>(BrokeredServiceDescriptor.Path, null, false), name, version);
+			return service == null ? Task.FromResult<string>(null) : serveBrokeredService(service, cancellationToken);
+		}
+
+		public async Task<object> GetBrokeredServiceAsync(Type contract, string name, Version version, CancellationToken cancellationToken)
+		{
+			string pipe = await OpenBrokeredServiceAsync(name, version, cancellationToken).ConfigureAwait(false);
+			return pipe == null ? null : await OpenDevelop.Extensibility.Remoting.BrokeredServicePipe.ConnectAsync(contract, pipe, cancellationToken).ConfigureAwait(false);
+		}
+
 		public void ReportError(Exception exception)
 		{
 			LoggingService.Error("An OpenDevelop.Extensibility extension failed", exception);
@@ -1011,6 +1027,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				() => remoteHost.Collection.Join(),
 				action => SD.MainThread.InvokeAsyncAndForget(action));
 			SD.ShutdownService.ShutdownToken.Register(factory.ShutDown);
+			serveBrokeredService = factory.ServeBrokeredServiceAsync;
 			// A provider's Notify* call refreshes its open options pages.
 			factory.ExternalSettingsChanged += type => SD.MainThread.InvokeAsyncAndForget(() => { _ = ExternalSettingsPage.Refresh(type); });
 			return factory;

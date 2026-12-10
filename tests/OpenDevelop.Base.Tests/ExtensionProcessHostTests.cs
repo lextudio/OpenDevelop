@@ -17,6 +17,8 @@ public class ExtensionProcessHostTests
 	sealed class Host : IExtensibilityHost, IOutputChannelSink
 	{
 		public readonly List<string> Prompts = new();
+		public Func<string, Version, CancellationToken, Task<string?>>? OpenService;
+		public Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken) => OpenService!(name, version, cancellationToken);
 		public readonly List<string> Written = new();
 
 		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
@@ -427,6 +429,32 @@ public class ExtensionProcessHostTests
 		Assert.Equal(new[] { (2, 4, "Suggestion"), (9, 4, "Suggestion") }, tags.Select(t => (t.Start, t.Length, t.Kind)).ToArray());
 		Assert.Equal("Sample: something to do", tags[0].ToolTip);
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.GetTextViewTagsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/a.cs", "", ct));
+	}
+
+	// A service of one add-in host process called from another: the IDE only passes the pipe's name between them.
+	[Fact]
+	public async Task SharedService_IsCalledFromAnotherProcess()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var offering = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		var host = new Host { OpenService = (name, version, token) => version.Major == 1
+			? offering.ServeBrokeredServiceAsync("OpenDevelop.ExtensibilitySample.SampleGreetingService", "OpenDevelop.ExtensibilitySample.ISampleGreetingService", token)! : Task.FromResult<string?>(null) };
+		using var client = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		await client.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleServiceCommand", null, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		lock (host.Prompts)
+			Assert.Equal(new[] { "Hello from an OpenDevelop.Extensibility command to a client; version 2: none" }, host.Prompts);
+		// A client in this process, with its own declaration of the interface.
+		string pipe = await offering.ServeBrokeredServiceAsync("OpenDevelop.ExtensibilitySample.SampleGreetingService", "OpenDevelop.ExtensibilitySample.ISampleGreetingService", ct);
+		var service = (IGreetingService)await BrokeredServicePipe.ConnectAsync(typeof(IGreetingService), pipe, ct);
+		Assert.Equal(offering.ProcessId, await service.GetProcessIdAsync(ct));
+		offering.Dispose();
+		await Assert.ThrowsAnyAsync<Exception>(() => service.GetProcessIdAsync(ct));
+	}
+
+	public interface IGreetingService
+	{
+		Task<int> GetProcessIdAsync(CancellationToken cancellationToken);
 	}
 
 	// A CodeLens provider in the real add-in host: the IDE passes the code elements, labels come back, a click runs the

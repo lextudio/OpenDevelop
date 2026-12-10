@@ -31,6 +31,7 @@
 			<ConditionEvaluator name="HotReloadSupported" class="ICSharpCode.SharpDevelop.HotReloadSupportedConditionEvaluator"/>
 			<ConditionEvaluator name="SymbolTypeAtCaret" class="ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator"/>
 			
+			<Doozer name="BrokeredService" class="ICSharpCode.SharpDevelop.Extensibility.BrokeredServiceDoozer"/>
 			<Doozer name="CustomTool" class="ICSharpCode.SharpDevelop.Project.CustomToolDoozer"/>
 			<Doozer name="CustomProperty" class="ICSharpCode.SharpDevelop.Project.CustomPropertyDoozer"/>
 			<Doozer name="OptionPanel" class="ICSharpCode.SharpDevelop.OptionPanelDoozer"/>

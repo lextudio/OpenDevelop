@@ -511,9 +511,10 @@ public class AddInManifestGeneratorTests
 	public void BrokeredServiceConfiguration_IsAServiceContract()
 	{
 		var configuration = new BrokeredServiceConfiguration(typeof(IGeneratorContract), typeof(GeneratorContractImplementation));
-		Assert.Equal((typeof(IGeneratorContract), typeof(GeneratorContractImplementation)), (configuration.Contract, configuration.Implementation));
+		Assert.Equal((typeof(IGeneratorContract), typeof(GeneratorContractImplementation)), (configuration.Contract, configuration.ImplementationType));
 		Assert.Equal((HostContributionKind.ServiceContract, typeof(IGeneratorContract), typeof(GeneratorContractImplementation)),
-			(configuration.HostContribution.Kind, configuration.HostContribution.Contract, configuration.HostContribution.Type));
+			(configuration.HostContribution!.Kind, configuration.HostContribution.Contract, configuration.HostContribution.Type));
+		Assert.Null(configuration.Name);
 		Assert.Throws<ArgumentException>(() => new BrokeredServiceConfiguration(typeof(IHiddenContract), typeof(HostClass)));
 		Assert.Throws<ArgumentException>(() => new BrokeredServiceConfiguration(typeof(IGeneratorContract), typeof(HostClass)));
 		Assert.Throws<ArgumentNullException>(() => new BrokeredServiceConfiguration(typeof(IGeneratorContract), null!));

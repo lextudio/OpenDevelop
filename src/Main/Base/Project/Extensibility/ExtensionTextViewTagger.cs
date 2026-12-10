@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
@@ -13,23 +14,45 @@ using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.Hosting;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
 	/// <summary>
-	/// An extension's tagger (<see cref="TextViewTaggerProvider"/>) in one editor: asks for the document's marker tags when
-	/// attached and again <see cref="UpdateDelay"/> after the last edit, and shows them as the editor's text markers,
-	/// replacing the previous ones. Tags of a text that changed meanwhile are moved to the current text by their tracking
-	/// modes, as VS translates a TrackingTextRange.
+	/// An extension's tagger (<see cref="TextViewTaggerProvider"/>) in one editor, whose tags it shows as the editor's text
+	/// markers. A provider that creates a <see cref="TextViewTagger"/> gets one for the editor, which is sent each edit and
+	/// replaces the tags of the ranges it looked at. Any other provider is asked for all the document's tags when attached
+	/// and again <see cref="UpdateDelay"/> after the last edit. Tags of a text that changed meanwhile are moved to the
+	/// current text by their tracking modes, as VS translates a TrackingTextRange.
 	/// </summary>
 	public sealed class ExtensionTextViewTagger : ITextEditorExtension, IOpenLensAnchorProvider
 	{
 		/// <summary>Gets a tagger's tags; installed at startup next to the tool window session factory.</summary>
 		public static Func<Type, TextViewTaggerTarget, CancellationToken, Task<IReadOnlyList<TextMarkerTag>>> TagsFactory { get; set; }
 
+		/// <summary>Creates an editor's <see cref="TextViewTagger"/>; installed with <see cref="TagsFactory"/>.</summary>
+		public static Func<Type, TextViewSnapshot, Action<TextViewTagsUpdate>, Task<ITextViewTaggerSession>> SessionFactory { get; set; }
+
 		public static readonly TimeSpan UpdateDelay = TimeSpan.FromMilliseconds(500);
 
-		readonly List<ITextMarker> markers = new List<ITextMarker>();
+		/// <summary>How long edits are collected before a <see cref="TextViewTagger"/> is told, also while the user keeps typing.</summary>
+		public static readonly TimeSpan ChangeDelay = TimeSpan.FromMilliseconds(50);
+
+		// A tag shown now: its range follows the text.
+		sealed class ShownTag : TextSegment
+		{
+			public TextMarkerTag Tag;
+			public ITextMarker Marker; // null for a CodeLens tag
+		}
+
+		readonly bool incremental;
+		TextSegmentCollection<ShownTag> shown;
+		ITextViewTaggerSession session;
+		// The document's versions the session was told, by the number it knows them as.
+		readonly List<ITextSourceVersion> versions = new List<ITextSourceVersion>();
+		// Taggers created in a row that never gave a tag: one that ends its process each time is not started for every edit.
+		int fruitlessSessions;
+		const int MaxFruitlessSessions = 3;
 		ITextEditor editor;
 		TextArea textArea;
 		ITextMarkerService markerService;
@@ -40,6 +63,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public ExtensionTextViewTagger(Type providerType)
 		{
 			ProviderType = providerType ?? throw new ArgumentNullException(nameof(providerType));
+			incremental = TextViewTaggerSession.CreatesTaggers(providerType);
 		}
 
 		public Type ProviderType { get; }
@@ -48,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task Updated { get; private set; } = Task.CompletedTask;
 
 		/// <summary>The markers shown now.</summary>
-		public IReadOnlyList<ITextMarker> Markers => markers;
+		public IReadOnlyList<ITextMarker> Markers => shown == null ? Array.Empty<ITextMarker>() : shown.Where(t => t.Marker != null).Select(t => t.Marker).ToList();
 
 		/// <summary>The CodeLens anchors of the tagger's latest <see cref="TextMarkerKind.CodeLens"/> tags.</summary>
 		public IReadOnlyList<OpenLensAnchor> CodeLensAnchors => codeLensAnchors;
@@ -102,24 +126,112 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			textArea = editor.GetService(typeof(TextArea)) as TextArea;
 			if (markerService == null || textArea?.Document == null)
 				return; // nothing to mark in
-			timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = UpdateDelay };
+			shown = new TextSegmentCollection<ShownTag>(textArea.Document);
+			timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = incremental ? ChangeDelay : UpdateDelay };
 			timer.Tick += (_, _) => {
 				timer.Stop();
-				Update();
+				if (incremental)
+					SendChanges();
+				else
+					Update();
 			};
 			textArea.Document.TextChanged += OnTextChanged;
 			ExtensionClassificationColors.Changed += OnColorsChanged;
-			Update();
+			if (incremental)
+				OpenSession();
+			else
+				Update();
 		}
 
 		// The Fonts and Colors page changed a classification's colors: draw the tags again.
-		void OnColorsChanged(object sender, EventArgs e) => Update();
+		void OnColorsChanged(object sender, EventArgs e)
+		{
+			if (incremental)
+				Replace(null, shown.Select(CurrentTag).ToList());
+			else
+				Update();
+		}
+
+		static TextMarkerTag CurrentTag(ShownTag shown) => shown.Tag with { Range = new OpenDevelop.Extensibility.Editor.TextRange(shown.StartOffset, shown.Length) };
 
 		void OnTextChanged(object sender, EventArgs e)
 		{
 			version++;
-			timer.Stop();
-			timer.Start();
+			if (!incremental)
+				timer.Stop();
+			if (!timer.IsEnabled)
+				timer.Start();
+		}
+
+		// Creates the editor's tagger with the text as it is now.
+		void OpenSession()
+		{
+			var factory = SessionFactory;
+			if (factory == null || textArea?.Document == null || fruitlessSessions >= MaxFruitlessSessions)
+				return;
+			fruitlessSessions++;
+			pending?.Cancel();
+			var cancellation = pending = new CancellationTokenSource();
+			session = null;
+			versions.Clear();
+			versions.Add(textArea.Document.Version);
+			var view = new TextViewSnapshot(new TextDocumentSnapshot(fileName, textArea.Document.Text), Selection, textArea.Caret.Offset);
+			Updated = SD.JoinableTaskFactory.RunAsync(async () => {
+				ITextViewTaggerSession opened;
+				try {
+					await TaskScheduler.Default;
+					opened = await factory(ProviderType, view, update => SD.MainThread.InvokeAsyncAndForget(() => {
+						if (!cancellation.IsCancellationRequested)
+							ApplyUpdate(update);
+					})).ConfigureAwait(false);
+				} catch (Exception ex) {
+					LoggingService.Warn("Tagger " + ProviderType.FullName + " failed: " + ex.Message);
+					return;
+				}
+				_ = opened.Completion.ContinueWith(t => LoggingService.Warn("Tagger " + ProviderType.FullName + " failed: " + t.Exception.GetBaseException().Message),
+					CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
+				if (cancellation.IsCancellationRequested) {
+					opened.Dispose(); // the editor closed meanwhile
+					return;
+				}
+				session = opened;
+				SendChanges();
+			}).Task;
+		}
+
+		OpenDevelop.Extensibility.Editor.TextRange Selection
+			=> textArea.Selection.SurroundingSegment is { } selection ? new OpenDevelop.Extensibility.Editor.TextRange(selection.Offset, selection.Length)
+				: new OpenDevelop.Extensibility.Editor.TextRange(textArea.Caret.Offset, 0);
+
+		// Tells the tagger the edits made since it was told last.
+		void SendChanges()
+		{
+			if (session == null || textArea?.Document == null)
+				return; // told once it is open
+			var current = textArea.Document.Version;
+			var edits = versions[versions.Count - 1].GetChangesTo(current)
+				.Select(c => new OpenDevelop.Extensibility.Editor.TextEdit(new OpenDevelop.Extensibility.Editor.TextRange(c.Offset, c.RemovalLength), c.InsertedText.Text)).ToList();
+			if (edits.Count == 0)
+				return;
+			if (session.Completion.IsCompleted) {
+				// Its process ended, or it could not be created: start over with the text as it is.
+				OpenSession();
+				return;
+			}
+			versions.Add(current);
+			session.Change(versions.Count - 1, edits, Selection, textArea.Caret.Offset);
+		}
+
+		void ApplyUpdate(TextViewTagsUpdate update)
+		{
+			if (markerService == null || update.Version >= versions.Count)
+				return;
+			fruitlessSessions = 0;
+			var changes = versions[update.Version].GetChangesTo(textArea.Document.Version).ToList();
+			var ranges = Translate(update.Ranges.Select(r => new TextMarkerTag(r, TextMarkerKind.Highlight) { TrackingMode = TextRangeTrackingMode.EdgeInclusive }).ToList(), changes)
+				.Select(t => t.Range).ToList();
+			Replace(ranges, Translate(update.Tags, changes));
 		}
 
 		void Update()
@@ -153,7 +265,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						return;
 					tags = Translate(tags, requestedVersion.GetChangesTo(current).ToList());
 				}
-				Apply(tags);
+				Replace(null, tags);
 			}).Task;
 		}
 
@@ -185,51 +297,76 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return result;
 		}
 
-		void Apply(IReadOnlyList<TextMarkerTag> tags)
+		/// <summary>Whether an update of <paramref name="range"/> replaces a tag at <paramref name="tag"/>: they share text, or one is empty and they touch.</summary>
+		public static bool Replaces(OpenDevelop.Extensibility.Editor.TextRange range, OpenDevelop.Extensibility.Editor.TextRange tag)
+			=> range.OverlapsWith(tag) || (range.IsEmpty || tag.IsEmpty) && range.IntersectsWith(tag);
+
+		// Shows tags in place of those of the ranges, or of all for null ranges.
+		void Replace(IReadOnlyList<OpenDevelop.Extensibility.Editor.TextRange> ranges, IReadOnlyList<TextMarkerTag> tags)
 		{
-			RemoveMarkers();
-			ApplyCodeLens(tags);
+			var replaced = ranges == null ? shown.ToList()
+				: ranges.SelectMany(r => shown.FindOverlappingSegments(r.Start, r.Length).Where(t => Replaces(r, CurrentTag(t).Range))).Distinct().ToList();
+			foreach (ShownTag tag in replaced)
+				Remove(tag);
+			bool codeLens = ranges == null || replaced.Any(t => t.Marker == null);
 			int length = textArea.Document.TextLength;
 			foreach (TextMarkerTag tag in tags) {
-				if (tag.Kind == TextMarkerKind.CodeLens)
-					continue; // an anchor, not a marker
 				if (tag.Range.Start > length || tag.Range.End > length)
 					continue;
-				ITextMarker marker = markerService.Create(tag.Range.Start, tag.Range.Length);
-				if (tag.Kind == TextMarkerKind.Error) {
-					marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
-					marker.MarkerColor = Colors.Red;
-				} else if (tag.Kind == TextMarkerKind.Warning) {
-					marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
-					marker.MarkerColor = Colors.Green;
-				} else if (tag.Kind == TextMarkerKind.Suggestion) {
-					marker.MarkerTypes = TextMarkerTypes.DottedUnderline;
-					marker.MarkerColor = Colors.Gray;
-				} else if (tag.Kind == TextMarkerKind.Classification) {
-					ApplyClassification(marker, tag, IsDarkBackground());
-				} else if (tag.Kind == TextMarkerKind.Styled) {
-					var look = MarkerStyleLook(tag, IsDarkBackground());
-					if (look.Background != null)
-						marker.BackgroundColor = look.Background;
-					if (marker is ITextMarkerBorder box) {
-						box.ZIndex = tag.MarkerStyle?.ZIndex ?? 0;
-						if (look.Border is Color boxColor) {
-							box.BorderColor = boxColor;
-							box.BorderThickness = tag.MarkerStyle?.BorderThickness ?? 1;
-							box.BorderDashes = Dashes(tag.MarkerStyle?.BorderDashStyle ?? OpenDevelop.Extensibility.Editor.PenDashStyle.Solid);
-						}
-					} else if (look.Border is Color border) {
-						// An editor without boxes: a solid underline.
-						marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
-						marker.MarkerColor = border;
-					}
-				} else {
-					marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
-				}
-				marker.ToolTip = tag.ToolTip;
-				marker.Tag = this;
-				markers.Add(marker);
+				ITextMarker marker = null;
+				if (tag.Kind == TextMarkerKind.CodeLens)
+					codeLens = true; // an anchor, not a marker
+				else
+					marker = CreateMarker(tag);
+				shown.Add(new ShownTag { StartOffset = tag.Range.Start, Length = tag.Range.Length, Tag = tag, Marker = marker });
 			}
+			if (codeLens)
+				ApplyCodeLens(shown.Where(t => t.Marker == null).Select(CurrentTag).ToList());
+		}
+
+		void Remove(ShownTag tag)
+		{
+			shown.Remove(tag);
+			if (tag.Marker != null)
+				markerService.Remove(tag.Marker);
+		}
+
+		ITextMarker CreateMarker(TextMarkerTag tag)
+		{
+			ITextMarker marker = markerService.Create(tag.Range.Start, tag.Range.Length);
+			if (tag.Kind == TextMarkerKind.Error) {
+				marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
+				marker.MarkerColor = Colors.Red;
+			} else if (tag.Kind == TextMarkerKind.Warning) {
+				marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
+				marker.MarkerColor = Colors.Green;
+			} else if (tag.Kind == TextMarkerKind.Suggestion) {
+				marker.MarkerTypes = TextMarkerTypes.DottedUnderline;
+				marker.MarkerColor = Colors.Gray;
+			} else if (tag.Kind == TextMarkerKind.Classification) {
+				ApplyClassification(marker, tag, IsDarkBackground());
+			} else if (tag.Kind == TextMarkerKind.Styled) {
+				var look = MarkerStyleLook(tag, IsDarkBackground());
+				if (look.Background != null)
+					marker.BackgroundColor = look.Background;
+				if (marker is ITextMarkerBorder box) {
+					box.ZIndex = tag.MarkerStyle?.ZIndex ?? 0;
+					if (look.Border is Color boxColor) {
+						box.BorderColor = boxColor;
+						box.BorderThickness = tag.MarkerStyle?.BorderThickness ?? 1;
+						box.BorderDashes = Dashes(tag.MarkerStyle?.BorderDashStyle ?? OpenDevelop.Extensibility.Editor.PenDashStyle.Solid);
+					}
+				} else if (look.Border is Color border) {
+					// An editor without boxes: a solid underline.
+					marker.MarkerTypes = TextMarkerTypes.NormalUnderline;
+					marker.MarkerColor = border;
+				}
+			} else {
+				marker.BackgroundColor = Color.FromArgb(0x60, 0xFF, 0xE0, 0x60);
+			}
+			marker.ToolTip = tag.ToolTip;
+			marker.Tag = this;
+			return marker;
 		}
 
 		/// <summary>
@@ -396,16 +533,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			registry.RequestRefresh(new OpenLensRefreshEventArgs(documentId: new DocumentId(fileName)));
 		}
 
-		void RemoveMarkers()
-		{
-			foreach (ITextMarker marker in markers)
-				markerService.Remove(marker);
-			markers.Clear();
-		}
-
 		public void Detach()
 		{
 			pending?.Cancel();
+			session?.Dispose();
+			session = null;
 			timer?.Stop();
 			ExtensionClassificationColors.Changed -= OnColorsChanged;
 			if (anchorRegistration != null) {
@@ -417,8 +549,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			codeLensAnchors = Array.Empty<OpenLensAnchor>();
 			if (textArea?.Document != null)
 				textArea.Document.TextChanged -= OnTextChanged;
-			if (markerService != null)
-				RemoveMarkers();
+			if (shown != null) {
+				foreach (ShownTag tag in shown.ToList())
+					Remove(tag);
+				shown = null;
+			}
 			markerService = null;
 			textArea = null;
 			editor = null;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Editor;
@@ -37,6 +38,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.DataContextCommandChanged, new Action<int, int, string, bool>(OnDataContextCommandChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ToolWindowTitleChanged, new Action<int, string>(OnToolWindowTitleChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ExternalSettingsChanged, new Action<string>(providerType => ExternalSettingsChanged?.Invoke(providerType)));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.TextViewTagsUpdated, new Action<int, int, TextRange[], RemoteTextMarkerTag[]>(OnTextViewTagsUpdated));
 			rpc.Disconnected += (_, _) => DisposeResources();
 		}
 
@@ -483,6 +485,77 @@ namespace OpenDevelop.Extensibility.Remoting
 		public void ReportError(string exceptionText) => host.ReportError(new RemoteExtensionException(exceptionText));
 
 		public void InvalidateCodeLens(string providerType) => host.InvalidateCodeLens(providerType);
+
+		public Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken)
+			=> Call(() => host.OpenBrokeredServiceAsync(name, version, cancellationToken));
+
+		/// <inheritdoc cref="IExtensionProcessRpc.ServeBrokeredServiceAsync"/>
+		public Task<string> ServeBrokeredServiceAsync(string implementationType, string contract, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<string>(nameof(IExtensionProcessRpc.ServeBrokeredServiceAsync), new object?[] { implementationType, contract }, cancellationToken);
+
+		readonly ConcurrentDictionary<int, Action<TextViewTagsUpdate>> taggers = new();
+		int nextTaggerId;
+
+		/// <summary>
+		/// Creates a tagger of the provider <paramref name="providerType"/> in the extension process for the editor showing
+		/// <paramref name="view"/>; its updates go to <paramref name="update"/>, on any thread.
+		/// </summary>
+		public ITextViewTaggerSession OpenTextViewTagger(string providerType, TextViewSnapshot view, Action<TextViewTagsUpdate> update)
+		{
+			int id = Interlocked.Increment(ref nextTaggerId);
+			taggers[id] = update ?? throw new ArgumentNullException(nameof(update));
+			return new TaggerSession(this, id, rpc.InvokeAsync(nameof(IExtensionProcessRpc.OpenTextViewTaggerAsync), id, providerType, view));
+		}
+
+		void OnTextViewTagsUpdated(int id, int version, TextRange[] ranges, RemoteTextMarkerTag[] tags)
+		{
+			if (taggers.TryGetValue(id, out var update))
+				update(new TextViewTagsUpdate(version, ranges, Array.ConvertAll(tags, t => t.ToTag())));
+		}
+
+		sealed class TaggerSession : ITextViewTaggerSession
+		{
+			readonly ExtensibilityHostServer owner;
+			readonly int id;
+			readonly TaskCompletionSource disposed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+			public TaggerSession(ExtensibilityHostServer owner, int id, Task opened)
+			{
+				this.owner = owner;
+				this.id = id;
+				Completion = CompleteAsync(opened);
+			}
+
+			async Task CompleteAsync(Task opened)
+			{
+				try {
+					await opened.ConfigureAwait(false);
+					await Task.WhenAny(owner.Completion, disposed.Task).ConfigureAwait(false);
+				} finally {
+					owner.taggers.TryRemove(id, out _);
+				}
+			}
+
+			public Task Completion { get; }
+
+			public void Change(int version, IReadOnlyList<TextEdit> edits, TextRange selection, int caretOffset)
+				=> Notify(nameof(IExtensionProcessRpc.ChangeTaggedText), id, version, edits.Select(e => new RemoteTextEdit { Start = e.Range.Start, Length = e.Range.Length, Text = e.Text }).ToArray(), selection, caretOffset);
+
+			public void Dispose()
+			{
+				if (disposed.TrySetResult())
+					Notify(nameof(IExtensionProcessRpc.CloseTextViewTagger), id);
+			}
+
+			// Calls reach the process in this order, after the one that opened the tagger.
+			void Notify(string method, params object?[] arguments)
+			{
+				try {
+					_ = owner.rpc.NotifyAsync(method, arguments);
+				} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+				}
+			}
+		}
 
 		void DisposeResources()
 		{

@@ -140,6 +140,14 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
 			=> server.GetTextViewTagsAsync(providerType, filePath, text, cancellationToken);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.OpenTextViewTagger"/>
+		public ITextViewTaggerSession OpenTextViewTagger(string providerType, Editor.TextViewSnapshot view, Action<TextViewTagsUpdate> update)
+			=> server.OpenTextViewTagger(providerType, view, update);
+
+		/// <inheritdoc cref="IExtensionProcessRpc.ServeBrokeredServiceAsync"/>
+		public Task<string> ServeBrokeredServiceAsync(string implementationType, string contract, CancellationToken cancellationToken)
+			=> server.ServeBrokeredServiceAsync(implementationType, contract, cancellationToken);
+
 		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
 			=> server.ProvideCodeLensesAsync(providerType, filePath, text, elements, cancellationToken);
 

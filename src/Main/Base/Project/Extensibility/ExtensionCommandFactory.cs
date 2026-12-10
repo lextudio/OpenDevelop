@@ -331,6 +331,51 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 				return (remoteTags ?? Array.Empty<RemoteTextMarkerTag>()).Select(t => t.ToTag()).ToList();
 			}
+			OpenDevelop.Extensibility.Editor.TextViewTaggerProvider created = await GetTaggerProviderAsync(type, cancellationToken).ConfigureAwait(false);
+			var tags = await created.GetTagsAsync(target, cancellationToken).ConfigureAwait(false);
+			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).ToList();
+		}
+
+		/// <summary>
+		/// Creates a tagger of the provider <paramref name="type"/> (one that <see cref="TextViewTaggerSession.CreatesTaggers"/>)
+		/// for the editor showing <paramref name="view"/>, in process or in the extension's add-in host process.
+		/// </summary>
+		/// <param name="update">Receives the tagger's updates, on any thread.</param>
+		public async Task<ITextViewTaggerSession> OpenTextViewTaggerAsync(Type type, OpenDevelop.Extensibility.Editor.TextViewSnapshot view, Action<TextViewTagsUpdate> update)
+		{
+			if (!IsTextViewTagger(type))
+				throw new ArgumentException(type + " is not an extension tagger provider.", nameof(type));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				return (await remote.GetProcessAsync().ConfigureAwait(false)).OpenTextViewTagger(type.FullName, view, update);
+			}
+			return new TextViewTaggerSession(() => GetTaggerProviderAsync(type, CancellationToken.None), view, update, host.ReportError);
+		}
+
+		/// <summary>
+		/// Creates an instance of the service <paramref name="service"/> for one client, in process or in the extension's add-in
+		/// host process, and returns the name of the pipe it waits for that client on.
+		/// </summary>
+		public async Task<string> ServeBrokeredServiceAsync(BrokeredServiceDescriptor service, CancellationToken cancellationToken)
+		{
+			if (service == null)
+				throw new ArgumentNullException(nameof(service));
+			Type type = service.ImplementationType;
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				using (joinRemoteHostCalls?.Invoke()) {
+					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+					return await process.ServeBrokeredServiceAsync(type.FullName, service.Contract, cancellationToken).ConfigureAwait(false);
+				}
+			}
+			Type contract = type.GetInterfaces().FirstOrDefault(i => i.FullName == service.Contract)
+				?? throw new InvalidOperationException(type + " does not implement " + service.Contract + ".");
+			IServiceProvider provider = providers.GetOrAdd(type.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
+			return BrokeredServicePipe.Serve(contract, ActivatorUtilities.CreateInstance(provider, type));
+		}
+
+		async Task<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider> GetTaggerProviderAsync(Type type, CancellationToken cancellationToken)
+		{
 			var entry = taggers.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider>(async () => {
 				IServiceProvider provider = providers.GetOrAdd(t.Assembly, a => new Lazy<IServiceProvider>(() => BuildProvider(a))).Value;
 				var tagger = (OpenDevelop.Extensibility.Editor.TextViewTaggerProvider)ActivatorUtilities.CreateInstance(provider, t);
@@ -338,15 +383,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				await tagger.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
 				return tagger;
 			}, null));
-			OpenDevelop.Extensibility.Editor.TextViewTaggerProvider created;
 			try {
-				created = await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
+				return await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
 			} catch {
 				taggers.TryRemove(new KeyValuePair<Type, AsyncLazy<OpenDevelop.Extensibility.Editor.TextViewTaggerProvider>>(type, entry));
 				throw;
 			}
-			var tags = await created.GetTagsAsync(target, cancellationToken).ConfigureAwait(false);
-			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).ToList();
 		}
 
 		/// <summary>An external settings provider, in process or in its add-in host, called a Notify* method; raised on any thread.</summary>

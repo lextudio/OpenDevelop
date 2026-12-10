@@ -262,17 +262,23 @@ namespace OpenDevelop.Extensibility.Editor
 
 	/// <summary>
 	/// Marks ranges of the documents it applies to ([Contribution]), as VisualStudio.Extensibility's
-	/// ITextViewTaggerProvider with marker tags. The IDE asks for the tags of an editor when it opens and again shortly
-	/// after each edit, and replaces the previous ones; tags of a text edited meanwhile are moved to the current text as
+	/// ITextViewTaggerProvider with marker tags. Override one of two methods: <see cref="CreateTaggerAsync"/> for a tagger
+	/// that lives as long as the editor and looks only at what was edited, as in VS, or the simpler
+	/// <see cref="GetTagsAsync"/>, which the IDE asks for all tags when the editor opens and again shortly after each edit,
+	/// replacing the previous ones. Either way, tags of a text edited meanwhile are moved to the current text as
 	/// their <see cref="TextMarkerTag.TrackingMode"/> says, as VS tracks its TrackingTextRange, and ranges outside the
-	/// text are dropped. It runs in process or in the
-	/// extension's add-in host. Classification (coloring) tags are not supported.
+	/// text are dropped. It runs in process or in the extension's add-in host.
 	/// </summary>
 	public abstract class TextViewTaggerProvider : ExtensionPart
 	{
 		public virtual TextViewTaggerProviderConfiguration TextViewTaggerProviderConfiguration => new();
 
-		/// <summary>The tags of the whole document as <paramref name="textView"/> shows it.</summary>
-		public abstract Task<IReadOnlyList<TextMarkerTag>> GetTagsAsync(TextViewTaggerTarget textView, CancellationToken cancellationToken);
+		/// <summary>The tags of the whole document as <paramref name="textView"/> shows it; not called when <see cref="CreateTaggerAsync"/> is overridden.</summary>
+		public virtual Task<IReadOnlyList<TextMarkerTag>> GetTagsAsync(TextViewTaggerTarget textView, CancellationToken cancellationToken)
+			=> throw new NotImplementedException(GetType() + " overrides neither GetTagsAsync nor CreateTaggerAsync.");
+
+		/// <summary>A new tagger for the editor just opened, which shows <paramref name="textView"/>; disposed when the editor closes.</summary>
+		public virtual Task<TextViewTagger> CreateTaggerAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+			=> throw new NotImplementedException(GetType() + " does not override CreateTaggerAsync.");
 	}
 }

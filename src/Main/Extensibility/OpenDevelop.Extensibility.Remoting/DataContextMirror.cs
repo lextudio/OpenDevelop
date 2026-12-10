@@ -13,6 +13,14 @@ using OpenDevelop.Extensibility.ToolWindows;
 
 namespace OpenDevelop.Extensibility.Remoting
 {
+	/// <summary>One edit of a tagged text on the wire (<see cref="Editor.TextEdit"/>).</summary>
+	public sealed class RemoteTextEdit
+	{
+		public int Start { get; set; }
+		public int Length { get; set; }
+		public string Text { get; set; } = "";
+	}
+
 	/// <summary>A tagger's marker tag on the wire (<see cref="Editor.TextMarkerTag"/>): its kind by name.</summary>
 	public sealed class RemoteTextMarkerTag
 	{

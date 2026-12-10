@@ -63,6 +63,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The text editor's completion bindings (CodeCompletionBinding codons).</summary>
 		public const string CodeCompletionPath = "/SharpDevelop/ViewContent/TextEditor/CodeCompletion";
 
+		/// <summary>The services extensions share between processes (the IDE's BrokeredServiceDescriptor.Path).</summary>
+		public const string BrokeredServicesPath = "/OpenDevelop/Extensibility/BrokeredServices";
+
 		/// <summary>The text editor's extensions (TextEditorExtension codons).</summary>
 		public const string TextEditorExtensionsPath = "/SharpDevelop/ViewContent/TextEditor/Extensions";
 
@@ -824,14 +827,32 @@ namespace OpenDevelop.Extensibility.Build
 			}
 			// [Contribution] static HostContribution properties: classes of the IDE's own model at a known extension point,
 			// in-process only; conditions become native conditions evaluated for the project concerned.
-			HostContribution[] hostContributions = staticContributions
+			object[] serviceOrHostContributions = staticContributions
 				.Where(p => p.PropertyType == typeof(HostContribution) || p.PropertyType == typeof(BrokeredServiceConfiguration))
-				.Select(p => p.GetValue(null) switch {
-					HostContribution contribution => contribution,
-					BrokeredServiceConfiguration service => service.HostContribution,
-					_ => throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."),
-				})
+				.Select(p => p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
 				.ToArray();
+			HostContribution[] hostContributions = serviceOrHostContributions
+				.Select(c => c as HostContribution ?? ((BrokeredServiceConfiguration)c).HostContribution)
+				.OfType<HostContribution>()
+				.ToArray();
+			// Services shared between processes, from any extension: the IDE finds them by name and version.
+			BrokeredServiceConfiguration[] sharedServices = serviceOrHostContributions.OfType<BrokeredServiceConfiguration>().Where(s => s.Name != null).ToArray();
+			if (sharedServices.Length > 0) {
+				var servicesPath = new XElement("Path", new XAttribute("name", BrokeredServicesPath));
+				foreach (BrokeredServiceConfiguration service in sharedServices) {
+					if (service.ImplementationType.Assembly != assembly)
+						throw new InvalidOperationException($"The service {service.Name} is implemented by {service.ImplementationType.FullName}, which is not in {assemblyName}.");
+					if (sharedServices.Any(s => s != service && s.Name == service.Name && s.Version == service.Version))
+						throw new InvalidOperationException($"{assemblyName} shares the service {service.Name} {service.Version} twice.");
+					servicesPath.Add(new XElement("BrokeredService",
+						new XAttribute("id", service.Name + "." + service.Version),
+						new XAttribute("name", service.Name!),
+						new XAttribute("version", service.Version!.ToString()),
+						new XAttribute("contract", service.Contract.FullName!),
+						new XAttribute("class", service.ImplementationType.FullName!)));
+				}
+				paths.Add((BrokeredServicesPath, servicesPath));
+			}
 			if (hostContributions.Length > 0) {
 				if (metadata == null || !IsInProcess(extensions[0]))
 					throw new InvalidOperationException($"{assemblyName} contributes host classes ({string.Join(", ", hostContributions.Select(h => h.Type.FullName))}), which need an Extension with RequiresInProcessHosting.");

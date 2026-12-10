@@ -54,6 +54,24 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// Creates a tagger of the provider <paramref name="providerType"/> for the editor showing <paramref name="view"/>; the
+		/// call ends when it was created. Its updates come back as <see cref="ExtensibilityRpcNames.TextViewTagsUpdated"/> for the id.
+		/// </summary>
+		Task OpenTextViewTaggerAsync(int id, string providerType, Editor.TextViewSnapshot view);
+
+		/// <summary>The tagged text became <paramref name="version"/> through <paramref name="edits"/>, each an edit of the text the one before it left.</summary>
+		void ChangeTaggedText(int id, int version, RemoteTextEdit[] edits, Editor.TextRange selection, int caretOffset);
+
+		/// <summary>The editor closed: its tagger is disposed.</summary>
+		void CloseTextViewTagger(int id);
+
+		/// <summary>
+		/// Creates an instance of the service <paramref name="implementationType"/> and serves it, as the interface
+		/// <paramref name="contract"/>, to the client that connects to the pipe whose name is returned.
+		/// </summary>
+		Task<string> ServeBrokeredServiceAsync(string implementationType, string contract, CancellationToken cancellationToken);
+
+		/// <summary>
 		/// The CodeLenses the provider <paramref name="providerType"/> gives the code elements of the document at
 		/// <paramref name="filePath"/>; the document's previous lenses of that provider are disposed.
 		/// </summary>
@@ -195,6 +213,8 @@ namespace OpenDevelop.Extensibility.Remoting
 				Guard(() => ExtensibilityHosting.SignalShutdown(running));
 			foreach (int id in toolWindows.Keys.ToArray())
 				Guard(() => CloseToolWindow(id));
+			foreach (var session in taggerSessions.Values)
+				Guard(session.Dispose);
 			foreach (var lenses in codeLensHosts.Values)
 				DisposeCreated(lenses);
 			foreach (var listener in textViewListeners.Values)
@@ -268,17 +288,58 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public async Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
 		{
-			// One provider per type, created and initialized on first use; a failed creation is retried next time.
+			Editor.TextViewTaggerProvider tagger = await GetTaggerProviderAsync(providerType).ConfigureAwait(false);
+			var tags = await tagger.GetTagsAsync(new Editor.TextViewTaggerTarget(filePath, text), cancellationToken).ConfigureAwait(false);
+			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Select(RemoteTextMarkerTag.From).ToArray();
+		}
+
+		// One provider per type, created and initialized on first use; a failed creation is retried next time.
+		async Task<Editor.TextViewTaggerProvider> GetTaggerProviderAsync(string providerType)
+		{
 			Lazy<Task<Editor.TextViewTaggerProvider>> entry = taggers.GetOrAdd(providerType, type => new Lazy<Task<Editor.TextViewTaggerProvider>>(() => CreateTaggerAsync(type)));
-			Editor.TextViewTaggerProvider tagger;
 			try {
-				tagger = await entry.Value.ConfigureAwait(false);
+				return await entry.Value.ConfigureAwait(false);
 			} catch {
 				taggers.TryRemove(new(providerType, entry));
 				throw;
 			}
-			var tags = await tagger.GetTagsAsync(new Editor.TextViewTaggerTarget(filePath, text), cancellationToken).ConfigureAwait(false);
-			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Select(RemoteTextMarkerTag.From).ToArray();
+		}
+
+		readonly ConcurrentDictionary<int, TextViewTaggerSession> taggerSessions = new();
+
+		// Registered before the first await, so the edits that follow find the session.
+		public async Task OpenTextViewTaggerAsync(int id, string providerType, Editor.TextViewSnapshot view)
+		{
+			TextViewTaggerSession session = taggerSessions[id] = new TextViewTaggerSession(() => GetTaggerProviderAsync(providerType), view,
+				update => Notify(ExtensibilityRpcNames.TextViewTagsUpdated, id, update.Version, update.Ranges, update.Tags.Select(RemoteTextMarkerTag.From).ToArray()),
+				host.ReportError);
+			try {
+				await session.Opened.ConfigureAwait(false);
+			} catch {
+				taggerSessions.TryRemove(id, out _);
+				throw;
+			}
+		}
+
+		public void ChangeTaggedText(int id, int version, RemoteTextEdit[] edits, Editor.TextRange selection, int caretOffset)
+		{
+			if (taggerSessions.TryGetValue(id, out TextViewTaggerSession? session))
+				session.Change(version, Array.ConvertAll(edits, e => new Editor.TextEdit(new Editor.TextRange(e.Start, e.Length), e.Text)), selection, caretOffset);
+		}
+
+		public void CloseTextViewTagger(int id)
+		{
+			if (taggerSessions.TryRemove(id, out TextViewTaggerSession? session))
+				session.Dispose();
+		}
+
+		public Task<string> ServeBrokeredServiceAsync(string implementationType, string contract, CancellationToken cancellationToken)
+		{
+			Type type = assembly.GetType(implementationType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {implementationType}.");
+			Type contractType = type.GetInterfaces().FirstOrDefault(i => i.FullName == contract)
+				?? throw new ArgumentException($"{implementationType} does not implement {contract}.");
+			return Task.FromResult(BrokeredServicePipe.Serve(contractType, ActivatorUtilities.CreateInstance(provider.Value, type)));
 		}
 
 		readonly ConcurrentDictionary<string, Lazy<Task<CodeLensHost>>> codeLensHosts = new(StringComparer.Ordinal);

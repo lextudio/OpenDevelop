@@ -975,7 +975,7 @@ Then the two pieces first left out:
   (`IExtensionProcessRpc.CreateDebuggerVisualizerAsync`; closing the window disposes it). The sample has one for strings.
 - Services: `BrokeredServiceConfiguration(contract, implementation)`, a `[Contribution]` static property named as in VS,
   is written exactly as `HostContribution.ServiceContract` (a `Service` codon; in-process extensions only). It stays an
-  object in the IDE process, not an RPC proxy behind a moniker. UnitTesting, AvalonEdit and the Debugger use it; their
+  object in the IDE process, not an RPC proxy behind a moniker (one with a name and a version is, since 2026-12-10; see below). UnitTesting, AvalonEdit and the Debugger use it; their
   generated manifests are unchanged.
 - Text view margins: a `[Contribution]` `TextViewMarginProvider` (VS's `ITextViewMarginProvider`) gives a
   `TextViewMarginProviderConfiguration` (`MarginContainer`, only `Left` so far, and `AppliesTo` document filters) and
@@ -989,7 +989,7 @@ Then the two pieces first left out:
 - Taggers: a `[Contribution]` `TextViewTaggerProvider` (VS's `ITextViewTaggerProvider`, marker tags only) gives
   `AppliesTo` document filters and returns `TextMarkerTag`s (range, `TextMarkerKind` Error/Warning/Suggestion/Highlight,
   tooltip) for a `TextViewTaggerTarget` (path and whole text). Unlike VS's push model (a tagger raising tag changes for
-  requested ranges), the IDE pulls: `ExtensionTextViewTagger` asks when the editor opens and 500 ms after the last edit,
+  requested ranges), the IDE pulls here (a tagger that lives with its editor came on 2026-12-10, see below): `ExtensionTextViewTagger` asks when the editor opens and 500 ms after the last edit,
   drops an answer for a text that changed meanwhile, and replaces its previous markers in the document's
   `ITextMarkerService`. One provider instance per type serves every editor, in process or in the add-in host
   (`IExtensionProcessRpc.GetTextViewTagsAsync`, tags as `RemoteTextMarkerTag`). The codon is a `TextEditorExtension` with
@@ -1121,6 +1121,34 @@ first left out as "for the Marketplace" or "for VS's own flags":
   `ActivationConstraint.FeatureFlag`, `SettingRule.FeatureFlag`, `Setting<T>.AlternateDefault` and
   `Settings().IsFeatureFlagEnabledAsync` take the name, as VS's do.
 - A client context has `Extensibility`, and `TextRange` has `StartsWith`, `EndsWith`, `IndexOf` and `LastIndexOf`.
+
+**Taggers that live with their editor, and services shared between processes (2026-12-10).** Two more parts of
+VisualStudio.Extensibility first left out as plumbing:
+
+- A `TextViewTaggerProvider` overrides one of two methods. `GetTagsAsync` is the simple one: all tags of the whole text,
+  again 500 ms after the last edit. `CreateTaggerAsync` returns a `TextViewTagger` for the editor, as in VS. The IDE sends it
+  the text once and after that only the edits, at most every 50 ms. The tagger answers with `UpdateTagsAsync(ranges, tags)`,
+  which replaces only the tags overlapping those ranges; the others stay and follow the text. Every text has a version
+  number, so an answer about an older text is moved to the current one by the editor's own change history.
+  `TextViewTaggerSession` runs the tagger in either process. It calls it once at a time, and edits that arrive meanwhile are
+  handed on as one change. A tagger whose process ended is created again at the next edit, at most three times in a row
+  without an answer.
+- OpenDevelop requests the whole document when the editor opens, not the visible part as VS does, because the scroll bar
+  shows the errors and warnings of all of it. `NormalizedTextRangeCollection` has VS's members. `TextViewChangesAggregator`
+  joins changes for a slow `ITextViewChangedListener`; a tagger does not need it. A failure of its callback is thrown from
+  the next `TextViewChangedAsync`.
+- `BrokeredServiceConfiguration(name, version, implementationType)` shares a service between processes, for any extension.
+  The two-type constructor still offers an object in the IDE process. The manifest lists the service as a `BrokeredService`
+  codon under `/OpenDevelop/Extensibility/BrokeredServices`, and a client calls
+  `Extensibility.Services().GetServiceAsync<T>(name, version, ct)`. It gets the highest version with the same major version
+  that is at least the one asked for, or null.
+- The IDE finds the service and starts its extension if needed, then passes the client the name of a pipe. Calls go straight
+  between the two processes over StreamJsonRpc (`BrokeredServicePipe`, current user only). Each client has an instance of its
+  own, created with the extension's services and disposed with the client's proxy. An extension in the IDE process uses the
+  same pipe, so a service behaves the same wherever it runs.
+- `Microsoft.ServiceHub.Framework` is not used. Its descriptors, monikers and audiences configure a broker that spans
+  machines and Live Share, while here the transport is fixed and every service is local. `ServiceAudience`,
+  `ServiceDescriptor` and `ServiceMoniker` therefore have no counterpart.
 
 The condition evaluators and doozers that remain serve the manifests themselves (menus, separators, pads, project options);
 new code states its conditions as an `ActivationConstraint`.

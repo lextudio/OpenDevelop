@@ -158,6 +158,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateTextViewMarginAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.GetTextViewTagsAsync(type, target, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.SessionFactory =
+				(type, view, update) => extensionCommandFactory.Value.OpenTextViewTaggerAsync(type, view, update);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ProvideFactory =
 				(type, filePath, text, elements, cancellationToken) => extensionCommandFactory.Value.ProvideCodeLensesAsync(type, filePath, text, elements, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ExecuteFactory =

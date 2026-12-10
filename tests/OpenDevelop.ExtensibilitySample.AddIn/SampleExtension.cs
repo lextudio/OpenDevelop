@@ -1082,6 +1082,93 @@ public sealed class SampleTodoTagger : OpenDevelop.Extensibility.Editor.TextView
 	}
 }
 
+// An incremental tagger (as VisualStudio.Extensibility's TextViewTagger): in C# files it marks the lines with "FIXME" as
+// warnings and looks again only at the lines an edit touches; a tag's tooltip says in which look it was made.
+// WorkbenchTests.IncrementalTagger_LooksOnlyAtTheEditedLine reads them.
+[Contribution]
+public sealed class SampleFixmeTagger : TextViewTaggerProvider
+{
+	public override TextViewTaggerProviderConfiguration TextViewTaggerProviderConfiguration => new() {
+		AppliesTo = [DocumentFilter.FromGlobPattern("**/*.cs")],
+	};
+
+	public override Task<TextViewTagger> CreateTaggerAsync(TextViewSnapshot textView, CancellationToken cancellationToken)
+		=> Task.FromResult<TextViewTagger>(new Tagger());
+
+	sealed class Tagger : TextViewTagger
+	{
+		int looks;
+
+		protected override Task OnRequestTagsAsync(NormalizedTextRangeCollection requestedRanges, bool recalculateAll, CancellationToken cancellationToken)
+			=> LookAsync(requestedRanges, cancellationToken);
+
+		protected override async Task OnTextViewChangedAsync(TextViewChangedArgs e, CancellationToken cancellationToken)
+			=> await LookAsync((await GetAllRequestedRangesAsync(e.After!.Document, cancellationToken)).Intersect(e.Edits.Select(edit => edit.RangeAfterEdit)), cancellationToken);
+
+		Task LookAsync(NormalizedTextRangeCollection ranges, CancellationToken cancellationToken)
+		{
+			looks++;
+			TextDocumentSnapshot document = ranges.TextDocumentSnapshot;
+			var lines = new NormalizedTextRangeCollection(document, ranges.Select(r => {
+				int start = document.GetLineFromPosition(r.Start).Range.Start;
+				return new TextRange(document, start, document.GetLineFromPosition(r.End).Range.End - start);
+			}));
+			var tags = new List<TextMarkerTag>();
+			foreach (TextRange line in lines) {
+				for (int at = line.IndexOf("FIXME"); at >= 0;) {
+					tags.Add(new(line.Slice(at, 5), TextMarkerKind.Warning, "Sample: fix this (look " + looks + ")"));
+					int next = line.Slice(at + 5, line.Length - at - 5).IndexOf("FIXME");
+					at = next < 0 ? -1 : at + 5 + next;
+				}
+			}
+			return UpdateTagsAsync(lines, tags, cancellationToken);
+		}
+	}
+}
+
+/// <summary>A service the sample shares with extensions in other processes.</summary>
+public interface ISampleGreetingService
+{
+	Task<string> GreetAsync(string name, CancellationToken cancellationToken);
+
+	Task<int> GetProcessIdAsync(CancellationToken cancellationToken);
+}
+
+public sealed class SampleGreetingService : ISampleGreetingService
+{
+	readonly Greeter greeter;
+
+	// Created for each client, with the extension's services.
+	public SampleGreetingService(Greeter greeter) => this.greeter = greeter;
+
+	[Contribution]
+	public static BrokeredServiceConfiguration BrokeredServiceConfiguration => new("OpenDevelop.ExtensibilitySample.Greeting", new System.Version(1, 2), typeof(SampleGreetingService));
+
+	public Task<string> GreetAsync(string name, CancellationToken cancellationToken) => name.Length == 0
+		? throw new ArgumentException("Nobody to greet.") : Task.FromResult(greeter.Greeting + " to " + name);
+
+	public Task<int> GetProcessIdAsync(CancellationToken cancellationToken) => Task.FromResult(Environment.ProcessId);
+}
+
+// Gets the sample's service as another extension would and shows what it answers.
+// WorkbenchTests.SharedService_IsFoundThroughTheIde runs it.
+[Contribution]
+public sealed class SampleServiceCommand : Command
+{
+	public override CommandConfiguration CommandConfiguration => new("Extensibility sample: call a shared service") {
+		Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
+	};
+
+	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+	{
+		var service = await context.Extensibility.Services().GetServiceAsync<ISampleGreetingService>("OpenDevelop.ExtensibilitySample.Greeting", new System.Version(1, 0), cancellationToken);
+		var newer = await context.Extensibility.Services().GetServiceAsync<ISampleGreetingService>("OpenDevelop.ExtensibilitySample.Greeting", new System.Version(2, 0), cancellationToken);
+		using (service as IDisposable)
+			await Extensibility.Shell().ShowPromptAsync((service == null ? "(no service)" : await service.GreetAsync("a client", cancellationToken))
+				+ "; version 2: " + (newer == null ? "none" : "found"), PromptOptions.OK, cancellationToken);
+	}
+}
+
 // A CodeLens provider (ICodeLensProvider, as in VisualStudio.Extensibility): in C# files every method gets a lens that
 // counts its lines; clicking it counts the clicks into the label and asks the IDE to show the labels again.
 [Contribution]

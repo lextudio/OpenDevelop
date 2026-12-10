@@ -87,6 +87,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 		void InvalidateCodeLens(string providerType);
+		Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken);
 	}
 
 	public static class ExtensibilityRpcNames
@@ -106,6 +107,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Extension to IDE: <c>(int toolWindowId, string title)</c>, a tool window set its title.</summary>
 		public const string ToolWindowTitleChanged = "toolWindowTitleChanged";
+
+		/// <summary>Extension to IDE: <c>(int sessionId, int version, TextRange[] ranges, RemoteTextMarkerTag[] tags)</c>, a tagger updated its tags.</summary>
+		public const string TextViewTagsUpdated = "textViewTagsUpdated";
 
 		/// <summary>Extension to IDE: <c>(string providerType)</c>, an external settings provider called a Notify* method.</summary>
 		public const string ExternalSettingsChanged = "externalSettingsChanged";

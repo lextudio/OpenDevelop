@@ -188,6 +188,55 @@ public sealed class WorkbenchTests
         }
     }
 
+    // A tagger that lives with its editor (TextViewTagger): the sample's, in its add-in host, is told each edit and looks
+    // again only at the edited line, so a tag of another line keeps the tooltip of the first look and follows the text.
+    [Fact]
+    public async Task IncrementalTagger_LooksOnlyAtTheEditedLine()
+    {
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-extensibility-fixme-" + Guid.NewGuid().ToString("N") + ".cs");
+        System.IO.File.WriteAllText(file, "class Tagged {}\n// FIXME second\n");
+        try {
+            var opened = await _app.InvokeAsync("od.open-file", file);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), "The scratch file did not open: " + opened);
+
+            async Task ExpectAsync(params (int Offset, string ToolTip)[] expected)
+            {
+                string last = "";
+                string wanted = string.Join(" ", expected);
+                await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    var tags = await _app.InvokeAsync("od.editor.extension-tags");
+                    Assert.True(tags.GetProperty("success").GetBoolean(), tags.ToString());
+                    last = string.Join(" ", tags.GetProperty("tags").EnumerateArray()
+                        .Where(t => t.GetProperty("provider").GetString() == "OpenDevelop.ExtensibilitySample.SampleFixmeTagger")
+                        .Select(t => (t.GetProperty("offset").GetInt32(), t.GetProperty("toolTip").GetString())).OrderBy(t => t));
+                    return last == wanted;
+                }, TimeSpan.FromSeconds(20), initialDelayMs: 100, maxDelayMs: 500);
+                Assert.Equal(wanted, last);
+            }
+
+            await ExpectAsync((19, "Sample: fix this (look 1)"));
+            var typed = await _app.InvokeAsync("od.editor.type-text", "/*FIXME*/ ", 0);
+            Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+            await ExpectAsync((2, "Sample: fix this (look 2)"), (29, "Sample: fix this (look 1)"));
+            await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+            await _app.InvokeAsync("od.close-active-view");
+        } finally {
+            System.IO.File.Delete(file);
+        }
+    }
+
+    // A service shared between processes (BrokeredServiceConfiguration with a name): the sample asks the IDE for its own,
+    // as another extension would; the IDE finds it in the manifest by name and version and connects the two.
+    [Fact]
+    public async Task SharedService_IsFoundThroughTheIde()
+    {
+        await _app.InvokeAsync("od.test.suppressed-dialogs", true);
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleServiceCommand");
+        Assert.True(ran.GetProperty("success").GetBoolean(), "The command did not run: " + ran);
+        var dialogs = (await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs").EnumerateArray().Select(d => d.GetString()!).ToArray();
+        Assert.Contains("Hello from an OpenDevelop.Extensibility command to a client; version 2: none", Assert.Single(dialogs));
+    }
+
     // A contributed text view listener (ITextViewOpenClosedListener and ITextViewChangedListener): the IDE activates the
     // sample's at startup in its add-in host, and it writes what it is told about Markdown views to its output channel.
     [Fact]

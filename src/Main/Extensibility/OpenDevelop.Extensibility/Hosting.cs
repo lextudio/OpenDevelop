@@ -263,6 +263,17 @@ namespace OpenDevelop.Extensibility.Hosting
 		{
 		}
 
+		/// <summary>
+		/// Starts an instance of the service <paramref name="name"/> an extension shares (<see cref="BrokeredServiceConfiguration"/>)
+		/// for one client, and returns the name of the pipe it waits for that client on; null when no extension offers it.
+		/// </summary>
+		Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no services of other extensions.");
+
+		/// <summary>A proxy implementing <paramref name="contract"/> for the service <paramref name="name"/>; null when no extension offers it.</summary>
+		Task<object?> GetBrokeredServiceAsync(Type contract, string name, Version version, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no services of other extensions.");
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}

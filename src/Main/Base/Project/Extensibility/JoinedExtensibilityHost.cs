@@ -89,5 +89,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken) => Run(() => inner.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
 		public void ReportError(Exception exception) => inner.ReportError(exception);
 		public void InvalidateCodeLens(string providerType) => inner.InvalidateCodeLens(providerType);
+		public Task<string> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken) => Run(() => inner.OpenBrokeredServiceAsync(name, version, cancellationToken));
+		public Task<object> GetBrokeredServiceAsync(Type contract, string name, Version version, CancellationToken cancellationToken) => Run(() => inner.GetBrokeredServiceAsync(contract, name, version, cancellationToken));
 	}
 }

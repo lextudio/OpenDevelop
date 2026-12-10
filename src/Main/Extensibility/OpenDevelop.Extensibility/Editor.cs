@@ -583,8 +583,9 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>
 		/// How the text went from <see cref="Before"/> to <see cref="After"/>, as VisualStudio.Extensibility's <c>Edits</c>:
-		/// one edit replacing the part that differs (a burst of edits is reported once, so their union), ranges in
-		/// <see cref="Before"/>'s text. Empty without both snapshots or when the text is the same.
+		/// ranges in <see cref="Before"/>'s text. A listener gets one edit replacing the part that differs (a burst of edits is
+		/// reported once, so their union); a <see cref="TextViewTagger"/> gets each place edited, in order. Empty without both
+		/// snapshots or when the text is the same.
 		/// </summary>
 		public IReadOnlyList<TextEdit> Edits { get; init; } = Array.Empty<TextEdit>();
 
@@ -593,6 +594,19 @@ namespace OpenDevelop.Extensibility.Editor
 				Before = before,
 				Edits = before == null || after == null ? Array.Empty<TextEdit>() : TextEdit.Difference(before.Document.Text, after.Document.Text),
 			};
+
+		/// <summary><paramref name="first"/> and the change after it, <paramref name="second"/>, as one change.</summary>
+		internal static TextViewChangedArgs Join(TextViewChangedArgs first, TextViewChangedArgs second)
+		{
+			if (first.Before == null || first.After == null || second.Before == null || second.After == null)
+				return Between(second.FilePath, first.Before, second.After);
+			// Each change's edits are of its Before text: from the last to the first they apply one after another.
+			return new TextViewChangedArgs(second.FilePath, second.After) {
+				Before = first.Before,
+				Edits = TextEdit.Compose(first.Edits.OrderByDescending(e => e.Range.Start).Concat(second.Edits.OrderByDescending(e => e.Range.Start)),
+					first.Before.Document, second.After.Document),
+			};
+		}
 	}
 
 	/// <summary>
@@ -601,8 +615,72 @@ namespace OpenDevelop.Extensibility.Editor
 	/// </summary>
 	public sealed record TextEdit(TextRange Range, string Text)
 	{
-		/// <summary>Where <see cref="Text"/> is after the edit.</summary>
-		public TextRange RangeAfterEdit => new TextRange(Range.Start, Text.Length);
+		/// <summary>Where <see cref="Text"/> is in the text after the edit, and after the other edits of the same change.</summary>
+		public TextRange RangeAfterEdit {
+			get => rangeAfterEdit ?? new TextRange(Range.Start, Text.Length);
+			init => rangeAfterEdit = value;
+		}
+
+		readonly TextRange? rangeAfterEdit;
+
+		/// <summary>The text after <paramref name="edits"/>, each an edit of the text the one before it left.</summary>
+		internal static string Apply(string text, IEnumerable<TextEdit> edits)
+		{
+			var builder = new System.Text.StringBuilder(text);
+			foreach (TextEdit edit in edits) {
+				if (edit.Range.Start < 0 || edit.Range.Length < 0 || edit.Range.End > builder.Length)
+					throw new ArgumentOutOfRangeException(nameof(edits), edit.Range, "An edit is outside the text.");
+				builder.Remove(edit.Range.Start, edit.Range.Length).Insert(edit.Range.Start, edit.Text);
+			}
+			return builder.ToString();
+		}
+
+		/// <summary>
+		/// <paramref name="sequence"/>, each an edit of the text the one before it left, as separate edits of the text they
+		/// began with, <paramref name="before"/>, in order; edits that touch become one.
+		/// </summary>
+		internal static IReadOnlyList<TextEdit> Compose(IEnumerable<TextEdit> sequence, TextDocumentSnapshot before, TextDocumentSnapshot after)
+		{
+			var pieces = new List<(int Start, int End, string Text)>();
+			foreach (TextEdit edit in sequence) {
+				int start = edit.Range.Start, end = edit.Range.End;
+				// How far the pieces ahead moved the text; current offset - shift = offset in the original text.
+				int shift = 0, first = 0;
+				while (first < pieces.Count && pieces[first].Start + shift + pieces[first].Text.Length < start) {
+					shift += pieces[first].Text.Length - (pieces[first].End - pieces[first].Start);
+					first++;
+				}
+				int originalStart = start - shift;
+				string head = string.Empty, tail = string.Empty;
+				int last = first, originalEnd = -1;
+				while (last < pieces.Count && pieces[last].Start + shift <= end) {
+					var piece = pieces[last];
+					int pieceStart = piece.Start + shift, pieceEnd = pieceStart + piece.Text.Length;
+					if (pieceStart < start) {
+						originalStart = piece.Start;
+						head = piece.Text.Substring(0, start - pieceStart);
+					}
+					if (pieceEnd > end) {
+						originalEnd = piece.End;
+						tail = piece.Text.Substring(end - pieceStart);
+					}
+					shift += piece.Text.Length - (piece.End - piece.Start);
+					last++;
+				}
+				if (originalEnd < 0)
+					originalEnd = end - shift;
+				pieces.RemoveRange(first, last - first);
+				pieces.Insert(first, (originalStart, originalEnd, head + edit.Text + tail));
+			}
+			var result = new List<TextEdit>(pieces.Count);
+			int moved = 0;
+			foreach (var piece in pieces) {
+				int length = piece.End - piece.Start;
+				result.Add(new TextEdit(new TextRange(before, piece.Start, length), piece.Text) { RangeAfterEdit = new TextRange(after, piece.Start + moved, piece.Text.Length) });
+				moved += piece.Text.Length - length;
+			}
+			return result;
+		}
 
 		/// <summary>The one edit that turns <paramref name="before"/> into <paramref name="after"/> (common start and end kept); none when equal.</summary>
 		public static IReadOnlyList<TextEdit> Difference(string before, string after)
