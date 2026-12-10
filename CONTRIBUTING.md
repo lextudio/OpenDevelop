@@ -92,28 +92,12 @@ inherited from SharpDevelop, so do not base new add-ins on it.
 ## Fixes in the UI framework
 
 OpenDevelop runs on LibreWPF and LibreWinForms, which draw through ProGPU. It gets all three from
-[OpenAvalon](https://github.com/lextudio/openavalon), a distribution that combines them, adds some changes of its own and
-publishes matching packages.
+[OpenAvalon](https://github.com/lextudio/openavalon), a distribution that combines them and publishes matching packages.
 
-**Send your change to the upstream project whenever you can.** Every user of that project then benefits, and OpenAvalon
-gets the change when it takes over a newer upstream version. Only a problem that is specific to OpenAvalon belongs there.
-
-| The problem is in | Contribute to |
-|---|---|
-| WPF: controls, layout, text, XAML, windows | [wieslawsoltes/LibreWPF](https://github.com/wieslawsoltes/LibreWPF) |
-| Windows Forms, also when hosted in WPF | [wieslawsoltes/LibreWinForms](https://github.com/wieslawsoltes/LibreWinForms) |
-| Rendering, the graphics backends and the native window layer | [wieslawsoltes/ProGPU](https://github.com/wieslawsoltes/ProGPU) |
-| OpenAvalon only: its packages and versions, features that upstream does not have, such as the XAML source generator, or a bug caused by its own changes | [lextudio/openavalon](https://github.com/lextudio/openavalon) |
-
-1. Reproduce the problem in a small application without OpenDevelop.
-2. Check whether the upstream source has the same problem. If it does, report or fix it upstream. If it does not, report it to
-   OpenAvalon.
-3. Base an upstream pull request on the upstream branch, not on the `openavalon` branch of our forks, and follow the
-   contribution guide of that project. Its maintainers decide whether to accept the change.
-
-If you cannot tell where a problem comes from, open an issue here, and we will help you to find out. If OpenDevelop needs a
-fix before upstream has accepted it, mention the upstream issue or pull request here, so that we can consider carrying the
-fix in OpenAvalon for the time being.
+Send a fix for one of them to the upstream project whenever you can, and to OpenAvalon only if the problem is specific to it.
+The [contribution guide of OpenAvalon](https://github.com/lextudio/openavalon/blob/main/CONTRIBUTING.md) lists the projects
+and explains how to tell the difference. If you cannot tell where a problem comes from, open an issue here, and we will help
+you to find out.
 
 ## Building from source
 
