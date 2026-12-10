@@ -62,4 +62,4 @@ These screenshots show add-ins maintained in separate repositories, not necessar
 
 ### HTTP Client
 
-The [HTTP Client add-in](https://github.com/lextudio/opendevelop-httpclient) supports `.http` and `.rest` files, request sending, response viewing, variables, environments, authentication and completion.
+The [HTTP Client add-in](https://github.com/lextudio/opendevelop-addins/tree/master/src/AddIns/Misc/HttpClient) supports `.http` and `.rest` files, request sending, response viewing, variables, environments, authentication and completion.

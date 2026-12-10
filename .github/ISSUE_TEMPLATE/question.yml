@@ -1,0 +1,16 @@
+name: Question or Discussion
+description: Ask a question, share an idea or offer help
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to ask or discuss?
+      description: Please keep to one topic per issue.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Anything that helps to answer, such as your OS, the OpenDevelop version or what you have tried
