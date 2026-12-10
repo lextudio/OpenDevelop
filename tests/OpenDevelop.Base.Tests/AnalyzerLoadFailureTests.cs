@@ -34,16 +34,18 @@ public class AnalyzerLoadFailureTests
         return path;
     }
 
+    static LanguageServiceProjectSnapshot Snapshot(string directory, string analyzerAssembly, params string[] moreReferences)
+        => new(Path.Combine(directory, "App.csproj"), "C#", new[] { Path.Combine(directory, "C.cs") },
+            new[] { typeof(object).Assembly.Location }.Concat(moreReferences).ToArray(), Array.Empty<string>(), Array.Empty<string>(), null, null,
+            analyzerAssemblyFileNames: new[] { analyzerAssembly });
+
     static async Task<(CSharpVBLanguageService Service, DocumentId Id)> OpenProjectAsync(string directory, string analyzerAssembly)
     {
         Directory.CreateDirectory(directory);
         var file = Path.Combine(directory, "C.cs");
         await File.WriteAllTextAsync(file, Source);
         var service = new CSharpVBLanguageService();
-        await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(
-            Path.Combine(directory, "App.csproj"), "C#", new[] { file },
-            new[] { typeof(object).Assembly.Location }, Array.Empty<string>(), Array.Empty<string>(), null, null,
-            analyzerAssemblyFileNames: new[] { analyzerAssembly }), TestContext.Current.CancellationToken);
+        await service.LoadProjectAsync(Snapshot(directory, analyzerAssembly), TestContext.Current.CancellationToken);
         var id = new DocumentId(file);
         await service.UpsertDocumentAsync(id, Source, TestContext.Current.CancellationToken);
         return (service, id);
@@ -66,6 +68,24 @@ public class AnalyzerLoadFailureTests
             Assert.Equal(DiagnosticSeverity.Warning, failure.Severity);
             Assert.Contains("Roslynator.CSharp.CodeFixes.dll", failure.Message);
             Assert.Contains("remove this project's reference to that Roslynator package", failure.Message);
+        }
+    }
+
+    [Fact]
+    public async Task Failure_IsStillReportedAfterTheProjectIsLoadedAgain()
+    {
+        // A finished restore loads the project a second time, after the first load's diagnostics were read.
+        var directory = Path.Combine(Path.GetTempPath(), "AnalyzerLoadFailure-" + Guid.NewGuid().ToString("N"));
+        var analyzer = EmitConflictingAssembly(Path.Combine(directory, "user"));
+        var (service, id) = await OpenProjectAsync(directory, analyzer);
+        using (service)
+        {
+            var token = TestContext.Current.CancellationToken;
+            Assert.Single(await service.GetDiagnosticsAsync(id, token), d => d.Id == "OD0002");
+
+            await service.LoadProjectAsync(Snapshot(directory, analyzer, typeof(Enumerable).Assembly.Location), token);
+
+            Assert.Single(await service.GetDiagnosticsAsync(id, token), d => d.Id == "OD0002");
         }
     }
 

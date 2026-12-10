@@ -27,10 +27,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             System.Diagnostics.Trace.TraceWarning($"Analyzer assembly '{path}' could not be loaded: {message}");
         }
 
+        /// <summary>Forgets that <paramref name="path"/> failed to load, so the next use tries it again and records it anew if it still fails.</summary>
         void ClearAnalyzerLoadFailure(string path)
         {
+            bool failed;
             lock (_analyzerLoadFailures)
-                _analyzerLoadFailures.Remove(path);
+                failed = _analyzerLoadFailures.Remove(path);
+            // The providers of an assembly that failed are cached as empty and not read again; left there, the failure would stay
+            // forgotten after the project is loaded a second time (a finished restore does that), and the warning would disappear.
+            if (failed)
+            {
+                lock (_analyzerAssemblyProviders)
+                    _analyzerAssemblyProviders.Remove(path);
+            }
         }
 
         /// <summary>Wires Roslyn's own load-failure event of <paramref name="reference"/> into <see cref="RecordAnalyzerLoadFailure"/>.</summary>
