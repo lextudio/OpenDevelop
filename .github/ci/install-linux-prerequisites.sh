@@ -65,6 +65,9 @@ if [[ "$display" == 1 ]]; then
       if [[ -n "$chrome" ]]; then
         sudo ln -sf "$chrome" /usr/bin/chromium
         echo "Linked Playwright Chromium $chrome as /usr/bin/chromium"
+        # Ubuntu 24.04 lets only programs with an AppArmor profile create the user namespace of Chromium's sandbox. Chrome's
+        # package installs one; Playwright's build has none and exits at once ("No usable sandbox!").
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "::warning::could not allow Chromium's sandbox; the browser journeys may fail"
       else
         echo "::warning::Playwright installed Chromium but no executable was found; the browser journeys will skip"
       fi

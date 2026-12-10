@@ -179,6 +179,8 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 		try {
 			using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(1) };
 			while (true) {
+				if (browser.FailureExitCode is { } exitCode)
+					throw new InvalidOperationException($"The browser {browserStartInfo.FileName} exited with code {exitCode} before it accepted a DevTools connection. Run it from a terminal to see why.");
 				try {
 					var session = await connect(httpClient, timeout.Token).ConfigureAwait(false);
 					return new BlazorBrowserDebugRuntime(browser, session);

@@ -19,6 +19,10 @@ public sealed class BlazorBrowserProcess : IAsyncDisposable
 
 	public int Id => process.Id;
 
+	/// <summary>The exit code of a browser that failed to start; null while it runs, and after exit code 0, which a launcher returns
+	/// once it has handed over to the real browser process.</summary>
+	public int? FailureExitCode => process.HasExited && process.ExitCode != 0 ? process.ExitCode : null;
+
 	public static BlazorBrowserProcess Start(ProcessStartInfo startInfo)
 	{
 		if (startInfo is null)

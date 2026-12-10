@@ -208,6 +208,18 @@ public sealed class BlazorBrowserDebugRuntimeTests
 	}
 
 	[Fact]
+	public async Task ABrowserThatExitsWithAnErrorIsReportedAtOnce()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "Uses /bin/sh as the stand-in browser.");
+		var browser = new ProcessStartInfo("/bin/sh") { UseShellExecute = false, ArgumentList = { "-c", "exit 7" } };
+		var started = Stopwatch.StartNew();
+		var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+			BlazorBrowserDebugRuntime.StartAsync(browser, new Uri($"http://127.0.0.1:{FreePort()}"), TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+		Assert.Contains("/bin/sh exited with code 7", error.Message);
+		Assert.True(started.Elapsed < TimeSpan.FromSeconds(10));
+	}
+
+	[Fact]
 	public async Task TimesOutAndKillsTheBrowserWhenTheWebSocketHandshakeStalls()
 	{
 		using var server = new FakeBrowserServer { StallProxy = true };
