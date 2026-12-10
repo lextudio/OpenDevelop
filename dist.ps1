@@ -1059,6 +1059,8 @@ function Invoke-MacPayload {
     & bash (Join-Path $repoRoot 'build/macos/deduplicate-runtime-files.sh') (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS') | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "deduplicate-runtime-files.sh exited with code $LASTEXITCODE" }
 
+    & (Join-Path $repoRoot 'build/verify-own-process-closure.ps1') $bundleAddIns
+
     # Hot Reload is offered only when its addin finds the agent beside itself, so a missing agent
     # fails no build of its own - it just quietly disables the feature. Check for every one.
     foreach ($hotReloadFile in Get-ExpectedHotReloadFiles) {
@@ -1418,6 +1420,7 @@ function Invoke-LinuxPayload {
     Write-DistributionLegalFiles -Destination $payloadRoot
     Remove-LinkTimeDepsAssets -PayloadRoot $payloadRoot
     Test-LinuxDistributionPayload -PayloadRoot $payloadRoot
+    & (Join-Path $repoRoot 'build/verify-own-process-closure.ps1') (Join-Path $payloadRoot 'AddIns')
     & (Join-Path $repoRoot '.github/ci/verify-bitness.ps1') -Platform $linuxRid -PayloadRoot $payloadRoot -PayloadOnly
     return $payloadRoot
 }

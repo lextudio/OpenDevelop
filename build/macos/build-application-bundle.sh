@@ -73,30 +73,32 @@ populate_repo_payload() {
   # This retains the old basename/locale matching semantics without copying ~2 GB
   # and then walking the bundle again to delete it.
 
-  # Out-of-process child deployments: folders that carry their own
-  # *.runtimeconfig.json/*.deps.json and are spawned via `dotnet exec` as separate
-  # processes (WPF and WinForms design hosts, SharpDbg.Cli DAP debugger).
-  # Such a process resolves dependencies ONLY from its own folder - unlike regular
-  # AddIn dlls, which fall back to the application base directory - so the basename
-  # dedup above would strip exactly the assemblies it needs and the child crashes
-  # at startup (FileNotFoundException for StreamJsonRpc.dll / 
-  # Microsoft.VisualStudio.Validation.dll in a design host). Keep these
-  # folders' contents intact; add any future out-of-process child host here.
-  # Entries are rsync include patterns relative to AddIns/; `dir/***` keeps the
-  # whole folder. rsync applies rules in order, so these includes must precede the
-  # exclude-from below.
-  local keep_addin_folders=(
-    "DisplayBindings/FormsDesigner/Host"
-    "DisplayBindings/WpfDesign/Host"
-    "DisplayBindings/WorkflowDesigner/Host"
-    "Debugger"
-    "LanguageServices/XamlLanguageServer.Wpf"
-    "LanguageServices/LibreWpfXamlLanguageServer"
-  )
+  # Programs that run as their own process: a *.runtimeconfig.json with its *.dll beside it,
+  # spawned via `dotnet exec` (design hosts, the SharpDbg adapter, the XAML and Razor language
+  # servers). Such a process resolves dependencies ONLY from its own folder - unlike regular
+  # AddIn dlls, which fall back to the application base directory - so the basename dedup above
+  # would strip exactly the assemblies it needs and the child crashes at startup. Find them by
+  # that marker, as dist.ps1 does for Windows: a hand-written list went stale and
+  # shipped two language servers without Microsoft.CodeAnalysis (issue 54).
+  # - A runtimeconfig without its program, or one of a program the host itself publishes, is a
+  #   stray copy from a project reference; honouring it would copy the host's closure.
+  # - Hosts on Microsoft.WindowsDesktop.App cannot start on macOS, so they keep the dedup.
+  # Entries are rsync include patterns relative to AddIns/; `dir/***` keeps the whole folder.
+  # rsync applies rules in order, so these includes must precede the exclude-from below.
   local keep_args=()
-  for folder in "${keep_addin_folders[@]}"; do
-    keep_args+=(--include="$folder/***")
-  done
+  local runtime_config program folder
+  while IFS= read -r -d '' runtime_config; do
+    program="${runtime_config%.runtimeconfig.json}.dll"
+    [[ -f "$program" ]] || continue
+    grep -qxF "**/$(basename "$program")" "$exclude_file" && continue
+    grep -q 'Microsoft\.WindowsDesktop\.App' "$runtime_config" && continue
+    folder="$(dirname "${runtime_config#"$repo_root/AddIns/"}")"
+    keep_args+=(--include="/$folder/***")
+  done < <(find "$repo_root/AddIns" -type f -name '*.runtimeconfig.json' -print0)
+  if [[ ${#keep_args[@]} -eq 0 ]]; then
+    echo "build-application-bundle.sh: no out-of-process add-in program found under $repo_root/AddIns" >&2
+    exit 1
+  fi
 
   # WorkflowDesigner and StrideGameStudio are independently versioned external addins.
   # Their repositories deploy them into a local installed IDE for their own tests; the

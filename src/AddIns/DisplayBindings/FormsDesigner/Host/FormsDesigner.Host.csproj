@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="LibreWPF.Sdk" TreatAsLocalProperty="ProGpuWpfCopyPackageRuntimeAssets">
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -27,7 +27,10 @@
          process needs, so it crashes at startup before completing its handshake with the parent -
          which surfaces as "System.TimeoutException: The operation has timed out" in
          DesignerHostProcessClient.StartAsync, with no further detail (the child dies too fast for
-         its own stdout/stderr pump to catch anything useful). -->
+         its own stdout/stderr pump to catch anything useful).
+         A property given on the command line wins over the project's own value, so this line needs the
+         TreatAsLocalProperty on the Project element: without it releases shipped this host without
+         LibreWinForms.ProGPU.dll and LibreWinForms.Platform.dll (issue 53). -->
     <ProGpuWpfCopyPackageRuntimeAssets>true</ProGpuWpfCopyPackageRuntimeAssets>
   </PropertyGroup>
   <ItemGroup>
