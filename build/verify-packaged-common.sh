@@ -50,13 +50,22 @@ seed_workspace_trust() {
     "$@" > "$config_dir/workspace-trust.json"
 }
 
-# wait_for_agent <attempts>: polls the status endpoint every 2 s, then requires two workbench-backed reads, because the
-# agent listens before the docking workbench has finished constructing.
+# The agent answers a few seconds before the workbench exists, and until then every action that needs it fails.
+workbench_ready() {
+  claim_lease
+  curl --silent --max-time 10 -X POST "$base_url/api/v1/invoke/actions/od.active-view" \
+    -H 'Content-Type: application/json' -H "X-DevFlow-Lease: $lease_id" --data '{"args":[]}' \
+    | jq -e '.success == true' >/dev/null 2>&1
+}
+
+# wait_for_agent <attempts>: polls every 2 s until the agent and the workbench answer, then requires two
+# more workbench-backed reads, because the agent listens before the docking workbench has finished constructing.
 wait_for_agent() {
   local attempts=$1 status
   for _ in $(seq 1 "$attempts"); do
     if status=$(curl --silent --show-error --fail --max-time 2 "$base_url/api/v1/agent/status" 2>/dev/null) \
-      && jq -e '.running == true' <<<"$status" >/dev/null; then
+      && jq -e '.running == true' <<<"$status" >/dev/null \
+      && workbench_ready; then
       invoke od.active-view >/dev/null
       sleep 2
       invoke od.active-view >/dev/null
@@ -65,7 +74,7 @@ wait_for_agent() {
     if declare -F agent_exited >/dev/null && agent_exited; then fail 'the application exited before its DevFlow agent answered'; fi
     sleep 2
   done
-  fail 'DevFlow agent did not start'
+  fail 'the DevFlow agent or the workbench did not start'
 }
 
 verify_solution_build() {

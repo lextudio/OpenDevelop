@@ -89,14 +89,15 @@ function Wait-Agent {
     for ($i = 0; $i -lt 60; $i++) {
         try {
             $status = Invoke-RestMethod -Method Get -Uri "$baseUrl/api/v1/agent/status" -TimeoutSec 2
-            if ($status.running) { return }
+            # The agent answers a few seconds before the workbench exists; until then this action fails and the loop retries.
+            if ($status.running) { $null = Invoke-DevFlow 'od.active-view'; return }
         } catch { }
         Start-Sleep -Seconds 2
     }
     # Say what the launcher did: a launcher that exited with a code never started its host; one still running started it
     # but the agent never answered.
     $state = if ($null -eq $appProcess) { 'was not started' } elseif ($appProcess.HasExited) { "exited with code $($appProcess.ExitCode)" } else { 'is still running' }
-    Fail "the DevFlow agent did not start in the packaged application (the launcher $state)"
+    Fail "the DevFlow agent or the workbench did not start in the packaged application (the launcher $state)"
 }
 
 try {
