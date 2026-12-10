@@ -40,15 +40,18 @@ public sealed class NodeInspectorDebugTests : IDisposable
 	/// <summary>
 	/// Waits for the next pause after <paramref name="afterVersion"/> and returns its top frame's line. Polls the client's
 	/// state rather than listening for the event: with --inspect-brk the first pause can arrive while attaching, before any
-	/// handler of the test could be subscribed.
+	/// handler of the test could be subscribed. The script can resume between the reads of that state; the frames are gone
+	/// then, and that is not a pause: keep waiting.
 	/// </summary>
 	static async Task<(int Line, long Version)> NextPauseAsync(BlazorDebugClient client, long afterVersion)
 	{
 		var deadline = DateTime.UtcNow + Wait;
 		while (DateTime.UtcNow < deadline) {
-			if (client.IsPaused && client.PauseVersion > afterVersion) {
-				var top = client.GetPausedCallFrames().EnumerateArray().First();
-				return (top.GetProperty("location").GetProperty("lineNumber").GetInt32() + 1, client.PauseVersion);
+			long version = client.PauseVersion;
+			if (client.IsPaused && version > afterVersion) {
+				var frames = client.GetPausedCallFrames();
+				if (frames.GetArrayLength() > 0 && client.PauseVersion == version)
+					return (frames[0].GetProperty("location").GetProperty("lineNumber").GetInt32() + 1, version);
 			}
 			await Task.Delay(25);
 		}
