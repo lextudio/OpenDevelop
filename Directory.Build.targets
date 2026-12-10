@@ -220,7 +220,11 @@
       <_OdAssemblyInfoLine Include="using System.Reflection%3B" />
       <_OdAssemblyInfoLine Include="%20" />
       <_OdAssemblyInfoLine Include="[assembly: System.Runtime.InteropServices.ComVisible(false)]" />
+      <!-- Not on OpenDevelop.Extensibility (it defines OPENDEVELOP_ANY_PLATFORM): an extension compiled against the
+           installed assembly would get a CA1416 warning for every call into the API. -->
+      <_OdAssemblyInfoLine Include="#if !OPENDEVELOP_ANY_PLATFORM" />
       <_OdAssemblyInfoLine Include="[assembly: System.Runtime.Versioning.SupportedOSPlatform(&quot;windows&quot;)]" />
+      <_OdAssemblyInfoLine Include="#endif" />
       <_OdAssemblyInfoLine Include="[assembly: AssemblyCompany(&quot;ic#code&quot;)]" />
       <_OdAssemblyInfoLine Include="[assembly: AssemblyProduct(&quot;SharpDevelop&quot;)]" />
       <_OdAssemblyInfoLine Include="[assembly: AssemblyCopyright(&quot;&#169; 2002&#x2013;2016 AlphaSierraPapa for the SharpDevelop Team%3B &#169; 2011&#x2013;2026 AlphaSierraPapa and the ILSpy contributors&quot;)]" />

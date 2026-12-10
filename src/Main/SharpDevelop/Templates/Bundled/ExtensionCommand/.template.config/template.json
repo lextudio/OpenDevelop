@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "OpenDevelop Extension"
+  ],
+  "identity": "OpenDevelop.Templates.ExtensionCommand.Item",
+  "name": "OpenDevelop Extension Command",
+  "description": "A command for an OpenDevelop extension, placed in the Tools menu.",
+  "shortName": "od-extension-command",
+  "sourceName": "ExtensionCommand.1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Namespace",
+      "description": "The namespace of the generated classes.",
+      "defaultValue": "MyExtension",
+      "replaces": "ExtensionNamespace"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "ExtensionCommand.1.cs"
+    }
+  ]
+}

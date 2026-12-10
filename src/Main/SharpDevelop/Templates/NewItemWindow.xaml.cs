@@ -17,7 +17,6 @@ namespace ICSharpCode.SharpDevelop.Templates
     public sealed partial class NewItemWindow : Window
     {
         sealed record TemplateOptionChoice(string Key, string DisplayName);
-        const string BundledTextTemplateIdentity = "OpenDevelop.Templates.TextTemplate.Item";
         const string AllCategories = "All item types";
         const string LastCategoryKey = "Dialogs.NewFileDialog.LastSelectedCategory";
         const string LastTemplateKey = "Dialogs.NewFileDialog.LastSelectedTemplate";
@@ -63,7 +62,6 @@ namespace ICSharpCode.SharpDevelop.Templates
             try
             {
                 var templates = await service.GetInstalledTemplatesAsync(CancellationToken.None);
-                templates = await EnsureBundledTextTemplateInstalledAsync(service, templates);
 
                 var itemTemplates = templates
                     .Where(t => t.Tags.TryGetValue("type", out var type)
@@ -87,58 +85,6 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             dialog.ShowDialog();
             return dialog.DialogResult == true ? dialog : null;
-        }
-
-        static async Task<IReadOnlyList<TemplateSummary>> EnsureBundledTextTemplateInstalledAsync(
-            TemplateDiscoveryService service,
-            IReadOnlyList<TemplateSummary> templates)
-        {
-            if (templates.Any(t => string.Equals(t.Identity, BundledTextTemplateIdentity, StringComparison.Ordinal)))
-                return templates;
-
-            if (!TryResolveBundledTextTemplatePath(out var packagePath))
-                return templates;
-
-            try
-            {
-                var installed = await service.InstallTemplatePackageAsync(packagePath, CancellationToken.None);
-                if (!installed)
-                    return templates;
-
-                return await service.GetInstalledTemplatesAsync(CancellationToken.None);
-            }
-            catch
-            {
-                return templates;
-            }
-        }
-
-        static bool TryResolveBundledTextTemplatePath(out string packagePath)
-        {
-            var candidates = new[]
-            {
-                Path.Combine(AppContext.BaseDirectory, "Templates", "Bundled", "TextTemplate"),
-                Path.GetFullPath(Path.Combine(
-                    AppContext.BaseDirectory,
-                    "..", "..", "..", "..",
-                    "Main", "SharpDevelop", "Templates", "Bundled", "TextTemplate"))
-            };
-
-            foreach (var candidate in candidates)
-            {
-                if (!Directory.Exists(candidate))
-                    continue;
-
-                var configPath = Path.Combine(candidate, ".template.config", "template.json");
-                if (!File.Exists(configPath))
-                    continue;
-
-                packagePath = candidate;
-                return true;
-            }
-
-            packagePath = string.Empty;
-            return false;
         }
 
         void OnSelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

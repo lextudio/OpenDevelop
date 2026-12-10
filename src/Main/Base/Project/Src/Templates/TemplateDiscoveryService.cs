@@ -82,7 +82,9 @@ namespace ICSharpCode.SharpDevelop.Templates
                             parameter.Description,
                             parameter.DataType,
                             parameter.DefaultValue,
-                            parameter.IsName,
+                            // The engine's implicit name symbol (a template with a sourceName) comes back from its cache with
+                            // IsName false; taken for an option, its default would replace the name the user entered.
+                            parameter.IsName || string.Equals(parameter.Name, "name", StringComparison.OrdinalIgnoreCase),
                             parameter.Choices?.ToDictionary(choice => choice.Key,
                                 choice => string.IsNullOrWhiteSpace(choice.Value.DisplayName) ? choice.Key : choice.Value.DisplayName,
                                 StringComparer.OrdinalIgnoreCase)))
@@ -235,7 +237,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             try
             {
-                var packages = EnumerateSdkTemplatePackages().Concat(ExtensionTemplateFolders()).ToArray();
+                var packages = EnumerateSdkTemplatePackages().Concat(BundledTemplateFolders()).Concat(ExtensionTemplateFolders()).ToArray();
                 if (packages.Length == 0)
                     return;
 
@@ -252,6 +254,18 @@ namespace ICSharpCode.SharpDevelop.Templates
             {
                 // See above: discovery must still return the user's own templates.
             }
+        }
+
+        /// <summary>
+        /// The IDE's own templates (the T4 template and the OpenDevelop extension templates): each folder of
+        /// <c>Templates/Bundled</c> beside the application that holds a <c>.template.config/template.json</c>.
+        /// </summary>
+        public static IEnumerable<string> BundledTemplateFolders()
+        {
+            var root = Path.Combine(AppContext.BaseDirectory, "Templates", "Bundled");
+            return Directory.Exists(root)
+                ? Directory.EnumerateDirectories(root).Where(d => File.Exists(Path.Combine(d, ".template.config", "template.json")))
+                : Array.Empty<string>();
         }
 
         /// <summary>

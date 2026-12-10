@@ -219,9 +219,17 @@ to the add-in folder whose subfolders each hold a `.template.config/template.jso
 output. The generator writes a `Template` codon (`/OpenDevelop/Extensibility/Templates`, `path`), and template discovery
 installs every such existing folder into the engine with the SDK's packages, as it does for the bundled T4 template.
 Purely declarative: none of the extension's code runs. The sample's "Extensibility Sample File" item template is
-exercised by `NewProjectDialogIntegrationTests.NewFileDialog_ListsAnExtensionsTemplate`. Known gap, shared with the
-bundled T4 template (which works around it after creation): the New File dialog does not yet apply the item name to a
-template's `sourceName` in the IDE, although the same engine call does outside it and `dotnet new` does.
+exercised by `NewProjectDialogIntegrationTests.NewFileDialog_ListsAnExtensionsTemplate`.
+
+**The IDE's own templates.** `src/Main/SharpDevelop/Templates/Bundled/` holds the templates OpenDevelop ships itself, one
+folder each, copied beside the application; `TemplateDiscoveryService.BundledTemplateFolders` installs them all. Besides the
+T4 template these are the ones for writing extensions: the "OpenDevelop Extension" project (one `[Contribution]` command in
+the Tools menu) and the "OpenDevelop Extension Command", "Tool Window" and "Options Page" items. They replace the
+SharpDevelop add-in `.xpt`/`.xft` templates. The project uses `Microsoft.NET.Sdk` and imports the Addin SDK from the
+OpenDevelop it finds (`OpenDevelopHostBin`, `OPENDEVELOP_APP_PATH`, the IDE that runs the build through
+`OpenDevelopRunningHostBin`, then the default install locations), so it needs no SDK resolver and also builds with a plain
+`dotnet build`. A development build carries the SDK in `Sdks/` as an installed IDE does. Exercised by
+`NewProjectDialogIntegrationTests.ExtensionTemplates_CreateAnExtensionThatBuildsAndRuns`.
 
 ### 8e. First port on these: the Settings editor
 

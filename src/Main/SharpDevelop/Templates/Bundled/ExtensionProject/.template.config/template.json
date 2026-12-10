@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "OpenDevelop Extension"
+  ],
+  "identity": "OpenDevelop.Templates.Extension.Project",
+  "name": "OpenDevelop Extension",
+  "description": "An add-in for OpenDevelop, written against OpenDevelop.Extensibility, with one command in the Tools menu.",
+  "shortName": "od-extension",
+  "sourceName": "OpenDevelopExtension.1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "primaryOutputs": [
+    {
+      "path": "OpenDevelopExtension.1.csproj"
+    }
+  ]
+}

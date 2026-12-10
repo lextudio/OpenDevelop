@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "OpenDevelop Extension"
+  ],
+  "identity": "OpenDevelop.Templates.ExtensionOptions.Item",
+  "name": "OpenDevelop Extension Options Page",
+  "description": "Settings for an OpenDevelop extension. The IDE shows them on the extension's page in Tools > Options.",
+  "shortName": "od-extension-options",
+  "sourceName": "ExtensionOptions.1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Namespace",
+      "description": "The namespace of the generated classes.",
+      "defaultValue": "MyExtension",
+      "replaces": "ExtensionNamespace"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "ExtensionOptions.1.cs"
+    }
+  ]
+}

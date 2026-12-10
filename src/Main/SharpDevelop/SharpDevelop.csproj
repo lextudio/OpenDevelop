@@ -120,9 +120,13 @@
     <ProjectReference Include="..\..\..\externals\cps\src\ProjectSystemManaged\Microsoft.VisualStudio.ProjectSystem.Managed.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- dotnet new templates, installed from the output by TemplateDiscoveryService; their sources are not this project's. -->
+    <Compile Remove="Templates\Bundled\**" />
     <None Include="Templates\Bundled\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- The Addin SDK where an installed IDE carries it, so a development build can also create and build extensions. -->
+    <None Include="..\..\SDK\OpenDevelop.Addin.Sdk\Sdk\**" LinkBase="Sdks\OpenDevelop.Addin.Sdk\Sdk" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\..\data\resources\StringResources.resx">

@@ -258,15 +258,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             var itemName = dialog.ItemName;
             var template = dialog.SelectedTemplate;
 
-            var parameters = new Dictionary<string, string?>(dialog.AdditionalParameters, StringComparer.OrdinalIgnoreCase);
-            // Item templates do not all expose the template engine's implicit --name symbol in
-            // their parameter list. Pass it explicitly as well: otherwise a sourceName-based
-            // template can create its literal scaffold filename (for example TextTemplate.tt)
-            // instead of the name entered in the New File dialog.
-            parameters.TryAdd("name", itemName);
-
             var result = await service.InstantiateAsync(
-                template, itemName, targetDirectory, parameters, CancellationToken.None);
+                template, itemName, targetDirectory, dialog.AdditionalParameters, CancellationToken.None);
 
             if (!result.Success)
             {
@@ -276,22 +269,6 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             }
 
             var primaryOutputPaths = result.PrimaryOutputPaths.ToList();
-            // The bundled T4 item template has a fixed scaffold filename. Preserve the New File
-            // contract by applying the item name to its output and its source-name tokens.
-            if (string.Equals(template.Identity, "OpenDevelop.Templates.TextTemplate.Item", StringComparison.Ordinal)
-                && primaryOutputPaths.Count == 1)
-            {
-                var generated = primaryOutputPaths[0];
-                var requested = Path.Combine(targetDirectory, itemName + ".tt");
-                if (File.Exists(generated) && !string.Equals(generated, requested, StringComparison.OrdinalIgnoreCase))
-                {
-                    File.Move(generated, requested);
-                    var content = File.ReadAllText(requested).Replace("TextTemplate", itemName, StringComparison.Ordinal);
-                    File.WriteAllText(requested, content);
-                    primaryOutputPaths[0] = requested;
-                }
-            }
-
             // Set the custom tool generator of a new file so it is processed on save (like the legacy .xft system did):
             // the tool that declares itself the default for the file's extension (CustomToolConfiguration.DefaultForNewFiles),
             // such as TextTemplatingFileGenerator for .tt.

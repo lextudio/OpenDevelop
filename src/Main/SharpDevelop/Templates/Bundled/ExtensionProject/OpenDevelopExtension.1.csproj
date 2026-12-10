@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- References OpenDevelop.Extensibility and generates OpenDevelopExtension.1.addin from the [Contribution] classes. -->
+    <OpenDevelopUseExtensibility>true</OpenDevelopUseExtensibility>
+  </PropertyGroup>
+
+  <!-- The OpenDevelop to build against and to start with F5. It carries the OpenDevelop Addin SDK. In order:
+       -p:OpenDevelopHostBin=<application folder>/, OPENDEVELOP_APP_PATH (the application executable), the OpenDevelop
+       that runs this build (it sets OpenDevelopRunningHostBin), then the default install locations. -->
+  <PropertyGroup>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And '$(OPENDEVELOP_APP_PATH)' != ''">$([System.IO.Path]::GetDirectoryName('$(OPENDEVELOP_APP_PATH)'))</OpenDevelopHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == ''">$(OpenDevelopRunningHostBin)</OpenDevelopHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">/Applications/OpenDevelop.app/Contents/MacOS</OpenDevelopHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And $([MSBuild]::IsOSPlatform('Linux')) And Exists('/opt/OpenDevelop/Sdks')">/opt/OpenDevelop</OpenDevelopHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">$(HOME)/.local/share/OpenDevelop</OpenDevelopHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == '' And Exists('$(ProgramFiles)/OpenDevelop/Sdks')">$(ProgramFiles)/OpenDevelop</OpenDevelopHostBin>
+    <OpenDevelopHostBin Condition="'$(OpenDevelopHostBin)' == ''">$(LOCALAPPDATA)/Programs/OpenDevelop</OpenDevelopHostBin>
+    <OpenDevelopHostBin>$([MSBuild]::EnsureTrailingSlash('$(OpenDevelopHostBin)'))</OpenDevelopHostBin>
+    <_OpenDevelopAddinSdk>$(OpenDevelopHostBin)Sdks/OpenDevelop.Addin.Sdk/Sdk/</_OpenDevelopAddinSdk>
+    <AfterMicrosoftNETSdkTargets Condition="Exists('$(_OpenDevelopAddinSdk)Sdk.targets')">$(AfterMicrosoftNETSdkTargets);$(_OpenDevelopAddinSdk)Sdk.targets</AfterMicrosoftNETSdkTargets>
+  </PropertyGroup>
+  <Import Project="$(_OpenDevelopAddinSdk)Sdk.props" Condition="Exists('$(_OpenDevelopAddinSdk)Sdk.props')" />
+  <Target Name="CheckOpenDevelopAddinSdk" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(_OpenDevelopAddinSdk)Sdk.targets')">
+    <Error Text="No OpenDevelop with the Addin SDK was found at '$(OpenDevelopHostBin)'. Install OpenDevelop, or set OPENDEVELOP_APP_PATH to its executable." />
+  </Target>
+
+</Project>

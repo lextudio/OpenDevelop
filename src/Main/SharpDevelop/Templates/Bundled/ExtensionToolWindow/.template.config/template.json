@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "OpenDevelop Extension"
+  ],
+  "identity": "OpenDevelop.Templates.ExtensionToolWindow.Item",
+  "name": "OpenDevelop Extension Tool Window",
+  "description": "A tool window for an OpenDevelop extension: XAML the IDE renders, bound to a view model.",
+  "shortName": "od-extension-toolwindow",
+  "sourceName": "ExtensionToolWindow.1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Namespace",
+      "description": "The namespace of the generated classes.",
+      "defaultValue": "MyExtension",
+      "replaces": "ExtensionNamespace"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "ExtensionToolWindow.1.cs"
+    }
+  ]
+}

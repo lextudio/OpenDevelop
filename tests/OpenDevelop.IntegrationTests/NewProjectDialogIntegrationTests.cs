@@ -179,6 +179,68 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
+    // File > New > Solution > "OpenDevelop Extension", then its three item templates, built in the IDE: a second IDE that
+    // loads the output (as F5 starts it) shows the generated commands in the Tools menu and runs them.
+    [Fact]
+    public async Task ExtensionTemplates_CreateAnExtensionThatBuildsAndRuns()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "opendevelop-extension-" + Guid.NewGuid().ToString("N"));
+        // Not an identifier: the namespace must become one.
+        const string projectName = "My-Extension";
+        IsolatedIde? ide = null;
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
+            await WaitForWindowAsync("NewProjectWindow");
+            await WaitForTemplatesAsync("project");
+            var submitted = await _app.InvokeAsync("od.new-solution-dialog.create", "OpenDevelop Extension", projectName, root, "ExtensionSolution");
+            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+            var projectDirectory = Path.Combine(root, "ExtensionSolution", projectName);
+            var projectFile = Path.Combine(projectDirectory, projectName + ".csproj");
+            await WaitForFileAsync(projectFile);
+            await WaitForProjectInSolutionAsync(Path.Combine(root, "ExtensionSolution", "ExtensionSolution.slnx"), projectFile);
+
+            foreach (var (template, itemName) in new[] {
+                ("OpenDevelop Extension Command", "AddedCommand"),
+                ("OpenDevelop Extension Tool Window", "AddedWindow"),
+                ("OpenDevelop Extension Options Page", "AddedOptions"),
+            })
+            {
+                Assert.True((await _app.InvokeAsync("od.new-item-dialog", projectDirectory)).GetProperty("started").GetBoolean());
+                await WaitForWindowAsync("NewItemWindow");
+                await WaitForTemplatesAsync("item");
+                submitted = await _app.InvokeAsync("od.new-item-dialog.create", template, itemName);
+                Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+                await WaitForFileAsync(Path.Combine(projectDirectory, itemName + ".cs"));
+                Assert.Contains("class " + itemName, await File.ReadAllTextAsync(Path.Combine(projectDirectory, itemName + ".cs")));
+            }
+
+            var build = await _app.InvokeAsync("od.build-solution", projectName, "rebuild");
+            Assert.True(build.GetProperty("success").GetBoolean() && build.GetProperty("result").GetString() == "Success", build.ToString());
+            var output = Path.Combine(projectDirectory, "bin", "Debug");
+            Assert.True(File.Exists(Path.Combine(output, projectName + ".addin")), "No generated manifest in " + output);
+
+            ide = await IsolatedIde.StartAsync(Path.Combine(root, "config"), new Dictionary<string, string?>(), "-addindir:" + output);
+            foreach (var command in new[] { "My_Extension.HelloCommand", "MyExtension.AddedCommand" })
+            {
+                await ide.InvokeAsync("od.test.suppressed-dialogs", true);
+                var ran = await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", command);
+                Assert.True(ran.GetProperty("success").GetBoolean() && ran.GetProperty("ran").GetBoolean(), ran + "\n" + ide.Output);
+                Assert.Equal("extension", ran.GetProperty("kind").GetString());
+                var dialogs = (await ide.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs").ToString();
+                Assert.Contains("Active document: none", dialogs);
+            }
+        }
+        finally
+        {
+            ide?.Dispose();
+            await _app.InvokeAsync("od.new-solution-dialog.close");
+            await _app.InvokeAsync("od.new-item-dialog.close");
+            await _app.InvokeAsync("od.close-all-document-views");
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task NewFileDialog_CreatesTemplateOutput()
     {
@@ -222,15 +284,8 @@ public sealed class NewProjectDialogIntegrationTests
             var submitted = await _app.InvokeAsync("od.new-item-dialog.create", "Extensibility Sample File", itemName);
             Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
 
-            // The template's file, created by the IDE's template engine. (Its name: the New File dialog does not yet
-            // apply the item name to sourceName templates in the IDE; see the T4 workaround in ProjectBrowserControllerBase.)
-            string? output = null;
-            for (var attempt = 0; attempt < 80 && output is null; attempt++)
-            {
-                output = Directory.EnumerateFiles(targetDirectory, "*.odsample").FirstOrDefault();
-                if (output is null) await Task.Delay(250);
-            }
-            Assert.NotNull(output);
+            var output = Path.Combine(targetDirectory, itemName + ".odsample");
+            await WaitForFileAsync(output);
             Assert.StartsWith("Created from the extensibility sample template: ", await File.ReadAllTextAsync(output));
         }
         finally

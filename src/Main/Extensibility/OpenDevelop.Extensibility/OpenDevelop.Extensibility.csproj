@@ -6,6 +6,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>OpenDevelop.Extensibility</RootNamespace>
     <Nullable>enable</Nullable>
+    <!-- Leaves out GlobalAssemblyInfo.cs's SupportedOSPlatform("windows"); see Directory.Build.targets. -->
+    <DefineConstants>$(DefineConstants);OPENDEVELOP_ANY_PLATFORM</DefineConstants>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>../../ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>

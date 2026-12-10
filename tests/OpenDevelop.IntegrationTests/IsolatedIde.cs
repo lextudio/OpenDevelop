@@ -36,11 +36,14 @@ internal sealed class IsolatedIde : IDisposable
     /// Starts an IDE with the given environment on top of this process's: a value sets the variable, null removes it (so a test is not
     /// steered by an <c>OD_WINUI_RUNTIME</c> the outer runner happens to carry).
     /// </summary>
-    public static async Task<IsolatedIde> StartAsync(string configDir, IReadOnlyDictionary<string, string?> environment)
+    /// <param name="arguments">Further command line arguments, such as <c>-addindir:&lt;folder&gt;</c>.</param>
+    public static async Task<IsolatedIde> StartAsync(string configDir, IReadOnlyDictionary<string, string?> environment, params string[] arguments)
     {
         string dll = ResolveIdeDll();
         int port = FreePort();
         var psi = CreateStartInfo(dll, configDir, port);
+        foreach (string argument in arguments)
+            psi.ArgumentList.Add(argument);
         foreach (var pair in environment)
         {
             if (pair.Value is null)

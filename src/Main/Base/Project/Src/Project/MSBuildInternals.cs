@@ -65,6 +65,11 @@ namespace ICSharpCode.SharpDevelop.Project
 				return;
 			msbuildEnvironmentInitialized = true;
 
+			// The OpenDevelop Extension project template builds against the IDE that opens or builds it: its project
+			// reads this property to find Sdks/OpenDevelop.Addin.Sdk. Set before any project is evaluated, and inherited
+			// by the dotnet processes that restore and build it. Always this IDE's folder, also in an IDE started from another.
+			Environment.SetEnvironmentVariable("OpenDevelopRunningHostBin", AppContext.BaseDirectory);
+
 			// Was: an independent GetDotnetInstallation()/manual "newest sdk/ subdirectory" scan
 			// that didn't know about Homebrew's split package layout (the "dotnet" binary under
 			// .../Cellar/dotnet/<version>/bin is a separate directory from the actual SDK/runtime
