@@ -143,6 +143,11 @@ namespace Debugger.AddIn.Service.Dap
 		/// </summary>
 		public event Action<DapBreakpointVerification> BreakpointChanged;
 
+		/// <summary>Turns reported source paths into the IDE's own; null leaves them as the adapter sends them.</summary>
+		public SourcePathMap SourcePaths { get; set; }
+
+		string ToIdePath(string reportedPath) => SourcePaths != null ? SourcePaths.ToIdePath(reportedPath) : reportedPath;
+
 		/// <param name="clientId">Sent as the DAP "clientID"/"clientName" - purely informational
 		/// (shows up in adapter logs), but distinguishes which host started the session.</param>
 		/// <param name="log">Optional SEND/RECV/error trace sink, forwarded to the underlying
@@ -653,6 +658,7 @@ namespace Debugger.AddIn.Service.Dap
 				OutputReceived?.Invoke("> Warning: the connected debug adapter does not support hit-count breakpoints; hit conditions will be ignored.\n");
 			}
 
+			SourcePaths?.AddFile(fileName);
 			var breakpointsArray = new JsonArray();
 			foreach (var bp in breakpoints) {
 				var entry = new JsonObject { ["line"] = bp.Line };
@@ -771,14 +777,14 @@ namespace Debugger.AddIn.Service.Dap
 			return resolved != null ? ParseStackFrame(resolved, frame.ThreadId) : frame;
 		}
 
-		static DapStackFrameInfo ParseStackFrame(JsonObject obj, int threadId)
+		DapStackFrameInfo ParseStackFrame(JsonObject obj, int threadId)
 		{
 			JsonObject source = obj["source"] as JsonObject;
 			var frame = new DapStackFrameInfo {
 				Id = obj["id"] != null ? obj["id"].GetValue<int>() : 0,
 				ThreadId = threadId,
 				Name = obj["name"] != null ? obj["name"].GetValue<string>() : string.Empty,
-				FilePath = source?["path"] != null ? source["path"].GetValue<string>() : null,
+				FilePath = ToIdePath(source?["path"] != null ? source["path"].GetValue<string>() : null),
 				Line = obj["line"] != null ? obj["line"].GetValue<int>() : 0,
 				Column = obj["column"] != null ? obj["column"].GetValue<int>() : 0,
 				EndLine = obj["endLine"] != null ? obj["endLine"].GetValue<int>() : 0,
@@ -1024,7 +1030,7 @@ namespace Debugger.AddIn.Service.Dap
 			if (sources != null) {
 				foreach (var s in sources.OfType<JsonObject>()) {
 					var path = s["path"] != null ? s["path"].GetValue<string>() : null;
-					if (!string.IsNullOrEmpty(path)) result.Add(path);
+					if (!string.IsNullOrEmpty(path)) result.Add(ToIdePath(path));
 				}
 			}
 			return result;

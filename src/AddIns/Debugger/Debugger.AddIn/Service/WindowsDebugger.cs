@@ -268,6 +268,16 @@ namespace ICSharpCode.SharpDevelop.Services
 			processStartInfo.Environment.ContainsKey("WPF_HOTRELOAD_PIPE")
 			|| processStartInfo.Environment.ContainsKey("OD_HOTRELOAD_ENC");
 
+		static DapSession CreateSession()
+		{
+			var folders = SD.MainThread.InvokeIfRequired(() => {
+				var solution = SD.ProjectService?.CurrentSolution;
+				return solution == null ? new List<string>()
+					: solution.Projects.Select(p => p.Directory.ToString()).Prepend(solution.Directory.ToString()).ToList();
+			});
+			return new DapSession { SourcePaths = new SourcePathMap(folders) };
+		}
+
 		async Task StartAsync(ProcessStartInfo processStartInfo, bool noDebug = false)
 		{
 			DapSession session = null;
@@ -278,7 +288,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
 				PrintDebugMessage("> Starting debug adapter...\n");
 
-				session = new DapSession();
+				session = CreateSession();
 				// The WPF Hot Reload adapter marks its configured launch with this private pipe endpoint.
 				// Only that explicit path needs SharpDbg's opt-in EnC module flags; normal debugging does not.
 				session.EnableEditAndContinue = ShouldEnableEditAndContinue(processStartInfo);
@@ -743,7 +753,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				PrintDebugMessage("> Connecting to Android debug adapter...\n");
 				using (var timeout = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(20))) {
 					while (true) {
-						session = new DapSession();
+						session = CreateSession();
 						try {
 							await session.StartRemoteAsync("127.0.0.1", deviceSession.HostPort, new System.Text.Json.Nodes.JsonObject {
 								["processId"] = 0, ["justMyCode"] = true, ["sessionToken"] = deviceSession.Token
@@ -826,7 +836,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					&& HotReloadService.IsEnabled
 					&& new CSharpApplicationHotReloadAdapter().CanHandle(
 						new HotReloadLaunchContext(attachHotReload.Project, withDebugger: true), out _);
-				session = new DapSession();
+				session = CreateSession();
 				currentSessionIsNoDebug = false;
 				CurrentSession = session;
 				session.EnableEditAndContinue = enableAttachHotReload;
