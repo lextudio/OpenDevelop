@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,9 +23,13 @@ namespace CSharpBinding
 		IDisposable projectReloadedSubscription;
 		IDisposable outputTypeChangedSubscription;
 		IProjectService projectService;
+		IBuildService buildService;
 		LanguageServiceRegistry registry;
 		long solutionGeneration;
 		Task solutionSync = Task.CompletedTask;
+		// What the host last received for each project (SnapshotKey -> Signature), so a build that changed nothing
+		// pushes nothing. An entry may be missing; that only costs one push.
+		readonly ConcurrentDictionary<string, string> pushedSignatures = new(StringComparer.Ordinal);
 
 		public void Run()
 		{
@@ -46,6 +52,9 @@ namespace CSharpBinding
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			projectReloadedSubscription = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectReloaded);
 			outputTypeChangedSubscription = MessageBus<ProjectOutputTypeChangedMessageEventArgs>.Subscribe(OnProjectOutputTypeChanged);
+			buildService = SD.GetService<IBuildService>();
+			if (buildService != null)
+				buildService.BuildFinished += OnBuildFinished;
 			if (projectService.CurrentSolution != null)
 				QueueSolution(projectService.CurrentSolution);
 		}
@@ -64,16 +73,46 @@ namespace CSharpBinding
 				PushProject(e.Project);
 		}
 
-		void PushProject(IProject project)
+		// A build restores packages and writes generated code, both of which the analysis depends on and neither of
+		// which touches a project file: after an SDK change the references resolve only now, and WPF's
+		// InitializeComponent exists only now. A failed or cancelled build may have done either already.
+		void OnBuildFinished(object sender, BuildEventArgs e)
+		{
+			var solution = projectService.CurrentSolution;
+			if (solution == null)
+				return;
+			var projects = WithReferencedProjects(e.Projects).Where(project => project.ParentSolution == solution).ToArray();
+			if (projects.Length > 0)
+				PushProjects(projects, onlyChanged: true);
+		}
+
+		/// <summary>The projects and, as a build also builds them, every project they reference.</summary>
+		static IEnumerable<IProject> WithReferencedProjects(IEnumerable<IProject> projects)
+		{
+			var seen = new HashSet<IProject>();
+			var pending = new Queue<IProject>(projects);
+			while (pending.Count > 0) {
+				var project = pending.Dequeue();
+				if (project == null || !seen.Add(project))
+					continue;
+				foreach (var reference in project.GetItemsOfType(ItemType.ProjectReference).OfType<ProjectReferenceProjectItem>())
+					pending.Enqueue(reference.ReferencedProject);
+			}
+			return seen;
+		}
+
+		void PushProject(IProject project) => PushProjects(new[] { project }, onlyChanged: false);
+
+		void PushProjects(IReadOnlyList<IProject> projects, bool onlyChanged)
 		{
 			if (!(service is RemoteLanguageService remote))
 				return;
 			var generation = Volatile.Read(ref solutionGeneration);
 			var epoch = remote.WorkspaceEpoch;
-			solutionSync = PushReloadedProjectAsync(solutionSync, remote, project, generation, epoch);
+			solutionSync = PushProjectsAsync(solutionSync, remote, projects, onlyChanged, generation, epoch);
 		}
 
-		async Task PushReloadedProjectAsync(Task previous, RemoteLanguageService remote, IProject project, long generation, long epoch)
+		async Task PushProjectsAsync(Task previous, RemoteLanguageService remote, IReadOnlyList<IProject> projects, bool onlyChanged, long generation, long epoch)
 		{
 			try { await previous; } catch { }
 			if (generation != Volatile.Read(ref solutionGeneration))
@@ -81,12 +120,35 @@ namespace CSharpBinding
 			if (!WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis))
 				return;
 			try {
-				var snapshots = await Task.Run(() => LanguageServiceProjectSnapshotFactory.FromProjectAllTargetFrameworks(project));
-				await Task.Run(() => remote.TryLoadProjectsAsync(snapshots, epoch, CancellationToken.None));
+				var solutionDirectory = projects[0].ParentSolution?.Directory.ToString();
+				var pushed = await Task.Run(async () => {
+					// The signature is taken before the host reads the files, so a later change is never missed.
+					var changed = LanguageServiceProjectSnapshotFactory.FromProjects(projects, solutionDirectory)
+						.Select(snapshot => (Snapshot: snapshot, Key: LanguageServiceProjectSnapshotFactory.SnapshotKey(snapshot), Signature: Signature(snapshot)))
+						.Where(item => !onlyChanged || !pushedSignatures.TryGetValue(item.Key, out var known) || known != item.Signature)
+						.ToArray();
+					foreach (var chunk in changed.Chunk(PushChunkSize)) {
+						if (generation != Volatile.Read(ref solutionGeneration)
+						    || !await remote.TryLoadProjectsAsync(chunk.Select(item => item.Snapshot).ToArray(), epoch, CancellationToken.None).ConfigureAwait(false))
+							return false;
+						foreach (var item in chunk)
+							pushedSignatures[item.Key] = item.Signature;
+					}
+					return changed.Length > 0;
+				});
+				if (pushed)
+					MessageBus.Send(this, new LanguageWorkspaceChangedMessageEventArgs());
 			} catch (Exception ex) {
-				LoggingService.Warn("Unable to push the reloaded project " + project.Name + " to the Roslyn host: " + ex.Message);
+				LoggingService.Warn("Unable to push " + string.Join(", ", projects.Select(project => project.Name)) + " to the Roslyn host: " + ex.Message);
 			}
 		}
+
+		/// <summary>The snapshot plus the state of the generated files it names: a build rewrites those under the same paths.</summary>
+		static string Signature(LanguageServiceProjectSnapshot snapshot) =>
+			SerializeSnapshot(snapshot) + string.Concat(snapshot.GeneratedFileNames.Select(path => {
+				var file = new FileInfo(path);
+				return "|" + (file.Exists ? file.LastWriteTimeUtc.Ticks + ":" + file.Length : "-");
+			}));
 
 		void QueueSolution(ISolution solution)
 		{
@@ -223,6 +285,7 @@ namespace CSharpBinding
 					if (generation != Volatile.Read(ref solutionGeneration))
 						return;
 					var pushing = System.Diagnostics.Stopwatch.StartNew();
+					var signatures = chunk.Select(Signature).ToArray();
 					if (remote != null) {
 						// The generation check above is not atomic with queueing the load; the epoch check
 						// inside TryLoadProjectsAsync is, so a close that lands in between refuses this chunk.
@@ -232,6 +295,8 @@ namespace CSharpBinding
 						}
 					} else
 						await protocol.RoslynProjectsLoadAsync(chunk, CancellationToken.None).ConfigureAwait(false);
+					for (int i = 0; i < signatures.Length; i++)
+						pushedSignatures[LanguageServiceProjectSnapshotFactory.SnapshotKey(chunk[i])] = signatures[i];
 					pushTimes.Add((System.IO.Path.GetFileNameWithoutExtension(chunk[0].ProjectFileName) + (chunk.Count > 1 ? " +" + (chunk.Count - 1) : ""), pushing.ElapsedMilliseconds));
 					pushedCount += chunk.Count;
 					if (priorityCount > 0 && pushedCount == priorityCount)
@@ -293,6 +358,7 @@ namespace CSharpBinding
 		void OnSolutionClosed(object sender, SolutionClosedMessageEventArgs e)
 		{
 			Interlocked.Increment(ref solutionGeneration);
+			pushedSignatures.Clear();
 			if (service is RemoteLanguageService remote) {
 				// Queue the close now, ahead of anything the next solution sends. It used to wait for the
 				// previous solution's push to finish, which takes seconds on a large solution; by then the
@@ -342,6 +408,8 @@ namespace CSharpBinding
 			solutionClosedSubscription?.Dispose();
 			projectReloadedSubscription?.Dispose();
 			outputTypeChangedSubscription?.Dispose();
+			if (buildService != null)
+				buildService.BuildFinished -= OnBuildFinished;
 			registration?.Dispose();
 			(service as IDisposable)?.Dispose();
 		}

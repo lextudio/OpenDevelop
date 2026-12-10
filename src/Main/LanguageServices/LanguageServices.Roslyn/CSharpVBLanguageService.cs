@@ -330,6 +330,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     _documentProjectFileNames.Remove(documentId);
                 }
                 _projectsByKey.Clear();
+                _buildGeneratedDocuments.Clear();
                 _projectSnapshots.Clear();
                 _loadedProjectSnapshots.Clear();
                 _syntaxIndexes.Clear();
@@ -472,7 +473,91 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     variants[tfmKey] = roslynId;
                     _documentProjectFileNames[documentId] = projectSnapshot.ProjectFileName ?? string.Empty;
                 }
+                // Last, so a type's first declaration is the user's file and not the generated half.
+                SyncBuildGeneratedDocuments(projectId, projectSnapshot);
             }
+        }
+
+        // The documents read from LanguageServiceProjectSnapshot.GeneratedFileNames, by path, per project.
+        readonly Dictionary<RoslynProjectId, Dictionary<string, RoslynDocumentId>> _buildGeneratedDocuments = new();
+
+        /// <summary>
+        /// Makes the project's build-generated documents (WPF's MainWindow.g.cs) match the files on disk now. Every
+        /// build can rewrite them under the same path, so their text is read again on each call; a file that does not
+        /// exist (no build yet, or a clean) has no document. Callers hold _documentLock.
+        /// </summary>
+        void SyncBuildGeneratedDocuments(RoslynProjectId projectId, LanguageServiceProjectSnapshot projectSnapshot)
+        {
+            var solution = _workspace.CurrentSolution;
+            if (!solution.ContainsProject(projectId))
+                return;
+            var own = new HashSet<string>(projectSnapshot.DocumentFileNames, StringComparer.OrdinalIgnoreCase);
+            var wanted = new HashSet<string>(projectSnapshot.GeneratedFileNames.Where(path => !own.Contains(path)), StringComparer.OrdinalIgnoreCase);
+            _buildGeneratedDocuments.TryGetValue(projectId, out var previous);
+            var current = new Dictionary<string, RoslynDocumentId>(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in wanted)
+            {
+                RoslynDocumentId? id = null;
+                var document = previous is not null && previous.TryGetValue(path, out id) ? solution.GetDocument(id) : null;
+                SourceText text;
+                try
+                {
+                    if (!File.Exists(path))
+                        continue;
+                    text = SourceText.From(File.ReadAllText(path), Encoding.UTF8);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // A build is writing it: keep what is known until the push that follows the build.
+                    if (document is not null)
+                        current[path] = document.Id;
+                    continue;
+                }
+                if (document is null)
+                {
+                    id = RoslynDocumentId.CreateNewId(projectId, path);
+                    solution = solution.AddDocument(DocumentInfo.Create(id, Path.GetFileName(path), filePath: path, isGenerated: true,
+                        loader: TextLoader.From(TextAndVersion.Create(text, VersionStamp.Create()))));
+                }
+                else if (!document.TryGetText(out var known) || !known.ContentEquals(text))
+                    solution = solution.WithDocumentText(document.Id, text);
+                current[path] = id!;
+            }
+            if (previous is not null)
+                foreach (var (path, id) in previous)
+                    if (!current.ContainsKey(path) && solution.ContainsDocument(id))
+                        solution = solution.RemoveDocument(id);
+            if (current.Count == 0)
+                _buildGeneratedDocuments.Remove(projectId);
+            else
+                _buildGeneratedDocuments[projectId] = current;
+            if (solution != _workspace.CurrentSolution)
+                _workspace.TryApplyChanges(solution);
+        }
+
+        /// <summary>
+        /// Reads a project's build-generated documents again. A launch captures its Hot Reload baseline right after
+        /// a build, possibly before the push that follows the build; compared with stale generated code, the first
+        /// edit would produce a delta for changes the running module already holds.
+        /// </summary>
+        public void RefreshBuildGeneratedDocuments(string projectFileName, string? targetFramework)
+        {
+            lock (_documentLock)
+            {
+                var key = ProjectKey(projectFileName, targetFramework ?? GetActiveTargetFramework(projectFileName));
+                if (!_projectsByKey.ContainsKey(key))
+                    key = ProjectKey(projectFileName, null);
+                if (_projectsByKey.TryGetValue(key, out var projectId) && _projectSnapshots.TryGetValue(key, out var snapshot))
+                    SyncBuildGeneratedDocuments(projectId, snapshot);
+            }
+        }
+
+        bool IsBuildGenerated(RoslynDocumentId? documentId)
+        {
+            if (documentId is null)
+                return false;
+            lock (_documentLock)
+                return _buildGeneratedDocuments.TryGetValue(documentId.ProjectId, out var documents) && documents.ContainsValue(documentId);
         }
 
         public Task UpsertDocumentAsync(DocumentId documentId, string text, CancellationToken cancellationToken)
@@ -789,8 +874,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var sourceSymbol = await SymbolFinder.FindSourceDefinitionAsync(symbol, document.Project.Solution, cancellationToken)
                 ?? symbol;
 
-            return sourceSymbol.Locations
+            var locations = sourceSymbol.Locations
                 .Where(location => location.IsInSource && location.SourceTree is not null)
+                .ToArray();
+            // A window's class is also declared in the .g.cs its XAML generates: go there only for what no user file declares.
+            var written = locations.Where(location => !IsBuildGenerated(document.Project.Solution.GetDocumentId(location.SourceTree))).ToArray();
+            return (written.Length > 0 ? written : locations)
                 .Select(ConvertLocationToNavigationTarget)
                 .Where(target => !string.IsNullOrEmpty(target.FileName))
                 .ToArray();
@@ -1115,7 +1204,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// edits per file path are kept so the caller doesn't see (and try to apply) the same
         /// text change twice.
         /// </summary>
-        static async Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> DiffSolutionsToTextEditsAsync(
+        async Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> DiffSolutionsToTextEditsAsync(
             Solution originalSolution, Solution changedSolution, CancellationToken cancellationToken)
         {
             var editsByFile = new Dictionary<string, IReadOnlyList<TextEdit>>(StringComparer.OrdinalIgnoreCase);
@@ -1124,6 +1213,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 foreach (var originalDocument in project.Documents)
                 {
                     if (originalDocument.FilePath is not { } filePath || editsByFile.ContainsKey(filePath))
+                        continue;
+                    // The next build writes these again from the XAML; an edit to them would be lost.
+                    if (IsBuildGenerated(originalDocument.Id))
                         continue;
 
                     var changedDocument = changedSolution.GetDocument(originalDocument.Id);
@@ -2132,7 +2224,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// <summary>
         /// The project's compilation as diagnostics and Hot Reload need it. An executable whose entry
         /// point is not in the sources known here is analysed as a library: the build generates that
-        /// entry point for WPF (App.g.cs) and test projects and picks one through StartupObject, so an
+        /// entry point for WPF (App.g.cs, unknown before the first build) and test projects and picks one through StartupObject, so an
         /// error about it (CS5001, CS0017, BC30420) would be false, and would refuse every Hot Reload
         /// delta. Top-level statements are an entry point, so they keep the executable kind.
         /// </summary>

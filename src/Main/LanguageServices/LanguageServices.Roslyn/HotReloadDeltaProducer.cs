@@ -89,6 +89,7 @@ public sealed class HotReloadDeltaProducer
 			return Failed("The launch module image is empty.");
 		if (request.PdbImage is null || request.PdbImage.Length == 0)
 			return Failed("The launch portable PDB image is empty.");
+		languageService.RefreshBuildGeneratedDocuments(request.Project.ProjectFileName, request.Project.TargetFramework);
 		var compilation = await languageService.GetProjectCompilationAsync(request.Project.ProjectFileName,
 			request.Project.TargetFramework, cancellationToken).ConfigureAwait(false);
 		if (compilation is null)

@@ -17,13 +17,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         {
             if (solution is null)
                 throw new ArgumentNullException(nameof(solution));
+            return FromProjects(solution.Projects.ToArray(), solution.Directory.ToString());
+        }
+
+        /// <summary>The snapshots of some projects of one solution, built as <see cref="FromSolution"/> builds them all.</summary>
+        public static IReadOnlyList<LanguageServiceProjectSnapshot> FromProjects(IReadOnlyList<IProject> projects, string? solutionDirectory)
+        {
+            if (projects is null)
+                throw new ArgumentNullException(nameof(projects));
 
             // Most of the time per project is MSBuild's ResolveReferences in a child dotnet
             // process (ReferenceResolutionCache misses, and every project whose resolution fails).
             // Those children are independent, so run a few projects at once; the in-process
             // evaluation reads still serialize on MSBuildInternals' lock. Ordered, so the push
             // order (and with it which project becomes ready first) is unchanged.
-            var projects = solution.Projects.ToArray();
             batchedReferencePaths.Value = ResolveReferencePathsInOneProcess(projects);
             try
             {
@@ -32,7 +39,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 .AsOrdered()
                 .WithDegreeOfParallelism(Math.Max(1, Math.Min(4, Environment.ProcessorCount)))
                 .SelectMany(FromProjectAllTargetFrameworks)
-                .Select(snapshot => snapshot.WithSolutionDirectory(solution.Directory.ToString()))
+                .Select(snapshot => snapshot.WithSolutionDirectory(solutionDirectory))
                 .ToArray();
             }
             finally
@@ -137,14 +144,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
         }
 
-        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType).
+        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames).
         static string? SolutionSnapshotsPath(ISolution solution)
         {
             var solutionFile = solution?.FileName?.ToString();
             if (solutionFile is null)
                 return null;
             var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFileName(solutionFile).ToUpperInvariant())));
-            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v2-" + name + ".json");
+            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v3-" + name + ".json");
         }
 
         /// <summary>
@@ -293,7 +300,41 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     : GlobalUsingDirectives(msbuildProject.GetEvaluatedProjectItems()
                         .Where(item => string.Equals(item.ItemType, "Using", StringComparison.OrdinalIgnoreCase))
                         .Select(item => (item.EvaluatedInclude, item.GetMetadata("Alias"), item.GetMetadata("Static")))),
+                GeneratedFileNames = msbuildProject is null || usesXamlSourceGenerator || IsTrue(msbuildProject.GetEvaluatedProperty("UseWinUI"))
+                    ? Array.Empty<string>()
+                    : XamlGeneratedFileNames(project.Directory.ToString(), msbuildProject.GetEvaluatedProperty("IntermediateOutputPath"), language,
+                        msbuildProject.GetEvaluatedProjectItems()
+                            .Where(item => string.Equals(item.ItemType, "ApplicationDefinition", StringComparison.OrdinalIgnoreCase)
+                                || string.Equals(item.ItemType, "Page", StringComparison.OrdinalIgnoreCase))
+                            .Select(item => item.EvaluatedInclude)),
             };
+        }
+
+        /// <summary>
+        /// Where WPF's markup compiler writes the code of each ApplicationDefinition/Page: the XAML file's path
+        /// below the project folder, or only its name when it lies outside, under the intermediate output folder.
+        /// The build adds these files to Compile inside a target, so the evaluated items never list them, and
+        /// without them InitializeComponent and every named element are unknown. They need not exist yet.
+        /// </summary>
+        public static string[] XamlGeneratedFileNames(string projectDirectory, string? intermediateOutputPath, string language, IEnumerable<string> xamlFiles)
+        {
+            if (string.IsNullOrWhiteSpace(intermediateOutputPath))
+                return Array.Empty<string>();
+            var output = ResolveFullPath(projectDirectory, NormalizeSeparators(intermediateOutputPath.Trim()));
+            var extension = language == "Visual Basic" ? ".g.vb" : ".g.cs";
+            return xamlFiles
+                .Where(include => !string.IsNullOrWhiteSpace(include))
+                .Select(include => ResolveFullPath(projectDirectory, NormalizeSeparators(include)))
+                .Select(path => {
+                    var relative = Path.GetRelativePath(projectDirectory, path);
+                    if (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal))
+                        relative = Path.GetFileName(path);
+                    return Path.Combine(output, Path.ChangeExtension(relative, null) + extension);
+                })
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            static string NormalizeSeparators(string path) => path.Replace('\\', Path.DirectorySeparatorChar);
         }
 
         /// <summary>
@@ -314,7 +355,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         const string XamlSourceGeneratorProperty = "UseLibreWpfXamlSourceGenerator";
 
-        static bool UsesXamlSourceGenerator(string? propertyValue)
+        static bool UsesXamlSourceGenerator(string? propertyValue) => IsTrue(propertyValue);
+
+        static bool IsTrue(string? propertyValue)
             => string.Equals(propertyValue?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
         static LanguageServiceProjectSnapshot? TryEvaluateForTargetFramework(IProject project, string projectFileName, string language, string targetFramework)
@@ -403,6 +446,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     WarningsNotAsErrors = evaluated.GetPropertyValue("WarningsNotAsErrors"),
                     TreatWarningsAsErrors = string.Equals(evaluated.GetPropertyValue("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
                     GlobalUsings = globalUsings,
+                    GeneratedFileNames = UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty)) || IsTrue(evaluated.GetPropertyValue("UseWinUI"))
+                        ? Array.Empty<string>()
+                        : XamlGeneratedFileNames(projectDirectory, evaluated.GetPropertyValue("IntermediateOutputPath"), language,
+                            evaluated.GetItems("ApplicationDefinition").Concat(evaluated.GetItems("Page")).Select(item => item.EvaluatedInclude)),
                 };
 
                 if (sliceResolved)
@@ -739,6 +786,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public string[]? AdditionalFileNames { get; set; }
                 public string[]? GlobalUsings { get; set; }
                 public string[]? AnalyzerConfigFileNames { get; set; }
+                // Null in an entry written before they were recorded: InitializeComponent would stay unknown.
+                public string[]? GeneratedFileNames { get; set; }
                 // Null in an entry written before OutputType was recorded: re-evaluate it, or an executable
                 // would be analysed as a library (CS8805 on top-level statements).
                 public string? OutputType { get; set; }
@@ -760,7 +809,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.OutputType is null
+                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.OutputType is null
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -811,6 +860,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     {
                         GlobalUsings = entry.GlobalUsings,
                         AnalyzerConfigFileNames = entry.AnalyzerConfigFileNames,
+                        GeneratedFileNames = entry.GeneratedFileNames,
                         OutputType = entry.OutputType,
                         NoWarn = entry.NoWarn, WarningsAsErrors = entry.WarningsAsErrors,
                         WarningsNotAsErrors = entry.WarningsNotAsErrors, TreatWarningsAsErrors = entry.TreatWarningsAsErrors,
@@ -845,6 +895,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         AdditionalFileNames = snapshot.AdditionalFileNames.ToArray(),
                         GlobalUsings = snapshot.GlobalUsings.ToArray(),
                         AnalyzerConfigFileNames = snapshot.AnalyzerConfigFileNames.ToArray(),
+                        GeneratedFileNames = snapshot.GeneratedFileNames.ToArray(),
                         OutputType = snapshot.OutputType ?? "",
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
                         WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,

@@ -57,10 +57,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// GlobalUsings.g.cs would hold.
 		/// </summary>
 		public IReadOnlyList<string> GlobalUsings { get; init; } = Array.Empty<string>();
+		/// <summary>
+		/// The C#/VB files a build generates from the project's XAML and compiles (<c>obj/.../MainWindow.g.cs</c>,
+		/// which declares InitializeComponent and the named elements). These are the expected paths: before the
+		/// first build, or after a clean, the files do not exist. Not part of <see cref="DocumentFileNames"/>,
+		/// whose files are the user's own and must exist.
+		/// </summary>
+		public IReadOnlyList<string> GeneratedFileNames { get; init; } = Array.Empty<string>();
 		public LanguageServiceProjectSnapshot WithSolutionDirectory(string? directory) =>
 			new(ProjectFileName, Language, DocumentFileNames, MetadataReferenceFileNames, ProjectReferenceFileNames,
 				PreprocessorSymbols, LanguageVersion, NullableContext, TargetFramework, AnalyzerAssemblyFileNames,
-				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings,
+				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames,
 					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
 					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType };
 	}
