@@ -40,7 +40,12 @@ namespace CSharpBinding
 			// a packaging error, not a reason to silently instantiate an in-process fallback.
 			var path = RoslynHostProcessTransport.TryResolveDefaultHostPath()
 				?? throw new InvalidOperationException("Roslyn host was not deployed. Rebuild the OpenDevelop application.");
-			var protocol = new RemoteRoslynLanguageProtocol(new RecoveringRoslynTransport(() => new RoslynHostProcessTransport(path)));
+			var protocol = new RemoteRoslynLanguageProtocol(new RecoveringRoslynTransport(() => {
+				var host = new RoslynHostProcessTransport(path);
+				// What the host reports (an analyzer it could not load, an unhandled exception) is otherwise lost with the process.
+				host.OutputLineReceived += (_, line) => LoggingService.Info("Roslyn host: " + line);
+				return host;
+			}));
 			service = new RemoteLanguageService(protocol, async (document, token) => {
 				var project = projectService.FindProjectContainingFile(FileName.Create(document.FileName));
 				if (project != null)

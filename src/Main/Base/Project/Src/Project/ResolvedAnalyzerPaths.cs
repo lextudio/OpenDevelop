@@ -48,7 +48,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (string.IsNullOrEmpty(projectFile))
 				return;
-			byProject[Key(projectFile, targetFramework)] = Enabled ? (analyzers ?? Enumerable.Empty<string>()).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray() : Array.Empty<string>();
+			string[] resolved = Enabled ? (analyzers ?? Enumerable.Empty<string>()).Where(path => !string.IsNullOrWhiteSpace(path)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray() : Array.Empty<string>();
+			byProject[Key(projectFile, targetFramework)] = resolved;
+			LoggingService.Debug("Analyzers resolved: " + projectFile + " (" + (targetFramework ?? "default") + "): " + resolved.Length);
 		}
 
 		public static void Record(string projectFile, IEnumerable<string> analyzers) => Record(projectFile, null, analyzers);

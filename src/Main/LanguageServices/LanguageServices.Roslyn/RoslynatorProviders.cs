@@ -55,7 +55,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Roslynator", folder, assemblyName);
             if (!File.Exists(path))
+            {
+                System.Diagnostics.Trace.TraceWarning($"Roslynator was not deployed: '{path}' is missing.");
                 return Array.Empty<T>();
+            }
             try
             {
                 return create(Assembly.LoadFrom(path));

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 {
@@ -119,6 +120,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             }
         }
 
+        /// <summary>What the host is about to get, for the log: a project without its analyzers or references explains missing diagnostics.</summary>
+        internal static string DescribeLoad(LanguageServiceProjectSnapshot snapshot)
+        {
+            var packageAnalyzers = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in snapshot.AnalyzerAssemblyFileNames)
+                if (path.IndexOf("Microsoft.NET", StringComparison.OrdinalIgnoreCase) < 0) // the SDK's and the targeting pack's
+                    packageAnalyzers.Add(System.IO.Path.GetFileName(path));
+            return $"Roslyn load: {snapshot.ProjectFileName} ({snapshot.TargetFramework}): {snapshot.DocumentFileNames.Count} documents, "
+                + $"{snapshot.MetadataReferenceFileNames.Count} references, {snapshot.AnalyzerAssemblyFileNames.Count} analyzers"
+                + (packageAnalyzers.Count == 0 ? "" : ", from packages: " + string.Join(", ", packageAnalyzers));
+        }
+
         async Task LoadProjectCoreAsync(Task previous, IReadOnlyList<LanguageServiceProjectSnapshot> snapshots, CancellationToken token)
         {
             int timingGeneration;
@@ -128,6 +141,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             try { await previous.ConfigureAwait(false); } catch { }
             AddLoadTiming(timingGeneration, watch.ElapsedTicks, rpc: false);
             watch.Restart();
+            foreach (var snapshot in snapshots)
+                LoggingService.Debug(DescribeLoad(snapshot));
             if (snapshots.Count == 1)
                 await Protocol.RoslynProjectLoadAsync(snapshots[0], token).ConfigureAwait(false);
             else

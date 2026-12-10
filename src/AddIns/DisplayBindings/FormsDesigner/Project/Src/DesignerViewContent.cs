@@ -1985,6 +1985,7 @@ namespace ICSharpCode.FormsDesigner
 				popup.Closed += (popupSender, popupArgs) => {
 					if (activeDesignerPopup == popup) activeDesignerPopup = null;
 					activeInsertionButtons.Clear();
+					LoggingService.Debug("Item menu of " + e.ComponentName + " closed; left button " + System.Windows.Input.Mouse.LeftButton);
 				};
 				activeDesignerPopup = popup;
 				// This request originates in the mouse-up that ends the click on the bitmap proxy. Open
@@ -1993,6 +1994,7 @@ namespace ICSharpCode.FormsDesigner
 				System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() => {
 					if (activeDesignerPopup == popup)
 						popup.IsOpen = true;
+					LoggingService.Debug("Item menu of " + e.ComponentName + (popup.IsOpen ? " opened" : " not opened") + "; left button " + System.Windows.Input.Mouse.LeftButton);
 				}), System.Windows.Threading.DispatcherPriority.Background);
 			} catch (Exception exception) {
 				LoggingService.Error(exception);

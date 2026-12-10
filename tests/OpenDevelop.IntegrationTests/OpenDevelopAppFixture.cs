@@ -55,6 +55,9 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 	// place that evidence ever lands). Override the directory with OD_TEST_LOG_DIR.
 	public string? AppLogPath => _appLogPath;
 
+	/// <summary>The log files of every IDE this test process launched, this fixture's and <see cref="T:IsolatedIde"/>'s; see IdeLogOnFailureAttribute.</summary>
+	internal static readonly System.Collections.Concurrent.ConcurrentQueue<string> IdeLogPaths = new();
+
     public string OpenDevelopProjectPath => LocateOpenDevelopProject();
     public string FixtureSolutionPath => LocateFixtureProject();
     public string SolutionExplorerFixturePath => LocateSolutionExplorerFixture();
@@ -372,7 +375,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 
     #endregion
 
-    static string ResolveLogDirectory()
+    internal static string ResolveLogDirectory()
     {
         var dir = Environment.GetEnvironmentVariable("OD_TEST_LOG_DIR");
         if (string.IsNullOrEmpty(dir))
@@ -476,6 +479,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
                 ResolveLogDirectory(),
                 $"od-app-{_appStartedUtc:yyyyMMdd-HHmmss}-pid{_app.Id}.log");
             File.WriteAllText(_appLogPath, $"# OpenDevelop test launch {_appStartedUtc:O} pid {_app.Id}{Environment.NewLine}");
+            IdeLogPaths.Enqueue(_appLogPath);
         }
         catch
         {

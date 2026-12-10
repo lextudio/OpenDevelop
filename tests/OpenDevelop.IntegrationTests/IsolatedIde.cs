@@ -17,10 +17,23 @@ internal sealed class IsolatedIde : IDisposable
     readonly HttpClient _http = new() { Timeout = Timeout.InfiniteTimeSpan };
     readonly StringBuilder _output = new();
     readonly string _baseUrl;
+    // The whole output, like the fixture's AppLogPath: CI uploads this folder, and a failed test prints its part of it.
+    readonly string? _logPath;
 
     IsolatedIde(Process process, int port)
     {
         _process = process;
+        try
+        {
+            string path = Path.Combine(OpenDevelopAppFixture.ResolveLogDirectory(), $"od-isolated-{DateTime.UtcNow:yyyyMMdd-HHmmss}-pid{process.Id}.log");
+            File.WriteAllText(path, $"# Isolated OpenDevelop, pid {process.Id}, port {port}{Environment.NewLine}");
+            OpenDevelopAppFixture.IdeLogPaths.Enqueue(path);
+            _logPath = path;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best-effort: losing the log file must not fail the test.
+        }
         _baseUrl = $"http://localhost:{port}";
     }
 
@@ -206,6 +219,11 @@ internal sealed class IsolatedIde : IDisposable
             _output.AppendLine(line);
             if (_output.Length > 200_000)
                 _output.Remove(0, _output.Length - 200_000);
+            if (_logPath != null)
+            {
+                try { File.AppendAllText(_logPath, line + Environment.NewLine); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
         }
     }
 

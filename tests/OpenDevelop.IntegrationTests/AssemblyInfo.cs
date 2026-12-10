@@ -5,5 +5,6 @@ using Xunit;
 // FixtureTestCaseOrderer fixes the fixture/scenario order inside mixed workflow classes.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 [assembly: AssemblyFixture(typeof(OpenDevelop.IntegrationTests.OpenDevelopAppFixture))]
+[assembly: OpenDevelop.IntegrationTests.IdeLogOnFailure]
 [assembly: TestCaseOrderer(typeof(OpenDevelop.IntegrationTests.FixtureTestCaseOrderer))]
 [assembly: TestCollectionOrderer(typeof(OpenDevelop.IntegrationTests.FixtureTestCollectionOrderer))]
