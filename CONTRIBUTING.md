@@ -23,6 +23,8 @@ before you start on one. These areas always need help:
 - **Translations.** The texts are in `data/resources/StringResources.<language>.resx`; `StringResources.resx` is the
   English original.
 - **Documentation.** Correct whatever did not match what you saw, starting with the build instructions.
+- **The UI framework below the IDE.** Many problems with windows, text, input and rendering are fixed in LibreWPF,
+  LibreWinForms or ProGPU; see [Fixes in the UI framework](#fixes-in-the-ui-framework).
 
 ## Where does your change belong?
 
@@ -79,11 +81,39 @@ pull request and no permission from us.
   opendevelop-addins later, if it is under the MIT License.
 - If only a missing extension point stops you, propose that extension point here and keep the feature in your add-in.
 - If it fixes or improves something the IDE already does, it belongs here.
+- If a small WPF or Windows Forms application without any OpenDevelop code shows the same problem, it belongs in the
+  [UI framework](#fixes-in-the-ui-framework).
 
 To get started with an add-in, read the guides, samples and API reference in
 [lextudio/opendevelop-extensibility](https://github.com/lextudio/opendevelop-extensibility). They describe
 `OpenDevelop.Extensibility`, which is available from OpenDevelop 6.0.0. The same version deprecates the AddIn-tree API
 inherited from SharpDevelop, so do not base new add-ins on it.
+
+## Fixes in the UI framework
+
+OpenDevelop runs on LibreWPF and LibreWinForms, which draw through ProGPU. It gets all three from
+[OpenAvalon](https://github.com/lextudio/openavalon), a distribution that combines them, adds some changes of its own and
+publishes matching packages.
+
+**Send your change to the upstream project whenever you can.** Every user of that project then benefits, and OpenAvalon
+gets the change when it takes over a newer upstream version. Only a problem that is specific to OpenAvalon belongs there.
+
+| The problem is in | Contribute to |
+|---|---|
+| WPF: controls, layout, text, XAML, windows | [wieslawsoltes/LibreWPF](https://github.com/wieslawsoltes/LibreWPF) |
+| Windows Forms, also when hosted in WPF | [wieslawsoltes/LibreWinForms](https://github.com/wieslawsoltes/LibreWinForms) |
+| Rendering, the graphics backends and the native window layer | [wieslawsoltes/ProGPU](https://github.com/wieslawsoltes/ProGPU) |
+| OpenAvalon only: its packages and versions, features that upstream does not have, such as the XAML source generator, or a bug caused by its own changes | [lextudio/openavalon](https://github.com/lextudio/openavalon) |
+
+1. Reproduce the problem in a small application without OpenDevelop.
+2. Check whether the upstream source has the same problem. If it does, report or fix it upstream. If it does not, report it to
+   OpenAvalon.
+3. Base an upstream pull request on the upstream branch, not on the `openavalon` branch of our forks, and follow the
+   contribution guide of that project. Its maintainers decide whether to accept the change.
+
+If you cannot tell where a problem comes from, open an issue here, and we will help you to find out. If OpenDevelop needs a
+fix before upstream has accepted it, mention the upstream issue or pull request here, so that we can consider carrying the
+fix in OpenAvalon for the time being.
 
 ## Building from source
 
