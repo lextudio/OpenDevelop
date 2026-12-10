@@ -11209,4 +11209,76 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="JavaScriptWorkspace.Open" xml:space="preserve"><value>開啟 JavaScript/TypeScript 資料夾...</value></data>
   <data name="JavaScriptWorkspace.Close" xml:space="preserve"><value>關閉 JavaScript/TypeScript 資料夾</value></data>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve"><value>資料夾必須包含 package.json 或 tsconfig.json。</value></data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox" xml:space="preserve">
+    <value>文件索引標籤</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel" xml:space="preserve">
+    <value>索引標籤位置(&amp;P):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementTop" xml:space="preserve">
+    <value>上方</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLeft" xml:space="preserve">
+    <value>左側</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementRight" xml:space="preserve">
+    <value>右側</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PinnedTabsInSeparateRowCheckBox" xml:space="preserve">
+    <value>在個別的列中顯示已釘選的索引標籤(&amp;R)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowPinButtonOnUnpinnedTabsCheckBox" xml:space="preserve">
+    <value>在未釘選的索引標籤上顯示釘選按鈕(&amp;B)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
+    <value>將索引標籤換行顯示為多列(&amp;W)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
+    <value>在預覽索引標籤中開啟導覽到的檔案(移至定義、搜尋結果、偵錯工具)(&amp;N)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowTabCloseButtonCheckBox" xml:space="preserve">
+    <value>在索引標籤上顯示關閉按鈕(&amp;C)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox" xml:space="preserve">
+    <value>以粗體顯示所選索引標籤的標題(&amp;D)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" xml:space="preserve">
+    <value>索引標籤著色依據(&amp;O):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject" xml:space="preserve">
+    <value>專案</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension" xml:space="preserve">
+    <value>副檔名</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel" xml:space="preserve">
+    <value>最小索引標籤寬度(&amp;I):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" xml:space="preserve">
+    <value>最大索引標籤寬度(0 表示不限)(&amp;X):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" xml:space="preserve">
+    <value>依名稱排序索引標籤清單(索引標籤位於左側或右側時)(&amp;Y)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.GroupTabListByProjectCheckBox" xml:space="preserve">
+    <value>依專案將索引標籤清單分組(索引標籤位於左側或右側時)(&amp;G)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
+    <value>預覽在專案面板中點選的檔案(&amp;V)</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
+    <value>讓索引標籤保持開啟(&amp;K)</value>
+  </data>
+  <data name="ProjectAndSolution.LiveAnalysis" xml:space="preserve">
+    <value>即時分析</value>
+  </data>
+  <data name="ProjectAndSolution.SdkAnalyzers" xml:space="preserve">
+    <value>啟用 .NET SDK 程式碼品質分析器（重新開啟方案後生效）</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
+    <value>還原專案</value>
+  </data>
 </root>

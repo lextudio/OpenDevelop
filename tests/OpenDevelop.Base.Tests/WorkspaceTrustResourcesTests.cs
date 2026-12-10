@@ -64,6 +64,16 @@ public sealed class WorkspaceTrustResourcesTests
 		}
 	}
 
+	/// <summary>The two Chinese files are maintained together, so a string added to one is added to the other.</summary>
+	[Fact]
+	public void TraditionalChinese_HasEveryStringSimplifiedChineseHas()
+	{
+		var english = ReadResources(Languages[0]);
+		var traditional = ReadResources(Languages[2]);
+		var missing = ReadResources(Languages[1]).Keys.Where(key => english.ContainsKey(key) && !traditional.ContainsKey(key)).OrderBy(k => k).ToList();
+		Assert.True(missing.Count == 0, Languages[2] + " is missing: " + string.Join(", ", missing));
+	}
+
 	[Fact]
 	public void EveryDenialIsTranslatedForEveryCapability()
 	{
