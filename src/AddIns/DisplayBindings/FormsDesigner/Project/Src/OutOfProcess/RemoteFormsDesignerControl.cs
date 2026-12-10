@@ -283,6 +283,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// hit test when a selected strip's Thumb overlaps it.
 			adorners.AddHandler(UIElement.PreviewMouseLeftButtonDownEvent,
 				new MouseButtonEventHandler(OnAdornerPreviewMouseLeftButtonDown), true);
+			adorners.AddHandler(UIElement.PreviewMouseLeftButtonUpEvent,
+				new MouseButtonEventHandler(OnAdornerPreviewMouseLeftButtonUp), true);
 			reorderThumb = new Thumb {
 				Background = Brushes.Transparent,
 				Cursor = Cursors.SizeWE,
@@ -703,13 +705,32 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		void OnAdornerPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs args)
 		{
+			insertionNodePressed = IsOverInsertionNode(args);
+			if (insertionNodePressed)
+				args.Handled = true;
+		}
+
+		bool insertionNodePressed;
+
+		bool IsOverInsertionNode(MouseButtonEventArgs args)
+		{
 			if (toolStripHost == null || toolStripInsertChevron.Visibility != Visibility.Visible)
-				return;
+				return false;
 			var bounds = toolStripInsertChevron.TransformToAncestor(adorners).TransformBounds(
 				new Rect(0, 0, toolStripInsertChevron.ActualWidth, toolStripInsertChevron.ActualHeight));
-			if (!bounds.Contains(args.GetPosition(adorners)))
+			return bounds.Contains(args.GetPosition(adorners));
+		}
+
+		/// <summary>The item menu opens when the button is released, like a button's click: a StaysOpen=false popup that is
+		/// already open takes the release of the same click as one outside it and closes at once.</summary>
+		void OnAdornerPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs args)
+		{
+			if (!insertionNodePressed)
 				return;
+			insertionNodePressed = false;
 			args.Handled = true;
+			if (!IsOverInsertionNode(args))
+				return;
 			ToolStripInsertRequested?.Invoke(this, new RemoteToolStripInsertRequestedEventArgs(
 				toolStripHost.Name, toolStripHost.Type, toolStripInsertChevron));
 		}

@@ -1987,10 +1987,9 @@ namespace ICSharpCode.FormsDesigner
 					activeInsertionButtons.Clear();
 				};
 				activeDesignerPopup = popup;
-				// This request originates in a mouse-down on the bitmap proxy. Opening a
-				// StaysOpen=false WPF Popup during that same input route makes Popup consume
-				// the corresponding mouse-up as an outside click and immediately close. Queue
-				// it after the gesture instead, so the next real click selects an item type.
+				// This request originates in the mouse-up that ends the click on the bitmap proxy. Open
+				// the StaysOpen=false popup after that input route, so it cannot take the same event as
+				// a click outside it and close; the next real click selects an item type.
 				System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() => {
 					if (activeDesignerPopup == popup)
 						popup.IsOpen = true;
