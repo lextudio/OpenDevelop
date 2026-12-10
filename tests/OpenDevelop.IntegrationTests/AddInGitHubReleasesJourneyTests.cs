@@ -39,11 +39,14 @@ public class AddInGitHubReleasesJourneyTests
                     ["OD_ADDIN_GITHUB_DOWNLOAD"] = github.Base.ToString(),
                 });
 
-            // 1. Nothing is trusted yet: the window says so and lists nothing available.
+            // 1. Only the default repository is trusted (AddInReleaseService.DefaultTrustedRepositories). This GitHub has no release
+            // of it, so its entry has nothing to install.
             var shown = await ide.InvokeAsync("od.addin-manager.show");
             Assert.True(shown.GetProperty("success").GetBoolean(), shown.ToString());
-            Assert.Empty(github.ApiRequests);
-            Assert.Empty(Entries(await ide.InvokeAsync("od.addin-manager.state"), "AvailableAddInsViewModel"));
+            JsonElement state = await WaitAsync(ide, s => Entries(s, "AvailableAddInsViewModel").Any(), "the default repository to be listed");
+            JsonElement byDefault = Entries(state, "AvailableAddInsViewModel").Single();
+            Assert.Equal("lextudio/opendevelop-addins", byDefault.GetProperty("id").GetString());
+            Assert.False(byDefault.GetProperty("installable").GetBoolean(), byDefault.ToString());
 
             // 2. Trust the repository through the real options panel, then press Refresh.
             // Trusting asks "an add-in runs with all your rights - trust it?"; test mode needs the answer queued.
@@ -51,10 +54,10 @@ public class AddInGitHubReleasesJourneyTests
             var trusted = await ide.InvokeAsync("od.addin-manager.trust", Repository);
             Assert.True(trusted.GetProperty("success").GetBoolean(), trusted.ToString());
             Assert.True((await ide.InvokeAsync("od.addin-manager.refresh")).GetProperty("success").GetBoolean());
-            JsonElement state = await WaitAsync(ide, s => Entries(s, "AvailableAddInsViewModel").Any(), "the add-in to be listed as available");
-            var available = Entries(state, "AvailableAddInsViewModel").Single();
+            static bool Installable(JsonElement e) => e.GetProperty("installable").GetBoolean();
+            state = await WaitAsync(ide, s => Entries(s, "AvailableAddInsViewModel").Any(Installable), "the add-in to be listed as available");
+            var available = Entries(state, "AvailableAddInsViewModel").Single(Installable);
             Assert.Equal("1.0.0", available.GetProperty("version").GetString());
-            Assert.True(available.GetProperty("installable").GetBoolean());
             string name = available.GetProperty("name").GetString()!;
             Assert.All(github.ApiRequests.Concat(github.AssetRequests), r => Assert.Null(r.Authorization));
 

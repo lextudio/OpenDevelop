@@ -42,7 +42,7 @@ namespace ICSharpCode.XmlEditor
 			try {
 				var view = ShowTree();
 				if (view == null)
-					return Fail("The active window has no XML tree view");
+					return Fail("The active window (" + (SD.Workbench.ActiveWorkbenchWindow?.Title ?? "none") + ") has no XML tree view");
 				if (view.Document?.SelectSingleNode(xpath) is not XmlElement element)
 					return Fail("No element at " + xpath);
 				var path = element.AncestorsAndSelf().Reverse().ToList();
@@ -81,7 +81,7 @@ namespace ICSharpCode.XmlEditor
 			try {
 				var view = ShowTree();
 				if (view == null)
-					return Fail("The active window has no XML tree view");
+					return Fail("The active window (" + (SD.Workbench.ActiveWorkbenchWindow?.Title ?? "none") + ") has no XML tree view");
 				string path = (attributes ? XmlEditorExtension.AttributesMenu : XmlEditorExtension.TreeMenu).AddInTreePath;
 				var items = MenuService.ExpandBuilders(MenuService.CreateMenuItems(view, view, path, "ContextMenu")).Cast<object>().ToArray();
 				MenuService.UpdateStatus(items);

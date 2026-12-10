@@ -445,7 +445,7 @@ public sealed class XsgHotReloadEndToEndTests
 		var start = new ProcessStartInfo(dotnet) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
 		foreach (var argument in new[] { "msbuild", projectPath, "-p:Configuration=" + CurrentConfiguration(),
 			"-t:ResolveReferences;GenerateGlobalUsings;GenerateAssemblyInfo", "-getItem:Compile", "-getItem:ReferencePath",
-			"-getItem:Analyzer", "-getItem:AdditionalFiles", "-getProperty:DefineConstants", "-getProperty:LangVersion",
+			"-getItem:Analyzer", "-getItem:AdditionalFiles", "-getItem:ApplicationDefinition", "-getItem:Page", "-getProperty:DefineConstants", "-getProperty:LangVersion",
 			"-getProperty:Nullable" })
 			start.ArgumentList.Add(argument);
 		using var process = Process.Start(start)!;
@@ -457,9 +457,11 @@ public sealed class XsgHotReloadEndToEndTests
 		string[] Items(string name) => json.RootElement.GetProperty("Items").GetProperty(name).EnumerateArray()
 			.Select(item => item.GetProperty("FullPath").GetString()!).ToArray();
 		string Property(string name) => json.RootElement.GetProperty("Properties").GetProperty(name).GetString()!;
+		// LibreWPF.Sdk makes the pages AdditionalFiles only while CoreCompile runs, so take them as the IDE does.
+		var additionalFiles = Items("AdditionalFiles").Concat(Items("ApplicationDefinition")).Concat(Items("Page")).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 		return new LanguageServiceProjectSnapshot(projectPath, "C#", Items("Compile"), Items("ReferencePath"),
 			Array.Empty<string>(), Property("DefineConstants").Split(';', StringSplitOptions.RemoveEmptyEntries),
-			Property("LangVersion"), Property("Nullable"), TargetFramework, Items("Analyzer"), Items("AdditionalFiles"));
+			Property("LangVersion"), Property("Nullable"), TargetFramework, Items("Analyzer"), additionalFiles);
 	}
 
 	// The handler queues InitializeComponent on the window's dispatcher, so the value arrives later.
@@ -516,10 +518,14 @@ public sealed class XsgHotReloadEndToEndTests
 			Assert.Skip($"The XSG fixture has no restore assets. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
 			return;
 		}
+		// LibreWPF.ProGPU has the version of the LibreWPF SDK that global.json pins, not that of the ProGPU.* packages.
 		string? expected = null;
-		string propsPath = Path.Combine(RepositoryRoot(), "Directory.Build.props");
-		if (File.Exists(propsPath))
-			expected = System.Xml.Linq.XDocument.Load(propsPath).Descendants("ProGpuPackageVersion").FirstOrDefault()?.Value;
+		string globalJson = Path.Combine(RepositoryRoot(), "global.json");
+		if (File.Exists(globalJson)) {
+			using var pins = JsonDocument.Parse(File.ReadAllText(globalJson));
+			if (pins.RootElement.TryGetProperty("msbuild-sdks", out var sdks) && sdks.TryGetProperty("LibreWPF.Sdk", out var pin))
+				expected = pin.GetString();
+		}
 		if (string.IsNullOrEmpty(expected))
 			return;
 		string[] resolved;

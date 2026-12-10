@@ -800,7 +800,9 @@ public sealed class WorkbenchTests
         Assert.Equal("Extensibility sample dialog", read.GetProperty("title").GetString());
 
         var typed = await _app.InvokeAsync("od.extension-dialog.set-text", "DialogNameBox", "ada");
-        Assert.True(typed.GetProperty("success").GetBoolean(), "Typing failed: " + typed);
+        if (!typed.GetProperty("success").GetBoolean())
+            Assert.Fail("Typing failed: " + typed + Environment.NewLine + "Output of the sample (it names the result of a dialog that closed): "
+                + (await _app.InvokeAsync("od.output-text", "Extensibility Sample")).GetProperty("text").GetString());
         var clicked = await _app.InvokeAsync("od.extension-dialog.click", "UpperButton");
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "Upper did not execute: " + clicked);
         for (int i = 0; i < 100; i++) {
@@ -1046,12 +1048,19 @@ public sealed class WorkbenchTests
                 await Task.Delay(100, ct);
             Assert.True((await _app.InvokeAsync("od.file.save", input)).GetProperty("success").GetBoolean());
 
-            for (int i = 0; i < 300 && !System.IO.File.Exists(output); i++)
+            // The file may exist before the tool has written all of it, so poll for the content.
+            const string Expected = "public const string Value = \"say \\\"hi\\\"\";";
+            string generated = "(no file)";
+            for (int i = 0; i < 300 && !generated.Contains(Expected); i++) {
                 await Task.Delay(100, ct);
-            Assert.True(System.IO.File.Exists(output), "The custom tool wrote no " + output);
-            string generated = await System.IO.File.ReadAllTextAsync(output, ct);
+                try {
+                    if (System.IO.File.Exists(output))
+                        generated = await System.IO.File.ReadAllTextAsync(output, ct);
+                } catch (System.IO.IOException) { } // being written
+            }
+            Assert.True(generated.Contains(Expected), "The custom tool did not generate " + Expected + " from " + await System.IO.File.ReadAllTextAsync(input, ct)
+                + Environment.NewLine + output + ":" + Environment.NewLine + generated);
             Assert.Contains("namespace P.Root", generated);
-            Assert.Contains("public const string Value = \"say \\\"hi\\\"\";", generated);
             string saved = "";
             for (int i = 0; i < 100 && !saved.Contains("Notes.Designer.cs"); i++) {
                 await Task.Delay(100, ct);

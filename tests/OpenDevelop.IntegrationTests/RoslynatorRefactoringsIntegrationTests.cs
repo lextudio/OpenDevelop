@@ -182,7 +182,11 @@ public sealed class RoslynatorRefactoringsIntegrationTests
                 // OD0001 can be told apart from a restore that never ran or never reached the feed.
                 string restore = (await ide.InvokeAsync("od.output-text", "Restore")).TryGetProperty("text", out var restoreText) ? restoreText.GetString() ?? "" : "(no Restore output)";
                 string build = (await ide.InvokeAsync("od.output-text", "Build")).TryGetProperty("text", out var buildText) ? buildText.GetString() ?? "" : "(no Build output)";
-                Assert.Fail("no OD0001 diagnostic: " + raw + Environment.NewLine + "Restore output: " + restore + Environment.NewLine + "Build output: " + build);
+                // What the IDE pushed to the language service and when: without the package's analyzers in it there is nothing to clash.
+                string log = string.Join(Environment.NewLine, ide.Output.Split('\n')
+                    .Where(l => l.Contains(" WARN ") || l.Contains("LanguageServiceProjectSnapshot") || l.Contains("solution-open/") || l.Contains("nalyzer")));
+                Assert.Fail("no OD0001 diagnostic: " + raw + Environment.NewLine + "Restore output: " + restore + Environment.NewLine + "Build output: " + build
+                    + Environment.NewLine + "IDE log: " + log);
             }
             // The package ships several assemblies (each Roslynator package carries privately renamed copies of its libraries) and they all
             // clash; they are reported together, once.

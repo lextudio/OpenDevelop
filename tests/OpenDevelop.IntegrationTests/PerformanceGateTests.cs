@@ -88,7 +88,7 @@ public sealed class PerformanceGateTests : IAsyncDisposable
 
         var assembly = typeof(Assert).Assembly.Location;
         Assert.True((await _app.InvokeAsync("od.ilspy.open-assembly", assembly)).GetProperty("opened").GetBoolean());
-        await _app.InvokeAsync("od.ilspy.show-pane", "Search"); // results live on the pane's view
+        await _app.InvokeAsync("od.ilspy.activate-pane", "Search"); // results live on the pane's view
         await _app.InvokeAsync("od.ilspy.search", "String");
 
         int previous = -1, stablePolls = 0;
