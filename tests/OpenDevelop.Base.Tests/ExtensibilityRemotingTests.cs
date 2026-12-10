@@ -356,6 +356,7 @@ public class ExtensibilityRemotingTests
 			return Task.CompletedTask;
 		}
 
+		public Task OpeningAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Opening " + e.SolutionPath);
 		public Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Opened " + e.SolutionPath);
 		public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Closed " + e.SolutionPath);
 		public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Added " + e.ProjectPath + " to " + e.SolutionPath);
@@ -637,22 +638,23 @@ public class ExtensibilityRemotingTests
 		var (host, server, remote, extensibility) = Connect();
 		var ct = TestContext.Current.CancellationToken;
 
-		var listener = new SolutionListener { Expected = 3 };
+		var listener = new SolutionListener { Expected = 4 };
 		var subscription = await extensibility.Workspaces().SubscribeAsync(listener, ct);
+		host.SolutionSink!(SolutionEventKind.Opening, Full("a.sln"), null);
 		host.SolutionSink!(SolutionEventKind.Opened, Full("a.sln"), null);
 		host.SolutionSink!(SolutionEventKind.ProjectRemoved, Full("a.sln"), Full("old.csproj")); // default member: ignored
 		host.SolutionSink!(SolutionEventKind.ProjectAdded, Full("a.sln"), Full("p.csproj"));
 		host.SolutionSink!(SolutionEventKind.Closed, Full("a.sln"), null);
 		Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
 		lock (listener.Events)
-			Assert.Equal(new[] { "Opened " + Full("a.sln"), "Added " + Full("p.csproj") + " to " + Full("a.sln"), "Closed " + Full("a.sln") }, listener.Events);
+			Assert.Equal(new[] { "Opening " + Full("a.sln"), "Opened " + Full("a.sln"), "Added " + Full("p.csproj") + " to " + Full("a.sln"), "Closed " + Full("a.sln") }, listener.Events);
 
 		subscription.Dispose();
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
 		host.SolutionSink!(SolutionEventKind.Opened, Full("late.sln"), null);
 		await Task.Delay(200, ct);
 		lock (listener.Events)
-			Assert.Equal(3, listener.Events.Count);
+			Assert.Equal(4, listener.Events.Count);
 		remote.Dispose();
 		server.Dispose();
 	}

@@ -364,6 +364,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		Closed,
 		ProjectAdded,
 		ProjectRemoved,
+		/// <summary>The IDE starts loading a solution in the background; <see cref="Opened"/> follows unless the load fails or is cancelled.</summary>
+		Opening,
 	}
 
 	/// <summary>
@@ -388,6 +390,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// </summary>
 	public interface ISolutionEventsListener
 	{
+		/// <summary>
+		/// The IDE starts loading a solution, or was loading one when the listener subscribed. <see cref="OpenedAsync"/>
+		/// follows unless the load fails or is cancelled. A solution the IDE opens without a background load, such as the one
+		/// it makes for a project file, is only reported when it is open.
+		/// </summary>
+		Task OpeningAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -412,6 +420,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		protected override Task DeliverAsync(SolutionEventArgs e, CancellationToken cancellationToken) => e.Kind switch {
+			SolutionEventKind.Opening => listener.OpeningAsync(e, cancellationToken),
 			SolutionEventKind.Opened => listener.OpenedAsync(e, cancellationToken),
 			SolutionEventKind.Closed => listener.ClosedAsync(e, cancellationToken),
 			SolutionEventKind.ProjectAdded => listener.ProjectAddedAsync(e, cancellationToken),

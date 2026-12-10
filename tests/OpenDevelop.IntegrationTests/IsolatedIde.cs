@@ -187,7 +187,11 @@ internal sealed class IsolatedIde : IDisposable
         // A journey that must see a modal dialog leaves test mode off: OD_TEST_MODE suppresses
         // every prompt, which is exactly what the rest of this suite relies on.
         if (testMode)
+        {
             psi.Environment["OD_TEST_MODE"] = "1";
+            // As in OpenDevelopAppFixture; a test of the Start Page passes null for it.
+            psi.Environment["OD_TEST_NO_START_PAGE"] = "1";
+        }
         psi.Environment["LANG"] = "en_US.UTF-8";
         psi.Environment["LC_ALL"] = "en_US.UTF-8";
         return psi;

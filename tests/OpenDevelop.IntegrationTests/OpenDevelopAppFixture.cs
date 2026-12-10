@@ -438,6 +438,8 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
         // the user is doing on the machine (measured annoyance - the WPF window grabs activation on
         // every fixture launch otherwise).
         psi.Environment["OD_TEST_MODE"] = "1";
+        // The Start Page opens from an extension process, at a moment no test controls; View > Start Page still shows it.
+        psi.Environment["OD_TEST_NO_START_PAGE"] = "1";
         psi.Environment["OD_TEST_ILSPY_SETTINGS_FILE"] = Path.Combine(_configDirectory, "ILSpy.xml");
         psi.Environment["OD_TEST_PROFILER_STORE"] = Path.Combine(_configDirectory, "profiling");
         // Integration assertions intentionally use the canonical English UI strings. Do not let

@@ -494,14 +494,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opened, observed.FileName.ToString(), null);
 				}
 			};
+			EventHandler loadingChanged = (sender, e) => {
+				if (SD.ProjectService.LoadingSolution is { } loading)
+					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opening, loading.ToString(), null);
+			};
 			await SD.MainThread.InvokeAsync(() => {
 				observed = SD.ProjectService.CurrentSolution;
 				if (observed != null)
 					observed.Projects.CollectionChanged += projectsChanged;
 				SD.ProjectService.CurrentSolutionChanged += solutionChanged;
+				SD.ProjectService.LoadingSolutionChanged += loadingChanged;
+				// A load already going on counts as one that starts now.
+				loadingChanged(null, EventArgs.Empty);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
 			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
 				SD.ProjectService.CurrentSolutionChanged -= solutionChanged;
+				SD.ProjectService.LoadingSolutionChanged -= loadingChanged;
 				if (observed != null)
 					observed.Projects.CollectionChanged -= projectsChanged;
 				observed = null;
@@ -1019,10 +1027,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					await work();
 				}).Task,
 				ex => SD.MessageService.ShowException(ex),
-				hostAssembly == null ? null : (assembly, host, cancellationToken) => {
+				hostAssembly == null ? null : async (assembly, host, cancellationToken) => {
 					LoggingService.Info("Starting the add-in host for " + assembly.Location);
-					return OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.StartAsync(
-						OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime(), hostAssembly, assembly.Location, remoteHost, cancellationToken);
+					if (TestMode.IsActive && int.TryParse(Environment.GetEnvironmentVariable("OD_TEST_EXTENSION_HOST_DELAY"), out int delay))
+						await Task.Delay(delay, cancellationToken).ConfigureAwait(false); // a slow machine, for tests
+					return await OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.StartAsync(
+						OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime(), hostAssembly, assembly.Location, remoteHost, cancellationToken).ConfigureAwait(false);
 				},
 				() => remoteHost.Collection.Join(),
 				action => SD.MainThread.InvokeAsyncAndForget(action));

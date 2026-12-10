@@ -228,15 +228,53 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>The /SharpDevelop/Workbench/AutostartNothingLoaded commands (the start page) and the preload.</summary>
 		void RunNothingLoadedAutostart()
 		{
+			// Most integration tests open their own documents and turn the start page off.
+			if (!(TestMode.IsActive && Environment.GetEnvironmentVariable("OD_TEST_NO_START_PAGE") == "1"))
+				RunNothingLoadedCommands();
+			StartPreloadThread();
+		}
+
+		/// <summary>
+		/// An extension's command runs in a process that can take seconds to start. If the user opens a document or a
+		/// solution meanwhile, something is loaded after all: the command is cancelled, so the start page does not
+		/// cover what the user opened.
+		/// </summary>
+		static void RunNothingLoadedCommands()
+		{
+			if (IsAnythingLoaded())
+				return;
+			var cancellation = new CancellationTokenSource();
+			void OnOpened(object sender, EventArgs e)
+			{
+				if (IsAnythingLoaded())
+					cancellation.Cancel();
+			}
+			SD.Workbench.ViewOpened += OnOpened;
+			SD.ProjectService.LoadingSolutionChanged += OnOpened;
+			SD.ProjectService.SolutionOpened += OnOpened;
+			var running = new List<Task>();
 			foreach (ICommand command in AddInTree.BuildItems<ICommand>("/SharpDevelop/Workbench/AutostartNothingLoaded", null, false)) {
 				try {
-					command.Execute(null);
+					if (command is Extensibility.ExtensionCommandAdapter extensionCommand)
+						running.Add(extensionCommand.ExecuteAsync(null, cancellation.Token));
+					else
+						command.Execute(null);
 				} catch (Exception ex) {
 					MessageService.ShowException(ex);
 				}
 			}
-			StartPreloadThread();
+			_ = Task.WhenAll(running).ContinueWith(_ => SD.MainThread.InvokeAsyncAndForget(() => {
+				SD.Workbench.ViewOpened -= OnOpened;
+				SD.ProjectService.LoadingSolutionChanged -= OnOpened;
+				SD.ProjectService.SolutionOpened -= OnOpened;
+				cancellation.Dispose();
+			}), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
 		}
+
+		/// <summary>Whether a document or a solution is open or a solution is loading; an extension's page is neither.</summary>
+		static bool IsAnythingLoaded()
+			=> SD.ProjectService.CurrentSolution != null || SD.ProjectService.LoadingSolution != null
+				|| SD.Workbench.ViewContentCollection.Any(view => view is not Extensibility.ExtensionDocumentView);
 
 		/// <summary>
 		/// Opens the files given on the command line (or the previous solution), in order: a solution is

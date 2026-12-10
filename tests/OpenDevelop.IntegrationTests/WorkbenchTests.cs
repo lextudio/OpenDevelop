@@ -3709,29 +3709,94 @@ public sealed class WorkbenchTests
     }
 }
 
-// The collection orderer always runs this class first against the fresh assembly fixture, before
-// any test can open a solution or replace the Start Page with a document.
+// The Start Page at startup, each time in an IDE of its own: the shared one turns it off (OD_TEST_NO_START_PAGE).
 [Collection("00 Fresh startup")]
 public sealed class StartupTests
 {
-    readonly OpenDevelopAppFixture _app;
+    const string StartPage = "ICSharpCode.StartPage.StartPageToolWindow";
 
-    public StartupTests(OpenDevelopAppFixture app)
-    {
-        _app = app;
-    }
+    /// <summary>The environment of an IDE that shows the Start Page at startup, as a user's does.</summary>
+    internal static readonly IReadOnlyDictionary<string, string?> WithStartPage = new Dictionary<string, string?> { ["OD_TEST_NO_START_PAGE"] = null };
 
     [Fact]
     public async Task EmptyStartup_LoadsStartPageAddInAndShowsStartPage()
     {
-        var addInsResult = await _app.InvokeAsync("od.addins");
-        var addins = addInsResult.GetProperty("addins").EnumerateArray().ToList();
+        await RunAsync(WithStartPage, async (ide, _) =>
+        {
+            var addIns = (await ide.InvokeAsync("od.addins")).GetProperty("addins").EnumerateArray();
+            Assert.Contains(addIns, a => a.GetProperty("fileName").GetString()!.Contains("StartPage.addin"));
+            await WaitForStartPageAsync(ide);
+        });
+    }
 
-        Assert.Contains(addins, a => a.GetProperty("fileName").GetString()!.Contains("StartPage.addin"));
+    // The Start Page's process can take seconds to start. What the user opened meanwhile stays in front, and the page
+    // does not open at all; View > Start Page still shows it.
+    [Fact]
+    public async Task SlowStartPage_DoesNotCoverAFileOpenedMeanwhile()
+    {
+        var environment = new Dictionary<string, string?>(WithStartPage) { ["OD_TEST_EXTENSION_HOST_DELAY"] = "15000" };
+        await RunAsync(environment, async (ide, work) =>
+        {
+            string file = System.IO.Path.Combine(work, "opened.txt");
+            System.IO.File.WriteAllText(file, "opened by the user");
+            Assert.False((await ReadStartPageAsync(ide)).GetProperty("success").GetBoolean(), "The Start Page opened before the file; the delay is too short.");
+            await ide.InvokeAsync("od.open-file", file);
 
-        var activeView = await _app.InvokeAsync("od.active-view");
+            // The log line is the proof that the delayed command got its turn.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => Task.FromResult(ide.Output.Contains("ShowStartPageCommand was cancelled")),
+                TimeSpan.FromSeconds(60)), "The Start Page command was not cancelled:\n" + ide.Output);
+            Assert.False((await ReadStartPageAsync(ide)).GetProperty("success").GetBoolean(), "The Start Page opened after the file.");
+            var view = await ide.InvokeAsync("od.active-view");
+            Assert.Equal("opened.txt", System.IO.Path.GetFileName(view.GetProperty("fileName").GetString()));
 
-        Assert.True(activeView.GetProperty("active").GetBoolean(), "Expected an active Start Page view.");
-        Assert.Equal("ICSharpCode.StartPage.StartPageViewContent", activeView.GetProperty("typeName").GetString());
+            await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "ICSharpCode.StartPage.ShowStartPageCommand");
+            await WaitForStartPageAsync(ide);
+        });
+    }
+
+    // As in Visual Studio, the page closes when a solution starts to load, not when it has loaded.
+    [Fact]
+    public async Task StartPage_ClosesWhenASolutionStartsToLoad()
+    {
+        await RunAsync(WithStartPage, async (ide, _) =>
+        {
+            await WaitForStartPageAsync(ide);
+            await ide.InvokeAsync("od.test.solution-publish-delay", "20000");
+            Task<System.Text.Json.JsonElement> opening = ide.InvokeAsync("od.open-solution", StartupPreviousSolutionTests.FixtureSolution());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await ReadStartPageAsync(ide)).GetProperty("success").GetBoolean(),
+                TimeSpan.FromSeconds(15)), "The Start Page stayed open while the solution loaded.");
+            var status = await ide.InvokeAsync("od.solution.status");
+            Assert.Equal(System.Text.Json.JsonValueKind.Null, status.GetProperty("path").ValueKind);
+            await opening;
+        });
+    }
+
+    static async Task RunAsync(IReadOnlyDictionary<string, string?> environment, Func<IsolatedIde, string, Task> test)
+    {
+        string work = System.IO.Directory.CreateTempSubdirectory("od-it-startup-").FullName;
+        try
+        {
+            using var ide = await IsolatedIde.StartAsync(System.IO.Directory.CreateDirectory(System.IO.Path.Combine(work, "config")).FullName, environment);
+            await test(ide, work);
+        }
+        finally
+        {
+            try { System.IO.Directory.Delete(work, recursive: true); } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    static Task<System.Text.Json.JsonElement> ReadStartPageAsync(IsolatedIde ide) => ide.InvokeAsync("od.extension-tool-window.read", StartPage, "VersionText");
+
+    /// <summary>Waits until the Start Page shows its content and is the active view.</summary>
+    internal static async Task WaitForStartPageAsync(IsolatedIde ide)
+    {
+        System.Text.Json.JsonElement read = default, view = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            read = await ReadStartPageAsync(ide);
+            view = await ide.InvokeAsync("od.active-view");
+            return read.GetProperty("success").GetBoolean() && view.GetProperty("active").GetBoolean()
+                && view.GetProperty("typeName").GetString() == "ICSharpCode.SharpDevelop.Extensibility.ExtensionDocumentView";
+        }, TimeSpan.FromSeconds(90)), "The Start Page is not the active view: " + read + " " + view);
     }
 }

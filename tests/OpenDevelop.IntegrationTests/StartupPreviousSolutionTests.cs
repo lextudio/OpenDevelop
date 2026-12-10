@@ -21,9 +21,8 @@ public class StartupPreviousSolutionTests
             File.WriteAllText(broken, "this is not a solution file");
             string config = WriteConfig(work, broken);
 
-            using var ide = await IsolatedIde.StartAsync(config);
-            var view = await WaitForActiveViewAsync(ide, "ICSharpCode.StartPage.StartPageViewContent");
-            Assert.Equal("ICSharpCode.StartPage.StartPageViewContent", view);
+            using var ide = await IsolatedIde.StartAsync(config, StartupTests.WithStartPage);
+            await StartupTests.WaitForStartPageAsync(ide);
             var status = await ide.InvokeAsync("od.solution.status");
             Assert.Equal(JsonValueKind.Null, status.GetProperty("path").ValueKind);
         }
@@ -74,22 +73,7 @@ public class StartupPreviousSolutionTests
         return config;
     }
 
-    static async Task<string?> WaitForActiveViewAsync(IsolatedIde ide, string expected)
-    {
-        var watch = Stopwatch.StartNew();
-        string? typeName = null;
-        while (watch.Elapsed < TimeSpan.FromSeconds(90))
-        {
-            var view = await ide.InvokeAsync("od.active-view");
-            typeName = view.ValueKind == JsonValueKind.Object && view.TryGetProperty("typeName", out var name) ? name.GetString() : null;
-            if (typeName == expected)
-                return typeName;
-            await Task.Delay(250);
-        }
-        return typeName;
-    }
-
-    static string FixtureSolution()
+    internal static string FixtureSolution()
     {
         var directory = AppContext.BaseDirectory;
         while (directory is not null && !Directory.Exists(Path.Combine(directory, "tests", "fixtures")))

@@ -242,6 +242,32 @@ public class ExtensionCommandFactoryTests
 		Assert.Equal("boom", error.Message);
 	}
 
+	public sealed class WaitingCommand : Command
+	{
+		public static readonly SemaphoreSlim Started = new(0);
+		public override CommandConfiguration CommandConfiguration => new("Wait");
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			Started.Release();
+			return Task.Delay(Timeout.Infinite, cancellationToken);
+		}
+	}
+
+	[Fact]
+	public async Task Execute_IsCancelledWhileRunningOrBefore_WithoutAnError()
+	{
+		var errors = new List<Exception>();
+		var adapter = Factory(new Host(), errors).Create(typeof(WaitingCommand))!;
+		using var cancellation = new CancellationTokenSource();
+		Task running = adapter.ExecuteAsync(null, cancellation.Token);
+		Assert.True(await WaitingCommand.Started.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		cancellation.Cancel();
+		await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		await adapter.ExecuteAsync(null, cancellation.Token).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		Assert.Equal(0, WaitingCommand.Started.CurrentCount); // the second run never reached the command
+		Assert.Empty(errors);
+	}
+
 	public sealed class CheckedStateCommand : ToggleCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("Checked");

@@ -392,7 +392,7 @@
       "id": "startup-tests",
       "batch": 5,
       "lane": "integration-stable",
-      "measuredSeconds": 20,
+      "measuredSeconds": 115,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
@@ -412,7 +412,7 @@
       "buildArgs": [
         "-p:BuildIntegrationFixtures=false"
       ],
-      "note": "The empty-startup journey (Start Page add-in loaded, Start Page is the active view). It shares WorkbenchTests.cs with the workbench-tests entry, whose -class filter does not select it, so it never ran in CI. It needs a fresh application, hence its own entry. Starts as observe."
+      "note": "The empty-startup journey and the Start Page's behaviour at startup: it is the active view, it does not cover a file opened while its process starts, and it closes when a solution starts to load. Each test starts an IDE of its own with the Start Page on; the shared fixture turns it off (OD_TEST_NO_START_PAGE). Starts as observe."
     },
     {
       "id": "mac-window-integration-tests",

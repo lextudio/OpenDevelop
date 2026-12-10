@@ -720,7 +720,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// A text view listener's or language server provider's startup codon activates it (once); it is not a command.
 			if (ExtensibilityHosting.IsActivatedAtStartup(type))
 				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
-					context => ActivateTextViewListenerAsync(type, CancellationToken.None));
+					(context, cancellationToken) => ActivateTextViewListenerAsync(type, cancellationToken));
 			if (!IsCommand(type))
 				return null;
 			// The configuration is read the way the manifest generator reads it, without running a constructor.
@@ -728,13 +728,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
 				return new ExtensionCommandAdapter(type, null, clientContextFactory, runInBackground, reportError,
-					context => remote.ExecuteAsync(type.FullName, context)) { DisableDuringExecution = disableDuringExecution };
+					(context, cancellationToken) => remote.ExecuteAsync(type.FullName, context, cancellationToken)) { DisableDuringExecution = disableDuringExecution };
 			}
 			var (command, initialization) = InProcessCommand(type);
 			ActivateExtension(type.Assembly);
-			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async context => {
+			return new ExtensionCommandAdapter(type, command, clientContextFactory, runInBackground, reportError, async (context, cancellationToken) => {
 				await initialization.GetValueAsync().ConfigureAwait(false);
-				await command.ExecuteCommandAsync(context, CancellationToken.None).ConfigureAwait(false);
+				cancellationToken.ThrowIfCancellationRequested();
+				await command.ExecuteCommandAsync(context, cancellationToken).ConfigureAwait(false);
 			}) { DisableDuringExecution = disableDuringExecution };
 		}
 
@@ -993,13 +994,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 			}
 
-			public async Task ExecuteAsync(string commandType, IClientContext context)
+			public async Task ExecuteAsync(string commandType, IClientContext context, CancellationToken cancellationToken)
 			{
 				string activeDocument = await context.GetActiveDocumentPathAsync(CancellationToken.None).ConfigureAwait(false);
 				string selectedPath = await context.GetSelectedPathAsync(CancellationToken.None).ConfigureAwait(false);
 				using (factory.joinRemoteHostCalls?.Invoke()) {
 					ExtensionProcessHost host = await GetProcessAsync().ConfigureAwait(false);
-					await host.ExecuteCommandAsync(commandType, activeDocument, selectedPath, CancellationToken.None).ConfigureAwait(false);
+					// The process is kept either way; only the command is not run any more.
+					cancellationToken.ThrowIfCancellationRequested();
+					await host.ExecuteCommandAsync(commandType, activeDocument, selectedPath, cancellationToken).ConfigureAwait(false);
 				}
 			}
 		}
@@ -1014,10 +1017,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;
 		readonly Action<Exception> reportError;
-		readonly Func<IClientContext, Task> execute;
+		readonly Func<IClientContext, CancellationToken, Task> execute;
 
 		internal ExtensionCommandAdapter(Type commandType, Command command, Func<object, IClientContext> clientContextFactory, Func<Func<Task>, Task> runInBackground, Action<Exception> reportError,
-			Func<IClientContext, Task> execute)
+			Func<IClientContext, CancellationToken, Task> execute)
 		{
 			this.CommandType = commandType;
 			this.Command = command;
@@ -1098,7 +1101,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// Runs the command once. Exceptions are reported, not thrown, as they would be from a menu click.
 		/// </summary>
 		/// <param name="parameter">The menu's caller (the Solution Explorer node, the text editor, ...), or null.</param>
-		public Task ExecuteAsync(object parameter = null)
+		/// <param name="cancellationToken">
+		/// Cancels the run, also while its extension is still starting. A run that ends because of it is not an error.
+		/// </param>
+		public Task ExecuteAsync(object parameter = null, CancellationToken cancellationToken = default)
 		{
 			// A command disabled during execution ignores an invocation (a shortcut, say) while its previous run is going.
 			if (DisableDuringExecution && Interlocked.CompareExchange(ref running, 1, 0) != 0)
@@ -1113,7 +1119,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			return runInBackground(async () => {
 				try {
-					await execute(context).ConfigureAwait(false);
+					await execute(context, cancellationToken).ConfigureAwait(false);
+				} catch (Exception ex) when (cancellationToken.IsCancellationRequested) {
+					// Over the RPC a cancellation can also arrive as a failed call, hence any exception.
+					ICSharpCode.Core.LoggingService.Info("The command " + CommandType + " was cancelled: " + ex.Message);
 				} catch (Exception ex) {
 					reportError(ex);
 				} finally {

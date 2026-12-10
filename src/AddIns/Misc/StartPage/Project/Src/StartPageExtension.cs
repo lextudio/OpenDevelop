@@ -37,7 +37,7 @@ namespace ICSharpCode.StartPage
 
 	/// <summary>
 	/// The page: product version, recent solutions (open one, open its folder, forget it), Open and New Solution, and
-	/// the copyright notice. It closes itself when a solution opens.
+	/// the copyright notice. It closes itself as soon as a solution starts to open, as in Visual Studio.
 	/// </summary>
 	[Contribution]
 	public sealed class StartPageToolWindow : ToolWindow, ISolutionEventsListener
@@ -57,7 +57,12 @@ namespace ICSharpCode.StartPage
 			return new RemoteUserControl(data, Xaml);
 		}
 
-		Task ISolutionEventsListener.OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken)
+		Task ISolutionEventsListener.OpeningAsync(SolutionEventArgs e, CancellationToken cancellationToken) => CloseAsync(cancellationToken);
+
+		// A project file opens without a background load, so only this event comes.
+		Task ISolutionEventsListener.OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => CloseAsync(cancellationToken);
+
+		Task CloseAsync(CancellationToken cancellationToken)
 			=> Extensibility.Shell().CloseToolWindowAsync(typeof(StartPageToolWindow).FullName!, cancellationToken);
 
 		public override void Dispose()

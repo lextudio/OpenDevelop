@@ -620,7 +620,8 @@ CSharpBinding, Debugger and UnitTesting, which are the IDE's own features and st
 
 **StartPage (done).** The page is a `ToolWindowPlacement.Document` tool window. View > Start Page is a command with
 `RunWhenNothingIsLoaded`, which the IDE also runs at startup when nothing opens. The page's solution listener closes
-it through `Shell().CloseToolWindowAsync` when a solution opens. Open/New Solution go through
+it through `Shell().CloseToolWindowAsync` as soon as a solution starts to load (`OpeningAsync`), as in Visual Studio. A file
+or solution opened while the page's process is still starting cancels the startup command, so the page does not cover it. Open/New Solution go through
 `Shell().ExecuteCommandAsync`, a recent entry is forgotten through `Workspaces().RemoveRecentSolutionAsync`, and the
 containing folder opens in the system file manager from the add-in host. Images an extension ships work in Remote UI:
 the data context gives each one as a `file:///` URI of a file next to the add-in, and the IDE on the same machine loads
