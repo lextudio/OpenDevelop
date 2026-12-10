@@ -73,6 +73,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			lock (gate) {
 				if (iconCache.TryGetValue(typeFullName, out var cached))
 					return cached;
+				using var gpuScope = SystemDrawingGpuScope.Enter();
 				Bitmap bitmap = null;
 				try {
 					// The LibreWinForms build loaded in this process embeds the same toolbox icons
@@ -104,6 +105,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		public static System.Windows.Media.ImageSource GetImageSource(string typeFullName)
 		{
 			try {
+				using var gpuScope = SystemDrawingGpuScope.Enter();
 				// NOT disposed: GetIcon caches its bitmaps for the process lifetime.
 				var bitmap = GetIcon(typeFullName);
 				if (bitmap == null)

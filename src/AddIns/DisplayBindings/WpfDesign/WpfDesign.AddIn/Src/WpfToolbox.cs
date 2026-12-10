@@ -264,6 +264,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 				return;
 
 			winFormsControlsAdded = true;
+			// A ToolboxItem scales its icon with System.Drawing.
+			using var gpuScope = SystemDrawingGpuScope.Enter();
 			var winFormsItems = new List<SharedToolboxItem> {
 				new(WinFormsControlsCategory, "Pointer", WinFormsScope,
 					icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
