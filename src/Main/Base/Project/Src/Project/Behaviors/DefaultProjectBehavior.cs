@@ -24,6 +24,7 @@ using System.Linq;
 using System.Xml.Linq;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
@@ -151,6 +152,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			preferences.SetList("pinnedFiles", pinnedFiles);
 		}
 		
+		// The window that the last project's files left active; the next project of the solution may take the focus from it.
+		static readonly WeakReference<IWorkbenchWindow> restoredWindow = new WeakReference<IWorkbenchWindow>(null);
+
 		public override void ProjectLoaded()
 		{
 			SD.MainThread.VerifyAccess();
@@ -166,16 +170,25 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 			}
 			var pinnedFiles = new HashSet<string>(memento.GetList<string>("pinnedFiles"), StringComparer.OrdinalIgnoreCase);
+			var activeAtLoad = SD.Workbench.ActiveWorkbenchWindow;
 			_ = System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
 				System.Windows.Threading.DispatcherPriority.Loaded,
 				new Action(
 					delegate {
+						if (filesToOpen.Count == 0)
+							return;
+						// A document opened since the project was loaded is what the user is looking at: restore behind it.
+						var active = SD.Workbench.ActiveWorkbenchWindow;
+						bool keepActive = active != null && active != activeAtLoad
+							&& !(restoredWindow.TryGetTarget(out var restored) && restored == active);
 						NavigationService.SuspendLogging();
 						foreach (string file in filesToOpen) {
-							var viewContent = FileService.OpenFile(file);
+							var viewContent = FileService.OpenFile(file, switchToOpenedView: !keepActive);
 							if (pinnedFiles.Contains(file) && viewContent != null && viewContent.WorkbenchWindow != null)
 								viewContent.WorkbenchWindow.IsPinned = true;
 						}
+						if (!keepActive)
+							restoredWindow.SetTarget(SD.Workbench.ActiveWorkbenchWindow);
 						NavigationService.ResumeLogging();
 					}));
 			// HAS_UNO: file reopening deferred — no workbench file service available at startup
