@@ -23,7 +23,7 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.PackageManagement
 {
-	public partial class RegisteredPackageSourcesView : OptionPanel
+	public partial class RegisteredPackageSourcesView : System.Windows.Controls.UserControl
 	{
 		RegisteredPackageSourcesViewModel viewModel;
 			
@@ -41,12 +41,12 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 		
-		public override void LoadOptions()
+		public void LoadOptions()
 		{
 			ViewModel.Load();
 		}
 		
-		public override bool SaveOptions()
+		public bool SaveOptions()
 		{
 			try {
 				ViewModel.Save();

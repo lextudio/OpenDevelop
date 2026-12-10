@@ -286,7 +286,7 @@ not handled. Not checked on Windows.
 - Add-in: `src/AddIns/Misc/Terminal/` with its own `.addin` registering the pad
   (`<Pad id="TerminalPad" defaultPosition="Bottom, Hidden" .../>`), the toolbar, the View menu items and
   the Options page. It stays out of `Base`; the shell reaches it through `ITerminalHost`.
-- Preferences: `Terminal` options panel (default shell, font size, scrollback lines).
+- Preferences: `Terminal` options page (default shell, font size, scrollback lines).
 - Environment: the IDE's environment, plus `TERM=xterm-256color`, `COLORTERM=truecolor`,
   `TERM_PROGRAM=OpenDevelop`, and `LANG=en_US.UTF-8` if unset on non-Windows.
 

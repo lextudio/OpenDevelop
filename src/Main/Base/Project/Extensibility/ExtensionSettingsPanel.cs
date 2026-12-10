@@ -18,6 +18,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	public sealed class ExtensionSettingsPanel : IOptionPanel
 	{
+		/// <summary>
+		/// The text of a label, its string resources resolved. A resource shared with a menu or a former dialog may mark an
+		/// access key, "Show &amp;tabs" or "(&amp;T)"; a settings page has none.
+		/// </summary>
+		public static string LabelText(string label)
+		{
+			string text = ICSharpCode.Core.StringParser.Parse(label);
+			if (label.IndexOf("${res:", StringComparison.Ordinal) < 0 || text.IndexOf('&') < 0)
+				return text;
+			return System.Text.RegularExpressions.Regex.Replace(text, @"\s*\(&\w\)|&(.)", "$1");
+		}
+
 		/// <summary>One setting, as the manifest describes it.</summary>
 		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[] Choices = null)
 		{
@@ -347,7 +359,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string currentCategory = null;
 			// Headings whose category actions are shown, so each category's buttons appear once.
 			var shownCategoryActions = new HashSet<string>(StringComparer.Ordinal);
-			string Heading(string[] path) => string.Join(" › ", (path ?? Array.Empty<string>()).Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)));
+			string Heading(string[] path) => string.Join(" › ", (path ?? Array.Empty<string>()).Select(n => LabelText(n ?? string.Empty)));
 			// Settings placed under further categories (VS's Placements), linked from those categories' headings once.
 			var placed = Settings.SelectMany(s => (s.Placements ?? Array.Empty<string[]>()).Select(p => (Heading: Heading(p), Setting: s)))
 				.GroupBy(p => p.Heading, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(p => p.Setting).Distinct().ToList(), StringComparer.Ordinal);
@@ -368,11 +380,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			foreach (SettingDescription setting in Settings) {
 				string category = setting.Category is { Length: > 0 } names
-					? string.Join(" › ", names.Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)))
+					? string.Join(" › ", names.Select(n => LabelText(n ?? string.Empty)))
 					: null;
 				// An outer category's actions go under its own heading, before the first of its settings.
 				foreach (OuterCategoryActions outer in setting.OuterCategoryActions ?? Array.Empty<OuterCategoryActions>()) {
-					string heading = string.Join(" › ", (outer.Category ?? Array.Empty<string>()).Select(n => ICSharpCode.Core.StringParser.Parse(n ?? string.Empty)));
+					string heading = string.Join(" › ", (outer.Category ?? Array.Empty<string>()).Select(n => LabelText(n ?? string.Empty)));
 					if (outer.Actions is not { Length: > 0 } || outer.Source == null || !shownCategoryActions.Add(heading))
 						continue;
 					AddRow(new TextBlock {
@@ -408,7 +420,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 				int row = grid.RowDefinitions.Count;
 				// A localized name is a ${res:...} reference (VS's "%Key%", converted by the manifest generator).
-				string displayName = ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty);
+				string displayName = LabelText(setting.DisplayName ?? string.Empty);
 				grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 				Control editor;
 				if (setting.Kind == BooleanKind) {
@@ -963,7 +975,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return true;
 			string query = filter.Trim();
 			bool Has(string text) => !string.IsNullOrEmpty(text) && text.Contains(query, StringComparison.OrdinalIgnoreCase);
-			return Has(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty)) || Has(setting.Id)
+			return Has(LabelText(setting.DisplayName ?? string.Empty)) || Has(setting.Id)
 				|| Has(setting.Description == null ? null : ICSharpCode.Core.StringParser.Parse(setting.Description))
 				|| (setting.SearchKeywords ?? Array.Empty<string>()).Any(k => Has(ICSharpCode.Core.StringParser.Parse(k ?? string.Empty)))
 				|| (setting.Tags ?? Array.Empty<string>()).Any(Has)

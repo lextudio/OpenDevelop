@@ -28,8 +28,6 @@ namespace OpenDevelop.Terminal
 		public static HostContribution Pad { get; } = HostContribution.Pad(typeof(TerminalPad), "${res:Terminal.View.Show}",
 			ToolWindowPlacement.Bottom, icon: "Icons.16x16.Console", category: "Terminal", hidden: true);
 
-		[Contribution]
-		public static HostContribution Options { get; } = HostContribution.OptionsPanel(typeof(TerminalOptions), "${res:Terminal.Options.Title}", OptionsCategory.General);
 
 		/// <summary>The list of terminals, first on the toolbar.</summary>
 		[Contribution]

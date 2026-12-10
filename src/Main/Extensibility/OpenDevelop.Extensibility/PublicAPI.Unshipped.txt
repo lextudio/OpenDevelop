@@ -1347,6 +1347,8 @@ OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.FullId.
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.HelpUri.get -> System.Uri?
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.HelpUri.set -> void
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.Id.get -> string!
+OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.Order.get -> int
+OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.Order.set -> void
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.ParentCategory.get -> OpenDevelop.Extensibility.Settings.SettingCategory?
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.SearchKeywords.get -> string![]!
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.SearchKeywords.set -> void
@@ -1369,12 +1371,17 @@ OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible.ReadArraySetting
 OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible.WriteArraySettingItem() -> OpenDevelop.Extensibility.Settings.ArraySettingItem!
 OpenDevelop.Extensibility.Settings.ISettingPreviewFactory
 OpenDevelop.Extensibility.Settings.ISettingPreviewFactory.CreatePreviewControlAsync(string! categoryId, OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!
+OpenDevelop.Extensibility.Settings.KnownSettingCategories
 OpenDevelop.Extensibility.Settings.OptionsPage
 OpenDevelop.Extensibility.Settings.OptionsPage.OptionsPage() -> void
 OpenDevelop.Extensibility.Settings.OptionsPageConfiguration
 OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Category.get -> string?
 OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Category.init -> void
 OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.OptionsPageConfiguration(string! title) -> void
+OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Order.get -> int
+OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Order.init -> void
+OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.ParentCategory.get -> OpenDevelop.Extensibility.Settings.SettingCategory?
+OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.ParentCategory.init -> void
 OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Title.get -> string!
 OpenDevelop.Extensibility.Settings.OptionsPageModel
 OpenDevelop.Extensibility.Settings.OptionsPageModel.OptionsPageModel() -> void
@@ -2546,6 +2553,10 @@ static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.Fail
 static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.Success(T value, OpenDevelop.Extensibility.Settings.ExternalSettingAvailability? availability = null) -> OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>
 static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.implicit operator OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult(OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T> result) -> OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult
 static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.implicit operator OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>(T value) -> OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>
+static OpenDevelop.Extensibility.Settings.KnownSettingCategories.Coding.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+static OpenDevelop.Extensibility.Settings.KnownSettingCategories.General.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+static OpenDevelop.Extensibility.Settings.KnownSettingCategories.TextEditor.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+static OpenDevelop.Extensibility.Settings.KnownSettingCategories.Tools.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
 static OpenDevelop.Extensibility.Settings.Setting.Boolean(string! id, string! displayName, bool defaultValue) -> OpenDevelop.Extensibility.Settings.Setting<bool>!
 static OpenDevelop.Extensibility.Settings.Setting.Decimal(string! id, string! displayName, decimal defaultValue, decimal? minimum = null, decimal? maximum = null) -> OpenDevelop.Extensibility.Settings.Setting<decimal>!
 static OpenDevelop.Extensibility.Settings.Setting.Enum(string! id, string! displayName, string! defaultValue, params OpenDevelop.Extensibility.Settings.EnumSettingEntry![]! entries) -> OpenDevelop.Extensibility.Settings.Setting<string!>!

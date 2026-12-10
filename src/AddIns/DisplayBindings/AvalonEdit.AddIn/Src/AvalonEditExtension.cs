@@ -101,23 +101,5 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				icon: icon, separatorBefore: separatorBefore, order: order, enabledWhen: EditorActive, insertBefore: FormatTail);
 
 		// Tools > Options. The generator lists a node's pages by property name, hence the numbered names.
-		[Contribution]
-		public static HostContribution CodeTemplates { get; } = HostContribution.OptionsPanel(typeof(SnippetOptionPanel),
-			"${res:Dialog.Options.CodeTemplatesText}", OptionsCategory.Coding);
-		[Contribution]
-		public static HostContribution TextEditorPage1General { get; } = HostContribution.OptionsPanel(typeof(GeneralEditorOptions),
-			"${res:Dialog.Options.IDEOptions.General}", OptionsCategory.TextEditor);
-		[Contribution]
-		public static HostContribution TextEditorPage2Markers { get; } = HostContribution.OptionsPanel(typeof(TextViewOptions),
-			"${res:Dialog.Options.IDEOptions.TextEditor.Markers.PanelName}", OptionsCategory.TextEditor);
-		[Contribution]
-		public static HostContribution TextEditorPage3Behavior { get; } = HostContribution.OptionsPanel(typeof(BehaviorOptions),
-			"${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.PanelName}", OptionsCategory.TextEditor);
-		[Contribution]
-		public static HostContribution TextEditorPage4SyntaxTheme { get; } = HostContribution.OptionsPanel(typeof(SyntaxThemeOptions),
-			"${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName}", OptionsCategory.TextEditor);
-		[Contribution]
-		public static HostContribution TextEditorPage5Highlighting { get; } = HostContribution.OptionsPanel(typeof(HighlightingOptions),
-			"${res:Dialog.Options.TextEditorOptions.EditHighlighting.Title}", OptionsCategory.TextEditor);
 	}
 }

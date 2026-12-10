@@ -22,14 +22,14 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.PackageManagement
 {
-	public partial class PackageManagementOptionsView : OptionPanel
+	public partial class PackageManagementOptionsView : System.Windows.Controls.UserControl
 	{
 		public PackageManagementOptionsView()
 		{
 			InitializeComponent();
 		}
 		
-		public override bool SaveOptions()
+		public bool SaveOptions()
 		{
 			try {
 				var viewModel = DataContext as PackageManagementOptionsViewModel;

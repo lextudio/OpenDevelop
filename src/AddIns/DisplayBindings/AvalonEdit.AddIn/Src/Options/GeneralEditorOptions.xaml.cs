@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -33,27 +33,42 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 	/// <summary>
 	/// Interaction logic for GeneralEditorOptions.xaml
 	/// </summary>
-	public partial class GeneralEditorOptions : OptionPanel
+	public partial class GeneralEditorOptions : UserControl
 	{
+		readonly (CheckBox Box, Func<CodeEditorOptions, bool> Get, Action<CodeEditorOptions, bool> Set)[] checks;
+
 		public GeneralEditorOptions()
 		{
 			InitializeComponent();
+			checks = new (CheckBox, Func<CodeEditorOptions, bool>, Action<CodeEditorOptions, bool>)[] {
+				(checkWordWrap, o => o.WordWrap, (o, value) => o.WordWrap = value),
+				(checkEnableFolding, o => o.EnableFolding, (o, value) => o.EnableFolding = value),
+				(checkEnableFontLigatures, o => o.EnableFontLigatures, (o, value) => o.EnableFontLigatures = value),
+				(checkEnableChangeMarkerMargin, o => o.EnableChangeMarkerMargin, (o, value) => o.EnableChangeMarkerMargin = value),
+				(checkEnableQuickClassBrowser, o => o.EnableQuickClassBrowser, (o, value) => o.EnableQuickClassBrowser = value),
+				(checkShowLineNumbers, o => o.ShowLineNumbers, (o, value) => o.ShowLineNumbers = value),
+				(checkShowMinimap, o => o.ShowMinimap, (o, value) => o.ShowMinimap = value),
+				(checkShowHiddenDefinitions, o => o.ShowHiddenDefinitions, (o, value) => o.ShowHiddenDefinitions = value),
+				(checkEnableOpenLens, o => o.EnableOpenLens, (o, value) => o.EnableOpenLens = value),
+			};
 		}
-		
-		public override void LoadOptions()
+
+		public void LoadOptions()
 		{
-			base.LoadOptions();
 			CodeEditorOptions options = CodeEditorOptions.Instance;
 			fontSelectionPanel.SelectedFontName = options.FontFamily;
 			fontSelectionPanel.SelectedFontSize = SDFontSizeConverter.FromPoints(options.FontSize);
+			foreach (var check in checks)
+				check.Box.IsChecked = check.Get(options);
 		}
-		
-		public override bool SaveOptions()
+
+		public void SaveOptions()
 		{
 			CodeEditorOptions options = CodeEditorOptions.Instance;
 			options.FontFamily = fontSelectionPanel.SelectedFontName;
 			options.FontSize = SDFontSizeConverter.ToPoints(fontSelectionPanel.SelectedFontSize);
-			return base.SaveOptions();
+			foreach (var check in checks)
+				check.Set(options, check.Box.IsChecked == true);
 		}
 	}
 }

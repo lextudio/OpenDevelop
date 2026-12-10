@@ -692,7 +692,11 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>The options page's title.</summary>
 		public string DisplayName { get; }
 
+		/// <summary>The node the page is listed under: one of <see cref="KnownSettingCategories"/>, or the extension's own.</summary>
 		public SettingCategory? ParentCategory { get; }
+
+		/// <summary>The page's place among the extension's pages under the same node; a page without one comes first.</summary>
+		public int Order { get; set; }
 
 		public ExternalSetting[] Settings { get; }
 

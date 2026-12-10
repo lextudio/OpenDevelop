@@ -1207,6 +1207,13 @@ need, the add-ins move, then the old contract is obsolete (`OD0001`).
   process). `Editor().InvalidateCodeLenses<TProvider>()` asks a provider again, also for elements it gave no lens. The C# and
   Visual Basic elements are named `Type.Method(Int32)`, without the namespace. The IDE still renders every lens through
   `IOpenLensProvider`, and the language bindings' anchor providers stay.
+- Options pages (2026-12-10): `HostContribution.OptionsPanel` (and with it `IOptionPanel`/`OptionPanel`) -> `OptionsPage`, or
+  `Setting`/`ExternalSettingsProvider` when the page is a list of options. `KnownSettingCategories` (General, Coding, Text
+  Editor, Tools) names the IDE's own nodes as a page's `ParentCategory`, and `Order` sorts one extension's pages under a
+  node. Two helpers in `ICSharpCode.SharpDevelop.Extensibility` serve in-process add-ins: `InProcessSettings` binds an
+  external setting to a property the add-in already stores (so the stored keys did not change), and `WpfControlWrapper`
+  (VisualStudio.Extensibility's name) shows an existing WPF control as the content of an options page, tool window or
+  document editor. The IDE's own pages still use `OptionPanel`, and project options pages have no counterpart yet.
 
 ## References
 

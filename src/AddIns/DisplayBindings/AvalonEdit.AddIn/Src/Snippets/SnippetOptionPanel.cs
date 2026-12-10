@@ -38,7 +38,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 	/// <summary>
 	/// Interaction logic for Snippets.xaml
 	/// </summary>
-	public partial class SnippetOptionPanel : UserControl, IAsyncOptionPanel
+	public partial class SnippetOptionPanel : UserControl
 	{
 		ObservableCollection<CodeSnippetGroup> groups;
 		
@@ -47,26 +47,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 			InitializeComponent();
 		}
 		
-		public object Owner { get; set; }
-		
-		public object Control {
-			get { return this; }
-		}
-		
 		public void LoadOptions()
 		{
 			groups = new ObservableCollection<CodeSnippetGroup>(SnippetManager.Instance.LoadGroups().OrderBy(g => g.Extensions));
-			extensionComboBox.ItemsSource = groups;
-			extensionComboBox.SelectedItem = groups.FirstOrDefault();
-		}
-
-		public async Task LoadOptionsAsync(CancellationToken cancellationToken)
-		{
-			var loadedGroups = await Task.Run(
-				() => SnippetManager.Instance.LoadGroups().OrderBy(g => g.Extensions).ToList(),
-				cancellationToken);
-			cancellationToken.ThrowIfCancellationRequested();
-			groups = new ObservableCollection<CodeSnippetGroup>(loadedGroups);
 			extensionComboBox.ItemsSource = groups;
 			extensionComboBox.SelectedItem = groups.FirstOrDefault();
 		}

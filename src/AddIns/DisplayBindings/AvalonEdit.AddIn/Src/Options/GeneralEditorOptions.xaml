@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<gui:OptionPanel
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
 	x:Class="ICSharpCode.AvalonEdit.AddIn.Options.GeneralEditorOptions" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="http://icsharpcode.net/sharpdevelop/core" xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop" xmlns:local="clr-namespace:ICSharpCode.AvalonEdit.AddIn.Options" xmlns:widgets="http://icsharpcode.net/sharpdevelop/widgets">
 	<StackPanel>
 		<GroupBox
@@ -10,31 +10,23 @@
 			Header="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.GeneralOptionsGroupBox}">
 			<widgets:StackPanelWithSpacing SpaceBetweenItems="5">
 				<CheckBox
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.WordWrap}"
-					Content="{core:Localize Dialog.Options.IDEOptions.OutputPanel.WordWrap}" />
+					x:Name="checkWordWrap" Content="{core:Localize Dialog.Options.IDEOptions.OutputPanel.WordWrap}" />
 				<CheckBox 
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.EnableFolding}"
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.FoldingCheckBox}" />
+					x:Name="checkEnableFolding" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.FoldingCheckBox}" />
 				<CheckBox
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.EnableFontLigatures}"
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox}" />
+					x:Name="checkEnableFontLigatures" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox}" />
 				<CheckBox
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.EnableChangeMarkerMargin}"
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.ChangeMarkerMarginCheckBox}" />
+					x:Name="checkEnableChangeMarkerMargin" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.ChangeMarkerMarginCheckBox}" />
 				<CheckBox 
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.EnableQuickClassBrowser}"
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.ShowQuickClassBrowserCheckBox}" />
+					x:Name="checkEnableQuickClassBrowser" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.ShowQuickClassBrowserCheckBox}" />
 				<CheckBox 
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.ShowLineNumbers}" 
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox}" />
-				<CheckBox IsChecked="{core:OptionBinding local:CodeEditorOptions.ShowMinimap}" Content="Show minimap" />
+					x:Name="checkShowLineNumbers" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox}" />
+				<CheckBox x:Name="checkShowMinimap" Content="Show minimap" />
 				<CheckBox
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.ShowHiddenDefinitions}"
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.Markers.ShowHiddenDefinitionsCheckBox}" />
+					x:Name="checkShowHiddenDefinitions" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.Markers.ShowHiddenDefinitionsCheckBox}" />
 				<CheckBox
-					IsChecked="{core:OptionBinding local:CodeEditorOptions.EnableOpenLens}"
-					Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox}" />
+					x:Name="checkEnableOpenLens" Content="{core:Localize Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox}" />
 			</widgets:StackPanelWithSpacing>
 		</GroupBox>
 	</StackPanel>
-</gui:OptionPanel>
+</UserControl>

@@ -220,9 +220,9 @@ namespace ICSharpCode.FormsDesigner
 		
 		protected override void Initialize()
 		{
-			CodeDomLocalizationModel model = FormsDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.DefaultLocalizationModel;
+			CodeDomLocalizationModel model = FormsDesigner.Gui.OptionPanels.FormsDesignerOptions.DefaultLocalizationModel;
 			
-			if (FormsDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.KeepLocalizationModel) {
+			if (FormsDesigner.Gui.OptionPanels.FormsDesignerOptions.KeepLocalizationModel) {
 				// Try to find out the current localization model of the designed form
 				CodeDomLocalizationModel existingModel = this.GetCurrentLocalizationModelFromDesignedFile();
 				if (existingModel != CodeDomLocalizationModel.None) {

@@ -20,9 +20,9 @@ public sealed class OptionsPageResourcesTests
 
 	static readonly string[] SourceFiles = {
 		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/AvalonEditExtension.cs",
-		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/Options/SyntaxThemeOptions.xaml",
+		"src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/Options/EditorOptionsPages.cs",
 		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/FormsDesignerExtension.cs",
-		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/Gui/OptionPanels/LocalizationModelOptionsPanel.xaml",
+		"src/AddIns/DisplayBindings/FormsDesigner/Project/Src/Gui/OptionPanels/FormsDesignerOptionsPages.cs",
 		"src/Main/Base/Project/Extensibility/ShellContributions.cs",
 		"src/Main/Base/Project/ICSharpCode.SharpDevelop.addin",
 		"src/Main/SharpDevelop/Extensibility/WorkbenchContributions.cs",
@@ -40,7 +40,6 @@ public sealed class OptionsPageResourcesTests
 		"Dialog.Options.IDEOptions.IdeTheme.Title",
 		"Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme",
 		"Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description",
-		"Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.GroupHeader",
 		"Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme",
 		"Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName",
 		"ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.AssignmentRadioButton",

@@ -259,7 +259,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		static ExtensionSettingsPanel LoadSettingsPage(string panelId)
 		{
 			var descriptors = SD.AddInTree.BuildItems<IOptionPanelDescriptor>("/SharpDevelop/Dialogs/OptionsDialog", null, false);
-			IOptionPanelDescriptor descriptor = descriptors.FirstOrDefault(d => d.ID == panelId)
+			IOptionPanelDescriptor descriptor = FindOptionsPage(descriptors, panelId)
 				?? throw new ArgumentException("No options page " + panelId);
 			var panel = descriptor.OptionPanel as ExtensionSettingsPanel
 				?? throw new InvalidOperationException(panelId + " is not an extension settings page.");
@@ -297,7 +297,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					?? throw new InvalidOperationException(panelId + " is not an extension options page.");
 				panel.LoadOptions();
 				// The content is created asynchronously: let the dispatcher run until it is there.
-				var deadline = DateTime.UtcNow.AddSeconds(10);
+				var deadline = DateTime.UtcNow.AddSeconds(30);
 				while (panel.Content.Root == null && DateTime.UtcNow < deadline) {
 					var frame = new System.Windows.Threading.DispatcherFrame();
 					System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => frame.Continue = false);
@@ -329,13 +329,16 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind and shown value and the page's category headings and descriptions (captions), without showing the dialog")]
+		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind, choices and shown value and the page's category headings and descriptions (captions), without showing the dialog")]
 		public static string ReadSettingsPage(string panelId)
 		{
 			try {
 				ExtensionSettingsPanel panel = LoadSettingsPage(panelId);
 				return JsonSerializer.Serialize(new {
-					success = true, settings = panel.Settings.Select(s => new { s.Id, s.Kind, s.DisplayName }), values = PageValues(panel),
+					success = true, settings = panel.Settings.Select(s => new {
+						s.Id, s.Kind, s.DisplayName,
+						choices = (panel.Editor(s.Id) as System.Windows.Controls.ComboBox)?.Items.OfType<System.Windows.Controls.ComboBoxItem>().Select(i => i.Tag as string),
+					}), values = PageValues(panel),
 					// Category headings and setting descriptions, in page order.
 					captions = panel.Captions.OfType<System.Windows.Controls.TextBlock>().Select(t => t.Text),
 				});

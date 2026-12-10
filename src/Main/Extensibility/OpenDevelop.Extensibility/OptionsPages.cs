@@ -21,6 +21,34 @@ namespace OpenDevelop.Extensibility.Settings
 		/// share it. <c>null</c> lists the page at the top level.
 		/// </summary>
 		public string? Category { get; init; }
+
+		/// <summary>
+		/// The category the page is listed under, instead of a name in <see cref="Category"/>: one of
+		/// <see cref="KnownSettingCategories"/> for a node the IDE has, or the extension's own, by its display name.
+		/// </summary>
+		public SettingCategory? ParentCategory { get; init; }
+
+		/// <summary>The page's place among the extension's pages under the same node; a page without one comes first.</summary>
+		public int Order { get; init; }
+	}
+
+	/// <summary>
+	/// The IDE's own nodes of Tools &gt; Options, as a page's parent category
+	/// (<see cref="OptionsPageConfiguration.ParentCategory"/>, <see cref="ExternalSettingsProviderConfiguration.ParentCategory"/>).
+	/// </summary>
+	public static class KnownSettingCategories
+	{
+		/// <summary>"OpenDevelop Options": the IDE's general settings.</summary>
+		public static SettingCategory General { get; } = new("general", "${res:Dialog.Options.TreeViewOptions.SharpDevelopOptionsText}");
+
+		/// <summary>Coding: code generation and code templates.</summary>
+		public static SettingCategory Coding { get; } = new("coding", "${res:Dialog.Options.IDEOptions.CodingOptionsText}");
+
+		/// <summary>Text Editor.</summary>
+		public static SettingCategory TextEditor { get; } = new("textEditor", "${res:Dialog.Options.IDEOptions.TextEditorOptionsText}");
+
+		/// <summary>Tools: external tools and the like.</summary>
+		public static SettingCategory Tools { get; } = new("tools", "${res:Dialog.Options.IDEOptions.ToolsOptionsText}");
 	}
 
 	/// <summary>

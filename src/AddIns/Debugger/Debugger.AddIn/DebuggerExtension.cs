@@ -108,12 +108,5 @@ namespace Debugger.AddIn
 			=> HostContribution.Pad(type, title, ToolWindowPlacement.Bottom, icon: icon, category: "Debugger", hidden: true);
 
 		// Tools > Options > Debugging
-		const string OptionsGroup = "${res:Dialog.Options.IDEOptions.Debugging}";
-		[Contribution]
-		public static HostContribution OptionsGeneral { get; } = HostContribution.OptionsPanel(typeof(DebuggingOptionsPanel),
-			"${res:Dialog.Options.IDEOptions.General}", OptionsGroup);
-		[Contribution]
-		public static HostContribution OptionsSymbols { get; } = HostContribution.OptionsPanel(typeof(DebuggingSymbolsPanel),
-			"${res:Dialog.Options.IDEOptions.Debugging.Symbols}", OptionsGroup);
 	}
 }

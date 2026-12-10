@@ -78,12 +78,6 @@ namespace ICSharpCode.XmlEditor
 			".booproj", ".fsproj", ".pyproj", ".rbproj", ".vcxproj", ".wixproj", ".ps1xml") { Icon = "FileIcons.XmlIcon", InFileDialogs = false };
 
 		[Contribution]
-		public static HostContribution EditorOptions { get; } = HostContribution.OptionsPanel(typeof(XmlEditorOptionsPanel),
-			"${res:ICSharpCode.XmlEditor.XmlEditorOptionsPanel.Title}", OptionsCategory.TextEditor);
-		[Contribution]
-		public static HostContribution SchemasOptions { get; } = HostContribution.OptionsPanel(typeof(XmlSchemasPanel),
-			"${res:ICSharpCode.XmlEditor.XmlSchemasPanel.Title}", OptionsCategory.TextEditor);
-		[Contribution]
 		public static HostContribution XPathPad { get; } = HostContribution.Pad(typeof(XPathQueryPad), "${res:ICSharpCode.XmlEditor.XPathQueryPad.Title}",
 			ToolWindowPlacement.Bottom, icon: "PadIcons.XPathQuery", category: "Tools", hidden: true);
 

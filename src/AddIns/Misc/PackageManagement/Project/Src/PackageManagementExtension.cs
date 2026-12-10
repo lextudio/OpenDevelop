@@ -25,12 +25,7 @@ namespace ICSharpCode.PackageManagement
 		internal static ActivationConstraint ProjectIsWritable { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.IsReadOnly, "^false$");
 		internal static ActivationConstraint SolutionIsWritable { get; } = ActivationConstraint.ClientContext(ClientContextKey.Solution.IsReadOnly, "^false$");
 
-		const string OptionsGroup = "${res:AddIns.PackageManagement.Options.Title}";
 
-		[Contribution]
-		public static HostContribution GeneralOptions { get; } = HostContribution.OptionsPanel(typeof(PackageManagementOptionsView), "${res:Dialog.Options.IDEOptions.General}", OptionsGroup);
-		[Contribution]
-		public static HostContribution PackageSources { get; } = HostContribution.OptionsPanel(typeof(RegisteredPackageSourcesView), "${res:AddIns.PackageManagement.Options.PackageSources}", OptionsGroup);
 
 		[Contribution]
 		public static HostContribution Console { get; } = HostContribution.Pad(typeof(PackageManagementConsolePad), "${res:AddIns.PackageManagement.ConsolePad.Title}",

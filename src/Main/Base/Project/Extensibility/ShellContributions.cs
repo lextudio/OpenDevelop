@@ -1,3 +1,4 @@
+#pragma warning disable OD0001 // OptionsPanel is obsolete for add-ins; these are the IDE's own pages.
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;

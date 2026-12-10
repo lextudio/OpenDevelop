@@ -61,7 +61,7 @@ namespace CSharpBinding.FormsDesigner
 		string GetComponentName(IComponent component)
 		{
 			string siteName = component.Site.Name;
-			if (GeneralOptionsPanel.GenerateVisualStudioStyleEventHandlers)
+			if (FormsDesignerOptions.GenerateVisualStudioStyleEventHandlers)
 				return siteName;
 			return Char.ToUpper(siteName[0]) + siteName.Substring(1);
 		}
@@ -74,7 +74,7 @@ namespace CSharpBinding.FormsDesigner
 		
 		string GetEventHandlerNameFormat()
 		{
-			if (GeneralOptionsPanel.GenerateVisualStudioStyleEventHandlers) {
+			if (FormsDesignerOptions.GenerateVisualStudioStyleEventHandlers) {
 				return "{0}_{1}";
 			}
 			return "{0}{1}";
@@ -148,7 +148,7 @@ namespace CSharpBinding.FormsDesigner
 			var primary = loader.GetPrimaryTypeDefinition();
 			var evtHandler = primary.GetMethods(m => m.Name == methodName, GetMemberOptions.IgnoreInheritedMembers).FirstOrDefault();
 			if (evtHandler == null) {
-				var insertionType = GeneralOptionsPanel.InsertTodoComment ? InsertEventHandlerBodyKind.TodoComment : InsertEventHandlerBodyKind.Nothing;
+				var insertionType = FormsDesignerOptions.InsertTodoComment ? InsertEventHandlerBodyKind.TodoComment : InsertEventHandlerBodyKind.Nothing;
 				generator.InsertEventHandler(primary, methodName, evt, true, insertionType);
 			} else {
 				CSharpBinding.Parser.CSharpFullParseInformation parseInfo;

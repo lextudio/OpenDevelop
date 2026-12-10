@@ -1101,7 +1101,7 @@ namespace ICSharpCode.FormsDesigner
 			FormsDesignerHostClient client;
 			DesignerSessionState state;
 			try {
-				var loadingTimeout = TimeSpan.FromSeconds(Gui.OptionPanels.GeneralOptionsPanel.LoadingTimeoutSeconds);
+				var loadingTimeout = TimeSpan.FromSeconds(Gui.OptionPanels.FormsDesignerOptions.LoadingTimeoutSeconds);
 				client = await FormsDesignerHostClient.AcquireSharedAsync("", "", System.Threading.CancellationToken.None,
 					childDll, loadingTimeout).ConfigureAwait(false);
 				state = await client.OpenAsync(snapshot, System.Threading.CancellationToken.None).ConfigureAwait(false);

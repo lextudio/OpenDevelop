@@ -33,7 +33,7 @@ using ICSharpCode.XmlEditor;
 
 namespace ICSharpCode.XmlEditor
 {
-	public partial class XmlSchemasPanel : UserControl, IAsyncOptionPanel, IXmlSchemasPanel
+	public partial class XmlSchemasPanel : UserControl, IXmlSchemasPanel
 	{
 		XmlSchemaCompletionCollection predefinedSchemas;
 		ICollection<string> xmlFileExtensions;
@@ -64,24 +64,11 @@ namespace ICSharpCode.XmlEditor
 			editor = new RegisteredXmlSchemasEditor(registeredXmlSchemas, xmlFileExtensions, fileAssociations, this, factory);
 		}
 		
-		public object Owner { get; set; }
-		
-		public object Control {
-			get { return this; }
-		}
-		
 		public void LoadOptions()
 		{
 			editor.LoadOptions();
-		}		
-
-		public Task LoadOptionsAsync(CancellationToken cancellationToken)
-		{
-			cancellationToken.ThrowIfCancellationRequested();
-			LoadOptions();
-			return Task.CompletedTask;
 		}
-				
+
 		/// <summary>
 		/// Saves any changes to the configured schemas.
 		/// </summary>

@@ -355,27 +355,34 @@ public sealed class TextMateGrammarIntegrationTests
 			Assert.NotEmpty(baseline);
 
 			// The page lists the light and the dark built-ins separately, each with its default selected.
-			var page = await _app.InvokeAsync("od.editor.syntax-theme-options");
-			var light = page.GetProperty("lightItems").EnumerateArray().Select(e => e.GetString()).ToArray();
-			var dark = page.GetProperty("darkItems").EnumerateArray().Select(e => e.GetString()).ToArray();
+			const string themePage = "ICSharpCode.AvalonEdit.AddIn.Options.EditorThemeOptionsProvider";
+			var page = await _app.InvokeAsync("od.options.extension-page", themePage);
+			string[] Choices(string id) => page.GetProperty("settings").EnumerateArray().Single(s => s.GetProperty("Id").GetString() == id)
+				.GetProperty("choices").EnumerateArray().Select(e => e.GetString()).ToArray();
+			var light = Choices("lightTheme");
+			var dark = Choices("darkTheme");
 			Assert.Contains("LightPlus", light);
 			Assert.Contains("SolarizedLight", light);
 			Assert.Contains("DarkPlus", dark);
 			Assert.Contains("Monokai", dark);
 			Assert.DoesNotContain("DarkPlus", light);
 			Assert.DoesNotContain("LightPlus", dark);
-			Assert.Equal("LightPlus", page.GetProperty("before").GetProperty("light").GetString());
-			Assert.Equal("DarkPlus", page.GetProperty("before").GetProperty("dark").GetString());
+			Assert.Equal("LightPlus", page.GetProperty("values").GetProperty("lightTheme").GetString());
+			Assert.Equal("DarkPlus", page.GetProperty("values").GetProperty("darkTheme").GetString());
 
 			try {
 				// Choosing and saving a light theme recolours the already open editor.
-				var picked = await _app.InvokeAsync("od.editor.syntax-theme-options", "SolarizedLight", "Monokai");
-				Assert.Equal("SolarizedLight", picked.GetProperty("stored").GetProperty("light").GetString());
-				Assert.Equal("Monokai", picked.GetProperty("stored").GetProperty("dark").GetString());
+				await _app.InvokeAsync("od.options.extension-page-save", themePage, "lightTheme", "SolarizedLight");
+				var picked = await _app.InvokeAsync("od.options.extension-page-save", themePage, "darkTheme", "Monokai");
+				Assert.Equal("SolarizedLight", picked.GetProperty("values").GetProperty("lightTheme").GetString());
+				Assert.Equal("Monokai", picked.GetProperty("values").GetProperty("darkTheme").GetString());
 				string recoloured = await IntColourAsync(Invoke, baseline);
 				Assert.NotEqual(baseline, recoloured);
 			}
-			finally { await _app.InvokeAsync("od.editor.syntax-theme-options", "LightPlus", "DarkPlus"); }
+			finally {
+				await _app.InvokeAsync("od.options.extension-page-save", themePage, "lightTheme", "LightPlus");
+				await _app.InvokeAsync("od.options.extension-page-save", themePage, "darkTheme", "DarkPlus");
+			}
 			Assert.Equal(baseline, await IntColourAsync(Invoke));
 		}
 		finally { File.Delete(file); }

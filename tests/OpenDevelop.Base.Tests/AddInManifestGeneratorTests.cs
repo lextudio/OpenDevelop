@@ -1,3 +1,4 @@
+#pragma warning disable OD0001 // The obsolete contributions are still generated.
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -1067,6 +1068,33 @@ public class AddInManifestGeneratorTests
 
 		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 			=> throw new NotSupportedException();
+	}
+
+	[Contribution]
+	public sealed class LaterEditorPage : OpenDevelop.Extensibility.Settings.OptionsPage
+	{
+		public override OpenDevelop.Extensibility.Settings.OptionsPageConfiguration OptionsPageConfiguration => new("Later") {
+			ParentCategory = OpenDevelop.Extensibility.Settings.KnownSettingCategories.TextEditor, Order = 2,
+		};
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Contribution]
+	public sealed class SoonerEditorProvider : OpenDevelop.Extensibility.Settings.ExternalSettingsProvider
+	{
+		public override OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("sooner", "Sooner",
+			OpenDevelop.Extensibility.Settings.KnownSettingCategories.TextEditor, Array.Empty<OpenDevelop.Extensibility.Settings.ExternalSetting>()) { Order = 1 };
+	}
+
+	[Fact]
+	public void OptionsPages_UnderAKnownCategory_JoinTheIdesOwnNode_InTheirOrder()
+	{
+		XElement path = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == AddInManifestGenerator.OptionsPath(OptionsCategory.TextEditor));
+		string?[] ids = path.Elements("OptionPanel").Select(e => (string?)e.Attribute("id")).ToArray();
+		int sooner = Array.IndexOf(ids, typeof(SoonerEditorProvider).FullName), later = Array.IndexOf(ids, typeof(LaterEditorPage).FullName);
+		Assert.True(sooner >= 0 && later > sooner, string.Join(", ", ids));
 	}
 
 	[Fact]

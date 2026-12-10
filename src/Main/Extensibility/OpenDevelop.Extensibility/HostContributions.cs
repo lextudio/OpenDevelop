@@ -196,12 +196,14 @@ namespace OpenDevelop.Extensibility
 
 		/// <param name="displayName">The page's name in the Options tree.</param>
 		/// <param name="category">The node it is listed under.</param>
+		[Obsolete("Write a [Contribution] OptionsPage, Setting or ExternalSettingsProvider instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution OptionsPanel(Type type, string displayName, OptionsCategory category)
 			=> new(HostContributionKind.OptionsPanel, type, displayName, null) { OptionsCategory = category };
 
 		/// <param name="displayName">The page's name in the Options tree.</param>
 		/// <param name="group">The name of a top-level node the page is listed under, created when absent; the extension's
 		/// pages with the same group share it, as <see cref="Settings.OptionsPageConfiguration.Category"/> does.</param>
+		[Obsolete("Write a [Contribution] OptionsPage, Setting or ExternalSettingsProvider instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution OptionsPanel(Type type, string displayName, string group)
 		{
 			if (string.IsNullOrWhiteSpace(group))

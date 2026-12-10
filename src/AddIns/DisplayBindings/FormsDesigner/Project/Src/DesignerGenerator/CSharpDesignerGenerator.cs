@@ -44,7 +44,7 @@ namespace ICSharpCode.FormsDesigner
 			b.AppendLine(indentation + "void " + eventMethodName + "(" + param + ")");
 			b.AppendLine(indentation + "{");
 			if (string.IsNullOrEmpty(body)) {
-				if (ICSharpCode.FormsDesigner.Gui.OptionPanels.GeneralOptionsPanel.InsertTodoComment) {
+				if (ICSharpCode.FormsDesigner.Gui.OptionPanels.FormsDesignerOptions.InsertTodoComment) {
 					body = "// TODO: Implement " + eventMethodName;
 				}
 			}

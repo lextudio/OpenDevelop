@@ -100,13 +100,13 @@ namespace ICSharpCode.AddInManager2
 		public static string Trust(string repository)
 		{
 			var panel = new TrustedRepositoriesView();
-			panel.LoadOptions();
 			var viewModel = panel.DataContext as TrustedRepositoriesViewModel;
+			viewModel?.Load();
 			if (viewModel == null)
 				return JsonSerializer.Serialize(new { success = false });
 			viewModel.NewRepository = repository;
 			viewModel.AddCommand.Execute(null);
-			panel.SaveOptions();
+			viewModel.Save();
 			return JsonSerializer.Serialize(new { success = viewModel.Repositories.Contains(repository), repositories = viewModel.Repositories.ToList(), message = viewModel.Message });
 		}
 
@@ -141,8 +141,8 @@ namespace ICSharpCode.AddInManager2
 		public static string OptionsPanel()
 		{
 			var panel = new TrustedRepositoriesView();
-			panel.LoadOptions();
 			var viewModel = panel.DataContext as TrustedRepositoriesViewModel;
+			viewModel?.Load();
 			return JsonSerializer.Serialize(new {
 				success = viewModel != null,
 				repositories = viewModel?.Repositories.ToList(),

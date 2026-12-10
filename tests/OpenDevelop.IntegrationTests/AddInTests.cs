@@ -767,6 +767,71 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
     }
 
     [Fact]
+    public async Task OptionsPages_OfTheBundledAddIns_LoadAndSave()
+    {
+        // Settings an add-in keeps itself, shown on the IDE's settings page: every editor has the stored value.
+        foreach (string provider in new[] {
+            "ICSharpCode.UnitTesting.UnitTestingOptionsProvider",
+            "Debugger.AddIn.Options.DebuggingOptionsProvider",
+            "Debugger.AddIn.Options.DebuggingSymbolsProvider",
+            "ICSharpCode.AvalonEdit.AddIn.Options.EditorMarkerOptionsProvider",
+            "ICSharpCode.AvalonEdit.AddIn.Options.EditorBehaviorOptionsProvider",
+            "ICSharpCode.AvalonEdit.AddIn.Options.EditorThemeOptionsProvider",
+            "ICSharpCode.FormsDesigner.Gui.OptionPanels.FormsDesignerGeneralOptionsProvider",
+            "ICSharpCode.FormsDesigner.Gui.OptionPanels.FormsDesignerGridOptionsProvider",
+            "ICSharpCode.FormsDesigner.Gui.OptionPanels.FormsDesignerLocalizationOptionsProvider",
+            "ICSharpCode.WpfDesign.AddIn.Options.WpfEditorOptionsProvider",
+            "ICSharpCode.XmlEditor.XmlEditorOptionsProvider",
+            "OpenDevelop.Terminal.TerminalOptionsProvider",
+        }) {
+            var page = await _app.InvokeAsync("od.options.extension-page", provider);
+            Assert.True(page.GetProperty("success").GetBoolean(), provider + ": " + page);
+            foreach (var setting in page.GetProperty("settings").EnumerateArray()) {
+                string id = setting.GetProperty("Id").GetString()!;
+                if (setting.GetProperty("Kind").GetString()!.EndsWith("Array", StringComparison.Ordinal))
+                    continue;
+                Assert.False(string.IsNullOrEmpty(page.GetProperty("values").GetProperty(id).GetString()), provider + "." + id + " shows no value: " + page);
+            }
+        }
+        // Controls of the add-ins themselves.
+        foreach (var (page, element) in new[] {
+            ("ICSharpCode.AvalonEdit.AddIn.Options.EditorGeneralOptionsPage", "checkWordWrap"),
+            ("ICSharpCode.AvalonEdit.AddIn.Options.EditorHighlightingOptionsPage", "textEditor"),
+            ("ICSharpCode.AvalonEdit.AddIn.Options.CodeTemplatesOptionsPage", "dataGrid"),
+            ("ICSharpCode.XmlEditor.XmlSchemasOptionsPage", "schemaListBox"),
+            ("ICSharpCode.PackageManagement.PackageManagementGeneralOptionsPage", "restoreCheckBox"),
+            ("ICSharpCode.PackageManagement.PackageSourcesOptionsPage", "MainGrid"),
+        }) {
+            var shown = await _app.InvokeAsync("od.options.extension-options-page", page, element, "");
+            Assert.True(shown.GetProperty("success").GetBoolean(), page + ": " + shown);
+        }
+
+        // Both kinds store what the dialog's OK button sends.
+        const string grid = "ICSharpCode.FormsDesigner.Gui.OptionPanels.FormsDesignerGridOptionsProvider";
+        var before = await _app.InvokeAsync("od.options.extension-page", grid);
+        string width = before.GetProperty("values").GetProperty("gridWidth").GetString()!;
+        try {
+            var saved = await _app.InvokeAsync("od.options.extension-page-save", grid, "alignMode", "grid");
+            Assert.Equal((true, "grid"), (saved.GetProperty("saved").GetBoolean(), saved.GetProperty("values").GetProperty("alignMode").GetString()));
+            saved = await _app.InvokeAsync("od.options.extension-page-save", grid, "gridWidth", "12");
+            Assert.Equal("12", saved.GetProperty("values").GetProperty("gridWidth").GetString());
+        } finally {
+            await _app.InvokeAsync("od.options.extension-page-save", grid, "gridWidth", width);
+            await _app.InvokeAsync("od.options.extension-page-save", grid, "alignMode", before.GetProperty("values").GetProperty("alignMode").GetString()!);
+        }
+        const string general = "ICSharpCode.AvalonEdit.AddIn.Options.EditorGeneralOptionsPage";
+        string wrap = (await _app.InvokeAsync("od.options.extension-options-page", general, "checkWordWrap", "")).GetProperty("value").GetString()!;
+        string other = wrap == "True" ? "False" : "True";
+        try {
+            var saved = await _app.InvokeAsync("od.options.extension-options-page", general, "checkWordWrap", other);
+            Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
+            Assert.Equal(other, (await _app.InvokeAsync("od.options.extension-options-page", general, "checkWordWrap", "")).GetProperty("value").GetString());
+        } finally {
+            await _app.InvokeAsync("od.options.extension-options-page", general, "checkWordWrap", wrap);
+        }
+    }
+
+    [Fact]
     public async Task UnitTestingTree_RefreshesWhenPadIsOpenedBeforeSolution()
     {
         var showPad = await _app.InvokeAsync("od.show-pad", "Unit Tests");

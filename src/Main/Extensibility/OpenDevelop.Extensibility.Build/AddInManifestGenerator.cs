@@ -1109,11 +1109,6 @@ namespace OpenDevelop.Extensibility.Build
 			// values the provider keeps itself, under its category's display name.
 			Type[] externalProviders = contributions.Where(t => typeof(Settings.ExternalSettingsProvider).IsAssignableFrom(t)).ToArray();
 			if (externalProviders.Length > 0) {
-				XElement? dialog = paths.Where(p => p.Item1 == "/SharpDevelop/Dialogs/OptionsDialog").Select(p => p.Item2).FirstOrDefault();
-				if (dialog == null) {
-					dialog = new XElement("Path", new XAttribute("name", "/SharpDevelop/Dialogs/OptionsDialog"));
-					paths.Add(("/SharpDevelop/Dialogs/OptionsDialog", dialog));
-				}
 				foreach (Type type in externalProviders) {
 					var provider = (Settings.ExternalSettingsProvider)RuntimeHelpers.GetUninitializedObject(type);
 					Settings.ExternalSettingsProviderConfiguration configuration = provider.ExternalSettingsProviderConfiguration
@@ -1130,21 +1125,12 @@ namespace OpenDevelop.Extensibility.Build
 								CategoryTerms = Terms(s.Path.SelectMany(c => c.SearchKeywords.Concat(c.Tags.Select(t => (string)t)))
 									.Concat(configuration.SearchKeywords).Concat(configuration.Tags.Select(t => (string)t))),
 							}).ToArray())));
-					if (configuration.ParentCategory == null)
-						dialog.Add(panel);
-					else
-						OptionsGroupNode(dialog, metadata?.Id ?? assemblyName, Localized(configuration.ParentCategory.DisplayName)).Add(panel);
+					OptionsNode(paths, metadata?.Id ?? assemblyName, configuration.ParentCategory, null).Add(Ordered(panel, configuration.Order));
 				}
 			}
 			// [Contribution] OptionsPage classes: Tools > Options pages with the extension's own content, under their category.
 			Type[] optionsPages = contributions.Where(t => typeof(Settings.OptionsPage).IsAssignableFrom(t)).ToArray();
 			if (optionsPages.Length > 0) {
-				// One Path element: the settings page, when there is one, is already in it.
-				XElement? dialog = paths.Where(p => p.Item1 == "/SharpDevelop/Dialogs/OptionsDialog").Select(p => p.Item2).FirstOrDefault();
-				if (dialog == null) {
-					dialog = new XElement("Path", new XAttribute("name", "/SharpDevelop/Dialogs/OptionsDialog"));
-					paths.Add(("/SharpDevelop/Dialogs/OptionsDialog", dialog));
-				}
 				foreach (Type type in optionsPages) {
 					var page = (Settings.OptionsPage)RuntimeHelpers.GetUninitializedObject(type);
 					Settings.OptionsPageConfiguration configuration = page.OptionsPageConfiguration
@@ -1154,11 +1140,7 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("label", configuration.Title),
 						new XAttribute("class", type.FullName!),
 						new XAttribute("extensionOptionsPage", "true"));
-					if (configuration.Category == null) {
-						dialog.Add(panel);
-						continue;
-					}
-					OptionsGroupNode(dialog, metadata?.Id ?? assemblyName, configuration.Category).Add(panel);
+					OptionsNode(paths, metadata?.Id ?? assemblyName, configuration.ParentCategory, configuration.Category).Add(Ordered(panel, configuration.Order));
 				}
 			}
 			foreach (var (_, element) in paths) {
@@ -1650,6 +1632,29 @@ namespace OpenDevelop.Extensibility.Build
 		static bool IsInProcess(Type extensionType)
 			=> ((Extension)RuntimeHelpers.GetUninitializedObject(extensionType)).ExtensionConfiguration?.RequiresInProcessHosting == true;
 
+		/// <summary>
+		/// The element an options page is declared in: the path of one of the IDE's own nodes (<see cref="Settings.KnownSettingCategories"/>),
+		/// the node of one of the extension's groups, or the dialog's path itself. A path already opened is joined.
+		/// </summary>
+		static XElement OptionsNode(List<(string Path, XElement Element)> paths, string extensionId, Settings.SettingCategory? category, string? group)
+		{
+			OptionsCategory? known = category == null ? null
+				: category == Settings.KnownSettingCategories.General ? OptionsCategory.General
+				: category == Settings.KnownSettingCategories.Coding ? OptionsCategory.Coding
+				: category == Settings.KnownSettingCategories.TextEditor ? OptionsCategory.TextEditor
+				: category == Settings.KnownSettingCategories.Tools ? OptionsCategory.Tools
+				: null;
+			string pathName = known is { } node ? OptionsPath(node) : OptionsDialogPath;
+			XElement? path = paths.FirstOrDefault(p => p.Path == pathName).Element;
+			if (path == null) {
+				path = new XElement("Path", new XAttribute("name", pathName));
+				paths.Add((pathName, path));
+			}
+			if (known == null && category != null)
+				group = Localized(category.DisplayName);
+			return known != null || group == null ? path : OptionsGroupNode(path, extensionId, group);
+		}
+
 		/// <summary>The top-level Tools &gt; Options node of one of the extension's groups, added to the dialog's path when absent.</summary>
 		static XElement OptionsGroupNode(XElement dialog, string extensionId, string group)
 		{
@@ -1673,7 +1678,8 @@ namespace OpenDevelop.Extensibility.Build
 				element.Add(items.OrderBy(e => e.Annotation<ToolBarOrder>()?.Value ?? 0));
 			}
 			foreach (XElement menu in element.Elements().SelectMany(e => e.Name == "ComplexCondition" ? e.Elements("MenuItem") : new[] { e })
-				.Where(e => (e.Name == "MenuItem" && (string?)e.Attribute("type") == "Menu") || (e.Name == "ToolbarItem" && (string?)e.Attribute("type") == "DropDownButton")))
+				.Where(e => (e.Name == "MenuItem" && (string?)e.Attribute("type") == "Menu") || (e.Name == "ToolbarItem" && (string?)e.Attribute("type") == "DropDownButton")
+					|| (e.Name == "OptionPanel" && e.HasElements)))
 				SortByOrder(menu);
 		}
 

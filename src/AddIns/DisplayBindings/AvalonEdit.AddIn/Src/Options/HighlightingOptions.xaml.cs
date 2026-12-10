@@ -44,7 +44,7 @@ using Microsoft.Win32;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Options
 {
-	public partial class HighlightingOptions : OptionPanel
+	public partial class HighlightingOptions : UserControl
 	{
 		public HighlightingOptions()
 		{
@@ -162,9 +162,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
-		public override void LoadOptions()
+		public void LoadOptions()
 		{
-			base.LoadOptions();
 			customizationList = new List<CustomizedHighlightingColor>(CustomizedHighlightingColor.LoadColors());
 			
 			CreateDefaultEntries(null, out defaultText, defaultEntries);
@@ -439,10 +438,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			UpdatePreview();
 		}
 		
-		public override bool SaveOptions()
+		public bool SaveOptions()
 		{
 			CustomizedHighlightingColor.SaveColors(customizationList);
-			return base.SaveOptions();
+			return true;
 		}
 		
 		void ResetButtonClick(object sender, RoutedEventArgs e)

@@ -121,7 +121,12 @@ namespace ICSharpCode.SharpDevelop.Gui
 			{
 				var window = Application.Current != null ? Application.Current.MainWindow : null;
 				double pixelsPerDip = window != null ? VisualTreeHelper.GetDpi(window).PixelsPerDip : 1.0;
-				this.IsMonospaced = await Task.Run(() => DetectMonospaced(this.FontFamily, pixelsPerDip));
+				try {
+					this.IsMonospaced = await Task.Run(() => DetectMonospaced(this.FontFamily, pixelsPerDip));
+				} catch (Exception ex) {
+					// A font the text engine cannot measure (a broken or bitmap-only file) is just not shown as monospaced.
+					ICSharpCode.Core.LoggingService.Debug("Cannot measure the font " + FontName + ": " + ex.Message);
+				}
 			}
 
 			bool DetectMonospaced(FontFamily fontFamily, double pixelsPerDip)

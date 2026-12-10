@@ -211,8 +211,8 @@ public sealed class EditorConfigIndentationIntegrationTests
             Assert.Equal("x  \ny\n", ReadDisk(file));
 
             // 6. The Behaviour options page loads at run time and explains that a matching .editorconfig overrides its values.
-            var page = await ide.InvokeAsync("od.vseditor.behavior-options-texts");
-            Assert.Contains(page.GetProperty("texts").EnumerateArray().Select(t => t.GetString()),
+            var page = await ide.InvokeAsync("od.options.extension-page", "ICSharpCode.AvalonEdit.AddIn.Options.EditorBehaviorOptionsProvider");
+            Assert.Contains(page.GetProperty("captions").EnumerateArray().Select(t => t.GetString()),
                 t => t != null && t.Contains(".editorconfig") && t.Contains("overrides"));
         }
         finally

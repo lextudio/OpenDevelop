@@ -47,17 +47,7 @@ namespace ICSharpCode.FormsDesigner
 		[Contribution]
 		public static HostContribution VBDesigner { get; } = HostContribution.DisplayBinding(typeof(VbDesignerSecondaryDisplayBinding), @"\.vb$", secondary: true);
 
-		const string OptionsGroup = "${res:ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.PanelName}";
 
-		[Contribution]
-		public static HostContribution GeneralOptions { get; } = HostContribution.OptionsPanel(typeof(GeneralOptionsPanel),
-			"${res:ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName}", OptionsGroup);
-		[Contribution]
-		public static HostContribution GridOptions { get; } = HostContribution.OptionsPanel(typeof(GridOptionsPanel),
-			"${res:ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PanelName}", OptionsGroup);
-		[Contribution]
-		public static HostContribution LocalizationOptions { get; } = HostContribution.OptionsPanel(typeof(LocalizationModelOptionsPanel),
-			"${res:ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.PanelName}", OptionsGroup);
 
 		// The designer's commands (View Code, Lock, Tab Order, the Format menu, ...) are [Contribution] Command classes in
 		// Commands/FormsCommands.cs; one Order places each in every menu it appears in. The selected component's verbs are

@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -16,45 +16,18 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.AddInManager2.ViewModel;
+using System.Windows.Controls;
 
 namespace ICSharpCode.AddInManager2.View
 {
 	/// <summary>
 	/// Interaction logic for PackageOptionsView.xaml
 	/// </summary>
-	public partial class PackageOptionsView : OptionPanel
+	public partial class PackageOptionsView : UserControl
 	{
-		private PackageOptionsViewModel viewModel;
-		
 		public PackageOptionsView()
 		{
 			InitializeComponent();
-		}
-		
-		private PackageOptionsViewModel ViewModel
-		{
-			get
-			{
-				if (viewModel == null)
-				{
-					viewModel = DataContext as PackageOptionsViewModel;
-				}
-				return viewModel;
-			}
-		}
-		
-		public override void LoadOptions()
-		{
-			ViewModel.Load();
-		}
-		
-		public override bool SaveOptions()
-		{
-			ViewModel.Save();
-			return true;
 		}
 	}
 }
