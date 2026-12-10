@@ -144,7 +144,7 @@ public sealed class RoslynatorRefactoringsIntegrationTests
     public async Task ProjectReferencingAnotherVersionOfABundledPackage_IsToldToRemoveTheReference()
     {
         // OpenDevelop bundles Roslynator.CodeFixes 5.0.1; an assembly cannot be loaded in two versions, so a project that references the
-        // package in 4.16.1 cannot have its copy loaded. That used to be silent; now the file carries a warning (OD0001) saying what to remove,
+        // package in 4.16.1 cannot have its copy loaded. That used to be silent; now the file carries a warning (OD0002) saying what to remove,
         // and the bundled refactorings keep working. The package is restored from nuget.org by the IDE, so the folder is trusted.
         var (work, solution, file) = await CreateProjectAsync(editorConfig: null);
         string project = Path.GetDirectoryName(solution)!;
@@ -172,20 +172,20 @@ public sealed class RoslynatorRefactoringsIntegrationTests
                 var diagnostics = await ide.InvokeAsync("od.diagnostics", file);
                 raw = diagnostics.ToString();
                 failures = diagnostics.TryGetProperty("diagnostics", out var list)
-                    ? list.EnumerateArray().Where(d => d.GetProperty("id").GetString() == "OD0001").ToList()
+                    ? list.EnumerateArray().Where(d => d.GetProperty("id").GetString() == "OD0002").ToList()
                     : new List<JsonElement>();
                 if (failures.Count > 0 || DateTime.UtcNow >= deadline) break;
                 await Task.Delay(1000);
             } while (true);
             if (failures.Count == 0) {
                 // The package is restored from nuget.org by the IDE; say what its restore and build did, so a missing
-                // OD0001 can be told apart from a restore that never ran or never reached the feed.
+                // OD0002 can be told apart from a restore that never ran or never reached the feed.
                 string restore = (await ide.InvokeAsync("od.output-text", "Restore")).TryGetProperty("text", out var restoreText) ? restoreText.GetString() ?? "" : "(no Restore output)";
                 string build = (await ide.InvokeAsync("od.output-text", "Build")).TryGetProperty("text", out var buildText) ? buildText.GetString() ?? "" : "(no Build output)";
                 // What the IDE pushed to the language service and when: without the package's analyzers in it there is nothing to clash.
                 string log = string.Join(Environment.NewLine, ide.Output.Split('\n')
                     .Where(l => l.Contains(" WARN ") || l.Contains("LanguageServiceProjectSnapshot") || l.Contains("solution-open/") || l.Contains("nalyzer")));
-                Assert.Fail("no OD0001 diagnostic: " + raw + Environment.NewLine + "Restore output: " + restore + Environment.NewLine + "Build output: " + build
+                Assert.Fail("no OD0002 diagnostic: " + raw + Environment.NewLine + "Restore output: " + restore + Environment.NewLine + "Build output: " + build
                     + Environment.NewLine + "IDE log: " + log);
             }
             // The package ships several assemblies (each Roslynator package carries privately renamed copies of its libraries) and they all

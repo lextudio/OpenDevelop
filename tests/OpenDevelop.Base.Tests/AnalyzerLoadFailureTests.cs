@@ -62,7 +62,7 @@ public class AnalyzerLoadFailureTests
             // so the outcome does not depend on what ran first.
             var diagnostics = await service.GetDiagnosticsAsync(id, token);
 
-            var failure = Assert.Single(diagnostics, d => d.Id == "OD0001");
+            var failure = Assert.Single(diagnostics, d => d.Id == "OD0002");
             Assert.Equal(DiagnosticSeverity.Warning, failure.Severity);
             Assert.Contains("Roslynator.CSharp.CodeFixes.dll", failure.Message);
             Assert.Contains("remove this project's reference to that Roslynator package", failure.Message);
@@ -82,7 +82,7 @@ public class AnalyzerLoadFailureTests
 
             var diagnostics = await service.GetDiagnosticsAsync(id, token);
 
-            Assert.DoesNotContain(diagnostics, d => d.Id == "OD0001");
+            Assert.DoesNotContain(diagnostics, d => d.Id == "OD0002");
         }
     }
 }

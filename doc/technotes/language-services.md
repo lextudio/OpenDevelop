@@ -390,11 +390,11 @@ version (for example `Roslynator.CodeFixes` 4.16.1) cannot be loaded and throws 
 loads the bundled assemblies before it creates the analyzer references of any project that has some (`RoslynatorProviders.EnsureLoaded`), which makes the bundled copy
 always the one in use. The project's copy is then reported instead of failing silently: `CSharpVBLanguageService.AnalyzerLoadFailures.cs` records every analyzer
 assembly that cannot be loaded (Roslyn's `AnalyzerLoadFailed` event for assemblies that hold analyzers, and the language service's own read of a project's
-assemblies for the fixer-only ones, which Roslyn never loads) and `GetDiagnosticsAsync` adds one warning, `OD0001`, at the start of every document of that project, one per
+assemblies for the fixer-only ones, which Roslyn never loads) and `GetDiagnosticsAsync` adds one warning, `OD0002`, at the start of every document of that project, one per
 package folder (a clash fails all of a package's assemblies, which would otherwise be a warning per DLL). When the cause is a clash it says what to do: for a Roslynator package, "remove this
 project's reference to that Roslynator package to use the bundled one"; for any other package, remove one of the references. Assemblies without analyzers are not reported (Roslyn's
 "no analyzers" is normal for fixer assemblies). Verified: unit facts (`AnalyzerLoadFailureTests`: a conflicting assembly built at test time is reported; a fixer-only assembly is not) and an
-isolated IDE with a project referencing `Roslynator.CodeFixes` 4.16.1 (`ProjectReferencingAnotherVersionOfABundledPackage_IsToldToRemoveTheReference`: one `OD0001` naming Roslynator, and the
+isolated IDE with a project referencing `Roslynator.CodeFixes` 4.16.1 (`ProjectReferencingAnotherVersionOfABundledPackage_IsToldToRemoveTheReference`: one `OD0002` naming Roslynator, and the
 bundled refactorings still offered). Not verified: `Roslynator.Refactorings` in another version (the same mechanism), other analyzer packages whose private dependencies clash
 with each other (the message is generic), how the warning looks in the editor and the Error List, and that it can be suppressed (it is a warning of the language service, not of the compiler, so
 `.editorconfig` severities do not apply to it).

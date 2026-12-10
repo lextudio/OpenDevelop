@@ -11,7 +11,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
     public sealed partial class CSharpVBLanguageService
     {
         /// <summary>The id of the diagnostic that reports an analyzer assembly that could not be loaded.</summary>
-        internal const string AnalyzerLoadFailureId = "OD0001";
+        internal const string AnalyzerLoadFailureId = "OD0002";
 
         // Analyzer assemblies that failed to load, by path: the reason, and whether it was a clash with another copy of the assembly.
         // Without this a failed load is silent: Roslyn skips the assembly and the project simply has no diagnostics (or fixes) from it.

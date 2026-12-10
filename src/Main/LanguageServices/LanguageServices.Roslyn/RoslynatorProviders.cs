@@ -32,7 +32,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// <summary>
         /// Loads the bundled assemblies now. An assembly cannot be loaded in two versions, so whichever copy of a Roslynator package is
         /// loaded first wins: loading the bundled ones before any project's analyzer references makes that always the bundled copy, so a
-        /// project that references the same package in another version gets the load-failure diagnostic (OD0001) every time, instead of
+        /// project that references the same package in another version gets the load-failure diagnostic (OD0002) every time, instead of
         /// the outcome depending on whether a code action or the project's analyzers happened to run first.
         /// </summary>
         public static void EnsureLoaded()
