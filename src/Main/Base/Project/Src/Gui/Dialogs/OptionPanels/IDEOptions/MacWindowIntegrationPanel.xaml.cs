@@ -8,6 +8,18 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		public MacWindowIntegrationPanel()
 		{
 			InitializeComponent();
+			// The material can be chosen only while both check boxes above it are on.
+			RoutedEventHandler update = (_, _) => UpdateMaterialPanel();
+			foreach (var box in new[] { enableCheckBox, backdropCheckBox }) {
+				box.Checked += update;
+				box.Unchecked += update;
+			}
+			UpdateMaterialPanel();
+		}
+
+		void UpdateMaterialPanel()
+		{
+			materialPanel.IsEnabled = enableCheckBox.IsEnabled && enableCheckBox.IsChecked == true && backdropCheckBox.IsChecked == true;
 		}
 
 		public override void LoadOptions()
@@ -17,6 +29,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				unsupportedText.Visibility = Visibility.Collapsed;
 				enableCheckBox.IsChecked = MacWindowIntegration.IsEnabled;
 				backdropCheckBox.IsChecked = MacWindowIntegration.IsBackdropPreferred;
+				materialComboBox.SelectedValue = MacWindowIntegration.BackdropMaterial;
 			} else {
 				// The setting is macOS-only; show why the check box cannot be used instead of hiding the panel.
 				enableCheckBox.IsEnabled = false;
@@ -24,12 +37,14 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				backdropCheckBox.IsChecked = false;
 				unsupportedText.Visibility = Visibility.Visible;
 			}
+			UpdateMaterialPanel();
 		}
 
 		public override bool SaveOptions()
 		{
 			if (MacWindowIntegration.IsSupported) {
-				// The material setting first: the integration's own change re-applies both.
+				// The material settings first: the integration's own change re-applies all of them.
+				MacWindowIntegration.SetBackdropMaterial(materialComboBox.SelectedValue as string);
 				MacWindowIntegration.SetBackdropEnabled(backdropCheckBox.IsChecked == true);
 				MacWindowIntegration.SetEnabled(enableCheckBox.IsChecked == true);
 			}

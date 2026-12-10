@@ -11242,7 +11242,22 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>半透明窗口：标题栏、工具栏和工具面板后面显示 macOS 毛玻璃材质</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
-    <value>文档、菜单和下拉列表保持不透明。关闭立即生效；开启在下次启动 OpenDevelop 时生效。</value>
+    <value>文档、菜单和下拉列表保持不透明。关闭或更换材质立即生效；开启在下次启动 OpenDevelop 时生效。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
+    <value>材质：</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
+    <value>亚克力</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
+    <value>薄亚克力</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>此选项仅在 macOS 上可用。</value>

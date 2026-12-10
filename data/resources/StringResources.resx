@@ -11662,7 +11662,22 @@ Trust the folder only if you know where it came from.</value>
     <value>Translucent window: the macOS material shows behind the title bar, toolbars and tool pads</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
-    <value>Documents, menus and drop-downs stay opaque. Turning it off applies immediately; turning it on applies the next time OpenDevelop starts.</value>
+    <value>Documents, menus and drop-downs stay opaque. Turning it off or changing the material applies immediately; turning it on applies the next time OpenDevelop starts.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
+    <value>Material:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
+    <value>Thin Acrylic</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>This option is available on macOS only.</value>

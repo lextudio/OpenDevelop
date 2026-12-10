@@ -85,6 +85,19 @@ public class MacWindowIntegrationTests
             var initial = await StateAsync(ide);
             Assert.SkipUnless(initial.GetProperty("glassActive").GetBoolean(), "This host shows no window material.");
 
+            // The default material is the nearest to Windows Mica Alt, and the host shows what was asked for.
+            Assert.Equal("MicaAlt", initial.GetProperty("backdropRequested").GetString());
+            Assert.Equal("MicaAlt", initial.GetProperty("actualBackdrop").GetString());
+
+            // Another material from the option's list replaces it without a restart.
+            foreach (string material in new[] { "Acrylic", "ThinAcrylic", "Mica", "MicaAlt" })
+            {
+                var changed = (await ide.InvokeAsync("od.mac-window-integration", "", "", material)).GetProperty("state");
+                Assert.Equal(material, changed.GetProperty("backdropRequested").GetString());
+                Assert.Equal(material, changed.GetProperty("actualBackdrop").GetString());
+                Assert.True(changed.GetProperty("glassActive").GetBoolean());
+            }
+
             // A theme change replaces the theme's brushes; the cleared ones must stay in front of them.
             foreach (string theme in new[] { "Dark", "Blue", "Light" })
             {

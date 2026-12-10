@@ -57,5 +57,35 @@ namespace ICSharpCode.SharpDevelop
 		{
 			SD.GetService<IPropertyService>()?.Set(BackdropPropertyName, enabled);
 		}
+
+		/// <summary>
+		/// The persisted property for which material the translucent window shows. The names are the Windows
+		/// ones (LibreWPF's <c>MacBackdrop</c> has a value of the same name for each, shown with the nearest
+		/// macOS material), from the least to the most see-through.
+		/// </summary>
+		public const string BackdropMaterialPropertyName = "CoreProperties.MacWindowBackdropMaterial";
+
+		/// <summary>The materials the user can choose, in the order the option lists them.</summary>
+		public static readonly string[] BackdropMaterials = { "Mica", "MicaAlt", "Acrylic", "ThinAcrylic" };
+
+		public const string DefaultBackdropMaterial = "MicaAlt";
+
+		/// <summary>The stored material; anything else that was stored reads as the default.</summary>
+		public static string BackdropMaterial {
+			get {
+				var properties = SD.GetService<IPropertyService>();
+				return NormalizeBackdropMaterial(properties?.Get(BackdropMaterialPropertyName, DefaultBackdropMaterial));
+			}
+		}
+
+		public static string NormalizeBackdropMaterial(string material)
+		{
+			return Array.IndexOf(BackdropMaterials, material) >= 0 ? material : DefaultBackdropMaterial;
+		}
+
+		public static void SetBackdropMaterial(string material)
+		{
+			SD.GetService<IPropertyService>()?.Set(BackdropMaterialPropertyName, NormalizeBackdropMaterial(material));
+		}
 	}
 }

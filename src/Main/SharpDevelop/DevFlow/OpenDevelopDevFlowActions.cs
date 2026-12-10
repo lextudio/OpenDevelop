@@ -637,7 +637,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		[DevFlowAction("od.mac-window-integration", Description = "macOS deep integration (fused title bar and native menu bar). Builds the real Tools > Options panel, loads it, optionally sets its check box to <enabled> (true/false) and the translucent-window check box to <backdrop> (true/false) and saves it exactly as the options dialog does, then reports what the window did: whether it is fused, whether the native menu bar is active, the in-window menu, the drawn title, the strip insets, the requested and actual material and the background each surface paints. Call without an argument to only read the state.")]
-		public static string MacWindowIntegrationState(string enabled = null, string backdrop = null)
+		public static string MacWindowIntegrationState(string enabled = null, string backdrop = null, string material = null)
 		{
 			try {
 				var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.MacWindowIntegrationPanel();
@@ -652,6 +652,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				}
 				if (!string.IsNullOrEmpty(backdrop) && backdropCheck != null && check?.IsEnabled == true) {
 					backdropCheck.IsChecked = string.Equals(backdrop, "true", StringComparison.OrdinalIgnoreCase);
+					save = true;
+				}
+				// The material (Mica, MicaAlt, Acrylic or ThinAcrylic) is chosen in the panel's own list, like a user would.
+				if (!string.IsNullOrEmpty(material) && panel.FindName("materialComboBox") is System.Windows.Controls.ComboBox materialCombo && check?.IsEnabled == true) {
+					materialCombo.SelectedValue = material;
 					save = true;
 				}
 				if (save)

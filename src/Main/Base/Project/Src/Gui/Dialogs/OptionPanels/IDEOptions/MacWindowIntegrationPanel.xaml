@@ -19,6 +19,16 @@
 					x:Name="backdropCheckBox"
 					IsEnabled="{Binding IsChecked, ElementName=enableCheckBox}"
 					Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox}" />
+				<StackPanel x:Name="materialPanel" Orientation="Horizontal" Margin="20,6,2,2">
+					<TextBlock VerticalAlignment="Center" Margin="0,0,8,0"
+						Text="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel}" />
+					<ComboBox x:Name="materialComboBox" MinWidth="160" SelectedValuePath="Tag">
+						<ComboBoxItem Tag="Mica" Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica}" />
+						<ComboBoxItem Tag="MicaAlt" Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt}" />
+						<ComboBoxItem Tag="Acrylic" Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic}" />
+						<ComboBoxItem Tag="ThinAcrylic" Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic}" />
+					</ComboBox>
+				</StackPanel>
 				<TextBlock Margin="2,6,2,2" TextWrapping="Wrap"
 					Text="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription}" />
 			</StackPanel>

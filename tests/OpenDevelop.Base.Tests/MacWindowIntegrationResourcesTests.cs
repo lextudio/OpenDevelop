@@ -27,7 +27,8 @@ public sealed class MacWindowIntegrationResourcesTests
 	public void ThePanelUsesTheExpectedKeys()
 	{
 		var keys = KeysUsedByThePanel();
-		foreach (string suffix in new[] { "PanelName", "GroupBox", "EnableCheckBox", "Description", "Unsupported" })
+		foreach (string suffix in new[] { "PanelName", "GroupBox", "EnableCheckBox", "Description", "Unsupported",
+			"BackdropCheckBox", "BackdropDescription", "MaterialLabel", "MaterialMica", "MaterialMicaAlt", "MaterialAcrylic", "MaterialThinAcrylic" })
 			Assert.Contains(Prefix + suffix, keys);
 	}
 

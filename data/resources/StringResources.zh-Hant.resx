@@ -11174,7 +11174,22 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>半透明視窗：標題列、工具列和工具窗格後方顯示 macOS 毛玻璃材質</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
-    <value>文件、選單和下拉清單保持不透明。關閉立即生效；開啟會在下次啟動 OpenDevelop 時生效。</value>
+    <value>文件、選單和下拉清單保持不透明。關閉或更換材質立即生效；開啟會在下次啟動 OpenDevelop 時生效。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
+    <value>材質：</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
+    <value>壓克力</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
+    <value>薄壓克力</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>此選項僅在 macOS 上可用。</value>

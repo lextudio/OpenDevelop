@@ -232,7 +232,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// The material behind the window. The host adds it only to a window created with it, so this first
 			// call (before the window is shown) decides whether it can appear at all; the chrome turns
 			// translucent only while the host reports a material (ActualBackdrop), never on a request alone.
-			MacWindow.SetBackdrop(this, MacWindowIntegration.IsBackdropEnabled ? MacBackdrop.UnderWindowBackground : MacBackdrop.None);
+			MacWindow.SetBackdrop(this, MacWindowIntegration.IsBackdropEnabled ? MacBackdropFor(MacWindowIntegration.BackdropMaterial) : MacBackdrop.None);
 			UpdateMacWindowAppearance();
 			MacWindowGlass.AttachWindow(this, topStrip, toolBarTray, statusBar);
 			UpdateMacWindowGlass();
@@ -250,7 +250,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				.FromProperty(MacWindow.CaptionInsetsProperty, typeof(Window))
 				.AddValueChanged(this, (_, _) => UpdateMacWindowCaptionInsets());
 			SD.PropertyService.PropertyChanged += (_, e) => {
-				if (e.PropertyName == MacWindowIntegration.PropertyName || e.PropertyName == MacWindowIntegration.BackdropPropertyName)
+				if (e.PropertyName == MacWindowIntegration.PropertyName || e.PropertyName == MacWindowIntegration.BackdropPropertyName
+					|| e.PropertyName == MacWindowIntegration.BackdropMaterialPropertyName)
 					ApplyMacWindowIntegration();
 			};
 			// The bar is installed asynchronously after the window is loaded, so report once the dispatcher is idle.
@@ -268,6 +269,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void UpdateMacWindowAppearance()
 		{
 			MacWindow.SetAppearance(this, IdeThemeService.CurrentTheme == IdeThemeService.Dark ? MacAppearance.Dark : MacAppearance.Light);
+		}
+
+		// The stored names are MacBackdrop's own names for the four Windows materials.
+		static MacBackdrop MacBackdropFor(string material)
+		{
+			return Enum.TryParse(material, out MacBackdrop backdrop) ? backdrop : MacBackdrop.MicaAlt;
 		}
 
 		void UpdateMacWindowGlass()
