@@ -1,6 +1,7 @@
 # OpenDevelop.Extensibility: an async add-in API modelled on VisualStudio.Extensibility
 
-Status: design draft (2026-12-05). Nothing here is implemented yet.
+Status: implemented (the dated sections record what was built and when); API version 1.0 has not been released yet, so
+names may still change. The first sections are the original design of 2026-12-05.
 Related: `addin-api-async.md` (the async twins already added to the `SD.*` services).
 
 ## Goal
@@ -1098,6 +1099,28 @@ The Project Browser's commands read their node through `SDExtensibilityHost.Call
 `ShellContextKey.OwnerActions` says which of them (cut, paste, browse, ...) the node offers.
 `HostContribution.EmbeddedTemplates` carries the IDE's own `.xft`/`.xpt` templates for an extension without a project
 language (SharpDevelop Reports).
+
+**Metadata, install limits, the extension's life and feature flags (2026-12-10).** The parts of VisualStudio.Extensibility
+first left out as "for the Marketplace" or "for VS's own flags":
+
+- `ExtensionMetadata` takes `License`, `MoreInfo`, `ReleaseNotes`, `Icon`, `PreviewImage`, `Tags` and `Preview`. They become
+  root attributes of the manifest (`license`, `url`, `releaseNotes`, `icon`, `previewImage`, `tags`, `preview`), which an older
+  IDE ignores, and the AddIn manager shows them. `MoreInfo` is a web address, pictures are files of the package, and the
+  other two can be either. A package is shown before anyone trusts it, so the manager opens only `http`/`https` addresses and
+  documents inside the package's folder.
+- `InstallationTargetArchitecture` (x64, Arm64) is checked like the operating systems, when installing and when loading.
+  `InstallationTargetVersion` (`6.1` or `[6.1,7.0)`) becomes a `Dependency` on the IDE's own identity, `SharpDevelop`, which
+  every IDE version already checks.
+- `Extension` has `OnInitializedAsync`, `ShutdownToken`, `ServiceProvider` and `Dispose(bool)`. `OnInitializedAsync` runs once on
+  the thread pool; contributions do not wait for it. At shutdown the token is cancelled first. An extension in its own process
+  then has its parts, itself and its services disposed. In process, only the extension is disposed, because the workbench may
+  still hold its parts.
+- `[Contribution] static FeatureFlag` declares a preview feature. The manifest lists it under `/SharpDevelop/FeatureFlags`, and
+  Tools > Options > General > Preview Features shows the flags of all extensions, off by default. A flag is stored as a Boolean
+  setting of its name, so reading it, its changes and its use in a condition need nothing new between the processes.
+  `ActivationConstraint.FeatureFlag`, `SettingRule.FeatureFlag`, `Setting<T>.AlternateDefault` and
+  `Settings().IsFeatureFlagEnabledAsync` take the name, as VS's do.
+- A client context has `Extensibility`, and `TextRange` has `StartsWith`, `EndsWith`, `IndexOf` and `LastIndexOf`.
 
 The condition evaluators and doozers that remain serve the manifests themselves (menus, separators, pads, project options);
 new code states its conditions as an `ActivationConstraint`.

@@ -7655,6 +7655,24 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
     <value>最後更新：</value>
   </data>
+  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
+    <value>版本資訊</value>
+  </data>
+  <data name="AddInManager2.Details.Tags" xml:space="preserve">
+    <value>標籤：</value>
+  </data>
+  <data name="AddInManager2.Preview" xml:space="preserve">
+    <value>預覽版</value>
+  </data>
+  <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
+    <value>無法在此安裝 {0}：它僅支援 {1} 處理器，而目前是 {2}。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.PanelName" xml:space="preserve">
+    <value>預覽功能</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
+    <value>已安裝的延伸模組沒有提供預覽功能。</value>
+  </data>
   <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
     <value>詳細資訊</value>
   </data>

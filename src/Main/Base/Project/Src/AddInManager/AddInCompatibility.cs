@@ -54,7 +54,9 @@ namespace ICSharpCode.AddInManager2.Model
 			Version max = reference.MaximumVersion;
 			if (min == null || max == null || (min.Major == 0 && min.Minor == 0 && max.Major == int.MaxValue))
 				return string.Empty; // no version stated
-			return min == max ? " " + min : " " + min + " to " + max;
+			if (max.Major == int.MaxValue)
+				return " " + min + " or later";
+			return min == max ? " " + min : " " + min + " to " + (max.Minor == int.MaxValue ? max.Major + ".x" : max.ToString());
 		}
 	}
 }

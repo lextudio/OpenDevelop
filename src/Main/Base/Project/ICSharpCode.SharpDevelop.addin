@@ -474,6 +474,10 @@
 			             label = ".NET SDK"
 			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.DotNetSdkOptions"/>
 
+			<OptionPanel id    = "PreviewFeatures"
+			             label = "${res:Dialog.Options.IDEOptions.PreviewFeatures.PanelName}"
+			             class = "ICSharpCode.SharpDevelop.Extensibility.FeatureFlagsPanel"/>
+
 		</OptionPanel>
 		
 		<OptionPanel id    = "CodingOptions"

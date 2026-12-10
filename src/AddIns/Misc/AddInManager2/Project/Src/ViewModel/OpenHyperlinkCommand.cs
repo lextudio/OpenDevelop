@@ -44,7 +44,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			Uri uri = parameter as Uri;
 			if (uri != null)
 			{
-				StartProcess(uri.AbsoluteUri);
+				StartProcess(uri.IsFile ? uri.LocalPath : uri.AbsoluteUri);
 			}
 			else
 			{
@@ -56,7 +56,8 @@ namespace ICSharpCode.AddInManager2.ViewModel
 		{
 			try
 			{
-				System.Diagnostics.Process.Start(fileName);
+				// .NET starts only executables unless the shell is asked to open the address or document.
+				Process.Start(new ProcessStartInfo(fileName) { UseShellExecute = true })?.Dispose();
 			}
 			catch (Exception)
 			{

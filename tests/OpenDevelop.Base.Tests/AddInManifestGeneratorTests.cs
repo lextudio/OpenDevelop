@@ -125,6 +125,8 @@ public class AddInManifestGeneratorTests
 
 	// Listed on the assembly's options page, ordered by declaring type and property name.
 	[Contribution]
+	public static OpenDevelop.Extensibility.Settings.FeatureFlag PreviewFlag { get; } = new("generatorTests.preview", "%GeneratorTests.Preview%") { Description = "Try it", RequiresRestart = true };
+	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<bool> FlagSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Boolean("generatorTests.flag", "A flag", true);
 	[Contribution]
 	public static OpenDevelop.Extensibility.Settings.Setting<int> LimitSetting { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.limit", "A limit", 7, minimum: 1, maximum: 99);
@@ -909,6 +911,16 @@ public class AddInManifestGeneratorTests
 		Assert.True(Runs("1.2"));
 		Assert.True(Runs("1.9"));
 		Assert.False(Runs("2.0"));
+	}
+
+	[Fact]
+	public void FeatureFlags_AreListedForThePreviewFeaturesPage_NotAmongTheSettings()
+	{
+		XElement addIn = Generate();
+		XElement flag = Assert.Single(Assert.Single(addIn.Elements("Path"), p => (string?)p.Attribute("name") == FeatureFlagsPanel.Path).Elements(), e => (string?)e.Attribute("id") == "generatorTests.preview");
+		Assert.Equal(("String", "${res:GeneratorTests.Preview}", "Try it", "true"),
+			(flag.Name.LocalName, (string?)flag.Attribute("text"), (string?)flag.Attribute("description"), (string?)flag.Attribute("requiresRestart")));
+		Assert.DoesNotContain(addIn.Descendants("OptionPanel"), p => ((string?)p.Attribute("extensionSettings"))?.Contains("generatorTests.preview") == true);
 	}
 
 	[Fact]

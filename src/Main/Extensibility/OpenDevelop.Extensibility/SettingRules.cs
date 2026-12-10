@@ -11,7 +11,7 @@ namespace OpenDevelop.Extensibility.Settings
 	/// When a setting is shown or can be changed on the options page (VS's SettingRule, for
 	/// <see cref="Setting.VisibleWhen"/> and <see cref="Setting.EnabledWhen"/>). The page evaluates it against the values
 	/// on the page as the user edits them, and against the stored values of settings it does not show. OpenDevelop has no
-	/// feature flags or UI contexts: <see cref="FeatureFlag"/> and <see cref="UIContext"/> rules see them as off.
+	/// UI contexts: <see cref="UIContext"/> rules see them as off.
 	/// </summary>
 	public sealed class SettingRule
 	{
@@ -69,7 +69,7 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public static SettingRule EnvironmentVariableMatches(string name, string pattern) => Make("envMatches", ("name", Id(name)), ("pattern", Pattern(pattern)));
 
-		/// <summary>True when the feature flag's state is <paramref name="expectedValue"/>; OpenDevelop has none, so every flag is off.</summary>
+		/// <summary>True when the state of the feature flag <paramref name="name"/> (a <see cref="Settings.FeatureFlag"/>) is <paramref name="expectedValue"/>; a flag nobody declares is off.</summary>
 		public static SettingRule FeatureFlag(string name, bool expectedValue) => Make("featureFlag", ("name", Id(name)), ("expected", expectedValue));
 
 		/// <summary>True when the UI context's state is <paramref name="expectedValue"/>; OpenDevelop has none, so every context is inactive.</summary>
@@ -131,6 +131,8 @@ namespace OpenDevelop.Extensibility.Settings
 				case "envMatches":
 					return Regex.IsMatch(environmentVariable(S("name")!) ?? "", S("pattern")!);
 				case "featureFlag":
+					// A flag's state is stored as a setting of its name.
+					return rule["expected"]?.GetValue<bool>() == Settings.FeatureFlag.IsOn(settingValue(S("name")!));
 				case "uiContext":
 					return rule["expected"]?.GetValue<bool>() == false;
 				case "and":

@@ -168,6 +168,17 @@ namespace ICSharpCode.AddInManager2.Model
 						return null;
 					}
 
+					if (!addIn.IsSupportedOnCurrentArchitecture)
+					{
+						SD.Log.WarnFormatted("[AddInManager2] Refusing {0}: it supports only {1}.", fileName, addIn.SupportedArchitectures);
+						_events.OnAddInOperationError(
+							new AddInOperationErrorEventArgs(
+								StringParser.Format(
+									SD.ResourceService.GetString("AddInManager2.UnsupportedArchitecture"),
+									addIn.Name, addIn.SupportedArchitectures, AddIn.CurrentArchitecture)));
+						return null;
+					}
+
 					// Try to find this AddIn in current registry
 					string identity = addIn.Manifest.PrimaryIdentity;
 					AddIn foundAddIn = null;

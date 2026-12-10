@@ -349,7 +349,7 @@ namespace OpenDevelop.Extensibility.Hosting
 			}
 			// A lens is clicked in its document's editor, which is the active document.
 			string path = entry.Context.Document.FilePath;
-			var clientContext = new ClientContext(path, path);
+			var clientContext = new ClientContext(path, path, (provider as ExtensionPart)?.TryGetExtensibility());
 			if (entry.Lens is VisualCodeLens visual && showVisualization != null) {
 				CodeLensLabel label = await visual.GetLabelAsync(entry.Context, cancellationToken).ConfigureAwait(false);
 				ToolWindows.RemoteUserControl control = await visual.GetVisualizationAsync(entry.Context, clientContext, cancellationToken).ConfigureAwait(false)

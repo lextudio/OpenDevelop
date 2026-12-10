@@ -492,5 +492,20 @@ namespace OpenDevelop.Extensibility.Hosting
 			Editor.ClassificationTypeConfiguration.RegisterContributions(extension.GetType().Assembly);
 			extension.InitializeServices(services);
 		}
+
+		/// <summary>
+		/// Starts the extension once its services are built: its <c>OnInitializedAsync</c> runs on the thread pool, and the
+		/// task is its outcome, which the host reports and no contribution waits for.
+		/// </summary>
+		public static Task StartExtensionAsync(Extension extension, IServiceProvider provider)
+			=> (extension ?? throw new ArgumentNullException(nameof(extension))).StartAsync(provider ?? throw new ArgumentNullException(nameof(provider)));
+
+		/// <summary>The feature flag and the default (as stored text) of a setting's <c>AlternateDefault</c>, for the manifest; nulls when it has none.</summary>
+		public static (string? FlagName, string? Default) AlternateDefaultOf(Settings.Setting setting)
+			=> (setting ?? throw new ArgumentNullException(nameof(setting))) is { AlternateDefaultFlag: { } flag } ? (flag, setting.FormatAlternateDefault()) : (null, null);
+
+		/// <summary>Cancels the extension's <c>ShutdownToken</c>: called before its parts, and then the extension itself, are disposed.</summary>
+		public static void SignalShutdown(Extension extension)
+			=> (extension ?? throw new ArgumentNullException(nameof(extension))).SignalShutdown();
 	}
 }

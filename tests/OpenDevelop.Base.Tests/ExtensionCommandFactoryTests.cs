@@ -16,7 +16,20 @@ public sealed class TestExtension : Extension
 	protected override void InitializeServices(IServiceCollection serviceCollection)
 	{
 		serviceCollection.AddSingleton(new ExtensionCommandFactoryTests.Greeting("hello"));
+		serviceCollection.AddSingleton(this);
 	}
+
+	// What happened to this instance, in order (ExtensionLifecycleAndFlagsTests).
+	public readonly System.Collections.Concurrent.ConcurrentQueue<string> Life = new();
+
+	protected override Task OnInitializedAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
+	{
+		Life.Enqueue("initialized " + ServiceProvider.GetRequiredService<ExtensionCommandFactoryTests.Greeting>().Text);
+		cancellationToken.Register(() => Life.Enqueue("shutdown"));
+		return Task.CompletedTask;
+	}
+
+	protected override void Dispose(bool isDisposing) => Life.Enqueue("disposed " + ShutdownToken.IsCancellationRequested);
 }
 
 public class ExtensionCommandFactoryTests

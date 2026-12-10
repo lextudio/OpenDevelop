@@ -21,6 +21,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>One setting, as the manifest describes it.</summary>
 		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[] Choices = null)
 		{
+			/// <summary>The feature flag whose state decides between <see cref="Default"/> and <see cref="AlternateDefault"/>; null for none.</summary>
+			public string AlternateDefaultFlag { get; init; }
+
+			/// <summary>The default, as stored text, while <see cref="AlternateDefaultFlag"/> is on.</summary>
+			public string AlternateDefault { get; init; }
+
 			/// <summary>Shown under the setting; null for none.</summary>
 			public string Description { get; init; }
 
@@ -332,7 +338,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			this.read = read ?? throw new ArgumentNullException(nameof(read));
 			this.write = write ?? throw new ArgumentNullException(nameof(write));
 			this.warn = warn ?? throw new ArgumentNullException(nameof(warn));
-			settings = JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>();
+			settings = (JsonSerializer.Deserialize<SettingDescription[]>(settingsJson ?? "[]") ?? Array.Empty<SettingDescription>())
+				.Select(s => s.AlternateDefaultFlag != null && bool.TryParse(read(s.AlternateDefaultFlag), out bool on) && on ? s with { Default = s.AlternateDefault } : s)
+				.ToArray();
 			filterBox.TextChanged += (_, _) => ApplyRules();
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

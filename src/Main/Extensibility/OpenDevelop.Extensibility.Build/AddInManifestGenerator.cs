@@ -278,6 +278,107 @@ namespace OpenDevelop.Extensibility.Build
 			return string.Join(" ", names);
 		}
 
+		/// <summary>Where an extension's <see cref="Settings.FeatureFlag"/>s are listed for the IDE's Preview Features options page.</summary>
+		public const string FeatureFlagsPath = "/SharpDevelop/FeatureFlags";
+
+		/// <summary>
+		/// The root attribute that carries <see cref="ExtensionMetadata.InstallationTargetArchitecture"/>, as
+		/// <see cref="SupportedOperatingSystemsAttribute"/> does the operating systems.
+		/// </summary>
+		public const string SupportedArchitecturesAttribute = "supportedArchitectures";
+
+		/// <summary>The attribute's value ("x64", "arm64", separated by spaces); null when the extension does not restrict them.</summary>
+		public static string? SupportedArchitecturesValue(ProcessorArchitectures? architectures)
+		{
+			if (architectures is not ProcessorArchitectures value)
+				return null;
+			var names = new List<string>();
+			if (value.HasFlag(ProcessorArchitectures.X64))
+				names.Add("x64");
+			if (value.HasFlag(ProcessorArchitectures.Arm64))
+				names.Add("arm64");
+			if (names.Count == 0)
+				throw new InvalidOperationException("ExtensionMetadata.InstallationTargetArchitecture names no architecture; leave it null to support all of them.");
+			return string.Join(" ", names);
+		}
+
+		/// <summary>
+		/// <see cref="ExtensionMetadata.InstallationTargetVersion"/> as the version range of a Dependency on the IDE
+		/// ("SharpDevelop", its add-in identity). The add-in manager includes both ends and ignores the parts an end leaves out,
+		/// so an excluded upper end becomes the last version before it.
+		/// </summary>
+		public static string IdeVersionRange(string range)
+		{
+			string text = range.Trim();
+			Exception Invalid(string why) => new InvalidOperationException($"ExtensionMetadata.InstallationTargetVersion \"{range}\" {why}; write a lowest version (6.1) or a range ([6.1,7.0)).");
+			Version ParseEnd(string end) => Version.TryParse(end.Trim(), out Version? version) ? version : throw Invalid($"has \"{end.Trim()}\", which is no version with at least two parts");
+			const string Last = "2147483647.2147483647";
+			if (text.Length > 0 && text[0] is not ('[' or '('))
+				return ParseEnd(text) + "-" + Last;
+			string[] ends = text.Length < 2 ? Array.Empty<string>() : text[1..^1].Split(',');
+			if (ends.Length != 2 || text[^1] is not (']' or ')'))
+				throw Invalid("is no version range");
+			bool openStart = string.IsNullOrWhiteSpace(ends[0]), openEnd = string.IsNullOrWhiteSpace(ends[1]);
+			if (text[0] == '(' && !openStart)
+				throw Invalid("excludes its lowest version, which the add-in manager cannot check");
+			Version lowest = openStart ? new Version(0, 0) : ParseEnd(ends[0]);
+			if (openEnd)
+				return lowest + "-" + Last;
+			Version highest = ParseEnd(ends[1]);
+			if (lowest > highest || (text[^1] == ')' && lowest == highest))
+				throw Invalid("contains no version");
+			return lowest + "-" + (text[^1] == ']' ? highest : Before(highest) ?? throw Invalid("contains no version"));
+		}
+
+		// The last version before this one, leaving out the parts that no longer matter: 7.0 gives 6.2147483647, 7.2.3 gives 7.2.2.
+		static Version? Before(Version version)
+		{
+			if (version.Revision > 0)
+				return new Version(version.Major, version.Minor, version.Build, version.Revision - 1);
+			if (version.Build > 0)
+				return new Version(version.Major, version.Minor, version.Build - 1);
+			if (version.Minor > 0)
+				return new Version(version.Major, version.Minor - 1);
+			return version.Major > 0 ? new Version(version.Major - 1, int.MaxValue) : null;
+		}
+
+		/// <summary>
+		/// The root attributes the AddIn manager shows an extension with, checked here so that a mistake is a build error
+		/// rather than a link that does nothing.
+		/// </summary>
+		public static IEnumerable<XAttribute> PresentationAttributes(ExtensionMetadata metadata)
+		{
+			string? Web(string? text) => Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) ? uri.AbsoluteUri : null;
+			string Packaged(string property, string text, string[] extensions)
+			{
+				string path = text.Replace('\\', '/');
+				if (Path.IsPathRooted(path) || path.Contains(':') || path.Split('/').Any(part => part is "" or "." or ".."))
+					throw new InvalidOperationException($"ExtensionMetadata.{property} \"{text}\" must be a relative path inside the package.");
+				if (!extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
+					throw new InvalidOperationException($"ExtensionMetadata.{property} \"{text}\" must be one of {string.Join(", ", extensions)}.");
+				return path;
+			}
+			string[] documents = { ".txt", ".md", ".rtf", ".html", ".htm", ".pdf" };
+			string[] pictures = { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico" };
+			if (!string.IsNullOrWhiteSpace(metadata.License))
+				yield return new XAttribute("license", Web(metadata.License) ?? Packaged(nameof(metadata.License), metadata.License, documents));
+			if (!string.IsNullOrWhiteSpace(metadata.MoreInfo))
+				yield return new XAttribute("url", Web(metadata.MoreInfo) ?? throw new InvalidOperationException($"ExtensionMetadata.MoreInfo \"{metadata.MoreInfo}\" must be an http or https address."));
+			if (!string.IsNullOrWhiteSpace(metadata.ReleaseNotes))
+				yield return new XAttribute("releaseNotes", Web(metadata.ReleaseNotes) ?? Packaged(nameof(metadata.ReleaseNotes), metadata.ReleaseNotes, documents));
+			if (!string.IsNullOrWhiteSpace(metadata.Icon))
+				yield return new XAttribute("icon", Packaged(nameof(metadata.Icon), metadata.Icon, pictures));
+			if (!string.IsNullOrWhiteSpace(metadata.PreviewImage))
+				yield return new XAttribute("previewImage", Packaged(nameof(metadata.PreviewImage), metadata.PreviewImage, pictures));
+			string[] tags = (metadata.Tags ?? Array.Empty<string>()).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+			if (tags.FirstOrDefault(t => t.Contains(';')) is { } bad)
+				throw new InvalidOperationException($"ExtensionMetadata.Tags \"{bad}\" contains ';', which separates tags in the manifest.");
+			if (tags.Length > 0)
+				yield return new XAttribute("tags", string.Join(";", tags));
+			if (metadata.Preview)
+				yield return new XAttribute("preview", "true");
+		}
+
 		/// <summary>The <c>DisplayBinding</c> codon of a declared designer (see doc/technotes/designer-extensibility.md).</summary>
 		/// <param name="inProcess">Whether the extension declaring it is hosted in process, which a designer with its own view needs.</param>
 		public static XElement DesignerBinding(Designers.Designer designer, bool inProcess)
@@ -352,6 +453,12 @@ namespace OpenDevelop.Extensibility.Build
 
 			if (SupportedOperatingSystemsValue(metadata?.InstallationTargetOperatingSystems) is string operatingSystems)
 				addIn.Add(new XAttribute(SupportedOperatingSystemsAttribute, operatingSystems));
+			if (SupportedArchitecturesValue(metadata?.InstallationTargetArchitecture) is string architectures)
+				addIn.Add(new XAttribute(SupportedArchitecturesAttribute, architectures));
+			if (metadata != null)
+				addIn.Add(PresentationAttributes(metadata));
+			if (!string.IsNullOrWhiteSpace(metadata?.InstallationTargetVersion))
+				addIn.Element("Manifest")!.Add(new XElement("Dependency", new XAttribute("addin", "SharpDevelop"), new XAttribute("version", IdeVersionRange(metadata.InstallationTargetVersion))));
 
 			// One <Path> per placement, in first-seen order; items keep the type order within a path.
 			var paths = new List<(string Path, XElement Element)>();
@@ -927,9 +1034,28 @@ namespace OpenDevelop.Extensibility.Build
 						runtime.Add(new XElement("Import", new XAttribute("assembly", ":" + host)));
 				}
 			}
+			// [Contribution] static FeatureFlag properties: the IDE's Preview Features options page lists them.
+			Settings.FeatureFlag[] featureFlags = staticContributions
+				.Where(p => p.PropertyType == typeof(Settings.FeatureFlag))
+				.Select(p => (Settings.FeatureFlag?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
+				.ToArray();
+			if (featureFlags.Length > 0) {
+				var flags = new XElement("Path", new XAttribute("name", FeatureFlagsPath));
+				foreach (Settings.FeatureFlag flag in featureFlags) {
+					if (flags.Elements().Any(e => (string?)e.Attribute("id") == flag.Name))
+						throw new InvalidOperationException($"Feature flag {flag.Name} is declared more than once.");
+					flags.Add(new XElement("String",
+						new XAttribute("id", flag.Name),
+						new XAttribute("text", flag.DisplayName),
+						string.IsNullOrEmpty(flag.Description) ? null : new XAttribute("description", flag.Description),
+						flag.RequiresRestart ? new XAttribute("requiresRestart", "true") : null));
+				}
+				paths.Add((FeatureFlagsPath, flags));
+			}
 			// [Contribution] static Setting properties get one Tools > Options page, which the IDE renders itself.
 			var orderedSettings = staticContributions
 				.Where(p => p.PropertyType != typeof(Documents.FileType) && p.PropertyType != typeof(Documents.Templates) && p.PropertyType != typeof(Designers.Designer) && p.PropertyType != typeof(HostContribution) && p.PropertyType != typeof(BrokeredServiceConfiguration) && p.PropertyType != typeof(Projects.ProjectLanguage)
+					&& p.PropertyType != typeof(Settings.FeatureFlag)
 					&& p.PropertyType != typeof(MenuConfiguration) && p.PropertyType != typeof(ToolbarConfiguration)
 					// Classification types and marker styles are read by the extension itself (ClassificationTypeConfiguration.RegisterContributions).
 					&& p.PropertyType != typeof(Editor.ClassificationTypeConfiguration) && p.PropertyType != typeof(Editor.TextMarkerStyleConfiguration))
@@ -951,7 +1077,8 @@ namespace OpenDevelop.Extensibility.Build
 					? description with { Placements = placed } : description)
 				.ToArray();
 			if (settings.Length > 0) {
-				var duplicate = settings.GroupBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+				// A flag is stored as a setting of its name, so the two share one set of ids.
+				var duplicate = settings.Select(s => s.Id).Concat(featureFlags.Select(f => f.Name)).GroupBy(id => id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
 				if (duplicate != null)
 					throw new InvalidOperationException($"Setting id {duplicate.Key} is declared more than once.");
 				paths.Add(("/SharpDevelop/Dialogs/OptionsDialog", new XElement("Path", new XAttribute("name", "/SharpDevelop/Dialogs/OptionsDialog"),
@@ -1130,6 +1257,12 @@ namespace OpenDevelop.Extensibility.Build
 
 			/// <summary>An ObjectArray setting's item properties, each described like a setting of its kind; null for other settings.</summary>
 			public SettingDescription[]? ItemProperties { get; init; }
+
+			/// <summary>The flag of the setting's SettingAlternateDefault, and that default as stored text; null for none.</summary>
+			[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+			public string? AlternateDefaultFlag { get; init; }
+			[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+			public string? AlternateDefault { get; init; }
 
 			/// <summary>True for an item property the user cannot change; null otherwise.</summary>
 			public bool? ReadOnly { get; init; }
@@ -1350,6 +1483,8 @@ namespace OpenDevelop.Extensibility.Build
 				};
 			}
 			return description with {
+				AlternateDefaultFlag = Hosting.ExtensibilityHosting.AlternateDefaultOf(setting).FlagName,
+				AlternateDefault = Hosting.ExtensibilityHosting.AlternateDefaultOf(setting).Default,
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
 				RequiresRestart = setting.RequiresRestart == true ? true : null,
 				HelpUri = setting.HelpUri?.ToString(),

@@ -112,10 +112,26 @@ namespace OpenDevelop.Extensibility
 			if (setting == null)
 				throw new ArgumentNullException(nameof(setting));
 			string text = setting.Format(value);
+			string key = ClientContextKey.ExtensionSetting.Value(setting.FullId);
 			string exact = "(?-i:" + System.Text.RegularExpressions.Regex.Escape(text) + ")";
-			return ClientContext(ClientContextKey.ExtensionSetting.Value(setting.FullId),
-				"^" + (text == setting.Format(setting.DefaultValue) ? "(?:" + exact + ")?" : exact) + "$");
+			bool isDefault = text == setting.Format(setting.DefaultValue);
+			if (setting.AlternateDefault is { } alternate) {
+				// Nothing stored stands for the default, and which one that is depends on the flag.
+				bool isAlternate = text == setting.Format(alternate.Default);
+				if (isDefault != isAlternate) {
+					ActivationConstraint flag = FeatureFlag(alternate.FlagName);
+					return Or(ClientContext(key, "^" + exact + "$"), And(ClientContext(key, "^$"), isAlternate ? flag : Not(flag)));
+				}
+			}
+			return ClientContext(key, "^" + (isDefault ? "(?:" + exact + ")?" : exact) + "$");
 		}
+
+		/// <summary>
+		/// True while the feature flag <paramref name="flagName"/> is on, as VisualStudio.Extensibility's <c>FeatureFlag</c>
+		/// constraint. An extension declares its flags as <see cref="Settings.FeatureFlag"/>; a flag nobody declares is off.
+		/// </summary>
+		public static ActivationConstraint FeatureFlag(string flagName)
+			=> ClientContext(ClientContextKey.ExtensionSetting.Value(flagName), "^true$");
 
 		public static ActivationConstraint And(params ActivationConstraint[] constraints) => Combine(ActivationConstraintKind.And, constraints);
 

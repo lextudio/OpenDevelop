@@ -129,6 +129,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly OpenDevelopExtensibility extensibility;
 		readonly IExtensibilityHost host;
 		readonly Lazy<IServiceProvider> provider;
+		// The assembly's extension, once its provider has been built.
+		Extension? extension;
 		readonly ConcurrentDictionary<string, Lazy<Task<Command>>> commands = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<Workspaces.CustomTool>>> customTools = new(StringComparer.Ordinal);
 		readonly ConcurrentDictionary<string, Lazy<Task<IDisposable>>> textViewListeners = new(StringComparer.Ordinal);
@@ -188,6 +190,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>The IDE disconnected: every part created so far is disposed (ExtensionPart.Dispose), tool windows first.</summary>
 		internal void DisposeParts()
 		{
+			Extension? running = Volatile.Read(ref extension);
+			if (running != null)
+				Guard(() => ExtensibilityHosting.SignalShutdown(running));
 			foreach (int id in toolWindows.Keys.ToArray())
 				Guard(() => CloseToolWindow(id));
 			foreach (var lenses in codeLensHosts.Values)
@@ -202,6 +207,11 @@ namespace OpenDevelop.Extensibility.Remoting
 				DisposeCreated(part);
 			foreach (var part in sharedParts.Values)
 				DisposeCreated(part);
+			// The extension last, as VS does, and then the services it registered.
+			if (running != null)
+				Guard(running.Dispose);
+			if (provider.IsValueCreated && provider.Value is IDisposable services)
+				Guard(services.Dispose);
 		}
 
 		static void DisposeCreated<T>(Lazy<Task<T>> entry) where T : IDisposable
@@ -230,13 +240,13 @@ namespace OpenDevelop.Extensibility.Remoting
 				commands.TryRemove(new(commandType, entry));
 				throw;
 			}
-			await command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
+			await command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken).ConfigureAwait(false);
 		}
 
 		public Task ExecuteDynamicCommandAsync(string anchorType, string id, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 		{
 			DynamicCommand command = ExtensibilityHosting.FindDynamicCommand(provider.Value, assembly, anchorType, id);
-			return command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath), cancellationToken);
+			return command.ExecuteCommandAsync(new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken);
 		}
 
 		public async Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)
@@ -331,11 +341,11 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public async Task OpenExternalBackingStoreAsync(string providerType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false))
-				.OpenBackingStoreAsync(new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
+				.OpenBackingStoreAsync(new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken).ConfigureAwait(false);
 
 		public async Task RunExternalItemActionAsync(string providerType, string settingId, int actionIndex, string itemListText, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false))
-				.RunItemActionAsync(settingId, actionIndex, itemListText, new ClientContext(activeDocumentPath, selectedPath), cancellationToken).ConfigureAwait(false);
+				.RunItemActionAsync(settingId, actionIndex, itemListText, new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken).ConfigureAwait(false);
 
 		public async Task<bool> IsExternalItemActionEnabledAsync(string providerType, string settingId, int actionIndex, string itemListText, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false))
@@ -345,7 +355,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			Type type = assembly.GetType(declaringType, throwOnError: false)
 				?? throw new InvalidOperationException($"{assembly.GetName().Name} has no type {declaringType}.");
-			return Settings.SettingActionHost.InvokeAsync(type, property, categoryId, index, new ClientContext(activeDocumentPath, selectedPath), cancellationToken);
+			return Settings.SettingActionHost.InvokeAsync(type, property, categoryId, index, new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken);
 		}
 
 		public async Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
@@ -595,11 +605,16 @@ namespace OpenDevelop.Extensibility.Remoting
 			Type[] extensionTypes = assembly.GetTypes().Where(t => typeof(Extension).IsAssignableFrom(t) && !t.IsAbstract).ToArray();
 			if (extensionTypes.Length != 1)
 				throw new InvalidOperationException($"Extension assembly '{assembly.GetName().Name}' must contain exactly one class deriving from {typeof(Extension).FullName}; found {extensionTypes.Length}.");
-			var extension = (Extension)Activator.CreateInstance(extensionTypes[0])!;
+			var created = (Extension)Activator.CreateInstance(extensionTypes[0])!;
 			var services = new ServiceCollection();
 			services.AddSingleton(extensibility);
-			ExtensibilityHosting.InitializeServices(extension, services);
-			return services.BuildServiceProvider();
+			ExtensibilityHosting.InitializeServices(created, services);
+			ServiceProvider built = services.BuildServiceProvider();
+			Volatile.Write(ref extension, created);
+			_ = ExtensibilityHosting.StartExtensionAsync(created, built).ContinueWith(
+				t => Console.Error.WriteLine(created.GetType().FullName + ".OnInitializedAsync failed: " + t.Exception!.GetBaseException()),
+				CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+			return built;
 		}
 	}
 }

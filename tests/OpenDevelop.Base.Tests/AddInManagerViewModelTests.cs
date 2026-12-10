@@ -454,6 +454,38 @@ public class AddInManagerViewModelTests : IDisposable
 	}
 
 	[Fact]
+	public void Installed_ShowsWhatTheManifestSaysAboutTheAddIn_AndOnlySafeLinks()
+	{
+		string folder = Path.Combine(directory, "shown");
+		Directory.CreateDirectory(Path.Combine(folder, "docs"));
+		foreach (string file in new[] { "icon.png", "docs/LICENSE.txt", "run.sh", "../outside.png" })
+			File.WriteAllText(Path.Combine(folder, file), "x");
+		var h = NewHarness();
+		OfflineAddInsViewModel Show(string attributes)
+		{
+			AddIn addIn = h.InstallLocally(Manifest(identity: "Vendor.Shown", version: "1.0.0", extraAttributes: attributes).Replace("url=\"https://example.com/\" ", ""));
+			addIn.FileName = Path.Combine(folder, "Shown.addin");
+			return new OfflineAddInsViewModel(new TestServices(h), new ManagedAddIn(addIn));
+		}
+
+		var good = Show("license=\"docs/LICENSE.txt\" url=\"https://example.com/a\" releaseNotes=\"https://example.com/b\" icon=\"icon.png\" previewImage=\"icon.png\" tags=\"sql;data grid\" preview=\"true\"");
+		Assert.Equal(Path.Combine(folder, "docs", "LICENSE.txt"), good.LicenseUrl.LocalPath);
+		Assert.Equal(("https://example.com/a", "https://example.com/b"), (good.ProjectUrl.AbsoluteUri, good.ReleaseNotesUrl.AbsoluteUri));
+		Assert.Equal(Path.Combine(folder, "icon.png"), good.IconUrl.LocalPath);
+		Assert.True(good.HasPreviewImage && good.HasReleaseNotesUrl && good.IsPreview);
+		Assert.Equal("sql, data grid", good.Tags);
+
+		// A package is shown before it is trusted: nothing outside its folder, nothing that runs, no other scheme.
+		var bad = Show("license=\"run.sh\" url=\"file:///bin/ls\" releaseNotes=\"docs/missing.txt\" icon=\"../outside.png\" previewImage=\"run.sh\"");
+		Assert.Null(bad.LicenseUrl);
+		Assert.Null(bad.ProjectUrl);
+		Assert.Null(bad.ReleaseNotesUrl);
+		Assert.Null(bad.IconUrl);
+		Assert.Null(bad.PreviewImageUrl);
+		Assert.False(bad.IsPreview || bad.HasTags);
+	}
+
+	[Fact]
 	public void Installed_SearchMatchesNameIdentityAndDescription()
 	{
 		var h = NewHarness();

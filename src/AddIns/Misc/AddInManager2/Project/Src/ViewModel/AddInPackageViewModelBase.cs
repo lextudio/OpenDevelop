@@ -448,6 +448,45 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			get;
 		}
 
+		/// <summary>A picture shown with the add-in's details; null for none.</summary>
+		public virtual Uri PreviewImageUrl
+		{
+			get { return null; }
+		}
+
+		public bool HasPreviewImage
+		{
+			get { return PreviewImageUrl != null; }
+		}
+
+		/// <summary>What changed in this version: an address or a document of the add-in; null for none.</summary>
+		public virtual Uri ReleaseNotesUrl
+		{
+			get { return null; }
+		}
+
+		public bool HasReleaseNotesUrl
+		{
+			get { return ReleaseNotesUrl != null; }
+		}
+
+		/// <summary>The add-in's tags, separated by commas; empty for none.</summary>
+		public virtual string Tags
+		{
+			get { return String.Empty; }
+		}
+
+		public bool HasTags
+		{
+			get { return !String.IsNullOrEmpty(Tags); }
+		}
+
+		/// <summary>Whether the add-in calls itself a preview.</summary>
+		public virtual bool IsPreview
+		{
+			get { return false; }
+		}
+
 		public abstract string Summary
 		{
 			get;

@@ -486,6 +486,20 @@ public class OdAddinPackageTests : IDisposable
 	}
 
 	[Fact]
+	public void InstallAddIn_ForAnotherArchitecture_IsRefused()
+	{
+		string another = AddIn.CurrentArchitecture == "arm64" ? "x64" : "arm64";
+		var (setup, management, _, errors) = NewSetup();
+		Assert.Null(setup.InstallAddIn(GoodPackage(extraAttributes: $"supportedArchitectures=\"{another}\""), Release()));
+		Assert.Contains(another, Assert.Single(errors));
+		Assert.Empty(management.AddedToTree);
+
+		(setup, management, _, errors) = NewSetup();
+		Assert.NotNull(setup.InstallAddIn(GoodPackage("Both.odaddin", extraAttributes: "supportedArchitectures=\"x64 arm64\""), Release()));
+		Assert.Empty(errors);
+	}
+
+	[Fact]
 	public void InstallAddIn_ThatNamesThisOperatingSystem_IsInstalled()
 	{
 		var (setup, management, _, errors) = NewSetup();

@@ -142,6 +142,12 @@
 							TextWrapping="Wrap"
 							Margin="0,0,0,6"/>
 						<TextBlock
+							Text="{core:Localize AddInManager2.Preview}"
+							Foreground="DarkOrange"
+							FontWeight="SemiBold"
+							Visibility="{Binding Path=IsPreview, Converter={StaticResource BoolToVisibility}}"
+							Margin="0,0,0,6"/>
+						<TextBlock
 							x:Name="suspendedTextBlock"
 							Text="{core:Localize AddInManager.StateSuspended}"
 							Foreground="DarkOrange"
@@ -380,6 +386,14 @@
 						</Hyperlink>
 					</TextBlock>
 					<TextBlock
+						Visibility="{Binding Path=HasReleaseNotesUrl, Converter={StaticResource BoolToVisibility}}">
+						<Hyperlink
+							Command="{StaticResource OpenHyperlinkCommand}"
+							CommandParameter="{Binding Path=ReleaseNotesUrl}">
+							<TextBlock Text="{core:Localize AddInManager2.Details.ReleaseNotes}"/>
+						</Hyperlink>
+					</TextBlock>
+					<TextBlock
 						Visibility="{Binding Path=HasReportAbuseUrl, Converter={StaticResource BoolToVisibility}}">
 						<Hyperlink
 							Command="{StaticResource OpenHyperlinkCommand}"
@@ -391,6 +405,28 @@
 						Margin="0, 4"
 						TextWrapping="Wrap"
 						Text="{Binding Path=Description}"/>
+					<Image
+						Visibility="{Binding Path=HasPreviewImage, Converter={StaticResource BoolToVisibility}}"
+						Source="{Binding Path=PreviewImageUrl, TargetNullValue={x:Null}}"
+						HorizontalAlignment="Left"
+						MaxHeight="240"
+						Stretch="Uniform"
+						StretchDirection="DownOnly"
+						Margin="0, 4"/>
+					<Grid
+						Visibility="{Binding Path=HasTags, Converter={StaticResource BoolToVisibility}}"
+						Margin="0, 4">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="*" />
+						</Grid.ColumnDefinitions>
+						<TextBlock
+							Grid.Column="0"
+							Margin="0, 0, 4, 0"
+							Text="{core:Localize AddInManager2.Details.Tags}"
+							FontWeight="Bold"/>
+						<TextBlock Grid.Column="1" Text="{Binding Path=Tags}" TextWrapping="Wrap" />
+					</Grid>
 					<StackPanel Margin="0, 4">
 						<StackPanel Orientation="Horizontal">
 							<TextBlock

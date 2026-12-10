@@ -680,6 +680,18 @@ namespace OpenDevelop.Extensibility.Commands
 	{
 		readonly string? activeDocumentPath;
 		readonly string? selectedPath;
+		readonly OpenDevelopExtensibility? extensibility;
+
+		/// <summary>A context with the IDE's API areas too, as the host creates it.</summary>
+		public ClientContext(string? activeDocumentPath, string? selectedPath, OpenDevelopExtensibility? extensibility)
+			: this(activeDocumentPath, selectedPath)
+		{
+			this.extensibility = extensibility;
+		}
+
+		/// <inheritdoc/>
+		public OpenDevelopExtensibility Extensibility
+			=> extensibility ?? throw new InvalidOperationException("This client context was created without the IDE's API areas.");
 
 		/// <summary>A context with the given active document and selected item (null when there is none).</summary>
 		public ClientContext(string? activeDocumentPath, string? selectedPath)
@@ -704,6 +716,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// editor's document for the editor's context menu, otherwise the active document; <c>null</c> when there is none.
 		/// </summary>
 		Task<string?> GetSelectedPathAsync(CancellationToken cancellationToken);
+
+		/// <summary>
+		/// The entry point to the IDE's API areas (VS's <c>ClientContext.Extensibility</c>), for code that gets only the
+		/// context. The contexts the IDE passes have it; one created without it throws.
+		/// </summary>
+		OpenDevelopExtensibility Extensibility => throw new InvalidOperationException("This client context was created without the IDE's API areas.");
 
 		/// <summary>
 		/// The value of a <see cref="ClientContextKey"/> captured when the command was invoked, as VisualStudio.Extensibility's

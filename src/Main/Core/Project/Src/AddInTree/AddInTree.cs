@@ -333,6 +333,10 @@ namespace ICSharpCode.Core
 					addIn.CustomErrorMessage = "This add-in supports only " + addIn.SupportedOperatingSystems
 						+ " and is not loaded on " + AddIn.CurrentOperatingSystem + ".";
 					LoggingService.Warn("Not loading " + fileName + ": " + addIn.CustomErrorMessage);
+				} else if (addIn.Action != AddInAction.CustomError && !addIn.IsSupportedOnCurrentArchitecture) {
+					addIn.CustomErrorMessage = "This add-in supports only " + addIn.SupportedArchitectures
+						+ " processors and is not loaded on " + AddIn.CurrentArchitecture + ".";
+					LoggingService.Warn("Not loading " + fileName + ": " + addIn.CustomErrorMessage);
 				}
 				if (addIn.Action == AddInAction.CustomError) {
 					list.Add(addIn);

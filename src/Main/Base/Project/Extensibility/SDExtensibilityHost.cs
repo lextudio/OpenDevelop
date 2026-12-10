@@ -993,9 +993,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (hostAssembly == null)
 				LoggingService.Warn("OpenDevelop.Extensibility add-in host not deployed next to the IDE; extensions run in process.");
 			var remoteHost = new JoinedExtensibilityHost(new SDExtensibilityHost(), SD.MainThread.JoinableTaskContext);
+			var ideHost = new SDExtensibilityHost();
+			OpenDevelop.Extensibility.OpenDevelopExtensibility extensibility = ExtensibilityHosting.CreateExtensibility(ideHost);
 			var factory = new ExtensionCommandFactory(
-				new SDExtensibilityHost(),
-				caller => new ClientContext(SD.Workbench?.ActiveViewContent?.PrimaryFileName, caller),
+				ideHost,
+				caller => new ClientContext(SD.Workbench?.ActiveViewContent?.PrimaryFileName, caller, extensibility),
 				work => SD.JoinableTaskFactory.RunAsync(async () => {
 					await TaskScheduler.Default;
 					await work();
@@ -1008,6 +1010,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				},
 				() => remoteHost.Collection.Join(),
 				action => SD.MainThread.InvokeAsyncAndForget(action));
+			SD.ShutdownService.ShutdownToken.Register(factory.ShutDown);
 			// A provider's Notify* call refreshes its open options pages.
 			factory.ExternalSettingsChanged += type => SD.MainThread.InvokeAsyncAndForget(() => { _ = ExternalSettingsPage.Refresh(type); });
 			return factory;
@@ -1045,8 +1048,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			readonly string activeDocumentPath;
 			readonly string selectedPath;
 
-			public ClientContext(FileName activeDocument, object caller)
+			public ClientContext(FileName activeDocument, object caller, OpenDevelop.Extensibility.OpenDevelopExtensibility extensibility)
 			{
+				Extensibility = extensibility;
 				Caller = caller;
 				activeDocumentPath = IsDocumentFile(activeDocument) ? activeDocument.ToString() : null;
 				string selected = SelectedPathOf(caller);
@@ -1058,6 +1062,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			public Task<string> GetSelectedPathAsync(CancellationToken cancellationToken) => Task.FromResult(selectedPath);
 
 			public object Caller { get; }
+
+			public OpenDevelop.Extensibility.OpenDevelopExtensibility Extensibility { get; }
 		}
 
 		/// <summary>

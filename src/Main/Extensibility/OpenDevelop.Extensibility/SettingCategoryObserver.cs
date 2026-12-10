@@ -16,7 +16,6 @@ namespace OpenDevelop.Extensibility.Settings
 	{
 		readonly Hosting.IExtensibilityHost host;
 		readonly Setting[] settings;
-		readonly HashSet<string> ids;
 		readonly Pump pump;
 		readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		readonly object gate = new();
@@ -33,7 +32,6 @@ namespace OpenDevelop.Extensibility.Settings
 			this.settings = settings.ToArray();
 			if (this.settings.Any(s => s == null))
 				throw new ArgumentException("A setting cannot be null.", nameof(settings));
-			ids = new HashSet<string>(this.settings.Select(s => s.Id), StringComparer.Ordinal);
 			host = extensibility.Host;
 			snapshot = initialSnapshot;
 			pump = new Pump(this);
@@ -83,7 +81,8 @@ namespace OpenDevelop.Extensibility.Settings
 			try {
 				var values = new Dictionary<string, object?>(StringComparer.Ordinal);
 				foreach (Setting setting in settings)
-					values[setting.Id] = setting.ParseValue(await host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false));
+					values[setting.Id] = setting.ParseValue(await host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false),
+						await setting.UsesAlternateDefaultAsync(host, cancellationToken).ConfigureAwait(false));
 				cancellationToken.ThrowIfCancellationRequested();
 				T previous;
 				lock (gate)
@@ -120,7 +119,7 @@ namespace OpenDevelop.Extensibility.Settings
 
 			internal void Post(string id)
 			{
-				if (owner.ids.Contains(id))
+				if (owner.settings.Any(setting => setting.DependsOn(id)))
 					Enqueue(id);
 			}
 

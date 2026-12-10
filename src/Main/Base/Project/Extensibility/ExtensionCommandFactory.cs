@@ -788,7 +788,49 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var services = new ServiceCollection();
 			services.AddSingleton(extensibility);
 			ExtensibilityHosting.InitializeServices(extension, services);
-			return services.BuildServiceProvider();
+			IServiceProvider provider = services.BuildServiceProvider();
+			lock (runningExtensions) {
+				if (shutDown)
+					return provider; // loaded while the IDE exits: there is nothing left to start for
+				runningExtensions.Add(extension);
+			}
+			_ = ExtensibilityHosting.StartExtensionAsync(extension, provider).ContinueWith(t => reportError(t.Exception!.GetBaseException()),
+				CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+			return provider;
+		}
+
+		// The in-process extensions started so far, in order.
+		readonly List<Extension> runningExtensions = new List<Extension>();
+		bool shutDown;
+
+		/// <summary>
+		/// The IDE exits: every in-process extension's <c>ShutdownToken</c> is cancelled, then each is disposed, the last
+		/// started first. Their parts are left to the process's end, since the workbench may still hold some. An extension in
+		/// its own process is shut down there when the IDE disconnects.
+		/// </summary>
+		public void ShutDown()
+		{
+			Extension[] extensions;
+			lock (runningExtensions) {
+				if (shutDown)
+					return;
+				shutDown = true;
+				extensions = runningExtensions.AsEnumerable().Reverse().ToArray();
+			}
+			foreach (Extension extension in extensions)
+				Guard(() => ExtensibilityHosting.SignalShutdown(extension));
+			foreach (Extension extension in extensions)
+				Guard(extension.Dispose);
+
+			// Logged, not shown: the IDE is on its way out, and one extension must not keep the others from ending.
+			static void Guard(Action action)
+			{
+				try {
+					action();
+				} catch (Exception ex) {
+					ICSharpCode.Core.LoggingService.Warn("An extension failed to shut down: " + ex);
+				}
+			}
 		}
 
 		/// <summary>

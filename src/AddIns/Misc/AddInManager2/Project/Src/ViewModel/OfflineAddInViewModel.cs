@@ -43,6 +43,10 @@ namespace ICSharpCode.AddInManager2.ViewModel
 		private bool _hasDownloadCount;
 		private string _id;
 		private Uri _iconUrl;
+		private Uri _previewImageUrl;
+		private Uri _releaseNotesUrl;
+		private string _tags = String.Empty;
+		private bool _isPreview;
 		private string _summary;
 		private Version _version;
 		private Version _oldVersion;
@@ -90,14 +94,13 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 			_description = _addIn.Properties["description"];
 			_summary = _addIn.Properties["description"];
-			if (!String.IsNullOrEmpty(_addIn.Properties["url"]))
-			{
-				_projectUrl = new Uri(_addIn.Properties["url"]);
-			}
-			if (!String.IsNullOrEmpty(_addIn.Properties["license"]))
-			{
-				_licenseUrl = new Uri(_addIn.Properties["license"]);
-			}
+			string folder = String.IsNullOrEmpty(_addIn.FileName) ? null : System.IO.Path.GetDirectoryName(_addIn.FileName);
+			_projectUrl = AddInLinks.Web(_addIn.Properties["url"]);
+			_licenseUrl = AddInLinks.Document(_addIn.Properties["license"], folder);
+			_releaseNotesUrl = AddInLinks.Document(_addIn.Properties["releaseNotes"], folder);
+			_previewImageUrl = AddInLinks.Picture(_addIn.Properties["previewImage"], folder);
+			_tags = String.Join(", ", (_addIn.Properties["tags"] ?? String.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
+			_isPreview = String.Equals(_addIn.Properties["preview"], "true", StringComparison.OrdinalIgnoreCase);
 			if (!String.IsNullOrEmpty(_addIn.Properties["author"]))
 			{
 				_authors = new string[] { _addIn.Properties["author"] };
@@ -113,7 +116,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 				_oldVersion = _markedAddIn.OldVersion;
 			}
 			
-			_iconUrl = null;
+			_iconUrl = AddInLinks.Picture(_addIn.Properties["icon"], folder);
 			_hasDownloadCount = false;
 			_downloadCount = 0;
 			_lastUpdated = null;
@@ -350,6 +353,26 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			{
 				return _iconUrl;
 			}
+		}
+
+		public override Uri PreviewImageUrl
+		{
+			get { return _previewImageUrl; }
+		}
+
+		public override Uri ReleaseNotesUrl
+		{
+			get { return _releaseNotesUrl; }
+		}
+
+		public override string Tags
+		{
+			get { return _tags; }
+		}
+
+		public override bool IsPreview
+		{
+			get { return _isPreview; }
 		}
 
 		public override string Summary

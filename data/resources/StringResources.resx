@@ -297,6 +297,24 @@ Add-ins released there will be offered by the AddIn Manager. An add-in runs insi
   <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
     <value>Last updated:</value>
   </data>
+  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
+    <value>Release notes</value>
+  </data>
+  <data name="AddInManager2.Details.Tags" xml:space="preserve">
+    <value>Tags:</value>
+  </data>
+  <data name="AddInManager2.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
+    <value>{0} cannot be installed here: it supports only {1} processors, and this is {2}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.PanelName" xml:space="preserve">
+    <value>Preview Features</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
+    <value>No installed extension offers a preview feature.</value>
+  </data>
   <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
     <value>More information</value>
   </data>

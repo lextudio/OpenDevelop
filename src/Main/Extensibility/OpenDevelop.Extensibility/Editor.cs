@@ -77,6 +77,25 @@ namespace OpenDevelop.Extensibility.Editor
 			return new TextRange(Start + start, length) { Document = Document };
 		}
 
+		/// <summary>Whether the range's text begins with <paramref name="value"/> (VS's TextExtensions.StartsWith), compared ordinally; needs <see cref="Document"/>.</summary>
+		public bool StartsWith(string value, bool ignoreCase = false) => Characters.StartsWith(Searched(value), Comparison(ignoreCase));
+
+		/// <summary>Whether the range's text ends with <paramref name="value"/>, as <see cref="StartsWith"/>.</summary>
+		public bool EndsWith(string value, bool ignoreCase = false) => Characters.EndsWith(Searched(value), Comparison(ignoreCase));
+
+		/// <summary>The first place of <paramref name="value"/> in the range, counted from its start, or -1; as <see cref="StartsWith"/>.</summary>
+		public int IndexOf(string value, bool ignoreCase = false) => Characters.IndexOf(Searched(value), Comparison(ignoreCase));
+
+		/// <summary>The last place of <paramref name="value"/> in the range, counted from its start, or -1; as <see cref="StartsWith"/>.</summary>
+		public int LastIndexOf(string value, bool ignoreCase = false) => Characters.LastIndexOf(Searched(value), Comparison(ignoreCase));
+
+		// Without copying the text: these run over whole documents.
+		ReadOnlySpan<char> Characters => (Document ?? throw new InvalidOperationException("The range has no document.")).Text.AsSpan(Start, Length);
+
+		static ReadOnlySpan<char> Searched(string value) => (value ?? throw new ArgumentNullException(nameof(value))).AsSpan();
+
+		static StringComparison Comparison(bool ignoreCase) => ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
 		/// <summary>The range's text in <paramref name="document"/>.</summary>
 		public string GetText(TextDocumentSnapshot document)
 		{

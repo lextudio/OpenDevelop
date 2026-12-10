@@ -56,7 +56,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 				{
 					continue;
 				}
-				if (!MatchesSearch(addIn.AddIn.Name, addIn.AddIn.Manifest.PrimaryIdentity, addIn.AddIn.Properties["description"]))
+				if (!MatchesSearch(addIn.AddIn.Name, addIn.AddIn.Manifest.PrimaryIdentity, addIn.AddIn.Properties["description"], addIn.AddIn.Properties["tags"]))
 				{
 					continue;
 				}

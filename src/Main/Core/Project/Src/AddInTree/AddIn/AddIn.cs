@@ -176,12 +176,39 @@ namespace ICSharpCode.Core
 		}
 
 		/// <summary>Whether <paramref name="declared"/> (the attribute's text, or null) includes <paramref name="operatingSystem"/>.</summary>
-		public static bool SupportsOperatingSystem(string declared, string operatingSystem)
+		public static bool SupportsOperatingSystem(string declared, string operatingSystem) => Lists(declared, operatingSystem);
+
+		/// <summary>
+		/// The root attribute naming the processor architectures the add-in supports ("x64", "arm64", separated like
+		/// <see cref="SupportedOperatingSystemsAttribute"/>). Without it the add-in supports all of them.
+		/// </summary>
+		public const string SupportedArchitecturesAttribute = "supportedArchitectures";
+
+		/// <summary>The architecture of this process, which is the one the add-in's native code must match, as the attribute spells it.</summary>
+		public static string CurrentArchitecture {
+			get { return System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(); }
+		}
+
+		/// <summary>The attribute's text, or null when the add-in does not restrict its architectures.</summary>
+		public string SupportedArchitectures {
+			get {
+				string declared = properties[SupportedArchitecturesAttribute];
+				return string.IsNullOrWhiteSpace(declared) ? null : declared.Trim();
+			}
+		}
+
+		/// <summary>False when the add-in declares its architectures and this process's is not among them; enforced as
+		/// <see cref="IsSupportedOnCurrentOperatingSystem"/> is.</summary>
+		public bool IsSupportedOnCurrentArchitecture {
+			get { return Lists(SupportedArchitectures, CurrentArchitecture); }
+		}
+
+		static bool Lists(string declared, string wanted)
 		{
 			if (string.IsNullOrWhiteSpace(declared))
 				return true;
 			foreach (string name in declared.Split(new[] { ' ', ',', ';', '\t' }, StringSplitOptions.RemoveEmptyEntries)) {
-				if (string.Equals(name, operatingSystem, StringComparison.OrdinalIgnoreCase))
+				if (string.Equals(name, wanted, StringComparison.OrdinalIgnoreCase))
 					return true;
 			}
 			return false;

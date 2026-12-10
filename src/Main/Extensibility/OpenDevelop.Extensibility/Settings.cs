@@ -117,7 +117,20 @@ namespace OpenDevelop.Extensibility.Settings
 		public bool AcceptsArrayLength(int length) => length >= MinArrayLength && !(length > MaxArrayLength);
 
 		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
-		internal abstract object? ParseValue(string? stored);
+		/// <param name="alternate">Whether the flag of the setting's alternate default is on.</param>
+		internal abstract object? ParseValue(string? stored, bool alternate);
+
+		/// <summary>The feature flag that switches the setting's default; null when it has no alternate default.</summary>
+		internal abstract string? AlternateDefaultFlag { get; }
+
+		/// <summary>The alternate default as stored text, for the manifest; null when there is none.</summary>
+		internal abstract string? FormatAlternateDefault();
+
+		/// <summary>Whether a change of the stored value <paramref name="id"/> can change this setting's effective value.</summary>
+		internal bool DependsOn(string id) => id == Id || id == AlternateDefaultFlag;
+
+		internal async Task<bool> UsesAlternateDefaultAsync(Hosting.IExtensibilityHost host, CancellationToken cancellationToken)
+			=> AlternateDefaultFlag is { } flag && FeatureFlag.IsOn(await host.ReadSettingAsync(flag, cancellationToken).ConfigureAwait(false));
 
 		public static Setting<bool> Boolean(string id, string displayName, bool defaultValue) =>
 			new(id, displayName, defaultValue, v => v ? "True" : "False", s => bool.TryParse(s, out bool v) ? v : null);
@@ -364,6 +377,25 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public T DefaultValue { get; }
 
+		/// <summary>
+		/// The default to use instead of <see cref="DefaultValue"/> while a feature flag is on (VS's AlternateDefault); null
+		/// for none. A value the user stored, and <see cref="Setting.EnvironmentVariableDefault"/>, still win over it.
+		/// </summary>
+		public SettingAlternateDefault<T>? AlternateDefault {
+			get => alternateDefault;
+			set {
+				if (value != null)
+					_ = format(value.Default); // fail at the declaration, not when the flag is first switched on
+				alternateDefault = value;
+			}
+		}
+
+		SettingAlternateDefault<T>? alternateDefault;
+
+		internal override string? AlternateDefaultFlag => alternateDefault?.FlagName;
+
+		internal override string? FormatAlternateDefault() => alternateDefault == null ? null : Format(alternateDefault.Default);
+
 		/// <summary>An <see cref="Setting.Integer"/> setting's lowest value, or null.</summary>
 		public int? Minimum { get; internal init; }
 
@@ -402,7 +434,10 @@ namespace OpenDevelop.Extensibility.Settings
 			: format(value);
 
 		/// <summary>The stored text as a value; the default when nothing (or nothing readable, or a list of the wrong length) is stored.</summary>
-		public T Parse(string? stored) => stored != null && TryParse(stored, out T value) ? value : CurrentDefault();
+		public T Parse(string? stored) => Parse(stored, alternate: false);
+
+		/// <param name="alternate">Whether the flag of <see cref="AlternateDefault"/> is on.</param>
+		internal T Parse(string? stored, bool alternate) => stored != null && TryParse(stored, out T value) ? value : CurrentDefault(alternate);
 
 		bool TryParse(string text, out T value)
 		{
@@ -414,10 +449,12 @@ namespace OpenDevelop.Extensibility.Settings
 			return false;
 		}
 
+		T DeclaredDefault(bool alternate) => Copy(alternate && alternateDefault != null ? alternateDefault.Default : DefaultValue);
+
 		/// <summary>The value while nothing is stored: <see cref="Setting.EnvironmentVariableDefault"/>'s value when it is set and valid, else the default.</summary>
-		T CurrentDefault()
+		T CurrentDefault(bool alternate)
 			=> !string.IsNullOrEmpty(EnvironmentVariableDefault) && Environment.GetEnvironmentVariable(EnvironmentVariableDefault) is { Length: > 0 } text && TryParse(text, out T value)
-				? value : Copy(DefaultValue);
+				? value : DeclaredDefault(alternate);
 
 		// A list default is handed out as a copy, so a caller changing it does not change the declaration.
 		static T Copy(T value) => value switch {
@@ -426,17 +463,19 @@ namespace OpenDevelop.Extensibility.Settings
 			_ => value,
 		};
 
-		internal override object? ParseValue(string? stored) => Parse(stored);
+		internal override object? ParseValue(string? stored, bool alternate) => Parse(stored, alternate);
 
 		/// <summary>The stored text as a read result: the default when nothing is stored, an error when the text is not a valid value.</summary>
-		public SettingValue<T> Read(string? stored)
+		public SettingValue<T> Read(string? stored) => Read(stored, alternate: false);
+
+		internal SettingValue<T> Read(string? stored, bool alternate)
 		{
 			if (stored == null)
-				return new SettingValue<T>(Id, CurrentDefault(), null);
+				return new SettingValue<T>(Id, CurrentDefault(alternate), null);
 			if (parse(stored) is not T value)
-				return new SettingValue<T>(Id, Copy(DefaultValue), new SettingsReadValueConversionException(Id, $"{Id}: the stored value is not a valid {typeof(T).Name}."));
+				return new SettingValue<T>(Id, DeclaredDefault(alternate), new SettingsReadValueConversionException(Id, $"{Id}: the stored value is not a valid {typeof(T).Name}."));
 			if (value is System.Array list && !AcceptsArrayLength(list.Length))
-				return new SettingValue<T>(Id, Copy(DefaultValue), new SettingsReadFailedValidationException(Id, $"{Id}: the stored list has {list.Length} items, outside {MinArrayLength} to {MaxArrayLength?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "any number"}."));
+				return new SettingValue<T>(Id, DeclaredDefault(alternate), new SettingsReadFailedValidationException(Id, $"{Id}: the stored list has {list.Length} items, outside {MinArrayLength} to {MaxArrayLength?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "any number"}."));
 			return new SettingValue<T>(Id, value, null);
 		}
 	}
@@ -537,15 +576,16 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Called by the host, on any thread, with the id of each changed setting; returns at once.</summary>
 		internal void Post(string id)
 		{
-			if (id == setting.Id)
-				Enqueue(id);
+			if (setting.DependsOn(id))
+				Enqueue(setting.Id);
 		}
 
 		protected override async Task DeliverAsync(string id, CancellationToken cancellationToken)
 		{
 			string? stored = await host.ReadSettingAsync(id, cancellationToken).ConfigureAwait(false);
+			bool alternate = await setting.UsesAlternateDefaultAsync(host, cancellationToken).ConfigureAwait(false);
 			cancellationToken.ThrowIfCancellationRequested();
-			handler(setting.Parse(stored));
+			handler(setting.Parse(stored, alternate));
 		}
 	}
 
@@ -696,7 +736,8 @@ namespace OpenDevelop.Extensibility.Settings
 	{
 		internal readonly List<KeyValuePair<string, string>> Values = new();
 		// For each written id: the stored text read back as the value it stands for, formatted (null when nothing is stored).
-		internal readonly Dictionary<string, Func<string?, string>> Effective = new(StringComparer.Ordinal);
+		internal readonly Dictionary<string, Func<string?, bool, string>> Effective = new(StringComparer.Ordinal);
+		internal readonly Dictionary<string, Setting> Settings = new(StringComparer.Ordinal);
 
 		internal SettingsWriteBatch()
 		{
@@ -710,7 +751,8 @@ namespace OpenDevelop.Extensibility.Settings
 			string text = setting.Format(value);
 			Values.RemoveAll(v => v.Key == setting.Id);
 			Values.Add(new KeyValuePair<string, string>(setting.Id, text));
-			Effective[setting.Id] = stored => setting.Format(setting.Parse(stored));
+			Effective[setting.Id] = (stored, alternate) => setting.Format(setting.Parse(stored, alternate));
+			Settings[setting.Id] = setting;
 		}
 
 		/// <summary>Adds a write of an object array from the extension's own objects, each converted with
@@ -741,7 +783,19 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentNullException(nameof(setting));
 			cancellationToken.ThrowIfCancellationRequested();
 			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
-			return setting.Parse(stored);
+			return setting.Parse(stored, await setting.UsesAlternateDefaultAsync(extensibility.Host, cancellationToken).ConfigureAwait(false));
+		}
+
+		/// <summary>
+		/// Whether the feature flag <paramref name="flagName"/> is on: the user switched it on under Tools &gt; Options &gt;
+		/// Preview Features (see <see cref="FeatureFlag"/>). A flag nobody declares is off.
+		/// </summary>
+		public async Task<bool> IsFeatureFlagEnabledAsync(string flagName, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(flagName))
+				throw new ArgumentException("A feature flag name is required.", nameof(flagName));
+			cancellationToken.ThrowIfCancellationRequested();
+			return FeatureFlag.IsOn(await extensibility.Host.ReadSettingAsync(flagName, cancellationToken).ConfigureAwait(false));
 		}
 
 		/// <summary>The stored id of a list setting's user-selected default item, beside the list itself.</summary>
@@ -765,7 +819,7 @@ namespace OpenDevelop.Extensibility.Settings
 			if (string.IsNullOrEmpty(picked))
 				return null;
 			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
-			string list = setting.Format(setting.Parse(stored));
+			string list = setting.Format(setting.Parse(stored, await setting.UsesAlternateDefaultAsync(extensibility.Host, cancellationToken).ConfigureAwait(false)));
 			try {
 				if (System.Text.Json.Nodes.JsonNode.Parse(picked) is not System.Text.Json.Nodes.JsonArray { Count: 1 } one
 					|| System.Text.Json.Nodes.JsonNode.Parse(list) is not System.Text.Json.Nodes.JsonArray items)
@@ -790,7 +844,7 @@ namespace OpenDevelop.Extensibility.Settings
 				throw new ArgumentNullException(nameof(setting));
 			cancellationToken.ThrowIfCancellationRequested();
 			string? stored = await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false);
-			return setting.Read(stored);
+			return setting.Read(stored, await setting.UsesAlternateDefaultAsync(extensibility.Host, cancellationToken).ConfigureAwait(false));
 		}
 
 		/// <summary>
@@ -816,7 +870,8 @@ namespace OpenDevelop.Extensibility.Settings
 		async Task<IReadOnlyDictionary<string, object?>> ReadAllAsync(IReadOnlyCollection<Setting> settings, Dictionary<string, object?> values, CancellationToken cancellationToken)
 		{
 			foreach (Setting setting in settings)
-				values[setting.Id] = setting.ParseValue(await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false));
+				values[setting.Id] = setting.ParseValue(await extensibility.Host.ReadSettingAsync(setting.Id, cancellationToken).ConfigureAwait(false),
+					await setting.UsesAlternateDefaultAsync(extensibility.Host, cancellationToken).ConfigureAwait(false));
 			return values;
 		}
 
@@ -872,8 +927,9 @@ namespace OpenDevelop.Extensibility.Settings
 			var changes = new List<SettingChangeResult>();
 			foreach (var (id, text) in batch.Values) {
 				string? stored = await extensibility.Host.ReadSettingAsync(id, cancellationToken).ConfigureAwait(false);
+				bool alternate = await batch.Settings[id].UsesAlternateDefaultAsync(extensibility.Host, cancellationToken).ConfigureAwait(false);
 				changes.Add(new SettingChangeResult(id, SettingChangeResult.ResultCode.PendingCommit, null,
-					!string.Equals(batch.Effective[id](stored), text, StringComparison.Ordinal)));
+					!string.Equals(batch.Effective[id](stored, alternate), text, StringComparison.Ordinal)));
 			}
 			await extensibility.Host.WriteSettingsAsync(batch.Values.ToArray(), cancellationToken).ConfigureAwait(false);
 			return new SettingsWriteResponse(SettingsWriteResponse.ResultCode.Success, changes);

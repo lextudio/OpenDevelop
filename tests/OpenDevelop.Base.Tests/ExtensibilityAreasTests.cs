@@ -1226,7 +1226,8 @@ public class ExtensibilityAreasTests
 		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.EnvironmentVariableEqual("OD_RULE", "yes")));
 		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.EnvironmentVariableNotEqual("OD_NONE", "x")));
 		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.EnvironmentVariableMatches("OD_RULE", "^y")));
-		// No feature flags or UI contexts: they are off.
+		// A flag nobody declares and UI contexts are off; a flag is stored as a setting of its name.
+		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.FeatureFlag("sample.on", true)));
 		Assert.False(Holds(OpenDevelop.Extensibility.Settings.SettingRule.FeatureFlag("Flag", true)));
 		Assert.True(Holds(OpenDevelop.Extensibility.Settings.SettingRule.UIContext(Guid.NewGuid(), false)));
 		var both = OpenDevelop.Extensibility.Settings.SettingRule.Equal(mode, "advanced") & OpenDevelop.Extensibility.Settings.SettingRule.Equal(level, 2);

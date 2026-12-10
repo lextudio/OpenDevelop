@@ -7723,6 +7723,24 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="AddInManager2.Details.LastUpdated" xml:space="preserve">
     <value>最后更新：</value>
   </data>
+  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
+    <value>发行说明</value>
+  </data>
+  <data name="AddInManager2.Details.Tags" xml:space="preserve">
+    <value>标签：</value>
+  </data>
+  <data name="AddInManager2.Preview" xml:space="preserve">
+    <value>预览版</value>
+  </data>
+  <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
+    <value>无法在此安装 {0}：它仅支持 {1} 处理器，而当前是 {2}。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.PanelName" xml:space="preserve">
+    <value>预览功能</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
+    <value>已安装的扩展没有提供预览功能。</value>
+  </data>
   <data name="AddInManager2.Details.MoreInformation" xml:space="preserve">
     <value>详细信息</value>
   </data>
