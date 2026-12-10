@@ -352,6 +352,8 @@ $portableProGpuPackageIds = @(
     'ProGPU.Backend',
     'ProGPU.Compute',
     'ProGPU.DirectX',
+    'ProGPU.RichText',
+    'ProGPU.RichText.Native',
     'ProGPU.Scene',
     'ProGPU.SkiaSharp',
     'ProGPU.System.Drawing.Common',
