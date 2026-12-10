@@ -5,6 +5,11 @@ Keep this file concise and operational. Read the referenced technote only when t
 ## Working rules
 
 - Make small, verified changes; preserve unrelated user changes.
+- **Never open a new GitHub issue** (`gh issue create`, the API, or any other route) in this repository
+  or any sibling repository. Report findings and follow-ups in the conversation; the user decides
+  whether an issue is filed. Commenting on, closing, reopening or relabelling an existing issue also needs
+  the user's explicit instruction. Permission covers only the issue the user named: a general remark such as
+  "defects go to GitHub Issues" describes how the project works and is not permission to file one.
 - Run relevant maintained tests yourself. Test failures caused by the change block it.
 - **Keep the two SDK roles distinct.** The SDK fixed when the IDE starts exists only to host the
   OpenDevelop process and its in-process project services. A project build, restore, designer build
