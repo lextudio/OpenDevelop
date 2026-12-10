@@ -28,6 +28,8 @@ namespace ICSharpCode.Core
 	// in the Load context.
 	static class AssemblyLocator
 	{
+		// Also the lock for itself. CurrentDomain_AssemblyLoad takes it while the runtime holds a load
+		// lock, so nothing that can load an assembly may run while it is held.
 		static Dictionary<string, Assembly> assemblies = new Dictionary<string, Assembly>();
 		static bool initialized;
 		
@@ -52,25 +54,31 @@ namespace ICSharpCode.Core
 		static Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
 		{
 			lock (assemblies) {
-				Assembly assembly = null;
-				if (assemblies.TryGetValue(args.Name, out assembly))
-					return assembly;
-
-				// AddIns intentionally do not copy OpenDevelop-provided assemblies beside every
-				// addin.  A host dependency may not have been loaded yet when Init() seeds the
-				// cache, though, so the cache alone cannot satisfy the first such bind.  Resolve
-				// the exact assembly name from the application's payload directory, which keeps
-				// one authoritative copy in OpenDevelop rather than duplicating it per AddIn.
-				var simpleName = new AssemblyName(args.Name).Name;
-				if (string.IsNullOrEmpty(simpleName))
-					return null;
-				var candidate = Path.Combine(AppContext.BaseDirectory, simpleName + ".dll");
-				if (!File.Exists(candidate))
-					return null;
-				assembly = Assembly.LoadFrom(candidate);
-				assemblies[assembly.FullName] = assembly;
-				return assembly;
+				if (assemblies.TryGetValue(args.Name, out Assembly cached))
+					return cached;
 			}
+
+			// AddIns intentionally do not copy OpenDevelop-provided assemblies beside every
+			// addin.  A host dependency may not have been loaded yet when Init() seeds the
+			// cache, though, so the cache alone cannot satisfy the first such bind.  Resolve
+			// the exact assembly name from the application's payload directory, which keeps
+			// one authoritative copy in OpenDevelop rather than duplicating it per AddIn.
+			var simpleName = new AssemblyName(args.Name).Name;
+			if (string.IsNullOrEmpty(simpleName))
+				return null;
+			var candidate = Path.Combine(AppContext.BaseDirectory, simpleName + ".dll");
+			if (!File.Exists(candidate))
+				return null;
+
+			// Never load while holding the lock.  The runtime raises AssemblyLoad while it holds
+			// its own lock on the assembly being loaded, and CurrentDomain_AssemblyLoad then waits
+			// for our lock, so a thread loading the same file inside it would deadlock (issue 46).
+			// Threads that get here together are safe: LoadFrom returns the same Assembly to all.
+			Assembly assembly = Assembly.LoadFrom(candidate);
+			lock (assemblies) {
+				assemblies[assembly.FullName] = assembly;
+			}
+			return assembly;
 		}
 		
 		static void CurrentDomain_AssemblyLoad(object sender, AssemblyLoadEventArgs args)
