@@ -84,10 +84,10 @@ pull request and no permission from us.
 - If a small WPF or Windows Forms application without any OpenDevelop code shows the same problem, it belongs in the
   [UI framework](#fixes-in-the-ui-framework).
 
-To get started with an add-in, read the guides, samples and API reference in
-[lextudio/opendevelop-docs](https://github.com/lextudio/opendevelop-docs/blob/master/extensibility/README.md). They
-describe `OpenDevelop.Extensibility`, which is available from OpenDevelop 6.0.0. The same version deprecates the
-AddIn-tree API inherited from SharpDevelop, so do not base new add-ins on it.
+To get started with an add-in, read the guides, samples and API reference in the
+[extensibility documentation](https://opendevelop.net/extensibility/). They describe `OpenDevelop.Extensibility`,
+which is available from OpenDevelop 6.0.0. The same version deprecates the AddIn-tree API inherited from SharpDevelop,
+so do not base new add-ins on it.
 
 ## Fixes in the UI framework
 
