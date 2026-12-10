@@ -243,6 +243,8 @@ namespace Debugger.AddIn
 
 			var bookmark = SD.BookmarkManager.GetBookmarks(fileName).OfType<BreakpointBookmark>().FirstOrDefault(b => b.LineNumber == line);
 			if (bookmark == null) {
+				if (!BreakpointUtil.CheckCanSetBreakpoint(editor, line))
+					return JsonSerializer.Serialize(new { success = false, error = "Line " + line + " has no code to stop on." });
 				bookmark = new BreakpointBookmark();
 				SD.BookmarkManager.AddMark(bookmark, editor.Document, line);
 			}

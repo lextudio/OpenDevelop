@@ -3313,6 +3313,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				SD.Debugger.ToggleBreakpointAt(editor, line, column);
 			} else if (!exists) {
 				SD.Debugger.ToggleBreakpointAt(editor, line);
+				if (!SD.BookmarkManager.GetBookmarks(fileName).Any(b => IsBreakpointBookmark(b) && b.LineNumber == line)) {
+					return JsonSerializer.Serialize(new { success = false, error = "Line " + line + " has no code to stop on.", file = filePath, lines = GetBreakpointLines(fileName) });
+				}
 			}
 			
 			return JsonSerializer.Serialize(new {

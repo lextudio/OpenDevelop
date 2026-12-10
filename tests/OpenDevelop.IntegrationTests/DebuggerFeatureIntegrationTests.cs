@@ -505,6 +505,26 @@ public sealed class DebuggerFeatureIntegrationTests
         await _app.InvokeAsync("od.debug.show-external-code", false); // restore the default
     }
 
+    // The margin (no column) and the Toggle Breakpoint command (the caret's column) both refuse a line without code.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task BlankLine_TakesNoBreakpoint(int column)
+    {
+        var program = ProgramPath;
+        var lines = File.ReadAllLines(program);
+        var blank = Array.FindIndex(lines, string.IsNullOrWhiteSpace) + 1;
+        Assert.True(blank > 0, "The fixture has no blank line: " + program);
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+
+        var refused = await _app.InvokeAsync("od.debug.set-breakpoint", program, blank, column);
+        Assert.Empty(refused.GetProperty("lines").EnumerateArray());
+        if (column == 0) Assert.False(refused.GetProperty("success").GetBoolean(), refused.ToString());
+    }
+
     [Fact]
     public async Task Breakpoints_EnableDisableAndDeleteAll()
     {

@@ -118,6 +118,11 @@ namespace Debugger.AddIn
 			bool alreadySet = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>()
 				.Any(b => b.FileName == editor.FileName && b.LineNumber == runToCursorLine);
 			if (!alreadySet) {
+				// Without a breakpoint there the program would run on past the cursor
+				if (!BreakpointUtil.CheckCanSetBreakpoint(editor, runToCursorLine)) {
+					runToCursorEditor = null;
+					return;
+				}
 				SD.Debugger.ToggleBreakpointAt(editor, runToCursorLine); // adds and syncs with the adapter
 				runToCursorAdded = true;
 			}
@@ -164,6 +169,8 @@ namespace Debugger.AddIn
 
 			var bookmark = BreakpointUtil.BreakpointsOnCaret.FirstOrDefault();
 			if (bookmark == null) {
+				if (!BreakpointUtil.CheckCanSetBreakpoint(editor, editor.Caret.Line))
+					return;
 				bookmark = new BreakpointBookmark();
 				SD.BookmarkManager.AddMark(bookmark, editor.Document, editor.Caret.Line);
 			}
@@ -176,6 +183,18 @@ namespace Debugger.AddIn
 
 	public static class BreakpointUtil
 	{
+		/// <summary>Whether a new breakpoint can go on the line; says why not in the status bar.</summary>
+		public static bool CheckCanSetBreakpoint(ITextEditor editor, int lineNumber)
+		{
+			var document = editor.Document;
+			if (lineNumber >= 1 && lineNumber <= document.LineCount
+			    && BreakpointStatementLocator.CanHoldBreakpoint(editor.FileName?.ToString(), document.GetText(document.GetLineByNumber(lineNumber)))) {
+				return true;
+			}
+			SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.NoBreakpointHere}"));
+			return false;
+		}
+
 		public static IEnumerable<BreakpointBookmark> BreakpointsOnCaret {
 			get {
 				ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();

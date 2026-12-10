@@ -44,6 +44,17 @@ namespace Debugger.AddIn.Breakpoints
 		}
 
 		/// <summary>
+		/// Whether a line can hold a breakpoint at all. A blank line, or one that is only a line comment, has no
+		/// statement to stop on; the debug adapter would silently stop somewhere else.
+		/// </summary>
+		public static bool CanHoldBreakpoint(string fileName, string lineText)
+		{
+			if (string.IsNullOrWhiteSpace(lineText))
+				return false;
+			return !SupportsColumnBreakpoints(fileName) || !lineText.TrimStart().StartsWith("//", StringComparison.Ordinal);
+		}
+
+		/// <summary>
 		/// Without a debug session: splits the line at each ';' outside string and character literals and before a
 		/// line comment. A line without one is a single statement.
 		/// </summary>

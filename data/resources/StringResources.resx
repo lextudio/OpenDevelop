@@ -5847,6 +5847,9 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.InsertLogpoint" xml:space="preserve">
     <value>Insert Logpoint</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NoBreakpointHere" xml:space="preserve">
+    <value>There is no code to stop on in this line.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Delete all breakpoints</value>
   </data>

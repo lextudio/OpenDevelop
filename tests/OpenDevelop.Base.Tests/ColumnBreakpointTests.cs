@@ -27,6 +27,17 @@ public class ColumnBreakpointTests
 		Assert.Equal(expectedFirst, statement.IsFirst);
 	}
 
+	[Theory]
+	[InlineData("Program.cs", "", false)]
+	[InlineData("Program.cs", " \t ", false)]
+	[InlineData("Program.cs", "\t// a comment; only", false)]
+	[InlineData("Program.cs", "\tNext(); // a comment", true)]
+	[InlineData("Program.cs", "\t}", true)]
+	[InlineData("Page.razor", "  ", false)]
+	[InlineData("main.py", "// 2", true)]                                 // not a comment in this language
+	public void ABlankOrCommentLineHoldsNoBreakpoint(string fileName, string lineText, bool expected)
+		=> Assert.Equal(expected, BreakpointStatementLocator.CanHoldBreakpoint(fileName, lineText));
+
 	[Fact]
 	public void LineText_ReportsWhereTheStatementEnds()
 	{

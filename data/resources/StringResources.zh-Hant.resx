@@ -5035,6 +5035,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.InsertLogpoint" xml:space="preserve">
     <value>插入記錄點</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NoBreakpointHere" xml:space="preserve">
+    <value>此行沒有可供中斷的程式碼。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>刪除所有中斷點</value>
   </data>

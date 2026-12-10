@@ -22,6 +22,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Debugger.AddIn;
 using Debugger.AddIn.Breakpoints;
 using Debugger.AddIn.HotReload;
 using Debugger.AddIn.Service;
@@ -1034,6 +1035,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				throw new ArgumentNullException("editor");
 
 			if (!SD.BookmarkManager.RemoveBookmarkAt(editor.FileName, lineNumber, b => b is BreakpointBookmark)) {
+				if (!BreakpointUtil.CheckCanSetBreakpoint(editor, lineNumber)) return;
 				SD.BookmarkManager.AddMark(new BreakpointBookmark(), editor.Document, lineNumber);
 			}
 			BreakpointsOfLineChanged(editor, lineNumber);
@@ -1050,6 +1052,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			string fileName = editor.FileName != null ? editor.FileName.ToString() : null;
 			if (!BreakpointStatementLocator.SupportsColumnBreakpoints(fileName)) {
 				ToggleBreakpointAt(editor, lineNumber);
+				return;
+			}
+
+			// A breakpoint whose line was emptied later can still be removed
+			if (!SD.BookmarkManager.GetBookmarks(editor.FileName).Any(b => b is BreakpointBookmark && b.LineNumber == lineNumber)
+			    && !BreakpointUtil.CheckCanSetBreakpoint(editor, lineNumber)) {
 				return;
 			}
 
