@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +13,7 @@ namespace OpenDevelop.Extensibility
 	public sealed class ConfigurationExtensibility
 	{
 		/// <summary>The prefix of a persisted state's setting id, so it never meets an options page setting.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public const string SettingIdPrefix = "persistedState.";
 
 		readonly OpenDevelopExtensibility extensibility;

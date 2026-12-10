@@ -225,7 +225,7 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", placement.SubmenuId!),
 						new XAttribute("type", "DropDownButton"),
 						new XAttribute("tooltip", placement.SubmenuDisplayName!),
-						new XAttribute("icon", placement.DropDownIcon));
+						new XAttribute("icon", placement.DropDownIcon.Value.Name));
 					if (placement.SubmenuSeparatorBefore)
 						container.Add(Ordered(new XElement("ToolbarItem", new XAttribute("type", "Separator"),
 							new XAttribute("id", placement.SubmenuId + ".Separator")), placement.SubmenuOrder));
@@ -640,11 +640,11 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", configuration.Name),
 						new XAttribute("class", type.FullName!));
 					if (configuration.DefaultForNewFiles) {
-						if (configuration.Extensions.Length == 0)
+						if (configuration.Extensions.Count == 0)
 							throw new InvalidOperationException($"{type.FullName}: a custom tool that is the default for new files needs extensions.");
 						codon.Add(new XAttribute("defaultForNewFiles", "true"));
 					}
-					if (configuration.Extensions.Length > 0)
+					if (configuration.Extensions.Count > 0)
 						codon.Add(new XAttribute("fileNamePattern", @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$"));
 					tools.Add(codon);
 				}
@@ -659,7 +659,7 @@ namespace OpenDevelop.Extensibility.Build
 					var window = (ToolWindows.ToolWindow)RuntimeHelpers.GetUninitializedObject(type);
 					ToolWindows.ToolWindowConfiguration configuration = window.ToolWindowConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration returned null.");
-					if (configuration.Placement == ToolWindows.ToolWindowPlacement.Document) {
+					if (configuration.Placement == ToolWindows.ToolWindowPlacement.DocumentWell) {
 						// Not a pad: the IDE opens it as a view in the document area when it is shown.
 						documents.Add(new XElement("DocumentWindow",
 							new XAttribute("id", type.FullName!),
@@ -740,11 +740,11 @@ namespace OpenDevelop.Extensibility.Build
 						filter.Add(new XAttribute("mimeType", fileType.MimeType));
 					if (fileType.InFileDialogs)
 						filters.Add(filter);
-					if (!string.IsNullOrEmpty(fileType.Icon))
+					if (fileType.Icon is { Name.Length: > 0 } fileIcon)
 						icons.Add(new XElement("Icon",
 							new XAttribute("id", fileType.Id + ".Icon"),
 							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
-							new XAttribute("resource", fileType.Icon)));
+							new XAttribute("resource", fileIcon.Name)));
 					if (fileType.UsesRoslyn) {
 						if (fileType.UsesLanguageServer)
 							throw new InvalidOperationException($"File type {fileType.Id} uses both Roslyn and a language server.");
@@ -895,7 +895,7 @@ namespace OpenDevelop.Extensibility.Build
 						HostContributionKind.RoutedCommand => new XElement("MenuItem",
 							new XAttribute("id", id),
 							new XAttribute("label", contribution.DisplayName!),
-							string.IsNullOrEmpty(contribution.Icon) ? null : new XAttribute("icon", contribution.Icon),
+							contribution.Icon is { Name.Length: > 0 } padIcon ? new XAttribute("icon", padIcon.Name) : null,
 							new XAttribute("command", id)),
 						_ => HostCommandItem(id, contribution.Command),
 					};
@@ -953,7 +953,7 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.Type.FullName!),
 								new XAttribute("category", contribution.Category!),
 								new XAttribute("title", contribution.DisplayName!),
-								contribution.Icon is { Length: > 0 } icon ? new XAttribute("icon", icon) : null,
+								contribution.Icon is { Name.Length: > 0 } icon ? new XAttribute("icon", icon.Name) : null,
 								new XAttribute("class", contribution.Type.FullName!),
 								contribution.ToolPane is { } toolPane ? new XAttribute("toolPane", toolPane.FullName!) : null,
 								new XAttribute("defaultPosition", contribution.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating"
@@ -1019,11 +1019,11 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("insertbefore", "AllFiles"),
 						new XAttribute("name", $"{language.DisplayName} (*{language.ProjectFileExtension})"),
 						new XAttribute("extensions", "*" + language.ProjectFileExtension)));
-					if (!string.IsNullOrEmpty(language.ProjectIcon))
+					if (language.ProjectIcon is { Name.Length: > 0 } projectIcon)
 						PathOf(FileIconsPath).Add(new XElement("Icon",
 							new XAttribute("id", language.Id + ".ProjectIcon"),
 							new XAttribute("language", language.Id),
-							new XAttribute("resource", language.ProjectIcon)));
+							new XAttribute("resource", projectIcon.Name)));
 					foreach (string task in language.CompileTaskNames)
 						PathOf(CompileTaskNamesPath).Add(new XElement("String", new XAttribute("id", task), new XAttribute("text", task)));
 					if (!string.IsNullOrEmpty(language.TemplatesResourceNamespace))
@@ -1510,7 +1510,7 @@ namespace OpenDevelop.Extensibility.Build
 				RequiresRestart = setting.RequiresRestart == true ? true : null,
 				HelpUri = setting.HelpUri?.ToString(),
 				Category = CategoryNames(setting),
-				CategoryTerms = Terms(Ancestors(setting).SelectMany(c => c.SearchKeywords.Concat(c.Tags))),
+				CategoryTerms = Terms(Ancestors(setting).SelectMany(c => c.SearchKeywords.Concat(c.Tags.Select(t => (string)t)))),
 				SearchKeywords = setting.SearchKeywords is { Length: > 0 } keywords ? keywords.Where(k => !string.IsNullOrWhiteSpace(k)).Select(Localized).ToArray() : null,
 				Tags = setting.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,
 				VisibleWhen = setting.VisibleWhen?.ToJson(),

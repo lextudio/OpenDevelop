@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Controls;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Settings;
 using Xunit;
 

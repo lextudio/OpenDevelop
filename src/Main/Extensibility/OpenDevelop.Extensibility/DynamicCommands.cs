@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Hosting;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenDevelop.Extensibility.Commands
 {
@@ -27,8 +28,8 @@ namespace OpenDevelop.Extensibility.Commands
 		public string DisplayName { get; }
 		public string? TooltipText { get; init; }
 
-		/// <summary>The name of an IDE image resource, for example <c>Icons.16x16.Find</c>.</summary>
-		public string? IconName { get; init; }
+		/// <summary>The image: one of <see cref="ImageMoniker.KnownValues"/>, or an IDE image resource by name, for example <c>Icons.16x16.Find</c>.</summary>
+		public ImageMoniker? Icon { get; init; }
 
 		/// <summary><see cref="CommandFlags.CanToggle"/> shows the command as a check box (see <see cref="DynamicCommand.IsChecked"/>).</summary>
 		public CommandFlags Flags { get; init; }
@@ -164,13 +165,16 @@ namespace OpenDevelop.Extensibility.Commands
 		public string Id => metadata.Id;
 		public string DisplayName => metadata.DisplayName;
 		public string? TooltipText => metadata.TooltipText;
-		public string? IconName => metadata.IconName;
+
+		/// <summary>The name of <see cref="DynamicCommandMetadata.Icon"/> (VS's IconName); null for none.</summary>
+		public string? IconName => metadata.Icon?.Name;
+
 		public CommandFlags Flags => metadata.Flags;
 		public uint RelativeDisplayOrder => metadata.RelativeDisplayOrder;
 
 		public override CommandConfiguration CommandConfiguration => new(metadata.DisplayName) {
 			TooltipText = metadata.TooltipText,
-			Icon = metadata.IconName,
+			Icon = metadata.Icon,
 			Flags = metadata.Flags,
 		};
 
@@ -189,6 +193,7 @@ namespace OpenDevelop.Extensibility.Commands
 		internal override string StateKey => DynamicStateKey(anchor.GetType().FullName!, Id);
 
 		/// <summary>The key a dynamic command's states are kept under in the IDE: the anchor's type full name, '/', the id.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static string DynamicStateKey(string anchorType, string id) => anchorType + "/" + id;
 	}
 }

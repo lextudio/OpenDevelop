@@ -358,7 +358,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						.Where(reference => reference.FileName != null)
 						.Select(reference => reference.FileName.ToString())
 						.ToArray(),
-					ProjectGuid = project.IdGuid,
+					Guid = project.IdGuid,
 					Capabilities = ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language),
 				}).ToArray();
 				return new SolutionSnapshot(solution.FileName.ToString(), projects);

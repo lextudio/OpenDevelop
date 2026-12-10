@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
@@ -91,9 +92,11 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>The rule as JSON, as the extension's manifest carries it to the options page.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public string ToJson() => node.ToJsonString();
 
 		/// <summary>A rule from <see cref="ToJson"/>; throws on text that is not one.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static SettingRule FromJson(string json)
 		{
 			JsonNode? parsed = JsonNode.Parse(json ?? throw new ArgumentNullException(nameof(json)));
@@ -105,6 +108,7 @@ namespace OpenDevelop.Extensibility.Settings
 		/// for an unknown setting) and the environment (<paramref name="environmentVariable"/>). Values compare as numbers when
 		/// both are numbers, as booleans ignoring case, and otherwise exactly. An unknown rule holds.
 		/// </summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public bool Evaluate(Func<string, string?> settingValue, Func<string, string?> environmentVariable)
 		{
 			if (settingValue == null)
@@ -248,12 +252,15 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>The rule as JSON, in the same form as <see cref="SettingRule.ToJson"/>.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public string ToJson() => rule.ToJson();
 
 		/// <summary>A rule from <see cref="ToJson"/>; throws on text that is not one.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static ArraySettingItemPropertyRule FromJson(string json) => new(SettingRule.FromJson(json));
 
 		/// <summary>Whether the rule holds; <paramref name="value"/> gives an item property's or a setting's value as stored text.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public bool Evaluate(Func<string, string?> value, Func<string, string?> environmentVariable) => rule.Evaluate(value, environmentVariable);
 
 		public override string ToString() => ToJson();

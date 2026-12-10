@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Hosting;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenDevelop.Extensibility.Commands
 {
@@ -473,7 +474,7 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <param name="icon">The name of an IDE image resource shown on the button.</param>
 		/// <param name="order">Its place among the extension's own items on the toolbar.</param>
 		/// <param name="separatorBefore">Whether a separator comes before the button.</param>
-		public static CommandPlacement ToolBarDropDown(CommandPlacement toolBar, string id, string toolTip, string icon, int order = 0, bool separatorBefore = false)
+		public static CommandPlacement ToolBarDropDown(CommandPlacement toolBar, string id, string toolTip, ImageMoniker icon, int order = 0, bool separatorBefore = false)
 		{
 			if (toolBar == null)
 				throw new ArgumentNullException(nameof(toolBar));
@@ -490,9 +491,10 @@ namespace OpenDevelop.Extensibility.Commands
 		}
 
 		/// <summary>For a <see cref="ToolBarDropDown"/>: the button's icon; null for a <see cref="Submenu"/>.</summary>
-		public string? DropDownIcon { get; private init; }
+		public ImageMoniker? DropDownIcon { get; private init; }
 
 		/// <summary>Where the IDE keeps the menus of <see cref="ContextMenu"/>.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public const string OwnedContextMenusPath = "/OpenDevelop/Extensibility/ContextMenus";
 
 		/// <summary>

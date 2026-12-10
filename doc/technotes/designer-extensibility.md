@@ -2,7 +2,7 @@
 
 Status: implemented for GTK, MewUI, Workflow, MAUI, WinUI/Uno and WPF; one or two key journeys of each were run on macOS
 (2026-12-09, see "What was run" under "Implementation status").
-The open questions at the end still need the owner's decision before the API is released.
+Not part of the public 1.0 API (decided 2026-12-10): only OpenDevelop's own designers use it, see "Decisions" at the end.
 Related: [extensibility-v2-design.md](extensibility-v2-design.md) (the add-in API),
 [designer-common.md](designer-common.md) (DDP, the designer out-of-process protocol),
 [designer-canvas-addin.md](designer-canvas-addin.md) (the shared canvas).
@@ -421,12 +421,23 @@ did not mark containers, so a Toolbox insert was refused; the manifest generator
   tab to show; the IDE must not do that for every `.xaml` file it opens. Built-in WPF/WinUI detection keeps its project
   rule first.
 
+## Decisions
+
+- **`Designer` is not public in API 1.0** (the owner, 2026-12-10). A public contribution would let third parties ship a designer
+  with no IDE-side code, but it would also freeze its shape and the design host protocol, which still change. The types
+  stay in `OpenDevelop.Extensibility.Designers` and are marked `[Experimental("ODEXT001")]`: using them is a compile error
+  unless a project suppresses it, as this repository and `opendevelop-addins` do for our own designers, and they are outside
+  the contract's compatibility promise ([How extensions work](https://opendevelop.net/extensibility/concepts#experimental-api)). They are not `internal`
+  because the IDE and the designers are other assemblies, some of them in another repository. Making them public later
+  only adds API, so it fits a minor version.
+
 ## Open questions
 
-- Should `Designer` be a public contribution at all, or an IDE-internal codon that only first-party designers use? A
-  public one is what lets third parties ship a designer with no IDE-side code; an internal one avoids the versioning
-  commitment.
+None of these blocks 1.0, because nothing here is public. They have to be answered before `Designer` is.
+
 - Does a design host serve Remote UI on its DDP connection, or does the extension's add-in host serve the dialog and
   talk to the design host itself? The first is simpler; the second keeps Remote UI in one process type.
-- Is the editor-kind catalogue a closed enum or an open string set with a fallback editor?
-- Does the transport move (section 5) wait for this design, or go first as an independent change?
+- Is the editor-kind catalogue a closed enum or an open string set with a fallback editor? Today
+  only enum and suggestion lists exist.
+- When the transport move (section 5) happens. It is independent of this design and changes no extension API, so it can go at any
+  time; until then designers keep loopback TCP.

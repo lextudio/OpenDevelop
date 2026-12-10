@@ -220,7 +220,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 			=> SD.Workbench.PadContentCollection.Where(pad => pad.Category == Category)
 				.Select(pad => new DynamicMenuCommand(pad.Title, (_, _) => SD.MainThread.InvokeAsync(pad.BringPadToFront)) {
-					IconName = pad.Icon,
+					Icon = pad.Icon,
 					// Registered with or without a shortcut: an override can give the pad one.
 					ShortcutText = KeyBindingService.Default.Register(SD.Workbench.MainWindow, CommandKey.ForPad(pad.Id, pad.Class), pad,
 						pad.Shortcut, new BringPadToFrontCommand(pad), null, _ => { }),

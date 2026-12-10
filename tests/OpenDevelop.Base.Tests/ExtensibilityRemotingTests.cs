@@ -189,7 +189,7 @@ public class ExtensibilityRemotingTests
 				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") }) {
 					TargetFrameworks = new[] { "net10.0", "net11.0" },
 					ProjectReferences = new[] { Full("Q.csproj") },
-					ProjectGuid = PGuid,
+					Guid = PGuid,
 					Capabilities = new[] { "CSharp", "Managed" },
 				},
 				new ProjectSnapshot("Q", Full("Q.csproj"), "VB", "QAssembly", Array.Empty<ProjectFileSnapshot>()) {
@@ -473,7 +473,7 @@ public class ExtensibilityRemotingTests
 		Assert.True(await extensibility.Shell().ShowPromptAsync("Go?", PromptOptions.OKCancel, ct));
 		await extensibility.Documents().OpenDocumentAsync(Full("a.cs"), ct);
 		Assert.Equal("text of " + Full("a.cs"), await extensibility.Documents().GetDocumentTextAsync(Full("a.cs"), ct));
-		Assert.Equal(new[] { Full("a.cs"), Full("b.cs") }, await extensibility.Documents().GetOpenDocumentsAsync(ct));
+		Assert.Equal(new[] { Full("a.cs"), Full("b.cs") }, await extensibility.Documents().GetOpenDocumentPathsAsync(ct));
 		Assert.Contains("prompt:Go?:OK/Cancel:0:1:-", host.Calls);
 		Assert.Contains("open:" + Full("a.cs"), host.Calls);
 
@@ -520,7 +520,7 @@ public class ExtensibilityRemotingTests
 		// The lookups by path, GUID and capabilities filter the same snapshot.
 		var workspaces = extensibility.Workspaces();
 		Func<IQueryable<ProjectSnapshot>, IEnumerable<string>> names = projects => projects.Select(p => p.Name);
-		Assert.Equal(Host.PGuid, project.ProjectGuid);
+		Assert.Equal(Host.PGuid, project.Guid);
 		Assert.Equal(new[] { "CSharp", "Managed" }, project.Capabilities);
 		Assert.Equal(new[] { "Q" }, await workspaces.QueryProjectByPathAsync(names, Full("Q.csproj"), ct));
 		Assert.Equal(new[] { Full("Q.csproj") }, host.LastProjectLookup.Paths);
@@ -1097,8 +1097,8 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().ExecuteCommandAsync((OpenDevelop.Extensibility.Shell.IdeCommand)42, ct); });
 		await extensibility.Shell().SetClipboardTextAsync("copied", ct);
 		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1"), ct);
-		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowFolderPickerAsync("New Project", Full("work"), ct));
-		Assert.Null(await extensibility.Shell().ShowFolderPickerAsync("cancel", null, ct));
+		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "New Project", InitialDirectory = Full("work") }, ct));
+		Assert.Null(await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "cancel" }, ct));
 		var shell = extensibility.Shell();
 		var options = new OpenDevelop.Extensibility.Shell.FileDialogOptions {
 			Title = "Export",

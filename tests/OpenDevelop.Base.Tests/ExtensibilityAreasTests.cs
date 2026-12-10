@@ -180,7 +180,7 @@ public class ExtensibilityAreasTests
 		await documents.OpenDocumentAsync(Full("a.cs"), CancellationToken.None);
 		Assert.Equal(new[] { "open:" + Full("a.cs") }, host.Calls);
 		Assert.Equal("text of " + Full("a.cs"), await documents.GetDocumentTextAsync(Full("a.cs"), CancellationToken.None));
-		Assert.Equal(new[] { Full("a.cs") }, await documents.GetOpenDocumentsAsync(CancellationToken.None));
+		Assert.Equal(new[] { Full("a.cs") }, await documents.GetOpenDocumentPathsAsync(CancellationToken.None));
 
 		await Assert.ThrowsAsync<ArgumentException>(() => documents.OpenDocumentAsync("a.cs", CancellationToken.None));
 		await Assert.ThrowsAsync<ArgumentNullException>(() => documents.GetDocumentTextAsync(null!, CancellationToken.None));
@@ -1522,7 +1522,7 @@ public class ExtensibilityAreasTests
 	{
 		var guid = Guid.NewGuid();
 		var project = new OpenDevelop.Extensibility.Workspaces.ProjectSnapshot("P", Full("p.csproj"), "C#", "P", Array.Empty<OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot>()) {
-			ProjectGuid = guid, Capabilities = new[] { "CSharp" },
+			Guid = guid, Capabilities = new[] { "CSharp" },
 		};
 		OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot solution = new OpenDevelop.Extensibility.Workspaces.SolutionSnapshot(Full("s.sln"), new[] { project });
 		Assert.Equal(Full("s.sln"), solution.Path);

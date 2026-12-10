@@ -41,17 +41,16 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <summary>An immutable copy of the open solution: its file and its projects.</summary>
 	public sealed class SolutionSnapshot : ISolutionSnapshot
 	{
-		public SolutionSnapshot(string filePath, IReadOnlyList<ProjectSnapshot> projects)
+		public SolutionSnapshot(string path, IReadOnlyList<ProjectSnapshot> projects)
 		{
-			FilePath = filePath ?? throw new ArgumentNullException(nameof(filePath));
+			Path = path ?? throw new ArgumentNullException(nameof(path));
 			Projects = projects ?? throw new ArgumentNullException(nameof(projects));
 		}
 
-		public string FilePath { get; }
-		public IReadOnlyList<ProjectSnapshot> Projects { get; }
+		/// <summary>The solution file's full path.</summary>
+		public string Path { get; }
 
-		/// <summary>The solution file's full path (VS's ISolutionSnapshot.Path).</summary>
-		public string Path => FilePath;
+		public IReadOnlyList<ProjectSnapshot> Projects { get; }
 
 		IReadOnlyList<IProjectSnapshot> ISolutionSnapshot.Projects => Projects;
 	}
@@ -59,17 +58,19 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <summary>An immutable copy of one project.</summary>
 	public sealed class ProjectSnapshot : IProjectSnapshot
 	{
-		public ProjectSnapshot(string name, string filePath, string language, string assemblyName, IReadOnlyList<ProjectFileSnapshot> files)
+		public ProjectSnapshot(string name, string path, string language, string assemblyName, IReadOnlyList<ProjectFileSnapshot> files)
 		{
 			Name = name ?? throw new ArgumentNullException(nameof(name));
-			FilePath = filePath ?? throw new ArgumentNullException(nameof(filePath));
+			Path = path ?? throw new ArgumentNullException(nameof(path));
 			Language = language ?? string.Empty;
 			AssemblyName = assemblyName ?? string.Empty;
 			Files = files ?? throw new ArgumentNullException(nameof(files));
 		}
 
 		public string Name { get; }
-		public string FilePath { get; }
+
+		/// <summary>The project file's full path.</summary>
+		public string Path { get; }
 
 		/// <summary>The project's language, such as "C#"; empty when unknown.</summary>
 		public string Language { get; }
@@ -86,16 +87,10 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public IReadOnlyList<string> ProjectReferences { get; init; } = Array.Empty<string>();
 
 		/// <summary>The project's GUID in the solution; empty when the IDE does not know it.</summary>
-		public Guid ProjectGuid { get; init; }
+		public Guid Guid { get; init; }
 
 		/// <summary>Its capabilities (<see cref="ProjectCapability"/>), as <c>ActiveProjectCapability</c> tests them.</summary>
 		public IReadOnlyList<string> Capabilities { get; init; } = Array.Empty<string>();
-
-		/// <summary>The project file's full path (VS's IProjectSnapshot.Path).</summary>
-		public string Path => FilePath;
-
-		/// <summary>The project's GUID (VS's IProjectSnapshot.Guid).</summary>
-		public Guid Guid => ProjectGuid;
 	}
 
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>
@@ -151,7 +146,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 			ArgumentNullException.ThrowIfNull(projectPaths);
 			foreach (string path in projectPaths)
 				CheckProjectPath(path);
-			return QueryAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.FilePath, path)))), projectPaths, null, null, cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => projectPaths.Any(path => SamePath(p.Path, path)))), projectPaths, null, null, cancellationToken);
 		}
 
 		/// <summary><see cref="QueryProjectsAsync{T}"/> over the project with this GUID, as VS's QueryProjectByGuidAsync.</summary>
@@ -163,7 +158,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		{
 			ArgumentNullException.ThrowIfNull(query);
 			ArgumentNullException.ThrowIfNull(projectGuids);
-			return QueryAsync(projects => query(projects.Where(p => p.ProjectGuid != Guid.Empty && projectGuids.Contains(p.ProjectGuid))), null, projectGuids, null, cancellationToken);
+			return QueryAsync(projects => query(projects.Where(p => p.Guid != Guid.Empty && projectGuids.Contains(p.Guid))), null, projectGuids, null, cancellationToken);
 		}
 
 		// The host copies only the named projects (all of them without a key), and their items only when the query reads
@@ -203,9 +198,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 			var solution = await GetSolutionAsync(cancellationToken).ConfigureAwait(false);
 			if (solution == null)
 				return null;
-			return solution.Projects.FirstOrDefault(p => SamePath(p.FilePath, path))
+			return solution.Projects.FirstOrDefault(p => SamePath(p.Path, path))
 				?? solution.Projects.FirstOrDefault(p => p.Files.Any(f => SamePath(f.FilePath, path)))
-				?? solution.Projects.Where(p => IsUnder(path, p.FilePath)).OrderByDescending(p => p.FilePath.Length).FirstOrDefault();
+				?? solution.Projects.Where(p => IsUnder(path, p.Path)).OrderByDescending(p => p.Path.Length).FirstOrDefault();
 		}
 
 		static void CheckProjectPath(string path)

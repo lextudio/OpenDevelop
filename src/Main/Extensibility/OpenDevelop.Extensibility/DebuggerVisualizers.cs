@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.ToolWindows;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenDevelop.Extensibility.DebuggerVisualizers
 {
@@ -72,6 +73,7 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 		public IReadOnlyList<string> TargetTypes { get; }
 
 		/// <summary>True when <paramref name="typeName"/>, as the debugger reports it, is one of <paramref name="targetTypes"/>.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static bool Matches(IEnumerable<string> targetTypes, string typeName)
 		{
 			if (targetTypes == null || string.IsNullOrEmpty(typeName))
@@ -109,6 +111,7 @@ namespace OpenDevelop.Extensibility.DebuggerVisualizers
 		/// <paramref name="type"/>'s name as the debugger reports it: its full name with nested types joined by '.', and a
 		/// generic type without its arity or arguments (<c>System.Collections.Generic.List</c>), which matches every instance.
 		/// </summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static string NameOf(Type type)
 		{
 			if (type == null)

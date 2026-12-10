@@ -542,7 +542,7 @@ namespace OpenDevelop.Extensibility.Shell
 
 		/// <summary>
 		/// Closes the extension tool window whose type has this full name, as VS's CloseToolWindowAsync: one in the
-		/// document area (<c>ToolWindowPlacement.Document</c>) is closed, a docked one (a pad) is hidden.
+		/// document area (<c>ToolWindowPlacement.DocumentWell</c>) is closed, a docked one (a pad) is hidden.
 		/// </summary>
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken)
 		{
@@ -576,14 +576,6 @@ namespace OpenDevelop.Extensibility.Shell
 			return extensibility.Host.OpenTerminalAsync(request, cancellationToken);
 		}
 
-		/// <summary>Asks the user for a folder; null when they cancel. <paramref name="initialDirectory"/> is optional.</summary>
-		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken)
-		{
-			ArgumentNullException.ThrowIfNull(title);
-			cancellationToken.ThrowIfCancellationRequested();
-			return extensibility.Host.ShowFolderPickerAsync(title, initialDirectory, cancellationToken);
-		}
-
 		/// <summary>Asks the user for an existing file; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFileDialogAsync.</summary>
 		public Task<string?> ShowOpenFileDialogAsync(FileDialogOptions options, CancellationToken cancellationToken)
 			=> First(ShowFileDialogAsync(Hosting.FileDialogKind.Open, options, cancellationToken));
@@ -600,7 +592,8 @@ namespace OpenDevelop.Extensibility.Shell
 		public Task<string?> ShowOpenFolderDialogAsync(FolderDialogOptions options, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(options);
-			return ShowFolderPickerAsync(options.Title ?? "", options.InitialDirectory, cancellationToken);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowFolderPickerAsync(options.Title ?? "", options.InitialDirectory, cancellationToken);
 		}
 
 		// Validates synchronously, as the other members do; only the dialog itself is awaited.

@@ -5,6 +5,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- Written as an add-in author would: the API without a compatibility promise stays an error here. -->
+    <NoWarn>$(NoWarn.Replace(';ODEXT001;ODEXT002', ''))</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- The host provides the contracts; the add-in must not carry its own copy. -->

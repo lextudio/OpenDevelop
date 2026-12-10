@@ -154,7 +154,7 @@ namespace OpenDevelop.Extensibility.Documents
 		}
 
 		/// <summary>The full paths of the files open in the IDE, untitled documents excluded.</summary>
-		public Task<IReadOnlyList<string>> GetOpenDocumentsAsync(CancellationToken cancellationToken)
+		public Task<IReadOnlyList<string>> GetOpenDocumentPathsAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetOpenDocumentsAsync(cancellationToken);

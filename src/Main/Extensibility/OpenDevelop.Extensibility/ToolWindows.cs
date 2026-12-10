@@ -31,10 +31,7 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		public static ToolWindowPlacement Floating => new(3);
 
 		/// <summary>In the document area, as a tab beside the open files (a start page, a report).</summary>
-		public static ToolWindowPlacement Document => new(4);
-
-		/// <summary>VS's name for <see cref="Document"/>.</summary>
-		public static ToolWindowPlacement DocumentWell => Document;
+		public static ToolWindowPlacement DocumentWell => new(4);
 
 		/// <summary>
 		/// As a tab beside another tool window, as VisualStudio.Extensibility's <c>DockedTo</c>: VS's well-known tool window
@@ -93,7 +90,7 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>
 		/// The side the tool window docks to; when set it overrides the side <see cref="Placement"/> names (a
 		/// <see cref="ToolWindowPlacement.Floating"/> window returns to it when docked again). Ignored for
-		/// <see cref="ToolWindowPlacement.Document"/>.
+		/// <see cref="ToolWindowPlacement.DocumentWell"/>.
 		/// </summary>
 		public ToolWindowDockDirection? DockDirection { get; init; }
 
@@ -106,7 +103,7 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// <summary>
 		/// When set, the tool window is shown only while the constraint holds: the IDE re-evaluates it when the active
 		/// document, project or solution changes, hides the window when it stops holding and brings back a window it hid.
-		/// Ignored for <see cref="ToolWindowPlacement.Document"/>.
+		/// Ignored for <see cref="ToolWindowPlacement.DocumentWell"/>.
 		/// </summary>
 		public ActivationConstraint? VisibleWhen { get; init; }
 

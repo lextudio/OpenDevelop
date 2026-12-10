@@ -363,7 +363,7 @@ it cannot be a `TargetNullValue`; use a style trigger instead.
 
 API areas beyond `Shell()`, following VisualStudio.Extensibility's names:
 
-- `Documents()`: `OpenDocumentAsync(path)`, `GetOpenDocumentsAsync()` (full paths, untitled documents excluded) and
+- `Documents()`: `OpenDocumentAsync(path)`, `GetOpenDocumentPathsAsync()` (full paths, untitled documents excluded) and
   `GetDocumentTextAsync(path)`, a string snapshot of the editor text (unsaved changes included) or else the file on
   disk. Paths must be fully qualified; no live document or buffer object is handed out.
 - `Views().Output.CreateOutputChannelAsync(displayName)`: an `OutputChannel` whose `Writer` (a `TextWriter`, any
@@ -892,7 +892,7 @@ design view in the IDE, the way language servers are declared: see [designer-ext
 - Query API: build our own expression-based projection like VS's project query, or start with fixed snapshot DTOs
   and add projection later? Decided 2026-12-05: fixed snapshot DTOs first (`Workspaces().GetSolutionAsync`).
 - Contract versioning: `ServiceMoniker` carries a version; decide the compatibility rule for add-ins built
-  against an older contract. Decided 2026-12-05 (Claude, pending the owner's confirmation): the API has its own
+  against an older contract. Decided 2026-12-05: the API has its own
   version, `ExtensibilityContract.Version` (1.0), separate from the product version the assembly carries. A minor
   version only adds API; a major version may remove or change it. The IDE declares it as the add-in identity
   `OpenDevelop.Extensibility` in `ICSharpCode.SharpDevelop.addin`, and every generated manifest declares
@@ -909,10 +909,42 @@ design view in the IDE, the way language servers are declared: see [designer-ext
   stored keys), so neither needs the other's objects; a legacy add-in that must offer data to new extensions does it
   by changing IDE state the API already exposes.
 
+## Changing the API
+
+What 1.x promises to extension authors is in [How extensions work](https://opendevelop.net/extensibility/concepts#versions) on the documentation website.
+The build keeps it:
+
+- Every public member of `OpenDevelop.Extensibility` is listed in `PublicAPI.Shipped.txt` (released) or `PublicAPI.Unshipped.txt`
+  (not yet) beside the project. Microsoft's `PublicApiAnalyzers` fails the build when a member is not listed (RS0016) or a listed
+  one is gone or changed (RS0017), so CI reports any change to the API, and a review sees it as a change to these files.
+  The 4090 names of `ImageMoniker.KnownValues` are generated and left out; `ImageMonikerTests` checks them.
+- **Adding:** build, copy the symbol from the RS0016 message into `PublicAPI.Unshipped.txt` (an IDE's code fix does it), and raise the
+  minor part of `ExtensibilityContract.Version` if the last release had the current one.
+- **Removing or changing** a line of `PublicAPI.Shipped.txt` breaks extensions and needs a new major version. Add a new member and
+  mark the old one `[Obsolete]` instead. Lines of `PublicAPI.Unshipped.txt` may still change.
+- **At a release:** move the lines of `PublicAPI.Unshipped.txt` to `PublicAPI.Shipped.txt`. Until 6.0 ships, everything is unshipped.
+- **The IDE's side** is not part of the promise. Types the IDE implements or calls go into the `Hosting` namespace and folder, which
+  is not listed (`.editorconfig`); single members that must stay on a public type are listed with the prefix `[ODEXT002]`. Both
+  carry `[Experimental(ExtensibilityContract.HostDiagnosticId)]`. The designer types carry `ODEXT001`.
+  `Directory.Build.props` suppresses both for this repository, and the sample extension puts them back, so it is compiled as an
+  author's project would be.
+
+**Read through before 1.0 (2026-12-10).** Changed while nothing is released yet:
+- one name each: `ProjectSnapshot.Path` and `Guid` and `SolutionSnapshot.Path` (were also `FilePath` and `ProjectGuid`),
+  `ToolWindowPlacement.DocumentWell` (was also `Document`), `ShowOpenFolderDialogAsync` (was also `ShowFolderPickerAsync`);
+- icons are an `ImageMoniker` everywhere, named `Icon` (dynamic commands took a text `IconName`, which only
+  `DynamicCommand` still has, as in VS); text still converts to one;
+- `SettingCategory.Tags` holds `SettingTag` values like `Setting.Tags`, `CustomToolConfiguration.Extensions` is a read-only list, and
+  `GetOpenDocumentsAsync`, which returned paths, is `GetOpenDocumentPathsAsync`;
+- `ProjectCapability` names only capabilities the IDE can report; `ProjectCapability.Custom` takes any other. A name that never
+  holds would leave an extension silently disabled, and a missing one can be added in a minor version.
+
+## Progress after the first phases
+
 **Closer to VisualStudio.Extensibility (2026-12-06).** A comparison with VS's command and constraint API added the
 pieces that map onto IDE state this host already has:
 - `CommandConfiguration.TooltipText`, VS's name; a toolbar button shows it in place of the display name, a menu item
-  as its tooltip. (`Icon` stays an IDE image resource name: there is no `ImageMoniker` catalogue here.)
+  as its tooltip. (`Icon` was an IDE image resource name then; it is an `ImageMoniker` since the catalogue was added.)
 - `Shell.ActiveEditorContentType` replaces `Shell.ActiveEditorLanguage`; its values are the IDE's language ids, not
   VS content type names. New `Shell.ActiveSelectionPath` and `Shell.ActiveSelectionFileName`: the Solution Explorer
   node a context menu was opened on, else the active editor's file.

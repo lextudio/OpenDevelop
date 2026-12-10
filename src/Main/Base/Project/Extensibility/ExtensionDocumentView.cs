@@ -8,7 +8,7 @@ using ICSharpCode.SharpDevelop.Workbench;
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
 	/// <summary>
-	/// An extension tool window placed in the document area (<c>ToolWindowPlacement.Document</c>): a view content beside
+	/// An extension tool window placed in the document area (<c>ToolWindowPlacement.DocumentWell</c>): a view content beside
 	/// the open files whose content is rendered exactly as an extension pad's (<see cref="ExtensionToolWindowPad"/>,
 	/// which it owns), including the restart after the add-in host process ends. The manifest lists such windows as
 	/// <c>DocumentWindow</c> codons under <see cref="DocumentWindowsPath"/>; the IDE opens one when it is shown.

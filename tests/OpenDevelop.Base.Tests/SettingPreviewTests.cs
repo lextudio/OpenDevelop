@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Settings;
 using OpenDevelop.Extensibility.ToolWindows;
 using Xunit;

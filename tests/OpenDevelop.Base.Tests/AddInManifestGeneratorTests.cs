@@ -497,7 +497,7 @@ public class AddInManifestGeneratorTests
 		var toolBar = CommandPlacement.PadToolBar("GeneratorTests");
 		// A drop-down button is a menu placed on a toolbar.
 		var dropDown = CommandPlacement.ToolBarDropDown(toolBar, "Options", "Options", "Icons.16x16.Options", order: 7);
-		Assert.Equal((toolBar.AddInTreePath + "/Options", false, "Icons.16x16.Options", 7), (dropDown.AddInTreePath, dropDown.IsToolBar, dropDown.DropDownIcon, dropDown.SubmenuOrder));
+		Assert.Equal((toolBar.AddInTreePath + "/Options", false, "Icons.16x16.Options", 7), (dropDown.AddInTreePath, dropDown.IsToolBar, dropDown.DropDownIcon?.Name, dropDown.SubmenuOrder));
 		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBarDropDown(menu, "Options", "Options", "I"));
 		Assert.Throws<ArgumentException>(() => CommandPlacement.ToolBarDropDown(toolBar, "Options", "Options", " "));
 	}
@@ -582,9 +582,9 @@ public class AddInManifestGeneratorTests
 		Assert.Throws<ArgumentException>(() => HostContribution.LanguageBinding(typeof(HostClass), "xaml"));
 
 		var pad = HostContribution.Pad(typeof(HostClass), "Pad", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Bottom, "Icons.16x16.Console", "Tools", hidden: true);
-		Assert.Equal(("Pad", "Tools", "Icons.16x16.Console", true), (pad.DisplayName, pad.Category, pad.Icon, pad.Hidden));
+		Assert.Equal(("Pad", "Tools", "Icons.16x16.Console", true), (pad.DisplayName, pad.Category, pad.Icon?.Name, pad.Hidden));
 		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Bottom));
-		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "Pad", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Document));
+		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "Pad", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DocumentWell));
 		// The generated "Bottom, Hidden" is the flags form PadDescriptor parses.
 		Assert.Equal(ICSharpCode.SharpDevelop.DefaultPadPositions.Bottom | ICSharpCode.SharpDevelop.DefaultPadPositions.Hidden,
 			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>("Bottom, Hidden"));
@@ -1586,9 +1586,9 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(ProjectCapability.Custom("Mine"), (ProjectCapability)"Mine");
 		Assert.NotEqual(ProjectCapability.VB, ProjectCapability.CSharp);
 		Assert.Throws<ArgumentException>(() => ProjectCapability.Custom(" "));
-		// Every name VS's ProjectCapability lists is there, by the same name.
+		// The names VS lists that the IDE reports keep VS's spelling; any other one is Custom.
 		Assert.Equal(("VisualC", "PackageReferences", "LaunchProfiles"), (ProjectCapability.VisualC.Name, ProjectCapability.PackageReferences.Name, ProjectCapability.LaunchProfiles.Name));
-		Assert.Equal(ProjectCapability.Custom("Cordova"), ProjectCapability.Cordova);
+		Assert.Equal(ProjectCapability.Custom("WPF"), ProjectCapability.WPF);
 		Assert.True(Evaluate(ActivationConstraint.ActiveProjectCapability(ProjectCapability.CSharp), "Managed;CSharp"));
 	}
 

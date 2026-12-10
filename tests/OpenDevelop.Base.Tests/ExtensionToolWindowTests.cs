@@ -65,7 +65,7 @@ public class ExtensionToolWindowTests
 	[Contribution]
 	public sealed class ReportToolWindow : ToolWindow
 	{
-		public override ToolWindowConfiguration ToolWindowConfiguration => new("Report") { Placement = ToolWindowPlacement.Document };
+		public override ToolWindowConfiguration ToolWindowConfiguration => new("Report") { Placement = ToolWindowPlacement.DocumentWell };
 
 		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 			=> Task.FromResult(new RemoteUserControl(new CounterData(), "<StackPanel/>"));

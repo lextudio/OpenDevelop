@@ -54,7 +54,7 @@ public class SettingsFilterTests
 		}) { Tags = new[] { SettingTag.Performance } };
 	}
 
-	public static SettingCategory Editing { get; } = new("filterTestsEditing", "Editing") { SearchKeywords = new[] { "typing" }, Tags = new[] { "keyboard" } };
+	public static SettingCategory Editing { get; } = new("filterTestsEditing", "Editing") { SearchKeywords = new[] { "typing" }, Tags = new[] { SettingTag.Accessibility } };
 
 	[Contribution]
 	public static Setting<bool> Smart { get; } = InEditing(Setting.Boolean("filterTests.smart", "Smart", true));
@@ -71,7 +71,7 @@ public class SettingsFilterTests
 		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(SettingsFilterTests).Assembly).Root!;
 		var all = addIn.Descendants("OptionPanel").Select(e => (string?)e.Attribute("extensionSettings")).Where(json => json != null)
 			.SelectMany(json => System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>(json!)!).ToList();
-		Assert.Equal(new[] { "typing", "keyboard" }, all.Single(s => s.Id == "filterTests.smart").CategoryTerms);
+		Assert.Equal(new[] { "typing", "accessibility" }, all.Single(s => s.Id == "filterTests.smart").CategoryTerms);
 		XElement page = addIn.Descendants("OptionPanel").Single(e => (string?)e.Attribute("externalSettingsProvider") == typeof(Provider).FullName);
 		var external = System.Text.Json.JsonSerializer.Deserialize<ExtensionSettingsPanel.SettingDescription[]>((string)page.Attribute("extensionSettings")!)!;
 		var indent = external.Single(s => s.Id == "indent");

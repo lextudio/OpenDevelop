@@ -72,7 +72,7 @@ namespace OpenDevelop.Extensibility.Documents
 		public string? MimeType { get; init; }
 
 		/// <summary>The name of an IDE image resource shown for these files in the project browser, such as <c>Icons.16x16.TextFileIcon</c>.</summary>
-		public string? Icon { get; init; }
+		public ImageMoniker? Icon { get; init; }
 
 		/// <summary>Whether the file dialogs offer a filter for these files; false for a file type that only gives an icon.</summary>
 		public bool InFileDialogs { get; init; } = true;

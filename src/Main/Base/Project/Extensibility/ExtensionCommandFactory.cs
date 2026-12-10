@@ -271,7 +271,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				var dataContext = new RemoteDataContext(process, content, postToMainThread, reportError);
 				return new ToolWindowSession(content.Xaml, dataContext.Object, dataContext.Dispose, process.Completion, visible => process.SetToolWindowVisible(content.Id, visible));
 			}
-			var control = await OpenDevelop.Extensibility.Settings.SettingPreviewHost.CreateAsync(declaringType, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
+			var control = await OpenDevelop.Extensibility.Hosting.SettingPreviewHost.CreateAsync(declaringType, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
 			return new ToolWindowSession(control.Xaml, control.DataContext, control.Dispose) { ControlLoaded = () => ReportFailure(ExtensibilityHosting.NotifyControlLoadedAsync(control)) };
 		}
 
@@ -398,26 +398,26 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static bool IsExternalSettingsProvider(Type type)
 			=> type != null && typeof(OpenDevelop.Extensibility.Settings.ExternalSettingsProvider).IsAssignableFrom(type) && !type.IsAbstract;
 
-		readonly ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>> externalSettingsHosts
-			= new ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>>();
+		readonly ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Hosting.ExternalSettingsHost>> externalSettingsHosts
+			= new ConcurrentDictionary<Type, AsyncLazy<OpenDevelop.Extensibility.Hosting.ExternalSettingsHost>>();
 
-		async Task<OpenDevelop.Extensibility.Settings.ExternalSettingsHost> GetExternalSettingsHostAsync(Type type, CancellationToken cancellationToken)
+		async Task<OpenDevelop.Extensibility.Hosting.ExternalSettingsHost> GetExternalSettingsHostAsync(Type type, CancellationToken cancellationToken)
 		{
-			var entry = externalSettingsHosts.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>(async () => {
-				var created = new OpenDevelop.Extensibility.Settings.ExternalSettingsHost((OpenDevelop.Extensibility.Settings.ExternalSettingsProvider)await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false));
+			var entry = externalSettingsHosts.GetOrAdd(type, t => new AsyncLazy<OpenDevelop.Extensibility.Hosting.ExternalSettingsHost>(async () => {
+				var created = new OpenDevelop.Extensibility.Hosting.ExternalSettingsHost((OpenDevelop.Extensibility.Settings.ExternalSettingsProvider)await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false));
 				created.Changed += () => ExternalSettingsChanged?.Invoke(t);
 				return created;
 			}, null));
 			try {
 				return await entry.GetValueAsync(cancellationToken).ConfigureAwait(false);
 			} catch {
-				externalSettingsHosts.TryRemove(new KeyValuePair<Type, AsyncLazy<OpenDevelop.Extensibility.Settings.ExternalSettingsHost>>(type, entry));
+				externalSettingsHosts.TryRemove(new KeyValuePair<Type, AsyncLazy<OpenDevelop.Extensibility.Hosting.ExternalSettingsHost>>(type, entry));
 				throw;
 			}
 		}
 
 		/// <summary>The values the external settings provider <paramref name="type"/> reports, in process or in its add-in host.</summary>
-		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Settings.ExternalSettingValue>> ReadExternalSettingsAsync(Type type, CancellationToken cancellationToken)
+		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Hosting.ExternalSettingValue>> ReadExternalSettingsAsync(Type type, CancellationToken cancellationToken)
 		{
 			if (!IsExternalSettingsProvider(type))
 				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
@@ -426,7 +426,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				using (joinRemoteHostCalls?.Invoke()) {
 					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
 					return await process.ReadExternalSettingsAsync(type.FullName, cancellationToken).ConfigureAwait(false)
-						?? Array.Empty<OpenDevelop.Extensibility.Settings.ExternalSettingValue>();
+						?? Array.Empty<OpenDevelop.Extensibility.Hosting.ExternalSettingValue>();
 				}
 			}
 			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
@@ -434,7 +434,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		/// <summary>Stores changed values through the external settings provider <paramref name="type"/>; those it refused.</summary>
-		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Settings.ExternalSettingWriteResult>> WriteExternalSettingsAsync(Type type, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken)
+		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Hosting.ExternalSettingWriteResult>> WriteExternalSettingsAsync(Type type, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken)
 		{
 			if (!IsExternalSettingsProvider(type))
 				throw new ArgumentException(type + " is not an extension external settings provider.", nameof(type));
@@ -443,7 +443,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				using (joinRemoteHostCalls?.Invoke()) {
 					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
 					return await process.WriteExternalSettingsAsync(type.FullName, values.ToDictionary(p => p.Key, p => p.Value), cancellationToken).ConfigureAwait(false)
-						?? Array.Empty<OpenDevelop.Extensibility.Settings.ExternalSettingWriteResult>();
+						?? Array.Empty<OpenDevelop.Extensibility.Hosting.ExternalSettingWriteResult>();
 				}
 			}
 			var host = await GetExternalSettingsHostAsync(type, cancellationToken).ConfigureAwait(false);
@@ -470,7 +470,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 				return;
 			}
-			await OpenDevelop.Extensibility.Settings.SettingActionHost.InvokeAsync(declaringType, property, categoryId, index, context, cancellationToken).ConfigureAwait(false);
+			await OpenDevelop.Extensibility.Hosting.SettingActionHost.InvokeAsync(declaringType, property, categoryId, index, context, cancellationToken).ConfigureAwait(false);
 		}
 
 		/// <summary>Opens the backing store of the external settings provider <paramref name="type"/>, in process or in its

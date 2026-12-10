@@ -84,10 +84,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken);
 
 		/// <summary>The values the external settings provider <paramref name="providerType"/> reports for its options page.</summary>
-		Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken);
+		Task<Hosting.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken);
 
 		/// <summary>Stores changed values (setting id to invariant text) through the provider; those it refused.</summary>
-		Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken);
+		Task<Hosting.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken);
 
 		/// <summary>Opens an external settings provider's backing store, with the client context the IDE captured.</summary>
 		Task OpenExternalBackingStoreAsync(string providerType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken);
@@ -375,16 +375,16 @@ namespace OpenDevelop.Extensibility.Remoting
 			return await lenses.ExecuteAsync(lensId, cancellationToken).ConfigureAwait(false);
 		}
 
-		readonly ConcurrentDictionary<string, Lazy<Task<Settings.ExternalSettingsHost>>> externalSettingsHosts = new(StringComparer.Ordinal);
+		readonly ConcurrentDictionary<string, Lazy<Task<Hosting.ExternalSettingsHost>>> externalSettingsHosts = new(StringComparer.Ordinal);
 
-		async Task<Settings.ExternalSettingsHost> GetExternalSettingsHostAsync(string providerType)
+		async Task<Hosting.ExternalSettingsHost> GetExternalSettingsHostAsync(string providerType)
 		{
-			Lazy<Task<Settings.ExternalSettingsHost>> entry = externalSettingsHosts.GetOrAdd(providerType, typeName => new Lazy<Task<Settings.ExternalSettingsHost>>(async () => {
+			Lazy<Task<Hosting.ExternalSettingsHost>> entry = externalSettingsHosts.GetOrAdd(providerType, typeName => new Lazy<Task<Hosting.ExternalSettingsHost>>(async () => {
 				Type type = assembly.GetType(typeName, throwOnError: false)
 					?? throw new ArgumentException($"{assembly.GetName().Name} has no type {typeName}.");
 				if (!typeof(Settings.ExternalSettingsProvider).IsAssignableFrom(type) || type.IsAbstract)
 					throw new ArgumentException(typeName + " is not an extension external settings provider.");
-				var host = new Settings.ExternalSettingsHost((Settings.ExternalSettingsProvider)await GetSharedPartAsync(type).ConfigureAwait(false));
+				var host = new Hosting.ExternalSettingsHost((Settings.ExternalSettingsProvider)await GetSharedPartAsync(type).ConfigureAwait(false));
 				// The provider's Notify* calls reach the IDE, whose open pages read again.
 				host.Changed += () => Notify(ExtensibilityRpcNames.ExternalSettingsChanged, typeName);
 				return host;
@@ -397,7 +397,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		public async Task<Settings.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
+		public async Task<Hosting.ExternalSettingValue[]> ReadExternalSettingsAsync(string providerType, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).ReadAsync(cancellationToken).ConfigureAwait(false);
 
 		public async Task OpenExternalBackingStoreAsync(string providerType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
@@ -416,10 +416,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			Type type = assembly.GetType(declaringType, throwOnError: false)
 				?? throw new InvalidOperationException($"{assembly.GetName().Name} has no type {declaringType}.");
-			return Settings.SettingActionHost.InvokeAsync(type, property, categoryId, index, new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken);
+			return Hosting.SettingActionHost.InvokeAsync(type, property, categoryId, index, new ClientContext(activeDocumentPath, selectedPath, extensibility), cancellationToken);
 		}
 
-		public async Task<Settings.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
+		public async Task<Hosting.ExternalSettingWriteResult[]> WriteExternalSettingsAsync(string providerType, Dictionary<string, string> values, CancellationToken cancellationToken)
 			=> await (await GetExternalSettingsHostAsync(providerType).ConfigureAwait(false)).WriteAsync(values ?? new Dictionary<string, string>(), cancellationToken).ConfigureAwait(false);
 
 		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
@@ -527,7 +527,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			Type type = assembly.GetType(declaringType, throwOnError: false)
 				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {declaringType}.");
-			ToolWindows.RemoteUserControl content = await Settings.SettingPreviewHost.CreateAsync(type, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
+			ToolWindows.RemoteUserControl content = await Hosting.SettingPreviewHost.CreateAsync(type, property, categoryId, extensibility, cancellationToken).ConfigureAwait(false);
 			return Register(content);
 		}
 

@@ -43,7 +43,7 @@ namespace ICSharpCode.TextTemplating
 			if (solution == null)
 				return;
 			var templates = solution.Projects
-				.SelectMany(project => project.Files.Where(file => TextTemplatingTool.IsTemplate(file.FilePath)).Select(file => (project.FilePath, file.FilePath)))
+				.SelectMany(project => project.Files.Where(file => TextTemplatingTool.IsTemplate(file.FilePath)).Select(file => (project.Path, file.FilePath)))
 				.ToList();
 			if (templates.Count == 0)
 				return;

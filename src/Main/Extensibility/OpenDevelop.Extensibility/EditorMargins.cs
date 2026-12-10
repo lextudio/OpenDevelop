@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.ToolWindows;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenDevelop.Extensibility.Editor
 {
@@ -35,6 +36,7 @@ namespace OpenDevelop.Extensibility.Editor
 		public static TextViewMarginContainer BottomRightCorner => new(4);
 
 		/// <summary>The container named <paramref name="name"/> (its <see cref="ToString"/>, case-insensitive).</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static TextViewMarginContainer Parse(string name)
 		{
 			int index = Array.FindIndex(Names, n => string.Equals(n, name?.Trim(), StringComparison.OrdinalIgnoreCase));

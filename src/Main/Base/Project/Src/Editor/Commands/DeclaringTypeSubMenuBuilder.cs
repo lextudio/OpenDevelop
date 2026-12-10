@@ -105,7 +105,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 		static IReadOnlyList<DynamicMenuItem> Submenu(string name, object owner, string icon)
 			=> [new DynamicSubmenu("${res:SharpDevelop.Refactoring.DeclaringType}: " + name.Replace("&", "&&"),
-				[DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.EntityContextMenu, owner)]) { IconName = icon }];
+				[DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.EntityContextMenu, owner)]) { Icon = icon }];
 
 		static void BeginPopulate(ITextEditor editor, CaretKey key)
 		{

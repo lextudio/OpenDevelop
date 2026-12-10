@@ -66,10 +66,10 @@ namespace ICSharpCode.SettingsEditor
 				if (appConfig == null) {
 					if (document.Entries.Count == 0)
 						return;
-					appConfig = Path.Combine(Path.GetDirectoryName(project.FilePath)!, "App.config");
+					appConfig = Path.Combine(Path.GetDirectoryName(project.Path)!, "App.config");
 					if (!File.Exists(appConfig))
 						File.WriteAllText(appConfig, AppConfigUpdater.EmptyAppConfig, new UTF8Encoding(true));
-					await Extensibility.Workspaces().UpdateAsync(batch => batch.AddFile(project.FilePath, appConfig, "None"), CancellationToken.None);
+					await Extensibility.Workspaces().UpdateAsync(batch => batch.AddFile(project.Path, appConfig, "None"), CancellationToken.None);
 				}
 				XDocument config = XDocument.Load(appConfig, LoadOptions.PreserveWhitespace);
 				AppConfigUpdater.Update(config, document, document.Entries);

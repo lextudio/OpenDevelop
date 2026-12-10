@@ -79,7 +79,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case DynamicSubmenu submenu:
 						result.Add(new MenuItem {
 							Header = Label(submenu.DisplayName),
-							Icon = CreateIcon(submenu.IconName),
+							Icon = CreateIcon(submenu.Icon?.Name),
 							ToolTip = ToolTip(submenu.TooltipText),
 							ItemsSource = BuildCreatedItems(submenu.Items, parameter),
 						});
@@ -87,7 +87,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case DynamicMenuCommand command:
 						var menuItem = new MenuItem {
 							Header = Label(command.DisplayName),
-							Icon = CreateIcon(command.IconName),
+							Icon = CreateIcon(command.Icon?.Name),
 							IsEnabled = command.IsEnabled,
 							IsChecked = command.IsChecked,
 							ToolTip = ToolTip(command.TooltipText),

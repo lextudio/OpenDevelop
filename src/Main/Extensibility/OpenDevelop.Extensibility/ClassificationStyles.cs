@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace OpenDevelop.Extensibility.Editor
@@ -190,6 +191,7 @@ namespace OpenDevelop.Extensibility.Editor
 		public bool IsUserVisible { get; init; } = true;
 
 		/// <summary>The colors for a light or dark editor, falling back to the other theme's.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public ClassificationColors? ColorsFor(bool dark)
 		{
 			Theme wanted = dark ? Theme.KnownValues.Dark : Theme.KnownValues.Light;
@@ -215,6 +217,7 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <paramref name="assembly"/>; the host calls it when it initializes the assembly's extension. The first
 		/// registration of a name wins, as one classification type has one style in the editor.
 		/// </summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static void RegisterContributions(System.Reflection.Assembly assembly)
 		{
 			if (assembly == null)
@@ -237,6 +240,7 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 
 		/// <summary>The contributed configuration named <paramref name="name"/>, or null.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static ClassificationTypeConfiguration? Find(string name)
 			=> name != null && contributed.TryGetValue(name, out ClassificationTypeConfiguration? configuration) ? configuration : null;
 
@@ -311,6 +315,7 @@ namespace OpenDevelop.Extensibility.Editor
 		public bool IsUserVisible { get; init; } = true;
 
 		/// <summary>The colors for a light or dark editor, falling back to the other theme's.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public TextMarkerColors? ColorsFor(bool dark)
 		{
 			Theme wanted = dark ? Theme.KnownValues.Dark : Theme.KnownValues.Light;

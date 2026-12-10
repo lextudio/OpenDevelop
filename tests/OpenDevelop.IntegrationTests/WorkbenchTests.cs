@@ -861,7 +861,7 @@ public sealed class WorkbenchTests
         }
     }
 
-    // ToolWindowPlacement.Document: the tool window opens as a view in the document area (not a pad), renders the same
+    // ToolWindowPlacement.DocumentWell: the tool window opens as a view in the document area (not a pad), renders the same
     // Remote UI, runs its commands out of process, and is selected again rather than opened twice.
     [Fact]
     public async Task ExtensionCommand_ShowsADocumentWindow()

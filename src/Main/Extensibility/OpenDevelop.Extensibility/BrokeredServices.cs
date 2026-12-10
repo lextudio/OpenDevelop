@@ -21,15 +21,15 @@ namespace OpenDevelop.Extensibility
 		/// <summary>An object in the IDE process, offered by an in-process extension to others.</summary>
 		/// <param name="contract">The public interface offered: the extension's own, or an IDE service interface it implements
 		/// (such as <c>IEditorControlService</c>).</param>
-		/// <param name="implementation">The class implementing it, with a public parameterless constructor.</param>
-		public BrokeredServiceConfiguration(Type contract, Type implementation)
+		/// <param name="implementationType">The class implementing it, with a public parameterless constructor.</param>
+		public BrokeredServiceConfiguration(Type contract, Type implementationType)
 		{
-			if (implementation == null)
-				throw new ArgumentNullException(nameof(implementation));
+			if (implementationType == null)
+				throw new ArgumentNullException(nameof(implementationType));
 			// The same rules as a service contract.
-			HostContribution = HostContribution.ServiceContract(contract, implementation);
+			HostContribution = HostContribution.ServiceContract(contract, implementationType);
 			Contract = contract;
-			ImplementationType = implementation;
+			ImplementationType = implementationType;
 		}
 
 		/// <summary>A service shared between processes whose interface is the one public interface <paramref name="implementationType"/> implements.</summary>

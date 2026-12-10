@@ -5,10 +5,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Shell;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenDevelop.Extensibility.Hosting
 {
 	/// <summary>A run-time state of an extension command (see <see cref="IExtensibilityHost.SetCommandStateAsync"/>).</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public enum CommandState
 	{
 		Enabled,
@@ -20,6 +22,7 @@ namespace OpenDevelop.Extensibility.Hosting
 	/// Implemented by the IDE, not by extensions: the services the API areas are built on. Every member may be called
 	/// on any thread.
 	/// </summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public interface IExtensibilityHost
 	{
 		/// <summary>
@@ -282,6 +285,7 @@ namespace OpenDevelop.Extensibility.Hosting
 	/// A choice prompt as the host shows it: a null <see cref="Title"/> is the IDE's; <see cref="CancelChoiceIndex"/> is
 	/// the choice Escape picks, or -1.
 	/// </summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record PromptRequest(string Message, string? Title, IReadOnlyList<string> Choices, int DefaultChoiceIndex, int CancelChoiceIndex)
 	{
 		/// <summary>The icon beside the message; none when null.</summary>
@@ -289,6 +293,7 @@ namespace OpenDevelop.Extensibility.Hosting
 	}
 
 	/// <summary>A text prompt as the host shows it.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record InputPromptRequest(string Message, string? Title, string? DefaultText)
 	{
 		/// <summary>Why the previous text was rejected, shown under <see cref="Message"/>; null on the first prompt.</summary>
@@ -296,8 +301,10 @@ namespace OpenDevelop.Extensibility.Hosting
 	}
 
 	/// <summary>A dynamic command as the IDE shows it; its states are kept under <c>DynamicCommand.DynamicStateKey</c>.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record DynamicCommandInfo(string Id, string DisplayName, string? TooltipText, string? IconName, Commands.CommandFlags Flags);
 
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public enum FileDialogKind
 	{
 		Open,
@@ -309,6 +316,7 @@ namespace OpenDevelop.Extensibility.Hosting
 	/// A file dialog as the host shows it: <see cref="Filter"/> is in the WPF/WinForms form (<c>C# files|*.cs|All|*.*</c>,
 	/// empty for every file) and <see cref="FilterIndex"/> is 0-based.
 	/// </summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record FileDialogRequest(FileDialogKind Kind, string Title, string? InitialDirectory, string? InitialFileName, string Filter, int FilterIndex)
 	{
 		public static FileDialogRequest Create(FileDialogKind kind, FileDialogOptions options)
@@ -330,15 +338,18 @@ namespace OpenDevelop.Extensibility.Hosting
 	}
 
 	/// <summary>One edit of a batch: <see cref="Range"/> of <see cref="Document"/>'s snapshot text becomes <see cref="NewText"/>.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record DocumentEdit(TextDocumentSnapshot Document, TextRange Range, string NewText);
 
 	/// <summary>Implemented by the IDE: where an output channel's text goes. <see cref="Write"/> is called from any thread.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public interface IOutputChannelSink
 	{
 		void Write(string text);
 	}
 
 	/// <summary>Implemented by the IDE: one progress entry. Called from any thread; disposing ends the entry.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public interface IProgressSink : IDisposable
 	{
 		/// <summary><paramref name="percentComplete"/> is 0 to 100 or null (unknown); <paramref name="description"/> is optional.</summary>
@@ -346,6 +357,7 @@ namespace OpenDevelop.Extensibility.Hosting
 	}
 
 	/// <summary>For the IDE: creates the objects extensions see.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public static class ExtensibilityHosting
 	{
 		public static OpenDevelopExtensibility CreateExtensibility(IExtensibilityHost host) => new OpenDevelopExtensibility(host);

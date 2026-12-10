@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -39,6 +40,7 @@ namespace OpenDevelop.Extensibility.Editor
 		public static TextMarkerKind CodeLens => new(6);
 
 		/// <summary>The kind named <paramref name="name"/> (its <see cref="ToString"/>, case-insensitive).</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static TextMarkerKind Parse(string name)
 		{
 			int index = Array.FindIndex(Names, n => string.Equals(n, name?.Trim(), StringComparison.OrdinalIgnoreCase));

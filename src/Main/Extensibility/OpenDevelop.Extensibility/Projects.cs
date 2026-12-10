@@ -56,7 +56,7 @@ namespace OpenDevelop.Extensibility.Projects
 		public IReadOnlyList<string> SourceExtensions { get; }
 
 		/// <summary>The image resource the Projects pad shows for the language's projects, such as <c>C#.ProjectIcon</c>.</summary>
-		public string? ProjectIcon { get; init; }
+		public ImageMoniker? ProjectIcon { get; init; }
 
 		/// <summary>
 		/// The names of the MSBuild tasks that compile the language (such as <c>csc</c>): while one runs, the IDE reports

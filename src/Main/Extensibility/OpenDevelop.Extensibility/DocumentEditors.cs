@@ -110,7 +110,7 @@ namespace OpenDevelop.Extensibility.Documents
 
 		/// <summary>A document editor is shown only for a file, in the document area.</summary>
 		public sealed override ToolWindowConfiguration ToolWindowConfiguration => new(DocumentEditorConfiguration.DisplayName) {
-			Placement = ToolWindowPlacement.Document,
+			Placement = ToolWindowPlacement.DocumentWell,
 		};
 	}
 

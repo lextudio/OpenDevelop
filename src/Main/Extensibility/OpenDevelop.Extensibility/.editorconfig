@@ -1,0 +1,14 @@
+[*.cs]
+# Public API must be listed in PublicAPI.Unshipped.txt.
+dotnet_diagnostic.RS0016.severity = error
+# Overloads with optional parameters follow VisualStudio.Extensibility's shape.
+dotnet_diagnostic.RS0026.severity = none
+dotnet_diagnostic.RS0027.severity = none
+
+[Hosting/*.cs]
+# What the IDE implements and calls, not extensions (ODEXT002): free to change in any version, so not listed.
+dotnet_diagnostic.RS0016.severity = none
+
+[ImageMoniker.KnownValues.cs]
+# Generated from VS's catalog; ImageMonikerTests checks that the names are complete.
+dotnet_diagnostic.RS0016.severity = none

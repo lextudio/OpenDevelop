@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -114,6 +115,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public bool HasUserSelectableDefaultItem { get; set; }
 
 		/// <summary>True when <paramref name="length"/> items are within <see cref="MinArrayLength"/> and <see cref="MaxArrayLength"/>.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public bool AcceptsArrayLength(int length) => length >= MinArrayLength && !(length > MaxArrayLength);
 
 		/// <summary>The stored text as this setting's value (boxed); the default when nothing readable is stored.</summary>
@@ -621,7 +623,7 @@ namespace OpenDevelop.Extensibility.Settings
 
 		public string[] SearchKeywords { get; set; } = Array.Empty<string>();
 
-		public string[] Tags { get; set; } = Array.Empty<string>();
+		public SettingTag[] Tags { get; set; } = Array.Empty<SettingTag>();
 
 		public Uri? HelpUri { get; set; }
 
@@ -676,6 +678,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public static implicit operator string(SettingStringFormat format) => format.Name;
 
 		/// <summary>Whether <paramref name="value"/> is in this format.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public bool Accepts(string? value) => value != null && (value.Length == 0 || accepts == null || accepts(value));
 
 		/// <summary>A date, as yyyy-MM-dd.</summary>
@@ -712,6 +715,7 @@ namespace OpenDevelop.Extensibility.Settings
 		public static SettingStringFormat Uri() => new("uri", v => System.Uri.TryCreate(v, UriKind.Absolute, out _));
 
 		/// <summary>The format with this <see cref="Name"/>, or null for an unknown name.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static SettingStringFormat? FromName(string? name) => name switch {
 			"date" => Date(),
 			"time" => Time(),
@@ -799,6 +803,7 @@ namespace OpenDevelop.Extensibility.Settings
 		}
 
 		/// <summary>The stored id of a list setting's user-selected default item, beside the list itself.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public static string DefaultItemId(string settingId) => settingId + "#defaultItem";
 
 		/// <summary>

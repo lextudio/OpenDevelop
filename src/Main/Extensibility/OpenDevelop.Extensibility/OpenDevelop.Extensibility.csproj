@@ -10,5 +10,12 @@
     <DefineConstants>$(DefineConstants);OPENDEVELOP_ANY_PLATFORM</DefineConstants>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>../../ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
+    <!-- The public API is listed in PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt: adding, changing or removing public API
+         without updating the list fails the build (RS0016, RS0017; see "Changing the API" in
+         doc/technotes/extensibility-v2-design.md). The Hosting folder is the IDE's side and is not listed (.editorconfig). -->
+    <WarningsAsErrors>$(WarningsAsErrors);RS0017;RS0022;RS0024;RS0025;RS0036;RS0037</WarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

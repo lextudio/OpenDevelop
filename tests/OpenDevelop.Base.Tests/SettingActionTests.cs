@@ -7,6 +7,7 @@ using System.Xml.Linq;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Settings;
 using Xunit;
 

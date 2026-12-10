@@ -45,7 +45,7 @@ namespace ICSharpCode.StartPage
 		IDisposable? solutionEvents;
 
 		public override ToolWindowConfiguration ToolWindowConfiguration => new("${res:StartPage.StartPageContentName}") {
-			Placement = ToolWindowPlacement.Document,
+			Placement = ToolWindowPlacement.DocumentWell,
 		};
 
 		public override async Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)

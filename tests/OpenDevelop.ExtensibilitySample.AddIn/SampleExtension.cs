@@ -75,7 +75,7 @@ public sealed class SampleDocumentsCommand : Command
 			return;
 		}
 		await Extensibility.Documents().OpenDocumentAsync(active, cancellationToken);
-		var open = await Extensibility.Documents().GetOpenDocumentsAsync(cancellationToken);
+		var open = await Extensibility.Documents().GetOpenDocumentPathsAsync(cancellationToken);
 		string text = await Extensibility.Documents().GetDocumentTextAsync(active, cancellationToken);
 		await channel.Writer.WriteLineAsync($"active: {active}; open: {open.Contains(active)}; lines: {text.Split('\n').Length}");
 	}
@@ -399,7 +399,7 @@ public sealed class SampleWorkspaceCommand : Command
 			return;
 		}
 		foreach (var project in solution.Projects)
-			await channel.Writer.WriteLineAsync($"workspace: {project.Name} [{project.Language}] {project.FilePath}; compile: {string.Join(",", project.Files.Where(f => f.ItemType == "Compile").Select(f => System.IO.Path.GetFileName(f.FilePath)).OrderBy(n => n))}");
+			await channel.Writer.WriteLineAsync($"workspace: {project.Name} [{project.Language}] {project.Path}; compile: {string.Join(",", project.Files.Where(f => f.ItemType == "Compile").Select(f => System.IO.Path.GetFileName(f.FilePath)).OrderBy(n => n))}");
 		// The same snapshot through a project query, as VS's QueryProjectsAsync with a Where and a Select.
 		var targets = await Extensibility.Workspaces().QueryProjectsAsync(
 			projects => projects.Where(p => p.TargetFrameworks.Count > 0).Select(p => $"{p.Name}={string.Join("+", p.TargetFrameworks)}"), cancellationToken);
@@ -407,8 +407,8 @@ public sealed class SampleWorkspaceCommand : Command
 		// Lookups by capability expression and by GUID, as VS's QueryProjectsByCapabilitiesAsync and QueryProjectByGuidAsync.
 		var csharp = await Extensibility.Workspaces().QueryProjectsByCapabilitiesAsync(projects => projects.Select(p => p.Name), "CSharp & Managed", cancellationToken);
 		var byGuid = new List<string>();
-		foreach (var project in solution.Projects.Where(p => p.ProjectGuid != Guid.Empty))
-			byGuid.AddRange(await Extensibility.Workspaces().QueryProjectByGuidAsync(projects => projects.Select(p => p.Name), project.ProjectGuid, cancellationToken));
+		foreach (var project in solution.Projects.Where(p => p.Guid != Guid.Empty))
+			byGuid.AddRange(await Extensibility.Workspaces().QueryProjectByGuidAsync(projects => projects.Select(p => p.Name), project.Guid, cancellationToken));
 		await channel.Writer.WriteLineAsync($"workspace csharp: {string.Join(" ", csharp)}; by guid: {string.Join(" ", byGuid)}");
 	}
 }
@@ -433,22 +433,22 @@ public sealed class SampleWorkspaceUpdateCommand : Command
 			await channel.Writer.WriteLineAsync("workspace update: no project");
 			return;
 		}
-		string linked = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(solution.FilePath)!, "ExtensibilityLinked.cs");
+		string linked = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(solution.Path)!, "ExtensibilityLinked.cs");
 		bool present = project.Files.Any(f => string.Equals(f.FilePath, linked, StringComparison.OrdinalIgnoreCase));
 		await Extensibility.Workspaces().UpdateAsync(batch => {
 			if (present)
-				batch.RemoveFile(project.FilePath, linked);
+				batch.RemoveFile(project.Path, linked);
 			else
-				batch.AddFile(project.FilePath, linked);
+				batch.AddFile(project.Path, linked);
 		}, cancellationToken);
 		await channel.Writer.WriteLineAsync("workspace update: " + (present ? "removed " : "added ") + linked);
 
 		string? globbed = project.Files.Select(f => f.FilePath)
-			.FirstOrDefault(f => f.StartsWith(System.IO.Path.GetDirectoryName(project.FilePath)! + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+			.FirstOrDefault(f => f.StartsWith(System.IO.Path.GetDirectoryName(project.Path)! + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
 		if (globbed is null)
 			return;
 		try {
-			await Extensibility.Workspaces().UpdateAsync(batch => batch.RemoveFile(project.FilePath, globbed), cancellationToken);
+			await Extensibility.Workspaces().UpdateAsync(batch => batch.RemoveFile(project.Path, globbed), cancellationToken);
 			await channel.Writer.WriteLineAsync("workspace update: removed globbed " + globbed);
 		} catch (NotSupportedException) {
 			await channel.Writer.WriteLineAsync("workspace update: rejected globbed " + globbed);
@@ -526,7 +526,7 @@ public sealed class SampleLifecycleToolWindow : OpenDevelop.Extensibility.ToolWi
 public sealed class SampleDocumentWindow : OpenDevelop.Extensibility.ToolWindows.ToolWindow
 {
 	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Extensibility Sample Page") {
-		Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Document,
+		Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DocumentWell,
 	};
 
 	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)

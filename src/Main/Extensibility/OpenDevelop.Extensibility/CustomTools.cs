@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -26,7 +28,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		public string Name { get; }
 
-		public string[] Extensions { get; }
+		public IReadOnlyList<string> Extensions { get; }
 
 		/// <summary>
 		/// When set, a file with one of <see cref="Extensions"/> that the New File dialog adds to a project gets this tool as
@@ -64,6 +66,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		static readonly Regex SuffixPattern = new(@"^[A-Za-z0-9_.+\-]*\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
 
 		/// <summary>Throws when the output cannot be written beside its input.</summary>
+		[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public void Validate()
 		{
 			if (FileNameSuffix == null || !SuffixPattern.IsMatch(FileNameSuffix))

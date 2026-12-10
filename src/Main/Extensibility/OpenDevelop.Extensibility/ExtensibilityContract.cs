@@ -11,6 +11,15 @@ namespace OpenDevelop.Extensibility
 	/// </summary>
 	public static class ExtensibilityContract
 	{
+		/// <summary>The designer contributions: not settled yet.</summary>
+		internal const string DesignersDiagnosticId = "ODEXT001";
+
+		/// <summary>The IDE's side of this API (the Hosting namespace and some members elsewhere): public only because the IDE is
+		/// other assemblies, and free to change in any version.</summary>
+		internal const string HostDiagnosticId = "ODEXT002";
+
+		internal const string ExperimentalUrl = "https://opendevelop.net/extensibility/concepts#experimental-api";
+
 		/// <summary>The add-in identity under which the IDE declares the contract version.</summary>
 		public const string AddInIdentity = "OpenDevelop.Extensibility";
 

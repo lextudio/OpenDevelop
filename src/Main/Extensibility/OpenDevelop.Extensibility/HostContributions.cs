@@ -178,18 +178,18 @@ namespace OpenDevelop.Extensibility
 			=> new(HostContributionKind.ProjectOptionsPanel, type, displayName, when);
 
 		/// <param name="title">The pad's title (a <c>${res:...}</c> reference is resolved by the IDE).</param>
-		/// <param name="placement">Where it first docks; <see cref="ToolWindows.ToolWindowPlacement.Document"/> is not a pad.</param>
+		/// <param name="placement">Where it first docks; <see cref="ToolWindows.ToolWindowPlacement.DocumentWell"/> is not a pad.</param>
 		/// <param name="icon">The name of an IDE image resource, such as <c>Icons.16x16.Console</c>.</param>
 		/// <param name="category">The pad's category; <c>Main</c> lists it in the View menu's pad list.</param>
 		/// <param name="hidden">Whether the pad starts hidden until it is first shown.</param>
 		/// <param name="toolPane">A class deriving from the IDE's <c>ICSharpCode.ILSpy.ViewModels.ToolPaneModel</c> that docks the pad
 		/// as one of the IDE's own panes (persisted in layouts like them); the IDE creates it when it first lays the pad out.</param>
-		public static HostContribution Pad(Type type, string title, ToolWindows.ToolWindowPlacement placement, string? icon = null, string category = "Main", bool hidden = false,
+		public static HostContribution Pad(Type type, string title, ToolWindows.ToolWindowPlacement placement, ImageMoniker? icon = null, string category = "Main", bool hidden = false,
 			Type? toolPane = null)
 		{
 			if (toolPane != null && (toolPane.IsAbstract || !toolPane.IsClass))
 				throw new ArgumentException("A tool pane is a concrete class: " + toolPane.FullName, nameof(toolPane));
-			if (placement == ToolWindows.ToolWindowPlacement.Document)
+			if (placement == ToolWindows.ToolWindowPlacement.DocumentWell)
 				throw new ArgumentException("A pad docks; a document window is a ToolWindow with the Document placement.", nameof(placement));
 			if (string.IsNullOrWhiteSpace(category))
 				throw new ArgumentException("A pad needs a category.", nameof(category));
@@ -303,7 +303,7 @@ namespace OpenDevelop.Extensibility
 		/// <param name="commandName">The name of the public static property or field holding the <c>RoutedCommand</c>.</param>
 		/// <param name="menu">A menu, not a toolbar.</param>
 		public static HostContribution RoutedCommandItem(Type owner, string commandName, string displayName, Commands.CommandPlacement menu,
-			string? icon = null, bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null,
+			ImageMoniker? icon = null, bool separatorBefore = false, int order = 0, ActivationConstraint? enabledWhen = null,
 			string? insertBefore = null, string? insertAfter = null, Commands.CommandShortcut? shortcut = null)
 		{
 			if (owner == null)
@@ -442,7 +442,7 @@ namespace OpenDevelop.Extensibility
 		public ToolWindows.ToolWindowPlacement Placement { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.Pad"/>: its icon, if any.</summary>
-		public string? Icon { get; private init; }
+		public ImageMoniker? Icon { get; private init; }
 
 		/// <summary>For a <see cref="HostContributionKind.Pad"/>: its category.</summary>
 		public string? Category { get; private init; }

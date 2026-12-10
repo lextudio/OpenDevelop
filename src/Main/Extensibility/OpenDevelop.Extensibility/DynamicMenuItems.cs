@@ -66,8 +66,8 @@ namespace OpenDevelop.Extensibility.Commands
 		public Func<IClientContext, CancellationToken, Task> Callback { get; }
 		public string? TooltipText { get; init; }
 
-		/// <summary>The name of an IDE image resource, for example <c>Icons.16x16.Find</c>.</summary>
-		public string? IconName { get; init; }
+		/// <summary>The image: one of <see cref="ImageMoniker.KnownValues"/>, or an IDE image resource by name, for example <c>Icons.16x16.Find</c>.</summary>
+		public ImageMoniker? Icon { get; init; }
 
 		/// <summary>The shortcut shown beside the text, for an item whose key is bound elsewhere; it binds nothing itself.</summary>
 		public string? ShortcutText { get; init; }
@@ -89,7 +89,7 @@ namespace OpenDevelop.Extensibility.Commands
 		public IReadOnlyList<DynamicMenuItem> Items { get; }
 		public string? TooltipText { get; init; }
 
-		/// <summary>The name of an IDE image resource, for example <c>Icons.16x16.Find</c>.</summary>
-		public string? IconName { get; init; }
+		/// <summary>The image: one of <see cref="ImageMoniker.KnownValues"/>, or an IDE image resource by name, for example <c>Icons.16x16.Find</c>.</summary>
+		public ImageMoniker? Icon { get; init; }
 	}
 }

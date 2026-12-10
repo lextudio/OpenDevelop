@@ -41,7 +41,7 @@ namespace ICSharpCode.UnitTesting
 			if (testService == null || !TestableCondition.GetTests(testService.OpenSolution, SDExtensibilityHost.CallerOf(context)).Any())
 				return [];
 			return [new DynamicSubmenu("${res:ICSharpCode.NUnitPad.NUnitPadContent.PadName}",
-				[DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.UnitTestsContextMenu)]) { IconName = "PadIcons.NUnitTest" }];
+				[DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.UnitTestsContextMenu)]) { Icon = "PadIcons.NUnitTest" }];
 		}
 	}
 }

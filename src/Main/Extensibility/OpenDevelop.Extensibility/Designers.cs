@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -14,8 +15,10 @@ namespace OpenDevelop.Extensibility.Designers
 	/// tab beside the file's own editor and draws it on its shared design canvas; the designer itself is a design host
 	/// process that speaks the designer protocol (doc/technotes/designer-common.md). None of the extension's code runs in
 	/// the IDE: the build writes the declaration into the manifest, and the IDE starts the host when such a file opens.
-	/// See doc/technotes/designer-extensibility.md.
+	/// See doc/technotes/designer-extensibility.md. Not part of API 1.0: only the designers shipped with OpenDevelop and from
+	/// its add-ins repository use it, and it can change in any version. They suppress ODEXT001 in their projects.
 	/// </summary>
+	[Experimental(ExtensibilityContract.DesignersDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class Designer
 	{
 		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
@@ -131,6 +134,7 @@ namespace OpenDevelop.Extensibility.Designers
 	}
 
 	/// <summary>Which runtime a design host runs on.</summary>
+	[Experimental(ExtensibilityContract.DesignersDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public enum DesignerHostRuntime
 	{
 		/// <summary>The host the extension ships, run on the IDE's own .NET runtime (a source-model designer such as GTK 4).</summary>
@@ -144,6 +148,7 @@ namespace OpenDevelop.Extensibility.Designers
 	}
 
 	/// <summary>How the IDE starts a designer's host process.</summary>
+	[Experimental(ExtensibilityContract.DesignersDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DesignerHost
 	{
 		DesignerHost(DesignerHostRuntime runtime, string path)
@@ -192,6 +197,7 @@ namespace OpenDevelop.Extensibility.Designers
 	}
 
 	/// <summary>One condition of a <see cref="DesignerClaim"/>: a child element of the document's root.</summary>
+	[Experimental(ExtensibilityContract.DesignersDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DesignerClaimChild
 	{
 		internal DesignerClaimChild(string localName, IReadOnlyList<KeyValuePair<string, string>> attributes)
@@ -208,6 +214,7 @@ namespace OpenDevelop.Extensibility.Designers
 	}
 
 	/// <summary>One condition of a <see cref="DesignerClaim"/>: an attribute of the document's root.</summary>
+	[Experimental(ExtensibilityContract.DesignersDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DesignerClaimAttribute
 	{
 		internal DesignerClaimAttribute(string localName, string pattern)
@@ -230,6 +237,7 @@ namespace OpenDevelop.Extensibility.Designers
 	/// <example><c>DesignerClaim.XmlRoot("interface").WithChild("requires", ("lib", "gtk"), ("version", "4*"))</c>, or
 	/// <c>DesignerClaim.XmlRoot("Window").WithAttribute("Class", "?*")</c> for a root with a non-empty <c>Class</c>, or
 	/// <c>DesignerClaim.AnyXmlRoot().InNamespace(a, b)</c> for a root of any name in either namespace.</example>
+	[Experimental(ExtensibilityContract.DesignersDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DesignerClaim
 	{
 		static readonly char[] Reserved = { ';', '|', '=' };
