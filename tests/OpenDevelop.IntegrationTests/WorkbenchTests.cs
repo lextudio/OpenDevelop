@@ -1036,6 +1036,15 @@ public sealed class WorkbenchTests
         try {
             Assert.True((await _app.InvokeAsync("od.open-solution", System.IO.Path.Combine(folder, "P.slnx"))).GetProperty("success").GetBoolean());
             await _app.InvokeAsync("od.open-file", input);
+            // The box exists before the add-in host's text reaches it, and that text would replace what is typed until then.
+            System.Text.Json.JsonElement shown = default;
+            for (int i = 0; i < 100; i++) {
+                shown = await _app.InvokeAsync("od.extension-tool-window.read", "OpenDevelop.ExtensibilitySample.SampleDocumentEditor", "EditorBox");
+                if (shown.GetProperty("success").GetBoolean() && shown.GetProperty("text").GetString() == "first")
+                    break;
+                await Task.Delay(100, ct);
+            }
+            Assert.True(shown.GetProperty("success").GetBoolean() && shown.GetProperty("text").GetString() == "first", "the editor does not show the file: " + shown);
             System.Text.Json.JsonElement typed = default;
             for (int i = 0; i < 100; i++) {
                 typed = await _app.InvokeAsync("od.extension-tool-window.set-text", "OpenDevelop.ExtensibilitySample.SampleDocumentEditor", "EditorBox", "say \"hi\"");
@@ -1046,6 +1055,7 @@ public sealed class WorkbenchTests
             Assert.True(typed.GetProperty("success").GetBoolean(), "set-text failed: " + typed);
             for (int i = 0; i < 100 && !(await _app.InvokeAsync("od.file.is-dirty", input)).GetProperty("isDirty").GetBoolean(); i++)
                 await Task.Delay(100, ct);
+            Assert.True((await _app.InvokeAsync("od.file.is-dirty", input)).GetProperty("isDirty").GetBoolean(), "typing did not change the document");
             Assert.True((await _app.InvokeAsync("od.file.save", input)).GetProperty("success").GetBoolean());
 
             // The file may exist before the tool has written all of it, so poll for the content.
