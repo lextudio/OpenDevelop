@@ -168,6 +168,27 @@ public sealed class EditorOptionsAtStartupIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheDebugConsole_OpensWithItsWordWrapButtonMatchingTheStoredOption(bool wordWrap)
+    {
+        // The console pad's editor takes the stored option while the pad is still being constructed, and the toolbar button reads
+        // it from the pad: the pad must open, and the button must not keep what it read before the pad could answer.
+        var (ide, work) = await StartAsync($"FontFamily=\"Menlo\" HighlightCurrentLine=\"True\" WordWrap=\"{wordWrap}\"");
+        try
+        {
+            var state = await ide.InvokeAsync("od.debug.console-state");
+            Assert.Equal(wordWrap, state.GetProperty("wordWrap").GetBoolean());
+            Assert.Equal(wordWrap, state.GetProperty("wordWrapButtonChecked").GetBoolean());
+        }
+        finally
+        {
+            ide.Dispose();
+            TryDelete(work);
+        }
+    }
+
     static void TryDelete(string path)
     {
         try { Directory.Delete(path, recursive: true); }

@@ -172,7 +172,7 @@ namespace Debugger.AddIn
 			});
 		}
 
-		[DevFlowAction("od.debug.console-state", Description = "Report the Debug Console (Eval) pad: attached highlighting name and its text")]
+		[DevFlowAction("od.debug.console-state", Description = "Report the Debug Console (Eval) pad: attached highlighting name, word wrap with the state of its toolbar button, and its text")]
 		public static string ConsoleState()
 		{
 			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
@@ -183,6 +183,8 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new {
 				hasHighlighting = vm?.HighlightingName != null,
 				highlightingName = vm?.HighlightingName,
+				wordWrap = vm?.WordWrap,
+				wordWrapButtonChecked = vm?.IsWordWrapButtonChecked,
 				text = vm?.ConsoleText
 			});
 		}

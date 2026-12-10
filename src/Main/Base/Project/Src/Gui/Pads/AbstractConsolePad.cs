@@ -60,6 +60,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		protected AbstractConsolePad()
 		{
 			core = new ConsolePadCore(() => Prompt, AcceptCommand, e => AbstractConsolePadTextEntered(this, e), BuildToolBar);
+			core.UpdateToolBar();
 		}
 
 		protected virtual ToolBar BuildToolBar(ConsoleControl console)
@@ -152,7 +153,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		}
 
 		public bool WordWrap {
-			get { return core.WordWrap; }
+			// The toolbar asks while the core is being constructed; the constructor updates it afterwards.
+			get { return core?.WordWrap ?? false; }
 			set { core.WordWrap = value; }
 		}
 

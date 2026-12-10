@@ -58,6 +58,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
 
 			core = new ConsolePadCore(() => "> ", AcceptCommand, AbstractConsolePadTextEntered, BuildToolBar);
+			core.UpdateToolBar();
 			Content = core.Content;
 			// The console doubles as the debugger's Eval window: C# input, evaluated in the active frame.
 			core.SetHighlighting("C#");
@@ -68,6 +69,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		/// <summary>The console's whole text (DevFlow "od.debug.console-state").</summary>
 		public string ConsoleText => core.Text;
+
+		/// <summary>Whether the console wraps lines (DevFlow "od.debug.console-state").</summary>
+		public bool WordWrap => core.WordWrap;
+
+		/// <summary>Whether the toolbar's word wrap button, its only check box, is checked (DevFlow "od.debug.console-state").</summary>
+		public bool? IsWordWrapButtonChecked => core.Panel.Children.OfType<ToolBar>().Single().Items.OfType<CheckBox>().Single().IsChecked;
 
 		/// <summary>Runs <paramref name="code"/> exactly as an entered command and returns when it has finished.</summary>
 		public System.Threading.Tasks.Task EvaluateForTestAsync(string code) => EvaluateAsync(code);
@@ -190,7 +197,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		void IConsolePadHost.DeleteHistory() => core.DeleteHistory();
 
 		bool IConsolePadHost.WordWrap {
-			get { return core.WordWrap; }
+			// The toolbar asks while the core is being constructed; the constructor updates it afterwards.
+			get { return core?.WordWrap ?? false; }
 			set { core.WordWrap = value; }
 		}
 	}

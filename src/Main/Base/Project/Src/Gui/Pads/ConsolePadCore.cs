@@ -23,6 +23,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Editor;
 
 namespace ICSharpCode.SharpDevelop.Gui
@@ -78,7 +79,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 			// creating the toolbar accesses the WordWrap property, so we must do this after creating the console
 			// (the console is passed in rather than read back from a host property: the host's own
-			// reference to this core is not assigned until the constructor returns)
+			// reference to this core is not assigned until the constructor returns, so the host calls
+			// UpdateToolBar once it is)
 			this.toolbar = buildToolBar(this.console);
 			this.toolbar.SetValue(DockPanel.DockProperty, Dock.Top);
 
@@ -260,6 +262,15 @@ namespace ICSharpCode.SharpDevelop.Gui
 		}
 
 		public string HighlightingName => this.console?.HighlightingName;
+
+		/// <summary>
+		/// Reads the toolbar's checked states again. A host calls this right after it has stored this core: the
+		/// buttons were created, and first asked the host for their state, while it had none to answer from.
+		/// </summary>
+		public void UpdateToolBar()
+		{
+			ToolBarService.UpdateStatus(this.toolbar.Items);
+		}
 
 		public bool WordWrap {
 			get { return this.console.editor.WordWrap; }
