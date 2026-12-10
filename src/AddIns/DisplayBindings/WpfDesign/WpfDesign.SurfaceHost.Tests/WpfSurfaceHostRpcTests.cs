@@ -2467,6 +2467,27 @@ public sealed class WpfSurfaceHostRpcTests
 			"Every pixel in the frame matches the (0,0) background corner - rendering did not composite any real content.");
 	}
 
+	// https://github.com/lextudio/OpenDevelop/issues/51
+	[Theory]
+	[InlineData("", 255, 255, 255)] // SystemColors.WindowBrush, the default of a real Window
+	[InlineData("Background=\"Navy\"", 128, 0, 0)] // blue, green, red
+	public async Task SessionOpen_PaintsTheWindowBackground(string background, byte blue, byte green, byte red)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(1, $"""
+			<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="360" Height="260" {background}>
+			  <StackPanel Margin="20"><TextBlock Text="Bill"/></StackPanel>
+			</Window>
+			"""), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var frame = opened.Render!;
+
+		var corner = ReadBgra(DesignerFrameCodec.DecodeDeflateBase64(frame.Data), frame.Width * 4, 5, 5);
+
+		Assert.Equal((blue, green, red, (byte)255), corner);
+	}
+
 	static (byte R, byte G, byte B, byte A) ReadBgra(byte[] pixels, int stride, int x, int y)
 	{
 		var offset = y * stride + x * 4;

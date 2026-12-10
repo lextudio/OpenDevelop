@@ -413,6 +413,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// frame around the render from <see cref="DescribeWindowChrome"/>; leaving the clone's
 		/// own frame in the bitmap showed two title bars. A template the document sets itself is
 		/// design content and stays.
+		/// A window that sets no Background gets the system's window colour, as the theme style of a
+		/// real Window gives it; the clone has no such style, and the renderer's near-black clear
+		/// colour showed through.
 		/// </summary>
 		static void ShowWindowClientAreaOnly(DesignItem? root)
 		{
@@ -423,7 +426,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					return;
 			} catch (Exception) {
 			}
-			var border = new FrameworkElementFactory(typeof(Border));
+			var border = new FrameworkElementFactory(typeof(Border), "client");
 			border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
 			border.SetValue(UIElement.ClipToBoundsProperty, true);
 			var decorator = new FrameworkElementFactory(typeof(AdornerDecorator));
@@ -432,7 +435,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			presenter.SetValue(ContentPresenter.ContentTemplateProperty, new TemplateBindingExtension(ContentControl.ContentTemplateProperty));
 			decorator.AppendChild(presenter);
 			border.AppendChild(decorator);
-			clone.Template = new ControlTemplate(typeof(ICSharpCode.WpfDesign.Designer.Controls.WindowClone)) { VisualTree = border };
+			var template = new ControlTemplate(typeof(ICSharpCode.WpfDesign.Designer.Controls.WindowClone)) { VisualTree = border };
+			var noBackground = new Trigger { Property = Control.BackgroundProperty, Value = null };
+			noBackground.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(SystemColors.WindowBrushKey), "client"));
+			template.Triggers.Add(noBackground);
+			clone.Template = template;
 		}
 
 		static void RepairUnappliedStyles(FrameworkElement? root)
