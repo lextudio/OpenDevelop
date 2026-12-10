@@ -18,6 +18,9 @@
 
 using System;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
@@ -32,39 +35,23 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	// all four operations (ShowPropertiesForNode/ToggleShowAll/IsShowAllFilesEnabled/CollapseAll) -
 	// see ProjectBrowserControllerBase.cs and ProjectBrowserViewModel.cs.
 
-	public class ShowPropertiesForNode : AbstractMenuCommand
+	[Contribution]
+	public class ShowPropertiesForNode : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FormatMenu.ShowProperties}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "Refresh", insertAfter: "PropertiesSeparator").WithPriority(90),
+				CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "OpenItems", insertAfter: "PropertiesSeparator").WithPriority(70),
+				CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu.WithInsertPosition(insertBefore: "OpenItems", insertAfter: "AddSeparator").WithPriority(40).WithVisibleWhen(!ShellContextKey.Has(ShellContextKey.OwnerState, "Missing")),
+				ShellPlacements.ProjectBrowserContextMenuReferenceNode.WithInsertPosition(insertBefore: "OpenProjectReference", insertAfter: "RemoveSeparator").WithPriority(20),
+			],
+			ItemId = "Properties",
+			Icon = "Icons.16x16.PropertiesIcon",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			ProjectBrowserPad.ShowPropertiesForSelectedNode();
-		}
-	}
-
-	public class ToggleShowAll : AbstractCheckableMenuCommand
-	{
-		public override bool IsChecked {
-			get {
-				return ProjectBrowserPad.IsShowingAllFiles();
-			}
-			set {
-				ProjectBrowserPad.ToggleShowAllFiles();
-			}
-		}
-	}
-
-	public class RefreshProjectBrowser : AbstractMenuCommand
-	{
-		public override void Run()
-		{
-			ProjectBrowserPad.RefreshView();
-		}
-	}
-
-	public class CollapseAllProjectBrowser : AbstractMenuCommand
-	{
-		public override void Run()
-		{
-			ProjectBrowserPad.CollapseAll();
 		}
 	}
 }

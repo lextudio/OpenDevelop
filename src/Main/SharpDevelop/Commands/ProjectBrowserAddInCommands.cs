@@ -12,18 +12,24 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Commands;
 
-internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
+internal abstract class ProjectBrowserCommandBase : MainThreadCommand
 {
+    protected sealed override void Run(IClientContext context) => Run(SDExtensibilityHost.CallerOf(context) as ProjectBrowserNodeContext);
+
+    /// <param name="node">The node whose menu ran the command; null from another menu, when the selected node counts.</param>
+    protected abstract void Run(ProjectBrowserNodeContext? node);
+
     protected IProjectBrowserController Controller => ServiceSingleton.GetRequiredService<IProjectBrowserController>();
 
-    protected ProjectBrowserNodeContext? OwnerNode => Owner as ProjectBrowserNodeContext;
-
-    protected IProject? ResolveOwnerProject()
+    protected static IProject? ResolveOwnerProject(ProjectBrowserNodeContext? node)
     {
-        if (OwnerNode is null)
+        if (node is null)
         {
             return null;
         }
@@ -34,7 +40,7 @@ internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
             return null;
         }
 
-        if (OwnerNode.ProjectPathHint is string hintedPath
+        if (node.ProjectPathHint is string hintedPath
             && !string.IsNullOrWhiteSpace(hintedPath))
         {
             try
@@ -53,7 +59,7 @@ internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
             }
         }
 
-        if (OwnerNode.BoundProjectTree?.Root?.FilePath is string rootPath
+        if (node.BoundProjectTree?.Root?.FilePath is string rootPath
             && !string.IsNullOrWhiteSpace(rootPath))
         {
             try
@@ -72,11 +78,11 @@ internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(OwnerNode.FullPath))
+        if (!string.IsNullOrWhiteSpace(node.FullPath))
         {
             try
             {
-                var normalizedNodePath = Path.GetFullPath(OwnerNode.FullPath);
+                var normalizedNodePath = Path.GetFullPath(node.FullPath);
                 var byPath = solution.Projects.FirstOrDefault(project =>
                     string.Equals(Path.GetFullPath(project.FileName.ToString()), normalizedNodePath, StringComparison.OrdinalIgnoreCase));
                 if (byPath is not null)
@@ -84,7 +90,7 @@ internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
                     return byPath;
                 }
 
-                if ((OwnerNode.IsFileLike || OwnerNode.Kind == ProjectBrowserNodeKind.Folder)
+                if ((node.IsFileLike || node.Kind == ProjectBrowserNodeKind.Folder)
                     && File.Exists(normalizedNodePath))
                 {
                     var byContainingFile = SD.ProjectService.FindProjectContainingFile(FileName.Create(normalizedNodePath));
@@ -100,10 +106,10 @@ internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
             }
         }
 
-        if (OwnerNode.Kind == ProjectBrowserNodeKind.Project)
+        if (node.Kind == ProjectBrowserNodeKind.Project)
         {
             var byName = solution.Projects.FirstOrDefault(project =>
-                string.Equals(project.Name, OwnerNode.Name, StringComparison.OrdinalIgnoreCase));
+                string.Equals(project.Name, node.Name, StringComparison.OrdinalIgnoreCase));
             if (byName is not null)
             {
                 return byName;
@@ -112,270 +118,530 @@ internal abstract class ProjectBrowserCommandBase : AbstractMenuCommand
 
         return null;
     }
-
-    protected ProjectItem? ResolveOwnerProjectItem(IProject project)
-    {
-        if (OwnerNode is null)
-        {
-            return null;
-        }
-
-        var items = project.Items.CreateSnapshot();
-        if (!string.IsNullOrWhiteSpace(OwnerNode.IncludeHint))
-        {
-            var byInclude = items.FirstOrDefault(item =>
-                string.Equals(item.Include, OwnerNode.IncludeHint, StringComparison.OrdinalIgnoreCase));
-            if (byInclude is not null)
-            {
-                return byInclude;
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(OwnerNode.FullPath) && File.Exists(OwnerNode.FullPath))
-        {
-            var normalizedPath = Path.GetFullPath(OwnerNode.FullPath);
-            var byPath = items.OfType<FileProjectItem>().FirstOrDefault(item =>
-                string.Equals(Path.GetFullPath(item.FileName.ToString()), normalizedPath, StringComparison.OrdinalIgnoreCase));
-            if (byPath is not null)
-            {
-                return byPath;
-            }
-        }
-
-        return null;
-    }
 }
 
+[Contribution]
 internal sealed class RefreshProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.Refresh();
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Refresh}") {
+        Placements = [
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "Add").WithPriority(1010),
+            CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertAfter: "Separator1").WithPriority(1030),
+        ],
+        ItemId = "Refresh",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Refresh();
 }
 
+[Contribution]
 internal sealed class CollapseAllProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.CollapseAll();
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.CollapseAll}") {
+        Placements = [
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertAfter: "OpenSeparator").WithPriority(50),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertBefore: "Add").WithPriority(10),
+            CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "EditProjectFile", insertAfter: "AddSeparator").WithPriority(30),
+            CommandPlacement.KnownPlacements.SolutionExplorerFolderContextMenu.WithInsertPosition(insertBefore: "OpenItems", insertAfter: "AddSeparator").WithPriority(20).WithVisibleWhen(!ShellContextKey.Has(ShellContextKey.OwnerState, "Missing")),
+        ],
+        ItemId = "CollapseAll",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.CollapseAll();
 }
 
+[Contribution]
 internal sealed class OpenProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.Open(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:Gui.ProjectBrowser.Open}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1010),
+            ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1010),
+        ],
+        ItemId = "Open",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Open(node);
 }
 
+[Contribution]
 internal sealed class NewFolderProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.CreateFolder(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.NewFolder}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1060)],
+        ItemId = "NewFolder",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.CreateFolder(node);
 }
 
+[Contribution]
 internal sealed class NewFileProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.CreateFile(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.NewFile}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1070)],
+        ItemId = "NewFile",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.CreateFile(node);
 }
 
+[Contribution]
 internal sealed class NewItemProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddNewItem(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.NewItem}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1050)],
+        ItemId = "NewItem",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddNewItem(node);
 }
 
+[Contribution]
 internal sealed class NewProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddNewProject(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.NewProject}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1010),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNodeAdd.WithPriority(1010),
+        ],
+        ItemId = "NewProject",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddNewProject(node);
 }
 
+[Contribution]
 internal sealed class AddExistingFileProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddExistingFile(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.AddExistingFile}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1080)],
+        ItemId = "ExistingFile",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddExistingFile(node);
 }
 
+[Contribution]
 internal sealed class AddExistingFolderProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddExistingFolder(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.AddExistingFolder}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1090)],
+        ItemId = "ExistingFolder",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddExistingFolder(node);
 }
 
+[Contribution]
 internal sealed class RenameProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.Rename(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Rename}") {
+        Placements = [
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "PropertiesSeparator").WithPriority(70),
+            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithInsertPosition(insertAfter: "EditSeparator").WithPriority(1050),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertAfter: "Separator1").WithPriority(1030),
+        ],
+        ItemId = "Rename",
+        Shortcut = new CommandShortcut(ModifierKey.None, "F2"),
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Rename(node);
 }
 
+[Contribution]
 internal sealed class DeleteProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.Delete(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Delete}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1060)],
+        ItemId = "Delete",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Delete(node);
 }
 
+[Contribution]
 internal sealed class RemoveFromProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode is not null
-        && (OwnerNode.Kind == ProjectBrowserNodeKind.Project
-            || OwnerNode.Kind == ProjectBrowserNodeKind.File
-            || OwnerNode.Kind == ProjectBrowserNodeKind.Folder
-            || OwnerNode.Kind == ProjectBrowserNodeKind.SolutionFolder
-            || OwnerNode.Kind == ProjectBrowserNodeKind.SolutionItem);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.RemoveFromProject}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEdit.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020)],
+        ItemId = "RemoveFromProject",
+    };
 
-    public override void Run() => Controller.RemoveFromProject(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveFromProject(node);
 }
 
-internal sealed class ToggleShowUnloadedProjectsProjectBrowserCommand : AbstractMenuCommand
+[Contribution]
+internal sealed class ToggleShowUnloadedProjectsProjectBrowserCommand : MainThreadCommand
 {
-    public override void Run()
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ShowUnloadedProjects}") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertAfter: "SaveSolutionAsFilter").WithPriority(1090)],
+        ItemId = "ShowUnloadedProjects",
+        VisibleWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "FilteredSolution"),
+    };
+
+    protected override void Run(IClientContext context)
     {
         var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
         viewModel.ShowUnloadedProjects = !viewModel.ShowUnloadedProjects;
     }
 }
 
+[Contribution]
 internal sealed class UnloadProjectsInFolderProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode?.Kind == ProjectBrowserNodeKind.SolutionFolder;
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.UnloadProjects}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertAfter: "Separator2").WithPriority(1060)],
+        ItemId = "UnloadProjects",
+    };
 
-    public override void Run() => Controller.UnloadProjectsInFolder(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.UnloadProjectsInFolder(node);
 }
 
+[Contribution]
 internal sealed class ReloadProjectsInFolderProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode?.Kind == ProjectBrowserNodeKind.SolutionFolder;
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ReloadProjects}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithPriority(1070)],
+        ItemId = "ReloadProjects",
+    };
 
-    public override void Run() => Controller.ReloadProjectsInFolder(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.ReloadProjectsInFolder(node);
 }
 
+[Contribution]
 internal sealed class RemoveReferenceProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode?.Kind is ProjectBrowserNodeKind.Reference
-        or ProjectBrowserNodeKind.ProjectReference
-        or ProjectBrowserNodeKind.PackageReference;
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Remove}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuReferenceNode.WithInsertPosition(insertAfter: "Separator0").WithPriority(1030),
+            CommandPlacement.KnownPlacements.SolutionExplorerPackageReferenceContextMenu.WithPriority(1010),
+        ],
+        ItemId = "RemoveReference",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "RemovableReference"),
+    };
 
-    public override void Run() => Controller.RemoveReference(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveReference(node);
 }
 
+[Contribution]
 internal sealed class OpenProjectReferenceProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode?.Kind == ProjectBrowserNodeKind.ProjectReference;
+    public override CommandConfiguration CommandConfiguration => new("${res:Gui.ProjectBrowser.Open}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuReferenceNode.WithInsertPosition(insertBefore: "Separator0").WithPriority(1010)],
+        ItemId = "OpenProjectReference",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "OpenReference"),
+    };
 
-    public override void Run() => Controller.OpenProjectReference(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.OpenProjectReference(node);
 }
 
+[Contribution]
 internal sealed class IncludeInProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode?.Kind == ProjectBrowserNodeKind.GhostFile;
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.IncludeInProject}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonMembership.WithPriority(1010)],
+        ItemId = "IncludeInProject",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "IncludeInProject"),
+    };
 
-    public override void Run() => Controller.IncludeInProject(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.IncludeInProject(node);
 }
 
+[Contribution]
 internal sealed class ExcludeFromProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode?.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile;
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ExcludeFromProject}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonMembership.WithPriority(1020)],
+        ItemId = "ExcludeFromProject",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "ExcludeFromProject"),
+    };
 
-    public override void Run() => Controller.ExcludeFromProject(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.ExcludeFromProject(node);
 }
 
+[Contribution]
 internal sealed class OpenWithProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+    public override CommandConfiguration CommandConfiguration => new("${res:Gui.ProjectBrowser.OpenWith}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1020),
+            ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1020),
+        ],
+        ItemId = "OpenWith",
+        EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.IsWindows, "^true$"),
+    };
 
-    public override void Run() => Controller.OpenWith(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.OpenWith(node);
 }
 
+[Contribution]
 internal sealed class CopyPathProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.CopyPath(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.CopyPath}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonEdit.WithPriority(1030),
+            ShellPlacements.ProjectBrowserContextMenuCommonEditProject.WithPriority(1030),
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertAfter: "Separator1").WithPriority(1040),
+            ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithInsertPosition(insertAfter: "Separator1").WithPriority(1060),
+            ShellPlacements.ProjectBrowserContextMenuReferenceNode.WithPriority(1040),
+        ],
+        ItemId = "CopyPath",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.CopyPath(node);
 }
 
+[Contribution]
 internal sealed class OpenFolderProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.OpenFolder(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.OpenFolder}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1030).WithVisibleWhen(!ShellContextKey.Has(ShellContextKey.OwnerState, "Project")),
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithPriority(1050),
+            ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1030),
+        ],
+        ItemId = "OpenFolder",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.OpenFolder(node);
 }
 
+[Contribution]
 internal sealed class OpenTerminalProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.OpenTerminal(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.OpenInTerminal}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1040),
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "Separator2").WithPriority(1060),
+            ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithInsertPosition(insertBefore: "Separator1").WithPriority(1040),
+        ],
+        ItemId = "OpenTerminal",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.OpenTerminal(node);
 }
 
+[Contribution]
 internal sealed class AddReferenceProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddReference(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.AddReference}") {
+        Placements = [
+            CommandPlacement.KnownPlacements.ProjectMenu.WithInsertPosition(insertBefore: "AddSeparator", insertAfter: "ProjectAddMenu").WithPriority(20),
+            CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "ProjectOptions", insertAfter: "Add").WithPriority(1060),
+        ],
+        ItemId = "AddReference",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddReference(node);
 }
 
+[Contribution]
 internal sealed class RunProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.RunProject(OwnerNode, withDebugging: true);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.RunProject}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithInsertPosition(insertAfter: "OpenProjectOutputFolder").WithPriority(30)],
+        ItemId = "Run",
+        Icon = "Icons.16x16.RunProgramIcon",
+        EnabledWhen = !ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RunProject(node, withDebugging: true);
 }
 
+[Contribution]
 internal sealed class RunProjectWithoutDebuggerProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.RunProject(OwnerNode, withDebugging: false);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.RunProjectWithoutDebugger}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(40)],
+        ItemId = "RunWithoutDebugger",
+        Icon = "Icons.16x16.Debug.StartWithoutDebugging",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RunProject(node, withDebugging: false);
 }
 
+[Contribution]
 internal sealed class AddExistingProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddExistingProject(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ExistingProject}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1020).WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Solution")),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNodeAdd.WithPriority(1020),
+        ],
+        ItemId = "ExistingProject",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddExistingProject(node);
 }
 
+[Contribution]
 internal sealed class NewSolutionFolderProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.NewSolutionFolder(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.NewSolutionFolder}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1030).WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Solution")),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNodeAdd.WithPriority(1030),
+        ],
+        ItemId = "NewSolutionFolder",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.NewSolutionFolder(node);
 }
 
+[Contribution]
 internal sealed class AddSolutionItemsProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.AddSolutionItems(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ExistingItem}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonAdd.WithPriority(1040).WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Solution")),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNodeAdd.WithPriority(1040),
+        ],
+        ItemId = "AddSolutionItems",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddSolutionItems(node);
 }
 
+[Contribution]
 internal sealed class RunCustomToolProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => Controller.CanRunCustomTool(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.RunCustomTool}") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "MembershipItems").WithPriority(1050)],
+        ItemId = "RunCustomTool",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "custom-tool"),
+    };
 
-    public override void Run() => Controller.RunCustomTool(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RunCustomTool(node);
 }
 
+[Contribution]
 internal sealed class SetStartupProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override void Run() => Controller.SetStartupProject(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.SetAsStartupProject}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(50)],
+        ItemId = "SetAsStartupProject",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.SetStartupProject(node);
 }
 
-internal sealed class ConfigureStartupProjectsCommand : AbstractMenuCommand
+[Contribution]
+internal sealed class ConfigureStartupProjectsCommand : MainThreadCommand
 {
-    public override bool IsEnabled => SD.ProjectService.CurrentSolution is not null;
+    public override CommandConfiguration CommandConfiguration => new("Configure Startup Projects...") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "AddSeparator", insertAfter: "CombineBuildGroupSeparator").WithPriority(20)],
+        ItemId = "ConfigureStartupProjects",
+        EnabledWhen = ShellExtension.SolutionOpen,
+    };
 
-    public override void Run()
+    protected override void Run(IClientContext context)
     {
         if (SD.ProjectService.CurrentSolution is { } solution)
             new StartupProjectsDialog(solution).ShowDialog();
     }
 }
 
+[Contribution]
 internal sealed class CutProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => Controller.CanCutOrCopy(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Cut}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1010)],
+        ItemId = "Cut",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "cut"),
+    };
 
-    public override void Run() => Controller.Cut(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Cut(node);
 }
 
+[Contribution]
 internal sealed class CopyProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => Controller.CanCutOrCopy(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Copy}") {
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1020)],
+        ItemId = "Copy",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "copy"),
+    };
 
-    public override void Run() => Controller.Copy(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Copy(node);
 }
 
+[Contribution]
 internal sealed class PasteProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => Controller.CanPaste(OwnerNode);
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Paste}") {
+        Placements = [
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithPriority(60),
+            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithInsertPosition(insertBefore: "EditSeparator").WithPriority(1030),
+        ],
+        ItemId = "Paste",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "paste"),
+    };
 
-    public override void Run() => Controller.Paste(OwnerNode);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Paste(node);
 }
 
+[Contribution]
 internal sealed class ViewInBrowserProjectBrowserCommand : ProjectBrowserCommandBase
 {
-    public override bool IsEnabled => OwnerNode is not null
-        && OwnerNode.IsFileLike
-        && (OwnerNode.FullPath.EndsWith(".htm", StringComparison.OrdinalIgnoreCase)
-            || OwnerNode.FullPath.EndsWith(".html", StringComparison.OrdinalIgnoreCase));
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ViewInBrowser}") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu.WithInsertPosition(insertBefore: "Separator1", insertAfter: "OpenItems").WithPriority(1020)],
+        ItemId = "ViewInBrowser",
+        Icon = "Icons.22x22.Browser",
+        EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "browse"),
+    };
 
-    public override void Run()
+    protected override void Run(ProjectBrowserNodeContext? node)
     {
-        if (OwnerNode is null)
+        if (node is null)
         {
             return;
         }
 
-        Process.Start(new ProcessStartInfo { FileName = OwnerNode.FullPath, UseShellExecute = true });
+        Process.Start(new ProcessStartInfo { FileName = node.FullPath, UseShellExecute = true });
     }
+}
+
+/// <summary>Remove for a node that leaves the solution rather than a project.</summary>
+[Contribution]
+internal sealed class RemoveFromSolutionProjectBrowserCommand : ProjectBrowserCommandBase
+{
+    public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.RemoveFromSolution}") {
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonEditProject.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020),
+            ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertBefore: "Separator2").WithPriority(1040),
+            ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1070),
+        ],
+        ItemId = "RemoveFromSolution",
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveFromProject(node);
+}
+
+/// <summary>Remove for a project file that is not on disk.</summary>
+[Contribution]
+internal sealed class RemoveMissingProjectBrowserItemCommand : ProjectBrowserCommandBase
+{
+    public override CommandConfiguration CommandConfiguration => new("${res:Global.RemoveButtonText}") {
+        Placements = [CommandPlacement.KnownPlacements.SolutionExplorerFileContextMenu.WithInsertPosition(insertBefore: "Add").WithPriority(10)],
+        ItemId = "Remove",
+        Icon = "Icons.16x16.DeleteIcon",
+        VisibleWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "Missing"),
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Delete(node);
+}
+
+/// <summary>File &gt; New &gt; Project: adds to the solution.</summary>
+[Contribution]
+internal sealed class NewProjectFileMenuCommand : ProjectBrowserCommandBase
+{
+    public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.New.Project}") {
+        Placements = [ShellPlacements.FileNew.WithPriority(10)],
+        ItemId = "Project",
+        Icon = "Icons.16x16.NewProjectIcon",
+        EnabledWhen = ShellExtension.SolutionOpen,
+    };
+
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.AddNewProject(node);
 }

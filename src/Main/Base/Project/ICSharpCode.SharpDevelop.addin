@@ -14,7 +14,6 @@
 	<Runtime>
 		<Import assembly=":ICSharpCode.SharpDevelop">
 			<ConditionEvaluator name="ActiveContentExtension" class="ICSharpCode.SharpDevelop.ActiveContentExtensionConditionEvaluator"/>
-			<ConditionEvaluator name="ActiveViewContentUntitled" class="ICSharpCode.SharpDevelop.ActiveViewContentUntitledConditionEvaluator"/>
 			<ConditionEvaluator name="ActiveWindowState" class="ICSharpCode.SharpDevelop.ActiveWindowStateConditionEvaluator"/>
 			<ConditionEvaluator name="SolutionOpen" class="ICSharpCode.SharpDevelop.SolutionOpenConditionEvaluator"/>
 			<ConditionEvaluator name="ExtensionClientContext" class="ICSharpCode.SharpDevelop.Extensibility.ExtensionClientContextConditionEvaluator"/>
@@ -23,24 +22,14 @@
 			<ConditionEvaluator name="IsProcessRunning" class="ICSharpCode.SharpDevelop.Debugging.IsProcessRunningConditionEvaluator"/>
 			<ConditionEvaluator name="OpenWindowState" class="ICSharpCode.SharpDevelop.OpenWindowStateConditionEvaluator"/>
 			<ConditionEvaluator name="WindowActive" class="ICSharpCode.SharpDevelop.WindowActiveConditionEvaluator"/>
-			<ConditionEvaluator name="WindowOpen" class="ICSharpCode.SharpDevelop.WindowOpenConditionEvaluator"/>
 			<ConditionEvaluator name="WriteableProject" class="ICSharpCode.SharpDevelop.WriteableProjectConditionEvaluator"/>
-			<ConditionEvaluator name="WriteableSolution" class="ICSharpCode.SharpDevelop.WriteableSolutionConditionEvaluator"/>
 			<ConditionEvaluator name="ProjectActive" class="ICSharpCode.SharpDevelop.ProjectActiveConditionEvaluator"/>
-			<ConditionEvaluator name="TextContent" class="ICSharpCode.SharpDevelop.Editor.TextContentConditionEvaluator"/>
-			<!-- MVP: removed ConditionEvaluator name="BrowserLocation" class="ICSharpCode.SharpDevelop.BrowserDisplayBinding.BrowserLocationConditionEvaluator"/ - legacy WinForms embedded-browser DisplayBinding, see below -->
-			<!-- MVP: removed ConditionEvaluator name="RefactoringProviderSupports" class="ICSharpCode.SharpDevelop.Refactoring.RefactoringProviderSupportsConditionEvaluator"/ -->
 			<ConditionEvaluator name="CanNavigateBack" class="ICSharpCode.SharpDevelop.CanNavigateBackConditionEvaluator"/>
 			<ConditionEvaluator name="CanNavigateForward" class="ICSharpCode.SharpDevelop.CanNavigateForwardConditionEvaluator"/>
-			<ConditionEvaluator name="CompareProjectProperty" class="ICSharpCode.SharpDevelop.CompareProjectPropertyConditionEvaluator"/>
 			<ConditionEvaluator name="ProjectItem" class="ICSharpCode.SharpDevelop.Project.ProjectItemConditionEvaluator"/>
-			<ConditionEvaluator name="IsTextSelected" class="ICSharpCode.SharpDevelop.Editor.TextSelectedCondition"/>
-			<!-- MVP: removed ConditionEvaluator name="ViewInBrowser" class="ICSharpCode.SharpDevelop.ViewInBrowserConditionEvaluator"/ - its only consumer (the "View in Browser" MenuItem further below) is disabled the same way; the new WPF pad's ViewInBrowserProjectBrowserCommand checks the file extension itself instead, see ICSharpCode.SharpDevelop.ProjectBrowser.addin -->
 			<ConditionEvaluator name="ProjectBehaviorSupported" class="ICSharpCode.SharpDevelop.Project.ProjectBehaviorSupportedConditionEvaluator"/>
 			<ConditionEvaluator name="HotReloadSupported" class="ICSharpCode.SharpDevelop.HotReloadSupportedConditionEvaluator"/>
-			<ConditionEvaluator name="HotReloadSessionActive" class="ICSharpCode.SharpDevelop.Project.HotReload.HotReloadSessionActiveConditionEvaluator"/>
 			<ConditionEvaluator name="SymbolTypeAtCaret" class="ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator"/>
-			<!-- MVP: removed ConditionEvaluator name="IsAssemblyUnpinned" class="ICSharpCode.SharpDevelop.Dom.ClassBrowser.IsAssemblyUnpinnedConditionEvaluator"/ -->
 			
 			<Doozer name="CustomTool" class="ICSharpCode.SharpDevelop.Project.CustomToolDoozer"/>
 			<Doozer name="CustomProperty" class="ICSharpCode.SharpDevelop.Project.CustomPropertyDoozer"/>
@@ -59,7 +48,6 @@
 			<Doozer name="TemplateCategory" class="ICSharpCode.SharpDevelop.Templates.TemplateCategoryDoozer"/>
 		</Import>
 		<Import assembly=":OpenDevelop">
-			<ConditionEvaluator name="WorkspaceCanExecuteBuild" class="ICSharpCode.SharpDevelop.Project.WorkspaceCanExecuteBuildConditionEvaluator"/>
 			<Doozer name="Parser" class="ICSharpCode.SharpDevelop.Parser.ParserDoozer"/>
 		</Import>
 	</Runtime>
@@ -142,12 +130,6 @@
 		            extensions = "*.*"/>
 	</Path>
 	
-	<!-- The text editors' own commands (EditingCommands and the caret movements) for the Keyboard page of the Options dialog -->
-	<Path name = "/SharpDevelop/Autostart">
-		<Class id    = "RegisterEditorKeyCommands"
-		       class = "ICSharpCode.SharpDevelop.Editor.RegisterEditorKeyCommandsCommand"/>
-	</Path>
-
 	<Path name = "/SharpDevelop/Workbench/Pads">
 		<!-- MVP: removed
 		<Pad id       = "ProjectBrowser"
@@ -254,644 +236,49 @@
 	     here as stand-ins (src/Main/Base/Project/Stubs/) only because CSharpBinding didn't build. -->
 
 	<!-- Project browser Paths -->
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ToolBar/Standard">
-		<Condition name = "SolutionOpen" action="Disable">
-			<ToolbarItem id      = "Properties"
-			             icon    = "Icons.16x16.PropertiesIcon"
-			             tooltip = "${res:MainWindow.Windows.PropertiesScoutLabel}"
-			             class   = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
-			<ToolbarItem id = "PropertySeparator" type = "Separator"/>
-			<ToolbarItem id      = "ShowAll"
-			             type    = "CheckBox"
-			             icon    = "ProjectBrowser.Toolbar.ShowHiddenFiles"
-			             tooltip = "${res:Gui.ProjectBrowser.ShowAllFiles}"
-			             class   = "ICSharpCode.SharpDevelop.Project.Commands.ToggleShowAll"/>
-			<ToolbarItem id      = "Refresh"
-			             icon    = "ProjectBrowser.Toolbar.Refresh"
-			             tooltip = "${res:Global.Refresh}"
-			             class   = "ICSharpCode.SharpDevelop.Project.Commands.RefreshProjectBrowser"/>
-			<ToolbarItem id = "PropertySeparator" type = "Separator"/>
-			<ToolbarItem id      = "Collapse"
-			             icon    = "Icons.16x16.Collection"
-			             tooltip = "${res:MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip}"
-			             class   = "ICSharpCode.SharpDevelop.Project.Commands.CollapseAllProjectBrowser"/>
-		</Condition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ToolBar/File">
-		<ToolbarItem id      = "OpenFile"
-		             icon    = "Icons.16x16.OpenFileIcon"
-		             tooltip = "${res:Gui.ProjectBrowser.Open}"
-		             class   = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowser"/>
-	</Path>
-	
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode">
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
-		<MenuItem id    = "ConfigureStartupProjects"
-		          label = "Configure Startup Projects..."
-		          class = "ICSharpCode.SharpDevelop.Commands.ConfigureStartupProjectsCommand"/>
-		
-		<!-- MVP: removed - CombineAddMenu (AddNewProjectToSolution, AddExistingProjectToSolution, AddExistingItemToSolution, AddNewSolutionFolderToSolution): SolutionNodeCommands.cs is excluded from compilation; New Project is superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node.
-		<Condition name="WriteableSolution" action="Disable">
-			<MenuItem id = "CombineAddMenu" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type = "Menu">
-				<MenuItem id    = "AddNewProjectToSolution"
-				          label = "${res:ProjectComponent.ContextMenu.NewProject}"
-				          icon  = "Icons.16x16.NewProjectIcon"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddNewProjectToSolution"/>
-				<MenuItem id    = "AddExitingProjectToSolution"
-				          label = "${res:ProjectComponent.ContextMenu.ExistingProject}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddExistingProjectToSolution"/>
-				<MenuItem id    = "Separator1" type = "Separator" />
-				<MenuItem id    = "AddItem"
-				          label = "${res:ProjectComponent.ContextMenu.AddItem}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddExistingItemToSolution"/>
-				<MenuItem id    = "AddNewSolutionFolderToSolution"
-				          icon  = "ProjectBrowser.SolutionFolder.CreateNew"
-				          label = "${res:ProjectComponent.ContextMenu.NewSolutionFolder}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddNewSolutionFolderToSolution"/>
-			</MenuItem>
-		</Condition>
-		-->
-		
 		<MenuItem id = "AddSeparator" type = "Separator"/>
-		<!-- MVP: removed - OpenFolderContainingFile / OpenCommandPromptHere: DefaultFileNodeCommands.cs is excluded from compilation; Open Folder is superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node.
-		<MenuItem id = "OpenFolderContainingFile"
-		          label = "${res:Gui.ProjectBrowser.OpenFolderInExplorer}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFolderContainingFile"/>
-		<MenuItem id = "OpenCommandPromptHere"
-		          label = "${res:OpenFileTabEventHandler.OpenCommandPromptHere}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenCommandPromptHere"/>
-		-->
 		<MenuItem id = "OpenSeparator" type = "Separator"/>
-		<MenuItem id    = "CollapseAll"
-		          label = "${res:ProjectComponent.ContextMenu.CollapseAll}"
-		          class = "ICSharpCode.SharpDevelop.Commands.CollapseAllProjectBrowserCommand"/>
-		<MenuItem id    = "Paste"
-		          label = "${res:XML.MainMenu.EditMenu.Paste}"
-		          icon  = "Icons.16x16.PasteIcon"
-		          loadclasslazy = "false"
-		          class = "ICSharpCode.SharpDevelop.Commands.PasteProjectBrowserItemCommand"/>
-		<MenuItem id       = "Rename"
-		          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-		          shortcut = "F2"
-		          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-		<MenuItem id = "Separator3" type = "Separator"/>
-		<MenuItem id    = "Properties"
-		          icon  = "Icons.16x16.PropertiesIcon"
-		          label = "${res:XML.MainMenu.FormatMenu.ShowProperties}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
-	</Path>
-	
-	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode">
-		<!-- MVP: removed - CombineAddMenu (its SolutionNode item is commented out above) and CutPasteRemoveRename:
-		     the WPF Project Browser's Add/Rename/Remove for solution folders live in ContextMenu/SolutionFolderNode
-		     of ICSharpCode.SharpDevelop.ProjectBrowser.addin.
-		<Include id = "CombineAddMenu" item="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode/CombineAddMenu"/>
-		<MenuItem id = "AddSeparator" type = "Separator"/>
-		<Include id="CutPasteRemoveRename" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutPasteRemoveRename"/>
-		-->
-		<Include id = "CollapseAll" item="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode/CollapseAll"/>
-	</Path>
-	
-	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode">
-		<!-- MVP: removed - DefaultFileNodeCommands.cs is excluded from compilation; the WPF Project Browser's
-		     entries for solution items live in ContextMenu/SolutionItemNode of ICSharpCode.SharpDevelop.ProjectBrowser.addin.
-		<MenuItem id = "OpenFile"
-		          label = "${res:ProjectComponent.ContextMenu.Open}"
-		          icon  = "Icons.16x16.OpenFileIcon"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowser"/>
-		<MenuItem id      = "OpenFileWith"
-		          label = "${res:Gui.ProjectBrowser.OpenWith}"
-		          class   = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowserWith"/>
-		<MenuItem id = "OpenFolderContainingFile"
-		          label = "${res:OpenFileTabEventHandler.FileContainingFolderInExplorer}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFolderContainingFile"/>
-		<MenuItem id = "OpenCommandPromptHere"
-		          label = "${res:OpenFileTabEventHandler.OpenCommandPromptHere}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenCommandPromptHere"/>
-		<MenuItem id = "OpenSeparator" type = "Separator" />
-		<Include id="CutCopyRemoveRename" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutCopyRemoveRename"/>
-		-->
+		<MenuItem id = "PropertiesSeparator" type = "Separator"/>
 	</Path>
 	
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode">
-		<!--<MenuItem id = "Publish project"
-		          label = "${res:XML.MainMenu.BuildMenu.PublishProject}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.PublishProject"/>-->
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
 		
 		<Condition name="WriteableProject" action="Disable">
-			<!-- MVP: removed - ProjectAddMenu: duplicates the entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this node (Add); the main Project menu keeps its own ProjectAddMenu.
-			<MenuItem id = "ProjectAddMenu" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type = "Menu" >
-				<Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode/Add"/>
-			</MenuItem>
-			-->
-			
-			<!-- MVP: removed - AddReference / AddServiceReference / AddWebReference: ReferenceFolderNodeCommands.cs is excluded from compilation; no replacement in the WPF Project Browser yet.
-			<MenuItem id    = "AddReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddReferenceToProject"/>
-			<MenuItem id    = "AddServiceReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddServiceReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddServiceReferenceToProject"/>
-			<MenuItem id    = "AddWebReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddWebReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddWebReferenceToProject"/>
-			-->
 			<MenuItem id = "AddSeparator" type = "Separator"/>
 		</Condition>
 		
-		<Include id = "CollapseAll" item="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode/CollapseAll"/>
-		
-		<!-- MVP: removed - OpenProjectWith: DefaultFileNodeCommands.cs is excluded from compilation; Open With is superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node.
-		<MenuItem id    = "OpenProjectWith"
-		          label = "${res:Gui.ProjectBrowser.OpenWith}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowserWith"/>
-		-->
-		
-		<MenuItem id    = "EditProjectFile"
-		          label = "${res:ProjectComponent.ContextMenu.EditProjectFile}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.EditProjectFile"/>
-		
 		<Include id = "ProjectActions" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions"/>
-		<MenuItem id = "Separator2" type = "Separator"/>
-		<!-- MVP: removed - Cut/Paste/Remove/Rename: duplicates the entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this node (Common/Edit).
-		<Include id="inc" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutPasteRemoveRename"/>
-		<MenuItem id = "CutCopyPasteSeparator" type = "Separator"/>
-		-->
-		<MenuItem id    = "Properties"
-		          icon  = "Icons.16x16.PropertiesIcon"
-		          label = "${res:XML.MainMenu.FormatMenu.ShowProperties}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/MissingProjectNode">
-		<Include id="inc" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutPasteRemoveRename"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/UnknownProjectNode">
-		<MenuItem id    = "OpenProjectWith"
-		          label = "${res:Gui.ProjectBrowser.OpenWith}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowserWith"/>
-		<MenuItem id = "OpenSeparator" type = "Separator" />
-		
-		<Include id="inc" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutPasteRemoveRename"/>
+		<MenuItem id = "PropertiesSeparator" type = "Separator"/>
 	</Path>
 	
 	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions">
-		<MenuItem id = "OpenFolder"
-		          label = "${res:Gui.ProjectBrowser.OpenFolderInExplorer}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenProjectFolder"/>
-		<MenuItem id = "OpenProjectOutputFolder"
-		          label = "${res:ProjectComponent.ContextMenu.OpenProjectOutputFolder}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenProjectOutputFolder"/>
-		<!-- MVP: removed - OpenCommandPromptHere: DefaultFileNodeCommands.cs is excluded from compilation; superseded by
-		     "Open in Terminal" in ContextMenu/Common/Open of ICSharpCode.SharpDevelop.ProjectBrowser.addin.
-		<MenuItem id = "OpenCommandPromptHere"
-		          label = "${res:OpenFileTabEventHandler.OpenCommandPromptHere}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenCommandPromptHere"/>
-		-->
-		<Condition name="IsProcessRunning" isprocessrunning="False" isdebugging="False" action="Disable">
-			<MenuItem id          = "Run"
-			          label       = "${res:ProjectComponent.ContextMenu.RunProject}"
-			          icon        = "Icons.16x16.RunProgramIcon"
-			          class       = "ICSharpCode.SharpDevelop.Commands.RunProjectProjectBrowserCommand"/>
-		</Condition>
-		<MenuItem id          = "RunWithoutDebugger"
-		          label       = "${res:ProjectComponent.ContextMenu.RunProjectWithoutDebugger}"
-		          icon        = "Icons.16x16.Debug.StartWithoutDebugging"
-		          class       = "ICSharpCode.SharpDevelop.Commands.RunProjectWithoutDebuggerProjectBrowserCommand"/>
-		<MenuItem id    = "SetAsStartupProject"
-		          label = "${res:ProjectComponent.ContextMenu.SetAsStartupProject}"
-		          class = "ICSharpCode.SharpDevelop.Commands.SetStartupProjectProjectBrowserCommand"/>
-		<!-- MVP: removed - GenerateDocumentation: GenerateProjectDocumentation has no compiled implementation; no replacement in the WPF Project Browser yet.
-		<MenuItem id = "GenerateDocumentation"
-		          label = "${res:ProjectComponent.ContextMenu.GenerateDocumentation}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.GenerateProjectDocumentation"/>
-		-->
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceFolderNode">
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id    = "AddReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddReferenceToProject"/>
-			<MenuItem id    = "AddServiceReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddServiceReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddServiceReferenceToProject"/>
-			<MenuItem id    = "AddWebReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddWebReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddWebReferenceToProject"/>
-		</Condition>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode">
-		<!-- MVP: removed - OpenFile / OpenFileWith / OpenFolderContainingFile / OpenCommandPromptHere: DefaultFileNodeCommands.cs is excluded from compilation; Open, Open With and Open Folder are superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node.
-		<ComplexCondition>
-			<Not>
-				<Condition name = "Ownerstate" ownerstate = "Missing"/>
-			</Not>
-			<MenuItem id = "OpenFile"
-			          label = "${res:ProjectComponent.ContextMenu.Open}"
-			          icon  = "Icons.16x16.OpenFileIcon"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowser"/>
-			<MenuItem id      = "OpenFileWith"
-			          label = "${res:Gui.ProjectBrowser.OpenWith}"
-			          class   = "ICSharpCode.SharpDevelop.Project.Commands.OpenFileFromProjectBrowserWith"/>
-			<MenuItem id = "OpenFolderContainingFile"
-			          label = "${res:OpenFileTabEventHandler.FileContainingFolderInExplorer}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFolderContainingFile"/>
-			<MenuItem id = "OpenCommandPromptHere"
-			          label = "${res:OpenFileTabEventHandler.OpenCommandPromptHere}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenCommandPromptHere"/>
-		</ComplexCondition>
-		-->
-		<Condition name = "Ownerstate" ownerstate = "Missing">
-			<MenuItem id = "Remove"
-			          label = "${res:Global.RemoveButtonText}"
-			          type = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-		</Condition>
-		<ComplexCondition>
-			<Not>
-				<Condition name = "Ownerstate" ownerstate = "Missing"/>
-			</Not>
-			<Condition name="WriteableProject" action="Disable">
-				<Condition name = "Ownerstate" ownerstate = "InProject">
-					<MenuItem id = "Add" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type="Menu">
-						<Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode/Add"/>
-						<!-- MVP: removed - NewDependentItem / ExistingItemAsDependent: DefaultFileNodeCommands.cs is excluded from compilation; no replacement in the WPF Project Browser yet.
-						<MenuItem id    = "AddDependentSeparator"
-						          type  = "Separator" />
-						<MenuItem id    = "NewDependentItem"
-						          label = "${res:ProjectComponent.ContextMenu.NewDependentItem}"
-						          icon  = "ProjectBrowser.CodeBehind"
-						          class = "ICSharpCode.SharpDevelop.Project.Commands.AddNewDependentItemsToProject"/>
-						<MenuItem id    = "ExistingItemAsDependent"
-						          label = "${res:ProjectComponent.ContextMenu.ExistingItemAsDependent}"
-						          icon  = "ProjectBrowser.CodeBehind"
-						          class = "ICSharpCode.SharpDevelop.Project.Commands.AddExistingItemsToProjectAsDependent"/>
-						-->
-					</MenuItem>
-					<MenuItem id = "AddSeparator" type = "Separator"  />
-				</Condition>
+		<Condition name="WriteableProject" action="Disable">
+			<Condition name = "Ownerstate" ownerstate = "InProject">
+				<MenuItem id = "Add" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type="Menu">
+					<Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode/Add"/>
+				</MenuItem>
+				<MenuItem id = "AddSeparator" type = "Separator"/>
 			</Condition>
-			
-			<!-- MVP: removed - ExcludeFile / ExecuteCustomTool / IncludeFile: DefaultFileNodeCommands.cs is excluded and ExecuteCustomToolCommand is not compiled; Include/Exclude are superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node (Common/Membership).
-			<ComplexCondition>
-				<Or>
-					<Condition name = "Ownerstate" ownerstate = "InProject"/>
-					<Condition name = "Ownerstate" ownerstate = "None"/>
-					<Condition name = "Ownerstate" ownerstate = "BehindFile"/>
-				</Or>
-				<ComplexCondition>
-					<Or>
-						<Condition name = "Ownerstate" ownerstate = "InProject"/>
-						<Condition name = "Ownerstate" ownerstate = "BehindFile"/>
-					</Or>
-					<Condition name="WriteableProject" action="Disable">
-						<MenuItem id    = "ExcludeFile"
-						          label = "${res:ProjectComponent.ContextMenu.ExcludeFileFromProject}"
-						          class = "ICSharpCode.SharpDevelop.Project.Commands.ExcludeFileFromProject"/>
-					</Condition>
-					<MenuItem id     = "ExecuteCustomTool"
-					          label  = "${res:ProjectComponent.ContextMenu.ExecuteCustomTool}"
-					          class  = "ICSharpCode.SharpDevelop.Project.ExecuteCustomToolCommand"/>
-				</ComplexCondition>
-				
-				<Condition name = "Ownerstate" ownerstate = "None">
-					<MenuItem id    = "IncludeFile"
-					          label = "${res:ProjectComponent.ContextMenu.IncludeFileInProject}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.IncludeFileInProject"/>
-				</Condition>
-				<MenuItem id = "ExcludeSeparator" type = "Separator" />
-			</ComplexCondition>
-			-->
-			
-			<!-- MVP: removed ComplexCondition wrapping MenuItem id="ViewInBrowser" class="ICSharpCode.SharpDevelop.Project.Commands.ViewInBrowser" -
-			     that class's source (Src/Commands/ViewInBrowser.cs) is excluded from compilation (legacy
-			     WinForms ProjectBrowser), and its Condition name="ViewInBrowser" evaluator was removed above
-			     for the same reason. Superseded by the "ViewInBrowser" MenuItem added to this same
-			     ContextMenu/FileNode path in ICSharpCode.SharpDevelop.ProjectBrowser.addin, whose command
-			     checks the .htm/.html extension itself instead of relying on a ConditionEvaluator. -->
-
-			<!-- MVP: removed - Cut/Copy/Paste/Delete/Rename: duplicates the entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this node (Common/Edit).
-			<Include id="CutCopyPasteDeleteRename" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutCopyPasteDeleteRename"/>
-			-->
-			<MenuItem id    = "Properties"
-			          icon  = "Icons.16x16.PropertiesIcon"
-			          label = "${res:XML.MainMenu.FormatMenu.ShowProperties}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
-		</ComplexCondition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutCopyRemoveRename">
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id = "Cut"
-			          label = "${res:XML.MainMenu.EditMenu.Cut}"
-			          type = "Item"
-			          icon = "Icons.16x16.CutIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.CutProjectBrowserItemCommand"/>
-		</Condition>
-		<MenuItem id = "Copy"
-		          label = "${res:XML.MainMenu.EditMenu.Copy}"
-		          type = "Item"
-		          icon = "Icons.16x16.CopyIcon"
-		          loadclasslazy = "false"
-		          class = "ICSharpCode.SharpDevelop.Commands.CopyProjectBrowserItemCommand"/>
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id = "Remove"
-			          label = "${res:Global.RemoveButtonText}"
-			          type = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-			<MenuItem id = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-		</Condition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutPasteRemoveRename">
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id = "Cut"
-			          label = "${res:XML.MainMenu.EditMenu.Cut}"
-			          type = "Item"
-			          icon = "Icons.16x16.CutIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.CutProjectBrowserItemCommand"/>
-			<MenuItem id    = "Paste"
-			          label = "${res:XML.MainMenu.EditMenu.Paste}"
-			          type = "Item"
-			          icon  = "Icons.16x16.PasteIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.PasteProjectBrowserItemCommand"/>
-		</Condition>
-		<MenuItem id = "Remove"
-		          label = "${res:Global.RemoveButtonText}"
-		          type = "Item"
-		          icon  = "Icons.16x16.DeleteIcon"
-		          loadclasslazy = "false"
-		          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-		</Condition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutCopyPasteDeleteRename">
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id = "Cut"
-			          label = "${res:XML.MainMenu.EditMenu.Cut}"
-			          type = "Item"
-			          icon = "Icons.16x16.CutIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.CutProjectBrowserItemCommand"/>
-		</Condition>
-		<MenuItem id = "Copy"
-		          label = "${res:XML.MainMenu.EditMenu.Copy}"
-		          type = "Item"
-		          icon = "Icons.16x16.CopyIcon"
-		          loadclasslazy = "false"
-		          class = "ICSharpCode.SharpDevelop.Commands.CopyProjectBrowserItemCommand"/>
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id    = "Paste"
-			          label = "${res:XML.MainMenu.EditMenu.Paste}"
-			          type = "Item"
-			          icon  = "Icons.16x16.PasteIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.PasteProjectBrowserItemCommand"/>
-			<MenuItem id = "Delete"
-			          label = "${res:XML.MainMenu.EditMenu.Delete}"
-			          type = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          loadclasslazy = "false"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-			<MenuItem id = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
 		</Condition>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode">
-		<Condition name = "Ownerstate" ownerstate = "Missing">
-			<!-- MVP: removed - CreateMissing: FolderNodeCommands.cs is excluded from compilation; no replacement in the WPF Project Browser yet.
-			<MenuItem id = "CreateMissing"
-			          label = "${res:ProjectComponent.ContextMenu.NewFolder}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.NewFolderIcon"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.CreateMissingCommand"/>
-			-->
-			<MenuItem id = "RemoveMissing"
-			          label = "${res:Global.RemoveButtonText}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.RemoveFromProjectProjectBrowserCommand"/>
-		</Condition>
 		<ComplexCondition>
 			<Not>
 				<Condition name = "Ownerstate" ownerstate = "Missing"/>
 			</Not>
-			<!-- MVP: removed - Add submenu (AddNewItemsToProject, AddExistingItemsToProject, AddNewFolderToProject, AddExistingFolderToProject): FolderNodeCommands.cs is excluded from compilation, so every item failed with Cannot find class (GitHub issue 10). The FolderNode/Add node itself survives - the Add codon in ICSharpCode.SharpDevelop.ProjectBrowser.addin fills it from Common/Add - so the Includes of FolderNode/Add (ProjectNode, FileNode, Project main menu) keep working.
-			<MenuItem id = "Add" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type="Menu">
-				<MenuItem id    = "New Item"
-				          label = "${res:ProjectComponent.ContextMenu.NewItem}"
-				          icon  = "Icons.16x16.NewDocumentIcon"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddNewItemsToProject"/>
-				<MenuItem id    = "Existing Item"
-				          label = "${res:ProjectComponent.ContextMenu.ExistingItem}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddExistingItemsToProject"/>
-				<MenuItem id    = "NewFolder"
-				          label = "${res:ProjectComponent.ContextMenu.NewFolder}"
-				          icon  = "Icons.16x16.NewFolderIcon"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddNewFolderToProject"/>
-				<MenuItem id    = "ExistingFolder"
-				          label = "${res:ProjectComponent.ContextMenu.ExistingFolder}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddExistingFolderToProject"/>
-			</MenuItem>
-			-->
 			<MenuItem id = "AddSeparator" type = "Separator"  />
-			<Include id = "CollapseAll" item="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode/CollapseAll"/>
-			<!-- MVP: removed - OpenFolder / OpenCommandPromptHere: DefaultFileNodeCommands.cs is excluded from compilation; Open Folder is superseded by the equivalent entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this same node.
-			<MenuItem id = "OpenFolder"
-			          label = "${res:Gui.ProjectBrowser.OpenFolderInExplorer}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenFolder"/>
-			<MenuItem id = "OpenCommandPromptHere"
-			          label = "${res:OpenFileTabEventHandler.OpenCommandPromptHere}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.OpenCommandPromptHere"/>
-			-->
-			<!-- MVP: removed - ExcludeFile / IncludeFile: DefaultFileNodeCommands.cs is excluded from compilation; no replacement in the WPF Project Browser yet for folders.
-			<ComplexCondition>
-				<Or>
-					<Condition name = "Ownerstate" ownerstate = "InProject"/>
-					<Condition name = "Ownerstate" ownerstate = "None"/>
-				</Or>
-				<Condition name = "Ownerstate" ownerstate = "InProject">
-					<MenuItem id    = "ExcludeFile"
-					          label = "${res:ProjectComponent.ContextMenu.ExcludeFileFromProject}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.ExcludeFileFromProject"/>
-				</Condition>
-				
-				<Condition name = "Ownerstate" ownerstate = "None">
-					<MenuItem id    = "IncludeFile"
-					          label = "${res:ProjectComponent.ContextMenu.IncludeFileInProject}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.IncludeFileInProject"/>
-				</Condition>
-				
-				<MenuItem id = "ExcludeSeparator" type = "Separator" />
-			</ComplexCondition>
-			-->
-			
-			<!-- MVP: removed - Cut/Copy/Paste/Delete/Rename: duplicates the entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this node (Common/Edit).
-			<Include id="CutCopyPasteDeleteRename" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/CutCopyPasteDeleteRename"/>
-			-->
-		</ComplexCondition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/WebReferencesFolderNode">
-		<Condition name = "Ownerstate" ownerstate = "Missing">
-			<MenuItem id = "RemoveMissing"
-			          label = "${res:Global.RemoveButtonText}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ExcludeFileFromProject"/>
-		</Condition>
-		<ComplexCondition>
-			<Not>
-				<Condition name = "Ownerstate" ownerstate = "Missing"/>
-			</Not>
-			<MenuItem id    = "AddWebReference"
-			          label = "${res:ProjectComponent.ContextMenu.AddWebReference}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.AddWebReferenceToProject"/>
-			<MenuItem id = "AddSeparator" type = "Separator"/>
-			<MenuItem id = "Delete"
-			          label = "${res:XML.MainMenu.EditMenu.Delete}"
-			          type = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-			<MenuItem id = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-		</ComplexCondition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/WebReferenceNode">
-		<Condition name = "Ownerstate" ownerstate = "Missing">
-			<MenuItem id = "RemoveMissing"
-			          label = "${res:Global.RemoveButtonText}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ExcludeFileFromProject"/>
-		</Condition>
-		<ComplexCondition>
-			<Not>
-				<Condition name = "Ownerstate" ownerstate = "Missing"/>
-			</Not>
-			<MenuItem id = "Refresh"
-			          label = "${res:ProjectComponent.ContextMenu.RefreshWebReference}"
-			          type = "Item"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.RefreshWebReference"/>
-			<MenuItem id = "RefreshSeparator" type = "Separator" />
-			<MenuItem id = "Delete"
-			          label = "${res:XML.MainMenu.EditMenu.Delete}"
-			          type = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-			<MenuItem id = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-			<MenuItem id = "PropertiesSeparator" type = "Separator" />
-			<MenuItem id = "Properties"
-			          icon  = "Icons.16x16.PropertiesIcon"
-			          label = "${res:XML.MainMenu.FormatMenu.ShowProperties}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
-		</ComplexCondition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ServiceReferencesFolderNode">
-		<MenuItem id    = "AddServiceReference"
-		          label = "${res:ProjectComponent.ContextMenu.AddServiceReference}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.AddServiceReferenceToProject"/>
-		<Condition name = "Ownerstate" ownerstate = "Missing">
-			<MenuItem id = "RemoveMissing"
-			          label = "${res:Global.RemoveButtonText}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ExcludeFileFromProject"/>
-		</Condition>
-		<ComplexCondition>
-			<Not>
-				<Condition name = "Ownerstate" ownerstate = "Missing"/>
-			</Not>
-			<MenuItem id    = "Delete"
-			          label = "${res:XML.MainMenu.EditMenu.Delete}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-			<MenuItem id       = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-		</ComplexCondition>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ServiceReferenceNode">
-		<Condition name = "Ownerstate" ownerstate = "Missing">
-			<MenuItem id = "RemoveMissing"
-			          label = "${res:Global.RemoveButtonText}"
-			          type  = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ExcludeFileFromProject"/>
-		</Condition>
-		<ComplexCondition>
-			<Not>
-				<Condition name = "Ownerstate" ownerstate = "Missing"/>
-			</Not>
-			<MenuItem id = "Delete"
-			          label = "${res:XML.MainMenu.EditMenu.Delete}"
-			          type = "Item"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-			<MenuItem id = "Rename"
-			          label    = "${res:ProjectComponent.ContextMenu.Rename}"
-			          shortcut = "F2"
-			          class    = "ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand"/>
-			<MenuItem id = "PropertiesSeparator" type = "Separator" />
-			<MenuItem id = "Properties"
-			          icon  = "Icons.16x16.PropertiesIcon"
-			          label = "${res:XML.MainMenu.FormatMenu.ShowProperties}"
-			          class = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
 		</ComplexCondition>
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode">
-		<!-- MVP: removed - RefreshReference: ReferenceFolderNodeCommands.cs is excluded from compilation; no replacement in the WPF Project Browser yet.
-		<MenuItem id    = "RefreshReference"
-		          icon  = "Icons.16x16.BrowserRefresh"
-		          label = "${res:Global.Refresh}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.RefreshReference"/>
-		-->
-		<!-- MVP: removed - Remove: duplicates the entry ICSharpCode.SharpDevelop.ProjectBrowser.addin adds to this node (RemoveReference).
-		<Condition name="WriteableProject" action="Disable">
-			<MenuItem id    = "Remove"
-			          label = "${res:Global.RemoveButtonText}"
-			          icon  = "Icons.16x16.DeleteIcon"
-			          class = "ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand"/>
-		</Condition>
-		-->
 		<MenuItem id = "RemoveSeparator" type = "Separator" />
-		<MenuItem id    = "Properties"
-		          icon  = "Icons.16x16.PropertiesIcon"
-		          label = "${res:XML.MainMenu.FormatMenu.ShowProperties}"
-		          class = "ICSharpCode.SharpDevelop.Project.Commands.ShowPropertiesForNode"/>
 	</Path>
 	
 	<!-- END Project Browser Paths-->
@@ -1123,13 +510,6 @@
 		<MenuItem id = "File" label    = "${res:XML.MainMenu.FileMenu}" type="Menu">
 			<MenuItem id = "New" label = "${res:XML.MainMenu.FileMenu.New}" type="Menu">
 				
-				<Condition name="SolutionOpen" action="Disable">
-					<MenuItem id          = "Project"
-					          label       = "${res:XML.MainMenu.FileMenu.New.Project}"
-					          icon        = "Icons.16x16.NewProjectIcon"
-					          class       = "ICSharpCode.SharpDevelop.Commands.NewProjectProjectBrowserCommand"/>
-				</Condition>
-				
 			</MenuItem>
 			
 			
@@ -1224,43 +604,14 @@
 			<MenuItem id = "ViewItemsSeparator" type = "Separator" />
 		</MenuItem> <!-- end VIEW menu -->
 		
-		<!-- MVP: removed (RefactoringProviderSupports not registered)
-		<Condition name="RefactoringProviderSupports" supports="*">
-			<MenuItem id = "Refactor" label = "${res:XML.MainMenu.RefactorMenu}" type="Menu">
-				<MenuItem id    = "Rename"
-				          label = "${res:SharpDevelop.Refactoring.RenameCommand}"
-				          class = "ICSharpCode.SharpDevelop.Refactoring.RenameCommand"
-				          shortcut = "Control|R" />
-				<Condition name="RefactoringProviderSupports" supports="FindUnusedUsingDeclarations">
-					<MenuItem id    = "RemoveUnusedUsings"
-					          label = "${res:SharpDevelop.Refactoring.RemoveUnusedImports}"
-					          class = "ICSharpCode.SharpDevelop.Refactoring.RemoveUnusedUsingsCommand" />
-				</Condition>
-			</MenuItem>
-		</Condition> --> <!-- end REFACTOR menu -->
-		
 		<Condition name = "ProjectActive" activeproject="*">
 			<MenuItem id = "Project" label = "${res:XML.MainMenu.ProjectMenu}" type="Menu">
 				<MenuItem id = "ProjectAddMenu" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type = "Menu" >
 					<Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode/Add"/>
 				</MenuItem>
-				<MenuItem id    = "AddReference"
-				          label = "${res:ProjectComponent.ContextMenu.AddReference}"
-				          class = "ICSharpCode.SharpDevelop.Commands.AddReferenceProjectBrowserCommand"/>
-				<!-- MVP: removed - AddServiceReference / AddWebReference: ReferenceFolderNodeCommands.cs is excluded from compilation; WCF/ASMX references are not offered.
-				<MenuItem id    = "AddServiceReference"
-				          label = "${res:ProjectComponent.ContextMenu.AddServiceReference}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddServiceReferenceToProject"/>
-				<MenuItem id    = "AddWebReference"
-				          label = "${res:ProjectComponent.ContextMenu.AddWebReference}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.AddWebReferenceToProject"/>
-				-->
 				<MenuItem id = "AddSeparator" type = "Separator"/>
 				<Include id = "ProjectActions" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions"/>
 				<MenuItem id = "Separator2" type = "Separator" />
-				<MenuItem id = "Options"
-				          label = "${res:XML.MainMenu.ProjectMenu.Options}"
-				          class = "ICSharpCode.SharpDevelop.Project.Commands.ViewProjectOptions"/>
 			</MenuItem>
 		</Condition> <!-- end PROJECT menu -->
 		
@@ -1473,12 +824,6 @@
 		<MenuItem insertbefore = "SelectAll" id = "Separator3" type = "Separator" />
 	</Path>
 	
-	<!-- MVP: removed Path name="/SharpDevelop/ViewContent/Browser/Toolbar" - toolbar for the legacy
-	     WinForms embedded-browser DisplayBinding above (BrowserDisplayBinding.GoBack/GoForward/Stop/
-	     Refresh/GoHome/GoSearch/UrlComboBoxBuilder/NewWindow), none of which compile anymore and none
-	     of which are referenced by any other addin (no Include of this path found repo-wide).
-	-->
-
 	<Path name = "/SharpDevelop/Dialogs/OptionsDialog/TextEditorOptions">
 		<OptionPanel id = "CodeCompletion"
 		             insertafter="Behavior"
@@ -1491,11 +836,6 @@
 	</Path>
 	
 	<Path name = "/SharpDevelop/Pads/BookmarkPad/Toolbar">
-		<!--<ToolbarItem id = "GotoInFolderSeparator" type = "Separator" />
-		<ToolbarItem id      = "EnableDisableAll"
-		             icon    = "Bookmarks.EnableDisableAll"
-		             tooltip = "${res:MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Editor.Bookmarks.EnableDisableAll"/>-->
 		<ToolbarItem id = "EnableDisableSeparator" type = "Separator" />
 	</Path>
 	

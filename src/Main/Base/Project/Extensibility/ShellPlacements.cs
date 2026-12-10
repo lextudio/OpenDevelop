@@ -24,5 +24,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static CommandPlacement ErrorListTaskContextMenu { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ErrorList/TaskContextMenu");
 		public static CommandPlacement ErrorListToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ErrorList/Toolbar", isToolBar: true);
 		public static CommandPlacement SearchResultPadToolbarShowLast { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/SearchResultPad/Toolbar/ShowLast");
+		public static CommandPlacement ProjectBrowserContextMenuCommonAdd { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add");
+		public static CommandPlacement ProjectBrowserContextMenuCommonEdit { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit");
+		public static CommandPlacement ProjectBrowserContextMenuCommonEditBase { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase");
+		public static CommandPlacement ProjectBrowserContextMenuCommonEditProject { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject");
+		public static CommandPlacement ProjectBrowserContextMenuCommonMembership { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Membership");
+		public static CommandPlacement ProjectBrowserContextMenuCommonOpen { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open");
+		public static CommandPlacement ProjectBrowserContextMenuProjectActions { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions");
+		public static CommandPlacement ProjectBrowserContextMenuReferenceNode { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode");
+		public static CommandPlacement ProjectBrowserContextMenuSolutionFolderNode { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode");
+		public static CommandPlacement ProjectBrowserContextMenuSolutionFolderNodeAdd { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode/Add");
+		public static CommandPlacement ProjectBrowserContextMenuSolutionItemNode { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode");
 	}
 }

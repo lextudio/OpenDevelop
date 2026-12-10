@@ -54,184 +54,87 @@
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add">
-    <MenuItem id="NewProject" label="${res:ProjectBrowser.ContextMenu.NewProject}" class="ICSharpCode.SharpDevelop.Commands.NewProjectProjectBrowserCommand" />
-    <Condition name="Ownerstate" ownerstate="Solution">
-      <MenuItem id="ExistingProject" label="${res:ProjectBrowser.ContextMenu.ExistingProject}" class="ICSharpCode.SharpDevelop.Commands.AddExistingProjectProjectBrowserCommand" />
-      <MenuItem id="NewSolutionFolder" label="${res:ProjectBrowser.ContextMenu.NewSolutionFolder}" class="ICSharpCode.SharpDevelop.Commands.NewSolutionFolderProjectBrowserCommand" />
-      <MenuItem id="AddSolutionItems" label="${res:ProjectBrowser.ContextMenu.ExistingItem}" class="ICSharpCode.SharpDevelop.Commands.AddSolutionItemsProjectBrowserCommand" />
-    </Condition>
-    <MenuItem id="NewItem" label="${res:ProjectBrowser.ContextMenu.NewItem}" class="ICSharpCode.SharpDevelop.Commands.NewItemProjectBrowserCommand" />
-    <MenuItem id="NewFolder" label="${res:ProjectBrowser.ContextMenu.NewFolder}" class="ICSharpCode.SharpDevelop.Commands.NewFolderProjectBrowserCommand" />
-    <MenuItem id="NewFile" label="${res:ProjectBrowser.ContextMenu.NewFile}" class="ICSharpCode.SharpDevelop.Commands.NewFileProjectBrowserCommand" />
-    <MenuItem id="ExistingFile" label="${res:ProjectBrowser.ContextMenu.AddExistingFile}" class="ICSharpCode.SharpDevelop.Commands.AddExistingFileProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="AddExisting" />
-    </MenuItem>
-    <MenuItem id="ExistingFolder" label="${res:ProjectBrowser.ContextMenu.AddExistingFolder}" class="ICSharpCode.SharpDevelop.Commands.AddExistingFolderProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="AddExisting" />
-    </MenuItem>
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open">
-    <MenuItem id="Open" label="${res:Gui.ProjectBrowser.Open}" class="ICSharpCode.SharpDevelop.Commands.OpenProjectBrowserItemCommand">
-      <Condition name="Ownerstate" ownerstate="Openable" />
-    </MenuItem>
-    <MenuItem id="OpenWith" label="${res:Gui.ProjectBrowser.OpenWith}" class="ICSharpCode.SharpDevelop.Commands.OpenWithProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="OpenWith" />
-    </MenuItem>
     <!-- A project node already gets "Open Folder in Explorer" from ContextMenu/ProjectActions. -->
-    <ComplexCondition>
-      <Not>
-        <Condition name="Ownerstate" ownerstate="Project" />
-      </Not>
-      <MenuItem id="OpenFolder" label="${res:ProjectBrowser.ContextMenu.OpenFolder}" class="ICSharpCode.SharpDevelop.Commands.OpenFolderProjectBrowserCommand" />
-    </ComplexCondition>
-    <MenuItem id="OpenTerminal" label="${res:ProjectBrowser.ContextMenu.OpenInTerminal}" class="ICSharpCode.SharpDevelop.Commands.OpenTerminalProjectBrowserCommand" />
   </Path>
 
   <!-- The verbs every node that owns files shares: cut/copy/paste, rename, delete. -->
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase">
-    <MenuItem id="Cut" label="${res:ProjectBrowser.ContextMenu.Cut}" class="ICSharpCode.SharpDevelop.Commands.CutProjectBrowserItemCommand" />
-    <MenuItem id="Copy" label="${res:ProjectBrowser.ContextMenu.Copy}" class="ICSharpCode.SharpDevelop.Commands.CopyProjectBrowserItemCommand" />
-    <MenuItem id="Paste" label="${res:ProjectBrowser.ContextMenu.Paste}" class="ICSharpCode.SharpDevelop.Commands.PasteProjectBrowserItemCommand" />
     <MenuItem id="EditSeparator" type="Separator" />
-    <MenuItem id="Rename" label="${res:ProjectBrowser.ContextMenu.Rename}" class="ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand">
-      <Condition name="Ownerstate" ownerstate="Renameable" />
-    </MenuItem>
-    <MenuItem id="Delete" label="${res:ProjectBrowser.ContextMenu.Delete}" class="ICSharpCode.SharpDevelop.Commands.DeleteProjectBrowserItemCommand">
-      <Condition name="Ownerstate" ownerstate="Deletable" />
-    </MenuItem>
   </Path>
 
   <!-- A file or folder leaves the project it belongs to; the file itself stays on disk. -->
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit">
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase" />
-    <MenuItem id="RemoveFromProject" label="${res:ProjectBrowser.ContextMenu.RemoveFromProject}" class="ICSharpCode.SharpDevelop.Commands.RemoveFromProjectProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="RemovableFromSolution" />
-    </MenuItem>
-    <MenuItem id="CopyPath" label="${res:ProjectBrowser.ContextMenu.CopyPath}" class="ICSharpCode.SharpDevelop.Commands.CopyPathProjectBrowserCommand" />
+    <Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase" />
   </Path>
 
   <!-- A project leaves the solution, not "a project": the shared wording above would name the wrong
        container, which is how issue #24's report read the menu. -->
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject">
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase" />
-    <MenuItem id="RemoveFromSolution" label="${res:ProjectBrowser.ContextMenu.RemoveFromSolution}" class="ICSharpCode.SharpDevelop.Commands.RemoveFromProjectProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="RemovableFromSolution" />
-    </MenuItem>
-    <MenuItem id="CopyPath" label="${res:ProjectBrowser.ContextMenu.CopyPath}" class="ICSharpCode.SharpDevelop.Commands.CopyPathProjectBrowserCommand" />
+    <Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Membership">
-    <MenuItem id="IncludeInProject" label="${res:ProjectBrowser.ContextMenu.IncludeInProject}" class="ICSharpCode.SharpDevelop.Commands.IncludeInProjectProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="IncludeInProject" />
-    </MenuItem>
-    <MenuItem id="ExcludeFromProject" label="${res:ProjectBrowser.ContextMenu.ExcludeFromProject}" class="ICSharpCode.SharpDevelop.Commands.ExcludeFromProjectProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="ExcludeFromProject" />
-    </MenuItem>
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode">
-    <MenuItem id="Refresh" label="${res:ProjectBrowser.ContextMenu.Refresh}" class="ICSharpCode.SharpDevelop.Commands.RefreshProjectBrowserCommand" />
     <MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
-      <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
+      <Include id="AddItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
     </MenuItem>
     <MenuItem id="Separator1" type="Separator" />
-    <MenuItem id="CopyPath" label="${res:ProjectBrowser.ContextMenu.CopyPath}" class="ICSharpCode.SharpDevelop.Commands.CopyPathProjectBrowserCommand" />
-    <MenuItem id="OpenFolder" label="${res:ProjectBrowser.ContextMenu.OpenFolder}" class="ICSharpCode.SharpDevelop.Commands.OpenFolderProjectBrowserCommand" />
-    <MenuItem id="OpenTerminal" label="${res:ProjectBrowser.ContextMenu.OpenInTerminal}" class="ICSharpCode.SharpDevelop.Commands.OpenTerminalProjectBrowserCommand" />
     <MenuItem id="Separator2" type="Separator" />
-    <MenuItem id="SaveSolutionAsFilter" label="${res:ProjectComponent.ContextMenu.SaveSolutionFilter}" class="ICSharpCode.SharpDevelop.Project.Commands.SaveSolutionAsFilter" />
-    <Condition name="Ownerstate" ownerstate="FilteredSolution">
-      <MenuItem id="ShowUnloadedProjects" label="${res:ProjectBrowser.ContextMenu.ShowUnloadedProjects}" class="ICSharpCode.SharpDevelop.Commands.ToggleShowUnloadedProjectsProjectBrowserCommand" />
-    </Condition>
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode">
     <MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
-      <MenuItem id="NewProject" label="${res:ProjectBrowser.ContextMenu.NewProject}" class="ICSharpCode.SharpDevelop.Commands.NewProjectProjectBrowserCommand" />
-      <MenuItem id="ExistingProject" label="${res:ProjectBrowser.ContextMenu.ExistingProject}" class="ICSharpCode.SharpDevelop.Commands.AddExistingProjectProjectBrowserCommand" />
-      <MenuItem id="NewSolutionFolder" label="${res:ProjectBrowser.ContextMenu.NewSolutionFolder}" class="ICSharpCode.SharpDevelop.Commands.NewSolutionFolderProjectBrowserCommand" />
-      <MenuItem id="AddSolutionItems" label="${res:ProjectBrowser.ContextMenu.ExistingItem}" class="ICSharpCode.SharpDevelop.Commands.AddSolutionItemsProjectBrowserCommand" />
     </MenuItem>
     <MenuItem id="Separator1" type="Separator" />
-    <MenuItem id="Rename" label="${res:ProjectBrowser.ContextMenu.Rename}" class="ICSharpCode.SharpDevelop.Commands.RenameProjectBrowserItemCommand" />
-    <MenuItem id="RemoveFromSolution" label="${res:ProjectBrowser.ContextMenu.Remove}" class="ICSharpCode.SharpDevelop.Commands.RemoveFromProjectProjectBrowserCommand" />
     <MenuItem id="Separator2" type="Separator" />
-    <MenuItem id="UnloadProjects" label="${res:ProjectBrowser.ContextMenu.UnloadProjects}" class="ICSharpCode.SharpDevelop.Commands.UnloadProjectsInFolderProjectBrowserCommand" />
-    <MenuItem id="ReloadProjects" label="${res:ProjectBrowser.ContextMenu.ReloadProjects}" class="ICSharpCode.SharpDevelop.Commands.ReloadProjectsInFolderProjectBrowserCommand" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode">
-    <MenuItem id="Open" label="${res:Gui.ProjectBrowser.Open}" class="ICSharpCode.SharpDevelop.Commands.OpenProjectBrowserItemCommand" />
-    <MenuItem id="OpenWith" label="${res:Gui.ProjectBrowser.OpenWith}" class="ICSharpCode.SharpDevelop.Commands.OpenWithProjectBrowserCommand" />
-    <MenuItem id="OpenFolder" label="${res:ProjectBrowser.ContextMenu.OpenFolder}" class="ICSharpCode.SharpDevelop.Commands.OpenFolderProjectBrowserCommand" />
-    <MenuItem id="OpenTerminal" label="${res:ProjectBrowser.ContextMenu.OpenInTerminal}" class="ICSharpCode.SharpDevelop.Commands.OpenTerminalProjectBrowserCommand" />
     <MenuItem id="Separator1" type="Separator" />
-    <MenuItem id="CopyPath" label="${res:ProjectBrowser.ContextMenu.CopyPath}" class="ICSharpCode.SharpDevelop.Commands.CopyPathProjectBrowserCommand" />
-    <MenuItem id="RemoveFromSolution" label="${res:ProjectBrowser.ContextMenu.Remove}" class="ICSharpCode.SharpDevelop.Commands.RemoveFromProjectProjectBrowserCommand" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode">
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
+    <Include id="OpenItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
     <MenuItem id="Separator1" type="Separator" />
-    <MenuItem id="Refresh" label="${res:ProjectBrowser.ContextMenu.Refresh}" class="ICSharpCode.SharpDevelop.Commands.RefreshProjectBrowserCommand" />
-    <Condition name="WorkspaceCanExecuteBuild" action="Disable">
-      <MenuItem id="RestoreProject" label="${res:ProjectBrowser.ContextMenu.RestoreProject}" class="ICSharpCode.SharpDevelop.Project.Commands.RestoreProject" />
-    </Condition>
     <MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
-      <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
+      <Include id="AddItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
     </MenuItem>
-    <MenuItem id="AddReferenceDialog" label="${res:ProjectBrowser.ContextMenu.AddReference}" class="ICSharpCode.SharpDevelop.Commands.AddReferenceProjectBrowserCommand" />
     <!-- Selecting a project node makes it the current project, which is what ViewProjectOptions opens. -->
-    <MenuItem id="ProjectOptions" label="${res:ProjectBrowser.ContextMenu.ProjectOptions}" class="ICSharpCode.SharpDevelop.Project.Commands.ViewProjectOptions" />
     <!-- Set Startup Project comes from ContextMenu/ProjectActions in ICSharpCode.SharpDevelop.addin, which the
          main Project menu shares, so it is not repeated here. -->
     <MenuItem id="Separator2" type="Separator" />
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject" />
+    <Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject" />
     <MenuItem id="Separator3" type="Separator" />
-    <Condition name="Ownerstate" ownerstate="LoadedProject" action="Disable">
-      <MenuItem id="UnloadProject" label="${res:ProjectComponent.ContextMenu.UnloadProject}" class="ICSharpCode.SharpDevelop.Project.Commands.UnloadProject" />
-    </Condition>
-    <Condition name="Ownerstate" ownerstate="UnavailableProject" action="Disable">
-      <MenuItem id="ReloadProject" label="${res:ProjectComponent.ContextMenu.ReloadProject}" class="ICSharpCode.SharpDevelop.Project.Commands.ReloadProject" />
-    </Condition>
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode">
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
+    <Include id="OpenItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
     <MenuItem id="Separator1" type="Separator" />
     <MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
-      <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
+      <Include id="AddItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
     </MenuItem>
     <MenuItem id="Separator2" type="Separator" />
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit" />
+    <Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode">
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
-    <MenuItem id="ViewInBrowser" label="${res:ProjectBrowser.ContextMenu.ViewInBrowser}" icon="Icons.22x22.Browser" class="ICSharpCode.SharpDevelop.Commands.ViewInBrowserProjectBrowserCommand" />
+    <Include id="OpenItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
     <MenuItem id="Separator1" type="Separator" />
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Membership" />
-    <MenuItem id="RunCustomTool" label="${res:ProjectBrowser.ContextMenu.RunCustomTool}" class="ICSharpCode.SharpDevelop.Commands.RunCustomToolProjectBrowserCommand" />
+    <Include id="MembershipItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Membership" />
     <MenuItem id="Separator2" type="Separator" />
-    <Include path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit" />
+    <Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode">
-    <MenuItem id="OpenProjectReference" label="${res:Gui.ProjectBrowser.Open}" class="ICSharpCode.SharpDevelop.Commands.OpenProjectReferenceProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="OpenReference" />
-    </MenuItem>
     <MenuItem id="Separator0" type="Separator" />
-    <MenuItem id="RemoveReference" label="${res:ProjectBrowser.ContextMenu.Remove}" class="ICSharpCode.SharpDevelop.Commands.RemoveReferenceProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="RemovableReference" />
-    </MenuItem>
-    <MenuItem id="CopyPath" label="${res:ProjectBrowser.ContextMenu.CopyPath}" class="ICSharpCode.SharpDevelop.Commands.CopyPathProjectBrowserCommand" />
   </Path>
 
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/PackageReferenceNode">
-    <MenuItem id="RemoveReference" label="${res:ProjectBrowser.ContextMenu.Remove}" class="ICSharpCode.SharpDevelop.Commands.RemoveReferenceProjectBrowserCommand">
-      <Condition name="Ownerstate" ownerstate="RemovableReference" />
-    </MenuItem>
   </Path>
 
   <!-- The virtual Dependencies > Packages folder. Package commands (Manage, Restore) come from the
@@ -242,9 +145,4 @@
   <Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/UnknownNode">
   </Path>
 
-  <Path name="/SharpDevelop/Pads/ProjectBrowser/ToolBar/Standard">
-    <Condition name="SolutionOpen" action="Disable">
-      <ToolbarItem id="Refresh" tooltip="${res:ProjectBrowser.ContextMenu.Refresh}" class="ICSharpCode.SharpDevelop.Commands.RefreshProjectBrowserCommand" />
-    </Condition>
-  </Path>
 </AddIn>

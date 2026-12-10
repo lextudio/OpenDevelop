@@ -50,14 +50,13 @@ namespace ICSharpCode.PackageManagement
 		internal static Task RestorePackagesAsync() => SD.MainThread.InvokeAsync(() => new RestorePackagesCommand().Run());
 	}
 
-	/// <summary>Manage Packages for a project: its context menu, its References folder and the Project menu.</summary>
+	/// <summary>Manage Packages for a project: its context menu and the Project menu.</summary>
 	[Contribution]
 	public sealed class ManageProjectPackagesCommand : Command
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:AddIns.PackageManagement.Menu.ManagePackages}") {
 			Placements = [
 				CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu,
-				CommandPlacement.KnownPlacements.SolutionExplorerReferenceFolderContextMenu,
 				CommandPlacement.KnownPlacements.ProjectMenu,
 			],
 			InsertAfter = "AddWebReference",
@@ -76,7 +75,6 @@ namespace ICSharpCode.PackageManagement
 		public override CommandConfiguration CommandConfiguration => new("${res:AddIns.PackageManagement.Menu.RestorePackages}") {
 			Placements = [
 				CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu,
-				CommandPlacement.KnownPlacements.SolutionExplorerReferenceFolderContextMenu,
 				CommandPlacement.KnownPlacements.ProjectMenu,
 			],
 			InsertAfter = "AddWebReference",

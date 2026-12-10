@@ -7,6 +7,10 @@ using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using ICommand = System.Windows.Input.ICommand;
 
 namespace ICSharpCode.SharpDevelop.Editor
 {
@@ -155,11 +159,13 @@ namespace ICSharpCode.SharpDevelop.Editor
 	}
 
 	/// <summary>Registers the text editor's commands with the Keyboard page at startup.</summary>
-	public sealed class RegisterEditorKeyCommandsCommand : AbstractCommand
+	[Contribution]
+	public sealed class RegisterEditorKeyCommandsCommand : MainThreadCommand
 	{
-		public override void Run()
-		{
-			ExternalCommands.Register(EditorKeyBindings.Describe);
-		}
+		public override CommandConfiguration CommandConfiguration => new("Register the text editor's keyboard shortcuts") {
+			RunAtStartup = true,
+		};
+
+		protected override void Run(IClientContext context) => ExternalCommands.Register(EditorKeyBindings.Describe);
 	}
 }

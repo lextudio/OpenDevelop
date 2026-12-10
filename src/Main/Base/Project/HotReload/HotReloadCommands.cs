@@ -145,13 +145,6 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 		protected override void Run(IClientContext context) => HotReloadService.DisposeCurrentSession();
 	}
 
-	/// <summary>Enables UI that only makes sense while an application is running with Hot Reload.</summary>
-	public sealed class HotReloadSessionActiveConditionEvaluator : IConditionEvaluator
-	{
-		public bool IsValid(object caller, Condition condition)
-			=> HotReloadWorkflow.DecideApplyAction(HotReloadService.CurrentSession) != HotReloadApplyAction.None;
-	}
-
 	/// <summary>
 	/// The single Hot Reload output channel, matching Visual Studio's one Hot Reload pane.
 	/// There is one session at a time - the framework follows from the startup project - so

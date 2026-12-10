@@ -19,7 +19,7 @@ public sealed class LinkCommandTests : IDisposable
         string? opened = null;
         LinkCommand.WebLauncher = u => opened = u;
 
-        new LinkCommand(url).Run();
+        new LinkCommand(url).Execute(null);
 
         Assert.Equal(url, opened);
     }

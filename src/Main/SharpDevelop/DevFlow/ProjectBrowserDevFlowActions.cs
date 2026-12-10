@@ -241,9 +241,6 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				var item = FindMenuItem(items, id);
 				if (item == null)
 					return JsonSerializer.Serialize(new { started = false, error = "No context-menu item '" + id + "'." });
-				// Commands whose IsEnabled reads Owner need the caller before CanExecute is asked.
-				if (CommandWrapper.Unwrap(item.Command) is AbstractMenuCommand ownerAware)
-					ownerAware.Owner = item.CommandParameter;
 				if (item.Command?.CanExecute(item.CommandParameter) != true)
 					return JsonSerializer.Serialize(new { started = false, error = "Context-menu item '" + id + "' cannot execute." });
 				// A detached MenuItem does not route Click through a live ContextMenu, so invoke

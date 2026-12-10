@@ -25,7 +25,7 @@ namespace ICSharpCode.SharpDevelop.Project.PortableLibrary
 	/// <summary>
 	/// Shows a message box if the portable library is not installed.
 	/// </summary>
-	public class CheckPortableLibraryInstalled : AbstractCommand
+	public class CheckPortableLibraryInstalled : SimpleCommand
 	{
 		public static string CouldNotFindToolsDescription {
 			get {
@@ -39,7 +39,7 @@ namespace ICSharpCode.SharpDevelop.Project.PortableLibrary
 			get { return "http://go.microsoft.com/fwlink/?LinkId=210823"; }
 		}
 		
-		public override void Run()
+		public override void Execute(object parameter)
 		{
 			if (!ProfileList.IsPortableLibraryInstalled()) {
 				// ToolNotFoundDialog (WinForms) has no WPF replacement yet - fall back to a simple message box.

@@ -94,8 +94,20 @@ internal sealed record ProjectBrowserNodeContext(
     IProjectTree? BoundProjectTree = null,
     string? ProjectPathHint = null,
     string? IncludeHint = null,
-    GitFileStatus GitStatus = GitFileStatus.None) : ICSharpCode.Core.IOwnerState, IProjectBrowserPackageReferenceContext, ICSharpCode.SharpDevelop.Extensibility.ISelectedPathSource
+    GitFileStatus GitStatus = GitFileStatus.None) : ICSharpCode.Core.IOwnerState, IProjectBrowserPackageReferenceContext, ICSharpCode.SharpDevelop.Extensibility.ISelectedPathSource, ICSharpCode.SharpDevelop.Extensibility.IMenuOwnerActions
 {
+    System.Collections.Generic.IEnumerable<string> ICSharpCode.SharpDevelop.Extensibility.IMenuOwnerActions.AvailableActions
+    {
+        get
+        {
+            var controller = ICSharpCode.Core.ServiceSingleton.GetRequiredService<IProjectBrowserController>();
+            if (controller.CanCutOrCopy(this)) { yield return "cut"; yield return "copy"; }
+            if (controller.CanPaste(this)) yield return "paste";
+            if (controller.CanRunCustomTool(this)) yield return "custom-tool";
+            if (IsFileLike && System.IO.Path.GetExtension(FullPath).ToLowerInvariant() is ".htm" or ".html") yield return "browse";
+        }
+    }
+
     /// <summary>The node's path for an OpenDevelop.Extensibility command run from its context menu.</summary>
     public string SelectedPath => FullPath;
 

@@ -27,12 +27,24 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project.Dialogs;
 using Microsoft.Win32;
 using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
-	public class ViewProjectOptions : AbstractMenuCommand
+	[Contribution]
+	public class ViewProjectOptions : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ProjectOptions}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.ProjectMenu.WithInsertPosition(insertAfter: "Separator2").WithPriority(60),
+				CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "Separator2", insertAfter: "AddReference").WithPriority(1070),
+			],
+			ItemId = "ProjectOptions",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			ShowProjectOptions(ProjectService.CurrentProject);
 		}
@@ -65,9 +77,15 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	/// <summary>
 	/// Opens the projects output folder in an explorer window.
 	/// </summary>
-	public class OpenProjectFolder : AbstractMenuCommand
+	[Contribution]
+	public class OpenProjectFolder : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:Gui.ProjectBrowser.OpenFolderInExplorer}") {
+			Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(10)],
+			ItemId = "OpenFolder",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			IProject project = ProjectService.CurrentProject;
 			if (project == null) {
@@ -82,9 +100,15 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	/// <summary>
 	/// Opens the projects output folder in an explorer window.
 	/// </summary>
-	public class OpenProjectOutputFolder : AbstractMenuCommand
+	[Contribution]
+	public class OpenProjectOutputFolder : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.OpenProjectOutputFolder}") {
+			Placements = [ShellPlacements.ProjectBrowserContextMenuProjectActions.WithInsertPosition(insertBefore: "Run").WithPriority(20)],
+			ItemId = "OpenProjectOutputFolder",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			CompilableProject project = ProjectService.CurrentProject as CompilableProject;
 			if (project == null) {

@@ -1073,8 +1073,8 @@ removed. A project template's command is now any `ICommand`, run with the templa
 **The IDE's own commands are contributions too (2026-12-09).** `ICSharpCode.SharpDevelop.dll` carries an in-process
 extension of its own, `ShellExtension`; its build runs the same manifest generator, with
 `$(OpenDevelopAddInHostAssembly)`, so the manifest imports `:ICSharpCode.SharpDevelop`, and writes
-`AddIns/ICSharpCode.SharpDevelop.Commands.addin`. Menus move there area by area; `ICSharpCode.SharpDevelop.addin` keeps
-the rest. `MainThreadCommand` is the base of a command that works on the IDE's model. Keep a ported command's class name:
+`AddIns/ICSharpCode.SharpDevelop.Commands.addin`. All of the IDE's commands are there since 2026-12-09, and nothing in the
+IDE or its add-ins derives from the obsolete command classes (OD0001) any more. `MainThreadCommand` is the base of a command that works on the IDE's model. Keep a ported command's class name:
 it is the key of the user's own shortcut. The items one manifest adds to a menu keep their declared order, so `Order` is
 an item's place in the whole menu even when it also names an insert position. `ICSharpCode.SharpDevelop.addin` still
 declares the menus themselves, their separators and WPF's own commands (Print, Cut, Undo). Four additions serve the
@@ -1086,6 +1086,13 @@ merely disables. State that only the IDE's menus depend on (unsaved documents, d
 `WorkbenchExtension`, and manifest, `AddIns/OpenDevelop.Commands.addin`. `MainThreadToggleCommand` is the base of a check
 box for a state a pad holds: it asks the pad that shows it, so two consoles can differ. `DynamicMenuItem.CommandsAt` takes
 an optional owner, so a submenu can show another object's commands (a member's menu shows its declaring type's).
+The Project Browser's commands read their node through `SDExtensibilityHost.CallerOf(context)`, and
+`ShellContextKey.OwnerActions` says which of them (cut, paste, browse, ...) the node offers.
+`HostContribution.EmbeddedTemplates` carries the IDE's own `.xft`/`.xpt` templates for an extension without a project
+language (SharpDevelop Reports).
+
+The condition evaluators and doozers that remain serve the manifests themselves (menus, separators, pads, project options);
+new code states its conditions as an `ActivationConstraint`.
 
 ## References
 

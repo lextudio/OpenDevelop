@@ -675,6 +675,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				if (type == null)
 					return JsonSerializer.Serialize(new { success = false, error = "Type not found: " + className });
 
+				// A command of the IDE itself runs here, so its effect is there when this action returns; a menu item queues it.
+				if (typeof(ICSharpCode.SharpDevelop.Extensibility.MainThreadCommand).IsAssignableFrom(type)) {
+					((ICSharpCode.SharpDevelop.Extensibility.MainThreadCommand)Activator.CreateInstance(type)).Run();
+					return JsonSerializer.Serialize(new { success = true, type = type.FullName });
+				}
 				if (typeof(global::OpenDevelop.Extensibility.Commands.Command).IsAssignableFrom(type)) {
 					// An extension command: the IDE creates its adapter, which runs it as a menu item does.
 					CommandWrapper.AddInTypeCommandCreator(type).Execute(null);

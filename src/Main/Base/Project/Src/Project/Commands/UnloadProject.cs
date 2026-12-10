@@ -17,12 +17,22 @@
 // DEALINGS IN THE SOFTWARE.
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
-	public class UnloadProject : AbstractMenuCommand
+	[Contribution]
+	public class UnloadProject : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.UnloadProject}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertAfter: "Separator3").WithPriority(1110)],
+			ItemId = "UnloadProject",
+			EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "LoadedProject"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var project = ProjectService.CurrentProject;
 			if (project != null)
@@ -30,9 +40,16 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 
-	public class ReloadProject : AbstractMenuCommand
+	[Contribution]
+	public class ReloadProject : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.ReloadProject}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithPriority(1120)],
+			ItemId = "ReloadProject",
+			EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "UnavailableProject"),
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var project = ProjectService.CurrentProject;
 			if (project != null)

@@ -633,9 +633,6 @@ namespace OpenDevelop.Extensibility.Commands
 			/// <summary>The Solution Explorer context menu of a folder.</summary>
 			public static CommandPlacement SolutionExplorerFolderContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode");
 
-			/// <summary>The context menu of a project's References folder in Solution Explorer.</summary>
-			public static CommandPlacement SolutionExplorerReferenceFolderContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceFolderNode");
-
 			/// <summary>The context menu of a project's Packages folder in Solution Explorer.</summary>
 			public static CommandPlacement SolutionExplorerPackagesFolderContextMenu { get; } = new CommandPlacement("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/PackagesFolderNode");
 

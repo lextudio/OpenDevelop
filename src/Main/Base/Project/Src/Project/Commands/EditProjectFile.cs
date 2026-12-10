@@ -18,6 +18,9 @@
 
 using System;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
@@ -38,9 +41,15 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	/// /SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode AddInTree path the modern
 	/// ProjectBrowserControl also uses for its right-click menu.
 	/// </remarks>
-	public class EditProjectFile : AbstractMenuCommand
+	[Contribution]
+	public class EditProjectFile : MainThreadCommand
 	{
-		public override void Run()
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.EditProjectFile}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "ProjectActions", insertAfter: "CollapseAll").WithPriority(40)],
+			ItemId = "EditProjectFile",
+		};
+
+		protected override void Run(IClientContext context)
 		{
 			var project = ProjectService.CurrentProject;
 			if (project == null)

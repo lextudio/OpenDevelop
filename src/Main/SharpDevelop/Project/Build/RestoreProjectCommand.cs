@@ -1,19 +1,25 @@
+using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Commands;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
 	/// <summary>Queues a restore for the project whose context menu invoked it (the Projects pad's current project otherwise).</summary>
+	[Contribution]
 	internal sealed class RestoreProject : ProjectBrowserCommandBase
 	{
-		public override bool IsEnabled {
-			get => (ResolveOwnerProject() ?? ProjectService.CurrentProject) != null && WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild);
-			set { }
-		}
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.RestoreProject}") {
+			Placements = [CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "Add").WithPriority(1040)],
+			ItemId = "RestoreProject",
+			EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.CanBuildWorkspace, "^true$"),
+		};
 
-		public override void Run()
+		protected override void Run(ProjectBrowserNodeContext node)
 		{
-			var project = ResolveOwnerProject() ?? ProjectService.CurrentProject;
+			var project = ResolveOwnerProject(node) ?? ProjectService.CurrentProject;
 			if (project != null)
 				SD.GetService<BackgroundWorkspaceRestoreService>()?.RestoreProject(project);
 		}

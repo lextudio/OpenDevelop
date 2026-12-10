@@ -8,7 +8,7 @@ using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Commands
 {
-	public class LinkCommand : AbstractMenuCommand
+	public class LinkCommand : SimpleCommand
 	{
 		string site;
 
@@ -21,7 +21,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 			this.site = site;
 		}
 
-		public override void Run()
+		public override void Execute(object parameter)
 		{
 			if (site.StartsWith("home://")) {
 				string file = Path.Combine(FileUtility.ApplicationRootPath, site.Substring(7).Replace('/', Path.DirectorySeparatorChar));

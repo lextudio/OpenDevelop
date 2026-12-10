@@ -46,9 +46,8 @@ public class SelectScopeComboBox : ComboBox
     }
 }
 
-sealed class TaskListTokensToolbarCheckBox : CheckBox, ICheckableMenuCommand
+sealed class TaskListTokensToolbarCheckBox : CheckBox, System.Windows.Input.ICommand
 {
-    event EventHandler ICheckableMenuCommand.IsCheckedChanged { add {} remove {} }
     event EventHandler System.Windows.Input.ICommand.CanExecuteChanged { add {} remove {} }
     readonly string token;
 
@@ -60,11 +59,6 @@ sealed class TaskListTokensToolbarCheckBox : CheckBox, ICheckableMenuCommand
         var model = OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>();
         this.IsChecked = model.DisplayedTokens[token];
         SetResourceReference(FrameworkElement.StyleProperty, ToolBar.CheckBoxStyleKey);
-    }
-
-    bool ICheckableMenuCommand.IsChecked(object parameter)
-    {
-        return OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>().DisplayedTokens[token];
     }
 
     public bool CanExecute(object parameter)

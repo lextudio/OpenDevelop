@@ -10,6 +10,12 @@ using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
+	/// <summary>A menu's owner that knows which actions its state allows, for <see cref="ShellContextKey.OwnerActions"/>.</summary>
+	interface IMenuOwnerActions
+	{
+		IEnumerable<string> AvailableActions { get; }
+	}
+
 	/// <summary>
 	/// Client context keys of the IDE's own commands, beside the public ones of <see cref="ClientContextKey"/>:
 	/// state that only the IDE's menus depend on. A key with several values lists them separated by ";".
@@ -49,6 +55,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The help link of the task selected in the list that owns the menu (the Error List's); empty without one.</summary>
 		public static ClientContextKey TaskHelpLink => new("OpenDevelop.TaskHelpLink");
 
+		/// <summary>What can be done with the menu's owner now (<see cref="IMenuOwnerActions"/>); empty for any other owner.</summary>
+		public static ClientContextKey OwnerActions => new("OpenDevelop.OwnerActions");
+
+		/// <summary>Whether the IDE runs on Windows.</summary>
+		public static ClientContextKey IsWindows => new("OpenDevelop.IsWindows");
+
 		/// <summary>A constraint on one of these keys having <paramref name="value"/> among its values.</summary>
 		public static ActivationConstraint Has(ClientContextKey key, string value) => ActivationConstraint.ClientContext(key, "(^|;)" + value + "(;|$)");
 
@@ -80,6 +92,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return Flag(WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild));
 			if (key == TaskHelpLink.Name)
 				return ((owner as System.Windows.Controls.ListView)?.SelectedItem as SDTask)?.HelpLink ?? string.Empty;
+			if (key == OwnerActions.Name)
+				return string.Join(";", (owner as IMenuOwnerActions)?.AvailableActions ?? []);
+			if (key == IsWindows.Name)
+				return Flag(OperatingSystem.IsWindows());
 			return null;
 		}
 

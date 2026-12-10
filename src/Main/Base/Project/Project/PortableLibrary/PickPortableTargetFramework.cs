@@ -81,7 +81,7 @@ namespace ICSharpCode.SharpDevelop.Project.PortableLibrary
 					return new PortableTargetFramework(dlg.SelectedProfile);
 				}
 			} else {
-				new CheckPortableLibraryInstalled().Run();
+				new CheckPortableLibraryInstalled().Execute(null);
 			}
 			return null;
 		}
