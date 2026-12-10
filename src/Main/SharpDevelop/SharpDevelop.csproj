@@ -163,8 +163,9 @@
   <Target Name="DeployAddInsToRepoRoot" AfterTargets="Build">
     <ItemGroup>
       <SharpDevelopAddIn Include="..\Base\Project\ICSharpCode.SharpDevelop.addin" />
-      <SharpDevelopAddIn Include="ICSharpCode.SharpDevelop.ProjectBrowser.addin" />
     </ItemGroup>
+    <!-- Part of ICSharpCode.SharpDevelop.addin now; a copy an earlier build deployed would add its menus twice. -->
+    <Delete Files="$(MSBuildProjectDirectory)\..\..\..\AddIns\ICSharpCode.SharpDevelop.ProjectBrowser.addin" />
     <Copy SourceFiles="@(SharpDevelopAddIn)" DestinationFolder="$(MSBuildProjectDirectory)\..\..\..\AddIns" SkipUnchangedFiles="true" />
   </Target>
   <!-- LibreWPF.Transport has generic managed assets as well as RID-specific versions of

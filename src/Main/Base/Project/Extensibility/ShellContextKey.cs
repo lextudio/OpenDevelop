@@ -58,6 +58,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>What can be done with the menu's owner now (<see cref="IMenuOwnerActions"/>); empty for any other owner.</summary>
 		public static ClientContextKey OwnerActions => new("OpenDevelop.OwnerActions");
 
+		/// <summary>Whether the project is a portable class library.</summary>
+		public static ClientContextKey IsPortableLibrary => new("OpenDevelop.IsPortableLibrary");
+
 		/// <summary>Whether the IDE runs on Windows.</summary>
 		public static ClientContextKey IsWindows => new("OpenDevelop.IsWindows");
 
@@ -94,6 +97,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return ((owner as System.Windows.Controls.ListView)?.SelectedItem as SDTask)?.HelpLink ?? string.Empty;
 			if (key == OwnerActions.Name)
 				return string.Join(";", (owner as IMenuOwnerActions)?.AvailableActions ?? []);
+			if (key == IsPortableLibrary.Name)
+				return Flag((owner as IProject ?? ProjectService.CurrentProject)?.HasProjectType(ProjectTypeGuids.PortableLibrary) == true);
 			if (key == IsWindows.Name)
 				return Flag(OperatingSystem.IsWindows());
 			return null;

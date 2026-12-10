@@ -4,13 +4,16 @@
        url         = "https://github.com/lextudio/OpenDevelop"
        description = "SharpDevelop main module"
        addInManagerHidden = "true">
-	
+	<!-- The only manifest written by hand. It holds what the generated ones build on: the condition evaluators and doozers, the
+	     IDE's own services, and the menus and toolbars themselves with their separators and WPF's own commands (Cut, Print).
+	     Commands, pads, options pages, file icons and the like are [Contribution]s (Extensibility/ShellContributions.cs here
+	     and in the workbench's assembly). -->
 	<Manifest>
 		<Identity name = "SharpDevelop" version = "@SharpDevelopCoreVersion"/>
 		<!-- The OpenDevelop.Extensibility contract version (ExtensibilityContract.Version); extensions depend on it. -->
 		<Identity name = "OpenDevelop.Extensibility" version = "1.0"/>
 	</Manifest>
-	
+
 	<Runtime>
 		<Import assembly=":ICSharpCode.SharpDevelop">
 			<ConditionEvaluator name="ActiveContentExtension" class="ICSharpCode.SharpDevelop.ActiveContentExtensionConditionEvaluator"/>
@@ -30,7 +33,7 @@
 			<ConditionEvaluator name="ProjectBehaviorSupported" class="ICSharpCode.SharpDevelop.Project.ProjectBehaviorSupportedConditionEvaluator"/>
 			<ConditionEvaluator name="HotReloadSupported" class="ICSharpCode.SharpDevelop.HotReloadSupportedConditionEvaluator"/>
 			<ConditionEvaluator name="SymbolTypeAtCaret" class="ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator"/>
-			
+
 			<Doozer name="BrokeredService" class="ICSharpCode.SharpDevelop.Extensibility.BrokeredServiceDoozer"/>
 			<Doozer name="CustomTool" class="ICSharpCode.SharpDevelop.Project.CustomToolDoozer"/>
 			<Doozer name="CustomProperty" class="ICSharpCode.SharpDevelop.Project.CustomPropertyDoozer"/>
@@ -52,7 +55,7 @@
 			<Doozer name="Parser" class="ICSharpCode.SharpDevelop.Parser.ParserDoozer"/>
 		</Import>
 	</Runtime>
-	
+
 	<!-- Hot Reload adapters (/SharpDevelop/HotReload/Adapters) are contributed by each UI
 	     framework's own addin - WpfDesign.addin, WinUIXamlDesigner.addin - never registered here:
 	     the shared launch path and this assembly name no framework. -->
@@ -72,8 +75,6 @@
 		         class="ICSharpCode.SharpDevelop.Workbench.DisplayBindingService"/>
 		<Service id="ICSharpCode.SharpDevelop.Dom.ITreeNodeFactory"
 		         class="ICSharpCode.SharpDevelop.Dom.TreeNodeFactoryService"/>
-		<!-- MVP: removed Service id="ICSharpCode.SharpDevelop.Dom.IModelFactory"
-		         class="ICSharpCode.SharpDevelop.Dom.ModelFactory"/ -->
 		<Service id="ICSharpCode.SharpDevelop.IClipboard"
 		         class="ICSharpCode.SharpDevelop.ClipboardWrapper"/>
 		<Service id="ICSharpCode.SharpDevelop.IFileSystem"
@@ -101,127 +102,16 @@
 		         class="ICSharpCode.SharpDevelop.Editor.Bookmarks.BookmarkManager"/>
 		<Service id="ICSharpCode.SharpDevelop.IUIService"
 		         class="ICSharpCode.SharpDevelop.UIService"/>
-		<!-- MVP: removed Service id="ICSharpCode.SharpDevelop.Dom.ClassBrowser.IClassBrowser"
-		         class="ICSharpCode.SharpDevelop.Dom.ClassBrowser.ClassBrowserServiceImpl"/>
-		<Service id="ICSharpCode.SharpDevelop.WinForms.IWinFormsService"
-		         class="ICSharpCode.SharpDevelop.WinForms.WinFormsService"/>
-		<Service id="ICSharpCode.SharpDevelop.WinForms.IWinFormsMenuService"
-		         class="ICSharpCode.SharpDevelop.WinForms.WinFormsMenuService"/>
-		<Service id="ICSharpCode.SharpDevelop.WinForms.IWinFormsToolbarService"
-		         class="ICSharpCode.SharpDevelop.WinForms.WinFormsToolbarService"/ -->
+		<Service id="ICSharpCode.SharpDevelop.Services.IProjectBrowserController"
+		         class="ICSharpCode.SharpDevelop.Services.ProjectBrowserController"/>
 	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/DisplayBindings">
-		<!-- MVP: removed DisplayBinding id="Browser" title="${res:Gui.ProjectBrowser.OpenWith.Bindings.WebBrowser}"
-		     class="ICSharpCode.SharpDevelop.BrowserDisplayBinding.BrowserDisplayBinding"/ - legacy WinForms
-		     embedded-browser view (Src/Gui/BrowserDisplayBinding/**/*.cs is excluded from compilation);
-		     DisplayBindings are probed for every opened file, so this threw "Cannot find class" on every
-		     file open, not just html/browser-related ones. No WPF replacement for MVP. -->
-		<DisplayBinding id    = "AutoDetect"
-		                title = "Auto-detect file type"
-		                class = "ICSharpCode.SharpDevelop.Workbench.AutoDetectDisplayBinding"/>
-		<DisplayBinding id    = "ShellExecute"
-		                title = "${res:Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication}"
-		                class = "ICSharpCode.SharpDevelop.Workbench.ShellExecuteDisplayBinding" />
-	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/FileFilter">
 		<FileFilter id         = "AllFiles"
 		            name       = "${res:SharpDevelop.FileFilter.AllFiles}"
 		            extensions = "*.*"/>
 	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/Pads">
-		<!-- MVP: removed
-		<Pad id       = "ProjectBrowser"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.ProjectScoutLabel}"
-		     icon     = "PadIcons.ProjectBrowser"
-		     class    = "ICSharpCode.SharpDevelop.Project.ProjectBrowserPad"
-		     defaultPosition = "Left" />
-		
-		<Pad id       = "ClassBrowser"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.ClassScoutLabel}"
-		     icon     = "PadIcons.ClassBrowser"
-		     class    = "ICSharpCode.SharpDevelop.Dom.ClassBrowser.ClassBrowserPad"
-		     defaultPosition = "Right" />
-		-->
-		
-		<Pad id       = "SideBar"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.ToolbarLabel}"
-		     icon     = "PadIcons.Toolbar"
-		     class    = "ICSharpCode.SharpDevelop.Gui.ToolsPad"
-		     defaultPosition = "Left" />
-		
-		<Pad id       = "OutlinePad"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.OutlinePad}"
-		     icon     = "PadIcons.Toolbar"
-		     class    = "ICSharpCode.SharpDevelop.Gui.OutlinePad"
-		     defaultPosition = "Left, Hidden" />
-		
-		<Pad id       = "ErrorList"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.ErrorList}"
-		     icon     = "PadIcons.ErrorList"
-		     class    = "ICSharpCode.SharpDevelop.Gui.ErrorListPad"
-		     defaultPosition = "Bottom" />
-		
-		<Pad id       = "TaskList"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.TaskList}"
-		     icon     = "PadIcons.TaskList"
-		     class    = "ICSharpCode.SharpDevelop.Gui.TaskListPad"
-		     defaultPosition = "Bottom" />
-		
-		<Pad id       = "OutputPad"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.OutputWindow}"
-		     icon     = "PadIcons.Output"
-		     class    = "ICSharpCode.SharpDevelop.Gui.CompilerMessageView"
-		     defaultPosition = "Bottom" />
-		
-		<Pad id       = "PropertyPad"
-		     category = "Main"
-		     title    = "${res:MainWindow.Windows.PropertiesScoutLabel}"
-		     icon     = "Icons.16x16.PropertiesIcon"
-		     shortcut = "F4"
-		     class    = "ICSharpCode.SharpDevelop.Gui.PropertyPad"
-		     defaultPosition = "Right" />
 
-		<!-- MVP: removed - Pad FileScout: Src/Gui/Pads/FileScout.cs is excluded from compilation (WinForms pad); no replacement in the WPF Project Browser yet.
-		<Pad id       = "FileScout"
-		     category = "Tools"
-		     title    = "${res:MainWindow.Windows.FileScoutLabel}"
-		     icon     = "PadIcons.FileBrowser"
-		     class    = "ICSharpCode.SharpDevelop.Gui.FileScout"
-		     defaultPosition = "Left, Hidden" />
-		-->
-		
-		<Pad id       = "SearchResults"
-		     category = "Tools"
-		     title    = "${res:MainWindow.Windows.SearchResultsLabel}"
-		     icon     = "PadIcons.FindResults"
-		     class    = "ICSharpCode.SharpDevelop.Editor.Search.SearchResultsPad"
-		     defaultPosition = "Bottom, Hidden" />
-		
-		<Pad id       = "Bookmarks"
-		     category = "Tools"
-		     title    = "${res:MainWindow.Windows.BookmarksLabel}"
-		     icon     = "PadIcons.Bookmarks"
-		     class    = "ICSharpCode.SharpDevelop.Editor.Bookmarks.BookmarkPad"
-		     defaultPosition = "Bottom, Hidden" />
-		
-		<Pad id       = "DefinitionView"
-		     category = "Tools"
-		     title    = "${res:MainWindow.Windows.DefinitionViewLabel}"
-		     icon     = "PadIcons.DefinitionView"
-		     class    = "ICSharpCode.SharpDevelop.Gui.DefinitionViewPad"
-		     defaultPosition = "Bottom, Hidden" />
-	</Path>
-	
 	<Path name = "/SharpDevelop/Workbench/Combine/FileFilter">
 		<FileFilter id         = "Solution"
 		            name       = "${res:SharpDevelop.FileFilter.SolutionFiles}"
@@ -232,10 +122,6 @@
 		            extensions = "*.*"/>
 	</Path>
 
-	<!-- CSharp LanguageBinding/ProjectBindings/FileFilter("CSharpProject") ownership moved to
-	     CSharpBinding.addin - see doc/technotes/csharp-vb-binding.md Phase 0. These used to live
-	     here as stand-ins (src/Main/Base/Project/Stubs/) only because CSharpBinding didn't build. -->
-
 	<!-- Project browser Paths -->
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode">
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
@@ -243,21 +129,21 @@
 		<MenuItem id = "OpenSeparator" type = "Separator"/>
 		<MenuItem id = "PropertiesSeparator" type = "Separator"/>
 	</Path>
-	
+
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode">
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
-		
+
 		<Condition name="WriteableProject" action="Disable">
 			<MenuItem id = "AddSeparator" type = "Separator"/>
 		</Condition>
-		
+
 		<Include id = "ProjectActions" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions"/>
 		<MenuItem id = "PropertiesSeparator" type = "Separator"/>
 	</Path>
-	
+
 	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions">
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode">
 		<Condition name="WriteableProject" action="Disable">
 			<Condition name = "Ownerstate" ownerstate = "InProject">
@@ -268,7 +154,7 @@
 			</Condition>
 		</Condition>
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode">
 		<ComplexCondition>
 			<Not>
@@ -277,44 +163,33 @@
 			<MenuItem id = "AddSeparator" type = "Separator"  />
 		</ComplexCondition>
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode">
 		<MenuItem id = "RemoveSeparator" type = "Separator" />
 	</Path>
-	
+
 	<!-- END Project Browser Paths-->
-	
+
 	<Path name = "/SharpDevelop/Pads/CompilerMessageView/Toolbar">
-		<ToolbarItem id      = "CategorySelect"
-		             type    = "Custom"
-		             tooltip = "${res:MainWindow.Windows.CompilerMessageView.ShowOutputFromComboBox.ToolTip}"
-		             class   = "ICSharpCode.SharpDevelop.Gui.ShowOutputFromComboBox"/>
-		
 		<ToolbarItem id    = "CategorySelectSeparator" type  = "Separator"/>
-		
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/CompilerMessageView/ContextMenu">
 		<Include id = "Copy" item = "/SharpDevelop/Workbench/MainMenu/Edit/Copy"/>
 		<Include id = "SelectAll" item = "/SharpDevelop/Workbench/MainMenu/Edit/SelectAll"/>
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/ErrorList/Toolbar">
 		<ToolbarItem id    = "ErrorsSeparator" type  = "Separator"/>
-		
+
 		<ToolbarItem id    = "WarningsSeparator" type  = "Separator"/>
-		
 	</Path>
-	
-	<!-- MVP: removed entire ClassBrowser section (toolbar, searchbar, context menus) -->
-	
+
 	<!-- toolbars -->
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Standard">
-		
-		
 		<ToolbarItem id = "Separator1" type = "Separator"/>
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Edit">
 		<ToolbarItem id = "Cut"
 		             icon = "Icons.16x16.CutIcon"
@@ -333,9 +208,8 @@
 		             tooltip = "${res:XML.MainMenu.EditMenu.Delete.Description}"
 		             command = "Delete"/>
 	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/ToolBar/Standard">
 
+	<Path name = "/SharpDevelop/Workbench/ToolBar/Standard">
 		<ToolbarItem id      = "Undo"
 		             icon    = "Icons.16x16.UndoIcon"
 		             tooltip = "${res:XML.MainMenu.EditMenu.Undo.Description}"
@@ -345,37 +219,11 @@
 		             tooltip = "${res:XML.MainMenu.EditMenu.Redo.Description}"
 		             command = "Redo"/>
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Build">
-
-		
 	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/ToolBar/Debug">
 
-		<ComplexCondition>
-			<Or>
-				<Condition name="IsProcessRunning" isdebugging = "False"/>
-				<Not>
-					<Condition name="DebuggerSupports" debuggersupports = "ExecutionControl"/>
-				</Not>
-			</Or>
-			<Condition name="IsProcessRunning" isdebugging = "False" action = "Disable">
-				<Condition name = "SolutionOpen" action = "Disable">
-					<Condition name="DebuggerSupports" debuggersupports = "Start">
-						<!-- A Custom item gets no conditions from ToolBarService; the button disables itself while debugging. -->
-						<ToolbarItem id    = "LaunchTarget"
-						             type  = "Custom"
-						             class = "ICSharpCode.SharpDevelop.Workbench.LaunchTargetDropDownButton" />
-					</Condition>
-					
-					<!-- A disabled Hot Reload button is visual noise for non-XAML projects. The command
-					     only applies when the startup project has a WPF/LibreWPF/WinUI adapter, so omit
-					     it from the main toolbar until then. -->
-				</Condition>
-			</Condition>
-		</ComplexCondition>
-		
+	<Path name = "/SharpDevelop/Workbench/ToolBar/Debug">
 		<Condition name="DebuggerSupports" debuggersupports = "Stepping">
 			<ComplexCondition action="Disable">
 				<Or>
@@ -389,18 +237,12 @@
 			</ComplexCondition>
 		</Condition>
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Standard">
-
-		
 		<ToolbarItem id = "LayoutSeparator" type = "Separator"/>
-		<ToolbarItem id    = "ChooseLayout"
-		             type  = "Custom"
-		             class = "ICSharpCode.SharpDevelop.Workbench.ChooseLayoutComboBox" />
 	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/ToolBar/Navigation">
 
+	<Path name = "/SharpDevelop/Workbench/ToolBar/Navigation">
 		<Condition name="CanNavigateBack" action="Disable">
 			<ToolbarItem id="NavigateBack"
 			             type="SplitButton"
@@ -420,119 +262,47 @@
 			             class="ICSharpCode.SharpDevelop.Commands.NavigateForward"/>
 		</Condition>
 	</Path>
-	
+
 	<Path name="/SharpDevelop/Pads/BreakpointPad/Toolbar">
 		<ToolbarItem id = "GotoInFolderSeparator" type = "Separator" />
 		<ToolbarItem id = "EnableDisableSeparator" type = "Separator" />
 		<ToolbarItem id = "DeleteMarkSeparator" type = "Separator" />
 	</Path>
 	<!-- end toolbars -->
-	
+
 	<Path name = "/SharpDevelop/Workbench/OpenFileTab/ContextMenu">
 		<MenuItem id = "CloseSeparator" type = "Separator" />
 		<MenuItem id = "SaveSeparator" type = "Separator" />
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Dialogs/OptionsDialog">
+		<!-- The nodes of OptionsCategory; their pages are contributions. -->
 		<OptionPanel id    = "UIOptions"
-		             label = "${res:Dialog.Options.TreeViewOptions.SharpDevelopOptionsText}">
-			<OptionPanel id    = "SelectCulture"
-			             label = "${res:Dialog.Options.IDEOptions.SelectCulture.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.SelectCulturePanel"/>
-			<OptionPanel id    = "SelectStyle"
-			             label = "${res:Dialog.Options.IDEOptions.SelectVisualStyle.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.SelectStylePanel"/>
-			<OptionPanel id    = "IdeTheme"
-			             label = "${res:Dialog.Options.IDEOptions.IdeTheme.Title}"
-			             class = "ICSharpCode.SharpDevelop.OptionPanels.IdeThemeOptions"/>
-			<OptionPanel id    = "MacWindowIntegration"
-			             label = "${res:Dialog.Options.IDEOptions.MacWindowIntegration.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.MacWindowIntegrationPanel"/>
-			<OptionPanel id    = "Keyboard"
-			             label = "${res:Dialog.Options.IDEOptions.Keyboard.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.OptionPanels.KeyboardShortcutsOptions"/>
-			<OptionPanel id    = "LoadSave"
-			             label = "${res:Dialog.Options.IDEOptions.LoadSaveOptions.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.OptionPanels.LoadSaveOptions"/>
-			<OptionPanel id    = "Updates"
-			             label = "${res:UpdatesOptions.Updates}"
-			             class = "ICSharpCode.SharpDevelop.OptionPanels.UpdatesOptions"/>
-
-			<OptionPanel id    = "TaskListOptions"
-			             label = "${res:Dialog.Options.IDEOptions.TaskListOptions.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.TaskListOptionsPanel"/>
-			
-			
-			<OptionPanel id    = "OutputWindowOptions"
-			             label = "${res:Dialog.Options.IDEOptions.OutputPanel.Title}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.OutputWindowOptionsPanel"/>
-			
-			<OptionPanel id    = "ProjectAndSolutionOptions"
-			             label = "${res:Dialog.Options.IDEOptions.ProjectAndSolutionOptions.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectAndSolutionOptions"/>
-
-			<OptionPanel id    = "DotNetSdkOptions"
-			             label = ".NET SDK"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.DotNetSdkOptions"/>
-
-			<OptionPanel id    = "PreviewFeatures"
-			             label = "${res:Dialog.Options.IDEOptions.PreviewFeatures.PanelName}"
-			             class = "ICSharpCode.SharpDevelop.Extensibility.FeatureFlagsPanel"/>
-
-		</OptionPanel>
-		
+		             label = "${res:Dialog.Options.TreeViewOptions.SharpDevelopOptionsText}"/>
 		<OptionPanel id    = "CodingOptions"
-		             label = "${res:Dialog.Options.IDEOptions.CodingOptionsText}">
-			
-			<OptionPanel id    = "CodeGeneration"
-			             label = "${res:Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.Title}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.CodeGenerationPanel"/>
-			
-			<OptionPanel id    = "EditStandardHeaderPanel"
-			             label = "${res:Dialog.Options.IDEOptions.EditStandardHeaderPanel.Title}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.EditStandardHeaderPanel"/>
-		</OptionPanel>
-		
-		<!-- The text editor's settings; its pages come from the AvalonEdit extension (OptionsCategory.TextEditor). -->
+		             label = "${res:Dialog.Options.IDEOptions.CodingOptionsText}"/>
 		<OptionPanel id    = "TextEditorOptions"
 		             label = "${res:Dialog.Options.IDEOptions.TextEditorOptionsText}"/>
-
 		<OptionPanel id    = "ToolsOptions"
-		             label = "${res:Dialog.Options.IDEOptions.ToolsOptionsText}">
-			
-			<OptionPanel id    = "ExternalTools"
-			             label = "${res:Dialog.Options.ExternalToolsText}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.ExternalToolPanel"/>
-			
-			<OptionPanel id    = "ServiceReferences"
-			             label = "${res:Dialog.Options.ServicesReferencesText}"
-			             class = "ICSharpCode.SharpDevelop.Gui.OptionPanels.ServiceReference.ServiceReferenceOptionsPanel"/>
-		</OptionPanel>
+		             label = "${res:Dialog.Options.IDEOptions.ToolsOptionsText}"/>
 	</Path>
-	
+
 	<!-- Main Menu -->
 	<Path name = "/SharpDevelop/Workbench/MainMenu">
 		<MenuItem id = "File" label    = "${res:XML.MainMenu.FileMenu}" type="Menu">
 			<MenuItem id = "New" label = "${res:XML.MainMenu.FileMenu.New}" type="Menu">
-				
 			</MenuItem>
-			
-			
+
 			<MenuItem id = "Open" label = "${res:XML.MainMenu.FileMenu.Open}" type="Menu">
-				
-				
 			</MenuItem>
-			
+
 			<MenuItem id = "Close" label = "${res:XML.MainMenu.FileMenu.Close}" type="Menu">
 			</MenuItem>
-			
+
 			<MenuItem id = "ReloadSeparator" type = "Separator"  />
-			
+
 			<MenuItem id = "SaveSeparator" type = "Separator"  />
-			
-			
-			
-			
+
 			<MenuItem id = "PrintSeparator" type = "Separator"  />
 			<Condition name = "WindowActive" activewindow="*" action="Disable">
 				<MenuItem id = "Print"
@@ -545,19 +315,19 @@
 				          icon = "Icons.16x16.PreView"
 				          command = "PrintPreview"/>
 			</Condition>
-			
+
 			<MenuItem id = "RecentSeparator" type = "Separator"  />
 			<MenuItem id = "RecentFiles"    attribute = "RecentFiles" label = "${res:XML.MainMenu.FileMenu.RecentFiles}" type="Menu">
 				<MenuItem id = "RecentFilesSeparator" type = "Separator"  />
 			</MenuItem>
-			
+
 			<MenuItem id = "RecentProjects" attribute = "RecentProjects" label = "${res:XML.MainMenu.FileMenu.RecentProjects}" type="Menu">
 				<MenuItem id = "RecentProjectsSeparator" type = "Separator"  />
 			</MenuItem>
-			
+
 			<MenuItem id = "ExitSeparator" type = "Separator"  />
 		</MenuItem> <!-- END File menu -->
-		
+
 		<MenuItem id = "Edit" label = "${res:XML.MainMenu.EditMenu}" type="Menu">
 			<!-- Do not specify shortcuts for built-in commands, those are bound automatically by WPF.
 			     The shortcuts work correctly in WinForms pads (e.g. label edit in tree view in WinForms project pad)
@@ -601,14 +371,14 @@
 			          command = "SelectAll"/>
 			<MenuItem id = "Separator4" type = "Separator"  />
 		</MenuItem> <!-- end EDIT menu -->
-		
+
 		<MenuItem id = "View" label = "${res:XML.MainMenu.ViewMenu}" type="Menu">
 			<MenuItem id = "Tools" label = "${res:XML.MainMenu.ViewMenu.ToolsMenu}" type="Menu">
 			</MenuItem>
-			
+
 			<MenuItem id = "ViewItemsSeparator" type = "Separator" />
 		</MenuItem> <!-- end VIEW menu -->
-		
+
 		<Condition name = "ProjectActive" activeproject="*">
 			<MenuItem id = "Project" label = "${res:XML.MainMenu.ProjectMenu}" type="Menu">
 				<MenuItem id = "ProjectAddMenu" label = "${res:ProjectComponent.ContextMenu.AddMenu}" type = "Menu" >
@@ -619,14 +389,11 @@
 				<MenuItem id = "Separator2" type = "Separator" />
 			</MenuItem>
 		</Condition> <!-- end PROJECT menu -->
-		
+
 		<MenuItem id = "Build" label = "${res:XML.MainMenu.BuildMenu}" type="Menu">
 			<Condition name = "SolutionOpen" action="Disable">
 				<Condition name = "ProjectActive" activeproject="*">
 					<MenuItem id = "Separator1" type = "Separator" />
-					<!--<MenuItem id    = "Publish project"
-					          label = "${res:XML.MainMenu.BuildMenu.PublishProject}"
-					          class = "ICSharpCode.SharpDevelop.Project.Commands.PublishProject"/>-->
 				</Condition>
 				<MenuItem id = "Separator2" type = "Separator" />
 				<MenuItem id = "Separator3" type = "Separator" />
@@ -640,7 +407,7 @@
 				</MenuItem>
 			</Condition>
 		</MenuItem> <!-- end BUILD menu -->
-		
+
 		<MenuItem id = "Debug" label = "${res:XML.MainMenu.DebugMenu}" type="Menu">
 			<Condition name = "SolutionOpen" action="Disable">
 				<Condition name="IsProcessRunning" isdebugging="False" action="Disable">
@@ -648,11 +415,11 @@
 					</Condition>
 				</Condition>
 			</Condition>
-			
+
 			<Condition name="DebuggerSupports" debuggersupports = "ExecutionControl">
 				<MenuItem id = "ExecutionControlSeparator" type = "Separator" />
 			</Condition>
-			
+
 			<Condition name="DebuggerSupports" debuggersupports = "Stepping">
 				<ComplexCondition action="Disable">
 					<Or>
@@ -665,37 +432,34 @@
 					<MenuItem id = "BeforeSteppingSeparator" type = "Separator" />
 				</ComplexCondition>
 			</Condition>
-			
+
 			<MenuItem id = "ToggleBreakpointSeparator" type = "Separator" />
 		</MenuItem> <!-- end DEBUG menu -->
-		
+
 		<MenuItem id = "Search" label = "${res:XML.MainMenu.SearchMenu}" type="Menu">
 			<MenuItem id = "SearchSeparator" type = "Separator" />
 			<MenuItem id = "Separator2" type = "Separator" />
-			
-			<!--			</Condition> -->
 		</MenuItem>
-		
+
 		<MenuItem id="Analysis" label="${res:XML.MainMenu.Analysis}" type="Menu">
 			<MenuItem id="Separator1" type="Separator" />
 		</MenuItem>
-		
+
 		<MenuItem id = "Tools" label = "${res:XML.MainMenu.ToolMenu}" type="Menu">
 			<MenuItem id = "Separator1" type = "Separator" />
 			<Include id = "ToolList" path = "/SharpDevelop/Workbench/Tools" />
 			<MenuItem id = "Separator2" type = "Separator" />
-			
+
 			<MenuItem id = "LastSeparator" type = "Separator" />
-			
 		</MenuItem> <!-- end TOOLS menu -->
-		
+
 		<MenuItem id = "Window" label = "${res:XML.MainMenu.WindowMenu}" type="Menu">
 			<Condition name = "WindowActive" activewindow="*"  action="Disable">
 				<MenuItem id ="NxtPrvSeparator" type = "Separator" />
 				<!-- Visual Studio's Window.KeepTabOpen: promotes the preview tab to a normal one. -->
 			</Condition>
 		</MenuItem>	 <!-- end WINDOW menu -->
-		
+
 		<MenuItem id = "Help" label = "${res:XML.MainMenu.HelpMenu}" type="Menu">
 			<MenuItem id = "ContextHelp"
 			          label = "${res:XML.MainMenu.HelpMenu.ContextHelp}"
@@ -725,54 +489,19 @@
 			<MenuItem id = "Separator3" type = "Separator" />
 		</MenuItem> <!-- end HELP menu -->
 	</Path> <!-- end Main Menu -->
-	
+
 	<!-- create empty /SharpDevelop/Workbench/Tools path - it's included by the main menu -->
 	<Path name = "/SharpDevelop/Workbench/Tools"/>
-	
+
 	<!-- TEXT EDITOR -->
-	
+
 	<Path name = "/SharpDevelop/EntityContextMenu">
 		<Include id="GotoDefinition" item="/SharpDevelop/Workbench/MainMenu/Search/GotoDefinition" />
-		<!-- MVP: removed
-		<Condition name="SymbolTypeAtCaret" type="member,type" action="Exclude">
-			<MenuItem id="OpenInClassBrowser"
-			          icon="ILSpy"
-			          type="Item"
-			          label="${res:MainWindow.Windows.ClassBrowser.OpenInClassBrowser}"
-			          class="ICSharpCode.SharpDevelop.Dom.ClassBrowser.OpenInClassBrowserCommand"/>
-		</Condition>
-		-->
 		<MenuItem id="Separator1" type="Separator" />
-		
+
 		<Include id="Rename" item="/SharpDevelop/Workbench/MainMenu/Search/Rename" />
 	</Path>
-	
-	<!--
-	<Path name = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Common">
-		<MenuItem id = "Rename"
-		          label = "${res:SharpDevelop.Refactoring.RenameCommand}"
-		          class = "ICSharpCode.SharpDevelop.Refactoring.RenameLocalVariableCommand"/>
-		<MenuItem id = "FindReferences"
-		          label = "${res:SharpDevelop.Refactoring.FindReferencesCommand}"
-		          class = "ICSharpCode.SharpDevelop.Refactoring.FindLocalVariableReferencesCommand"/>
-	</Path>
-	
-	<Path name = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/LocalVariableDefinition">
-		<Include id = "Common" path = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Common"/>
-	</Path>
-	
-	<Path name = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/LocalVariable">
-		<Include id = "Common" path = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Common"/>
-	</Path>
-	
-	<Path name = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/ParameterDefinition">
-		<Include id = "Common" path = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Common"/>
-	</Path>
-	
-	<Path name = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Parameter">
-		<Include id = "Common" path = "/SharpDevelop/ViewContent/DefaultTextEditor/Refactoring/Common"/>
-	</Path>-->
-	
+
 	<!-- The text editor's context menu (KnownPlacements.EditorContextMenu): the default editor items, then the items
 	     extensions place there. -->
 	<Path name = "/SharpDevelop/ViewContent/AvalonEdit/ContextMenu">
@@ -784,40 +513,20 @@
 			<Include id="EntityContextMenu" path="/SharpDevelop/EntityContextMenu" />
 			<MenuItem id="Separator1" type="Separator" />
 		</Condition>
-		
+
 		<Include id = "Cut" item = "/SharpDevelop/Workbench/MainMenu/Edit/Cut"/>
 		<Include id = "Copy" item = "/SharpDevelop/Workbench/MainMenu/Edit/Copy"/>
 		<Include id = "Paste" item = "/SharpDevelop/Workbench/MainMenu/Edit/Paste"/>
 		<Include id = "Delete" item = "/SharpDevelop/Workbench/MainMenu/Edit/Delete"/>
 		<MenuItem id = "Separator1" type = "Separator" />
-		<!-- All these items are accessible from main menu. Users rarely use them from context menu, and they occupy space.
-		<MenuItem id = "Save"
-		          label = "${res:XML.MainMenu.FileMenu.Save}"
-		          icon = "Icons.16x16.SaveIcon"
-		          shortcut = "Control|S"
-		          class = "ICSharpCode.SharpDevelop.Commands.SaveFile"/>
-		<MenuItem id = "SaveAs"
-		          label = "${res:XML.MainMenu.FileMenu.SaveAs}"
-		          class = "ICSharpCode.SharpDevelop.Commands.SaveFileAs"/>
-		<MenuItem id = "CloseFile"
-		          label = "${res:XML.MainMenu.FileMenu.Close}"
-		          icon  = "Icons.16x16.CloseFileIcon"
-		          class ="ICSharpCode.SharpDevelop.Commands.CloseFile"/>
-		
-		<MenuItem id = "Separator2" type = "Separator" />
-		-->
 	</Path>
-	
-	<Path name = "/SharpDevelop/ViewContent/TextEditor/ToolTips">
-		<Class id = "DefaultDebuggerToolTips" class = "ICSharpCode.SharpDevelop.Debugging.DebuggerTextAreaToolTipProvider"/>
-	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Edit">
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Bookmarks">
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/MainMenu/Edit">
 		<MenuItem insertafter = "Delete" id = "FormatSeparator" type = "Separator" />
 		<MenuItem id = "Format" label = "${res:XML.MainMenu.EditMenu.FormatMenu}" type="Menu">
@@ -828,22 +537,11 @@
 		</MenuItem>
 		<MenuItem insertbefore = "SelectAll" id = "Separator3" type = "Separator" />
 	</Path>
-	
-	<Path name = "/SharpDevelop/Dialogs/OptionsDialog/TextEditorOptions">
-		<OptionPanel id = "CodeCompletion"
-		             insertafter="Behavior"
-		             label = "${res:Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName}"
-		             class = "ICSharpCode.SharpDevelop.Editor.CodeCompletion.CodeCompletionOptionPanel"/>
-		<OptionPanel id = "ExtensionClassificationColors"
-		             insertafter="CodeCompletion"
-		             label = "Fonts and Colors"
-		             class = "ICSharpCode.SharpDevelop.Extensibility.ExtensionClassificationColorsPanel"/>
-	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/BookmarkPad/Toolbar">
 		<ToolbarItem id = "EnableDisableSeparator" type = "Separator" />
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/Pads/SearchResultPad/Toolbar">
 		<ToolbarItem id      = "ShowLast"
 		             type    = "DropDownButton"
@@ -852,86 +550,7 @@
 			<MenuItem id="Separator" type="Separator"/>
 		</ToolbarItem>
 	</Path>
-	
-	<!--
-	<Path name = "/SharpDevelop/Pads/SearchResultPanel/Toolbar">
-		<Condition name = "Ownerstate" ownerstate = "DefaultMode" action = "Exclude">
-			<ToolbarItem id      = "ExpandAll"
-			             icon    = "Icons.16x16.OpenCollection"
-			             tooltip = "${res:MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip}"
-			             class   = "SearchAndReplace.ExpandAll"/>
-			
-			<ToolbarItem id      = "CollapseAll"
-			             icon    = "Icons.16x16.Collection"
-			             tooltip = "${res:MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip}"
-			             class   = "SearchAndReplace.CollapseAll"/>
-			<ToolbarItem id = "ExpandCollapseSeparator" type = "Separator" />
-		</Condition>
-		
-		<ToolbarItem id      = "ShowLast"
-		             type    = "DropDownButton"
-		             icon    = "Icons.16x16.FindIcon"
-		             tooltip = "${res:MainWindow.Windows.SearchResultPanel.ShowLast.ToolTip}"
-		             class   = "SearchAndReplace.ShowLastSearchResults"/>
-		
-		<Condition name = "Ownerstate" ownerstate = "DefaultMode" action = "Exclude">
-			<ToolbarItem id      = "SelectViewMode"
-			             type    = "DropDownButton"
-			             icon    = "Icons.16x16.FindIcon"
-			             tooltip = "${res:MainWindow.Windows.SearchResultPanel.SelectViewMode.ToolTip}"
-			             class   = "SearchAndReplace.SelectViewMode"/>
-		</Condition>
-	</Path>
-	-->
-	
-	<Path name = "/Workspace/Icons">
-		<!-- Resources -->
-		<Icon id         = "ResourceFileIcon"
-		      extensions = ".resources;.resx"
-		      resource   = "Icons.16x16.ResourceFileIcon" />
-		
-		<!-- XML -->
-		<Icon id         = "XmlFileIcon"
-		      extensions = ".xml"
-		      resource   = "FileIcons.XmlIcon" />
-		
-		<Icon id         = "DtdFileIcon"
-		      extensions = ".dtd"
-		      resource   = "Icons.16x16.DTDIcon"/>
-		
-		<Icon id         = "XsdFileIcon"
-		      extensions = ".xsd"
-		      resource   = "Icons.16x16.XSDIcon"/>
-		
-		<Icon id         = "XslFileIcon"
-		      extensions = ".xsl"
-		      resource   = "Icons.16x16.XSLIcon"/>
-		
-		<Icon id         = "HtmlFileIcon"
-		      extensions = ".html;.htm"
-		      resource   = "Icons.16x16.HTMLIcon"/>
-		
-		<Icon id         = "AspFileIcon"
-		      extensions = ".asp;.aspx"
-		      resource   = "Icons.16x16.ASPFileIcon"/>
-		
-		<Icon id         = "AddInFileIcon"
-		      extensions = ".addin"
-		      resource   = "Icons.16x16.AddInIcon" />
-		
-		<!-- TextFiles -->
-		<Icon id         = "TextFileIcon"
-		      extensions = ".txt;.doc"
-		      resource   = "Icons.16x16.TextFileIcon"/>
-		
-		<Icon id= "CssFileIcon"
-		      extensions = ".css"
-		      resource   = "Icons.16x16.CSSIcon"/>
-		<Icon id         = "StrongNameKeyFileIcon"
-		      extensions = ".snk"
-		      resource   = "Icons.16x16.StrongNameKeyFileIcon"/>
-	</Path>
-	
+
 	<Path name = "/SharpDevelop/Workbench/MainMenu/View">
 		<MenuItem id    = "Debugger"
 		          label = "${res:XML.MainMenu.ViewMenu.DebugMenu}"
@@ -940,75 +559,15 @@
 		          insertbefore = "ViewItemsSeparator">
 		</MenuItem>
 	</Path>
-	
-	<Path name = "/SharpDevelop/Views/ProjectBrowser/NodeBuilders">
-		<Class id = "DefaultBuilder"
-		       class = "ICSharpCode.SharpDevelop.Project.DefaultDotNetNodeBuilder"/>
-	</Path>
-	
-	<!-- MVP: removed
-	<Path name = "/SharpDevelop/Views/ClassBrowser/ProjectNodeBuilders">
-		<Class id = "DefaultProjectBuilder"
-		       class = "ICSharpCode.SharpDevelop.Gui.ClassBrowser.DefaultProjectNodeBuilder"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/TreeNodeFactories">
-		<Class id="ClassBrowserTreeNodesFactory" class="ICSharpCode.SharpDevelop.Dom.ClassBrowser.ClassBrowserTreeNodesFactory" />
-	</Path>
-	
-	<Path name = "/SharpDevelop/Views/ClassBrowser/ClassNodeBuilders">
-		<Class id = "DefaultClassBuilder"
-		       class = "ICSharpCode.SharpDevelop.Gui.ClassBrowser.DefaultClassNodeBuilder"/>
-	</Path>
-	-->
-	
-	<Path name = "/SharpDevelop/Workbench/DependentFileExtensions">
-		<String id = "FormsDesignerGeneratedCode" text=".Designer${Extension}"/>
-		<String id = "FormsDesignerResources"     text=".resx"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/BackendBindings/ProjectOptions/AllManaged">
-		<!-- put project option panels valid for all .NET projects here -->
-		<OptionPanel id          = "CustomTool"
-		             label       = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool}"
-		             class       = "ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectCustomToolOptionsPanel"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/Pads/ErrorList/TaskContextMenu">
-		<MenuItem id = "Copy"
-		          label = "${res:XML.MainMenu.EditMenu.Copy}"
-		          type = "Item"
-		          icon = "Icons.16x16.CopyIcon"
-		          command = "Copy"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/Pads/TaskList/Toolbar">
-		<ToolbarItem id = "SelectScope"
-		             class = "ICSharpCode.SharpDevelop.Gui.SelectScopeComboBox"
-		             type = "Custom"/>
-	</Path>
-	
-	<Path name="/SharpDevelop/Pads/TaskList/TaskContextMenu">
-		<MenuItem id = "Copy"
-		          label = "${res:XML.MainMenu.EditMenu.Copy}"
-		          type = "Item"
-		          icon = "Icons.16x16.CopyIcon"
-		          command = "Copy"/>
-	</Path>
-	
+
 	<Path name="/SharpDevelop/Pads/CommonConsole/ToolBar">
 		<ToolbarItem id="WordWrapSeparator" type="Separator" />
 	</Path>
-	
+
 	<Path name = "/SharpDevelop/BackendBindings/Templates">
 		<TemplateFile path="../data/templates" />
 	</Path>
-	
-	<Path name = "/SharpDevelop/BackendBindings/TemplateCommands">
-		<Class id="CheckPortableLibraryInstalled"
-		       class="ICSharpCode.SharpDevelop.Project.PortableLibrary.CheckPortableLibraryInstalled"/>
-	</Path>
-	
+
 	<Path name = "/SharpDevelop/Views/ProjectBrowser/ContextSpecificProperties">
 		<ComplexCondition>
 			<Not>
@@ -1027,31 +586,7 @@
 			                description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.LogicalName.Description}" />
 		</Condition>
 	</Path>
-	
-	<Path name = "/SharpDevelop/MSBuildEngine/LoggerFilters">
-		<Class
-			id = "TargetingPackWarningWorkaround"
-			class = "ICSharpCode.SharpDevelop.Project.TargetingPackWarningWorkaround"/>
-	</Path>
-	
-	<Path name = "/SharpDevelop/Workbench/ProjectBehaviors">
-		<Condition name="ProjectBehaviorSupported" guid="{786C830F-07A1-408B-BD7F-6EE04809D6DB}">
-			<Class id="PortableLibraryBehavior" class="ICSharpCode.SharpDevelop.Project.PortableLibrary.PortableLibraryProjectBehavior" />
-		</Condition>
-		<ComplexCondition>
-			<And>
-				<Not> <!-- not already portable -->
-					<Condition name="ProjectBehaviorSupported" guid="{786C830F-07A1-408B-BD7F-6EE04809D6DB}" />
-				</Not>
-				<Or> <!-- and either a C# or VB project -->
-					<Condition name = "ProjectActive" activeproject="C#" />
-					<Condition name = "ProjectActive" activeproject="VB" />
-				</Or>
-			</And>
-			<Class id="ConvertToPortableLibraryBehavior" class="ICSharpCode.SharpDevelop.Project.PortableLibrary.ConvertToPortableLibraryProjectBehavior" />
-		</ComplexCondition>
-	</Path>
-	
+
 	<Path name = "/SharpDevelop/TargetFrameworks">
 		<Static class="ICSharpCode.SharpDevelop.Project.TargetFramework" member="Net20" />
 		<Static class="ICSharpCode.SharpDevelop.Project.TargetFramework" member="Net30" />
@@ -1062,5 +597,98 @@
 		<Static class="ICSharpCode.SharpDevelop.Project.TargetFramework" member="Net45" />
 		<Static class="ICSharpCode.SharpDevelop.Project.TargetFramework" member="Net451" />
 		<Static class="ICSharpCode.SharpDevelop.Project.TargetFramework" member="Net452" />
+	</Path>
+
+	<!-- The Project Browser's context menus, one per kind of node, and the groups they share. Their commands are contributions. -->
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add">
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open">
+		<!-- A project node already gets "Open Folder in Explorer" from ContextMenu/ProjectActions. -->
+	</Path>
+
+	<!-- The verbs every node that owns files shares: cut/copy/paste, rename, delete. -->
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase">
+		<MenuItem id="EditSeparator" type="Separator" />
+	</Path>
+
+	<!-- A file or folder leaves the project it belongs to; the file itself stays on disk. -->
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit">
+		<Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase" />
+	</Path>
+
+	<!-- A project leaves the solution, not "a project": the shared wording above would name the wrong
+			 container, which is how issue #24's report read the menu. -->
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject">
+		<Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Membership">
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode">
+		<MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
+			<Include id="AddItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
+		</MenuItem>
+		<MenuItem id="Separator1" type="Separator" />
+		<MenuItem id="Separator2" type="Separator" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode">
+		<MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
+		</MenuItem>
+		<MenuItem id="Separator1" type="Separator" />
+		<MenuItem id="Separator2" type="Separator" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode">
+		<MenuItem id="Separator1" type="Separator" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode">
+		<Include id="OpenItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
+		<MenuItem id="Separator1" type="Separator" />
+		<MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
+			<Include id="AddItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
+		</MenuItem>
+		<!-- Selecting a project node makes it the current project, which is what ViewProjectOptions opens. -->
+		<!-- Set Startup Project comes from ContextMenu/ProjectActions above, which the
+				 main Project menu shares, so it is not repeated here. -->
+		<MenuItem id="Separator2" type="Separator" />
+		<Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditProject" />
+		<MenuItem id="Separator3" type="Separator" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FolderNode">
+		<Include id="OpenItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
+		<MenuItem id="Separator1" type="Separator" />
+		<MenuItem id="Add" label="${res:ProjectBrowser.ContextMenu.Add}" type="Menu">
+			<Include id="AddItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add" />
+		</MenuItem>
+		<MenuItem id="Separator2" type="Separator" />
+		<Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode">
+		<Include id="OpenItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open" />
+		<MenuItem id="Separator1" type="Separator" />
+		<Include id="MembershipItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Membership" />
+		<MenuItem id="Separator2" type="Separator" />
+		<Include id="EditItems" path="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode">
+		<MenuItem id="Separator0" type="Separator" />
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/PackageReferenceNode">
+	</Path>
+
+	<!-- The virtual Dependencies > Packages folder. Package commands (Manage, Restore) come from the
+			 PackageManagement add-in; the folder has nothing to open, add or rename. -->
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/PackagesFolderNode">
+	</Path>
+
+	<Path name="/SharpDevelop/Pads/ProjectBrowser/ContextMenu/UnknownNode">
 	</Path>
 </AddIn>

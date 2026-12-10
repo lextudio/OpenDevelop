@@ -904,7 +904,6 @@ OpenDevelop.Extensibility.HostContribution.ProvidedService.get -> OpenDevelop.Ex
 OpenDevelop.Extensibility.HostContribution.Secondary.get -> bool
 OpenDevelop.Extensibility.HostContribution.SeparatorBefore.get -> bool
 OpenDevelop.Extensibility.HostContribution.Shortcut.get -> OpenDevelop.Extensibility.Commands.CommandShortcut?
-OpenDevelop.Extensibility.HostContribution.TaskName.get -> string?
 OpenDevelop.Extensibility.HostContribution.TemplateCommandPath.get -> string?
 OpenDevelop.Extensibility.HostContribution.TemplatesResourceNamespace.get -> string?
 OpenDevelop.Extensibility.HostContribution.ToolBar.get -> OpenDevelop.Extensibility.Commands.CommandPlacement?
@@ -912,29 +911,32 @@ OpenDevelop.Extensibility.HostContribution.ToolPane.get -> System.Type?
 OpenDevelop.Extensibility.HostContribution.Type.get -> System.Type!
 OpenDevelop.Extensibility.HostContribution.UrlBased.get -> bool
 OpenDevelop.Extensibility.HostContribution.When.get -> OpenDevelop.Extensibility.ActivationConstraint?
+OpenDevelop.Extensibility.HostContribution.WithId(string! id) -> OpenDevelop.Extensibility.HostContribution!
+OpenDevelop.Extensibility.HostContribution.WithInsertPosition(string? insertBefore = null, string? insertAfter = null) -> OpenDevelop.Extensibility.HostContribution!
+OpenDevelop.Extensibility.HostContribution.WithOrder(int order) -> OpenDevelop.Extensibility.HostContribution!
+OpenDevelop.Extensibility.HostContribution.WithShortcut(OpenDevelop.Extensibility.Commands.CommandShortcut! shortcut) -> OpenDevelop.Extensibility.HostContribution!
 OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.CodeCompletionBinding = 7 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.ContractImplementation = 18 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.ContractImplementation = 17 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.DisplayBinding = 6 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.EmbeddedTemplates = 14 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.HostCommand = 15 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.EmbeddedTemplates = 13 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.HostCommand = 14 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.HotReloadAdapter = 8 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.LanguageBinding = 2 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.LaunchTargetDeviceSource = 20 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.MSBuildLoggerFilter = 9 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.LaunchTargetDeviceSource = 19 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.OptionsPanel = 4 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.Pad = 3 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.Parser = 11 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.Parser = 10 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.ProjectBehavior = 0 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.ProjectOptionsPanel = 1 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.ProjectTemplateCommand = 13 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.RoutedCommand = 16 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.ServiceContract = 17 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.ServiceProvider = 10 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.TextEditorExtension = 12 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.TextEditorToolTipProvider = 21 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.ProjectTemplateCommand = 12 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.RoutedCommand = 15 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.ServiceContract = 16 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.ServiceProvider = 9 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.TextEditorExtension = 11 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.TextEditorToolTipProvider = 20 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostContributionKind.ToolBarControl = 5 -> OpenDevelop.Extensibility.HostContributionKind
-OpenDevelop.Extensibility.HostContributionKind.TreeNodeFactory = 19 -> OpenDevelop.Extensibility.HostContributionKind
+OpenDevelop.Extensibility.HostContributionKind.TreeNodeFactory = 18 -> OpenDevelop.Extensibility.HostContributionKind
 OpenDevelop.Extensibility.HostService
 OpenDevelop.Extensibility.HostService.DecompiledSourceNavigator = 1 -> OpenDevelop.Extensibility.HostService
 OpenDevelop.Extensibility.HostService.DecompiledSymbolProvider = 2 -> OpenDevelop.Extensibility.HostService
@@ -2452,7 +2454,6 @@ static OpenDevelop.Extensibility.HostContribution.HostCommandItem(OpenDevelop.Ex
 static OpenDevelop.Extensibility.HostContribution.HotReloadAdapter(System.Type! type) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.LanguageBinding(System.Type! type, params string![]! extensions) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.LaunchTargetDeviceSource(System.Type! type) -> OpenDevelop.Extensibility.HostContribution!
-static OpenDevelop.Extensibility.HostContribution.MSBuildLoggerFilter(System.Type! type, string! taskName) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.OptionsPanel(System.Type! type, string! displayName, OpenDevelop.Extensibility.OptionsCategory category) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.OptionsPanel(System.Type! type, string! displayName, string! group) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.Pad(System.Type! type, string! title, OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement placement, OpenDevelop.Extensibility.ImageMoniker? icon = null, string! category = "Main", bool hidden = false, System.Type? toolPane = null) -> OpenDevelop.Extensibility.HostContribution!

@@ -17,7 +17,7 @@ public sealed class MacWindowIntegrationResourcesTests
 	};
 
 	static readonly string[] SourceFiles = {
-		"src/Main/Base/Project/ICSharpCode.SharpDevelop.addin",
+		"src/Main/Base/Project/Extensibility/ShellContributions.cs",
 		"src/Main/Base/Project/Src/Gui/Dialogs/OptionPanels/IDEOptions/MacWindowIntegrationPanel.xaml",
 	};
 

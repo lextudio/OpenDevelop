@@ -47,10 +47,6 @@ Public NotInheritable Class VBExtension
 			New ProjectOptionsTab(GetType(DebugOptions), "${res:Dialog.ProjectOptions.DebugOptions}")
 		}
 	}
-
-	''' <summary>Fixes the encoding of vbc's messages while it runs.</summary>
-	<Contribution>
-	Public Shared ReadOnly Property EncodingFixingLogger As HostContribution = HostContribution.MSBuildLoggerFilter(GetType(VbcEncodingFixingLogger), "vbc")
 End Class
 
 ''' <summary>Registers the VB language service and the "open" lens providers.</summary>

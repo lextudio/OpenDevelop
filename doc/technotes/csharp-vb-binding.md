@@ -1124,6 +1124,9 @@ DocumentationFile
 
 ## 22. VbcEncodingFixingLogger
 
+**Removed (2026-12-10).** It was registered for the old in-process MSBuild engine, which is not compiled, so it never ran.
+The notes below are the original plan.
+
 Needs re-evaluating whether `VbcEncodingFixingLogger` is still necessary under modern MSBuild and
 the current Roslyn compiler.
 

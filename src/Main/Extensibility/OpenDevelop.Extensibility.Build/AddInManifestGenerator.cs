@@ -78,9 +78,6 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The Hot Reload adapters (Class codons, HostContributionKind.HotReloadAdapter).</summary>
 		public const string HotReloadAdaptersPath = "/SharpDevelop/HotReload/Adapters";
 
-		/// <summary>MSBuild logger filters bound to a task (HostContributionKind.MSBuildLoggerFilter).</summary>
-		public const string MSBuildLoggerFiltersPath = "/SharpDevelop/MSBuildEngine/LoggerFilters";
-
 		/// <summary>The parsers of the IDE's Roslyn workspace (FileType.UsesRoslyn).</summary>
 		public const string ParsersPath = "/SharpDevelop/Parser";
 
@@ -153,7 +150,6 @@ namespace OpenDevelop.Extensibility.Build
 			HostContributionKind.Parser => ParsersPath,
 			HostContributionKind.CodeCompletionBinding => CodeCompletionPath,
 			HostContributionKind.HotReloadAdapter => HotReloadAdaptersPath,
-			HostContributionKind.MSBuildLoggerFilter => MSBuildLoggerFiltersPath,
 			HostContributionKind.ServiceContract => ServicesPath,
 			HostContributionKind.TreeNodeFactory => TreeNodeFactoriesPath,
 			HostContributionKind.LaunchTargetDeviceSource => LaunchTargetDeviceSourcesPath,
@@ -862,14 +858,15 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				// Toolbar controls join their toolbar's <Path>, among the commands placed on it.
 				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind == HostContributionKind.ToolBarControl)) {
+					string id = contribution.Id ?? contribution.Type.FullName!;
 					if (contribution.SeparatorBefore)
 						Container(paths, contribution.ToolBar!).Add(Ordered(new XElement("ToolbarItem",
-							new XAttribute("id", contribution.Type.FullName + ".Separator"),
+							new XAttribute("id", id + ".Separator"),
 							new XAttribute("type", "Separator"),
 							string.IsNullOrEmpty(contribution.InsertBefore) ? null : new XAttribute("insertbefore", contribution.InsertBefore),
 							string.IsNullOrEmpty(contribution.InsertAfter) ? null : new XAttribute("insertafter", contribution.InsertAfter)), contribution.Order));
 					var item = new XElement("ToolbarItem",
-						new XAttribute("id", contribution.Type.FullName!),
+						new XAttribute("id", id),
 						new XAttribute("type", "Custom"),
 						new XAttribute("class", contribution.Type.FullName!));
 					if (!string.IsNullOrEmpty(contribution.InsertBefore))
@@ -881,7 +878,7 @@ namespace OpenDevelop.Extensibility.Build
 				// Menu items of the IDE's own model join their menu's <Path> (or submenu) among the commands placed there.
 				foreach (HostContribution contribution in hostContributions.Where(h => h.Kind is HostContributionKind.HostCommand
 					or HostContributionKind.RoutedCommand)) {
-					string id = contribution.Kind switch {
+					string id = contribution.Id ?? contribution.Kind switch {
 						HostContributionKind.RoutedCommand => contribution.Type.FullName + "." + contribution.CommandName,
 						_ => typeof(HostCommand).FullName + "." + contribution.Command,
 					};
@@ -896,7 +893,7 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("id", id),
 							new XAttribute("label", contribution.DisplayName!),
 							contribution.Icon is { Name.Length: > 0 } padIcon ? new XAttribute("icon", padIcon.Name) : null,
-							new XAttribute("command", id)),
+							new XAttribute("command", contribution.Type.FullName + "." + contribution.CommandName)),
 						_ => HostCommandItem(id, contribution.Command),
 					};
 					if (!string.IsNullOrEmpty(contribution.InsertBefore))
@@ -915,23 +912,24 @@ namespace OpenDevelop.Extensibility.Build
 					bool opened = path is null;
 					path ??= new XElement("Path", new XAttribute("name", pathName));
 					foreach (HostContribution contribution in group) {
+						string id = contribution.Id ?? contribution.Type.FullName!;
 						XElement item = contribution.Kind switch {
 							HostContributionKind.ProjectOptionsPanel or HostContributionKind.OptionsPanel => new XElement("OptionPanel",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								new XAttribute("label", contribution.DisplayName!),
 								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.LanguageBinding => new XElement("LanguageBinding",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
 							HostContributionKind.DisplayBinding => new XElement("DisplayBinding",
-								new XAttribute("id", contribution.Id ?? contribution.Type.FullName!),
+								new XAttribute("id", id),
 								contribution.Secondary ? new XAttribute("type", "Secondary") : null,
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("fileNamePattern", contribution.FileNamePattern!),
 								contribution.DisplayName is { Length: > 0 } title ? new XAttribute("title", title) : null),
 							HostContributionKind.TextEditorExtension => new XElement("TextEditorExtension",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								new XAttribute("class", contribution.Type.FullName!),
 								new XAttribute("extensions", string.Join(";", contribution.Extensions))),
 							HostContributionKind.ProjectTemplateCommand => new XElement("Class",
@@ -941,20 +939,21 @@ namespace OpenDevelop.Extensibility.Build
 								new XAttribute("id", contribution.TemplatesResourceNamespace!),
 								new XAttribute("resourceNamespace", contribution.TemplatesResourceNamespace!)),
 							HostContributionKind.Parser => new XElement("Parser",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								new XAttribute("supportedfilenamepattern", contribution.FileNamePattern!),
 								new XAttribute("class", contribution.Type.FullName!)),
 							// Without extensions the binding is asked in every file (CodeCompletionBindingDoozer).
 							HostContributionKind.CodeCompletionBinding => new XElement("CodeCompletionBinding",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								contribution.Extensions.Count == 0 ? null : new XAttribute("extensions", string.Join(";", contribution.Extensions)),
 								new XAttribute("class", contribution.Type.FullName!)),
 							HostContributionKind.Pad => new XElement("Pad",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								new XAttribute("category", contribution.Category!),
 								new XAttribute("title", contribution.DisplayName!),
 								contribution.Icon is { Name.Length: > 0 } icon ? new XAttribute("icon", icon.Name) : null,
 								new XAttribute("class", contribution.Type.FullName!),
+								contribution.Shortcut is { } shortcut ? new XAttribute("shortcut", shortcut.ToString()) : null,
 								contribution.ToolPane is { } toolPane ? new XAttribute("toolPane", toolPane.FullName!) : null,
 								new XAttribute("defaultPosition", contribution.Placement == ToolWindows.ToolWindowPlacement.Floating ? "Right, Floating"
 									: contribution.Placement + (contribution.Hidden ? ", Hidden" : ""))),
@@ -962,23 +961,19 @@ namespace OpenDevelop.Extensibility.Build
 							HostContributionKind.ServiceContract => new XElement("Service",
 								new XAttribute("id", contribution.Contract!.FullName!),
 								new XAttribute("class", contribution.Type.FullName!)),
-							HostContributionKind.MSBuildLoggerFilter => new XElement("TaskBoundLoggerFilter",
-								new XAttribute("id", contribution.Type.FullName!),
-								new XAttribute("taskname", contribution.TaskName!),
-								new XAttribute("class", contribution.Type.FullName!)),
 							_ => new XElement("Class",
-								new XAttribute("id", contribution.Type.FullName!),
+								new XAttribute("id", id),
 								new XAttribute("class", contribution.Type.FullName!)),
 						};
-						if (contribution.Kind == HostContributionKind.DisplayBinding && !string.IsNullOrEmpty(contribution.InsertBefore))
+						if (!string.IsNullOrEmpty(contribution.InsertBefore))
 							item.Add(new XAttribute("insertbefore", contribution.InsertBefore));
-						if (contribution.Kind == HostContributionKind.TextEditorToolTipProvider && !string.IsNullOrEmpty(contribution.InsertAfter))
+						if (!string.IsNullOrEmpty(contribution.InsertAfter))
 							item.Add(new XAttribute("insertafter", contribution.InsertAfter));
 						if (contribution.OptionsGroup != null) {
-							OptionsGroupNode(path, metadata?.Id ?? assemblyName, contribution.OptionsGroup).Add(item);
+							OptionsGroupNode(path, metadata?.Id ?? assemblyName, contribution.OptionsGroup).Add(Ordered(item, contribution.Order));
 							continue;
 						}
-						path.Add(Constrain(item, contribution.When, "Exclude"));
+						path.Add(Ordered(Constrain(item, contribution.When, "Exclude"), contribution.Order));
 					}
 					if (opened)
 						paths.Add((pathName, path));

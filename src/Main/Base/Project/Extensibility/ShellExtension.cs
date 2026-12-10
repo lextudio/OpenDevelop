@@ -14,7 +14,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
 			Metadata = new ExtensionMetadata("OpenDevelop.Shell", new Version(1, 0), "LeXtudio", "OpenDevelop commands",
-				"The IDE's own menu and toolbar commands"),
+				"The IDE's own commands, options pages and file icons"),
 			RequiresInProcessHosting = true,
 		};
 

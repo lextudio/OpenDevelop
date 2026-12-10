@@ -703,7 +703,7 @@ legacy Autostart codons, which is still before any startup solution or file open
 **Language bindings, ILSpy and Package Management are in-process extensions.** These ports added several host
 contributions:
 - `FileType.UsesRoslyn`;
-- `HostContribution.MSBuildLoggerFilter`, `Service`, `Parser`, `UrlDisplayBinding`, `TextEditorExtension`,
+- `HostContribution.Service`, `Parser`, `UrlDisplayBinding`, `TextEditorExtension`,
   `ProjectTemplateCommand` and `OptionsPanel`;
 - `ProjectLanguage.TemplateSubcategories`;
 - toolbar `order` and `separatorBefore`;
@@ -1133,6 +1133,16 @@ The Project Browser's commands read their node through `SDExtensibilityHost.Call
 `HostContribution.EmbeddedTemplates` carries the IDE's own `.xft`/`.xpt` templates for an extension without a project
 language (SharpDevelop Reports).
 
+**One hand-written manifest is left (2026-12-10).** The IDE's pads, options pages, toolbar controls, display bindings,
+file icons, project behaviors and other registrations are `[Contribution]` properties in `ShellContributions` and
+`WorkbenchContributions`. `ICSharpCode.SharpDevelop.ProjectBrowser.addin` is merged into `ICSharpCode.SharpDevelop.addin`,
+which keeps only what the generated manifests build on: the manifest identities, condition evaluators, doozers, the IDE's
+own services, the file filters and options nodes others anchor on, and the menus and toolbars with their separators,
+includes and WPF commands. Four methods of `HostContribution` serve the port, for add-ins too: `WithId` (a pad's id is the
+key of the user's shortcut, and other items anchor on ids), `WithOrder`, `WithInsertPosition` and, for a pad,
+`WithShortcut`. `HostContribution.MSBuildLoggerFilter` is removed: the engine that read its path is not compiled, so the two
+filters registered there never ran.
+
 **Metadata, install limits, the extension's life and feature flags (2026-12-10).** The parts of VisualStudio.Extensibility
 first left out as "for the Marketplace" or "for VS's own flags":
 
@@ -1183,7 +1193,7 @@ VisualStudio.Extensibility first left out as plumbing:
   machines and Live Share, while here the transport is fixed and every service is local. `ServiceAudience`,
   `ServiceDescriptor` and `ServiceMoniker` therefore have no counterpart.
 
-The condition evaluators and doozers that remain serve the manifests themselves (menus, separators, pads, project options);
+The condition evaluators and doozers that remain serve the manifests themselves, generated ones included;
 new code states its conditions as an `ActivationConstraint`.
 
 ## References

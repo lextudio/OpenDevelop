@@ -238,8 +238,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Designer\Designer.Presentation\Designer.Presentation.csproj" />
   </ItemGroup>
-  <!-- The IDE's own commands are [Contribution] classes of an in-process extension (Extensibility\ShellExtension.cs):
-       their manifest is generated into AddIns/, beside ICSharpCode.SharpDevelop.addin, which keeps what is not ported. -->
+  <!-- The IDE's own commands, options pages, file icons and the like are [Contribution]s of an in-process extension (Extensibility\ShellExtension.cs):
+       their manifest is generated into AddIns/, beside ICSharpCode.SharpDevelop.addin, which keeps what they build on (services, doozers, the menus themselves). -->
   <PropertyGroup>
     <OpenDevelopAddInHostAssembly>true</OpenDevelopAddInHostAssembly>
     <OpenDevelopAddInAttributes>addInManagerHidden=true</OpenDevelopAddInAttributes>

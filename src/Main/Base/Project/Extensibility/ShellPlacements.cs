@@ -23,6 +23,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static CommandPlacement CompilerMessageViewToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/CompilerMessageView/Toolbar", isToolBar: true);
 		public static CommandPlacement ErrorListTaskContextMenu { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ErrorList/TaskContextMenu");
 		public static CommandPlacement ErrorListToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ErrorList/Toolbar", isToolBar: true);
+		public static CommandPlacement TaskListTaskContextMenu { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/TaskList/TaskContextMenu");
+		public static CommandPlacement TaskListToolbar { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/TaskList/Toolbar", isToolBar: true);
 		public static CommandPlacement SearchResultPadToolbarShowLast { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/SearchResultPad/Toolbar/ShowLast");
 		public static CommandPlacement ProjectBrowserContextMenuCommonAdd { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add");
 		public static CommandPlacement ProjectBrowserContextMenuCommonEdit { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Edit");

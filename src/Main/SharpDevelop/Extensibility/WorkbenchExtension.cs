@@ -12,7 +12,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
 			Metadata = new ExtensionMetadata("OpenDevelop.Workbench", new Version(1, 0), "LeXtudio", "OpenDevelop workbench commands",
-				"The menu and toolbar commands of the IDE's workbench"),
+				"The pads, options pages and commands of the IDE's workbench"),
 			RequiresInProcessHosting = true,
 		};
 	}

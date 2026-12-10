@@ -4,13 +4,13 @@ using Xunit;
 namespace OpenDevelop.IntegrationTests;
 
 /// <summary>
-/// The AddIn Manager's Installed list in a real IDE. The add-ins the application ships (the Project Browser
+/// The AddIn Manager's Installed list in a real IDE. The add-ins the application ships (the Git add-in
 /// among them) are preinstalled and offer no Uninstall, whether or not their manifest says so; an add-in in
 /// the user add-in directory — where an installed .odaddin ends up — is user-installed and stays uninstallable.
 /// </summary>
 public class AddInManagerInstalledListTests
 {
-    const string ProjectBrowser = "ICSharpCode.SharpDevelop.ProjectBrowser";
+    const string Git = "ICSharpCode.GitAddIn";
     const string UserAddIn = "Vendor.User";
 
     [Fact]
@@ -31,19 +31,19 @@ public class AddInManagerInstalledListTests
             // The window starts without the application's own add-ins, exactly like every other built-in one,
             // while the user's add-in is already listed.
             var state = await ide.InvokeAsync("od.addin-manager.state");
-            Assert.DoesNotContain(Entries(state), e => e.GetProperty("id").GetString() == ProjectBrowser);
+            Assert.DoesNotContain(Entries(state), e => e.GetProperty("id").GetString() == Git);
             Assert.Contains(Entries(state), e => e.GetProperty("id").GetString() == UserAddIn);
 
             var toggled = await ide.InvokeAsync("od.addin-manager.show-preinstalled", true);
             Assert.True(toggled.GetProperty("success").GetBoolean(), toggled.ToString());
-            state = await WaitAsync(ide, s => Entries(s).Any(e => e.GetProperty("id").GetString() == ProjectBrowser),
-                "the Project Browser to be listed with the preinstalled add-ins");
+            state = await WaitAsync(ide, s => Entries(s).Any(e => e.GetProperty("id").GetString() == Git),
+                "the Git add-in to be listed with the preinstalled add-ins");
 
-            JsonElement browser = Entry(state, ProjectBrowser);
-            Assert.True(browser.GetProperty("installed").GetBoolean(), browser.ToString());
-            Assert.True(browser.GetProperty("preinstalled").GetBoolean(), browser.ToString());
-            Assert.False(browser.GetProperty("uninstallable").GetBoolean(), browser.ToString());
-            Assert.False(browser.GetProperty("uninstall").GetBoolean(), browser.ToString());
+            JsonElement git = Entry(state, Git);
+            Assert.True(git.GetProperty("installed").GetBoolean(), git.ToString());
+            Assert.True(git.GetProperty("preinstalled").GetBoolean(), git.ToString());
+            Assert.False(git.GetProperty("uninstallable").GetBoolean(), git.ToString());
+            Assert.False(git.GetProperty("uninstall").GetBoolean(), git.ToString());
 
             JsonElement user = Entry(state, UserAddIn);
             Assert.True(user.GetProperty("installed").GetBoolean(), user.ToString());

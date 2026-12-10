@@ -614,9 +614,6 @@ public class AddInManifestGeneratorTests
 		Assert.Equal(AddInManifestGenerator.ProjectOptionsPath, AddInManifestGenerator.HostContributionPath(HostContribution.ProjectOptionsPanel(typeof(HostClass), "Launch")));
 		Assert.Equal(AddInManifestGenerator.PadsPath, AddInManifestGenerator.HostContributionPath(pad));
 		Assert.Equal("/SharpDevelop/HotReload/Adapters", AddInManifestGenerator.HostContributionPath(HostContribution.HotReloadAdapter(typeof(HostClass))));
-		var filter = HostContribution.MSBuildLoggerFilter(typeof(HostClass), "vbc");
-		Assert.Equal((HostContributionKind.MSBuildLoggerFilter, "vbc"), (filter.Kind, filter.TaskName));
-		Assert.Throws<ArgumentException>(() => HostContribution.MSBuildLoggerFilter(typeof(HostClass), " "));
 
 		var url = HostContribution.UrlDisplayBinding(typeof(HostClass), "^ilspy://", "Decompiler");
 		Assert.Equal((true, "Decompiler"), (url.UrlBased, url.DisplayName));
@@ -651,9 +648,6 @@ public class AddInManifestGeneratorTests
 		var grouped = HostContribution.OptionsPanel(typeof(HostClass), "General", "${res:X.Options}");
 		Assert.Equal(("${res:X.Options}", AddInManifestGenerator.OptionsDialogPath), (grouped.OptionsGroup, AddInManifestGenerator.HostContributionPath(grouped)));
 		Assert.Throws<ArgumentException>(() => HostContribution.OptionsPanel(typeof(HostClass), "General", " "));
-		// The path the IDE's MSBuild engine reads its logger filters from.
-		Assert.Equal(AddInManifestGenerator.MSBuildLoggerFiltersPath, AddInManifestGenerator.HostContributionPath(filter));
-		Assert.Contains("\"" + AddInManifestGenerator.MSBuildLoggerFiltersPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Project", "Build", "MSBuildEngine", "MSBuildEngine.cs")));
 	}
 
 	[Fact]
@@ -830,10 +824,71 @@ public class AddInManifestGeneratorTests
 		// A command is in one manifest only: what is ported has left the hand-written ones.
 		string[] generated = addIn.Descendants().Where(e => e.Name.LocalName is "MenuItem" or "ToolbarItem").Select(e => (string?)e.Attribute("class")).OfType<string>().Distinct().ToArray();
 		Assert.Contains(typeof(ICSharpCode.SharpDevelop.Editor.Commands.InsertGuidCommand).FullName, generated);
-		foreach (string manifest in new[] { "src/Main/Base/Project/ICSharpCode.SharpDevelop.addin", "src/Main/SharpDevelop/ICSharpCode.SharpDevelop.ProjectBrowser.addin" }) {
-			var written = XDocument.Load(Path.Combine(RepositoryRoot(), manifest)).Descendants().Select(e => (string?)e.Attribute("class"));
-			Assert.DoesNotContain(written, c => generated.Contains(c));
-		}
+		var written = XDocument.Load(Path.Combine(RepositoryRoot(), "src/Main/Base/Project/ICSharpCode.SharpDevelop.addin")).Descendants().Select(e => (string?)e.Attribute("class"));
+		Assert.DoesNotContain(written, c => generated.Contains(c));
+	}
+
+	[Fact]
+	public void TheIdesOwnPages_KeepTheirIdsAndOrder()
+	{
+		XElement addIn = AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true).Root!;
+		string[] Ids(string path) => addIn.Elements("Path").Single(p => (string)p.Attribute("name")! == path).Descendants()
+			.Select(e => (string?)e.Attribute("id")).OfType<string>().ToArray();
+		Assert.Equal(new[] { "SelectCulture", "SelectStyle", "MacWindowIntegration", "TaskListOptions", "OutputWindowOptions", "ProjectAndSolutionOptions", "DotNetSdkOptions", "PreviewFeatures" },
+			Ids(AddInManifestGenerator.OptionsPath(OptionsCategory.General)));
+		Assert.Equal(new[] { "CodeCompletion", "ExtensionClassificationColors" }, Ids(AddInManifestGenerator.OptionsPath(OptionsCategory.TextEditor)));
+		// The portable library behavior wraps the one that offers the conversion; only one of them applies to a project.
+		Assert.Equal(new[] { "PortableLibraryProjectBehavior", "ConvertToPortableLibraryProjectBehavior" },
+			Ids(AddInManifestGenerator.ProjectBehaviorsPath).Select(id => id.Split('.').Last()));
+		// The path the PortableLibrary template names.
+		Assert.Contains("CheckPortableLibraryInstalled", Ids("/SharpDevelop/BackendBindings/TemplateCommands"));
+	}
+
+	[Fact]
+	public void HostContributions_TakeAnId_AnOrder_AnInsertPosition_AndAPadAShortcut()
+	{
+		// An extension of its own: only one that runs in the IDE's process may contribute host classes.
+		var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("PlacedContributions", new[] {
+			Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText("""
+				using OpenDevelop.Extensibility;
+				using OpenDevelop.Extensibility.Commands;
+				using OpenDevelop.Extensibility.ToolWindows;
+				[Contribution]
+				public sealed class PlacedExtension : Extension
+				{
+					public override ExtensionConfiguration ExtensionConfiguration => new() {
+						RequiresInProcessHosting = true,
+						Metadata = new("Placed", new System.Version(1, 0), "Me", "Placed", "Placed pads"),
+					};
+				}
+				public class PadClass { }
+				public static class Placed
+				{
+					[Contribution]
+					public static HostContribution A { get; } = HostContribution.Pad(typeof(PadClass), "A", ToolWindowPlacement.Left).WithId("PlacedA").WithOrder(20);
+					[Contribution]
+					public static HostContribution B { get; } = HostContribution.Pad(typeof(PadClass), "B", ToolWindowPlacement.Left)
+						.WithId("PlacedB").WithOrder(10).WithInsertPosition("ErrorList", "SideBar").WithShortcut(new CommandShortcut(ModifierKey.None, "F4"));
+				}
+				""", cancellationToken: TestContext.Current.CancellationToken) },
+			((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(p)),
+			new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
+		using var image = new MemoryStream();
+		var emitted = compilation.Emit(image, cancellationToken: TestContext.Current.CancellationToken);
+		Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+		XElement addIn = AddInManifestGenerator.Generate(System.Reflection.Assembly.Load(image.ToArray())).Root!;
+		XElement[] pads = addIn.Elements("Path").Single(p => (string)p.Attribute("name")! == AddInManifestGenerator.PadsPath).Elements("Pad").ToArray();
+		Assert.Equal(new[] { "PlacedB", "PlacedA" }, pads.Select(p => (string)p.Attribute("id")!));
+		Assert.Equal(("ErrorList", "SideBar", "F4"), ((string?)pads[0].Attribute("insertbefore"), (string?)pads[0].Attribute("insertafter"), (string?)pads[0].Attribute("shortcut")));
+		Assert.Null(pads[1].Attribute("insertbefore") ?? pads[1].Attribute("insertafter") ?? pads[1].Attribute("shortcut"));
+
+		// Each returns a changed copy.
+		var panel = HostContribution.OptionsPanel(typeof(HostClass), "Panel", OptionsCategory.Tools);
+		Assert.Equal(("X", (string?)null), (panel.WithId("X").Id, panel.Id));
+		Assert.Throws<ArgumentException>(() => panel.WithId("a/b"));
+		Assert.Throws<ArgumentException>(() => panel.WithInsertPosition());
+		Assert.Throws<InvalidOperationException>(() => panel.WithShortcut(new CommandShortcut(ModifierKey.None, "F4")));
+		Assert.Throws<InvalidOperationException>(() => HostContribution.ProjectTemplateCommand(typeof(HostClass), "/A/B").WithId("C"));
 	}
 
 	[Fact]

@@ -43,10 +43,6 @@ namespace OpenDevelop.Extensibility
 		/// Reload for the applications of one UI framework while they run under the debugger.</summary>
 		HotReloadAdapter,
 
-		/// <summary>A class implementing the IDE's <c>ICSharpCode.SharpDevelop.Project.IMSBuildLoggerFilter</c>, which sees a
-		/// build's events while the MSBuild task <see cref="HostContribution.TaskName"/> runs (to fix up a compiler's output, say).</summary>
-		MSBuildLoggerFilter,
-
 		/// <summary>A class implementing the interface of one of the IDE's services that add-ins provide
 		/// (<see cref="HostContribution.Service"/>), such as navigating to a decompiled entity.</summary>
 		ServiceProvider,
@@ -190,7 +186,7 @@ namespace OpenDevelop.Extensibility
 			if (toolPane != null && (toolPane.IsAbstract || !toolPane.IsClass))
 				throw new ArgumentException("A tool pane is a concrete class: " + toolPane.FullName, nameof(toolPane));
 			if (placement == ToolWindows.ToolWindowPlacement.DocumentWell)
-				throw new ArgumentException("A pad docks; a document window is a ToolWindow with the Document placement.", nameof(placement));
+				throw new ArgumentException("A pad docks; a document window is a ToolWindow with the DocumentWell placement.", nameof(placement));
 			if (string.IsNullOrWhiteSpace(category))
 				throw new ArgumentException("A pad needs a category.", nameof(category));
 			return new(HostContributionKind.Pad, type, title, null) {
@@ -399,18 +395,57 @@ namespace OpenDevelop.Extensibility
 		public static HostContribution HotReloadAdapter(Type type)
 			=> new(HostContributionKind.HotReloadAdapter, type, null, null);
 
-		/// <param name="taskName">The MSBuild task while which the filter sees the build's events, such as <c>vbc</c>.</param>
-		public static HostContribution MSBuildLoggerFilter(Type type, string taskName)
+		/// <summary>
+		/// This contribution with an id of its own instead of its class's full name. A pad's id is the key of the shortcut the user
+		/// gave it, and the id is what other items name to be placed before or after this one. Not for a service or a contract
+		/// implementation, which are found by their interface, nor for <see cref="EmbeddedTemplates"/>.
+		/// </summary>
+		public HostContribution WithId(string id)
 		{
-			if (string.IsNullOrWhiteSpace(taskName))
-				throw new ArgumentException("A logger filter needs its MSBuild task's name.", nameof(taskName));
-			return new(HostContributionKind.MSBuildLoggerFilter, type, null, null) { TaskName = taskName };
+			if (string.IsNullOrWhiteSpace(id) || id.Contains('/'))
+				throw new ArgumentException("An id is a name without slashes: " + id, nameof(id));
+			if (Kind is HostContributionKind.ServiceContract or HostContributionKind.ServiceProvider or HostContributionKind.ContractImplementation
+				or HostContributionKind.EmbeddedTemplates or HostContributionKind.ProjectTemplateCommand)
+				throw new InvalidOperationException("The id of a " + Kind + " is fixed.");
+			HostContribution copy = Copy();
+			copy.Id = id;
+			return copy;
 		}
 
-		public HostContributionKind Kind { get; }
+		/// <summary>This contribution with its place among the extension's own items of the same list or toolbar: lower first, then by
+		/// the name of the property that declares it.</summary>
+		public HostContribution WithOrder(int order)
+		{
+			HostContribution copy = Copy();
+			copy.Order = order;
+			return copy;
+		}
 
-		/// <summary>For a <see cref="HostContributionKind.MSBuildLoggerFilter"/>: the MSBuild task it is bound to.</summary>
-		public string? TaskName { get; private init; }
+		/// <summary>This contribution with its place among the items others list there: before the item with id
+		/// <paramref name="insertBefore"/>, after the one with id <paramref name="insertAfter"/>, or between the two.</summary>
+		public HostContribution WithInsertPosition(string? insertBefore = null, string? insertAfter = null)
+		{
+			if (string.IsNullOrEmpty(insertBefore) && string.IsNullOrEmpty(insertAfter))
+				throw new ArgumentException("An insert position needs insertBefore, insertAfter or both.");
+			HostContribution copy = Copy();
+			copy.InsertBefore = insertBefore;
+			copy.InsertAfter = insertAfter;
+			return copy;
+		}
+
+		/// <summary>This pad with the default shortcut that shows it.</summary>
+		public HostContribution WithShortcut(Commands.CommandShortcut shortcut)
+		{
+			if (Kind != HostContributionKind.Pad)
+				throw new InvalidOperationException("Only a pad takes a shortcut here; a " + Kind + " does not.");
+			HostContribution copy = Copy();
+			copy.Shortcut = shortcut ?? throw new ArgumentNullException(nameof(shortcut));
+			return copy;
+		}
+
+		HostContribution Copy() => (HostContribution)MemberwiseClone();
+
+		public HostContributionKind Kind { get; }
 
 		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: whether it opens URLs rather than files.</summary>
 		public bool UrlBased { get; private init; }
@@ -418,8 +453,8 @@ namespace OpenDevelop.Extensibility
 		/// <summary>For a <see cref="HostContributionKind.ServiceProvider"/>: the service it implements.</summary>
 		public HostService ProvidedService { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: its order among the extension's toolbar items.</summary>
-		public int Order { get; private init; }
+		/// <summary>Its place among the extension's own items there (<see cref="WithOrder"/>).</summary>
+		public int Order { get; private set; }
 
 		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: whether a separator precedes it.</summary>
 		public bool SeparatorBefore { get; private init; }
@@ -469,8 +504,8 @@ namespace OpenDevelop.Extensibility
 		/// or <see cref="HostContributionKind.HostCommand"/>: the menu its items go in.</summary>
 		public Commands.CommandPlacement? Menu { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.DisplayBinding"/>: its id when not its class's full name.</summary>
-		public string? Id { get; private init; }
+		/// <summary>Its id when not its class's full name (<see cref="WithId"/>).</summary>
+		public string? Id { get; private set; }
 
 		/// <summary>For a <see cref="HostContributionKind.RoutedCommand"/>: the static property holding the command.</summary>
 		public string? CommandName { get; private init; }
@@ -485,14 +520,14 @@ namespace OpenDevelop.Extensibility
 		/// the interface.</summary>
 		public Type? Contract { get; private init; }
 
-		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes before, if any.</summary>
-		public string? InsertBefore { get; private init; }
+		/// <summary>The id of the item it comes before, if any (<see cref="WithInsertPosition"/>).</summary>
+		public string? InsertBefore { get; private set; }
 
-		/// <summary>For a <see cref="HostContributionKind.ToolBarControl"/>: the item it comes after, if any.</summary>
-		public string? InsertAfter { get; private init; }
+		/// <summary>The id of the item it comes after, if any (<see cref="WithInsertPosition"/>).</summary>
+		public string? InsertAfter { get; private set; }
 
-		/// <summary>For a <see cref="HostContributionKind.RoutedCommand"/>: its default keyboard shortcut.</summary>
-		public Commands.CommandShortcut? Shortcut { get; private init; }
+		/// <summary>For a <see cref="HostContributionKind.RoutedCommand"/> and a <see cref="HostContributionKind.Pad"/>: its default keyboard shortcut.</summary>
+		public Commands.CommandShortcut? Shortcut { get; private set; }
 
 		/// <summary>For a <see cref="HostContributionKind.ProjectOptionsPanel"/>, a <see cref="HostContributionKind.Pad"/>, an
 		/// <see cref="HostContributionKind.OptionsPanel"/> and a <see cref="HostContributionKind.DisplayBinding"/>: its title.</summary>
