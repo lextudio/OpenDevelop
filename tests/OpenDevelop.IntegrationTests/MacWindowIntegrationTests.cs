@@ -66,6 +66,47 @@ public class MacWindowIntegrationTests
         }
     }
 
+    static string[] Brushes(JsonElement state, string name)
+    {
+        var brushes = state.GetProperty(name).EnumerateArray().Select(b => b.GetString()!).ToArray();
+        Assert.NotEmpty(brushes);
+        return brushes;
+    }
+
+    [Fact]
+    public async Task TheDockingFrameAndSplitters_AreClearOnlyWhileTheMaterialShows()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "The macOS window integration is macOS-only.");
+        const string clear = "#00FFFFFF";
+        string work = Directory.CreateTempSubdirectory("od-it-mac-window-glass-").FullName;
+        try
+        {
+            using var ide = await IsolatedIde.StartAsync(Directory.CreateDirectory(Path.Combine(work, "config")).FullName);
+            var initial = await StateAsync(ide);
+            Assert.SkipUnless(initial.GetProperty("glassActive").GetBoolean(), "This host shows no window material.");
+
+            // A theme change replaces the theme's brushes; the cleared ones must stay in front of them.
+            foreach (string theme in new[] { "Dark", "Blue", "Light" })
+            {
+                await ide.InvokeAsync("od.workbench.set-theme", theme);
+                var state = await StateAsync(ide);
+                Assert.Equal(new[] { clear }, Brushes(state, "dockingFrameBackgrounds"));
+                Assert.Equal(new[] { clear }, Brushes(state, "splitterBackgrounds"));
+                Assert.DoesNotContain(clear, Brushes(state, "paneBackgrounds"));
+            }
+
+            // Without the material the theme's solid brushes come back.
+            var off = await StateAsync(ide, "false");
+            Assert.False(off.GetProperty("glassActive").GetBoolean());
+            Assert.DoesNotContain(clear, Brushes(off, "dockingFrameBackgrounds"));
+            Assert.DoesNotContain(clear, Brushes(off, "splitterBackgrounds"));
+        }
+        finally
+        {
+            try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     [Fact]
     public async Task AnExplicitlyDisabledOption_IsHonouredAtStartup()
     {

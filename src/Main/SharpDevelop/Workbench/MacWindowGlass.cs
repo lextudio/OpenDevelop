@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 
 using AvalonDock;
-using AvalonDock.Controls;
 using Vs2013Keys = AvalonDock.Themes.VS2013.Themes.ResourceKeys;
 
 namespace ICSharpCode.SharpDevelop.Workbench
@@ -21,8 +20,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// </summary>
 	/// <remarks>
 	/// Overrides are scoped, never put in application resources: the chrome elements get the cleared
-	/// <c>WindowBackground</c> in their own resources, and the splitters get the cleared AvalonDock background
-	/// in a style derived from the theme's (that key is also the AvalonDock tooltip and context-menu background).
+	/// <c>WindowBackground</c> in their own resources, and the docking manager gets cleared brushes for the two
+	/// AvalonDock theme keys that paint its frame and its splitters. The theme is merged into the manager's
+	/// resources, so the manager's own entries win over it and stay in place when the theme changes.
 	/// </remarks>
 	static class MacWindowGlass
 	{
@@ -39,11 +39,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			(WindowBackgroundKey, Clear),
 			("ToolBarStripMargin", StripMargin),
 		};
+		// Panes keep the theme's solid backgrounds (TabBackground), so an empty pane is solid too.
+		static readonly object[] ManagerClearedKeys = {
+			Vs2013Keys.DockingFrameBackground,
+			Vs2013Keys.ResizerBackground,
+		};
 
 		static Window window;
 		static FrameworkElement[] chrome = Array.Empty<FrameworkElement>();
 		static DockingManager manager;
-		static bool themeHooked;
 
 		/// <summary>Whether the chrome is currently translucent.</summary>
 		public static bool IsActive { get; private set; }
@@ -64,14 +68,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (manager != null && IsActive)
 				ApplyToManager(manager, false);
 			manager = dockingManager;
-			if (!themeHooked) {
-				themeHooked = true;
-				// A theme change replaces the splitter style the override derives from: derive it again.
-				IdeThemeService.ThemeChanged += (_, _) => {
-					if (manager != null && IsActive)
-						ApplyToManager(manager, true);
-				};
-			}
 			ApplyToManager(manager, IsActive);
 		}
 
@@ -102,28 +98,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		static void ApplyToManager(DockingManager dockingManager, bool active)
 		{
-			dockingManager.ClearValue(Control.BackgroundProperty);
-			if (dockingManager.Resources[typeof(LayoutGridResizerControl)] is Style { Resources: { } own } && own.Contains(Vs2013Keys.Background))
-				dockingManager.Resources.Remove(typeof(LayoutGridResizerControl));
-			if (!active)
-				return;
-
-			// The manager's own Background key is also the AvalonDock tooltip and context menu background,
-			// so the frame is cleared by a local value instead of by that key.
-			// Panes keep the theme's solid backgrounds (TabBackground), so an empty pane is solid too.
-			dockingManager.Background = Clear;
-			// The splitters between panes paint the Background key; the resizer style only resolves its own.
-			dockingManager.Resources[typeof(LayoutGridResizerControl)] = Derive(
-				dockingManager.TryFindResource(typeof(LayoutGridResizerControl)) as Style, typeof(LayoutGridResizerControl),
-				Vs2013Keys.Background);
-		}
-
-		static Style Derive(Style basedOn, Type targetType, params object[] clearedKeys)
-		{
-			var resources = new ResourceDictionary();
-			foreach (var key in clearedKeys)
-				resources[key] = Clear;
-			return new Style(targetType, basedOn) { Resources = resources };
+			// Contains also sees the merged theme, so set and remove the manager's own entries directly.
+			foreach (var key in ManagerClearedKeys) {
+				if (active)
+					dockingManager.Resources[key] = Clear;
+				else
+					dockingManager.Resources.Remove(key);
+			}
 		}
 
 		static void SetOverrides(ResourceDictionary resources, (object Key, object Value)[] overrides, bool active)

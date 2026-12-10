@@ -308,6 +308,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				windowBackground = DescribeBrush(Background),
 				toolBarTrayBackground = DescribeBrush(toolBarTray.Background),
 				toolBarStripBackgrounds = toolBarTray.ToolBars.Where(t => t.IsVisible).Select(t => DescribeBrush(t.Background)).Distinct().ToArray(),
+				dockingFrameBackgrounds = FindVisuals<AvalonDock.DockingManager>(mainContent)
+					.Select(m => DescribeBrush(m.Background)).Distinct().ToArray(),
+				// The splitter's template paints its brush on a border of its own, not through Background.
+				splitterBackgrounds = FindVisuals<AvalonDock.Controls.LayoutGridResizerControl>(mainContent)
+					.SelectMany(FindVisuals<Border>).Select(b => DescribeBrush(b.Background)).Distinct().ToArray(),
 				paneBackgrounds = FindVisuals<AvalonDock.Controls.LayoutAnchorablePaneControl>(mainContent)
 					.Select(p => DescribeBrush(p.Background)).Distinct().ToArray(),
 				documentPaneBackgrounds = FindVisuals<AvalonDock.Controls.LayoutDocumentPaneControl>(mainContent)

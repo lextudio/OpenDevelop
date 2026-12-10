@@ -31,11 +31,11 @@
     <PackageVersion Include="Markdig.Signed" Version="0.44.0" />
     <!-- Published by the AvalonDock fork's workflow, like the AvalonEdit package below; both replaced a vendored
          submodule that carried its own provider pins. -->
-    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.0.5" />
-    <PackageVersion Include="Dirkster.AvalonDock.LibreWPF" Version="5.0.5" />
-    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.5" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.LibreWPF" Version="5.0.5" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.LibreWPF" Version="5.0.5" />
+    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.0.6" />
+    <PackageVersion Include="Dirkster.AvalonDock.LibreWPF" Version="5.0.6" />
+    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.6" />
+    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.LibreWPF" Version="5.0.6" />
+    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.LibreWPF" Version="5.0.6" />
     <!-- Published by the AvalonEdit fork's own workflow (nuget.pkg.github.com/lextudio). It replaced the
          src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own LibreWPF.Sdk and had to be
          bumped with every provider release; the package carries that pin instead. -->
