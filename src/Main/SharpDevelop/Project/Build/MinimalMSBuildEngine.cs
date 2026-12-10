@@ -81,6 +81,15 @@ namespace ICSharpCode.SharpDevelop.Project
 			return match.Success ? match : GeneratorDiagnosticLine.Match(line);
 		}
 
+		static BuildError CreateError(string fileName, Match match)
+		{
+			int line = int.Parse(match.Groups["line"].Value);
+			int column = VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(match.Groups["column"].Value));
+			return new BuildError(fileName, line, column, match.Groups["code"].Value, match.Groups["text"].Value.Trim()) {
+				IsWarning = match.Groups["severity"].Value == "warning"
+			};
+		}
+
 		// Which dotnet host/SDK to run builds with is no longer hardcoded here - it's resolved
 		// fresh on every build from DotNetSdkService (Options > .NET SDK), the single place this
 		// choice is made across build/debug/test. Not necessarily the same SDK hosting this
@@ -833,14 +842,12 @@ namespace ICSharpCode.SharpDevelop.Project
 						if (!seenDiagnostics.Add(owner.Groups["project"].Value + "|" + match.Groups["file"].Value + "|" + match.Groups["line"].Value
 						    + "|" + match.Groups["column"].Value + "|" + match.Groups["code"].Value))
 							return;
-						bool isWarning = match.Groups["severity"].Value == "warning";
+						var error = CreateError(ReportedPath(project, match.Groups["file"].Value), match);
 						// A restore problem is not final: the traversal restores nothing, and the
 						// project's own build (which restores) may well succeed.
-						if (!isWarning && !IsRestoreError(match.Groups["code"].Value))
+						if (!error.IsWarning && !IsRestoreError(match.Groups["code"].Value))
 							withErrors.Add(project);
-						reportError(project, new BuildError(ReportedPath(project, match.Groups["file"].Value),
-							int.Parse(match.Groups["line"].Value), int.Parse(match.Groups["column"].Value),
-							match.Groups["code"].Value, match.Groups["text"].Value.Trim()) { IsWarning = isWarning });
+						reportError(project, error);
 					}
 				}
 				using var process = new Process { StartInfo = psi };
@@ -1090,13 +1097,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (!match.Success)
 					continue;
 				reportedAnyDiagnostic = true;
-				feedbackSink.ReportError(new BuildError(
-					match.Groups["file"].Value,
-					int.Parse(match.Groups["line"].Value),
-					int.Parse(match.Groups["column"].Value),
-					match.Groups["code"].Value,
-					match.Groups["text"].Value.Trim()
-					) { IsWarning = match.Groups["severity"].Value == "warning" });
+				feedbackSink.ReportError(CreateError(match.Groups["file"].Value, match));
 			}
 
 			if (!success && !reportedAnyDiagnostic) {

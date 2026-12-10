@@ -1693,6 +1693,35 @@ public sealed class WorkbenchTests
         Assert.Equal(0, process.ExitCode);
     }
 
+    /// <summary>The Visual Basic compiler counts a tab as four columns; the Error List names the editor's column.</summary>
+    [Fact]
+    public async Task VisualBasicBuildError_OnATabbedLine_HasTheEditorColumn()
+    {
+        var directory = Directory.CreateTempSubdirectory("od-vb-column-").FullName;
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "VbColumn.vbproj"),
+                "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>",
+                TestContext.Current.CancellationToken);
+            var solution = Path.Combine(directory, "VbColumn.slnx");
+            await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"VbColumn.vbproj\" /></Solution>", TestContext.Current.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(directory, "Broken.vb"),
+                "Public Class Broken\n\tPublic Sub M()\n\t\tMissingMethod()\n\tEnd Sub\nEnd Class\n", TestContext.Current.CancellationToken);
+
+            await _app.ReopenSolutionAsync(solution);
+            var built = await _app.InvokeAsync("od.build-solution");
+            // A project's build prints the error again in its summary.
+            var errors = built.GetProperty("diagnostics").EnumerateArray().Where(d => d.GetProperty("errorCode").GetString() == "BC30451").ToList();
+            Assert.NotEmpty(errors);
+            Assert.All(errors, error => Assert.Equal((3, 3), (error.GetProperty("line").GetInt32(), error.GetProperty("column").GetInt32())));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-solution");
+            try { Directory.Delete(directory, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     async Task<IsolatedSampleApp> OpenIsolatedSampleAppCopyAsync()
     {
         var workingRoot = Path.Combine(Path.GetTempPath(), "WorkbenchTests-" + Guid.NewGuid().ToString("N"));
