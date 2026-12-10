@@ -429,11 +429,11 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteTextMarkerTag[]>(nameof(IExtensionProcessRpc.GetTextViewTagsAsync), new object?[] { providerType, filePath, text }, cancellationToken);
 
-		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync<CodeLensResult[]>(nameof(IExtensionProcessRpc.ProvideCodeLensesAsync), new object?[] { providerType, filePath, text, elements }, cancellationToken);
+		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, bool keepOthers, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<CodeLensResult[]>(nameof(IExtensionProcessRpc.ProvideCodeLensesAsync), new object?[] { providerType, filePath, text, elements, keepOthers }, cancellationToken);
 
-		public Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken)
-			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.ExecuteCodeLensAsync), new object?[] { providerType, lensId }, cancellationToken);
+		public Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, int menuItem, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.ExecuteCodeLensAsync), new object?[] { providerType, lensId, menuItem }, cancellationToken);
 
 		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.ReleaseCodeLensesAsync), new object?[] { providerType, filePath }, cancellationToken);

@@ -1196,6 +1196,18 @@ VisualStudio.Extensibility first left out as plumbing:
 The condition evaluators and doozers that remain serve the manifests themselves, generated ones included;
 new code states its conditions as an `ActivationConstraint`.
 
+### Retiring the in-process editor and UI contracts
+
+The contracts a `HostContribution` points at are retired one kind at a time: the counterpart gets what the add-ins still
+need, the add-ins move, then the old contract is obsolete (`OD0001`).
+
+- Lenses (2026-12-10): `IOpenLensProvider` -> `ICodeLensProvider`. The test, Git and coverage lenses moved. Two additions
+  VisualStudio.Extensibility does not have came with them: `MenuCodeLens` (a click opens a menu of `DynamicMenuCommand`s) and
+  `CodeLensProviderConfiguration.CreateWhenVisible` (a lens is created when its element is shown, for labels that start a
+  process). `Editor().InvalidateCodeLenses<TProvider>()` asks a provider again, also for elements it gave no lens. The C# and
+  Visual Basic elements are named `Type.Method(Int32)`, without the namespace. The IDE still renders every lens through
+  `IOpenLensProvider`, and the language bindings' anchor providers stay.
+
 ## References
 
 - VisualStudio.Extensibility overview: https://learn.microsoft.com/en-us/visualstudio/extensibility/visualstudio.extensibility/visualstudio-extensibility

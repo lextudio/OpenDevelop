@@ -5,6 +5,10 @@
 **Target:** OpenDevelop / AvalonEdit  
 **Related documents:** `doc/technotes/language-services.md`, `doc/technotes/csharp-vb-binding.md`, `doc/technotes/roslyn.md`
 
+**Since 2026-12-10:** add-ins write an `ICodeLensProvider` (`OpenDevelop.Extensibility.Editor`) instead of an
+`IOpenLensProvider`, which only the IDE itself still implements. The test, Git and coverage lenses described below are now
+`TestCodeLensProvider`, `GitHistoryCodeLensProvider` and `CodeCoverageCodeLensProvider`.
+
 ## 1. Executive summary
 
 The original plan correctly separated OpenLens into data and rendering, and correctly required the feature to use `ILanguageService` instead of reaching directly into `RoslynWorkspaceHelper`.

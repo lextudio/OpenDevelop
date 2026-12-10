@@ -6,6 +6,7 @@ using OpenDevelop.Extensibility.Remoting;
 using OpenDevelop.Extensibility.ToolWindows;
 using Xunit;
 using CodeLensElement = OpenDevelop.Extensibility.Hosting.CodeLensElement;
+using CodeLensMenuItem = OpenDevelop.Extensibility.Hosting.CodeLensMenuItem;
 using CodeLensResult = OpenDevelop.Extensibility.Hosting.CodeLensResult;
 
 namespace OpenDevelop.Base.Tests;
@@ -793,7 +794,7 @@ public class ExtensionToolWindowTests
 
 		public LengthCodeLensProvider() => Interlocked.Increment(ref Created);
 
-		public OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Length") { Priority = 5 };
+		public OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Length") { Priority = 5, CreateWhenVisible = true };
 
 		public OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration TextViewExtensionConfiguration => new(".txt");
 
@@ -815,6 +816,7 @@ public class ExtensionToolWindowTests
 		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
 		var codon = Assert.Single(addIn.Descendants("TextEditorExtension"), c => (string?)c.Attribute("class") == typeof(LengthCodeLensProvider).FullName);
 		Assert.Equal(("true", "5", ".txt", (string?)null), ((string?)codon.Attribute("codeLens"), (string?)codon.Attribute("priority"), (string?)codon.Attribute("extensions"), (string?)codon.Attribute("tagger")));
+		Assert.Equal("true", (string?)codon.Attribute("createWhenVisible"));
 	}
 
 	[Fact]
@@ -864,6 +866,12 @@ public class ExtensionToolWindowTests
 		Assert.Equal(("tip", "Icons.16x16.Find", (string?)null), (items[1].Presentation.Tooltip, items[1].Presentation.IconKey, items[0].Presentation.IconKey));
 		Assert.IsType<Action>(items[1].Command!.Argument);
 		Assert.NotEqual(items[0].LensId, items[1].LensId);
+
+		// A lens with a menu opens it.
+		var menu = Assert.Single(adapter.ToItems(new[] { new CodeLensResult(0, 9, "menu", null, false, null, new[] { new CodeLensMenuItem("Run", "Icons.16x16.Run") }) }, anchors));
+		Assert.Equal("OpenLens.ShowMenu", menu.Command!.CommandId);
+		var item = Assert.Single(Assert.IsType<ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensMenu>(menu.Command.Argument).Items);
+		Assert.Equal(("Run", "Icons.16x16.Run"), (item.Title, item.IconKey));
 	}
 
 	[Fact]
@@ -879,6 +887,8 @@ public class ExtensionToolWindowTests
 		};
 		var placeholder = Assert.Single(adapter.Placeholders(anchors));
 		Assert.Equal(("a1", ExtensionCodeLensProvider.PlaceholderTitle, false), (placeholder.AnchorId, placeholder.Presentation.Title, placeholder.IsResolved));
+		// A provider that creates its lenses when they are visible gets placeholders for every element.
+		Assert.Equal(new[] { "a1", "a2" }, new ExtensionCodeLensProvider(typeof(LengthCodeLensProvider), 5, createWhenVisible: true).Placeholders(anchors).Select(i => i.AnchorId).ToArray());
 		// Not attached to an editor: the placeholder resolves to no lens, in place.
 		var resolved = await adapter.ResolveAsync(context, placeholder, CancellationToken.None);
 		Assert.Equal((placeholder.LensId, true, ""), (resolved.LensId, resolved.IsResolved, resolved.Presentation.Title));

@@ -18,26 +18,25 @@
 
 using System;
 using System.Collections.Generic;
-using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 using ICSharpCode.UnitTesting.Mtp;
+using OpenDevelop.Extensibility.Commands;
 
 namespace ICSharpCode.UnitTesting
 {
 	/// <summary>
-	/// Lets another AddIn contribute extra items to the test lens's click menu (the
-	/// <see cref="OpenLensMenu"/> <see cref="TestOpenLensProvider"/> attaches to each test method
-	/// anchor). The dependency direction stays right: UnitTesting cannot reference CodeCoverage
+	/// Lets another AddIn contribute extra items to the click menu of the lens <see cref="TestCodeLensProvider"/> gives
+	/// each test method. The dependency direction stays right: UnitTesting cannot reference CodeCoverage
 	/// (CodeCoverage references UnitTesting), so the contributor is registered by the owning AddIn
-	/// (e.g. <c>RegisterCodeCoverageOpenLensProviderCommand</c>) and consumed here.
+	/// (e.g. <c>CodeCoverageStartupCommand</c>) and consumed here.
 	///
 	/// <paramref name="resolveCurrentTest"/> re-resolves the test by symbol key at click time -
 	/// the tree node captured at menu-build time can be stale, since the test tree is replaced
 	/// wholesale on discovery/solution changes. The contributor's returned item must invoke it
-	/// before using the test instance.
+	/// before using the test instance, on the UI thread.
 	/// </summary>
 	public interface ITestLensMenuContributor
 	{
-		OpenLensMenuItem GetMenuItem(Func<ITest> resolveCurrentTest);
+		DynamicMenuCommand GetMenuItem(Func<ITest> resolveCurrentTest);
 	}
 
 	/// <summary>

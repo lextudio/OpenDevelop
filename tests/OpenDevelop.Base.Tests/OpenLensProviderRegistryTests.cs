@@ -1,3 +1,5 @@
+#pragma warning disable OD0001 // The registry's contract is obsolete for add-ins, not for the IDE.
+
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 using Xunit;

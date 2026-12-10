@@ -619,6 +619,8 @@ namespace OpenDevelop.Extensibility.Build
 					codon.Add(new XAttribute("codeLens", "true"));
 					if (configuration.Priority != 0)
 						codon.Add(new XAttribute("priority", configuration.Priority.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+					if (configuration.CreateWhenVisible)
+						codon.Add(new XAttribute("createWhenVisible", "true"));
 					editorExtensionPath.Add(codon);
 				}
 				paths.Add((TextEditorExtensionsPath, editorExtensionPath));

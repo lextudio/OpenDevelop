@@ -12,6 +12,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
     /// history, CodeCoverage for coverage) - the OpenLens host must not know how any of these are
     /// calculated, only how to compose and render what providers return.
     /// </summary>
+    [System.Obsolete("Write a [Contribution] ICodeLensProvider (OpenDevelop.Extensibility.Editor) instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
     public interface IOpenLensProvider
     {
         /// <summary>Stable identifier, used as <see cref="OpenLensItem.ProviderId"/> and for

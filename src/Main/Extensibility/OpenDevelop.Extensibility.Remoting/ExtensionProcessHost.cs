@@ -148,11 +148,11 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string> ServeBrokeredServiceAsync(string implementationType, string contract, CancellationToken cancellationToken)
 			=> server.ServeBrokeredServiceAsync(implementationType, contract, cancellationToken);
 
-		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
-			=> server.ProvideCodeLensesAsync(providerType, filePath, text, elements, cancellationToken);
+		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken, bool keepOthers = false)
+			=> server.ProvideCodeLensesAsync(providerType, filePath, text, elements, keepOthers, cancellationToken);
 
-		public Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken)
-			=> server.ExecuteCodeLensAsync(providerType, lensId, cancellationToken);
+		public Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken, int menuItem = -1)
+			=> server.ExecuteCodeLensAsync(providerType, lensId, menuItem, cancellationToken);
 
 		public Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken)
 			=> server.ReleaseCodeLensesAsync(providerType, filePath, cancellationToken);

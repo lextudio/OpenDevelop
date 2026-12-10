@@ -73,12 +73,13 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>
 		/// The CodeLenses the provider <paramref name="providerType"/> gives the code elements of the document at
-		/// <paramref name="filePath"/>; the document's previous lenses of that provider are disposed.
+		/// <paramref name="filePath"/>; the document's previous lenses of that provider are disposed, except, with
+		/// <paramref name="keepOthers"/>, those of the elements not asked for.
 		/// </summary>
-		Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken);
+		Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, bool keepOthers, CancellationToken cancellationToken);
 
-		/// <summary>The user clicked the lens <paramref name="lensId"/>; false when it is gone or not invokable.</summary>
-		Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken);
+		/// <summary>The user clicked the lens <paramref name="lensId"/>, or the item <paramref name="menuItem"/> of its menu (-1 for none); false when it is gone or not invokable.</summary>
+		Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, int menuItem, CancellationToken cancellationToken);
 
 		/// <summary>The document closed: the provider's lenses of it are disposed.</summary>
 		Task ReleaseCodeLensesAsync(string providerType, string filePath, CancellationToken cancellationToken);
@@ -363,16 +364,16 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		public async Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, CancellationToken cancellationToken)
+		public async Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, bool keepOthers, CancellationToken cancellationToken)
 		{
 			CodeLensHost lenses = await GetCodeLensHostAsync(providerType).ConfigureAwait(false);
-			return await lenses.ProvideAsync(filePath, text, elements ?? Array.Empty<CodeLensElement>(), cancellationToken).ConfigureAwait(false);
+			return await lenses.ProvideAsync(filePath, text, elements ?? Array.Empty<CodeLensElement>(), cancellationToken, keepOthers).ConfigureAwait(false);
 		}
 
-		public async Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, CancellationToken cancellationToken)
+		public async Task<bool> ExecuteCodeLensAsync(string providerType, int lensId, int menuItem, CancellationToken cancellationToken)
 		{
 			CodeLensHost lenses = await GetCodeLensHostAsync(providerType).ConfigureAwait(false);
-			return await lenses.ExecuteAsync(lensId, cancellationToken).ConfigureAwait(false);
+			return await lenses.ExecuteAsync(lensId, cancellationToken, menuItem).ConfigureAwait(false);
 		}
 
 		readonly ConcurrentDictionary<string, Lazy<Task<Hosting.ExternalSettingsHost>>> externalSettingsHosts = new(StringComparer.Ordinal);

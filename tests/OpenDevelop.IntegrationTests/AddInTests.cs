@@ -1210,6 +1210,37 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Contains(texts, t => t.EndsWith(".AlwaysPasses", StringComparison.Ordinal));
     }
 
+    // The lenses add-ins contribute (ICodeLensProvider): a test method gets the test lens's status icon, and every member the
+    // Git lens, whose label is asked for when the member is shown.
+    [Fact]
+    public async Task OpenLens_ShowsTheTestAndGitLensesOfATestFile()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.FixtureSolutionPath);
+        // The test lens is given to the tests discovered so far.
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            var tests = (await _app.InvokeAsync("od.unit-test.tree")).GetProperty("tests");
+            return tests.GetArrayLength() > 0 && FindTest(tests[0], "AlwaysPasses") != null;
+        }, TimeSpan.FromSeconds(60)), "The fixture's tests were not discovered.");
+        Assert.True((await _app.InvokeAsync("od.close-all-document-views")).GetProperty("success").GetBoolean());
+        var path = Path.Combine(Path.GetDirectoryName(_app.FixtureSolutionPath)!, "PassTests.cs");
+        var opened = await _app.InvokeAsync("od.open-file", path);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+
+        bool inGit = false;
+        for (var directory = Path.GetDirectoryName(path); directory != null && !inGit; directory = Path.GetDirectoryName(directory))
+            inGit = Path.Exists(Path.Combine(directory, ".git"));
+        var rows = new List<string>();
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            var lenses = FlattenElements(await _app.GetUITreeAsync())
+                .Where(e => e.TryGetProperty("automationId", out var id) && id.GetString() == "openlens:PassTests.cs").ToList();
+            rows = lenses.Select(e => $"{e.GetProperty("type").GetString()}:{(e.TryGetProperty("text", out var text) ? text.GetString() : null)}").ToList();
+            return rows.Any(r => r.StartsWith("Image:", StringComparison.Ordinal))
+                && (!inGit || rows.Any(r => r.EndsWith(" ago", StringComparison.Ordinal) || r.EndsWith("uncommitted", StringComparison.Ordinal) || r.EndsWith("just now", StringComparison.Ordinal)));
+        }, TimeSpan.FromSeconds(60)), "lenses: " + string.Join(" | ", rows));
+    }
+
     [Fact]
     public async Task OpenLens_RendersEachLensAboveItsDeclarationLine()
     {

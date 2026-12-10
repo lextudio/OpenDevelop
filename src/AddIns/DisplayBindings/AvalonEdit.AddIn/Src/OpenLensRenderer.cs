@@ -1,3 +1,5 @@
+#pragma warning disable OD0001 // IOpenLensProvider is obsolete for add-ins; the IDE itself shows its lenses through it.
+
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -616,6 +618,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					var icon = LoadIcon(item.Presentation.IconKey);
 					if (icon != null) {
 						icon.ToolTip = item.Presentation.Title;
+						System.Windows.Automation.AutomationProperties.SetAutomationId(icon, OpenLensRowAutomationId(fileName));
+						System.Windows.Automation.AutomationProperties.SetName(icon, item.Presentation.Title);
 						if (item.Command != null) {
 							icon.Cursor = Cursors.Hand;
 							var command = item.Command;

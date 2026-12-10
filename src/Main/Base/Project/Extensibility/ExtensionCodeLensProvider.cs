@@ -1,4 +1,6 @@
 #nullable enable
+#pragma warning disable OD0001 // IOpenLensProvider is obsolete for add-ins; the IDE itself shows its lenses through it.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,11 +21,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	public sealed class ExtensionCodeLensProvider : ITextEditorExtension, IOpenLensProvider
 	{
-		/// <summary>The lenses of one request; installed at startup next to the tagger factory.</summary>
-		public static Func<Type, string, string, IReadOnlyList<CodeLensElement>, CancellationToken, Task<IReadOnlyList<CodeLensResult>>>? ProvideFactory { get; set; }
+		/// <summary>The lenses of one request (its flag: keep the lenses of the elements not asked for); installed at startup next to the tagger factory.</summary>
+		public static Func<Type, string, string, IReadOnlyList<CodeLensElement>, bool, CancellationToken, Task<IReadOnlyList<CodeLensResult>>>? ProvideFactory { get; set; }
 
-		/// <summary>Runs a lens by its id.</summary>
-		public static Func<Type, int, CancellationToken, Task<bool>>? ExecuteFactory { get; set; }
+		/// <summary>Runs a lens by its id, or an item of its menu by its index (-1 for none).</summary>
+		public static Func<Type, int, int, CancellationToken, Task<bool>>? ExecuteFactory { get; set; }
 
 		/// <summary>Disposes the provider's lenses of a closed document.</summary>
 		public static Func<Type, string, Task>? ReleaseFactory { get; set; }
@@ -39,14 +41,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		readonly int priority;
+		readonly bool createWhenVisible;
 		ITextEditor? editor;
 		string? fileName;
 		IDisposable? registration;
 
-		public ExtensionCodeLensProvider(Type providerType, int priority = 0)
+		/// <param name="createWhenVisible">Every element gets a placeholder; its lens is created when the element is shown.</param>
+		public ExtensionCodeLensProvider(Type providerType, int priority = 0, bool createWhenVisible = false)
 		{
 			ProviderType = providerType ?? throw new ArgumentNullException(nameof(providerType));
 			this.priority = priority;
+			this.createWhenVisible = createWhenVisible;
 		}
 
 		public Type ProviderType { get; }
@@ -100,32 +105,37 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// An element that asks for a placeholder (VS's DisplayBeforeCreatingCodeLenses) shows one at once; its lens is
 			// created when OpenLens resolves the placeholder.
 			var placeholders = Placeholders(anchors);
-			var now = anchors.Where(a => !a.ShowPlaceholder).ToList();
+			var now = anchors.Where(a => !WantsPlaceholder(a)).ToList();
 			if (now.Count == 0)
 				return placeholders;
-			var items = await CreateAsync(factory, current, context, now, cancellationToken).ConfigureAwait(false);
+			var items = await CreateAsync(factory, current, context, now, keepOthers: false, cancellationToken).ConfigureAwait(false);
 			return placeholders.Count == 0 ? items : items.Concat(placeholders).ToList();
 		}
 
+		bool WantsPlaceholder(OpenLensAnchor anchor) => createWhenVisible || anchor.ShowPlaceholder;
+
 		/// <summary>The placeholder items of the anchors that ask for one, each resolved by <see cref="ResolveAsync"/>.</summary>
 		public IReadOnlyList<OpenLensItem> Placeholders(IReadOnlyList<OpenLensAnchor> anchors)
-			=> anchors.Where(a => a.ShowPlaceholder)
+			=> anchors.Where(WantsPlaceholder)
 				.Select(a => new OpenLensItem(Id, Id + ":pending:" + a.AnchorId, a.AnchorId, Order, new OpenLensPresentation(PlaceholderTitle), null, ResolveData: a, IsResolved: false))
 				.ToList();
 
 		/// <summary>The text a placeholder shows until its lens is created.</summary>
 		public const string PlaceholderTitle = "...";
 
-		async Task<IReadOnlyList<OpenLensItem>> CreateAsync(Func<Type, string, string, IReadOnlyList<CodeLensElement>, CancellationToken, Task<IReadOnlyList<CodeLensResult>>> factory,
-			ITextEditor current, OpenLensDocumentContext context, IReadOnlyList<OpenLensAnchor> anchors, CancellationToken cancellationToken)
+		async Task<IReadOnlyList<OpenLensItem>> CreateAsync(Func<Type, string, string, IReadOnlyList<CodeLensElement>, bool, CancellationToken, Task<IReadOnlyList<CodeLensResult>>> factory,
+			ITextEditor current, OpenLensDocumentContext context, IReadOnlyList<OpenLensAnchor> anchors, bool keepOthers, CancellationToken cancellationToken)
 		{
-			var (text, projectGuid) = await SD.MainThread.InvokeAsync(() => (current.Document.Text, ProjectGuidOf(context.FileName))).ConfigureAwait(false);
-			var elements = new List<CodeLensElement>(anchors.Count);
-			foreach (OpenLensAnchor anchor in anchors)
-				elements.Add(ToElement(context, anchor, text.Length) is var element && element.ProjectGuid == null ? element with { ProjectGuid = projectGuid } : element);
+			// The document, which also turns the anchors' positions into offsets, belongs to the UI thread.
+			var (text, elements) = await SD.MainThread.InvokeAsync(() => {
+				string documentText = current.Document.Text;
+				Guid? projectGuid = ProjectGuidOf(context.FileName);
+				return (documentText, anchors.Select(anchor => ToElement(context, anchor, documentText.Length))
+					.Select(element => element.ProjectGuid == null ? element with { ProjectGuid = projectGuid } : element).ToList());
+			}).ConfigureAwait(false);
 			IReadOnlyList<CodeLensResult> results;
 			try {
-				results = await factory(ProviderType, context.FileName, text, elements, cancellationToken).ConfigureAwait(false);
+				results = await factory(ProviderType, context.FileName, text, elements, keepOthers, cancellationToken).ConfigureAwait(false);
 			} catch (OperationCanceledException) {
 				throw;
 			} catch (Exception ex) {
@@ -143,8 +153,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (result == null || result.ElementIndex < 0 || result.ElementIndex >= anchors.Count)
 					continue;
 				OpenLensCommand? command = null;
-				if (result.Invokable) {
-					int lensId = result.LensId;
+				int lensId = result.LensId;
+				if (result.Menu is { Length: > 0 } menu) {
+					command = new OpenLensCommand("OpenLens.ShowMenu", new OpenLensMenu(menu
+						.Select((item, index) => new OpenLensMenuItem(item.Title, () => _ = ExecuteAsync(lensId, index), item.Icon)).ToList()));
+				} else if (result.Invokable) {
 					command = new OpenLensCommand("OpenLens.RunAction", (Action)(() => _ = ExecuteAsync(lensId)));
 				}
 				items.Add(new OpenLensItem(Id, Id + ":" + result.LensId, anchors[result.ElementIndex].AnchorId, Order,
@@ -154,13 +167,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		/// <summary>Runs a clicked lens in the background; a failure is logged.</summary>
-		internal async Task ExecuteAsync(int lensId)
+		internal async Task ExecuteAsync(int lensId, int menuItem = -1)
 		{
 			var execute = ExecuteFactory;
 			if (execute == null)
 				return;
 			try {
-				await Task.Run(() => execute(ProviderType, lensId, CancellationToken.None)).ConfigureAwait(false);
+				await Task.Run(() => execute(ProviderType, lensId, menuItem, CancellationToken.None)).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("CodeLens " + lensId + " of " + ProviderType.FullName + " failed: " + ex.Message);
 			}
@@ -177,7 +190,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var factory = ProvideFactory;
 			var current = editor;
 			IReadOnlyList<OpenLensItem> created = factory == null || current == null ? Array.Empty<OpenLensItem>()
-				: await CreateAsync(factory, current, context, new[] { anchor }, cancellationToken).ConfigureAwait(false);
+				: await CreateAsync(factory, current, context, new[] { anchor }, keepOthers: true, cancellationToken).ConfigureAwait(false);
 			return created.Count > 0 ? created[0] with { LensId = item.LensId }
 				: item with { Presentation = new OpenLensPresentation(string.Empty), ResolveData = null, IsResolved = true };
 		}

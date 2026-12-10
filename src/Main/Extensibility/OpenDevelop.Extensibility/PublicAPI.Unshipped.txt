@@ -486,6 +486,8 @@ OpenDevelop.Extensibility.Editor.CodeLensLabel.Tooltip.get -> string?
 OpenDevelop.Extensibility.Editor.CodeLensLabel.Tooltip.init -> void
 OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration
 OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration.CodeLensProviderConfiguration(string! displayName) -> void
+OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration.CreateWhenVisible.get -> bool
+OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration.CreateWhenVisible.init -> void
 OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration.DisplayName.get -> string!
 OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration.Priority.get -> int
 OpenDevelop.Extensibility.Editor.CodeLensProviderConfiguration.Priority.init -> void
@@ -529,6 +531,7 @@ OpenDevelop.Extensibility.Editor.EditorExtensibility
 OpenDevelop.Extensibility.Editor.EditorExtensibility.EditAsync(System.Action<OpenDevelop.Extensibility.Editor.EditBatch!>! buildBatch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.EditResponse!>!
 OpenDevelop.Extensibility.Editor.EditorExtensibility.GetActiveTextViewAsync(OpenDevelop.Extensibility.Commands.IClientContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.TextViewSnapshot?>!
 OpenDevelop.Extensibility.Editor.EditorExtensibility.GetEditorOptionValueAsync<T>(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, OpenDevelop.Extensibility.Editor.IEditorOption<T>! option, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.EditorOptionValue<T>!>!
+OpenDevelop.Extensibility.Editor.EditorExtensibility.InvalidateCodeLenses<TProvider>() -> void
 OpenDevelop.Extensibility.Editor.EditorExtensibility.SubscribeAsync(OpenDevelop.Extensibility.Editor.ITextViewChangedListener! listener, string? filterRegex, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Editor.EditorExtensibility.SubscribeToOptionChangesAsync<T>(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, OpenDevelop.Extensibility.Editor.TextDocumentOption<T>! option, System.Threading.CancellationToken cancellationToken, System.Func<T, System.Threading.Tasks.Task!>! changeHandler) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Editor.EditorExtensibility.SubscribeToOptionChangesAsync<T>(OpenDevelop.Extensibility.Editor.TextViewSnapshot! textView, OpenDevelop.Extensibility.Editor.TextViewOption<T>! option, System.Threading.CancellationToken cancellationToken, System.Func<T, System.Threading.Tasks.Task!>! changeHandler) -> System.Threading.Tasks.Task<System.IDisposable!>!
@@ -585,6 +588,8 @@ OpenDevelop.Extensibility.Editor.MarginPlacement.Equals(OpenDevelop.Extensibilit
 OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues
 OpenDevelop.Extensibility.Editor.MarginPlacement.MarginPlacement() -> void
 OpenDevelop.Extensibility.Editor.MarginPlacement.Name.get -> string!
+OpenDevelop.Extensibility.Editor.MenuCodeLens
+OpenDevelop.Extensibility.Editor.MenuCodeLens.MenuCodeLens() -> void
 OpenDevelop.Extensibility.Editor.NormalizedTextRangeCollection
 OpenDevelop.Extensibility.Editor.NormalizedTextRangeCollection.Count.get -> int
 OpenDevelop.Extensibility.Editor.NormalizedTextRangeCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<OpenDevelop.Extensibility.Editor.TextRange>!
@@ -2051,6 +2056,7 @@ abstract OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvide
 abstract OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditorConfiguration.get -> OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration!
 abstract OpenDevelop.Extensibility.Editor.CodeLens.GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CodeLensLabel>!
 abstract OpenDevelop.Extensibility.Editor.InvokableCodeLens.ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, OpenDevelop.Extensibility.Commands.IClientContext! clientContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+abstract OpenDevelop.Extensibility.Editor.MenuCodeLens.GetMenuItemsAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuCommand!>!>!
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Attach(System.IServiceProvider! textView) -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Detach() -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewMarginProvider.CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget! textView, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!

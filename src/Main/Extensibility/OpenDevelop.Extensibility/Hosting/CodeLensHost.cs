@@ -17,7 +17,11 @@ namespace OpenDevelop.Extensibility.Hosting
 
 	/// <summary>A lens a provider gave the element at <paramref name="ElementIndex"/> of the request.</summary>
 	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
-	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable, string? Image = null);
+	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable, string? Image = null, CodeLensMenuItem[]? Menu = null);
+
+	/// <summary>An item of a <see cref="MenuCodeLens"/>'s menu; the IDE runs it by its index.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record CodeLensMenuItem(string Title, string? Icon = null);
 
 	/// <summary>
 	/// Keeps the CodeLenses one <see cref="ICodeLensProvider"/> instance gave, per document, for the IDE (in process or in the
@@ -32,8 +36,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		readonly Func<ToolWindows.RemoteUserControl, string, CancellationToken, Task>? showVisualization;
 		readonly object gate = new();
 		readonly Dictionary<string, List<int>> lensIdsByDocument = new(StringComparer.OrdinalIgnoreCase);
-		readonly Dictionary<int, (CodeLens Lens, CodeElementContext Context)> lenses = new();
+		readonly Dictionary<int, Entry> lenses = new();
 		int nextId;
+
+		sealed record Entry(CodeLens Lens, CodeElementContext Context, string UniqueIdentifier, IReadOnlyList<DynamicMenuCommand> Menu);
 
 		/// <param name="showVisualization">
 		/// Shows a <see cref="VisualCodeLens"/>'s control with a title and completes when it is closed; by default a dialog of
@@ -49,13 +55,18 @@ namespace OpenDevelop.Extensibility.Hosting
 		}
 
 		/// <summary>The lenses of <paramref name="elements"/> in the document; the document's previous lenses are disposed.</summary>
-		public async Task<CodeLensResult[]> ProvideAsync(string filePath, string text, IReadOnlyList<CodeLensElement> elements, CancellationToken cancellationToken)
+		/// <param name="keepOthers">
+		/// True when only some elements of the document are asked for (those that came into view): the lenses the other elements
+		/// got for the same text stay usable.
+		/// </param>
+		public async Task<CodeLensResult[]> ProvideAsync(string filePath, string text, IReadOnlyList<CodeLensElement> elements, CancellationToken cancellationToken, bool keepOthers = false)
 		{
 			if (filePath == null)
 				throw new ArgumentNullException(nameof(filePath));
 			if (elements == null)
 				throw new ArgumentNullException(nameof(elements));
-			Release(filePath);
+			if (!keepOthers)
+				Release(filePath);
 			var document = new TextDocumentSnapshot(filePath, text ?? throw new ArgumentNullException(nameof(text)));
 			var results = new List<CodeLensResult>();
 			var created = new List<int>();
@@ -72,13 +83,24 @@ namespace OpenDevelop.Extensibility.Hosting
 					int id;
 					lock (gate) {
 						id = ++nextId;
-						lenses[id] = (lens, context);
+						lenses[id] = new Entry(lens, context, element.UniqueIdentifier, Array.Empty<DynamicMenuCommand>());
 					}
 					created.Add(id);
 					lens.Invalidated += invalidated;
 					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false);
+					CodeLensMenuItem[]? menu = null;
+					if (lens is MenuCodeLens menuLens) {
+						var items = (await menuLens.GetMenuItemsAsync(context, cancellationToken).ConfigureAwait(false) ?? Array.Empty<DynamicMenuCommand>())
+							.Where(item => item is { IsEnabled: true }).ToArray();
+						lock (gate) {
+							if (lenses.TryGetValue(id, out Entry? entry))
+								lenses[id] = entry with { Menu = items };
+						}
+						if (items.Length > 0)
+							menu = items.Select(item => new CodeLensMenuItem(item.DisplayName, NameOf(item.Icon))).ToArray();
+					}
 					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null,
-						label.Image is { Name.Length: > 0 } image ? image.Name : null));
+						NameOf(label.Image), menu));
 				}
 			} catch {
 				DisposeLenses(created);
@@ -86,17 +108,30 @@ namespace OpenDevelop.Extensibility.Hosting
 			}
 			lock (gate) {
 				// A concurrent request for the same document keeps only the newest lenses.
-				if (lensIdsByDocument.Remove(filePath, out List<int>? superseded))
+				if (lensIdsByDocument.Remove(filePath, out List<int>? previous)) {
+					List<int> superseded = keepOthers ? previous.Where(id => IsSupersededLocked(id, elements, document)).ToList() : previous;
 					DisposeLensesLocked(superseded);
+					if (keepOthers)
+						created.InsertRange(0, previous.Except(superseded));
+				}
 				lensIdsByDocument[filePath] = created;
 			}
 			return results.ToArray();
 		}
 
+		// A lens of another text of the document, or one of an element that was asked for again.
+		bool IsSupersededLocked(int id, IReadOnlyList<CodeLensElement> elements, TextDocumentSnapshot document)
+			=> !lenses.TryGetValue(id, out Entry? entry)
+				|| entry.Context.Document.Text != document.Text
+				|| elements.Any(e => e != null && e.UniqueIdentifier == entry.UniqueIdentifier && e.Range.Start == entry.Context.Range.Start);
+
+		static string? NameOf(ImageMoniker? image) => image is { Name.Length: > 0 } named ? named.Name : null;
+
 		/// <summary>Runs the invokable lens <paramref name="lensId"/>, or shows a visual one; false when it is gone or cannot be invoked.</summary>
-		public async Task<bool> ExecuteAsync(int lensId, CancellationToken cancellationToken)
+		/// <param name="menuItem">For a <see cref="MenuCodeLens"/>, the index of the menu item to run.</param>
+		public async Task<bool> ExecuteAsync(int lensId, CancellationToken cancellationToken, int menuItem = -1)
 		{
-			(CodeLens Lens, CodeElementContext Context) entry;
+			Entry? entry;
 			lock (gate) {
 				if (!lenses.TryGetValue(lensId, out entry))
 					return false;
@@ -110,6 +145,12 @@ namespace OpenDevelop.Extensibility.Hosting
 					?? throw new InvalidOperationException(visual.GetType().FullName + ".GetVisualizationAsync returned null.");
 				using (control)
 					await showVisualization(control, label.Text ?? string.Empty, cancellationToken).ConfigureAwait(false);
+				return true;
+			}
+			if (entry.Lens is MenuCodeLens) {
+				if (menuItem < 0 || menuItem >= entry.Menu.Count)
+					return false;
+				await entry.Menu[menuItem].Callback(clientContext, cancellationToken).ConfigureAwait(false);
 				return true;
 			}
 			if (entry.Lens is not InvokableCodeLens invokable)

@@ -1,4 +1,6 @@
 #nullable enable
+#pragma warning disable OD0001 // IOpenLensProvider is obsolete for add-ins; the IDE itself shows its lenses through it.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

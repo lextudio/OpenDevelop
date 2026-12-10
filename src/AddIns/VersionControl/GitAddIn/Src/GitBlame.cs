@@ -53,7 +53,7 @@ namespace ICSharpCode.GitAddIn
 	/// before this (only <see cref="GitGuiWrapper.Log"/>, which shells a whole-file
 	/// <c>git log --stat</c> out to an external viewer with no parsed result). Blames exactly one
 	/// line at a time (<paramref name="line"/> in <see cref="GetLastEditAsync"/>) rather than a
-	/// range, since the only caller (<c>GitOpenLensProvider</c>) only ever needs "who last touched
+	/// range, since the only caller (<c>GitHistoryCodeLensProvider</c>) only ever needs "who last touched
 	/// this declaration's header line" - a single-line blame is also a single-commit porcelain
 	/// output, which is far simpler to parse correctly than a multi-line range (repeated lines from
 	/// the same commit omit most of the metadata fields the second time they appear).

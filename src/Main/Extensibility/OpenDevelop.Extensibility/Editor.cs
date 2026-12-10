@@ -926,6 +926,14 @@ namespace OpenDevelop.Extensibility.Editor
 		}
 
 		/// <summary>
+		/// Asks the IDE to ask the CodeLens provider <typeparamref name="TProvider"/> for its lenses again, in every editor (an
+		/// OpenDevelop addition). <see cref="CodeLens.Invalidate"/> refreshes a lens that exists; this also reaches the elements
+		/// the provider gave none, for example when a test run has finished.
+		/// </summary>
+		public void InvalidateCodeLenses<TProvider>() where TProvider : ExtensionPart, ICodeLensProvider
+			=> extensibility.Host.InvalidateCodeLens(typeof(TProvider).FullName!);
+
+		/// <summary>
 		/// A snapshot of the text editor of the document that was active when the command was invoked, or null when
 		/// that document is not open in a text editor.
 		/// </summary>

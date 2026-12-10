@@ -94,7 +94,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 					Type type = args.AddIn.FindType(args.Codon["class"])
 						?? throw new InvalidOperationException("Cannot find the class of CodeLens provider " + args.Codon.Id);
 					int.TryParse(args.Codon.Properties["priority"], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int priority);
-					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider(type, priority);
+					return new ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider(type, priority,
+						string.Equals(args.Codon.Properties["createWhenVisible"], "true", StringComparison.OrdinalIgnoreCase));
 				}
 				// An extension's tagger provider (it may run out of process): the IDE shows its tags as text markers.
 				if (string.Equals(args.Codon.Properties["tagger"], "true", StringComparison.OrdinalIgnoreCase)) {

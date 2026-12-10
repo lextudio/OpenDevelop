@@ -21,7 +21,7 @@ namespace ICSharpCode.GitAddIn
 	/// <summary>
 	/// At startup: the editor's change markers compare against HEAD, the Solution Explorer shows Git status overlays,
 	/// files added, removed or renamed in the IDE are added to or removed from the index (see the settings), and the
-	/// "Author, N days ago" lens is registered.
+	/// "Author, N days ago" lens follows the repository's changes.
 	/// </summary>
 	[Contribution]
 	public sealed class StartGitCommand : Command
@@ -34,7 +34,7 @@ namespace ICSharpCode.GitAddIn
 			=> SD.MainThread.InvokeAsync(() => {
 				VersioningServices.Instance.DocumentVersionProviders.Add(new GitVersionProvider());
 				new RegisterEventsCommand().Run();
-				new RegisterGitOpenLensProviderCommand().Run();
+				new GitHistoryCodeLensRefresh(Extensibility).Run();
 			});
 	}
 }

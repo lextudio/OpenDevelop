@@ -20,31 +20,32 @@ using System;
 using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Editor;
 
 namespace ICSharpCode.GitAddIn
 {
 	/// <summary>
-	/// Registers <see cref="GitOpenLensProvider"/> against the shared
-	/// <see cref="OpenLensProviderRegistry"/>, and wires up the refresh triggers doc
-	/// §10.4 calls for: HEAD/index change (<see cref="GitHeadWatcher"/>, re-created per solution
+	/// Asks for the lenses of <see cref="GitHistoryCodeLensProvider"/> again when the history changes, on the triggers
+	/// doc/technotes/openlens.md §10.4 calls for: HEAD/index change (<see cref="GitHeadWatcher"/>, re-created per solution
 	/// since the working copy root can change) and a file save (<see cref="FileUtility.FileSaved"/>,
 	/// already used for the overlay-icon cache elsewhere in this AddIn).
 	/// </summary>
-	public sealed class RegisterGitOpenLensProviderCommand : IDisposable
+	public sealed class GitHistoryCodeLensRefresh : IDisposable
 	{
-		OpenLensProviderRegistry registry;
-		IDisposable registration;
+		readonly OpenDevelopExtensibility extensibility;
 		IDisposable solutionOpenedSubscription;
 		IDisposable solutionClosedSubscription;
 		GitHeadWatcher headWatcher;
 
+		public GitHistoryCodeLensRefresh(OpenDevelopExtensibility extensibility)
+		{
+			this.extensibility = extensibility ?? throw new ArgumentNullException(nameof(extensibility));
+		}
+
 		public void Run()
 		{
-			registry = SD.GetRequiredService<OpenLensProviderRegistry>();
-			registration = registry.RegisterProvider(new GitOpenLensProvider());
-
 			solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpened);
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			FileUtility.FileSaved += OnFileSaved;
@@ -69,7 +70,7 @@ namespace ICSharpCode.GitAddIn
 				// A submodule/linked worktree's ".git" is a file, not a directory
 				// (GitHeadWatcher's own doc comment) - FileSystemWatcher throws for that. No HEAD-
 				// change refresh in that case; the file-saved trigger below still works.
-				LoggingService.Warn("GitOpenLens: couldn't watch '" + wcRoot + "/.git' for HEAD changes. " + ex.Message);
+				LoggingService.Warn("Git history lens: couldn't watch '" + wcRoot + "/.git' for HEAD changes. " + ex.Message);
 			}
 		}
 
@@ -82,11 +83,11 @@ namespace ICSharpCode.GitAddIn
 			}
 		}
 
-		void OnHeadChanged(object sender, EventArgs e) =>
-			registry.RequestRefresh(new OpenLensRefreshEventArgs("Git"));
+		void OnHeadChanged(object sender, EventArgs e) => Refresh();
 
-		void OnFileSaved(object sender, FileNameEventArgs e) =>
-			registry.RequestRefresh(new OpenLensRefreshEventArgs("Git"));
+		void OnFileSaved(object sender, FileNameEventArgs e) => Refresh();
+
+		void Refresh() => extensibility.Editor().InvalidateCodeLenses<GitHistoryCodeLensProvider>();
 
 		public void Dispose()
 		{
@@ -94,7 +95,6 @@ namespace ICSharpCode.GitAddIn
 			solutionClosedSubscription?.Dispose();
 			FileUtility.FileSaved -= OnFileSaved;
 			DisposeWatcher();
-			registration?.Dispose();
 		}
 	}
 }

@@ -442,6 +442,72 @@ public class ExtensibilityAreasTests
 			=> Task.FromResult<CodeLens?>(Lens);
 	}
 
+	sealed class MenuLens : MenuCodeLens
+	{
+		public readonly List<string?> Picked = new();
+		public bool Disposed;
+		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult(new CodeLensLabel { Text = "menu" });
+		public override Task<IReadOnlyList<DynamicMenuCommand>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult<IReadOnlyList<DynamicMenuCommand>>(new DynamicMenuCommand[] {
+				new("Off", (_, _) => throw new InvalidOperationException()) { IsEnabled = false },
+				new("Run", async (context, ct) => Picked.Add("run " + await context.GetSelectedPathAsync(ct))) { Icon = "Icons.16x16.Run" },
+				new("Debug", (_, _) => { Picked.Add("debug"); return Task.CompletedTask; }),
+			});
+		protected override void Dispose(bool isDisposing) => Disposed = true;
+	}
+
+	sealed class MenuProvider : ICodeLensProvider
+	{
+		public readonly List<MenuLens> Created = new();
+		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("menu");
+		public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			Created.Add(new MenuLens());
+			return Task.FromResult<CodeLens?>(Created[^1]);
+		}
+	}
+
+	// A menu lens sends its enabled items with the label; the IDE runs the picked one by its index.
+	[Fact]
+	public async Task CodeLensHost_SendsAMenuLensesItems_AndRunsThePickedOne()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var provider = new MenuProvider();
+		using var host = new CodeLensHost(provider, () => { });
+		var lens = Assert.Single(await host.ProvideAsync(Full("m.cs"), "C Mxy", new[] { new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3)) }, ct));
+		Assert.False(lens.Invokable);
+		Assert.Equal(new[] { new CodeLensMenuItem("Run", "Icons.16x16.Run"), new CodeLensMenuItem("Debug") }, lens.Menu!);
+		Assert.True(await host.ExecuteAsync(lens.LensId, ct, 1));
+		Assert.True(await host.ExecuteAsync(lens.LensId, ct, 0));
+		Assert.Equal(new[] { "debug", "run " + Full("m.cs") }, provider.Created[0].Picked);
+		Assert.False(await host.ExecuteAsync(lens.LensId, ct));
+		Assert.False(await host.ExecuteAsync(lens.LensId, ct, 2));
+	}
+
+	// Lenses created one by one as their elements scroll into view stay usable together; one asked for again, or of an
+	// older text, goes away.
+	[Fact]
+	public async Task CodeLensHost_KeepsTheOtherElementsLenses_WhenAskedTo()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var provider = new MenuProvider();
+		using var host = new CodeLensHost(provider, () => { });
+		var first = new[] { new CodeLensElement("Method", "A", "C.A", new TextRange(0, 1)) };
+		var second = new[] { new CodeLensElement("Method", "B", "C.B", new TextRange(2, 1)) };
+		var a = Assert.Single(await host.ProvideAsync(Full("k.cs"), "A B", first, ct, keepOthers: true));
+		var b = Assert.Single(await host.ProvideAsync(Full("k.cs"), "A B", second, ct, keepOthers: true));
+		Assert.True(await host.ExecuteAsync(a.LensId, ct, 1));
+		Assert.True(await host.ExecuteAsync(b.LensId, ct, 1));
+		await host.ProvideAsync(Full("k.cs"), "A B", first, ct, keepOthers: true);
+		Assert.Equal(new[] { true, false, false }, provider.Created.Select(l => l.Disposed).ToArray());
+		Assert.True(await host.ExecuteAsync(b.LensId, ct, 1));
+		await host.ProvideAsync(Full("k.cs"), "A B ", first, ct, keepOthers: true);
+		Assert.Equal(new[] { true, true, true, false }, provider.Created.Select(l => l.Disposed).ToArray());
+		await host.ProvideAsync(Full("k.cs"), "A B ", second, ct);
+		Assert.Equal(new[] { true, true, true, true, false }, provider.Created.Select(l => l.Disposed).ToArray());
+	}
+
 	sealed class ProjectRecorder : ICodeLensProvider
 	{
 		public readonly List<Guid?> Projects = new();

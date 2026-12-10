@@ -161,9 +161,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.SessionFactory =
 				(type, view, update) => extensionCommandFactory.Value.OpenTextViewTaggerAsync(type, view, update);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ProvideFactory =
-				(type, filePath, text, elements, cancellationToken) => extensionCommandFactory.Value.ProvideCodeLensesAsync(type, filePath, text, elements, cancellationToken);
+				(type, filePath, text, elements, keepOthers, cancellationToken) => extensionCommandFactory.Value.ProvideCodeLensesAsync(type, filePath, text, elements, cancellationToken, keepOthers);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ExecuteFactory =
-				(type, lensId, cancellationToken) => extensionCommandFactory.Value.ExecuteCodeLensAsync(type, lensId, cancellationToken);
+				(type, lensId, menuItem, cancellationToken) => extensionCommandFactory.Value.ExecuteCodeLensAsync(type, lensId, cancellationToken, menuItem);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider.ReleaseFactory =
 				(type, filePath) => extensionCommandFactory.Value.ReleaseCodeLensesAsync(type, filePath);
 			ICSharpCode.SharpDevelop.Extensibility.ExternalSettingsPage.ReadFactory =

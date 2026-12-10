@@ -226,6 +226,19 @@ namespace OpenDevelop.Extensibility.Editor
 		public abstract Task<ToolWindows.RemoteUserControl> GetVisualizationAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken);
 	}
 
+	/// <summary>
+	/// A CodeLens that opens a menu when the user clicks it (an OpenDevelop addition; VisualStudio.Extensibility has none): the
+	/// test lens offers Run and Debug this way.
+	/// </summary>
+	public abstract class MenuCodeLens : CodeLens
+	{
+		/// <summary>
+		/// The menu's items, asked for with the lens's label. An item that is not enabled is left out. Its callback runs on a
+		/// background thread when the user picks it, with the lens's document as the active document and the selection.
+		/// </summary>
+		public abstract Task<IReadOnlyList<DynamicMenuCommand>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+	}
+
 	/// <summary>Describes an <see cref="ICodeLensProvider"/>, as VisualStudio.Extensibility's <c>CodeLensProviderConfiguration</c>.</summary>
 	public sealed class CodeLensProviderConfiguration
 	{
@@ -238,6 +251,13 @@ namespace OpenDevelop.Extensibility.Editor
 
 		/// <summary>Orders this provider's lenses among the others on an element: lower first.</summary>
 		public int Priority { get; init; }
+
+		/// <summary>
+		/// True to create a lens only when its element scrolls into view, with a placeholder until then (an OpenDevelop addition):
+		/// for labels that are costly to get, such as those that start a process. By default every element of the document is
+		/// asked for at once, unless its <see cref="CodeLensTag.DisplayBeforeCreatingCodeLenses"/> says otherwise.
+		/// </summary>
+		public bool CreateWhenVisible { get; init; }
 	}
 
 	/// <summary>

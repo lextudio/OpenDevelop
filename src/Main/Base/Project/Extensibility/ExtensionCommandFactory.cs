@@ -557,9 +557,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		/// <summary>
 		/// The CodeLenses the provider <paramref name="type"/> gives <paramref name="elements"/> of a document, in process or in
-		/// the extension's add-in host process; the document's previous lenses of that provider are disposed.
+		/// the extension's add-in host process; the document's previous lenses of that provider are disposed, except, with
+		/// <paramref name="keepOthers"/>, those of the elements not asked for.
 		/// </summary>
-		public async Task<IReadOnlyList<CodeLensResult>> ProvideCodeLensesAsync(Type type, string filePath, string text, IReadOnlyList<CodeLensElement> elements, CancellationToken cancellationToken)
+		public async Task<IReadOnlyList<CodeLensResult>> ProvideCodeLensesAsync(Type type, string filePath, string text, IReadOnlyList<CodeLensElement> elements, CancellationToken cancellationToken, bool keepOthers = false)
 		{
 			if (!IsCodeLensProvider(type))
 				throw new ArgumentException(type + " is not an extension CodeLens provider.", nameof(type));
@@ -567,16 +568,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
 				using (joinRemoteHostCalls?.Invoke()) {
 					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
-					return await process.ProvideCodeLensesAsync(type.FullName, filePath, text, elements.ToArray(), cancellationToken).ConfigureAwait(false)
+					return await process.ProvideCodeLensesAsync(type.FullName, filePath, text, elements.ToArray(), cancellationToken, keepOthers).ConfigureAwait(false)
 						?? Array.Empty<CodeLensResult>();
 				}
 			}
 			CodeLensHost host = await GetCodeLensHostAsync(type, cancellationToken).ConfigureAwait(false);
-			return await host.ProvideAsync(filePath, text, elements, cancellationToken).ConfigureAwait(false);
+			return await host.ProvideAsync(filePath, text, elements, cancellationToken, keepOthers).ConfigureAwait(false);
 		}
 
-		/// <summary>Runs the invokable lens <paramref name="lensId"/> of the provider <paramref name="type"/>; false when it is gone.</summary>
-		public async Task<bool> ExecuteCodeLensAsync(Type type, int lensId, CancellationToken cancellationToken)
+		/// <summary>Runs the lens <paramref name="lensId"/> of the provider <paramref name="type"/>, or an item of its menu; false when it is gone.</summary>
+		public async Task<bool> ExecuteCodeLensAsync(Type type, int lensId, CancellationToken cancellationToken, int menuItem = -1)
 		{
 			if (!IsCodeLensProvider(type))
 				throw new ArgumentException(type + " is not an extension CodeLens provider.", nameof(type));
@@ -584,11 +585,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
 				using (joinRemoteHostCalls?.Invoke()) {
 					ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
-					return await process.ExecuteCodeLensAsync(type.FullName, lensId, cancellationToken).ConfigureAwait(false);
+					return await process.ExecuteCodeLensAsync(type.FullName, lensId, cancellationToken, menuItem).ConfigureAwait(false);
 				}
 			}
 			CodeLensHost host = await GetCodeLensHostAsync(type, cancellationToken).ConfigureAwait(false);
-			return await host.ExecuteAsync(lensId, cancellationToken).ConfigureAwait(false);
+			return await host.ExecuteAsync(lensId, cancellationToken, menuItem).ConfigureAwait(false);
 		}
 
 		/// <summary>The document closed: the provider's lenses of it are disposed (a provider never asked has none).</summary>

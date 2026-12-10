@@ -56,10 +56,9 @@
     <Compile Include="MtpTestFramework.cs" />
     <Compile Include="MtpTestProject.cs" />
     <Compile Include="MtpTestRunner.cs" />
+    <Compile Include="TestCodeLensProvider.cs" />
     <Compile Include="VsTestNotice.cs" />
-    <Compile Include="TestOpenLensProvider.cs" />
     <Compile Include="TestLensMenuContributors.cs" />
-    <Compile Include="RegisterTestOpenLensProviderCommand.cs" />
     <Compile Include="UnitTestingExtension.cs" />
     <!-- See doc/technotes/unit-testing.md "Implemented: Roslyn-assisted discovery". Deliberately not
          under Service/*.cs or TestRunner/*.cs above (those wildcards would also pull in the rest

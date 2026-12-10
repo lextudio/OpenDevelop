@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Editor;
 
 namespace ICSharpCode.UnitTesting
 {
@@ -58,7 +59,7 @@ namespace ICSharpCode.UnitTesting
 		// Definition (GotoDefinitionCommand, which follows the pad's selection).
 	}
 
-	/// <summary>Registers the test lens.</summary>
+	/// <summary>Asks for the test lenses again when a test run has ended.</summary>
 	[Contribution]
 	public sealed class UnitTestingStartupCommand : Command
 	{
@@ -67,6 +68,14 @@ namespace ICSharpCode.UnitTesting
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new RegisterTestOpenLensProviderCommand().Run());
+			=> SD.MainThread.InvokeAsync(() => {
+				// Also raised when a run starts; only its end changes a result.
+				if (SD.GetService<ITestService>() is { } testService) {
+					testService.RunningTestsChanged += (_, _) => {
+						if (!testService.IsRunningTests)
+							Extensibility.Editor().InvalidateCodeLenses<TestCodeLensProvider>();
+					};
+				}
+			});
 	}
 }
