@@ -16,6 +16,8 @@ Download a package for your platform from [GitHub Releases](https://github.com/l
 
 Packages are framework-dependent. The current release template calls for the **.NET 11 runtime**; older releases may need a different runtime. Building projects also requires a suitable .NET SDK, selected in **Tools > Options > .NET SDK**.
 
+New to OpenDevelop? Read the [user manual](https://github.com/lextudio/opendevelop-docs/blob/master/manual/README.md).
+
 ## Features
 
 - **Editing:** AvalonEdit-based source editing, syntax highlighting, navigation and language services, including Roslyn for C# and Visual Basic.
@@ -44,7 +46,7 @@ See [Build from source](doc/technotes/build-from-source.md) for package synchron
 
 ## Architecture and background
 
-OpenDevelop grew from SharpDevelop and its workbench and AddInTree. It combines that foundation with modern .NET project services, language tooling and protocol-based debugging, while developing compatibility layers and out-of-process designers.
+OpenDevelop grew from SharpDevelop and its workbench and AddInTree; the [history](https://github.com/lextudio/opendevelop-docs/blob/master/history/README.md) tells how. It combines that foundation with modern .NET project services, language tooling and protocol-based debugging, while developing compatibility layers and out-of-process designers.
 
 - [Decompiled-source debugging](doc/technotes/decompiled-debugging.md)
 - [Visual Studio Editor API compatibility](doc/technotes/vs-editor-api.md) and its [measured API gap](doc/technotes/vs-editor-api-gap.md)

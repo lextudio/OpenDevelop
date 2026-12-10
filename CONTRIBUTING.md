@@ -85,19 +85,19 @@ pull request and no permission from us.
   [UI framework](#fixes-in-the-ui-framework).
 
 To get started with an add-in, read the guides, samples and API reference in
-[lextudio/opendevelop-extensibility](https://github.com/lextudio/opendevelop-extensibility). They describe
-`OpenDevelop.Extensibility`, which is available from OpenDevelop 6.0.0. The same version deprecates the AddIn-tree API
-inherited from SharpDevelop, so do not base new add-ins on it.
+[lextudio/opendevelop-docs](https://github.com/lextudio/opendevelop-docs/blob/master/extensibility/README.md). They
+describe `OpenDevelop.Extensibility`, which is available from OpenDevelop 6.0.0. The same version deprecates the
+AddIn-tree API inherited from SharpDevelop, so do not base new add-ins on it.
 
 ## Fixes in the UI framework
 
 OpenDevelop runs on LibreWPF and LibreWinForms, which draw through ProGPU. It gets all three from
 [OpenAvalon](https://github.com/lextudio/openavalon), a distribution that combines them and publishes matching packages.
 
-Send a fix for one of them to the upstream project whenever you can, and to OpenAvalon only if the problem is specific to it.
-The [contribution guide of OpenAvalon](https://github.com/lextudio/openavalon/blob/main/CONTRIBUTING.md) lists the projects
-and explains how to tell the difference. If you cannot tell where a problem comes from, open an issue here, and we will help
-you to find out.
+Send a fix for one of them to the upstream project whenever you can, and to OpenAvalon only if the problem is specific to
+it. The [contribution guide of OpenAvalon](https://github.com/lextudio/openavalon/blob/main/CONTRIBUTING.md) lists the
+projects and explains how to tell the difference. If you cannot tell where a problem comes from, open an issue here, and
+we will help you to find out.
 
 ## Building from source
 
