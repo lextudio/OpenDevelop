@@ -194,7 +194,15 @@
   </Target>
   <Target Name="OpenDevelopValidateAddin" BeforeTargets="Build" Condition="'$(OpenDevelopAddin)' == 'true'">
     <Error Condition="'$(OpenDevelopAddinKind)' != 'InProcess' And '$(OpenDevelopAddinKind)' != 'InProcessDependency' And '$(OpenDevelopAddinKind)' != 'OutOfProcessHost'" Text="OpenDevelopAddinKind must be InProcess, InProcessDependency, or OutOfProcessHost, not '$(OpenDevelopAddinKind)'." />
-    <Error Condition="'$(OpenDevelopAddinKind)' == 'InProcess' And '@(OpenDevelopAddinManifest)' == '' And '$(OpenDevelopUseExtensibility)' != 'true'" Text="No .addin manifest was found. Add one beside the project or declare OpenDevelopAddinManifest explicitly." />
+    <Error Condition="'$(OpenDevelopAddinKind)' == 'InProcess' And '@(OpenDevelopAddinManifest)' == '' And '$(OpenDevelopUseExtensibility)' != 'true'" Text="This add-in has no manifest. Set OpenDevelopUseExtensibility to true and write [Contribution] classes against OpenDevelop.Extensibility; the build then generates the manifest." />
+    <!-- A hand-written manifest is the AddIn-tree API as data: no compiler sees the types it names, so the obsolete warnings
+         of that API (OD0001) would never reach its author. -->
+    <PropertyGroup>
+      <OpenDevelopHandWrittenManifest Condition="'$(OpenDevelopAddinKind)' == 'InProcess' And '@(OpenDevelopAddinManifest)' != '' And '$(OpenDevelopUseExtensibility)' != 'true'">true</OpenDevelopHandWrittenManifest>
+    </PropertyGroup>
+    <Warning Condition="'$(OpenDevelopHandWrittenManifest)' == 'true'" Code="OD0001" File="@(OpenDevelopAddinManifest)"
+             HelpLink="https://opendevelop.net/extensibility/from-addin-tree"
+             Text="A hand-written .addin manifest is obsolete. Set OpenDevelopUseExtensibility to true and write [Contribution] classes against OpenDevelop.Extensibility; the build then generates the manifest." />
     <!-- A RuntimeIdentifier makes the compiler stamp the output for one architecture; OpenDevelop
          loads AddIns into a process whose architecture follows the user's dotnet host, so such an
          assembly throws "The assembly architecture is not compatible with the current process

@@ -64,6 +64,7 @@
     <Error Condition="!Exists('$(OutputPath)Addin.Private.dll')" Text="Addin-private DLL was incorrectly trimmed." />
     <Error Condition="!Exists('$(OutputPath)Sample.addin')" Text="Addin manifest was not deployed." />
     <Error Condition="'$(OpenDevelopDistributionBuild)' == 'true' And Exists('$(OutputPath)Addin.Private.xml')" Text="Assembly XML documentation was not pruned." />
+    <Error Condition="'$(OpenDevelopHandWrittenManifest)' != 'true'" Text="The hand-written manifest gave no obsolete warning." />
     <Error Condition="!Exists('$(OutputPath)Layout.xml')" Text="Runtime XML layout was incorrectly pruned." />
     <Error Condition="'$(OpenDevelopDistributionBuild)' == 'true' And Exists('$(OutputPath)ref/Reference.dll')" Text="Reference asset was not pruned." />
     <Error Condition="'$(OpenDevelopDistributionBuild)' == 'true' And Exists('$(OutputPath)runtimes/win-x64/native.dll')" Text="Foreign runtime asset was not pruned." />

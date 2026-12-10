@@ -246,7 +246,8 @@ An out-of-tree add-in written against `OpenDevelop.Extensibility` builds through
   generator the IDE ships in `ExtensibilityBuild/` (SharpDevelop.csproj deploys and publishes it). After the build,
   `$(AssemblyName).addin` is generated in the output, so the project needs no hand-written manifest. `PackOdAddin` stamps
   `OpenDevelopAddinReleaseVersion` into the generated Identity, and accepts the `OpenDevelop.Extensibility` dependency
-  range as the host range.
+  range as the host range. A project that still has a hand-written manifest gets the warning `OD0001`, like code that uses
+  the AddIn-tree types: the compiler cannot give it for names in an XML file.
 - Both reference kinds are `Private=false`: the IDE loads them, the package does not carry them. An add-in reference is
   found under `OpenDevelopHostAddInsDir` (the host's `AddIns/`, or the repository's in a source checkout) beside the
   manifest whose Identity is that name, so a same-named copy in another add-in's folder is not taken. It also becomes an
