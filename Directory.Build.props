@@ -25,7 +25,7 @@
       is what a new SDK is being taken for, and delete the line once the two versions coincide
       again.
     -->
-    <ProGpuWpfLibreWinFormsPackageVersion>0.1.0-preview.69.136.1</ProGpuWpfLibreWinFormsPackageVersion>
+    <ProGpuWpfLibreWinFormsPackageVersion>0.1.0-preview.69.143.1</ProGpuWpfLibreWinFormsPackageVersion>
     <!-- The IDE and its own add-ins use the parts of the extension API that other add-ins get no promise for:
          designers (ODEXT001) and the IDE side of it (ODEXT002). See https://opendevelop.net/extensibility/concepts#experimental-api. -->
     <NoWarn>$(NoWarn);ODEXT001;ODEXT002</NoWarn>
@@ -33,7 +33,7 @@
 
     <!-- Keep the SDK's ProGPU closure explicit at the version the same publish run produced. ProGPU is
          versioned on its own (0.1.0-preview.70.<run>.<attempt>), so only the run number matches the SDK's. -->
-    <ProGpuPackageVersion>0.1.0-preview.70.136.1</ProGpuPackageVersion>
+    <ProGpuPackageVersion>0.1.0-preview.70.143.1</ProGpuPackageVersion>
 
     <!--
       Do NOT try to set ProGpuWpfUseCurrentRuntimeIdentifier here - it has no effect, and the
