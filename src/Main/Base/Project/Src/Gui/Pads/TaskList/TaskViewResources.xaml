@@ -4,6 +4,8 @@
 	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
 	xmlns:local="clr-namespace:ICSharpCode.SharpDevelop.Gui">
 	<Style TargetType="{x:Type ListView}" x:Key="TaskListView">
+		<!-- A pad fills its docking pane, which already draws the frame; the list's own border showed as a dark box. -->
+		<Setter Property="BorderThickness" Value="0" />
 		<Setter Property="core:SortableGridViewColumn.SortMode" Value="Automatic" />
 		<Setter Property="core:GridViewColumnAutoSize.AutoWidth" Value="35;50;70%;15%;15%" />
 		<Setter Property="View">
