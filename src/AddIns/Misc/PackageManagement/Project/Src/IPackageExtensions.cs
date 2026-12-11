@@ -22,8 +22,26 @@ using NuGet;
 
 namespace ICSharpCode.PackageManagement
 {
+	/// <summary>
+	/// A package that knows its full download count. NuGet.Core's <see cref="IPackageMetadata"/> counts in 32 bits,
+	/// which the most popular packages on nuget.org have passed.
+	/// </summary>
+	public interface IPackageTotalDownloadCount
+	{
+		/// <summary>The number of downloads, or -1 when it is not known.</summary>
+		long TotalDownloadCount { get; }
+	}
+
 	public static class IPackageExtensions
 	{
+		/// <summary>
+		/// Returns the full download count when the package knows it, otherwise NuGet.Core's 32-bit one.
+		/// </summary>
+		public static long GetTotalDownloadCount(this IPackage package)
+		{
+			return package is IPackageTotalDownloadCount total ? total.TotalDownloadCount : package.DownloadCount;
+		}
+
 		/// <summary>
 		/// Returns description if summary is missing.
 		/// </summary>

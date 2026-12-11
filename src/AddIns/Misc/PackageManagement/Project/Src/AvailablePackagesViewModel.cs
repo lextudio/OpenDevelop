@@ -106,7 +106,7 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		protected override IQueryable<IPackage> OrderPackages(IQueryable<IPackage> packages)
 		{
-			return packages.OrderByDescending(package => package.DownloadCount);
+			return packages.OrderByDescending(package => package.GetTotalDownloadCount());
 		}
 		
 		protected override IEnumerable<IPackage> GetFilteredPackagesBeforePagingResults(IQueryable<IPackage> allPackages)

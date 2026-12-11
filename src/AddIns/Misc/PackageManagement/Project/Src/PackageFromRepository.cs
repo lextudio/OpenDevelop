@@ -25,7 +25,7 @@ using NuGet;
 
 namespace ICSharpCode.PackageManagement
 {
-	public class PackageFromRepository : IPackageFromRepository
+	public class PackageFromRepository : IPackageFromRepository, IPackageTotalDownloadCount
 	{
 		IPackage package;
 		bool? hasDependencies;
@@ -110,6 +110,10 @@ namespace ICSharpCode.PackageManagement
 			get { return package.DownloadCount; }
 		}
 		
+		public long TotalDownloadCount {
+			get { return package.GetTotalDownloadCount(); }
+		}
+
 		public DateTime? LastUpdated {
 			get { return GetLastUpdated(); }
 		}

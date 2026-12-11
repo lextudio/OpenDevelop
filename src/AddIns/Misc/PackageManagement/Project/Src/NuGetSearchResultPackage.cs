@@ -15,7 +15,7 @@ using NuGetVersioning = NuGet.Versioning;
 
 namespace ICSharpCode.PackageManagement
 {
-	public sealed class NuGetSearchResultPackage : IPackage
+	public sealed class NuGetSearchResultPackage : IPackage, IPackageTotalDownloadCount
 	{
 		public NuGetSearchResultPackage(
 			string id,
@@ -42,7 +42,8 @@ namespace ICSharpCode.PackageManagement
 			IconUrl = iconUrl;
 			LicenseUrl = licenseUrl;
 			ProjectUrl = projectUrl;
-			DownloadCount = downloadCount.HasValue ? (int)Math.Min(downloadCount.Value, int.MaxValue) : -1;
+			TotalDownloadCount = downloadCount ?? -1;
+			DownloadCount = (int)Math.Min(TotalDownloadCount, int.MaxValue);
 			Published = published;
 			Listed = isListed;
 			IsLatestVersion = true;
@@ -64,7 +65,9 @@ namespace ICSharpCode.PackageManagement
 		public string Tags { get; }
 		public Uri ReportAbuseUrl { get; }
 		public Uri GalleryUrl { get; }
+		/// <summary>Capped at <see cref="int.MaxValue"/>, the most NuGet.Core's interface can say; show <see cref="TotalDownloadCount"/>.</summary>
 		public int DownloadCount { get; }
+		public long TotalDownloadCount { get; }
 		public int RatingsCount { get; }
 		public double Rating { get; }
 		public DateTime? LastUpdated { get; }

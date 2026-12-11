@@ -193,7 +193,7 @@ namespace ICSharpCode.PackageManagement
 		}
 		
 		public bool HasDownloadCount {
-			get { return package.DownloadCount >= 0; }
+			get { return DownloadCount >= 0; }
 		}
 		
 		public string Id {
@@ -228,8 +228,8 @@ namespace ICSharpCode.PackageManagement
 			get { return package.Version; }
 		}
 		
-		public int DownloadCount {
-			get { return package.DownloadCount; }
+		public long DownloadCount {
+			get { return package.GetTotalDownloadCount(); }
 		}
 		
 		public string Description {
