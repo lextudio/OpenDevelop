@@ -18,6 +18,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// <summary>Whether the build copies it beside the output; null when the project does not say, so that the build decides.</summary>
 		public bool? CopyLocal { get; init; }
 
+		/// <summary>The file the reference stands for, found from its hint path or beside the project; null when it is not found there.</summary>
+		public string? ResolvedPath { get; init; }
+
+		/// <summary>Whether <see cref="ResolvedPath"/> names a file that exists. A framework assembly that the build resolves is not found this way.</summary>
+		public bool Resolved => ResolvedPath != null;
+
 		/// <summary>Whether only the version in <see cref="Name"/> will do; null when the project does not say.</summary>
 		public bool? SpecificVersion { get; init; }
 
@@ -93,7 +99,10 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
 	}
 
-	/// <summary>A profile of a project's <c>launchSettings.json</c>.</summary>
+	/// <summary>A kind of launch profile, by the <c>commandName</c> its profiles carry.</summary>
+	public sealed record LaunchProfileTypeSnapshot(string CommandName, string DisplayName);
+
+	/// <summary>One profile of a project's <c>launchSettings.json</c>.</summary>
 	public sealed record LaunchProfileSnapshot(string Name, string? CommandName)
 	{
 		public string? CommandLineArguments { get; init; }
@@ -120,6 +129,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// </summary>
 	public sealed record SolutionFolderSnapshot(string Path, IReadOnlyList<string> Projects, IReadOnlyList<string> Files)
 	{
+		/// <summary>The folder's GUID in the solution file.</summary>
+		public Guid Guid { get; init; }
+
 		/// <summary>The folder's own name, the last part of <see cref="Path"/>.</summary>
 		public string Name => Path.Substring(Path.LastIndexOf('/') + 1);
 	}

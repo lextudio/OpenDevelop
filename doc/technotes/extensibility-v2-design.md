@@ -612,6 +612,11 @@ shape: snapshots to read, one `UpdateAsync` batch to change, and methods for wha
   includes.
 - An SDK-style project has the configurations and platforms of its `Configurations` and `Platforms` properties, or the SDK's
   defaults, and those its conditions name. Adding or removing one writes these properties.
+- Snapshots also give the solution's and solution folders' GUIDs, the files outside a project's directory, the launch profile
+  types the IDE can start (only `Project`), and where an assembly reference was found. `Resolved` looks at the hint path and the
+  project folder only, without a build, so a framework assembly reads as unresolved.
+- When an SDK-style project declares no `Configurations` or `Platforms` itself, the evaluated value is used, so a
+  `Directory.Build.props` that sets them counts.
 - Not covered: property pages, and COM references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
 
 ## Phase 4 progress (2026-12-05): Remote UI tool windows

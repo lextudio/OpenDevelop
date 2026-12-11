@@ -1832,9 +1832,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				LoadConfigurationPlatformNamesFromMSBuildInternal(projectFile, configurationNames, platformNames);
 				LoadConfigurationPlatformNamesFromMSBuildInternal(userProjectFile, configurationNames, platformNames);
 				if (!string.IsNullOrEmpty(projectFile.Sdk)) {
-					// The SDK's own lists: without them, a condition on Release would leave a project with no Debug.
-					configurationNames.UnionWith(DeclaredNames(projectFile, "Configurations") ?? new[] { "Debug", "Release" });
-					platformNames.UnionWith(DeclaredNames(projectFile, "Platforms") ?? new[] { "AnyCPU" });
+					// The SDK's own lists: without them, a condition on Release would leave a project with no Debug. The project's
+					// own value comes first; otherwise the evaluated one, which also holds a Directory.Build.props and the SDK defaults.
+					configurationNames.UnionWith(DeclaredNames(projectFile, "Configurations") ?? EvaluatedNames("Configurations") ?? new[] { "Debug", "Release" });
+					platformNames.UnionWith(DeclaredNames(projectFile, "Platforms") ?? EvaluatedNames("Platforms") ?? new[] { "AnyCPU" });
 				}
 				
 				if (configurationNames.Count == 0) {
@@ -1863,6 +1864,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			var names = property?.Value.Replace("$(" + propertyName + ")", inherited, StringComparison.OrdinalIgnoreCase)
 				.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 			return names == null || names.Length == 0 || names.Any(n => n.Contains('$')) ? null : names;
+		}
+
+		string[] EvaluatedNames(string propertyName)
+		{
+			try {
+				var names = (GetEvaluatedProperty(propertyName) ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+				return names.Length == 0 ? null : names;
+			} catch (Exception ex) when (ex is Microsoft.Build.Exceptions.InvalidProjectFileException or InvalidOperationException) {
+				LoggingService.Warn("Cannot evaluate " + propertyName + " of " + FileName, ex);
+				return null;
+			}
 		}
 
 		/// <summary>Writes the names of an SDK-style project's configurations or platforms, which is where the SDK looks for them.</summary>

@@ -14,6 +14,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 	{
 		string Path { get; }
 
+		/// <summary>The <c>SolutionGuid</c> of the solution's <c>ExtensibilityGlobals</c> section; empty when it has none.</summary>
+		Guid Guid { get; }
+
 		/// <summary>The solution file's name without its extension.</summary>
 		string Name { get; }
 
@@ -86,6 +89,10 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		IReadOnlyList<LaunchProfileSnapshot> LaunchProfiles { get; }
 
+		IReadOnlyList<LaunchProfileTypeSnapshot> LaunchProfileTypes { get; }
+
+		IReadOnlyList<string> ExternalFiles { get; }
+
 		IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; }
 	}
 
@@ -104,6 +111,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public IReadOnlyList<ProjectSnapshot> Projects { get; }
 
 		IReadOnlyList<IProjectSnapshot> ISolutionSnapshot.Projects => Projects;
+
+		public Guid Guid { get; init; }
 
 		public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
 
@@ -203,6 +212,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>The profiles of its <c>launchSettings.json</c>, in file order.</summary>
 		public IReadOnlyList<LaunchProfileSnapshot> LaunchProfiles { get; init; } = Array.Empty<LaunchProfileSnapshot>();
+
+		/// <summary>The kinds of launch profile the IDE can start for the project: <c>Project</c> for a project that runs; none otherwise.</summary>
+		public IReadOnlyList<LaunchProfileTypeSnapshot> LaunchProfileTypes { get; init; } = Array.Empty<LaunchProfileTypeSnapshot>();
+
+		/// <summary>The full paths of the project's files that are outside its directory, such as linked files.</summary>
+		public IReadOnlyList<string> ExternalFiles { get; init; } = Array.Empty<string>();
 
 		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
 	}

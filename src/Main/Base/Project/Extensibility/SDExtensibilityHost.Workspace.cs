@@ -33,13 +33,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return null;
 				return new SolutionSnapshot(solution.FileName.ToString(), solution.Projects.Where(include).Select(p => Snapshot(p, includeItems)).ToArray()) {
 					StartupProjects = solution.StartupEntries.Where(e => e.Action != StartupAction.None && e.Project.FileName != null).Select(e => e.Project.FileName.ToString()).ToArray(),
+					Guid = solution.GlobalSections.FirstOrDefault(s => s.SectionName == "ExtensibilityGlobals") is { } globals
+						&& globals.TryGetValue("SolutionGuid", out string solutionGuid) && Guid.TryParse(solutionGuid, out Guid id) ? id : Guid.Empty,
 					ActiveConfiguration = solution.ActiveConfiguration.Configuration ?? string.Empty,
 					ActivePlatform = solution.ActiveConfiguration.Platform ?? string.Empty,
 					Configurations = solution.ConfigurationNames.ToArray(),
 					Platforms = solution.PlatformNames.ToArray(),
 					SolutionFolders = solution.AllItems.OfType<ISolutionFolder>().Where(f => f != solution).Select(f => new SolutionFolderSnapshot(FolderPath(f),
 						f.Items.OfType<IProject>().Where(p => p.FileName != null).Select(p => p.FileName.ToString()).ToArray(),
-						f.Items.OfType<ISolutionFileItem>().Select(i => i.FileName.ToString()).ToArray())).ToArray(),
+						f.Items.OfType<ISolutionFileItem>().Select(i => i.FileName.ToString()).ToArray()) { Guid = f.IdGuid }).ToArray(),
 					SolutionConfigurations = !includeItems ? Array.Empty<SolutionConfigurationSnapshot>() : SolutionConfigurationsOf(solution),
 				};
 			}, DispatcherPriority.Normal, cancellationToken);
@@ -103,10 +105,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						Aliases = r.GetEvaluatedMetadata("Aliases") is { Length: > 0 } aliases ? aliases : null,
 						CopyLocal = bool.TryParse(r.GetEvaluatedMetadata(ReferenceProjectItem.CopyLocalMetadataName), out bool copy) ? copy : null,
 						SpecificVersion = bool.TryParse(r.GetEvaluatedMetadata("SpecificVersion"), out bool specific) ? specific : null,
+						ResolvedPath = r.FileName is { } resolved && File.Exists(resolved) ? resolved.ToString() : null,
 					})
 					.ToArray(),
 				Folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath)),
 				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
+				// The IDE starts only the profiles whose commandName is Project (LaunchSettingsProfile.LoadAll).
+				LaunchProfileTypes = loaded && project.IsStartable ? new[] { new LaunchProfileTypeSnapshot("Project", "Project") } : Array.Empty<LaunchProfileTypeSnapshot>(),
+				ExternalFiles = files.Select(f => f.FilePath).Where(f => !FileUtility.IsBaseDirectory(project.Directory.ToString(), f)).ToArray(),
 				OutputGroups = !items ? Array.Empty<OutputGroupSnapshot>() : OutputGroupsOf(project, files),
 			};
 		}
