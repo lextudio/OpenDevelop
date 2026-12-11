@@ -74,6 +74,10 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		IReadOnlyList<string> ProjectReferences { get; }
 
+		IReadOnlyList<ProjectReferenceSnapshot> ProjectReferenceDetails { get; }
+
+		IReadOnlyList<string> SharedProjectReferences { get; }
+
 		IReadOnlyList<PackageReferenceSnapshot> PackageReferences { get; }
 
 		IReadOnlyList<AssemblyReferenceSnapshot> AssemblyReferences { get; }
@@ -154,6 +158,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// <summary>The full paths of the projects it references.</summary>
 		public IReadOnlyList<string> ProjectReferences { get; init; } = Array.Empty<string>();
 
+		/// <summary>The same references with what the project says about each.</summary>
+		public IReadOnlyList<ProjectReferenceSnapshot> ProjectReferenceDetails { get; init; } = Array.Empty<ProjectReferenceSnapshot>();
+
+		/// <summary>The full paths of the <c>.projitems</c> files of the shared projects it references.</summary>
+		public IReadOnlyList<string> SharedProjectReferences { get; init; } = Array.Empty<string>();
+
 		/// <summary>The project's GUID in the solution; empty when the IDE does not know it.</summary>
 		public Guid Guid { get; init; }
 
@@ -206,6 +216,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// </summary>
 		public IReadOnlyDictionary<string, string> Metadata { get; init; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
+		/// <summary>The <c>.projitems</c> file of the shared project the file belongs to; null for the project's own files.</summary>
+		public string? SharedProjectPath { get; init; }
+
 		/// <summary>Where the project shows a file linked from elsewhere, relative to the project; null when it gives no link path.</summary>
 		public string? LinkPath => Get("Link");
 
@@ -216,7 +229,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		string? Get(string name) => Metadata.FirstOrDefault(m => m.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } value ? value : null;
 
 		/// <summary>Files are equal when their paths, item types and metadata are.</summary>
-		public bool Equals(ProjectFileSnapshot? other) => other is not null && FilePath == other.FilePath && ItemType == other.ItemType
+		public bool Equals(ProjectFileSnapshot? other) => other is not null && FilePath == other.FilePath && ItemType == other.ItemType && SharedProjectPath == other.SharedProjectPath
 			&& Metadata.Count == other.Metadata.Count && Metadata.All(m => other.Metadata.TryGetValue(m.Key, out string? value) && value == m.Value);
 
 		public override int GetHashCode() => HashCode.Combine(FilePath, ItemType, Metadata.Count);
@@ -597,6 +610,15 @@ namespace OpenDevelop.Extensibility.Workspaces
 		RenameLaunchProfile,
 		DuplicateLaunchProfile,
 		SetLaunchProfileProperty,
+		SetFileMetadata,
+		SetAssemblyReferenceCopyLocal,
+		SetProjectReferenceCopyLocal,
+		AddSharedProjectReference,
+		RemoveSharedProjectReference,
+		AddProjectConfiguration,
+		RemoveProjectConfiguration,
+		AddProjectPlatform,
+		RemoveProjectPlatform,
 	}
 
 	/// <summary>
@@ -608,11 +630,20 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// <summary>What the change names: a package, assembly, property, launch profile, solution folder or configuration.</summary>
 		public string? Name { get; init; }
 
-		/// <summary>The new name, value, version or text.</summary>
+		/// <summary>The new name, value, version or text; for an added file, the path a link is shown at.</summary>
 		public string? Value { get; init; }
 
 		/// <summary>The launch profile's property to set.</summary>
 		public string? PropertyName { get; init; }
+
+		/// <summary>The project configuration a property is set for; null for every one.</summary>
+		public string? Configuration { get; init; }
+
+		/// <summary>The project platform a property is set for; null for every one.</summary>
+		public string? Platform { get; init; }
+
+		/// <summary>Whether the property's value is an MSBuild expression rather than literal text.</summary>
+		public bool IsExpression { get; init; }
 
 		/// <summary>The startup projects.</summary>
 		public IReadOnlyList<string>? Paths { get; init; }
@@ -657,6 +688,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 			{
 				if (node.Expression != null && IsProject(node.Expression.Type)
 					&& node.Member.Name is nameof(ProjectSnapshot.Files) or nameof(ProjectSnapshot.ProjectReferences)
+						or nameof(ProjectSnapshot.ProjectReferenceDetails) or nameof(ProjectSnapshot.SharedProjectReferences)
 						or nameof(ProjectSnapshot.PackageReferences) or nameof(ProjectSnapshot.AssemblyReferences)
 						or nameof(ProjectSnapshot.Folders) or nameof(ProjectSnapshot.LaunchProfiles) or nameof(ProjectSnapshot.OutputGroups))
 					NeedsItems = true;

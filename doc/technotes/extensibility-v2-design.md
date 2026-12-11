@@ -606,7 +606,13 @@ shape: snapshots to read, one `UpdateAsync` batch to change, and methods for wha
   to build or start something. They remain the IDE's own menu items.
 - A snapshot describes the active configuration. `GetProjectConfigurationAsync` evaluates another configuration, platform or
   target framework on request, because each of them costs an MSBuild evaluation.
-- Not covered: property pages, and COM and shared-project references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
+- A batch can change one configuration. `SetConfigurationProperty` edits only the property groups of that configuration or
+  platform (`MSBuildBasedProject.SetPropertyIn`); the older `SetProperty` overloads move a property between storage locations,
+  which can lose a value that another configuration has. `SetFileMetadata` writes an `Update` item for a file that a wildcard
+  includes.
+- An SDK-style project has the configurations and platforms of its `Configurations` and `Platforms` properties, or the SDK's
+  defaults, and those its conditions name. Adding or removing one writes these properties.
+- Not covered: property pages, and COM references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
 
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 

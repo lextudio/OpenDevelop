@@ -570,6 +570,18 @@ public class ExtensibilityRemotingTests
 
 		await extensibility.Workspaces().UpdateAsync(batch => batch.AddFile(Full("P.csproj"), Full("n.cs"), "None"), ct);
 		Assert.Equal(new ProjectChange(ProjectChangeKind.AddFile, Full("P.csproj"), Full("n.cs"), "None"), Assert.Single(host.Changes));
+		host.Changes.Clear();
+		await extensibility.Workspaces().UpdateAsync(batch => batch
+			.AddLinkedFile(Full("P.csproj"), Full("n.cs"))
+			.SetConfigurationProperty(Full("P.csproj"), "Optimize", "$(X)", "Release", null, ProjectPropertyStorage.UserFile, isExpression: true)
+			.SetAssemblyReferenceCopyLocal(Full("P.csproj"), "A", false), ct);
+		Assert.Equal(new[] {
+			new ProjectChange(ProjectChangeKind.AddFile, Full("P.csproj"), Full("n.cs"), null) { Value = "n.cs" },
+			new ProjectChange(ProjectChangeKind.SetUserProperty, Full("P.csproj"), "", null) { Name = "Optimize", Value = "$(X)", Configuration = "Release", IsExpression = true },
+			new ProjectChange(ProjectChangeKind.SetAssemblyReferenceCopyLocal, Full("P.csproj"), "", null) { Name = "A", Value = "false" },
+		}, host.Changes);
+		await Assert.ThrowsAsync<ArgumentException>(() => extensibility.Workspaces().UpdateAsync(batch => batch.AddLinkedFile(Full("P.csproj"), Full("n.cs"), "../n.cs"), ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => extensibility.Workspaces().UpdateAsync(batch => batch.SetConfigurationProperty(Full("P.csproj"), "A", "b", null, null), ct));
 
 		await remote.WriteSettingAsync("k", "v", ct);
 		Assert.Equal("v", await remote.ReadSettingAsync("k", ct));

@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.IO;
 using ICSharpCode.SharpDevelop.Project;
 
 namespace CSharpBinding
@@ -42,6 +43,11 @@ namespace CSharpBinding
 
 		public override string Language {
 			get { return CSharpProjectBinding.LanguageName; }
+		}
+
+		public override ItemType GetDefaultItemType(string fileName)
+		{
+			return string.Equals(Path.GetExtension(fileName), ".cs", StringComparison.OrdinalIgnoreCase) ? ItemType.Compile : base.GetDefaultItemType(fileName);
 		}
 
 		public override bool UpgradeDesired {

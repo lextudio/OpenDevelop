@@ -148,7 +148,9 @@ namespace ICSharpCode.SharpDevelop.Project
 						}
 					}
 				}
-				if (!copiedGroupInMainFile) {
+				if (project.IsSdkStyleProject) {
+					project.DeclareNames(isPlatform, this.Append(newName));
+				} else if (!copiedGroupInMainFile) {
 					projectFile.AddPropertyGroup().Condition = (isPlatform ? new ConfigurationAndPlatform(null, newName) : new ConfigurationAndPlatform(newName, null)).ToCondition();
 				}
 				project.LoadConfigurationPlatformNamesFromMSBuild();
@@ -224,6 +226,8 @@ namespace ICSharpCode.SharpDevelop.Project
 						g.Parent.RemoveChild(g);
 					}
 				}
+				if (project.IsSdkStyleProject)
+					project.DeclareNames(isPlatform, this.Where(n => !ConfigurationAndPlatform.ConfigurationNameComparer.Equals(n, name)));
 				project.LoadConfigurationPlatformNamesFromMSBuild();
 				
 				AdjustMapping(name, otherName);
@@ -250,6 +254,8 @@ namespace ICSharpCode.SharpDevelop.Project
 						g.Condition = SetName(gConfig, newName).ToCondition();
 					}
 				}
+				if (project.IsSdkStyleProject)
+					project.DeclareNames(isPlatform, this.Select(n => ConfigurationAndPlatform.ConfigurationNameComparer.Equals(n, oldName) ? newName : n));
 				project.LoadConfigurationPlatformNamesFromMSBuild();
 				
 				AdjustMapping(oldName, newName);

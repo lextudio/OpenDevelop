@@ -63,15 +63,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			bool items = includeItems && loaded;
 			// An evaluated MSBuild project also has items that only serve the build (analyzers, the assets file, outputs).
 			var fileTypes = project is MSBuildBasedProject ? project.AvailableFileItemTypes : null;
+			var shared = items && project is MSBuildBasedProject sharing ? sharing.GetSharedProjects() : Array.Empty<string>();
 			var files = !items ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
 				.Where(item => item.FileName != null && (fileTypes == null || fileTypes.Contains(item.ItemType)))
-				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName) { Metadata = MetadataOf(item) })
+				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName) {
+					Metadata = MetadataOf(item),
+					SharedProjectPath = shared.Count == 0 ? null : shared.FirstOrDefault(s => FileUtility.IsEqualFileName(s, MSBuildBasedProject.GetDefiningFile(item))),
+				})
 				.ToArray();
 			return new ProjectSnapshot(project.Name, project.FileName?.ToString() ?? string.Empty, project.Language, project.AssemblyName, files) {
 				TargetFrameworks = TargetFrameworksOf(project),
 				ProjectReferences = !items ? Array.Empty<string>() : project.Items.OfType<ProjectReferenceProjectItem>()
 					.Select(ReferencedPath)
 					.ToArray(),
+				ProjectReferenceDetails = !items ? Array.Empty<ProjectReferenceSnapshot>() : project.Items.OfType<ProjectReferenceProjectItem>()
+					.Select(r => new ProjectReferenceSnapshot(ReferencedPath(r)) {
+						Aliases = r.GetEvaluatedMetadata("Aliases") is { Length: > 0 } aliases ? aliases : null,
+						CopyLocal = bool.TryParse(r.GetEvaluatedMetadata(ReferenceProjectItem.CopyLocalMetadataName), out bool copy) ? copy : null,
+						ReferencesOutput = !string.Equals(r.GetEvaluatedMetadata("ReferenceOutputAssembly"), "false", StringComparison.OrdinalIgnoreCase),
+					})
+					.ToArray(),
+				SharedProjectReferences = shared,
 				Guid = project.IdGuid,
 				TypeGuid = project.TypeGuid,
 				Capabilities = ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language),
@@ -275,13 +287,28 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					targetFramework = null;
 				var values = project.GetEvaluatedProperties(configuration, platform, targetFramework, propertyNames.Concat(new[] { "TargetPath", "DebugType", "DocumentationFile" }));
 				var groups = new List<OutputGroupSnapshot>();
-				if (values["TargetPath"] is { Length: > 0 } target)
-					AddBuiltGroups(groups, project.Directory.CombineFile(target).ToString(), values["DebugType"], values["DocumentationFile"]);
+				if (values["TargetPath"].Value is { Length: > 0 } target)
+					AddBuiltGroups(groups, project.Directory.CombineFile(target).ToString(), values["DebugType"].Value, values["DocumentationFile"].Value);
+				var names = propertyNames.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 				return new ProjectConfigurationSnapshot(configuration, platform, targetFramework) {
-					Properties = propertyNames.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(name => name, name => values[name] is { Length: > 0 } value ? value : null, StringComparer.OrdinalIgnoreCase),
+					Properties = names.ToDictionary(name => name, name => values[name].Value is { Length: > 0 } value ? value : null, StringComparer.OrdinalIgnoreCase),
+					PropertyDetails = names.Select(name => Details(project, name, values[name])).ToArray(),
 					OutputGroups = groups.ToArray(),
 				};
 			}, DispatcherPriority.Normal, cancellationToken);
+		}
+
+		static ProjectPropertySnapshot Details(IProject project, string name, MSBuildBasedProject.EvaluatedProjectProperty property)
+		{
+			string projectFile = project.FileName.ToString();
+			var source = property.Value == null ? ProjectPropertySource.Undefined
+				: property.IsGlobal ? ProjectPropertySource.Global
+				: property.File == null ? (property.IsEnvironment ? ProjectPropertySource.Environment : ProjectPropertySource.BuiltIn)
+				: FileUtility.IsEqualFileName(property.File, projectFile) ? ProjectPropertySource.ProjectFile
+				: FileUtility.IsEqualFileName(property.File, projectFile + ".user") ? ProjectPropertySource.UserFile
+				: ProjectPropertySource.Imported;
+			return new ProjectPropertySnapshot(name, string.IsNullOrEmpty(property.Value) ? null : property.Value,
+				string.IsNullOrEmpty(property.UnevaluatedValue) ? null : property.UnevaluatedValue, source, property.IsGlobal ? null : property.File);
 		}
 
 		public Task<IReadOnlyDictionary<string, string>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
@@ -494,7 +521,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			readonly List<IProject> touched = new List<IProject>();
 			readonly List<IProject> restore = new List<IProject>();
 			/// <summary>Files to add once their project has been evaluated again: a wildcard may include them by then.</summary>
-			readonly List<(IProject Project, string File, string ItemType)> created = new List<(IProject, string, string)>();
+			readonly List<(IProject Project, string File, string ItemType, string Link)> created = new List<(IProject, string, string, string)>();
 			/// <summary>Each launchSettings.json as the changes checked so far leave it.</summary>
 			readonly Dictionary<IProject, string> launchSettings = new Dictionary<IProject, string>();
 			bool saveSolution, saveSolutionPreferences;
@@ -558,6 +585,61 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						} catch (XmlException) {
 							throw Invalid("Not a property name: " + change.Name);
 						}
+						if (change.Configuration != null && !Has(project.ConfigurationNames, change.Configuration))
+							throw Invalid("The project has no configuration " + change.Configuration);
+						if (change.Platform != null && !Has(project.PlatformNames, change.Platform))
+							throw Invalid("The project has no platform " + change.Platform);
+						break;
+					case ProjectChangeKind.SetFileMetadata:
+						MSBuild(project);
+						if (project.FindFile(FileName.Create(change.FilePath)) == null)
+							throw Invalid("The file is not in the project: " + change.FilePath);
+						try {
+							XmlConvert.VerifyNCName(change.Name);
+						} catch (XmlException) {
+							throw Invalid("Not a metadata name: " + change.Name);
+						}
+						if (BuiltInMetadata.Contains(change.Name))
+							throw Invalid("MSBuild itself defines this metadata: " + change.Name);
+						break;
+					case ProjectChangeKind.SetAssemblyReferenceCopyLocal:
+						MSBuild(project);
+						if (Assembly(project, change.Name) == null)
+							throw Invalid("The project does not reference the assembly " + change.Name);
+						break;
+					case ProjectChangeKind.SetProjectReferenceCopyLocal:
+						MSBuild(project);
+						if (ReferenceTo(project, change.FilePath) == null)
+							throw Invalid("The project does not reference the project " + change.FilePath);
+						break;
+					case ProjectChangeKind.AddSharedProjectReference:
+						MSBuild(project);
+						if (!File.Exists(change.FilePath))
+							throw new FileNotFoundException("The shared project does not exist.", change.FilePath);
+						if (!File.Exists(SharedItemsFile(change.FilePath)))
+							throw new FileNotFoundException("The shared project's items file does not exist.", SharedItemsFile(change.FilePath));
+						break;
+					case ProjectChangeKind.RemoveSharedProjectReference:
+						MSBuild(project);
+						break;
+					case ProjectChangeKind.AddProjectConfiguration:
+					case ProjectChangeKind.AddProjectPlatform:
+						var existing = NamesOf(MSBuild(project), change.Kind == ProjectChangeKind.AddProjectPlatform);
+						// The names go into a list that semicolons separate.
+						if (existing.ValidateName(change.Name) is not { } added || added.IndexOfAny(new[] { ';', '$', '|' }) >= 0)
+							throw Invalid("Not a configuration or platform name: " + change.Name);
+						if (Has(existing, added))
+							throw Invalid("The project has it already: " + added);
+						if (change.Value != null && !Has(existing, change.Value))
+							throw Invalid("The project has no configuration or platform " + change.Value);
+						break;
+					case ProjectChangeKind.RemoveProjectConfiguration:
+					case ProjectChangeKind.RemoveProjectPlatform:
+						var present = NamesOf(MSBuild(project), change.Kind == ProjectChangeKind.RemoveProjectPlatform);
+						if (!Has(present, change.Name))
+							throw Invalid("The project has no configuration or platform " + change.Name);
+						if (present.Count == 1)
+							throw Invalid("The last configuration or platform cannot be removed: " + change.Name);
 						break;
 					case ProjectChangeKind.AddProject:
 						if (!File.Exists(change.ProjectPath))
@@ -631,6 +713,31 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 			static MSBuildBasedProject MSBuild(IProject project) => project as MSBuildBasedProject ?? throw Invalid("Not an MSBuild project: " + project.FileName);
 
+			static readonly HashSet<string> BuiltInMetadata = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+				"FullPath", "RootDir", "Filename", "Extension", "RelativeDir", "Directory", "RecursiveDir", "Identity", "ModifiedTime", "CreatedTime", "AccessedTime",
+				"DefiningProjectFullPath", "DefiningProjectDirectory", "DefiningProjectName", "DefiningProjectExtension",
+			};
+
+			static bool Has(IEnumerable<string> names, string name) => names.Contains(name, ConfigurationAndPlatform.ConfigurationNameComparer);
+
+			static IConfigurationOrPlatformNameCollection NamesOf(IProject project, bool platforms) => platforms ? project.PlatformNames : project.ConfigurationNames;
+
+			/// <summary>The .projitems of a shared project, which its .shproj imports; by convention it has the same name.</summary>
+			static string SharedItemsFile(string path)
+			{
+				if (!path.EndsWith(".shproj", StringComparison.OrdinalIgnoreCase))
+					return path;
+				try {
+					string import = System.Xml.Linq.XDocument.Load(path).Descendants().Where(e => e.Name.LocalName == "Import")
+						.Select(e => (string)e.Attribute("Project")).FirstOrDefault(p => p != null && p.EndsWith(".projitems", StringComparison.OrdinalIgnoreCase) && !p.Contains('$'));
+					if (import != null)
+						return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), import.Replace('\\', Path.DirectorySeparatorChar)));
+				} catch (XmlException ex) {
+					throw Invalid("Cannot read the shared project " + path + ": " + ex.Message);
+				}
+				return Path.ChangeExtension(path, ".projitems");
+			}
+
 			static string RenamedPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(change.FilePath).TrimEnd('/', '\\')), change.Value);
 
 			static string RenamedProjectPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(change.ProjectPath), change.Value + Path.GetExtension(change.ProjectPath));
@@ -676,7 +783,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			{
 				switch (change.Kind) {
 					case ProjectChangeKind.AddFile:
-						created.Add((project, change.FilePath, change.ItemType));
+						created.Add((project, change.FilePath, change.ItemType, change.Value));
 						Touch(project);
 						break;
 					case ProjectChangeKind.RemoveFile:
@@ -692,7 +799,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case ProjectChangeKind.CreateFile:
 						Directory.CreateDirectory(Path.GetDirectoryName(change.FilePath));
 						File.WriteAllText(change.FilePath, change.Value, new UTF8Encoding(false));
-						created.Add((project, change.FilePath, null));
+						created.Add((project, change.FilePath, null, null));
 						Touch(project);
 						break;
 					case ProjectChangeKind.CreateFolder:
@@ -755,9 +862,49 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case ProjectChangeKind.SetProperty:
 					case ProjectChangeKind.SetUserProperty:
-						MSBuild(project).SetProperty(null, null, change.Name, change.Value,
-							change.Kind == ProjectChangeKind.SetUserProperty ? PropertyStorageLocations.Base | PropertyStorageLocations.UserFile : PropertyStorageLocations.Base, true);
+						if (change.Configuration != null || change.Platform != null)
+							MSBuild(project).SetPropertyIn(change.Configuration, change.Platform, change.Name, change.Value, change.Kind == ProjectChangeKind.SetUserProperty, !change.IsExpression);
+						else
+							MSBuild(project).SetProperty(null, null, change.Name, change.Value,
+								change.Kind == ProjectChangeKind.SetUserProperty ? PropertyStorageLocations.Base | PropertyStorageLocations.UserFile : PropertyStorageLocations.Base, !change.IsExpression);
 						Touch(project);
+						break;
+					case ProjectChangeKind.SetFileMetadata:
+						if (project.FindFile(FileName.Create(change.FilePath)) is { } file) { // else an earlier change removed it
+							MSBuild(project).SetItemMetadata(file, change.Name, change.Value);
+							Touch(project);
+						}
+						break;
+					case ProjectChangeKind.SetAssemblyReferenceCopyLocal:
+					case ProjectChangeKind.SetProjectReferenceCopyLocal:
+						ProjectItem copied = change.Kind == ProjectChangeKind.SetAssemblyReferenceCopyLocal ? Assembly(project, change.Name) : ReferenceTo(project, change.FilePath);
+						if (copied != null) {
+							MSBuild(project).SetItemMetadata(copied, ReferenceProjectItem.CopyLocalMetadataName, change.Value);
+							Touch(project);
+						}
+						break;
+					case ProjectChangeKind.AddSharedProjectReference:
+						string itemsFile = SharedItemsFile(change.FilePath);
+						if (!MSBuild(project).GetSharedProjects().Any(s => FileUtility.IsEqualFileName(s, itemsFile))) {
+							MSBuild(project).AddSharedProject(itemsFile);
+							Touch(project);
+						}
+						break;
+					case ProjectChangeKind.RemoveSharedProjectReference:
+						if (MSBuild(project).RemoveSharedProject(File.Exists(change.FilePath) ? SharedItemsFile(change.FilePath) : Path.ChangeExtension(change.FilePath, ".projitems")))
+							Touch(project);
+						break;
+					case ProjectChangeKind.AddProjectConfiguration:
+					case ProjectChangeKind.AddProjectPlatform:
+						NamesOf(project, change.Kind == ProjectChangeKind.AddProjectPlatform).Add(change.Name, change.Value);
+						Touch(project);
+						saveSolution = true; // what the solution's configurations map to may have changed
+						break;
+					case ProjectChangeKind.RemoveProjectConfiguration:
+					case ProjectChangeKind.RemoveProjectPlatform:
+						NamesOf(project, change.Kind == ProjectChangeKind.RemoveProjectPlatform).Remove(change.Name);
+						Touch(project);
+						saveSolution = true;
 						break;
 					case ProjectChangeKind.AddProject:
 						(change.Name == null ? solution : EnsureFolder(change.Name)).AddExistingProject(FileName.Create(change.ProjectPath));
@@ -841,10 +988,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				foreach (var group in created.GroupBy(c => c.Project).ToArray()) {
 					// The new files are on disk now: the project's wildcards may include them.
 					(group.Key as MSBuildBasedProject)?.PerformUpdateOnProjectFile(() => { });
-					foreach (var (project, file, itemType) in group) {
+					foreach (var (project, file, itemType, link) in group) {
 						var fileName = FileName.Create(file);
-						if (project.FindFile(fileName) == null)
-							project.Items.Add(new FileProjectItem(project, itemType != null ? new ItemType(itemType) : project.GetDefaultItemType(file)) { FileName = fileName });
+						if (project.FindFile(fileName) != null)
+							continue;
+						var item = new FileProjectItem(project, itemType != null ? new ItemType(itemType) : project.GetDefaultItemType(file)) { FileName = fileName };
+						if (link != null)
+							item.SetEvaluatedMetadata("Link", link);
+						project.Items.Add(item);
 					}
 				}
 				created.Clear();

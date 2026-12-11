@@ -412,13 +412,20 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// Retrieves evaluated properties, imported ones included, with one evaluation. A null configuration or platform is
 		/// the active one; a null target framework leaves it to the project. An undefined property is an empty string.
 		/// </summary>
-		public IReadOnlyDictionary<string, string> GetEvaluatedProperties(string configuration, string platform, string targetFramework, IEnumerable<string> propertyNames)
+		public IReadOnlyDictionary<string, EvaluatedProjectProperty> GetEvaluatedProperties(string configuration, string platform, string targetFramework, IEnumerable<string> propertyNames)
 		{
 			using (var c = OpenConfiguration(configuration, platform, targetFramework)) {
 				return propertyNames.Distinct(MSBuildInternals.PropertyNameComparer)
-					.ToDictionary(name => name, name => c.Project.GetPropertyValue(name), MSBuildInternals.PropertyNameComparer);
+					.ToDictionary(name => name, name => {
+						var property = c.Project.GetProperty(name);
+						return property == null ? default : new EvaluatedProjectProperty(property.EvaluatedValue, property.UnevaluatedValue,
+							property.Xml?.ContainingProject.FullPath, property.IsGlobalProperty, property.IsEnvironmentProperty, property.IsReservedProperty);
+					}, MSBuildInternals.PropertyNameComparer);
 			}
 		}
+
+		/// <summary>A property as an evaluation left it; the file is the one that set it last, or null when none did.</summary>
+		public readonly record struct EvaluatedProjectProperty(string Value, string UnevaluatedValue, string File, bool IsGlobal, bool IsEnvironment, bool IsReserved);
 
 		/// <summary>
 		/// Retrieves the evaluated property '<paramref name="propertyName"/>' from the
@@ -1162,6 +1169,68 @@ namespace ICSharpCode.SharpDevelop.Project
 			UseExistingOrCreateAfterLastImport
 		}
 		
+		/// <summary>
+		/// Sets a property in one configuration, platform or combination (null: every one), or removes what the file says
+		/// about it there when <paramref name="newValue"/> is null. Unlike <see cref="SetProperty(string, string, string, string, PropertyStorageLocations, bool)"/>
+		/// this leaves what the file says for the others where and as it is.
+		/// </summary>
+		public void SetPropertyIn(string configuration, string platform, string propertyName, string newValue, bool userFile, bool treatPropertyValueAsLiteral)
+		{
+			var target = new ConfigurationAndPlatform(configuration, platform);
+			PerformUpdateOnProjectFile(() => SetPropertyIn(userFile ? userProjectFile : projectFile, target, propertyName,
+				newValue != null && treatPropertyValueAsLiteral ? MSBuildInternals.Escape(newValue) : newValue));
+			OnPropertyChanged(new ProjectPropertyChangedEventArgs(propertyName) { Configuration = configuration, Platform = platform, NewValue = newValue });
+		}
+
+		/// <summary>As above, in one project file; the value is MSBuild syntax.</summary>
+		public static void SetPropertyIn(ProjectRootElement root, ConfigurationAndPlatform target, string propertyName, string newValue)
+		{
+			var comparer = ConfigurationAndPlatform.ConfigurationNameComparer;
+			// Every property group whose condition the target's configurations all meet, or that is for some of them only.
+			static bool Covers(ConfigurationAndPlatform outer, ConfigurationAndPlatform inner, StringComparer comparer)
+				=> (outer.Configuration == null || comparer.Equals(outer.Configuration, inner.Configuration)) && (outer.Platform == null || comparer.Equals(outer.Platform, inner.Platform));
+			ProjectPropertyGroupElement own = null;
+			bool overridden = false;
+			foreach (var group in root.PropertyGroups.ToArray()) {
+				var of = ConfigurationAndPlatform.FromCondition(group.Condition);
+				if (of.Configuration == null && of.Platform == null && !string.IsNullOrEmpty(group.Condition))
+					continue; // a condition about something else
+				bool same = of == target;
+				var properties = group.Properties.Where(p => string.IsNullOrEmpty(p.Condition) && MSBuildInternals.PropertyNameComparer.Equals(p.Name, propertyName)).ToArray();
+				if (same) {
+					own = group;
+					overridden = false;
+				}
+				if (properties.Length == 0)
+					continue;
+				if (Covers(target, of, comparer)) {
+					// The target itself, or a part of it: the new value is set once, for the whole target.
+					foreach (var property in properties)
+						group.RemoveChild(property);
+					if (group.Count == 0 && (!same || newValue == null)) {
+						root.RemoveChild(group);
+						if (same)
+							own = null;
+					}
+				} else if (own != null && (Covers(of, target, comparer) || Overlaps(of, target, comparer))) {
+					overridden = true; // a later value for all would win
+				}
+			}
+			if (newValue == null)
+				return;
+			if (own == null || overridden) {
+				own = root.AddPropertyGroup();
+				own.Condition = ConfigurationAndPlatform.CreateCondition(target.Configuration, target.Platform,
+					(target.Configuration != null ? PropertyStorageLocations.ConfigurationSpecific : 0) | (target.Platform != null ? PropertyStorageLocations.PlatformSpecific : 0));
+			}
+			own.AddProperty(propertyName, newValue);
+		}
+
+		// One names a configuration only, the other a platform only.
+		static bool Overlaps(ConfigurationAndPlatform a, ConfigurationAndPlatform b, StringComparer comparer)
+			=> (a.Configuration == null || b.Configuration == null || comparer.Equals(a.Configuration, b.Configuration))
+				&& (a.Platform == null || b.Platform == null || comparer.Equals(a.Platform, b.Platform));
+
 		void MSBuildSetProperty(ProjectRootElement targetProject, string propertyName, string newValue,
 		                        string groupCondition, PropertyPosition position,
 		                        bool treatPropertyValueAsLiteral)
@@ -1479,6 +1548,91 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 		#endregion
 		
+		#region Item metadata and shared projects
+		/// <summary>
+		/// Sets metadata of an item in the project file, or removes what the project file says about it (null). An item that
+		/// a wildcard or an imported file brings gets an <c>Update</c> element. The list of items is created again.
+		/// </summary>
+		public void SetItemMetadata(ProjectItem item, string name, string value)
+		{
+			PerformUpdateOnProjectFile(() => SetItemMetadata(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, name, value));
+		}
+
+		static void SetItemMetadata(ProjectRootElement root, MSBuild.ProjectItem item, string name, string value)
+		{
+			string include = item.EvaluatedInclude;
+			static string Normalize(string path) => path.Replace('\\', '/');
+			var sources = new List<ProjectItemElement>();
+			if (item.Xml.ContainingProject == root && item.Xml.Include.IndexOfAny(new[] { '*', '?', ';', '$', '@' }) < 0)
+				sources.Add(item.Xml);
+			sources.AddRange(root.Items.Where(i => i.ItemType == item.ItemType && string.IsNullOrEmpty(i.Condition) && string.IsNullOrEmpty(i.Parent.Condition)
+				&& !string.IsNullOrEmpty(i.Update) && string.Equals(Normalize(MSBuild.ProjectCollection.Unescape(i.Update)), Normalize(include), StringComparison.OrdinalIgnoreCase)));
+			foreach (var source in sources.ToArray()) {
+				foreach (var metadata in source.Metadata.Where(m => MSBuildInternals.PropertyNameComparer.Equals(m.Name, name)).ToArray())
+					source.RemoveChild(metadata);
+			}
+			if (value != null) {
+				// The last one wins.
+				if (sources.Count == 0) {
+					var update = root.CreateItemElement(item.ItemType);
+					update.Update = MSBuildInternals.Escape(include);
+					root.AddItemGroup().AppendChild(update);
+					sources.Add(update);
+				}
+				sources[^1].AddMetadata(name, MSBuildInternals.Escape(value));
+			} else {
+				foreach (var empty in sources.Where(s => !string.IsNullOrEmpty(s.Update) && s.Metadata.Count == 0)) {
+					var group = empty.Parent;
+					group.RemoveChild(empty);
+					if (group.Count == 0)
+						group.Parent.RemoveChild(group);
+				}
+			}
+		}
+
+		const string SharedImportLabel = "Shared";
+
+		/// <summary>The full paths of the .projitems files of the shared projects this project references.</summary>
+		public IReadOnlyList<string> GetSharedProjects()
+		{
+			using (var c = OpenCurrentConfiguration()) {
+				return c.Project.Imports.Where(i => i.ImportingElement?.ContainingProject == projectFile && i.ImportingElement.Label == SharedImportLabel
+						&& i.ImportedProject.FullPath.EndsWith(".projitems", StringComparison.OrdinalIgnoreCase))
+					.Select(i => i.ImportedProject.FullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+			}
+		}
+
+		/// <summary>The file that includes an item: the project itself or one it imports.</summary>
+		public static string GetDefiningFile(ProjectItem item) => (item.BuildItem as MSBuildItemWrapper)?.MSBuildItem.Xml?.ContainingProject.FullPath;
+
+		public void AddSharedProject(string itemsFile)
+		{
+			PerformUpdateOnProjectFile(() => {
+				string path = MSBuildInternals.Escape(FileUtility.GetRelativePath(Directory, itemsFile));
+				var import = projectFile.AddImport(path);
+				import.Label = SharedImportLabel;
+				import.Condition = "Exists('" + path + "')";
+			});
+		}
+
+		/// <summary>Removes the import of a shared project; false when the project file has none.</summary>
+		public bool RemoveSharedProject(string itemsFile)
+		{
+			ProjectImportElement[] imports;
+			using (var c = OpenCurrentConfiguration()) {
+				imports = c.Project.Imports.Where(i => i.ImportingElement?.ContainingProject == projectFile && i.ImportingElement.Label == SharedImportLabel
+					&& FileUtility.IsEqualFileName(i.ImportedProject.FullPath, itemsFile)).Select(i => i.ImportingElement).Distinct().ToArray();
+			}
+			if (imports.Length == 0)
+				return false;
+			PerformUpdateOnProjectFile(() => {
+				foreach (var import in imports)
+					import.Parent.RemoveChild(import);
+			});
+			return true;
+		}
+		#endregion
+
 		#region Wrapped MSBuild Properties
 		public override string AppDesignerFolder {
 			get { return GetEvaluatedProperty("AppDesignerFolder"); }
@@ -1677,6 +1831,11 @@ namespace ICSharpCode.SharpDevelop.Project
 				
 				LoadConfigurationPlatformNamesFromMSBuildInternal(projectFile, configurationNames, platformNames);
 				LoadConfigurationPlatformNamesFromMSBuildInternal(userProjectFile, configurationNames, platformNames);
+				if (!string.IsNullOrEmpty(projectFile.Sdk)) {
+					// The SDK's own lists: without them, a condition on Release would leave a project with no Debug.
+					configurationNames.UnionWith(DeclaredNames(projectFile, "Configurations") ?? new[] { "Debug", "Release" });
+					platformNames.UnionWith(DeclaredNames(projectFile, "Platforms") ?? new[] { "AnyCPU" });
+				}
 				
 				if (configurationNames.Count == 0) {
 					configurationNames.Add("Debug");
@@ -1693,6 +1852,24 @@ namespace ICSharpCode.SharpDevelop.Project
 				this.configurationNames.OnCollectionChanged(oldConfigurationNames, configurationNames.ToArray());
 				this.platformNames.OnCollectionChanged(oldPlatformNames, platformNames.ToArray());
 			}
+		}
+
+		/// <summary>The names in an SDK-style project's <c>Configurations</c> or <c>Platforms</c>; null when it has none, or not as plain text.</summary>
+		public static string[] DeclaredNames(ProjectRootElement project, string propertyName)
+		{
+			var property = project.PropertyGroups.Where(g => string.IsNullOrEmpty(g.Condition)).SelectMany(g => g.Properties)
+				.LastOrDefault(p => string.IsNullOrEmpty(p.Condition) && MSBuildInternals.PropertyNameComparer.Equals(p.Name, propertyName));
+			string inherited = propertyName == "Platforms" ? "AnyCPU" : "Debug;Release";
+			var names = property?.Value.Replace("$(" + propertyName + ")", inherited, StringComparison.OrdinalIgnoreCase)
+				.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			return names == null || names.Length == 0 || names.Any(n => n.Contains('$')) ? null : names;
+		}
+
+		/// <summary>Writes the names of an SDK-style project's configurations or platforms, which is where the SDK looks for them.</summary>
+		internal void DeclareNames(bool platforms, IEnumerable<string> names)
+		{
+			MSBuildSetProperty(projectFile, platforms ? "Platforms" : "Configurations", string.Join(";", names.Distinct(ConfigurationAndPlatform.ConfigurationNameComparer)), null,
+				PropertyPosition.UseExistingOrCreateAfterLastPropertyGroup, false);
 		}
 
 		static void LoadConfigurationPlatformNamesFromMSBuildInternal(

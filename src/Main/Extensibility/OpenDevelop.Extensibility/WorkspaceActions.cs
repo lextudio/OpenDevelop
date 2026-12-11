@@ -32,6 +32,45 @@ namespace OpenDevelop.Extensibility.Workspaces
 			.FirstOrDefault(part => part.Length == 2 && part[0].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))?[1].Trim();
 	}
 
+	/// <summary>A project's reference to another project of the solution, by the full path of that project's file.</summary>
+	public sealed record ProjectReferenceSnapshot(string Path)
+	{
+		/// <summary>The <c>extern alias</c> names the project gives it, separated by commas; null when it gives none.</summary>
+		public string? Aliases { get; init; }
+
+		/// <summary>Whether the build copies its output beside the project's own; null when the project does not say, which means yes.</summary>
+		public bool? CopyLocal { get; init; }
+
+		/// <summary>False when the other project is only built first, and its assembly is not referenced.</summary>
+		public bool ReferencesOutput { get; init; } = true;
+	}
+
+	/// <summary>Where the value of an MSBuild property comes from.</summary>
+	public enum ProjectPropertySource
+	{
+		/// <summary>Nothing defines the property.</summary>
+		Undefined,
+		/// <summary>The project file.</summary>
+		ProjectFile,
+		/// <summary>The <c>.user</c> file beside the project file.</summary>
+		UserFile,
+		/// <summary>A file the project imports: the SDK, a <c>Directory.Build.props</c>, a package.</summary>
+		Imported,
+		/// <summary>The IDE, which sets it for the whole evaluation, as it does <c>Configuration</c>.</summary>
+		Global,
+		/// <summary>An environment variable.</summary>
+		Environment,
+		/// <summary>MSBuild itself, such as <c>MSBuildProjectName</c>.</summary>
+		BuiltIn,
+	}
+
+	/// <summary>
+	/// An MSBuild property of a project: its evaluated value (null when it is empty or not defined), that value as it is
+	/// written, with <c>$(...)</c> not expanded, and where it was set last. <see cref="FilePath"/> is the file that
+	/// sets it, or null when no file does.
+	/// </summary>
+	public sealed record ProjectPropertySnapshot(string Name, string? Value, string? UnevaluatedValue, ProjectPropertySource Source, string? FilePath);
+
 	/// <summary>
 	/// Whether and how a solution configuration builds one project (its full path): the project configuration and platform it
 	/// maps to.
@@ -46,6 +85,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 	{
 		/// <summary>The properties that were asked for, evaluated; null for one that is empty or not defined.</summary>
 		public IReadOnlyDictionary<string, string?> Properties { get; init; } = new Dictionary<string, string?>();
+
+		/// <summary>The same properties with the text they are written as and the file that sets them.</summary>
+		public IReadOnlyList<ProjectPropertySnapshot> PropertyDetails { get; init; } = Array.Empty<ProjectPropertySnapshot>();
 
 		/// <summary>What this configuration produces: the groups <c>Built</c>, <c>Symbols</c> and <c>Documentation</c>.</summary>
 		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
@@ -287,15 +329,115 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>
 		/// Sets an MSBuild property for every configuration and platform, or removes it (<paramref name="value"/> null).
-		/// The value is literal text: <c>$(...)</c> in it is not expanded.
+		/// The value is literal text, unless <paramref name="isExpression"/> says that <c>$(...)</c> in it is to be expanded.
 		/// </summary>
-		public WorkspaceUpdateBatch SetProperty(string projectPath, string propertyName, string? value, ProjectPropertyStorage storage = ProjectPropertyStorage.ProjectFile)
+		public WorkspaceUpdateBatch SetProperty(string projectPath, string propertyName, string? value, ProjectPropertyStorage storage = ProjectPropertyStorage.ProjectFile, bool isExpression = false)
 		{
-			if (!Enum.IsDefined(storage))
-				throw new ArgumentOutOfRangeException(nameof(storage));
-			return AddChange(storage == ProjectPropertyStorage.UserFile ? ProjectChangeKind.SetUserProperty : ProjectChangeKind.SetProperty,
-				projectPath, null, name: CheckName(propertyName, nameof(propertyName)), value: value);
+			AddChange(KindFor(storage), projectPath, null, name: CheckName(propertyName, nameof(propertyName)), value: value);
+			changes[^1] = changes[^1] with { IsExpression = isExpression };
+			return this;
 		}
+
+		/// <summary>
+		/// Sets an MSBuild property for one configuration, one platform or one combination of them, or removes what the
+		/// file says about it there (<paramref name="value"/> null). What it says for the others, or for all, stays.
+		/// </summary>
+		/// <param name="projectPath">The project's full path.</param>
+		/// <param name="propertyName">The property.</param>
+		/// <param name="value">Its new value, or null.</param>
+		/// <param name="configuration">One of <see cref="ProjectSnapshot.Configurations"/>, or null for every one.</param>
+		/// <param name="platform">One of <see cref="ProjectSnapshot.Platforms"/>, or null for every one.</param>
+		/// <param name="storage">The file to write.</param>
+		/// <param name="isExpression">Whether <c>$(...)</c> in the value is to be expanded.</param>
+		public WorkspaceUpdateBatch SetConfigurationProperty(string projectPath, string propertyName, string? value, string? configuration, string? platform,
+			ProjectPropertyStorage storage = ProjectPropertyStorage.ProjectFile, bool isExpression = false)
+		{
+			if (configuration == null && platform == null)
+				throw new ArgumentException("Name a configuration or a platform; SetProperty sets a property for all of them.", nameof(configuration));
+			if (configuration != null)
+				CheckName(configuration, nameof(configuration));
+			if (platform != null)
+				CheckName(platform, nameof(platform));
+			AddChange(KindFor(storage), projectPath, null, name: CheckName(propertyName, nameof(propertyName)), value: value);
+			changes[^1] = changes[^1] with { Configuration = configuration, Platform = platform, IsExpression = isExpression };
+			return this;
+		}
+
+		static ProjectChangeKind KindFor(ProjectPropertyStorage storage) => storage switch {
+			ProjectPropertyStorage.ProjectFile => ProjectChangeKind.SetProperty,
+			ProjectPropertyStorage.UserFile => ProjectChangeKind.SetUserProperty,
+			_ => throw new ArgumentOutOfRangeException(nameof(storage)),
+		};
+
+		/// <summary>
+		/// Adds an existing file from outside the project's folder as a link: it stays where it is, and the project shows it
+		/// at <paramref name="linkPath"/>, relative to the project (null: at the top, under its own name).
+		/// A file the project already contains is left as it is.
+		/// </summary>
+		public WorkspaceUpdateBatch AddLinkedFile(string projectPath, string filePath, string? linkPath = null, string? itemType = null)
+		{
+			Add(ProjectChangeKind.AddFile, projectPath, filePath, itemType);
+			string link = linkPath ?? System.IO.Path.GetFileName(filePath);
+			if (string.IsNullOrWhiteSpace(link) || System.IO.Path.IsPathRooted(link) || link.Split('/', '\\').Any(part => part.Length == 0 || part is "." or ".."))
+				throw new ArgumentException("Not a path inside the project: " + linkPath, nameof(linkPath));
+			changes[^1] = changes[^1] with { Value = link };
+			return this;
+		}
+
+		/// <summary>
+		/// Sets metadata of a file's item, such as <c>CopyToOutputDirectory</c>, or removes what the project file says about
+		/// it (<paramref name="value"/> null). For a file that a wildcard includes the project file gets an <c>Update</c>
+		/// item. The value is literal text.
+		/// </summary>
+		public WorkspaceUpdateBatch SetFileMetadata(string projectPath, string filePath, string metadataName, string? value)
+			=> AddChange(ProjectChangeKind.SetFileMetadata, projectPath, filePath, name: CheckName(metadataName, nameof(metadataName)), value: value);
+
+		/// <summary>Says whether the build copies a referenced assembly beside the output; null leaves it to the build.</summary>
+		public WorkspaceUpdateBatch SetAssemblyReferenceCopyLocal(string projectPath, string assemblyName, bool? copyLocal)
+			=> AddChange(ProjectChangeKind.SetAssemblyReferenceCopyLocal, projectPath, null, name: CheckName(assemblyName, nameof(assemblyName)), value: Text(copyLocal));
+
+		/// <summary>Says whether the build copies a referenced project's output beside the project's own; null is the default, which is to copy it.</summary>
+		public WorkspaceUpdateBatch SetProjectReferenceCopyLocal(string projectPath, string referencedProjectPath, bool? copyLocal)
+			=> AddChange(ProjectChangeKind.SetProjectReferenceCopyLocal, projectPath, referencedProjectPath, value: Text(copyLocal));
+
+		static string? Text(bool? value) => value switch { true => "true", false => "false", null => null };
+
+		/// <summary>
+		/// Makes the project compile a shared project's files. <paramref name="sharedProjectPath"/> is its <c>.shproj</c> or
+		/// <c>.projitems</c> file, which need not be in the solution. A shared project it references already is left as it is.
+		/// </summary>
+		public WorkspaceUpdateBatch AddSharedProjectReference(string projectPath, string sharedProjectPath)
+			=> AddChange(ProjectChangeKind.AddSharedProjectReference, projectPath, CheckShared(sharedProjectPath));
+
+		public WorkspaceUpdateBatch RemoveSharedProjectReference(string projectPath, string sharedProjectPath)
+			=> AddChange(ProjectChangeKind.RemoveSharedProjectReference, projectPath, CheckShared(sharedProjectPath));
+
+		static string CheckShared(string path)
+		{
+			CheckPath(path, "sharedProjectPath");
+			if (!path.EndsWith(".shproj", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".projitems", StringComparison.OrdinalIgnoreCase))
+				throw new ArgumentException("Not a .shproj or .projitems file: " + path, "sharedProjectPath");
+			return path;
+		}
+
+		/// <summary>
+		/// Adds a configuration to a project, with what the project says about <paramref name="copyFrom"/> (null: with
+		/// nothing). A solution configuration of the same name maps to it from then on.
+		/// </summary>
+		public WorkspaceUpdateBatch AddProjectConfiguration(string projectPath, string name, string? copyFrom)
+			=> AddChange(ProjectChangeKind.AddProjectConfiguration, projectPath, null, name: CheckName(name, nameof(name)), value: copyFrom);
+
+		/// <summary>Removes a configuration from a project, and what the project says about it. The last one cannot be removed.</summary>
+		public WorkspaceUpdateBatch RemoveProjectConfiguration(string projectPath, string name)
+			=> AddChange(ProjectChangeKind.RemoveProjectConfiguration, projectPath, null, name: CheckName(name, nameof(name)));
+
+		/// <summary>As <see cref="AddProjectConfiguration"/>, for a platform such as <c>x64</c>.</summary>
+		public WorkspaceUpdateBatch AddProjectPlatform(string projectPath, string name, string? copyFrom)
+			=> AddChange(ProjectChangeKind.AddProjectPlatform, projectPath, null, name: CheckName(name, nameof(name)), value: copyFrom);
+
+		/// <summary>As <see cref="RemoveProjectConfiguration"/>, for a platform.</summary>
+		public WorkspaceUpdateBatch RemoveProjectPlatform(string projectPath, string name)
+			=> AddChange(ProjectChangeKind.RemoveProjectPlatform, projectPath, null, name: CheckName(name, nameof(name)));
 
 		/// <summary>Adds an existing project file to the solution, in the solution folder with this path (created when needed) or at the top.</summary>
 		public WorkspaceUpdateBatch AddProject(string projectPath, string? solutionFolder)
