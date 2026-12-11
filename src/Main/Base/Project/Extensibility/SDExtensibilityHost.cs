@@ -970,6 +970,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// </summary>
 		public static ExtensionCommandFactory CreateCommandFactory()
 		{
+			OpenDevelop.Extensibility.ExtensionLog.Listener = new LoggingServiceTraceListener();
 			string hostAssembly = TryResolveAddInHostPath();
 			if (hostAssembly == null)
 				LoggingService.Warn("OpenDevelop.Extensibility add-in host not deployed next to the IDE; extensions run in process.");
@@ -1056,5 +1057,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// can use it.
 		/// </summary>
 		public static object CallerOf(IClientContext context) => (context as ClientContext)?.Caller;
+
+	/// <summary>Sends what extensions write to their <see cref="OpenDevelop.Extensibility.ExtensionLog"/> trace sources to the IDE's log.</summary>
+	sealed class LoggingServiceTraceListener : System.Diagnostics.TraceListener
+	{
+		public override void Write(string message) { }
+
+		public override void WriteLine(string message) => LoggingService.Info(message);
+
+		public override void TraceEvent(System.Diagnostics.TraceEventCache eventCache, string source, System.Diagnostics.TraceEventType eventType, int id, string message)
+		{
+			string text = "[" + source + "] " + message;
+			switch (eventType) {
+				case System.Diagnostics.TraceEventType.Critical:
+				case System.Diagnostics.TraceEventType.Error: LoggingService.Error(text); break;
+				case System.Diagnostics.TraceEventType.Warning: LoggingService.Warn(text); break;
+				case System.Diagnostics.TraceEventType.Information: LoggingService.Info(text); break;
+				default: LoggingService.Debug(text); break;
+			}
+		}
+	}
 	}
 }

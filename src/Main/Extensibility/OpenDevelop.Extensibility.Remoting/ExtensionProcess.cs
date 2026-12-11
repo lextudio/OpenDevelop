@@ -204,6 +204,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			ArgumentNullException.ThrowIfNull(stream);
 			ArgumentNullException.ThrowIfNull(assembly);
+			ExtensionLog.Listener ??= new System.Diagnostics.TextWriterTraceListener(Console.Error);
 			var rpc = new JsonRpc(stream);
 			var host = new RemoteExtensibilityHost(rpc);
 			var process = new ExtensionProcess(assembly, host) { rpc = rpc };

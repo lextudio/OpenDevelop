@@ -896,6 +896,7 @@ OpenDevelop.Extensibility.ExtensionConfiguration.Metadata.get -> OpenDevelop.Ext
 OpenDevelop.Extensibility.ExtensionConfiguration.Metadata.init -> void
 OpenDevelop.Extensibility.ExtensionConfiguration.RequiresInProcessHosting.get -> bool
 OpenDevelop.Extensibility.ExtensionConfiguration.RequiresInProcessHosting.init -> void
+OpenDevelop.Extensibility.ExtensionLog
 OpenDevelop.Extensibility.ExtensionMetadata
 OpenDevelop.Extensibility.ExtensionMetadata.Description.get -> string?
 OpenDevelop.Extensibility.ExtensionMetadata.DisplayName.get -> string!
@@ -3153,6 +3154,13 @@ static OpenDevelop.Extensibility.Editor.UIColor.operator ==(OpenDevelop.Extensib
 static OpenDevelop.Extensibility.EditorExtensibilityExtensions.Editor(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Editor.EditorExtensibility!
 static OpenDevelop.Extensibility.ExtensibilityContract.DependencyRange.get -> string!
 static OpenDevelop.Extensibility.ExtensibilityContract.Version.get -> System.Version!
+static OpenDevelop.Extensibility.ExtensionLog.Debug(this System.Diagnostics.TraceSource! source, string! message) -> void
+static OpenDevelop.Extensibility.ExtensionLog.Error(this System.Diagnostics.TraceSource! source, string! message, System.Exception? exception = null) -> void
+static OpenDevelop.Extensibility.ExtensionLog.For(System.Reflection.Assembly! assembly) -> System.Diagnostics.TraceSource!
+static OpenDevelop.Extensibility.ExtensionLog.Info(this System.Diagnostics.TraceSource! source, string! message) -> void
+static OpenDevelop.Extensibility.ExtensionLog.Listener.get -> System.Diagnostics.TraceListener?
+static OpenDevelop.Extensibility.ExtensionLog.Listener.set -> void
+static OpenDevelop.Extensibility.ExtensionLog.Warn(this System.Diagnostics.TraceSource! source, string! message, System.Exception? exception = null) -> void
 static OpenDevelop.Extensibility.HostContribution.CodeCompletionBinding(System.Type! type, params string![]! extensions) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.CodeCompletionBindingForAllFiles(System.Type! type) -> OpenDevelop.Extensibility.HostContribution!
 static OpenDevelop.Extensibility.HostContribution.ContractImplementation(System.Type! contract, System.Type! implementation) -> OpenDevelop.Extensibility.HostContribution!
