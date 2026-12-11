@@ -11,6 +11,12 @@ Keep this file concise and operational. Read the referenced technote only when t
   the user's explicit instruction. Permission covers only the issue the user named: a general remark such as
   "defects go to GitHub Issues" describes how the project works and is not permission to file one.
 - Run relevant maintained tests yourself. Test failures caused by the change block it.
+- **Keep `master` one straight line.** A finished feature branch is rebased onto the current `master` (`git fetch`, then
+  `git rebase origin/master`, or local `master` when that is ahead), and `master` takes it by fast-forward only
+  (`git merge --ff-only <branch>`). Never create a merge commit on `master`, also not to bring `origin/master` into a local
+  `master` that has unpushed commits: rebase those commits (`git pull --rebase`). Before a push,
+  `git log --merges origin/master..master` must print nothing. Build and run the relevant tests again after a rebase that
+  had conflicts. Pushed history is never rewritten without the user's explicit instruction.
 - **Keep the two SDK roles distinct.** The SDK fixed when the IDE starts exists only to host the
   OpenDevelop process and its in-process project services. A project build, restore, designer build
   or task host must use only the SDK explicitly selected in **Tools > Options > .NET SDK**; if Options
