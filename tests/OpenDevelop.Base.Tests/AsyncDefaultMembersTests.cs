@@ -15,14 +15,14 @@ public class AsyncDefaultMembersTests
 	sealed class RecordingFileSystem : IFileSystem
 	{
 		public List<string> Calls { get; } = new();
-		public int ThreadId;
+		public bool OnPoolThread;
 		public string Text = "hello";
 		public bool ThrowOnDelete;
 
 		public void Delete(FileName path)
 		{
 			Calls.Add("Delete:" + path);
-			ThreadId = Environment.CurrentManagedThreadId;
+			OnPoolThread = Thread.CurrentThread.IsThreadPoolThread;
 			if (ThrowOnDelete)
 				throw new IOException("boom");
 		}
@@ -41,11 +41,14 @@ public class AsyncDefaultMembersTests
 	{
 		var fs = new RecordingFileSystem();
 		IFileSystem service = fs;
-		int caller = Environment.CurrentManagedThreadId;
-		await service.DeleteAsync(FileName.Create("/tmp/od-async/a.txt"), TestContext.Current.CancellationToken);
+		// Called from a thread of its own: a pool thread is given back at the await, and the work may then run on that same thread.
+		var cancellationToken = TestContext.Current.CancellationToken;
+		var deleting = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
+		new Thread(() => deleting.SetResult(service.DeleteAsync(FileName.Create("/tmp/od-async/a.txt"), cancellationToken))) { IsBackground = true }.Start();
+		await await deleting.Task;
 		Assert.Single(fs.Calls);
 		Assert.StartsWith("Delete:", fs.Calls[0]);
-		Assert.NotEqual(caller, fs.ThreadId);
+		Assert.True(fs.OnPoolThread);
 	}
 
 	[Fact]

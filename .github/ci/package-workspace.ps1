@@ -105,8 +105,23 @@ try {
     [string[]]$compression = Get-Compression $name
 
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
-    & tar -c @compression -f $output @exclusions .
-    if ($LASTEXITCODE -ne 0) { throw "tar -c failed with exit code $LASTEXITCODE" }
+    # tar recognises its own output by the device and file number, which the Windows tar shortens, so it can take some other
+    # file for the archive: it then leaves that file out with only a warning and still exits with 0 (run 48741530514 lost a
+    # fixture's source file that way). Pack again into a new file; the rejected one stays, emptied, until then, so that the
+    # new one gets another number.
+    $rejected = @()
+    for ($attempt = 1; ; $attempt++) {
+        $target = "$output.$attempt"
+        $skipped = @(& tar -c @compression -f $target @exclusions . 2>&1 | ForEach-Object { Write-Host $_; "$_" } |
+            Where-Object { $_ -match "add archive to itself" })
+        if ($LASTEXITCODE -ne 0) { throw "tar -c failed with exit code $LASTEXITCODE" }
+        if ($skipped.Count -eq 0) { break }
+        if ($attempt -eq 3) { throw "tar left files out of the archive: $($skipped -join '; ')" }
+        [System.IO.File]::Create($target).Dispose()
+        $rejected += $target
+    }
+    if ($rejected) { Remove-Item -LiteralPath $rejected }
+    Move-Item -LiteralPath $target -Destination $output -Force
     $watch.Stop()
     $megabytes = [int][math]::Round((Get-Item $output).Length / 1MB)
     $line = "Packed the $Kind into ${output}: $before MB on disk, $megabytes MB archived, in $([int]$watch.Elapsed.TotalSeconds)s (platform '$Platform')"
