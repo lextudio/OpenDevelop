@@ -45,6 +45,31 @@ public sealed class TextTemplatingExtensionTests
 	}
 
 	[Fact]
+	public async Task FileGenerator_NamesTheProjectsTemplateInItsErrors()
+	{
+		// A project outside the temporary folder: Mono.TextTemplating compiles from a temporary copy, and the error must
+		// still name the project's file, or the Error List would open the copy.
+		string folder = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "od-t4-project-" + Guid.NewGuid().ToString("N"));
+		var input = Input(folder, "<#@ template language=\"C#\" #>\n<# int x = ; #>\n");
+		var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+			new TextTemplatingFileGenerator().GenerateAsync(input, CancellationToken.None));
+		Assert.StartsWith(input.InputFilePath + "(2,", error.Message);
+	}
+
+	[Fact]
+	public void TemplateErrors_InATemporaryCopy_NameTheProjectsTemplate()
+	{
+		string input = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "project", "Broken.tt");
+		string copy = Path.Combine(Path.GetTempPath(), "t4-" + Guid.NewGuid().ToString("N"), "Broken.tt");
+		Assert.Equal(input + "(2,10): error: Invalid expression term ';'",
+			TextTemplatingTool.Format(new System.CodeDom.Compiler.CompilerError(copy, 2, 10, "CS1525", "Invalid expression term ';'"), input));
+		// An include keeps its own name.
+		string include = Path.Combine(Path.GetTempPath(), "Shared.ttinclude");
+		Assert.StartsWith(include + "(1,1)",
+			TextTemplatingTool.Format(new System.CodeDom.Compiler.CompilerError(include, 1, 1, "CS0103", "x"), input));
+	}
+
+	[Fact]
 	public async Task FileGenerator_ResolvesProjectPlaceholdersInIncludes()
 	{
 		string folder = Path.Combine(Path.GetTempPath(), "od-t4-" + Guid.NewGuid().ToString("N"));

@@ -94,7 +94,7 @@ namespace ICSharpCode.TextTemplating
 			// Without an <#@ output extension #> directive the output takes the project's code file extension.
 			string defaultOutput = Path.ChangeExtension(input.InputFilePath, string.IsNullOrEmpty(input.CodeFileExtension) ? ".cs" : input.CodeFileExtension);
 			var (outputFileName, content, success) = await host.ProcessTemplateAsync(input.InputFilePath, input.InputText, defaultOutput, cancellationToken).ConfigureAwait(false);
-			ThrowOnErrors(host.Errors, success);
+			ThrowOnErrors(host.Errors, success, input.InputFilePath);
 			return new CustomToolOutput(OutputSuffix(outputFileName), content ?? string.Empty);
 		}
 
@@ -102,16 +102,16 @@ namespace ICSharpCode.TextTemplating
 		{
 			var host = new ProjectTemplatingHost(input);
 			ParsedTemplate template = host.ParseTemplate(input.InputFilePath, input.InputText);
-			ThrowOnErrors(template.Errors, true);
+			ThrowOnErrors(template.Errors, true, input.InputFilePath);
 			TemplateSettings settings = TemplatingEngine.GetSettings(host, template);
-			ThrowOnErrors(template.Errors, true);
+			ThrowOnErrors(template.Errors, true, input.InputFilePath);
 			settings.Name = settings.Provider.CreateValidIdentifier(Path.GetFileNameWithoutExtension(input.InputFilePath));
 			settings.Namespace = string.IsNullOrEmpty(input.Namespace) ? "T4Template" : input.Namespace;
 			settings.IncludePreprocessingHelpers = string.IsNullOrEmpty(settings.Inherits);
 			settings.IsPreprocessed = true;
 			string content = host.PreprocessTemplate(template, input.InputFilePath, input.InputText, settings, out _);
-			ThrowOnErrors(template.Errors, content != null);
-			ThrowOnErrors(host.Errors, true);
+			ThrowOnErrors(template.Errors, content != null, input.InputFilePath);
+			ThrowOnErrors(host.Errors, true, input.InputFilePath);
 			string extension = settings.Provider.FileExtension;
 			return new CustomToolOutput(extension.StartsWith(".", StringComparison.Ordinal) ? extension : "." + extension, content!);
 		}
@@ -124,17 +124,36 @@ namespace ICSharpCode.TextTemplating
 		}
 
 		/// <summary>Fails the run with the template's errors (file, line and column), which the IDE reports.</summary>
-		static void ThrowOnErrors(CompilerErrorCollection errors, bool success)
+		static void ThrowOnErrors(CompilerErrorCollection errors, bool success, string inputFilePath)
 		{
 			List<CompilerError> failures = errors.Cast<CompilerError>().Where(e => !e.IsWarning).ToList();
 			if (failures.Count == 0 && success)
 				return;
-			string text = failures.Count == 0 ? "The template could not be processed." : string.Join(Environment.NewLine, failures.Select(Format));
+			string text = failures.Count == 0 ? "The template could not be processed." : string.Join(Environment.NewLine, failures.Select(e => Format(e, inputFilePath)));
 			throw new InvalidOperationException(text);
 		}
 
-		static string Format(CompilerError error) =>
-			(string.IsNullOrEmpty(error.FileName) ? string.Empty : $"{error.FileName}({error.Line},{error.Column}): ") + "error: " + error.ErrorText;
+		/// <summary>
+		/// One error as <c>file(line,column): error: text</c>. The template's own errors name it at the project path: Mono.TextTemplating
+		/// compiles from a copy in a temporary folder, and the IDE lists the error at the file the line names.
+		/// </summary>
+		public static string Format(CompilerError error, string inputFilePath)
+		{
+			string fileName = error.FileName;
+			if (!string.IsNullOrEmpty(fileName) && !string.IsNullOrEmpty(inputFilePath) &&
+				string.Equals(Path.GetFileName(fileName), Path.GetFileName(inputFilePath), StringComparison.OrdinalIgnoreCase) &&
+				(IsInTemporaryFolder(fileName) || !File.Exists(fileName)))
+				fileName = inputFilePath;
+			return (string.IsNullOrEmpty(fileName) ? string.Empty : $"{fileName}({error.Line},{error.Column}): ") + "error: " + error.ErrorText;
+		}
+
+		static bool IsInTemporaryFolder(string fileName)
+		{
+			if (string.IsNullOrEmpty(fileName))
+				return false;
+			string temp = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+			return Path.GetFullPath(fileName).StartsWith(temp, StringComparison.OrdinalIgnoreCase);
+		}
 	}
 
 	/// <summary>A T4 host for one project item: resolves the Visual Studio project and solution placeholders in its paths.</summary>
