@@ -371,8 +371,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			var textView = textArea.TextView;
 			var source = PresentationSource.FromVisual(textView);
-			if (source?.RootVisual == null)
-				return null; // not shown yet: PointToScreen would throw
+			if (source?.RootVisual == null || double.IsNaN(window.Left) || double.IsNaN(window.Top))
+				return null; // not shown or placed yet: PointToScreen would throw, and JSON has no NaN
 			// A wide baseline: a native window reports whole pixels, so a short one would put a fractional scale off by a percent.
 			const double baseline = 1000;
 			var root = source.RootVisual;

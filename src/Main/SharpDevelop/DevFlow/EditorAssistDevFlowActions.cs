@@ -1,7 +1,10 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.SharpDevelop.Editor;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
@@ -9,8 +12,20 @@ using Microsoft.Maui.DevFlow.Agent.Core;
 namespace ICSharpCode.SharpDevelop.DevFlow
 {
 	[DevFlowUIThread]
-	public static class EditorToolTipDevFlowActions
+	public static class EditorAssistDevFlowActions
 	{
+		[DevFlowAction("od.editor.complete", Description = "Ask the active editor for completion as Ctrl+Space does (the routed command of its text area); od.editor.completion-status reads the window")]
+		public static string Complete()
+		{
+			var textArea = SD.GetActiveViewContentService<ITextEditor>()?.GetService(typeof(TextArea)) as TextArea;
+			RoutedCommand command = textArea?.CommandBindings.OfType<CommandBinding>().Select(b => b.Command).OfType<RoutedCommand>()
+				.FirstOrDefault(c => c.Name == "CtrlSpaceCompletion");
+			if (command == null)
+				return JsonSerializer.Serialize(new { success = false, error = "no active editor with completion" });
+			command.Execute(null, textArea);
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.editor.tooltip", Description = "The tooltip the active editor shows for an offset, asked as hovering asks: handled says whether one is there, text is a text one's content, type any other's type")]
 		public static async Task<string> GetToolTip(int offset)
 		{

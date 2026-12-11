@@ -53,6 +53,10 @@ public sealed class ExtensionCompletionTests
         await _app.InvokeAsync("od.editor.type-text", "some");
         await CompletionAsync("someone");
 
+        // Ctrl+Space asks anew, for the name typed so far.
+        Assert.True((await _app.InvokeAsync("od.editor.complete")).GetProperty("success").GetBoolean());
+        Assert.Equal("some", (await CompletionAsync("someone")).GetProperty("typed").GetString());
+
         // ';' chooses the item, whose text the source gives only now, and is typed behind it.
         string line = null!;
         await _app.InvokeAsync("od.editor.type-text", ";");

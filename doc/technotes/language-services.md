@@ -190,7 +190,7 @@ The migration now starts at the feature boundary:
   one base class, `LanguageServiceCodeCompletionBinding`: a language states which typed characters may open
   the window (`IsTriggerCharacter`) and the service decides what the caret means. The request is asynchronous,
   cancels the editor's previous one and opens the window only if document, file and caret are unchanged
-  (`LspCodeCompletionBinding`, `PoCodeCompletionBinding` and `GtkUiCodeCompletionBinding` are subclasses).
+  (`LspCodeCompletionBinding` is the subclass a `FileType` with `UsesLanguageServer` gets, with the triggers it declares).
 - A service that keeps per-document state implements the optional `ILanguageServiceDocumentLifecycle`
   (`CloseDocumentAsync(fileName)`). `LanguageServiceRegistry` subscribes once to the workbench's
   `DocumentClosedMessageEventArgs` and relays it to the service registered for that file
