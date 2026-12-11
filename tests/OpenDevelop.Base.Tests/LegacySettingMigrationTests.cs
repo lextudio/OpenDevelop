@@ -48,4 +48,20 @@ public class LegacySettingMigrationTests
 		Assert.Equal("True", properties.Get(Key("OpenDevelop.Terminal.VisualBell"), (string)null));
 		Assert.False(properties.Contains("Terminal.VisualBell"));
 	}
+
+	[Fact]
+	public void MovesAStringList_AsTheJsonArrayAStringArraySettingParses()
+	{
+		var properties = new Properties();
+		properties.SetList("AndroidSdkManager.RecentPaths", new[] { "/opt/android", "/Users/me/Library/Android/sdk" });
+		properties.Set("AndroidSdkManager.SdkPath", "/opt/android");
+
+		LegacySettingMigration.Run(properties);
+
+		var stored = properties.Get(Key("ICSharpCode.AndroidSdkManager.RecentPaths"), (string)null);
+		Assert.Equal(new[] { "/opt/android", "/Users/me/Library/Android/sdk" },
+			Setting.StringArray("t.x", "", System.Array.Empty<string>()).Parse(stored));
+		Assert.Equal("/opt/android", properties.Get(Key("ICSharpCode.AndroidSdkManager.SdkPath"), (string)null));
+		Assert.False(properties.Contains("AndroidSdkManager.RecentPaths"));
+	}
 }

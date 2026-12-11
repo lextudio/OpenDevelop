@@ -13,7 +13,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	public static class LegacySettingMigration
 	{
-		enum Kind { Boolean, Integer, Decimal, String }
+		enum Kind { Boolean, Integer, Decimal, String, StringList }
 
 		static readonly (string LegacyKey, string SettingId, Kind Kind)[] moves = {
 			("Terminal.DefaultShell", "OpenDevelop.Terminal.DefaultShell", Kind.String),
@@ -21,6 +21,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			("Terminal.FontSize", "OpenDevelop.Terminal.FontSize", Kind.Decimal),
 			("Terminal.ScrollbackLines", "OpenDevelop.Terminal.ScrollbackLines", Kind.Integer),
 			("Terminal.VisualBell", "OpenDevelop.Terminal.VisualBell", Kind.Boolean),
+			("AndroidSdkManager.SdkPath", "ICSharpCode.AndroidSdkManager.SdkPath", Kind.String),
+			("AndroidSdkManager.RecentPaths", "ICSharpCode.AndroidSdkManager.RecentPaths", Kind.StringList),
 		};
 
 		public static void Run(Properties properties)
@@ -38,7 +40,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
-		// The text the Setting of that kind parses (see Setting.Boolean, Integer, Decimal and String); null when unreadable.
+		// The text the Setting of that kind parses (see Setting.Boolean, Integer, Decimal, String and StringArray); null when unreadable.
 		static string Format(Properties properties, string key, Kind kind)
 		{
 			switch (kind) {
@@ -49,6 +51,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				case Kind.Decimal:
 					return properties.Get(key, (double?)null) is double d && !double.IsNaN(d) && !double.IsInfinity(d)
 						? ((decimal)d).ToString(CultureInfo.InvariantCulture) : null;
+				case Kind.StringList:
+					return System.Text.Json.JsonSerializer.Serialize(System.Linq.Enumerable.ToArray(properties.GetList<string>(key)));
 				default:
 					return properties.Get(key, (string)null);
 			}

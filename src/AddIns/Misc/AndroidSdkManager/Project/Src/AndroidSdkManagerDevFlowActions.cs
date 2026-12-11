@@ -24,7 +24,7 @@ namespace ICSharpCode.AndroidSdkManager
 		public static string OpenWindow()
 		{
 			currentWindow?.Close();
-			currentWindow = new AndroidSdkManagerWindow { Owner = SD.Workbench.MainWindow };
+			currentWindow = new AndroidSdkManagerWindow { Owner = System.Windows.Application.Current.MainWindow };
 			currentWindow.Show();
 			return JsonSerializer.Serialize(new { success = true });
 		}

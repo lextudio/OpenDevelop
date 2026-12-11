@@ -29,12 +29,13 @@ namespace ICSharpCode.AndroidSdkManager
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new AndroidSdkManagerWindow { Owner = SD.Workbench.MainWindow }.Show());
+			=> System.Windows.Application.Current.Dispatcher.InvokeAsync(
+				() => new AndroidSdkManagerWindow { Owner = System.Windows.Application.Current.MainWindow }.Show()).Task;
 	}
 
 	/// <summary>
-	/// Loads AndroidSdkManager.dll at startup so DevFlow discovers the od.androidsdk.* actions without the Tools menu
-	/// item being clicked first.
+	/// At startup: reads the SDK Manager's settings, and loads AndroidSdkManager.dll so DevFlow discovers the od.androidsdk.*
+	/// actions without the Tools menu item being clicked first.
 	/// </summary>
 	[Contribution]
 	public sealed class LoadDevFlowActionsCommand : Command
@@ -43,6 +44,7 @@ namespace ICSharpCode.AndroidSdkManager
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> AndroidSdkSettings.InitializeAsync(Extensibility, cancellationToken);
 	}
 }

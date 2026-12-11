@@ -29,11 +29,9 @@ namespace ICSharpCode.AndroidSdkManager
 	/// </summary>
 	public sealed class AndroidSdkManagerService
 	{
-		const string SdkPathPropertyKey = "AndroidSdkManager.SdkPath";
-
 		public static string GetSavedSdkPath()
 		{
-			var saved = SD.PropertyService.Get(SdkPathPropertyKey, string.Empty);
+			var saved = AndroidSdkSettings.SdkPath;
 			if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
 				return saved;
 			// Fall back to auto-discovery when nothing usable was saved (including an empty value left by a
@@ -46,7 +44,7 @@ namespace ICSharpCode.AndroidSdkManager
 
 		public static void SaveSdkPath(string path)
 		{
-			SD.PropertyService.Set(SdkPathPropertyKey, path ?? string.Empty);
+			AndroidSdkSettings.SdkPath = path ?? string.Empty;
 		}
 
 		static string FindDefaultSdkPath()

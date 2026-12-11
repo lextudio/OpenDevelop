@@ -24,7 +24,6 @@ namespace ICSharpCode.AndroidSdkManager
 {
 	public partial class AndroidSdkManagerWindow : Window
 	{
-		const string RecentPathsKey = "AndroidSdkManager.RecentPaths";
 
 		readonly AndroidSdkManagerService service = new AndroidSdkManagerService();
 		IReadOnlyList<SdkPackage> packages = Array.Empty<SdkPackage>();
@@ -40,7 +39,7 @@ namespace ICSharpCode.AndroidSdkManager
 		{
 			isRefreshing = true;
 			try {
-				var recent = SD.PropertyService.GetList<string>(RecentPathsKey);
+				var recent = AndroidSdkSettings.RecentPaths;
 				sdkLocationComboBox.ItemsSource = recent;
 				sdkLocationComboBox.Text = AndroidSdkManagerService.GetSavedSdkPath();
 			} finally {
@@ -142,12 +141,12 @@ namespace ICSharpCode.AndroidSdkManager
 
 			AndroidSdkManagerService.SaveSdkPath(path);
 
-			var recent = SD.PropertyService.GetList<string>(RecentPathsKey).ToList();
+			var recent = AndroidSdkSettings.RecentPaths.ToList();
 			recent.Remove(path);
 			recent.Insert(0, path);
 			if (recent.Count > 10)
 				recent.RemoveRange(10, recent.Count - 10);
-			SD.PropertyService.SetList(RecentPathsKey, recent);
+			AndroidSdkSettings.RecentPaths = recent;
 			sdkLocationComboBox.ItemsSource = recent;
 
 			await RefreshAsync();
