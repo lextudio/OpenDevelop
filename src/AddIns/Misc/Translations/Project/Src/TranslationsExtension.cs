@@ -48,6 +48,7 @@ public sealed class RegisterPoLanguageServiceCommand : Command
 
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 	{
+		TranslationsService.Extensibility = Extensibility;
 		SD.GetRequiredService<LanguageServiceRegistry>().RegisterExtension(".po", new PoLanguageService());
 		return Task.CompletedTask;
 	}
@@ -63,7 +64,8 @@ public sealed class UpdateTranslationsCommand : Command
 
 	public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 	{
-		var result = await SD.MainThread.InvokeAsync(() => TranslationsService.Update());
+		var project = await Extensibility.Workspaces().GetActiveProjectAsync(context, cancellationToken);
+		var result = await Task.Run(() => TranslationsService.Update(project), cancellationToken);
 		string message = result == null ? "Select a project to update its translations."
 			: result.StringCount == 0 ? "No translatable strings were found in the project."
 			: $"{result.StringCount} translatable strings in {Path.GetFileName(result.PotPath)}; {result.UpdatedCatalogs.Count} .po file(s) updated.";

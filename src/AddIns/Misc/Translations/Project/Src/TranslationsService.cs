@@ -2,28 +2,39 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using ICSharpCode.Core;
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Project;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.Translations;
 
-/// <summary>The IDE end of <see cref="TranslationProject"/>: the current project's files, its name and folder.</summary>
 public static class TranslationsService
 {
-	/// <summary>The open project whose project file is <paramref name="projectFile"/>, or null (also for an empty path).</summary>
-	public static IProject? FindProject(string projectFile)
-		=> string.IsNullOrEmpty(projectFile) ? null
-			: SD.ProjectService.AllProjects.FirstOrDefault(p => string.Equals(p.FileName.ToString(), projectFile, StringComparison.OrdinalIgnoreCase));
+	/// <summary>Set at startup: the new API the projects are read through.</summary>
+	internal static OpenDevelopExtensibility? Extensibility { get; set; }
 
-	/// <summary>Updates the .pot and every .po of <paramref name="project"/> (the current project when null);
-	/// null when there is no project or it has no folder.</summary>
-	public static TranslationProject.UpdateResult? Update(IProject? project = null)
+	/// <summary>
+	/// The open project whose project file is <paramref name="projectFile"/>; for an empty path the solution's first project.
+	/// Null when there is none.
+	/// </summary>
+	public static async Task<ProjectSnapshot?> FindProjectAsync(string projectFile, CancellationToken cancellationToken)
 	{
-		project ??= SD.ProjectService.CurrentProject;
-		var directory = project?.Directory?.ToString();
+		if (Extensibility == null)
+			return null;
+		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
+		if (solution == null)
+			return null;
+		return string.IsNullOrEmpty(projectFile) ? solution.Projects.FirstOrDefault()
+			: solution.Projects.FirstOrDefault(p => string.Equals(p.Path, projectFile, StringComparison.OrdinalIgnoreCase));
+	}
+
+	/// <summary>Updates the .pot and every .po of <paramref name="project"/>; null when there is no project or it has no folder.</summary>
+	public static TranslationProject.UpdateResult? Update(ProjectSnapshot? project)
+	{
+		var directory = project == null ? null : Path.GetDirectoryName(project.Path);
 		if (project == null || string.IsNullOrEmpty(directory)) return null;
-		var files = project.Items.OfType<FileProjectItem>().Select(item => item.FileName.ToString()).Where(File.Exists).ToList();
+		var files = project.Files.Select(file => file.FilePath).Where(File.Exists).ToList();
 		return TranslationProject.UpdateProject(project.Name, directory, files, TranslatableStringSources.All);
 	}
 }
