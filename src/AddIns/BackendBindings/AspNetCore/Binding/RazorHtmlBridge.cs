@@ -177,8 +177,8 @@ internal sealed class RazorHtmlBridge : IDisposable
 
 		var projectionUri = GetProjectionUri(uri);
 		var projection = new Uri(projectionUri).LocalPath;
-		if (!documents.TryGetProjection(uri, out var projectionText, out var sourceText, out var projectionMap, out var snapshotRevision)
-			|| sourceText == null) return null;
+		if (!documents.TryGetProjection(uri, out var projectionText, out var sourceText, out var projectionMap, out var snapshotRevision)) return null;
+		if (sourceText == null && projectionMap != null) return null;
 		var html = htmlServiceResolver(projection);
 		if (html == null)
 			return method == "textDocument/diagnostic" && diagnostics.TryGetValue(uri, out cached)
@@ -196,6 +196,10 @@ internal sealed class RazorHtmlBridge : IDisposable
 			JsonSerializer.SerializeToElement(parameters), cancellationToken).ConfigureAwait(false);
 		if (response == null) return null;
 		if (!documents.IsCurrent(uri, snapshotRevision)) return JsonSerializer.SerializeToElement<object?>(null);
+		// The Razor server publishes only the HTML text: every markup character keeps its source position and the C# is
+		// masked in place, so the answer's positions are the Razor file's and the server does any mapping itself.
+		if (sourceText == null)
+			return RazorHtmlRequestRouter.RewriteProjectionUris(response.Value, projectionUri, uri);
 		if (method == "textDocument/rename")
 			return RazorHtmlResponseMapper.MapWorkspaceEdit(response.Value, projectionUri, uri, projectionText, sourceText, projectionMap);
 		if (method == "textDocument/codeAction")

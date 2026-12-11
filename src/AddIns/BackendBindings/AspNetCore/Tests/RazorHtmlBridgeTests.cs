@@ -96,6 +96,32 @@ public sealed class RazorHtmlBridgeTests
 		Assert.Equal(8, response.Value.GetProperty("range").GetProperty("end").GetProperty("character").GetInt32());
 	}
 
+	/// <summary>What the Razor server really sends: the HTML alone, with the C# masked in place, so positions need no mapping.</summary>
+	[Fact]
+	public async Task HtmlPublishedWithoutSourceTextKeepsTheAnswersPositions()
+	{
+		const string uri = "file:///Users/test/Counter.razor";
+		var range = new { start = new { line = 0, character = 1 }, end = new { line = 0, character = 3 } };
+		var service = new RecordingHtmlService { Response = JsonSerializer.SerializeToElement(new {
+			isIncomplete = false, items = new[] { new { label = "h1", textEdit = new { range, newText = "h1" } } }
+		}) };
+		var handlers = new RazorHtmlBridge(_ => service).CreateHandlers();
+		await handlers["razor/updateHtml"](JsonSerializer.SerializeToElement(new {
+			textDocument = new { uri }, checksum = "one", text = "<h1>/*~~~*/</h1>"
+		}), CancellationToken.None);
+
+		var request = new { textDocument = new { uri }, checksum = "one", request = new { textDocument = new { uri }, position = range.end } };
+		var completion = await handlers["textDocument/completion"](JsonSerializer.SerializeToElement(request), CancellationToken.None);
+		var item = completion!.Value.GetProperty("items")[0];
+		Assert.Equal("h1", item.GetProperty("label").GetString());
+		Assert.Equal(1, item.GetProperty("textEdit").GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+
+		// A location in the projection names the Razor file.
+		service.Response = JsonSerializer.SerializeToElement(new[] { new { uri = uri + ".__razor.html", range } });
+		var definition = await handlers["textDocument/definition"](JsonSerializer.SerializeToElement(request), CancellationToken.None);
+		Assert.Equal(uri, definition!.Value[0].GetProperty("uri").GetString());
+	}
+
 	[Fact]
 	public async Task MaplessProjectionRejectsRangeResponse()
 	{
