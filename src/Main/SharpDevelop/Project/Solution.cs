@@ -187,7 +187,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					preferences.SetList(StartupEntriesKey, new List<string>());
 				if (startupProject != value) {
 					startupProject = value;
-					preferences.Set("StartupProject", value.IdGuid.ToString());
+					preferences.Set("StartupProject", GetProjectPreferenceKey(value.FileName));
 					StartupProjectChanged(this, EventArgs.Empty);
 				} else if (wasMultiple) {
 					StartupProjectChanged(this, EventArgs.Empty);
@@ -209,11 +209,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 				var result = new List<StartupEntry>();
 				foreach (string text in preferences.GetList<string>(StartupEntriesKey)) {
-					int bar = text.IndexOf('|');
-					if (bar < 0 || !Guid.TryParse(text.Substring(0, bar), out Guid id)
-						|| !Enum.TryParse(text.Substring(bar + 1), out StartupAction action))
+					int bar = text.LastIndexOf('|');
+					if (bar < 0 || !Enum.TryParse(text.Substring(bar + 1), out StartupAction action))
 						continue;
-					var project = projects.FirstOrDefault(p => p.IdGuid == id);
+					var project = FindProjectByPreference(text.Substring(0, bar));
 					if (project != null)
 						result.Add(new StartupEntry(project, action));
 				}
@@ -230,20 +229,23 @@ namespace ICSharpCode.SharpDevelop.Project
 				throw new ArgumentException("Every startup project must belong to this solution.", "entries");
 			// Keep solution order, one entry per project (as Visual Studio does).
 			var ordered = projects.Select(p => list.LastOrDefault(e => e.Project == p)).Where(e => e != null).ToList();
-			preferences.SetList(StartupEntriesKey, ordered.Select(e => e.Project.IdGuid + "|" + e.Action).ToList());
+			preferences.SetList(StartupEntriesKey, ordered.Select(e => GetProjectPreferenceKey(e.Project.FileName) + "|" + e.Action).ToList());
 			StartupProjectChanged(this, EventArgs.Empty);
 		}
 
 		IProject AutoDetectStartupProject()
 		{
-			string startupProjectGuidText = preferences.Get("StartupProject", string.Empty);
-			Guid startupProjectGuid;
-			if (Guid.TryParse(startupProjectGuidText, out startupProjectGuid)) {
-				var project = projects.FirstOrDefault(p => p.IdGuid == startupProjectGuid);
-				if (project != null)
-					return project;
-			}
-			return projects.FirstOrDefault(p => p.IsStartable);
+			return FindProjectByPreference(preferences.Get("StartupProject", string.Empty)) ?? projects.FirstOrDefault(p => p.IsStartable);
+		}
+
+		// Preferences written before 2026-12 name a project by its GUID, which only a .sln keeps (see GetProjectPreferenceKey).
+		IProject FindProjectByPreference(string key)
+		{
+			if (string.IsNullOrEmpty(key))
+				return null;
+			if (Guid.TryParse(key, out Guid id))
+				return projects.FirstOrDefault(p => p.IdGuid == id);
+			return projects.FirstOrDefault(p => p.FileName != null && string.Equals(GetProjectPreferenceKey(p.FileName), key, StringComparison.OrdinalIgnoreCase));
 		}
 		#endregion
 		
@@ -419,7 +421,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		// The .slnx loader generates a fresh GUID for each project on every load, so the unloaded set
-		// cannot be keyed by GUID (VS can, because a .sln stores them). A solution-relative path is
+		// and the startup projects cannot be keyed by GUID (VS can, because a .sln stores them). A solution-relative path is
 		// stable for both formats and does not change when projects are moved inside the checkout;
 		// the store itself is still per solution path, exactly like VS's .suo.
 		string GetProjectPreferenceKey(FileName projectFile)

@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -164,6 +165,22 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 		
 		/// <summary>
+		/// Replaces all data with that of another project.
+		/// </summary>
+		public void CopyFrom(ConfigurationMapping other)
+		{
+			KeyValuePair<ConfigurationAndPlatform, Entry>[] entries;
+			lock (other.dict)
+				entries = other.dict.Select(e => KeyValuePair.Create(e.Key, e.Value.Clone())).ToArray();
+			lock (dict) {
+				dict.Clear();
+				foreach (var entry in entries)
+					dict.Add(entry.Key, entry.Value);
+			}
+			Changed(this, EventArgs.Empty);
+		}
+
+		/// <summary>
 		/// Copies an entry.
 		/// </summary>
 		public void CopySolutionConfiguration(ConfigurationAndPlatform sourceSolutionConfiguration, ConfigurationAndPlatform targetSolutionConfiguration)
@@ -172,6 +189,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				Entry entry;
 				if (dict.TryGetValue(sourceSolutionConfiguration, out entry)) {
 					dict[targetSolutionConfiguration] = entry.Clone();
+				} else {
+					// The source has the project configuration of the same name, which is not the target's.
+					dict[targetSolutionConfiguration] = new Entry(GetProjectConfiguration(sourceSolutionConfiguration));
 				}
 			}
 			Changed(this, EventArgs.Empty);

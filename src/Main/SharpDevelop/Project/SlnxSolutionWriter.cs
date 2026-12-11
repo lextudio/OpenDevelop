@@ -17,7 +17,7 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// BuildType/Platform/Deploy rules, <c>Properties</c>, build dependencies - so the file is not
 	/// regenerated from the model. Instead the existing XML is loaded and only its structure is
 	/// synchronised with the model: <c>Folder</c>, <c>Project</c> and <c>File</c> elements are added,
-	/// moved or removed; every element that survives keeps its attributes and children. The mapping
+	/// moved or removed, and added or removed solution configurations (<see cref="SlnxConfigurations"/>); every element that survives keeps its attributes and children. The mapping
 	/// mirrors <see cref="SlnxSolutionLoader"/>: a folder named "src" is <c>&lt;Folder Name="/src/"&gt;</c>.
 	/// </remarks>
 	static class SlnxSolutionWriter
@@ -76,6 +76,11 @@ namespace ICSharpCode.SharpDevelop.Project
 			var keptFolders = new HashSet<XElement>(folderElements.Values);
 			foreach (XElement element in existingFolders.Values.Where(e => !keptFolders.Contains(e)).ToList())
 				element.Remove();
+
+			var projectElements = ElementsByFullPath(root, "Project", directory);
+			SlnxConfigurations.Update(root, solution.ConfigurationNames, solution.PlatformNames,
+				solution.Projects.Where(p => projectElements.ContainsKey(Path.GetFullPath(p.FileName)))
+					.Select(p => (projectElements[Path.GetFullPath(p.FileName)], p.ConfigurationMapping, !existingProjects.ContainsKey(Path.GetFullPath(p.FileName)))).ToArray());
 
 			var settings = new XmlWriterSettings {
 				Indent = true,

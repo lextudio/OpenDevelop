@@ -21,8 +21,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		// .slnx lists nested folders flat, by full path ("/src/", "/src/tests/"); this maps each path
 		// to its SolutionFolder so "/src/tests/" nests under "/src/" whichever element comes first.
 		readonly Dictionary<string, SolutionFolder> foldersByPath = new Dictionary<string, SolutionFolder>(StringComparer.OrdinalIgnoreCase);
-		readonly List<(ProjectLoadInformation Project, char Kind, string SolutionPattern, string ProjectValue)> configRules
-			= new List<(ProjectLoadInformation, char, string, string)>();
+		readonly List<(ProjectLoadInformation Project, SlnxConfigurationRule Rule)> configRules
+			= new List<(ProjectLoadInformation, SlnxConfigurationRule)>();
 		
 		public SlnxSolutionLoader(FileName fileName)
 		{
@@ -115,9 +115,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			
 			if (solutionConfigNames.Count == 0)
-				solutionConfigNames.Add("Debug");
+				solutionConfigNames.UnionWith(SlnxConfigurations.DefaultConfigurations);
 			if (solutionPlatformNames.Count == 0)
-				solutionPlatformNames.Add("Any CPU");
+				solutionPlatformNames.UnionWith(SlnxConfigurations.DefaultPlatforms);
 
 			ApplyConfigurationMappings(solutionConfigNames, solutionPlatformNames);
 
@@ -220,66 +220,19 @@ namespace ICSharpCode.SharpDevelop.Project
 			var platformNames = solutionPlatformNames.ToList();
 			foreach (var project in configRules.Select(r => r.Project).Distinct())
 			{
-				var rules = configRules.Where(r => r.Project == project).ToList();
-				// A project that declares no <Platform> mapping at all does not follow the solution's
-				// platform - it builds as whatever it declares itself, which for anything that never
-				// opted into architecture-specific builds (a netstandard2.0 analyzer or source
-				// generator, say) is Any CPU. Inheriting the solution platform instead sends its
-				// output to bin\<Platform>\<Config>\ while every consumer's ProjectReference
-				// resolution still looks in bin\<Config>\, and the build fails with
-				// "CS0006: Metadata file ... could not be found" naming a path that was never written.
-				bool declaresPlatforms = rules.Any(r => r.Kind == 'P');
+				var rules = configRules.Where(r => r.Project == project).Select(r => r.Rule).ToList();
 				foreach (var config in configNames)
 				{
 					foreach (var platform in platformNames)
 					{
-						string mappedConfig = config;
-						string mappedPlatform = declaresPlatforms ? platform : "Any CPU";
-						int bestBuildTypeScore = -1;
-						int bestPlatformScore = -1;
-						bool deployEnabled = false;
-						foreach (var rule in rules)
-						{
-							if (!TryMatchConfigurationPattern(rule.SolutionPattern, config, platform, out int score))
-								continue;
-							switch (rule.Kind)
-							{
-								case 'B':
-									if (score >= bestBuildTypeScore) { bestBuildTypeScore = score; mappedConfig = rule.ProjectValue; }
-									break;
-								case 'P':
-									if (score >= bestPlatformScore) { bestPlatformScore = score; mappedPlatform = rule.ProjectValue; }
-									break;
-								case 'D':
-									deployEnabled = true;
-									break;
-							}
-						}
 						var solutionConfig = new ConfigurationAndPlatform(config, platform);
-						if (bestBuildTypeScore >= 0 || bestPlatformScore >= 0)
-							project.ConfigurationMapping.SetProjectConfiguration(solutionConfig, new ConfigurationAndPlatform(mappedConfig, mappedPlatform));
+						if (SlnxConfigurations.Map(rules, config, platform, out bool deployEnabled) is { } projectConfig)
+							project.ConfigurationMapping.SetProjectConfiguration(solutionConfig, projectConfig);
 						if (deployEnabled)
 							project.ConfigurationMapping.SetDeployEnabled(solutionConfig, true);
 					}
 				}
 			}
-		}
-
-		// pattern is "Config|Platform" with either half allowed to be "*". score rewards exact
-		// matches over wildcards so a specific rule (e.g. "Debug-Unpackaged|ARM64") wins over a
-		// broader one (e.g. "Debug-Unpackaged|*") regardless of declaration order.
-		static bool TryMatchConfigurationPattern(string pattern, string config, string platform, out int score)
-		{
-			score = 0;
-			int bar = pattern.IndexOf('|');
-			string patConfig = bar >= 0 ? pattern.Substring(0, bar) : pattern;
-			string patPlatform = bar >= 0 ? pattern.Substring(bar + 1) : "*";
-			bool configMatch = patConfig == "*" || string.Equals(patConfig, config, StringComparison.OrdinalIgnoreCase);
-			bool platformMatch = patPlatform == "*" || string.Equals(patPlatform, platform, StringComparison.OrdinalIgnoreCase);
-			if (!configMatch || !platformMatch)
-				return false;
-			score = (patConfig != "*" ? 1 : 0) + (patPlatform != "*" ? 1 : 0);
-			return true;
 		}
 
 		void ReadFolderContents(Solution solution, XmlReader reader, SolutionFolder parentFolder,
@@ -407,7 +360,7 @@ namespace ICSharpCode.SharpDevelop.Project
 							string solutionPattern = reader.GetAttribute("Solution");
 							string projectValue = reader.GetAttribute("Project");
 							if (info != null && !string.IsNullOrEmpty(solutionPattern) && !string.IsNullOrEmpty(projectValue))
-								configRules.Add((info, reader.Name[0], solutionPattern, projectValue));
+								configRules.Add((info, new SlnxConfigurationRule(reader.Name[0], solutionPattern, projectValue)));
 							reader.Skip();
 							break;
 						}
@@ -415,7 +368,7 @@ namespace ICSharpCode.SharpDevelop.Project
 						{
 							string solutionPattern = reader.GetAttribute("Solution");
 							if (info != null && !string.IsNullOrEmpty(solutionPattern))
-								configRules.Add((info, 'D', solutionPattern, null));
+								configRules.Add((info, new SlnxConfigurationRule('D', solutionPattern, null)));
 							reader.Skip();
 							break;
 						}

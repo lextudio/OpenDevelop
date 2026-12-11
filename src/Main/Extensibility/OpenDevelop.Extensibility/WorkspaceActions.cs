@@ -159,8 +159,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>
-		/// The evaluated values of MSBuild properties of a project in its active configuration, by name; a property the
-		/// project does not define is null. Change one with <see cref="WorkspaceUpdateBatch.SetProperty"/>.
+		/// The evaluated values of MSBuild properties of a project in its active configuration, by name; a property that
+		/// is empty or not defined is null. Change one with <see cref="WorkspaceUpdateBatch.SetProperty"/>.
 		/// </summary>
 		/// <exception cref="ArgumentException">The project is not in the open solution, or has no MSBuild properties.</exception>
 		public Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)

@@ -48,15 +48,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			bool loaded = IsLoaded(project);
 			bool items = includeItems && loaded;
+			// An evaluated MSBuild project also has items that only serve the build (analyzers, the assets file, outputs).
+			var fileTypes = project is MSBuildBasedProject ? project.AvailableFileItemTypes : null;
 			var files = !items ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
-				.Where(item => item.FileName != null)
+				.Where(item => item.FileName != null && (fileTypes == null || fileTypes.Contains(item.ItemType)))
 				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
 				.ToArray();
 			return new ProjectSnapshot(project.Name, project.FileName?.ToString() ?? string.Empty, project.Language, project.AssemblyName, files) {
 				TargetFrameworks = TargetFrameworksOf(project),
 				ProjectReferences = !items ? Array.Empty<string>() : project.Items.OfType<ProjectReferenceProjectItem>()
-					.Where(reference => reference.FileName != null)
-					.Select(reference => reference.FileName.ToString())
+					.Select(ReferencedPath)
 					.ToArray(),
 				Guid = project.IdGuid,
 				TypeGuid = project.TypeGuid,
@@ -149,10 +150,25 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return values;
 		}
 
+		/// <summary>The assembly, where <see cref="IProject.OutputAssemblyFullPath"/> is what starts (a .NET program's native launcher).</summary>
+		static string OutputAssemblyOf(IProject project)
+		{
+			if (project is MSBuildBasedProject msbuild) {
+				string framework = ProjectTargetFrameworkService.GetActiveTargetFramework(project);
+				string path = string.IsNullOrEmpty(framework) ? msbuild.GetEvaluatedProperty("TargetPath") : msbuild.GetEvaluatedProperty("TargetPath", framework);
+				if (!string.IsNullOrEmpty(path))
+					return project.Directory.CombineFile(path).ToString();
+			}
+			return project.OutputAssemblyFullPath?.ToString();
+		}
+
+		// FileProjectItem.FileName of a reference is only a full path while the file exists.
+		static string ReferencedPath(ProjectReferenceProjectItem reference) => reference.Project.Directory.CombineFile(reference.Include).ToString();
+
 		static OutputGroupSnapshot[] OutputGroupsOf(IProject project, ProjectFileSnapshot[] files)
 		{
 			var groups = new List<OutputGroupSnapshot>();
-			string output = project.OutputAssemblyFullPath?.ToString();
+			string output = OutputAssemblyOf(project);
 			if (!string.IsNullOrEmpty(output)) {
 				groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
 				if (project is MSBuildBasedProject msbuild) {
@@ -174,7 +190,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync<IReadOnlyDictionary<string, string>>(() => {
 				if (RequireProject(projectPath) is not MSBuildBasedProject project)
 					throw new ArgumentException("The project has no MSBuild properties: " + projectPath, nameof(projectPath));
-				return names.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(name => name, name => project.GetEvaluatedProperty(name), StringComparer.OrdinalIgnoreCase);
+				// MSBuild does not tell an empty property from one that is not defined.
+				return names.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(name => name, name => project.GetEvaluatedProperty(name) is { Length: > 0 } value ? value : null, StringComparer.OrdinalIgnoreCase);
 			}, DispatcherPriority.Normal, cancellationToken);
 		}
 		#endregion
@@ -698,7 +715,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 
 			static ProjectReferenceProjectItem ReferenceTo(IProject project, string path)
-				=> project.Items.OfType<ProjectReferenceProjectItem>().FirstOrDefault(r => r.FileName != null && FileUtility.IsEqualFileName(r.FileName, path));
+				=> project.Items.OfType<ProjectReferenceProjectItem>().FirstOrDefault(r => FileUtility.IsEqualFileName(ReferencedPath(r), path));
 
 			// "Name, Version=..." is the assembly too.
 			static ReferenceProjectItem Assembly(IProject project, string name)
@@ -734,8 +751,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (File.Exists(oldPath + ".user"))
 					File.Move(oldPath + ".user", newPath + ".user", overwrite: true);
 				IProject renamed = folder.AddExistingProject(FileName.Create(newPath));
+				renamed.ConfigurationMapping.CopyFrom(project.ConfigurationMapping);
+				renamed.ActiveConfiguration = renamed.ConfigurationMapping.GetProjectConfiguration(solution.ActiveConfiguration);
 				foreach (IProject other in referencing) {
-					ReferenceTo(other, oldPath).FileName = FileName.Create(newPath);
+					foreach (var reference in other.Items.OfType<ProjectReferenceProjectItem>().Where(r => FileUtility.IsEqualFileName(ReferencedPath(r), oldPath)).ToArray()) {
+						reference.Include = FileUtility.GetRelativePath(other.Directory, newPath);
+						if (reference.HasMetadata("Name"))
+							reference.ProjectName = renamed.Name;
+					}
 					other.Save();
 				}
 				string Current(string path) => FileUtility.IsEqualFileName(path, oldPath) ? newPath : path;
