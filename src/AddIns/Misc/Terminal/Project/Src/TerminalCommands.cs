@@ -3,6 +3,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace OpenDevelop.Terminal
 {
@@ -218,14 +219,21 @@ namespace OpenDevelop.Terminal
 		protected override string DisplayName => "${res:Terminal.View.Rename}";
 		protected override int Order => 15;
 
-		protected override void Run()
+		protected override void Run() { }
+
+		// The prompt is the new API's; the terminal model belongs to the main thread.
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			var pad = TerminalPaneModel.Current;
-			if (pad?.ActivePane == null)
+			string? current = await SD.MainThread.InvokeAsync(() => {
+				var pad = TerminalPaneModel.Current;
+				return pad?.ActivePane == null ? null : TerminalPaneModel.Name(pad.ActivePane) ?? "";
+			});
+			if (current == null)
 				return;
-			var name = SD.MessageService.ShowInputBox("Rename Terminal", "Name for this terminal (empty restores the shell's title):", TerminalPaneModel.Name(pad.ActivePane));
+			string? name = await Extensibility.Shell().ShowPromptAsync("Name for this terminal (empty restores the shell's title):",
+				new InputPromptOptions { DefaultText = current, Title = "Rename Terminal" }, cancellationToken);
 			if (name != null)
-				pad.RenameActive(name);
+				await SD.MainThread.InvokeAsync(() => TerminalPaneModel.Current?.RenameActive(name));
 		}
 	}
 
