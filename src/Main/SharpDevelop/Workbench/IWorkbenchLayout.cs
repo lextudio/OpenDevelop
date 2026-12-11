@@ -125,6 +125,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		IWorkbenchWindow ShowView(IViewContent content, bool switchToOpenedView);
 		
 		void LoadConfiguration();
+
+		/// <summary>
+		/// Loads the arrangement of the current layout but hides no pad that is open now, for a layout the IDE switches to by
+		/// itself.
+		/// </summary>
+		void LoadConfigurationKeepingOpenPads();
 		void StoreConfiguration();
 		
 		void SwitchLayout(string layoutName);

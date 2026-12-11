@@ -341,6 +341,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			dockWorkspace.RemoveDocument(window);
 		}
 		
+		public void LoadConfigurationKeepingOpenPads()
+		{
+			var open = dockWorkspace.ToolPanes.Where(pane => pane.IsVisible).ToList();
+			LoadConfiguration();
+			if (dockingManager.IsLoaded)
+				dockWorkspace.ReopenToolPanes(open);
+		}
+
 		public void LoadConfiguration()
 		{
 			if (!dockingManager.IsLoaded)
@@ -367,8 +375,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				try {
 					LoadLayout(LayoutConfiguration.CurrentLayoutFileName);
 					return;
-				} catch (FileFormatException) {
-					// error when version of AvalonDock has changed: ignore and load template instead
+				} catch (Exception ex) {
+					// Written by another version of AvalonDock, or damaged: load the template instead.
+					LoggingService.Warn("Could not load the layout file " + LayoutConfiguration.CurrentLayoutFileName, ex);
 				}
 			}
 			if (File.Exists(LayoutConfiguration.CurrentLayoutTemplateFileName)) {

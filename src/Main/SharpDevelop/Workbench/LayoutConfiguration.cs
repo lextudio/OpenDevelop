@@ -54,6 +54,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 		
 		const string DefaultLayoutName = "Default";
+		const string DebugLayoutName = "Debug";
 		
 		string name;
 		string fileName;
@@ -155,7 +156,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					// LayoutSerializationCallback skips any ContentId that isn't a registered
 					// ToolPaneModel yet).
 					GetLayout(value)?.onActivating?.Invoke();
-					((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfiguration();
+					// Nobody asked for the Debug layout: starting the debugger must not take away a pad that is open.
+					if (value == DebugLayoutName)
+						((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfigurationKeepingOpenPads();
+					else
+						((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfiguration();
 					OnLayoutChanged(EventArgs.Empty);
 				}
 			}

@@ -187,6 +187,27 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         return true;
     }
 
+    /// <summary>
+    /// Shows the panes a restored layout hid, where it says they were, without taking the focus or the selected tab from
+    /// the panes the layout shows.
+    /// </summary>
+    internal void ReopenToolPanes(IEnumerable<ToolPaneModel> panes)
+    {
+        var hidden = panes.Where(pane => !pane.IsVisible && ToolPanes.Contains(pane)).ToList();
+        if (hidden.Count == 0)
+            return;
+        var selected = Layout.Descendents().OfType<LayoutAnchorablePane>().Select(pane => pane.SelectedContent).Where(content => content != null).ToList();
+        var active = dockingManager.ActiveContent;
+        foreach (var pane in hidden) {
+            pane.IsVisible = true;
+            if (FindAnchorable(pane) is { IsHidden: true } anchorable)
+                anchorable.Show();
+        }
+        foreach (var content in selected)
+            content.IsSelected = true;
+        dockingManager.ActiveContent = active;
+    }
+
     internal LayoutAnchorable FindAnchorable(ToolPaneModel pane)
         => Layout?.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(a => a.ContentId == pane.ContentId);
 
@@ -356,7 +377,10 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
 
     public void SaveLayout(string fileName)
     {
-        new XmlLayoutSerializer(dockingManager).Serialize(fileName);
+        // Not into the file itself: a crash or a full disk half way would cost the user's arrangement.
+        string temporary = fileName + ".tmp";
+        new XmlLayoutSerializer(dockingManager).Serialize(temporary);
+        File.Move(temporary, fileName, overwrite: true);
     }
 
     private void LayoutSerializationCallback(object sender, LayoutSerializationCallbackEventArgs e)

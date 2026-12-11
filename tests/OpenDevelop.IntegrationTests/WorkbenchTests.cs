@@ -2420,6 +2420,30 @@ public sealed class WorkbenchTests
         }
     }
 
+    // The Debug layout's own file may say a pad is hidden, from an earlier debugging session in which the user closed it.
+    // Nobody asked for the switch, so a pad that is open when debugging starts stays open all the same.
+    [Fact]
+    public async Task SwitchLayout_Debug_KeepsAPadOpenThatWasClosedThereBefore()
+    {
+        try
+        {
+            await _app.InvokeAsync("od.workbench.switch-layout", "Debug");
+            await _app.InvokeAsync("od.hide-pad", "ICSharpCode.SharpDevelop.Gui.ErrorListPad");
+            Assert.DoesNotContain("ErrorList", VisibleContentIds(await _app.InvokeAsync("od.layout.tool-panes")));
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.ErrorListPad");
+            Assert.Contains("ErrorList", VisibleContentIds(await _app.InvokeAsync("od.layout.tool-panes")));
+
+            await _app.InvokeAsync("od.workbench.switch-layout", "Debug");
+
+            Assert.Contains("ErrorList", VisibleContentIds(await _app.InvokeAsync("od.layout.tool-panes")));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+        }
+    }
+
     // Regression coverage for the "opening a solution must surface the Projects pad" behavior
     // (doc/technotes/ilspy.md "Legacy pad migration", 2026-08-09): WpfWorkbench subscribes
     // SD.ProjectService.SolutionOpened and BringPadToFronts the Project Browser, so a freshly

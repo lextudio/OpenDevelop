@@ -44,6 +44,9 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			SD.ProjectService.SolutionClosing -= OnSolutionClosing;
 		}
 
+		const string DebugLayout = "Debug";
+		string layoutBeforeDebugging = "Default";
+
 		bool debuggerStarted;
 
 		/// <summary>
@@ -84,7 +87,9 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			if (debugFeature != null)
 				debugFeature.EndTracking();
 			RemoveCurrentLineMarker();
-			SD.Workbench.CurrentLayoutConfiguration = "Default";
+			// Not when the user went to another layout in the meantime: that one stays.
+			if (SD.Workbench.CurrentLayoutConfiguration == DebugLayout)
+				SD.Workbench.CurrentLayoutConfiguration = layoutBeforeDebugging;
 			if (DebugStopped != null) {
 				DebugStopped(this, e);
 			}
@@ -94,7 +99,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		protected virtual void OnDebugStarting(EventArgs e)
 		{
-			SD.Workbench.CurrentLayoutConfiguration = "Debug";
+			// A debugger may announce a second start before the first one stopped (Debug is then already shown).
+			if (SD.Workbench.CurrentLayoutConfiguration != DebugLayout) {
+				layoutBeforeDebugging = SD.Workbench.CurrentLayoutConfiguration;
+				SD.Workbench.CurrentLayoutConfiguration = DebugLayout;
+			}
 			debugFeature = SD.AnalyticsMonitor.TrackFeature("Debugger");
 			ClearDebugMessages();
 			ActivateDebugCategory();
