@@ -49,6 +49,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 	/// <see cref="AbstractPadContent"/> surface and delegates to a core built from the subclass's
 	/// overrides. Still the base of the unmigrated <c>FSharpInteractive</c> pad.
 	/// </summary>
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility: write a [Contribution] ToolWindow. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractConsolePad : AbstractPadContent, IConsolePadHost, IEditable, IPositionable, IToolsHost
 	{
 		const string toolBarTreePath = "/SharpDevelop/Pads/CommonConsole/ToolBar";

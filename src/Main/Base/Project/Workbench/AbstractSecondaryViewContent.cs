@@ -31,6 +31,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// between the primary view content and the secondary possible without having to save/load the
 	/// primary view content.
 	/// </summary>
+	[System.Obsolete("The AddIn-tree API is replaced by OpenDevelop.Extensibility: write a [Contribution] DocumentEditor whose configuration is Secondary. See doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractSecondaryViewContent : AbstractViewContent
 	{
 		readonly IViewContent primaryViewContent;
