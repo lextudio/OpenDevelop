@@ -2343,7 +2343,6 @@ static OpenDevelop.Extensibility.Commands.CommandPlacement.AtPath(string! addInT
 static OpenDevelop.Extensibility.Commands.CommandPlacement.ContextMenu(string! id) -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.KnownPlacements.AnalysisMenu.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.KnownPlacements.BreakpointsPadToolBar.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
-static OpenDevelop.Extensibility.Commands.CommandPlacement.KnownPlacements.ClassBrowserToolBar.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.KnownPlacements.DebugMenu.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.KnownPlacements.DocumentTabContextMenu.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!

@@ -386,18 +386,4 @@ namespace Debugger.AddIn
 			                      });
 		}
 	}
-
-	/// <summary>The same command on the Class Browser's toolbar, with its icon.</summary>
-	[Contribution]
-	public sealed class ClassBrowserDebugExecutableCommand : Command
-	{
-		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.DebugExecutable}") {
-			Placements = [CommandPlacement.KnownPlacements.ClassBrowserToolBar],
-			Icon = "Icons.16x16.Debug.Assembly",
-			EnabledWhen = DebuggerExtension.NotDebugging,
-		};
-
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> DebuggerExtension.OnMainThread(DebugExecutableMenuCommand.Run);
-	}
 }

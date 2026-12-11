@@ -592,8 +592,6 @@ namespace OpenDevelop.Extensibility.Commands
 			public static CommandPlacement DebugMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/Debug");
 			/// <summary>The toolbar of the Breakpoints pad, where the IDE puts its bookmark navigation.</summary>
 			public static CommandPlacement BreakpointsPadToolBar { get; } = new CommandPlacement("/SharpDevelop/Pads/BreakpointPad/Toolbar", isToolBar: true);
-			/// <summary>The toolbar of the Assemblies (class browser) pad.</summary>
-			public static CommandPlacement ClassBrowserToolBar { get; } = new CommandPlacement("/SharpDevelop/Pads/ClassBrowser/Toolbar", isToolBar: true);
 
 			/// <summary>The View menu.</summary>
 			public static CommandPlacement ViewMenu { get; } = new CommandPlacement("/SharpDevelop/Workbench/MainMenu/View");

@@ -69,18 +69,5 @@
     </ItemGroup>
     <Delete Files="@(_ForeignAddinManifest)" />
   </Target>
-  <ItemGroup>
-    <!-- MVP scope excludes the legacy WinForms/SharpTreeView ProjectBrowser. Package operations still
-         update project files; the WPF Solution Explorer is refreshed through its own service path. -->
-    <Compile Remove="Src\ProjectBrowserUpdater.cs" />
-    <Compile Remove="Src\ThreadSafeProjectBrowserUpdater.cs" />
-    <Compile Remove="Src\UpdateProjectBrowserFileNodesVisitor.cs" />
-    <!-- ConsoleInitializer.cs/ComponentModel.cs are VS SDK/MEF-service shims (IConsoleInitializer,
-         SComponentModel) for hosting this console inside Visual Studio's own service container -
-         not applicable to our own WPF PackageManagementConsolePad, and IConsoleInitializer's type
-         doesn't exist anywhere in this codebase (it came from the removed NuGet.Console.Types.dll). -->
-    <Compile Remove="Src\Scripting\ConsoleInitializer.cs" />
-    <Compile Remove="Src\VisualStudio\ComponentModel.cs" />
-  </ItemGroup>
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

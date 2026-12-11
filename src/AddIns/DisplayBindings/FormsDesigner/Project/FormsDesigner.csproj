@@ -24,73 +24,12 @@
   <ItemGroup>
     <Compile Remove="Src\OutOfProcess\*.cs" />
     <Compile Include="Src\OutOfProcess\RemoteFormsDesignerControl.cs" />
-    <!-- The old NRefactory loader/generators remain excluded. The WinForms designer has been
-         exclusively out-of-process since 2026-08 (doc/technotes/winforms-designer.md): the parent
-         side only detects designable files (CSharpFormsClaim/
-         VbFormsClaim), ships the source over JSON-RPC to FormsDesigner.Host,
-         and renders the child's snapshot. The in-process fallback (OPENDEVELOP_WINFORMS_OOP=0,
-         RoslynDesignerLoader in CSharpBinding, LoadDesigner in FormsDesignerViewContent) was
-         removed - see doc/technotes/winforms-designer.md. The files excluded below are the
-         remaining in-process-only machinery (designer service implementations, the CodeDom
-         loader/generator base classes); they are excluded rather than deleted to preserve the
-         migration history, matching the convention for the NRefactory files above. -->
-    <Compile Remove="Src\DesignerLoader\NRefactoryDesignerLoader.cs" />
-    <Compile Remove="Src\DesignerLoader\AbstractCodeDomDesignerLoader.cs" />
-    <Compile Remove="Src\DesignerLoader\CodeDOMVerboseOutputGenerator.cs" />
-    <Compile Remove="Src\DesignerGenerator\AbstractDesignerGenerator.cs" />
-    <Compile Remove="Src\DesignerGenerator\CSharpDesignerGenerator.cs" />
-    <Compile Remove="Src\DesignerGenerator\VBNetDesignerGenerator.cs" />
-    <Compile Remove="Src\DesignerGenerator\CodeDOMGenerator.cs" />
-    <Compile Remove="Src\DesignerGenerator\IDesignerGenerator.cs" />
-    <Compile Remove="Src\UndoRedo\UndoEngine.cs" />
-    <Compile Remove="Src\Services\UIService.cs" />
-    <Compile Remove="Src\Services\HelpService.cs" />
-    <Compile Remove="Src\Services\PropertyValueUIService.cs" />
-    <Compile Remove="Src\Services\TypeDiscoveryService.cs" />
-    <Compile Remove="Src\Services\TypeSystemHelper.cs" />
-    <Compile Remove="Src\Services\DesignerResourceService.cs" />
-    <Compile Remove="Src\Services\DefaultMemberRelationshipService.cs" />
-    <Compile Remove="Src\Services\DefaultServiceContainer.cs" />
-    <Compile Remove="Src\Services\DesignerOptionService.cs" />
-    <Compile Remove="Src\Services\EventBindingService.cs" />
-    <Compile Remove="Src\Services\DesignerSerializationService.cs" />
-    <Compile Remove="Src\Services\SharpDevelopSerializationProvider.cs" />
-    <Compile Remove="Src\Services\XmlDesignerNameCreationService.cs" />
-    <!-- The in-process resource-editor cluster (Image/Icon property UITypeEditor + project
-         resource CodeDom serializers) was only reachable through the removed in-process
-         TypeDescriptor registration in LoadDesigner, so it is dead too. ResourceStore.cs and
-         ToolboxService.cs stay live (DesignerViewContent still uses both). -->
-    <Compile Remove="Src\Gui\ImageResourceEditorDialog.cs" />
-    <Compile Remove="Src\Gui\ImageResourceEditorDialog.Designer.cs" />
-    <Compile Remove="Src\Services\ImageResourceEditor.cs" />
-    <Compile Remove="Src\Services\ProjectResourceService.cs" />
-    <Compile Remove="Src\Services\ProjectResourceInfo.cs" />
-    <Compile Remove="Src\Services\ProjectResourcesComponentCodeDomSerializer.cs" />
-    <Compile Remove="Src\Services\ProjectResourcesMemberCodeDomSerializer.cs" />
-    <Compile Remove="Src\Services\TypeSystemHelper.cs" />
-
-    <!-- The legacy drag-from-toolbox side panel is built on
-         ICSharpCode.SharpDevelop.Widgets.SideBar/SideTab, a legacy WinForms control that is itself
-         excluded from that project's build (SideBar\**\*.cs Compile Remove) as part of the same
-         "no legacy WinForms tree/list UI" MVP decision as ClassBrowser and the old ProjectBrowserPad.
-         AddComponentsDialog/ConfigureSideBarDialog/RenameCategoryDialog are BaseSharpDevelopForm
-         (.xfrm) dialogs configuring that same SideBar, and BaseSharpDevelopForm's whole
-         ICSharpCode.SharpDevelop.Gui.XmlForms namespace is excluded from ICSharpCode.SharpDevelop's
-         build for the same reason. None of this is needed for the designer SURFACE to work -
-         Services\ToolboxService.cs (the real System.Drawing.Design.IToolboxService the .NET Design
-         API talks to) has no dependency on any of it and stays live. The old panel was replaced by
-         the shared WPF Toolbox Pad. FormsDesignerViewContent exposes that pad through
-         IToolsHost; WpfToolbox registers WinForms ToolboxItems with the real IToolboxService and
-         bridges drops into the hosted WinForms DesignSurface. The excluded files below are only
-         the obsolete SideBar UI/configuration implementation. -->
-    <Compile Remove="Src\Gui\AddComponentsDialog.cs" />
-    <Compile Remove="Src\Gui\ComponentLibraryLoader.cs" />
-    <Compile Remove="Src\Gui\ConfigureSideBarDialog.cs" />
-    <Compile Remove="Src\Gui\CustomComponentsSideTab.cs" />
-    <Compile Remove="Src\Gui\RenameCategoryDialog.cs" />
-    <Compile Remove="Src\Gui\SideTabDesigner.cs" />
-    <Compile Remove="Src\Gui\SideTabItemDesigner.cs" />
-    <Compile Remove="Src\ToolboxProvider.cs" />
+    <!-- The WinForms designer has been exclusively out-of-process since 2026-08
+         (doc/technotes/winforms-designer.md): the parent side only detects designable files
+         (CSharpFormsClaim/VbFormsClaim), ships the source over JSON-RPC to FormsDesigner.Host,
+         and renders the child's snapshot. The shared WPF Toolbox Pad replaces the old SideBar:
+         FormsDesignerViewContent exposes it through IToolsHost, and WpfToolbox registers WinForms
+         ToolboxItems with the real IToolboxService (Services\ToolboxService.cs). -->
   </ItemGroup>
 
   <ItemGroup>
@@ -140,13 +79,6 @@
   </Target>
 
   <ItemGroup>
-    <!-- .xfrm resources for the excluded BaseSharpDevelopForm dialogs above; not needed. -->
-    <None Remove="Resources\AddSidebarComponentsDialog.xfrm" />
-    <None Remove="Resources\ConfigureSidebarDialog.xfrm" />
-    <None Remove="Resources\RenameSidebarCategoryDialog.xfrm" />
-    <EmbeddedResource Update="Src\Gui\ImageResourceEditorDialog.resx">
-      <DependentUpon>ImageResourceEditorDialog.cs</DependentUpon>
-    </EmbeddedResource>
     <!-- The real VS "SmartTag" glyph (VS2017 Image Library) for the out-of-process designer's
          smart-tag chevron - see CreateChevronGlyph's own note on why this is a plain manifest
          resource loaded via XamlReader at runtime rather than a WPF Page/Resource build item

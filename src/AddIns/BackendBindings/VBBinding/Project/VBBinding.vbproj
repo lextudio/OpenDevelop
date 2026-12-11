@@ -16,10 +16,6 @@
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="OptionPanels\TextEditorOptions.xaml.vb" />
-    <Page Remove="OptionPanels\TextEditorOptions.xaml" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\ICSharpCode.Core.Presentation.csproj" Private="false" />

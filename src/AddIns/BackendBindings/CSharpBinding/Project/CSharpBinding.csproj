@@ -10,26 +10,10 @@
     <OutputPath>..\..\..\..\..\AddIns\BackendBindings\CSharpBinding\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=prj:///doc/copyright.txt</OpenDevelopAddInAttributes>
   </PropertyGroup>
 
-  <!-- Minimal ownership-correct slice (doc/technotes/csharp-vb-binding.md Phase 0). Everything else
-       under Src/ (Completion, Refactoring, FormattingStrategy, Parser, CSharpSemanticHighlighter,
-       CSharpTextEditorExtension, FormsDesigner, OptionPanels) is NRefactory-based and excluded here,
-       not deleted - it's deferred to later migration phases. -->
-  <ItemGroup>
-    <Compile Include="Src\CSharpExtension.cs" />
-    <Compile Include="Src\CSharpLanguageBinding.cs" />
-    <Compile Include="Src\CSharpProjectBinding.cs" />
-    <Compile Include="Src\RegisterCSharpLanguageServiceCommand.cs" />
-    <Compile Include="Src\RegisterCSharpOpenLensProvidersCommand.cs" />
-    <Compile Include="Src\Project\CSharpProject.cs" />
-  </ItemGroup>
 
-  <ItemGroup>
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />

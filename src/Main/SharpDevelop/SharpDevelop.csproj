@@ -48,7 +48,6 @@
     <!-- Build the resolver consumed by external addin projects; the macOS bundle copies its
          output beside the other MSBuild SDK resolvers. It is not an app runtime reference. -->
     <ProjectReference Include="..\..\SDK\OpenDevelop.Addin.SdkResolver\OpenDevelop.Addin.SdkResolver.csproj" ReferenceOutputAssembly="false" />
-    <Compile Remove="Dom\TreeNodeFactoryService.cs" />
     <PackageReference Include="Microsoft.Build" />
     <PackageReference Include="Microsoft.Build.Framework" />
     <PackageReference Include="Microsoft.Build.Runtime" />
@@ -247,38 +246,9 @@
           SkipUnchangedFiles="true" />
   </Target>
   <ItemGroup>
-    <!-- Out of MVP scope: Mono.Cecil (real submodule) is not referenced by this exe - AssemblyParserService.cs/
-         GlobalAssemblyCacheService.cs/Fusion.cs used real Mono.Cecil, out of scope per MVP policy 1. -->
-    <Compile Remove="Parser\AssemblyParserService.cs" />
-    <Compile Remove="Parser\Fusion.cs" />
-    <Compile Remove="Parser\GlobalAssemblyCacheService.cs" />
-    <!-- Out of MVP scope: SharpTreeView-based Class Browser (MVP policy 3). -->
-    <Compile Remove="Dom\**\*.cs" />
-    <Page Remove="Dom\**\*.xaml" />
-    <None Include="Dom\**\*.xaml" />
     <!-- WinForms<->WPF bridge (WinFormsService/SDWindowsFormsHost/WinFormsMenuService/
          WinFormsToolbarService) is back in the build - see the matching re-include note in
          ICSharpCode.SharpDevelop.csproj's WinForms\I*.cs entries. -->
-    <!-- Out of MVP scope: WinForms dialogs (project configuration editor, open-with dialog) with no WPF
-         replacement yet. -->
-    <Compile Remove="Project\Configuration\AddNewConfigurationDialog.cs" />
-    <Compile Remove="Project\Configuration\AddNewConfigurationDialog.Designer.cs" />
-    <Compile Remove="Project\Configuration\EditAvailableConfigurationsDialog.cs" />
-    <Compile Remove="Project\Configuration\EditAvailableConfigurationsDialog.Designer.cs" />
-    <Compile Remove="Project\Configuration\SolutionConfigurationEditor.cs" />
-    <Compile Remove="Project\Configuration\SolutionConfigurationEditor.Designer.cs" />
-    <Compile Remove="Workbench\DisplayBinding\AddOpenWithEntryDialog.cs" />
-    <Compile Remove="Workbench\DisplayBinding\AddOpenWithEntryDialog.Designer.cs" />
-    <Compile Remove="Workbench\DisplayBinding\OpenWithDialog.cs" />
-    <Compile Remove="Workbench\DisplayBinding\OpenWithDialog.Designer.cs" />
-    <!-- Out of MVP scope: out-of-process MSBuild worker subsystem (BuildJob/EventTypes/EventSource linked
-         from the separate ICSharpCode.SharpDevelop.BuildWorker WinForms console project, which is itself
-         out of scope per docs/opendevelop.md). Not needed to boot an empty WPF workbench window; real build
-         integration is deferred (R6+). -->
-    <Compile Remove="Project\Build\MSBuildEngine\**\*.cs" />
-    <!-- The WinForms Form-based splash screen, rewritten as Startup\SplashScreenForm.xaml
-         (same type name, SplashScreenForm). -->
-    <Compile Remove="Startup\SplashScreen.cs" />
   </ItemGroup>
   <!--
     Unlike FormsDesigner.csproj, this exe's WinFormsService implements IWinFormsService (defined

@@ -1853,8 +1853,6 @@ public class AddInManifestGeneratorTests
 				"\"" + CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath] = (Path.Combine(unitTesting, "Commands", "TestMenuAnchors.cs"),
 				"DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.UnitTestsContextMenu)"),
-			[CommandPlacement.KnownPlacements.ClassBrowserToolBar.AddInTreePath] = (Path.Combine("src", "Main", "SharpDevelop", "Dom", "ClassBrowser", "ClassBrowserPad.cs"),
-				"\"" + CommandPlacement.KnownPlacements.ClassBrowserToolBar.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.TestMenu.AddInTreePath] = (Path.Combine(unitTesting, "UnitTestingExtension.cs"),
 				"CommandPlacement.Submenu(CommandPlacement.KnownPlacements.AnalysisMenu, \"Test\","),
 		};

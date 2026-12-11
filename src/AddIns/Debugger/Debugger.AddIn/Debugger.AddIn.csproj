@@ -16,7 +16,6 @@
     <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
   </PropertyGroup>
 
-  <!-- GraphSharp/QuickGraph (used only by the un-ported ObjectGraphVisualizer) are no longer referenced. -->
 
   <ItemGroup>
     <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
@@ -52,51 +51,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Local in-process expression evaluation against Debugger.Core.Value is superseded by the DAP
-         "evaluate" request (handled by the SharpDbg adapter). Kept on disk for reference, not compiled. -->
-    <Compile Remove="NRefactory\ExpressionEvaluationVisitor.cs" />
-    <Compile Remove="NRefactory\ExpressionExtensionMethods.cs" />
-    <!-- Class Browser integration for the debuggee's loaded modules relied on Debugger.Core's
-         NRefactory-based type system reflection; DAP only exposes a flat module list (see
-         Pads/LoadedModulesPad.cs). Known capability gap, kept on disk for reference. -->
-    <Compile Remove="Pads\ClassBrowserSupport.cs" />
-    <!-- The WinForms process picker is excluded (WinForms hosting is out of MVP scope);
-         AttachToProcessWindow.xaml replaces it in WPF, and SharpDbg implements the "attach"
-         request, so attach-to-process is available. -->
-    <Compile Remove="Service\AttachToProcessForm.cs" />
-    <!-- WinForms hosting (SD.WinForms/IWinFormsService) was already removed from the SharpDevelop
-         shell in this repo ("out of MVP scope"), independent of this migration - so the WinForms
-         DebuggeeExceptionForm can no longer be shown modally over the main window. Replaced by a
-         MessageService.ShowCustomDialog-based prompt in WindowsDebugger.cs (loses the scrollable
-         stack trace view and the "stop breaking on this exception type" checkbox - known gap). -->
-    <Compile Remove="Service\DebuggeeExceptionForm.cs" />
-    <Compile Remove="Service\DebuggeeExceptionForm.Designer.cs" />
-    <EmbeddedResource Remove="Service\DebuggeeExceptionForm.resx" />
-    <!-- Debug-console dot-completion (Pads/DebuggerDotCompletion.cs) goes through the SD.LanguageService
-         abstraction (Roslyn-backed in this repo), not NRefactory - kept and compiled as-is. -->
-    <!-- Text/XML/Grid visualizers rewritten to consume DAP evaluate/variables results (name/value/
-         type strings + variablesReference) instead of Debugger.Core.Value reflection - see
-         Visualizers/Commands/*VisualizerCommand.cs. ObjectGraphVisualizer (GraphSharp-based live
-         object reference graph with cycle detection) is NOT ported: DAP gives no object identity/
-         address, so cycle detection and the whole ObjectGraphBuilder reflection walk have no
-         equivalent without a custom SharpDbg protocol extension. Known, accepted capability gap -
-         kept on disk for reference, not compiled. -->
-    <Compile Remove="Visualizers\**\*.cs" />
-    <Compile Include="Visualizers\Common\IVisualizerCommand.cs" />
-    <Compile Include="Visualizers\Commands\IVisualizerDescriptor.cs" />
-    <Compile Include="Visualizers\Commands\VisualizerDescriptors.cs" />
-    <Compile Include="Visualizers\Commands\ExtensionVisualizerCommand.cs" />
-    <Compile Include="Visualizers\Commands\EvaluatorObjectSourceChannel.cs" />
-    <Compile Include="Visualizers\Commands\ExpressionVisualizerCommand.cs" />
-    <Compile Include="Visualizers\Commands\TextVisualizerCommand.cs" />
-    <Compile Include="Visualizers\Commands\XmlVisualizerCommand.cs" />
-    <Compile Include="Visualizers\Commands\GridVisualizerCommand.cs" />
-    <Compile Include="Visualizers\TextVisualizer\TextVisualizerWindow.xaml.cs" />
-    <Compile Include="Visualizers\GridVisualizer\GridVisualizerWindow.xaml.cs" />
-    <Page Remove="Visualizers\**\*.xaml" />
-    <Page Include="Visualizers\TextVisualizer\TextVisualizerWindow.xaml" />
-    <Page Include="Visualizers\GridVisualizer\GridVisualizerWindow.xaml" />
-    <Page Include="Visualizers\GridVisualizer\ColumnPicker.xaml" />
+    <!-- Known capability gaps of the DAP-based debugger, compared with the old Debugger.Core one (its
+         sources are in the git history):
+         - Expressions are evaluated by the DAP "evaluate" request, not in this process.
+         - DAP exposes a flat module list (Pads/LoadedModulesPad.cs), no type tree of the debuggee.
+         - An exception is reported by a MessageService.ShowCustomDialog prompt in WindowsDebugger.cs,
+           without a scrollable stack trace and a "stop breaking on this exception type" checkbox.
+         - There is no object graph visualizer: DAP gives no object identity/address, so cycle
+           detection has no equivalent without a custom SharpDbg protocol extension. -->
   </ItemGroup>
 
   <ItemGroup>

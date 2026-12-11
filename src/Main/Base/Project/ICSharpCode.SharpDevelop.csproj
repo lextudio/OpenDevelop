@@ -88,12 +88,6 @@
     <PackageReference Include="LeXtudio.Wpf.Toolkit" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\..\Libraries\ICSharpCode.Build.Tasks\Project\KnownFrameworkAssemblies.cs">
-      <Link>Src\Gui\Dialogs\ReferenceDialog\KnownFrameworkAssemblies.cs</Link>
-    </Compile>
-    <Compile Include="..\..\SharpDevelop\Dom\TreeNodeFactoryService.cs">
-      <Link>Dom\TreeNodeFactoryService.cs</Link>
-    </Compile>
     <!-- Update checker reuses ILSpy's own minimal data-shape type verbatim (the remaining update
          pieces live in Src/Updates/ and follow the same API shape: AppUpdateService.CurrentVersion,
          UpdateService.CheckForUpdatesIfEnabledAsync/GetLatestVersionAsync, UpdateSettings). -->
@@ -108,119 +102,25 @@
     
   </ItemGroup>
   <ItemGroup>
-    <!-- Out of MVP scope: deep NRefactory-era refactoring engine (type-graph) whose API shape
-         (LocalResolveResult.CallingClass/.Field, TypeGraphNode, etc.) does not match the minimal
-         ICSharpCode.TypeSystem.Abstractions replacement and would need a real reimplementation, not
-         a stub. Not required for the WPF shell to boot. Src\Services\RefactoringService\ itself was
-         physically deleted (see doc/technotes/csharp-roslyn.md, Phase 3) - it had no other referrers.
-         FindReferencesCommand.cs/RenameSymbolCommand (same file) and ExtractInterfaceDialog.cs are
-         all back in the build - rewritten against Microsoft.CodeAnalysis directly (SymbolFinder,
-         Renamer, and hand-rolled interface-extraction respectively), same pattern as GoToDefinition. -->
-    <Compile Remove="Dom\ClassBrowser\DerivedTypesTreeNode.cs" />
-    <!-- Out of MVP scope: SharpTreeView(ICSharpCode.TreeView)-based Class Browser / Solution Explorer tree UI.
-         Per MVP scope decision, legacy WinForms/SharpTreeView tree UI is excluded entirely; Solution Explorer
-         will eventually be rebuilt WPF+CPS-style (R6), not hand-ported here. -->
-    <Compile Remove="Dom\ClassBrowser\**\*.cs" />
-    <!-- Out of MVP scope: legacy WinForms Solution Explorer (ExtTreeView-based ProjectBrowserPad) and its
-         WinForms-only supporting infrastructure. A stub ProjectBrowserPad (Src\Gui\Pads\Stubs\ProjectBrowserPadStub.cs)
-         keeps the handful of RefreshViewAsync() call sites elsewhere in Base compiling; the small number of
-         call sites that dereference deeper Solution-Explorer node types are excluded below too. -->
-    <Compile Remove="Src\Gui\Pads\ProjectBrowser\**\*.cs" />
-    <!-- ToolbarCommands.cs's menu commands (EditProjectFile aside, which lives in
-         Src\Project\Commands instead) were rewritten to call ProjectBrowserPad's reflection
-         bridge into the modern WPF Project Browser's IProjectBrowserController, so - unlike the
-         rest of this legacy folder - it has no dependency on the excluded ExtTreeView node types
-         and can be compiled back in. -->
-    <Compile Include="Src\Gui\Pads\ProjectBrowser\Commands\ToolbarCommands.cs" />
-    <Compile Remove="Src\Gui\Components\ExtTreeView\**\*.cs" />
-    <!-- Out of MVP scope: legacy WinForms XML-forms dialog engine (no consumers outside itself).
-         IClipboardHandler/IContextHelpProvider/IPrintable/IUndoHandler don't actually use
-         System.Windows.Forms (despite living in the "WinForms" folder) and have real external
-         consumers, so they are kept (see re-include below).
-
-         The WinForms <-> WPF interop bridge (IWinFormsService/SDWindowsFormsHost) itself is back in
-         the build: it was previously excluded per a "stop supporting WinForms entirely" directive,
-         which the FormsDesigner addin's visual designer host now supersedes - SD.WinForms is exactly
-         the bridge DesignerViewContent.LoadDesigner() needs to embed the WinForms design surface
-         inside a WPF-hosted view. See the matching re-include in SharpDevelop.csproj for the
-         implementation classes (WinFormsService.cs/SDWindowsFormsHost.cs/etc., which live there). -->
-    <Compile Remove="Src\Gui\XmlForms\**\*.cs" />
-    <!-- Out of MVP scope: WinForms WebBrowser-control-hosted HTML display binding; no WPF equivalent yet. -->
-    <Compile Remove="Src\Gui\BrowserDisplayBinding\**\*.cs" />
-    <!-- Out of MVP scope: legacy WinForms dialogs/panels with no WPF equivalent yet (About/AttachToProcess/
-         AsynchronousWait/Color/WordCount/NewProject/NewFile/ToolNotFound/build+debug option panels) and the
-         WCF-based Add Reference / Add Web Reference / Add Service Reference dialog cluster
-         (System.Web.Services / System.ServiceModel.Description - obsolete WCF tooling, no cross-platform
-         equivalent). Stubbed out per task policy rather than blocking the build. -->
-    <Compile Remove="Src\Gui\Dialogs\AbstractAttachToProcessForm.cs" />
-    <Compile Remove="Src\Gui\Dialogs\AbstractAttachToProcessForm.Designer.cs" />
-    <Compile Remove="Src\Gui\Dialogs\AsynchronousWaitDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\AsynchronousWaitDialog.Designer.cs" />
-    <Compile Remove="Src\Gui\Dialogs\CommonAboutDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\SharpDevelopAboutPanels.cs" />
-    <Compile Remove="Src\Gui\Dialogs\SharpDevelopColorDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\NewFileDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\NewProjectDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\NewProjectDialog.Designer.cs" />
-    <Compile Remove="Src\Gui\Dialogs\ToolNotFoundDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\ToolNotFoundDialog.Designer.cs" />
-    <Compile Remove="Src\Gui\Dialogs\WordCountDialog.cs" />
-    <Compile Remove="Src\Gui\Dialogs\OptionPanels\XmlFormsOptionPanel.cs" />
-    <Compile Remove="Src\Gui\Dialogs\OptionPanels\ProjectOptions\AbstractBuildOptions.cs" />
-    <Compile Remove="Src\Gui\Dialogs\ReferenceDialog\**\*.cs" />
-    <!-- The ReferenceDialog folder also has 3 .xaml Page items (ServiceReference sub-dialogs); SDK-style
-         auto-includes .xaml under Page by default, and even with Compile Remove above, MSBuild still runs
-         the XAML compiler on Page items and generates a .g.cs referencing the excluded WCF-based service
-         reference code, so the Page items themselves must be excluded too. -->
-    <Page Remove="Src\Gui\Dialogs\ReferenceDialog\**\*.xaml" />
-    <None Include="Src\Gui\Dialogs\ReferenceDialog\**\*.xaml" />
-    <!-- This tool-path option page is already pure WPF and independent of the excluded legacy
-         discovery/generation stack. Keep it while that stack moves to dotnet-svcutil. -->
-    <Compile Include="Src\Gui\Dialogs\ReferenceDialog\ServiceReference\ServiceReferenceOptions.cs" />
-    <Compile Include="Src\Gui\Dialogs\ReferenceDialog\ServiceReference\ServiceReferenceOptionsPanel.xaml.cs" />
-    <None Remove="Src\Gui\Dialogs\ReferenceDialog\ServiceReference\ServiceReferenceOptionsPanel.xaml" />
-    <Page Include="Src\Gui\Dialogs\ReferenceDialog\ServiceReference\ServiceReferenceOptionsPanel.xaml" />
+    <!-- The WinForms <-> WPF interop bridge (IWinFormsService/SDWindowsFormsHost) is part of the build:
+         SD.WinForms is the bridge DesignerViewContent.LoadDesigner() needs to embed the WinForms design
+         surface inside a WPF-hosted view. The implementation classes (WinFormsService.cs/
+         SDWindowsFormsHost.cs/etc.) live in SharpDevelop.csproj. -->
     <!-- FormLocationHelper.cs was previously excluded wholesale because of its WinForms Form overload and
          Screen.* (System.Windows.Forms.Screen) multi-monitor validation logic; the file has since been
          trimmed to keep only the WPF ApplyWindow() overload (with single-monitor SystemParameters.WorkArea
          validation replacing the removed Screen-based logic), so it's back in the build. -->
-    <!-- Consumers of the excluded dialogs/panels above: menu commands that only exist to launch them. -->
     <!-- DebugCommands.cs is compiled again: the addin's Debug toolbar/menu still references its
          Break/Continue/Step/StepInto/StepOut/Stop commands, and without them those toolbar buttons
          fail at click time with "Cannot find class ... DebuggingCommand". -->
 
-    <!-- Out of MVP scope: WinForms SideBar (ToolsPad content), FileScout, and PropertyPad WinForms PropertyGrid
-         hosting - no WPF equivalent yet; consumers of SD.WinForms.SetContent()/.MenuService/.ToolbarService
-         that would otherwise need the removed IWinFormsService surface reimplemented. -->
-    <Compile Remove="Src\Gui\Components\SideBar\**\*.cs" />
-    <Compile Remove="Src\Gui\Pads\FileScout.cs" />
     <!-- PropertyPad was excluded during MVP rework (old WinForms PropertyGrid hosting); the
          replacement WPF Xceed-based PropertyPad (in-place, same namespace & class name) is now
          compiled again. -->
-    <!-- Out of MVP scope: WinForms Icon-based icon service (System.Drawing.Icon conversions layered on the
-         removed IWinFormsService.BitmapToIcon); the WPF-facing IImage/IconService surface used elsewhere is
-         kept, only the WinForms-specific bits are excluded. -->
-    <Compile Remove="Src\Services\ClassBrowserIcons\**\*.cs" />
-    <!-- Out of MVP scope: WinForms Control-binding helpers (ComboBox/TextBoxBase/RadioButton/NumericUpDown/
-         CheckBox/Panel/Button/ToolStripMenuItem) for the legacy XmlForms-based project options UI; only
-         consumed by the already-excluded XmlForms option panels. -->
-    <Compile Remove="Src\Project\ChooseStorageLocationButton.cs" />
-    <Compile Remove="Src\Project\ConfigurationGuiBinding.cs" />
-    <Compile Remove="Src\Project\ConfigurationGuiHelper.cs" />
-    <Compile Remove="Src\Gui\Dialogs\OptionPanels\ProjectOptions\AbstractXmlFormsProjectOptionPanel.cs" />
-    <!-- Out of MVP scope: uses the real NRefactory.CSharp AST parser (SyntaxTree/PrimitiveExpression/
-         MemberReferenceExpression/BinaryOperatorExpression) to rewrite AssemblyInfo.cs - the
-         ICSharpCode.TypeSystem.Abstractions replacement is deliberately type-system-only (no AST/parser),
-         so this would need a real C# parser (NRefactory.CSharp or Roslyn syntax trees), not a stub. -->
-    <Compile Remove="Src\Gui\Dialogs\OptionPanels\ProjectOptions\AssemblyInfo\**\*.cs" />
-    <Page Remove="Src\Gui\Dialogs\OptionPanels\ProjectOptions\AssemblyInfo\**\*.xaml" />
-    <None Include="Src\Gui\Dialogs\OptionPanels\ProjectOptions\AssemblyInfo\**\*.xaml" />
     <!-- XmlDocumentationElement now lives in ICSharpCode.TypeSystem.Abstractions as a plain
          System.Xml.Linq-backed adapter (see doc/technotes/csharp-roslyn.md); DocumentationUIBuilder
-         needs no other changes to compile against it. XmlDocFormatter.cs itself stays excluded -
-         it's IType/IEntity/ISymbol (SD mock)-shaped; AvalonEdit.AddIn's XmlDocTooltipProvider builds
-         DocumentationUIBuilder input directly from Microsoft.CodeAnalysis.ISymbol instead. -->
-    <Compile Remove="Editor\XmlDocFormatter.cs" />
+         needs no other changes to compile against it. AvalonEdit.AddIn's XmlDocTooltipProvider builds
+         DocumentationUIBuilder input directly from Microsoft.CodeAnalysis.ISymbol. -->
     <!-- PaneModel/ToolPaneModel replaced by ILSpy's canonical versions (linked above).
          LegacyToolPaneModel stays in ILSpyAddIn (only ILSpy Docking code uses it). -->
     <!-- The three ViewModels\*PaneModel.cs files these used to exclude are gone: they were
@@ -229,11 +129,6 @@
          ICSharpCode.ILSpy.ViewModels versions instead, now owned at ILSpy\ViewModels\). Nothing
          referenced them, so the duplicate pair is unified on the ILSpy version rather than left
          as two same-named files where only one is real. -->
-    <!-- Out of MVP scope: implements AvalonEdit.CodeCompletion.ICompletionData against an older interface
-         shape (explicit members no longer on the current ICompletionData) - no consumers outside itself. -->
-    <Compile Remove="Editor\CodeCompletion\SnippetCompletionData.cs" />
-    <!-- Out of MVP scope: uses the excluded SharpTreeView-based IClassBrowser directly; no consumers. -->
-    <Compile Remove="Parser\DefaultAssemblySearcher.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Designer\Designer.Presentation\Designer.Presentation.csproj" />
