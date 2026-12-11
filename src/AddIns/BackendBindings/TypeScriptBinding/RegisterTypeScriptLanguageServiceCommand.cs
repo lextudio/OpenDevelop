@@ -19,7 +19,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
@@ -52,6 +51,8 @@ namespace TypeScriptBinding
 	[Contribution]
 	public sealed class RegisterTypeScriptLanguageServiceCommand : Command
 	{
+		static readonly System.Diagnostics.TraceSource Log = ExtensionLog.For(typeof(RegisterTypeScriptLanguageServiceCommand).Assembly);
+
 		public override CommandConfiguration CommandConfiguration => new("Register the TypeScript language service") {
 			RunAtStartup = true,
 		};
@@ -63,13 +64,13 @@ namespace TypeScriptBinding
 			ICSharpCode.SharpDevelop.Project.BrowserDebug.Starter = ScriptDebugSession.StartBrowserAsync;
 			var tsGo = TryFindTypeScriptGoBinary();
 			if (tsGo == null) {
-				LoggingService.Info("TypeScript: the TypeScript 7 (Go) server was not found (set OD_TSGO_BIN or install @typescript/native-preview); TS/JS files are highlighted only.");
+				Log.Info("TypeScript: the TypeScript 7 (Go) server was not found (set OD_TSGO_BIN or install @typescript/native-preview); TS/JS files are highlighted only.");
 				return;
 			}
 			var languages = Extensibility.Languages();
 			await languages.RegisterLanguageServerAsync(new LanguageServerRegistration("typescript", new[] { ".ts", ".tsx" }, tsGo, new[] { "--lsp", "--stdio" }), cancellationToken);
 			await languages.RegisterLanguageServerAsync(new LanguageServerRegistration("javascript", new[] { ".js", ".jsx" }, tsGo, new[] { "--lsp", "--stdio" }), cancellationToken);
-			LoggingService.Debug("TypeScript: registered the TS/JS language server (" + tsGo + ").");
+			Log.Debug("TypeScript: registered the TS/JS language server (" + tsGo + ").");
 		}
 
 		/// <summary>

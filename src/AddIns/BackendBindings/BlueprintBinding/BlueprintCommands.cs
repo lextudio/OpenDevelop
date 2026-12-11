@@ -4,14 +4,13 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using ICSharpCode.Core;
-using ICSharpCode.SharpDevelop;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Extensibility.Languages;
+using OpenDevelop.Extensibility.Shell;
 
 namespace BlueprintBinding
 {
@@ -43,6 +42,8 @@ namespace BlueprintBinding
 	[Contribution]
 	public sealed class RegisterBlueprintLanguageServerCommand : Command
 	{
+		static readonly System.Diagnostics.TraceSource Log = ExtensionLog.For(typeof(RegisterBlueprintLanguageServerCommand).Assembly);
+
 		public override CommandConfiguration CommandConfiguration => new("Register the Blueprint language server") {
 			RunAtStartup = true,
 		};
@@ -51,11 +52,11 @@ namespace BlueprintBinding
 		{
 			var compiler = BlueprintCompilerLocator.Find();
 			if (compiler == null) {
-				LoggingService.Info("Blueprint: blueprint-compiler was not found (set " + BlueprintCompilerLocator.EnvironmentVariable + " or put it on the PATH); .blp files are highlighted only.");
+				Log.Info("Blueprint: blueprint-compiler was not found (set " + BlueprintCompilerLocator.EnvironmentVariable + " or put it on the PATH); .blp files are highlighted only.");
 				return;
 			}
 			await Extensibility.Languages().RegisterLanguageServerAsync(new LanguageServerRegistration("blueprint", new[] { ".blp" }, compiler, new[] { "lsp" }), cancellationToken);
-			LoggingService.Debug("Blueprint: registered .blp with the language service registry (" + compiler + ").");
+			Log.Debug("Blueprint: registered .blp with the language service registry (" + compiler + ").");
 		}
 	}
 
@@ -69,19 +70,21 @@ namespace BlueprintBinding
 			return result.Failure ?? string.Join(Environment.NewLine, problems) + (result.Diagnostics.Count > 5 ? Environment.NewLine + $"... and {result.Diagnostics.Count - 5} more." : "");
 		}
 
-		public static void Run(string extension, Func<string, string, BlueprintResult> action, string verb)
+		public static async Task RunAsync(IClientContext context, string extension, Func<string, string, BlueprintResult> action, string verb, CancellationToken cancellationToken)
 		{
-			var file = SD.Workbench?.ActiveViewContent?.PrimaryFile;
-			if (file == null || !string.Equals(Path.GetExtension(file.FileName), extension, StringComparison.OrdinalIgnoreCase)) {
-				SD.MessageService.ShowMessage($"Open a {extension} file first.");
+			var shell = context.Extensibility.Shell();
+			string? file = await context.GetActiveDocumentPathAsync(cancellationToken);
+			if (file == null || !string.Equals(Path.GetExtension(file), extension, StringComparison.OrdinalIgnoreCase)) {
+				await shell.ShowPromptAsync($"Open a {extension} file first.", PromptOptions.OK, cancellationToken);
 				return;
 			}
 			if (BlueprintCompilerLocator.Find() is not { } compiler) {
-				SD.MessageService.ShowMessage("blueprint-compiler was not found. Install it (for example brew install blueprint-compiler) or set " + BlueprintCompilerLocator.EnvironmentVariable + " to its path.");
+				await shell.ShowPromptAsync("blueprint-compiler was not found. Install it (for example brew install blueprint-compiler) or set " + BlueprintCompilerLocator.EnvironmentVariable + " to its path.", PromptOptions.OK, cancellationToken);
 				return;
 			}
-			if (file.IsDirty) file.SaveToDisk();
-			SD.MessageService.ShowMessage(Summary(action(compiler, file.FileName), verb));
+			await context.Extensibility.Documents().SaveDocumentAsync(file, cancellationToken);
+			BlueprintResult result = await Task.Run(() => action(compiler, file), cancellationToken);
+			await shell.ShowPromptAsync(Summary(result, verb), PromptOptions.OK, cancellationToken);
 		}
 	}
 
@@ -93,9 +96,8 @@ namespace BlueprintBinding
 			Placements = [CommandPlacement.KnownPlacements.ToolsMenu],
 		};
 
-		// The active editor (and saving it) belongs to the main thread, as the legacy menu command ran.
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => BlueprintActions.Run(".blp", (compiler, file) => BlueprintCompiler.Compile(compiler, file), "Compile"));
+			=> BlueprintActions.RunAsync(context, ".blp", (compiler, file) => BlueprintCompiler.Compile(compiler, file), "Compile", cancellationToken);
 	}
 
 	/// <summary>Tools &gt; Convert .ui to Blueprint: writes the active .ui's Blueprint beside it (never over an existing .blp).</summary>
@@ -107,7 +109,7 @@ namespace BlueprintBinding
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => BlueprintActions.Run(".ui", (compiler, file) => BlueprintCompiler.Decompile(compiler, file), "Convert"));
+			=> BlueprintActions.RunAsync(context, ".ui", (compiler, file) => BlueprintCompiler.Decompile(compiler, file), "Convert", cancellationToken);
 	}
 
 	[DevFlowUIThread]

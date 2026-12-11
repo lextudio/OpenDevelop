@@ -26,7 +26,7 @@ namespace OpenDevelop.Extensibility
 			lock (gate) {
 				if (!sources.TryGetValue(name, out var source)) {
 					source = new TraceSource(name, SourceLevels.All);
-					source.Listeners.Remove("Default"); // a debugger's output window is not the log
+					source.Listeners.Clear(); // the default listener writes to a debugger, which is not the log
 					if (listener != null)
 						source.Listeners.Add(listener);
 					sources.Add(name, source);

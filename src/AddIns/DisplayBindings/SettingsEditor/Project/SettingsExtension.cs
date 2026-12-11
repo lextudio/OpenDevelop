@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
-using ICSharpCode.Core;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Extensibility.ToolWindows;
@@ -41,6 +40,8 @@ namespace ICSharpCode.SettingsEditor
 	[Contribution]
 	public sealed class SettingsDocumentEditor : DocumentEditor
 	{
+		static readonly System.Diagnostics.TraceSource Log = ExtensionLog.For(typeof(SettingsDocumentEditor).Assembly);
+
 		public override DocumentEditorConfiguration DocumentEditorConfiguration => new("Settings editor", ".settings");
 
 		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
@@ -75,7 +76,7 @@ namespace ICSharpCode.SettingsEditor
 				AppConfigUpdater.Update(config, document, document.Entries);
 				config.Save(appConfig, SaveOptions.DisableFormatting);
 			} catch (Exception ex) {
-				LoggingService.Warn("Settings editor: could not update app.config for " + model.FilePath, ex);
+				Log.Warn("Settings editor: could not update app.config for " + model.FilePath, ex);
 			}
 		}
 

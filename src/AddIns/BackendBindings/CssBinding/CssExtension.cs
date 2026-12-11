@@ -4,7 +4,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
@@ -33,6 +32,8 @@ namespace CssBinding
 	[Contribution]
 	public sealed class RegisterCssLanguageServerCommand : Command
 	{
+		static readonly System.Diagnostics.TraceSource Log = ExtensionLog.For(typeof(RegisterCssLanguageServerCommand).Assembly);
+
 		public override CommandConfiguration CommandConfiguration => new("Register the CSS language server") {
 			RunAtStartup = true,
 		};
@@ -42,7 +43,7 @@ namespace CssBinding
 			var cssLsp = NpmLanguageServerLocator.TryFindBinShim(
 				"OD_CSS_LSP_BIN", "vscode-langservers-extracted", "vscode-css-language-server");
 			if (cssLsp == null) {
-				LoggingService.Info("CSS: vscode-css-language-server was not found; style sheets are highlighted only.");
+				Log.Info("CSS: vscode-css-language-server was not found; style sheets are highlighted only.");
 				return;
 			}
 			// One binary serves all three dialects, but the server picks its parser from the LSP languageId sent in
@@ -50,7 +51,7 @@ namespace CssBinding
 			// languageId, own LspLanguageService/child process).
 			foreach (var (languageId, extension) in new[] { ("css", ".css"), ("scss", ".scss"), ("less", ".less") })
 				await Extensibility.Languages().RegisterLanguageServerAsync(new LanguageServerRegistration(languageId, new[] { extension }, cssLsp, new[] { "--stdio" }), cancellationToken);
-			LoggingService.Debug("Registered CSS/SCSS/LESS extensions with LanguageServiceRegistry.");
+			Log.Debug("Registered CSS/SCSS/LESS extensions with LanguageServiceRegistry.");
 		}
 	}
 }

@@ -4,7 +4,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using ICSharpCode.Core;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
@@ -32,6 +31,8 @@ namespace HtmlBinding
 	[Contribution]
 	public sealed class RegisterHtmlLanguageServerCommand : Command
 	{
+		static readonly System.Diagnostics.TraceSource Log = ExtensionLog.For(typeof(RegisterHtmlLanguageServerCommand).Assembly);
+
 		public override CommandConfiguration CommandConfiguration => new("Register the HTML language server") {
 			RunAtStartup = true,
 		};
@@ -40,12 +41,12 @@ namespace HtmlBinding
 		{
 			var status = HtmlLanguageServerStatus.Detect();
 			if (status.Availability != HtmlLanguageServerAvailability.Available || status.ServerExecutable == null) {
-				LoggingService.Warn($"HTML language service unavailable ({status.Availability}). See {status.InstallDocumentation}.");
+				Log.Warn($"HTML language service unavailable ({status.Availability}). See {status.InstallDocumentation}.");
 				return;
 			}
 			await Extensibility.Languages().RegisterLanguageServerAsync(
 				new LanguageServerRegistration("html", new[] { ".html", ".htm" }, status.ServerExecutable, new[] { "--stdio" }), cancellationToken);
-			LoggingService.Debug("Registered HTML extensions with LanguageServiceRegistry.");
+			Log.Debug("Registered HTML extensions with LanguageServiceRegistry.");
 		}
 	}
 }
