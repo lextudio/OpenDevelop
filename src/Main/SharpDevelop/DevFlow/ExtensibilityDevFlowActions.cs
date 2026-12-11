@@ -248,7 +248,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				item.Command.Execute(item.CommandParameter);
 				// A real click is input, which makes WPF requery the commands; that is when the item shows the new state.
 				System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 				bool? commandChecked = (CommandWrapper.Unwrap(item.Command) as ICheckableMenuCommand)?.IsChecked(item.CommandParameter);
+#pragma warning restore OD0001
 				return JsonSerializer.Serialize(new { success = true, executed = true, isChecked = commandChecked ?? item.IsChecked });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });

@@ -40,7 +40,9 @@ namespace ICSharpCode.SharpDevelop.Templates
 	/// <returns>
 	/// The <see cref="TemplateCategory"/> instance loaded from the template file.
 	/// </returns>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	sealed class TemplateCategoryDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions {
 			get { return false; }

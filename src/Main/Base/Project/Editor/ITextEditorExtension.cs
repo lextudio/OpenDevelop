@@ -54,7 +54,9 @@ namespace ICSharpCode.SharpDevelop.Editor
 	/// <returns>
 	/// The ILanguageBinding object.
 	/// </returns>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class TextEditorExtensionDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions {
 			get {

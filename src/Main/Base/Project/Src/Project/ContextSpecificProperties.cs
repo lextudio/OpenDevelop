@@ -45,7 +45,9 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// <returns>
 	/// A <see cref="PropertyDescriptor"/> object.
 	/// </returns>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class CustomPropertyDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions {
 			get {
@@ -155,7 +157,9 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// <example title="Test if a ProjectItem is an embedded resource">
 	/// &lt;Condition name = "ProjectItem" itemType = "EmbeddedResource"&gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class ProjectItemConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{

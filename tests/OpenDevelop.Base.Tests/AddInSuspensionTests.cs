@@ -9,7 +9,9 @@ namespace OpenDevelop.Base.Tests;
 /// </summary>
 public class AddInSuspensionTests
 {
+#pragma warning disable OD0001 // The test implements the AddIn tree.
 	sealed class EchoDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions => false;
 		public object BuildItem(BuildItemArgs args) => "built:" + args.Codon.Id;

@@ -26,7 +26,9 @@ public sealed class AddInSuspensionPersistenceTests : IDisposable
 		File.Delete(file);
 	}
 
+#pragma warning disable OD0001 // The test implements the AddIn tree.
 	sealed class EchoDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions => false;
 		public object BuildItem(BuildItemArgs args) => "built:" + args.Codon.Id;

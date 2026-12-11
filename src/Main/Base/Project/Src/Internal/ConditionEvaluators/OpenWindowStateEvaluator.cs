@@ -26,7 +26,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <summary>
 	/// Tests if any open window has a specified window state.
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class OpenWindowStateConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		WindowState windowState = WindowState.None;
 		WindowState nowindowState = WindowState.None;

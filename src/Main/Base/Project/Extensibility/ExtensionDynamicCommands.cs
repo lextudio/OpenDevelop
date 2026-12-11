@@ -41,7 +41,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <c>IsChecked</c>), and runs the command through <paramref name="execute"/>. An anchor that creates its items when its
 	/// menu opens (<c>DynamicCommandAnchor.CreateMenuItems</c>) shows those instead.
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class ExtensionDynamicCommandBuilder : IMenuItemBuilder
+#pragma warning restore OD0001
 	{
 		readonly string anchorType;
 		readonly Action<string, object> execute;

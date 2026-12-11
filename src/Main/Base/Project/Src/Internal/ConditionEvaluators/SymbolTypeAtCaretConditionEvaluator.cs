@@ -37,7 +37,9 @@ namespace ICSharpCode.SharpDevelop.Internal.ConditionEvaluators
 	/// <summary>
 	/// Condition evaluator checking the type of the symbol under the caret (if there is one).
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class SymbolTypeAtCaretConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object parameter, Condition condition)
 		{

@@ -362,7 +362,9 @@ public class ExtensionCommandFactoryTests
 	public void Adapter_ShowsTheCheckedStateTheCommandSet_AndTellsCheckBoxes()
 	{
 		var adapter = Factory(new Host(), new List<Exception>()).Create(typeof(CheckedStateCommand))!;
+#pragma warning disable OD0001 // The test implements the AddIn tree.
 		var checkable = (ICSharpCode.Core.ICheckableMenuCommand)adapter;
+#pragma warning restore OD0001
 		string type = typeof(CheckedStateCommand).FullName!;
 		int changed = 0, propertyChanged = 0;
 		EventHandler handler = (sender, e) => changed++;

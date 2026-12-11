@@ -49,7 +49,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// which the OpenDevelop.Extensibility build wraps around each command's items: <c>value</c> True or False matches that
 	/// state, Set matches any state (an override is in effect).
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class ExtensionCommandStateConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		static readonly ConcurrentDictionary<string, bool> shown = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
 

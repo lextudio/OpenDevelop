@@ -38,7 +38,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <example title="Test if a C# project is active">
 	/// &lt;Condition name = "ProjectActive" activeproject="C#"&gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class ProjectActiveConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{

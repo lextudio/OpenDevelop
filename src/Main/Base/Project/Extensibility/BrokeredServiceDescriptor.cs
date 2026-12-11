@@ -48,7 +48,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <attribute name="contract" use="required">The full name of its interface.</attribute>
 	/// <attribute name="class" use="required">The class implementing it; loaded on first use.</attribute>
 	/// <usage>Only in /OpenDevelop/Extensibility/BrokeredServices</usage>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class BrokeredServiceDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions => false;
 

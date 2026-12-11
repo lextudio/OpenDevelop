@@ -28,7 +28,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <example title="Test if the NavigationService can jump back.">
 	/// &lt;Condition name = "CanNavigateBack" &gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class CanNavigateBackConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{
@@ -43,7 +45,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <example title="Test if the NavigationService can jump forward.">
 	/// &lt;Condition name = "CanNavigateForward" &gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class CanNavigateForwardConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{

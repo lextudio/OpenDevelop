@@ -35,7 +35,9 @@ namespace ICSharpCode.SharpDevelop.Debugging
 	/// <example title="Test if the debugger supports killing the running application">
 	/// &lt;Condition name = "DebuggerSupports" debuggersupports="Stop"&gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class DebuggerSupportsConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{

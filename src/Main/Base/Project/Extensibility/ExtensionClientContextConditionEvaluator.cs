@@ -14,7 +14,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <c>&lt;Condition name="ExtensionClientContext" key="Shell.ActiveEditorFileName" pattern="\.cs$"/&gt;</c>.
 	/// The key's current value must match the pattern (case-insensitive); an unknown key never matches.
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class ExtensionClientContextConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		static readonly ConcurrentDictionary<string, Regex> patterns = new ConcurrentDictionary<string, Regex>(StringComparer.Ordinal);
 

@@ -105,7 +105,9 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 	/// wrapper that lazy-loads the actual class when it is used in a file with the specified
 	/// extension.
 	/// </returns>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class CodeCompletionBindingDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		public bool HandleConditions {
 			get {

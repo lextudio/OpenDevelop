@@ -26,7 +26,9 @@ namespace ICSharpCode.SharpDevelop
 	/// Tests if the caller project is writable. If caller is not an IProject it tests
 	/// Project.CurrentProject.
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class WriteableProjectConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{

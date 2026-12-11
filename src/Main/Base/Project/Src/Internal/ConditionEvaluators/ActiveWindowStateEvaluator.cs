@@ -34,7 +34,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <summary>
 	/// Tests the window state of the active workbench window.
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class ActiveWindowStateConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{

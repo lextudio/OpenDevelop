@@ -35,7 +35,9 @@ namespace ICSharpCode.SharpDevelop.Parser
 	/// <returns>
 	/// An ParserDescriptor object that wraps the IParser object.
 	/// </returns>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	sealed class ParserDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		/// <summary>
 		/// Gets if the doozer handles codon conditions on its own.

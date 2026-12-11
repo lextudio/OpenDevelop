@@ -64,7 +64,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	///                   fileNamePattern = "\.(cs|vb)$" /&gt;
 	/// &lt;/Path&gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	sealed class DisplayBindingDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		/// <summary>
 		/// Gets if the doozer handles codon conditions on its own.

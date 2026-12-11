@@ -54,7 +54,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <returns>
 	/// An PadDescriptor object that wraps the IPadContent object.
 	/// </returns>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class PadDoozer : IDoozer
+#pragma warning restore OD0001
 	{
 		/// <summary>
 		/// Gets if the doozer handles codon conditions on its own.

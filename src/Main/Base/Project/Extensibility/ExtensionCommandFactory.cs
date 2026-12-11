@@ -1066,7 +1066,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// The AddInTree side of an extension <see cref="Command"/>: a WPF command whose execution captures the client
 	/// context and runs the command off the UI thread, in process or in the extension's add-in host process.
 	/// </summary>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public sealed class ExtensionCommandAdapter : ICSharpCode.Core.ICheckableMenuCommand, System.ComponentModel.INotifyPropertyChanged
+#pragma warning restore OD0001
 	{
 		readonly Func<object, IClientContext> clientContextFactory;
 		readonly Func<Func<Task>, Task> runInBackground;

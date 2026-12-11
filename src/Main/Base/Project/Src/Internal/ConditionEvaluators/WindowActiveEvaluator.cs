@@ -39,7 +39,9 @@ namespace ICSharpCode.SharpDevelop
 	/// <example title="Test if any window is active">
 	/// &lt;Condition name="WindowActive" activeWindow="*"&gt;
 	/// </example>
+#pragma warning disable OD0001 // The IDE's own AddIn tree: the generated manifests are read through it.
 	public class WindowActiveConditionEvaluator : IConditionEvaluator
+#pragma warning restore OD0001
 	{
 		public bool IsValid(object caller, Condition condition)
 		{
