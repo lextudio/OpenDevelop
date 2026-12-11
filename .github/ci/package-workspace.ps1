@@ -105,23 +105,20 @@ try {
     [string[]]$compression = Get-Compression $name
 
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
-    # tar recognises its own output by the device and file number, which the Windows tar shortens, so it can take some other
-    # file for the archive: it then leaves that file out with only a warning and still exits with 0 (run 48741530514 lost a
-    # fixture's source file that way). Pack again into a new file; the rejected one stays, emptied, until then, so that the
-    # new one gets another number.
-    $rejected = @()
-    for ($attempt = 1; ; $attempt++) {
-        $target = "$output.$attempt"
-        $skipped = @(& tar -c @compression -f $target @exclusions . 2>&1 | ForEach-Object { Write-Host $_; "$_" } |
-            Where-Object { $_ -match "add archive to itself" })
-        if ($LASTEXITCODE -ne 0) { throw "tar -c failed with exit code $LASTEXITCODE" }
-        if ($skipped.Count -eq 0) { break }
-        if ($attempt -eq 3) { throw "tar left files out of the archive: $($skipped -join '; ')" }
-        [System.IO.File]::Create($target).Dispose()
-        $rejected += $target
-    }
-    if ($rejected) { Remove-Item -LiteralPath $rejected }
-    Move-Item -LiteralPath $target -Destination $output -Force
+    # tar writes to its standard output, not to the file: it skips its own output file, which it recognises by the device and
+    # file number, and the Windows tar shortens those, so in a tree of this size it took some other file for the archive. It
+    # then left that file out with only a warning and exit code 0 (run 48741530514 lost a fixture's source file that way), and
+    # packing again only lost another one (run 48796656008). PowerShell 7.4 and later redirect a native command's bytes
+    # unchanged.
+    if ($PSVersionTable.PSVersion -lt [version]'7.4') { throw "Packing needs PowerShell 7.4 or later, this is $($PSVersionTable.PSVersion)." }
+    $messages = "$output.log"
+    & tar -c @compression -f - @exclusions . 2> $messages > $output
+    $exitCode = $LASTEXITCODE
+    [string[]]$lines = @(Get-Content -LiteralPath $messages)
+    Remove-Item -LiteralPath $messages
+    $lines | Write-Host
+    if ($exitCode -ne 0) { throw "tar -c failed with exit code $exitCode" }
+    if ($lines -match 'archive to itself') { throw 'tar left files out of the archive.' }
     $watch.Stop()
     $megabytes = [int][math]::Round((Get-Item $output).Length / 1MB)
     $line = "Packed the $Kind into ${output}: $before MB on disk, $megabytes MB archived, in $([int]$watch.Elapsed.TotalSeconds)s (platform '$Platform')"
