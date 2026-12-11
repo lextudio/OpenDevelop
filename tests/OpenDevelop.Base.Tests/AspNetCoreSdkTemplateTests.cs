@@ -82,6 +82,16 @@ public sealed class AspNetCoreSdkTemplateTests
     }
 
     [Fact]
+    public void ListNames_AddTheShortNameOnlyToTemplatesThatShareTheirName()
+    {
+        TemplateSummary Template(string name, string shortName) => new(shortName, shortName, name, null, new Dictionary<string, string>());
+
+        var names = TemplateListNames.Create(new[] { Template("Console App", "console"), Template("Worker Service", "worker"), Template("Worker Service", "worker2") });
+
+        Assert.Equal(new[] { "Console App", "Worker Service (worker)", "Worker Service (worker2)" }, names);
+    }
+
+    [Fact]
     public void LanguageChoices_NameTheDotNetVersionOnlyWhenALanguageRepeats()
     {
         TemplateSummary Console(string language, string version) => new("Console." + language + "." + version, "console", "Console App", null,

@@ -40,7 +40,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             public IReadOnlyList<TemplateLanguageChoice> Variants { get; }
             public TemplateSummary DefaultTemplate => Variants[0].Template;
-            public string DisplayName => DefaultTemplate.Name;
+            public string DisplayName { get; set; } = "";
             public string? Description => DefaultTemplate.Description;
         }
 
@@ -171,8 +171,11 @@ namespace ICSharpCode.SharpDevelop.Templates
 			var choices = filteredTemplates
                 .GroupBy(t => string.IsNullOrWhiteSpace(t.GroupIdentity) ? t.Identity : t.GroupIdentity, StringComparer.OrdinalIgnoreCase)
                 .Select(group => new TemplateChoice(group))
-                .OrderBy(choice => choice.DisplayName, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(choice => choice.DefaultTemplate.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
+			var names = TemplateListNames.Create(choices.Select(choice => choice.DefaultTemplate).ToArray());
+			for (var i = 0; i < choices.Length; i++)
+				choices[i].DisplayName = names[i];
 			TemplateList.ItemsSource = choices;
 			if (TemplateList.Tag is string lastTemplate && TemplateList.SelectedItem is null)
             {

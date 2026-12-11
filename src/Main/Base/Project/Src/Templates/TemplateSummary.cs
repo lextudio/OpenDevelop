@@ -64,6 +64,22 @@ namespace ICSharpCode.SharpDevelop.Templates
         }
     }
 
+    /// <summary>The titles of the entries of the template list.</summary>
+    public static class TemplateListNames
+    {
+        /// <summary>
+        /// The name of each template, followed by its short name where several share the name: different SDKs and packages
+        /// install templates of the same name ("Worker Service" is both worker and worker2).
+        /// </summary>
+        public static IReadOnlyList<string> Create(IReadOnlyCollection<TemplateSummary> templates)
+        {
+            var shared = templates.GroupBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return templates.Select(t => shared.Contains(t.Name) && !string.IsNullOrWhiteSpace(t.ShortName)
+                ? $"{t.Name} ({t.ShortName})" : t.Name).ToArray();
+        }
+    }
+
     /// <summary>
     /// Presentation-shaped template listing entry — decoupled from
     /// <c>Microsoft.TemplateEngine.Abstractions.ITemplateInfo</c> the same way
