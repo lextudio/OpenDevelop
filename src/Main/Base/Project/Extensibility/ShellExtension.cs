@@ -26,6 +26,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		internal static ActivationConstraint SolutionOpen { get; } = ActivationConstraint.SolutionState(SolutionState.Exists);
 
+		/// <summary>There is something to run: a solution, or a JavaScript/TypeScript folder with its scripts and launch configurations.</summary>
+		internal static ActivationConstraint CanRunWorkspace { get; } = SolutionOpen | ActivationConstraint.ClientContext(ShellContextKey.FolderWorkspaceOpen, "^true$");
+
 		/// <summary>A project is the menu's owner, or the current one.</summary>
 		internal static ActivationConstraint ProjectActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, ".");
 
@@ -43,9 +46,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		internal static ActivationConstraint DebuggerSupports(string feature) => ShellContextKey.Has(ShellContextKey.DebuggerSupports, feature);
 
 		/// <summary>The toolbar's start buttons make way for Continue and Break while a debugger that has them runs.</summary>
-		internal static ActivationConstraint StartButtonsVisible => !IsDebugging | !DebuggerSupports("ExecutionControl");
+		internal static ActivationConstraint StartButtonsVisible => NoDebugSession | !DebuggerSupports("ExecutionControl");
 
 		internal static ActivationConstraint IsDebugging { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsDebugging, "^true$");
+
+		/// <summary>A debug session outside the managed debugger runs: a Node program, or a page in a browser.</summary>
+		internal static ActivationConstraint ExternalSession { get; } = ActivationConstraint.ClientContext(ShellContextKey.ExternalDebugSession, "^true$");
+
+		/// <summary>Neither the managed debugger nor an external session runs.</summary>
+		internal static ActivationConstraint NoDebugSession { get; } = !IsDebugging & !ExternalSession;
+
+		/// <summary>The managed debugger or an external session is stopped, so Continue and the Step commands have something to act on.</summary>
+		internal static ActivationConstraint DebuggeePaused => IsDebugging & !IsProcessRunning
+			| ActivationConstraint.ClientContext(ShellContextKey.ExternalDebugSessionPaused, "^true$");
 
 		internal static ActivationConstraint IsProcessRunning { get; } = ActivationConstraint.ClientContext(ClientContextKey.Debugger.IsProcessRunning, "^true$");
 	}

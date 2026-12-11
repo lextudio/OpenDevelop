@@ -40,7 +40,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Placements = [CommandPlacement.ToolBar("Debug").WithInsertPosition(insertBefore: "LaunchTarget").WithPriority(10)],
 			ItemId = "Run",
 			Icon = "Icons.16x16.RunProgramIcon",
-			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.NotBuilding,
 			VisibleWhen = ShellExtension.DebuggerSupports("Start") & ShellExtension.StartButtonsVisible,
 		};
 
@@ -129,7 +129,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "RunWithoutDebugger",
 			Icon = "Icons.16x16.Debug.StartWithoutDebugging",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.RunWithoutDebug.Description}",
-			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.NotBuilding,
 			VisibleWhen = ShellExtension.DebuggerSupports("StartWithoutDebugging"),
 			Shortcut = new CommandShortcut(ModifierKey.Control, "F5"),
 		};
@@ -157,7 +157,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "StartHotReload",
 			Icon = "Icons.16x16.HotReload",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.StartHotReload.Description}",
-			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging & ActivationConstraint.ClientContext(ShellContextKey.HotReloadSupported, "^true$") & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NoDebugSession & ActivationConstraint.ClientContext(ShellContextKey.HotReloadSupported, "^true$") & ShellExtension.NotBuilding,
 		};
 
 		protected override void Run(IClientContext context)
@@ -174,12 +174,12 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Continue}") {
 			Placements = [
 				CommandPlacement.KnownPlacements.DebugMenu.WithInsertPosition(insertBefore: "BeforeSteppingSeparator").WithPriority(120),
-				CommandPlacement.ToolBar("Debug").WithPriority(50).WithVisibleWhen(ShellExtension.IsDebugging),
+				CommandPlacement.ToolBar("Debug").WithPriority(50).WithVisibleWhen(ShellExtension.IsDebugging | ShellExtension.ExternalSession),
 			],
 			ItemId = "Continue",
 			Icon = "Icons.16x16.Debug.Continue",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.Continue.Description}",
-			EnabledWhen = ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
+			EnabledWhen = ShellExtension.DebuggeePaused,
 			VisibleWhen = ShellExtension.DebuggerSupports("ExecutionControl"),
 			Shortcut = new CommandShortcut(ModifierKey.None, "F5"),
 		};
@@ -210,9 +210,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(10)],
 			ItemId = "Run",
 			Icon = "Icons.16x16.RunProgramIcon",
-			// It builds first, unless it resumes a session outside the debugger.
-			EnabledWhen = ShellExtension.SolutionOpen & !ShellExtension.IsDebugging
-				& (ShellExtension.NotBuilding | ActivationConstraint.ClientContext(ShellContextKey.ExternalDebugSession, "^true$")),
+			EnabledWhen = ShellExtension.CanRunWorkspace & ShellExtension.NoDebugSession & ShellExtension.NotBuilding,
 			VisibleWhen = ShellExtension.DebuggerSupports("Start"),
 			Shortcut = new CommandShortcut(ModifierKey.None, "F5"),
 		};
@@ -251,7 +249,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "Stop",
 			Icon = "Icons.16x16.StopProcess",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.Stop.Description}",
-			EnabledWhen = ShellExtension.IsDebugging | ShellExtension.IsProcessRunning,
+			EnabledWhen = ShellExtension.IsDebugging | ShellExtension.IsProcessRunning | ShellExtension.ExternalSession,
 			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stop"),
 			Shortcut = new CommandShortcut(ModifierKey.Shift, "F5"),
 		};
@@ -281,7 +279,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "Step over",
 			Icon = "Icons.16x16.Debug.StepOver",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.StepOver.Description}",
-			EnabledWhen = (ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning | (ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Start") & ShellExtension.SolutionOpen)),
+			EnabledWhen = (ShellExtension.DebuggeePaused | (ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Start") & ShellExtension.SolutionOpen)),
 			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stepping"),
 			Shortcut = new CommandShortcut(ModifierKey.None, "F10"),
 		};
@@ -313,7 +311,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "Step into",
 			Icon = "Icons.16x16.Debug.StepInto",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.StepInto.Description}",
-			EnabledWhen = (ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning | (ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Start") & ShellExtension.SolutionOpen)),
+			EnabledWhen = (ShellExtension.DebuggeePaused | (ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Start") & ShellExtension.SolutionOpen)),
 			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stepping"),
 			Shortcut = new CommandShortcut(ModifierKey.None, "F11"),
 		};
@@ -345,7 +343,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "Step out",
 			Icon = "Icons.16x16.Debug.StepOut",
 			TooltipText = "${res:XML.MainMenu.DebugMenu.StepOut.Description}",
-			EnabledWhen = ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
+			EnabledWhen = ShellExtension.DebuggeePaused,
 			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Stepping"),
 			Shortcut = new CommandShortcut(ModifierKey.Shift, "F11"),
 		};

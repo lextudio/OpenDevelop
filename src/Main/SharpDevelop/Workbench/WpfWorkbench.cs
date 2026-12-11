@@ -451,6 +451,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			requerySuggestedEventHandler = new EventHandler(CommandManager_RequerySuggested);
 			CommandManager.RequerySuggested += requerySuggestedEventHandler;
 			SD.ResourceService.LanguageChanged += OnLanguageChanged;
+			// The Run, Continue, Step and Stop commands depend on these, which change without any input to the window.
+			Debugging.ExternalDebugSessions.Changed += () => SD.MainThread.InvokeAsyncAndForget(CommandManager.InvalidateRequerySuggested);
+			JavaScriptFolderWorkspace.Changed += (_, _) => CommandManager.InvalidateRequerySuggested();
 			
 			SD.StatusBar.SetMessage("${res:MainWindow.StatusBar.ReadyMessage}");
 		}

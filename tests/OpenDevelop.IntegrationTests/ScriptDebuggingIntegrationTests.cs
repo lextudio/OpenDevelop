@@ -65,7 +65,9 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         await StartIdeAsync(folder);
         await OpenFolderAsync(folder);
         await SetBreakpointAsync(main, 2);
-        await InvokeCommandAsync("Execute");
+        // Through the menu items, so that their enabled state counts: there is no solution and no managed debugger here.
+        await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
+        await RunDebugMenuItemAsync("Run");
 
         var frame = await WaitForTopFrameAsync(main, 2);
         Assert.Contains("add", Text(frame, "Name"));
@@ -74,14 +76,16 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         Assert.Contains(locals, l => Text(l, "Name") == "right" && Text(l, "Value") == "3");
         Assert.True(NodeProcessesFor(main).Count > 0, "The paused node process for " + main + " is not running.\n" + await DiagnosticsAsync());
 
-        await InvokeCommandAsync("StepDebuggingCommand");
+        await AssertDebugMenuAsync(enabled: ["Continue debugging", "Step over", "Step into", "Step out", "Stop process"], disabled: ["Run", "Run without debugger"]);
+        await RunDebugMenuItemAsync("Step over");
         await WaitForTopFrameAsync(main, 3);
         Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "sum" && Text(l, "Value") == "5");
 
-        await InvokeCommandAsync("StopDebuggingCommand");
+        await RunDebugMenuItemAsync("Stop");
         await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(main).Count == 0), TimeSpan.FromSeconds(30),
             () => "Stop did not end the node process of " + main);
         await WaitUntilAsync(async () => (await CallStackAsync()).Count == 0, TimeSpan.FromSeconds(30), () => "The Callstack pad still shows frames after Stop");
+        await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
     }
 
     // ---- 2. TypeScript with on-disk source maps ----------------------------------------------------------------------
@@ -164,11 +168,13 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         await StartIdeAsync(folder);
         await OpenFolderAsync(folder);
         await SetBreakpointAsync(tool, 2);
-        await InvokeCommandAsync("Execute");
+        // The toolbar's buttons refresh by themselves when the folder opens and when the program starts and stops.
+        await ClickToolBarAsync("Run");
 
         await WaitForTopFrameAsync(tool, 2);
         Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "argument" && Text(l, "Value").Contains("from-launch-json"));
-        await InvokeCommandAsync("StopDebuggingCommand");
+        Assert.False((await ide!.InvokeAsync("od.toolbar.click", "Run")).GetProperty("visible").GetBoolean(), "Run is still shown while debugging");
+        await ClickToolBarAsync("Stop");
         await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(tool).Count == 0), TimeSpan.FromSeconds(30),
             () => "Stop did not end the node process of " + tool);
     }
@@ -660,6 +666,38 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     {
         var result = await ide!.InvokeAsync("od.menu.invoke", Commands + command);
         Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+    }
+
+    const string DebugMenu = "/SharpDevelop/Workbench/MainMenu/Debug";
+
+    /// <summary>Runs the Debug menu's item with this id if its conditions allow it; a disabled item fails the test, unlike with <see cref="InvokeCommandAsync"/>.</summary>
+    async Task RunDebugMenuItemAsync(string id)
+    {
+        var result = await ide!.InvokeAsync("od.menu.invoke-path", DebugMenu, id);
+        Assert.True(result.GetProperty("success").GetBoolean() && result.GetProperty("ran").GetBoolean(), id + ": " + result);
+    }
+
+    /// <summary>Clicks the main window's toolbar button once it is shown and enabled.</summary>
+    async Task ClickToolBarAsync(string id)
+    {
+        string last = "";
+        await WaitUntilAsync(async () => {
+            var result = await ide!.InvokeAsync("od.toolbar.click", id);
+            last = result.ToString();
+            return result.TryGetProperty("clicked", out var clicked) && clicked.GetBoolean();
+        }, TimeSpan.FromSeconds(15), () => $"The toolbar's {id} button cannot be clicked: {last}");
+    }
+
+    async Task AssertDebugMenuAsync(string[] enabled, string[] disabled)
+    {
+        string menu = "";
+        await WaitUntilAsync(async () => {
+            var result = await ide!.InvokeAsync("od.menu.describe-path", DebugMenu);
+            menu = result.ToString();
+            var items = result.GetProperty("items").EnumerateArray().Where(i => i.ValueKind == JsonValueKind.Object).ToList();
+            bool Has(string header, bool state) => items.Any(i => Text(i, "header").Replace("_", "") == header && i.GetProperty("enabled").GetBoolean() == state);
+            return enabled.All(h => Has(h, true)) && disabled.All(h => Has(h, false));
+        }, TimeSpan.FromSeconds(15), () => $"Debug menu: expected enabled [{string.Join(", ", enabled)}] and disabled [{string.Join(", ", disabled)}], got {menu}");
     }
 
     async Task<List<JsonElement>> CallStackAsync()

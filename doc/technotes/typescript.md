@@ -22,8 +22,14 @@ Restricted mode uses the editor's lexical highlighter only.
 
 Workspace commands that launch processes must retain an owned session handle so closing the
 workspace can terminate the process and its children. The project browser's existing terminal
-launcher still needs this ownership contract. This folder workspace does not yet provide run, build,
-debug or test commands.
+launcher still needs this ownership contract.
+
+Run and debug: double-clicking an entry of the tree's npm scripts group runs it. Debug > Run without
+debugger (Ctrl+F5) runs the `start` or `dev` script, else the package.json `main` file. Debug > Run (F5)
+debugs the first usable configuration of `.vscode/launch.json`, else the `main` file or a plain
+`node <file>` start script; anything else runs without the debugger. The session is an
+`IExternalDebugSession`, so Continue, Step and Stop are enabled through the `ExternalDebugSession*`
+keys of `ShellContextKey`, not through the managed debugger's state. There are no build or test commands.
 
 ## Decision: rebuild, do not migrate
 
