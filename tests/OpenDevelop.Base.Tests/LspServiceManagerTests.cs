@@ -40,6 +40,21 @@ public sealed class LspServiceManagerTests
 	}
 
 	[Fact]
+	public async Task CompletionRequestCarriesItsContext()
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var service = new LspLanguageService(new LspServerLaunchSpec("razor", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")),
+			new Uri(Path.GetTempPath()).AbsoluteUri);
+		try {
+			var document = new DocumentId(Path.Combine(Path.GetTempPath(), "Completion.razor"));
+			await service.UpsertDocumentAsync(document, "@cur", CancellationToken.None);
+			var completion = await service.GetCompletionsAsync(document, 4, CancellationToken.None);
+			Assert.Equal("currentCount", Assert.Single(completion.Items).DisplayText);
+		} finally { await service.DisposeAsync(); }
+	}
+
+	[Fact]
 	public async Task ServerRequestReachesTheConfiguredHandler()
 	{
 		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");

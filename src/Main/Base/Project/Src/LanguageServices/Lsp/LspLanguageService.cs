@@ -250,7 +250,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             {
                 result = await _rpc.InvokeWithParameterObjectAsync<JsonElement>(
                     "textDocument/completion",
-                    new { textDocument = new { uri }, position },
+                    // The Razor server answers nothing without the context, which the protocol makes optional. 1: invoked.
+                    new { textDocument = new { uri }, position, context = new { triggerKind = 1 } },
                     cancellationToken);
             }
             catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
@@ -845,7 +846,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 							workspace = new { workspaceFolders = true },
 							textDocument = new
 						{
-							completion = new { completionItem = new { snippetSupport = _spec.SupportsCompletionSnippets } },
+							completion = new { contextSupport = true, completionItem = new { snippetSupport = _spec.SupportsCompletionSnippets } },
 							hover = new { contentFormat = new[] { "markdown", "plaintext" } },
 							definition = new { dynamicRegistration = false },
 							documentSymbol = new { dynamicRegistration = false, hierarchicalDocumentSymbolSupport = true },

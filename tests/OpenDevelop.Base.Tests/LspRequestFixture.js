@@ -45,6 +45,8 @@ process.stdin.on('data', chunk => {
     if (message.method === 'textDocument/didChange') message.params.contentChanges.forEach(applyChange);
     if (message.method === 'textDocument/documentSymbol') send({ jsonrpc: '2.0', id: message.id, result: Array.from({ length: 17 }, (_, index) => ({ name: `Widget${index}`, kind: 5, range: { start: { line: 1, character: 2 }, end: { line: 1, character: 8 } }, selectionRange: { start: { line: 1, character: 2 }, end: { line: 1, character: 8 } } })) });
     if (message.method === 'textDocument/references') send({ jsonrpc: '2.0', id: message.id, result: message.params.position.line === 1 && message.params.position.character === 2 ? [{ uri: message.params.textDocument.uri, range: { start: message.params.position, end: message.params.position } }] : [] });
+    // Like the Razor server: no items without a completion context.
+    if (message.method === 'textDocument/completion') send({ jsonrpc: '2.0', id: message.id, result: message.params.context && message.params.context.triggerKind === 1 ? [{ label: 'currentCount' }] : null });
     if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, rangedChanges, request: message.params, pid: process.pid } });
     if (message.method === 'shutdown') send({ jsonrpc: '2.0', id: message.id, result: null });
     if (message.method === 'exit') process.exit(0);
