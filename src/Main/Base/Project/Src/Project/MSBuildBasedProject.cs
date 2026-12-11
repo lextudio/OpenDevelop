@@ -209,7 +209,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public void ReloadFromDisk()
 		{
+			string extensionsDirectory = GetExtensionsDirectory();
 			PerformUpdateOnProjectFile(delegate {
+				MSBuildInternals.ReloadRestoredImports(MSBuildProjectCollection, extensionsDirectory, Path.GetFileName(this.FileName.ToString()));
 				// ProjectRootElement.Open(path, collection) returns the collection's cached instance
 				// for a path it has already loaded — it does NOT notice the file changed on disk.
 				// Reload(throwIfUnsavedChanges: false) forces the existing ProjectRootElement to
@@ -535,6 +537,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		public void RefreshEvaluation()
 		{
 			lock (SyncRoot) {
+				MSBuildInternals.ReloadRestoredImports(MSBuildProjectCollection, GetExtensionsDirectory(), Path.GetFileName(this.FileName.ToString()));
 				currentlyOpenProject?.MarkDirty();
 				currentlyOpenEvaluatedAt = DateTime.UtcNow;
 				foreach (var key in new List<string>(targetFrameworkProjects.Keys)) {
@@ -543,6 +546,17 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 			}
 		}
+
+		/// <summary>Where a restore writes its files (obj, unless the project moves it), from an evaluation that is already open.</summary>
+		string GetExtensionsDirectory()
+		{
+			lock (SyncRoot) {
+				var project = currentlyOpenProject ?? System.Linq.Enumerable.FirstOrDefault(targetFrameworkProjects.Values);
+				string directory = project?.GetPropertyValue("MSBuildProjectExtensionsPath");
+				return string.IsNullOrEmpty(directory) ? Path.Combine(this.Directory.ToString(), "obj") : directory;
+			}
+		}
+
 		readonly Dictionary<string, MSBuild.Project> targetFrameworkProjects = new Dictionary<string, MSBuild.Project>(StringComparer.OrdinalIgnoreCase);
 
 		readonly Dictionary<string, DateTime> targetFrameworkEvaluatedAt = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);

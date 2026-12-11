@@ -4821,6 +4821,12 @@ Goto 'Options-&gt;Visual Style' and change the current language ambience.</value
   <data name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" xml:space="preserve">
     <value>Unable to run unit tests. The file '{0}' cannot be found.</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.VsTestLearnMore" xml:space="preserve">
+    <value>How to switch</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
+    <value>{0}: VSTest projects cannot run here. The Unit Tests pad needs Microsoft.Testing.Platform.</value>
+  </data>
   <data name="ICSharpCode.WebProjectOptionsPanel" xml:space="preserve">
     <value>Web</value>
   </data>

@@ -33,6 +33,12 @@ namespace ICSharpCode.UnitTesting
 			TextWriter output,
 			CancellationToken cancellationToken)
 		{
+			// Asked again, not testProject.UsesVsTest: the build before this run may have changed it.
+			if (MtpTestFramework.UsesVsTest(testProject.Project)) {
+				output.WriteLine(VsTestNotice.GetText(new[] { testProject.Project.Name }));
+				output.WriteLine(VsTestNotice.HelpUrl);
+				return;
+			}
 			var testMethods = testProject.GetTestMethodsForSelectedTests(selectedTests);
 			if (testMethods.Count == 0) {
 				output.WriteLine("No tests to run.");

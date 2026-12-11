@@ -33,10 +33,18 @@ namespace ICSharpCode.UnitTesting
 		public MtpTestProject(IProject project)
 			: base(project)
 		{
+			UsesVsTest = MtpTestFramework.UsesVsTest(project);
 			lastBuildTime = GetAssemblyLastWriteTime();
 			SD.BuildService.BuildFinished += OnBuildFinished;
 			FileUtility.FileSaved += OnFileSaved;
 		}
+
+		/// <summary>
+		/// The project is made for VSTest. Its tests are listed from the source, but its assembly has no
+		/// Microsoft.Testing.Platform server to discover or run them with. Fixed for the life of this object:
+		/// <see cref="TestSolution"/> creates a new one when the project changes sides.
+		/// </summary>
+		internal bool UsesVsTest { get; }
 
 		/// <summary>
 		/// The test-tree model is recreated whenever a project leaves a solution or changes test
@@ -184,6 +192,8 @@ namespace ICSharpCode.UnitTesting
 
 		Task TriggerDiscoveryAsync(CancellationToken cancellationToken = default)
 		{
+			if (UsesVsTest)
+				return Task.CompletedTask;
 			if (discoveryInProgress)
 				return discoveryTask;
 
@@ -359,7 +369,8 @@ namespace ICSharpCode.UnitTesting
 
 		public override ITestRunner CreateTestRunner(TestExecutionOptions options)
 		{
-			if (options.UseDebugger)
+			// The runner tells the user that it cannot run a VSTest project; a debugger would start its assembly.
+			if (options.UseDebugger && !UsesVsTest)
 				return new MtpTestDebugger(this, options);
 			return new MtpTestRunner(this, options);
 		}

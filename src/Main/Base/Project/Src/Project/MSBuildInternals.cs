@@ -323,6 +323,26 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		/// <summary>
+		/// Reads the files a restore generates for a project again. MSBuild keeps every imported file it has read for as
+		/// long as the collection lives and does not look at the disk again, not even for a project opened anew, so
+		/// without this a changed package stayed invisible until the solution was reopened.
+		/// </summary>
+		internal static void ReloadRestoredImports(MSBuild.Evaluation.ProjectCollection projectCollection, string extensionsDirectory, string projectFileName)
+		{
+			foreach (string extension in new[] { ".nuget.g.props", ".nuget.g.targets" }) {
+				string file = Path.Combine(extensionsDirectory, projectFileName + extension);
+				try {
+					var import = ProjectRootElement.TryOpen(file, projectCollection);
+					if (import != null && File.Exists(file))
+						import.Reload(false);
+				} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is MSBuild.Exceptions.InvalidProjectFileException) {
+					// A restore may be writing it right now; the next refresh reads it.
+					LoggingService.Warn("Could not read " + file + " again", ex);
+				}
+			}
+		}
+
 		static MSBuild.Evaluation.Context.EvaluationContext sharedEvaluationContext;
 
 		/// <summary>The context of the <see cref="BeginSharedEvaluation"/> scope in progress, or null.</summary>

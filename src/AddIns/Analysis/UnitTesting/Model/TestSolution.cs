@@ -22,6 +22,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Linq;
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Parser;
@@ -56,6 +57,8 @@ namespace ICSharpCode.UnitTesting
 			BindResultToCompositeResultOfNestedTests();
 			SD.ProjectService.AllProjects.CollectionChanged += OnProjectsCollectionChanged;
 			SD.ParserService.LoadSolutionProjectsThread.Finished += SD_ParserService_LoadSolutionProjectsThread_Finished;
+			MessageBus<ProjectReloadedMessageEventArgs>.Subscribers += OnProjectReloaded;
+			SD.BuildService.BuildFinished += OnBuildFinished;
 			foreach (var project in SD.ProjectService.AllProjects) {
 				AddProject(project);
 			}
@@ -89,6 +92,8 @@ namespace ICSharpCode.UnitTesting
 		{
 			SD.ProjectService.AllProjects.CollectionChanged -= OnProjectsCollectionChanged;
 			SD.ParserService.LoadSolutionProjectsThread.Finished -= SD_ParserService_LoadSolutionProjectsThread_Finished;
+			MessageBus<ProjectReloadedMessageEventArgs>.Subscribers -= OnProjectReloaded;
+			SD.BuildService.BuildFinished -= OnBuildFinished;
 			foreach (var listener in changeListeners)
 				listener.Stop();
 			changeListeners.Clear();
@@ -151,7 +156,8 @@ namespace ICSharpCode.UnitTesting
 			internal void CheckTestFramework()
 			{
 				ITestFramework newTestFramework = testSolution.testService.GetTestFrameworkForProject(project);
-				if (newTestFramework == oldTestFramework)
+				if (newTestFramework == oldTestFramework
+				    && !(testProject is MtpTestProject mtpProject && mtpProject.UsesVsTest != MtpTestFramework.UsesVsTest(project)))
 					return; // test framework is unchanged
 				
 				// Remove old testProject
@@ -191,6 +197,24 @@ namespace ICSharpCode.UnitTesting
 			listener.Start();
 		}
 		
+		/// <summary>
+		/// The project was evaluated again, after an edit of its file or after its packages were restored. Both can
+		/// make it a test project: in the SDK's templates it is the packages that set IsTestProject.
+		/// </summary>
+		void OnProjectReloaded(object sender, ProjectReloadedMessageEventArgs e)
+		{
+			changeListeners.Find(listener => listener.project == e.Project)?.CheckTestFramework();
+		}
+
+		/// <summary>A build restores packages too, without reloading the project.</summary>
+		void OnBuildFinished(object sender, BuildEventArgs e)
+		{
+			foreach (var listener in changeListeners) {
+				if (e.Projects.Contains(listener.project))
+					listener.CheckTestFramework();
+			}
+		}
+
 		void SD_ParserService_LoadSolutionProjectsThread_Finished(object sender, EventArgs e)
 		{
 			for (int i = 0; i < changeListeners.Count; i++) {

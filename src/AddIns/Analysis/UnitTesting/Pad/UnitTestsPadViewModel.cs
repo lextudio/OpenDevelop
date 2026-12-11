@@ -7,6 +7,7 @@ namespace ICSharpCode.UnitTesting
 	internal sealed class UnitTestsPadViewModel : INotifyPropertyChanged
 	{
 		bool isLoading;
+		string vsTestNotice;
 		int total;
 		int passed;
 		int failed;
@@ -15,6 +16,12 @@ namespace ICSharpCode.UnitTesting
 		public bool IsLoading {
 			get => isLoading;
 			set => SetField(ref isLoading, value);
+		}
+
+		/// <summary>Names the projects whose tests cannot run here, or null.</summary>
+		public string VsTestNotice {
+			get => vsTestNotice;
+			set => SetField(ref vsTestNotice, value);
 		}
 
 		public string TotalText => "Total: " + total;

@@ -10,6 +10,20 @@ registered per-framework through the AddInTree path `/SharpDevelop/UnitTesting/T
 the model is a tree: `ITestSolution` → `ITestProject` → `ITest` (target framework / class / method).
 OpenDevelop's WPF `UnitTestsPad`/`TestTreeView` consume it.
 
+## VSTest projects, and when a project is looked at again
+
+Only Microsoft.Testing.Platform (MTP) projects can be discovered and run. A restored project with `IsTestProject` but without
+`IsTestingPlatformApplication` is made for VSTest, which is what the SDK's xUnit, MSTest and NUnit templates make by default.
+The pad lists its tests from the source, shows a notice that links to the online manual
+(`https://opendevelop.net/manual/unit-testing#microsoft-testing-platform`) and a run prints the same notice instead of
+starting the assembly. How to switch is explained in the manual only.
+
+Both properties come from packages, so they can change without an edit of the project file. `TestSolution` asks again after a
+project is reloaded (an edit, the restore after opening) and after a build (which restores too). MSBuild never reads an
+imported file again while its `ProjectCollection` lives, so `MSBuildBasedProject` reloads `obj/*.nuget.g.props` and
+`.targets` explicitly whenever it refreshes its evaluation; without that, a package change showed only after the solution was
+reopened.
+
 ## Visual Studio-compatible result states
 
 The test tree follows Visual Studio Test Explorer's hierarchy rules. A group node (class, target

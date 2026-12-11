@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ICSharpCode.UnitTesting;
 using ICSharpCode.UnitTesting.Mtp;
 using ICSharpCode.UnitTesting.Simple;
 using Xunit;
@@ -41,6 +42,20 @@ public sealed class UnitTestingDiscoveryTests
 
         Assert.Equal("real-mtp-uid", method.Uid);
         Assert.Same(discovered, method.Node);
+    }
+
+    [Theory]
+    [InlineData("true", "", "True", true)] // xunit 2 + Microsoft.NET.Test.Sdk, as the SDK's template makes it
+    [InlineData("true", "true", "True", false)] // a Microsoft.Testing.Platform project
+    [InlineData("true", "", "", false)] // not restored yet: the packages have not said anything
+    [InlineData("", "", "True", false)] // no test project
+    public void VsTestProject_IsARestoredTestProjectWithoutTheTestingPlatform(string isTest, string isPlatform, string restored, bool expected)
+    {
+        var properties = new Dictionary<string, string> {
+            ["IsTestProject"] = isTest, ["IsTestingPlatformApplication"] = isPlatform, ["RestoreSuccess"] = restored
+        };
+
+        Assert.Equal(expected, MtpTestFramework.IsVsTestProject(name => properties[name]));
     }
 
     static MtpTestNode CreateNode(string uid)

@@ -4132,6 +4132,12 @@
   <data name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" xml:space="preserve">
     <value>無法執行單元測試。找不到檔案'{0}'。</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.VsTestLearnMore" xml:space="preserve">
+    <value>如何切換</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
+    <value>{0}：這裡無法執行 VSTest 專案。「單元測試」面板需要 Microsoft.Testing.Platform。</value>
+  </data>
   <data name="ICSharpCode.WebProjectOptionsPanel" xml:space="preserve">
     <value>Web</value>
   </data>

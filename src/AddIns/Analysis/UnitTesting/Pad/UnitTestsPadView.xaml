@@ -2,9 +2,11 @@
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
              xmlns:local="clr-namespace:ICSharpCode.UnitTesting">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -12,7 +14,21 @@
 
         <ContentControl x:Name="toolbarHost" Grid.Row="0" />
 
-        <Grid x:Name="treeHost" Grid.Row="1">
+        <TextBlock Grid.Row="1" Margin="8,4" Foreground="{DynamicResource MutedForeground}" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding VsTestNotice}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+            <Run Text="{Binding VsTestNotice, Mode=OneWay}" />
+            <Hyperlink Click="VsTestHelpClick"><Run Text="{core:Localize ICSharpCode.UnitTesting.VsTestLearnMore}" /></Hyperlink>
+        </TextBlock>
+
+        <Grid x:Name="treeHost" Grid.Row="2">
             <local:TestTreeView x:Name="treeView" />
             <TextBlock Margin="12"
                        HorizontalAlignment="Left"
@@ -33,7 +49,7 @@
             </TextBlock>
         </Grid>
 
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 Padding="8,4"
                 Background="{DynamicResource ToolWindowBackground}"
                 BorderBrush="{DynamicResource Border}"

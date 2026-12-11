@@ -56,6 +56,7 @@
     <Compile Include="MtpTestFramework.cs" />
     <Compile Include="MtpTestProject.cs" />
     <Compile Include="MtpTestRunner.cs" />
+    <Compile Include="VsTestNotice.cs" />
     <Compile Include="TestOpenLensProvider.cs" />
     <Compile Include="TestLensMenuContributors.cs" />
     <Compile Include="RegisterTestOpenLensProviderCommand.cs" />

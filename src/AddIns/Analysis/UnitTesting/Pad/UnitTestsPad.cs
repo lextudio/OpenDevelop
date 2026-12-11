@@ -28,6 +28,7 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.TypeSystem;
+using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Parser;
 using ICSharpCode.SharpDevelop.Project;
@@ -56,6 +57,7 @@ namespace ICSharpCode.UnitTesting
 		UnitTestsPadViewModel viewModel;
 		DispatcherTimer initialLoadTimer;
 		bool initialLoadPending;
+		IModelCollection<ITest> observedTests;
 		List<Tuple<IUnresolvedFile, IUnresolvedFile>> pending = new List<Tuple<IUnresolvedFile, IUnresolvedFile>>();
 
 		public UnitTestsPad()
@@ -126,6 +128,8 @@ namespace ICSharpCode.UnitTesting
 			}
 			initialLoadPending = false;
 			testService.OpenSolutionChanged -= testService_OpenSolutionChanged;
+			if (observedTests != null)
+				observedTests.CollectionChanged -= OnTestProjectsChanged;
 			base.Dispose();
 		}
 		
@@ -156,10 +160,27 @@ namespace ICSharpCode.UnitTesting
 
 		void LoadOpenSolution()
 		{
+			if (observedTests != null)
+				observedTests.CollectionChanged -= OnTestProjectsChanged;
 			treeView.TestSolution = testService.OpenSolution;
+			observedTests = testService.OpenSolution?.NestedTests;
+			if (observedTests != null)
+				observedTests.CollectionChanged += OnTestProjectsChanged;
+			UpdateVsTestNotice();
 			viewModel.IsLoading = false;
 			viewModel.StartRun(0);
 			CountDiscoveredTestsAsync(testService.OpenSolution, viewModel.RunVersion);
+		}
+
+		void OnTestProjectsChanged(IReadOnlyCollection<ITest> removedItems, IReadOnlyCollection<ITest> addedItems)
+		{
+			UpdateVsTestNotice();
+		}
+
+		void UpdateVsTestNotice()
+		{
+			var projects = (observedTests ?? Enumerable.Empty<ITest>()).OfType<MtpTestProject>();
+			viewModel.VsTestNotice = VsTestNotice.GetText(projects.Where(p => p.UsesVsTest).Select(p => p.Project.Name).ToArray());
 		}
 
 		/// <summary>
