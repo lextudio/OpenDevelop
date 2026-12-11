@@ -108,27 +108,47 @@ try {
     # tar writes to its standard output, not to the file: it skips its own output file, which it recognises by the device and
     # file number, and the Windows tar shortens those, so in a tree of this size it took some other file for the archive. It
     # then left that file out with only a warning and exit code 0 (run 48741530514 lost a fixture's source file that way), and
-    # packing again only lost another one (run 48796656008). The bytes are copied here, and not by a redirection of PowerShell:
-    # on Windows an archive written with "> file" ended too early, without any error (run 48809470589).
-    $start = [System.Diagnostics.ProcessStartInfo]::new((Get-Command tar -CommandType Application | Select-Object -First 1).Source)
-    $start.WorkingDirectory = (Get-Location).ProviderPath
-    $start.UseShellExecute = $false
-    $start.RedirectStandardOutput = $true
-    $start.RedirectStandardError = $true
-    foreach ($argument in @('-c') + $compression + @('-f', '-') + $exclusions + @('.')) { $start.ArgumentList.Add($argument) }
-    $file = [System.IO.File]::Create($output)
-    try {
-        $process = [System.Diagnostics.Process]::Start($start)
-        $errors = $process.StandardError.ReadToEndAsync()
-        $process.StandardOutput.BaseStream.CopyTo($file, 1MB) # until tar has closed its end
-        $process.WaitForExit()
+    # packing again only lost another one (run 48796656008). It must not compress
+    # that output itself: bsdtar fills up what it writes to a pipe with zeros, which its zstd reader takes for a damaged frame, and
+    # the last part of the archive is lost (runs 48809470589 and 48828142767). So bsdtar writes a plain archive, where the zeros are
+    # harmless, and a second one ("@-" reads an archive from standard input) compresses it into the file. The entries of an archive
+    # have no device and file number, so that one skips none. GNU tar has no "@-" and reads its own padded output correctly.
+    $tar = (Get-Command tar -CommandType Application | Select-Object -First 1).Source
+    $isBsdTar = $tarVersion -match 'bsdtar'
+    function Start-Tar([string[]]$arguments, [switch]$ReadsInput) {
+        $start = [System.Diagnostics.ProcessStartInfo]::new($tar)
+        $start.WorkingDirectory = (Get-Location).ProviderPath
+        $start.UseShellExecute = $false
+        $start.RedirectStandardInput = $ReadsInput
+        $start.RedirectStandardOutput = -not $ReadsInput
+        $start.RedirectStandardError = $true
+        foreach ($argument in $arguments) { $start.ArgumentList.Add($argument) }
+        return [System.Diagnostics.Process]::Start($start)
     }
-    finally { $file.Dispose() }
-    $exitCode = $process.ExitCode
-    [string[]]$lines = @($errors.Result -split '\r?\n' | Where-Object { $_ })
+    $packer = Start-Tar (@('-c') + $(if ($isBsdTar) { @() } else { $compression }) + @('-f', '-') + $exclusions + @('.'))
+    $packerErrors = $packer.StandardError.ReadToEndAsync()
+    $processes = @($packer)
+    $errors = @($packerErrors)
+    if ($isBsdTar) {
+        $compressor = Start-Tar (@('-c') + $compression + @('-f', $output, '@-')) -ReadsInput
+        $processes += $compressor
+        $errors += $compressor.StandardError.ReadToEndAsync()
+        $target = $compressor.StandardInput.BaseStream
+    }
+    else { $target = [System.IO.File]::Create($output) }
+    $copyError = $null
+    try { $packer.StandardOutput.BaseStream.CopyTo($target, 1MB) } # until tar has closed its end
+    catch { $copyError = $_; $packer.Kill() } # the compressor stopped reading: its own message says why
+    finally { try { $target.Dispose() } catch { if (-not $copyError) { $copyError = $_ } } }
+    foreach ($process in $processes) { $process.WaitForExit() }
+    [string[]]$lines = @($errors | ForEach-Object { $_.Result -split '\r?\n' } | Where-Object { $_ })
     $lines | Write-Host
-    if ($exitCode -ne 0) { throw "tar -c failed with exit code $exitCode" }
+    foreach ($process in $processes) { if ($process.ExitCode -ne 0) { throw "tar -c failed with exit code $($process.ExitCode)" } }
+    if ($copyError) { throw $copyError }
     if ($lines -match 'archive to itself') { throw 'tar left files out of the archive.' }
+    # Reading the archive once here costs less than every test job failing on it.
+    & $tar -t @compression -f $output | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "The archive cannot be read back: tar -t failed with exit code $LASTEXITCODE" }
     $watch.Stop()
     $megabytes = [int][math]::Round((Get-Item $output).Length / 1MB)
     $line = "Packed the $Kind into ${output}: $before MB on disk, $megabytes MB archived, in $([int]$watch.Elapsed.TotalSeconds)s (platform '$Platform')"
