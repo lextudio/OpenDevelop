@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.AvalonEdit.Document;
@@ -38,8 +41,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ProjectFilePath = context.Project.FileName?.ToString() ?? string.Empty,
 				SolutionFilePath = context.Project.ParentSolution?.FileName?.ToString() ?? string.Empty,
 			};
+			ClearReportedErrors(item.FileName);
 			context.Run(() => {
-				CustomToolOutput output = run(toolType, input, CancellationToken.None).GetAwaiter().GetResult();
+				CustomToolOutput output;
+				try {
+					output = run(toolType, input, CancellationToken.None).GetAwaiter().GetResult();
+				} catch (Exception ex) {
+					// A tool fails by throwing; from the add-in host it arrives as a remote invocation exception whose
+					// message is the tool's. Report it where a build error would be, not only in the log.
+					LoggingService.Warn(ex);
+					string message = GetFailureMessage(ex);
+					SD.MainThread.InvokeAsyncAndForget(() => ReportFailure(item, context, message));
+					return;
+				}
 				SD.MainThread.InvokeAsyncAndForget(() => {
 					try {
 						Write(item, context, output);
@@ -49,6 +63,72 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					}
 				});
 			});
+		}
+
+		// The Error List tasks shown for each input file's last failed run, replaced by its next run.
+		static readonly Dictionary<string, List<SDTask>> reportedErrors = new(StringComparer.OrdinalIgnoreCase);
+
+		static void ClearReportedErrors(string inputFileName)
+		{
+			if (!reportedErrors.Remove(inputFileName, out var tasks))
+				return;
+			// TaskService.Remove ignores a task a build already cleared from the list.
+			foreach (var task in tasks)
+				TaskService.Remove(task);
+		}
+
+		static void ReportFailure(FileProjectItem item, CustomToolContext context, string message)
+		{
+			context.MessageView.AppendLine("Custom tool '" + item.CustomTool + "' failed for " + item.FileName + ":");
+			context.MessageView.AppendLine(message);
+			ClearReportedErrors(item.FileName);
+			var tasks = ParseErrors(message, item.FileName)
+				.Select(e => new SDTask(FileName.Create(e.FileName), e.Text, e.Column, e.Line, e.IsWarning ? TaskType.Warning : TaskType.Error) { Tag = item.CustomTool })
+				.ToList();
+			TaskService.AddRange(tasks);
+			reportedErrors[item.FileName] = tasks;
+			SD.Workbench.GetPad("ICSharpCode.SharpDevelop.Gui.ErrorListPad")?.BringPadToFront();
+		}
+
+		/// <summary>The tool's own message: without the wrappers a task, a synchronous wait or the remote call add.</summary>
+		public static string GetFailureMessage(Exception exception)
+		{
+			while (exception is AggregateException { InnerExceptions.Count: 1 } aggregate)
+				exception = aggregate.InnerExceptions[0];
+			while (exception is System.Reflection.TargetInvocationException { InnerException: not null } invocation)
+				exception = invocation.InnerException;
+			return string.IsNullOrWhiteSpace(exception.Message) ? exception.GetType().Name : exception.Message.Trim();
+		}
+
+		/// <summary>One reported problem of a failed run.</summary>
+		public readonly record struct CustomToolError(string FileName, int Line, int Column, string Text, bool IsWarning);
+
+		static readonly Regex errorLine = new(@"^(?<file>.+?)\((?<line>\d+),(?<column>\d+)\):\s*(?<kind>error|warning)\s*:\s*(?<text>.*)$",
+			RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+		/// <summary>
+		/// The problems in a failed run's message: every <c>file(line,column): error: text</c> line (the compiler format T4
+		/// and most tools use) at its place, a relative file name taken beside the input; a message with none of them is one
+		/// error on the input file.
+		/// </summary>
+		public static IReadOnlyList<CustomToolError> ParseErrors(string message, string inputFileName)
+		{
+			var errors = new List<CustomToolError>();
+			string directory = Path.GetDirectoryName(inputFileName) ?? string.Empty;
+			foreach (string rawLine in (message ?? string.Empty).Split('\n')) {
+				Match match = errorLine.Match(rawLine.TrimEnd('\r'));
+				if (!match.Success)
+					continue;
+				string file = match.Groups["file"].Value.Trim();
+				if (!Path.IsPathRooted(file))
+					file = Path.GetFullPath(Path.Combine(directory, file));
+				errors.Add(new CustomToolError(file, int.Parse(match.Groups["line"].Value, System.Globalization.CultureInfo.InvariantCulture),
+					int.Parse(match.Groups["column"].Value, System.Globalization.CultureInfo.InvariantCulture), match.Groups["text"].Value.Trim(),
+					string.Equals(match.Groups["kind"].Value, "warning", StringComparison.OrdinalIgnoreCase)));
+			}
+			if (errors.Count == 0)
+				errors.Add(new CustomToolError(inputFileName, 0, 0, string.IsNullOrWhiteSpace(message) ? "The custom tool failed." : message.Trim(), false));
+			return errors;
 		}
 
 		/// <summary>The project's code file extension with its dot: its CodeDom provider's, else the one its project file names, else empty.</summary>

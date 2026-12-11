@@ -820,6 +820,33 @@ public class AddInManifestGeneratorTests
 		=> Assert.Equal(expected, ExtensionCustomTool.GetCodeFileExtension(project, codeDom!));
 
 	[Fact]
+	public void CustomToolFailure_ListsEachTemplateErrorAtItsPlace()
+	{
+		string input = Path.Combine(Path.GetTempPath(), "p", "Broken.tt");
+		var errors = ExtensionCustomTool.ParseErrors(
+			"Broken.tt(2,10): error: Invalid expression term ';'\r\n" + input + "(5,1): warning: Unused directive\nnot an error line", input);
+		Assert.Equal(2, errors.Count);
+		Assert.Equal(new ExtensionCustomTool.CustomToolError(input, 2, 10, "Invalid expression term ';'", false), errors[0]);
+		Assert.Equal(new ExtensionCustomTool.CustomToolError(input, 5, 1, "Unused directive", true), errors[1]);
+	}
+
+	[Fact]
+	public void CustomToolFailure_WithoutAPlace_IsOneErrorOnTheInput()
+	{
+		string input = Path.Combine(Path.GetTempPath(), "p", "Broken.tt");
+		var error = Assert.Single(ExtensionCustomTool.ParseErrors("The template could not be processed.", input));
+		Assert.Equal(new ExtensionCustomTool.CustomToolError(input, 0, 0, "The template could not be processed.", false), error);
+	}
+
+	[Fact]
+	public void CustomToolFailure_MessageIsTheToolsOwn()
+	{
+		var inner = new InvalidOperationException("Broken.tt(2,10): error: Invalid expression term ';'");
+		Assert.Equal(inner.Message, ExtensionCustomTool.GetFailureMessage(new AggregateException(inner)));
+		Assert.Equal(inner.Message, ExtensionCustomTool.GetFailureMessage(new System.Reflection.TargetInvocationException(inner)));
+	}
+
+	[Fact]
 	public void CustomTool_RejectsInvalidDeclarations()
 	{
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration("Bad Name"));
