@@ -157,6 +157,44 @@ public sealed class TaskListPadTests : IAsyncDisposable
 		await app.InvokeAsync("od.task-list.scope", "0");
 	}
 
+	/// <summary>Edits without Enter: the list follows them while the file is open and unsaved.</summary>
+	[Theory]
+	[InlineData("Live.cs", "// ")]
+	[InlineData("Live.vb", "' ")]
+	public async Task TaskList_FollowsEditsWithoutASave(string name, string marker)
+	{
+		var folder = Directory.CreateTempSubdirectory("od-task-list-").FullName;
+		try {
+			var project = Path.Combine(folder, Path.ChangeExtension("Live", Path.GetExtension(name) + "proj"));
+			var file = Path.Combine(folder, name);
+			await File.WriteAllTextAsync(project, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+			await File.WriteAllTextAsync(file, marker + "first\n");
+			await app.InvokeAsync("od.open-solution", project);
+			await app.InvokeAsync("od.open-file", file);
+
+			await ReplaceAndExpectAsync(file, marker + "first", marker + "TODO: typed", "TODO: typed");
+			await ReplaceAndExpectAsync(file, "TODO: typed", "TODO: changed", "TODO: changed");
+			await ReplaceAndExpectAsync(file, "TODO: changed", "XTODO: changed");
+		} finally {
+			await app.InvokeAsync("od.file.save-all");
+			await app.InvokeAsync("od.close-solution");
+			try { Directory.Delete(folder, true); } catch (IOException) { }
+		}
+	}
+
+	async Task ReplaceAndExpectAsync(string file, string oldText, string newText, params string[] expected)
+	{
+		var replaced = await app.InvokeAsync("od.file.replace-text", file, oldText, newText);
+		Assert.True(replaced.GetProperty("success").GetBoolean(), replaced.ToString());
+		string[] actual = [];
+		var found = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			actual = (await app.InvokeAsync("od.task-list.entries")).GetProperty("tasks").EnumerateArray()
+				.Select(t => t.GetProperty("description").GetString()!).ToArray();
+			return actual.SequenceEqual(expected);
+		}, TimeSpan.FromSeconds(10), initialDelayMs: 200, maxDelayMs: 500);
+		Assert.True(found, $"Expected [{string.Join(", ", expected)}] after '{newText}', got [{string.Join(", ", actual)}].");
+	}
+
 	async Task<JsonElement> WaitForTasksAsync()
 	{
 		await app.InvokeAsync("od.task-list.reparse");

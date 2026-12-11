@@ -1906,30 +1906,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 	static List<TagComment> ScanFileForCommentTags(FileName fileName, HashSet<string> tokenSet)
 	{
-		var result = new List<TagComment>();
 		try {
-			string text = File.ReadAllText(fileName);
-			using var reader = new StringReader(text);
-			int line = 1;
-			string lineText;
-			while ((lineText = reader.ReadLine()) != null) {
-				int commentStart = lineText.IndexOf("//", StringComparison.Ordinal);
-				if (commentStart >= 0) {
-					string commentBody = lineText.Substring(commentStart + 2).TrimStart();
-					foreach (string token in tokenSet) {
-						if (commentBody.StartsWith(token, StringComparison.Ordinal)) {
-							int col = commentStart + 1;
-							string rest = commentBody.Substring(token.Length);
-							result.Add(new TagComment(token, new DomRegion(fileName, line, col), rest));
-							break;
-						}
-					}
-				}
-				line++;
-			}
+			return ICSharpCode.SharpDevelop.Parser.CommentTagScanner.Scan(fileName, File.ReadAllText(fileName), tokenSet);
 		} catch (IOException) {
+			return new List<TagComment>();
 		}
-		return result;
 	}
 
 	[DevFlowAction("od.parser.status", Description = "Check whether the shared ILanguageService (LanguageServiceRegistry) has a language service registered for a file's extension - the actual integration point GoToDefinition/completion/etc. use (see doc/technotes/language-services.md). Note: SD.ParserService.GetCompilationForFile is NOT checked here - for project-owned files it still routes through the old IProjectContent mock, not the Roslyn/LSP language service, regardless of language.")]

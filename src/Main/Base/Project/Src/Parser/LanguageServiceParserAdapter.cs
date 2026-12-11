@@ -72,7 +72,8 @@ public sealed class LanguageServiceParserAdapter : IParserService
 			? ToThreadSafeTextSource(fileName, fileContent)
 			: (File.Exists(fileName) ? new StringTextSource(File.ReadAllText(fileName)) : null);
 		if (commentSource != null)
-			ExtractCommentTags(fileName, commentSource, parseInformation.TagComments);
+			foreach (var tag in CommentTagScanner.Scan(fileName, commentSource.Text, TaskListTokens))
+				parseInformation.TagComments.Add(tag);
 		RegisterParseInformation(fileName, parentProject, parseInformation);
 		return parseInformation;
 	}
@@ -90,32 +91,6 @@ public sealed class LanguageServiceParserAdapter : IParserService
 	public Task<IUnresolvedFile> ParseFileAsync(FileName fileName, ITextSource fileContent = null, IProject parentProject = null, CancellationToken cancellationToken = default)
 	{
 		return Task.Run(() => ParseFile(fileName, fileContent, parentProject, cancellationToken), cancellationToken);
-	}
-
-	static void ExtractCommentTags(FileName fileName, ITextSource fileContent, IList<TagComment> tagComments)
-	{
-		var tokens = SD.ParserService.TaskListTokens;
-		if (tokens == null || tokens.Count == 0)
-			return;
-		var text = fileContent.Text;
-		using var reader = new StringReader(text);
-		int line = 1;
-		string lineText;
-		while ((lineText = reader.ReadLine()) != null) {
-			int commentStart = lineText.IndexOf("//", StringComparison.Ordinal);
-			if (commentStart >= 0) {
-				string commentBody = lineText.Substring(commentStart + 2).TrimStart();
-				foreach (string token in tokens) {
-					if (commentBody.StartsWith(token, StringComparison.Ordinal)) {
-						int col = commentStart + 1;
-						string rest = commentBody.Substring(token.Length);
-						tagComments.Add(new TagComment(token, new DomRegion(fileName, line, col), rest));
-						break;
-					}
-				}
-			}
-			line++;
-		}
 	}
 
 	public ResolveResult Resolve(ITextEditor editor, TextLocation location, ICompilation compilation = null, CancellationToken cancellationToken = default)
@@ -217,9 +192,8 @@ public sealed class LanguageServiceParserAdapter : IParserService
 		var parseInformation = new ParseInformation(unresolvedFile, null, false);
 		if (File.Exists(fileName)) {
 			try {
-				var text = File.ReadAllText(fileName);
-				var textSource = new ICSharpCode.AvalonEdit.Document.TextDocument(text);
-				ExtractCommentTags(fileName, textSource, parseInformation.TagComments);
+				foreach (var tag in CommentTagScanner.Scan(fileName, File.ReadAllText(fileName), TaskListTokens))
+					parseInformation.TagComments.Add(tag);
 			} catch (IOException) {
 			}
 		}

@@ -255,6 +255,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			
 			this.FlowDirection = FlowDirection.LeftToRight; // code editing is always left-to-right
 			this.document = new TextDocument();
+			document.TextChanged += delegate { ScheduleCommentTagScan(); };
+			commentTagTimer.Tick += delegate { ScanCommentTags(); };
 			var documentServiceContainer = document.GetRequiredService<IServiceContainer>();
 			
 			textMarkerService = new TextMarkerService(document);
@@ -850,11 +852,42 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		ParseInformation updateParseInfoTo;
 		
+		// The parser runs when the file is opened and when Enter is typed, not after other edits, so the Task List comments are
+		// read again after every pause in typing. Saving needs no scan of its own: it does not change the text.
+		readonly DispatcherTimer commentTagTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
+
+		void ScheduleCommentTagScan()
+		{
+			commentTagTimer.Stop();
+			if (this.document != null && this.FileName != null)
+				commentTagTimer.Start();
+		}
+
+		async void ScanCommentTags()
+		{
+			commentTagTimer.Stop();
+			var scannedFile = this.FileName;
+			var snapshot = this.document?.CreateSnapshot();
+			if (scannedFile == null || snapshot == null)
+				return;
+			try {
+				var tokens = SD.ParserService.TaskListTokens;
+				var tags = await System.Threading.Tasks.Task.Run(() => CommentTagScanner.Scan(scannedFile, snapshot.Text, tokens));
+				// Closed, renamed or edited meanwhile: the result is out of date, and an edit has started the timer again.
+				if (this.document != null && this.FileName == scannedFile && !commentTagTimer.IsEnabled)
+					TaskService.UpdateCommentTags(scannedFile, tags);
+			} catch (Exception ex) {
+				LoggingService.Warn("Scanning the Task List comments failed for " + scannedFile, ex);
+			}
+		}
+
 		void ParserServiceParseInformationUpdated(object sender, ParseInformationEventArgs e)
 		{
 			if (e.FileName != this.FileName)
 				return;
 			this.VerifyAccess();
+			// The parse may have started before the latest edits, and the Task List has just taken its comments.
+			ScheduleCommentTagScan();
 			// When parse information is updated quickly in succession, only do a single update
 			// to the latest version.
 			updateParseInfoTo = e.NewParseInformation;
@@ -905,6 +938,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		public void Dispose()
 		{
+			commentTagTimer.Stop();
 			foreach (var colorizer in primaryTextEditor.TextArea.TextView.LineTransformers.OfType<TextMateHighlightingColorizer>())
 				colorizer.Dispose();
 			(semanticColorizer as IDisposable)?.Dispose();
