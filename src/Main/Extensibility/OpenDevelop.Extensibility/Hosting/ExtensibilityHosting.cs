@@ -140,7 +140,7 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// A snapshot of the open solution that needs to hold only the projects with one of these full paths or GUIDs, or
 		/// whose capabilities satisfy <paramref name="capabilities"/> (<see cref="OpenDevelop.Extensibility.ProjectCapability.Satisfies"/>);
 		/// a null key matches nothing, and with no key at all every project is wanted. Without <paramref name="includeItems"/>
-		/// the projects' Files and ProjectReferences may be left empty. The host can skip copying the rest; callers still
+		/// the projects' Files, references, folders, launch profiles and output groups may be left empty. The host can skip copying the rest; callers still
 		/// filter, so the default, the whole solution, is correct too. Null when no solution is open.
 		/// </summary>
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionProjectsAsync(string[]? projectPaths, Guid[]? projectGuids, string? capabilities, bool includeItems, CancellationToken cancellationToken)
@@ -167,13 +167,28 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		/// <summary>
 		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the solution path and, for a project
-		/// event, the project path, for each solution opened or closed and project added or removed, until the result
-		/// is disposed.
+		/// event, the project path, for each event of <c>SolutionEventKind</c>, until the result is disposed.
 		/// </summary>
 		Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken);
 
 		/// <summary>Applies project changes all or none (see <c>WorkspacesExtensibility.UpdateAsync</c>).</summary>
 		Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken);
+
+		/// <summary>Builds the projects, or the solution for null, as <c>WorkspacesExtensibility.BuildAsync</c> says.</summary>
+		Task<OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult> BuildWorkspaceAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction action, IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string>? properties, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not build.");
+
+		/// <summary>Builds and starts a project, or the startup projects for null; whether it was started.</summary>
+		Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not start projects.");
+
+		/// <summary>Reloads or unloads a project; whether that was done.</summary>
+		Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not load projects.");
+
+		/// <summary>The evaluated MSBuild properties of a project, null for the undefined ones.</summary>
+		Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not read project properties.");
 
 		/// <summary>Shows (creating it the first time) the tool window whose type has this full name.</summary>
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);

@@ -21,7 +21,7 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// Restores a trusted workspace after it opens so the language-service project snapshots can
 	/// resolve NuGet analyzers, generated sources and editorconfig files without requiring a build.
 	/// </summary>
-	sealed class BackgroundWorkspaceRestoreService : IDisposable
+	sealed class BackgroundWorkspaceRestoreService : IWorkspaceRestoreService, IDisposable
 	{
 		const string OutputChannelName = "Restore";
 		readonly IDisposable solutionOpenedSubscription;

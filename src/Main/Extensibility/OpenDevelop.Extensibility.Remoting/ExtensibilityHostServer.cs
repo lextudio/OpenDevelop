@@ -300,6 +300,18 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 			=> Call(() => host.UpdateWorkspaceAsync(changes, cancellationToken));
 
+		public Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string>? properties, CancellationToken cancellationToken)
+			=> Call(() => host.BuildWorkspaceAsync(action, projectPaths, properties, cancellationToken));
+
+		public Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken)
+			=> Call(() => host.LaunchProjectAsync(projectPath, debug, cancellationToken));
+
+		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken)
+			=> Call(() => host.SetProjectLoadedAsync(projectPath, loaded, cancellationToken));
+
+		public Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
+			=> Call(() => host.GetProjectPropertiesAsync(projectPath, names, cancellationToken));
+
 		public Task ExecuteIdeCommandAsync(Shell.IdeCommand command, CancellationToken cancellationToken)
 			=> Call(() => host.ExecuteIdeCommandAsync(command, cancellationToken));
 

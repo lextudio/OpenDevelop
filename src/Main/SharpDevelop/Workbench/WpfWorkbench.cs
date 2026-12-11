@@ -1269,7 +1269,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				return;
 			}
 			if (e.KeyboardDevice.Modifiers == ModifierKeys.Control) {
+#pragma warning disable OD0001 // The IDE's own menu command.
 				new ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger().Run();
+#pragma warning restore OD0001
 				e.Handled = true;
 				return;
 			}

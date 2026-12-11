@@ -40,7 +40,9 @@ namespace ICSharpCode.PackageManagement
 		
 		public void Build(IProject project)
 		{
+#pragma warning disable OD0001 // The IDE's own Build Project command, with its prompts.
 			var build = new BuildProject(project);
+#pragma warning restore OD0001
 			build.BuildComplete += BuildComplete;
 			buildCompleteEvent.Reset();
 			SD.MainThread.InvokeAsyncAndForget(() => build.Run());

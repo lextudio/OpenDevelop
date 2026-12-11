@@ -137,7 +137,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SD.Services.AddService(typeof(IMSBuildEngine), new MinimalMSBuildEngine());
 			// Visual Studio-style design-time analysis needs a restored assets graph before Roslyn
 			// can load NuGet analyzers. This service does that separately from an explicit build.
-			SD.Services.AddService(typeof(BackgroundWorkspaceRestoreService), new BackgroundWorkspaceRestoreService());
+			var restoreService = new BackgroundWorkspaceRestoreService();
+			SD.Services.AddService(typeof(BackgroundWorkspaceRestoreService), restoreService);
+			SD.Services.AddService(typeof(IWorkspaceRestoreService), restoreService);
 			
 			var applicationStateInfoService = SD.GetService<ApplicationStateInfoService>();
 			if (applicationStateInfoService != null) {

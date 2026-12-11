@@ -7,7 +7,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace ICSharpCode.PackageManagement
+namespace ICSharpCode.SharpDevelop.NuGet
 {
 	/// <summary>Edits the PackageVersion items of a Central Package Management <c>Directory.Packages.props</c>.</summary>
 	public static class CentralPackageVersionsFile
@@ -40,7 +40,8 @@ namespace ICSharpCode.PackageManagement
 		static string VersionOf(XElement element)
 			=> (string)element.Attribute("Version") ?? element.Elements().FirstOrDefault(child => child.Name.LocalName == "Version")?.Value;
 
-		static bool HasConditionalDeclaration(string propsFile, string packageId)
+		/// <summary>Whether a declaration of the package depends on a condition; <see cref="Set"/> refuses such a package.</summary>
+		public static bool HasConditionalDeclaration(string propsFile, string packageId)
 			=> XDocument.Load(propsFile).Descendants().Any(e => e.Name.LocalName == "PackageVersion"
 				&& string.Equals((string)e.Attribute("Include") ?? (string)e.Attribute("Update"), packageId, StringComparison.OrdinalIgnoreCase)
 				&& !string.IsNullOrWhiteSpace(ConditionOf(e)));

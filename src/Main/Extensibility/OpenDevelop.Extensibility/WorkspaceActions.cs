@@ -1,0 +1,343 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace OpenDevelop.Extensibility.Workspaces
+{
+	/// <summary>A NuGet package a project references directly; the version is null when the project gives none.</summary>
+	public sealed record PackageReferenceSnapshot(string Name, string? Version);
+
+	/// <summary>An assembly a project references by name; the path is its hint path in full, or null.</summary>
+	public sealed record AssemblyReferenceSnapshot(string Name, string? HintPath);
+
+	/// <summary>A profile of a project's <c>launchSettings.json</c>.</summary>
+	public sealed record LaunchProfileSnapshot(string Name, string? CommandName)
+	{
+		public string? CommandLineArguments { get; init; }
+
+		public string? WorkingDirectory { get; init; }
+
+		public string? ApplicationUrl { get; init; }
+
+		public IReadOnlyDictionary<string, string> EnvironmentVariables { get; init; } = new Dictionary<string, string>();
+
+		/// <summary>Every property of the profile that is a string, a number or a boolean, by its JSON name.</summary>
+		public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>();
+	}
+
+	/// <summary>
+	/// The files of one kind a project produces or ships, after VS's output groups. <see cref="Name"/> is <c>Built</c>,
+	/// <c>Symbols</c>, <c>Documentation</c>, <c>SourceFiles</c> or <c>ContentFiles</c>. Files not built yet are listed too.
+	/// </summary>
+	public sealed record OutputGroupSnapshot(string Name, IReadOnlyList<string> Outputs);
+
+	/// <summary>
+	/// A solution folder. <see cref="Path"/> names it from the solution down with slashes (<c>src/tools</c>);
+	/// <see cref="Projects"/> and <see cref="Files"/> are the full paths of what is directly in it.
+	/// </summary>
+	public sealed record SolutionFolderSnapshot(string Path, IReadOnlyList<string> Projects, IReadOnlyList<string> Files)
+	{
+		/// <summary>The folder's own name, the last part of <see cref="Path"/>.</summary>
+		public string Name => Path.Substring(Path.LastIndexOf('/') + 1);
+	}
+
+	/// <summary>One error or warning of a build.</summary>
+	public sealed record BuildMessage(string? FilePath, int Line, int Column, string? Code, string Text, bool IsWarning);
+
+	/// <summary>How a build, rebuild or clean ended.</summary>
+	public sealed record WorkspaceBuildResult(bool Succeeded, bool Canceled, int ErrorCount, int WarningCount)
+	{
+		/// <summary>The errors and warnings, as the Error List shows them.</summary>
+		public IReadOnlyList<BuildMessage> Messages { get; init; } = Array.Empty<BuildMessage>();
+	}
+
+	/// <summary>What a build does.</summary>
+	public enum WorkspaceBuildAction
+	{
+		Build,
+		Rebuild,
+		Clean,
+	}
+
+	/// <summary>The file a project property is written to.</summary>
+	public enum ProjectPropertyStorage
+	{
+		/// <summary>The project file, which is shared with the team.</summary>
+		ProjectFile,
+		/// <summary>The <c>.user</c> file beside it, which belongs to this user.</summary>
+		UserFile,
+	}
+
+	public sealed partial class WorkspacesExtensibility
+	{
+		/// <summary>
+		/// Builds projects (full paths; null for the whole solution) as Build &gt; Build Solution does: open documents are
+		/// saved first and the output appears in the Build output. Fails without building when a build already runs, when
+		/// the IDE is debugging, or when the workspace is not trusted to build (<see cref="WorkspaceCapability.ExecuteBuild"/>).
+		/// </summary>
+		/// <exception cref="ArgumentException">A project is not in the open solution, or no solution is open.</exception>
+		/// <exception cref="InvalidOperationException">A build cannot start now.</exception>
+		/// <exception cref="UnauthorizedAccessException">The workspace is not trusted to build.</exception>
+		public Task<WorkspaceBuildResult> BuildAsync(IReadOnlyList<string>? projectPaths, CancellationToken cancellationToken)
+			=> RunBuildAsync(WorkspaceBuildAction.Build, projectPaths, null, cancellationToken);
+
+		/// <summary>
+		/// The same with MSBuild global <paramref name="properties"/> for the projects built, as <c>dotnet build -p:name=value</c>
+		/// sets them. The projects they depend on are built without them.
+		/// </summary>
+		public Task<WorkspaceBuildResult> BuildAsync(IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken)
+			=> RunBuildAsync(WorkspaceBuildAction.Build, projectPaths, properties ?? throw new ArgumentNullException(nameof(properties)), cancellationToken);
+
+		/// <summary>As <see cref="BuildAsync(IReadOnlyList{string}, CancellationToken)"/>, cleaning first.</summary>
+		public Task<WorkspaceBuildResult> RebuildAsync(IReadOnlyList<string>? projectPaths, CancellationToken cancellationToken)
+			=> RunBuildAsync(WorkspaceBuildAction.Rebuild, projectPaths, null, cancellationToken);
+
+		/// <summary>
+		/// The same with MSBuild global <paramref name="properties"/> for the projects built, as <c>dotnet build -p:name=value</c>
+		/// sets them. The projects they depend on are built without them.
+		/// </summary>
+		public Task<WorkspaceBuildResult> RebuildAsync(IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken)
+			=> RunBuildAsync(WorkspaceBuildAction.Rebuild, projectPaths, properties ?? throw new ArgumentNullException(nameof(properties)), cancellationToken);
+
+		/// <summary>As <see cref="BuildAsync(IReadOnlyList{string}, CancellationToken)"/>, deleting the build's output instead.</summary>
+		public Task<WorkspaceBuildResult> CleanAsync(IReadOnlyList<string>? projectPaths, CancellationToken cancellationToken)
+			=> RunBuildAsync(WorkspaceBuildAction.Clean, projectPaths, null, cancellationToken);
+
+		Task<WorkspaceBuildResult> RunBuildAsync(WorkspaceBuildAction action, IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string>? properties, CancellationToken cancellationToken)
+		{
+			foreach (string path in projectPaths ?? Array.Empty<string>())
+				CheckProjectPath(path);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.BuildWorkspaceAsync(action, projectPaths, properties, cancellationToken);
+		}
+
+		/// <summary>
+		/// Builds and starts a project (a full path; null for the startup projects) under the debugger, as F5 does.
+		/// Completes when the project was started, not when it ends.
+		/// </summary>
+		/// <returns>Whether it was started; false when the build failed.</returns>
+		/// <exception cref="ArgumentException">The project is not in the open solution, or no solution is open.</exception>
+		/// <exception cref="InvalidOperationException">The project cannot be started, or the IDE is building or debugging.</exception>
+		/// <exception cref="UnauthorizedAccessException">The workspace is not trusted to build or run programs.</exception>
+		public Task<bool> DebugAsync(string? projectPath, CancellationToken cancellationToken) => LaunchAsync(projectPath, true, cancellationToken);
+
+		/// <summary>As <see cref="DebugAsync"/>, without the debugger (Ctrl+F5).</summary>
+		public Task<bool> RunAsync(string? projectPath, CancellationToken cancellationToken) => LaunchAsync(projectPath, false, cancellationToken);
+
+		Task<bool> LaunchAsync(string? projectPath, bool debug, CancellationToken cancellationToken)
+		{
+			if (projectPath != null)
+				CheckProjectPath(projectPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.LaunchProjectAsync(projectPath, debug, cancellationToken);
+		}
+
+		/// <summary>
+		/// Unloads a project: it stays in the solution, but is neither read nor built until it is reloaded. False when it
+		/// is unloaded already or has unsaved documents.
+		/// </summary>
+		/// <exception cref="ArgumentException">The project is not in the open solution.</exception>
+		public Task<bool> UnloadProjectAsync(string projectPath, CancellationToken cancellationToken)
+		{
+			CheckProjectPath(projectPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SetProjectLoadedAsync(projectPath, false, cancellationToken);
+		}
+
+		/// <summary>
+		/// Reads a project's file again, loading the project when it was unloaded. Returns whether it is loaded now; false
+		/// also when the change needs the whole solution to be opened again.
+		/// </summary>
+		/// <exception cref="ArgumentException">The project is not in the open solution.</exception>
+		public Task<bool> ReloadProjectAsync(string projectPath, CancellationToken cancellationToken)
+		{
+			CheckProjectPath(projectPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SetProjectLoadedAsync(projectPath, true, cancellationToken);
+		}
+
+		/// <summary>
+		/// The evaluated values of MSBuild properties of a project in its active configuration, by name; a property the
+		/// project does not define is null. Change one with <see cref="WorkspaceUpdateBatch.SetProperty"/>.
+		/// </summary>
+		/// <exception cref="ArgumentException">The project is not in the open solution, or has no MSBuild properties.</exception>
+		public Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
+		{
+			CheckProjectPath(projectPath);
+			ArgumentNullException.ThrowIfNull(names);
+			if (names.Any(string.IsNullOrWhiteSpace))
+				throw new ArgumentException("A property name cannot be empty.", nameof(names));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetProjectPropertiesAsync(projectPath, names, cancellationToken);
+		}
+	}
+
+	public sealed partial class WorkspaceUpdateBatch
+	{
+		/// <summary>
+		/// Creates a file with this text (and its folder when needed) and adds it to the project, unless the project
+		/// includes it through a wildcard already.
+		/// </summary>
+		public WorkspaceUpdateBatch CreateFile(string projectPath, string filePath, string contents)
+		{
+			ArgumentNullException.ThrowIfNull(contents);
+			return AddChange(ProjectChangeKind.CreateFile, projectPath, filePath, contents: contents);
+		}
+
+		/// <summary>Creates a folder on disk for the project.</summary>
+		public WorkspaceUpdateBatch CreateFolder(string projectPath, string folderPath)
+			=> AddChange(ProjectChangeKind.CreateFolder, projectPath, folderPath);
+
+		/// <summary>Renames a file of the project on disk and in the project; <paramref name="newName"/> is a name, not a path.</summary>
+		public WorkspaceUpdateBatch RenameFile(string projectPath, string filePath, string newName)
+			=> AddChange(ProjectChangeKind.RenameFile, projectPath, filePath, value: CheckFileName(newName));
+
+		/// <summary>Renames a folder of the project on disk, with the files the project has in it.</summary>
+		public WorkspaceUpdateBatch RenameFolder(string projectPath, string folderPath, string newName)
+			=> AddChange(ProjectChangeKind.RenameFolder, projectPath, folderPath, value: CheckFileName(newName));
+
+		/// <summary>Makes the project reference another project of the solution.</summary>
+		public WorkspaceUpdateBatch AddProjectReference(string projectPath, string referencedProjectPath)
+			=> AddChange(ProjectChangeKind.AddProjectReference, projectPath, referencedProjectPath);
+
+		public WorkspaceUpdateBatch RemoveProjectReference(string projectPath, string referencedProjectPath)
+			=> AddChange(ProjectChangeKind.RemoveProjectReference, projectPath, referencedProjectPath);
+
+		/// <summary>Makes the project reference an assembly by name; <paramref name="hintPath"/> is where its file is, or null.</summary>
+		public WorkspaceUpdateBatch AddAssemblyReference(string projectPath, string assemblyName, string? hintPath)
+			=> AddChange(ProjectChangeKind.AddAssemblyReference, projectPath, hintPath, name: CheckName(assemblyName, nameof(assemblyName)));
+
+		public WorkspaceUpdateBatch RemoveAssemblyReference(string projectPath, string assemblyName)
+			=> AddChange(ProjectChangeKind.RemoveAssemblyReference, projectPath, null, name: CheckName(assemblyName, nameof(assemblyName)));
+
+		/// <summary>
+		/// References a NuGet package in this version, or changes the version of the reference that is there. With central
+		/// package management the version goes into <c>Directory.Packages.props</c>. The IDE restores the project afterwards
+		/// when the workspace is trusted to build.
+		/// </summary>
+		public WorkspaceUpdateBatch SetPackageReference(string projectPath, string packageName, string version)
+			=> AddChange(ProjectChangeKind.SetPackageReference, projectPath, null, name: CheckName(packageName, nameof(packageName)), value: CheckName(version, nameof(version)));
+
+		public WorkspaceUpdateBatch RemovePackageReference(string projectPath, string packageName)
+			=> AddChange(ProjectChangeKind.RemovePackageReference, projectPath, null, name: CheckName(packageName, nameof(packageName)));
+
+		/// <summary>
+		/// Sets an MSBuild property for every configuration and platform, or removes it (<paramref name="value"/> null).
+		/// The value is literal text: <c>$(...)</c> in it is not expanded.
+		/// </summary>
+		public WorkspaceUpdateBatch SetProperty(string projectPath, string propertyName, string? value, ProjectPropertyStorage storage = ProjectPropertyStorage.ProjectFile)
+		{
+			if (!Enum.IsDefined(storage))
+				throw new ArgumentOutOfRangeException(nameof(storage));
+			return AddChange(storage == ProjectPropertyStorage.UserFile ? ProjectChangeKind.SetUserProperty : ProjectChangeKind.SetProperty,
+				projectPath, null, name: CheckName(propertyName, nameof(propertyName)), value: value);
+		}
+
+		/// <summary>Adds an existing project file to the solution, in the solution folder with this path (created when needed) or at the top.</summary>
+		public WorkspaceUpdateBatch AddProject(string projectPath, string? solutionFolder)
+			=> AddChange(ProjectChangeKind.AddProject, projectPath, null, name: solutionFolder == null ? null : CheckFolder(solutionFolder));
+
+		/// <summary>Removes a project from the solution; its files stay on disk.</summary>
+		public WorkspaceUpdateBatch RemoveProject(string projectPath)
+			=> AddChange(ProjectChangeKind.RemoveProject, projectPath, null);
+
+		/// <summary>
+		/// Renames a project's file, in the solution and in the projects that reference it; <paramref name="newName"/> has no
+		/// extension. The project's open documents are closed, so it fails when one of them has unsaved changes.
+		/// </summary>
+		public WorkspaceUpdateBatch RenameProject(string projectPath, string newName)
+			=> AddChange(ProjectChangeKind.RenameProject, projectPath, null, value: CheckFileName(newName));
+
+		/// <summary>The projects F5 starts: one, or several for multiple startup projects.</summary>
+		public WorkspaceUpdateBatch SetStartupProjects(params string[] projectPaths)
+		{
+			ArgumentNullException.ThrowIfNull(projectPaths);
+			if (projectPaths.Length == 0)
+				throw new ArgumentException("At least one project is required.", nameof(projectPaths));
+			foreach (string path in projectPaths)
+				CheckPath(path, nameof(projectPaths));
+			changes.Add(new ProjectChange(ProjectChangeKind.SetStartupProjects, string.Empty, string.Empty, null) { Paths = projectPaths.ToArray() });
+			return this;
+		}
+
+		/// <summary>Creates a solution folder and the folders above it: <c>src/tools</c>.</summary>
+		public WorkspaceUpdateBatch CreateSolutionFolder(string folder)
+			=> AddSolutionChange(ProjectChangeKind.CreateSolutionFolder, CheckFolder(folder), null);
+
+		public WorkspaceUpdateBatch RenameSolutionFolder(string folder, string newName)
+			=> AddSolutionChange(ProjectChangeKind.RenameSolutionFolder, CheckFolder(folder), CheckFileName(newName));
+
+		/// <summary>Adds a configuration to the solution, mapped to the projects as <paramref name="copyFrom"/> is (null: as the active one).</summary>
+		public WorkspaceUpdateBatch AddSolutionConfiguration(string name, string? copyFrom)
+			=> AddSolutionChange(ProjectChangeKind.AddSolutionConfiguration, CheckName(name, nameof(name)), copyFrom);
+
+		/// <summary>Removes a configuration from the solution. The active one and the last one cannot be removed.</summary>
+		public WorkspaceUpdateBatch RemoveSolutionConfiguration(string name)
+			=> AddSolutionChange(ProjectChangeKind.RemoveSolutionConfiguration, CheckName(name, nameof(name)), null);
+
+		/// <summary>Adds a launch profile; <paramref name="commandName"/> is its kind, <c>Project</c> for one that starts the project.</summary>
+		public WorkspaceUpdateBatch AddLaunchProfile(string projectPath, string profileName, string commandName = "Project")
+			=> AddChange(ProjectChangeKind.AddLaunchProfile, projectPath, null, name: CheckName(profileName, nameof(profileName)), value: CheckName(commandName, nameof(commandName)));
+
+		public WorkspaceUpdateBatch RemoveLaunchProfile(string projectPath, string profileName)
+			=> AddChange(ProjectChangeKind.RemoveLaunchProfile, projectPath, null, name: CheckName(profileName, nameof(profileName)));
+
+		public WorkspaceUpdateBatch RenameLaunchProfile(string projectPath, string profileName, string newName)
+			=> AddChange(ProjectChangeKind.RenameLaunchProfile, projectPath, null, name: CheckName(profileName, nameof(profileName)), value: CheckName(newName, nameof(newName)));
+
+		public WorkspaceUpdateBatch DuplicateLaunchProfile(string projectPath, string profileName, string newName)
+			=> AddChange(ProjectChangeKind.DuplicateLaunchProfile, projectPath, null, name: CheckName(profileName, nameof(profileName)), value: CheckName(newName, nameof(newName)));
+
+		/// <summary>Sets a text property of a launch profile by its JSON name, such as <c>commandLineArgs</c>, or removes it (null).</summary>
+		public WorkspaceUpdateBatch SetLaunchProfileProperty(string projectPath, string profileName, string propertyName, string? value)
+		{
+			CheckName(propertyName, nameof(propertyName));
+			CheckPath(projectPath, nameof(projectPath));
+			changes.Add(new ProjectChange(ProjectChangeKind.SetLaunchProfileProperty, projectPath, string.Empty, null) {
+				Name = CheckName(profileName, nameof(profileName)), PropertyName = propertyName, Value = value,
+			});
+			return this;
+		}
+
+		WorkspaceUpdateBatch AddChange(ProjectChangeKind kind, string projectPath, string? filePath, string? name = null, string? value = null, string? contents = null)
+		{
+			CheckPath(projectPath, nameof(projectPath));
+			if (filePath != null || kind is ProjectChangeKind.CreateFile or ProjectChangeKind.CreateFolder or ProjectChangeKind.RenameFile
+					or ProjectChangeKind.RenameFolder or ProjectChangeKind.AddProjectReference or ProjectChangeKind.RemoveProjectReference)
+				CheckPath(filePath!, nameof(filePath));
+			changes.Add(new ProjectChange(kind, projectPath, filePath ?? string.Empty, null) { Name = name, Value = contents ?? value });
+			return this;
+		}
+
+		WorkspaceUpdateBatch AddSolutionChange(ProjectChangeKind kind, string name, string? value)
+		{
+			changes.Add(new ProjectChange(kind, string.Empty, string.Empty, null) { Name = name, Value = value });
+			return this;
+		}
+
+		static string CheckName(string name, string parameter)
+		{
+			if (string.IsNullOrWhiteSpace(name))
+				throw new ArgumentException("A name is required.", parameter);
+			return name;
+		}
+
+		static string CheckFileName(string newName)
+		{
+			CheckName(newName, nameof(newName));
+			if (newName is "." or ".." || newName.IndexOfAny(new[] { '/', '\\' }) >= 0 || newName.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
+				throw new ArgumentException("Not a name without a path: " + newName, nameof(newName));
+			return newName;
+		}
+
+		static string CheckFolder(string folder)
+		{
+			string path = CheckName(folder, nameof(folder)).Trim('/');
+			if (path.Length == 0 || path.Split('/').Any(string.IsNullOrWhiteSpace))
+				throw new ArgumentException("Not a solution folder path: " + folder, nameof(folder));
+			return path;
+		}
+	}
+}

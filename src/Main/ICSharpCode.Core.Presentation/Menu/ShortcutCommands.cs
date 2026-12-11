@@ -34,6 +34,34 @@ namespace ICSharpCode.Core.Presentation
 		}
 	}
 
+	/// <summary>A command on a gesture that has a condition of its own: while it does not hold, the gesture does nothing.</summary>
+	sealed class ConditionalCommandWrapper : System.Windows.Input.ICommand
+	{
+		readonly System.Windows.Input.ICommand baseCommand;
+		readonly ICondition condition;
+
+		public ConditionalCommandWrapper(System.Windows.Input.ICommand baseCommand, ICondition condition)
+		{
+			this.baseCommand = baseCommand;
+			this.condition = condition;
+		}
+
+		public event EventHandler CanExecuteChanged {
+			add { baseCommand.CanExecuteChanged += value; }
+			remove { baseCommand.CanExecuteChanged -= value; }
+		}
+
+		public void Execute(object parameter)
+		{
+			baseCommand.Execute(parameter);
+		}
+
+		public bool CanExecute(object parameter)
+		{
+			return condition.IsValid(parameter) && baseCommand.CanExecute(parameter);
+		}
+	}
+
 	/// <summary>
 	/// Two commands on one gesture: the first that can execute runs. This is what happens when two items on the same owner have the same
 	/// shortcut (the same command in two menus, or two different commands that collide).

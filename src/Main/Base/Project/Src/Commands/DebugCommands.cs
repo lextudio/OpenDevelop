@@ -29,9 +29,11 @@ using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 
+#pragma warning disable OD0001 // The command classes are obsolete for add-ins; these are the IDE's own menu commands.
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().DebugAsync or RunAsync instead, or SD.Debugger in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class Execute : MainThreadCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.RunMenu.Run.Description}") {
@@ -61,13 +63,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				if (build.LastBuildResults.ErrorCount == 0) {
 					var solution = SD.ProjectService.CurrentSolution;
 					if (solution.HasMultipleStartupProjects) {
-						StartMultiple(solution);
+						StartMultiple(solution, withDebugger, withHotReload);
 						return;
 					}
 					StartupRun.End();
 					IProject startupProject = solution.StartupProject;
 					if (startupProject != null) {
-						StartProject(startupProject, withDebugger);
+						StartProject(startupProject, withDebugger, withHotReload);
 					} else {
 						SD.MessageService.ShowError("${res:BackendBindings.ExecutionManager.CantExecuteDLLError}");
 					}
@@ -76,7 +78,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			build.Run();
 		}
 
-		void StartProject(IProject project, bool debug)
+		internal static void StartProject(IProject project, bool debug, bool withHotReload = false)
 		{
 			LoggingService.Info("Debugger Command: Start (withDebugger=" + debug + ")");
 			// F5 is the normal Visual Studio XAML Hot Reload journey. Keep the
@@ -93,7 +95,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		// Multiple startup projects: at most one project runs under the managed debugger (started last, because the
 		// debugger service refuses a run-without-debugging start while it debugs); the others run without it.
-		void StartMultiple(ISolution solution)
+		internal static void StartMultiple(ISolution solution, bool withDebugger, bool withHotReload = false)
 		{
 			var steps = StartupRun.Plan(solution.StartupEntries, forceWithoutDebugging: !withDebugger);
 			if (steps.Count == 0) {
@@ -105,7 +107,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			StartupRun.Begin();
 			foreach (var step in steps) {
 				try {
-					StartProject(step.Project, step.WithDebugging);
+					StartProject(step.Project, step.WithDebugging, withHotReload);
 				} catch (Exception ex) {
 					// One failing project must not keep the others from starting.
 					SD.Log.Warn("Unable to start " + step.Project.Name + ": " + ex.Message);
@@ -116,6 +118,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().DebugAsync or RunAsync instead, or SD.Debugger in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class ExecuteWithoutDebugger : Execute
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.RunWithoutDebug}") {

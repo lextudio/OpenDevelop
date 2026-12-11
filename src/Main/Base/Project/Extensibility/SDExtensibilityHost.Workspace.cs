@@ -1,0 +1,793 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Threading;
+using System.Xml;
+using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
+using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.NuGet;
+using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Commands;
+using ICSharpCode.SharpDevelop.Workbench;
+using NuGet.Versioning;
+using OpenDevelop.Extensibility.Workspaces;
+
+namespace ICSharpCode.SharpDevelop.Extensibility
+{
+	// The workspaces area: snapshots of the solution, builds and launches, and changes to the solution and its projects.
+	public sealed partial class SDExtensibilityHost
+	{
+		#region Snapshots
+		Task<SolutionSnapshot> SnapshotAsync(Func<IProject, bool> include, bool includeItems, CancellationToken cancellationToken)
+		{
+			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.
+			return SD.MainThread.InvokeAsync(() => {
+				ISolution solution = SD.ProjectService.CurrentSolution;
+				if (solution == null)
+					return null;
+				return new SolutionSnapshot(solution.FileName.ToString(), solution.Projects.Where(include).Select(p => Snapshot(p, includeItems)).ToArray()) {
+					StartupProjects = solution.StartupEntries.Where(e => e.Action != StartupAction.None && e.Project.FileName != null).Select(e => e.Project.FileName.ToString()).ToArray(),
+					ActiveConfiguration = solution.ActiveConfiguration.Configuration ?? string.Empty,
+					ActivePlatform = solution.ActiveConfiguration.Platform ?? string.Empty,
+					Configurations = solution.ConfigurationNames.ToArray(),
+					Platforms = solution.PlatformNames.ToArray(),
+					SolutionFolders = solution.AllItems.OfType<ISolutionFolder>().Where(f => f != solution).Select(f => new SolutionFolderSnapshot(FolderPath(f),
+						f.Items.OfType<IProject>().Where(p => p.FileName != null).Select(p => p.FileName.ToString()).ToArray(),
+						f.Items.OfType<ISolutionFileItem>().Select(i => i.FileName.ToString()).ToArray())).ToArray(),
+				};
+			}, DispatcherPriority.Normal, cancellationToken);
+		}
+
+		static ProjectSnapshot Snapshot(IProject project, bool includeItems)
+		{
+			bool loaded = IsLoaded(project);
+			bool items = includeItems && loaded;
+			var files = !items ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
+				.Where(item => item.FileName != null)
+				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
+				.ToArray();
+			return new ProjectSnapshot(project.Name, project.FileName?.ToString() ?? string.Empty, project.Language, project.AssemblyName, files) {
+				TargetFrameworks = TargetFrameworksOf(project),
+				ProjectReferences = !items ? Array.Empty<string>() : project.Items.OfType<ProjectReferenceProjectItem>()
+					.Where(reference => reference.FileName != null)
+					.Select(reference => reference.FileName.ToString())
+					.ToArray(),
+				Guid = project.IdGuid,
+				TypeGuid = project.TypeGuid,
+				Capabilities = ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language),
+				DefaultNamespace = project.RootNamespace ?? string.Empty,
+				IsLoaded = loaded,
+				IsRunnable = loaded && project.IsStartable,
+				SolutionFolder = project.ParentFolder == null || project.ParentFolder is ISolution ? null : FolderPath(project.ParentFolder),
+				ActiveConfiguration = project.ActiveConfiguration.Configuration ?? string.Empty,
+				ActivePlatform = project.ActiveConfiguration.Platform ?? string.Empty,
+				Configurations = project.ConfigurationNames.ToArray(),
+				Platforms = project.PlatformNames.ToArray(),
+				PackageReferences = !items || project is not MSBuildBasedProject packages ? Array.Empty<PackageReferenceSnapshot>()
+					: ProjectPackageReferences.Read(packages).Select(p => new PackageReferenceSnapshot(p.Id, p.Version)).ToArray(),
+				AssemblyReferences = !items ? Array.Empty<AssemblyReferenceSnapshot>() : project.Items.OfType<ReferenceProjectItem>()
+					.Where(r => r.ItemType == ItemType.Reference)
+					.Select(r => new AssemblyReferenceSnapshot(r.Include, string.IsNullOrEmpty(r.HintPath) ? null : Path.GetFullPath(Path.Combine(project.Directory, r.HintPath))))
+					.ToArray(),
+				Folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath)),
+				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
+				OutputGroups = !items ? Array.Empty<OutputGroupSnapshot>() : OutputGroupsOf(project, files),
+			};
+		}
+
+		static bool IsLoaded(IProject project) => project is not (UnloadedProject or ErrorProject or MissingProject);
+
+		static string FolderPath(ISolutionFolder folder)
+			=> folder.ParentFolder == null || folder.ParentFolder is ISolution ? folder.Name : FolderPath(folder.ParentFolder) + "/" + folder.Name;
+
+		static string[] TargetFrameworksOf(IProject project)
+		{
+			if (project is not MSBuildBasedProject msbuild)
+				return Array.Empty<string>();
+			string frameworks = msbuild.GetEvaluatedProperty("TargetFrameworks");
+			if (string.IsNullOrWhiteSpace(frameworks))
+				frameworks = msbuild.GetEvaluatedProperty("TargetFramework");
+			return (frameworks ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		}
+
+		/// <summary>The folders below <paramref name="projectDirectory"/> that are listed or hold a file, the ones between included.</summary>
+		public static string[] FoldersOf(string projectDirectory, IEnumerable<string> listed, IEnumerable<string> files)
+		{
+			string root = Path.GetFullPath(projectDirectory).TrimEnd('/', '\\');
+			var folders = new SortedSet<string>(FileNameComparer);
+			foreach (string folder in listed.Select(f => Path.GetFullPath(f).TrimEnd('/', '\\')).Concat(files.Select(Path.GetDirectoryName))) {
+				for (string current = folder; current != null && current.Length > root.Length && FileUtility.IsBaseDirectory(root, current); current = Path.GetDirectoryName(current)) {
+					if (!folders.Add(current))
+						break;
+				}
+			}
+			return folders.ToArray();
+		}
+
+		static StringComparer FileNameComparer => OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
+		/// <summary>Every profile of a launchSettings.json, whatever its kind; none when the file is missing or is not valid.</summary>
+		public static LaunchProfileSnapshot[] ReadLaunchProfiles(string path)
+		{
+			try {
+				if (!File.Exists(path))
+					return Array.Empty<LaunchProfileSnapshot>();
+				using var document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+				if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("profiles", out var profiles) || profiles.ValueKind != JsonValueKind.Object)
+					return Array.Empty<LaunchProfileSnapshot>();
+				return profiles.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object).Select(p => {
+					var properties = Scalars(p.Value);
+					return new LaunchProfileSnapshot(p.Name, properties.GetValueOrDefault("commandName")) {
+						CommandLineArguments = properties.GetValueOrDefault("commandLineArgs"),
+						WorkingDirectory = properties.GetValueOrDefault("workingDirectory"),
+						ApplicationUrl = properties.GetValueOrDefault("applicationUrl"),
+						EnvironmentVariables = p.Value.TryGetProperty("environmentVariables", out var variables) && variables.ValueKind == JsonValueKind.Object ? Scalars(variables) : new Dictionary<string, string>(),
+						Properties = properties,
+					};
+				}).ToArray();
+			} catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) {
+				LoggingService.Warn("Cannot read the launch profiles of " + path, ex);
+				return Array.Empty<LaunchProfileSnapshot>();
+			}
+		}
+
+		static Dictionary<string, string> Scalars(JsonElement element)
+		{
+			var values = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (var property in element.EnumerateObject()) {
+				if (property.Value.ValueKind == JsonValueKind.String)
+					values[property.Name] = property.Value.GetString();
+				else if (property.Value.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False)
+					values[property.Name] = property.Value.GetRawText();
+			}
+			return values;
+		}
+
+		static OutputGroupSnapshot[] OutputGroupsOf(IProject project, ProjectFileSnapshot[] files)
+		{
+			var groups = new List<OutputGroupSnapshot>();
+			string output = project.OutputAssemblyFullPath?.ToString();
+			if (!string.IsNullOrEmpty(output)) {
+				groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
+				if (project is MSBuildBasedProject msbuild) {
+					string debugType = msbuild.GetEvaluatedProperty("DebugType");
+					if (!string.Equals(debugType, "none", StringComparison.OrdinalIgnoreCase) && !string.Equals(debugType, "embedded", StringComparison.OrdinalIgnoreCase))
+						groups.Add(new OutputGroupSnapshot("Symbols", new[] { Path.ChangeExtension(output, ".pdb") }));
+					string documentation = msbuild.GetEvaluatedProperty("DocumentationFile");
+					if (!string.IsNullOrEmpty(documentation)) // the build copies it beside the assembly
+						groups.Add(new OutputGroupSnapshot("Documentation", new[] { Path.Combine(Path.GetDirectoryName(output), Path.GetFileName(documentation)) }));
+				}
+			}
+			groups.Add(new OutputGroupSnapshot("SourceFiles", files.Where(f => f.ItemType == ItemType.Compile.ItemName).Select(f => f.FilePath).ToArray()));
+			groups.Add(new OutputGroupSnapshot("ContentFiles", files.Where(f => f.ItemType == ItemType.Content.ItemName).Select(f => f.FilePath).ToArray()));
+			return groups.ToArray();
+		}
+
+		public Task<IReadOnlyDictionary<string, string>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync<IReadOnlyDictionary<string, string>>(() => {
+				if (RequireProject(projectPath) is not MSBuildBasedProject project)
+					throw new ArgumentException("The project has no MSBuild properties: " + projectPath, nameof(projectPath));
+				return names.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(name => name, name => project.GetEvaluatedProperty(name), StringComparer.OrdinalIgnoreCase);
+			}, DispatcherPriority.Normal, cancellationToken);
+		}
+		#endregion
+
+		#region Build, run, load
+		static ISolution RequireSolution() => SD.ProjectService.CurrentSolution ?? throw new ArgumentException("No solution is open.");
+
+		static IProject FindProject(string path)
+			=> SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(p => p.FileName != null && FileUtility.IsEqualFileName(p.FileName.ToString(), path));
+
+		static IProject RequireProject(string path, bool loaded = true)
+		{
+			IProject project = FindProject(path) ?? throw new ArgumentException("The project is not in the open solution: " + path);
+			if (loaded && !IsLoaded(project))
+				throw new ArgumentException("The project is not loaded: " + path);
+			return project;
+		}
+
+		static void RequireIdle()
+		{
+			if (SD.BuildService.IsBuilding)
+				throw new InvalidOperationException("A build is running already.");
+			if (SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging)
+				throw new InvalidOperationException("The IDE is debugging.");
+		}
+
+		static void RequireTrust(TrustCapability capability)
+		{
+			if (!WorkspaceTrust.Demand(capability))
+				throw new UnauthorizedAccessException(WorkspaceTrust.DescribeDenial(capability));
+		}
+
+		public async Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string> projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			ISolution solution = RequireSolution();
+			var projects = projectPaths?.Select(path => RequireProject(path)).Distinct().ToArray();
+			RequireTrust(TrustCapability.ExecuteBuild);
+			RequireIdle();
+			var options = new BuildOptions(action switch {
+				WorkspaceBuildAction.Build => BuildTarget.Build,
+				WorkspaceBuildAction.Rebuild => BuildTarget.Rebuild,
+				WorkspaceBuildAction.Clean => BuildTarget.Clean,
+				_ => throw new ArgumentOutOfRangeException(nameof(action)),
+			});
+			if (projects != null && action == WorkspaceBuildAction.Rebuild)
+				options.TargetForDependencies = BuildTarget.Build; // only the projects asked for, as Rebuild Project does
+			foreach (var (name, value) in properties ?? new Dictionary<string, string>())
+				options.ProjectAdditionalProperties[name] = value;
+			BuildResults results = await BuildAsync(solution, projects, options, cancellationToken);
+			return new WorkspaceBuildResult(results.Result == BuildResultCode.Success, results.Result == BuildResultCode.Cancelled, results.ErrorCount, results.WarningCount) {
+				Messages = results.Errors.Where(e => !e.IsMessage).Select(e => new BuildMessage(string.IsNullOrEmpty(e.FileName) ? null : e.FileName, e.Line, e.Column, e.ErrorCode, e.ErrorText ?? string.Empty, e.IsWarning)).ToArray(),
+			};
+		}
+
+		// As the Build menu's commands do; projects is null for the solution.
+		static async Task<BuildResults> BuildAsync(ISolution solution, IProject[] projects, BuildOptions options, CancellationToken cancellationToken)
+		{
+			TaskService.BuildMessageViewCategory.ClearText();
+			TaskService.ClearExceptCommentTasks();
+			ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll();
+			Task<BuildResults> build = projects == null ? SD.BuildService.BuildAsync(solution, options)
+				: projects.Length == 1 ? SD.BuildService.BuildAsync(projects[0], options) : SD.BuildService.BuildAsync(projects, options);
+			using (cancellationToken.Register(() => SD.MainThread.InvokeAsyncAndForget(() => {
+				if (!build.IsCompleted) // another build may run by now
+					SD.BuildService.CancelBuild();
+			})))
+				return await build;
+		}
+
+		public async Task<bool> LaunchProjectAsync(string projectPath, bool debug, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			ISolution solution = RequireSolution();
+			bool multiple = projectPath == null && solution.HasMultipleStartupProjects;
+			IProject project = projectPath != null ? RequireProject(projectPath) : multiple ? null
+				: solution.StartupProject ?? throw new InvalidOperationException("The solution has no startup project.");
+			if (project != null && !project.IsStartable)
+				throw new InvalidOperationException("The project cannot be started: " + project.FileName);
+			if (multiple && StartupRun.Plan(solution.StartupEntries, !debug).Count == 0)
+				throw new InvalidOperationException("No startup project is set to start.");
+			RequireTrust(TrustCapability.ExecuteBuild);
+			RequireTrust(TrustCapability.RunProgram);
+			RequireIdle();
+			if (BuildOptions.BuildOnExecute != BuildDetection.DoNotBuild) {
+				BuildResults results = await BuildAsync(solution, projectPath == null ? null : new[] { project }, new BuildOptions(BuildTarget.Build) { BuildDetection = BuildOptions.BuildOnExecute }, cancellationToken);
+				if (results.Result != BuildResultCode.Success || results.ErrorCount != 0)
+					return false;
+				cancellationToken.ThrowIfCancellationRequested();
+				if (SD.ProjectService.CurrentSolution != solution || (project != null && !solution.Projects.Contains(project)))
+					throw new InvalidOperationException("The solution was closed or changed during the build.");
+			}
+#pragma warning disable OD0001 // The IDE's own start: this is what the replacement runs.
+			if (multiple) {
+				Execute.StartMultiple(solution, debug);
+			} else {
+				StartupRun.End();
+				Execute.StartProject(project, debug);
+			}
+#pragma warning restore OD0001
+			return true;
+		}
+
+		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				IProject project = RequireProject(projectPath, loaded: false);
+				// Unloading stops a debug session, which is not for an extension to do unasked.
+				RequireIdle();
+				// Read again from disk, so it must not hide what is only in memory.
+				bool done = loaded ? SD.ProjectService.ReloadProject(project) : SD.ProjectService.UnloadProject(project, UnloadDocumentPolicy.Cancel);
+				if (done)
+					ProjectBrowserPad.RefreshView();
+				return loaded ? done && FindProject(projectPath) is { } now && IsLoaded(now) : done;
+			}, DispatcherPriority.Normal, cancellationToken);
+		}
+		#endregion
+
+		#region Events
+		/// <summary>
+		/// Gathers the changes of projects: however many come at once, <c>report</c> runs once per project, on the main thread
+		/// when it is idle again.
+		/// </summary>
+		sealed class ProjectChangeCollector : IDisposable
+		{
+			readonly Action<string> report;
+			readonly HashSet<string> pending = new HashSet<string>(FileNameComparer);
+			readonly List<IDisposable> subscriptions = new List<IDisposable>();
+
+			public ProjectChangeCollector(Action<string> report)
+			{
+				this.report = report;
+			}
+
+			/// <summary>Main thread.</summary>
+			public void Start()
+			{
+				SD.ProjectService.ProjectItemAdded += ItemChanged;
+				SD.ProjectService.ProjectItemRemoved += ItemChanged;
+				// A project's own save: its properties, references and packages among others.
+				FileUtility.FileSaved += FileSaved;
+				subscriptions.Add(MessageBus<ProjectTreeChangedMessageEventArgs>.Subscribe((sender, e) => Changed(e.Project?.FileName)));
+				subscriptions.Add(MessageBus<ProjectReloadedMessageEventArgs>.Subscribe((sender, e) => Changed(e.Project.FileName)));
+			}
+
+			public void Dispose()
+			{
+				SD.ProjectService.ProjectItemAdded -= ItemChanged;
+				SD.ProjectService.ProjectItemRemoved -= ItemChanged;
+				FileUtility.FileSaved -= FileSaved;
+				subscriptions.ForEach(s => s.Dispose());
+			}
+
+			void ItemChanged(object sender, ProjectItemEventArgs e) => Changed(e.Project?.FileName);
+
+			void FileSaved(object sender, FileNameEventArgs e) => Changed(e.FileName);
+
+			void Changed(FileName file)
+			{
+				// Documents are saved too: only a project file's path ends in "proj".
+				if (file == null || !Path.GetExtension(file.ToString()).EndsWith("proj", StringComparison.OrdinalIgnoreCase))
+					return;
+				string path = file.ToString();
+				lock (pending) {
+					if (!pending.Add(path))
+						return;
+				}
+				SD.MainThread.InvokeAsyncAndForget(() => {
+					lock (pending)
+						pending.Remove(path);
+					report(path);
+				}, DispatcherPriority.Background);
+			}
+		}
+		#endregion
+
+		#region Changes
+		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				// Check every change first, so the batch is applied whole or not at all.
+				var update = new WorkspaceUpdate(SD.ProjectService.CurrentSolution);
+				var plan = PlanWorkspaceChanges(changes, FindProject, (project, file) => project.FindFile(FileName.Create(file)) != null, File.Exists, update.Check);
+				// The IDE's own writes must not look like changes from outside.
+				FileChangeWatcher.DisableAllChangeWatchers();
+				try {
+					// A renamed or removed project is another object afterwards, so those come last.
+					foreach (var (project, change) in plan.OrderBy(p => p.Change.Kind is ProjectChangeKind.RenameProject or ProjectChangeKind.RemoveProject))
+						update.Apply(project, change);
+					update.Save();
+				} finally {
+					FileChangeWatcher.EnableAllChangeWatchers();
+				}
+			}, DispatcherPriority.Normal, cancellationToken);
+		}
+
+		/// <summary>One batch of workspace changes: checks all, applies each, then saves what was touched.</summary>
+		sealed class WorkspaceUpdate
+		{
+			readonly ISolution solution;
+			readonly List<IProject> touched = new List<IProject>();
+			readonly List<IProject> restore = new List<IProject>();
+			/// <summary>Files to add once their project has been evaluated again: a wildcard may include them by then.</summary>
+			readonly List<(IProject Project, string File, string ItemType)> created = new List<(IProject, string, string)>();
+			/// <summary>Each launchSettings.json as the changes checked so far leave it.</summary>
+			readonly Dictionary<IProject, string> launchSettings = new Dictionary<IProject, string>();
+			bool saveSolution, saveSolutionPreferences;
+
+			public WorkspaceUpdate(ISolution solution)
+			{
+				this.solution = solution;
+			}
+
+			static Exception Invalid(string message) => new ArgumentException(message);
+
+			#region Check
+			public void Check(IProject project, ProjectChange change)
+			{
+				if (solution == null)
+					throw Invalid("No solution is open.");
+				if (project != null && !IsLoaded(project) && change.Kind != ProjectChangeKind.RemoveProject)
+					throw Invalid("The project is not loaded: " + change.ProjectPath);
+				switch (change.Kind) {
+					case ProjectChangeKind.CreateFile:
+					case ProjectChangeKind.CreateFolder:
+						CheckFree(change.FilePath);
+						break;
+					case ProjectChangeKind.RenameFile:
+					case ProjectChangeKind.RenameFolder:
+						bool folder = change.Kind == ProjectChangeKind.RenameFolder;
+						if (folder ? !Directory.Exists(change.FilePath) : !File.Exists(change.FilePath))
+							throw new FileNotFoundException("The " + (folder ? "folder" : "file") + " to rename does not exist.", change.FilePath);
+						string path = Path.GetFullPath(change.FilePath).TrimEnd('/', '\\');
+						if (FileUtility.IsEqualFileName(path, project.Directory.ToString()) || !FileUtility.IsBaseDirectory(project.Directory, path))
+							throw Invalid("Not in the project's folder: " + change.FilePath);
+						if (FileUtility.IsEqualFileName(path, project.FileName))
+							throw Invalid("Use RenameProject to rename a project file.");
+						string target = RenamedPath(change);
+						if (!FileUtility.IsEqualFileName(target, path)) // else only the case changes
+							CheckFree(target);
+						break;
+					case ProjectChangeKind.AddProjectReference:
+						IProject referenced = FindProject(change.FilePath) ?? throw Invalid("The project to reference is not in the open solution: " + change.FilePath);
+						if (referenced == project || References(referenced, project, new HashSet<IProject>()))
+							throw Invalid("A project cannot reference itself, directly or through others: " + change.FilePath);
+						break;
+					case ProjectChangeKind.RemoveProjectReference:
+					case ProjectChangeKind.AddAssemblyReference:
+					case ProjectChangeKind.RemoveAssemblyReference:
+						break;
+					case ProjectChangeKind.SetPackageReference:
+						if (!VersionRange.TryParse(change.Value, out _))
+							throw Invalid("Not a package version: " + change.Value);
+						if (ProjectPackageReferences.HasConditionalCentralVersion(MSBuild(project), change.Name))
+							throw Invalid("The version of " + change.Name + " depends on a condition in Directory.Packages.props; change it there.");
+						break;
+					case ProjectChangeKind.RemovePackageReference:
+						MSBuild(project);
+						break;
+					case ProjectChangeKind.SetProperty:
+					case ProjectChangeKind.SetUserProperty:
+						MSBuild(project);
+						try {
+							XmlConvert.VerifyNCName(change.Name);
+						} catch (XmlException) {
+							throw Invalid("Not a property name: " + change.Name);
+						}
+						break;
+					case ProjectChangeKind.AddProject:
+						if (!File.Exists(change.ProjectPath))
+							throw new FileNotFoundException("The project to add does not exist.", change.ProjectPath);
+						if (FindProject(change.ProjectPath) != null)
+							throw Invalid("The project is in the solution already: " + change.ProjectPath);
+						break;
+					case ProjectChangeKind.RemoveProject:
+						break;
+					case ProjectChangeKind.RenameProject:
+						string renamed = RenamedProjectPath(change);
+						if (!FileUtility.IsEqualFileName(renamed, change.ProjectPath))
+							CheckFree(renamed);
+						if (SD.FileService.GetOpenedFile(project.FileName)?.IsDirty == true)
+							throw Invalid("The project file has unsaved changes: " + change.ProjectPath);
+						break;
+					case ProjectChangeKind.SetStartupProjects:
+						foreach (string startup in change.Paths ?? Array.Empty<string>()) {
+							if (!RequireProject(startup).IsStartable)
+								throw Invalid("The project cannot be started: " + startup);
+						}
+						if (change.Paths == null || change.Paths.Count == 0)
+							throw Invalid("At least one startup project is required.");
+						break;
+					case ProjectChangeKind.CreateSolutionFolder:
+						if (FindFolder(change.Name) != null)
+							throw Invalid("The solution folder exists already: " + change.Name);
+						break;
+					case ProjectChangeKind.RenameSolutionFolder:
+						ISolutionFolder renamedFolder = FindFolder(change.Name) ?? throw Invalid("The solution has no folder " + change.Name);
+						if (renamedFolder.ParentFolder.Items.OfType<ISolutionFolder>().Any(f => f != renamedFolder && string.Equals(f.Name, change.Value, StringComparison.OrdinalIgnoreCase)))
+							throw Invalid("The solution folder exists already: " + change.Value);
+						break;
+					case ProjectChangeKind.AddSolutionConfiguration:
+						if (solution.ConfigurationNames.ValidateName(change.Name) is not { } name)
+							throw Invalid("Not a configuration name: " + change.Name);
+						if (HasConfiguration(name))
+							throw Invalid("The solution has the configuration already: " + name);
+						if (change.Value != null && !HasConfiguration(change.Value))
+							throw Invalid("The solution has no configuration " + change.Value);
+						break;
+					case ProjectChangeKind.RemoveSolutionConfiguration:
+						if (!HasConfiguration(change.Name))
+							throw Invalid("The solution has no configuration " + change.Name);
+						if (ConfigurationAndPlatform.ConfigurationNameComparer.Equals(solution.ActiveConfiguration.Configuration, change.Name))
+							throw Invalid("The active configuration cannot be removed: " + change.Name);
+						break;
+					case ProjectChangeKind.AddLaunchProfile:
+					case ProjectChangeKind.RemoveLaunchProfile:
+					case ProjectChangeKind.RenameLaunchProfile:
+					case ProjectChangeKind.DuplicateLaunchProfile:
+					case ProjectChangeKind.SetLaunchProfileProperty:
+						try {
+							if (!launchSettings.TryGetValue(project, out string text))
+								text = LaunchSettingsEditor.ReadFile(LaunchSettingsProfile.GetPath(project.Directory));
+							launchSettings[project] = EditLaunchSettings(text, change);
+						} catch (LaunchSettingsEditException ex) {
+							throw Invalid(ex.Message);
+						}
+						break;
+					default:
+						throw Invalid("Unknown change: " + change.Kind);
+				}
+			}
+
+			static void CheckFree(string path)
+			{
+				if (File.Exists(path) || Directory.Exists(path))
+					throw Invalid("It exists already: " + path);
+			}
+
+			static MSBuildBasedProject MSBuild(IProject project) => project as MSBuildBasedProject ?? throw Invalid("Not an MSBuild project: " + project.FileName);
+
+			static string RenamedPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(change.FilePath).TrimEnd('/', '\\')), change.Value);
+
+			static string RenamedProjectPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(change.ProjectPath), change.Value + Path.GetExtension(change.ProjectPath));
+
+			static bool References(IProject from, IProject to, HashSet<IProject> seen)
+			{
+				return seen.Add(from) && from.Items.OfType<ProjectReferenceProjectItem>().Select(r => r.ReferencedProject).Any(p => p != null && (p == to || References(p, to, seen)));
+			}
+
+			bool HasConfiguration(string name) => solution.ConfigurationNames.Contains(name, ConfigurationAndPlatform.ConfigurationNameComparer);
+
+			ISolutionFolder FindFolder(string path)
+			{
+				ISolutionFolder folder = solution;
+				foreach (string name in path.Split('/')) {
+					folder = folder.Items.OfType<ISolutionFolder>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
+					if (folder == null)
+						return null;
+				}
+				return folder;
+			}
+
+			static string EditLaunchSettings(string text, ProjectChange change)
+			{
+				switch (change.Kind) {
+					case ProjectChangeKind.AddLaunchProfile:
+						text = LaunchSettingsEditor.AddProfile(text, change.Name, null);
+						return change.Value is null or "Project" ? text : LaunchSettingsEditor.SetProfileProperty(text, change.Name, "commandName", change.Value);
+					case ProjectChangeKind.RemoveLaunchProfile:
+						return LaunchSettingsEditor.RemoveProfile(text, change.Name);
+					case ProjectChangeKind.RenameLaunchProfile:
+						return LaunchSettingsEditor.RenameProfile(text, change.Name, change.Value);
+					case ProjectChangeKind.DuplicateLaunchProfile:
+						return LaunchSettingsEditor.DuplicateProfile(text, change.Name, change.Value);
+					default:
+						return LaunchSettingsEditor.SetProfileProperty(text, change.Name, change.PropertyName, change.Value);
+				}
+			}
+			#endregion
+
+			#region Apply
+			public void Apply(IProject project, ProjectChange change)
+			{
+				switch (change.Kind) {
+					case ProjectChangeKind.AddFile:
+						created.Add((project, change.FilePath, change.ItemType));
+						Touch(project);
+						break;
+					case ProjectChangeKind.RemoveFile:
+						if (created.RemoveAll(c => c.Project == project && FileUtility.IsEqualFileName(c.File, change.FilePath)) == 0)
+							project.Items.Remove(project.FindFile(FileName.Create(change.FilePath)));
+						Touch(project);
+						break;
+					case ProjectChangeKind.RunCustomTool:
+						// The tool runs off the main thread and adds its own output; the project is saved then.
+						if (project.FindFile(FileName.Create(change.FilePath)) is FileProjectItem item && !string.IsNullOrEmpty(item.CustomTool))
+							CustomToolsService.RunCustomTool(item, showMessageBoxOnErrors: false);
+						break;
+					case ProjectChangeKind.CreateFile:
+						Directory.CreateDirectory(Path.GetDirectoryName(change.FilePath));
+						File.WriteAllText(change.FilePath, change.Value, new UTF8Encoding(false));
+						created.Add((project, change.FilePath, null));
+						Touch(project);
+						break;
+					case ProjectChangeKind.CreateFolder:
+						Directory.CreateDirectory(change.FilePath);
+						break;
+					case ProjectChangeKind.RenameFile:
+					case ProjectChangeKind.RenameFolder:
+						// Open documents follow, and the solution renames the items of every project that has them.
+						string source = Path.GetFullPath(change.FilePath).TrimEnd('/', '\\');
+						if (!SD.FileService.RenameFile(source, RenamedPath(change), change.Kind == ProjectChangeKind.RenameFolder) && source != RenamedPath(change))
+							throw new IOException("Could not rename " + change.FilePath);
+						foreach (IProject other in solution.Projects.Where(p => IsLoaded(p) && FileUtility.IsBaseDirectory(p.Directory, source)))
+							Touch(other);
+						break;
+					case ProjectChangeKind.AddProjectReference:
+						if (ReferenceTo(project, change.FilePath) == null) {
+							var reference = new ProjectReferenceProjectItem(project, FindProject(change.FilePath));
+							if (project is MSBuildBasedProject { IsSdkStyleProject: true }) {
+								// An SDK-style project finds it by its path alone.
+								reference.RemoveMetadata("Project");
+								reference.RemoveMetadata("Name");
+							}
+							project.Items.Add(reference);
+							Touch(project);
+							Restore(project);
+						}
+						break;
+					case ProjectChangeKind.RemoveProjectReference:
+						if (ReferenceTo(project, change.FilePath) is { } removedReference) {
+							project.Items.Remove(removedReference);
+							Touch(project);
+							Restore(project);
+						}
+						break;
+					case ProjectChangeKind.AddAssemblyReference:
+						if (Assembly(project, change.Name) == null) {
+							var assembly = new ReferenceProjectItem(project, change.Name);
+							if (change.FilePath.Length > 0)
+								assembly.HintPath = FileUtility.GetRelativePath(project.Directory, change.FilePath);
+							project.Items.Add(assembly);
+							Touch(project);
+						}
+						break;
+					case ProjectChangeKind.RemoveAssemblyReference:
+						if (Assembly(project, change.Name) is { } removedAssembly) {
+							project.Items.Remove(removedAssembly);
+							Touch(project);
+						}
+						break;
+					case ProjectChangeKind.SetPackageReference:
+						ProjectPackageReferences.AddOrUpdate(MSBuild(project), change.Name, change.Value);
+						Touch(project);
+						Restore(project);
+						break;
+					case ProjectChangeKind.RemovePackageReference:
+						if (ProjectPackageReferences.Remove(MSBuild(project), change.Name)) {
+							Touch(project);
+							Restore(project);
+						}
+						break;
+					case ProjectChangeKind.SetProperty:
+					case ProjectChangeKind.SetUserProperty:
+						MSBuild(project).SetProperty(null, null, change.Name, change.Value,
+							change.Kind == ProjectChangeKind.SetUserProperty ? PropertyStorageLocations.Base | PropertyStorageLocations.UserFile : PropertyStorageLocations.Base, true);
+						Touch(project);
+						break;
+					case ProjectChangeKind.AddProject:
+						(change.Name == null ? solution : EnsureFolder(change.Name)).AddExistingProject(FileName.Create(change.ProjectPath));
+						saveSolution = true;
+						break;
+					case ProjectChangeKind.RemoveProject:
+						touched.Remove(project);
+						project.ParentFolder.Items.Remove(project);
+						saveSolution = true;
+						break;
+					case ProjectChangeKind.RenameProject:
+						RenameProject(project, RenamedProjectPath(change));
+						break;
+					case ProjectChangeKind.SetStartupProjects:
+						if (change.Paths.Count == 1)
+							solution.StartupProject = FindProject(change.Paths[0]);
+						else
+							solution.SetStartupEntries(change.Paths.Select(p => new StartupEntry(FindProject(p), StartupAction.Start)));
+						saveSolutionPreferences = true;
+						break;
+					case ProjectChangeKind.CreateSolutionFolder:
+						EnsureFolder(change.Name);
+						saveSolution = true;
+						break;
+					case ProjectChangeKind.RenameSolutionFolder:
+						FindFolder(change.Name).Name = change.Value;
+						saveSolution = true;
+						break;
+					case ProjectChangeKind.AddSolutionConfiguration:
+						solution.ConfigurationNames.Add(change.Name, change.Value ?? solution.ActiveConfiguration.Configuration);
+						saveSolution = true;
+						break;
+					case ProjectChangeKind.RemoveSolutionConfiguration:
+						solution.ConfigurationNames.Remove(change.Name);
+						saveSolution = true;
+						break;
+					case ProjectChangeKind.RenameLaunchProfile when project.Preferences.Get(LaunchSettingsProfile.SelectedProfilePreferenceKey, string.Empty) == change.Name:
+						project.Preferences.Set(LaunchSettingsProfile.SelectedProfilePreferenceKey, change.Value);
+						project.SavePreferences();
+						break;
+				}
+			}
+
+			void Touch(IProject project)
+			{
+				if (!touched.Contains(project))
+					touched.Add(project);
+			}
+
+			void Restore(IProject project)
+			{
+				if (!restore.Contains(project))
+					restore.Add(project);
+			}
+
+			static ProjectReferenceProjectItem ReferenceTo(IProject project, string path)
+				=> project.Items.OfType<ProjectReferenceProjectItem>().FirstOrDefault(r => r.FileName != null && FileUtility.IsEqualFileName(r.FileName, path));
+
+			// "Name, Version=..." is the assembly too.
+			static ReferenceProjectItem Assembly(IProject project, string name)
+				=> project.Items.OfType<ReferenceProjectItem>().FirstOrDefault(r => r.ItemType == ItemType.Reference
+					&& string.Equals(r.Include.Split(',')[0].Trim(), name.Split(',')[0].Trim(), StringComparison.OrdinalIgnoreCase));
+
+			ISolutionFolder EnsureFolder(string path)
+			{
+				ISolutionFolder folder = solution;
+				foreach (string name in path.Split('/'))
+					folder = folder.Items.OfType<ISolutionFolder>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)) ?? folder.CreateFolder(name);
+				return folder;
+			}
+
+			void RenameProject(IProject project, string newPath)
+			{
+				SaveProjects();
+				string oldPath = project.FileName.ToString();
+				var startup = solution.StartupEntries.Select(e => (Path: e.Project.FileName.ToString(), e.Action)).ToArray();
+				bool multiple = solution.HasMultipleStartupProjects;
+				var referencing = solution.Projects.Where(p => p != project && IsLoaded(p) && ReferenceTo(p, oldPath) != null).ToArray();
+				SD.FileService.GetOpenFile(project.FileName)?.WorkbenchWindow?.CloseWindow(force: true);
+				ISolutionFolder folder = project.ParentFolder;
+				// Out of the solution first: the project must not be loaded from a path that is about to disappear, and adding
+				// it back is what writes the new path into the solution file.
+				folder.Items.Remove(project);
+				try {
+					File.Move(oldPath, newPath);
+				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+					folder.AddExistingProject(FileName.Create(oldPath));
+					throw;
+				}
+				if (File.Exists(oldPath + ".user"))
+					File.Move(oldPath + ".user", newPath + ".user", overwrite: true);
+				IProject renamed = folder.AddExistingProject(FileName.Create(newPath));
+				foreach (IProject other in referencing) {
+					ReferenceTo(other, oldPath).FileName = FileName.Create(newPath);
+					other.Save();
+				}
+				string Current(string path) => FileUtility.IsEqualFileName(path, oldPath) ? newPath : path;
+				if (startup.Any(s => FileUtility.IsEqualFileName(s.Path, oldPath))) {
+					if (multiple)
+						solution.SetStartupEntries(startup.Select(s => new StartupEntry(FindProject(Current(s.Path)), s.Action)).Where(e => e.Project != null));
+					else if (renamed.IsStartable)
+						solution.StartupProject = renamed;
+					saveSolutionPreferences = true;
+				}
+				saveSolution = true;
+			}
+
+			void SaveProjects()
+			{
+				foreach (var group in created.GroupBy(c => c.Project).ToArray()) {
+					// The new files are on disk now: the project's wildcards may include them.
+					(group.Key as MSBuildBasedProject)?.PerformUpdateOnProjectFile(() => { });
+					foreach (var (project, file, itemType) in group) {
+						var fileName = FileName.Create(file);
+						if (project.FindFile(fileName) == null)
+							project.Items.Add(new FileProjectItem(project, itemType != null ? new ItemType(itemType) : project.GetDefaultItemType(file)) { FileName = fileName });
+					}
+				}
+				created.Clear();
+				foreach (IProject project in touched)
+					project.Save();
+				touched.Clear();
+			}
+
+			public void Save()
+			{
+				SaveProjects();
+				foreach (var (project, text) in launchSettings) {
+					string path = LaunchSettingsProfile.GetPath(project.Directory);
+					try {
+						LaunchSettingsEditor.WriteFile(path, text);
+					} catch (LaunchSettingsEditException ex) {
+						throw new IOException(ex.Message);
+					}
+				}
+				if (saveSolution)
+					solution.Save();
+				if (saveSolutionPreferences)
+					solution.SavePreferences();
+				foreach (IProject project in restore.Where(p => !p.IsDisposed))
+					SD.GetService<IWorkspaceRestoreService>()?.RestoreProject(project);
+				ProjectBrowserPad.RefreshView();
+				System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+			}
+			#endregion
+		}
+		#endregion
+	}
+}

@@ -71,6 +71,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeTextChangesAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<SolutionEventKind, string, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeSolutionEventsAsync(sink, cancellationToken));
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Run(() => inner.UpdateWorkspaceAsync(changes, cancellationToken));
+		public Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string> projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken) => Run(() => inner.BuildWorkspaceAsync(action, projectPaths, properties, cancellationToken));
+		public Task<bool> LaunchProjectAsync(string projectPath, bool debug, CancellationToken cancellationToken) => Run(() => inner.LaunchProjectAsync(projectPath, debug, cancellationToken));
+		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken) => Run(() => inner.SetProjectLoadedAsync(projectPath, loaded, cancellationToken));
+		public Task<IReadOnlyDictionary<string, string>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken) => Run(() => inner.GetProjectPropertiesAsync(projectPath, names, cancellationToken));
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken) => Run(() => inner.ExecuteIdeCommandAsync(command, cancellationToken));
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.CloseToolWindowAsync(toolWindowType, cancellationToken));
 		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.HideToolWindowAsync(toolWindowType, cancellationToken));

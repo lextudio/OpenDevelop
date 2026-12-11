@@ -705,7 +705,7 @@ namespace OpenDevelop.Extensibility.Settings
 		/// <summary>Text of several lines; the options page edits it in a multi-line box.</summary>
 		public static SettingStringFormat MultiLine() => new("multiLine", _ => true);
 
-		/// <summary>A file or folder path; any text is accepted.</summary>
+		/// <summary>A file or folder path. The format accepts any text; the options page refuses an absolute path, when the user changes it, that does not exist.</summary>
 		public static SettingStringFormat Path(SettingPathKind kind) => new("path:" + kind.Name, _ => true);
 
 		/// <summary>A value the options page masks. It is stored like any other setting, not encrypted.</summary>

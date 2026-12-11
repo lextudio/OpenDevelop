@@ -1490,6 +1490,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		static OpenDevelop.Extensibility.Settings.SettingStringFormat? Format(SettingDescription setting)
 			=> OpenDevelop.Extensibility.Settings.SettingStringFormat.FromName(setting.Format);
 
+		/// <summary>
+		/// Why a value of a <c>path:</c> format names no existing file or folder of its kind, or null. A relative path is not
+		/// checked, because only the extension knows what it is relative to.
+		/// </summary>
+		internal static string PathProblem(string format, string path)
+		{
+			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
+				return null;
+			return format switch {
+				"path:file" when !System.IO.File.Exists(path) => "the file \"" + path + "\" does not exist",
+				"path:folder" when !System.IO.Directory.Exists(path) => "the folder \"" + path + "\" does not exist",
+				"path:fileOrFolder" when !System.IO.Path.Exists(path) => "\"" + path + "\" does not exist",
+				_ => null,
+			};
+		}
+
 		static bool InRange(SettingDescription setting, decimal value) => !(value < setting.DecimalMinimum) && !(value > setting.DecimalMaximum);
 
 		/// <summary>Writes every setting; refuses (and writes nothing) while an integer field holds no integer in its range.</summary>
@@ -1529,9 +1545,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case TextBox text when setting.Kind == StringArrayKind:
 						// One item per line; blank lines are not items.
+						string[] loaded = loadedItems.TryGetValue(setting.Id, out var known) ? known : Array.Empty<string>();
 						string[] lines = text.Text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToArray();
-						if ((ItemProblem(setting, lines) ?? ChangeProblem(setting, loadedItems.TryGetValue(setting.Id, out var loaded) ? loaded : Array.Empty<string>(), lines)) is { } problem) {
+						if ((ItemProblem(setting, lines) ?? ChangeProblem(setting, loaded, lines)) is { } problem) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + problem + ".");
+							return false;
+						}
+						if (lines.Except(loaded).Select(line => PathProblem(setting.Format, line)).FirstOrDefault(p => p != null) is { } itemPathProblem) {
+							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + itemPathProblem + ".");
 							return false;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(lines)));
@@ -1573,6 +1594,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case TextBox text when Format(setting) is { } format && !format.Accepts(text.Text):
 						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not in the " + format.Name + " format.");
+						return false;
+					case TextBox text when PathProblem(setting.Format, text.Text) is { } pathProblem && text.Text != read(setting.Id):
+						// Only a path typed now: one that has gone missing since must not keep the other settings from being saved.
+						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + pathProblem + ".");
 						return false;
 					case TextBox text:
 						values.Add((setting.Id, text.Text));

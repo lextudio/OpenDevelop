@@ -293,6 +293,12 @@ namespace OpenDevelop.Extensibility.Commands
 		/// <summary>The second stroke's key, or null for a single stroke.</summary>
 		public string? SecondKey { get; }
 
+		/// <summary>
+		/// When the shortcut runs the command, beside the command's own <c>EnabledWhen</c>: null for always. While it does not hold, the
+		/// key is free for other commands. A shortcut the user sets in the options replaces this one and has no constraint.
+		/// </summary>
+		public ActivationConstraint? ActivationConstraint { get; init; }
+
 		/// <summary>The form of the AddInTree <c>shortcut</c> attribute: <c>Control|Shift|R</c>, strokes separated by a comma.</summary>
 		public override string ToString()
 		{

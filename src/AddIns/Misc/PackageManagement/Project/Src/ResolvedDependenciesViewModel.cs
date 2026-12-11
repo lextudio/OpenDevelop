@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.NuGet;
+using ICSharpCode.SharpDevelop.NuGet;
 using ICSharpCode.SharpDevelop.Project;
 using NuGet.Versioning;
 using NuGet.Frameworks;

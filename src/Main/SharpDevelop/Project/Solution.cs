@@ -598,13 +598,23 @@ namespace ICSharpCode.SharpDevelop.Project
 			
 			foreach (IProject project in this.Projects) {
 				if (FileUtility.IsBaseDirectory(project.Directory, oldName)) {
+					bool includedByImport = false;
 					foreach (ProjectItem item in project.Items) {
 						if (FileUtility.IsBaseDirectory(oldName, item.FileName)) {
 							SD.GetRequiredService<IProjectServiceRaiseEvents>().RaiseProjectItemRemoved(new ProjectItemEventArgs(project, item));
-							item.FileName = FileName.Create(FileUtility.RenameBaseDirectory(item.FileName, oldName, newName));
+							try {
+								item.FileName = FileName.Create(FileUtility.RenameBaseDirectory(item.FileName, oldName, newName));
+							} catch (InvalidOperationException) {
+								// The item comes from an import (an SDK's default globs): it cannot be edited, and the
+								// next evaluation finds the file under its new name.
+								includedByImport = true;
+								continue;
+							}
 							SD.GetRequiredService<IProjectServiceRaiseEvents>().RaiseProjectItemAdded(new ProjectItemEventArgs(project, item));
 						}
 					}
+					if (includedByImport)
+						(project as MSBuildBasedProject)?.PerformUpdateOnProjectFile(() => { });
 				}
 			}
 		}

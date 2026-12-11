@@ -1806,8 +1806,13 @@ namespace OpenDevelop.Extensibility.Build
 					item.Add(new XAttribute("tooltip", tooltip));
 			}
 			var shortcuts = configuration.EffectiveShortcuts;
-			if (withShortcuts && shortcuts.Count > 0)
+			if (withShortcuts && shortcuts.Count > 0) {
 				item.Add(new XAttribute("shortcut", string.Join("; ", shortcuts.Select(s => s.ToString()))));
+				// The conditions of single shortcuts, as XML text: a codon has no elements of its own besides its sub-items.
+				if (shortcuts.Any(s => s.ActivationConstraint is not null))
+					item.Add(new XAttribute("shortcutwhen", string.Concat(shortcuts.Where(s => s.ActivationConstraint is not null)
+						.Select(s => new XElement("When", new XAttribute("shortcut", s.ToString()), ToCondition(s.ActivationConstraint!)).ToString(SaveOptions.DisableFormatting)))));
+			}
 			if (showsIcon)
 				item.Add(new XAttribute("icon", icon));
 			if (!string.IsNullOrEmpty(insertBefore))

@@ -249,4 +249,34 @@ public sealed class LaunchSettingsEditorTests : IDisposable
 		foreach (string name in names)
 			Assert.True(profiles.TryGetProperty(name, out _), "profile " + name + " is present in:\n" + text);
 	}
+
+	const string TwoProfiles = "{\n  // kept\n  \"profiles\": {\n    \"A\": {\n      \"commandName\": \"Project\",\n      \"launchBrowser\": true\n    },\n    \"B\": { \"commandName\": \"IISExpress\" }\n  }\n}\n";
+
+	[Fact]
+	public void RemoveProfile_KeepsTheRestOfTheFile()
+	{
+		Assert.Equal("{\n  // kept\n  \"profiles\": {\n    \"B\": { \"commandName\": \"IISExpress\" }\n  }\n}\n", LaunchSettingsEditor.RemoveProfile(TwoProfiles, "A"));
+		Assert.Equal("{\n  // kept\n  \"profiles\": {\n    \"A\": {\n      \"commandName\": \"Project\",\n      \"launchBrowser\": true\n    }\n  }\n}\n", LaunchSettingsEditor.RemoveProfile(TwoProfiles, "B"));
+		string none = LaunchSettingsEditor.RemoveProfile(LaunchSettingsEditor.RemoveProfile(TwoProfiles, "A"), "B");
+		Assert.Empty(LaunchSettingsEditor.GetProfileNames(none));
+		Assert.Equal(new[] { "C" }, LaunchSettingsEditor.GetProfileNames(LaunchSettingsEditor.AddProfile(none, "C", null)));
+		Assert.Throws<LaunchSettingsEditException>(() => LaunchSettingsEditor.RemoveProfile(TwoProfiles, "C"));
+	}
+
+	[Fact]
+	public void RenameAndDuplicateProfile_ChangeOnlyThatProfile()
+	{
+		Assert.Equal(TwoProfiles.Replace("\"A\"", "\"New\""), LaunchSettingsEditor.RenameProfile(TwoProfiles, "A", "New"));
+		Assert.Throws<LaunchSettingsEditException>(() => LaunchSettingsEditor.RenameProfile(TwoProfiles, "A", "B"));
+		Assert.Equal(TwoProfiles.Replace("\"IISExpress\" }", "\"IISExpress\" },\n    \"C\": { \"commandName\": \"IISExpress\" }"), LaunchSettingsEditor.DuplicateProfile(TwoProfiles, "B", "C"));
+	}
+
+	[Fact]
+	public void SetProfileProperty_KeepsTheKindOfTheValue()
+	{
+		Assert.Equal(TwoProfiles.Replace("true", "false"), LaunchSettingsEditor.SetProfileProperty(TwoProfiles, "A", "launchBrowser", "false"));
+		Assert.Equal(TwoProfiles.Replace(",\n      \"launchBrowser\": true", ""), LaunchSettingsEditor.SetProfileProperty(TwoProfiles, "A", "launchBrowser", null));
+		Assert.Equal(TwoProfiles.Replace("true\n", "true,\n      \"commandLineArgs\": \"-x\"\n"), LaunchSettingsEditor.SetProfileProperty(TwoProfiles, "A", "commandLineArgs", "-x"));
+		Assert.Equal("{\"profiles\":{\"A\": { \"x\": \"1\" }}}", LaunchSettingsEditor.SetProfileProperty("{\"profiles\":{\"A\": {}}}", "A", "x", "1"));
+	}
 }

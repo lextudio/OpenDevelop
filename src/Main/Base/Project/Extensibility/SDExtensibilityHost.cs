@@ -18,7 +18,7 @@ using OpenDevelop.Extensibility.Workspaces;
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
 	/// <summary>The in-process implementation of the OpenDevelop.Extensibility API over the <see cref="SD"/> services.</summary>
-	public sealed class SDExtensibilityHost : IExtensibilityHost
+	public sealed partial class SDExtensibilityHost : IExtensibilityHost
 	{
 		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
 		{
@@ -310,16 +310,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return await SD.ProjectService.OpenSolutionOrProjectAsync(FileName.Create(path), cancellationToken);
 		}
 
-		static string[] TargetFrameworksOf(IProject project)
-		{
-			if (project is not MSBuildBasedProject msbuild)
-				return Array.Empty<string>();
-			string frameworks = msbuild.GetEvaluatedProperty("TargetFrameworks");
-			if (string.IsNullOrWhiteSpace(frameworks))
-				frameworks = msbuild.GetEvaluatedProperty("TargetFramework");
-			return (frameworks ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-		}
-
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken)
 			=> SnapshotAsync(project => true, true, cancellationToken);
 
@@ -335,34 +325,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				|| (projectGuids != null && project.IdGuid != Guid.Empty && projectGuids.Contains(project.IdGuid))
 				|| (capabilities != null && OpenDevelop.Extensibility.ProjectCapability.Satisfies(capabilities,
 					ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language))), includeItems, cancellationToken);
-		}
-
-		Task<SolutionSnapshot> SnapshotAsync(Func<IProject, bool> include, bool includeItems, CancellationToken cancellationToken)
-		{
-			// The project model belongs to the main thread; the snapshot is a copy that is safe anywhere.
-			return SD.MainThread.InvokeAsync(() => {
-				ISolution solution = SD.ProjectService.CurrentSolution;
-				if (solution == null)
-					return null;
-				var projects = solution.Projects.Where(include).Select(project => new ProjectSnapshot(
-					project.Name,
-					project.FileName?.ToString() ?? string.Empty,
-					project.Language,
-					project.AssemblyName,
-					!includeItems ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
-						.Where(item => item.FileName != null)
-						.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
-						.ToArray()) {
-					TargetFrameworks = TargetFrameworksOf(project),
-					ProjectReferences = !includeItems ? Array.Empty<string>() : project.Items.OfType<ProjectReferenceProjectItem>()
-						.Where(reference => reference.FileName != null)
-						.Select(reference => reference.FileName.ToString())
-						.ToArray(),
-					Guid = project.IdGuid,
-					Capabilities = ProjectFileFacts.Read(project.FileName?.ToString()).CapabilitiesFor(project.Language),
-				}).ToArray();
-				return new SolutionSnapshot(solution.FileName.ToString(), projects);
-			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<OpenDevelop.Extensibility.Documents.DocumentEventKind, string> sink, CancellationToken cancellationToken)
@@ -473,6 +435,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// Everything here runs on the main thread: the project service raises its events there, and the observed
 			// solution is only read and replaced there.
 			ISolution observed = null;
+			var changed = new ProjectChangeCollector(path => {
+				if (observed != null && observed.Projects.Any(p => p.FileName != null && FileUtility.IsEqualFileName(p.FileName.ToString(), path)))
+					sink(SolutionEventKind.ProjectChanged, observed.FileName.ToString(), path);
+			});
+			EventHandler startupChanged = (sender, e) => {
+				if (observed != null)
+					sink(SolutionEventKind.StartupProjectsChanged, observed.FileName.ToString(), null);
+			};
 			ICSharpCode.SharpDevelop.Dom.ModelCollectionChangedEventHandler<IProject> projectsChanged = (removed, added) => {
 				ISolution solution = observed;
 				if (solution == null)
@@ -486,11 +456,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			PropertyChangedEventHandler<ISolution> solutionChanged = (sender, e) => {
 				if (observed != null) {
 					observed.Projects.CollectionChanged -= projectsChanged;
+					observed.StartupProjectChanged -= startupChanged;
 					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Closed, observed.FileName.ToString(), null);
 				}
 				observed = e.NewValue;
 				if (observed != null) {
 					observed.Projects.CollectionChanged += projectsChanged;
+					observed.StartupProjectChanged += startupChanged;
 					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opened, observed.FileName.ToString(), null);
 				}
 			};
@@ -500,18 +472,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			};
 			await SD.MainThread.InvokeAsync(() => {
 				observed = SD.ProjectService.CurrentSolution;
-				if (observed != null)
+				if (observed != null) {
 					observed.Projects.CollectionChanged += projectsChanged;
+					observed.StartupProjectChanged += startupChanged;
+				}
 				SD.ProjectService.CurrentSolutionChanged += solutionChanged;
 				SD.ProjectService.LoadingSolutionChanged += loadingChanged;
+				changed.Start();
 				// A load already going on counts as one that starts now.
 				loadingChanged(null, EventArgs.Empty);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
 			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
 				SD.ProjectService.CurrentSolutionChanged -= solutionChanged;
 				SD.ProjectService.LoadingSolutionChanged -= loadingChanged;
-				if (observed != null)
+				if (observed != null) {
 					observed.Projects.CollectionChanged -= projectsChanged;
+					observed.StartupProjectChanged -= startupChanged;
+				}
+				changed.Dispose();
 				observed = null;
 			}));
 		}
@@ -564,39 +542,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			LoggingService.Error("An OpenDevelop.Extensibility extension failed", exception);
 		}
 
-		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
-		{
-			return SD.MainThread.InvokeAsync(() => {
-				ISolution solution = SD.ProjectService.CurrentSolution;
-				var projects = solution?.Projects.Where(p => p.FileName != null).ToArray() ?? Array.Empty<IProject>();
-				// Check every change first, so the batch is applied whole or not at all.
-				var plan = PlanWorkspaceChanges(changes,
-					path => projects.FirstOrDefault(p => FileUtility.IsEqualFileName(p.FileName, FileName.Create(path))),
-					(project, file) => project.FindFile(FileName.Create(file)) != null,
-					File.Exists);
-				var touched = new List<IProject>();
-				foreach (var (project, change) in plan) {
-					var fileName = FileName.Create(change.FilePath);
-					if (change.Kind == ProjectChangeKind.RunCustomTool) {
-						// The tool runs off the main thread and adds its own output; the project is saved then.
-						if (project.FindFile(fileName) is FileProjectItem item && !string.IsNullOrEmpty(item.CustomTool))
-							CustomToolsService.RunCustomTool(item, showMessageBoxOnErrors: false);
-						continue;
-					}
-					if (change.Kind == ProjectChangeKind.AddFile) {
-						var itemType = change.ItemType != null ? new ItemType(change.ItemType) : project.GetDefaultItemType(change.FilePath);
-						project.Items.Add(new FileProjectItem(project, itemType) { FileName = fileName });
-					} else {
-						project.Items.Remove(project.FindFile(fileName));
-					}
-					if (!touched.Contains(project))
-						touched.Add(project);
-				}
-				foreach (IProject project in touched)
-					project.Save();
-			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
-		}
-
 		/// <summary>
 		/// Checks a workspace batch and returns the changes that do something, each with its project, before anything
 		/// changes: an unknown project is an <see cref="ArgumentException"/>, a missing file to add a
@@ -604,17 +549,29 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// removed with a Remove item, as VS's project system does. Adding a
 		/// file the project already contains, and removing one it does not, are dropped, as is running the custom tool of
 		/// a file the project does not contain. A later change sees the effect
-		/// of the earlier ones in the same batch.
+		/// of the earlier ones in the same batch. Every other kind of change is left to <paramref name="check"/>, which throws
+		/// when it cannot be made.
 		/// </summary>
 		public static List<(TProject Project, ProjectChange Change)> PlanWorkspaceChanges<TProject>(IReadOnlyList<ProjectChange> changes,
-			Func<string, TProject> findProject, Func<TProject, string, bool> containsFile, Func<string, bool> fileExists)
+			Func<string, TProject> findProject, Func<TProject, string, bool> containsFile, Func<string, bool> fileExists, Action<TProject, ProjectChange> check = null)
 			where TProject : class
 		{
 			var plan = new List<(TProject Project, ProjectChange Change)>();
 			var added = new HashSet<(TProject, string)>();
 			var removed = new HashSet<(TProject, string)>();
 			foreach (ProjectChange change in changes) {
+				// A change to the solution names no project of it: AddProject's is not there yet.
+				if (string.IsNullOrEmpty(change.ProjectPath) || change.Kind == ProjectChangeKind.AddProject) {
+					check?.Invoke(null, change);
+					plan.Add((null, change));
+					continue;
+				}
 				TProject project = findProject(change.ProjectPath) ?? throw new ArgumentException("The project is not in the open solution: " + change.ProjectPath, nameof(changes));
+				if (change.Kind is not (ProjectChangeKind.AddFile or ProjectChangeKind.RemoveFile or ProjectChangeKind.RunCustomTool)) {
+					check?.Invoke(project, change);
+					plan.Add((project, change));
+					continue;
+				}
 				string key = FileUtility.NormalizePath(change.FilePath);
 				bool contains = (containsFile(project, change.FilePath) || added.Contains((project, key))) && !removed.Contains((project, key));
 				if (change.Kind == ProjectChangeKind.RunCustomTool) {

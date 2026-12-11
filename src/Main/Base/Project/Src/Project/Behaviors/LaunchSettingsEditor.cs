@@ -38,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// System.Text.Json cannot write a document back with its comments, and Newtonsoft.Json would
 	/// re-indent the whole file; positions from <see cref="Utf8JsonReader"/> make an insertion exact.
 	/// </summary>
-	public static class LaunchSettingsEditor
+	public static partial class LaunchSettingsEditor
 	{
 		const string SchemaUrl = "http://json.schemastore.org/launchsettings.json";
 
@@ -106,21 +106,35 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// written (read-only, locked by another editor, no space): the original file is left as it was.</exception>
 		public static void AddProfileToFile(string path, string name, string compatibleTargetFramework)
 		{
+			WriteFile(path, AddProfile(ReadFile(path), name, compatibleTargetFramework));
+		}
+
+		/// <summary>The file's text with its byte order mark as the first character, or empty when it does not exist.</summary>
+		/// <exception cref="LaunchSettingsEditException">The file cannot be read.</exception>
+		public static string ReadFile(string path)
+		{
 			try {
-				bool exists = File.Exists(path);
-				byte[] raw = exists ? File.ReadAllBytes(path) : Array.Empty<byte>();
-				bool bom = raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF;
-				string existing = Encoding.UTF8.GetString(raw, bom ? 3 : 0, raw.Length - (bom ? 3 : 0));
-				string updated = AddProfile(existing, name, compatibleTargetFramework);
+				return File.Exists(path) ? Encoding.UTF8.GetString(File.ReadAllBytes(path)) : string.Empty;
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
+				throw new LaunchSettingsEditException("Could not read " + path + ": " + ex.Message);
+			}
+		}
+
+		/// <summary>Replaces the file with this text (a byte order mark is its first character), creating its directory.</summary>
+		/// <exception cref="LaunchSettingsEditException">The file cannot be written (read-only, locked by another editor, no
+		/// space): it is left as it was.</exception>
+		public static void WriteFile(string path, string text)
+		{
+			try {
 				string directory = Path.GetDirectoryName(Path.GetFullPath(path));
 				Directory.CreateDirectory(directory);
-				if (exists && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
+				if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
 					throw new IOException("the file is read-only");
 				// Write beside it and replace: File.WriteAllText truncates first, so a failure halfway (disk full,
 				// media gone) would leave the user's launchSettings.json empty.
 				string temp = Path.Combine(directory, Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
 				try {
-					File.WriteAllText(temp, updated, new UTF8Encoding(bom));
+					File.WriteAllText(temp, text, new UTF8Encoding(false));
 					File.Move(temp, path, overwrite: true);
 				} finally {
 					try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { }

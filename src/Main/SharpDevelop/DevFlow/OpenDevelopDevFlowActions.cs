@@ -3422,7 +3422,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand().Run();
 					break;
 				case "ctrl+f5":
+#pragma warning disable OD0001 // The IDE's own menu command.
 					new ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger().Run();
+#pragma warning restore OD0001
 					break;
 				case "shift+f5":
 					new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand().Run();

@@ -552,7 +552,7 @@ public class AddInManifestGeneratorTests
 
 		// The path the IDE's tree node factory service reads.
 		Assert.Equal(AddInManifestGenerator.TreeNodeFactoriesPath, AddInManifestGenerator.HostContributionPath(HostContribution.TreeNodeFactory(typeof(HostClass))));
-		Assert.Contains("\"" + AddInManifestGenerator.TreeNodeFactoriesPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "SharpDevelop", "Dom", "TreeNodeFactoryService.cs")));
+		Assert.Contains("\"" + AddInManifestGenerator.TreeNodeFactoriesPath + "\"", File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "Dom", "TreeNodeFactoryService.cs")));
 		Assert.Same(typeof(HostClass), HostContribution.Pad(typeof(HostClass), "P", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, toolPane: typeof(HostClass)).ToolPane);
 		Assert.Throws<ArgumentException>(() => HostContribution.Pad(typeof(HostClass), "P", OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, toolPane: typeof(Command)));
 

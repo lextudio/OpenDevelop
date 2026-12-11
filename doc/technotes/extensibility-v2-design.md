@@ -587,6 +587,26 @@ The IDE and the add-ins moved to the `SD` services, which are the in-process ser
 in-process VisualStudio.Extensibility extension) and stay. The assemblies below `ICSharpCode.SharpDevelop` (Core.WinForms,
 Core.Presentation, Designer.Presentation) cannot reach `SD` and still use the static classes.
 
+## Workspace updates, builds and launches (2026-12-11)
+
+`Workspaces()` covers what VS's project query API (`Microsoft.VisualStudio.ProjectSystem.Query`) offers an extension, in its own
+shape: snapshots to read, one `UpdateAsync` batch to change, and methods for what runs (`BuildAsync`, `RebuildAsync`,
+`CleanAsync`, `RunAsync`, `DebugAsync`, `ReloadProjectAsync`, `UnloadProjectAsync`). The types are in `WorkspaceActions.cs` and
+`Workspaces.cs`; the IDE's side is `SDExtensibilityHost.Workspace.cs`.
+
+- A batch is checked whole (`PlanWorkspaceChanges`, then `WorkspaceUpdate.Check`) before the first change. The check sees the
+  solution as it is before the batch; only launch profiles and added or removed files are followed through it. A failure of the
+  disk during the second half is not rolled back.
+- A new file is written first, then the project is evaluated again, and an item is added only when no wildcard includes the file.
+- Removing and renaming projects comes last in a batch, because the project object is replaced.
+- Builds and launches ask for workspace trust and fail while a build or a debug session runs; they do not ask the user to stop it.
+- `SolutionEventKind.ProjectChanged` is raised once per project when the main thread is idle, however many items changed. It
+  refreshes `TrackProjectsAsync`.
+- The command classes `BuildProject`, `Build`, `Rebuild`, `Clean`, `Execute` and their variants are obsolete (`OD0001`) as a way
+  to build or start something. They remain the IDE's own menu items.
+- Not covered: property pages, per-configuration data other than the active one, COM and shared-project references, file
+  metadata. `vs-extensibility-apigap` lists them under `ProjectQuery`.
+
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 
 A `[Contribution]` `ToolWindow` (VisualStudio.Extensibility's shape) has a `ToolWindowConfiguration` (title and a

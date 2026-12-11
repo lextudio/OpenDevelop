@@ -1,5 +1,5 @@
 using System.Xml.Linq;
-using ICSharpCode.PackageManagement;
+using ICSharpCode.SharpDevelop.NuGet;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;

@@ -14,7 +14,22 @@ namespace OpenDevelop.Extensibility.Workspaces
 	{
 		string Path { get; }
 
+		/// <summary>The solution file's name without its extension.</summary>
+		string Name { get; }
+
 		IReadOnlyList<IProjectSnapshot> Projects { get; }
+
+		IReadOnlyList<string> StartupProjects { get; }
+
+		string ActiveConfiguration { get; }
+
+		string ActivePlatform { get; }
+
+		IReadOnlyList<string> Configurations { get; }
+
+		IReadOnlyList<string> Platforms { get; }
+
+		IReadOnlyList<SolutionFolderSnapshot> SolutionFolders { get; }
 	}
 
 	/// <summary>
@@ -36,6 +51,36 @@ namespace OpenDevelop.Extensibility.Workspaces
 		IReadOnlyList<string> TargetFrameworks { get; }
 
 		IReadOnlyList<ProjectFileSnapshot> Files { get; }
+
+		Guid TypeGuid { get; }
+
+		string DefaultNamespace { get; }
+
+		bool IsLoaded { get; }
+
+		bool IsRunnable { get; }
+
+		string? SolutionFolder { get; }
+
+		string ActiveConfiguration { get; }
+
+		string ActivePlatform { get; }
+
+		IReadOnlyList<string> Configurations { get; }
+
+		IReadOnlyList<string> Platforms { get; }
+
+		IReadOnlyList<string> ProjectReferences { get; }
+
+		IReadOnlyList<PackageReferenceSnapshot> PackageReferences { get; }
+
+		IReadOnlyList<AssemblyReferenceSnapshot> AssemblyReferences { get; }
+
+		IReadOnlyList<string> Folders { get; }
+
+		IReadOnlyList<LaunchProfileSnapshot> LaunchProfiles { get; }
+
+		IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; }
 	}
 
 	/// <summary>An immutable copy of the open solution: its file and its projects.</summary>
@@ -53,6 +98,24 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public IReadOnlyList<ProjectSnapshot> Projects { get; }
 
 		IReadOnlyList<IProjectSnapshot> ISolutionSnapshot.Projects => Projects;
+
+		public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
+
+		/// <summary>The full paths of the projects F5 starts, in the order it starts them.</summary>
+		public IReadOnlyList<string> StartupProjects { get; init; } = Array.Empty<string>();
+
+		/// <summary>The active solution configuration, such as <c>Debug</c>.</summary>
+		public string ActiveConfiguration { get; init; } = string.Empty;
+
+		/// <summary>The active solution platform, such as <c>Any CPU</c>.</summary>
+		public string ActivePlatform { get; init; } = string.Empty;
+
+		public IReadOnlyList<string> Configurations { get; init; } = Array.Empty<string>();
+
+		public IReadOnlyList<string> Platforms { get; init; } = Array.Empty<string>();
+
+		/// <summary>Every solution folder, the ones inside another included.</summary>
+		public IReadOnlyList<SolutionFolderSnapshot> SolutionFolders { get; init; } = Array.Empty<SolutionFolderSnapshot>();
 	}
 
 	/// <summary>An immutable copy of one project.</summary>
@@ -91,6 +154,42 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>Its capabilities (<see cref="ProjectCapability"/>), as <c>ActiveProjectCapability</c> tests them.</summary>
 		public IReadOnlyList<string> Capabilities { get; init; } = Array.Empty<string>();
+
+		/// <summary>The GUID of the project's type in the solution file.</summary>
+		public Guid TypeGuid { get; init; }
+
+		/// <summary>The namespace new files of the project get.</summary>
+		public string DefaultNamespace { get; init; } = string.Empty;
+
+		/// <summary>False for a project that is unloaded, missing or failed to load: only its name and path are known.</summary>
+		public bool IsLoaded { get; init; } = true;
+
+		/// <summary>Whether it can be a startup project.</summary>
+		public bool IsRunnable { get; init; }
+
+		/// <summary>The path of the solution folder it is in (<see cref="SolutionFolderSnapshot.Path"/>), or null at the top.</summary>
+		public string? SolutionFolder { get; init; }
+
+		/// <summary>The project's own active configuration, which the solution's maps to.</summary>
+		public string ActiveConfiguration { get; init; } = string.Empty;
+
+		public string ActivePlatform { get; init; } = string.Empty;
+
+		public IReadOnlyList<string> Configurations { get; init; } = Array.Empty<string>();
+
+		public IReadOnlyList<string> Platforms { get; init; } = Array.Empty<string>();
+
+		public IReadOnlyList<PackageReferenceSnapshot> PackageReferences { get; init; } = Array.Empty<PackageReferenceSnapshot>();
+
+		public IReadOnlyList<AssemblyReferenceSnapshot> AssemblyReferences { get; init; } = Array.Empty<AssemblyReferenceSnapshot>();
+
+		/// <summary>The full paths of the folders that hold the project's files, and of the empty ones it lists.</summary>
+		public IReadOnlyList<string> Folders { get; init; } = Array.Empty<string>();
+
+		/// <summary>The profiles of its <c>launchSettings.json</c>, in file order.</summary>
+		public IReadOnlyList<LaunchProfileSnapshot> LaunchProfiles { get; init; } = Array.Empty<LaunchProfileSnapshot>();
+
+		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
 	}
 
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>
@@ -100,7 +199,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// The workspaces area: snapshots of the solution and its projects. A snapshot is a copy taken on the IDE's main
 	/// thread; it does not change when the solution does.
 	/// </summary>
-	public sealed class WorkspacesExtensibility
+	public sealed partial class WorkspacesExtensibility
 	{
 		readonly OpenDevelopExtensibility extensibility;
 
@@ -263,7 +362,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>
 		/// Subscribes <paramref name="listener"/> to solution events: a solution opened or closed, a project added to or
-		/// removed from the open solution. Dispose the result to stop. Take a new snapshot to see the solution as it is.
+		/// removed from the open solution, a project's files, references or properties changed. Dispose the result to stop. Take a new snapshot to see the solution as it is.
 		/// </summary>
 		public async Task<IDisposable> SubscribeAsync(ISolutionEventsListener listener, CancellationToken cancellationToken)
 		{
@@ -277,8 +376,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// <summary>
 		/// Tracks a query's results, after VisualStudio.Extensibility's tracked queries (<c>TrackUpdatesAsync</c>):
 		/// <paramref name="onChanged"/> receives the results of <see cref="QueryProjectsAsync{T}"/> now, and again each time
-		/// a solution event (a solution opened or closed, a project added or removed) changes them. Dispose the result to
-		/// stop. Edits inside a project (its files or properties) raise no event, so they are seen at the next one.
+		/// a solution event (a solution opened or closed, a project added, removed or changed) changes them. Dispose the result
+		/// to stop.
 		/// </summary>
 		public async Task<IDisposable> TrackProjectsAsync<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query, Func<IReadOnlyList<T>, Task> onChanged, CancellationToken cancellationToken)
 		{
@@ -329,13 +428,18 @@ namespace OpenDevelop.Extensibility.Workspaces
 			public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
 			public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
 			public Task ProjectRemovedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
+			public Task ProjectChangedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
 		}
 
 		/// <summary>
-		/// Applies the project changes <paramref name="buildBatch"/> adds, all or none: every change is checked before the
-		/// first is made, and each changed project is saved once.
+		/// Applies the changes <paramref name="buildBatch"/> adds, all or none: every change is checked before the
+		/// first is made, and each changed project is saved once. Changes are checked against the solution as it is before the
+		/// batch, so use what one change creates (a project, a solution folder, a launch profile) in a later batch. A disk
+		/// error while the changes are made can still leave the first ones done.
 		/// </summary>
-		/// <exception cref="ArgumentException">A project of the batch is not in the open solution.</exception>
+		/// <exception cref="ArgumentException">
+		/// A project of the batch is not in the open solution, or a change names something that is not there, or is there already.
+		/// </exception>
 		/// <exception cref="System.IO.FileNotFoundException">A file to add does not exist.</exception>
 		/// <exception cref="NotSupportedException">
 		/// A file is to be removed that an SDK-style project's implicit globs include (a file under its directory): the globs
@@ -361,10 +465,14 @@ namespace OpenDevelop.Extensibility.Workspaces
 		ProjectRemoved,
 		/// <summary>The IDE starts loading a solution in the background; <see cref="Opened"/> follows unless the load fails or is cancelled.</summary>
 		Opening,
+		/// <summary>Files, references or properties of a project changed; several changes at once are one event.</summary>
+		ProjectChanged,
+		/// <summary>Other startup projects were chosen.</summary>
+		StartupProjectsChanged,
 	}
 
 	/// <summary>
-	/// A solution event: the solution's file and, for a project added or removed, the project's file (else null).
+	/// A solution event: the solution's file and, for a project added, removed or changed, the project's file (else null).
 	/// </summary>
 	public sealed record SolutionEventArgs(SolutionEventKind Kind, string SolutionPath, string? ProjectPath);
 
@@ -395,6 +503,10 @@ namespace OpenDevelop.Extensibility.Workspaces
 		Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		Task ProjectRemovedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		/// <summary>Files, references or properties of a project changed; several changes at once are one call.</summary>
+		Task ProjectChangedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		/// <summary>Other startup projects were chosen (<see cref="SolutionSnapshot.StartupProjects"/>).</summary>
+		Task StartupProjectsChangedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
 	internal sealed class SolutionEventsSubscription : OrderedEventSubscription<SolutionEventArgs>
@@ -420,6 +532,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 			SolutionEventKind.Closed => listener.ClosedAsync(e, cancellationToken),
 			SolutionEventKind.ProjectAdded => listener.ProjectAddedAsync(e, cancellationToken),
 			SolutionEventKind.ProjectRemoved => listener.ProjectRemovedAsync(e, cancellationToken),
+			SolutionEventKind.ProjectChanged => listener.ProjectChangedAsync(e, cancellationToken),
+			SolutionEventKind.StartupProjectsChanged => listener.StartupProjectsChangedAsync(e, cancellationToken),
 			_ => Task.CompletedTask,
 		};
 	}
@@ -431,10 +545,51 @@ namespace OpenDevelop.Extensibility.Workspaces
 		RemoveFile,
 		/// <summary>Runs the custom tool the item's <c>Generator</c> metadata names, as "Run custom tool" does.</summary>
 		RunCustomTool,
+		CreateFile,
+		CreateFolder,
+		RenameFile,
+		RenameFolder,
+		AddProjectReference,
+		RemoveProjectReference,
+		AddAssemblyReference,
+		RemoveAssemblyReference,
+		SetPackageReference,
+		RemovePackageReference,
+		SetProperty,
+		SetUserProperty,
+		AddProject,
+		RemoveProject,
+		RenameProject,
+		SetStartupProjects,
+		CreateSolutionFolder,
+		RenameSolutionFolder,
+		AddSolutionConfiguration,
+		RemoveSolutionConfiguration,
+		AddLaunchProfile,
+		RemoveLaunchProfile,
+		RenameLaunchProfile,
+		DuplicateLaunchProfile,
+		SetLaunchProfileProperty,
 	}
 
-	/// <summary>One change of a batch. <see cref="ItemType"/> is null for the project's default item type.</summary>
-	public sealed record ProjectChange(ProjectChangeKind Kind, string ProjectPath, string FilePath, string? ItemType);
+	/// <summary>
+	/// One change of a batch. <see cref="ItemType"/> is null for the project's default item type; a path that does not
+	/// apply to the kind is empty, and so is the project path of a change to the solution itself.
+	/// </summary>
+	public sealed record ProjectChange(ProjectChangeKind Kind, string ProjectPath, string FilePath, string? ItemType)
+	{
+		/// <summary>What the change names: a package, assembly, property, launch profile, solution folder or configuration.</summary>
+		public string? Name { get; init; }
+
+		/// <summary>The new name, value, version or text.</summary>
+		public string? Value { get; init; }
+
+		/// <summary>The launch profile's property to set.</summary>
+		public string? PropertyName { get; init; }
+
+		/// <summary>The startup projects.</summary>
+		public IReadOnlyList<string>? Paths { get; init; }
+	}
 
 	/// <summary>
 	/// VS's project query operators over OpenDevelop's snapshots, so a query written as
@@ -445,7 +600,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	static class ProjectQueryReader
 	{
 		/// <summary>
-		/// Whether the query reads a project's <see cref="ProjectSnapshot.Files"/> or <see cref="ProjectSnapshot.ProjectReferences"/>,
+		/// Whether the query reads a list of the project that has to be collected, such as <see cref="ProjectSnapshot.Files"/>,
 		/// or hands project snapshots on (as results, or to code it cannot see into). When in doubt, true.
 		/// </summary>
 		public static bool NeedsItems<T>(Func<IQueryable<ProjectSnapshot>, IEnumerable<T>> query)
@@ -474,7 +629,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 			protected override System.Linq.Expressions.Expression VisitMember(System.Linq.Expressions.MemberExpression node)
 			{
 				if (node.Expression != null && IsProject(node.Expression.Type)
-					&& node.Member.Name is nameof(ProjectSnapshot.Files) or nameof(ProjectSnapshot.ProjectReferences))
+					&& node.Member.Name is nameof(ProjectSnapshot.Files) or nameof(ProjectSnapshot.ProjectReferences)
+						or nameof(ProjectSnapshot.PackageReferences) or nameof(ProjectSnapshot.AssemblyReferences)
+						or nameof(ProjectSnapshot.Folders) or nameof(ProjectSnapshot.LaunchProfiles) or nameof(ProjectSnapshot.OutputGroups))
 					NeedsItems = true;
 				return base.VisitMember(node);
 			}
@@ -535,7 +692,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>Collects the changes of one <see cref="WorkspacesExtensibility.UpdateAsync"/> call.</summary>
-	public sealed class WorkspaceUpdateBatch
+	public sealed partial class WorkspaceUpdateBatch
 	{
 		readonly List<ProjectChange> changes = new();
 

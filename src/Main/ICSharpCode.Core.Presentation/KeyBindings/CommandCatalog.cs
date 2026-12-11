@@ -149,6 +149,38 @@ namespace ICSharpCode.Core.Presentation
 			return result;
 		}
 
+		/// <summary>
+		/// The conditions single shortcuts have in the manifests (the <c>shortcutwhen</c> attribute: <c>&lt;When shortcut="..."&gt;</c> elements
+		/// with a condition each), by command key.
+		/// </summary>
+		public static IReadOnlyDictionary<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>> ShortcutConditions(IEnumerable<AddIn> addIns)
+		{
+			var result = new Dictionary<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>>();
+			foreach (CommandCatalogEntry entry in Build(addIns)) {
+				Codon codon = entry.Items.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.Properties["shortcut"]));
+				string text = codon?.Properties["shortcutwhen"];
+				if (!string.IsNullOrEmpty(text))
+					result[entry.Key] = ReadShortcutConditions(text, codon.AddIn);
+			}
+			return result;
+		}
+
+		internal static IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>> ReadShortcutConditions(string text, AddIn addIn)
+		{
+			var conditions = new List<KeyValuePair<ShortcutGesture, ICondition>>();
+			using (var reader = System.Xml.XmlReader.Create(new System.IO.StringReader(text), new System.Xml.XmlReaderSettings { ConformanceLevel = System.Xml.ConformanceLevel.Fragment })) {
+				while (reader.Read()) {
+					if (reader.NodeType != System.Xml.XmlNodeType.Element || reader.LocalName != "When")
+						continue;
+					bool parsed = ShortcutGesture.TryParse(reader.GetAttribute("shortcut"), out ShortcutGesture gesture);
+					ICondition[] read = Condition.ReadConditionList(reader, "When", addIn);
+					if (parsed && read.Length > 0)
+						conditions.Add(new KeyValuePair<ShortcutGesture, ICondition>(gesture, read.Length == 1 ? read[0] : new AndCondition(read)));
+				}
+			}
+			return conditions;
+		}
+
 		/// <summary>"_Build" or "&amp;Build" as shown without the access key marker.</summary>
 		static string StripMnemonic(string label)
 		{

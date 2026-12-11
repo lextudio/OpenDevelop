@@ -35,6 +35,7 @@ namespace ICSharpCode.Core.Presentation
 					if (defaultInstance == null) {
 						defaultInstance = new KeyBindingService(FindDefaultFile(), LoggingService.Warn);
 						defaultInstance.CommandDefaultProvider = CreateAddInTreeDefaults();
+						defaultInstance.ShortcutConditionProvider = CreateAddInTreeConditions();
 					}
 					return defaultInstance;
 				}
@@ -63,6 +64,22 @@ namespace ICSharpCode.Core.Presentation
 					defaults = new Dictionary<string, string>();
 					return null;
 				}
+			};
+		}
+
+		static Func<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>> CreateAddInTreeConditions()
+		{
+			IReadOnlyDictionary<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>> conditions = null;
+			return key => {
+				try {
+					if (conditions == null)
+						conditions = CommandCatalog.ShortcutConditions(ServiceSingleton.GetRequiredService<IAddInTree>().AddIns);
+				} catch (Exception ex) {
+					LoggingService.Warn("The shortcut conditions of the AddIn tree are not available.", ex);
+					conditions = new Dictionary<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>>();
+				}
+				IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>> found;
+				return conditions.TryGetValue(key, out found) ? found : null;
 			};
 		}
 
@@ -130,6 +147,22 @@ namespace ICSharpCode.Core.Presentation
 		/// Set it, then call <see cref="Reload"/> to apply it to the sites already registered.
 		/// </summary>
 		public Func<string, string> CommandDefaultProvider { get; set; }
+
+		/// <summary>The manifest conditions of single shortcuts of a command (null for none). They do not apply to the user's own shortcuts.</summary>
+		public Func<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>> ShortcutConditionProvider { get; set; }
+
+		ICondition ConditionOf(string commandKey, ShortcutGesture gesture)
+		{
+			string overridden;
+			if (ShortcutConditionProvider == null || Data.Overrides.TryGetValue(commandKey, out overridden))
+				return null;
+			return ShortcutConditionProvider(commandKey)?.FirstOrDefault(c => SameStroke(c.Key.First, gesture.First) && SameStroke(c.Key.Second, gesture.Second)).Value;
+		}
+
+		static bool SameStroke(KeyGesture a, KeyGesture b)
+		{
+			return a == null || b == null ? a == b : a.Key == b.Key && a.Modifiers == b.Modifiers;
+		}
 
 		string EffectiveDefault(string commandKey, string defaultGesture)
 		{
@@ -363,34 +396,34 @@ namespace ICSharpCode.Core.Presentation
 		}
 
 		/// <summary>Removes the bindings this service added to the owner and adds the ones its sites call for: input bindings for single strokes, the owner's chord router for chords.</summary>
-		static void Rebuild(UIElement owner, OwnerState state)
+		void Rebuild(UIElement owner, OwnerState state)
 		{
 			foreach (InputBinding binding in state.Added)
 				owner.InputBindings.Remove(binding);
 			state.Added.Clear();
 			state.Chords.Clear();
 
-			var groups = new List<KeyValuePair<KeyGesture, List<Site>>>();
+			var groups = new List<KeyValuePair<KeyGesture, List<KeyValuePair<Site, ShortcutGesture>>>>();
 			foreach (Site site in state.Sites) {
 				foreach (ShortcutGesture gesture in site.Gestures) {
 					if (gesture.IsChord) {
-						state.Chords.Add(gesture, Wrap(site));
+						state.Chords.Add(gesture, Wrap(site, gesture));
 						continue;
 					}
 					KeyGesture stroke = gesture.First;
 					var group = groups.FirstOrDefault(g => g.Key.Key == stroke.Key && g.Key.Modifiers == stroke.Modifiers);
 					if (group.Value == null) {
-						group = new KeyValuePair<KeyGesture, List<Site>>(stroke, new List<Site>());
+						group = new KeyValuePair<KeyGesture, List<KeyValuePair<Site, ShortcutGesture>>>(stroke, new List<KeyValuePair<Site, ShortcutGesture>>());
 						groups.Add(group);
 					}
-					if (!group.Value.Contains(site))
-						group.Value.Add(site);
+					if (!group.Value.Any(s => s.Key == site))
+						group.Value.Add(new KeyValuePair<Site, ShortcutGesture>(site, gesture));
 				}
 			}
 			foreach (var group in groups) {
 				System.Windows.Input.ICommand combined = null;
-				foreach (Site site in group.Value) {
-					System.Windows.Input.ICommand command = Wrap(site);
+				foreach (KeyValuePair<Site, ShortcutGesture> bound in group.Value) {
+					System.Windows.Input.ICommand command = Wrap(bound.Key, bound.Value);
 					combined = combined == null ? command : new AmbiguousCommandWrapper(combined, command);
 				}
 				var binding = new InputBinding(combined, group.Key);
@@ -406,11 +439,14 @@ namespace ICSharpCode.Core.Presentation
 		}
 
 		/// <summary>Reports a shortcut use for the feature, as it was before, then runs the site's command.</summary>
-		static System.Windows.Input.ICommand Wrap(Site site)
+		System.Windows.Input.ICommand Wrap(Site site, ShortcutGesture gesture)
 		{
 			System.Windows.Input.ICommand command = site.Command;
 			if (!string.IsNullOrEmpty(site.FeatureName))
 				command = new ShortcutCommandWrapper(command, site.FeatureName);
+			ICondition condition = ConditionOf(site.Key, gesture);
+			if (condition != null)
+				command = new ConditionalCommandWrapper(command, condition);
 			return command;
 		}
 

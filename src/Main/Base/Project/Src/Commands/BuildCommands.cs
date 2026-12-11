@@ -32,8 +32,10 @@ using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 
+#pragma warning disable OD0001 // The command classes are obsolete for add-ins; these are the IDE's own menu commands.
 namespace ICSharpCode.SharpDevelop.Project.Commands
 {
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractBuildMenuCommand : MainThreadCommand
 	{
 		public virtual bool CanRunBuild {
@@ -110,6 +112,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class Build : AbstractBuildMenuCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.BuildSolution}") {
@@ -131,6 +134,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class BuildBeforeExecute : Build
 	{
 		protected override void Run(IClientContext context)
@@ -150,6 +154,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class BuildProjectBeforeExecute : BuildProject
 	{
 		public BuildProjectBeforeExecute(IProject project) : base(project)
@@ -174,6 +179,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class Rebuild : Build
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.RebuildSolution}") {
@@ -193,6 +199,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class Clean : AbstractBuildMenuCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.CleanSolution}") {
@@ -210,6 +217,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public abstract class AbstractProjectBuildMenuCommand : AbstractBuildMenuCommand
 	{
 		protected IProject targetProject;
@@ -226,6 +234,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class BuildProject : AbstractProjectBuildMenuCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.BuildProject}") {
@@ -255,6 +264,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class RebuildProject : BuildProject
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.RebuildProject}") {
@@ -276,6 +286,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
+	[Obsolete("Use Extensibility.Workspaces().BuildAsync, RebuildAsync or CleanAsync instead, or SD.BuildService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public class CleanProject : AbstractProjectBuildMenuCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.CleanProject}") {

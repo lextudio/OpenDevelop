@@ -1073,7 +1073,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
+#pragma warning disable OD0001 // The IDE's own build before a start, with its prompts.
         var build = new ICSharpCode.SharpDevelop.Project.Commands.BuildProjectBeforeExecute(project);
+#pragma warning restore OD0001
         build.BuildComplete += delegate
         {
             if (build.LastBuildResults.ErrorCount == 0)

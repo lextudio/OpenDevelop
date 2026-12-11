@@ -63,6 +63,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SubscribeEditorOptionChangesAsync(int subscriptionId, CancellationToken cancellationToken);
 		void Unsubscribe(int subscriptionId);
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
+		Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string>? properties, CancellationToken cancellationToken);
+		Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken);
+		Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken);
+		Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 		Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
@@ -135,7 +139,8 @@ namespace OpenDevelop.Extensibility.Remoting
 
 	/// <summary>
 	/// The exceptions the host documents (<see cref="DocumentChangedException"/>, <see cref="FileNotFoundException"/>,
-	/// <see cref="NotSupportedException"/>, <see cref="ArgumentException"/>, <see cref="OperationCanceledException"/>)
+	/// <see cref="NotSupportedException"/>, <see cref="ArgumentException"/>, <see cref="InvalidOperationException"/>,
+	/// <see cref="UnauthorizedAccessException"/>, <see cref="IOException"/>, <see cref="OperationCanceledException"/>)
 	/// cross the wire as an error code plus data and are thrown again, as the same type, on the extension side.
 	/// </summary>
 	public sealed class ExtensibilityRpcFault
@@ -152,6 +157,9 @@ namespace OpenDevelop.Extensibility.Remoting
 			FileNotFoundException e => new() { Kind = nameof(FileNotFoundException), Message = e.Message, FilePath = e.FileName },
 			NotSupportedException e => new() { Kind = nameof(NotSupportedException), Message = e.Message },
 			ArgumentException e => new() { Kind = nameof(ArgumentException), Message = e.Message },
+			InvalidOperationException e => new() { Kind = nameof(InvalidOperationException), Message = e.Message },
+			UnauthorizedAccessException e => new() { Kind = nameof(UnauthorizedAccessException), Message = e.Message },
+			IOException e => new() { Kind = nameof(IOException), Message = e.Message },
 			_ => null,
 		};
 
@@ -160,6 +168,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			nameof(FileNotFoundException) => new FileNotFoundException(Message, FilePath),
 			nameof(NotSupportedException) => new NotSupportedException(Message),
 			nameof(ArgumentException) => new ArgumentException(Message),
+			nameof(UnauthorizedAccessException) => new UnauthorizedAccessException(Message),
+			nameof(IOException) => new IOException(Message),
 			_ => new InvalidOperationException(Message),
 		};
 	}
