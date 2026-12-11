@@ -11,16 +11,11 @@ bin/
 /data/resources/StringResources.*.resources
 # Written by the host build from the LeXtudio.Fonts.* packages (SharpDevelop.csproj, PlaceBundledFonts).
 /data/fonts/*/
-/src/Tools/UpdateAssemblyInfo/bin
-/src/Setup/SharpDevelop.Setup.wixproj.user
-/src/Main/ICSharpCode.SharpDevelop.Sda/ICSharpCode.SharpDevelop.Sda.dll.config
 /src/Main/SharpDevelop/app.config
 /src/Main/GlobalAssemblyInfo.cs
 /src/Main/GlobalAssemblyInfo.vb
 
-/src/AddIns/Misc/PackageManagement/Packages/AvalonEdit/lib
 /packages/
-/src/Tools/ResGet/*.log
 
 
 *.ide/

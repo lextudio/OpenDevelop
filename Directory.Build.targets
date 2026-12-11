@@ -130,7 +130,7 @@
 
   <!--
     src/Main/GlobalAssemblyInfo.cs is linked into ~60 projects and is the single place the product
-    version reaches the binaries from. It used to be produced by src/Tools/UpdateAssemblyInfo from
+    version reaches the binaries from. It used to be produced by an UpdateAssemblyInfo tool from
     GlobalAssemblyInfo.cs.template, whose Major/Minor/Build were LITERAL CONSTANTS ("5"/"2"/"0") -
     so no git tag could ever change the version - and nothing in the build invoked that tool any
     more, which is why the shipped version sat at 5.2.0.5347 indefinitely. Both are now retired:

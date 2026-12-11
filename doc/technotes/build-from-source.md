@@ -23,9 +23,8 @@ locate `pwsh` and translate POSIX-style flags (`--skip-publish` → `-SkipPublis
 | `sync-openavalon-feed.ps1` | Download the pinned GitHub Packages closure into `artifacts/openavalon-feed` for local restores. |
 | `release.macos.ps1` / `release.macos.sh` | Legacy manual macOS release helper; can publish a GitHub release. The current release workflow is `.github/workflows/release.yml`. |
 
-Ignored on purpose: `debugbuild.bat`, `releasebuild.bat`, `clean.bat`, `buildSetupAndRunTests.bat`
-and the repo-root `SharpDevelop.sln` are pre-`.slnx` legacy (hard-coded MSBuild 12.0 / `SharpDevelop.sln`)
-and no longer describe this tree. Use the `.slnx` and the scripts above.
+The SharpDevelop-era batch files, `SharpDevelop.sln`, the WiX setup, `src/Tools`, the old tests under
+`src/` and every source file no project compiled were removed in December 2026; they are in the git history.
 
 ## Prerequisites
 
@@ -325,7 +324,6 @@ suite only when needed, and do not build alongside a running integration suite. 
 | AddIn loads but *"Cannot find class …"* everywhere | GitVersion drift - a partial rebuild produced a version that no longer matches the host. Rebuild the whole solution (`pwsh ./build.ps1 sln`). |
 | *"The assembly architecture is not compatible …"* | A build stamped the machine's RID. Rebuild with `-p:ProGpuWpfUseCurrentRuntimeIdentifier=false` (the scripts' default). |
 | `MSB4236` "The SDK 'LibreWPF.Sdk' specified could not be found" | Known transient; retry once before investigating. |
-| `MSB3202` project file not found | You used the stale root `SharpDevelop.sln`; use `OpenDevelop.Mvp.slnx` / the `.slnx`. |
 | `MSB4062` `Microsoft.Build.Packaging.Pri.Tasks.dll` | You ran `dotnet build` on a `MicrosoftHost` project; use VS MSBuild (`build.ps1`/`dist.ps1` do this). |
 | Payload validator: *"contains build-only or foreign assets"* | The AddIn was rebuilt without `-ForDistribution` (or the `runtimes/` tree was hand-edited). Rebuild with `-ForDistribution`, then `pwsh ./dist.ps1 -Phase payload`. |
 | A pinned lextudio package is missing from restore | Synchronize `artifacts/openavalon-feed` with `pwsh ./sync-openavalon-feed.ps1`; verify the pinned version and package access. |

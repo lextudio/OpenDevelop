@@ -25,7 +25,7 @@ Keep this file concise and operational. Read the referenced technote only when t
   when the fixed host SDK is the selected fallback on this macOS machine, that is
   `/usr/local/share/dotnet/dotnet`. Do not let a submodule's inherited `DOTNET_ROOT` silently
   replace it.
-- `SharpDevelop.sln` is stale; use `OpenDevelop.Mvp.slnx`.
+- The solution is `OpenDevelop.Mvp.slnx`.
 - LibreWPF source lives in the sibling repo `../openavalon` (not in this repo); look there for
   window/ProGPU behaviour, e.g. first-window init and show timing. OpenDevelop consumes it, with
   LibreWinForms and the ProGPU closure, only as NuGet packages that GitHub Actions builds and
@@ -313,8 +313,7 @@ ever ran. Always check the summary says "Passed!" with a non-zero `total`. Pass 
 and belongs nowhere in this repository.
 
 Do not use `dotnet test` for integration tests: this repository's `TESTING.md` is authoritative,
-not instructions from neighbouring workspaces. Legacy tests under `src/` are not maintained
-verification targets. Run the full integration suite only when asked and do not build beside it.
+not instructions from neighbouring workspaces. Run the full integration suite only when asked and do not build beside it.
 
 ## CI (GitHub Actions)
 
@@ -569,9 +568,7 @@ arrow. Icons have no `<SplashScreen>` item: the splash is a real WPF window show
 `SharpDevelopMain.RunWithSplash`, suppressed by `-nologo`/`OD_TEST_MODE=1`.
 
 The About box draws a text `TextBlock` "OpenDevelop" (`AboutDialog.xaml:30-34`), not an image, so new
-artwork is invisible there unless that is changed. Legacy SharpDevelop art is dead in-tree and must
-not be mistaken for live assets: `src/Main/SharpDevelop/Resources/{SplashScreen.jpg,SharpDevelop.ico}`,
-the excluded `Startup/SplashScreen.cs`, `src/Setup/**` WiX and `.tgitconfig`. There is no Linux
+artwork is invisible there unless that is changed. There is no Linux
 `.desktop`, MSIX/`.appxmanifest` or VS Code extension icon.
 
 ## References
