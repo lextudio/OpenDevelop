@@ -36,4 +36,59 @@ public sealed class AspNetCoreSdkTemplateTests
             if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
         }
     }
+
+    // What the New Project window passes when no option is changed: empty port boxes used to become port 0.
+    [Fact]
+    public async Task WebApiWithUntouchedOptions_GetsFreePorts()
+    {
+        using var service = new TemplateDiscoveryService();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var webApi = (await service.GetInstalledTemplatesAsync(cancellationToken)).Single(t => t.Identity == "Microsoft.Web.WebApi.CSharp.10.0");
+        var parameters = new Dictionary<string, string?>();
+        foreach (var option in webApi.TemplateParameters.Where(p => !p.IsName && p.Name != "language" && p.Name != "type"))
+            option.Store(parameters, option.DataType == "bool" ? option.DefaultValue ?? "false" : option.DefaultValue ?? "");
+        Assert.Empty(parameters);
+
+        var directory = Path.Combine(Path.GetTempPath(), "opendevelop-webapi-ports-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var result = await service.InstantiateAsync(webApi, "Ports", directory, parameters, cancellationToken);
+            Assert.True(result.Success, result.ErrorMessage);
+            var settings = await File.ReadAllTextAsync(Path.Combine(directory, "Properties", "launchSettings.json"), cancellationToken);
+            Assert.Matches(@"http://localhost:[1-9]\d+", settings);
+            Assert.DoesNotContain("localhost:0", settings);
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ChangedOption_IsPassed_AndOneSetBackIsNot()
+    {
+        var parameters = new Dictionary<string, string?>();
+        var port = new TemplateParameterSummary("port", "port", null, "integer", null, false);
+        port.Store(parameters, "5080");
+        Assert.Equal("5080", parameters["port"]);
+        port.Store(parameters, "");
+        Assert.Empty(parameters);
+
+        var https = new TemplateParameterSummary("no-https", "no-https", null, "bool", null, false);
+        https.Store(parameters, "true");
+        Assert.Equal("true", parameters["no-https"]);
+        https.Store(parameters, "false");
+        Assert.Empty(parameters);
+    }
+
+    [Fact]
+    public void LanguageChoices_NameTheDotNetVersionOnlyWhenALanguageRepeats()
+    {
+        TemplateSummary Console(string language, string version) => new("Console." + language + "." + version, "console", "Console App", null,
+            new Dictionary<string, string> { ["language"] = language });
+
+        var choices = TemplateLanguageChoice.Create(new[] { Console("VB", "10.0"), Console("C#", "6.0"), Console("C#", "11.0"), Console("C#", "10.0") });
+
+        Assert.Equal(new[] { "C# (.NET 10)", "C# (.NET 11)", "C# (.NET 6)", "VB" }, choices.Select(c => c.DisplayName));
+    }
 }

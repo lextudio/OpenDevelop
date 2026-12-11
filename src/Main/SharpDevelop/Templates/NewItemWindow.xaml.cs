@@ -196,7 +196,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     combo.SelectionChanged += OnTemplateOptionChanged;
                     System.Windows.Controls.Grid.SetColumn(combo, 1);
                     panel.Children.Add(combo);
-                    _templateOptionValues[option.Name] = combo.SelectedValue as string;
+                    option.Store(_templateOptionValues, combo.SelectedValue as string);
                 }
                 else if (option.DataType.Equals("bool", StringComparison.OrdinalIgnoreCase) || option.DataType.Equals("boolean", StringComparison.OrdinalIgnoreCase))
                 {
@@ -205,7 +205,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     checkBox.Unchecked += OnTemplateOptionChanged;
                     System.Windows.Controls.Grid.SetColumn(checkBox, 1);
                     panel.Children.Add(checkBox);
-                    _templateOptionValues[option.Name] = checkBox.IsChecked == true ? "true" : "false";
+                    option.Store(_templateOptionValues, checkBox.IsChecked == true ? "true" : "false");
                 }
                 else
                 {
@@ -213,7 +213,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     textBox.TextChanged += OnTemplateOptionChanged;
                     System.Windows.Controls.Grid.SetColumn(textBox, 1);
                     panel.Children.Add(textBox);
-                    _templateOptionValues[option.Name] = textBox.Text;
+                    option.Store(_templateOptionValues, textBox.Text);
                 }
                 TemplateOptionsPanel.Children.Add(panel);
             }
@@ -228,11 +228,14 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             switch (sender)
             {
-                case System.Windows.Controls.ComboBox combo when combo.Tag is string name: _templateOptionValues[name] = combo.SelectedValue as string; break;
-                case System.Windows.Controls.CheckBox checkBox when checkBox.Tag is string name: _templateOptionValues[name] = checkBox.IsChecked == true ? "true" : "false"; break;
-                case System.Windows.Controls.TextBox textBox when textBox.Tag is string name: _templateOptionValues[name] = textBox.Text; break;
+                case System.Windows.Controls.ComboBox combo when combo.Tag is string name: StoreTemplateOption(name, combo.SelectedValue as string); break;
+                case System.Windows.Controls.CheckBox checkBox when checkBox.Tag is string name: StoreTemplateOption(name, checkBox.IsChecked == true ? "true" : "false"); break;
+                case System.Windows.Controls.TextBox textBox when textBox.Tag is string name: StoreTemplateOption(name, textBox.Text); break;
             }
         }
+
+        void StoreTemplateOption(string name, string? value) =>
+            SelectedTemplate?.TemplateParameters.FirstOrDefault(option => option.Name == name)?.Store(_templateOptionValues, value);
 
         static bool Contains(string? value, string query) =>
             value?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;

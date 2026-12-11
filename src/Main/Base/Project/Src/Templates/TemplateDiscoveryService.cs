@@ -27,7 +27,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         // OpenDevelop itself runs on net11, but a newly-created customer project continues to
         // target net10 by default. The SDK template pack determines the default TargetFramework
         // for templates such as Console App, so do not infer this from Environment.Version.
-        const int DefaultProjectTemplateSdkMajor = 10;
+        internal const int DefaultProjectTemplateSdkMajor = 10;
 
         readonly Bootstrapper _bootstrapper;
 

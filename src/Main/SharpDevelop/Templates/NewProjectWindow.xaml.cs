@@ -35,16 +35,13 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             public TemplateChoice(IEnumerable<TemplateSummary> variants)
             {
-                Variants = variants.OrderBy(PreferredLanguageOrder).ThenBy(t => t.Language, StringComparer.OrdinalIgnoreCase).ToArray();
+                Variants = TemplateLanguageChoice.Create(variants);
             }
 
-            public IReadOnlyList<TemplateSummary> Variants { get; }
-            public TemplateSummary DefaultTemplate => Variants[0];
+            public IReadOnlyList<TemplateLanguageChoice> Variants { get; }
+            public TemplateSummary DefaultTemplate => Variants[0].Template;
             public string DisplayName => DefaultTemplate.Name;
             public string? Description => DefaultTemplate.Description;
-
-            static int PreferredLanguageOrder(TemplateSummary template) =>
-                string.Equals(template.Language, "C#", StringComparison.OrdinalIgnoreCase) ? 0 : 1;
         }
 
         sealed record TemplateOptionChoice(string Key, string DisplayName);
@@ -131,8 +128,8 @@ namespace ICSharpCode.SharpDevelop.Templates
             else
             {
                 LanguageBox.ItemsSource = choice.Variants;
-                LanguageBox.DisplayMemberPath = nameof(TemplateSummary.Language);
-                LanguageBox.SelectedItem = choice.DefaultTemplate;
+                LanguageBox.DisplayMemberPath = nameof(TemplateLanguageChoice.DisplayName);
+                LanguageBox.SelectedItem = choice.Variants[0];
                 SelectedTemplate = choice.DefaultTemplate;
             }
             UpdateTemplateDescription();
@@ -152,9 +149,12 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void OnLanguageChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
-            if (LanguageBox.SelectedItem is TemplateSummary template)
-                SelectedTemplate = template;
+            if (LanguageBox.SelectedItem is not TemplateLanguageChoice choice)
+                return;
+            SelectedTemplate = choice.Template;
             UpdateTemplateDescription();
+            // Each variant has options of its own, such as the frameworks it offers.
+            RenderTemplateOptions();
             UpdateCreateButton();
         }
 
@@ -176,8 +176,8 @@ namespace ICSharpCode.SharpDevelop.Templates
 			TemplateList.ItemsSource = choices;
 			if (TemplateList.Tag is string lastTemplate && TemplateList.SelectedItem is null)
             {
-                var savedChoice = choices.FirstOrDefault(choice => choice.Variants.Any(template =>
-                    string.Equals(template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase)));
+                var savedChoice = choices.FirstOrDefault(choice => choice.Variants.Any(variant =>
+                    string.Equals(variant.Template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase)));
                 if (savedChoice is not null)
                     TemplateList.SelectedItem = savedChoice;
             }
@@ -271,7 +271,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     combo.SelectionChanged += OnTemplateOptionChanged;
                     System.Windows.Controls.Grid.SetColumn(combo, 1);
                     panel.Children.Add(combo);
-                    _templateOptionValues[option.Name] = combo.SelectedValue as string;
+                    option.Store(_templateOptionValues, combo.SelectedValue as string);
                 }
                 else if (option.DataType.Equals("bool", StringComparison.OrdinalIgnoreCase)
                     || option.DataType.Equals("boolean", StringComparison.OrdinalIgnoreCase))
@@ -282,7 +282,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     checkBox.Unchecked += OnTemplateOptionChanged;
                     System.Windows.Controls.Grid.SetColumn(checkBox, 1);
                     panel.Children.Add(checkBox);
-                    _templateOptionValues[option.Name] = checkBox.IsChecked == true ? "true" : "false";
+                    option.Store(_templateOptionValues, checkBox.IsChecked == true ? "true" : "false");
                 }
                 else
                 {
@@ -290,7 +290,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     textBox.TextChanged += OnTemplateOptionChanged;
                     System.Windows.Controls.Grid.SetColumn(textBox, 1);
                     panel.Children.Add(textBox);
-                    _templateOptionValues[option.Name] = textBox.Text;
+                    option.Store(_templateOptionValues, textBox.Text);
                 }
 
                 TemplateOptionsPanel.Children.Add(panel);
@@ -307,16 +307,19 @@ namespace ICSharpCode.SharpDevelop.Templates
             switch (sender)
             {
                 case System.Windows.Controls.ComboBox combo when combo.Tag is string name:
-                    _templateOptionValues[name] = combo.SelectedValue as string;
+                    StoreTemplateOption(name, combo.SelectedValue as string);
                     break;
                 case System.Windows.Controls.CheckBox checkBox when checkBox.Tag is string name:
-                    _templateOptionValues[name] = checkBox.IsChecked == true ? "true" : "false";
+                    StoreTemplateOption(name, checkBox.IsChecked == true ? "true" : "false");
                     break;
                 case System.Windows.Controls.TextBox textBox when textBox.Tag is string name:
-                    _templateOptionValues[name] = textBox.Text;
+                    StoreTemplateOption(name, textBox.Text);
                     break;
             }
         }
+
+        void StoreTemplateOption(string name, string? value) =>
+            SelectedTemplate?.TemplateParameters.FirstOrDefault(option => option.Name == name)?.Store(_templateOptionValues, value);
 
 		static bool Matches(TemplateSummary template, string query)
 		{

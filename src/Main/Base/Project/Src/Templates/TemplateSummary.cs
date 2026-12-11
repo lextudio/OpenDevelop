@@ -1,6 +1,8 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace ICSharpCode.SharpDevelop.Templates
 {
@@ -12,7 +14,55 @@ namespace ICSharpCode.SharpDevelop.Templates
         string DataType,
         string? DefaultValue,
         bool IsName,
-        IReadOnlyDictionary<string, string>? Choices = null);
+        IReadOnlyDictionary<string, string>? Choices = null)
+    {
+        /// <summary>
+        /// Stores <paramref name="value"/> in the parameters passed to the template only when it differs from the default.
+        /// A template tells "not given" from "given": the web templates pick free ports only when no port is given, and an
+        /// empty one became port 0, with which the project cannot start.
+        /// </summary>
+        public void Store(IDictionary<string, string?> parameters, string? value)
+        {
+            if (IsDefault(value))
+                parameters.Remove(Name);
+            else
+                parameters[Name] = value;
+        }
+
+        bool IsDefault(string? value)
+        {
+            if (string.Equals(value ?? "", DefaultValue ?? "", StringComparison.Ordinal))
+                return true;
+            if (DataType.Equals("bool", StringComparison.OrdinalIgnoreCase) || DataType.Equals("boolean", StringComparison.OrdinalIgnoreCase))
+                return (bool.TryParse(value, out var given) && given) == (bool.TryParse(DefaultValue, out var byDefault) && byDefault);
+            // An emptied box is a value for text only.
+            return string.IsNullOrWhiteSpace(value)
+                && !DataType.Equals("string", StringComparison.OrdinalIgnoreCase) && !DataType.Equals("text", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>An entry of the language list: one language, or one language for one .NET version.</summary>
+    public sealed record TemplateLanguageChoice(TemplateSummary Template, string DisplayName)
+    {
+        /// <summary>
+        /// The choices for the variants of one template, the default first: C#, for the .NET version new projects target.
+        /// Each installed SDK version brings its own variant, so a language that occurs more than once names the version.
+        /// </summary>
+        public static IReadOnlyList<TemplateLanguageChoice> Create(IEnumerable<TemplateSummary> variants)
+        {
+            var ordered = variants
+                .OrderBy(t => string.Equals(t.Language, "C#", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .ThenBy(t => t.Language, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(t => t.DotNetVersion == TemplateDiscoveryService.DefaultProjectTemplateSdkMajor ? 0 : 1)
+                .ThenByDescending(t => t.DotNetVersion ?? 0)
+                .ToArray();
+            var repeated = ordered.GroupBy(t => t.Language ?? "", StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return ordered.Select(t => new TemplateLanguageChoice(t,
+                repeated.Contains(t.Language ?? "") && t.DotNetVersion is int version
+                    ? $"{t.Language} (.NET {version})".TrimStart() : t.Language ?? "")).ToArray();
+        }
+    }
 
     /// <summary>
     /// Presentation-shaped template listing entry — decoupled from
@@ -33,6 +83,19 @@ namespace ICSharpCode.SharpDevelop.Templates
     {
         /// <summary>Language supplied by the template engine, shown when template names collide.</summary>
         public string? Language => Tags.TryGetValue("language", out var language) ? language : null;
+
+        /// <summary>The .NET version an SDK template is for, such as 10, from its default framework or its identity.</summary>
+        public int? DotNetVersion
+        {
+            get
+            {
+                var framework = TemplateParameters.FirstOrDefault(p => p.Name.Equals("Framework", StringComparison.OrdinalIgnoreCase))?.DefaultValue;
+                var match = Regex.Match(framework ?? "", @"^net(\d+)\.\d+");
+                if (!match.Success)
+                    match = Regex.Match(Identity, @"\.(\d+)\.0$");
+                return match.Success && int.TryParse(match.Groups[1].Value, out var major) ? major : null;
+            }
+        }
 
         public string DisplayName => string.IsNullOrWhiteSpace(Language) ? Name : $"{Name} ({Language})";
 
