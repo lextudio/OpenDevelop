@@ -54,42 +54,6 @@ namespace ICSharpCode.SharpDevelop.Project
 		public IList<IMSBuildAdditionalLogger> AdditionalMSBuildLoggers { get; } = new List<IMSBuildAdditionalLogger>();
 		public IList<IMSBuildLoggerFilter> MSBuildLoggerFilters { get; } = new List<IMSBuildLoggerFilter>();
 
-		// Standard MSBuild diagnostic line shape:
-		//   /path/File.cs(12,34): error CS1002: ; expected [/path/Project.csproj]
-		//   /path/File.cs(12,34): warning CS0168: The variable 'x' is declared but never used [/path/Project.csproj]
-		// Roslyn also emits a 4-number span variant for multi-position diagnostics -
-		// (startLine,startColumn,endLine,endColumn) - e.g.:
-		//   /path/File.cs(3,50,3,56): error CS1002: ; expected [/path/Project.csproj]
-		// The trailing ",endLine,endColumn)" group is optional so both shapes match; only the
-		// start position is reported (matching the plain 2-number shape's granularity).
-		static readonly Regex DiagnosticLine = new Regex(
-			@"^(?<file>.*?)\((?<line>\d+),(?<column>\d+)(?:,\d+,\d+)?\):\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)\s*:\s*(?<text>.*?)(\s*\[.*\])?$",
-			RegexOptions.Compiled);
-
-		// A source generator reports a diagnostic on a file that is not part of the compilation (the LibreWPF XAML generator reads
-		// MainWindow.xaml as an additional file) without a source location, so MSBuild prints the tool first and the generator
-		// puts the XAML position into the message:
-		//   CSC : error LWXSG0011: /path/MainWindow.xaml(9,31): '{async ...}' is an async lambda; ... [/path/Project.csproj]
-		// The same group names as DiagnosticLine, so the Error List names the XAML file and line the author wrote.
-		static readonly Regex GeneratorDiagnosticLine = new Regex(
-			@"^[A-Za-z]+\s*:\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)\s*:\s*(?<file>.*?)\((?<line>\d+),(?<column>\d+)(?:,\d+,\d+)?\):\s*(?<text>.*?)(\s*\[.*\])?$",
-			RegexOptions.Compiled);
-
-		static Match MatchDiagnostic(string line)
-		{
-			var match = DiagnosticLine.Match(line);
-			return match.Success ? match : GeneratorDiagnosticLine.Match(line);
-		}
-
-		static BuildError CreateError(string fileName, Match match)
-		{
-			int line = int.Parse(match.Groups["line"].Value);
-			int column = VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(match.Groups["column"].Value));
-			return new BuildError(fileName, line, column, match.Groups["code"].Value, match.Groups["text"].Value.Trim()) {
-				IsWarning = match.Groups["severity"].Value == "warning"
-			};
-		}
-
 		// Which dotnet host/SDK to run builds with is no longer hardcoded here - it's resolved
 		// fresh on every build from DotNetSdkService (Options > .NET SDK), the single place this
 		// choice is made across build/debug/test. Not necessarily the same SDK hosting this
@@ -242,7 +206,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			// Keep LANG/LC_ALL at en_US for the deterministic internal parsing above, but let
 			// MSBuild's own messages follow the IDE language, so the Output pad is not a mix of
 			// localized IDE lines and English MSBuild/SDK lines. The per-diagnostic lines keep
-			// their English "error"/"warning" severity tokens, so DiagnosticLine still matches.
+			// their English "error"/"warning" severity tokens, so BuildOutputDiagnostics still matches.
 			string uiLanguage = ResourceService.Language;
 			if (!string.IsNullOrEmpty(uiLanguage)) {
 				// MSBuild forwards the UI language to the C# compiler as PreferredUILang, and csc
@@ -830,19 +794,16 @@ namespace ICSharpCode.SharpDevelop.Project
 						buffer.AppendLine(line);
 					reportLine(line);
 					var trimmed = line.Trim();
-					var match = MatchDiagnostic(trimmed);
+					var match = BuildOutputDiagnostics.Match(trimmed);
 					if (!match.Success)
 						return;
-					var owner = DiagnosticProject.Match(trimmed);
-					if (!owner.Success || !byFile.TryGetValue(owner.Groups["project"].Value, out var project))
+					var owner = BuildOutputDiagnostics.ProjectOf(trimmed);
+					if (!byFile.TryGetValue(owner, out var project))
 						return;
 					lock (seenDiagnostics) {
-						// MSBuild repeats every diagnostic in its closing summary, and a multi-targeted
-						// project reports it once per TFM.
-						if (!seenDiagnostics.Add(owner.Groups["project"].Value + "|" + match.Groups["file"].Value + "|" + match.Groups["line"].Value
-						    + "|" + match.Groups["column"].Value + "|" + match.Groups["code"].Value))
+						if (!seenDiagnostics.Add(BuildOutputDiagnostics.Key(trimmed, match)))
 							return;
-						var error = CreateError(ReportedPath(project, match.Groups["file"].Value), match);
+						var error = BuildOutputDiagnostics.CreateError(ReportedPath(project, match.Groups["file"].Value), match);
 						// A restore problem is not final: the traversal restores nothing, and the
 						// project's own build (which restores) may well succeed.
 						if (!error.IsWarning && !IsRestoreError(match.Groups["code"].Value))
@@ -913,9 +874,6 @@ namespace ICSharpCode.SharpDevelop.Project
 		static bool IsRestoreError(string code) =>
 			code.StartsWith("NU", StringComparison.OrdinalIgnoreCase)
 			|| code is "NETSDK1004" or "NETSDK1005" or "NETSDK1047";
-
-		/// <summary>The project MSBuild appends to a diagnostic: "... [/path/x.csproj::TargetFramework=net10.0]".</summary>
-		static readonly Regex DiagnosticProject = new Regex(@"\[(?<project>[^\[\]]+?)(::[^\]]*)?\]$", RegexOptions.Compiled);
 
 		static string CreateBuildTraversal(IReadOnlyList<IReadOnlyList<string>> waves)
 		{
@@ -1090,17 +1048,13 @@ namespace ICSharpCode.SharpDevelop.Project
 			lock (outputLines)
 				lines = outputLines;
 
-			bool reportedAnyDiagnostic = false;
-			foreach (string line in lines) {
+			foreach (string line in lines)
 				feedbackSink.ReportMessage(new RichText(line));
-				Match match = MatchDiagnostic(line.Trim());
-				if (!match.Success)
-					continue;
-				reportedAnyDiagnostic = true;
-				feedbackSink.ReportError(CreateError(match.Groups["file"].Value, match));
-			}
+			var diagnostics = BuildOutputDiagnostics.Read(lines);
+			foreach (var diagnostic in diagnostics)
+				feedbackSink.ReportError(diagnostic);
 
-			if (!success && !reportedAnyDiagnostic) {
+			if (!success && diagnostics.Count == 0) {
 				// Build failed but nothing matched the diagnostic-line regex (e.g. the dotnet host
 				// itself couldn't be started, or output uses a format the regex doesn't cover) -
 				// still surface something instead of a silent, unexplained failure.

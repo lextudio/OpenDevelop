@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace ICSharpCode.SharpDevelop.Project
+{
+	/// <summary>The errors and warnings in the console output of <c>dotnet build</c>.</summary>
+	public static class BuildOutputDiagnostics
+	{
+		/// <summary>The project MSBuild appends to a diagnostic: "... [/path/x.csproj::TargetFramework=net10.0]".</summary>
+		static readonly Regex DiagnosticProject = new Regex(@"\[(?<project>[^\[\]]+?)(::[^\]]*)?\]$", RegexOptions.Compiled);
+
+		/// <summary>The project file named at the end of a trimmed output line, or an empty string.</summary>
+		public static string ProjectOf(string line) => DiagnosticProject.Match(line).Groups["project"].Value;
+
+		// Standard MSBuild diagnostic line shape:
+		//   /path/File.cs(12,34): error CS1002: ; expected [/path/Project.csproj]
+		//   /path/File.cs(12,34): warning CS0168: The variable 'x' is declared but never used [/path/Project.csproj]
+		// Roslyn also emits a 4-number span variant for multi-position diagnostics -
+		// (startLine,startColumn,endLine,endColumn) - e.g.:
+		//   /path/File.cs(3,50,3,56): error CS1002: ; expected [/path/Project.csproj]
+		// The trailing ",endLine,endColumn)" group is optional so both shapes match; only the
+		// start position is reported (matching the plain 2-number shape's granularity).
+		static readonly Regex DiagnosticLine = new Regex(
+			@"^(?<file>.*?)\((?<line>\d+),(?<column>\d+)(?:,\d+,\d+)?\):\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)\s*:\s*(?<text>.*?)(\s*\[.*\])?$",
+			RegexOptions.Compiled);
+
+		// A source generator reports a diagnostic on a file that is not part of the compilation (the LibreWPF XAML generator reads
+		// MainWindow.xaml as an additional file) without a source location, so MSBuild prints the tool first and the generator
+		// puts the XAML position into the message:
+		//   CSC : error LWXSG0011: /path/MainWindow.xaml(9,31): '{async ...}' is an async lambda; ... [/path/Project.csproj]
+		// The same group names as DiagnosticLine, so the Error List names the XAML file and line the author wrote.
+		static readonly Regex GeneratorDiagnosticLine = new Regex(
+			@"^[A-Za-z]+\s*:\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)\s*:\s*(?<file>.*?)\((?<line>\d+),(?<column>\d+)(?:,\d+,\d+)?\):\s*(?<text>.*?)(\s*\[.*\])?$",
+			RegexOptions.Compiled);
+
+		/// <summary>Reads one trimmed output line as a diagnostic.</summary>
+		public static Match Match(string line)
+		{
+			var match = DiagnosticLine.Match(line);
+			return match.Success ? match : GeneratorDiagnosticLine.Match(line);
+		}
+
+		public static BuildError CreateError(string fileName, Match match)
+		{
+			int line = int.Parse(match.Groups["line"].Value);
+			int column = VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(match.Groups["column"].Value));
+			return new BuildError(fileName, line, column, match.Groups["code"].Value, match.Groups["text"].Value.Trim()) {
+				IsWarning = match.Groups["severity"].Value == "warning"
+			};
+		}
+
+		/// <summary>
+		/// What makes two output lines the same diagnostic: MSBuild repeats every one in its closing summary, and a
+		/// multi-targeted project reports it once per TFM. The text belongs to it, because one position can hold several
+		/// diagnostics with the same code (CS0535 for each interface member a class does not implement).
+		/// </summary>
+		public static string Key(string line, Match match)
+			=> string.Join("|", ProjectOf(line), match.Groups["file"].Value,
+				match.Groups["line"].Value, match.Groups["column"].Value, match.Groups["code"].Value, match.Groups["text"].Value);
+
+		/// <summary>The diagnostics in the output of a build, each of them once.</summary>
+		public static IReadOnlyList<BuildError> Read(IEnumerable<string> outputLines)
+		{
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			var diagnostics = new List<BuildError>();
+			foreach (string outputLine in outputLines) {
+				string line = outputLine.Trim();
+				var match = Match(line);
+				if (match.Success && seen.Add(Key(line, match)))
+					diagnostics.Add(CreateError(match.Groups["file"].Value, match));
+			}
+			return diagnostics;
+		}
+	}
+}
