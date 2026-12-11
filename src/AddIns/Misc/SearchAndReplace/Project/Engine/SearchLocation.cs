@@ -63,13 +63,15 @@ namespace SearchAndReplace
 		{
 			List<FileName> files = new List<FileName>();
 			
+			var fileTypes = new FileTypeFilter(Filter);
 			ITextEditor editor;
 			switch (Target) {
 				case SearchTarget.CurrentDocument:
 				case SearchTarget.CurrentSelection:
+					// The user picked this file, so its type does not matter.
 					editor = SD.GetActiveViewContentService<ITextEditor>();
 					if (editor != null)
-						files.Add(editor.FileName);
+						return new[] { editor.FileName };
 					break;
 				case SearchTarget.AllOpenFiles:
 					foreach (var vc in SD.Workbench.ViewContentCollection) {
@@ -101,7 +103,7 @@ namespace SearchAndReplace
 					throw new Exception("Invalid value for FileListType");
 			}
 			
-			return files.Distinct();
+			return files.Where(f => fileTypes.Matches(f)).Distinct();
 		}
 	}
 }

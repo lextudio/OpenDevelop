@@ -41,6 +41,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\WindowLayoutStore.cs" Link="Workbench\WindowLayoutStore.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Project\SlnxConfigurations.cs" Link="Project\SlnxConfigurations.cs" />
     <!-- The terminal's shortcut matching is pure; linking the source avoids the Terminal project's native libghostty payload. -->
+    <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\FileTypeFilter.cs" Link="Search\FileTypeFilter.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalShortcuts.cs" Link="Terminal\TerminalShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalSnapshot.cs" Link="Terminal\TerminalSnapshot.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalTextRenderer.cs" Link="Terminal\TerminalTextRenderer.cs" />

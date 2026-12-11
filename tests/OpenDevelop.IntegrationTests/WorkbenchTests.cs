@@ -2736,6 +2736,11 @@ public sealed class WorkbenchTests
         Assert.NotEmpty(widgetFileMatches);
         Assert.True(widgetFileMatches[0].GetProperty("line").GetInt32() > 0);
 
+        // The dialog's File types narrow every scope, not only a directory.
+        var filtered = await _app.InvokeAsync("od.search.find", "Widget", "solution", false, false, false, "*.vb; WidgetS*.cs");
+        var filteredFile = Assert.Single(filtered.GetProperty("files").EnumerateArray());
+        Assert.EndsWith("WidgetService.cs", filteredFile.GetProperty("file").GetString()!);
+
         // --- was: Find_MatchCase_RespectsCaseSensitivity ---
         var caseInsensitive = await _app.InvokeAsync("od.search.find", "WIDGET", "solution", false, false, false);
         Assert.True(caseInsensitive.GetProperty("matchCount").GetInt32() > 0);
