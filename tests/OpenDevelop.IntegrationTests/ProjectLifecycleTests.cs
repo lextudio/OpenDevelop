@@ -75,6 +75,8 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         Assert.False(File.Exists(Path.Combine(projectDirectory, "Lib.csproj")));
         Assert.Contains("Lib/Lib2.csproj", ProjectsIn("/src/"));
         Assert.DoesNotContain("Lib/Lib.csproj", ProjectsIn("/src/"));
+        Assert.Equal("../Lib/Lib2.csproj", XDocument.Load(Path.Combine(_dir, "App", "App.csproj"))
+            .Descendants("ProjectReference").Single().Attribute("Include")!.Value.Replace('\\', '/'));
 
         // Reopening proves the .slnx itself is valid and the project reloads under its new name.
         await OpenAsync();

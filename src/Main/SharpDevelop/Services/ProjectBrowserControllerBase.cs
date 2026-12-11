@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Templates;
 
@@ -637,9 +638,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     }
 
     /// <summary>
-    /// Renames a project: the .csproj file moves to the new name, the solution entry follows, and
-    /// the project is loaded again from the new path. Renaming only the file - what the generic item
-    /// rename does - would leave the .slnx naming a path that no longer exists.
+    /// Renames a project: the .csproj file moves to the new name, the solution entry and the
+    /// references of other projects follow, and the project is loaded again from the new path.
+    /// Renaming only the file - what the generic item rename does - would leave the .slnx naming a
+    /// path that no longer exists.
     /// </summary>
     void RenameProject(ProjectBrowserNodeContext target)
     {
@@ -665,20 +667,19 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             var solution = SD.ProjectService.CurrentSolution;
             var project = solution?.Projects.FirstOrDefault(p =>
                 string.Equals(p.FileName.ToString(), oldPath, StringComparison.OrdinalIgnoreCase));
-            var folder = project?.ParentFolder;
-            if (solution is null || project is null || folder is null)
+            if (solution is null || project?.ParentFolder is null)
             {
                 return;
             }
 
             var newPath = Path.Combine(Path.GetDirectoryName(oldPath)!, name + Path.GetExtension(oldPath));
             Host?.CloseViewsForPath(oldPath);
-            // Out of the solution first: the project must not be loaded from a path that is about to
-            // disappear, and adding it back is what writes the new path into the .slnx.
-            folder.Items.Remove(project);
-            File.Move(oldPath, newPath);
-            folder.AddExistingProject(FileName.Create(newPath));
+            bool savePreferences = SDExtensibilityHost.RenameProject(solution, project, newPath);
             solution.Save();
+            if (savePreferences)
+            {
+                solution.SavePreferences();
+            }
             Host?.RefreshSolutionTree();
         }, "Failed to rename project.");
     }

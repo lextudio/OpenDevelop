@@ -165,6 +165,51 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// FileProjectItem.FileName of a reference is only a full path while the file exists.
 		static string ReferencedPath(ProjectReferenceProjectItem reference) => reference.Project.Directory.CombineFile(reference.Include).ToString();
 
+		/// <summary>
+		/// Moves a project file to <paramref name="newPath"/> and loads it from there; references, configurations and startup
+		/// projects follow. Saves the referencing projects, not the solution. Returns whether the solution preferences need saving.
+		/// </summary>
+		internal static bool RenameProject(ISolution solution, IProject project, string newPath)
+		{
+			string oldPath = project.FileName.ToString();
+			var startup = solution.StartupEntries.Select(e => (Path: e.Project.FileName.ToString(), e.Action)).ToArray();
+			bool multiple = solution.HasMultipleStartupProjects;
+			var referencing = solution.Projects.Where(p => p != project && IsLoaded(p) && p.Items.OfType<ProjectReferenceProjectItem>().Any(r => FileUtility.IsEqualFileName(ReferencedPath(r), oldPath))).ToArray();
+			SD.FileService.GetOpenFile(project.FileName)?.WorkbenchWindow?.CloseWindow(force: true);
+			ISolutionFolder folder = project.ParentFolder;
+			// Out of the solution first: the project must not be loaded from a path that is about to disappear, and adding
+			// it back is what writes the new path into the solution file.
+			folder.Items.Remove(project);
+			try {
+				File.Move(oldPath, newPath);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				folder.AddExistingProject(FileName.Create(oldPath));
+				throw;
+			}
+			if (File.Exists(oldPath + ".user"))
+				File.Move(oldPath + ".user", newPath + ".user", overwrite: true);
+			IProject renamed = folder.AddExistingProject(FileName.Create(newPath));
+			renamed.ConfigurationMapping.CopyFrom(project.ConfigurationMapping);
+			renamed.ActiveConfiguration = renamed.ConfigurationMapping.GetProjectConfiguration(solution.ActiveConfiguration);
+			foreach (IProject other in referencing) {
+				foreach (var reference in other.Items.OfType<ProjectReferenceProjectItem>().Where(r => FileUtility.IsEqualFileName(ReferencedPath(r), oldPath)).ToArray()) {
+					reference.Include = FileUtility.GetRelativePath(other.Directory, newPath);
+					if (reference.HasMetadata("Name"))
+						reference.ProjectName = renamed.Name;
+				}
+				other.Save();
+			}
+			string Current(string path) => FileUtility.IsEqualFileName(path, oldPath) ? newPath : path;
+			if (startup.Any(s => FileUtility.IsEqualFileName(s.Path, oldPath))) {
+				if (multiple)
+					solution.SetStartupEntries(startup.Select(s => new StartupEntry(FindProject(Current(s.Path)), s.Action)).Where(e => e.Project != null));
+				else if (renamed.IsStartable)
+					solution.StartupProject = renamed;
+				return true;
+			}
+			return false;
+		}
+
 		static OutputGroupSnapshot[] OutputGroupsOf(IProject project, ProjectFileSnapshot[] files)
 		{
 			var groups = new List<OutputGroupSnapshot>();
@@ -733,42 +778,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			void RenameProject(IProject project, string newPath)
 			{
 				SaveProjects();
-				string oldPath = project.FileName.ToString();
-				var startup = solution.StartupEntries.Select(e => (Path: e.Project.FileName.ToString(), e.Action)).ToArray();
-				bool multiple = solution.HasMultipleStartupProjects;
-				var referencing = solution.Projects.Where(p => p != project && IsLoaded(p) && ReferenceTo(p, oldPath) != null).ToArray();
-				SD.FileService.GetOpenFile(project.FileName)?.WorkbenchWindow?.CloseWindow(force: true);
-				ISolutionFolder folder = project.ParentFolder;
-				// Out of the solution first: the project must not be loaded from a path that is about to disappear, and adding
-				// it back is what writes the new path into the solution file.
-				folder.Items.Remove(project);
-				try {
-					File.Move(oldPath, newPath);
-				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-					folder.AddExistingProject(FileName.Create(oldPath));
-					throw;
-				}
-				if (File.Exists(oldPath + ".user"))
-					File.Move(oldPath + ".user", newPath + ".user", overwrite: true);
-				IProject renamed = folder.AddExistingProject(FileName.Create(newPath));
-				renamed.ConfigurationMapping.CopyFrom(project.ConfigurationMapping);
-				renamed.ActiveConfiguration = renamed.ConfigurationMapping.GetProjectConfiguration(solution.ActiveConfiguration);
-				foreach (IProject other in referencing) {
-					foreach (var reference in other.Items.OfType<ProjectReferenceProjectItem>().Where(r => FileUtility.IsEqualFileName(ReferencedPath(r), oldPath)).ToArray()) {
-						reference.Include = FileUtility.GetRelativePath(other.Directory, newPath);
-						if (reference.HasMetadata("Name"))
-							reference.ProjectName = renamed.Name;
-					}
-					other.Save();
-				}
-				string Current(string path) => FileUtility.IsEqualFileName(path, oldPath) ? newPath : path;
-				if (startup.Any(s => FileUtility.IsEqualFileName(s.Path, oldPath))) {
-					if (multiple)
-						solution.SetStartupEntries(startup.Select(s => new StartupEntry(FindProject(Current(s.Path)), s.Action)).Where(e => e.Project != null));
-					else if (renamed.IsStartable)
-						solution.StartupProject = renamed;
-					saveSolutionPreferences = true;
-				}
+				saveSolutionPreferences |= SDExtensibilityHost.RenameProject(solution, project, newPath);
 				saveSolution = true;
 			}
 
