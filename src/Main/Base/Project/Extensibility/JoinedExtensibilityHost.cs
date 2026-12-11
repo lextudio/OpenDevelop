@@ -75,6 +75,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<bool> LaunchProjectAsync(string projectPath, bool debug, CancellationToken cancellationToken) => Run(() => inner.LaunchProjectAsync(projectPath, debug, cancellationToken));
 		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken) => Run(() => inner.SetProjectLoadedAsync(projectPath, loaded, cancellationToken));
 		public Task<IReadOnlyDictionary<string, string>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken) => Run(() => inner.GetProjectPropertiesAsync(projectPath, names, cancellationToken));
+		public Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string configuration, string platform, string targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken) => Run(() => inner.GetProjectConfigurationAsync(projectPath, configuration, platform, targetFramework, propertyNames, cancellationToken));
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken) => Run(() => inner.ExecuteIdeCommandAsync(command, cancellationToken));
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.CloseToolWindowAsync(toolWindowType, cancellationToken));
 		public Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => Run(() => inner.HideToolWindowAsync(toolWindowType, cancellationToken));

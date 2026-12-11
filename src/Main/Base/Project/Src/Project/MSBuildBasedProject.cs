@@ -409,6 +409,18 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 		
 		/// <summary>
+		/// Retrieves evaluated properties, imported ones included, with one evaluation. A null configuration or platform is
+		/// the active one; a null target framework leaves it to the project. An undefined property is an empty string.
+		/// </summary>
+		public IReadOnlyDictionary<string, string> GetEvaluatedProperties(string configuration, string platform, string targetFramework, IEnumerable<string> propertyNames)
+		{
+			using (var c = OpenConfiguration(configuration, platform, targetFramework)) {
+				return propertyNames.Distinct(MSBuildInternals.PropertyNameComparer)
+					.ToDictionary(name => name, name => c.Project.GetPropertyValue(name), MSBuildInternals.PropertyNameComparer);
+			}
+		}
+
+		/// <summary>
 		/// Retrieves the evaluated property '<paramref name="propertyName"/>' from the
 		/// specified configuration/platform.
 		/// </summary>

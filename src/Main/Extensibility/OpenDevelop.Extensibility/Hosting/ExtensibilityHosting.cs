@@ -190,6 +190,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not read project properties.");
 
+		/// <summary>A project evaluated in a configuration (see <c>WorkspacesExtensibility.GetProjectConfigurationAsync</c>).</summary>
+		Task<OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not read project configurations.");
+
 		/// <summary>Shows (creating it the first time) the tool window whose type has this full name.</summary>
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 

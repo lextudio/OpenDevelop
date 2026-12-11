@@ -40,8 +40,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					SolutionFolders = solution.AllItems.OfType<ISolutionFolder>().Where(f => f != solution).Select(f => new SolutionFolderSnapshot(FolderPath(f),
 						f.Items.OfType<IProject>().Where(p => p.FileName != null).Select(p => p.FileName.ToString()).ToArray(),
 						f.Items.OfType<ISolutionFileItem>().Select(i => i.FileName.ToString()).ToArray())).ToArray(),
+					SolutionConfigurations = !includeItems ? Array.Empty<SolutionConfigurationSnapshot>() : SolutionConfigurationsOf(solution),
 				};
 			}, DispatcherPriority.Normal, cancellationToken);
+		}
+
+		static SolutionConfigurationSnapshot[] SolutionConfigurationsOf(ISolution solution)
+		{
+			var projects = solution.Projects.Where(p => p.FileName != null).ToArray();
+			return solution.ConfigurationNames.SelectMany(_ => solution.PlatformNames, (configuration, platform) => {
+				var current = new ConfigurationAndPlatform(configuration, platform);
+				return new SolutionConfigurationSnapshot(configuration, platform, projects.Select(p => {
+					var mapped = p.ConfigurationMapping.GetProjectConfiguration(current);
+					return new ProjectContextSnapshot(p.FileName.ToString(), mapped.Configuration, mapped.Platform, p.ConfigurationMapping.IsBuildEnabled(current));
+				}).ToArray());
+			}).ToArray();
 		}
 
 		static ProjectSnapshot Snapshot(IProject project, bool includeItems)
@@ -52,7 +65,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var fileTypes = project is MSBuildBasedProject ? project.AvailableFileItemTypes : null;
 			var files = !items ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
 				.Where(item => item.FileName != null && (fileTypes == null || fileTypes.Contains(item.ItemType)))
-				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName))
+				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName) { Metadata = MetadataOf(item) })
 				.ToArray();
 			return new ProjectSnapshot(project.Name, project.FileName?.ToString() ?? string.Empty, project.Language, project.AssemblyName, files) {
 				TargetFrameworks = TargetFrameworksOf(project),
@@ -74,12 +87,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					: ProjectPackageReferences.Read(packages).Select(p => new PackageReferenceSnapshot(p.Id, p.Version)).ToArray(),
 				AssemblyReferences = !items ? Array.Empty<AssemblyReferenceSnapshot>() : project.Items.OfType<ReferenceProjectItem>()
 					.Where(r => r.ItemType == ItemType.Reference)
-					.Select(r => new AssemblyReferenceSnapshot(r.Include, string.IsNullOrEmpty(r.HintPath) ? null : Path.GetFullPath(Path.Combine(project.Directory, r.HintPath))))
+					.Select(r => new AssemblyReferenceSnapshot(r.Include, string.IsNullOrEmpty(r.HintPath) ? null : Path.GetFullPath(Path.Combine(project.Directory, r.HintPath))) {
+						Aliases = r.GetEvaluatedMetadata("Aliases") is { Length: > 0 } aliases ? aliases : null,
+						CopyLocal = bool.TryParse(r.GetEvaluatedMetadata(ReferenceProjectItem.CopyLocalMetadataName), out bool copy) ? copy : null,
+						SpecificVersion = bool.TryParse(r.GetEvaluatedMetadata("SpecificVersion"), out bool specific) ? specific : null,
+					})
 					.ToArray(),
 				Folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath)),
 				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
 				OutputGroups = !items ? Array.Empty<OutputGroupSnapshot>() : OutputGroupsOf(project, files),
 			};
+		}
+
+		static Dictionary<string, string> MetadataOf(ProjectItem item)
+		{
+			var metadata = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			foreach (string name in item.MetadataNames)
+				metadata[name] = item.GetEvaluatedMetadata(name) ?? string.Empty;
+			return metadata;
 		}
 
 		static bool IsLoaded(IProject project) => project is not (UnloadedProject or ErrorProject or MissingProject);
@@ -215,19 +240,48 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var groups = new List<OutputGroupSnapshot>();
 			string output = OutputAssemblyOf(project);
 			if (!string.IsNullOrEmpty(output)) {
-				groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
-				if (project is MSBuildBasedProject msbuild) {
-					string debugType = msbuild.GetEvaluatedProperty("DebugType");
-					if (!string.Equals(debugType, "none", StringComparison.OrdinalIgnoreCase) && !string.Equals(debugType, "embedded", StringComparison.OrdinalIgnoreCase))
-						groups.Add(new OutputGroupSnapshot("Symbols", new[] { Path.ChangeExtension(output, ".pdb") }));
-					string documentation = msbuild.GetEvaluatedProperty("DocumentationFile");
-					if (!string.IsNullOrEmpty(documentation)) // the build copies it beside the assembly
-						groups.Add(new OutputGroupSnapshot("Documentation", new[] { Path.Combine(Path.GetDirectoryName(output), Path.GetFileName(documentation)) }));
-				}
+				if (project is MSBuildBasedProject msbuild)
+					AddBuiltGroups(groups, output, msbuild.GetEvaluatedProperty("DebugType"), msbuild.GetEvaluatedProperty("DocumentationFile"));
+				else
+					groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
 			}
 			groups.Add(new OutputGroupSnapshot("SourceFiles", files.Where(f => f.ItemType == ItemType.Compile.ItemName).Select(f => f.FilePath).ToArray()));
 			groups.Add(new OutputGroupSnapshot("ContentFiles", files.Where(f => f.ItemType == ItemType.Content.ItemName).Select(f => f.FilePath).ToArray()));
 			return groups.ToArray();
+		}
+
+		static void AddBuiltGroups(List<OutputGroupSnapshot> groups, string output, string debugType, string documentation)
+		{
+			groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
+			if (!string.Equals(debugType, "none", StringComparison.OrdinalIgnoreCase) && !string.Equals(debugType, "embedded", StringComparison.OrdinalIgnoreCase))
+				groups.Add(new OutputGroupSnapshot("Symbols", new[] { Path.ChangeExtension(output, ".pdb") }));
+			if (!string.IsNullOrEmpty(documentation)) // the build copies it beside the assembly
+				groups.Add(new OutputGroupSnapshot("Documentation", new[] { Path.Combine(Path.GetDirectoryName(output), Path.GetFileName(documentation)) }));
+		}
+
+		public Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string configuration, string platform, string targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken)
+		{
+			return SD.MainThread.InvokeAsync(() => {
+				if (RequireProject(projectPath) is not MSBuildBasedProject project)
+					throw new ArgumentException("The project has no MSBuild properties: " + projectPath, nameof(projectPath));
+				// The project's own spelling, or the one asked for is refused: MSBuild evaluates any name.
+				static string Choose(string asked, string active, IEnumerable<string> known, string what)
+					=> asked == null ? active : known.FirstOrDefault(name => string.Equals(name, asked, StringComparison.OrdinalIgnoreCase))
+						?? throw new ArgumentException($"The project has no {what} '{asked}'.");
+				configuration = Choose(configuration, project.ActiveConfiguration.Configuration, project.ConfigurationNames, "configuration");
+				platform = Choose(platform, project.ActiveConfiguration.Platform, project.PlatformNames, "platform");
+				targetFramework = Choose(targetFramework, ProjectTargetFrameworkService.GetActiveTargetFramework(project), TargetFrameworksOf(project), "target framework");
+				if (string.IsNullOrEmpty(targetFramework))
+					targetFramework = null;
+				var values = project.GetEvaluatedProperties(configuration, platform, targetFramework, propertyNames.Concat(new[] { "TargetPath", "DebugType", "DocumentationFile" }));
+				var groups = new List<OutputGroupSnapshot>();
+				if (values["TargetPath"] is { Length: > 0 } target)
+					AddBuiltGroups(groups, project.Directory.CombineFile(target).ToString(), values["DebugType"], values["DocumentationFile"]);
+				return new ProjectConfigurationSnapshot(configuration, platform, targetFramework) {
+					Properties = propertyNames.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(name => name, name => values[name] is { Length: > 0 } value ? value : null, StringComparer.OrdinalIgnoreCase),
+					OutputGroups = groups.ToArray(),
+				};
+			}, DispatcherPriority.Normal, cancellationToken);
 		}
 
 		public Task<IReadOnlyDictionary<string, string>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)

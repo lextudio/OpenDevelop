@@ -67,6 +67,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken);
 		Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken);
 		Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken);
+		Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 		Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);

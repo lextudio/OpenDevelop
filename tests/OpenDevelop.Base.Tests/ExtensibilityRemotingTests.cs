@@ -186,7 +186,8 @@ public class ExtensibilityRemotingTests
 
 		public Task<SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken) =>
 			Task.FromResult<SolutionSnapshot?>(new SolutionSnapshot(Full("s.sln"), new[] {
-				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") }) {
+				new ProjectSnapshot("P", Full("P.csproj"), "C#", "PAssembly", new[] { new ProjectFileSnapshot(Full("a.cs"), "Compile") { Metadata = new Dictionary<string, string> { ["link"] = "Shared/a.cs", ["Visible"] = "False" } } }) {
+					AssemblyReferences = new[] { new AssemblyReferenceSnapshot("System.Xml, Version=4.0.0.0, Culture=neutral", null) { Aliases = "xml", CopyLocal = false } },
 					TargetFrameworks = new[] { "net10.0", "net11.0" },
 					ProjectReferences = new[] { Full("Q.csproj") },
 					Guid = PGuid,
@@ -195,7 +196,15 @@ public class ExtensibilityRemotingTests
 				new ProjectSnapshot("Q", Full("Q.csproj"), "VB", "QAssembly", Array.Empty<ProjectFileSnapshot>()) {
 					Capabilities = new[] { "VB", "Managed", "TestContainer" },
 				},
-			}));
+			}) {
+				SolutionConfigurations = new[] { new SolutionConfigurationSnapshot("Release", "Any CPU", new[] { new ProjectContextSnapshot(Full("P.csproj"), "Release", "AnyCPU", true) }) },
+			});
+
+		public Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken) =>
+			Task.FromResult(new ProjectConfigurationSnapshot(configuration!, platform ?? "AnyCPU", targetFramework) {
+				Properties = propertyNames.ToDictionary(name => name, name => name == "Missing" ? null : "value of " + name),
+				OutputGroups = new[] { new OutputGroupSnapshot("Built", new[] { Full("P.dll") }) },
+			});
 
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken)
 		{
@@ -502,7 +511,17 @@ public class ExtensibilityRemotingTests
 		Assert.Equal(2, solution!.Projects.Count);
 		var project = solution.Projects[0];
 		Assert.Equal(("P", "C#", "PAssembly"), (project.Name, project.Language, project.AssemblyName));
-		Assert.Equal(new ProjectFileSnapshot(Full("a.cs"), "Compile"), Assert.Single(project.Files));
+		var file = Assert.Single(project.Files);
+		Assert.Equal((Full("a.cs"), "Compile", "Shared/a.cs", true), (file.FilePath, file.ItemType, file.LinkPath, file.IsHidden));
+		Assert.Equal(file with { Metadata = new Dictionary<string, string> { ["Visible"] = "False", ["link"] = "Shared/a.cs" } }, file);
+		Assert.NotEqual(new ProjectFileSnapshot(Full("a.cs"), "Compile"), file);
+		var assembly = Assert.Single(project.AssemblyReferences);
+		Assert.Equal(("4.0.0.0", "neutral", "xml", false, null), (assembly.Version, assembly.Culture, assembly.Aliases, assembly.CopyLocal, assembly.SpecificVersion));
+		Assert.Equal(new ProjectContextSnapshot(Full("P.csproj"), "Release", "AnyCPU", true), Assert.Single(Assert.Single(solution.SolutionConfigurations).ProjectContexts));
+		var release = await extensibility.Workspaces().GetProjectConfigurationAsync(Full("P.csproj"), "Release", null, "net11.0", new[] { "Optimize", "Missing" }, ct);
+		Assert.Equal(("Release", "AnyCPU", "net11.0"), (release.Configuration, release.Platform, release.TargetFramework));
+		Assert.Equal(("value of Optimize", null), (release.Properties["Optimize"], release.Properties["Missing"]));
+		Assert.Equal(Full("P.dll"), Assert.Single(Assert.Single(release.OutputGroups).Outputs));
 		// The init-only members cross the connection too; Q set none.
 		Assert.Equal(new[] { "net10.0", "net11.0" }, project.TargetFrameworks);
 		Assert.Equal(new[] { Full("Q.csproj") }, project.ProjectReferences);

@@ -10,7 +10,46 @@ namespace OpenDevelop.Extensibility.Workspaces
 	public sealed record PackageReferenceSnapshot(string Name, string? Version);
 
 	/// <summary>An assembly a project references by name; the path is its hint path in full, or null.</summary>
-	public sealed record AssemblyReferenceSnapshot(string Name, string? HintPath);
+	public sealed record AssemblyReferenceSnapshot(string Name, string? HintPath)
+	{
+		/// <summary>The <c>extern alias</c> names the project gives it, separated by commas; null when it gives none.</summary>
+		public string? Aliases { get; init; }
+
+		/// <summary>Whether the build copies it beside the output; null when the project does not say, so that the build decides.</summary>
+		public bool? CopyLocal { get; init; }
+
+		/// <summary>Whether only the version in <see cref="Name"/> will do; null when the project does not say.</summary>
+		public bool? SpecificVersion { get; init; }
+
+		/// <summary>The version that <see cref="Name"/> gives, or null.</summary>
+		public string? Version => NamePart("Version");
+
+		/// <summary>The culture that <see cref="Name"/> gives, or null.</summary>
+		public string? Culture => NamePart("Culture");
+
+		// "System.Xml, Version=4.0.0.0, Culture=neutral"
+		string? NamePart(string key) => Name.Split(',').Skip(1).Select(part => part.Split('=', 2))
+			.FirstOrDefault(part => part.Length == 2 && part[0].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))?[1].Trim();
+	}
+
+	/// <summary>
+	/// Whether and how a solution configuration builds one project (its full path): the project configuration and platform it
+	/// maps to.
+	/// </summary>
+	public sealed record ProjectContextSnapshot(string ProjectPath, string Configuration, string Platform, bool IsBuilt);
+
+	/// <summary>A configuration of the solution, such as <c>Debug|Any CPU</c>, and what it means for each project.</summary>
+	public sealed record SolutionConfigurationSnapshot(string Configuration, string Platform, IReadOnlyList<ProjectContextSnapshot> ProjectContexts);
+
+	/// <summary>A project as one of its configurations evaluates it, active or not.</summary>
+	public sealed record ProjectConfigurationSnapshot(string Configuration, string Platform, string? TargetFramework)
+	{
+		/// <summary>The properties that were asked for, evaluated; null for one that is empty or not defined.</summary>
+		public IReadOnlyDictionary<string, string?> Properties { get; init; } = new Dictionary<string, string?>();
+
+		/// <summary>What this configuration produces: the groups <c>Built</c>, <c>Symbols</c> and <c>Documentation</c>.</summary>
+		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
+	}
 
 	/// <summary>A profile of a project's <c>launchSettings.json</c>.</summary>
 	public sealed record LaunchProfileSnapshot(string Name, string? CommandName)
@@ -171,6 +210,29 @@ namespace OpenDevelop.Extensibility.Workspaces
 				throw new ArgumentException("A property name cannot be empty.", nameof(names));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetProjectPropertiesAsync(projectPath, names, cancellationToken);
+		}
+
+		/// <summary>
+		/// Evaluates a project in one of its configurations, which need not be the active one: its outputs and the values of
+		/// <paramref name="propertyNames"/>. Evaluating takes time, so ask for every property at once.
+		/// </summary>
+		/// <param name="projectPath">The project's full path.</param>
+		/// <param name="configuration">One of <see cref="ProjectSnapshot.Configurations"/>, or null for the active one.</param>
+		/// <param name="platform">One of <see cref="ProjectSnapshot.Platforms"/>, or null for the active one.</param>
+		/// <param name="targetFramework">One of <see cref="ProjectSnapshot.TargetFrameworks"/>, or null for the one the IDE works with.</param>
+		/// <param name="propertyNames">The MSBuild properties to read; may be empty.</param>
+		/// <param name="cancellationToken">Cancels the call.</param>
+		/// <exception cref="ArgumentException">
+		/// The project is not in the open solution, has no MSBuild properties, or lacks the configuration, platform or target framework.
+		/// </exception>
+		public Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken)
+		{
+			CheckProjectPath(projectPath);
+			ArgumentNullException.ThrowIfNull(propertyNames);
+			if (propertyNames.Any(string.IsNullOrWhiteSpace))
+				throw new ArgumentException("A property name cannot be empty.", nameof(propertyNames));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetProjectConfigurationAsync(projectPath, configuration, platform, targetFramework, propertyNames, cancellationToken);
 		}
 	}
 

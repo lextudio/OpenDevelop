@@ -287,6 +287,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken)
 			=> Call(() => server.GetProjectPropertiesAsync(projectPath, names, cancellationToken));
 
+		public Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken)
+			=> Call(() => server.GetProjectConfigurationAsync(projectPath, configuration, platform, targetFramework, propertyNames, cancellationToken));
+
 		public Task ExecuteIdeCommandAsync(Shell.IdeCommand command, CancellationToken cancellationToken)
 			=> Call(() => server.ExecuteIdeCommandAsync(command, cancellationToken));
 

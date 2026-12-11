@@ -30,6 +30,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		IReadOnlyList<string> Platforms { get; }
 
 		IReadOnlyList<SolutionFolderSnapshot> SolutionFolders { get; }
+
+		IReadOnlyList<SolutionConfigurationSnapshot> SolutionConfigurations { get; }
 	}
 
 	/// <summary>
@@ -116,6 +118,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>Every solution folder, the ones inside another included.</summary>
 		public IReadOnlyList<SolutionFolderSnapshot> SolutionFolders { get; init; } = Array.Empty<SolutionFolderSnapshot>();
+
+		/// <summary>Every combination of <see cref="Configurations"/> and <see cref="Platforms"/>.</summary>
+		public IReadOnlyList<SolutionConfigurationSnapshot> SolutionConfigurations { get; init; } = Array.Empty<SolutionConfigurationSnapshot>();
 	}
 
 	/// <summary>An immutable copy of one project.</summary>
@@ -193,7 +198,29 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>
-	public sealed record ProjectFileSnapshot(string FilePath, string ItemType);
+	public sealed record ProjectFileSnapshot(string FilePath, string ItemType)
+	{
+		/// <summary>
+		/// The item's own metadata, evaluated, such as <c>CopyToOutputDirectory</c> or <c>DependentUpon</c>.
+		/// Values that only an item definition gives are not included.
+		/// </summary>
+		public IReadOnlyDictionary<string, string> Metadata { get; init; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>Where the project shows a file linked from elsewhere, relative to the project; null when it gives no link path.</summary>
+		public string? LinkPath => Get("Link");
+
+		/// <summary>Whether the project asks not to show it (<c>Visible</c> is false).</summary>
+		public bool IsHidden => string.Equals(Get("Visible"), "false", StringComparison.OrdinalIgnoreCase);
+
+		// A snapshot from another process has a dictionary that compares names exactly.
+		string? Get(string name) => Metadata.FirstOrDefault(m => m.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } value ? value : null;
+
+		/// <summary>Files are equal when their paths, item types and metadata are.</summary>
+		public bool Equals(ProjectFileSnapshot? other) => other is not null && FilePath == other.FilePath && ItemType == other.ItemType
+			&& Metadata.Count == other.Metadata.Count && Metadata.All(m => other.Metadata.TryGetValue(m.Key, out string? value) && value == m.Value);
+
+		public override int GetHashCode() => HashCode.Combine(FilePath, ItemType, Metadata.Count);
+	}
 
 	/// <summary>
 	/// The workspaces area: snapshots of the solution and its projects. A snapshot is a copy taken on the IDE's main

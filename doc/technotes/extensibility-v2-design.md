@@ -604,8 +604,9 @@ shape: snapshots to read, one `UpdateAsync` batch to change, and methods for wha
   refreshes `TrackProjectsAsync`.
 - The command classes `BuildProject`, `Build`, `Rebuild`, `Clean`, `Execute` and their variants are obsolete (`OD0001`) as a way
   to build or start something. They remain the IDE's own menu items.
-- Not covered: property pages, per-configuration data other than the active one, COM and shared-project references, file
-  metadata. `vs-extensibility-apigap` lists them under `ProjectQuery`.
+- A snapshot describes the active configuration. `GetProjectConfigurationAsync` evaluates another configuration, platform or
+  target framework on request, because each of them costs an MSBuild evaluation.
+- Not covered: property pages, and COM and shared-project references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
 
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 
