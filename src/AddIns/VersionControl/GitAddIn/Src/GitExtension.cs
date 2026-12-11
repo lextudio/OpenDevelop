@@ -39,7 +39,9 @@ namespace ICSharpCode.GitAddIn
 				events.Run();
 				new GitHistoryCodeLensRefresh(Extensibility).Run();
 			});
-			// Kept for the IDE's lifetime, as the event handlers it replaces were.
+			// Kept for the IDE's lifetime, as the event handlers they replace were.
+			await AddInOptions.ObserveAsync(Extensibility, cancellationToken);
+			OverlayIconManager.Registration = await Extensibility.Workspaces().RegisterItemBadgeProviderAsync(OverlayIconManager.Provider, cancellationToken);
 			await Extensibility.Workspaces().SubscribeAsync(events, cancellationToken);
 		}
 	}

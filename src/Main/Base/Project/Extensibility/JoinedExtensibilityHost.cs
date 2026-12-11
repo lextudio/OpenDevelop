@@ -71,6 +71,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeTextChangesAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeSolutionEventsAsync(Action<SolutionEventKind, string, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeSolutionEventsAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeFileOperationsAsync(Action<FileOperationKind, string, string, bool> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeFileOperationsAsync(sink, cancellationToken));
+		public Task<IDisposable> RegisterItemBadgeProviderAsync(IItemBadgeProvider provider, CancellationToken cancellationToken) => Run(() => inner.RegisterItemBadgeProviderAsync(provider, cancellationToken));
+		public void InvalidateItemBadges(string path) => inner.InvalidateItemBadges(path);
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Run(() => inner.UpdateWorkspaceAsync(changes, cancellationToken));
 		public Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string> projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken) => Run(() => inner.BuildWorkspaceAsync(action, projectPaths, properties, cancellationToken));
 		public Task<bool> LaunchProjectAsync(string projectPath, bool debug, CancellationToken cancellationToken) => Run(() => inner.LaunchProjectAsync(projectPath, debug, cancellationToken));

@@ -27,16 +27,13 @@ using System.Threading.Tasks;
 namespace ICSharpCode.GitAddIn
 {
 	/// <summary>
-	/// Shows Git status overlays in the Solution Explorer, and adds files the IDE creates, copies or renames to the index and
+	/// Adds files the IDE creates, copies or renames to the index and
 	/// takes the ones it deletes out of it (see <see cref="AddInOptions"/>), through the new API's file system events.
 	/// </summary>
 	public class RegisterEventsCommand : IFileOperationListener
 	{
 		public void Run()
 		{
-			var svc = SD.GetService<IProjectBrowserOverlayService>();
-			svc?.RegisterProvider(OverlayIconManager.Provider);
-			GitLog.Log.Debug("Git overlays registered: " + (svc != null ? "ok" : "no overlay service"));
 			FileUtility.FileSaved += (sender, e) => {
 				ClearStatusCacheAndInvalidate(e.FileName);
 			};
@@ -76,8 +73,6 @@ namespace ICSharpCode.GitAddIn
 			await RemoveFileAsync(sourceFileName);
 		}
 		
-		// File system events arrive on the thread pool; the overlays belong to the Solution Explorer's thread.
-		static void ClearStatusCacheAndInvalidate(string fileName)
-			=> SD.MainThread.InvokeAsyncAndForget(() => OverlayIconManager.Invalidate(fileName));
+		static void ClearStatusCacheAndInvalidate(string fileName) => OverlayIconManager.Invalidate(fileName);
 	}
 }

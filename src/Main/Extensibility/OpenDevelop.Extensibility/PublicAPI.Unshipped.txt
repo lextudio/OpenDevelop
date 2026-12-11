@@ -2005,6 +2005,8 @@ OpenDevelop.Extensibility.Workspaces.IFileOperationListener.CopiedAsync(OpenDeve
 OpenDevelop.Extensibility.Workspaces.IFileOperationListener.CreatedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.IFileOperationListener.DeletedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.IFileOperationListener.RenamedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider
+OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider.GetBadge(string! path, bool isDirectory) -> OpenDevelop.Extensibility.Workspaces.ItemBadge?
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ActiveConfiguration.get -> string!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ActivePlatform.get -> string!
@@ -2056,6 +2058,22 @@ OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Properties.get -> System.
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.SolutionConfigurations.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.SolutionFolders.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.StartupProjects.get -> System.Collections.Generic.IReadOnlyList<string!>!
+OpenDevelop.Extensibility.Workspaces.ItemBadge
+OpenDevelop.Extensibility.Workspaces.ItemBadge.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ItemBadge!
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Background.get -> string!
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Background.init -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Deconstruct(out string! Key, out string! Glyph, out string! Background) -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Equals(OpenDevelop.Extensibility.Workspaces.ItemBadge? other) -> bool
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Glyph.get -> string!
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Glyph.init -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadge.ItemBadge(string! Key, string! Glyph, string! Background) -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Key.get -> string!
+OpenDevelop.Extensibility.Workspaces.ItemBadge.Key.init -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadge.ToolTip.get -> string?
+OpenDevelop.Extensibility.Workspaces.ItemBadge.ToolTip.init -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration
+OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration.Dispose() -> void
+OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration.Invalidate(string? path = null) -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot!
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ApplicationUrl.get -> string?
@@ -2614,6 +2632,7 @@ OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectsByGuid
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectsByPathAsync<T>(System.Func<System.Linq.IQueryable<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!, System.Collections.Generic.IEnumerable<T>!>! query, string![]! projectPaths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RebuildAsync(System.Collections.Generic.IReadOnlyList<string!>? projectPaths, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! properties, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RebuildAsync(System.Collections.Generic.IReadOnlyList<string!>? projectPaths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!>!
+OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RegisterItemBadgeProviderAsync(OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider! provider, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.ReloadProjectAsync(string! projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RemoveRecentSolutionAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RunAsync(string? projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
@@ -2886,6 +2905,9 @@ override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.ToString() -> str
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.ItemBadge.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.ItemBadge.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.ItemBadge.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ToString() -> string!
@@ -3395,6 +3417,8 @@ static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator !=(OpenDev
 static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator !=(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator ==(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator !=(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator ==(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? right) -> bool

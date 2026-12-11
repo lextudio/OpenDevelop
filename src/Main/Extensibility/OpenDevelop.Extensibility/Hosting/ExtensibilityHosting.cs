@@ -178,6 +178,17 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<IDisposable> SubscribeFileOperationsAsync(Action<OpenDevelop.Extensibility.Workspaces.FileOperationKind, string, string?, bool> sink, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not report file operations.");
 
+		/// <summary>
+		/// Shows <paramref name="provider"/>'s badges on the Solution Explorer's nodes until the result is disposed. Only the
+		/// IDE's own process can call a provider as the tree draws, so a host for out-of-process extensions does not offer it.
+		/// </summary>
+		Task<IDisposable> RegisterItemBadgeProviderAsync(OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider provider, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("Item badges need RequiresInProcessHosting.");
+
+		/// <summary>Asks the Solution Explorer for the badges of <paramref name="path"/> again, or of every node when it is null.</summary>
+		void InvalidateItemBadges(string? path)
+			=> throw new NotSupportedException("Item badges need RequiresInProcessHosting.");
+
 		/// <summary>Applies project changes all or none (see <c>WorkspacesExtensibility.UpdateAsync</c>).</summary>
 		Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken);
 

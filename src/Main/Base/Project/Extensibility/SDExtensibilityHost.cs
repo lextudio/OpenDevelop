@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.VisualStudio.Threading;
 using OpenDevelop.Extensibility.Commands;
@@ -399,6 +400,76 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				SD.FileService.FileCopied -= copied;
 				SD.FileService.FileRenamed -= renamed;
 			}));
+		}
+
+		public async Task<IDisposable> RegisterItemBadgeProviderAsync(OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider provider, CancellationToken cancellationToken)
+		{
+			if (provider == null)
+				throw new ArgumentNullException(nameof(provider));
+			var adapter = new ItemBadgeOverlayProvider(provider);
+			IProjectBrowserOverlayService service = null;
+			await SD.MainThread.InvokeAsync(() => {
+				service = SD.GetService<IProjectBrowserOverlayService>();
+				service?.RegisterProvider(adapter);
+				service?.Invalidate();
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
+				service?.UnregisterProvider(adapter);
+				service?.Invalidate();
+			}));
+		}
+
+		public void InvalidateItemBadges(string path)
+			=> SD.MainThread.InvokeAsyncAndForget(() => SD.GetService<IProjectBrowserOverlayService>()?.Invalidate(path));
+
+		/// <summary>Draws an extension's <see cref="OpenDevelop.Extensibility.Workspaces.ItemBadge"/>s as Solution Explorer overlays.</summary>
+		sealed class ItemBadgeOverlayProvider : IProjectBrowserNodeOverlayProvider
+		{
+			static readonly System.Collections.Concurrent.ConcurrentDictionary<string, System.Windows.Media.ImageSource> images = new System.Collections.Concurrent.ConcurrentDictionary<string, System.Windows.Media.ImageSource>(StringComparer.Ordinal);
+			readonly OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider provider;
+
+			public ItemBadgeOverlayProvider(OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider provider)
+			{
+				this.provider = provider;
+			}
+
+			OpenDevelop.Extensibility.Workspaces.ItemBadge Badge(string fullPath, bool isDirectory)
+			{
+				try {
+					return provider.GetBadge(fullPath, isDirectory);
+				} catch (Exception ex) {
+					LoggingService.Warn("An extension's item badge provider failed for " + fullPath, ex);
+					return null;
+				}
+			}
+
+			public System.Windows.Media.ImageSource GetOverlay(string fullPath, bool isDirectory)
+			{
+				var badge = Badge(fullPath, isDirectory);
+				if (badge == null)
+					return null;
+				return images.GetOrAdd(provider.GetType().FullName + "/" + badge.Key, _ => Draw(badge));
+			}
+
+			public string GetOverlayKey(string fullPath, bool isDirectory) => Badge(fullPath, isDirectory)?.Key;
+
+			static System.Windows.Media.ImageSource Draw(OpenDevelop.Extensibility.Workspaces.ItemBadge badge)
+			{
+				try {
+					var background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(badge.Background));
+					background.Freeze();
+					var drawing = new System.Windows.Media.DrawingGroup();
+					drawing.Children.Add(new System.Windows.Media.GeometryDrawing(background, null, new System.Windows.Media.EllipseGeometry(new System.Windows.Point(8, 8), 7.5, 7.5)));
+					drawing.Children.Add(new System.Windows.Media.GeometryDrawing(System.Windows.Media.Brushes.White, null, System.Windows.Media.Geometry.Parse(badge.Glyph)));
+					drawing.Freeze();
+					var image = new System.Windows.Media.DrawingImage(drawing);
+					image.Freeze();
+					return image;
+				} catch (Exception ex) when (ex is FormatException || ex is InvalidOperationException || ex is NotSupportedException) {
+					LoggingService.Warn("Item badge " + badge.Key + " has a color or glyph WPF cannot read.", ex);
+					return null;
+				}
+			}
 		}
 
 		public async Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)

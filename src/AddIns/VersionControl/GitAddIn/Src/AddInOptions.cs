@@ -17,13 +17,17 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Extensibility;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Settings;
 
 namespace ICSharpCode.GitAddIn
 {
-	/// <summary>The Git settings, shown on their Tools &gt; Options page; read synchronously here (in process).</summary>
+	/// <summary>
+	/// The Git settings, shown on their Tools &gt; Options page. The values are kept current through the new API's
+	/// setting subscriptions (<see cref="ObserveAsync"/>), so the file event handlers can read them at once.
+	/// </summary>
 	public static class AddInOptions
 	{
 		[OpenDevelop.Extensibility.Contribution]
@@ -35,18 +39,38 @@ namespace ICSharpCode.GitAddIn
 		[OpenDevelop.Extensibility.Contribution]
 		public static Setting<string> PathToGitSetting { get; } = Setting.String("ICSharpCode.Git.PathToGit", "Path to git (empty: find it)", "");
 
-		static T Read<T>(Setting<T> setting) => setting.Parse(SD.PropertyService.Get<string>(SDExtensibilityHost.SettingKey(setting.Id), null));
+		static volatile bool automaticallyAddFiles = true;
+		static volatile bool automaticallyDeleteFiles = true;
+		static volatile string pathToGit;
 
-		public static bool AutomaticallyAddFiles => Read(AutomaticallyAddFilesSetting);
+		/// <summary>Follows the three settings for as long as the result is not disposed; the defaults apply until the first values arrive.</summary>
+		public static async Task<IDisposable> ObserveAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
+		{
+			var settings = extensibility.Settings();
+			IDisposable add = await settings.SubscribeAsync(AutomaticallyAddFilesSetting, cancellationToken, value => automaticallyAddFiles = value);
+			IDisposable delete = await settings.SubscribeAsync(AutomaticallyDeleteFilesSetting, cancellationToken, value => automaticallyDeleteFiles = value);
+			IDisposable path = await settings.SubscribeAsync(PathToGitSetting, cancellationToken, value => pathToGit = string.IsNullOrWhiteSpace(value) ? null : value.Trim());
+			return new Subscriptions(add, delete, path);
+		}
 
-		public static bool AutomaticallyDeleteFiles => Read(AutomaticallyDeleteFilesSetting);
+		sealed class Subscriptions : IDisposable
+		{
+			readonly IDisposable[] items;
 
-		/// <summary>The configured git executable, or <c>null</c> to find it.</summary>
-		public static string PathToGit {
-			get {
-				string path = Read(PathToGitSetting);
-				return string.IsNullOrWhiteSpace(path) ? null : path.Trim();
+			public Subscriptions(params IDisposable[] items) => this.items = items;
+
+			public void Dispose()
+			{
+				foreach (IDisposable item in items)
+					item.Dispose();
 			}
 		}
+
+		public static bool AutomaticallyAddFiles => automaticallyAddFiles;
+
+		public static bool AutomaticallyDeleteFiles => automaticallyDeleteFiles;
+
+		/// <summary>The configured git executable, or <c>null</c> to find it.</summary>
+		public static string PathToGit => pathToGit;
 	}
 }

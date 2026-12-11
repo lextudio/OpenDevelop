@@ -465,6 +465,19 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>
+		/// Shows <paramref name="provider"/>'s badges, such as a version control status, on the Solution Explorer's files and
+		/// folders until the registration is disposed; <see cref="ItemBadgeRegistration.Invalidate"/> asks for them again.
+		/// The tree calls the provider as it draws, so only an extension with <c>RequiresInProcessHosting</c> can register one.
+		/// </summary>
+		public async Task<ItemBadgeRegistration> RegisterItemBadgeProviderAsync(IItemBadgeProvider provider, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(provider);
+			cancellationToken.ThrowIfCancellationRequested();
+			IDisposable registration = await extensibility.Host.RegisterItemBadgeProviderAsync(provider, cancellationToken).ConfigureAwait(false);
+			return new ItemBadgeRegistration(extensibility.Host, registration);
+		}
+
+		/// <summary>
 		/// Subscribes <paramref name="listener"/> to the files and folders the IDE creates, copies, deletes or renames, in
 		/// a project, the file browser or a refactoring (not changes other programs make on disk). Dispose the result to stop.
 		/// </summary>
@@ -640,6 +653,45 @@ namespace OpenDevelop.Extensibility.Workspaces
 			SolutionEventKind.StartupProjectsChanged => listener.StartupProjectsChangedAsync(e, cancellationToken),
 			_ => Task.CompletedTask,
 		};
+	}
+
+	/// <summary>
+	/// A badge on a Solution Explorer node: <see cref="Glyph"/>, a path in WPF's geometry mini-language on a 16x16 grid,
+	/// drawn in white on a circle of <see cref="Background"/> (a color such as <c>#2E7D32</c>). Badges with the same
+	/// <see cref="Key"/> must look the same: the IDE draws each key once.
+	/// </summary>
+	public sealed record ItemBadge(string Key, string Glyph, string Background)
+	{
+		/// <summary>Shown when the pointer rests on the node, if the tree shows tooltips.</summary>
+		public string? ToolTip { get; init; }
+	}
+
+	/// <summary>Gives the badges of Solution Explorer nodes; see <see cref="WorkspacesExtensibility.RegisterItemBadgeProviderAsync"/>.</summary>
+	public interface IItemBadgeProvider
+	{
+		/// <summary>
+		/// The badge of <paramref name="path"/>, or null for none. Called on the IDE's main thread as the tree draws, so it
+		/// must return at once: answer from a cache and call <see cref="ItemBadgeRegistration.Invalidate"/> when it changes.
+		/// </summary>
+		ItemBadge? GetBadge(string path, bool isDirectory);
+	}
+
+	/// <summary>A registered <see cref="IItemBadgeProvider"/>. Dispose it to take the badges away.</summary>
+	public sealed class ItemBadgeRegistration : IDisposable
+	{
+		readonly Hosting.IExtensibilityHost host;
+		readonly IDisposable registration;
+
+		internal ItemBadgeRegistration(Hosting.IExtensibilityHost host, IDisposable registration)
+		{
+			this.host = host;
+			this.registration = registration;
+		}
+
+		/// <summary>Asks for the badge of <paramref name="path"/> again, or of every node when it is null. Any thread.</summary>
+		public void Invalidate(string? path = null) => host.InvalidateItemBadges(path);
+
+		public void Dispose() => registration.Dispose();
 	}
 
 	/// <summary>The kinds of event an <see cref="IFileOperationListener"/> receives.</summary>
