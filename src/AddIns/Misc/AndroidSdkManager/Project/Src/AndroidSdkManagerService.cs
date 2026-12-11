@@ -176,8 +176,17 @@ namespace ICSharpCode.AndroidSdkManager
 				process.BeginErrorReadLine();
 
 				if (stdin != null) {
-					await process.StandardInput.WriteAsync(stdin).ConfigureAwait(false);
-					process.StandardInput.Close();
+					try {
+						await process.StandardInput.WriteAsync(stdin).ConfigureAwait(false);
+						process.StandardInput.Close();
+					} catch (IOException) {
+						// sdkmanager stopped reading before it had all the answers (it ended, after an error for example):
+						// its exit code tells how it went. Close again so that disposing the process does not raise this.
+						try {
+							process.StandardInput.Close();
+						} catch (IOException) {
+						}
+					}
 				}
 
 				await process.WaitForExitAsync().ConfigureAwait(false);
