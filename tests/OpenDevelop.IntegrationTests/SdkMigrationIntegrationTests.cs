@@ -45,8 +45,8 @@ public sealed class SdkMigrationIntegrationTests
         using var ide = await IsolatedIde.StartAsync(work.CreateConfigDirectory());
         AssertSuccess(await ide.InvokeAsync("od.open-solution", project));
         await ide.InvokeAsync("od.open-file", code);
-        JsonElement tags = await WaitForErrorTagsAsync(ide, expectErrors: true);
-        Assert.Contains("CS0246", tags.ToString());
+        // Until the restore has finished the project has no references at all, and the editor reports other errors.
+        await WaitForErrorTagsAsync(ide, "CS0246", expected: true);
 
         // The user's way: edit the first line of the project file in the editor and save it.
         await ide.InvokeAsync("od.open-file", project);
@@ -57,7 +57,7 @@ public sealed class SdkMigrationIntegrationTests
         Assert.True(build.GetProperty("result").GetString() == "Success", build.ToString());
 
         await ide.InvokeAsync("od.open-file", code);
-        await WaitForErrorTagsAsync(ide, expectErrors: false);
+        await WaitForErrorTagsAsync(ide, "CS0", expected: false);
     }
 
     /// <summary>The debug information has the real path, the IDE the one with the link: the breakpoint must still be hit (issue 48).</summary>
@@ -107,19 +107,18 @@ public sealed class SdkMigrationIntegrationTests
         }
     }
 
-    /// <summary>What the active editor underlines as an error, once it has (or no longer has) any.</summary>
-    static async Task<JsonElement> WaitForErrorTagsAsync(IsolatedIde ide, bool expectErrors)
+    /// <summary>Waits until the active editor underlines an error whose text contains the code, or no longer does.</summary>
+    static async Task WaitForErrorTagsAsync(IsolatedIde ide, string code, bool expected)
     {
         JsonElement last = default;
         bool reached = await OpenDevelopAppFixture.PollUntilAsync(async () => {
             last = await ide.InvokeAsync("od.editor.error-tags");
             if (!last.TryGetProperty("tags", out JsonElement tags))
                 return false;
-            bool hasErrors = tags.EnumerateArray().Any(tag => (tag.GetProperty("toolTip").GetString() ?? "").Contains("CS0", StringComparison.Ordinal));
-            return hasErrors == expectErrors;
+            bool found = tags.EnumerateArray().Any(tag => (tag.GetProperty("toolTip").GetString() ?? "").Contains(code, StringComparison.Ordinal));
+            return found == expected;
         }, TimeSpan.FromSeconds(90));
-        Assert.True(reached, (expectErrors ? "No error appeared: " : "The errors stayed: ") + last);
-        return last;
+        Assert.True(reached, $"{code} {(expected ? "did not appear" : "stayed")}: {last}");
     }
 
     static void AssertSuccess(JsonElement result) => Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
