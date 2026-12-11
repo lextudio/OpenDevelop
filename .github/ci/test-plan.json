@@ -606,6 +606,21 @@
       "note": "net11.0 projects: build fails with NETSDK1045 under an SDK 10 only root, and builds, runs and debugs under an SDK 11 only root. macOS ARM64: 3 passed in 76 seconds. Starts as observe."
     },
     {
+      "id": "sdk-migration-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 155,
+      "timeoutMinutes": 15,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-class", "OpenDevelop.IntegrationTests.SdkMigrationIntegrationTests", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "platforms": { "windows-x64": "excluded", "windows-arm64": "excluded", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "reason": "Windows: a project of Microsoft.NET.Sdk has its WPF and WinForms references there, so there are no editor errors to clear, and a symbolic link needs a privilege.",
+      "note": "Changing a project to LibreWPF.Sdk or LibreWinForms.Sdk in the editor and building clears the editor errors, and a breakpoint in a project opened through a symbolic link is hit. Restores from GitHub Packages and nuget.org. macOS ARM64: 3 passed in 151 seconds."
+    },
+    {
       "id": "runtime-upgrade-tests",
       "batch": 5,
       "lane": "integration-stable",
