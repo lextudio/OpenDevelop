@@ -223,6 +223,7 @@ public class ExtensibilityRemotingTests
 		}
 
 		public Action<SolutionEventKind, string, string?>? SolutionSink;
+		public Action<FileOperationKind, string, string?, bool>? FileOperationSink;
 		public Action<string>? TextSink;
 		public readonly List<string> Opened = new();
 
@@ -238,6 +239,12 @@ public class ExtensibilityRemotingTests
 		public Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
 		{
 			TextSink = sink;
+			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
+		}
+
+		public Task<IDisposable> SubscribeFileOperationsAsync(Action<FileOperationKind, string, string?, bool> sink, CancellationToken cancellationToken)
+		{
+			FileOperationSink = sink;
 			return Task.FromResult<IDisposable>(new Disposal(() => Interlocked.Increment(ref Disposals)));
 		}
 
@@ -686,6 +693,53 @@ public class ExtensibilityRemotingTests
 		await Task.Delay(200, ct);
 		lock (listener.Events)
 			Assert.Equal(4, listener.Events.Count);
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	sealed class FileOperationListener : IFileOperationListener
+	{
+		public readonly List<string> Events = new();
+		public readonly TaskCompletionSource<bool> Saw = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public int Expected;
+
+		Task Add(string e)
+		{
+			lock (Events) {
+				Events.Add(e);
+				if (Events.Count == Expected)
+					Saw.TrySetResult(true);
+			}
+			return Task.CompletedTask;
+		}
+
+		public Task CreatedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Add("Created " + e.Path + (e.IsDirectory ? " (folder)" : ""));
+		public Task CopiedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Add("Copied " + e.SourcePath + " to " + e.Path);
+		public Task RenamedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Add("Renamed " + e.SourcePath + " to " + e.Path);
+	}
+
+	[Fact]
+	public async Task FileOperations_ArriveInOrder_OverTheWire_AndStopOnDispose()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+
+		var listener = new FileOperationListener { Expected = 3 };
+		var subscription = await extensibility.Workspaces().SubscribeAsync(listener, ct);
+		host.FileOperationSink!(FileOperationKind.Created, Full("src"), null, true);
+		host.FileOperationSink!(FileOperationKind.Deleted, Full("gone.cs"), null, false); // default member: ignored
+		host.FileOperationSink!(FileOperationKind.Copied, Full("b.cs"), Full("a.cs"), false);
+		host.FileOperationSink!(FileOperationKind.Renamed, Full("c.cs"), Full("b.cs"), false);
+		Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		lock (listener.Events)
+			Assert.Equal(new[] { "Created " + Full("src") + " (folder)", "Copied " + Full("a.cs") + " to " + Full("b.cs"), "Renamed " + Full("b.cs") + " to " + Full("c.cs") }, listener.Events);
+
+		subscription.Dispose();
+		await Eventually(() => Volatile.Read(ref host.Disposals) == 1);
+		host.FileOperationSink!(FileOperationKind.Created, Full("late.cs"), null, false);
+		await Task.Delay(200, ct);
+		lock (listener.Events)
+			Assert.Equal(3, listener.Events.Count);
 		remote.Dispose();
 		server.Dispose();
 	}

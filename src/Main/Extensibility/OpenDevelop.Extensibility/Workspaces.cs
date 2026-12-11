@@ -465,6 +465,19 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>
+		/// Subscribes <paramref name="listener"/> to the files and folders the IDE creates, copies, deletes or renames, in
+		/// a project, the file browser or a refactoring (not changes other programs make on disk). Dispose the result to stop.
+		/// </summary>
+		public async Task<IDisposable> SubscribeAsync(IFileOperationListener listener, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(listener);
+			cancellationToken.ThrowIfCancellationRequested();
+			var subscription = new FileOperationSubscription(extensibility.Host, listener);
+			subscription.Attach(await extensibility.Host.SubscribeFileOperationsAsync(subscription.Post, cancellationToken).ConfigureAwait(false));
+			return subscription;
+		}
+
+		/// <summary>
 		/// Tracks a query's results, after VisualStudio.Extensibility's tracked queries (<c>TrackUpdatesAsync</c>):
 		/// <paramref name="onChanged"/> receives the results of <see cref="QueryProjectsAsync{T}"/> now, and again each time
 		/// a solution event (a solution opened or closed, a project added, removed or changed) changes them. Dispose the result
@@ -625,6 +638,58 @@ namespace OpenDevelop.Extensibility.Workspaces
 			SolutionEventKind.ProjectRemoved => listener.ProjectRemovedAsync(e, cancellationToken),
 			SolutionEventKind.ProjectChanged => listener.ProjectChangedAsync(e, cancellationToken),
 			SolutionEventKind.StartupProjectsChanged => listener.StartupProjectsChangedAsync(e, cancellationToken),
+			_ => Task.CompletedTask,
+		};
+	}
+
+	/// <summary>The kinds of event an <see cref="IFileOperationListener"/> receives.</summary>
+	public enum FileOperationKind
+	{
+		Created,
+		Copied,
+		Deleted,
+		Renamed,
+	}
+
+	/// <summary>
+	/// A file or folder the IDE created, copied, deleted or renamed: its full path, and for a copy or rename the path it
+	/// came from.
+	/// </summary>
+	public sealed record FileOperationEventArgs(FileOperationKind Kind, string Path, string? SourcePath, bool IsDirectory);
+
+	/// <summary>
+	/// Receives the IDE's file operations. Implement the members you need; the others do nothing. Calls arrive on a
+	/// background thread, one at a time per subscription, in the order the IDE made the changes.
+	/// </summary>
+	public interface IFileOperationListener
+	{
+		Task CreatedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task CopiedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task DeletedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		Task RenamedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+	}
+
+	internal sealed class FileOperationSubscription : OrderedEventSubscription<FileOperationEventArgs>
+	{
+		readonly IFileOperationListener listener;
+
+		internal FileOperationSubscription(Hosting.IExtensibilityHost host, IFileOperationListener listener)
+			: base(host)
+		{
+			this.listener = listener;
+		}
+
+		internal void Post(FileOperationKind kind, string path, string? sourcePath, bool isDirectory)
+		{
+			if (path != null)
+				Enqueue(new FileOperationEventArgs(kind, path, sourcePath, isDirectory));
+		}
+
+		protected override Task DeliverAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => e.Kind switch {
+			FileOperationKind.Created => listener.CreatedAsync(e, cancellationToken),
+			FileOperationKind.Copied => listener.CopiedAsync(e, cancellationToken),
+			FileOperationKind.Deleted => listener.DeletedAsync(e, cancellationToken),
+			FileOperationKind.Renamed => listener.RenamedAsync(e, cancellationToken),
 			_ => Task.CompletedTask,
 		};
 	}

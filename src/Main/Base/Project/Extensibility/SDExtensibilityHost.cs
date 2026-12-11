@@ -379,6 +379,28 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			});
 		}
 
+		public async Task<IDisposable> SubscribeFileOperationsAsync(Action<OpenDevelop.Extensibility.Workspaces.FileOperationKind, string, string, bool> sink, CancellationToken cancellationToken)
+		{
+			if (sink == null)
+				throw new ArgumentNullException(nameof(sink));
+			EventHandler<FileEventArgs> created = (sender, e) => sink(OpenDevelop.Extensibility.Workspaces.FileOperationKind.Created, e.FileName, null, e.IsDirectory);
+			EventHandler<FileEventArgs> removed = (sender, e) => sink(OpenDevelop.Extensibility.Workspaces.FileOperationKind.Deleted, e.FileName, null, e.IsDirectory);
+			EventHandler<FileRenameEventArgs> copied = (sender, e) => sink(OpenDevelop.Extensibility.Workspaces.FileOperationKind.Copied, e.TargetFile, e.SourceFile, e.IsDirectory);
+			EventHandler<FileRenameEventArgs> renamed = (sender, e) => sink(OpenDevelop.Extensibility.Workspaces.FileOperationKind.Renamed, e.TargetFile, e.SourceFile, e.IsDirectory);
+			await SD.MainThread.InvokeAsync(() => {
+				SD.FileService.FileCreated += created;
+				SD.FileService.FileRemoved += removed;
+				SD.FileService.FileCopied += copied;
+				SD.FileService.FileRenamed += renamed;
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
+				SD.FileService.FileCreated -= created;
+				SD.FileService.FileRemoved -= removed;
+				SD.FileService.FileCopied -= copied;
+				SD.FileService.FileRenamed -= renamed;
+			}));
+		}
+
 		public async Task<IDisposable> SubscribeTextChangesAsync(Action<string> sink, CancellationToken cancellationToken)
 		{
 			if (sink == null)

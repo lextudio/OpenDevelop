@@ -5,6 +5,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.GitAddIn
 {
@@ -30,11 +31,16 @@ namespace ICSharpCode.GitAddIn
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			var events = new RegisterEventsCommand();
+			await SD.MainThread.InvokeAsync(() => {
 				VersioningServices.Instance.DocumentVersionProviders.Add(new GitVersionProvider());
-				new RegisterEventsCommand().Run();
+				events.Run();
 				new GitHistoryCodeLensRefresh(Extensibility).Run();
 			});
+			// Kept for the IDE's lifetime, as the event handlers it replaces were.
+			await Extensibility.Workspaces().SubscribeAsync(events, cancellationToken);
+		}
 	}
 }

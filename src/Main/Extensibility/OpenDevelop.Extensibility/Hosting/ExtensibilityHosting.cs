@@ -171,6 +171,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// </summary>
 		Task<IDisposable> SubscribeSolutionEventsAsync(Action<OpenDevelop.Extensibility.Workspaces.SolutionEventKind, string, string?> sink, CancellationToken cancellationToken);
 
+		/// <summary>
+		/// Calls <paramref name="sink"/> (from any thread, without waiting) for each file or folder the IDE creates, copies,
+		/// deletes or renames: the kind, the path, the source path of a copy or rename, and whether it is a folder.
+		/// </summary>
+		Task<IDisposable> SubscribeFileOperationsAsync(Action<OpenDevelop.Extensibility.Workspaces.FileOperationKind, string, string?, bool> sink, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not report file operations.");
+
 		/// <summary>Applies project changes all or none (see <c>WorkspacesExtensibility.UpdateAsync</c>).</summary>
 		Task UpdateWorkspaceAsync(IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectChange> changes, CancellationToken cancellationToken);
 

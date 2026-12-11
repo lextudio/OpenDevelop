@@ -17,6 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using OpenDevelop.Extensibility;
+using System.Threading;
+using OpenDevelop.Extensibility.Workspaces;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Services;
@@ -24,32 +26,30 @@ using System.Threading.Tasks;
 
 namespace ICSharpCode.GitAddIn
 {
-	public class RegisterEventsCommand
+	/// <summary>
+	/// Shows Git status overlays in the Solution Explorer, and adds files the IDE creates, copies or renames to the index and
+	/// takes the ones it deletes out of it (see <see cref="AddInOptions"/>), through the new API's file system events.
+	/// </summary>
+	public class RegisterEventsCommand : IFileOperationListener
 	{
 		public void Run()
 		{
-			GitLog.Log.Info("GIT_REGISTER starting");
 			var svc = SD.GetService<IProjectBrowserOverlayService>();
 			svc?.RegisterProvider(OverlayIconManager.Provider);
-			GitLog.Log.Info("GIT_REGISTER done, svc=" + (svc != null ? "ok" : "null"));
-			
-			SD.FileService.FileCreated += (sender, e) => {
-				AddFileAsync(e.FileName).FireAndForget();
-			};
-			SD.FileService.FileCopied += (sender, e) => {
-				AddFileAsync(e.TargetFile).FireAndForget();
-			};
-			SD.FileService.FileRemoved += (sender, e) => {
-				RemoveFileAsync(e.FileName).FireAndForget();
-			};
-			SD.FileService.FileRenamed += (sender, e) => {
-				RenameFileAsync(e.SourceFile, e.TargetFile).FireAndForget();
-			};
+			GitLog.Log.Debug("Git overlays registered: " + (svc != null ? "ok" : "no overlay service"));
 			FileUtility.FileSaved += (sender, e) => {
 				ClearStatusCacheAndInvalidate(e.FileName);
 			};
 		}
-		
+
+		Task IFileOperationListener.CreatedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => AddFileAsync(e.Path);
+
+		Task IFileOperationListener.CopiedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => AddFileAsync(e.Path);
+
+		Task IFileOperationListener.DeletedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => RemoveFileAsync(e.Path);
+
+		Task IFileOperationListener.RenamedAsync(FileOperationEventArgs e, CancellationToken cancellationToken) => RenameFileAsync(e.SourcePath ?? e.Path, e.Path);
+
 		async Task AddFileAsync(string fileName)
 		{
 			if (!AddInOptions.AutomaticallyAddFiles)
@@ -76,9 +76,8 @@ namespace ICSharpCode.GitAddIn
 			await RemoveFileAsync(sourceFileName);
 		}
 		
-		void ClearStatusCacheAndInvalidate(string fileName)
-		{
-			OverlayIconManager.Invalidate(fileName);
-		}
+		// File system events arrive on the thread pool; the overlays belong to the Solution Explorer's thread.
+		static void ClearStatusCacheAndInvalidate(string fileName)
+			=> SD.MainThread.InvokeAsyncAndForget(() => OverlayIconManager.Invalidate(fileName));
 	}
 }

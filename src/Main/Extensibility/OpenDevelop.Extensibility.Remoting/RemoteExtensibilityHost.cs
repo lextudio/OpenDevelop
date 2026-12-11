@@ -24,6 +24,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly IExtensibilityHostRpc server;
 		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string, string?>> sinks = new();
 		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
+		readonly ConcurrentDictionary<int, Action<FileOperationKind, string, string?, bool>> fileOperationSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> textSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> settingSinks = new();
 		readonly ConcurrentDictionary<int, Action> optionSinks = new();
@@ -40,6 +41,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SettingChanged, new Action<int, string>(OnSettingChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.EditorOptionsChanged, new Action<int>(OnEditorOptionsChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.FileOperation, new Action<int, FileOperationKind, string, string?, bool>(OnFileOperation));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProgressCanceled, new Action<int>(OnProgressCanceled));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
@@ -82,6 +84,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (solutionSinks.TryGetValue(subscriptionId, out var sink))
 				sink(kind, solutionPath, projectPath);
+		}
+
+		void OnFileOperation(int subscriptionId, FileOperationKind kind, string path, string? sourcePath, bool isDirectory)
+		{
+			if (fileOperationSinks.TryGetValue(subscriptionId, out var sink))
+				sink(kind, path, sourcePath, isDirectory);
 		}
 
 		static async Task<T> Call<T>(Func<Task<T>> call)
@@ -272,6 +280,20 @@ namespace OpenDevelop.Extensibility.Remoting
 			return new Subscription(this, id);
 		}
 
+		public async Task<IDisposable> SubscribeFileOperationsAsync(Action<FileOperationKind, string, string?, bool> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			fileOperationSinks[id] = sink;
+			try {
+				await Call(() => server.SubscribeFileOperationsAsync(id, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				fileOperationSinks.TryRemove(id, out _);
+				throw;
+			}
+			return new Subscription(this, id);
+		}
+
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken)
 			=> Call(() => server.UpdateWorkspaceAsync(changes, cancellationToken));
 
@@ -420,6 +442,7 @@ namespace OpenDevelop.Extensibility.Remoting
 					return;
 				owner.sinks.TryRemove(id, out _);
 				owner.solutionSinks.TryRemove(id, out _);
+				owner.fileOperationSinks.TryRemove(id, out _);
 				owner.textSinks.TryRemove(id, out _);
 				owner.settingSinks.TryRemove(id, out _);
 				owner.optionSinks.TryRemove(id, out _);

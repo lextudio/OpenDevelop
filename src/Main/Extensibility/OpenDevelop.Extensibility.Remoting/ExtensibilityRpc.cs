@@ -55,6 +55,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SubscribeDocumentEventsAsync(int subscriptionId, CancellationToken cancellationToken);
 		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; events come back as <see cref="ExtensibilityRpcNames.SolutionEvent"/>.</summary>
 		Task SubscribeSolutionEventsAsync(int subscriptionId, CancellationToken cancellationToken);
+		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; events come back as <see cref="ExtensibilityRpcNames.FileOperation"/>.</summary>
+		Task SubscribeFileOperationsAsync(int subscriptionId, CancellationToken cancellationToken);
 		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; changes come back as <see cref="ExtensibilityRpcNames.TextChanged"/>.</summary>
 		Task SubscribeTextChangesAsync(int subscriptionId, CancellationToken cancellationToken);
 		/// <summary>As <see cref="SubscribeDocumentEventsAsync"/>; changed setting ids come back as <see cref="ExtensibilityRpcNames.SettingChanged"/>.</summary>
@@ -102,6 +104,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Server to client: <c>(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)</c>.</summary>
 		public const string SolutionEvent = "solutionEvent";
+
+		/// <summary>Server to client: <c>(int subscriptionId, FileOperationKind kind, string path, string? sourcePath, bool isDirectory)</c>.</summary>
+		public const string FileOperation = "fileOperation";
 
 		/// <summary>Server to client: <c>(int subscriptionId, string path)</c>, an open text editor's file changed.</summary>
 		public const string TextChanged = "textChanged";

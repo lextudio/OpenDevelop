@@ -1982,6 +1982,29 @@ OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.get -> stri
 OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.init -> void
 OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.get -> string!
 OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.init -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs!
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Deconstruct(out OpenDevelop.Extensibility.Workspaces.FileOperationKind Kind, out string! Path, out string? SourcePath, out bool IsDirectory) -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Equals(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? other) -> bool
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.FileOperationEventArgs(OpenDevelop.Extensibility.Workspaces.FileOperationKind Kind, string! Path, string? SourcePath, bool IsDirectory) -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.IsDirectory.get -> bool
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.IsDirectory.init -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Kind.get -> OpenDevelop.Extensibility.Workspaces.FileOperationKind
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Kind.init -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Path.get -> string!
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Path.init -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.SourcePath.get -> string?
+OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.SourcePath.init -> void
+OpenDevelop.Extensibility.Workspaces.FileOperationKind
+OpenDevelop.Extensibility.Workspaces.FileOperationKind.Copied = 1 -> OpenDevelop.Extensibility.Workspaces.FileOperationKind
+OpenDevelop.Extensibility.Workspaces.FileOperationKind.Created = 0 -> OpenDevelop.Extensibility.Workspaces.FileOperationKind
+OpenDevelop.Extensibility.Workspaces.FileOperationKind.Deleted = 2 -> OpenDevelop.Extensibility.Workspaces.FileOperationKind
+OpenDevelop.Extensibility.Workspaces.FileOperationKind.Renamed = 3 -> OpenDevelop.Extensibility.Workspaces.FileOperationKind
+OpenDevelop.Extensibility.Workspaces.IFileOperationListener
+OpenDevelop.Extensibility.Workspaces.IFileOperationListener.CopiedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Workspaces.IFileOperationListener.CreatedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Workspaces.IFileOperationListener.DeletedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Workspaces.IFileOperationListener.RenamedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ActiveConfiguration.get -> string!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ActivePlatform.get -> string!
@@ -2594,6 +2617,7 @@ OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RebuildAsync(System
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.ReloadProjectAsync(string! projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RemoveRecentSolutionAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RunAsync(string? projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.SubscribeAsync(OpenDevelop.Extensibility.Workspaces.IFileOperationListener! listener, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.SubscribeAsync(OpenDevelop.Extensibility.Workspaces.ISolutionEventsListener! listener, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.TrackProjectsAsync<T>(System.Func<System.Linq.IQueryable<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!, System.Collections.Generic.IEnumerable<T>!>! query, System.Func<System.Collections.Generic.IReadOnlyList<T>!, System.Threading.Tasks.Task!>! onChanged, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.UnloadProjectAsync(string! projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
@@ -2859,6 +2883,9 @@ override OpenDevelop.Extensibility.Workspaces.CustomToolInput.ToString() -> stri
 override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ToString() -> string!
@@ -3366,6 +3393,8 @@ static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator !=(OpenDeve
 static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator !=(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator ==(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? right) -> bool

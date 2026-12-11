@@ -214,6 +214,18 @@ namespace OpenDevelop.Extensibility.Remoting
 					Unsubscribe(subscriptionId);
 			});
 
+		public Task SubscribeFileOperationsAsync(int subscriptionId, CancellationToken cancellationToken)
+			=> Call(async () => {
+				IDisposable subscription = await host.SubscribeFileOperationsAsync(
+					(kind, path, sourcePath, isDirectory) => _ = NotifyFileOperationAsync(subscriptionId, kind, path, sourcePath, isDirectory), cancellationToken).ConfigureAwait(false);
+				if (!subscriptions.TryAdd(subscriptionId, subscription)) {
+					subscription.Dispose();
+					throw new ArgumentException("Subscription id " + subscriptionId + " is already in use.");
+				}
+				if (Volatile.Read(ref disconnected))
+					Unsubscribe(subscriptionId);
+			});
+
 		public Task SubscribeTextChangesAsync(int subscriptionId, CancellationToken cancellationToken)
 			=> Call(async () => {
 				IDisposable subscription = await host.SubscribeTextChangesAsync(
@@ -278,6 +290,14 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			try {
 				await rpc.NotifyAsync(ExtensibilityRpcNames.SolutionEvent, id, kind, solutionPath, projectPath).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
+
+		async Task NotifyFileOperationAsync(int id, Workspaces.FileOperationKind kind, string path, string? sourcePath, bool isDirectory)
+		{
+			try {
+				await rpc.NotifyAsync(ExtensibilityRpcNames.FileOperation, id, kind, path, sourcePath, isDirectory).ConfigureAwait(false);
 			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
 			}
 		}
