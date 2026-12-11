@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -30,18 +31,13 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Debugging;
-using ICSharpCode.ILSpy.ViewModels;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="CallStackPad"/> (AddInTree pad id "CallStackPad").
-	/// Not a MEF part - Debugger.AddIn's assembly is never scanned by <c>OpenDevelopMefHost</c>
-	/// - so it is constructed with a plain <c>new</c> by the <see cref="CallStackPad"/> shim on
-	/// first real use and registered with the real docking host via <c>IPaneModelHost.Add</c>.
+	/// What the <see cref="CallStackPad"/> tool window shows. There is one, created on the UI thread when it is first needed.
 	/// </summary>
-	sealed class CallStackPadViewModel : ToolPaneModel
+	sealed class CallStackPadViewModel
 	{
 		readonly ListView listView;
 
@@ -62,15 +58,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>Raised when <see cref="ShowExternalCode"/> changes (the Call Stack menu's check box follows it).</summary>
 		public static event EventHandler ShowExternalCodeChanged;
 
-		public CallStackPadViewModel()
-		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack}");
-			ContentId = "CallStackPad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(CallStackPad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static CallStackPadViewModel instance;
 
+		public static CallStackPadViewModel Instance => instance ??= new CallStackPadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		CallStackPadViewModel()
+		{
 			var res = new CommonResources();
 			res.InitializeComponent();
 
@@ -79,7 +75,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView.MouseDoubleClick += listView_MouseDoubleClick;
 			listView.MouseRightButtonUp += listView_MouseRightButtonUp;
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "100%");
-			Content = listView;
+			Control = listView;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			// Raised from any thread (session start and stop); the pads touch WPF collections.
@@ -168,7 +164,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return await session.GetStackFramesAsync(thread.Id).ConfigureAwait(true);
 		}
 
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
+		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			var items = await RefreshPadAsync().ConfigureAwait(true);

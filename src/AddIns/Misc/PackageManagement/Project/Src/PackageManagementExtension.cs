@@ -26,11 +26,6 @@ namespace ICSharpCode.PackageManagement
 		internal static ActivationConstraint SolutionIsWritable { get; } = ActivationConstraint.ClientContext(ClientContextKey.Solution.IsReadOnly, "^false$");
 
 
-
-		[Contribution]
-		public static HostContribution Console { get; } = HostContribution.Pad(typeof(PackageManagementConsolePad), "${res:AddIns.PackageManagement.ConsolePad.Title}",
-			OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Bottom, icon: "PadIcons.Output", hidden: true);
-
 		/// <summary>Installs the packages a project template names, after it created its projects.</summary>
 		[Contribution]
 		public static HostContribution InstallTemplatePackages { get; } = HostContribution.ProjectTemplateCommand(typeof(InstallProjectTemplatePackagesCommand),

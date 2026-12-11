@@ -48,7 +48,7 @@ internal sealed class SearchResultsPadViewModel : ToolPaneModel, ISearchResultsH
         IsCloseable = true;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
         LegacyPadClass = typeof(SearchResultsPad).FullName;
-        PreferredDockSize = 188; // Legacy AvalonPadContent bottom default; see DockWorkspace.AfterInsertAnchorable.
+        PreferredDockSize = 188; // The default of a pad at the bottom; see DockWorkspace.AfterInsertAnchorable.
         Content = contentPanel;
 
         // Registered eagerly, unlike the toolbar-building in EnsureSubscribed below: this is a
@@ -152,7 +152,7 @@ internal sealed class SearchResultsPadViewModel : ToolPaneModel, ISearchResultsH
     /// hit), so `Show()` alone (which only flips IsVisible/IsActive on the model) has nothing real
     /// to materialize. `od.show-pad`'s route (`SD.Workbench.ActivatePad` ->
     /// `AvalonDockLayout.ActivatePad`) already handles this correctly by falling back to the
-    /// legacy `AvalonPadContent` path when the MEF route was excluded - going through
+    /// pad's own pane when the MEF route was excluded - going through
     /// `PadDescriptor.BringPadToFront()` here reaches the same fallback instead of bypassing it.
     /// </summary>
     public void BringToFront() => SD.Workbench.GetPad(typeof(SearchResultsPad))?.BringPadToFront();

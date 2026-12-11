@@ -702,6 +702,8 @@ namespace OpenDevelop.Extensibility.Build
 					}
 					if (string.IsNullOrEmpty(configuration.Title))
 						throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration has no Title.");
+					if (string.IsNullOrWhiteSpace(configuration.Category))
+						throw new InvalidOperationException($"{type.FullName}.ToolWindowConfiguration has no Category.");
 					// Enum.Parse of PadDescriptor accepts the flags form; a floating pad docks on its side when re-docked, and a
 					// pad docked beside another one falls back to its side when that one is not shown.
 					string? dockedTo = configuration.Placement.DockedToWindow is Guid target ? DockTargetPad(target, toolWindows, type) : null;
@@ -711,8 +713,9 @@ namespace OpenDevelop.Extensibility.Build
 						+ (configuration.AllowAutoCreation ? "" : ", Hidden");
 					var pad = new XElement("Pad",
 						new XAttribute("id", type.FullName!),
-						new XAttribute("category", "Main"),
+						new XAttribute("category", configuration.Category),
 						new XAttribute("title", configuration.Title),
+						configuration.Icon is { Name.Length: > 0 } padIcon ? new XAttribute("icon", padIcon.Name) : null,
 						new XAttribute("class", type.FullName!),
 						new XAttribute("defaultPosition", position),
 						dockedTo == null ? null : new XAttribute("dockedTo", dockedTo),

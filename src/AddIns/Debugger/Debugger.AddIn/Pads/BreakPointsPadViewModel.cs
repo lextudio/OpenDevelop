@@ -16,6 +16,9 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Controls;
 
 using ICSharpCode.Core;
@@ -26,24 +29,20 @@ using Debugger.AddIn.Breakpoints;
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-04) replacement for the
-	/// legacy AddInTree-registered <see cref="BreakPointsPad"/> (AddInTree pad id
-	/// "BreakPointsPad"). Not a MEF part - Debugger.AddIn's assembly is never scanned by
-	/// <c>OpenDevelopMefHost</c> (it only scans the App project's own assembly), and this AddIn
-	/// correctly only references the Base project, not the App project - so this is constructed
-	/// with a plain <c>new</c> by the <see cref="BreakPointsPad"/> shim on first real use, and
-	/// registered with the real docking host via <c>IPaneModelHost.Add</c> (added to that
-	/// interface specifically for this pad, see its doc comment in <c>ViewModels/PaneModel.cs</c>).
+	/// What the <see cref="BreakPointsPad"/> tool window shows. There is one, created on the UI thread when it is first needed.
 	/// </summary>
 	sealed class BreakPointsPadViewModel : BookmarkPadViewModelBase
 	{
-		public BreakPointsPadViewModel()
+		static BreakPointsPadViewModel instance;
+
+		public static BreakPointsPadViewModel Instance => instance ??= new BreakPointsPadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public System.Windows.FrameworkElement Control => control;
+
+		BreakPointsPadViewModel()
 		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints}");
-			ContentId = "BreakPointsPad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(BreakPointsPad).FullName;
+			EnsureSubscribed();
 		}
 
 		protected override void CreateToolBarContent()
@@ -56,6 +55,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 			control.listView.View = (GridView)res["breakpointsGridView"];
 			control.listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "35;50%;50%");
+		}
+
+		/// <summary>The breakpoints as "od.debug.pad-snapshot" reports them.</summary>
+		public Task<IEnumerable<object>> GetSnapshotAsync()
+		{
+			IEnumerable<object> items = SD.BookmarkManager.Bookmarks
+				.OfType<BreakpointBookmark>()
+				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition });
+			return Task.FromResult(items);
 		}
 
 		/// <summary>Goes to the statement of the breakpoint: its line can hold several.</summary>

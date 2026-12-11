@@ -54,8 +54,6 @@ namespace Debugger.AddIn
 
 		static void Run(object owner)
 		{
-			// The toolbar is hosted by the migrated WatchPadViewModel now (legacy Pad migration,
-			// 2026-08-09), so the command Owner is the model, not the legacy WatchPad shim.
 			if (owner is WatchPadViewModel) {
 				WatchPadViewModel pad = (WatchPadViewModel)owner;
 				pad.AddWatch(focus: true);
@@ -135,7 +133,7 @@ namespace Debugger.AddIn
 			var pad = SD.Workbench.GetPad(typeof(WatchPad));
 			if (pad == null) return;
 			pad.BringPadToFront();
-			((WatchPad)pad.PadContent).AddWatch(editor.SelectedText);
+			WatchPadViewModel.Instance.AddWatch(editor.SelectedText);
 		}
 	}
 }

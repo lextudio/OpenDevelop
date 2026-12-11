@@ -190,9 +190,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
-		public object InitiallyFocusedControl => null;
+		// What an in-process tool window wraps in a WpfControlWrapper; remote content has neither.
+		WpfControlWrapper.ControlModel WrappedControl => session?.DataContext as WpfControlWrapper.ControlModel;
 
-		public object GetService(Type serviceType) => null;
+		public object InitiallyFocusedControl => WrappedControl?.InitiallyFocusedControl;
+
+		/// <summary>The wrapped control when it is a <paramref name="serviceType"/>, else the service it provides.</summary>
+		public object GetService(Type serviceType)
+		{
+			FrameworkElement wrapped = WrappedControl?.Control;
+			return serviceType.IsInstanceOfType(wrapped) ? wrapped : (wrapped as IServiceProvider)?.GetService(serviceType);
+		}
 
 		/// <summary>
 		/// Lets a <see cref="OpenDevelop.Extensibility.ToolWindows.XamlFragment"/> in the data context show as its parsed XAML

@@ -73,10 +73,6 @@ namespace ICSharpCode.XmlEditor
 			".wxl", ".proj", ".csproj", ".vbproj", ".ilproj", ".xfrm", ".targets", ".xpt", ".xft", ".map", ".wsdl", ".disco", ".xaml", ".nuspec",
 			".booproj", ".fsproj", ".pyproj", ".rbproj", ".vcxproj", ".wixproj", ".ps1xml") { Icon = "FileIcons.XmlIcon", InFileDialogs = false };
 
-		[Contribution]
-		public static HostContribution XPathPad { get; } = HostContribution.Pad(typeof(XPathQueryPad), "${res:ICSharpCode.XmlEditor.XPathQueryPad.Title}",
-			ToolWindowPlacement.Bottom, icon: "PadIcons.XPathQuery", category: "Tools", hidden: true);
-
 		// The XML tree view's context-menu commands are [Contribution] Command classes (XmlTreeViewCommand).
 	}
 }

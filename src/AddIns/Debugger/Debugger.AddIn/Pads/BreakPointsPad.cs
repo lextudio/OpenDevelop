@@ -16,52 +16,23 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
-using ICSharpCode.ILSpy.ViewModels;
-using ICSharpCode.SharpDevelop.Workbench;
-using Debugger.AddIn.Breakpoints;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
-	/// <summary>
-	/// Legacy AddInTree <c>&lt;Pad&gt;</c> shim (doc/technotes/ilspy.md "Legacy Pad migration",
-	/// 2026-08-04) - the real implementation is now <see cref="BreakPointsPadViewModel"/>.
-	/// </summary>
-	/// <remarks>
-	/// Unlike every other migrated pad's shim in this effort, the real ViewModel here is not a MEF
-	/// part (Debugger.AddIn's assembly is never scanned by <c>OpenDevelopMefHost</c>) - constructed
-	/// once with a plain <c>new</c> and cached in a static field (this shim class itself plays the
-	/// role <c>[Shared]</c> MEF composition plays for the App-project-hosted pads), then registered
-	/// with the real docking host via <c>IPaneModelHost.Add</c> so it shows up alongside the
-	/// MEF-discovered panes (<c>DockWorkspace.ToolPanes</c> already surfaces both kinds - see its
-	/// doc comment). Must stay a real, constructible <see cref="AbstractPadContent"/> for the same
-	/// <c>PadDescriptor.BringPadToFront()</c>/<c>CreatePad()</c> reason as every other shim in this
-	/// migration.
-	/// </remarks>
-	sealed class BreakPointsPad : AbstractPadContent
+	/// <summary>The breakpoints of the solution.</summary>
+	[Contribution]
+	public sealed class BreakPointsPad : ToolWindow
 	{
-		static BreakPointsPadViewModel viewModel;
+		public override ToolWindowConfiguration ToolWindowConfiguration
+			=> DebuggerToolWindows.Configure("${res:MainWindow.Windows.Debug.Breakpoints}", "PadIcons.BreakPoints");
 
-		public BreakPointsPad()
-		{
-			if (viewModel == null) {
-				viewModel = new BreakPointsPadViewModel();
-				(SD.Services.GetService(typeof(IPaneModelHost)) as IPaneModelHost)?.Add(viewModel);
-			}
-		}
-
-		public override object Control => viewModel.Content;
-
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
-		public Task<IEnumerable<object>> GetSnapshotAsync()
-		{
-			IEnumerable<object> items = SD.BookmarkManager.Bookmarks
-				.OfType<BreakpointBookmark>()
-				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition });
-			return Task.FromResult(items);
-		}
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateAsync(() => BreakPointsPadViewModel.Instance.Control, cancellationToken);
 	}
 }

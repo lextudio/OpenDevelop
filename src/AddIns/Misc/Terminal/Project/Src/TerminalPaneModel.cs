@@ -4,7 +4,6 @@ using System.Windows.Media;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.ILSpy.ViewModels;
 
 namespace OpenDevelop.Terminal
 {
@@ -104,10 +103,10 @@ namespace OpenDevelop.Terminal
 	}
 
 	/// <summary>
-	/// The Terminal pad: a classic toolbar over the active <see cref="TerminalGroup"/>. Constructed once by
-	/// the <see cref="TerminalPad"/> shim (same shape as Debugger.AddIn's ConsolePadViewModel).
+	/// The Terminal pad: a classic toolbar over the active <see cref="TerminalGroup"/>. There is one,
+	/// created on the UI thread when it is first needed.
 	/// </summary>
-	sealed class TerminalPaneModel : ToolPaneModel
+	sealed class TerminalPaneModel
 	{
 		readonly List<TerminalGroup> groups = new List<TerminalGroup>();
 		readonly Border host = new Border();
@@ -115,22 +114,26 @@ namespace OpenDevelop.Terminal
 		TerminalPane activePane;
 		string lastLabels = "";
 
-		public static TerminalPaneModel Instance { get; private set; }
+		/// <summary>The terminals, or null when none was needed yet.</summary>
+		public static TerminalPaneModel Current { get; private set; }
+
+		public static TerminalPaneModel Instance => Current ?? new TerminalPaneModel();
+
+		/// <summary>The content of the tool window. It gives the keyboard focus to the active terminal.</summary>
+		public FrameworkElement Control { get; }
 
 		/// <summary>Raised when panes are added/removed, the active pane changes, or a pane's label changes.</summary>
 		public event Action Changed;
 
-		public TerminalPaneModel()
+		TerminalPaneModel()
 		{
-			Instance = this; // The toolbar's custom items look the model up while the toolbar is being created.
-			Title = ICSharpCode.Core.StringParser.Parse("${res:Terminal.View.Show}");
-			ContentId = "TerminalPad";
-			IsVisible = false;
-			IsCloseable = true;
-			LegacyPadClass = typeof(TerminalPad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
-
-			var panel = new DockPanel();
+			Current = this; // The toolbar's custom items look the model up while the toolbar is being created.
+			var panel = new DockPanel { Focusable = true, FocusVisualStyle = null };
+			System.Windows.Input.KeyboardNavigation.SetIsTabStop(panel, false);
+			panel.GotKeyboardFocus += (_, e) => {
+				if (e.NewFocus == panel)
+					View?.Focus();
+			};
 			var toolBar = ToolBarService.CreateToolBar(host, this, "/SharpDevelop/Pads/TerminalPad/ToolBar");
 			DockPanel.SetDock(toolBar, Dock.Top);
 			panel.Children.Add(toolBar);
@@ -138,7 +141,7 @@ namespace OpenDevelop.Terminal
 			DockPanel.SetDock(findBar, Dock.Top);
 			panel.Children.Add(findBar);
 			panel.Children.Add(host);
-			Content = panel;
+			Control = panel;
 		}
 
 		public IEnumerable<TerminalPane> Panes => groups.SelectMany(g => g.Panes);

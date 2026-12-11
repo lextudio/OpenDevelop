@@ -16,34 +16,35 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.ILSpy.ViewModels;
-using ICSharpCode.SharpDevelop.Workbench;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
 	/// <summary>
-	/// Legacy AddInTree <c>&lt;Pad&gt;</c> shim (doc/technotes/ilspy.md "Legacy Pad migration",
-	/// 2026-08-09) - the real implementation is now <see cref="ThumbnailViewPadViewModel"/>.
-	/// Constructed once with a plain <c>new</c> and cached in a static field (the AddIn's
-	/// assembly is never scanned by <c>OpenDevelopMefHost</c>), then registered with the real
-	/// docking host via <c>IPaneModelHost.Add</c>. Must stay a real, constructible
-	/// <see cref="AbstractPadContent"/> for the same
-	/// <c>PadDescriptor.BringPadToFront()</c>/<c>CreatePad()</c> reason as every other shim in
-	/// this migration.
+	/// The thumbnail of the designed document. The designer runs in its own process, so there is no visual tree here to draw
+	/// one from: the window says so for every document.
 	/// </summary>
-	public class ThumbnailViewPad : AbstractPadContent
+	[Contribution]
+	public sealed class ThumbnailViewPad : ToolWindow
 	{
-		static ThumbnailViewPadViewModel viewModel;
+		public override ToolWindowConfiguration ToolWindowConfiguration => new("${res:ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad}") {
+			Placement = ToolWindowPlacement.Right,
+			Icon = "PadIcons.Toolbar",
+			AllowAutoCreation = false,
+		};
 
-		public ThumbnailViewPad()
-		{
-			if (viewModel == null) {
-				viewModel = new ThumbnailViewPadViewModel();
-				(SD.Services.GetService(typeof(IPaneModelHost)) as IPaneModelHost)?.Add(viewModel);
-			}
-		}
-
-		public override object Control => viewModel?.Content;
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateAsync(() => new TextBlock {
+				Text = StringParser.Parse("${res:ICSharpCode.SharpDevelop.Gui.OutlinePad.NotAvailable}"),
+				TextWrapping = TextWrapping.Wrap,
+			}, cancellationToken);
 	}
 }

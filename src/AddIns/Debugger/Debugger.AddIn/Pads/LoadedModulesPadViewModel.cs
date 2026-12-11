@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -27,31 +28,25 @@ using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
-using ICSharpCode.ILSpy.ViewModels;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="LoadedModulesPad"/> (AddInTree pad id
-	/// "LoadedModulesPad"). Not a MEF part - Debugger.AddIn's assembly is never scanned by
-	/// <c>OpenDevelopMefHost</c> - so it is constructed with a plain <c>new</c> by the
-	/// <see cref="LoadedModulesPad"/> shim on first real use and registered with the real docking
-	/// host via <c>IPaneModelHost.Add</c>.
+	/// What the <see cref="LoadedModulesPad"/> tool window shows. There is one, created on the UI thread when it is first needed.
 	/// </summary>
-	sealed class LoadedModulesPadViewModel : ToolPaneModel
+	sealed class LoadedModulesPadViewModel
 	{
 		readonly ListView listView;
 
-		public LoadedModulesPadViewModel()
-		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Modules}");
-			ContentId = "LoadedModulesPad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(LoadedModulesPad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static LoadedModulesPadViewModel instance;
 
+		public static LoadedModulesPadViewModel Instance => instance ??= new LoadedModulesPadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		LoadedModulesPadViewModel()
+		{
 			var res = new CommonResources();
 			res.InitializeComponent();
 
@@ -59,7 +54,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView.View = (GridView)res["loadedModulesGridView"];
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "50%;70;50%;35;120");
 			listView.MouseRightButtonUp += OnListViewMouseRightButtonUp;
-			Content = listView;
+			Control = listView;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			RefreshPad();
@@ -99,7 +94,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return loadedModules;
 		}
 
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
+		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			var items = await RefreshPadAsync().ConfigureAwait(true);

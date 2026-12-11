@@ -43,11 +43,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			View = typeof(WpfViewContent),
 		};
 
-		[Contribution]
-		public static HostContribution ThumbnailView { get; } = HostContribution.Pad(typeof(ThumbnailViewPad), "${res:ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad}",
-			ToolWindowPlacement.Right, icon: "PadIcons.Toolbar", hidden: true);
-
-
 		/// <summary>
 		/// Runtime Hot Reload for WPF applications (LibreWPF and Microsoft WPF). The agents it injects are deployed beside the
 		/// extension under HotReload/&lt;runtime&gt;/.

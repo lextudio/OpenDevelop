@@ -18,35 +18,43 @@
 
 using System;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Gui;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Controls;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.PackageManagement.Scripting
 {
 	/// <summary>
-	/// AddInTree shim that opens the Package Manager Console as a real pwsh session in the
-	/// integrated Terminal. The old AvalonEdit/embedded-runspace console is deliberately not used:
-	/// Terminal owns the PTY, rendering and lifecycle while this add-in supplies package commands.
+	/// Opens the Package Manager Console as a pwsh session in the integrated Terminal, which owns the PTY, rendering and
+	/// lifecycle while this extension supplies the package commands. The window itself only says so, or why it could not.
 	/// </summary>
-	public class PackageManagementConsolePad : AbstractPadContent
+	[Contribution]
+	public sealed class PackageManagementConsolePad : ToolWindow
 	{
 		static readonly object launchSync = new object();
-		static readonly Dictionary<string, System.Threading.Tasks.Task> pendingLaunches = new Dictionary<string, System.Threading.Tasks.Task>();
-		readonly TextBlock message = new TextBlock { Text = "Opening Package Manager Console in Terminal..." };
+		static readonly Dictionary<string, Task> pendingLaunches = new Dictionary<string, Task>();
 
-		public PackageManagementConsolePad()
-		{
-			// This AddInTree pad is also reachable directly from View > Pads. It must start
-			// the terminal on first realization; later project changes come through the
-			// workbench path and reuse or create the keyed session there.
-			OpenTerminalAsync().FireAndForget();
-		}
+		public override ToolWindowConfiguration ToolWindowConfiguration => new("${res:AddIns.PackageManagement.ConsolePad.Title}") {
+			Placement = ToolWindowPlacement.Bottom,
+			Icon = "PadIcons.Output",
+			AllowAutoCreation = false,
+		};
 
-		async System.Threading.Tasks.Task OpenTerminalAsync()
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateAsync(() => {
+				var message = new TextBlock { Text = "Opening Package Manager Console in Terminal..." };
+				OpenTerminalAsync(message).FireAndForget();
+				return message;
+			}, cancellationToken);
+
+		static async Task OpenTerminalAsync(TextBlock message)
 		{
 			try {
 				await OpenConsoleAsync();
@@ -55,7 +63,7 @@ namespace ICSharpCode.PackageManagement.Scripting
 			}
 		}
 
-		public static System.Threading.Tasks.Task OpenConsoleAsync()
+		public static Task OpenConsoleAsync()
 		{
 			var project = (SD.ProjectService?.CurrentProject ?? SD.ProjectService?.CurrentSolution?.Projects.FirstOrDefault())?.FileName?.ToString();
 			var sessionKey = "package-management:" + (string.IsNullOrWhiteSpace(project) ? "<no-project>" : Path.GetFullPath(project));
@@ -66,7 +74,7 @@ namespace ICSharpCode.PackageManagement.Scripting
 			}
 		}
 
-		static async System.Threading.Tasks.Task OpenConsoleCoreAsync(string project, string sessionKey)
+		static async Task OpenConsoleCoreAsync(string project, string sessionKey)
 		{
 			var terminal = SD.Services.GetService(typeof(ITerminalHost)) as ITerminalHost;
 			if (terminal == null)
@@ -106,7 +114,5 @@ namespace ICSharpCode.PackageManagement.Scripting
 				};
 			return candidates.FirstOrDefault(File.Exists) ?? candidates.Last();
 		}
-
-		public override object Control => message;
 	}
 }

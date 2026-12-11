@@ -177,7 +177,7 @@ namespace OpenDevelop.Terminal
 		protected override void Run()
 		{
 			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
-			TerminalPaneModel.Instance?.View?.Focus();
+			TerminalPaneModel.Current?.View?.Focus();
 		}
 	}
 
@@ -192,7 +192,7 @@ namespace OpenDevelop.Terminal
 		protected override void Run()
 		{
 			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
-			TerminalPaneModel.Instance?.NewSessionAsync().FireAndForget();
+			TerminalPaneModel.Instance.NewSessionAsync().FireAndForget();
 		}
 	}
 
@@ -201,7 +201,7 @@ namespace OpenDevelop.Terminal
 	{
 		protected override string DisplayName => "${res:Terminal.View.Next}";
 		protected override int Order => 13;
-		protected override void Run() => TerminalPaneModel.Instance?.ActivateRelative(1);
+		protected override void Run() => TerminalPaneModel.Current?.ActivateRelative(1);
 	}
 
 	[Contribution]
@@ -209,7 +209,7 @@ namespace OpenDevelop.Terminal
 	{
 		protected override string DisplayName => "${res:Terminal.View.Previous}";
 		protected override int Order => 14;
-		protected override void Run() => TerminalPaneModel.Instance?.ActivateRelative(-1);
+		protected override void Run() => TerminalPaneModel.Current?.ActivateRelative(-1);
 	}
 
 	[Contribution]
@@ -220,7 +220,7 @@ namespace OpenDevelop.Terminal
 
 		protected override void Run()
 		{
-			var pad = TerminalPaneModel.Instance;
+			var pad = TerminalPaneModel.Current;
 			if (pad?.ActivePane == null)
 				return;
 			var name = MessageService.ShowInputBox("Rename Terminal", "Name for this terminal (empty restores the shell's title):", TerminalPaneModel.Name(pad.ActivePane));
@@ -234,16 +234,9 @@ namespace OpenDevelop.Terminal
 	{
 		public async Task OpenTerminalAsync(string workingDirectory)
 		{
-			// Creating the pad normally starts a first terminal so it is never empty; here the requested one is that terminal.
-			TerminalPad.SkipInitialSession = TerminalPaneModel.Instance == null;
-			try {
-				SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
-			} finally {
-				TerminalPad.SkipInitialSession = false;
-			}
-			var pad = TerminalPaneModel.Instance;
-			if (pad == null)
-				throw new InvalidOperationException("The Terminal pad could not be created.");
+			// The window starts a terminal when it shows and has none; the requested one is there by then.
+			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			await pad.NewSessionAsync(null, workingDirectory);
 		}
 
@@ -252,15 +245,8 @@ namespace OpenDevelop.Terminal
 			ArgumentNullException.ThrowIfNull(request);
 			if (string.IsNullOrWhiteSpace(request.Executable))
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
-			TerminalPad.SkipInitialSession = TerminalPaneModel.Instance == null;
-			try {
-				SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
-			} finally {
-				TerminalPad.SkipInitialSession = false;
-			}
-			var pad = TerminalPaneModel.Instance;
-			if (pad == null)
-				throw new InvalidOperationException("The Terminal pad could not be created.");
+			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			if (!string.IsNullOrWhiteSpace(request.SessionKey) && pad.ActivateSession(request.SessionKey))
 				return;
 			await pad.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey);

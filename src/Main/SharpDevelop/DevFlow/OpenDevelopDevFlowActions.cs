@@ -3715,14 +3715,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			var pad = FindPad(padName);
 			if (pad == null)
 				return JsonSerializer.Serialize(new { found = false, padName });
-			// A shim-backed migrated pad (e.g. the Debugger.AddIn pads: the shim's static model is
-			// only constructed by PadDescriptor.CreatePad, and ActivatePad's MEF route only finds
-			// the model once that ran) stays an unregistered legacy AvalonPadContent otherwise.
-			// Materialize it first so ActivatePad routes to the model and the pad becomes a real
-			// ToolPaneModel anchorable (legacy pads: CreatePad is what the legacy path would do
-			// lazily on first show anyway).
 			pad.CreatePad();
 			SD.Workbench.ActivatePad(pad);
+			// A tool window creates its content off the UI thread first.
+			var toolWindow = pad.PadContent as ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad;
+			if (toolWindow != null)
+				await toolWindow.Loaded;
 
 			// A migrated (MEF ToolPaneModel-backed) pad's control tree, unlike a legacy Pad's
 			// (always constructed eagerly at workbench startup - see AvalonDockLayout's startup
@@ -3741,7 +3739,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				System.Windows.Application.Current.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
 			}
 
-			return JsonSerializer.Serialize(new { found = true, title = pad.Title, className = pad.Class });
+			// The control an in-process tool window wraps, or null when its content failed to load.
+			string content = (toolWindow?.Root as System.Windows.Controls.ContentControl)?.Content?.GetType().Name;
+			return JsonSerializer.Serialize(new { found = true, title = pad.Title, className = pad.Class, content });
 		}
 
 		/// <summary>
@@ -4184,25 +4184,6 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}).ToArray());
 		}
 		
-		[DevFlowAction("od.debug.pad-snapshot", Description = "Create a debugger pad and return its current snapshot")]
-		public static async Task<string> GetDebugPadSnapshotAsync(string padName)
-		{
-			var pad = FindPad(padName);
-			if (pad == null) {
-				return JsonSerializer.Serialize(new { found = false, padName, items = Array.Empty<object>() });
-			}
-			pad.CreatePad();
-			var content = pad.PadContent;
-			var items = await InvokeEnumerableTaskAsync(content, "GetSnapshotAsync");
-			return JsonSerializer.Serialize(new {
-				found = true,
-				title = pad.Title,
-				category = pad.Category,
-				className = pad.Class,
-				items = items.Select(ToPropertyDictionary).ToArray()
-			});
-		}
-
 		// --- File Save / Dirty-State Actions ---
 
 		[DevFlowAction("od.file.is-dirty", Description = "Check whether an open file has unsaved changes (OpenedFile.IsDirty)")]
@@ -5265,14 +5246,6 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 			static object FindUnitTestPadNode(string displayName, ref int remaining)
 			{
-				// The pad is migrated to a ToolPaneModel (UnitTestsPadToolPaneModel,
-				// doc/technotes/ilspy.md "Legacy pad migration"): PadContentCollection's
-				// PadDescriptor.CreatePad() would instantiate a *second*, never-displayed
-				// UnitTestsPad whose TreeHost.Loaded never fires, so its deferred initial tree
-				// load never runs and Root stays null. Resolve the model's own pad instance
-				// instead (DockWorkspace.Current.ToolPanes is the same assembly, no reflection
-				// needed to reach it), falling back to the legacy descriptor only when no model
-				// is registered.
 				var padContent = GetUnitTestPadContent();
 				if (padContent == null)
 					return null;
@@ -5296,22 +5269,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 			static object GetUnitTestPadContent()
 			{
-				// All of OpenDevelop's pads are migrated to ToolPaneModel-based routing
-				// (doc/technotes/ilspy.md "Legacy pad migration"), so the Unit Tests pad's real
-				// instance lives on its model in DockWorkspace.Current.ToolPanes (same assembly,
-				// no reflection needed to reach the collection). PadContentCollection's legacy
-				// PadDescriptor is only a registration stub - its CreatePad() would instantiate a
-				// second, never-displayed UnitTestsPad whose TreeHost.Loaded never fires, so its
-				// deferred initial tree load never runs and Root stays null.
-				const string unitTestsPadClass = "ICSharpCode.UnitTesting.UnitTestsPad";
-				var model = DockWorkspace.Current?.ToolPanes
-					.FirstOrDefault(p => string.Equals(p.LegacyPadClass, unitTestsPadClass, StringComparison.OrdinalIgnoreCase));
-				if (model == null)
-					return null;
-				// The model's own Pad property holds the single shared UnitTestsPad instance
-				// (UnitTestsPadToolPaneModel's constructor sets it); Content is only its view.
-				return model.GetType().GetProperty("Pad")?.GetValue(model)
-					?? model.Content;
+				// What the tool window shows: UnitTestsPadContent.Instance of the add-in, which the IDE does not reference.
+				var pad = FindPad("ICSharpCode.UnitTesting.UnitTestsPad")?.PadContent as ICSharpCode.SharpDevelop.Extensibility.ExtensionToolWindowPad;
+				return pad?.ToolWindowType.Assembly.GetType("ICSharpCode.UnitTesting.UnitTestsPadContent").GetProperty("Instance").GetValue(null);
 			}
 
 			static object FindSharpTreeNode(object node, string displayName, ref int remaining)

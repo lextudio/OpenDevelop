@@ -18,6 +18,7 @@
 
 using System;
 using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -28,38 +29,32 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Services;
-using ICSharpCode.ILSpy.ViewModels;
 using Debugger.AddIn.Pads.Controls;
 using Debugger.AddIn.Service.Dap;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="ConsolePad"/> (AddInTree pad id "ConsolePad").
-	/// Not a MEF part - Debugger.AddIn's assembly is never scanned by <c>OpenDevelopMefHost</c>
-	/// - so it is constructed with a plain <c>new</c> by the <see cref="ConsolePad"/> shim on
-	/// first real use and registered with the real docking host via <c>IPaneModelHost.Add</c>.
-	/// Hosts the shared <see cref="ConsolePadCore"/> (the same console body the legacy
-	/// <see cref="AbstractConsolePad"/> wraps); the CommonConsole toolbar commands drive it
-	/// through <see cref="IConsolePadHost"/>.
+	/// What the <see cref="ConsolePad"/> tool window shows. There is one, created on the UI thread when it is first needed.
+	/// Hosts the shared <see cref="ConsolePadCore"/>; the CommonConsole toolbar commands drive it through
+	/// <see cref="IConsolePadHost"/>.
 	/// </summary>
-	sealed class ConsolePadViewModel : ToolPaneModel, IConsolePadHost, IEditable, IPositionable, IToolsHost
+	sealed class ConsolePadViewModel : IConsolePadHost, IEditable, IPositionable, IToolsHost
 	{
 		readonly ConsolePadCore core;
 
-		public ConsolePadViewModel()
-		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Console}");
-			ContentId = "ConsolePad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(ConsolePad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static ConsolePadViewModel instance;
 
+		public static ConsolePadViewModel Instance => instance ??= new ConsolePadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		ConsolePadViewModel()
+		{
 			core = new ConsolePadCore(() => "> ", AcceptCommand, AbstractConsolePadTextEntered, BuildToolBar);
 			core.UpdateToolBar();
-			Content = core.Content;
+			Control = core.Panel;
 			// The console doubles as the debugger's Eval window: C# input, evaluated in the active frame.
 			core.SetHighlighting("C#");
 		}

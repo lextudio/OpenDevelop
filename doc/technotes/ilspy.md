@@ -2731,6 +2731,9 @@ mixed-height case it targets, not the common uniform-height case. `IlSpyAddInTes
 after this change (shared AvalonEdit infrastructure, worth the regression check even though this
 addin doesn't touch Markdown itself).
 
+> **2026-12-10:** the add-ins' pads described in the sections below are `ToolWindow` contributions now, without shims or
+> `ToolPaneModel`s of their own; see "The IDE's own add-ins use tool windows" in `extensibility-v2-design.md`.
+
 ## Legacy Pad migration, first slice - and the silent-drop bug it exposed (2026-08-03)
 
 Started item 4 of "Docking and layout replacement" (migrate the 11 remaining legacy AddInTree

@@ -46,10 +46,6 @@ namespace FSharpBinding
 			// T4 has no F# template language: only the template body (outside <# #>) uses F#; control blocks follow the
 			// template's C# or VB language.
 		};
-
-		[Contribution]
-		public static HostContribution Interactive { get; } = HostContribution.Pad(typeof(FSharpInteractive), "F# Interactive",
-			ToolWindowPlacement.Bottom, icon: "F#.ProjectIcon", hidden: true);
 	}
 
 	/// <summary>The editor's context menu, in F# projects: run the selection (or the caret's line) in F# Interactive.</summary>

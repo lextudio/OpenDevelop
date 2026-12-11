@@ -32,13 +32,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The wrapped control.</summary>
 		public FrameworkElement Control => control;
 
+		/// <summary>
+		/// The element that gets the keyboard focus when the user activates the tool window; null leaves the focus alone.
+		/// </summary>
+		public IInputElement InitiallyFocusedControl {
+			get => (DataContext as ControlModel)?.InitiallyFocusedControl;
+			init => ((ControlModel)DataContext).InitiallyFocusedControl = value;
+		}
+
 		/// <summary>Creates the control on the UI thread and wraps it.</summary>
 		public static async Task<RemoteUserControl> CreateAsync(Func<FrameworkElement> create, CancellationToken cancellationToken)
 		{
 			if (create == null)
 				throw new ArgumentNullException(nameof(create));
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-			return new WpfControlWrapper(create());
+			return create() is { } control ? new WpfControlWrapper(control) : throw new InvalidOperationException("No control was created.");
 		}
 
 		/// <summary>
@@ -73,6 +81,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 
 			public FrameworkElement Control { get; }
+
+			internal IInputElement InitiallyFocusedControl { get; set; }
 
 			// The control never changes; a binding to a class without the interface would keep the model alive.
 			public event PropertyChangedEventHandler PropertyChanged { add { } remove { } }

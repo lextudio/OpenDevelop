@@ -690,6 +690,30 @@ public sealed class WorkbenchTests
     }
 
     [Fact]
+    public async Task AddInPads_ShowTheControlsTheirToolWindowsWrap()
+    {
+        foreach (var (pad, content) in new[] {
+            ("ICSharpCode.SharpDevelop.Gui.Pads.BreakPointsPad", "BookmarkPadContent"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.CallStackPad", "ListView"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.LoadedModulesPad", "ListView"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.ThreadsPad", "ListView"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.LocalVarPad", "SharpTreeView"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.WatchPad", "Grid"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad", "Grid"),
+            ("ICSharpCode.UnitTesting.UnitTestsPad", "UnitTestsPadView"),
+            ("ICSharpCode.XmlEditor.XPathQueryPad", "XPathQueryPadContent"),
+            ("ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad", "TextBlock"),
+            ("FSharpBinding.FSharpInteractive", "Grid"),
+        })
+        {
+            var shown = await _app.InvokeAsync("od.show-pad", pad);
+            Assert.True(shown.GetProperty("found").GetBoolean(), $"No {pad}: {shown}");
+            Assert.Equal((pad, content), (shown.GetProperty("className").GetString(), shown.GetProperty("content").GetString()));
+            Assert.True((await _app.InvokeAsync("od.hide-pad", pad)).GetProperty("hidden").GetBoolean(), "Could not hide " + pad);
+        }
+    }
+
+    [Fact]
     public async Task ExtensionCommand_ShowsARemoteUiToolWindow()
     {
         const string window = "OpenDevelop.ExtensibilitySample.SampleToolWindow";

@@ -180,6 +180,7 @@ namespace OpenDevelop.Extensibility
 		/// <param name="hidden">Whether the pad starts hidden until it is first shown.</param>
 		/// <param name="toolPane">A class deriving from the IDE's <c>ICSharpCode.ILSpy.ViewModels.ToolPaneModel</c> that docks the pad
 		/// as one of the IDE's own panes (persisted in layouts like them); the IDE creates it when it first lays the pad out.</param>
+		[Obsolete("Write a [Contribution] ToolWindow instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution Pad(Type type, string title, ToolWindows.ToolWindowPlacement placement, ImageMoniker? icon = null, string category = "Main", bool hidden = false,
 			Type? toolPane = null)
 		{

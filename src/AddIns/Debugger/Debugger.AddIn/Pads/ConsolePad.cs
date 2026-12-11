@@ -16,37 +16,27 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using ICSharpCode.ILSpy.ViewModels;
-using ICSharpCode.SharpDevelop.Workbench;
+using System.Threading;
+using System.Threading.Tasks;
+
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
-	/// <summary>
-	/// Legacy AddInTree <c>&lt;Pad&gt;</c> shim (doc/technotes/ilspy.md "Legacy Pad migration",
-	/// 2026-08-09) - the real implementation is now <see cref="ConsolePadViewModel"/>.
-	/// Constructed once with a plain <c>new</c> and cached in a static field (Debugger.AddIn's
-	/// assembly is never scanned by <c>OpenDevelopMefHost</c>), then registered with the real
-	/// docking host via <c>IPaneModelHost.Add</c>. Must stay a real, constructible
-	/// <see cref="AbstractPadContent"/> for the same
-	/// <c>PadDescriptor.BringPadToFront()</c>/<c>CreatePad()</c> reason as every other shim in
-	/// this migration.
-	/// </summary>
-	public class ConsolePad : AbstractPadContent
+	/// <summary>The debugger console, which evaluates what is typed into it in the current frame.</summary>
+	[Contribution]
+	public sealed class ConsolePad : ToolWindow
 	{
-		static ConsolePadViewModel viewModel;
+		public override ToolWindowConfiguration ToolWindowConfiguration
+			=> DebuggerToolWindows.Configure("${res:MainWindow.Windows.Debug.Console}", "PadIcons.Output");
 
-		public ConsolePad()
+		public override async Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 		{
-			if (viewModel == null) {
-				viewModel = new ConsolePadViewModel();
-				(SD.Services.GetService(typeof(IPaneModelHost)) as IPaneModelHost)?.Add(viewModel);
-			}
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			var control = ConsolePadViewModel.Instance.Control;
+			return new WpfControlWrapper(control) { InitiallyFocusedControl = control };
 		}
-
-		internal static ConsolePadViewModel ViewModel => viewModel;
-
-		public override object Control => viewModel?.Content;
-
-		public override object InitiallyFocusedControl => viewModel?.Content;
 	}
 }

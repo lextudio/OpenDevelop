@@ -1826,8 +1826,12 @@ OpenDevelop.Extensibility.ToolWindows.ToolWindow.ToolWindow() -> void
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.AllowAutoCreation.get -> bool
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.AllowAutoCreation.init -> void
+OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Category.get -> string!
+OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Category.init -> void
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.DockDirection.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowDockDirection?
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.DockDirection.init -> void
+OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
+OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Icon.init -> void
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Placement.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Placement.init -> void
 OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration.Title.get -> string!

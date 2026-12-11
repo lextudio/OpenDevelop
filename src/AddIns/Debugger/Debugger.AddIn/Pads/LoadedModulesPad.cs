@@ -16,47 +16,25 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Debugger.AddIn.Service.Dap;
-using ICSharpCode.ILSpy.ViewModels;
-using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
-	/// <summary>
-	/// Legacy AddInTree <c>&lt;Pad&gt;</c> shim (doc/technotes/ilspy.md "Legacy Pad migration",
-	/// 2026-08-09) - the real implementation is now <see cref="LoadedModulesPadViewModel"/>.
-	/// Constructed once with a plain <c>new</c> and cached in a static field (Debugger.AddIn's
-	/// assembly is never scanned by <c>OpenDevelopMefHost</c>), then registered with the real
-	/// docking host via <c>IPaneModelHost.Add</c>. Must stay a real, constructible
-	/// <see cref="AbstractPadContent"/> for the same
-	/// <c>PadDescriptor.BringPadToFront()</c>/<c>CreatePad()</c> reason as every other shim in
-	/// this migration.
-	/// </summary>
-	public class LoadedModulesPad : AbstractPadContent
+	/// <summary>The modules the debugged process loaded.</summary>
+	[Contribution]
+	public sealed class LoadedModulesPad : ToolWindow
 	{
-		static LoadedModulesPadViewModel viewModel;
+		public override ToolWindowConfiguration ToolWindowConfiguration
+			=> DebuggerToolWindows.Configure("${res:MainWindow.Windows.Debug.Modules}", "PadIcons.LoadedModules");
 
-		public LoadedModulesPad()
-		{
-			if (viewModel == null) {
-				viewModel = new LoadedModulesPadViewModel();
-				(SD.Services.GetService(typeof(IPaneModelHost)) as IPaneModelHost)?.Add(viewModel);
-			}
-		}
-
-		public override object Control => viewModel?.Content;
-
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
-		public Task<IEnumerable<object>> GetSnapshotAsync()
-		{
-			if (viewModel == null)
-				return Task.FromResult<IEnumerable<object>>(Array.Empty<object>());
-			return viewModel.GetSnapshotAsync();
-		}
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateAsync(() => LoadedModulesPadViewModel.Instance.Control, cancellationToken);
 	}
 
 	public class ModuleItem : ICSharpCode.SharpDevelop.Extensibility.ISelectedPathSource

@@ -16,7 +16,9 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -28,24 +30,16 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Services;
-using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpy.Controls.TreeView;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="WatchPad"/> (AddInTree pad id "WatchPad").
-	/// Not a MEF part - Debugger.AddIn's assembly is never scanned by <c>OpenDevelopMefHost</c>
-	/// - so it is constructed with a plain <c>new</c> by the <see cref="WatchPad"/> shim on
-	/// first real use and registered with the real docking host via <c>IPaneModelHost.Add</c>.
-	/// The toolbar commands (<c>AddWatchCommand</c>/<c>RemoveWatchCommand</c>/
-	/// <c>ClearWatchesCommand</c>) receive this model as their Owner now - the toolbar is built
-	/// here with <c>this</c> - so they cast to <see cref="WatchPadViewModel"/> instead of
-	/// <see cref="WatchPad"/>.
+	/// What the <see cref="WatchPad"/> tool window shows. There is one, created on the UI thread when it is first needed.
+	/// The toolbar commands (<c>AddWatchCommand</c>, ...) receive it as their owner.
 	/// </summary>
-	sealed class WatchPadViewModel : ToolPaneModel
+	sealed class WatchPadViewModel
 	{
 		readonly Grid panel;
 		readonly ToolBar toolBar;
@@ -59,15 +53,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			get { return tree.Root.Children; }
 		}
 
-		public WatchPadViewModel()
-		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Watch}");
-			ContentId = "WatchPad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(WatchPad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static WatchPadViewModel instance;
 
+		public static WatchPadViewModel Instance => instance ??= new WatchPadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		WatchPadViewModel()
+		{
 			var res = new CommonResources();
 			res.InitializeComponent();
 
@@ -92,7 +86,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
 			Grid.SetRow(tree, 1);
-			Content = panel;
+			Control = panel;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			// Raised from any thread (session start and stop); the tree is a WPF collection.
@@ -117,6 +111,11 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					});
 			}
 		}
+
+		/// <summary>The watched expressions as "od.debug.pad-snapshot" reports them.</summary>
+		public Task<IEnumerable<object>> GetSnapshotAsync()
+			=> Task.FromResult<IEnumerable<object>>(Items.OfType<SharpTreeNodeAdapter>()
+				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type }).ToArray());
 
 		SharpTreeNodeAdapter MakeNode(string name)
 		{

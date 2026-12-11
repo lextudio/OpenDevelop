@@ -20,15 +20,6 @@ namespace OpenDevelop.Terminal
 		/// <summary>The Terminal pad's toolbar, which <see cref="TerminalPaneModel"/> builds.</summary>
 		public static CommandPlacement ToolBar { get; } = CommandPlacement.PadToolBar("TerminalPad");
 
-		/// <summary>
-		/// Not category "Main": View &gt; (pad list) would then list "Terminal" a second time next to View &gt; Terminal
-		/// (<see cref="ShowTerminalCommand"/>, which also carries the shortcut and focuses the terminal).
-		/// </summary>
-		[Contribution]
-		public static HostContribution Pad { get; } = HostContribution.Pad(typeof(TerminalPad), "${res:Terminal.View.Show}",
-			ToolWindowPlacement.Bottom, icon: "Icons.16x16.Console", category: "Terminal", hidden: true);
-
-
 		/// <summary>The list of terminals, first on the toolbar.</summary>
 		[Contribution]
 		public static HostContribution Sessions { get; } = HostContribution.ToolBarControl(typeof(TerminalSessionComboBox), ToolBar,

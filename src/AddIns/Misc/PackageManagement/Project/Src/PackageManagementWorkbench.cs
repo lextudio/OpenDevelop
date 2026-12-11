@@ -25,32 +25,11 @@ namespace ICSharpCode.PackageManagement
 {
 	public class PackageManagementWorkbench : IPackageManagementWorkbench
 	{
-		public void CreateConsolePad()
-		{
-			PadDescriptor pad = GetConsolePad();
-			EnsurePackageManagementConsoleViewModelIsCreated(pad);
-		}
-		
-		PadDescriptor GetConsolePad()
-		{
-			return SD.Workbench.GetPad(typeof(PackageManagementConsolePad));
-		}
-		
-		void EnsurePackageManagementConsoleViewModelIsCreated(PadDescriptor pad)
-		{
-			// Force creation of view model.
-			object control = pad.PadContent.Control;
-		}
-		
-		public void ShowConsolePad()
-		{
-			PadDescriptor pad = GetConsolePad();
-			// PadDescriptor caches PadContent. Launch on every show so switching projects (or
-			// reopening a console the user closed) requests the correctly keyed pwsh session.
-			OpenConsoleAsync().FireAndForget();
-			// OpenConsoleAsync brings the real Terminal pad forward. Do not raise this legacy
-			// shim afterwards, or its placeholder control would obscure the pwsh session.
-		}
+		public void CreateConsolePad() => ShowConsolePad();
+
+		// Launch on every show, so switching projects (or reopening a console the user closed) requests the correctly keyed
+		// pwsh session. The Terminal comes forward by itself, so the console pad is not raised over it.
+		public void ShowConsolePad() => OpenConsoleAsync().FireAndForget();
 
 		async System.Threading.Tasks.Task OpenConsoleAsync()
 		{

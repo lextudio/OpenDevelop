@@ -20,10 +20,8 @@ internal sealed class OutlinePad : AbstractPadContent
     public OutlinePad()
     {
         viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<OutlineViewModel>();
-        // The MEF route subscribes lazily from OutlineViewModel.Show(); this legacy route never
-        // calls it (AvalonDockLayout drives AvalonPadContent, not the model), so without this the
-        // shim would hand AvalonDock an empty ContentPresenter - the pad would dock but render
-        // nothing. Constructing this shim is itself the "pad is being materialized" signal, which
+        // The MEF route subscribes lazily from OutlineViewModel.Show(), which this route does not call.
+        // Constructing this shim is itself the "pad is being materialized" signal, which
         // is exactly when the original OutlinePad subscribed, so this restores that timing.
         viewModel.EnsureSubscribed();
     }

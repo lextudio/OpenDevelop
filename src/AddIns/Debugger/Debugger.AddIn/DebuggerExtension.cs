@@ -88,24 +88,7 @@ namespace Debugger.AddIn
 		// The menu, toolbar and context menu commands are [Contribution] Command classes (Service/DebuggerCommands.cs,
 		// Pads/WatchPadCommands.cs, TreeModel/Commands.cs).
 
-		// The pads keep their tool pane ContentIds (BreakPointsPad, CallStackPad, ...), so saved layouts keep them.
-		[Contribution]
-		public static HostContribution BreakpointsPadItem { get; } = DebuggerPad(typeof(BreakPointsPad), "${res:MainWindow.Windows.Debug.Breakpoints}", "PadIcons.BreakPoints");
-		[Contribution]
-		public static HostContribution CallStackPadItem { get; } = DebuggerPad(typeof(CallStackPad), "${res:MainWindow.Windows.Debug.CallStack}", "PadIcons.CallStack");
-		[Contribution]
-		public static HostContribution LoadedModulesPadItem { get; } = DebuggerPad(typeof(LoadedModulesPad), "${res:MainWindow.Windows.Debug.Modules}", "PadIcons.LoadedModules");
-		[Contribution]
-		public static HostContribution ThreadsPadItem { get; } = DebuggerPad(typeof(ThreadsPad), "${res:MainWindow.Windows.Debug.Threads}", "PadIcons.Threads");
-		[Contribution]
-		public static HostContribution LocalVarPadItem { get; } = DebuggerPad(typeof(LocalVarPad), "${res:MainWindow.Windows.Debug.LocalVariables}", "PadIcons.LocalVariables");
-		[Contribution]
-		public static HostContribution ConsolePadItem { get; } = DebuggerPad(typeof(ConsolePad), "${res:MainWindow.Windows.Debug.Console}", "PadIcons.Output");
-		[Contribution]
-		public static HostContribution WatchPadItem { get; } = DebuggerPad(typeof(WatchPad), "${res:MainWindow.Windows.Debug.Watch}", "PadIcons.Watches");
-
-		static HostContribution DebuggerPad(Type type, string title, string icon)
-			=> HostContribution.Pad(type, title, ToolWindowPlacement.Bottom, icon: icon, category: "Debugger", hidden: true);
+		// The tool windows are Pads/*Pad.cs.
 
 		// Tools > Options > Debugging
 	}

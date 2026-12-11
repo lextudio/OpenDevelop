@@ -19,63 +19,31 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
 using Debugger.AddIn.Pads.Controls;
-using ICSharpCode.ILSpy.ViewModels;
-using ICSharpCode.SharpDevelop.Workbench;
+using ICSharpCode.ILSpy.Controls.TreeView;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpyX.TreeView.PlatformAbstractions;
-using ICSharpCode.ILSpy.Controls.TreeView;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
-	/// <summary>
-	/// Legacy AddInTree <c>&lt;Pad&gt;</c> shim (doc/technotes/ilspy.md "Legacy Pad migration",
-	/// 2026-08-09) - the real implementation is now <see cref="WatchPadViewModel"/>.
-	/// Constructed once with a plain <c>new</c> and cached in a static field (Debugger.AddIn's
-	/// assembly is never scanned by <c>OpenDevelopMefHost</c>), then registered with the real
-	/// docking host via <c>IPaneModelHost.Add</c>. Must stay a real, constructible
-	/// <see cref="AbstractPadContent"/> for the same
-	/// <c>PadDescriptor.BringPadToFront()</c>/<c>CreatePad()</c> reason as every other shim in
-	/// this migration - and because <c>WatchRootNode.Drop</c> and
-	/// <c>AddWatchExpressionCommand</c> still route through
-	/// <c>SD.Workbench.GetPad(typeof(WatchPad)).PadContent as WatchPad</c>.
-	/// </summary>
-	public class WatchPad : AbstractPadContent
+	/// <summary>The expressions the user watches.</summary>
+	[Contribution]
+	public sealed class WatchPad : ToolWindow
 	{
-		static WatchPadViewModel viewModel;
+		public override ToolWindowConfiguration ToolWindowConfiguration
+			=> DebuggerToolWindows.Configure("${res:MainWindow.Windows.Debug.Watch}", "PadIcons.Watches");
 
-		public WatchPad()
-		{
-			if (viewModel == null) {
-				viewModel = new WatchPadViewModel();
-				(SD.Services.GetService(typeof(IPaneModelHost)) as IPaneModelHost)?.Add(viewModel);
-			}
-		}
-
-		public override object Control => viewModel?.Content;
-
-		public SharpTreeView Tree => viewModel?.Tree;
-
-		public SharpTreeNodeCollection Items => viewModel?.Items;
-
-		public void AddWatch(string expression = null, bool focus = false)
-		{
-			viewModel?.AddWatch(expression, focus);
-		}
-
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
-		public System.Threading.Tasks.Task<IEnumerable<object>> GetSnapshotAsync()
-		{
-			IEnumerable<object> items = Items == null ? Array.Empty<object>() : Items
-				.OfType<SharpTreeNodeAdapter>()
-				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type })
-				.ToArray();
-			return System.Threading.Tasks.Task.FromResult(items);
-		}
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateAsync(() => WatchPadViewModel.Instance.Control, cancellationToken);
 	}
 
 	class WatchRootNode : SharpTreeNode
@@ -95,10 +63,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var watchValue = e.Data.GetData(DataFormats.StringFormat) as string;
 			if (string.IsNullOrEmpty(watchValue)) return;
 
-			var pad = SD.Workbench.GetPad(typeof(WatchPad)).PadContent as WatchPad;
-			if (pad == null) return;
-
-			pad.AddWatch(watchValue);
+			WatchPadViewModel.Instance.AddWatch(watchValue);
 		}
 	}
 

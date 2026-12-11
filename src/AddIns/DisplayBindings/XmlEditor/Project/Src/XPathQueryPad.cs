@@ -16,45 +16,58 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.ILSpy.ViewModels;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Controls;
+
+using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.XmlEditor
 {
-	/// <summary>
-	/// Legacy AddInTree <c>&lt;Pad&gt;</c> shim (doc/technotes/ilspy.md "Legacy Pad migration",
-	/// 2026-08-09) - the real implementation is now <see cref="XPathQueryPadViewModel"/>.
-	/// Constructed once with a plain <c>new</c> and cached in a static field (the AddIn's
-	/// assembly is never scanned by <c>OpenDevelopMefHost</c>), then registered with the real
-	/// docking host via <c>IPaneModelHost.Add</c>. Must stay a real, constructible
-	/// <see cref="AbstractPadContent"/> for the same
-	/// <c>PadDescriptor.BringPadToFront()</c>/<c>CreatePad()</c> reason as every other shim in
-	/// this migration.
-	/// </summary>
-	public class XPathQueryPad : AbstractPadContent
+	/// <summary>XPath queries on the active XML document.</summary>
+	[Contribution]
+	public sealed class XPathQueryPad : ToolWindow
 	{
-		static XPathQueryPad instance;
-		static XPathQueryPadViewModel viewModel;
+		public override ToolWindowConfiguration ToolWindowConfiguration => new("${res:ICSharpCode.XmlEditor.XPathQueryPad.Title}") {
+			Placement = ToolWindowPlacement.Bottom,
+			Icon = "PadIcons.XPathQuery",
+			Category = "Tools",
+			AllowAutoCreation = false,
+		};
 
-		public static XPathQueryPad Instance {
-			get { return instance; }
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateAsync(() => new XPathQueryPadContent(), cancellationToken);
+	}
+
+	/// <summary>The query control, which follows the active document and keeps its queries in the user's settings.</summary>
+	sealed class XPathQueryPadContent : Border, IDisposable
+	{
+		public const string XPathQueryControlProperties = "XPathQueryControl.Options";
+
+		readonly XPathQueryControl xpathQueryControl = new XPathQueryControl();
+		readonly IDisposable workbenchContextSubscription;
+		bool disposed;
+
+		public XPathQueryPadContent()
+		{
+			Child = xpathQueryControl;
+			workbenchContextSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe((source, e) => xpathQueryControl.ActiveWindowChanged());
+			xpathQueryControl.SetMemento(PropertyService.NestedProperties(XPathQueryControlProperties));
 		}
 
-		public XPathQueryPad()
+		public void Dispose()
 		{
-			instance = this;
-			if (viewModel == null) {
-				viewModel = new XPathQueryPadViewModel();
-				(SD.Services.GetService(typeof(IPaneModelHost)) as IPaneModelHost)?.Add(viewModel);
-			}
-		}
-
-		public override object Control => viewModel?.Content;
-
-		public override void Dispose()
-		{
-			viewModel?.Dispose();
+			if (disposed)
+				return;
+			disposed = true;
+			workbenchContextSubscription.Dispose();
+			PropertyService.SetNestedProperties(XPathQueryControlProperties, xpathQueryControl.CreateMemento());
 		}
 	}
 }

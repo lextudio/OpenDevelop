@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -27,30 +28,25 @@ using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
-using ICSharpCode.ILSpy.ViewModels;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="ThreadsPad"/> (AddInTree pad id "ThreadsPad").
-	/// Not a MEF part - Debugger.AddIn's assembly is never scanned by <c>OpenDevelopMefHost</c>
-	/// - so it is constructed with a plain <c>new</c> by the <see cref="ThreadsPad"/> shim on
-	/// first real use and registered with the real docking host via <c>IPaneModelHost.Add</c>.
+	/// What the <see cref="ThreadsPad"/> tool window shows. There is one, created on the UI thread when it is first needed.
 	/// </summary>
-	sealed class ThreadsPadViewModel : ToolPaneModel
+	sealed class ThreadsPadViewModel
 	{
 		readonly ListView listView;
 
-		public ThreadsPadViewModel()
-		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}");
-			ContentId = "ThreadsPad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(ThreadsPad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static ThreadsPadViewModel instance;
 
+		public static ThreadsPadViewModel Instance => instance ??= new ThreadsPadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		ThreadsPadViewModel()
+		{
 			var res = new CommonResources();
 			res.InitializeComponent();
 
@@ -58,7 +54,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView.View = (GridView)res["threadsGridView"];
 			listView.MouseDoubleClick += listView_MouseDoubleClick;
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "70;100%;75;75");
-			Content = listView;
+			Control = listView;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			RefreshPad();
@@ -86,7 +82,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return items;
 		}
 
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
+		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			var items = await RefreshPadAsync().ConfigureAwait(true);

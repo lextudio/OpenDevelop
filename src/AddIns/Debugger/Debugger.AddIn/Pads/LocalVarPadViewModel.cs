@@ -29,20 +29,15 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Debugging;
 using Debugger.AddIn.Service.Dap;
-using ICSharpCode.ILSpy.ViewModels;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpy.Controls.TreeView;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="LocalVarPad"/> (AddInTree pad id "LocalVarPad").
-	/// Not a MEF part - Debugger.AddIn's assembly is never scanned by <c>OpenDevelopMefHost</c>
-	/// - so it is constructed with a plain <c>new</c> by the <see cref="LocalVarPad"/> shim on
-	/// first real use and registered with the real docking host via <c>IPaneModelHost.Add</c>.
+	/// What the <see cref="LocalVarPad"/> tool window shows. There is one, created on the UI thread when it is first needed.
 	/// </summary>
-	sealed class LocalVarPadViewModel : ToolPaneModel
+	sealed class LocalVarPadViewModel
 	{
 		sealed class ExternalValueNode : SharpTreeNodeAdapter
 		{
@@ -70,15 +65,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			get { return tree.Root.Children; }
 		}
 
-		public LocalVarPadViewModel()
-		{
-			Title = ICSharpCode.Core.StringParser.Parse("${res:MainWindow.Windows.Debug.LocalVariables}");
-			ContentId = "LocalVarPad";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(LocalVarPad).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static LocalVarPadViewModel instance;
 
+		public static LocalVarPadViewModel Instance => instance ??= new LocalVarPadViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		LocalVarPadViewModel()
+		{
 			var res = new CommonResources();
 			res.InitializeComponent();
 
@@ -88,7 +83,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			tree.View = (GridView)res["variableGridView"];
 			tree.ItemContainerStyle = (Style)res["itemContainerStyle"];
 			tree.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "50%;25%;25%");
-			Content = tree;
+			Control = tree;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			// Raised from any thread (session start and stop); the pads touch WPF collections.
@@ -123,7 +118,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			}
 		}
 
-		/// <summary>Used by the DevFlow "od.debug.pad-snapshot" test action.</summary>
+		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			await RefreshPadAsync().ConfigureAwait(true);

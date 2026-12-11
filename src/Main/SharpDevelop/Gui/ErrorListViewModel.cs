@@ -72,7 +72,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         IsCloseable = true;
         LegacyPadClass = typeof(ErrorListPad).FullName;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
-        PreferredDockSize = 188; // Legacy AvalonPadContent bottom default; see DockWorkspace.AfterInsertAnchorable.
+        PreferredDockSize = 188; // The default of a pad at the bottom; see DockWorkspace.AfterInsertAnchorable.
 
         // Build the UI structure EAGERLY so the pad has its toolbar and grid visible from
         // the moment the workbench shows it - not only after a build populates entries.

@@ -107,6 +107,16 @@ namespace OpenDevelop.Extensibility.ToolWindows
 		/// </summary>
 		public ActivationConstraint? VisibleWhen { get; init; }
 
+		/// <summary>The icon the View menu shows beside the tool window's name. OpenDevelop's addition.</summary>
+		public ImageMoniker? Icon { get; init; }
+
+		/// <summary>
+		/// Which menu lists the tool window: <c>Main</c> (the default) the View menu, <c>Tools</c> its Tools submenu,
+		/// <c>Debugger</c> the Debug menu's list of windows. A name no menu lists leaves showing it to the extension's own
+		/// commands. OpenDevelop's addition.
+		/// </summary>
+		public string Category { get; init; } = "Main";
+
 		/// <summary>
 		/// A toolbar shown above the tool window's content, as in VisualStudio.Extensibility. Its commands run with the tool
 		/// window as their caller and keep their <c>EnabledWhen</c>/<c>VisibleWhen</c>.

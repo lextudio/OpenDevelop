@@ -1242,6 +1242,8 @@ public class AddInManifestGeneratorTests
 			Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Floating,
 			DockDirection = OpenDevelop.Extensibility.ToolWindows.ToolWindowDockDirection.Top,
 			AllowAutoCreation = false,
+			Icon = "Icons.16x16.Console",
+			Category = "Tools",
 			VisibleWhen = ActivationConstraint.SolutionState(SolutionState.Exists),
 			Toolbar = new(ConstrainedToolWindowToolbar),
 		};
@@ -1313,6 +1315,7 @@ public class AddInManifestGeneratorTests
 		XElement pads = Assert.Single(Generate().Elements("Path"), p => (string?)p.Attribute("name") == "/SharpDevelop/Workbench/Pads");
 		XElement pad = Assert.Single(pads.Descendants("Pad"), p => (string?)p.Attribute("id") == typeof(ConstrainedToolWindow).FullName);
 		Assert.Equal("Constrained", (string?)pad.Attribute("title"));
+		Assert.Equal(("Icons.16x16.Console", "Tools"), ((string?)pad.Attribute("icon"), (string?)pad.Attribute("category")));
 		Assert.Equal("Top, Floating, Hidden", (string?)pad.Attribute("defaultPosition"));
 		Assert.Equal(ICSharpCode.SharpDevelop.DefaultPadPositions.Top | ICSharpCode.SharpDevelop.DefaultPadPositions.Floating | ICSharpCode.SharpDevelop.DefaultPadPositions.Hidden,
 			Enum.Parse<ICSharpCode.SharpDevelop.DefaultPadPositions>((string)pad.Attribute("defaultPosition")!));
@@ -1816,7 +1819,7 @@ public class AddInManifestGeneratorTests
 		var shownByCode = new Dictionary<string, (string File, string Declaration)>(StringComparer.Ordinal) {
 			[CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath] = (Path.Combine("src", "AddIns", "Debugger", "Debugger.AddIn", "Pads", "LoadedModulesPadViewModel.cs"),
 				"\"" + CommandPlacement.KnownPlacements.DebuggerModuleContextMenu.AddInTreePath + "\""),
-			[CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath] = (Path.Combine(unitTesting, "Pad", "UnitTestsPad.cs"),
+			[CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath] = (Path.Combine(unitTesting, "Pad", "UnitTestsPadContent.cs"),
 				"\"" + CommandPlacement.KnownPlacements.UnitTestsToolBar.AddInTreePath + "\""),
 			[CommandPlacement.KnownPlacements.UnitTestsContextMenu.AddInTreePath] = (Path.Combine(unitTesting, "Commands", "TestMenuAnchors.cs"),
 				"DynamicMenuItem.CommandsAt(CommandPlacement.KnownPlacements.UnitTestsContextMenu)"),

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -12,20 +13,13 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.ILSpy.ViewModels;
 
 namespace FSharpBinding
 {
 	/// <summary>
-	/// Modern (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09) replacement for the
-	/// legacy AddInTree-registered <see cref="FSharpInteractive"/> (AddInTree pad id
-	/// "FSharpInteractive"). Not a MEF part - the AddIn's assembly is never scanned by
-	/// <c>OpenDevelopMefHost</c> - so it is constructed with a plain <c>new</c> by the
-	/// <see cref="FSharpInteractive"/> shim on first real use and registered with the real
-	/// docking host via <c>IPaneModelHost.Add</c>. Hosts the shared <see cref="ConsolePadCore"/>
-	/// (the same console body <see cref="AbstractConsolePad"/> wraps for its legacy consumers).
+	/// What the <see cref="FSharpInteractive"/> tool window shows. There is one, created on the UI thread when it is first needed.
 	/// </summary>
-	sealed class FSharpInteractiveViewModel : ToolPaneModel
+	sealed class FSharpInteractiveViewModel
 	{
 		readonly ConsolePadCore core;
 		readonly Queue<string> outputQueue = new Queue<string>();
@@ -33,17 +27,17 @@ namespace FSharpBinding
 		internal readonly bool foundCompiler;
 		int expectedPrompts;
 
-		public FSharpInteractiveViewModel()
-		{
-			Title = "F# Interactive";
-			ContentId = "FSharpInteractive";
-			IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
-			IsCloseable = true;
-			LegacyPadClass = typeof(FSharpInteractive).FullName;
-			PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+		static FSharpInteractiveViewModel instance;
 
+		public static FSharpInteractiveViewModel Instance => instance ??= new FSharpInteractiveViewModel();
+
+		/// <summary>The content of the tool window.</summary>
+		public FrameworkElement Control { get; }
+
+		FSharpInteractiveViewModel()
+		{
 			core = new ConsolePadCore(() => "> ", AcceptCommand, null, BuildToolBar);
-			Content = core.Content;
+			Control = core.Panel;
 
 			if (Array.Exists(ConfigurationManager.AppSettings.AllKeys, x => x == "alt_fs_bin_path")) {
 				string path = Path.Combine(ConfigurationManager.AppSettings["alt_fs_bin_path"], "fsi.exe");

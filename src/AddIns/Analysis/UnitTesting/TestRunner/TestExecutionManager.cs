@@ -62,7 +62,7 @@ namespace ICSharpCode.UnitTesting.Frameworks
 		CancellationToken cancellationToken;
 		ITestProject currentProjectBeingTested;
 		IProgressMonitor testProgressMonitor;
-		UnitTestsPad unitTestsPad;
+		UnitTestsPadContent unitTestsPad;
 		
 		public async Task RunTestsAsync(IEnumerable<ITest> selectedTests, TestExecutionOptions options, CancellationToken cancellationToken)
 		{
@@ -166,15 +166,8 @@ namespace ICSharpCode.UnitTesting.Frameworks
 			if (descriptor == null)
 				return;
 			descriptor.BringPadToFront();
-			// The pad is a migrated ToolPaneModel now (doc/technotes/ilspy.md "Legacy pad
-			// migration"): the instance on screen belongs to UnitTestsPadToolPaneModel, so
-			// descriptor.PadContent (AddInTree CreateObject) would yield a second, never-shown
-			// instance. Use the shared instance the pane owns.
-			var pad = UnitTestsPad.SharedInstance ?? descriptor.PadContent as UnitTestsPad;
-			if (pad != null) {
-				unitTestsPad = pad;
-				pad.TreeView.SelectedTests = testsByProject.Values;
-			}
+			unitTestsPad = UnitTestsPadContent.Instance;
+			unitTestsPad.TreeView.SelectedTests = testsByProject.Values;
 		}
 		
 		void StartUnitTestsPadStatus()

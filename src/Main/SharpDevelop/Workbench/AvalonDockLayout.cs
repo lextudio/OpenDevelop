@@ -169,9 +169,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public IServiceProvider ActiveContent {
 			get {
 				object activeContent = dockingManager.ActiveContent;
-				AvalonPadContent padContent = activeContent as AvalonPadContent;
-				if (padContent != null)
-					return padContent.PadContent;
+				if (activeContent is PadPaneModel pane)
+					return pane.Pad;
 				AvalonWorkbenchWindow window = activeContent as AvalonWorkbenchWindow;
 				if (window != null)
 					return window.ActiveViewContent;
@@ -201,10 +200,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			CommandManager.AddExecutedHandler(this.workbench, OnExecuteRoutedCommand);
 			Busy = true;
 			try {
-				foreach (PadDescriptor pd in workbench.PadContentCollection) {
-					if (!IsMefToolPane(pd))
-						ShowPad(pd);
-				}
+				// The panes are docked when the workspace is bound below; one beside another pad after that pad.
+				foreach (PadDescriptor pd in workbench.PadContentCollection.OrderBy(pd => pd.DockedTo != null))
+					FindToolPane(pd);
 			} finally {
 				Busy = false;
 			}
@@ -230,6 +228,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (var pane in dockWorkspace.ToolPanes) {
 				if (pane.LegacyPadClass == null)
 					continue;
+				if (pane is PadPaneModel pad) {
+					pad.UpdateTitle();
+					continue;
+				}
 				var descriptor = workbench.PadContentCollection.FirstOrDefault(pd => pd.Class == pane.LegacyPadClass);
 				if (descriptor != null)
 					pane.Title = descriptor.Title;
@@ -293,137 +295,31 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
-		Dictionary<PadDescriptor, AvalonPadContent> pads = new Dictionary<PadDescriptor, AvalonPadContent>();
+		/// <summary>Whether the pad's anchorable is in a floating window; null when the layout has none for it.</summary>
+		internal bool? IsPadFloating(PadDescriptor padDescriptor) => dockWorkspace.FindAnchorable(FindToolPane(padDescriptor))?.IsFloating;
 
-		/// <summary>Whether the pad's anchorable is in a floating window; null when the pad was never shown.</summary>
-		internal bool? IsPadFloating(PadDescriptor padDescriptor)
-			=> pads.TryGetValue(padDescriptor, out AvalonPadContent pad) ? pad.IsFloating : null;
-		Dictionary<string, AvalonPadContent> padsByClass = new Dictionary<string, AvalonPadContent>();
-		
+		/// <summary>Shows the pad; one that was just added is docked as its default position says, which may be hidden.</summary>
 		public void ShowPad(PadDescriptor padDescriptor)
 		{
-			if (TryShowMefToolPane(padDescriptor))
-				return;
-
-			AvalonPadContent pad;
-			if (pads.TryGetValue(padDescriptor, out pad)) {
-				// A layout restore rebuilds the whole RootPanel from the snapshot (which only
-				// knows MEF panes - LayoutSnapshotConverter.Apply), leaving a legacy pad that was
-				// docked before the restore detached from the live tree: its Root is either null
-				// (parent pane replaced) or the stale pre-restore LayoutRoot (XmlLayoutSerializer
-				// replaces Manager.Layout wholesale). Re-create the anchorable on demand, mirroring
-				// how a re-added MEF model gets a fresh anchorable.
-				if (pad.Root != dockWorkspace.Layout)
-					pad = ReplacePad(padDescriptor, pad);
-				if (pad.Parent == null)
-					pad.ShowInDefaultPosition();
-				else if (!pad.IsVisible)
-					pad.Show();
-				EnsureDefaultPositionSize(pad, padDescriptor);
-			} else {
-				pad = new AvalonPadContent(this, padDescriptor);
-				pads.Add(padDescriptor, pad);
-				padsByClass.Add(padDescriptor.Class, pad);
-				pad.ShowInDefaultPosition();
-				EnsureDefaultPositionSize(pad, padDescriptor);
-			}
+			bool isNew = dockWorkspace.ToolPanes.All(p => p.LegacyPadClass != padDescriptor.Class);
+			ToolPaneModel pane = FindToolPane(padDescriptor);
+			if (!isNew || pane is not PadPaneModel)
+				dockWorkspace.ShowToolPane(pane.ContentId);
 		}
 
-		// A legacy pad whose anchorable belongs to a stale pre-restore LayoutRoot cannot be
-		// re-docked in place: the DockingManager never un-registered that anchorable's layout
-		// item (the stale root's element-removed events aren't watched after the layout object is
-		// swapped out), so re-attaching the same anchorable re-registers a duplicate logical
-		// child and the DockingManager throws (Debug build: InvalidOperationException).
-		// Re-attaching can also trip AddToLayout's own guards (the anchorable may still be
-		// parented or in a root's Hidden collection, where removing from the plain
-		// ObservableCollection does not clear Parent). Replace the anchorable wholesale - the pad
-		// control itself reloads on first show (LoadPadContentIfRequired), exactly like a fresh
-		// show.
-		AvalonPadContent ReplacePad(PadDescriptor padDescriptor, AvalonPadContent pad)
-		{
-			var replacement = new AvalonPadContent(this, padDescriptor);
-			pads[padDescriptor] = replacement;
-			padsByClass[padDescriptor.Class] = replacement;
-			return replacement;
-		}
+		public void ActivatePad(PadDescriptor padDescriptor) => dockWorkspace.ShowToolPane(FindToolPane(padDescriptor).ContentId);
 
-		// A pad that was docked, then dropped by a layout restore (a saved layout only restores the
-		// panes it lists; everything else is re-docked on demand), gets re-docked into whatever
-		// strip AvalonDock re-creates for it - which, measured, collapses to a tab-row-only strip
-		// (25px, content viewport 0) so a virtualized tree/list never realizes its rows. Re-applying
-		// the legacy default-position sizing on every show is idempotent (the same values a fresh
-		// ShowInDefaultPosition docks would set) and gives a re-shown pad a usable pane again.
-		static void EnsureDefaultPositionSize(AvalonPadContent pad, PadDescriptor padDescriptor)
-		{
-			// A pad docked beside another one shares that pane, whose size is the other pad's.
-			if (pad.Parent is not LayoutAnchorablePane pane || padDescriptor.DockedTo != null)
-				return;
-			if ((padDescriptor.DefaultPosition & DefaultPadPositions.Left) != 0)
-				pane.DockWidth = new GridLength(250);
-			else if ((padDescriptor.DefaultPosition & DefaultPadPositions.Right) != 0)
-				pane.DockWidth = new GridLength(280);
-			else if ((padDescriptor.DefaultPosition & DefaultPadPositions.Bottom) != 0)
-				pane.DockHeight = new GridLength(188);
-		}
-		
-		public void ActivatePad(PadDescriptor padDescriptor)
-		{
-			if (TryShowMefToolPane(padDescriptor))
-				return;
+		public void HidePad(PadDescriptor padDescriptor) => dockWorkspace.Remove(FindToolPane(padDescriptor));
 
-			AvalonPadContent p;
-			if (pads.TryGetValue(padDescriptor, out p)) {
-				// See ShowPad: a layout restore can leave a previously-docked legacy pad
-				// detached from the live tree, so replace the anchorable before activating it.
-				if (p.Root != dockWorkspace.Layout)
-					p = ReplacePad(padDescriptor, p);
-				if (p.Parent == null)
-					p.ShowInDefaultPosition();
-				else if (!p.IsVisible)
-					p.Show();
-				EnsureDefaultPositionSize(p, padDescriptor);
-				p.IsSelected = true;
-				p.IsActive = true;
-			} else {
-				ShowPad(padDescriptor);
-			}
-		}
-		
-		public void HidePad(PadDescriptor padDescriptor)
-		{
-			if (IsMefToolPane(padDescriptor)) {
-				DockWorkspace.Current?.Remove(dockWorkspace.ToolPanes.First(p => p.ContentId == GetMefToolPaneContentId(padDescriptor)));
-				return;
-			}
-
-			AvalonPadContent p;
-			if (pads.TryGetValue(padDescriptor, out p))
-				p.Hide();
-		}
-		
 		public void UnloadPad(PadDescriptor padDescriptor)
 		{
-			AvalonPadContent p = pads[padDescriptor];
-			p.Hide();
-			if (p.Parent is ILayoutContainer parent)
-				parent.RemoveChild(p);
-			p.Dispose();
+			ToolPaneModel pane = FindToolPane(padDescriptor);
+			dockWorkspace.RemoveToolPane(pane);
+			(pane as IDisposable)?.Dispose();
 		}
-		
-		public bool IsVisible(PadDescriptor padDescriptor)
-		{
-			if (IsMefToolPane(padDescriptor)) {
-				var pane = dockWorkspace.ToolPanes.FirstOrDefault(p => p.ContentId == GetMefToolPaneContentId(padDescriptor));
-				return pane != null && pane.IsVisible;
-			}
 
-			AvalonPadContent p;
-			if (pads.TryGetValue(padDescriptor, out p))
-				return p.IsVisible;
-			else
-				return false;
-		}
-		
+		public bool IsVisible(PadDescriptor padDescriptor) => FindToolPane(padDescriptor).IsVisible;
+
 		public IWorkbenchWindow ShowView(IViewContent content, bool switchToOpenedView)
 		{
 			AvalonWorkbenchWindow window = new AvalonWorkbenchWindow(this);
@@ -458,8 +354,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			} finally {
 				Busy = false;
 			}
-			foreach (AvalonPadContent p in pads.Values) {
-				p.LoadPadContentIfRequired();
+			foreach (PadPaneModel pane in dockWorkspace.ToolPanes.OfType<PadPaneModel>().ToList()) {
+				if (pane.IsVisible && dockWorkspace.FindAnchorable(pane) is { } anchorable)
+					pane.Place(anchorable);
+				pane.LoadPadIfVisible();
 			}
 		}
 		
@@ -483,9 +381,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			LoggingService.Info("Loading layout file: " + fileName);
 			// Re-enabled (doc/technotes/ilspy.md "Phased implementation plan" Phase 2, 2026-08-02).
 			// DockWorkspace.RestoreLayout's LayoutSerializationCallback already skips (Cancel=true,
-			// no exception) any serialized LayoutAnchorable whose ContentId isn't a MEF-exported
-			// ToolPaneModel - legacy (AddInTree Pad-based) anchorables are silently dropped rather
-			// than restored, not migrated. The real reason this was disabled is that the shipped
+			// no exception) any serialized LayoutAnchorable whose ContentId isn't a pane of the workspace. The real reason this was disabled is that the shipped
 			// data/layouts/*.xml template files were stale AvalonDock 1.x-schema XML, incompatible
 			// with XmlLayoutSerializer's modern schema - regenerated as part of this change (see
 			// the templates themselves for provenance).
@@ -603,29 +499,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return style;
 		}
 
-		bool IsMefToolPane(PadDescriptor padDescriptor)
-		{
-			var contentId = GetMefToolPaneContentId(padDescriptor);
-			return contentId != null && dockWorkspace.ContainsToolPane(contentId);
-		}
-
 		/// <summary>
-		/// The docked pane that shows the pad of class <paramref name="padClass"/> (a legacy pad, or the tool pane a
-		/// migrated pad became); null when the pad is not docked in the layout.
+		/// The docked pane that shows the pad of class <paramref name="padClass"/>; null when the pad is not docked in the layout.
 		/// </summary>
 		internal LayoutAnchorablePane FindPadPane(string padClass)
 		{
 			string mefContentId = dockWorkspace.ToolPanes.FirstOrDefault(p => p.LegacyPadClass == padClass)?.ContentId;
 			return dockWorkspace.Layout.Descendents().OfType<LayoutAnchorable>()
-				.Where(a => a.ContentId == padClass || (mefContentId != null && a.ContentId == mefContentId))
+				.Where(a => mefContentId != null && a.ContentId == mefContentId)
 				.Select(a => a.Parent as LayoutAnchorablePane)
 				.FirstOrDefault(p => p != null && p.FindParent<LayoutFloatingWindow>() == null);
-		}
-
-		bool TryShowMefToolPane(PadDescriptor padDescriptor)
-		{
-			var contentId = GetMefToolPaneContentId(padDescriptor);
-			return contentId != null && dockWorkspace.ShowToolPane(contentId);
 		}
 
 		// Generalized (doc/technotes/ilspy.md "Docking and layout replacement" item 4/item 1
@@ -641,7 +524,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// model lazily on first miss and register it with the workspace. The first ShowPad runs
 		// inside Attach, before InitializeLayout/BindSources, so the pane is already in
 		// ToolPanes when the AnchorablesSource binding attaches - exactly like a built-in pane.
-		string GetMefToolPaneContentId(PadDescriptor padDescriptor)
+		//
+		// Any other pad - an extension's tool window, an old pad class - gets a PadPaneModel, so every pad is a pane of
+		// the workspace and saved with the layout.
+		ToolPaneModel FindToolPane(PadDescriptor padDescriptor)
 		{
 			var pane = dockWorkspace.ToolPanes
 				.FirstOrDefault(pane => pane.LegacyPadClass == padDescriptor.Class);
@@ -653,10 +539,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					PadToolPaneProvider.Register(padDescriptor.Class, () => declared);
 					pane = PadToolPaneProvider.Resolve(padDescriptor.Class);
 				}
-				if (pane != null)
-					dockWorkspace.AddToolPane(pane);
+				pane ??= new PadPaneModel(this, padDescriptor);
+				dockWorkspace.AddToolPane(pane);
 			}
-			return pane?.ContentId;
+			return pane;
 		}
 	}
 }

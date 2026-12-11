@@ -26,16 +26,8 @@ namespace OpenDevelop.Terminal
 			string text = TextToSend(SD.GetActiveViewContentService<ITextEditor>());
 			if (text == null)
 				return null;
-			// Creating the pad normally starts a first terminal; when this request has to start one anyway, do not start two.
-			TerminalPad.SkipInitialSession = TerminalPaneModel.Instance == null;
-			try {
-				SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
-			} finally {
-				TerminalPad.SkipInitialSession = false;
-			}
-			var pad = TerminalPaneModel.Instance;
-			if (pad == null)
-				return null;
+			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			if (pad.Active == null)
 				await pad.NewSessionAsync();
 			var session = pad.Active;

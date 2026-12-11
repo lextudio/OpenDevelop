@@ -100,13 +100,7 @@ namespace Debugger.AddIn
 		[DevFlowAction("od.debug.add-watch", Description = "Add an expression to the Watch pad")]
 		public static string AddWatch(string expression)
 		{
-			var descriptor = SD.Workbench.GetPad(typeof(ICSharpCode.SharpDevelop.Gui.Pads.WatchPad));
-			if (descriptor == null)
-				return JsonSerializer.Serialize(new { success = false, error = "Watch pad not found" });
-			descriptor.CreatePad();
-			if (descriptor.PadContent is not ICSharpCode.SharpDevelop.Gui.Pads.WatchPad watchPad)
-				return JsonSerializer.Serialize(new { success = false, error = "Watch pad content is not available" });
-			watchPad.AddWatch(expression);
+			ICSharpCode.SharpDevelop.Gui.Pads.WatchPadViewModel.Instance.AddWatch(expression);
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
@@ -175,28 +169,20 @@ namespace Debugger.AddIn
 		[DevFlowAction("od.debug.console-state", Description = "Report the Debug Console (Eval) pad: attached highlighting name, word wrap with the state of its toolbar button, and its text")]
 		public static string ConsoleState()
 		{
-			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			if (vm == null) {
-				new ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad();
-				vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			}
+			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePadViewModel.Instance;
 			return JsonSerializer.Serialize(new {
-				hasHighlighting = vm?.HighlightingName != null,
-				highlightingName = vm?.HighlightingName,
-				wordWrap = vm?.WordWrap,
-				wordWrapButtonChecked = vm?.IsWordWrapButtonChecked,
-				text = vm?.ConsoleText
+				hasHighlighting = vm.HighlightingName != null,
+				highlightingName = vm.HighlightingName,
+				wordWrap = vm.WordWrap,
+				wordWrapButtonChecked = vm.IsWordWrapButtonChecked,
+				text = vm.ConsoleText
 			});
 		}
 
 		[DevFlowAction("od.debug.console-eval", Description = "Run a command in the Debug Console (Eval) pad as if entered, and return the console text")]
 		public static async System.Threading.Tasks.Task<string> ConsoleEval(string code)
 		{
-			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			if (vm == null) {
-				new ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad();
-				vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			}
+			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePadViewModel.Instance;
 			await vm.EvaluateForTestAsync(code);
 			return JsonSerializer.Serialize(new { success = true, text = vm.ConsoleText });
 		}
@@ -204,11 +190,7 @@ namespace Debugger.AddIn
 		[DevFlowAction("od.debug.console-completions", Description = "Debug Console dot-completion for an expression (include the trailing '.'): which stack frame (file, line, method) it resolves in and the completion labels - the same path typing '.' takes")]
 		public static async System.Threading.Tasks.Task<string> ConsoleCompletions(string expression = "")
 		{
-			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			if (vm == null) {
-				new ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad();
-				vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			}
+			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePadViewModel.Instance;
 			var (frame, result) = await vm.GetCompletionsAsync(expression);
 			return JsonSerializer.Serialize(new {
 				hasContext = frame != null,
@@ -223,11 +205,7 @@ namespace Debugger.AddIn
 		[DevFlowAction("od.debug.console-type-dot", Description = "Type an expression ending in '.' into the Debug Console and run the path typing '.' takes; report whether the console editor now shows a completion popup and its selected item (the popup is closed again)")]
 		public static async System.Threading.Tasks.Task<string> ConsoleTypeDot(string expression)
 		{
-			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			if (vm == null) {
-				new ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad();
-				vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePad.ViewModel;
-			}
+			var vm = ICSharpCode.SharpDevelop.Gui.Pads.ConsolePadViewModel.Instance;
 			var (shown, selected) = await vm.TypeDotForTestAsync(expression);
 			return JsonSerializer.Serialize(new { popupShown = shown, selected });
 		}

@@ -47,10 +47,6 @@ namespace ICSharpCode.UnitTesting
 		public static HostContribution MtpFramework { get; } = HostContribution.ContractImplementation(typeof(ITestFramework), typeof(MtpTestFramework));
 		[Contribution]
 		public static HostContribution TestNodes { get; } = HostContribution.TreeNodeFactory(typeof(UnitTestNodeFactory));
-		[Contribution]
-		public static HostContribution Pad { get; } = HostContribution.Pad(typeof(UnitTestsPad), "${res:ICSharpCode.NUnitPad.NUnitPadContent.PadName}",
-			OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Left, icon: "PadIcons.NUnitTest", category: "Tools",
-			toolPane: typeof(UnitTestsPadToolPaneModel));
 
 		// The pad's context menu: the selected tests' commands (TestCommandsAnchor), then Stop (StopTestsCommand) and Go to
 		// Definition (GotoDefinitionCommand, which follows the pad's selection).

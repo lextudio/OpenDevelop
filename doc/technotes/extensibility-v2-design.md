@@ -537,12 +537,28 @@ a caller that blocks the main thread on the command (DevFlow's `od.menu.invoke-p
 would otherwise deadlock on the first call that needs the main thread. The sample now runs out of process, so every
 `ExtensionCommand_*` integration test exercises this path; `od.menu.invoke-path` reports `hosting`.
 
+## The IDE's own add-ins use tool windows (2026-12-10)
+
+The add-ins' pads are `[Contribution]` `ToolWindow`s now and `HostContribution.Pad` is obsolete (`OD0001`); only the IDE's
+own pads still use it. What made that possible:
+
+- `ToolWindowConfiguration.Icon` and `Category` ("Main" lists it in the View menu, "Debugger" in Debug > Windows).
+- `WpfControlWrapper.InitiallyFocusedControl`, and `ExtensionToolWindowPad.GetService` asks the wrapped control, so the
+  edit commands reach a wrapped control that implements the IDE's clipboard or undo interfaces.
+- `PadPaneModel`: every `<Pad>` without a tool pane of its own is a pane of `DockWorkspace`, so an extension's tool window
+  is saved and restored with the layout. `AvalonPadContent`, which docked pads beside the workspace, is gone. Its content id
+  is the class name; a saved layout with the old short id ("CallStackPad") still finds it. An old pad class that adds its own
+  `ToolPaneModel` through `IPaneModelHost` replaces the pane.
+
+The content of a migrated tool window is a plain class with an `Instance` (`WatchPadViewModel`, `TerminalPaneModel`,
+`UnitTestsPadContent`), which the add-in's commands use directly. They no longer cast `PadDescriptor.PadContent`.
+
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 
 A `[Contribution]` `ToolWindow` (VisualStudio.Extensibility's shape) has a `ToolWindowConfiguration` (title and a
 `ToolWindowPlacement`: Left, Right, Bottom or Floating) and returns a `RemoteUserControl`: a XAML string plus a data
 context. The generator turns each tool window into a `<Pad>` codon (a floating one gets `defaultPosition="Right,
-Floating"`; `DefaultPadPositions.Floating` is new and makes `AvalonPadContent` float the pad after docking it, so it
+Floating"`; `DefaultPadPositions.Floating` is new and makes `PadPaneModel` float the pad after docking it, so it
 returns to the right when docked again). `PadDescriptor.AddInTypePadCreator` lets the IDE create the pad's content:
 `ExtensionToolWindowPad` asks `ExtensionCommandFactory.CreateToolWindowAsync` for a session off the UI thread, then
 parses the XAML with the IDE's own XAML reader (so only framework types are allowed and no extension code is loaded)

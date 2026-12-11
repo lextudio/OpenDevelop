@@ -171,11 +171,11 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         // would stay hidden forever. Show() it explicitly - it re-inserts the anchorable at its
         // previous container (BeforeInsertAnchorable opts out for hidden anchorables, whose
         // AddToLayout guard would otherwise throw).
-        if (Layout?.Descendents().OfType<LayoutAnchorable>()
-            .FirstOrDefault(a => a.ContentId == contentId) is LayoutAnchorable anchorable)
+        if (FindAnchorable(pane) is LayoutAnchorable anchorable)
         {
             if (anchorable.IsHidden)
                 anchorable.Show();
+            (pane as PadPaneModel)?.Place(anchorable);
             // When the pane was re-added on demand (a layout restore keeps exactly the panes a
             // layout file lists, so a re-shown pad's anchorable is freshly docked into an
             // existing group), the anchorable is NOT auto-activated, leaving the requested tab
@@ -187,6 +187,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         return true;
     }
 
+    internal LayoutAnchorable FindAnchorable(ToolPaneModel pane)
+        => Layout?.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(a => a.ContentId == pane.ContentId);
+
     public void Remove(PaneModel model)
     {
         if (model is AvalonWorkbenchWindow document) {
@@ -196,7 +199,24 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         }
     }
 
-    public void Add(ToolPaneModel model) => AddToolPane(model);
+    /// <summary>
+    /// Adds the tool pane an add-in brings. An old pad class adds its own while it is created, which is when the pane it was
+    /// given (<see cref="PadPaneModel"/>) is first seen; that pane makes room for it.
+    /// </summary>
+    public void Add(ToolPaneModel model)
+    {
+        if (model.LegacyPadClass == null || ToolPanes.OfType<PadPaneModel>().FirstOrDefault(p => p.LegacyPadClass == model.LegacyPadClass) is not { } placeholder) {
+            AddToolPane(model);
+            return;
+        }
+        model.IsVisible = placeholder.IsVisible;
+        bool active = placeholder.IsActive;
+        placeholder.IsReplaced = true;
+        RemoveToolPane(placeholder);
+        AddToolPane(model);
+        if (active)
+            ShowToolPane(model.ContentId);
+    }
 
     public void InitializeLayout()
     {
@@ -287,6 +307,8 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         if (!File.Exists(fileName))
             return;
 
+        foreach (PadPaneModel pad in ToolPanes.OfType<PadPaneModel>())
+            pad.IsPlaced = false; // unless the layout shows it somewhere (LayoutSerializationCallback)
         string content = File.ReadAllText(fileName).TrimStart();
         if (content.StartsWith("{", StringComparison.Ordinal)) {
             RestoreLayoutFromSnapshot(fileName, content);
@@ -349,19 +371,25 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             return;
         }
 
-        var pane = ToolPanes.FirstOrDefault(p => p.ContentId == anchorable.ContentId);
+        var pane = ToolPanes.FirstOrDefault(p => p.ContentId == anchorable.ContentId)
+            // A layout saved while the pad of an extension still had a short id of its own ("CallStackPad").
+            ?? ToolPanes.OfType<PadPaneModel>().FirstOrDefault(p => !string.IsNullOrEmpty(anchorable.ContentId)
+                && p.ContentId.EndsWith("." + (anchorable.ContentId == "UnitTestingPad" ? "UnitTestsPad" : anchorable.ContentId), StringComparison.Ordinal));
         if (pane == null) {
             e.Cancel = true;
             return;
         }
 
         e.Content = pane;
+        anchorable.ContentId = pane.ContentId;
         anchorable.CanDockAsTabbedDocument = false;
         // Preserve whichever visibility was actually saved (doc/technotes/ilspy.md "real
         // versioned layout DTO") - this used to force IsVisible = true unconditionally, so a pane
         // the user had explicitly hidden before closing the IDE silently reappeared on every
         // restore.
         pane.IsVisible = anchorable.IsVisible;
+        if (pane is PadPaneModel { IsVisible: true } pad)
+            pad.IsPlaced = true;
     }
 
     public bool BeforeInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableToShow, ILayoutContainer destinationContainer)
@@ -415,6 +443,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             anchorableToShow.IsActive = true;
             pane.IsSelected = true;
             pane.IsActive = true;
+            // Not while AvalonDock is still inserting the anchorable.
+            if (pane is PadPaneModel pad)
+                _ = dockingManager.Dispatcher.BeginInvoke(new Action(() => pad.Place(anchorableToShow)));
             return true;
         }
         return false;
@@ -439,8 +470,8 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         // size preference instead of only the one pane the old code happened to special-case.
         // The size applies to the pane's axis: a pane in a horizontally-stacked panel (left/right
         // side) gets DockWidth, one in a vertically-stacked panel (top/bottom strip) gets
-        // DockHeight - the legacy AvalonPadContent.ShowInDefaultPosition path sizes exactly this
-        // way (DockWidth 250/280 for left/right, DockHeight 188 for bottom), and without it a
+        // DockHeight - the pads ask for exactly this
+        // (DockWidth 250/280 for left/right, DockHeight 188 for bottom), and without it a
         // re-docked pane collapses to a tab-row-only strip (0-height content viewport, so
         // virtualized tree/list content never realizes).
         // The anchorable's ContentId is not always the model's ContentId: AvalonDock falls back to

@@ -74,8 +74,10 @@ namespace OpenDevelop.Terminal
 
 		static TerminalPaneModel Pad()
 		{
-			if (TerminalPaneModel.Instance == null)
+			if (TerminalPaneModel.Current == null) {
 				SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+				TerminalPaneModel.Instance.EnsureSession();
+			}
 			return TerminalPaneModel.Instance;
 		}
 
