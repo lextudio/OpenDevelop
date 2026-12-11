@@ -82,7 +82,7 @@ public sealed class OpenTaskHelpLinkCommand : MainThreadCommand
         try {
             Commands.LinkCommand.WebLauncher(link);
         } catch (System.Exception ex) {
-            MessageService.ShowError("Can't open " + link + "\n" + ex.Message);
+            SD.MessageService.ShowError("Can't open " + link + "\n" + ex.Message);
         }
     }
 }

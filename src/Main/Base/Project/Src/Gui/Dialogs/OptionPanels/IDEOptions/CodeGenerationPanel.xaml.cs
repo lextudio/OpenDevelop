@@ -36,7 +36,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public override void LoadOptions()
 		{
-			Properties p = PropertyService.NestedProperties(codeGenerationProperty);
+			Properties p = SD.PropertyService.NestedProperties(codeGenerationProperty);
 			
 			startBlockOnTheSameLineCheckBox.IsChecked = p.Get("StartBlockOnSameLine", true);
 			elseOnClosingCheckbox.IsChecked = p.Get("ElseOnClosing", true);
@@ -50,7 +50,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public override bool SaveOptions()
 		{
-			Properties p = PropertyService.NestedProperties(codeGenerationProperty);
+			Properties p = SD.PropertyService.NestedProperties(codeGenerationProperty);
 			p.Set("StartBlockOnSameLine",       startBlockOnTheSameLineCheckBox.IsChecked);
 			p.Set("ElseOnClosing",              elseOnClosingCheckbox.IsChecked);
 			p.Set("BlankLinesBetweenMembers",   blankLinesBetweenMemberCheckBox.IsChecked);

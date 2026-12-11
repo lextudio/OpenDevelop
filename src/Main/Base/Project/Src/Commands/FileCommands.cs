@@ -50,16 +50,16 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			IProject project = ProjectService.CurrentProject;
+			IProject project = SD.ProjectService.CurrentProject;
 			if (project != null) {
 				if (project.IsReadOnly)
 				{
-					MessageService.ShowWarningFormatted("${res:Dialog.NewFile.ReadOnlyProjectWarning}", project.FileName);
+					SD.MessageService.ShowWarningFormatted("${res:Dialog.NewFile.ReadOnlyProjectWarning}", project.FileName);
 				}
 				else
 				{
-					int result = MessageService.ShowCustomDialog("${res:Dialog.NewFile.AddToProjectQuestionTitle}",
-					                                             "${res:Dialog.NewFile.AddToProjectQuestion}",
+					int result = SD.MessageService.ShowCustomDialog("${res:Dialog.NewFile.AddToProjectQuestionTitle}",
+					                                             "${res:Dialog.NewFile.AddToProjectQuestion}", -1, -1,
 					                                             "${res:Dialog.NewFile.AddToProjectQuestionProject}",
 					                                             "${res:Dialog.NewFile.AddToProjectQuestionStandalone}");
 					if (result == 0) {
@@ -171,7 +171,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 			if (file == null || file.IsUntitled)
 				return;
 			if (file.IsDirty == false
-			    || MessageService.AskQuestion("${res:ICSharpCode.SharpDevelop.Commands.ReloadFile.ReloadFileQuestion}"))
+			    || SD.MessageService.AskQuestion("${res:ICSharpCode.SharpDevelop.Commands.ReloadFile.ReloadFileQuestion}"))
 			{
 				try
 				{
@@ -179,7 +179,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 				}
 				catch(FileNotFoundException)
 				{
-					MessageService.ShowWarning("${res:ICSharpCode.SharpDevelop.Commands.ReloadFile.FileDeletedMessage}");
+					SD.MessageService.ShowWarning("${res:ICSharpCode.SharpDevelop.Commands.ReloadFile.FileDeletedMessage}");
 					return;
 				}
 			}
@@ -232,7 +232,9 @@ namespace ICSharpCode.SharpDevelop.Commands
 				AddExtension    = true
 			};
 			
+#pragma warning disable OD0001 // The file dialogs' filters have no counterpart for extensions.
 			var fileFilters = ProjectService.GetFileFilters();
+#pragma warning restore OD0001
 			fdiag.Filter = String.Join("|", fileFilters);
 			for (int i = 0; i < fileFilters.Count; ++i) {
 				if (fileFilters[i].ContainsExtension(Path.GetExtension(file.FileName))) {
@@ -243,12 +245,12 @@ namespace ICSharpCode.SharpDevelop.Commands
 			
 			if (fdiag.ShowDialog(SD.Workbench.MainWindow) == true) {
 				FileName fileName = FileName.Create(fdiag.FileName);
-				if (!FileService.CheckFileName(fileName)) {
+				if (!SD.FileService.CheckFileName(fileName)) {
 					return;
 				}
 				if (FileUtility.ObservedSave(new NamedFileOperationDelegate(file.SaveToDisk), fileName) == FileOperationResult.OK) {
 					SD.FileService.RecentOpen.AddRecentFile(fileName);
-					MessageService.ShowMessage(fileName, "${res:ICSharpCode.SharpDevelop.Commands.SaveFile.FileSaved}");
+					SD.MessageService.ShowMessage(fileName, "${res:ICSharpCode.SharpDevelop.Commands.SaveFile.FileSaved}");
 				}
 			}
 		}
@@ -272,7 +274,9 @@ namespace ICSharpCode.SharpDevelop.Commands
 		{
 			var fdiag = new OpenFileDialog {
 				AddExtension    = true,
+#pragma warning disable OD0001 // The file dialogs' filters have no counterpart for extensions.
 				Filter          = ProjectService.GetAllFilesFilter(),
+#pragma warning restore OD0001
 				FilterIndex     = 0,
 				Multiselect     = true,
 				CheckFileExists = true

@@ -608,7 +608,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		{
 			if (surfaceControl?.SelectedNode?.Name is not { Length: > 0 } oldName)
 				return;
-			var newName = MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
+			var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
 			if (string.IsNullOrEmpty(newName) || string.Equals(oldName, newName, StringComparison.Ordinal))
 				return;
 			try
@@ -617,7 +617,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (changed == null || !changed.Accepted)
 				{
 					if (changed != null && !string.IsNullOrWhiteSpace(changed.Error))
-						MessageService.ShowError(changed.Error);
+						SD.MessageService.ShowError(changed.Error);
 					return;
 				}
 				surfaceControl.Show(changed);
@@ -627,7 +627,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			catch (Exception exception)
 			{
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 

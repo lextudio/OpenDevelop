@@ -23,7 +23,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Dialogs.ReferenceDialog.ServiceReference
 {
 	public static class ServiceReferenceOptions
 	{
-		static Properties properties = PropertyService.NestedProperties("ServiceReferenceOptions");
+		static Properties properties = SD.PropertyService.NestedProperties("ServiceReferenceOptions");
 		
 		public static bool HasSvcUtilPath {
 			get { return !String.IsNullOrEmpty(SvcUtilPath); }

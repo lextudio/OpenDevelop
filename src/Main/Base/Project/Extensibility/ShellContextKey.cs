@@ -78,13 +78,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return owner is IOwnerState { InternalState: { } state } ? StateNames(state) : string.Empty;
 			if (key == OwnerIsWriteable.Name) {
 				if (owner is ISolutionFolderNode)
-					return Flag(ProjectService.OpenSolution is { IsReadOnly: false });
-				return Flag((owner as IProject ?? ProjectService.CurrentProject) is { IsReadOnly: false });
+					return Flag(SD.ProjectService.CurrentSolution is { IsReadOnly: false });
+				return Flag((owner as IProject ?? SD.ProjectService.CurrentProject) is { IsReadOnly: false });
 			}
 			if (key == DebuggerSupports.Name)
 				return string.Join(";", Enum.GetValues<DebuggerFeatures>().Where(SD.Debugger.Supports));
 			if (key == HotReloadSupported.Name)
-				return Flag(HotReloadService.IsSupported(owner as IProject ?? ProjectService.OpenSolution?.StartupProject));
+				return Flag(HotReloadService.IsSupported(owner as IProject ?? SD.ProjectService.CurrentSolution?.StartupProject));
 			if (key == HotReloadSessionActive.Name)
 				return Flag(HotReloadWorkflow.DecideApplyAction(HotReloadService.CurrentSession) != HotReloadApplyAction.None);
 			if (key == ExternalDebugSession.Name)
@@ -98,7 +98,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (key == OwnerActions.Name)
 				return string.Join(";", (owner as IMenuOwnerActions)?.AvailableActions ?? []);
 			if (key == IsPortableLibrary.Name)
-				return Flag((owner as IProject ?? ProjectService.CurrentProject)?.HasProjectType(ProjectTypeGuids.PortableLibrary) == true);
+				return Flag((owner as IProject ?? SD.ProjectService.CurrentProject)?.HasProjectType(ProjectTypeGuids.PortableLibrary) == true);
 			if (key == IsWindows.Name)
 				return Flag(OperatingSystem.IsWindows());
 			return null;

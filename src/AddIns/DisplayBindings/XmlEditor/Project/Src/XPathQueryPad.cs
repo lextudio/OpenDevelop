@@ -20,6 +20,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
@@ -58,7 +59,7 @@ namespace ICSharpCode.XmlEditor
 		{
 			Child = xpathQueryControl;
 			workbenchContextSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe((source, e) => xpathQueryControl.ActiveWindowChanged());
-			xpathQueryControl.SetMemento(PropertyService.NestedProperties(XPathQueryControlProperties));
+			xpathQueryControl.SetMemento(SD.PropertyService.NestedProperties(XPathQueryControlProperties));
 		}
 
 		public void Dispose()
@@ -67,7 +68,7 @@ namespace ICSharpCode.XmlEditor
 				return;
 			disposed = true;
 			workbenchContextSubscription.Dispose();
-			PropertyService.SetNestedProperties(XPathQueryControlProperties, xpathQueryControl.CreateMemento());
+			SD.PropertyService.SetNestedProperties(XPathQueryControlProperties, xpathQueryControl.CreateMemento());
 		}
 	}
 }

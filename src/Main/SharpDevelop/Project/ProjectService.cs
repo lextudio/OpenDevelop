@@ -313,7 +313,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			try {
 				FileUtility.ObservedLoad(load, fileName);
 			} catch (Exception ex) {
-				MessageService.ShowException(ex, "Could not open " + fileName);
+				SD.MessageService.ShowException(ex, "Could not open " + fileName);
 			}
 		}
 
@@ -322,7 +322,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			try {
 				return OpenSolutionOrProject(fileName);
 			} catch (Exception ex) {
-				MessageService.ShowException(ex, "Could not open " + fileName);
+				SD.MessageService.ShowException(ex, "Could not open " + fileName);
 				return false;
 			}
 		}
@@ -331,7 +331,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		void ShowNotASolutionOrProjectError(FileName fileName)
 		{
-			MessageService.ShowError(StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine}", new StringTagPair("FileName", fileName)));
+			SD.MessageService.ShowError(StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine}", new StringTagPair("FileName", fileName)));
 		}
 
 		/// <summary>
@@ -714,7 +714,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					}
 					// The solution does not contain the project, ask the user on how to proceed:
 					var parseArgs = new[] { new StringTagPair("SolutionName", Path.GetFileName(solutionFile)), new StringTagPair("ProjectName", Path.GetFileName(fileName)) };
-					int res = MessageService.ShowCustomDialog(MessageService.ProductName,
+					int res = SD.MessageService.ShowCustomDialog(SD.MessageService.ProductName,
 						StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject}", parseArgs),
 						0, 2,
 						StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution}", parseArgs),
@@ -876,7 +876,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				bool save = documentPolicy switch {
 					UnloadDocumentPolicy.Save => true,
 					UnloadDocumentPolicy.Cancel => false,
-					_ => MessageService.AskQuestion("Save the project's open files before unloading it?", "Unload Project")
+					_ => SD.MessageService.AskQuestion("Save the project's open files before unloading it?", "Unload Project")
 				};
 				if (!save)
 					return false;

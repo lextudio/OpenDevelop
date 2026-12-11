@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		public override void LoadOptions()
 		{
 			base.LoadOptions();
-			var properties = PropertyService.NestedProperties(OutputWindowsProperty);
+			var properties = SD.PropertyService.NestedProperties(OutputWindowsProperty);
 			WordWrap = properties.Get(WordWrapName, true);
 			
 			var fontDescription =  OutputWindowOptionsPanel.DefaultFontDescription();
@@ -55,7 +55,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public override bool SaveOptions()
 		{
-			var properties = PropertyService.NestedProperties(OutputWindowsProperty);
+			var properties = SD.PropertyService.NestedProperties(OutputWindowsProperty);
 			properties.Set(WordWrapName, WordWrap);
 			properties.Set(FontFamilyName,fontSelectionPanel.SelectedFontFamily);
 			properties.Set(FontSizeName,fontSelectionPanel.SelectedFontSize);
@@ -65,7 +65,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public static Tuple<string,int> DefaultFontDescription()
 		{
-			var properties = PropertyService.NestedProperties(OutputWindowsProperty);
+			var properties = SD.PropertyService.NestedProperties(OutputWindowsProperty);
 			// The output window follows the code editor. A stored Consolas/Menlo is the old
 			// default, indistinguishable from a deliberate choice, so it is migrated as unset.
 			string fontFamily = properties.Get(FontFamilyName, "");

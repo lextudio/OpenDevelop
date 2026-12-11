@@ -381,7 +381,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 					command.Execute(null);
 				} catch (Exception ex) {
 					// allow startup to continue if some commands fail
-					MessageService.ShowException(ex);
+					SD.MessageService.ShowException(ex);
 				}
 			}
 		}
@@ -414,7 +414,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 		
 		Document OpenDocumentInternal(string fileName)
 		{
-			return Document.FromWindow(FileService.OpenFile(fileName));
+			return Document.FromWindow(SD.FileService.OpenFile(FileName.Create(fileName)));
 		}
 		
 		public void OpenProject(string fileName)

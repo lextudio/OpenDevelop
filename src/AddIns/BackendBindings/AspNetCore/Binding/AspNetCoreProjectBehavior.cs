@@ -167,7 +167,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		void StartStandaloneBlazorSession(ProcessStartInfo devServer, AspNetCoreLaunchProfile profile, string browser, string proxy)
 		{
 			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
-				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return;
 			}
 			BaseDebuggerService.ActivateDebugCategory();

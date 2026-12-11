@@ -558,7 +558,7 @@ namespace ICSharpCode.SharpDevelop.Parser
 				try {
 					ReparseReferences();
 				} catch (Exception ex) {
-					MessageService.ShowException(ex);
+					SD.MessageService.ShowException(ex);
 				}
 			}
 			

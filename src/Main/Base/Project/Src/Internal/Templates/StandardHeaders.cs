@@ -72,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 				newElement.InnerText = standardHeader.Header;
 				doc.DocumentElement.AppendChild(newElement);
 			}
-			doc.Save(Path.Combine(PropertyService.ConfigDirectory, TemplateFileName));
+			doc.Save(Path.Combine(SD.PropertyService.ConfigDirectory, TemplateFileName));
 			SetHeaders();
 		}
 		
@@ -86,9 +86,9 @@ namespace ICSharpCode.SharpDevelop.Templates
 		static StandardHeader()
 		{
 			
-			if (!LoadHeaders(Path.Combine(PropertyService.ConfigDirectory, TemplateFileName))) {
-				if (!LoadHeaders(Path.Combine(PropertyService.DataDirectory,  "options", TemplateFileName))) {
-					MessageService.ShowWarning("Can not load standard headers");
+			if (!LoadHeaders(Path.Combine(SD.PropertyService.ConfigDirectory, TemplateFileName))) {
+				if (!LoadHeaders(Path.Combine(SD.PropertyService.DataDirectory,  "options", TemplateFileName))) {
+					SD.MessageService.ShowWarning("Can not load standard headers");
 				}
 			}
 		}

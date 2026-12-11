@@ -75,7 +75,7 @@ namespace ICSharpCode.XmlEditor
 					try {
 						xmlView.RunXslTransform(GetStylesheetContent(xmlView.StylesheetFileName), xmlView.StylesheetFileName);
 					} catch (Exception ex) {
-						MessageService.ShowException(ex);
+						SD.MessageService.ShowException(ex);
 					}
 				}
 			}

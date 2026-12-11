@@ -13,7 +13,7 @@ namespace ICSharpCode.SharpDevelop
 	public static class WorkspaceTrustPrompt
 	{
 		static int DefaultDialog(string caption, string text, int acceptButtonIndex, int cancelButtonIndex, string[] buttons)
-			=> MessageService.ShowCustomDialog(caption, text, acceptButtonIndex, cancelButtonIndex, buttons);
+			=> SD.MessageService.ShowCustomDialog(caption, text, acceptButtonIndex, cancelButtonIndex, buttons);
 
 		/// <summary>
 		/// Asks whether to trust <paramref name="root"/>. Returns true when it is trusted afterwards.

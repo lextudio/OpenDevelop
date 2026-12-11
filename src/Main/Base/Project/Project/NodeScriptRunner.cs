@@ -184,18 +184,18 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (project == null)
 				return false;
 			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
-				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return false;
 			}
 			NodeCommand command;
 			try {
 				command = scriptName != null ? CreateScriptCommand(project, scriptName) : CreateDefaultCommand(project);
 			} catch (ArgumentException ex) {
-				MessageService.ShowError(ex.Message);
+				SD.MessageService.ShowError(ex.Message);
 				return false;
 			}
 			if (command == null) {
-				MessageService.ShowError(scriptName != null || project.Scripts.Count > 0 || !string.IsNullOrEmpty(project.Main)
+				SD.MessageService.ShowError(scriptName != null || project.Scripts.Count > 0 || !string.IsNullOrEmpty(project.Main)
 					? "Node or the package manager (" + project.PackageManager + ") was not found. Put it on PATH or set OD_NODE_BIN."
 					: "package.json has no \"start\" or \"dev\" script and no \"main\" file to run.");
 				return false;
@@ -214,7 +214,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (project == null)
 				return false;
 			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
-				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return false;
 			}
 			var starter = NodeDebug.Starter;
@@ -242,7 +242,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				await starter(configuration, root).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not debug '" + configuration.Name + "'.", ex);
-				SD.MainThread.InvokeAsync(() => MessageService.ShowError("Could not debug '" + configuration.Name + "': " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug '" + configuration.Name + "': " + ex.Message)).FireAndForget();
 			}
 		}
 
@@ -252,7 +252,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				await starter(request).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not debug '" + request.Description + "'.", ex);
-				SD.MainThread.InvokeAsync(() => MessageService.ShowError("Could not debug '" + request.Description + "': " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug '" + request.Description + "': " + ex.Message)).FireAndForget();
 			}
 		}
 
@@ -262,7 +262,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				await RunAsync(command).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not run '" + command.Description + "'.", ex);
-				SD.MainThread.InvokeAsync(() => MessageService.ShowError("Could not run '" + command.Description + "': " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not run '" + command.Description + "': " + ex.Message)).FireAndForget();
 			}
 		}
 	}

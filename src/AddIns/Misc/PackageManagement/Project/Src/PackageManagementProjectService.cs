@@ -37,11 +37,11 @@ namespace ICSharpCode.PackageManagement
 		}
 		
 		public IProject CurrentProject {
-			get { return ProjectService.CurrentProject; }
+			get { return SD.ProjectService.CurrentProject; }
 		}
 		
 		public ISolution OpenSolution {
-			get { return ProjectService.OpenSolution; }
+			get { return SD.ProjectService.CurrentSolution; }
 		}
 		
 		public IProjectBuilder ProjectBuilder { get; private set; }
@@ -67,12 +67,12 @@ namespace ICSharpCode.PackageManagement
 		
 		public void AddProjectItem(IProject project, ProjectItem item)
 		{
-			InvokeIfRequired(() => ProjectService.AddProjectItem(project, item));
+			InvokeIfRequired(() => project.Items.Add(item));
 		}
 		
 		public void RemoveProjectItem(IProject project, ProjectItem item)
 		{
-			InvokeIfRequired(() => ProjectService.RemoveProjectItem(project, item));
+			InvokeIfRequired(() => project.Items.Remove(item));
 		}
 		
 		public void Save(IProject project)

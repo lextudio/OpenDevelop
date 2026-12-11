@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Media;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 
@@ -49,7 +50,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		public static IReadOnlyList<CustomizedHighlightingColor> LoadColors()
 		{
-			return PropertyService.GetList<CustomizedHighlightingColor>("CustomizedHighlightingRules");
+			return SD.PropertyService.GetList<CustomizedHighlightingColor>("CustomizedHighlightingRules");
 		}
 		
 		/// <summary>
@@ -59,7 +60,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			lock (staticLockObj) {
 				activeColors = null;
-				PropertyService.SetList("CustomizedHighlightingRules", colors);
+				SD.PropertyService.SetList("CustomizedHighlightingRules", colors);
 			}
 			EventHandler e = ActiveColorsChanged;
 			if (e != null)

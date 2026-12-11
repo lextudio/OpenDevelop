@@ -27,7 +27,7 @@ namespace ICSharpCode.SharpDevelop
 	/// </summary>
 	public static class CodeCompletionOptions
 	{
-		static Properties properties = PropertyService.NestedProperties("CodeCompletionOptions");
+		static Properties properties = SD.PropertyService.NestedProperties("CodeCompletionOptions");
 		
 		public static Properties Properties {
 			get {

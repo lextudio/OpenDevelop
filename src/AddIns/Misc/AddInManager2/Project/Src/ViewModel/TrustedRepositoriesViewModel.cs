@@ -129,7 +129,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 			// An add-in runs inside the IDE with all of the user's rights: say so before trusting a repository.
 			string question = String.Format(SD.ResourceService.GetString("AddInManager2.TrustedRepositories.TrustWarning"), repository.FullName);
-			if (!MessageService.AskQuestion(question, SD.ResourceService.GetString("AddInManager.Title")))
+			if (!SD.MessageService.AskQuestion(question, SD.ResourceService.GetString("AddInManager.Title")))
 			{
 				return;
 			}

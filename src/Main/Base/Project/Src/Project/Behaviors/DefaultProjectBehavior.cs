@@ -63,7 +63,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		void StartCore(bool withDebugging, bool enableHotReload)
 		{
 			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
-				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return;
 			}
 			ProcessStartInfo psi;
@@ -84,12 +84,12 @@ namespace ICSharpCode.SharpDevelop.Project
 					BaseDebuggerService.PrintDebugMessage("ERROR: " + ex.Message + "\n");
 					BaseDebuggerService.ActivateDebugCategory();
 				} else {
-					MessageService.ShowError(ex.Message);
+					SD.MessageService.ShowError(ex.Message);
 				}
 				return;
 			}
 			if (enableHotReload && !HotReloadService.TryConfigureLaunch(Project, psi, withDebugging)) {
-				MessageService.ShowError("Hot Reload could not be enabled for the selected project. See the application log for details.");
+				SD.MessageService.ShowError("Hot Reload could not be enabled for the selected project. See the application log for details.");
 				return;
 			}
 			if (withDebugging) {
@@ -131,7 +131,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			// breakpoints and files
 			preferences.SetList("bookmarks", SD.BookmarkManager.GetProjectBookmarks(Project));
 			List<string> files = new List<string>();
-			foreach (var fileName in FileService.GetOpenFiles()) {
+			foreach (var fileName in SD.FileService.OpenPrimaryFiles) {
 				if (fileName != null && Project.IsFileInProject(fileName)) {
 					files.Add(fileName);
 				}
@@ -183,7 +183,7 @@ namespace ICSharpCode.SharpDevelop.Project
 							&& !(restoredWindow.TryGetTarget(out var restored) && restored == active);
 						NavigationService.SuspendLogging();
 						foreach (string file in filesToOpen) {
-							var viewContent = FileService.OpenFile(file, switchToOpenedView: !keepActive);
+							var viewContent = SD.FileService.OpenFile(FileName.Create(file), switchToOpenedView: !keepActive);
 							if (pinnedFiles.Contains(file) && viewContent != null && viewContent.WorkbenchWindow != null)
 								viewContent.WorkbenchWindow.IsPinned = true;
 						}

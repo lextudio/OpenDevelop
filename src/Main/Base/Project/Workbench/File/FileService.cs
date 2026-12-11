@@ -33,6 +33,7 @@ using ICSharpCode.SharpDevelop.Workbench;
 namespace ICSharpCode.SharpDevelop
 {
 	// TODO make obsolete, exists only for compatiblity with 4.x
+	[Obsolete("Use Extensibility.Documents() instead, or SD.FileService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public static class FileService
 	{
 		/// <summary>

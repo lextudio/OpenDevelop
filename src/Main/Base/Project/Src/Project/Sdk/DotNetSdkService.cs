@@ -68,12 +68,12 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		public const int HighestAutomaticallyDiscoveredSdkMajor = 11;
 
 		public static string SelectedSdkRootPath {
-			get { return PropertyService.Get(SelectedSdkRootPathKey, string.Empty); }
-			set { PropertyService.Set(SelectedSdkRootPathKey, value ?? string.Empty); }
+			get { return SD.PropertyService.Get(SelectedSdkRootPathKey, string.Empty); }
+			set { SD.PropertyService.Set(SelectedSdkRootPathKey, value ?? string.Empty); }
 		}
 
 		public static IReadOnlyList<string> CustomRoots {
-			get { return PropertyService.GetList<string>(CustomRootsKey); }
+			get { return SD.PropertyService.GetList<string>(CustomRootsKey); }
 		}
 
 		public static void AddCustomRoot(string rootPath)
@@ -83,14 +83,14 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 			var roots = CustomRoots.ToList();
 			if (!roots.Contains(rootPath, StringComparer.OrdinalIgnoreCase)) {
 				roots.Add(rootPath);
-				PropertyService.SetList(CustomRootsKey, roots);
+				SD.PropertyService.SetList(CustomRootsKey, roots);
 			}
 		}
 
 		public static void RemoveCustomRoot(string rootPath)
 		{
 			var roots = CustomRoots.Where(r => !string.Equals(r, rootPath, StringComparison.OrdinalIgnoreCase)).ToList();
-			PropertyService.SetList(CustomRootsKey, roots);
+			SD.PropertyService.SetList(CustomRootsKey, roots);
 		}
 
 		/// <summary>Validates a user-selected DOTNET_ROOT and describes the SDK it contains.</summary>

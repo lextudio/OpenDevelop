@@ -28,11 +28,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	{
 		public static bool DetectExternalChangesOption {
 			get {
-				return PropertyService.Get("SharpDevelop.FileChangeWatcher.DetectExternalChanges", true);
+				return SD.PropertyService.Get("SharpDevelop.FileChangeWatcher.DetectExternalChanges", true);
 			}
 			set {
 				SD.MainThread.VerifyAccess();
-				PropertyService.Set("SharpDevelop.FileChangeWatcher.DetectExternalChanges", value);
+				SD.PropertyService.Set("SharpDevelop.FileChangeWatcher.DetectExternalChanges", value);
 				foreach (FileChangeWatcher watcher in activeWatchers) {
 					watcher.SetWatcher();
 				}
@@ -41,10 +41,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		public static bool AutoLoadExternalChangesOption {
 			get {
-				return PropertyService.Get("SharpDevelop.FileChangeWatcher.AutoLoadExternalChanges", true);
+				return SD.PropertyService.Get("SharpDevelop.FileChangeWatcher.AutoLoadExternalChanges", true);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.FileChangeWatcher.AutoLoadExternalChanges", value);
+				SD.PropertyService.Set("SharpDevelop.FileChangeWatcher.AutoLoadExternalChanges", value);
 			}
 		}
 		

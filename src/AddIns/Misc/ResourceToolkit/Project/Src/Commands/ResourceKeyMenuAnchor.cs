@@ -60,7 +60,7 @@ namespace Hornung.ResourceToolkit.Commands
             if (result.ResourceFileContent.TryGetValue(result.Key, out value)) {
                 svalue = value as string;
                 if (svalue == null) {
-                    MessageService.ShowWarning("${res:Hornung.ResourceToolkit.ResourceTypeNotSupported}");
+                    SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.ResourceTypeNotSupported}");
                     return;
                 }
             }

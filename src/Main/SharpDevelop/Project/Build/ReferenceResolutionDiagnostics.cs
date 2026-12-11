@@ -48,7 +48,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		static bool IsInOpenSolution(string projectFileName)
 		{
-			var solution = ProjectService.OpenSolution;
+			var solution = SD.ProjectService.CurrentSolution;
 			if (solution == null)
 				return false;
 			foreach (IProject project in solution.Projects) {

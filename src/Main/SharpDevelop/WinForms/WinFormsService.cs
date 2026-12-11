@@ -42,12 +42,12 @@ namespace ICSharpCode.SharpDevelop.WinForms
 		// ResourceServiceWinFormsExtensions.cs.
 		public void Print(IPrintable printable)
 		{
-			MessageService.ShowError("${res:ICSharpCode.SharpDevelop.Commands.Print.CreatePrintDocumentError}");
+			SD.MessageService.ShowError("${res:ICSharpCode.SharpDevelop.Commands.Print.CreatePrintDocumentError}");
 		}
 
 		public void PrintPreview(IPrintable printable)
 		{
-			MessageService.ShowError("${res:ICSharpCode.SharpDevelop.Commands.Print.CreatePrintDocumentError}");
+			SD.MessageService.ShowError("${res:ICSharpCode.SharpDevelop.Commands.Print.CreatePrintDocumentError}");
 		}
 		
 		public IWinFormsToolbarService ToolbarService {

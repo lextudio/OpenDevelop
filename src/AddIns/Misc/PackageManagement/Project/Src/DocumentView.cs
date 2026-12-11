@@ -28,7 +28,7 @@ namespace ICSharpCode.PackageManagement
 	{		
 		public DocumentView(string fileName)
 		{
-			View = FileService.OpenFile(fileName);
+			View = SD.FileService.OpenFile(ICSharpCode.Core.FileName.Create(fileName));
 			TextEditor = GetTextEditor();
 			FormattingStrategy = TextEditor.Language.FormattingStrategy;
 			Document = LoadDocument();

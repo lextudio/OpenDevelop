@@ -188,7 +188,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			try {
 				LaunchTargetService.Apply(project, entry);
 			} catch (LaunchSettingsEditException ex) {
-				MessageService.ShowError(ex.Message);
+				SD.MessageService.ShowError(ex.Message);
 			}
 			Refresh();
 		}

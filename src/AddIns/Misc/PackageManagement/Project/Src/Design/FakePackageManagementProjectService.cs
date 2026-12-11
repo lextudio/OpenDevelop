@@ -74,12 +74,12 @@ namespace ICSharpCode.PackageManagement.Design
 		
 		public void AddProjectItem(IProject project, ProjectItem item)
 		{
-			ProjectService.AddProjectItem(project, item);
+			project.Items.Add(item);
 		}
 		
 		public void RemoveProjectItem(IProject project, ProjectItem item)
 		{
-			ProjectService.RemoveProjectItem(project, item);
+			project.Items.Remove(item);
 		}
 		
 		public void Save(IProject project)

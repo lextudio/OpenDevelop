@@ -598,9 +598,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	void RequestRename()
 	{
 		if (selected == null) return;
-		var newName = MessageService.ShowInputBox("Rename", "Enter a new element name:", selected.Name ?? selected.Id)?.Trim();
+		var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", selected.Name ?? selected.Id)?.Trim();
 		if (!string.IsNullOrEmpty(newName) && !string.Equals(newName, selected.Name ?? selected.Id, StringComparison.Ordinal) && !RenameSelected(newName))
-			MessageService.ShowError(state.Error);
+			SD.MessageService.ShowError(state.Error);
 	}
 
 	async Task<bool> UndoCoreAsync() => await MutateAsync(() => host!.UndoAsync(state.Version)).ConfigureAwait(true);
@@ -762,12 +762,12 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		if (host == null || verbsElementIds.Length == 0 || VerbFor(command) is not { Enabled: true } verb) return false;
 		string? argument = null;
 		if (verb.Input is { } input) {
-			argument = input.Multiline ? AskForBlock(input) : MessageService.ShowInputBox(input.Title, input.Prompt, input.Default);
+			argument = input.Multiline ? AskForBlock(input) : SD.MessageService.ShowInputBox(input.Title, input.Prompt, input.Default);
 			if (argument == null) return false;
 		}
 		var ids = verbsElementIds;
 		if (!Mutate(() => host.InvokeVerbAsync(state.Version, ids, verb.Index, argument).GetAwaiter().GetResult())) {
-			if (verb.Input != null) MessageService.ShowError(state.Accepted ? diagnostic.Text : state.Error);
+			if (verb.Input != null) SD.MessageService.ShowError(state.Accepted ? diagnostic.Text : state.Error);
 			return false;
 		}
 		// A verb that created something (a wrapper, an action button) selects it; otherwise the selection stays.

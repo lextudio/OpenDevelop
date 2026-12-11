@@ -31,8 +31,8 @@ namespace ICSharpCode.SharpDevelop
 		public bool IsValid(object caller, Condition condition)
 		{
 			if (caller is ISolutionFolderNode)
-				return ProjectService.OpenSolution != null && !ProjectService.OpenSolution.IsReadOnly;
-			IProject project = (caller as IProject) ?? ProjectService.CurrentProject;
+				return SD.ProjectService.CurrentSolution != null && !SD.ProjectService.CurrentSolution.IsReadOnly;
+			IProject project = (caller as IProject) ?? SD.ProjectService.CurrentProject;
 			return project != null && !project.IsReadOnly;
 		}
 	}

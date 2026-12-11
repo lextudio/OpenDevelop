@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -34,7 +35,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			button.Click += (_, _) => BrushEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 				Window.GetWindow(button), exception => {
 					LoggingService.Error(exception);
-					MessageService.ShowError(exception.Message);
+					SD.MessageService.ShowError(exception.Message);
 				});
 			DockPanel.SetDock(button, Dock.Right);
 			panel.Children.Add(button);

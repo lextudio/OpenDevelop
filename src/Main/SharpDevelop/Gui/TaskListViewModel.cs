@@ -218,15 +218,15 @@ internal sealed class TaskListViewModel : ToolPaneModel
 
         switch (selectedScopeIndex) {
             case 0:
-                if (ProjectService.OpenSolution != null) {
-                    foreach (IProject proj in ProjectService.OpenSolution.Projects) {
+                if (SD.ProjectService.CurrentSolution != null) {
+                    foreach (IProject proj in SD.ProjectService.CurrentSolution.Projects) {
                         if (proj.FindFile(item.FileName) != null)
                             return true;
                     }
                 }
                 return false;
             case 1:
-                return ProjectService.CurrentProject != null && ProjectService.CurrentProject.FindFile(item.FileName) != null;
+                return SD.ProjectService.CurrentProject != null && SD.ProjectService.CurrentProject.FindFile(item.FileName) != null;
             case 2:
                 return SD.Workbench.ViewContentCollection.Select(vc => vc.GetService<ITextEditor>()).Any(editor => editor != null && item.FileName == editor.FileName);
             case 3:

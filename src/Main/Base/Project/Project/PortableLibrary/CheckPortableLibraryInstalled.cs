@@ -43,7 +43,7 @@ namespace ICSharpCode.SharpDevelop.Project.PortableLibrary
 		{
 			if (!ProfileList.IsPortableLibraryInstalled()) {
 				// ToolNotFoundDialog (WinForms) has no WPF replacement yet - fall back to a simple message box.
-				MessageService.ShowMessage(CouldNotFindToolsDescription + Environment.NewLine + DownloadUrl);
+				SD.MessageService.ShowMessage(CouldNotFindToolsDescription + Environment.NewLine + DownloadUrl);
 			}
 		}
 	}

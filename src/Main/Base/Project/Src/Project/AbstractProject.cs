@@ -160,7 +160,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		static FileName GetPreferenceFileName(string projectFileName)
 		{
-			string directory = Path.Combine(PropertyService.ConfigDirectory, "preferences");
+			string directory = Path.Combine(SD.PropertyService.ConfigDirectory, "preferences");
 			return FileName.Create(Path.Combine(directory,
 			                                    Path.GetFileName(projectFileName)
 			                                    + "." + projectFileName.ToUpperInvariant().GetStableHashCode().ToString("x")
@@ -701,7 +701,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			var provider = this.CreateCodeDomProvider();
 			if (provider != null) {
 				var options = new System.CodeDom.Compiler.CodeGeneratorOptions();
-				var codeGenerationProperties = PropertyService.NestedProperties("SharpDevelop.UI.CodeGenerationOptions");
+				var codeGenerationProperties = SD.PropertyService.NestedProperties("SharpDevelop.UI.CodeGenerationOptions");
 				options.BlankLinesBetweenMembers = codeGenerationProperties.Get("BlankLinesBetweenMembers", true);
 				options.BracingStyle             = codeGenerationProperties.Get("StartBlockOnSameLine", true) ? "Block" : "C";
 				options.ElseOnClosing            = codeGenerationProperties.Get("ElseOnClosing", true);

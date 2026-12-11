@@ -171,7 +171,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			if (resettingIndex)
 				return;
 			if (isDirty) {
-				if (!MessageService.AskQuestion("${res:Dialog.ProjectOptions.ContinueSwitchConfiguration}")) {
+				if (!SD.MessageService.AskQuestion("${res:Dialog.ProjectOptions.ContinueSwitchConfiguration}")) {
 					ResetComboBoxIndex();
 					return;
 				}

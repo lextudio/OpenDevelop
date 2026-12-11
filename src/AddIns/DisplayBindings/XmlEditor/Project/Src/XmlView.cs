@@ -487,7 +487,7 @@ namespace ICSharpCode.XmlEditor
 				
 				ShowErrorList();
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 			}
 		}
 		

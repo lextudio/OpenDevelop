@@ -257,7 +257,7 @@ namespace ICSharpCode.SharpDevelop.Designer
 								asm.LoadModule(Path.GetFileName(fileName), File.ReadAllBytes(fileName));
 							}
 						} catch (Exception ex) {
-							MessageService.ShowException(ex, "Error calling linker for netmodule");
+							SD.MessageService.ShowException(ex, "Error calling linker for netmodule");
 						}
 						try {
 							File.Delete(tempPath);

@@ -95,7 +95,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			if (string.IsNullOrEmpty(path))
 				return;
 			if (!DotNetSdkService.TryDescribeCustomRoot(path, out var customSdk, out string error)) {
-				MessageService.ShowError(error);
+				SD.MessageService.ShowError(error);
 				return;
 			}
 

@@ -318,7 +318,7 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 				HotReloadOutput.Write(session.Framework, $"{e.FileName.GetFileName()}: {result.Outcome} - {result.Message}");
 				if (result.Outcome is HotReloadOutcome.RestartRequired or HotReloadOutcome.BuildRequired
 					or HotReloadOutcome.Unsupported or HotReloadOutcome.Failed) {
-					SD.MainThread.InvokeAsyncAndForget(() => MessageService.ShowWarning(result.Message));
+					SD.MainThread.InvokeAsyncAndForget(() => SD.MessageService.ShowWarning(result.Message));
 				}
 			}).FireAndForget();
 		}

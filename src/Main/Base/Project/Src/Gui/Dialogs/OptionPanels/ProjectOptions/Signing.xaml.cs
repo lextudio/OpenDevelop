@@ -162,7 +162,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				string str = StringParser.Parse("${res:Dialog.ProjectOptions.Signing.CreateKey.KeyName}");
 				var keyName = str.Remove(str.IndexOf("&"),1);
 				
-				string key = MessageService.ShowInputBox(title,keyName,base.Project.Name);
+				string key = SD.MessageService.ShowInputBox(title,keyName,base.Project.Name);
 				if(!String.IsNullOrEmpty(key)) {
 					if (!key.EndsWith(".snk") && !key.EndsWith(".pfx"))
 						key += ".snk";
@@ -172,7 +172,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 					}
 				}
 			} else {
-				MessageService.ShowMessage("${res:Dialog.ProjectOptions.Signing.SNnotFound}");
+				SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.Signing.SNnotFound}");
 			}
 		}
 		
@@ -198,14 +198,14 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			if (File.Exists(keyPath)) {
 				string question = "${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion}";
 				question = StringParser.Parse(question, new StringTagPair("fileNames", keyPath));
-				if (!MessageService.AskQuestion(question, "${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion.InfoName}")) {
+				if (!SD.MessageService.AskQuestion(question, "${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion.InfoName}")) {
 					return false;
 				}
 			}
 			Process p = Process.Start(StrongNameTool, "-k \"" + keyPath + "\"");
 			p.WaitForExit();
 			if (p.ExitCode != 0) {
-				MessageService.ShowMessage("${res:Dialog.ProjectOptions.Signing.ErrorCreatingKey}");
+				SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.Signing.ErrorCreatingKey}");
 				return false;
 			}
 			return true;

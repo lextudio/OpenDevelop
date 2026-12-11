@@ -46,7 +46,7 @@ namespace ICSharpCode.PackageManagement
 		
 		public void Delete()
 		{
-			FileService.RemoveFile(fileName, false);
+			SD.FileService.RemoveFile(fileName, false);
 		}
 	}
 }

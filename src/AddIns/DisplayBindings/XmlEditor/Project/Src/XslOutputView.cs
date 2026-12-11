@@ -36,7 +36,7 @@ namespace ICSharpCode.XmlEditor
 		public static ITextEditor EditorInstance {
 			get {
 				if (editor == null) {
-					instance = FileService.NewFile("xslOutput.xml", "");
+					instance = SD.FileService.NewFile("xslOutput.xml", "");
 					editor = instance.GetService<ITextEditor>();
 					instance.Disposed += new EventHandler(InstanceDisposed);
 				}
@@ -48,7 +48,7 @@ namespace ICSharpCode.XmlEditor
 		public static IViewContent Instance {
 			get {
 				if (instance == null) {
-					instance = FileService.NewFile("xslOutput.xml", "");
+					instance = SD.FileService.NewFile("xslOutput.xml", "");
 					editor = instance.GetService<ITextEditor>();
 					instance.Disposed += new EventHandler(InstanceDisposed);
 				} else {

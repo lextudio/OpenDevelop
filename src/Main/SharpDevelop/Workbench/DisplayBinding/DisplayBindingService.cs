@@ -233,7 +233,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						if (subViewContents != null) {
 							Array.ForEach(subViewContents, viewContent.SecondaryViewContents.Add);
 						} else {
-							MessageService.ShowError("Can't attach secondary view content. " + binding.SecondaryBinding + " returned null for " + viewContent + ".\n(should never happen)");
+							SD.MessageService.ShowError("Can't attach secondary view content. " + binding.SecondaryBinding + " returned null for " + viewContent + ".\n(should never happen)");
 						}
 					}
 				}

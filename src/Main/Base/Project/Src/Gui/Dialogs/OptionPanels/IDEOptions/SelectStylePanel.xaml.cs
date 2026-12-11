@@ -45,11 +45,11 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		{
 			base.LoadOptions();
 			
-			this.showExtensionsCheckBox.IsChecked =  PropertyService.Get("ICSharpCode.SharpDevelop.Gui.ProjectBrowser.ShowExtensions", true);
+			this.showExtensionsCheckBox.IsChecked =  SD.PropertyService.Get("ICSharpCode.SharpDevelop.Gui.ProjectBrowser.ShowExtensions", true);
 			
-			this.showStatusBarCheckBox.IsChecked = PropertyService.Get("ICSharpCode.SharpDevelop.Gui.StatusBarVisible", true);
-			this.showToolBarCheckBox.IsChecked   = PropertyService.Get("ICSharpCode.SharpDevelop.Gui.ToolBarVisible", true);
-			this.useProfessionalStyleCheckBox.IsChecked = PropertyService.Get("ICSharpCode.SharpDevelop.Gui.UseProfessionalRenderer", true);
+			this.showStatusBarCheckBox.IsChecked = SD.PropertyService.Get("ICSharpCode.SharpDevelop.Gui.StatusBarVisible", true);
+			this.showToolBarCheckBox.IsChecked   = SD.PropertyService.Get("ICSharpCode.SharpDevelop.Gui.ToolBarVisible", true);
+			this.useProfessionalStyleCheckBox.IsChecked = SD.PropertyService.Get("ICSharpCode.SharpDevelop.Gui.UseProfessionalRenderer", true);
 
 			string placement = DocumentTabOptions.Placement.ToString();
 			foreach (ComboBoxItem item in this.documentTabsPlacementComboBox.Items) {
@@ -77,10 +77,10 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public override bool SaveOptions()
 		{
-			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.ProjectBrowser.ShowExtensions",this.showExtensionsCheckBox.IsChecked);
-			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.StatusBarVisible", this.showStatusBarCheckBox.IsChecked);
-			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.ToolBarVisible", this.showToolBarCheckBox.IsChecked);
-			PropertyService.Set("ICSharpCode.SharpDevelop.Gui.UseProfessionalRenderer", this.useProfessionalStyleCheckBox.IsChecked);
+			SD.PropertyService.Set("ICSharpCode.SharpDevelop.Gui.ProjectBrowser.ShowExtensions",this.showExtensionsCheckBox.IsChecked);
+			SD.PropertyService.Set("ICSharpCode.SharpDevelop.Gui.StatusBarVisible", this.showStatusBarCheckBox.IsChecked);
+			SD.PropertyService.Set("ICSharpCode.SharpDevelop.Gui.ToolBarVisible", this.showToolBarCheckBox.IsChecked);
+			SD.PropertyService.Set("ICSharpCode.SharpDevelop.Gui.UseProfessionalRenderer", this.useProfessionalStyleCheckBox.IsChecked);
 
 			if (this.documentTabsPlacementComboBox.SelectedItem is ComboBoxItem selectedPlacement
 			    && Enum.TryParse((string)selectedPlacement.Tag, out Dock placement))

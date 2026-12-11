@@ -536,7 +536,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			
 			if (_addIn.Manifest.PrimaryIdentity == "ICSharpCode.AddInManager2")
 			{
-				MessageService.ShowMessage("${res:AddInManager2.CannotRemoveAddInManager}", "${res:AddInManager.Title}");
+				SD.MessageService.ShowMessage("${res:AddInManager2.CannotRemoveAddInManager}", "${res:AddInManager.Title}");
 				return;
 			}
 			
@@ -550,8 +550,8 @@ namespace ICSharpCode.AddInManager2.ViewModel
 					{
 						addInNames += "\t " + dependentAddIn.AddIn.Name + Environment.NewLine;
 					}
-					if (!MessageService.AskQuestionFormatted(
-						"${res:AddInManager.Title}", "${res:AddInManager2.DisableDependentWarning}", _addIn.Name, addInNames))
+					if (!SD.MessageService.AskQuestion(
+						StringParser.Format("${res:AddInManager2.DisableDependentWarning}", _addIn.Name, addInNames), "${res:AddInManager.Title}"))
 					{
 						return;
 					}
@@ -592,7 +592,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 			if (_addIn.Manifest.PrimaryIdentity == "ICSharpCode.AddInManager2")
 			{
-				MessageService.ShowMessage("${res:AddInManager.CannotDisableAddInManager}", "${res:AddInManager.Title}");
+				SD.MessageService.ShowMessage("${res:AddInManager.CannotDisableAddInManager}", "${res:AddInManager.Title}");
 				return;
 			}
 			
@@ -606,8 +606,8 @@ namespace ICSharpCode.AddInManager2.ViewModel
 					{
 						addInNames += "\t " + dependentAddIn.AddIn.Name + Environment.NewLine;
 					}
-					if (!MessageService.AskQuestionFormatted(
-						"${res:AddInManager.Title}", "${res:AddInManager2.DisableDependentWarning}", _addIn.Name, addInNames))
+					if (!SD.MessageService.AskQuestion(
+						StringParser.Format("${res:AddInManager2.DisableDependentWarning}", _addIn.Name, addInNames), "${res:AddInManager.Title}"))
 					{
 						return;
 					}
@@ -627,7 +627,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 			if (_addIn.Manifest.PrimaryIdentity == "ICSharpCode.AddInManager2")
 			{
-				MessageService.ShowMessage("${res:AddInManager.CannotDisableAddInManager}", "${res:AddInManager.Title}");
+				SD.MessageService.ShowMessage("${res:AddInManager.CannotDisableAddInManager}", "${res:AddInManager.Title}");
 				return;
 			}
 
@@ -641,8 +641,8 @@ namespace ICSharpCode.AddInManager2.ViewModel
 					{
 						addInNames += "\t " + dependentAddIn.AddIn.Name + Environment.NewLine;
 					}
-					if (!MessageService.AskQuestionFormatted(
-						"${res:AddInManager.Title}", "${res:AddInManager2.SuspendDependentWarning}", _addIn.Name, addInNames))
+					if (!SD.MessageService.AskQuestion(
+						StringParser.Format("${res:AddInManager2.SuspendDependentWarning}", _addIn.Name, addInNames), "${res:AddInManager.Title}"))
 					{
 						return;
 					}

@@ -109,7 +109,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					LoggingService.Warn("Debugger: could not open stack frame " + item.Frame.Id, ex);
 				}
 			} else {
-				MessageService.ShowMessage("${res:MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning}", "${res:MainWindow.Windows.Debug.CallStack.FunctionSwitch}");
+				SD.MessageService.ShowMessage("${res:MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning}", "${res:MainWindow.Windows.Debug.CallStack.FunctionSwitch}");
 			}
 		}
 

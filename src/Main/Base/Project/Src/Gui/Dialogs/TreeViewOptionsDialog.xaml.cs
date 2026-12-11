@@ -243,7 +243,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			} catch (OperationCanceledException) when (lifetimeCancellation.IsCancellationRequested) {
 				// The dialog was closed while an asynchronous panel was loading.
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 			} finally {
 				stopwatch.Stop();
 				// A newer selection may already be loading; only the current generation clears the indicator.
@@ -387,7 +387,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 						if (isSelected)
 							dialog.SelectNode(this);
 					} catch (Exception ex) {
-						MessageService.ShowException(ex);
+						SD.MessageService.ShowException(ex);
 					}
 				}
 			}

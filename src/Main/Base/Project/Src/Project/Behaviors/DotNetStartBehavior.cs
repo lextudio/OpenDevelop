@@ -313,7 +313,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				ReferenceProjectItem rpi = new ReferenceProjectItem(Project, name);
 				if (requiredTargetFramework != null)
 					rpi.SetMetadata("RequiredTargetFramework", requiredTargetFramework);
-				ProjectService.AddProjectItem(Project, rpi);
+				Project.Items.Add(rpi);
 			}
 		}
 		
@@ -321,7 +321,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			ProjectItem reference = Project.GetItemsOfType(ItemType.Reference).FirstOrDefault(r => string.Equals(r.Include, name, StringComparison.OrdinalIgnoreCase));
 			if (reference != null)
-				ProjectService.RemoveProjectItem(Project, reference);
+				Project.Items.Remove(reference);
 		}
 		
 		void UpdateAppConfig(TargetFramework newFramework)

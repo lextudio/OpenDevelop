@@ -49,7 +49,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			// A Node/TypeScript folder workspace has no MSBuild solution: F5 runs its start script or main file.
 			// F5 debugs the main file (or a plain "node <file>" start script); Ctrl+F5 and everything else runs the start script.
-			if (ProjectService.OpenSolution == null && JavaScriptFolderWorkspace.Root is { } folderRoot) {
+			if (SD.ProjectService.CurrentSolution == null && JavaScriptFolderWorkspace.Root is { } folderRoot) {
 				if (withDebugger)
 					NodeScriptRunner.TryDebug(folderRoot);
 				else
@@ -59,7 +59,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			Build build = new BuildBeforeExecute();
 			build.BuildComplete += delegate {
 				if (build.LastBuildResults.ErrorCount == 0) {
-					var solution = ProjectService.OpenSolution;
+					var solution = SD.ProjectService.CurrentSolution;
 					if (solution.HasMultipleStartupProjects) {
 						StartMultiple(solution);
 						return;
@@ -69,7 +69,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 					if (startupProject != null) {
 						StartProject(startupProject, withDebugger);
 					} else {
-						MessageService.ShowError("${res:BackendBindings.ExecutionManager.CantExecuteDLLError}");
+						SD.MessageService.ShowError("${res:BackendBindings.ExecutionManager.CantExecuteDLLError}");
 					}
 				}
 			};
@@ -97,7 +97,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			var steps = StartupRun.Plan(solution.StartupEntries, forceWithoutDebugging: !withDebugger);
 			if (steps.Count == 0) {
-				MessageService.ShowError("No startup project is set to start. Use Configure Startup Projects in the solution context menu.");
+				SD.MessageService.ShowError("No startup project is set to start. Use Configure Startup Projects in the solution context menu.");
 				return;
 			}
 			if (solution.StartupEntries.Count(e => e.Action == StartupAction.Start) > 1 && withDebugger)
@@ -109,7 +109,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				} catch (Exception ex) {
 					// One failing project must not keep the others from starting.
 					SD.Log.Warn("Unable to start " + step.Project.Name + ": " + ex.Message);
-					MessageService.ShowError("Unable to start " + step.Project.Name + ": " + ex.Message);
+					SD.MessageService.ShowError("Unable to start " + step.Project.Name + ": " + ex.Message);
 				}
 			}
 		}
@@ -427,13 +427,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			if (ProjectService.OpenSolution == null)
+			if (SD.ProjectService.CurrentSolution == null)
 				return;
 			
-			if (ProjectService.OpenSolution.StartupProject == null)
+			if (SD.ProjectService.CurrentSolution.StartupProject == null)
 				return;
 			
-			ProjectService.OpenSolution.StartupProject.Start(false);
+			SD.ProjectService.CurrentSolution.StartupProject.Start(false);
 		}
 	}
 }

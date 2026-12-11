@@ -18,6 +18,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 
@@ -33,12 +34,12 @@ namespace ICSharpCode.AndroidDeviceManager
 
 		public static string GetSavedSdkPath()
 		{
-			var saved = PropertyService.Get(SdkPathPropertyKey, string.Empty);
+			var saved = SD.PropertyService.Get(SdkPathPropertyKey, string.Empty);
 			if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
 				return saved;
 			var discovered = FindDefaultSdkPath();
 			if (!string.IsNullOrEmpty(discovered))
-				PropertyService.Set(SdkPathPropertyKey, discovered);
+				SD.PropertyService.Set(SdkPathPropertyKey, discovered);
 			return discovered ?? string.Empty;
 		}
 

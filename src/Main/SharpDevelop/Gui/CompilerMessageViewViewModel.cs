@@ -174,7 +174,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         protected override void OnMouseDown(System.Windows.Input.MouseButtonEventArgs e)
         {
             if (e.ChangedButton == MouseButton.Left && !e.Handled && LinkIsClickable() && NavigateUri.IsFile) {
-                FileService.JumpToFilePosition(NavigateUri.LocalPath, Line, Column);
+                SD.FileService.JumpToFilePosition(FileName.Create(NavigateUri.LocalPath), Line, Column);
                 e.Handled = true;
             }
         }
@@ -276,7 +276,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         TextOptions.SetTextFormattingMode(textEditor, TextFormattingMode.Ideal);
         textEditor.ContextMenu = MenuService.CreateContextMenu(this, "/SharpDevelop/Pads/CompilerMessageView/ContextMenu");
 
-        properties = ICSharpCode.Core.PropertyService.NestedProperties(OutputWindowOptionsPanel.OutputWindowsProperty);
+        properties = SD.PropertyService.NestedProperties(OutputWindowOptionsPanel.OutputWindowsProperty);
 
         SetTextEditorFont();
 

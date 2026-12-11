@@ -571,6 +571,22 @@ Still under the pragma: the IDE's own views and bindings in `WorkbenchContributi
 assembly binding, which hands the file to the hosted ILSpy instead of showing a document. `AbstractViewContent` is not
 obsolete: it is the in-process base of a `Designer.View`.
 
+## The static services are obsolete (2026-12-10)
+
+The static classes `MessageService`, `PropertyService`, `FileService` and `ProjectService` only forwarded to the services
+behind `SD`, and an extension has a better entry point for each, so they are obsolete (`OD0001`):
+
+| Static class | In an extension | In code that runs in the IDE's process and has no `Extensibility` |
+|---|---|---|
+| `MessageService` | `Extensibility.Shell().ShowPromptAsync` | `SD.MessageService` |
+| `PropertyService` | a `[Contribution] Setting` and `Extensibility.Settings()` | `SD.PropertyService` |
+| `FileService` | `Extensibility.Documents()` | `SD.FileService` |
+| `ProjectService` | `Extensibility.Workspaces()` | `SD.ProjectService`, `project.Items` |
+
+The IDE and the add-ins moved to the `SD` services, which are the in-process service layer (what `IVs*` services are to an
+in-process VisualStudio.Extensibility extension) and stay. The assemblies below `ICSharpCode.SharpDevelop` (Core.WinForms,
+Core.Presentation, Designer.Presentation) cannot reach `SD` and still use the static classes.
+
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 
 A `[Contribution]` `ToolWindow` (VisualStudio.Extensibility's shape) has a `ToolWindowConfiguration` (title and a

@@ -53,7 +53,7 @@ namespace ICSharpCode.XmlEditor
 		
 		static void CreateXmlEditorProperties()
 		{
-			xmlEditorProperties = PropertyService.NestedProperties(XmlEditorOptions.OptionsProperty);
+			xmlEditorProperties = SD.PropertyService.NestedProperties(XmlEditorOptions.OptionsProperty);
 		}
 		
 		public static bool ShowAttributesWhenFolded {
@@ -111,12 +111,12 @@ namespace ICSharpCode.XmlEditor
 		
 		static string GetUserDefinedSchemaFolder()
 		{
-			return Path.Combine(PropertyService.ConfigDirectory, "schemas");
+			return Path.Combine(SD.PropertyService.ConfigDirectory, "schemas");
 		}
 		
 		static string GetSharpDevelopSchemaFolder()
 		{
-			return Path.Combine(PropertyService.DataDirectory, "schemas");
+			return Path.Combine(SD.PropertyService.DataDirectory, "schemas");
 		}
 		
 		static void LogRegisteredSchemaErrorsAsWarnings()

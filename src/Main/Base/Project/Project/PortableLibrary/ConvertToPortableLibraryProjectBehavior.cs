@@ -72,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.Project.PortableLibrary
 						if (oldTargetFramework.ReferenceAssemblies.Any(fullName => string.Equals(fullName.ShortName, assemblyName, StringComparison.OrdinalIgnoreCase))) {
 							// If it's a framework assembly, remove the reference
 							// (portable libraries automatically reference all available framework assemblies)
-							ProjectService.RemoveProjectItem(project, referenceItem);
+							project.Items.Remove(referenceItem);
 						}
 					}
 					project.AddProjectType(ProjectTypeGuids.PortableLibrary);

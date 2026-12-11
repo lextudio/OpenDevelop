@@ -498,10 +498,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		{
 			XElement[] items;
 			if (!CheckVersionAndFindCategory(document, out items) || items == null) {
-				Core.MessageService.ShowError("${res:Dialog.HighlightingEditor.NotSupportedMessage}");
+				SD.MessageService.ShowError("${res:Dialog.HighlightingEditor.NotSupportedMessage}");
 				return;
 			}
-			if (!MessageService.AskQuestion("${res:Dialog.HighlightingEditor.OverwriteCustomizationsMessage}"))
+			if (!SD.MessageService.AskQuestion("${res:Dialog.HighlightingEditor.OverwriteCustomizationsMessage}"))
 				return;
 			ResetAllButtonClick(null, null);
 			foreach (var item in items) {
@@ -738,7 +738,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		{
 			var version = document.Root.Attribute("version");
 			if (version != null && version.Value != Properties.FileVersion.ToString()) {
-				Core.MessageService.ShowError("Settings version not supported!");
+				SD.MessageService.ShowError("Settings version not supported!");
 				return;
 			}
 			var p = Properties.Load(document.Root);

@@ -39,8 +39,8 @@ namespace ICSharpCode.SharpDevelop.Commands
 		
 		string GetCurrentTargetPath()
 		{
-			if (ProjectService.CurrentProject != null) {
-				return ProjectService.CurrentProject.OutputAssemblyFullPath;
+			if (SD.ProjectService.CurrentProject != null) {
+				return SD.ProjectService.CurrentProject.OutputAssemblyFullPath;
 			}
 			/*if (WorkbenchSingleton.Workbench.ActiveWorkbenchWindow != null) {
 				string fileName = WorkbenchSingleton.Workbench.ActiveWorkbenchWindow.ViewContent.FileName;
@@ -64,10 +64,10 @@ namespace ICSharpCode.SharpDevelop.Commands
 				case "TaskService.Messages":
 					return TaskService.GetCount(TaskType.Message).ToString();
 				case "CurrentProjectName":
-					if (ProjectService.CurrentProject == null)
+					if (SD.ProjectService.CurrentProject == null)
 						return "<no current project>";
 					else
-						return ProjectService.CurrentProject.Name;
+						return SD.ProjectService.CurrentProject.Name;
 			}
 			switch (tag.ToUpperInvariant()) {
 				case "ITEMPATH":
@@ -139,24 +139,24 @@ namespace ICSharpCode.SharpDevelop.Commands
 					} catch (Exception) {}
 					return string.Empty;
 				case "PROJECTDIR":
-					if (ProjectService.CurrentProject != null) {
-						return ProjectService.CurrentProject.Directory;
+					if (SD.ProjectService.CurrentProject != null) {
+						return SD.ProjectService.CurrentProject.Directory;
 					}
 					return string.Empty;
 				case "PROJECTFILENAME":
-					if (ProjectService.CurrentProject != null) {
+					if (SD.ProjectService.CurrentProject != null) {
 						try {
-							return Path.GetFileName(ProjectService.CurrentProject.FileName);
+							return Path.GetFileName(SD.ProjectService.CurrentProject.FileName);
 						} catch (Exception) {}
 					}
 					return string.Empty;
 				case "COMBINEDIR":
 				case "SOLUTIONDIR":
-					return Path.GetDirectoryName(ProjectService.OpenSolution.FileName);
+					return Path.GetDirectoryName(SD.ProjectService.CurrentSolution.FileName);
 				case "SOLUTIONFILENAME":
 				case "COMBINEFILENAME":
 					try {
-						return Path.GetFileName(ProjectService.OpenSolution.FileName);
+						return Path.GetFileName(SD.ProjectService.CurrentSolution.FileName);
 					} catch (Exception) {}
 					return string.Empty;
 				case "SHARPDEVELOPBINPATH":

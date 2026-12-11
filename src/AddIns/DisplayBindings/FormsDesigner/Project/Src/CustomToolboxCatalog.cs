@@ -39,14 +39,14 @@ namespace ICSharpCode.FormsDesigner
 			Rebuild();
 		}
 
-		public static IReadOnlyList<Selection> LoadSelections() => PropertyService.GetList<string>(SelectionsKey)
+		public static IReadOnlyList<Selection> LoadSelections() => SD.PropertyService.GetList<string>(SelectionsKey)
 			.Select(Parse).Where(selection => selection != null).Cast<Selection>()
 			.GroupBy(selection => Key(selection.AssemblyPath, selection.TypeName), StringComparer.OrdinalIgnoreCase)
 			.Select(group => group.First()).ToArray();
 
 		public static void SaveSelections(IEnumerable<Selection> selections)
 		{
-			PropertyService.SetList(SelectionsKey, selections
+			SD.PropertyService.SetList(SelectionsKey, selections
 				.Where(selection => selection != null && File.Exists(selection.AssemblyPath) && !String.IsNullOrWhiteSpace(selection.TypeName))
 				.Select(selection => ToolboxSelectionCodec.Encode(selection.AssemblyPath, selection.TypeName))
 				.Distinct(StringComparer.OrdinalIgnoreCase));

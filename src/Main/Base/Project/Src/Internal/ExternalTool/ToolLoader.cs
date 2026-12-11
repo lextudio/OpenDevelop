@@ -93,9 +93,9 @@ namespace ICSharpCode.SharpDevelop.Internal.ExternalTool
 		/// </summary>
 		static ToolLoader()
 		{
-			if (!LoadToolsFromStream(Path.Combine(PropertyService.ConfigDirectory, TOOLFILE))) {
-				if (!LoadToolsFromStream(Path.Combine(PropertyService.DataDirectory, "options", TOOLFILE))) {
-					MessageService.ShowWarning("${res:Internal.ExternalTool.CantLoadToolConfigWarining}");
+			if (!LoadToolsFromStream(Path.Combine(SD.PropertyService.ConfigDirectory, TOOLFILE))) {
+				if (!LoadToolsFromStream(Path.Combine(SD.PropertyService.DataDirectory, "options", TOOLFILE))) {
+					SD.MessageService.ShowWarning("${res:Internal.ExternalTool.CantLoadToolConfigWarining}");
 				}
 			}
 		}
@@ -106,7 +106,7 @@ namespace ICSharpCode.SharpDevelop.Internal.ExternalTool
 		/// </summary>
 		public static void SaveTools()
 		{
-			WriteToolsToFile(Path.Combine(PropertyService.ConfigDirectory, TOOLFILE));
+			WriteToolsToFile(Path.Combine(SD.PropertyService.ConfigDirectory, TOOLFILE));
 		}
 	}
 }

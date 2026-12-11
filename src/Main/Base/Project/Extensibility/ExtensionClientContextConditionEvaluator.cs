@@ -141,7 +141,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (named != null)
 					return named;
 			}
-			return ProjectService.CurrentProject;
+			return SD.ProjectService.CurrentProject;
 		}
 
 		/// <summary>True when <paramref name="pattern"/> matches any of <paramref name="values"/>; false without values.</summary>

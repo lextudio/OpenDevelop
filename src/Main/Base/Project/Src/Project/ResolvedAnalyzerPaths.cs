@@ -36,7 +36,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>Include the SDK's code-quality analyzers in live analysis after reopening the solution.</summary>
 		public static bool IncludeSdkCodeQualityAnalyzers {
 			get => (ServiceSingleton.ServiceProvider.GetService(typeof(IPropertyService)) as IPropertyService)?.Get("LanguageServices.IncludeSdkCodeQualityAnalyzers", false) ?? false;
-			set => PropertyService.Set("LanguageServices.IncludeSdkCodeQualityAnalyzers", value);
+			set => SD.PropertyService.Set("LanguageServices.IncludeSdkCodeQualityAnalyzers", value);
 		}
 
 		/// <summary>

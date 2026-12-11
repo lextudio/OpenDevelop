@@ -416,7 +416,7 @@ namespace ICSharpCode.FormsDesigner
 			if (primary.Key == primaryViewContent.PrimaryFile)
 				ShowSourceCode(line);
 			else
-				FileService.JumpToFilePosition(primary.Key.FileName, line, 1);
+				SD.FileService.JumpToFilePosition(FileName.Create(primary.Key.FileName), line, 1);
 		}
 
 		/// <summary>Direct RPC access to the smart-tag/verb pair for DevFlow - bypasses the
@@ -779,7 +779,7 @@ namespace ICSharpCode.FormsDesigner
 			this.sourceCodeStorage = new DesignerSourceCodeStorage();
 			this.resourceStore = new ResourceStore(this);
 			
-			FileService.FileRemoving += this.FileServiceFileRemoving;
+			SD.FileService.FileRemoving += this.FileServiceFileRemoving;
 		}
 		
 		/// <summary>The design tab beside <paramref name="primaryViewContent"/>, the form's source (the designers'
@@ -1152,22 +1152,22 @@ namespace ICSharpCode.FormsDesigner
 				remoteControl.BoundsChanged += RemoteBoundsChanged;
 				remoteControl.TableLayoutTrackResizeRequested += (sender, e) => {
 					try { ResizeRemoteTableLayoutTrack(e.ComponentName, e.IsRow, e.Index, e.Size); }
-					catch (Exception exception) { LoggingService.Error(exception); MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
 					finally { remoteControl?.UpdateTableLayoutGuides(); }
 				};
 				remoteControl.SelectionMoveRequested += (sender, e) => {
 					try { MoveRemoteSelection(e.DeltaX, e.DeltaY); }
-					catch (Exception exception) { LoggingService.Error(exception); MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
 				};
 				remoteControl.ReorderRequested += (sender, e) => {
 					try {
 						ExecuteRemoteEdit(() => remoteClient.ReorderToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.TargetIndex,
 							System.Threading.CancellationToken.None).GetAwaiter().GetResult());
-					} catch (Exception exception) { LoggingService.Error(exception); MessageService.ShowError(exception.Message); }
+					} catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
 				};
 				remoteControl.RenameRequested += (sender, e) => {
 					try { RenameRemoteComponent(e.ComponentName, e.NewName); }
-					catch (Exception exception) { LoggingService.Error(exception); MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
@@ -1370,7 +1370,7 @@ namespace ICSharpCode.FormsDesigner
 				AddRemoteControl(String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName, e.ControlType, prefix + suffix, e.X, e.Y);
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1380,7 +1380,7 @@ namespace ICSharpCode.FormsDesigner
 				SetRemoteBounds(e.ComponentName, e.X, e.Y, e.Width, e.Height);
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1390,7 +1390,7 @@ namespace ICSharpCode.FormsDesigner
 				Delete();
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1410,12 +1410,12 @@ namespace ICSharpCode.FormsDesigner
 						if (primary.Key == primaryViewContent.PrimaryFile)
 							ShowSourceCode(line);
 						else
-							FileService.JumpToFilePosition(primary.Key.FileName, line, 1);
+							SD.FileService.JumpToFilePosition(FileName.Create(primary.Key.FileName), line, 1);
 					}
 				}
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1439,7 +1439,7 @@ namespace ICSharpCode.FormsDesigner
 				ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items : new List<DesignerSmartTagActionInfo>(), visibleVerbs);
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1580,7 +1580,7 @@ namespace ICSharpCode.FormsDesigner
 					item.ListIndex, item.ItemIndex, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1645,7 +1645,7 @@ namespace ICSharpCode.FormsDesigner
 				ICSharpCode.Core.Presentation.MenuService.ShowContextMenu(remoteControl, this, path);
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1863,7 +1863,7 @@ namespace ICSharpCode.FormsDesigner
 				Text = text, Enabled = true,
 				Invoke = () => {
 					try { ExecuteRemoteEdit(edit); }
-					catch (Exception exception) { LoggingService.Error(exception); MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
 				}
 			};
 			var none = System.Threading.CancellationToken.None;
@@ -1872,10 +1872,10 @@ namespace ICSharpCode.FormsDesigner
 				Invoke = () => {
 					try {
 						var source = remoteClient.GetTableLayoutTracksAsync(remoteDocumentVersion, componentName, none).GetAwaiter().GetResult();
-						if (!source.Accepted) { MessageService.ShowError(source.Error); return; }
+						if (!source.Accepted) { SD.MessageService.ShowError(source.Error); return; }
 						if (TableLayoutTracksDialog.Show(Application.Current?.MainWindow, source, out var rows, out var columns))
 							ExecuteRemoteEdit(() => remoteClient.ApplyTableLayoutTracksAsync(remoteDocumentVersion, componentName, rows, columns, none).GetAwaiter().GetResult());
-					} catch (Exception exception) { LoggingService.Error(exception); MessageService.ShowError(exception.Message); }
+					} catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
 				}
 			};
 			yield return Entry("Add Column", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none).GetAwaiter().GetResult());
@@ -1924,7 +1924,7 @@ namespace ICSharpCode.FormsDesigner
 					verb.Index, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -1935,7 +1935,7 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 			await System.Threading.Tasks.Task.CompletedTask;
 		}
@@ -2006,7 +2006,7 @@ namespace ICSharpCode.FormsDesigner
 				}), System.Windows.Threading.DispatcherPriority.Background);
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -2058,7 +2058,7 @@ namespace ICSharpCode.FormsDesigner
 					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -2077,7 +2077,7 @@ namespace ICSharpCode.FormsDesigner
 				});
 			} catch (Exception exception) {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -2220,7 +2220,7 @@ namespace ICSharpCode.FormsDesigner
 				// to SaveInternal which requires the designer to be loaded.
 				base.Dispose();
 			} finally {
-				FileService.FileRemoving -= this.FileServiceFileRemoving;
+				SD.FileService.FileRemoving -= this.FileServiceFileRemoving;
 				
 				this.UnloadRemoteDesigner();
 				

@@ -247,7 +247,7 @@ namespace ICSharpCode.SharpDevelop
 						padContent = (IPadContent)Activator.CreateInstance(padType);
 					}
 				} catch (Exception ex) {
-					MessageService.ShowException(ex, "Error creating pad instance");
+					SD.MessageService.ShowException(ex, "Error creating pad instance");
 				}
 			}
 		}

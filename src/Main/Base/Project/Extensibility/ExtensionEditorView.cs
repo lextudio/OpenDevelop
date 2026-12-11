@@ -122,7 +122,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				readFile = file;
 				TabPageText = Path.GetFileName(file.FileName.ToString());
 				TitleName = TabPageText;
-				FileService.FileRemoving += OnFileRemoving;
+				SD.FileService.FileRemoving += OnFileRemoving;
 			} else {
 				Files.Add(file);
 			}
@@ -315,7 +315,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public override void Dispose()
 		{
 			if (readFile != null)
-				FileService.FileRemoving -= OnFileRemoving;
+				SD.FileService.FileRemoving -= OnFileRemoving;
 			if (streamControl != null)
 				streamControl.Changed -= OnStreamControlChanged;
 			if (model != null)

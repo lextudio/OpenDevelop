@@ -220,7 +220,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				try {
 					command.Execute(null);
 				} catch (Exception ex) {
-					MessageService.ShowException(ex);
+					SD.MessageService.ShowException(ex);
 				}
 			}
 		}
@@ -260,7 +260,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					else
 						command.Execute(null);
 				} catch (Exception ex) {
-					MessageService.ShowException(ex);
+					SD.MessageService.ShowException(ex);
 				}
 			}
 			_ = Task.WhenAll(running).ContinueWith(_ => SD.MainThread.InvokeAsyncAndForget(() => {
@@ -291,9 +291,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						if (SD.ProjectService.IsSolutionOrProjectFile(fullFileName))
 							await SD.ProjectService.OpenSolutionOrProjectAsync(fullFileName);
 						else
-							SharpDevelop.FileService.OpenFile(fullFileName);
+							SD.FileService.OpenFile(FileName.Create(fullFileName));
 					} catch (Exception e) {
-						MessageService.ShowException(e, "unable to open file " + file);
+						SD.MessageService.ShowException(e, "unable to open file " + file);
 					}
 				}
 			} finally {
@@ -389,7 +389,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			try {
 				SD.PropertyService.SetNestedProperties(workbenchMemento, ((WpfWorkbench)SD.Workbench).CreateMemento());
 			} catch (Exception e) {
-				MessageService.ShowException(e, "Exception while saving workbench state.");
+				SD.MessageService.ShowException(e, "Exception while saving workbench state.");
 			}
 		}
 		

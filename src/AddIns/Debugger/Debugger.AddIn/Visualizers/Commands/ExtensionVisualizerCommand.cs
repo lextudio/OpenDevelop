@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Debugger.AddIn.Service.Dap;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility.DebuggerVisualizers;
@@ -52,7 +53,7 @@ namespace Debugger.AddIn.Visualizers
 					TargetTypeModuleVersion = Version.TryParse(moduleVersion, out Version version) ? version : null,
 				}, objectSource);
 			} catch (Exception ex) {
-				ICSharpCode.Core.MessageService.ShowException(ex, "Could not open the debugger visualizer " + visualizer.DisplayName + ".");
+				SD.MessageService.ShowException(ex, "Could not open the debugger visualizer " + visualizer.DisplayName + ".");
 			}
 		}
 	}

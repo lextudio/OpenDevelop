@@ -51,7 +51,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			var project = ProjectService.CurrentProject;
+			var project = SD.ProjectService.CurrentProject;
 			if (project == null)
 				return;
 			var fileName = project.FileName;

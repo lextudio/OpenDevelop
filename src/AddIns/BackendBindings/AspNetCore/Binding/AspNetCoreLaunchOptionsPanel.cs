@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 using ICSharpCode.AspNetCore;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
@@ -90,7 +91,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				certificateStatus.Text = "The selected profile does not use HTTPS.";
 				return;
 			}
-			if (!MessageService.AskQuestion("Run 'dotnet dev-certs https --trust'? The operating system may ask for confirmation."))
+			if (!SD.MessageService.AskQuestion("Run 'dotnet dev-certs https --trust'? The operating system may ask for confirmation."))
 				return;
 			await RunCertificateOperationAsync(() => AspNetCoreDevCertificate.TrustAsync());
 		}
@@ -103,10 +104,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 				var result = await operation();
 				certificateStatus.Text = result.Message;
 				if (result.Status == AspNetCoreDevCertificateStatus.Error)
-					MessageService.ShowError(result.Message);
+					SD.MessageService.ShowError(result.Message);
 			} catch (Exception ex) {
 				certificateStatus.Text = "Certificate operation failed.";
-				MessageService.ShowError(ex.Message);
+				SD.MessageService.ShowError(ex.Message);
 			} finally {
 				checkCertificate.IsEnabled = trustCertificate.IsEnabled = true;
 			}

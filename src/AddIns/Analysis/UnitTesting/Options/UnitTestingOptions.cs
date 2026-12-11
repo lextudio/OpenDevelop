@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Widgets;
 
@@ -59,7 +60,7 @@ namespace ICSharpCode.UnitTesting
 		/// </summary>
 		public static readonly string CreateXmlOutputFileProperty = "CreateXmlOutputFile";
 		
-		static readonly UnitTestingOptions instance = new UnitTestingOptions(PropertyService.NestedProperties(AddInOptionsName));
+		static readonly UnitTestingOptions instance = new UnitTestingOptions(SD.PropertyService.NestedProperties(AddInOptionsName));
 		
 		public static UnitTestingOptions Instance {
 			get { return instance; }

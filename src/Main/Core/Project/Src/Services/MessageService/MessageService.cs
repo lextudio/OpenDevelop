@@ -26,6 +26,7 @@ namespace ICSharpCode.Core
 	/// All text displayed using the MessageService is passed to the
 	/// <see cref="StringParser"/> to replace ${res} markers.
 	/// </summary>
+	[Obsolete("Use Extensibility.Shell().ShowPromptAsync instead, or SD.MessageService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public static class MessageService
 	{
 		static IMessageService Service {

@@ -32,7 +32,7 @@ namespace ICSharpCode.SharpDevelop
 	{
 		public bool IsValid(object caller, Condition condition)
 		{
-			return (ProjectService.OpenSolution != null);
+			return (SD.ProjectService.CurrentSolution != null);
 		}
 	}
 }

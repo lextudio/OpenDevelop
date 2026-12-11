@@ -50,7 +50,7 @@ namespace ICSharpCode.PackageManagement
 		}
 		
 		public PackageManagementOptions()
-			: this(PropertyService.NestedProperties("PackageManagementSettings"))
+			: this(ICSharpCode.SharpDevelop.SD.PropertyService.NestedProperties("PackageManagementSettings"))
 		{
 		}
 		

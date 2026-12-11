@@ -353,7 +353,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 
 		void ResetAllClick(object sender, RoutedEventArgs e)
 		{
-			if (MessageService.AskQuestion(ResourcePrefix + "ResetAllQuestion}")) {
+			if (SD.MessageService.AskQuestion(ResourcePrefix + "ResetAllQuestion}")) {
 				model.ResetAll();
 				captureBox.Text = "";
 				RefreshAll();
@@ -370,7 +370,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			try {
 				model.Export(dialog.FileName);
 			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
-				MessageService.ShowError(string.Format(Text("Export.Failed}"), ex.Message));
+				SD.MessageService.ShowError(string.Format(Text("Export.Failed}"), ex.Message));
 			}
 		}
 
@@ -383,7 +383,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			string problem = null;
 			KeyBindingsFile file = KeyBindingsFile.Load(dialog.FileName, message => problem = problem ?? message);
 			if (problem != null && file.Overrides.Count == 0) {
-				MessageService.ShowError(string.Format(Text("Import.Failed}"), problem));
+				SD.MessageService.ShowError(string.Format(Text("Import.Failed}"), problem));
 				return;
 			}
 			ImportPreview preview = model.PreviewImport(file.Overrides);
@@ -391,10 +391,10 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			if (problem != null)
 				summary += "\n" + problem; // e.g. a file of a newer version: part of it is not understood and is dropped
 			if (preview.Changes.Count == 0) {
-				MessageService.ShowMessage(summary);
+				SD.MessageService.ShowMessage(summary);
 				return;
 			}
-			if (MessageService.AskQuestion(summary + "\n\n" + Text("Import.Question}"))) {
+			if (SD.MessageService.AskQuestion(summary + "\n\n" + Text("Import.Question}"))) {
 				model.ApplyImport(preview);
 				captureBox.Text = "";
 				RefreshAll();

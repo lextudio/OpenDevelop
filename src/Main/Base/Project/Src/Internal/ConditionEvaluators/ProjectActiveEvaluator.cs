@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop
 		{
 			string activeproject = condition.Properties["activeproject"];
 			
-			IProject project = (caller as IProject) ?? ProjectService.CurrentProject;
+			IProject project = (caller as IProject) ?? SD.ProjectService.CurrentProject;
 			if (activeproject == "*") {
 				return project != null;
 			}

@@ -63,10 +63,10 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		
 		public static string CacheFilename {
 			get {
-				if (string.IsNullOrEmpty(PropertyService.ConfigDirectory))
+				if (string.IsNullOrEmpty(SD.PropertyService.ConfigDirectory))
 					return null;
 				else
-					return Path.Combine(PropertyService.ConfigDirectory, "CodeCompletionUsageCache.dat");
+					return Path.Combine(SD.PropertyService.ConfigDirectory, "CodeCompletionUsageCache.dat");
 			}
 		}
 		

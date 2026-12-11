@@ -104,7 +104,7 @@ namespace ICSharpCode.SharpDevelop.Project.PortableLibrary
 		void AddReferenceIfNotExists(string name)
 		{
 			if (!(Project.GetItemsOfType(ItemType.Reference).Any(r => string.Equals(r.Include, name, StringComparison.OrdinalIgnoreCase)))) {
-				ProjectService.AddProjectItem(Project, new ReferenceProjectItem(Project, name));
+				Project.Items.Add(new ReferenceProjectItem(Project, name));
 			}
 		}
 	}

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using Microsoft.Win32;
@@ -91,7 +92,7 @@ namespace ICSharpCode.FormsDesigner.Services
 					return;
 				}
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			}
 		}
 
@@ -102,7 +103,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				return;
 			}
 			LoggingService.Error(exception);
-			MessageService.ShowError(exception.Message);
+			SD.MessageService.ShowError(exception.Message);
 		}
 
 		static T FindAncestor<T>(DependencyObject element) where T : class

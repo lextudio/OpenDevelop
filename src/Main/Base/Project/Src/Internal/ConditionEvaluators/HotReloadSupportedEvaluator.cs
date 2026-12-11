@@ -9,7 +9,7 @@ public sealed class HotReloadSupportedConditionEvaluator : IConditionEvaluator
 {
 	public bool IsValid(object caller, Condition condition)
 	{
-		var project = caller as IProject ?? ProjectService.OpenSolution?.StartupProject;
+		var project = caller as IProject ?? SD.ProjectService.CurrentSolution?.StartupProject;
 		return HotReloadService.IsSupported(project);
 	}
 }

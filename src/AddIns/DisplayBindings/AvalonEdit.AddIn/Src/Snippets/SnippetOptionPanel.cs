@@ -69,7 +69,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 		
 		void AddGroupButton_Click(object sender, RoutedEventArgs e)
 		{
-			string result = MessageService.ShowInputBox(
+			string result = SD.MessageService.ShowInputBox(
 				"${res:Dialog.Options.CodeTemplate.AddGroupLabel}",
 				"${res:Dialog.Options.CodeTemplate.EditGroupDialog.Text}",
 				"");
@@ -91,7 +91,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 		{
 			CodeSnippetGroup g = (CodeSnippetGroup)extensionComboBox.SelectedItem;
 			if (g != null) {
-				string result = MessageService.ShowInputBox(
+				string result = SD.MessageService.ShowInputBox(
 					"${res:Dialog.Options.CodeTemplate.EditGroupLabel}",
 					"${res:Dialog.Options.CodeTemplate.EditGroupDialog.Text}",
 					g.Extensions);

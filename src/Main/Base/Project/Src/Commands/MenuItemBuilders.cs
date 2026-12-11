@@ -71,7 +71,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 			=> Items(SD.FileService.RecentOpen.RecentFiles, "${res:Dialog.Componnents.RichMenuItem.NoRecentFilesString}",
-				file => { FileService.OpenFile(file); return Task.CompletedTask; });
+				file => { SD.FileService.OpenFile(FileName.Create(file)); return Task.CompletedTask; });
 
 		/// <summary>An item per file, the first ten with a digit as their access key.</summary>
 		internal static IReadOnlyList<DynamicMenuItem> Items(IReadOnlyList<FileName> files, string noFiles, Func<FileName, Task> open)
@@ -120,7 +120,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 				command = StringParser.Parse(tool.Command);
 				args    = StringParser.Parse(tool.Arguments);
 			} catch (Exception ex) {
-				MessageService.ShowError("${res:XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed} '" + ex.Message);
+				SD.MessageService.ShowError("${res:XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed} '" + ex.Message);
 				return;
 			}
 			
@@ -132,7 +132,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 			}
 			
 			if (tool.PromptForArguments) {
-				args = MessageService.ShowInputBox(tool.MenuCommand, "${res:XML.MainMenu.ToolMenu.ExternalTools.EnterArguments}", args);
+				args = SD.MessageService.ShowInputBox(tool.MenuCommand, "${res:XML.MainMenu.ToolMenu.ExternalTools.EnterArguments}", args);
 				if (args == null)
 					return;
 			}
@@ -151,7 +151,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 					processRunner.Start(command, ProcessRunner.CommandLineToArgumentArray(args));
 				}
 			} catch (Exception ex) {
-				MessageService.ShowError("${res:XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed} '" + command + " " + args + "'\n" + ex.Message);
+				SD.MessageService.ShowError("${res:XML.MainMenu.ToolMenu.ExternalTools.ExecutionFailed} '" + command + " " + args + "'\n" + ex.Message);
 			}
 		}
 	}

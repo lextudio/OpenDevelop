@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Project;
@@ -156,8 +157,8 @@ namespace Hornung.ResourceToolkit.Resolver
                 string coreAssemblyFullPath = GetICSharpCodeCoreFullPath(project);
 
                 if (coreAssemblyFullPath == null) {
-                    if (ProjectService.OpenSolution != null) {
-                        foreach (IProject p in ProjectService.OpenSolution.Projects) {
+                    if (SD.ProjectService.CurrentSolution != null) {
+                        foreach (IProject p in SD.ProjectService.CurrentSolution.Projects) {
                             if ((coreAssemblyFullPath = GetICSharpCodeCoreFullPath(p)) != null) {
                                 break;
                             }

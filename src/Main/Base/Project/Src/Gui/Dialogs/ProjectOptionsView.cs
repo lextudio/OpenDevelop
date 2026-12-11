@@ -83,7 +83,7 @@ namespace ICSharpCode.SharpDevelop.Project.Dialogs
 					op.SaveOptions();
 				}
 			} catch (Exception ex) {
-				MessageService.ShowException(ex, "Error saving project options panel");
+				SD.MessageService.ShowException(ex, "Error saving project options panel");
 				return;
 			}
 			project.Save();

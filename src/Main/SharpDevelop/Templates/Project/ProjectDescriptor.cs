@@ -307,7 +307,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 				IProjectBinding languageinfo = (descriptor != null) ? descriptor.Binding : null;
 				
 				if (languageinfo == null) {
-					MessageService.ShowError(
+					SD.MessageService.ShowError(
 						StringParser.Parse("${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.CantCreateProjectWithTypeError}",
 						                   new StringTagPair("type", language)));
 					return false;
@@ -360,7 +360,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 				if (File.Exists(projectLocation))
 				{
 					
-					if (!MessageService.AskQuestion(
+					if (!SD.MessageService.AskQuestion(
 						StringParser.Parse("${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteProjectQuestion}",
 						                   new StringTagPair("projectLocation", projectLocation)),
 						"${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion.InfoName}"))
@@ -386,7 +386,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 				bool overwriteFiles = true;
 				if (existingFileNames.Length > 0)
 				{
-					if (!MessageService.AskQuestion(
+					if (!SD.MessageService.AskQuestion(
 						StringParser.Parse("${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion}",
 						                   new StringTagPair("fileNames", existingFileNames.ToString())),
 						"${res:ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion.InfoName}"))
@@ -431,7 +431,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 					}
 					catch (Exception ex)
 					{
-						MessageService.ShowException(ex, "Exception writing " + fileName);
+						SD.MessageService.ShowException(ex, "Exception writing " + fileName);
 					}
 				}
 				#endregion
@@ -524,7 +524,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 						file.SetProjectItemProperties(projectFile);
 						
 						project.Items.Add(projectFile);
-						FileService.FireFileCreated(fileName, false);
+						SD.FileService.FireFileCreated(fileName, false);
 					}
 				}
 				
@@ -546,7 +546,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 				project.ProjectLoaded();
 				
 				SD.GetRequiredService<IProjectServiceRaiseEvents>().RaiseProjectCreated(new ProjectEventArgs(project));
-				FileService.FireFileCreated(project.FileName, false);
+				SD.FileService.FireFileCreated(project.FileName, false);
 				templateResults.NewProjects.Add(project);
 				success = true;
 				return true;

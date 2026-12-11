@@ -46,7 +46,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			ShowProjectOptions(ProjectService.CurrentProject);
+			ShowProjectOptions(SD.ProjectService.CurrentProject);
 		}
 		
 		public static void ShowProjectOptions(IProject project)
@@ -66,7 +66,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				ProjectOptionsView projectOptions = new ProjectOptionsView(projectOptionsNode, project);
 				SD.Workbench.ShowView(projectOptions);
 			} catch (TreePathNotFoundException) {
-				MessageService.ShowError("${res:Dialog.ProjectOptions.NoPanelsInstalledForProject}");
+				SD.MessageService.ShowError("${res:Dialog.ProjectOptions.NoPanelsInstalledForProject}");
 			}
 		}
 	}
@@ -87,7 +87,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			IProject project = ProjectService.CurrentProject;
+			IProject project = SD.ProjectService.CurrentProject;
 			if (project == null) {
 				return;
 			}
@@ -110,7 +110,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			CompilableProject project = ProjectService.CurrentProject as CompilableProject;
+			CompilableProject project = SD.ProjectService.CurrentProject as CompilableProject;
 			if (project == null) {
 				return;
 			}

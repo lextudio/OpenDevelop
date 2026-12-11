@@ -55,11 +55,11 @@ Namespace OptionPanels
 			Next
 
 			For Each item As ImportProjectItem In [imports]
-				ProjectService.RemoveProjectItem(project, item)
+				project.Items.Remove(item)
 			Next
 
 			For Each importedNamespace As String In ProjectItems
-				ProjectService.AddProjectItem(project, New ImportProjectItem(project, importedNamespace))
+				project.Items.Add(New ImportProjectItem(project, importedNamespace))
 			Next
 
 			Return MyBase.Save(project, configuration, platform)

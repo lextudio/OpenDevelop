@@ -130,7 +130,7 @@ namespace ICSharpCode.SharpDevelop.Parser
 			SharpDevelopSolutionSnapshot result;
 			if (weakRef == null || !weakRef.TryGetTarget(out result)) {
 				// create new snapshot if we don't have one cached
-				var solution = ProjectService.OpenSolution;
+				var solution = SD.ProjectService.CurrentSolution;
 				result = new SharpDevelopSolutionSnapshot(solution != null ? solution.Projects : null);
 				currentSolutionSnapshot = new WeakReference<SharpDevelopSolutionSnapshot>(result);
 			}

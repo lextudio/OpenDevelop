@@ -56,7 +56,7 @@ namespace ICSharpCode.GitAddIn
 		void Run(string nodeFileName)
 		{
 			if (!Git.IsInWorkingCopy(nodeFileName)) {
-				MessageService.ShowMessage(nodeFileName + " is not in a Git working copy.", "Git");
+				SD.MessageService.ShowMessage(nodeFileName + " is not in a Git working copy.", "Git");
 				return;
 			}
 			List<OpenedFile> unsavedFiles = new List<OpenedFile>();
@@ -70,8 +70,8 @@ namespace ICSharpCode.GitAddIn
 				}
 			}
 			if (unsavedFiles.Count > 0) {
-				if (MessageService.ShowCustomDialog(
-					MessageService.DefaultMessageBoxTitle,
+				if (SD.MessageService.ShowCustomDialog(
+					SD.MessageService.DefaultMessageBoxTitle,
 					"The version control operation would affect files with unsaved modifications.\n" +
 					"You have to save those files before running the operation.",
 					0, 1,

@@ -28,11 +28,11 @@ namespace ICSharpCode.AspNetCore.AddIn
 
 		static async void Run()
 		{
-			var project = ProjectService.CurrentProject;
+			var project = SD.ProjectService.CurrentProject;
 			if (project == null) return;
 			// dotnet publish builds the project: it runs the project's own MSBuild targets and tasks.
 			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild)) {
-				MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
 				return;
 			}
 			var profile = PublishProfileDialog.Select(project.Directory);
@@ -48,10 +48,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 					Directory.CreateDirectory(output);
 					System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(output) { UseShellExecute = true });
 				} else {
-					MessageService.ShowError("dotnet publish exited with code " + exitCode + ". See Build output for details.");
+					SD.MessageService.ShowError("dotnet publish exited with code " + exitCode + ". See Build output for details.");
 				}
 			} catch (Exception ex) {
-				MessageService.ShowError("ASP.NET Core publish failed: " + ex.Message);
+				SD.MessageService.ShowError("ASP.NET Core publish failed: " + ex.Message);
 			}
 		}
 	}
@@ -100,7 +100,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			foreach (var profile in savedProfiles) profiles.Items.Add(profile.Name);
 			profiles.SelectionChanged += (_, _) => LoadSelection();
 			browse.Click += (_, _) => Browse();
-			publish.Click += (_, _) => { if (string.IsNullOrWhiteSpace(output.Text)) { MessageService.ShowError("An output folder is required."); return; } DialogResult = true; };
+			publish.Click += (_, _) => { if (string.IsNullOrWhiteSpace(output.Text)) { SD.MessageService.ShowError("An output folder is required."); return; } DialogResult = true; };
 			profiles.SelectedIndex = savedProfiles.Length > 0 ? 1 : 0;
 		}
 

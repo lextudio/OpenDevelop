@@ -28,7 +28,7 @@ namespace Debugger.AddIn.Android
 		{
 			string target = ActiveTarget;
 			if (target == null || !withDebugging) { base.Start(withDebugging); return; }
-			if (SD.Debugger.IsDebugging) { MessageService.ShowMessage("A debug session is already active."); return; }
+			if (SD.Debugger.IsDebugging) { SD.MessageService.ShowMessage("A debug session is already active."); return; }
 			if (Interlocked.Exchange(ref starting, 1) != 0) { BaseDebuggerService.PrintDebugMessage("> An Android launch is already in progress.\n"); return; }
 			BaseDebuggerService.ActivateDebugCategory();
 			StartAsync(target).ContinueWith(task => {

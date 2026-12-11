@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using ICSharpCode.SharpDevelop;
 using Hornung.ResourceToolkit.ResourceFileContent;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
@@ -89,23 +90,23 @@ namespace Hornung.ResourceToolkit.Gui
             if (keyTextBox.Text.Trim().Length == 0) {
                 e.Handled = true;
                 keyTextBox.Focus();
-                MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty}");
+                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty}");
             } else if (this.content.ContainsKey(keyTextBox.Text.Trim())) {
                 e.Handled = true;
                 keyTextBox.Focus();
-                MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
+                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
             }
         }
 
         void OkButtonClick(object sender, RoutedEventArgs e)
         {
             if (keyTextBox.Text.Trim().Length == 0) {
-                MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty}");
+                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty}");
                 keyTextBox.Focus();
                 return;
             }
             if (this.content != null && this.content.ContainsKey(keyTextBox.Text.Trim())) {
-                MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
+                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
                 keyTextBox.Focus();
                 return;
             }

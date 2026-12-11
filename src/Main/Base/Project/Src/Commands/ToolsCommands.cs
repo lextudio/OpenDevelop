@@ -67,7 +67,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 				AddInTree.GetTreeNode("/SharpDevelop/Dialogs/OptionsDialog"));
 			if (result == true) {
 				// save properties after changing options
-				PropertyService.Save();
+				SD.PropertyService.Save();
 			}
 		}
 	}

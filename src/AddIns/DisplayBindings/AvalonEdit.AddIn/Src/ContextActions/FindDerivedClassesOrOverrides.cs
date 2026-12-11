@@ -37,7 +37,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		{
 			var result = await QueryAsync(owner);
 			if (result == null) {
-				MessageService.ShowError("${res:ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError}");
+				SD.MessageService.ShowError("${res:ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError}");
 				return;
 			}
 			var model = new ContextActionsPopupViewModel {

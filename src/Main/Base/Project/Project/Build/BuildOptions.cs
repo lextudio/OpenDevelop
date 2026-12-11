@@ -30,10 +30,10 @@ namespace ICSharpCode.SharpDevelop.Project
 		#region static settings
 		public static bool ShowErrorListAfterBuild {
 			get {
-				return PropertyService.Get("SharpDevelop.ShowErrorListAfterBuild", true);
+				return SD.PropertyService.Get("SharpDevelop.ShowErrorListAfterBuild", true);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.ShowErrorListAfterBuild", value);
+				SD.PropertyService.Set("SharpDevelop.ShowErrorListAfterBuild", value);
 			}
 		}
 		
@@ -48,10 +48,10 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public static bool StopSolutionBuildAfterFirstFailure {
 			get {
-				return PropertyService.Get("SharpDevelop.StopSolutionBuildAfterFirstFailure", false);
+				return SD.PropertyService.Get("SharpDevelop.StopSolutionBuildAfterFirstFailure", false);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.StopSolutionBuildAfterFirstFailure", value);
+				SD.PropertyService.Set("SharpDevelop.StopSolutionBuildAfterFirstFailure", value);
 			}
 		}
 
@@ -59,28 +59,28 @@ namespace ICSharpCode.SharpDevelop.Project
 			get {
 				// One project per core, as Visual Studio's default: each project here is its own
 				// `dotnet build` process, mostly waiting on start-up and evaluation, not on the CPU.
-				return PropertyService.Get("SharpDevelop.BuildParallelProjectCount", Environment.ProcessorCount);
+				return SD.PropertyService.Get("SharpDevelop.BuildParallelProjectCount", Environment.ProcessorCount);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.BuildParallelProjectCount", value);
+				SD.PropertyService.Set("SharpDevelop.BuildParallelProjectCount", value);
 			}
 		}
 		
 		public static BuildDetection BuildOnExecute {
 			get {
-				return PropertyService.Get("SharpDevelop.BuildOnExecute", BuildDetection.RegularBuild);
+				return SD.PropertyService.Get("SharpDevelop.BuildOnExecute", BuildDetection.RegularBuild);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.BuildOnExecute", value);
+				SD.PropertyService.Set("SharpDevelop.BuildOnExecute", value);
 			}
 		}
 		
 		public static BuildOutputVerbosity DefaultBuildOutputVerbosity {
 			get {
-				return PropertyService.Get("SharpDevelop.DefaultBuildOutputVerbosity", BuildOutputVerbosity.Normal);
+				return SD.PropertyService.Get("SharpDevelop.DefaultBuildOutputVerbosity", BuildOutputVerbosity.Normal);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.DefaultBuildOutputVerbosity", value);
+				SD.PropertyService.Set("SharpDevelop.DefaultBuildOutputVerbosity", value);
 			}
 		}
 		#endregion

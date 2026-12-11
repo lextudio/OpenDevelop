@@ -61,7 +61,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 		
 		public override void JumpTo()
 		{
-			FileService.JumpToFilePosition(this.FileName,
+			SD.FileService.JumpToFilePosition(Core.FileName.Create(this.FileName),
 			                               this.LineNumber,
 			                               this.Column);
 		}

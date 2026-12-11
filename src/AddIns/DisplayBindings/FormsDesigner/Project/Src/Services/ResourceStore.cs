@@ -455,8 +455,8 @@ namespace ICSharpCode.FormsDesigner.Services
 				FileProjectItem newFileProjectItem = new FileProjectItem(project, ItemType.EmbeddedResource);
 				newFileProjectItem.DependentUpon = Path.GetFileName(formFileName);
 				newFileProjectItem.Include = FileUtility.GetRelativePath(project.Directory, resourceFileName);
-				ProjectService.AddProjectItem(project, newFileProjectItem);
-				FileService.FireFileCreated(resourceFileName, false);
+				project.Items.Add(newFileProjectItem);
+				SD.FileService.FireFileCreated(resourceFileName, false);
 
 				// Nesting the new resource file under the form's node in the project tree is out
 				// of MVP scope: ProjectBrowserPad is now a stub with no ProjectBrowserControl/

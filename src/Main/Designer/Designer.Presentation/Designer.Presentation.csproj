@@ -1,6 +1,8 @@
 ﻿<Project Sdk="LibreWPF.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- OD0001: the services behind SD are not available to this assembly. -->
+    <NoWarn>$(NoWarn);OD0001</NoWarn>
     <UseWPF>true</UseWPF>
     <AssemblyName>ICSharpCode.Designer.Presentation</AssemblyName>
     <RootNamespace>ICSharpCode.SharpDevelop.Designer.Presentation</RootNamespace>

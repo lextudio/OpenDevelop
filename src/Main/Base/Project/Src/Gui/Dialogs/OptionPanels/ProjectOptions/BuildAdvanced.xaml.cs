@@ -133,7 +133,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			if (int.TryParse(dllBaseAddressWithoutHexPrefix, style, NumberFormatInfo.InvariantInfo, out val)) {
 				BaseAddress.Value = val.ToString(NumberFormatInfo.InvariantInfo);
 			} else {
-				MessageService.ShowMessage("${res:Dialog.ProjectOptions.PleaseEnterValidNumber}");
+				SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.PleaseEnterValidNumber}");
 				return false;
 			}
 			// targetCPU is saved in targetCPUCombobox_SelectionChanged

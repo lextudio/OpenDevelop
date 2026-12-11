@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -21,7 +22,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var panel = new DockPanel { LastChildFill = true };
 			var button = new Button { Name = EditButtonName, Content = "…", ToolTip = "Edit tree items", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
 			button.Click += (_, _) => TreeItemsEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
-				Window.GetWindow(button), exception => { LoggingService.Error(exception); MessageService.ShowError(exception.Message); });
+				Window.GetWindow(button), exception => { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); });
 			DockPanel.SetDock(button, Dock.Right); panel.Children.Add(button);
 			var value = new TextBlock { Margin = new Thickness(5, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 			BindingOperations.SetBinding(value, TextBlock.TextProperty, new Binding("Value") { Source = propertyItem, Mode = BindingMode.OneWay });

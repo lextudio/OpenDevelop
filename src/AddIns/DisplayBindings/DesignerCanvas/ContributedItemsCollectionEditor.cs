@@ -33,7 +33,7 @@ public sealed class ContributedItemsCollectionEditor : ITypeEditor
 		button.Click += (_, _) => CollectionItemsEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 			Window.GetWindow(button), exception => {
 				LoggingService.Error(exception);
-				MessageService.ShowError(exception.Message);
+				SD.MessageService.ShowError(exception.Message);
 			});
 		DockPanel.SetDock(button, Dock.Right);
 		panel.Children.Add(button);

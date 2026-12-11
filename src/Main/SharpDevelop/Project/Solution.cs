@@ -153,7 +153,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				var newFileName = directory.CombineFile(value + ext);
 				SuspendChangeWatcher();
 				try {
-					if (!FileService.RenameFile(fileName, newFileName, false)) {
+					if (!SD.FileService.RenameFile(fileName, newFileName, false)) {
 						return;
 					}
 					base.Name = value;
@@ -524,15 +524,15 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 				ResumeChangeWatcher();
 			} catch (IOException ex) {
-				MessageService.ShowErrorFormatted("${res:SharpDevelop.Solution.CannotSave.IOException}", fileName, ex.Message);
+				SD.MessageService.ShowErrorFormatted("${res:SharpDevelop.Solution.CannotSave.IOException}", fileName, ex.Message);
 			} catch (UnauthorizedAccessException ex) {
 				FileAttributes attributes = File.GetAttributes(fileName);
 				if ((FileAttributes.ReadOnly & attributes) == FileAttributes.ReadOnly) {
-					MessageService.ShowErrorFormatted("${res:SharpDevelop.Solution.CannotSave.ReadOnly}", fileName);
+					SD.MessageService.ShowErrorFormatted("${res:SharpDevelop.Solution.CannotSave.ReadOnly}", fileName);
 				}
 				else
 				{
-					MessageService.ShowErrorFormatted
+					SD.MessageService.ShowErrorFormatted
 					("${res:SharpDevelop.Solution.CannotSave.UnauthorizedAccessException}", fileName, ex.Message);
 				}
 			}

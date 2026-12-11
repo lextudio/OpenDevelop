@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.PackageManagement
@@ -24,11 +25,11 @@ namespace ICSharpCode.PackageManagement
 	public class PackageManagementPropertyService : IPropertyService
 	{
 		public string DataDirectory {
-			get { return PropertyService.DataDirectory; }
+			get { return SD.PropertyService.DataDirectory; }
 		}
 		
 		public string ConfigDirectory {
-			get { return PropertyService.ConfigDirectory; }
+			get { return SD.PropertyService.ConfigDirectory; }
 		}
 	}
 }

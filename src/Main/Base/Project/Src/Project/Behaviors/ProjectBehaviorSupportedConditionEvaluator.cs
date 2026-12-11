@@ -31,7 +31,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (!Guid.TryParse(condition.Properties["guid"], out conditionGuid))
 				return true;
 			
-			IProject project = owner as IProject ?? ProjectService.CurrentProject;
+			IProject project = owner as IProject ?? SD.ProjectService.CurrentProject;
 			if (project == null)
 				return false;
 			return project.HasProjectType(conditionGuid);

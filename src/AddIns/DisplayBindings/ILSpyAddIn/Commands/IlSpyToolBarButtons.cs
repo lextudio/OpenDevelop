@@ -81,7 +81,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 				try {
 					Execute();
 				} catch (Exception ex) {
-					MessageService.ShowException(ex);
+					SD.MessageService.ShowException(ex);
 				}
 			};
 			UpdateStatus();

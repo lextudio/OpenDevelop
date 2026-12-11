@@ -102,7 +102,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					WindowsDebugger.Instance.JumpToCurrentLine();
 					WindowsDebugger.RefreshPads();
 				} else {
-					MessageService.ShowMessage("${res:MainWindow.Windows.Debug.Threads.CannotSwitchWhileRunning}", "${res:MainWindow.Windows.Debug.Threads.ThreadSwitch}");
+					SD.MessageService.ShowMessage("${res:MainWindow.Windows.Debug.Threads.CannotSwitchWhileRunning}", "${res:MainWindow.Windows.Debug.Threads.ThreadSwitch}");
 				}
 			}
 		}

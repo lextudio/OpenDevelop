@@ -73,15 +73,15 @@ namespace BlueprintBinding
 		{
 			var file = SD.Workbench?.ActiveViewContent?.PrimaryFile;
 			if (file == null || !string.Equals(Path.GetExtension(file.FileName), extension, StringComparison.OrdinalIgnoreCase)) {
-				MessageService.ShowMessage($"Open a {extension} file first.");
+				SD.MessageService.ShowMessage($"Open a {extension} file first.");
 				return;
 			}
 			if (BlueprintCompilerLocator.Find() is not { } compiler) {
-				MessageService.ShowMessage("blueprint-compiler was not found. Install it (for example brew install blueprint-compiler) or set " + BlueprintCompilerLocator.EnvironmentVariable + " to its path.");
+				SD.MessageService.ShowMessage("blueprint-compiler was not found. Install it (for example brew install blueprint-compiler) or set " + BlueprintCompilerLocator.EnvironmentVariable + " to its path.");
 				return;
 			}
 			if (file.IsDirty) file.SaveToDisk();
-			MessageService.ShowMessage(Summary(action(compiler, file.FileName), verb));
+			SD.MessageService.ShowMessage(Summary(action(compiler, file.FileName), verb));
 		}
 	}
 

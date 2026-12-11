@@ -81,7 +81,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 					StreamReader sr = File.OpenText(output);
 					string errorMessage = sr.ReadToEnd();
 					sr.Close();
-					MessageService.ShowMessage(errorMessage);
+					SD.MessageService.ShowMessage(errorMessage);
 					return null;
 				}
 				

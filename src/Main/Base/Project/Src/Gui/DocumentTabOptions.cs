@@ -68,36 +68,36 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// </summary>
 		public static Dock Placement {
 			get {
-				string stored = PropertyService.Get(PlacementProperty, nameof(Dock.Top));
+				string stored = SD.PropertyService.Get(PlacementProperty, nameof(Dock.Top));
 				return Enum.TryParse(stored, out Dock placement) && (placement == Dock.Left || placement == Dock.Right)
 					? placement
 					: Dock.Top;
 			}
-			set { PropertyService.Set(PlacementProperty, value.ToString()); }
+			set { SD.PropertyService.Set(PlacementProperty, value.ToString()); }
 		}
 
 		/// <summary>Whether the pinned tabs get a row of their own above the other tabs.</summary>
 		public static bool PinnedTabsInSeparateRow {
-			get { return PropertyService.Get(PinnedTabsInSeparateRowProperty, false); }
-			set { PropertyService.Set(PinnedTabsInSeparateRowProperty, value); }
+			get { return SD.PropertyService.Get(PinnedTabsInSeparateRowProperty, false); }
+			set { SD.PropertyService.Set(PinnedTabsInSeparateRowProperty, value); }
 		}
 
 		/// <summary>Whether an unpinned tab offers a pin button while it is selected or under the pointer.</summary>
 		public static bool ShowPinButtonOnUnpinnedTabs {
-			get { return PropertyService.Get(ShowPinButtonOnUnpinnedTabsProperty, true); }
-			set { PropertyService.Set(ShowPinButtonOnUnpinnedTabsProperty, value); }
+			get { return SD.PropertyService.Get(ShowPinButtonOnUnpinnedTabsProperty, true); }
+			set { SD.PropertyService.Set(ShowPinButtonOnUnpinnedTabsProperty, value); }
 		}
 
 		/// <summary>Whether tabs that do not fit in one row continue on further rows instead of being hidden.</summary>
 		public static bool WrapTabs {
-			get { return PropertyService.Get(WrapTabsProperty, false); }
-			set { PropertyService.Set(WrapTabsProperty, value); }
+			get { return SD.PropertyService.Get(WrapTabsProperty, false); }
+			set { SD.PropertyService.Set(WrapTabsProperty, value); }
 		}
 
 		/// <summary>Whether a single click on a file in the Projects pad opens it in the preview tab.</summary>
 		public static bool PreviewSelectedFiles {
-			get { return PropertyService.Get(PreviewSelectedFilesProperty, true); }
-			set { PropertyService.Set(PreviewSelectedFilesProperty, value); }
+			get { return SD.PropertyService.Get(PreviewSelectedFilesProperty, true); }
+			set { SD.PropertyService.Set(PreviewSelectedFilesProperty, value); }
 		}
 
 		/// <summary>
@@ -105,26 +105,26 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// current statement) goes to the preview tab instead of getting a tab of its own.
 		/// </summary>
 		public static bool PreviewNavigatedFiles {
-			get { return PropertyService.Get(PreviewNavigatedFilesProperty, true); }
-			set { PropertyService.Set(PreviewNavigatedFilesProperty, value); }
+			get { return SD.PropertyService.Get(PreviewNavigatedFilesProperty, true); }
+			set { SD.PropertyService.Set(PreviewNavigatedFilesProperty, value); }
 		}
 
 		/// <summary>Whether a tab has a close button.</summary>
 		public static bool ShowCloseButton {
-			get { return PropertyService.Get(ShowCloseButtonProperty, true); }
-			set { PropertyService.Set(ShowCloseButtonProperty, value); }
+			get { return SD.PropertyService.Get(ShowCloseButtonProperty, true); }
+			set { SD.PropertyService.Set(ShowCloseButtonProperty, value); }
 		}
 
 		/// <summary>Whether the title of the selected tab is bold.</summary>
 		public static bool BoldSelectedTab {
-			get { return PropertyService.Get(BoldSelectedTabProperty, false); }
-			set { PropertyService.Set(BoldSelectedTabProperty, value); }
+			get { return SD.PropertyService.Get(BoldSelectedTabProperty, false); }
+			set { SD.PropertyService.Set(BoldSelectedTabProperty, value); }
 		}
 
 		/// <summary>The least width of a tab in device-independent pixels; 0 for none.</summary>
 		public static int MinTabWidth {
-			get { return Math.Clamp(PropertyService.Get(MinTabWidthProperty, 0), 0, LargestTabWidthLimit); }
-			set { PropertyService.Set(MinTabWidthProperty, Math.Clamp(value, 0, LargestTabWidthLimit)); }
+			get { return Math.Clamp(SD.PropertyService.Get(MinTabWidthProperty, 0), 0, LargestTabWidthLimit); }
+			set { SD.PropertyService.Set(MinTabWidthProperty, Math.Clamp(value, 0, LargestTabWidthLimit)); }
 		}
 
 		/// <summary>
@@ -132,31 +132,31 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// <see cref="MinTabWidth"/> is not applied.
 		/// </summary>
 		public static int MaxTabWidth {
-			get { return Math.Clamp(PropertyService.Get(MaxTabWidthProperty, 0), 0, LargestTabWidthLimit); }
-			set { PropertyService.Set(MaxTabWidthProperty, Math.Clamp(value, 0, LargestTabWidthLimit)); }
+			get { return Math.Clamp(SD.PropertyService.Get(MaxTabWidthProperty, 0), 0, LargestTabWidthLimit); }
+			set { SD.PropertyService.Set(MaxTabWidthProperty, Math.Clamp(value, 0, LargestTabWidthLimit)); }
 		}
 
 		/// <summary>What the tabs are colored by. Any unknown stored value reads as <see cref="DocumentTabColoring.None"/>.</summary>
 		public static DocumentTabColoring Coloring {
 			get {
-				return Enum.TryParse(PropertyService.Get(ColoringProperty, nameof(DocumentTabColoring.None)), out DocumentTabColoring coloring)
+				return Enum.TryParse(SD.PropertyService.Get(ColoringProperty, nameof(DocumentTabColoring.None)), out DocumentTabColoring coloring)
 					&& Enum.IsDefined(typeof(DocumentTabColoring), coloring)
 					? coloring
 					: DocumentTabColoring.None;
 			}
-			set { PropertyService.Set(ColoringProperty, value.ToString()); }
+			set { SD.PropertyService.Set(ColoringProperty, value.ToString()); }
 		}
 
 		/// <summary>Whether a list of tabs beside the documents (<see cref="Placement"/>) is sorted by title.</summary>
 		public static bool SortTabListByName {
-			get { return PropertyService.Get(SortTabListByNameProperty, false); }
-			set { PropertyService.Set(SortTabListByNameProperty, value); }
+			get { return SD.PropertyService.Get(SortTabListByNameProperty, false); }
+			set { SD.PropertyService.Set(SortTabListByNameProperty, value); }
 		}
 
 		/// <summary>Whether a list of tabs beside the documents (<see cref="Placement"/>) is grouped by project.</summary>
 		public static bool GroupTabListByProject {
-			get { return PropertyService.Get(GroupTabListByProjectProperty, false); }
-			set { PropertyService.Set(GroupTabListByProjectProperty, value); }
+			get { return SD.PropertyService.Get(GroupTabListByProjectProperty, false); }
+			set { SD.PropertyService.Set(GroupTabListByProjectProperty, value); }
 		}
 	}
 }

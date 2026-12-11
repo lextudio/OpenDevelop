@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			string projectPath = defaultProjectLocationTextBox.Text;
 			if (projectPath.Length > 0) {
 				if (!FileUtility.IsValidPath(projectPath)) {
-					MessageService.ShowError(StringParser.Parse("${res:Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified}"));
+					SD.MessageService.ShowError(StringParser.Parse("${res:Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified}"));
 					return false;
 				}
 			}
@@ -85,11 +85,11 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public static string DefaultProjectCreationPath {
 			get {
-				return GetProjectCreationPath(PropertyService.Get("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath", ""),
+				return GetProjectCreationPath(SD.PropertyService.Get("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath", ""),
 				                              FileUtility.ApplicationRootPath, AppContext.BaseDirectory);
 			}
 			set {
-				PropertyService.Set("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath", value);
+				SD.PropertyService.Set("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath", value);
 			}
 		}
 		
@@ -114,10 +114,10 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 
 		public static bool LoadPrevProjectAtStartup {
 			get {
-				return PropertyService.Get("SharpDevelop.LoadPrevProjectOnStartup", false);
+				return SD.PropertyService.Get("SharpDevelop.LoadPrevProjectOnStartup", false);
 			}
 			set {
-				PropertyService.Set("SharpDevelop.LoadPrevProjectOnStartup", value);
+				SD.PropertyService.Set("SharpDevelop.LoadPrevProjectOnStartup", value);
 			}
 		}
 	}

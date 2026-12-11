@@ -1020,7 +1020,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 // the legacy constructor writes is only noise in the project file.
                 item.RemoveMetadata("Project");
                 item.RemoveMetadata("Name");
-                ProjectServiceCompat.AddProjectItem(project, item);
+                project.Items.Add(item);
             }
 
             var failed = new List<string>();
@@ -1041,7 +1041,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 {
                     HintPath = FileUtility.GetRelativePath(project.Directory, FileName.Create(assemblyPath))
                 };
-                ProjectServiceCompat.AddProjectItem(project, item);
+                project.Items.Add(item);
             }
 
             project.Save();

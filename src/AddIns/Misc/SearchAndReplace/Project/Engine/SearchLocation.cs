@@ -79,17 +79,17 @@ namespace SearchAndReplace
 					}
 					break;
 				case SearchTarget.WholeProject:
-					if (ProjectService.CurrentProject == null)
+					if (SD.ProjectService.CurrentProject == null)
 						break;
-					foreach (FileProjectItem item in ProjectService.CurrentProject.Items.OfType<FileProjectItem>())
+					foreach (FileProjectItem item in SD.ProjectService.CurrentProject.Items.OfType<FileProjectItem>())
 						files.Add(item.FileName);
 					break;
 				case SearchTarget.WholeSolution:
-					if (ProjectService.OpenSolution == null)
+					if (SD.ProjectService.CurrentSolution == null)
 						break;
-					foreach (var item in ProjectService.OpenSolution.AllItems.OfType<ISolutionFileItem>())
+					foreach (var item in SD.ProjectService.CurrentSolution.AllItems.OfType<ISolutionFileItem>())
 						files.Add(item.FileName);
-					foreach (var item in ProjectService.OpenSolution.Projects.SelectMany(p => p.Items).OfType<FileProjectItem>())
+					foreach (var item in SD.ProjectService.CurrentSolution.Projects.SelectMany(p => p.Items).OfType<FileProjectItem>())
 						files.Add(item.FileName);
 					break;
 				case SearchTarget.Directory:

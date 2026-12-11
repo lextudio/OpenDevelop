@@ -59,7 +59,7 @@ namespace ICSharpCode.SharpDevelop
 		
 		public virtual bool TryShowHelp(string fullTypeName)
 		{
-			FileService.OpenFile("http://msdn2.microsoft.com/library/" + Uri.EscapeDataString(fullTypeName));
+			SD.FileService.OpenFile(FileName.Create("http://msdn2.microsoft.com/library/" + Uri.EscapeDataString(fullTypeName)));
 			return true;
 		}
 		

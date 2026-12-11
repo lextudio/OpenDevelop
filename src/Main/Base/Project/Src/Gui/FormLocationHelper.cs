@@ -40,7 +40,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			if (isResizable) {
 				window.SourceInitialized += delegate {
 					var ownerLocation = GetOwnerLocation(window);
-					Rect bounds = PropertyService.Get(propertyName, GetDefaultBounds(window));
+					Rect bounds = SD.PropertyService.Get(propertyName, GetDefaultBounds(window));
 					bounds.Offset(ownerLocation.X, ownerLocation.Y);
 					bounds = Validate(bounds);
 					window.Left = bounds.X;
@@ -52,7 +52,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 				window.SourceInitialized += delegate {
 					var ownerLocation = GetOwnerLocation(window);
 					Size size = new Size(window.ActualWidth, window.ActualHeight);
-					Point location = PropertyService.Get(propertyName, GetDefaultLocation(window));
+					Point location = SD.PropertyService.Get(propertyName, GetDefaultLocation(window));
 					location.Offset(ownerLocation.X, ownerLocation.Y);
 					var bounds = Validate(new Rect(location, size));
 					window.Left = bounds.X;
@@ -63,10 +63,10 @@ namespace ICSharpCode.SharpDevelop.Gui
 				var relativeToOwner = GetLocationRelativeToOwner(window);
 				if (isResizable) {
 					if (window.WindowState == System.Windows.WindowState.Normal) {
-						PropertyService.Set(propertyName, new Rect(relativeToOwner, new Size(window.ActualWidth, window.ActualHeight)));
+						SD.PropertyService.Set(propertyName, new Rect(relativeToOwner, new Size(window.ActualWidth, window.ActualHeight)));
 					}
 				} else {
-					PropertyService.Set(propertyName, relativeToOwner);
+					SD.PropertyService.Set(propertyName, relativeToOwner);
 				}
 			};
 		}

@@ -28,7 +28,7 @@ namespace ICSharpCode.SharpDevelop
 {
 	static class UILanguageService
 	{
-		static string languagePath = Path.Combine(PropertyService.DataDirectory, "resources", "languages");
+		static string languagePath = Path.Combine(SD.PropertyService.DataDirectory, "resources", "languages");
 		
 		static ReadOnlyCollection<UILanguage> languages = null;
 		

@@ -27,6 +27,7 @@ using ICSharpCode.SharpDevelop.Util;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
+	[Obsolete("Use Extensibility.Workspaces() instead, or SD.ProjectService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public static class ProjectService
 	{
 		public static ISolution OpenSolution {

@@ -425,7 +425,7 @@ namespace ICSharpCode.XmlEditor
 
 		static void JumpTo(string fileName, int line, int column)
 		{
-			FileService.JumpToFilePosition(fileName, line + 1, column + 1);
+			SD.FileService.JumpToFilePosition(FileName.Create(fileName), line + 1, column + 1);
 		}
 
 		/// <summary>

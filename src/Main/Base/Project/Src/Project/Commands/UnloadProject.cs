@@ -34,7 +34,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			var project = ProjectService.CurrentProject;
+			var project = SD.ProjectService.CurrentProject;
 			if (project != null)
 				SD.ProjectService.UnloadProject(project);
 		}
@@ -51,7 +51,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			var project = ProjectService.CurrentProject;
+			var project = SD.ProjectService.CurrentProject;
 			if (project != null)
 				SD.ProjectService.ReloadProject(project);
 		}

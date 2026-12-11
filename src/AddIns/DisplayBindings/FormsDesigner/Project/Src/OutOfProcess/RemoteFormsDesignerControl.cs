@@ -24,6 +24,7 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.SharpDevelop.Designer.Surface;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.FormsDesigner.OutOfProcess
 {
@@ -255,11 +256,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			// Preserve the long-standing WinForms designer options in the OOP canvas. These used to
 			// be consumed only by the in-process DesignSurface, so the bitmap canvas silently ignored
 			// ShowGrid/SnapToGrid/UseSnapLines even though its Options dialog still advertised them.
-			controller.GridCellSize = Math.Max(1, PropertyService.Get("FormsDesigner.DesignerOptions.GridSizeWidth", 8));
-			var useSnapLines = PropertyService.Get("FormsDesigner.DesignerOptions.UseSnapLines", true);
-			controller.SnapToGrid = PropertyService.Get("FormsDesigner.DesignerOptions.SnapToGrid", true) && !useSnapLines;
+			controller.GridCellSize = Math.Max(1, SD.PropertyService.Get("FormsDesigner.DesignerOptions.GridSizeWidth", 8));
+			var useSnapLines = SD.PropertyService.Get("FormsDesigner.DesignerOptions.UseSnapLines", true);
+			controller.SnapToGrid = SD.PropertyService.Get("FormsDesigner.DesignerOptions.SnapToGrid", true) && !useSnapLines;
 			controller.SnapToGuides = useSnapLines;
-			controller.SetGridlines(PropertyService.Get("FormsDesigner.DesignerOptions.ShowGrid", false) && !useSnapLines);
+			controller.SetGridlines(SD.PropertyService.Get("FormsDesigner.DesignerOptions.ShowGrid", false) && !useSnapLines);
 			adorners = ExtensionLayer;
 			Capabilities = DesignerCanvasCapabilities.Zoom | DesignerCanvasCapabilities.Fit
 				| DesignerCanvasCapabilities.StatusBar | DesignerCanvasCapabilities.ShowNames | DesignerCanvasCapabilities.Gridlines;

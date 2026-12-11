@@ -248,7 +248,7 @@ namespace ICSharpCode.SharpDevelop.Project.Converter
 				try {
 					entry.UpgradeProject(selectedCompiler, selectedFramework);
 				} catch (ProjectUpgradeException ex) {
-					Core.MessageService.ShowError("Cannot upgrade '" + entry.Name + "': " + ex.Message);
+					SD.MessageService.ShowError("Cannot upgrade '" + entry.Name + "': " + ex.Message);
 					break;
 				}
 			}

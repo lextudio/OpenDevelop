@@ -66,7 +66,7 @@ namespace ICSharpCode.XmlEditor
 		/// </summary>
 		static void OpenNewXmlFile(string fileName, string xml)
 		{
-			FileService.NewFile(fileName, xml);
+			SD.FileService.NewFile(fileName, xml);
 		}
 		
 		/// <summary>

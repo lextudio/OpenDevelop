@@ -72,7 +72,7 @@ namespace Hornung.ResourceToolkit
 			LoggingService.Debug("ResourceToolkit: ProjectFileDictionary: Could not determine project for file '"+(fileName ?? "<null>")+"'.");
 			#endif
 			
-			return ProjectService.CurrentProject;
+			return SD.ProjectService.CurrentProject;
 		}
 		
 		/// <summary>
@@ -82,7 +82,7 @@ namespace Hornung.ResourceToolkit
 		/// <returns>The project that contains the specified file. If the file is not found in any project or there is no open project, <c>null</c> is returned.</returns>
 		static IProject GetProjectForFileInternal(string fileName)
 		{
-			if (ProjectService.OpenSolution != null) {
+			if (SD.ProjectService.CurrentSolution != null) {
 				IProject p;
 				if ((p = SD.ProjectService.FindProjectContainingFile(FileName.Create(fileName))) != null) {
 					return p;

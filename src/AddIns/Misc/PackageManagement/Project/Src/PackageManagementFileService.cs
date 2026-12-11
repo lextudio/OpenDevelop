@@ -32,7 +32,7 @@ namespace ICSharpCode.PackageManagement
 	{
 		public void RemoveFile(string path)
 		{
-			InvokeIfRequired(() => FileService.RemoveFile(path, false));
+			InvokeIfRequired(() => SD.FileService.RemoveFile(path, false));
 		}
 		
 		void InvokeIfRequired(Action action)
@@ -47,22 +47,22 @@ namespace ICSharpCode.PackageManagement
 		
 		public void RemoveDirectory(string path)
 		{
-			InvokeIfRequired(() => FileService.RemoveFile(path, true));
+			InvokeIfRequired(() => SD.FileService.RemoveFile(path, true));
 		}
 		
 		public void OpenFile(string fileName)
 		{
-			InvokeIfRequired(() => FileService.OpenFile(fileName));
+			InvokeIfRequired(() => SD.FileService.OpenFile(FileName.Create(fileName)));
 		}
 		
 		public IViewContent GetOpenFile(string fileName)
 		{
-			return InvokeIfRequired(() => FileService.GetOpenFile(fileName));
+			return InvokeIfRequired(() => SD.FileService.GetOpenFile(FileName.Create(fileName)));
 		}
 		
 		public void CopyFile(string oldFileName, string newFileName)
 		{
-			InvokeIfRequired(() => FileService.CopyFile(oldFileName, newFileName, isDirectory: false, overwrite: false));
+			InvokeIfRequired(() => SD.FileService.CopyFile(oldFileName, newFileName, isDirectory: false, overwrite: false));
 		}
 		
 		public void SaveFile(IViewContent view)

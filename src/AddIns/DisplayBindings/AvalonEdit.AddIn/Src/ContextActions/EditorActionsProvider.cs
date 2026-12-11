@@ -42,7 +42,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		
 		internal static void LoadProviderVisibilities(IEnumerable<IContextActionProvider> providers)
 		{
-			var disabledActions = new HashSet<string>(PropertyService.GetList<string>(PropertyServiceKey));
+			var disabledActions = new HashSet<string>(SD.PropertyService.GetList<string>(PropertyServiceKey));
 			foreach (var provider in providers) {
 				provider.IsVisible = !(provider.AllowHiding && disabledActions.Contains(provider.ID));
 			}
@@ -50,7 +50,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		
 		internal static void SaveProviderVisibilities(IEnumerable<IContextActionProvider> providers)
 		{
-			PropertyService.SetList(PropertyServiceKey, providers.Where(p => !p.IsVisible).Select(p => p.ID));
+			SD.PropertyService.SetList(PropertyServiceKey, providers.Where(p => !p.IsVisible).Select(p => p.ID));
 		}
 		
 		readonly IList<IContextActionProvider> providers;

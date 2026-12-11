@@ -19,6 +19,7 @@
 using System;
 using System.Windows.Controls;
 using System.Windows.Input;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 
@@ -54,8 +55,8 @@ namespace SearchAndReplace
 		}
 		
 		public static SearchResultGroupingKind GroupingKind {
-			get { return PropertyService.Get("SearchAndReplace.GroupResults", SearchResultGroupingKind.Flat); }
-			set { PropertyService.Set("SearchAndReplace.GroupResults", value); }
+			get { return SD.PropertyService.Get("SearchAndReplace.GroupResults", SearchResultGroupingKind.Flat); }
+			set { SD.PropertyService.Set("SearchAndReplace.GroupResults", value); }
 		}
 	}
 }

@@ -43,8 +43,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		static readonly string langPropName = "CoreProperties.UILanguage";
 		
 		public static UILanguage CurrentLanguage {
-			get { return GetCulture(PropertyService.Get(langPropName, "en")); }
-			set { PropertyService.Set(langPropName, value.Code); }
+			get { return GetCulture(SD.PropertyService.Get(langPropName, "en")); }
+			set { SD.PropertyService.Set(langPropName, value.Code); }
 		}
 		
 		static UILanguage GetCulture(string languageCode)

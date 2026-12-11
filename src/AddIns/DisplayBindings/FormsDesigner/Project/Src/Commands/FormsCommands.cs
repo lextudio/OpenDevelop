@@ -97,7 +97,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 					menuCommandService.GlobalInvoke(CommandID);
 				}
 			} catch (Exception e) {
-				MessageService.ShowException(e);
+				SD.MessageService.ShowException(e);
 			}
 		}
 	}

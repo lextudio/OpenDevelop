@@ -190,7 +190,7 @@ namespace ICSharpCode.ILSpyAddIn
 				// ignore cancellation
 			} catch (Exception ex) {
 				if (cancellation.IsCancellationRequested) {
-					MessageService.ShowException(ex);
+					SD.MessageService.ShowException(ex);
 					return;
 				}
 				SD.AnalyticsMonitor.TrackException(ex);

@@ -19,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		{
 			var trust = SD.GetService<IWorkspaceTrustService>();
 			if (trust == null) {
-				MessageService.ShowMessage(WorkspaceTrust.Text("WorkspaceTrust.NotAvailable", "Workspace Trust is not available."));
+				SD.MessageService.ShowMessage(WorkspaceTrust.Text("WorkspaceTrust.NotAvailable", "Workspace Trust is not available."));
 				return;
 			}
 

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -44,7 +45,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					current = entry == ResourceReferenceEntries.NoneEntry ? "" : entry;
 				} catch (System.Exception exception) {
 					LoggingService.Error(exception);
-					MessageService.ShowError(exception.Message);
+					SD.MessageService.ShowError(exception.Message);
 					combo.SelectedItem = string.IsNullOrEmpty(current) ? ResourceReferenceEntries.NoneEntry : current;
 				}
 			};

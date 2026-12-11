@@ -214,17 +214,17 @@ namespace ICSharpCode.XmlEditor
 		
 		public void ShowErrorFormatted(string format, string parameter)
 		{
-			MessageService.ShowErrorFormatted(format, parameter);
+			SD.MessageService.ShowErrorFormatted(format, parameter);
 		}
 		
 		public void ShowExceptionError(Exception ex, string message)
 		{
-			MessageService.ShowException(ex, message);
+			SD.MessageService.ShowException(ex, message);
 		}
 		
 		public void ShowError(string message)
 		{
-			MessageService.ShowError(message);
+			SD.MessageService.ShowError(message);
 		}
 		
 		public void ScrollXmlSchemaListItemIntoView(XmlSchemaListItem schemaListItem)

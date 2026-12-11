@@ -9,7 +9,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
-    <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+    <!-- OD0001: the services behind SD are not available to this assembly. -->
+    <NoWarn>$(NoWarn);CA1416;WFO1000;OD0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Core\Project\ICSharpCode.Core.csproj" />

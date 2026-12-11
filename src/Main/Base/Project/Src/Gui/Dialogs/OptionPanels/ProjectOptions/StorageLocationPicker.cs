@@ -135,7 +135,7 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				helpButton.SetValueToExtension(MenuItem.HeaderProperty, new LocalizeExtension("Global.HelpButtonText"));
 				helpButton.Click += delegate(object sender, RoutedEventArgs e) {
 					e.Handled = true;
-					Core.MessageService.ShowMessage("${res:Dialog.ProjectOptions.StorageLocationHelp}");
+					SD.MessageService.ShowMessage("${res:Dialog.ProjectOptions.StorageLocationHelp}");
 				};
 				contextMenu.Items.Add(helpButton);
 				

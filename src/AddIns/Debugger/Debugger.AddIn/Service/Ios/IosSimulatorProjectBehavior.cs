@@ -73,7 +73,7 @@ namespace Debugger.AddIn.Ios
 				return;
 			}
 			if (withDebugging && SD.Debugger.IsDebugging) {
-				MessageService.ShowMessage("${res:XML.MainMenu.DebugMenu.Error.IsDebugging}");
+				SD.MessageService.ShowMessage("${res:XML.MainMenu.DebugMenu.Error.IsDebugging}");
 				return;
 			}
 			if (Interlocked.Exchange(ref starting, 1) == 1) {
@@ -221,7 +221,7 @@ namespace Debugger.AddIn.Ios
 		{
 			if (!OperatingSystem.IsMacOS())
 				return false;
-			project ??= ProjectService.CurrentProject;
+			project ??= SD.ProjectService.CurrentProject;
 			return project != null && ProjectTargetFrameworkService.GetTargetFrameworks(project).Any(IosSimulatorDebugSupport.IsDebuggableTargetFramework);
 		}
 	}

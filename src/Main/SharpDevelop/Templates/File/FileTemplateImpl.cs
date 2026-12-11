@@ -329,7 +329,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 							ICommand command = (ICommand)SD.AddInTree.BuildItem(el.GetAttribute("path"), null);
 							return command.Execute;
 						} catch (TreePathNotFoundException ex) {
-							MessageService.ShowWarning(ex.Message + " - in " + el.OwnerDocument.DocumentElement.GetAttribute("fileName"));
+							SD.MessageService.ShowWarning(ex.Message + " - in " + el.OwnerDocument.DocumentElement.GetAttribute("fileName"));
 							return null;
 						}
 					} else {
@@ -358,7 +358,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 						string fileName = StringParser.Parse(defaultName, new StringTagPair("Number", curNumber.ToString()));
 						if (basePath == null) {
 							bool found = false;
-							foreach (string openFile in FileService.GetOpenFiles()) {
+							foreach (string openFile in SD.FileService.OpenPrimaryFiles) {
 								if (Path.GetFileName(openFile) == fileName) {
 									found = true;
 									break;
@@ -372,7 +372,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 						++curNumber;
 					}
 				} catch (Exception e) {
-					MessageService.ShowException(e);
+					SD.MessageService.ShowException(e);
 				}
 			}
 			return StringParser.Parse(defaultName);
@@ -444,7 +444,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 					IEnumerable<ProjectItem> refs = project.GetItemsOfType(ItemType.Reference);
 					if (!refs.Any(projItem => string.Equals(projItem.Include, reference.Include, StringComparison.OrdinalIgnoreCase))) {
 						ReferenceProjectItem projItem = (ReferenceProjectItem)reference.CloneFor(project);
-						ProjectService.AddProjectItem(project, projItem);
+						project.Items.Add(projItem);
 						ProjectBrowserPad.RefreshView();
 					}
 				}
@@ -452,7 +452,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 			
 			foreach (FileDescriptionTemplate newfile in FileDescriptionTemplates) {
 				if (!IsFilenameAvailable(StringParser.Parse(newfile.Name))) {
-					MessageService.ShowError(string.Format("Filename {0} is in use.\nChoose another one", StringParser.Parse(newfile.Name))); // TODO : translate
+					SD.MessageService.ShowError(string.Format("Filename {0} is in use.\nChoose another one", StringParser.Parse(newfile.Name))); // TODO : translate
 					return null;
 				}
 			}
@@ -496,7 +496,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 			}
 			// raise FileCreated event for the new files.
 			foreach (var fileName in result.NewFiles) {
-				FileService.FireFileCreated(fileName, false);
+				SD.FileService.FireFileCreated(fileName, false);
 			}
 			
 			if (project != null) {

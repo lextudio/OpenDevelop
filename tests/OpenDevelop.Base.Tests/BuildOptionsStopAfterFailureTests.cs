@@ -23,7 +23,7 @@ public sealed class BuildOptionsStopAfterFailureTests : IDisposable
 	{
 		BuildOptions.StopSolutionBuildAfterFirstFailure = true;
 		Assert.True(BuildOptions.StopSolutionBuildAfterFirstFailure);
-		Assert.True(PropertyService.Get("SharpDevelop.StopSolutionBuildAfterFirstFailure", false));
+		Assert.True(SD.PropertyService.Get("SharpDevelop.StopSolutionBuildAfterFirstFailure", false));
 
 		BuildOptions.StopSolutionBuildAfterFirstFailure = false;
 		Assert.False(BuildOptions.StopSolutionBuildAfterFirstFailure);

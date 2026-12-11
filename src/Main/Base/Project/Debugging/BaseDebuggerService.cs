@@ -125,7 +125,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 					StringParser.Parse("${res:Global.Yes}"),
 					StringParser.Parse("${res:Global.No}")
 				};
-				int result = MessageService.ShowCustomDialog(caption, message, 0, // yes
+				int result = SD.MessageService.ShowCustomDialog(caption, message, 0, // yes
 				1, // no
 				buttonLabels);
 				if (result == 0) {
@@ -252,7 +252,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		public virtual void JumpToCurrentLine(string sourceFullFilename, int startLine, int startColumn, int endLine, int endColumn)
 		{
-			FileService.PreviewFilePosition(sourceFullFilename, startLine, startColumn);
+			SD.FileService.PreviewFilePosition(FileName.Create(sourceFullFilename), startLine, startColumn);
 		}
 	}
 }

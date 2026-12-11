@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				              	WorkingDirectory = Path.GetDirectoryName(file.FileName)
 				              });
 			} catch (Exception ex) {
-				MessageService.ShowError(ex.Message);
+				SD.MessageService.ShowError(ex.Message);
 			}
 			return null;
 		}

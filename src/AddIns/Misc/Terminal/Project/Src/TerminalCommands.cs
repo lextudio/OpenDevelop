@@ -223,7 +223,7 @@ namespace OpenDevelop.Terminal
 			var pad = TerminalPaneModel.Current;
 			if (pad?.ActivePane == null)
 				return;
-			var name = MessageService.ShowInputBox("Rename Terminal", "Name for this terminal (empty restores the shell's title):", TerminalPaneModel.Name(pad.ActivePane));
+			var name = SD.MessageService.ShowInputBox("Rename Terminal", "Name for this terminal (empty restores the shell's title):", TerminalPaneModel.Name(pad.ActivePane));
 			if (name != null)
 				pad.RenameActive(name);
 		}

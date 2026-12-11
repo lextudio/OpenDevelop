@@ -96,7 +96,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Dictionary<string, (TextBox Foreground, TextBox Background)> editors = new Dictionary<string, (TextBox, TextBox)>(StringComparer.Ordinal);
 		readonly Action<string> warn;
 
-		public ExtensionClassificationColorsPanel() : this(message => MessageService.ShowWarning(message)) { }
+		public ExtensionClassificationColorsPanel() : this(message => SD.MessageService.ShowWarning(message)) { }
 
 		public ExtensionClassificationColorsPanel(Action<string> warn)
 		{

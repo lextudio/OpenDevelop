@@ -1045,7 +1045,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							while (vc.IsDirty) {
 								ICSharpCode.SharpDevelop.Commands.SaveFileHelper.Save(vc);
 								if (vc.IsDirty) {
-									if (MessageService.AskQuestion("${res:MainWindow.DiscardChangesMessage}")) {
+									if (SD.MessageService.AskQuestion("${res:MainWindow.DiscardChangesMessage}")) {
 										break;
 									}
 								}

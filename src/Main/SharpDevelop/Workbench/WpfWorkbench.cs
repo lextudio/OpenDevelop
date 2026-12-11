@@ -441,12 +441,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					descriptor.BringPadToFront();
 			}
 			
-			SharpDevelop.FileService.FileRemoved += CheckRemovedOrReplacedFile;
-			SharpDevelop.FileService.FileReplaced += CheckRemovedOrReplacedFile;
-			SharpDevelop.FileService.FileRenamed += CheckRenamedFile;
+			SD.FileService.FileRemoved += CheckRemovedOrReplacedFile;
+			SD.FileService.FileReplaced += CheckRemovedOrReplacedFile;
+			SD.FileService.FileRenamed += CheckRenamedFile;
 			
-			SharpDevelop.FileService.FileRemoved += ((RecentOpen)SD.FileService.RecentOpen).FileRemoved;
-			SharpDevelop.FileService.FileRenamed += ((RecentOpen)SD.FileService.RecentOpen).FileRenamed;
+			SD.FileService.FileRemoved += ((RecentOpen)SD.FileService.RecentOpen).FileRemoved;
+			SD.FileService.FileRenamed += ((RecentOpen)SD.FileService.RecentOpen).FileRenamed;
 			
 			requerySuggestedEventHandler = new EventHandler(CommandManager_RequerySuggested);
 			CommandManager.RequerySuggested += requerySuggestedEventHandler;
@@ -500,7 +500,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					// catch exceptions - e.g. incorrectly installed mail client
 				}
 			} else {
-				SharpDevelop.FileService.OpenFile(e.Uri.ToString());
+				SD.FileService.OpenFile(FileName.Create(e.Uri.ToString()));
 			}
 		}
 		
@@ -1075,7 +1075,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					
 					mementoCapable.SetMemento(this.LoadOrCreateViewContentMementos().NestedProperties(key));
 				} catch (Exception e) {
-					MessageService.ShowException(e, "Can't get/set memento");
+					SD.MessageService.ShowException(e, "Can't get/set memento");
 				}
 			}
 		}
@@ -1119,7 +1119,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				
 				var shutdownService = (ShutdownService)SD.ShutdownService;
 				if (shutdownService.CurrentReasonPreventingShutdown != null) {
-					MessageService.ShowMessage(shutdownService.CurrentReasonPreventingShutdown);
+					SD.MessageService.ShowMessage(shutdownService.CurrentReasonPreventingShutdown);
 					e.Cancel = true;
 					return;
 				}
@@ -1153,7 +1153,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					e.Handled = true;
 				}
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 			}
 		}
 		
@@ -1166,7 +1166,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					e.Handled = true;
 				}
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 			}
 		}
 		
@@ -1216,7 +1216,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						SD.FileService.OpenFile(fileName);
 				}
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 			}
 		}
 		

@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			if (textEditor == null) {
-				MessageService.ShowMessage("Open a text document to count its words.", "Word Count");
+				SD.MessageService.ShowMessage("Open a text document to count its words.", "Word Count");
 				return;
 			}
 			
@@ -54,7 +54,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 			// A trailing newline ends the last line rather than starting another one.
 			int lines = text.Length == 0 ? 0 : text.Split('\n').Length - (text.EndsWith("\n", StringComparison.Ordinal) ? 1 : 0);
 			string scope = selection ? "Selection" : System.IO.Path.GetFileName(textEditor.FileName);
-			MessageService.ShowMessage(string.Format(
+			SD.MessageService.ShowMessage(string.Format(
 				"{0}\n\nWords: {1:N0}\nCharacters: {2:N0}\nCharacters (no whitespace): {3:N0}\nLines: {4:N0}",
 				scope, Word.Matches(text).Count, text.Length, Regex.Replace(text, @"\s", "").Length, lines), "Word Count");
 		}

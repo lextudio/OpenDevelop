@@ -16,13 +16,13 @@ namespace ICSharpCode.SharpDevelop.Updates
 		const string LastSuccessfulUpdateCheckKey = "Updates.LastSuccessfulUpdateCheck";
 
 		public bool AutomaticUpdateCheckEnabled {
-			get { return PropertyService.Get(AutomaticUpdateCheckEnabledKey, true); }
-			set { PropertyService.Set(AutomaticUpdateCheckEnabledKey, value); }
+			get { return SD.PropertyService.Get(AutomaticUpdateCheckEnabledKey, true); }
+			set { SD.PropertyService.Set(AutomaticUpdateCheckEnabledKey, value); }
 		}
 
 		public DateTime? LastSuccessfulUpdateCheck {
 			get {
-				string stored = PropertyService.Get<string>(LastSuccessfulUpdateCheckKey, (string)null);
+				string stored = SD.PropertyService.Get<string>(LastSuccessfulUpdateCheckKey, (string)null);
 				if (string.IsNullOrEmpty(stored))
 					return null;
 				if (DateTime.TryParse(stored, System.Globalization.CultureInfo.InvariantCulture,
@@ -30,7 +30,7 @@ namespace ICSharpCode.SharpDevelop.Updates
 					return parsed;
 				return null;
 			}
-			set { PropertyService.Set(LastSuccessfulUpdateCheckKey, value?.ToString("o", System.Globalization.CultureInfo.InvariantCulture)); }
+			set { SD.PropertyService.Set(LastSuccessfulUpdateCheckKey, value?.ToString("o", System.Globalization.CultureInfo.InvariantCulture)); }
 		}
 	}
 }

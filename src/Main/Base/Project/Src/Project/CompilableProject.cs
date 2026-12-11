@@ -395,8 +395,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			
 			if (!project.IsFileInProject(appConfigFileName)) {
 				FileProjectItem fpi = new FileProjectItem(project, ItemType.None, "app.config");
-				ProjectService.AddProjectItem(project, fpi);
-				FileService.FireFileCreated(appConfigFileName, false);
+				project.Items.Add(fpi);
+				SD.FileService.FireFileCreated(appConfigFileName, false);
 				ICSharpCode.ILSpy.Util.MessageBus.Send(project, new ProjectTreeChangedMessageEventArgs(project));
 			}
 			return appConfigFileName;

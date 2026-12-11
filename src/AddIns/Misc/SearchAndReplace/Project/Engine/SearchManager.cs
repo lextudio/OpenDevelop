@@ -391,7 +391,7 @@ namespace SearchAndReplace
 						foreach (var m in searchedFile.Matches)
 							MarkResult(m, false);
 					},
-					error => MessageService.ShowException(error),
+					error => SD.MessageService.ShowException(error),
 					() => ShowMarkDoneMessage(count)
 				);
 		}
@@ -451,7 +451,7 @@ namespace SearchAndReplace
 		{
 			IViewContent viewContent;
 			if (fileName != null) {
-				viewContent = FileService.OpenFile(fileName, switchToOpenedView);
+				viewContent = SD.FileService.OpenFile(FileName.Create(fileName), switchToOpenedView);
 			} else {
 				viewContent = SD.Workbench.ActiveViewContent;
 			}
@@ -486,7 +486,7 @@ namespace SearchAndReplace
 			if (count == 0) {
 				ShowNotFoundMessage();
 			} else {
-				MessageService.ShowMessage(
+				SD.MessageService.ShowMessage(
 					StringParser.Parse("${res:ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone}",
 					                   new StringTagPair("Count", count.ToString())),
 					"${res:Global.FinishedCaptionText}");
@@ -498,7 +498,7 @@ namespace SearchAndReplace
 			if (count == 0) {
 				ShowNotFoundMessage();
 			} else {
-				MessageService.ShowMessage(
+				SD.MessageService.ShowMessage(
 					StringParser.Parse("${res:ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone}",
 					                   new StringTagPair("Count", count.ToString())),
 					"${res:Global.FinishedCaptionText}");
@@ -507,7 +507,7 @@ namespace SearchAndReplace
 
 		static void ShowNotFoundMessage()
 		{
-			MessageService.ShowMessage("${res:Dialog.NewProject.SearchReplace.SearchStringNotFound}", "${res:Dialog.NewProject.SearchReplace.SearchStringNotFound.Title}");
+			SD.MessageService.ShowMessage("${res:Dialog.NewProject.SearchReplace.SearchStringNotFound}", "${res:Dialog.NewProject.SearchReplace.SearchStringNotFound.Title}");
 		}
 		#endregion
 

@@ -203,7 +203,7 @@ namespace ICSharpCode.SharpDevelop.Parser
 					} catch (OperationCanceledException) {
 						// ignore cancellation
 					} catch (Exception ex) {
-						MessageService.ShowException(ex, "Error on LoadSolutionProjects thread");
+						SD.MessageService.ShowException(ex, "Error on LoadSolutionProjects thread");
 					}
 				}
 			}

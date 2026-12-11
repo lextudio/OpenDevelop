@@ -256,7 +256,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public override void Start(ProcessStartInfo processStartInfo)
 		{
 			if (IsDebugging) {
-				MessageService.ShowMessage(errorDebugging);
+				SD.MessageService.ShowMessage(errorDebugging);
 				return;
 			}
 
@@ -699,14 +699,14 @@ namespace ICSharpCode.SharpDevelop.Services
 				using (var process = Process.GetProcessById(processId))
 					Attach(process);
 			} catch (ArgumentException) {
-				MessageService.ShowMessage("The selected process is no longer running.");
+				SD.MessageService.ShowMessage("The selected process is no longer running.");
 			}
 		}
 
 		public override void Attach(Process existingProcess)
 		{
 			if (IsDebugging) {
-				MessageService.ShowMessage(errorDebugging);
+				SD.MessageService.ShowMessage(errorDebugging);
 				return;
 			}
 			OnDebugStarting(EventArgs.Empty);
@@ -721,7 +721,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public bool StartIosSimulatorDebugging(int processId, string debuggerLibraryDirectory, string containerTempDirectory)
 		{
 			if (IsDebugging) {
-				MessageService.ShowMessage(errorDebugging);
+				SD.MessageService.ShowMessage(errorDebugging);
 				return false;
 			}
 			OnDebugStarting(EventArgs.Empty);
@@ -880,7 +880,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public override void StartWithoutDebugging(ProcessStartInfo processStartInfo)
 		{
 			if (IsDebugging) {
-				MessageService.ShowMessage(errorDebugging);
+				SD.MessageService.ShowMessage(errorDebugging);
 				return;
 			}
 			// As SharpDevelop did: start the program and forget it. No debug session, so the
@@ -891,7 +891,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				LastProcessStartedWithoutDebugging = Process.Start(CreateStartWithoutDebuggingInfo(processStartInfo));
 				ICSharpCode.SharpDevelop.Project.StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
-				MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
+				SD.MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
 			}
 		}
 
@@ -946,7 +946,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public override void Stop()
 		{
 			if (!IsDebugging) {
-				MessageService.ShowMessage(errorNotDebugging, "${res:XML.MainMenu.DebugMenu.Stop}");
+				SD.MessageService.ShowMessage(errorNotDebugging, "${res:XML.MainMenu.DebugMenu.Stop}");
 				return;
 			}
 			stopRequestedFor = CurrentSession;
@@ -1012,7 +1012,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			// debuggee stopped. Availability and apply failures continue with the old code.
 			var blocking = result.Outcome is HotReloadOutcome.RestartRequired or HotReloadOutcome.BuildRequired;
 			if (blocking)
-				SD.MainThread.InvokeAsyncAndForget(() => MessageService.ShowWarning(result.Message));
+				SD.MainThread.InvokeAsyncAndForget(() => SD.MessageService.ShowWarning(result.Message));
 			return !blocking;
 		}
 
@@ -1463,7 +1463,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Continue}"),
 					StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Terminate}")
 				};
-				int handledResult = MessageService.ShowCustomDialog(caption, message, 0, 1, handledLabels);
+				int handledResult = SD.MessageService.ShowCustomDialog(caption, message, 0, 1, handledLabels);
 				if (handledResult == 2) {
 					CurrentSession?.Stop();
 					return false;
@@ -1475,7 +1475,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Break}"),
 				StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Terminate}")
 			};
-			int unhandledResult = MessageService.ShowCustomDialog(caption, message, 0, 1, unhandledLabels);
+			int unhandledResult = SD.MessageService.ShowCustomDialog(caption, message, 0, 1, unhandledLabels);
 			if (unhandledResult == 1) {
 				CurrentSession?.Stop();
 				return false;

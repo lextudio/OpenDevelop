@@ -91,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.Project.Converter
 
 		protected override void Run(IClientContext context)
 		{
-			UpgradeViewContent.Show(ProjectService.OpenSolution);
+			UpgradeViewContent.Show(SD.ProjectService.CurrentSolution);
 		}
 	}
 }

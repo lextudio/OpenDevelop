@@ -254,8 +254,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		void AddAllExtensionMethodsMatchingText(string text)
 		{
 			List<IUnresolvedTypeDefinition> list = new List<IUnresolvedTypeDefinition>();
-			if (ProjectService.OpenSolution != null) {
-				foreach (IProject project in ProjectService.OpenSolution.Projects) {
+			if (SD.ProjectService.CurrentSolution != null) {
+				foreach (IProject project in SD.ProjectService.CurrentSolution.Projects) {
 					IProjectContent projectContent = project.ProjectContent;
 					if (projectContent != null) {
 						foreach (IUnresolvedTypeDefinition c in projectContent.GetAllTypeDefinitions()) {
@@ -302,8 +302,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		
 		void AddSourceFiles(string text, int lineNumber)
 		{
-			if (ProjectService.OpenSolution != null) {
-				foreach (IProject project in ProjectService.OpenSolution.Projects) {
+			if (SD.ProjectService.CurrentSolution != null) {
+				foreach (IProject project in SD.ProjectService.CurrentSolution.Projects) {
 					foreach (ProjectItem item in project.Items) {
 						if (item is FileProjectItem && item.ItemType != ItemType.Folder) {
 							AddSourceFile(text, lineNumber, item);
@@ -346,8 +346,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		List<IUnresolvedTypeDefinition> SearchClasses(string text)
 		{
 			List<IUnresolvedTypeDefinition> list = new List<IUnresolvedTypeDefinition>();
-			if (ProjectService.OpenSolution != null) {
-				foreach (IProject project in ProjectService.OpenSolution.Projects) {
+			if (SD.ProjectService.CurrentSolution != null) {
+				foreach (IProject project in SD.ProjectService.CurrentSolution.Projects) {
 					IProjectContent projectContent = project.ProjectContent;
 					if (projectContent != null) {
 						foreach (IUnresolvedTypeDefinition c in projectContent.GetAllTypeDefinitions()) {
@@ -441,7 +441,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		void GotoRegion(DomRegion region)
 		{
 			if (!region.IsEmpty && !string.IsNullOrEmpty(region.FileName)) {
-				FileService.JumpToFilePosition(region.FileName, region.BeginLine, region.BeginColumn);
+				SD.FileService.JumpToFilePosition(FileName.Create(region.FileName), region.BeginLine, region.BeginColumn);
 			}
 		}
 		
@@ -473,9 +473,9 @@ namespace ICSharpCode.SharpDevelop.Gui
 				} else if (tag is FileLineReference) {
 					FileLineReference flref = (FileLineReference)tag;
 					if (flref.Line <= 0) {
-						FileService.OpenFile(flref.FileName);
+						SD.FileService.OpenFile(FileName.Create(flref.FileName));
 					} else {
-						FileService.JumpToFilePosition(flref.FileName, flref.Line, flref.Column);
+						SD.FileService.JumpToFilePosition(FileName.Create(flref.FileName), flref.Line, flref.Column);
 					}
 				} else {
 					throw new NotImplementedException("Unknown tag: " + tag);

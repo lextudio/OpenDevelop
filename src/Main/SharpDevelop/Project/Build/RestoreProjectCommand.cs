@@ -19,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(ProjectBrowserNodeContext node)
 		{
-			var project = ResolveOwnerProject(node) ?? ProjectService.CurrentProject;
+			var project = ResolveOwnerProject(node) ?? SD.ProjectService.CurrentProject;
 			if (project != null)
 				SD.GetService<BackgroundWorkspaceRestoreService>()?.RestoreProject(project);
 		}

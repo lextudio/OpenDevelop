@@ -121,7 +121,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (codeEditor.CanSaveWithCurrentEncoding()) {
 				codeEditor.Save(stream);
 			} else {
-				int r = MessageService.ShowCustomDialog(
+				int r = SD.MessageService.ShowCustomDialog(
 					"${res:Dialog.Options.IDEOptions.TextEditor.General.FontGroupBox.FileEncodingGroupBox}",
 					StringParser.Parse("${res:AvalonEdit.FileEncoding.EncodingCausesDataLoss}",
 					                   new StringTagPair("encoding", codeEditor.Encoding.EncodingName)),

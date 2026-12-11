@@ -92,7 +92,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         Content = contentPanel;
     }
 
-    Properties EnsureProperties() => properties ??= ICSharpCode.Core.PropertyService.NestedProperties("ErrorListPad");
+    Properties EnsureProperties() => properties ??= SD.PropertyService.NestedProperties("ErrorListPad");
 
     /// <summary>
     /// Builds the toolbar/list content and subscribes to <c>TaskService</c>/<c>SD.BuildService</c>/

@@ -98,7 +98,7 @@ namespace ICSharpCode.SharpDevelop
 		
 		public virtual void JumpTo()
 		{
-			FileService.JumpToFilePosition(this.FileName, 0, 0);
+			SD.FileService.JumpToFilePosition(Core.FileName.Create(this.FileName), 0, 0);
 		}
 		
 		public void FileNameChanged(string newName)

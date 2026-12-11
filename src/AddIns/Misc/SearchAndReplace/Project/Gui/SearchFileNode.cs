@@ -54,7 +54,7 @@ namespace SearchAndReplace
 		
 		public override void ActivateItem()
 		{
-			FileService.OpenFile(FileName);
+			SD.FileService.OpenFile(FileName.Create(FileName));
 		}
 	}
 	

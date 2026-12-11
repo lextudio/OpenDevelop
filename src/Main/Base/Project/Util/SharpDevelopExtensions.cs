@@ -102,9 +102,9 @@ namespace ICSharpCode.SharpDevelop
 				t => {
 					if (t.Exception != null) {
 						if (t.Exception.InnerExceptions.Count == 1)
-							Core.MessageService.ShowException(t.Exception.InnerExceptions[0]);
+							SD.MessageService.ShowException(t.Exception.InnerExceptions[0]);
 						else
-							Core.MessageService.ShowException(t.Exception);
+							SD.MessageService.ShowException(t.Exception);
 					}
 				}, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, scheduler);
 		}

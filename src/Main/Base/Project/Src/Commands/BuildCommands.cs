@@ -38,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	{
 		public virtual bool CanRunBuild {
 			get {
-				return ProjectService.OpenSolution!=null;
+				return SD.ProjectService.CurrentSolution!=null;
 			}
 		}
 
@@ -55,7 +55,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			if (CanRunBuild) {
 				if (SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging) {
-					if (MessageService.AskQuestion("${res:XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion}",
+					if (SD.MessageService.AskQuestion("${res:XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion}",
 					                               "${res:XML.MainMenu.RunMenu.Compile.StopDebuggingTitle}"))
 					{
 						SD.Debugger.Stop();
@@ -127,7 +127,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		public override async void StartBuild()
 		{
-			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, new BuildOptions(BuildTarget.Build)));
+			CallbackMethod(await SD.BuildService.BuildAsync(SD.ProjectService.CurrentSolution, new BuildOptions(BuildTarget.Build)));
 		}
 	}
 	
@@ -146,7 +146,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override async void StartBuild()
 		{
 			var options = new BuildOptions(BuildTarget.Build) { BuildDetection = BuildOptions.BuildOnExecute };
-			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, options));
+			CallbackMethod(await SD.BuildService.BuildAsync(SD.ProjectService.CurrentSolution, options));
 		}
 	}
 	
@@ -188,7 +188,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		public override async void StartBuild()
 		{
-			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, new BuildOptions(BuildTarget.Rebuild)));
+			CallbackMethod(await SD.BuildService.BuildAsync(SD.ProjectService.CurrentSolution, new BuildOptions(BuildTarget.Rebuild)));
 		}
 	}
 	
@@ -206,7 +206,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		public override async void StartBuild()
 		{
-			CallbackMethod(await SD.BuildService.BuildAsync(ProjectService.OpenSolution, new BuildOptions(BuildTarget.Clean)));
+			CallbackMethod(await SD.BuildService.BuildAsync(SD.ProjectService.CurrentSolution, new BuildOptions(BuildTarget.Clean)));
 		}
 	}
 	
@@ -215,7 +215,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		protected IProject targetProject;
 		protected IProject ProjectToBuild {
 			get {
-				return targetProject ?? ProjectService.CurrentProject;
+				return targetProject ?? SD.ProjectService.CurrentProject;
 			}
 		}
 		
@@ -352,7 +352,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			ISolution solution = ProjectService.OpenSolution;
+			ISolution solution = SD.ProjectService.CurrentSolution;
 			if (solution == null)
 				return [];
 			return solution.ConfigurationNames.Select(name => new DynamicMenuCommand(name.Replace("&", "&&"), (_, _) => SD.MainThread.InvokeAsync(() => {
@@ -370,7 +370,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			ISolution solution = ProjectService.OpenSolution;
+			ISolution solution = SD.ProjectService.CurrentSolution;
 			if (solution == null)
 				return [];
 			return solution.PlatformNames.Select(name => new DynamicMenuCommand(name.Replace("&", "&&"), (_, _) => SD.MainThread.InvokeAsync(() => {

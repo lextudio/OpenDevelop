@@ -17,8 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using ICSharpCode.SharpDevelop;
 using System.Xml.Schema;
+using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -65,7 +65,7 @@ namespace ICSharpCode.XmlEditor
 		
 		protected virtual void JumpToFilePosition(string fileName, int line, int column)
 		{
-			FileService.JumpToFilePosition(fileName, line, column);
+			SD.FileService.JumpToFilePosition(ICSharpCode.Core.FileName.Create(fileName), line, column);
 		}
 	}
 }

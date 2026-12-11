@@ -167,7 +167,7 @@ namespace SearchAndReplace
 		
 		static SearchOptions()
 		{
-			properties = PropertyService.NestedProperties(searchPropertyKey);
+			properties = SD.PropertyService.NestedProperties(searchPropertyKey);
 		}
 	}
 	

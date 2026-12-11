@@ -17,6 +17,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 
@@ -32,7 +33,7 @@ namespace ICSharpCode.AndroidSdkManager
 
 		public static string GetSavedSdkPath()
 		{
-			var saved = PropertyService.Get(SdkPathPropertyKey, string.Empty);
+			var saved = SD.PropertyService.Get(SdkPathPropertyKey, string.Empty);
 			if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
 				return saved;
 			// Fall back to auto-discovery when nothing usable was saved (including an empty value left by a
@@ -45,7 +46,7 @@ namespace ICSharpCode.AndroidSdkManager
 
 		public static void SaveSdkPath(string path)
 		{
-			PropertyService.Set(SdkPathPropertyKey, path ?? string.Empty);
+			SD.PropertyService.Set(SdkPathPropertyKey, path ?? string.Empty);
 		}
 
 		static string FindDefaultSdkPath()

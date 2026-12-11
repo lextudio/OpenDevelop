@@ -22,6 +22,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using ICSharpCode.SharpDevelop;
 
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
@@ -55,7 +56,7 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 				InitializeColumns((GridView)this.listView.View);
 				this.listView.ItemsSource = rows;
 			} catch (Exception ex) {
-				MessageService.ShowMessage(ex.Message);
+				SD.MessageService.ShowMessage(ex.Message);
 			}
 		}
 

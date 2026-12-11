@@ -192,12 +192,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				// A plain click that hits nothing clears the selection, as in every WPF designer.
 				ClearsSelectionOnEmptyClick = true
 			};
-			controller.GridCellSize = Math.Max(1, PropertyService.Get(RasterWidthProperty, 5));
-			controller.SnapToGrid = PropertyService.Get(UseRasterPlacementProperty, false);
-			controller.SnapToGuides = PropertyService.Get(UseSnaplinePlacementProperty, true);
-			SnapToGridRequested += (_, enabled) => PropertyService.Set(UseRasterPlacementProperty, enabled);
-			SnapToGuidesRequested += (_, enabled) => PropertyService.Set(UseSnaplinePlacementProperty, enabled);
-			RasterWidthRequested += (_, width) => PropertyService.Set(RasterWidthProperty, width);
+			controller.GridCellSize = Math.Max(1, SD.PropertyService.Get(RasterWidthProperty, 5));
+			controller.SnapToGrid = SD.PropertyService.Get(UseRasterPlacementProperty, false);
+			controller.SnapToGuides = SD.PropertyService.Get(UseSnaplinePlacementProperty, true);
+			SnapToGridRequested += (_, enabled) => SD.PropertyService.Set(UseRasterPlacementProperty, enabled);
+			SnapToGuidesRequested += (_, enabled) => SD.PropertyService.Set(UseSnaplinePlacementProperty, enabled);
+			RasterWidthRequested += (_, width) => SD.PropertyService.Set(RasterWidthProperty, width);
 
 			contextMenuTrayRoot.Children.Add(contextMenuTrayItems);
 			contextMenuTrayRoot.Children.Add(contextMenuTrayInsertionLine);

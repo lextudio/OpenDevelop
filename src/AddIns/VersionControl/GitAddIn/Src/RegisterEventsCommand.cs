@@ -32,16 +32,16 @@ namespace ICSharpCode.GitAddIn
 			svc?.RegisterProvider(OverlayIconManager.Provider);
 			LoggingService.Info("GIT_REGISTER done, svc=" + (svc != null ? "ok" : "null"));
 			
-			FileService.FileCreated += (sender, e) => {
+			SD.FileService.FileCreated += (sender, e) => {
 				AddFileAsync(e.FileName).FireAndForget();
 			};
-			FileService.FileCopied += (sender, e) => {
+			SD.FileService.FileCopied += (sender, e) => {
 				AddFileAsync(e.TargetFile).FireAndForget();
 			};
-			FileService.FileRemoved += (sender, e) => {
+			SD.FileService.FileRemoved += (sender, e) => {
 				RemoveFileAsync(e.FileName).FireAndForget();
 			};
-			FileService.FileRenamed += (sender, e) => {
+			SD.FileService.FileRenamed += (sender, e) => {
 				RenameFileAsync(e.SourceFile, e.TargetFile).FireAndForget();
 			};
 			FileUtility.FileSaved += (sender, e) => {

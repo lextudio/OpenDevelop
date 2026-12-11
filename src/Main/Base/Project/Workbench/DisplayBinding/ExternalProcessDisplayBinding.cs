@@ -54,7 +54,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					cmd = CommandLine + " \"" + file.FileName + "\"";
 				StartCommandLine(cmd, Path.GetDirectoryName(file.FileName));
 			} catch (Exception ex) {
-				MessageService.ShowError(ex.Message);
+				SD.MessageService.ShowError(ex.Message);
 			}
 			return null;
 		}

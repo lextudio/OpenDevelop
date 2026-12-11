@@ -333,7 +333,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (FileUtility.IsValidPath(path))
 				return true;
-			MessageService.ShowMessage(StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.SaveFile.InvalidFileNameError}", new StringTagPair("FileName", path)));
+			SD.MessageService.ShowMessage(StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.SaveFile.InvalidFileNameError}", new StringTagPair("FileName", path)));
 			return false;
 		}
 		
@@ -342,7 +342,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (FileUtility.IsValidDirectoryEntryName(name))
 				return true;
-			MessageService.ShowMessage(StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.SaveFile.InvalidFileNameError}", new StringTagPair("FileName", name)));
+			SD.MessageService.ShowMessage(StringParser.Parse("${res:ICSharpCode.SharpDevelop.Commands.SaveFile.InvalidFileNameError}", new StringTagPair("FileName", name)));
 			return false;
 		}
 		#endregion
@@ -629,7 +629,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							Directory.Delete(fileName, true);
 						}
 					} catch (Exception e) {
-						MessageService.ShowHandledException(e, "Can't remove directory " + fileName);
+						SD.MessageService.ShowHandledException(e, "Can't remove directory " + fileName);
 					}
 				} else {
 					try {
@@ -637,7 +637,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							File.Delete(fileName);
 						}
 					} catch (Exception e) {
-						MessageService.ShowHandledException(e, "Can't remove file " + fileName);
+						SD.MessageService.ShowHandledException(e, "Can't remove file " + fileName);
 					}
 				}
 			}
@@ -668,9 +668,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						}
 					} catch (Exception e) {
 						if (isDirectory) {
-							MessageService.ShowHandledException(e, "Can't rename directory " + oldName);
+							SD.MessageService.ShowHandledException(e, "Can't rename directory " + oldName);
 						} else {
-							MessageService.ShowHandledException(e, "Can't rename file " + oldName);
+							SD.MessageService.ShowHandledException(e, "Can't rename file " + oldName);
 						}
 						return false;
 					}
@@ -704,9 +704,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					}
 				} catch (Exception e) {
 					if (isDirectory) {
-						MessageService.ShowHandledException(e, "Can't copy directory " + oldName);
+						SD.MessageService.ShowHandledException(e, "Can't copy directory " + oldName);
 					} else {
-						MessageService.ShowHandledException(e, "Can't copy file " + oldName);
+						SD.MessageService.ShowHandledException(e, "Can't copy file " + oldName);
 					}
 					return false;
 				}

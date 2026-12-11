@@ -99,7 +99,7 @@ namespace Hornung.ResourceToolkit.Commands
             }
 
             if (unusedKeys.Count == 0) {
-                MessageService.ShowMessage("${res:Hornung.ResourceToolkit.UnusedResourceKeys.NotFound}");
+                SD.MessageService.ShowMessage("${res:Hornung.ResourceToolkit.UnusedResourceKeys.NotFound}");
                 return;
             }
 

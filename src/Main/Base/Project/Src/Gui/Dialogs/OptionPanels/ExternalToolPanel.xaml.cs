@@ -112,12 +112,12 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 					if (!Regex.IsMatch(tool.Command, @"^\$\{SdkToolPath:[\w\d]+\.exe\}$")) {
 						// Always treat SdkToolPath entries as valid - this allows saving the tool options
 						// with the default entries even when the .NET SDK is not installed.
-						MessageService.ShowError(String.Format("The command of tool \"{0}\" is invalid.", tool.MenuCommand));
+						SD.MessageService.ShowError(String.Format("The command of tool \"{0}\" is invalid.", tool.MenuCommand));
 						return false;
 					}
 				}
 				if ((tool.InitialDirectory != String.Empty) && (!FileUtility.IsValidPath(tool.InitialDirectory))) {
-					MessageService.ShowError(String.Format("The working directory of tool \"{0}\" is invalid.", tool.MenuCommand));
+					SD.MessageService.ShowError(String.Format("The working directory of tool \"{0}\" is invalid.", tool.MenuCommand));
 					return false;
 				}
 				newlist.Add(tool);

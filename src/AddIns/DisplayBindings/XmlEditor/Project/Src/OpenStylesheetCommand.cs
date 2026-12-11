@@ -61,9 +61,9 @@ namespace ICSharpCode.XmlEditor
 				XmlView xmlView = XmlView.ActiveXmlView;
 				if (xmlView != null && xmlView.StylesheetFileName != null) {
 					try {
-						FileService.OpenFile(xmlView.StylesheetFileName);
+						SD.FileService.OpenFile(FileName.Create(xmlView.StylesheetFileName));
 					} catch (Exception ex) {
-						MessageService.ShowException(ex);
+						SD.MessageService.ShowException(ex);
 					}
 				}
 			});

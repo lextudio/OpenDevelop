@@ -31,6 +31,7 @@ namespace ICSharpCode.Core
 	/// Compatibility class; forwards calls to the IPropertyService.
 	/// TODO: Remove
 	/// </summary>
+	[Obsolete("Use a [Contribution] Setting and Extensibility.Settings() instead, or SD.PropertyService in code that runs in the IDE's process; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 	public static class PropertyService
 	{
 		static IPropertyService Service {

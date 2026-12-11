@@ -349,7 +349,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			try {
 				TryLoadConfiguration();
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 				// ignore errors loading configuration
 			} finally {
 				Busy = false;
@@ -439,7 +439,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					dockWorkspace.SaveLayout(fileName);
 				}
 			} catch (Exception e) {
-				MessageService.ShowException(e);
+				SD.MessageService.ShowException(e);
 			}
 		}
 		

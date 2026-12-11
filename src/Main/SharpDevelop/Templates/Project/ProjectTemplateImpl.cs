@@ -224,7 +224,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 							var projectCreateInformation = projectTemplateResult.Options;
 							string unresolvedFileName = StringParser.Parse(fileName, new StringTagPair("ProjectName", projectCreateInformation.ProjectName));
 							string path = Path.Combine(projectCreateInformation.ProjectBasePath, unresolvedFileName);
-							FileService.OpenFile(path);
+							SD.FileService.OpenFile(FileName.Create(path));
 						};
 					} else {
 						WarnAttributeMissing(el, "filename");
@@ -236,7 +236,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 							ICommand command = (ICommand)SD.AddInTree.BuildItem(el.GetAttribute("path"), null);
 							return command.Execute;
 						} catch (TreePathNotFoundException ex) {
-							MessageService.ShowWarning(ex.Message + " - in " + el.OwnerDocument.DocumentElement.GetAttribute("fileName"));
+							SD.MessageService.ShowWarning(ex.Message + " - in " + el.OwnerDocument.DocumentElement.GetAttribute("fileName"));
 							return null;
 						}
 					} else {
@@ -251,14 +251,14 @@ namespace ICSharpCode.SharpDevelop.Templates
 		
 		internal static void WarnObsoleteNode(XmlElement element, string message)
 		{
-			MessageService.ShowWarning("Obsolete node <" + element.Name +
+			SD.MessageService.ShowWarning("Obsolete node <" + element.Name +
 			                           "> used in '" + element.OwnerDocument.DocumentElement.GetAttribute("fileName") +
 			                           "':\n" + message);
 		}
 		
 		internal static void WarnObsoleteAttribute(XmlElement element, string attribute, string message)
 		{
-			MessageService.ShowWarning("Obsolete attribute <" + element.Name +
+			SD.MessageService.ShowWarning("Obsolete attribute <" + element.Name +
 			                           " " + attribute + "=...>" +
 			                           "used in '" + element.OwnerDocument.DocumentElement.GetAttribute("fileName") +
 			                           "':\n" + message);
@@ -266,7 +266,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 		
 		internal static void WarnAttributeMissing(XmlElement element, string attribute)
 		{
-			MessageService.ShowWarning("Missing attribute <" + element.Name +
+			SD.MessageService.ShowWarning("Missing attribute <" + element.Name +
 			                           " " + attribute + "=...>" +
 			                           " in '" + element.OwnerDocument.DocumentElement.GetAttribute("fileName") +
 			                           "'");

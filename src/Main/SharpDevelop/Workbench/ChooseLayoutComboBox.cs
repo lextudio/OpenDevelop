@@ -160,7 +160,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		void ResetToDefaults()
 		{
-			if (MessageService.AskQuestion("${res:ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion}")) {
+			if (SD.MessageService.AskQuestion("${res:ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion}")) {
 				
 				foreach (LayoutConfiguration config in LayoutConfiguration.Layouts) {
 					string configPath = LayoutConfiguration.ConfigLayoutPath;

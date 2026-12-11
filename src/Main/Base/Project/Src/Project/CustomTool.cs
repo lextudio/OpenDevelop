@@ -87,7 +87,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					try {
 						action();
 					} catch (Exception ex) {
-						MessageService.ShowException(ex);
+						SD.MessageService.ShowException(ex);
 					} finally {
 						CustomToolsService.NotifyAsyncFinish(this);
 					}
@@ -192,8 +192,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				outputItem.FileName = FileName.Create(outputFileName);
 				outputItem.DependentUpon = Path.GetFileName(baseItem.FileName);
 				outputItem.SetEvaluatedMetadata("AutoGen", "True");
-				ProjectService.AddProjectItem(project, outputItem);
-				FileService.FireFileCreated(outputFileName, false);
+				project.Items.Add(outputItem);
+				SD.FileService.FireFileCreated(outputFileName, false);
 				saveProject = true;
 				ProjectBrowserPad.RefreshView();
 			}
@@ -455,7 +455,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					CustomToolContext.StaticMessageView.AppendLine(message);
 				}
 				if (showMessageBoxOnErrors) {
-					MessageService.ShowError(message);
+					SD.MessageService.ShowError(message);
 				}
 			} else {
 				RunCustomTool(baseItem, customTool, showMessageBoxOnErrors);
@@ -511,7 +511,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					LoggingService.Error(ex);
 					run.context.MessageView.AppendLine("Custom tool '" + run.baseItem.CustomTool + "' failed.");
 					if (run.showMessageBoxOnErrors) {
-						MessageService.ShowError("Custom tool '" + run.baseItem.CustomTool
+						SD.MessageService.ShowError("Custom tool '" + run.baseItem.CustomTool
 						                         + "' failed:" + Environment.NewLine + ex.ToString());
 					}
 				}

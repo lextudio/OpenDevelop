@@ -202,9 +202,9 @@ namespace ICSharpCode.SharpDevelop
 		public void JumpToPosition()
 		{
 			if (hasLocation && !position.IsDeleted)
-				FileService.JumpToFilePosition(position.FileName, position.Line, position.Column);
+				SD.FileService.JumpToFilePosition(FileName.Create(position.FileName), position.Line, position.Column);
 			else if (position != null)
-				FileService.OpenFile(position.FileName);
+				SD.FileService.OpenFile(FileName.Create(position.FileName));
 		}
 	}
 }

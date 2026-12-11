@@ -93,7 +93,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			
 			isSecondary = codon.Properties["type"] == "Secondary";
 			if (!isSecondary && codon.Properties["type"] != "" && codon.Properties["type"] != "Primary")
-				MessageService.ShowWarning("Unknown display binding type: " + codon.Properties["type"]);
+				SD.MessageService.ShowWarning("Unknown display binding type: " + codon.Properties["type"]);
 			
 			this.codon = codon;
 			this.Id = codon.Id;

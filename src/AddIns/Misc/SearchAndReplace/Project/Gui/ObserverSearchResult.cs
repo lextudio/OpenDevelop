@@ -107,9 +107,9 @@ namespace SearchAndReplace
 				if (error is AggregateException)
 					((AggregateException)error).Flatten().Handle(ex => ex is OperationCanceledException);
 				else if (!(error is OperationCanceledException))
-					MessageService.ShowException(error);
+					SD.MessageService.ShowException(error);
 			} catch (Exception ex) {
-				MessageService.ShowException(ex);
+				SD.MessageService.ShowException(ex);
 			}
 			OnCompleted();
 		}

@@ -18,6 +18,7 @@
 
 using System;
 using System.IO;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.PackageManagement
@@ -26,7 +27,7 @@ namespace ICSharpCode.PackageManagement
 	{
 		public static void ShowNuGetConfigFileSaveError(string message)
 		{
-			MessageService.ShowError(
+			SD.MessageService.ShowError(
 					String.Format("{0}{1}{1}{2}",
 					message,
 					Environment.NewLine,

@@ -60,7 +60,9 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			var fdiag = new Microsoft.Win32.OpenFileDialog {
 				AddExtension = true,
+#pragma warning disable OD0001 // The file dialogs' filters have no counterpart for extensions.
 				Filter = ProjectService.GetAllProjectsFilter(this, true),
+#pragma warning restore OD0001
 				Multiselect = false,
 				CheckFileExists = true
 			};
@@ -90,7 +92,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			if (string.IsNullOrEmpty(folder))
 				return;
 			if (JavaScriptFolderWorkspace.FindManifest(folder) == null) {
-				MessageService.ShowError(ResourceService.GetString("JavaScriptWorkspace.MissingManifest"));
+				SD.MessageService.ShowError(ResourceService.GetString("JavaScriptWorkspace.MissingManifest"));
 				return;
 			}
 			JavaScriptFolderWorkspace.Open(folder);

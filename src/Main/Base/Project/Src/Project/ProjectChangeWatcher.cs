@@ -338,7 +338,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		async void ReloadAfterSdkStyleProjectChange()
 		{
 			reloadQueued = false;
-			var solution = ProjectService.OpenSolution;
+			var solution = SD.ProjectService.CurrentSolution;
 			if (solution == null)
 				return;
 			// Just this project, in place: reloading the solution closed every document - asking to
@@ -410,7 +410,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (wasChangedExternally) {
 				if (!showingMessageBox) {
-					if (ProjectService.OpenSolution != null) {
+					if (SD.ProjectService.CurrentSolution != null) {
 						// Set wasChangedExternally=false only after the dialog is closed,
 						// so that additional changes to the project while the dialog is open
 						// don't cause it to appear twice.
@@ -419,7 +419,7 @@ namespace ICSharpCode.SharpDevelop.Project
 						// we get a change to set wasChangedExternally=false, so we use 'showingMessageBox'
 						// to prevent the dialog from appearing infititely.
 						showingMessageBox = true;
-						int result = MessageService.ShowCustomDialog(MessageService.DefaultMessageBoxTitle, "${res:ICSharpCode.SharpDevelop.Project.SolutionAlteredExternallyMessage}", 0, 1, "${res:ICSharpCode.SharpDevelop.Project.ReloadSolution}", "${res:ICSharpCode.SharpDevelop.Project.KeepOldSolution}", "${res:ICSharpCode.SharpDevelop.Project.CloseSolution}");
+						int result = SD.MessageService.ShowCustomDialog(SD.MessageService.DefaultMessageBoxTitle, "${res:ICSharpCode.SharpDevelop.Project.SolutionAlteredExternallyMessage}", 0, 1, "${res:ICSharpCode.SharpDevelop.Project.ReloadSolution}", "${res:ICSharpCode.SharpDevelop.Project.KeepOldSolution}", "${res:ICSharpCode.SharpDevelop.Project.CloseSolution}");
 						showingMessageBox = false;
 						wasChangedExternally = false;
 						if (result == 1) {
@@ -427,7 +427,7 @@ namespace ICSharpCode.SharpDevelop.Project
 						} else {
 							FileChangeWatcher.CancelReloadQueue();
 							if (result == 0) {
-								await SD.ProjectService.OpenSolutionOrProjectAsync(ProjectService.OpenSolution.FileName);
+								await SD.ProjectService.OpenSolutionOrProjectAsync(SD.ProjectService.CurrentSolution.FileName);
 							} else {
 								new CloseSolution().Run();
 							}

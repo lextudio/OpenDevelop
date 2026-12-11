@@ -341,7 +341,7 @@ End Property${Caret}",
 		/// </summary>
 		public List<CodeSnippetGroup> LoadGroups()
 		{
-			var savedSnippets = new List<CodeSnippetGroup>(PropertyService.GetList<CodeSnippetGroup>("CodeSnippets"));
+			var savedSnippets = new List<CodeSnippetGroup>(SD.PropertyService.GetList<CodeSnippetGroup>("CodeSnippets"));
 			
 			// HACK: clone all groups to ensure we use instances independent from the PropertyService
 			// this can be removed in SD5 where PropertyService.Get deserializes a new instance on every call.
@@ -415,7 +415,7 @@ End Property${Caret}",
 					modifiedGroups.Add(copy);
 				}
 				
-				PropertyService.SetList("CodeSnippets", modifiedGroups);
+				SD.PropertyService.SetList("CodeSnippets", modifiedGroups);
 			}
 		}
 		

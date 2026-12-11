@@ -97,7 +97,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => {
 				OpenedFile file = SD.FileService.GetOpenedFile(FileName.Create(path));
 				FileName target = FileName.Create(newPath);
-				if (file == null || !ICSharpCode.SharpDevelop.FileService.CheckFileName(target))
+				if (file == null || !SD.FileService.CheckFileName(target))
 					return false;
 				if (FileUtility.ObservedSave(new NamedFileOperationDelegate(file.SaveToDisk), target) != FileOperationResult.OK)
 					return false;
@@ -111,7 +111,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return SD.MainThread.InvokeAsync(() => {
 				OpenedFile file = SD.FileService.GetOpenedFile(FileName.Create(path));
 				FileName target = FileName.Create(newPath);
-				if (file == null || target == file.FileName || !ICSharpCode.SharpDevelop.FileService.CheckFileName(target))
+				if (file == null || target == file.FileName || !SD.FileService.CheckFileName(target))
 					return false;
 				return FileUtility.ObservedSave(new NamedFileOperationDelegate(file.SaveCopyToDisk), target) == FileOperationResult.OK;
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);

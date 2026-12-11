@@ -49,7 +49,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					AvalonEditorOptionsFactoryService.Default.GlobalOptions,
 					convertTabsToSpaces: false, indentationSize: 4, useSmartIndentation: true);
 				ViewToggleOptionsFacade.SeedDefaults(AvalonEditorOptionsFactoryService.Default.GlobalOptions, showLineNumbers: true);
-				var options = PropertyService.Get("CodeEditorOptions", new CodeEditorOptions());
+				var options = SD.PropertyService.Get("CodeEditorOptions", new CodeEditorOptions());
 				// Profiles written before OpenMono store the old default explicitly, so a changed
 				// compiled-in default would never reach them. A stored Consolas/Menlo is
 				// indistinguishable from a deliberate choice; the migration treats it as unset.
@@ -57,7 +57,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					options.FontFamily = FontService.DefaultCodeEditorFamily;
 					// The object is fully loaded at this point (Get returned before the migration),
 					// so writing it back is safe and stops the migration from repeating every start.
-					PropertyService.Set("CodeEditorOptions", options);
+					SD.PropertyService.Set("CodeEditorOptions", options);
 				}
 				return options;
 			} finally {
@@ -78,7 +78,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		{
 			base.OnPropertyChanged(e);
 			if (!loadingStoredSettings)
-				PropertyService.Set("CodeEditorOptions", this);
+				SD.PropertyService.Set("CodeEditorOptions", this);
 		}
 		
 		// always support scrolling below the end of the document - it's better when folding is enabled

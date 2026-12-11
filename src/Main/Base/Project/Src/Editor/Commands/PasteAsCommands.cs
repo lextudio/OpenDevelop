@@ -155,7 +155,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			// TODO: reimplement as C#-specific refactoring with NR5;
 			// because CodeDom introduces redundant parentheses
 			CodeDomProvider codeDomProvider = null;
-			IProject project = ProjectService.CurrentProject;
+			IProject project = SD.ProjectService.CurrentProject;
 			if (project != null)
 				codeDomProvider = project.CreateCodeDomProvider();
 			if (codeDomProvider == null)

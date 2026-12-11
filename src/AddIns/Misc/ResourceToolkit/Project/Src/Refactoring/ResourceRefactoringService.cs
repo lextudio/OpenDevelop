@@ -197,7 +197,7 @@ namespace Hornung.ResourceToolkit.Refactoring
                     }
                 } else {
                     if (monitor != null) monitor.ShowingDialog = true;
-                    MessageService.ShowWarning("Found a resource reference that could not be resolved." + Environment.NewLine + (reference.FileName ?? "<null>") + ":" + reference.Offset + Environment.NewLine + "Expression: " + (reference.Expression ?? "<null>"));
+                    SD.MessageService.ShowWarning("Found a resource reference that could not be resolved." + Environment.NewLine + (reference.FileName ?? "<null>") + ":" + reference.Offset + Environment.NewLine + "Expression: " + (reference.Expression ?? "<null>"));
                     if (monitor != null) monitor.ShowingDialog = false;
                 }
             }
@@ -216,7 +216,7 @@ namespace Hornung.ResourceToolkit.Refactoring
 
         public static void Rename(ResourceResolveResult rrr)
         {
-            string newKey = MessageService.ShowInputBox("${res:SharpDevelop.Refactoring.Rename}", "${res:Hornung.ResourceToolkit.RenameResourceText}", rrr.Key);
+            string newKey = SD.MessageService.ShowInputBox("${res:SharpDevelop.Refactoring.Rename}", "${res:Hornung.ResourceToolkit.RenameResourceText}", rrr.Key);
             if (!String.IsNullOrEmpty(newKey) && !newKey.Equals(rrr.Key)) {
                 Rename(rrr, newKey, null);
             }
@@ -226,7 +226,7 @@ namespace Hornung.ResourceToolkit.Refactoring
         {
             if (rrr.ResourceFileContent.ContainsKey(newKey)) {
                 if (monitor != null) monitor.ShowingDialog = true;
-                MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
+                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
                 if (monitor != null) monitor.ShowingDialog = false;
                 return;
             }
@@ -241,12 +241,12 @@ namespace Hornung.ResourceToolkit.Refactoring
                     rrr.ResourceFileContent.RenameKey(rrr.Key, newKey);
                 } else {
                     if (monitor != null) monitor.ShowingDialog = true;
-                    MessageService.ShowWarning("${res:Hornung.ResourceToolkit.RenameKeyDefinitionNotFoundWarning}");
+                    SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.RenameKeyDefinitionNotFoundWarning}");
                     if (monitor != null) monitor.ShowingDialog = false;
                 }
             } catch (Exception ex) {
                 if (monitor != null) monitor.ShowingDialog = true;
-                MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, rrr.ResourceFileContent.FileName);
+                SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, rrr.ResourceFileContent.FileName);
                 if (monitor != null) monitor.ShowingDialog = false;
                 return;
             }
@@ -260,7 +260,7 @@ namespace Hornung.ResourceToolkit.Refactoring
                     }
                 } catch (Exception ex) {
                     if (monitor != null) monitor.ShowingDialog = true;
-                    MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, entry.Value.FileName);
+                    SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, entry.Value.FileName);
                     if (monitor != null) monitor.ShowingDialog = false;
                 }
             }
@@ -272,7 +272,7 @@ namespace Hornung.ResourceToolkit.Refactoring
 
             switch (scope) {
                 case SearchScope.WholeSolution:
-                    var s = ProjectService.OpenSolution;
+                    var s = SD.ProjectService.CurrentSolution;
                     if (s == null) {
                         throw new InvalidOperationException("Cannot search in whole solution when no solution is open.");
                     }
@@ -280,7 +280,7 @@ namespace Hornung.ResourceToolkit.Refactoring
                     break;
 
                 case SearchScope.CurrentProject:
-                    IProject p = ProjectService.CurrentProject;
+                    IProject p = SD.ProjectService.CurrentProject;
                     if (p == null) {
                         throw new InvalidOperationException("Cannot search in current project when no project is active.");
                     }
