@@ -786,6 +786,61 @@ public class ExtensionToolWindowTests
 			new OpenDevelop.Extensibility.Editor.TextViewTaggerTarget("x", ""), ct));
 	}
 
+	[Contribution]
+	public sealed class HashCompletion : OpenDevelop.Extensibility.Editor.CompletionSource
+	{
+		public override OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration CompletionSourceConfiguration => new() {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.hash")],
+			TriggerCharacters = "#\"",
+			TriggersOnWords = true,
+		};
+
+		public override Task<OpenDevelop.Extensibility.Editor.CompletionList?> GetCompletionsAsync(OpenDevelop.Extensibility.Editor.CompletionRequest request, CancellationToken cancellationToken)
+			=> Task.FromResult<OpenDevelop.Extensibility.Editor.CompletionList?>(new([new("one"), new("two")]) {
+				// Position 1 asks for a range that does not hold it.
+				ApplicableTo = request.Position == 1 ? new OpenDevelop.Extensibility.Editor.TextRange(2, 0) : null,
+			});
+	}
+
+	[Contribution]
+	public sealed class HashInfo : OpenDevelop.Extensibility.Editor.QuickInfoSource
+	{
+		public override OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration QuickInfoSourceConfiguration => new() {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.hash")],
+		};
+
+		public override Task<string?> GetQuickInfoAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
+			=> Task.FromResult<string?>(document.FilePath + ":" + position);
+	}
+
+	// A completion source is a marked CodeCompletionBinding codon; a quick info source comes before the language's tooltips.
+	[Fact]
+	public void Manifest_ListsACompletionSource_AndAQuickInfoSource()
+	{
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var completion = Assert.Single(addIn.Descendants("CodeCompletionBinding"), c => (string?)c.Attribute("class") == typeof(HashCompletion).FullName);
+		Assert.Equal(("true", "#\"", "true"), ((string?)completion.Attribute("completionSource"), (string?)completion.Attribute("triggerCharacters"), (string?)completion.Attribute("triggersOnWords")));
+		Assert.Equal(OpenDevelop.Extensibility.Build.AddInManifestGenerator.CodeCompletionPath, (string?)completion.Parent!.Attribute("name"));
+		var info = Assert.Single(addIn.Descendants("QuickInfoSource"), c => (string?)c.Attribute("class") == typeof(HashInfo).FullName);
+		Assert.Equal((OpenDevelop.Extensibility.Build.AddInManifestGenerator.TextEditorToolTipsPath, "LanguageToolTips"),
+			((string?)info.Parent!.Attribute("name"), (string?)info.Attribute("insertbefore")));
+		Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)info.Attribute("fileNamePattern")!, "/a/b.hash"));
+	}
+
+	[Fact]
+	public async Task CompletionAndQuickInfo_Answer_InProcess()
+	{
+		var factory = new ExtensionCommandFactory(new NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		var ct = TestContext.Current.CancellationToken;
+		var document = new OpenDevelop.Extensibility.Editor.TextDocumentSnapshot("/a/b.hash", "x #");
+		var list = await factory.GetCompletionsAsync(typeof(HashCompletion), new(document, 3, '#'), ct);
+		Assert.Equal((3, 0, "one,two"), (list.Start, list.Length, string.Join(",", list.Items.Select(i => i.InsertText))));
+		Assert.Equal("two", await factory.GetCompletionInsertTextAsync(typeof(HashCompletion), list.ListId, 1, ct));
+		await Assert.ThrowsAsync<InvalidOperationException>(() => factory.GetCompletionsAsync(typeof(HashCompletion), new(document, 1), ct));
+		Assert.Equal("/a/b.hash:2", await factory.GetQuickInfoAsync(typeof(HashInfo), document, 2, ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => factory.GetQuickInfoAsync(typeof(HashCompletion), document, 2, ct));
+	}
+
 	// A CodeLens provider (ICodeLensProvider in VS): a TextEditorExtension codon marked codeLens="true" with its priority.
 	[Contribution]
 	public sealed class LengthCodeLensProvider : ExtensionPart, OpenDevelop.Extensibility.Editor.ICodeLensProvider, OpenDevelop.Extensibility.Editor.ITextViewExtensionConfigurationProvider

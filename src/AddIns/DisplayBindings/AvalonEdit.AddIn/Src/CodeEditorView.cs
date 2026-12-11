@@ -105,6 +105,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (disposed)
 				return;
 			disposed = true;
+			CancelAsyncToolTip();
 			this.MouseHover -= TextEditorMouseHover;
 			this.MouseHoverStopped -= TextEditorMouseHoverStopped;
 			this.MouseMove -= TextEditorMouseMove;
@@ -301,51 +302,94 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 			
 			if (args.ContentToShow != null) {
-				popupToolTip = args.ContentToShow as Popup;
-				
-				if (popupToolTip != null) {
-					var popupPosition = GetPopupPosition(e);
-					popupToolTip.Closed += ToolTipClosed;
-					// GetPopupPosition returns SCREEN device-independent units, so Absolute keeps
-					// exactly the previous coordinate meaning
-					// while giving the popup an owner. Without an owner this is an "unhosted" popup:
-					// legal on Windows (a top-level popup window positioned by the offsets), but
-					// LibreWPF's portable popup path requires the owner's presentation source and
-					// throws PlatformNotSupportedException rather than falling back to one - which is
-					// what turned hovering in the editor into a crash (measured: Popup.BuildWindow ->
-					// TryCreatePortablePopupSource). ILSpy's fork of this handler instead uses
-					// Placement.Relative with target-relative offsets; adopting that here would
-					// reinterpret these screen coordinates and place the tooltip off by the editor's
-					// own screen origin, hence Absolute + PlacementTarget.
-					popupToolTip.Placement = PlacementMode.Absolute;
-					popupToolTip.PlacementTarget = this;
-					popupToolTip.HorizontalOffset = popupPosition.X;
-					popupToolTip.VerticalOffset = popupPosition.Y;
-					popupToolTip.StaysOpen = true;  // We will close it ourselves
-					
-					e.Handled = true;
-					popupToolTip.IsOpen = true;
-					distanceToPopupLimit = double.PositiveInfinity; // reset limit; we'll re-calculate it on the next mouse movement
-				} else {
-					if (toolTip == null) {
-						toolTip = new ToolTip();
-						toolTip.Closed += ToolTipClosed;
+				ShowToolTip(args.ContentToShow, () => GetPopupPosition(e));
+				e.Handled = true;
+			} else if (!args.Handled && args.AsyncContent.Count > 0) {
+				// The mouse's position is read now: by the time the content is there, the event is over.
+				Point position = GetPopupPosition(e);
+				ShowAsyncToolTip(args, position).FireAndForget();
+			}
+		}
+
+		CancellationTokenSource asyncToolTip;
+
+		// Asks for the content in order; moving the mouse on, or another hover, ends it.
+		async Task ShowAsyncToolTip(ToolTipRequestEventArgs args, Point position)
+		{
+			CancelAsyncToolTip();
+			var cancellation = asyncToolTip = new CancellationTokenSource();
+			try {
+				foreach (var getContent in args.AsyncContent) {
+					object content = null;
+					try {
+						content = await getContent(cancellation.Token);
+					} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
+					} catch (Exception ex) {
+						LoggingService.Warn("A tooltip for " + this.Adapter.FileName + " failed.", ex);
 					}
-					toolTip.PlacementTarget = this; // required for property inheritance
-					
-					if(args.ContentToShow is string) {
-						toolTip.Content = new TextBlock
-						{
-							Text = args.ContentToShow as string,
-							TextWrapping = TextWrapping.Wrap
-						};
+					if (cancellation.IsCancellationRequested || disposed || !IsLoaded)
+						return;
+					if (content != null) {
+						ShowToolTip(content, () => position);
+						return;
 					}
-					else
-						toolTip.Content = args.ContentToShow;
-					
-					e.Handled = true;
-					toolTip.IsOpen = true;
 				}
+			} finally {
+				if (asyncToolTip == cancellation)
+					asyncToolTip = null;
+			}
+		}
+
+		void CancelAsyncToolTip()
+		{
+			asyncToolTip?.Cancel();
+			asyncToolTip = null;
+		}
+
+		void ShowToolTip(object content, Func<Point> getPopupPosition)
+		{
+			popupToolTip = content as Popup;
+
+			if (popupToolTip != null) {
+				var popupPosition = getPopupPosition();
+				popupToolTip.Closed += ToolTipClosed;
+				// GetPopupPosition returns SCREEN device-independent units, so Absolute keeps
+				// exactly the previous coordinate meaning
+				// while giving the popup an owner. Without an owner this is an "unhosted" popup:
+				// legal on Windows (a top-level popup window positioned by the offsets), but
+				// LibreWPF's portable popup path requires the owner's presentation source and
+				// throws PlatformNotSupportedException rather than falling back to one - which is
+				// what turned hovering in the editor into a crash (measured: Popup.BuildWindow ->
+				// TryCreatePortablePopupSource). ILSpy's fork of this handler instead uses
+				// Placement.Relative with target-relative offsets; adopting that here would
+				// reinterpret these screen coordinates and place the tooltip off by the editor's
+				// own screen origin, hence Absolute + PlacementTarget.
+				popupToolTip.Placement = PlacementMode.Absolute;
+				popupToolTip.PlacementTarget = this;
+				popupToolTip.HorizontalOffset = popupPosition.X;
+				popupToolTip.VerticalOffset = popupPosition.Y;
+				popupToolTip.StaysOpen = true;  // We will close it ourselves
+
+				popupToolTip.IsOpen = true;
+				distanceToPopupLimit = double.PositiveInfinity; // reset limit; we'll re-calculate it on the next mouse movement
+			} else {
+				if (toolTip == null) {
+					toolTip = new ToolTip();
+					toolTip.Closed += ToolTipClosed;
+				}
+				toolTip.PlacementTarget = this; // required for property inheritance
+
+				if (content is string) {
+					toolTip.Content = new TextBlock
+					{
+						Text = content as string,
+						TextWrapping = TextWrapping.Wrap
+					};
+				}
+				else
+					toolTip.Content = content;
+
+				toolTip.IsOpen = true;
 			}
 		}
 		
@@ -379,6 +423,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void TextEditorMouseHoverStopped(object sender, MouseEventArgs e)
 		{
+			CancelAsyncToolTip();
 			// Non-popup tooltips get closed as soon as the mouse starts moving again
 			if (toolTip != null) {
 				toolTip.IsOpen = false;
@@ -454,6 +499,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void TextViewMouseDown(object sender, MouseButtonEventArgs e)
 		{
+			CancelAsyncToolTip();
 			// close existing debugger popup immediately on text editor mouse down
 			TryCloseExistingPopup(false);
 			ctrlClickExecuted = false;

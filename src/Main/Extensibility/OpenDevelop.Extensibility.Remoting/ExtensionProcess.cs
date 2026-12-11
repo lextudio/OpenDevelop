@@ -53,6 +53,15 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>The marker tags the tagger <paramref name="providerType"/> gives the document at <paramref name="filePath"/> with <paramref name="text"/>.</summary>
 		Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken);
 
+		/// <summary>The completions the source <paramref name="sourceType"/> offers at <paramref name="position"/>; null for none.</summary>
+		Task<CompletionListResult?> GetCompletionsAsync(string sourceType, string filePath, string text, int position, char? typedCharacter, CancellationToken cancellationToken);
+
+		/// <summary>The text to insert for an item of the source's latest list, which the user chose; null for nothing.</summary>
+		Task<string?> GetCompletionInsertTextAsync(string sourceType, int listId, int index, CancellationToken cancellationToken);
+
+		/// <summary>The tooltip the source <paramref name="sourceType"/> gives the text at <paramref name="position"/>; null for none.</summary>
+		Task<string?> GetQuickInfoAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken);
+
 		/// <summary>
 		/// Creates a tagger of the provider <paramref name="providerType"/> for the editor showing <paramref name="view"/>; the
 		/// call ends when it was created. Its updates come back as <see cref="ExtensibilityRpcNames.TextViewTagsUpdated"/> for the id.
@@ -292,6 +301,37 @@ namespace OpenDevelop.Extensibility.Remoting
 			Editor.TextViewTaggerProvider tagger = await GetTaggerProviderAsync(providerType).ConfigureAwait(false);
 			var tags = await tagger.GetTagsAsync(new Editor.TextViewTaggerTarget(filePath, text), cancellationToken).ConfigureAwait(false);
 			return (tags ?? Array.Empty<Editor.TextMarkerTag>()).Select(RemoteTextMarkerTag.From).ToArray();
+		}
+
+		// One host per source: it keeps the list an item is chosen from.
+		readonly ConcurrentDictionary<Editor.CompletionSource, CompletionSourceHost> completionSources = new();
+
+		async Task<T> GetSourceAsync<T>(string sourceType) where T : ExtensionPart
+		{
+			Type type = assembly.GetType(sourceType, throwOnError: true)!;
+			if (!typeof(T).IsAssignableFrom(type))
+				throw new ArgumentException(sourceType + " is not a " + typeof(T).Name + ".", nameof(sourceType));
+			return (T)await GetSharedPartAsync(type).ConfigureAwait(false);
+		}
+
+		public async Task<CompletionListResult?> GetCompletionsAsync(string sourceType, string filePath, string text, int position, char? typedCharacter, CancellationToken cancellationToken)
+		{
+			var source = await GetSourceAsync<Editor.CompletionSource>(sourceType).ConfigureAwait(false);
+			return await completionSources.GetOrAdd(source, s => new CompletionSourceHost(s))
+				.GetCompletionsAsync(new Editor.CompletionRequest(new Editor.TextDocumentSnapshot(filePath, text), position, typedCharacter), cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task<string?> GetCompletionInsertTextAsync(string sourceType, int listId, int index, CancellationToken cancellationToken)
+		{
+			var source = await GetSourceAsync<Editor.CompletionSource>(sourceType).ConfigureAwait(false);
+			return completionSources.TryGetValue(source, out CompletionSourceHost? host)
+				? await host.GetInsertTextAsync(listId, index, cancellationToken).ConfigureAwait(false) : null;
+		}
+
+		public async Task<string?> GetQuickInfoAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
+		{
+			var source = await GetSourceAsync<Editor.QuickInfoSource>(sourceType).ConfigureAwait(false);
+			return await source.GetQuickInfoAsync(new Editor.TextDocumentSnapshot(filePath, text), position, cancellationToken).ConfigureAwait(false);
 		}
 
 		// One provider per type, created and initialized on first use; a failed creation is retried next time.

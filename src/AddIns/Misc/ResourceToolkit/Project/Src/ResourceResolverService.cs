@@ -26,11 +26,11 @@ namespace Hornung.ResourceToolkit
             resolvers = new List<IResourceResolver>(resolversToSet);
         }
 
-        public static ResourceResolveResult Resolve(ITextEditor editor, char? charTyped)
+        public static ResourceResolveResult Resolve(string fileName, string text, int offset, char? charTyped)
         {
             ResourceResolveResult result;
             foreach (IResourceResolver resolver in Resolvers) {
-                if ((result = resolver.Resolve(editor, charTyped)) != null) {
+                if ((result = resolver.Resolve(fileName, text, offset, charTyped)) != null) {
                     return result;
                 }
             }

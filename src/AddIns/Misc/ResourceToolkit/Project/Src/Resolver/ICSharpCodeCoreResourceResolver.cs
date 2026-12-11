@@ -34,14 +34,11 @@ namespace Hornung.ResourceToolkit.Resolver
 
         public const string ResourceReferenceToken = @"${res:";
 
-        public override ResourceResolveResult Resolve(ITextEditor editor, char? charTyped)
+        public override ResourceResolveResult Resolve(string fileName, string text, int offset, char? charTyped)
         {
             if (charTyped != null && charTyped != ':') {
                 return null;
             }
-
-            string text = editor.Document.Text;
-            int offset = editor.Caret.Offset;
 
             if (offset <= 0 || offset > text.Length) return null;
 
@@ -53,7 +50,7 @@ namespace Hornung.ResourceToolkit.Resolver
                 ch = text[--offset - 1];
             }
 
-            if (offset + 5 >= text.Length || text.Substring(offset - 1, 6) != ResourceReferenceToken) {
+            if (offset + 5 > text.Length || text.Substring(offset - 1, 6) != ResourceReferenceToken) {
                 return null;
             }
             offset += 5;
@@ -66,7 +63,7 @@ namespace Hornung.ResourceToolkit.Resolver
                 key = null;
             }
 
-            ResourceSetReference resource = ResolveICSharpCodeCoreResourceSet(key == null ? null : key.ToString(), editor.FileName);
+            ResourceSetReference resource = ResolveICSharpCodeCoreResourceSet(key == null ? null : key.ToString(), fileName);
 
             return new ResourceResolveResult(resource, key == null ? null : key.ToString());
         }

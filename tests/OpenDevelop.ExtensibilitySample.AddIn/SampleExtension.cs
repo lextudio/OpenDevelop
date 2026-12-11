@@ -1082,6 +1082,46 @@ public sealed class SampleTodoTagger : OpenDevelop.Extensibility.Editor.TextView
 	}
 }
 
+// A completion source: in .sample files it offers names after '@'; "@someone" is inserted only when it is chosen, as
+// GetInsertTextAsync says. ExtensionCompletionTests reads them.
+[Contribution]
+public sealed class SampleNameCompletion : CompletionSource
+{
+	public override CompletionSourceConfiguration CompletionSourceConfiguration => new() {
+		AppliesTo = [DocumentFilter.FromGlobPattern("**/*.sample")],
+		TriggerCharacters = "@",
+	};
+
+	public override Task<CompletionList?> GetCompletionsAsync(CompletionRequest request, CancellationToken cancellationToken)
+	{
+		// The name started at the caret, behind its '@'.
+		int start = request.Position;
+		while (start > 0 && char.IsLetter(request.Document[start - 1]))
+			start--;
+		if (start == 0 || request.Document[start - 1] != '@')
+			return Task.FromResult<CompletionList?>(null);
+		return Task.FromResult<CompletionList?>(new([
+			new("ada") { InsertText = "ada()", CaretOffset = 4, Description = "Sample: Ada" },
+			new("someone") { ResolvesInsertText = true },
+		]) { ApplicableTo = new TextRange(start, request.Position - start) });
+	}
+
+	public override Task<string?> GetInsertTextAsync(CompletionItem item, CancellationToken cancellationToken)
+		=> Task.FromResult<string?>(item.DisplayText + "-resolved");
+}
+
+// A quick info source: in .sample files the tooltip says which character is at the mouse.
+[Contribution]
+public sealed class SampleCharacterInfo : QuickInfoSource
+{
+	public override QuickInfoSourceConfiguration QuickInfoSourceConfiguration => new() {
+		AppliesTo = [DocumentFilter.FromGlobPattern("**/*.sample")],
+	};
+
+	public override Task<string?> GetQuickInfoAsync(TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
+		=> Task.FromResult<string?>(position < document.Length && document[position] == '@' ? "Sample: a name follows" : null);
+}
+
 // An incremental tagger (as VisualStudio.Extensibility's TextViewTagger): in C# files it marks the lines with "FIXME" as
 // warnings and looks again only at the lines an edit touches; a tag's tooltip says in which look it was made.
 // WorkbenchTests.IncrementalTagger_LooksOnlyAtTheEditedLine reads them.

@@ -36,10 +36,6 @@ namespace ICSharpCode.PackageManagement
 		public static HostContribution InstallTemplatePackages { get; } = HostContribution.ProjectTemplateCommand(typeof(InstallProjectTemplatePackagesCommand),
 			"/AddIns/PackageManagement/TemplateCommands/InstallPackages");
 
-		/// <summary>Offers to install a missing NuGet package for an unresolved name.</summary>
-		[Contribution]
-		public static HostContribution MissingPackageActions { get; } = HostContribution.TextEditorExtension(typeof(MissingPackageContextActionsExtension), ".cs", ".vb");
-
 		internal static Task ManagePackagesAsync() => SD.MainThread.InvokeAsync(() => new ManagePackagesCommand().Run());
 
 		internal static Task RestorePackagesAsync() => SD.MainThread.InvokeAsync(() => new RestorePackagesCommand().Run());

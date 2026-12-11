@@ -32,7 +32,7 @@ namespace Hornung.ResourceToolkit.Commands
                 return Array.Empty<DynamicMenuItem>();
             }
 
-            ResourceResolveResult result = ResourceResolverService.Resolve(editor, null);
+            ResourceResolveResult result = ResourceResolverService.Resolve(editor.FileName, editor.Document.Text, editor.Caret.Offset, null);
             if (result == null || result.ResourceFileContent == null || result.Key == null) {
                 return Array.Empty<DynamicMenuItem>();
             }

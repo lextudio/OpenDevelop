@@ -1214,6 +1214,21 @@ need, the add-ins move, then the old contract is obsolete (`OD0001`).
   external setting to a property the add-in already stores (so the stored keys did not change), and `WpfControlWrapper`
   (VisualStudio.Extensibility's name) shows an existing WPF control as the content of an options page, tool window or
   document editor. The IDE's own pages still use `OptionPanel`, and project options pages have no counterpart yet.
+- Editor parts (2026-12-10): `CodeCompletionBinding`(`ForAllFiles`) -> `CompletionSource`, or a `FileType` with
+  `UsesLanguageServer` when the extension serves the language itself; `TextEditorToolTipProvider` -> `QuickInfoSource`;
+  `TextEditorExtension` -> `TextViewExtension`. The two sources are OpenDevelop's own: VisualStudio.Extensibility leaves
+  completion and tooltips to language servers, but an extension has one server and a file has one language, so an add-in
+  that adds to a language someone else serves (resource keys in C# strings) needs them. They are named after the VS
+  editor's `IAsyncCompletionSource` and `IAsyncQuickInfoSource` and run in or out of process.
+  - The IDE never waits for them. `ExtensionCompletionBinding` asks beside the other bindings, claims no key, and shows
+    the list only if no other list is open and what was typed meanwhile continues the word. Tooltips use
+    `ToolTipRequestEventArgs.AddAsyncContent`, which the language's own tooltips use as well now: hovering no longer
+    blocks the UI thread for up to 300 ms, and a slow server's answer is shown when it comes.
+  - Sources that touch the IDE's main thread switch to it with `SD.JoinableTaskFactory`.
+  - The XML editor, the Resource Toolkit and the missing-package action moved. The Resource Toolkit's completion and
+    tooltips had stopped working in earlier ports; they complete `${res:` in any file and the key of
+    `ResourceService.GetString("` in C#. A `ResourceManager`'s own resource file is still not resolved.
+  - The IDE's own tooltips (debugger, text markers, language) keep the in-process contract: they show WPF content.
 
 ## References
 

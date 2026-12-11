@@ -429,6 +429,15 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<RemoteTextMarkerTag[]> GetTextViewTagsAsync(string providerType, string filePath, string text, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<RemoteTextMarkerTag[]>(nameof(IExtensionProcessRpc.GetTextViewTagsAsync), new object?[] { providerType, filePath, text }, cancellationToken);
 
+		public Task<CompletionListResult?> GetCompletionsAsync(string sourceType, string filePath, string text, int position, char? typedCharacter, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<CompletionListResult?>(nameof(IExtensionProcessRpc.GetCompletionsAsync), new object?[] { sourceType, filePath, text, position, typedCharacter }, cancellationToken);
+
+		public Task<string?> GetCompletionInsertTextAsync(string sourceType, int listId, int index, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<string?>(nameof(IExtensionProcessRpc.GetCompletionInsertTextAsync), new object?[] { sourceType, listId, index }, cancellationToken);
+
+		public Task<string?> GetQuickInfoAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<string?>(nameof(IExtensionProcessRpc.GetQuickInfoAsync), new object?[] { sourceType, filePath, text, position }, cancellationToken);
+
 		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, bool keepOthers, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<CodeLensResult[]>(nameof(IExtensionProcessRpc.ProvideCodeLensesAsync), new object?[] { providerType, filePath, text, elements, keepOthers }, cancellationToken);
 

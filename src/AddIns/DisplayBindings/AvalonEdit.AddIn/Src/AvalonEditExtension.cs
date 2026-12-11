@@ -55,12 +55,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public static BrokeredServiceConfiguration EditorControlService { get; } = new(typeof(IEditorControlService),
 			typeof(AvalonEditorControlService));
 
+#pragma warning disable OD0001 // The IDE's own tooltips: they show WPF content, and one belongs to the editor's markers.
 		[Contribution]
 		public static HostContribution TextMarkerToolTips { get; } = HostContribution.TextEditorToolTipProvider(typeof(TextMarkerToolTipProvider),
 			insertAfter: "DefaultDebuggerToolTips");
 		[Contribution]
 		public static HostContribution XmlDocToolTips { get; } = HostContribution.TextEditorToolTipProvider(typeof(XmlDocTooltipProvider),
-			insertAfter: "DefaultDebuggerToolTips");
+			insertAfter: "DefaultDebuggerToolTips").WithId("LanguageToolTips"); // Extensions' quick info sources come before it.
+#pragma warning restore OD0001
 
 		// The menu commands (File > Save With Encoding, Edit > Insert, Edit > Format, Edit > Folding, Search and the
 		// entity context menu) are [Contribution] Command classes in Commands/ and ContextActions/. These are AvalonEdit's

@@ -8,14 +8,7 @@ namespace Hornung.ResourceToolkit.Resolver
 {
     public abstract class AbstractResourceResolver : IResourceResolver
     {
-        public virtual ResourceResolveResult Resolve(ITextEditor editor, char? charTyped)
-        {
-            if (editor == null || editor.Document == null) {
-                LoggingService.Debug("ResourceToolkit: "+this.GetType().ToString()+".Resolve called with null editor");
-                return null;
-            }
-            return null;
-        }
+        public abstract ResourceResolveResult Resolve(string fileName, string text, int offset, char? charTyped);
 
         public abstract bool SupportsFile(string fileName);
 

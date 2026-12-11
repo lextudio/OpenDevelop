@@ -116,6 +116,9 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		public object BuildItem(BuildItemArgs args)
 		{
 			string ext = args.Codon["extensions"];
+			// An extension's completion source (it may run out of process): the IDE asks it and shows its list.
+			if (string.Equals(args.Codon.Properties["completionSource"], "true", StringComparison.OrdinalIgnoreCase))
+				return new ICSharpCode.SharpDevelop.Extensibility.ExtensionCompletionBinding(args.Codon);
 			if (ext != null && ext.Length > 0)
 				return new LazyCodeCompletionBinding(args.Codon, ext.Split(';'));
 			else

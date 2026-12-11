@@ -75,19 +75,6 @@ namespace ICSharpCode.XmlEditor
 			get { return dataType; }
 		}
 		
-		public override void Complete(CompletionContext context)
-		{
-			base.Complete(context);
-			
-			switch (dataType) {
-				case XmlCompletionItemType.XmlAttribute:
-					context.Editor.Document.Insert(context.EndOffset, "=\"\"");
-					context.Editor.Caret.Offset--;
-//					XmlCodeCompletionBinding.Instance.CtrlSpace(context.Editor);
-					break;
-			}
-		}
-		
 		public override string ToString()
 		{
 			return "[" + Text + "]";

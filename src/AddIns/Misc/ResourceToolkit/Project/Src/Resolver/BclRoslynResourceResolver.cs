@@ -45,32 +45,6 @@ namespace Hornung.ResourceToolkit.Resolver
                         }
                     }
                 }
-
-                var elementAccess = literal.Ancestors().OfType<ElementAccessExpressionSyntax>().FirstOrDefault();
-                if (elementAccess != null) {
-                    var argList = elementAccess.ArgumentList;
-                    if (argList != null && argList.Arguments.Count > 0) {
-                        var arg = argList.Arguments[0].Expression as LiteralExpressionSyntax;
-                        if (arg == literal) {
-                            string key = literal.Token.ValueText;
-                            var resourceSet = RoslynResourceResolver.GetResourceSetReference(fileName, null);
-                            if (key != null) {
-                                return new ResourceResolveResult(resourceSet, key);
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (charTyped == '(') {
-                var memberAccess = node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>().FirstOrDefault();
-                if (memberAccess != null) {
-                    string methodName = memberAccess.Name.Identifier.Text;
-                    if (methodName == "GetString" || methodName == "GetObject" || methodName == "GetStream") {
-                        var resourceSet = RoslynResourceResolver.GetResourceSetReference(fileName, null);
-                        return new ResourceResolveResult(resourceSet, null);
-                    }
-                }
             }
 
             return null;

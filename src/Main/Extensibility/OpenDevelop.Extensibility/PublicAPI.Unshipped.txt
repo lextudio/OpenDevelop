@@ -506,6 +506,41 @@ OpenDevelop.Extensibility.Editor.CodeLensTag.Properties.get -> System.Collection
 OpenDevelop.Extensibility.Editor.CodeLensTag.Properties.init -> void
 OpenDevelop.Extensibility.Editor.CodeLensTag.UniqueIdentifier.get -> string!
 OpenDevelop.Extensibility.Editor.CodeLensTag.UniqueIdentifier.init -> void
+OpenDevelop.Extensibility.Editor.CompletionItem
+OpenDevelop.Extensibility.Editor.CompletionItem.CaretOffset.get -> int?
+OpenDevelop.Extensibility.Editor.CompletionItem.CaretOffset.init -> void
+OpenDevelop.Extensibility.Editor.CompletionItem.CompletionItem(string! displayText) -> void
+OpenDevelop.Extensibility.Editor.CompletionItem.Description.get -> string?
+OpenDevelop.Extensibility.Editor.CompletionItem.Description.init -> void
+OpenDevelop.Extensibility.Editor.CompletionItem.DisplayText.get -> string!
+OpenDevelop.Extensibility.Editor.CompletionItem.Image.get -> OpenDevelop.Extensibility.ImageMoniker?
+OpenDevelop.Extensibility.Editor.CompletionItem.Image.init -> void
+OpenDevelop.Extensibility.Editor.CompletionItem.InsertText.get -> string?
+OpenDevelop.Extensibility.Editor.CompletionItem.InsertText.init -> void
+OpenDevelop.Extensibility.Editor.CompletionItem.ResolvesInsertText.get -> bool
+OpenDevelop.Extensibility.Editor.CompletionItem.ResolvesInsertText.init -> void
+OpenDevelop.Extensibility.Editor.CompletionList
+OpenDevelop.Extensibility.Editor.CompletionList.ApplicableTo.get -> OpenDevelop.Extensibility.Editor.TextRange?
+OpenDevelop.Extensibility.Editor.CompletionList.ApplicableTo.init -> void
+OpenDevelop.Extensibility.Editor.CompletionList.CompletionList(System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.CompletionItem!>! items) -> void
+OpenDevelop.Extensibility.Editor.CompletionList.Items.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.CompletionItem!>!
+OpenDevelop.Extensibility.Editor.CompletionList.WordCharacters.get -> string!
+OpenDevelop.Extensibility.Editor.CompletionList.WordCharacters.init -> void
+OpenDevelop.Extensibility.Editor.CompletionRequest
+OpenDevelop.Extensibility.Editor.CompletionRequest.CompletionRequest(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, char? typedCharacter = null) -> void
+OpenDevelop.Extensibility.Editor.CompletionRequest.Document.get -> OpenDevelop.Extensibility.Editor.TextDocumentSnapshot!
+OpenDevelop.Extensibility.Editor.CompletionRequest.Position.get -> int
+OpenDevelop.Extensibility.Editor.CompletionRequest.TypedCharacter.get -> char?
+OpenDevelop.Extensibility.Editor.CompletionSource
+OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSource() -> void
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.AppliesTo.init -> void
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.CompletionSourceConfiguration() -> void
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggerCharacters.get -> string!
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggerCharacters.init -> void
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggersOnWords.get -> bool
+OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggersOnWords.init -> void
 OpenDevelop.Extensibility.Editor.DocumentChangedException
 OpenDevelop.Extensibility.Editor.DocumentChangedException.DocumentChangedException(string! filePath) -> void
 OpenDevelop.Extensibility.Editor.DocumentChangedException.FilePath.get -> string!
@@ -606,6 +641,12 @@ OpenDevelop.Extensibility.Editor.PenDashStyle.Name.get -> string!
 OpenDevelop.Extensibility.Editor.PenDashStyle.Name.init -> void
 OpenDevelop.Extensibility.Editor.PenDashStyle.PenDashStyle() -> void
 OpenDevelop.Extensibility.Editor.PenDashStyle.PenDashStyle(string! Name) -> void
+OpenDevelop.Extensibility.Editor.QuickInfoSource
+OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSource() -> void
+OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration
+OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
+OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.AppliesTo.init -> void
+OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.QuickInfoSourceConfiguration() -> void
 OpenDevelop.Extensibility.Editor.TextDocumentOption<T>
 OpenDevelop.Extensibility.Editor.TextDocumentOption<T>.TextDocumentOption(string! name, System.Func<string!, T>? parse = null) -> void
 OpenDevelop.Extensibility.Editor.TextDocumentSnapshot
@@ -2062,8 +2103,10 @@ abstract OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvide
 abstract OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider.DebuggerVisualizerProviderConfiguration.get -> OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration!
 abstract OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditorConfiguration.get -> OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration!
 abstract OpenDevelop.Extensibility.Editor.CodeLens.GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CodeLensLabel>!
+abstract OpenDevelop.Extensibility.Editor.CompletionSource.GetCompletionsAsync(OpenDevelop.Extensibility.Editor.CompletionRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CompletionList?>!
 abstract OpenDevelop.Extensibility.Editor.InvokableCodeLens.ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, OpenDevelop.Extensibility.Commands.IClientContext! clientContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 abstract OpenDevelop.Extensibility.Editor.MenuCodeLens.GetMenuItemsAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuCommand!>!>!
+abstract OpenDevelop.Extensibility.Editor.QuickInfoSource.GetQuickInfoAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Attach(System.IServiceProvider! textView) -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Detach() -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewMarginProvider.CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget! textView, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!
@@ -2677,6 +2720,9 @@ virtual OpenDevelop.Extensibility.Editor.AggregateTextViewChangedCallback.Invoke
 virtual OpenDevelop.Extensibility.Editor.AggregateTextViewChangedNoEditsCallback.Invoke(OpenDevelop.Extensibility.Editor.TextViewSnapshot! before, OpenDevelop.Extensibility.Editor.TextViewSnapshot! after, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual OpenDevelop.Extensibility.Editor.AggregateTextViewChangedSimpleCallback.Invoke(OpenDevelop.Extensibility.Editor.TextViewChangedArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual OpenDevelop.Extensibility.Editor.CodeLens.Dispose(bool disposing) -> void
+virtual OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration!
+virtual OpenDevelop.Extensibility.Editor.CompletionSource.GetInsertTextAsync(OpenDevelop.Extensibility.Editor.CompletionItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+virtual OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration!
 virtual OpenDevelop.Extensibility.Editor.TextViewExtension.TextViewExtensionConfiguration.get -> OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration!
 virtual OpenDevelop.Extensibility.Editor.TextViewTagger.Dispose(bool disposing) -> void
 virtual OpenDevelop.Extensibility.Editor.TextViewTagger.OnTextViewChangedAsync(OpenDevelop.Extensibility.Editor.TextViewChangedArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

@@ -22,16 +22,23 @@ using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Refactoring;
 
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Editor;
+
 namespace ICSharpCode.PackageManagement
 {
-	/// <summary>Adds a <see cref="MissingPackageContextActionProvider"/> to the editors of the languages that register this.</summary>
-	public sealed class MissingPackageContextActionsExtension : ITextEditorExtension
+	/// <summary>Offers to install a missing NuGet package for an unresolved name: adds a <see cref="MissingPackageContextActionProvider"/> to the editors of C# and Visual Basic files.</summary>
+	[Contribution]
+	public sealed class MissingPackageContextActionsExtension : TextViewExtension
 	{
 		ITextEditor? editor;
 		MissingPackageContextActionProvider? provider;
 
-		public void Attach(ITextEditor editor)
+		public override TextViewExtensionConfiguration TextViewExtensionConfiguration => new(".cs", ".vb");
+
+		public override void Attach(IServiceProvider textView)
 		{
+			var editor = (ITextEditor)textView;
 			if (editor.ContextActionProviders.IsReadOnly)
 				return;
 			this.editor = editor;
@@ -39,7 +46,7 @@ namespace ICSharpCode.PackageManagement
 			editor.ContextActionProviders.Add(provider);
 		}
 
-		public void Detach()
+		public override void Detach()
 		{
 			if (editor != null && provider != null)
 				editor.ContextActionProviders.Remove(provider);

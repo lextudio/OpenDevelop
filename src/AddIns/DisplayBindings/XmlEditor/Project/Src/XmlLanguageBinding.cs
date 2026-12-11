@@ -20,6 +20,8 @@ using System;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Editor;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -31,18 +33,22 @@ namespace ICSharpCode.XmlEditor
 		}
 	}
 	
-	public class XmlTextEditorExtension : ITextEditorExtension
+	/// <summary>Folds the elements of an XML document in its text editor.</summary>
+	[Contribution]
+	public sealed class XmlTextEditorExtension : TextViewExtension
 	{
 		XmlFoldingManager foldingManager;
 		
-		public virtual void Attach(ITextEditor editor)
+		public override TextViewExtensionConfiguration TextViewExtensionConfiguration => new(XmlEditorExtension.XmlAndXamlFiles);
+
+		public override void Attach(IServiceProvider textView)
 		{
-			foldingManager = new XmlFoldingManager(editor);
+			foldingManager = new XmlFoldingManager((ITextEditor)textView);
 			foldingManager.UpdateFolds();
 			foldingManager.Start();
 		}
 		
-		public virtual void Detach()
+		public override void Detach()
 		{
 			foldingManager.Stop();
 			foldingManager.Dispose();

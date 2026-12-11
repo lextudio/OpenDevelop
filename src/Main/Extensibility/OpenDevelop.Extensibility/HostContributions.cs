@@ -212,6 +212,7 @@ namespace OpenDevelop.Extensibility
 		}
 
 		/// <param name="extensions">The file name extensions, with their dot, such as ".cs".</param>
+		[Obsolete("Write a [Contribution] TextViewExtension instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution TextEditorExtension(Type type, params string[] extensions)
 			=> new(HostContributionKind.TextEditorExtension, type, null, null, CheckExtensions(extensions));
 
@@ -293,6 +294,7 @@ namespace OpenDevelop.Extensibility
 		/// <param name="type">The tooltip provider.</param>
 		/// <param name="insertAfter">The id of a provider asked before this one, such as the debugger's
 		/// <c>DefaultDebuggerToolTips</c>.</param>
+		[Obsolete("Write a [Contribution] QuickInfoSource instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution TextEditorToolTipProvider(Type type, string? insertAfter = null)
 			=> new(HostContributionKind.TextEditorToolTipProvider, type, null, null) { InsertAfter = insertAfter };
 
@@ -380,10 +382,12 @@ namespace OpenDevelop.Extensibility
 		}
 
 		/// <param name="extensions">The file name extensions, with their dot, such as ".ui".</param>
+		[Obsolete("Write a [Contribution] CompletionSource, or a FileType with UsesLanguageServer, instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution CodeCompletionBinding(Type type, params string[] extensions)
 			=> new(HostContributionKind.CodeCompletionBinding, type, null, null, CheckExtensions(extensions));
 
 		/// <summary>A completion binding asked in every file, whatever its extension.</summary>
+		[Obsolete("Write a [Contribution] CompletionSource instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution CodeCompletionBindingForAllFiles(Type type)
 			=> new(HostContributionKind.CodeCompletionBinding, type, null, null);
 

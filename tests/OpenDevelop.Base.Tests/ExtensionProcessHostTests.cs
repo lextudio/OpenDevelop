@@ -431,6 +431,25 @@ public class ExtensionProcessHostTests
 		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.GetTextViewTagsAsync("OpenDevelop.ExtensibilitySample.SampleMargin", "/tmp/a.cs", "", ct));
 	}
 
+	// A completion source and a quick info source in the real add-in host: the list and the chosen item's text come back.
+	[Fact]
+	public async Task SampleCompletion_AndQuickInfo_AnswerInTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		using var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, new Host(), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		const string Completion = "OpenDevelop.ExtensibilitySample.SampleNameCompletion";
+		var list = await process.GetCompletionsAsync(Completion, "/tmp/a.sample", "to @so", 6, '@', ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Equal((4, 2), (list!.Start, list.Length));
+		Assert.Equal(new[] { ("ada", "ada()", (int?)4, "Sample: Ada", false), ("someone", "someone", null, null, true) },
+			list.Items.Select(i => (i.DisplayText, i.InsertText, i.CaretOffset, i.Description, i.ResolvesInsertText)).ToArray());
+		Assert.Equal("someone-resolved", await process.GetCompletionInsertTextAsync(Completion, list.ListId, 1, ct));
+		Assert.Null(await process.GetCompletionInsertTextAsync(Completion, list.ListId + 1, 1, ct));
+		Assert.Null(await process.GetCompletionsAsync(Completion, "/tmp/a.sample", "to so", 5, null, ct));
+		Assert.Equal("Sample: a name follows", await process.GetQuickInfoAsync("OpenDevelop.ExtensibilitySample.SampleCharacterInfo", "/tmp/a.sample", "to @so", 3, ct));
+		await Assert.ThrowsAsync<RemoteInvocationException>(() => process.GetQuickInfoAsync(Completion, "/tmp/a.sample", "", 0, ct));
+	}
+
 	// A service of one add-in host process called from another: the IDE only passes the pipe's name between them.
 	[Fact]
 	public async Task SharedService_IsCalledFromAnotherProcess()

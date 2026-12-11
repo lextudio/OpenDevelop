@@ -37,13 +37,5 @@ namespace Hornung.ResourceToolkit
 		internal static CommandPlacement FindMissingMenu { get; } = CommandPlacement.Submenu(ToolsMenu, "FindMissingResourceKeys",
 			"${res:Hornung.ResourceToolkit.FindMissingResourceKeys}", order: 10);
 
-		[Contribution]
-		public static HostContribution CSharpCompletion { get; } = HostContribution.CodeCompletionBinding(typeof(CSharpResourceCodeCompletionBinding), ".cs");
-		[Contribution]
-		public static HostContribution VBNetCompletion { get; } = HostContribution.CodeCompletionBinding(typeof(VBNetResourceCodeCompletionBinding), ".vb");
-		[Contribution]
-		public static HostContribution CoreCompletion { get; } = HostContribution.CodeCompletionBindingForAllFiles(typeof(ICSharpCodeCoreResourceCodeCompletionBinding));
-		[Contribution]
-		public static HostContribution ToolTips { get; } = HostContribution.TextEditorToolTipProvider(typeof(ResourceToolTipProvider), insertAfter: "DefaultDebuggerToolTips");
 	}
 }

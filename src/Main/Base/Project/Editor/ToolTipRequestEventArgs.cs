@@ -17,6 +17,9 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Parser;
 using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
@@ -67,6 +70,26 @@ namespace ICSharpCode.SharpDevelop.Editor
 			}
 		}
 		
+		readonly List<Func<CancellationToken, Task<object>>> asyncContent = new List<Func<CancellationToken, Task<object>>>();
+
+		/// <summary>
+		/// What <see cref="AddAsyncContent"/> added.
+		/// </summary>
+		public IReadOnlyList<Func<CancellationToken, Task<object>>> AsyncContent {
+			get { return asyncContent; }
+		}
+
+		/// <summary>
+		/// Adds content that takes time to get. When no provider sets a tooltip, the editor asks these in order, on the main
+		/// thread, and shows the first that is not null if the mouse has not moved on; the token is canceled when it has.
+		/// </summary>
+		public void AddAsyncContent(Func<CancellationToken, Task<object>> getContent)
+		{
+			if (getContent == null)
+				throw new ArgumentNullException(nameof(getContent));
+			asyncContent.Add(getContent);
+		}
+
 		/// <summary>
 		/// Sets the tooltip to be shown.
 		/// </summary>

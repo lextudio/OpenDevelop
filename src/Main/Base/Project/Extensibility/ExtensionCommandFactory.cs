@@ -336,6 +336,59 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return (tags ?? Array.Empty<OpenDevelop.Extensibility.Editor.TextMarkerTag>()).ToList();
 		}
 
+		readonly ConcurrentDictionary<ExtensionPart, CompletionSourceHost> completionSources = new ConcurrentDictionary<ExtensionPart, CompletionSourceHost>();
+
+		/// <summary>The completions of the source <paramref name="type"/>, in process or from the extension's add-in host; null for none.</summary>
+		public async Task<CompletionListResult> GetCompletionsAsync(Type type, OpenDevelop.Extensibility.Editor.CompletionRequest request, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Editor.CompletionSource));
+			if (request == null)
+				throw new ArgumentNullException(nameof(request));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				return await process.GetCompletionsAsync(type.FullName, request.Document.FilePath, request.Document.Text, request.Position, request.TypedCharacter, cancellationToken).ConfigureAwait(false);
+			}
+			ExtensionPart source = await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			return await completionSources.GetOrAdd(source, s => new CompletionSourceHost((OpenDevelop.Extensibility.Editor.CompletionSource)s))
+				.GetCompletionsAsync(request, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>The text to insert for an item of the latest list of the source <paramref name="type"/>; null for nothing.</summary>
+		public async Task<string> GetCompletionInsertTextAsync(Type type, int listId, int index, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Editor.CompletionSource));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				return await process.GetCompletionInsertTextAsync(type.FullName, listId, index, cancellationToken).ConfigureAwait(false);
+			}
+			ExtensionPart source = await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			return completionSources.TryGetValue(source, out CompletionSourceHost list)
+				? await list.GetInsertTextAsync(listId, index, cancellationToken).ConfigureAwait(false) : null;
+		}
+
+		/// <summary>The tooltip the quick info source <paramref name="type"/> gives the text at <paramref name="position"/>; null for none.</summary>
+		public async Task<string> GetQuickInfoAsync(Type type, OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Editor.QuickInfoSource));
+			if (document == null)
+				throw new ArgumentNullException(nameof(document));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				return await process.GetQuickInfoAsync(type.FullName, document.FilePath, document.Text, position, cancellationToken).ConfigureAwait(false);
+			}
+			var source = (OpenDevelop.Extensibility.Editor.QuickInfoSource)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			return await source.GetQuickInfoAsync(document, position, cancellationToken).ConfigureAwait(false);
+		}
+
+		static void CheckSource(Type type, Type kind)
+		{
+			if (type == null || !kind.IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(type + " is not a " + kind.Name + ".", nameof(type));
+		}
+
 		/// <summary>
 		/// Creates a tagger of the provider <paramref name="type"/> (one that <see cref="TextViewTaggerSession.CreatesTaggers"/>)
 		/// for the editor showing <paramref name="view"/>, in process or in the extension's add-in host process.

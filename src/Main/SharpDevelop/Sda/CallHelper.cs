@@ -156,6 +156,12 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, target, objectSourceId, cancellationToken) => extensionCommandFactory.Value.CreateDebuggerVisualizerAsync(type, target, objectSourceId, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.SessionFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.CreateTextViewMarginAsync(type, target, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionCompletionBinding.CompletionsFactory =
+				(type, request, cancellationToken) => extensionCommandFactory.Value.GetCompletionsAsync(type, request, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionCompletionBinding.InsertTextFactory =
+				(type, listId, index, cancellationToken) => extensionCommandFactory.Value.GetCompletionInsertTextAsync(type, listId, index, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionQuickInfoProvider.QuickInfoFactory =
+				(type, document, position, cancellationToken) => extensionCommandFactory.Value.GetQuickInfoAsync(type, document, position, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.GetTextViewTagsAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.SessionFactory =

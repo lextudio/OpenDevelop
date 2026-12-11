@@ -45,38 +45,28 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 			var registry = SD.GetService<LanguageServiceRegistry>();
 			if (registry == null || !registry.TryGetService(e.Editor.FileName, out var service))
 				return;
-			try {
+			// The editor shows the answer when it comes and the mouse is still there: the UI thread never waits for a server.
+			e.AddAsyncContent(async cancellationToken => {
 				var documentId = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(e.Editor.FileName);
-				// Never block the UI thread on the async LSP round-trip: its continuations resume
-				// on the captured DispatcherSynchronizationContext, so a synchronous
-				// .GetAwaiter().GetResult() here deadlocks the whole app the moment the server
-				// has to do real work (same trap as LanguageServiceParserAdapter's
-				// UpsertLanguageServiceDocument). Run the chain on a thread-pool thread instead,
-				// and only wait a bounded time so a slow server degrades to "no tooltip" instead
-				// of freezing the hover.
-				var quickInfo = FetchQuickInfoAsync(
-					service, documentId, e.Editor.Document.Text, e.Editor.Document.GetOffset(e.LogicalPosition))
-					.WaitForResult(TimeSpan.FromMilliseconds(300));
+				var quickInfo = await FetchQuickInfoAsync(
+					service, documentId, e.Editor.Document.Text, e.Editor.Document.GetOffset(e.LogicalPosition), cancellationToken);
 				if (quickInfo == null)
-					return;
+					return null;
 				var builder = new DocumentationUIBuilder();
 				builder.AddCodeBlock(quickInfo.Text, keepLargeMargin: true);
-				e.SetToolTip(new FlowDocumentTooltip(builder.CreateFlowDocument()));
-			} catch (Exception ex) {
-				LoggingService.Warn("Quick info failed for '" + e.Editor.FileName + "'. " + ex.Message);
-			}
+				return new FlowDocumentTooltip(builder.CreateFlowDocument());
+			});
 		}
 
 		static async Task<QuickInfo> FetchQuickInfoAsync(
 			ICSharpCode.SharpDevelop.LanguageServices.ILanguageService service,
 			ICSharpCode.SharpDevelop.LanguageServices.DocumentId documentId,
 			string text,
-			int offset)
+			int offset,
+			CancellationToken cancellationToken)
 		{
-			// ConfigureAwait(false): keep every continuation off the UI thread so the bounded
-			// wait in HandleToolTipRequest can never deadlock against the dispatcher.
-			await service.UpsertDocumentAsync(documentId, text, CancellationToken.None).ConfigureAwait(false);
-			return await service.GetQuickInfoAsync(documentId, offset, CancellationToken.None).ConfigureAwait(false);
+			await service.UpsertDocumentAsync(documentId, text, cancellationToken).ConfigureAwait(false);
+			return await service.GetQuickInfoAsync(documentId, offset, cancellationToken).ConfigureAwait(false);
 		}
 
 		sealed class FlowDocumentTooltip : Popup, ITooltip
@@ -120,22 +110,6 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 				if (CloseWhenMouseMovesAway)
 					this.IsOpen = false;
 			}
-		}
-	}
-
-	static class TaskExtensions
-	{
-		/// <summary>
-		/// Waits up to <paramref name="timeout"/> for the task; returns default(T) on timeout
-		/// instead of throwing. Safe on the UI thread only if the task was started with
-		/// <c>ConfigureAwait(false)</c> (so no continuation needs the dispatcher).
-		/// </summary>
-		public static T WaitForResult<T>(this Task<T> task, TimeSpan timeout)
-		{
-			if (task.Wait(timeout))
-				return task.Result;
-			LoggingService.Warn("Language service quick info timed out after " + timeout + "; tooltip suppressed.");
-			return default;
 		}
 	}
 }

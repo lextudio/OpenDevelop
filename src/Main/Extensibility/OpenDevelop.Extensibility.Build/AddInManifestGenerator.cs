@@ -105,6 +105,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The text editor's tooltip providers (ToolTipRequestService).</summary>
 		public const string TextEditorToolTipsPath = "/SharpDevelop/ViewContent/TextEditor/ToolTips";
 
+		/// <summary>The codon of the document language's tooltips (AvalonEdit.AddIn's XmlDocToolTips).</summary>
+		public const string LanguageToolTipsId = "LanguageToolTips";
+
 		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
 		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
 
@@ -624,6 +627,38 @@ namespace OpenDevelop.Extensibility.Build
 					editorExtensionPath.Add(codon);
 				}
 				paths.Add((TextEditorExtensionsPath, editorExtensionPath));
+			}
+			// Completion sources become CodeCompletionBinding codons marked completionSource="true", and quick info sources
+			// QuickInfoSource codons before the tooltips of the document's language: the IDE asks both asynchronously.
+			Type[] completionSources = contributions.Where(t => typeof(Editor.CompletionSource).IsAssignableFrom(t)).ToArray();
+			if (completionSources.Length > 0) {
+				var sources = new XElement("Path", new XAttribute("name", CodeCompletionPath));
+				foreach (Type type in completionSources) {
+					Editor.CompletionSourceConfiguration configuration = ((Editor.CompletionSource)RuntimeHelpers.GetUninitializedObject(type)).CompletionSourceConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.CompletionSourceConfiguration returned null.");
+					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
+					codon.Name = "CodeCompletionBinding";
+					codon.Add(new XAttribute("completionSource", "true"));
+					if (!string.IsNullOrEmpty(configuration.TriggerCharacters))
+						codon.Add(new XAttribute("triggerCharacters", configuration.TriggerCharacters));
+					if (configuration.TriggersOnWords)
+						codon.Add(new XAttribute("triggersOnWords", "true"));
+					sources.Add(codon);
+				}
+				paths.Add((CodeCompletionPath, sources));
+			}
+			Type[] quickInfoSources = contributions.Where(t => typeof(Editor.QuickInfoSource).IsAssignableFrom(t)).ToArray();
+			if (quickInfoSources.Length > 0) {
+				var sources = new XElement("Path", new XAttribute("name", TextEditorToolTipsPath));
+				foreach (Type type in quickInfoSources) {
+					Editor.QuickInfoSourceConfiguration configuration = ((Editor.QuickInfoSource)RuntimeHelpers.GetUninitializedObject(type)).QuickInfoSourceConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.QuickInfoSourceConfiguration returned null.");
+					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
+					codon.Name = "QuickInfoSource";
+					codon.Add(new XAttribute("insertbefore", LanguageToolTipsId));
+					sources.Add(codon);
+				}
+				paths.Add((TextEditorToolTipsPath, sources));
 			}
 			// Custom tools become CustomTool codons under their generator name; the IDE runs them through its extension
 			// custom tool hook.

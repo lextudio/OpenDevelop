@@ -57,41 +57,42 @@ namespace Hornung.ResourceToolkit.Resolver
             return new string[0];
         }
 
-        public override ResourceResolveResult Resolve(ITextEditor editor, char? charTyped)
+        public override ResourceResolveResult Resolve(string fileName, string text, int offset, char? charTyped)
         {
-            string fileName = editor.FileName;
             if (!fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
                 return null;
             }
 
-            string fileContent = editor.Document.Text;
-            if (string.IsNullOrEmpty(fileContent)) {
+            if (string.IsNullOrEmpty(text)) {
                 return null;
             }
 
             SyntaxTree tree;
             try {
-                tree = RoslynAstCacheService.GetSyntaxTree(fileName, fileContent);
+                tree = RoslynAstCacheService.GetSyntaxTree(fileName, text);
             } catch {
                 return null;
             }
             if (tree == null) return null;
 
             var root = tree.GetRoot();
-            var position = editor.Caret.Offset;
-            var token = root.FindToken(position);
+            // The character just typed is before the offset, and its token may end there.
+            var token = root.FindToken(charTyped != null && offset > 0 ? offset - 1 : offset);
             var node = token.Parent;
 
             if (node == null) return null;
 
+            // A resolver may know the key but not its file: another one can then be more specific.
+            ResourceResolveResult first = null;
             foreach (IRoslynResourceResolver resolver in Resolvers) {
-                var result = resolver.Resolve(node, null, fileName, fileContent, charTyped);
-                if (result != null) {
+                var result = resolver.Resolve(node, null, fileName, text, charTyped);
+                if (result?.ResourceFileContent != null) {
                     return result;
                 }
+                first ??= result;
             }
 
-            return null;
+            return first;
         }
 
         public static ResourceSetReference GetResourceSetReference(string sourceFileName, string resourceName)

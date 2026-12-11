@@ -59,10 +59,6 @@ namespace ICSharpCode.XmlEditor
 
 		[Contribution]
 		public static HostContribution Language { get; } = HostContribution.LanguageBinding(typeof(XmlLanguageBinding), XmlFiles);
-		[Contribution]
-		public static HostContribution Completion { get; } = HostContribution.CodeCompletionBinding(typeof(XmlCodeCompletionBinding), XmlAndXamlFiles);
-		[Contribution]
-		public static HostContribution EditorExtension { get; } = HostContribution.TextEditorExtension(typeof(XmlTextEditorExtension), XmlAndXamlFiles);
 		/// <summary>The XML tree view, a second view of the files <see cref="XmlDisplayBinding"/> accepts.</summary>
 		[Contribution]
 		public static HostContribution TreeView { get; } = HostContribution.DisplayBinding(typeof(XmlDisplayBinding), ".*", secondary: true);
