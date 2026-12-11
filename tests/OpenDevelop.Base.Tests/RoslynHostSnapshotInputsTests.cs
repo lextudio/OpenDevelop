@@ -87,6 +87,57 @@ public class RoslynHostSnapshotInputsTests
         }
     }
 
+    /// <summary>
+    /// The current SDK's Razor generator runs in the host with the options the build wrote, so a component is a known type;
+    /// navigation names the .razor file, never the C# that exists only in memory. It also fails when the SDK's generator
+    /// needs a newer Roslyn than the host has.
+    /// </summary>
+    [Fact]
+    public async Task RazorFiles_AreCompiled_AndNavigationGoesToThem()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "..", "..", ".."));
+        var generators = Directory.Exists(Path.Combine(root, "sdk")) ? Directory.GetDirectories(Path.Combine(root, "sdk"), Environment.Version.Major + ".*")
+            .Select(sdk => Path.Combine(sdk, "Sdks", "Microsoft.NET.Sdk.Razor", "source-generators")).Where(Directory.Exists).Order().LastOrDefault() : null;
+        var aspNetCore = Path.Combine(root, "shared", "Microsoft.AspNetCore.App", Path.GetFileName(Path.GetDirectoryName(typeof(object).Assembly.Location)!));
+        Assert.SkipUnless(generators != null && Directory.Exists(aspNetCore), "No SDK with Razor beside the running .NET: " + root);
+        using var transport = new RoslynHostProcessTransport(LocateHost(), TimeSpan.FromSeconds(60));
+        var protocol = new RemoteRoslynLanguageProtocol(transport);
+        var directory = Directory.CreateTempSubdirectory("RoslynRazor-");
+        try
+        {
+            var source = Path.Combine(directory.FullName, "Info.cs");
+            const string code = "namespace App; public static class Info { public static string Text() => \"x\"; public static System.Type Page => typeof(Home); }";
+            await File.WriteAllTextAsync(source, code, token);
+            var razor = Path.Combine(directory.FullName, "Home.razor");
+            await File.WriteAllTextAsync(razor, "<h1>Home</h1>\n<p>@Info.Text()</p>\n", token);
+            var config = Path.Combine(directory.FullName, "obj", "App.GeneratedMSBuildEditorConfig.editorconfig");
+            var snapshot = new LanguageServiceProjectSnapshot(Path.Combine(directory.FullName, "App.csproj"), "C#", new[] { source },
+                ManagedReferences.TrustedPlatform().Concat(Directory.GetFiles(aspNetCore, "Microsoft.AspNetCore.Components*.dll")).DistinctBy(Path.GetFileName).ToArray(),
+                Array.Empty<string>(), Array.Empty<string>(), null, null, null, Directory.GetFiles(generators!, "*.dll"), new[] { razor }) {
+                AnalyzerConfigFileNames = new[] { config }, CompilerFeatures = new Dictionary<string, string> { ["use-roslyn-tokenizer"] = "true" }
+            };
+            await protocol.RoslynProjectLoadAsync(snapshot, token);
+            Assert.Contains(await DiagnosticSampleAsync(protocol, source, token), diagnostic => diagnostic.Contains("CS0246")); // not built yet
+
+            Directory.CreateDirectory(Path.GetDirectoryName(config)!);
+            await File.WriteAllTextAsync(config, $"is_global = true\nbuild_property.RazorLangVersion = 10.0\nbuild_property.RootNamespace = App\n\n[{razor.Replace('\\', '/')}]\n"
+                + $"build_metadata.AdditionalFiles.TargetPath = {Convert.ToBase64String("Home.razor"u8)}\nbuild_metadata.AdditionalFiles.CssScope = \n", token);
+            await protocol.RoslynProjectLoadAsync(snapshot, token);
+            Assert.Empty((await DiagnosticSampleAsync(protocol, source, token)).Select(diagnostic => diagnostic[^Math.Min(diagnostic.Length, 150)..]));
+
+            var component = (await protocol.TextDocumentDefinitionAsync(new TextDocumentIdentifier(source), code.IndexOf("Home", StringComparison.Ordinal), token)).Value;
+            Assert.Equal([razor], component.Select(target => target.FileName));
+            var uses = (await protocol.TextDocumentReferencesAsync(new TextDocumentIdentifier(source), code.IndexOf("Text()", StringComparison.Ordinal), token)).Value;
+            var use = Assert.Single(uses!.References);
+            Assert.Equal((razor, 2), (use.FileName, use.Position.Line));
+        }
+        finally {
+            transport.Dispose();
+            directory.Delete(true);
+        }
+    }
+
     [Fact]
     public void CompilerFeatures_AreWhatTheBuildPasses()
     {
