@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes properties that the Project Options pages of OpenDevelop edit, in the MSBuild XAML rule format of VS.
+     Extensions read it as IProjectSnapshot.PropertyPages; the IDE does not build its pages from it. -->
+<Rule Name="ReferencePaths" DisplayName="Reference paths" Description="Folders searched for assembly references. These are kept per user." PageTemplate="generic" Order="600"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="UserFile" HasConfigurationCondition="False" />
+  </Rule.DataSource>
+  <StringListProperty Name="ReferencePath" DisplayName="Reference paths" Description="The folders, separated by semicolons." />
+</Rule>

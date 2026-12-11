@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes properties that the Project Options pages of OpenDevelop edit, in the MSBuild XAML rule format of VS.
+     Extensions read it as IProjectSnapshot.PropertyPages; the IDE does not build its pages from it. -->
+<Rule Name="Application" DisplayName="Application" Description="The output of the project and how it starts." PageTemplate="generic" Order="100"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="ProjectFile" HasConfigurationCondition="False" />
+  </Rule.DataSource>
+  <Rule.Categories>
+    <Category Name="General" DisplayName="General" />
+    <Category Name="Resources" DisplayName="Resources" />
+  </Rule.Categories>
+  <StringProperty Name="AssemblyName" DisplayName="Assembly name" Description="The name of the output file, without its extension." Category="General" />
+  <StringProperty Name="RootNamespace" DisplayName="Default namespace" Description="The namespace that new files start with." Category="General" />
+  <EnumProperty Name="OutputType" DisplayName="Output type" Description="What the build produces." Category="General">
+    <EnumValue Name="Exe" DisplayName="Console application" />
+    <EnumValue Name="WinExe" DisplayName="Windows application" />
+    <EnumValue Name="Library" DisplayName="Class library" />
+    <EnumValue Name="Module" DisplayName="Module" />
+  </EnumProperty>
+  <StringProperty Name="StartupObject" DisplayName="Startup object" Description="The class whose Main method starts the program; empty lets the compiler find it." Category="General" />
+  <StringProperty Name="ApplicationIcon" DisplayName="Application icon" Description="The .ico file of the program." Category="Resources" />
+  <StringProperty Name="ApplicationManifest" DisplayName="Application manifest" Description="The manifest embedded into the program." Category="Resources" />
+  <BoolProperty Name="NoWin32Manifest" DisplayName="No manifest" Description="Embeds no manifest." Category="Resources" />
+  <StringProperty Name="Win32Resource" DisplayName="Win32 resource file" Description="A .res file to embed instead of an icon and a manifest." Category="Resources" />
+</Rule>

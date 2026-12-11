@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes properties that the Project Options pages of OpenDevelop edit, in the MSBuild XAML rule format of VS.
+     Extensions read it as IProjectSnapshot.PropertyPages; the IDE does not build its pages from it. -->
+<Rule Name="Build" DisplayName="Build" Description="Where the build writes its output, and its errors and warnings." PageTemplate="generic" Order="200"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="ProjectFile" HasConfigurationCondition="True" />
+  </Rule.DataSource>
+  <Rule.Categories>
+    <Category Name="Output" DisplayName="Output" />
+    <Category Name="ErrorsAndWarnings" DisplayName="Errors and warnings" />
+    <Category Name="Advanced" DisplayName="Advanced" />
+  </Rule.Categories>
+  <StringProperty Name="OutputPath" DisplayName="Output path" Description="The folder the output is written to." Category="Output" />
+  <StringProperty Name="IntermediateOutputPath" DisplayName="Intermediate output path" Description="The folder for intermediate files." Category="Output" />
+  <StringProperty Name="BaseIntermediateOutputPath" DisplayName="Base intermediate output path" Description="The folder that holds the intermediate folders of every configuration." Category="Output" />
+  <StringProperty Name="DocumentationFile" DisplayName="XML documentation file" Description="The file the documentation comments are written to; empty writes none." Category="Output" />
+  <EnumProperty Name="DebugType" DisplayName="Debug information" Description="The kind of debug information the build writes." Category="Output">
+    <EnumValue Name="portable" DisplayName="Portable" />
+    <EnumValue Name="embedded" DisplayName="Embedded" />
+    <EnumValue Name="full" DisplayName="Full" />
+    <EnumValue Name="pdbonly" DisplayName="PDB only" />
+    <EnumValue Name="none" DisplayName="None" />
+  </EnumProperty>
+  <EnumProperty Name="PlatformTarget" DisplayName="Platform target" Description="The processor the output runs on." Category="Output">
+    <EnumValue Name="AnyCPU" DisplayName="Any CPU" />
+    <EnumValue Name="x86" DisplayName="x86" />
+    <EnumValue Name="x64" DisplayName="x64" />
+    <EnumValue Name="ARM64" DisplayName="ARM64" />
+  </EnumProperty>
+  <IntProperty Name="WarningLevel" DisplayName="Warning level" Description="Which warnings the compiler reports, from 0 (none) up." Category="ErrorsAndWarnings" />
+  <BoolProperty Name="TreatWarningsAsErrors" DisplayName="Treat warnings as errors" Description="Fails the build on any warning." Category="ErrorsAndWarnings" />
+  <StringListProperty Name="WarningsAsErrors" DisplayName="Warnings as errors" Description="The warnings that fail the build." Category="ErrorsAndWarnings" />
+  <StringListProperty Name="NoWarn" DisplayName="Suppressed warnings" Description="The warnings the compiler does not report." Category="ErrorsAndWarnings" />
+  <BoolProperty Name="RegisterForComInterop" DisplayName="Register for COM interop" Description="Registers the output for COM after a build." Category="Advanced" />
+  <EnumProperty Name="GenerateSerializationAssemblies" DisplayName="Generate serialization assembly" Description="Whether the build writes an XML serialization assembly." Category="Advanced">
+    <EnumValue Name="Auto" DisplayName="Auto" />
+    <EnumValue Name="On" DisplayName="On" />
+    <EnumValue Name="Off" DisplayName="Off" />
+  </EnumProperty>
+  <StringProperty Name="BaseAddress" DisplayName="Base address" Description="The address the output prefers to load at." Category="Advanced" />
+  <EnumProperty Name="FileAlignment" DisplayName="File alignment" Description="The size of the sections of the output, in bytes." Category="Advanced">
+    <EnumValue Name="512" DisplayName="512" />
+    <EnumValue Name="1024" DisplayName="1024" />
+    <EnumValue Name="2048" DisplayName="2048" />
+    <EnumValue Name="4096" DisplayName="4096" />
+    <EnumValue Name="8192" DisplayName="8192" />
+  </EnumProperty>
+</Rule>

@@ -1866,6 +1866,16 @@ namespace ICSharpCode.SharpDevelop.Project
 			return names == null || names.Length == 0 || names.Any(n => n.Contains('$')) ? null : names;
 		}
 
+		/// <summary>The evaluated items of a type, as full paths, each with the evaluated value of one of its metadata.</summary>
+		public KeyValuePair<string, string>[] GetEvaluatedItems(string itemType, string metadataName)
+		{
+			using (var c = OpenCurrentConfiguration()) {
+				return c.Project.GetItems(itemType)
+					.Select(item => new KeyValuePair<string, string>(Path.GetFullPath(Path.Combine(this.Directory.ToString(), item.EvaluatedInclude)), item.GetMetadataValue(metadataName)))
+					.ToArray();
+			}
+		}
+
 		string[] EvaluatedNames(string propertyName)
 		{
 			try {

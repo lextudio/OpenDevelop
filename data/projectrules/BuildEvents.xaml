@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes properties that the Project Options pages of OpenDevelop edit, in the MSBuild XAML rule format of VS.
+     Extensions read it as IProjectSnapshot.PropertyPages; the IDE does not build its pages from it. -->
+<Rule Name="BuildEvents" DisplayName="Build events" Description="Commands that run before and after the build." PageTemplate="generic" Order="300"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="ProjectFile" HasConfigurationCondition="False" />
+  </Rule.DataSource>
+  <StringProperty Name="PreBuildEvent" DisplayName="Pre-build command" Description="Runs before the build." />
+  <StringProperty Name="PostBuildEvent" DisplayName="Post-build command" Description="Runs after the build." />
+  <EnumProperty Name="RunPostBuildEvent" DisplayName="Run the post-build command" Description="When the post-build command runs.">
+    <EnumValue Name="Always" DisplayName="Always" />
+    <EnumValue Name="OnBuildSuccess" DisplayName="When the build succeeds" />
+    <EnumValue Name="OnOutputUpdated" DisplayName="When the output changes" />
+  </EnumProperty>
+</Rule>

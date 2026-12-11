@@ -93,6 +93,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		IReadOnlyList<string> ExternalFiles { get; }
 
+		IReadOnlyList<PropertyPageSnapshot> PropertyPages { get; }
+
 		IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; }
 	}
 
@@ -218,6 +220,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>The full paths of the project's files that are outside its directory, such as linked files.</summary>
 		public IReadOnlyList<string> ExternalFiles { get; init; } = Array.Empty<string>();
+
+		/// <summary>The pages that describe the project's properties; their values are read and set through the other members.</summary>
+		public IReadOnlyList<PropertyPageSnapshot> PropertyPages { get; init; } = Array.Empty<PropertyPageSnapshot>();
 
 		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
 	}
@@ -705,7 +710,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 					&& node.Member.Name is nameof(ProjectSnapshot.Files) or nameof(ProjectSnapshot.ProjectReferences)
 						or nameof(ProjectSnapshot.ProjectReferenceDetails) or nameof(ProjectSnapshot.SharedProjectReferences)
 						or nameof(ProjectSnapshot.PackageReferences) or nameof(ProjectSnapshot.AssemblyReferences)
-						or nameof(ProjectSnapshot.Folders) or nameof(ProjectSnapshot.LaunchProfiles) or nameof(ProjectSnapshot.OutputGroups))
+						or nameof(ProjectSnapshot.Folders) or nameof(ProjectSnapshot.LaunchProfiles) or nameof(ProjectSnapshot.OutputGroups)
+						or nameof(ProjectSnapshot.ExternalFiles) or nameof(ProjectSnapshot.PropertyPages))
 					NeedsItems = true;
 				return base.VisitMember(node);
 			}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes properties that the Project Options pages of OpenDevelop edit, in the MSBuild XAML rule format of VS.
+     Extensions read it as IProjectSnapshot.PropertyPages; the IDE does not build its pages from it. -->
+<Rule Name="Debug" DisplayName="Debug" Description="What starts when the project is debugged." PageTemplate="debugger" Order="500"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="ProjectFile" HasConfigurationCondition="True" />
+  </Rule.DataSource>
+  <StringProperty Name="StartProgram" DisplayName="External program" Description="A program to start instead of the project's output." />
+  <StringProperty Name="StartURL" DisplayName="Browser URL" Description="A page to open instead of starting the output." />
+  <StringProperty Name="StartArguments" DisplayName="Command line arguments" Description="The arguments the program starts with." />
+  <StringProperty Name="StartWorkingDirectory" DisplayName="Working directory" Description="The folder the program starts in." />
+</Rule>

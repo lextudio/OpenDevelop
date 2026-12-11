@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes properties that the Project Options pages of OpenDevelop edit, in the MSBuild XAML rule format of VS.
+     Extensions read it as IProjectSnapshot.PropertyPages; the IDE does not build its pages from it. -->
+<Rule Name="Signing" DisplayName="Signing" Description="The strong name of the output." PageTemplate="generic" Order="400"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.DataSource>
+    <DataSource Persistence="ProjectFile" HasConfigurationCondition="False" />
+  </Rule.DataSource>
+  <BoolProperty Name="SignAssembly" DisplayName="Sign the assembly" Description="Gives the output a strong name." />
+  <StringProperty Name="AssemblyOriginatorKeyFile" DisplayName="Key file" Description="The .snk or .pfx file with the key." />
+  <BoolProperty Name="DelaySign" DisplayName="Delay sign only" Description="Leaves room for the signature without signing." />
+</Rule>

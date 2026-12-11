@@ -112,6 +112,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
 				// The IDE starts only the profiles whose commandName is Project (LaunchSettingsProfile.LoadAll).
 				LaunchProfileTypes = loaded && project.IsStartable ? new[] { new LaunchProfileTypeSnapshot("Project", "Project") } : Array.Empty<LaunchProfileTypeSnapshot>(),
+				PropertyPages = !items ? Array.Empty<PropertyPageSnapshot>() : PropertyPageRules.For(project),
 				ExternalFiles = files.Select(f => f.FilePath).Where(f => !FileUtility.IsBaseDirectory(project.Directory.ToString(), f)).ToArray(),
 				OutputGroups = !items ? Array.Empty<OutputGroupSnapshot>() : OutputGroupsOf(project, files),
 			};

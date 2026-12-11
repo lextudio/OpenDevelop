@@ -617,7 +617,13 @@ shape: snapshots to read, one `UpdateAsync` batch to change, and methods for wha
   project folder only, without a build, so a framework assembly reads as unresolved.
 - When an SDK-style project declares no `Configurations` or `Platforms` itself, the evaluated value is used, so a
   `Directory.Build.props` that sets them counts.
-- Not covered: property pages, and COM references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
+- `IProjectSnapshot.PropertyPages` describes properties in VS's format: pages, categories, types, allowed values, storage. The
+  .NET SDK does not ship the XAML rules of VS's own pages, so the IDE keeps its own in `data/projectrules`, one per Project
+  Options page, written from the properties those pages edit; the IDE does not build its pages from them, so a page that
+  starts editing a new property needs the rule updated too. A project adds its `PropertyPageSchema` items whose `Context`
+  includes `Project` (the Razor SDK's, for example). Parsed rules are cached by file and time. Visibility conditions,
+  `DependsOn` and editors are not read.
+- Not covered: COM references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
 
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 
