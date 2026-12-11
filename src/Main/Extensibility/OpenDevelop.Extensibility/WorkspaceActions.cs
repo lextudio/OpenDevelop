@@ -9,9 +9,42 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <summary>A NuGet package a project references directly; the version is null when the project gives none.</summary>
 	public sealed record PackageReferenceSnapshot(string Name, string? Version);
 
-	/// <summary>An assembly a project references by name; the path is its hint path in full, or null.</summary>
+	/// <summary>The kind of a reference, after VS's project query <c>ReferenceType</c>.</summary>
+	public enum ReferenceType
+	{
+		/// <summary>An assembly, by name or path (<c>Reference</c>).</summary>
+		Reference,
+		/// <summary>Another project (<c>ProjectReference</c>); these are listed in <see cref="IProjectSnapshot.ProjectReferenceDetails"/>.</summary>
+		ProjectReference,
+		/// <summary>A COM type library (<c>COMReference</c>).</summary>
+		COMReference,
+		/// <summary>A native assembly through its manifest (<c>NativeReference</c>), for registration-free COM.</summary>
+		NativeReference,
+	}
+
+	/// <summary>The type library a COM reference names.</summary>
+	public sealed record ComTypeLibrarySnapshot(Guid Guid, int VersionMajor, int VersionMinor, string Lcid, string WrapperTool);
+
+	/// <summary>
+	/// An assembly a project references by name, or a COM or native reference (<see cref="Type"/>); the path is its hint
+	/// path in full, or null.
+	/// </summary>
 	public sealed record AssemblyReferenceSnapshot(string Name, string? HintPath)
 	{
+		public ReferenceType Type { get; init; } = ReferenceType.Reference;
+
+		/// <summary>The type library of a <see cref="ReferenceType.COMReference"/>; null for the others.</summary>
+		public ComTypeLibrarySnapshot? TypeLibrary { get; init; }
+
+		/// <summary>
+		/// The assembly's full name, read from <see cref="ResolvedPath"/>; otherwise <see cref="Name"/> when it is a full name
+		/// (it has a version); otherwise null.
+		/// </summary>
+		public string? FullName { get; init; }
+
+		/// <summary>The file description of <see cref="ResolvedPath"/>, from its version resource; null when it has none.</summary>
+		public string? Description { get; init; }
+
 		/// <summary>The <c>extern alias</c> names the project gives it, separated by commas; null when it gives none.</summary>
 		public string? Aliases { get; init; }
 
@@ -97,7 +130,23 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>What this configuration produces: the groups <c>Built</c>, <c>Symbols</c> and <c>Documentation</c>.</summary>
 		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
+
+		/// <summary>Always false: OpenDevelop has no deploy step.</summary>
+		public bool IsDeployable => false;
+
+		/// <summary>
+		/// For each rule of the project's <see cref="IProjectSnapshot.PropertyPages"/> that reads items rather than
+		/// properties (its data source names an item type), the items of that type in this configuration. Items that only
+		/// a design-time build produces are not included: the project is evaluated, not built.
+		/// </summary>
+		public IReadOnlyList<RuleResultSnapshot> RuleResults { get; init; } = Array.Empty<RuleResultSnapshot>();
 	}
+
+	/// <summary>The items a rule reads, after VS's project query <c>IRuleResultSnapshot</c>.</summary>
+	public sealed record RuleResultSnapshot(string RuleName, IReadOnlyList<RuleResultItemSnapshot> Items);
+
+	/// <summary>One item of a <see cref="RuleResultSnapshot"/>: its evaluated include.</summary>
+	public sealed record RuleResultItemSnapshot(string Name);
 
 	/// <summary>A kind of launch profile, by the <c>commandName</c> its profiles carry.</summary>
 	public sealed record LaunchProfileTypeSnapshot(string CommandName, string DisplayName);
@@ -105,6 +154,15 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <summary>One profile of a project's <c>launchSettings.json</c>.</summary>
 	public sealed record LaunchProfileSnapshot(string Name, string? CommandName)
 	{
+		/// <summary>The groups of <see cref="PropertyDescriptions"/>.</summary>
+		public IReadOnlyList<PropertyCategorySnapshot> Categories { get; init; } = Array.Empty<PropertyCategorySnapshot>();
+
+		/// <summary>
+		/// The properties a profile of its <see cref="CommandName"/> has, described as a page describes them, from the IDE's
+		/// rule for that kind; empty for a kind the IDE has no rule for. The values are in <see cref="Properties"/>.
+		/// </summary>
+		public IReadOnlyList<UIPropertySnapshot> PropertyDescriptions { get; init; } = Array.Empty<UIPropertySnapshot>();
+
 		public string? CommandLineArguments { get; init; }
 
 		public string? WorkingDirectory { get; init; }
@@ -121,7 +179,34 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// The files of one kind a project produces or ships, after VS's output groups. <see cref="Name"/> is <c>Built</c>,
 	/// <c>Symbols</c>, <c>Documentation</c>, <c>SourceFiles</c> or <c>ContentFiles</c>. Files not built yet are listed too.
 	/// </summary>
-	public sealed record OutputGroupSnapshot(string Name, IReadOnlyList<string> Outputs);
+	public sealed record OutputGroupSnapshot(string Name, IReadOnlyList<string> Outputs)
+	{
+		/// <summary>The output the group is about, such as the assembly of <c>Built</c>; null for a group of equals.</summary>
+		public string? KeyOutput { get; init; }
+
+		/// <summary>The folder the outputs are named relative to in <see cref="OutputSnapshot.RootRelativeURL"/>: the output folder, or the project's for source and content files.</summary>
+		public string? RootDirectory { get; init; }
+
+		/// <summary>Each output with what VS's project query gives for it.</summary>
+		public IReadOnlyList<OutputSnapshot> Details => Outputs.Select(path => new OutputSnapshot(path) {
+			IsKeyOutput = KeyOutput != null && string.Equals(path, KeyOutput, StringComparison.OrdinalIgnoreCase),
+			RootRelativeURL = RootDirectory == null ? System.IO.Path.GetFileName(path) : System.IO.Path.GetRelativePath(RootDirectory, path).Replace('\\', '/'),
+		}).ToArray();
+	}
+
+	/// <summary>One file of an output group, after VS's project query <c>IOutputSnapshot</c>.</summary>
+	public sealed record OutputSnapshot(string FinalOutputPath)
+	{
+		public string Name => System.IO.Path.GetFileName(FinalOutputPath);
+
+		public bool IsKeyOutput { get; init; }
+
+		/// <summary>The path below the group's <see cref="OutputGroupSnapshot.RootDirectory"/>, with forward slashes.</summary>
+		public string RootRelativeURL { get; init; } = string.Empty;
+
+		/// <summary>The file as a <c>file:</c> URL.</summary>
+		public string DeploySourceURL => new Uri(System.IO.Path.GetFullPath(FinalOutputPath)).AbsoluteUri;
+	}
 
 	/// <summary>
 	/// A solution folder. <see cref="Path"/> names it from the solution down with slashes (<c>src/tools</c>);
@@ -131,6 +216,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 	{
 		/// <summary>The folder's GUID in the solution file.</summary>
 		public Guid Guid { get; init; }
+
+		/// <summary>Always false: OpenDevelop keeps loose files in solution folders, not in a Miscellaneous Files project.</summary>
+		public bool IsMiscellaneousFilesProject => false;
 
 		/// <summary>The folder's own name, the last part of <see cref="Path"/>.</summary>
 		public string Name => Path.Substring(Path.LastIndexOf('/') + 1);
@@ -325,6 +413,37 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public WorkspaceUpdateBatch AddAssemblyReference(string projectPath, string assemblyName, string? hintPath)
 			=> AddChange(ProjectChangeKind.AddAssemblyReference, projectPath, hintPath, name: CheckName(assemblyName, nameof(assemblyName)));
 
+		/// <summary>
+		/// References a COM type library, which the build wraps with <paramref name="wrapperTool"/> (<c>tlbimp</c>, <c>aximp</c>,
+		/// <c>primary</c> or <c>primaryortlbimp</c>). Building it needs Windows with the library registered. Remove it with
+		/// <see cref="RemoveAssemblyReference"/>.
+		/// </summary>
+		public WorkspaceUpdateBatch AddComReference(string projectPath, string name, Guid typeLibrary, int versionMajor, int versionMinor, string lcid = "0", string wrapperTool = "tlbimp")
+		{
+			if (typeLibrary == Guid.Empty)
+				throw new ArgumentException("A type library needs its GUID.", nameof(typeLibrary));
+			if (versionMajor < 0 || versionMinor < 0)
+				throw new ArgumentOutOfRangeException(versionMajor < 0 ? nameof(versionMajor) : nameof(versionMinor));
+			if (!new[] { "tlbimp", "aximp", "primary", "primaryortlbimp" }.Contains(wrapperTool, StringComparer.OrdinalIgnoreCase))
+				throw new ArgumentException("Not a wrapper tool: " + wrapperTool, nameof(wrapperTool));
+			if (string.IsNullOrWhiteSpace(lcid) || lcid.Contains(';'))
+				throw new ArgumentException("Not a locale ID: " + lcid, nameof(lcid));
+			return AddChange(ProjectChangeKind.AddComReference, projectPath, null, name: CheckName(name, nameof(name)),
+				value: string.Join(";", typeLibrary.ToString("B"), versionMajor, versionMinor, lcid, wrapperTool.ToLowerInvariant()));
+		}
+
+		/// <summary>
+		/// References a native assembly through its <c>.manifest</c> file, for registration-free COM. The reference is named
+		/// after the manifest. Remove it with <see cref="RemoveAssemblyReference"/>.
+		/// </summary>
+		public WorkspaceUpdateBatch AddNativeReference(string projectPath, string manifestPath)
+		{
+			if (!string.Equals(System.IO.Path.GetExtension(manifestPath), ".manifest", StringComparison.OrdinalIgnoreCase))
+				throw new ArgumentException("A native reference names a .manifest file: " + manifestPath, nameof(manifestPath));
+			return AddChange(ProjectChangeKind.AddNativeReference, projectPath, manifestPath, name: System.IO.Path.GetFileNameWithoutExtension(manifestPath));
+		}
+
+		/// <summary>Removes an assembly, COM or native reference by its name.</summary>
 		public WorkspaceUpdateBatch RemoveAssemblyReference(string projectPath, string assemblyName)
 			=> AddChange(ProjectChangeKind.RemoveAssemblyReference, projectPath, null, name: CheckName(assemblyName, nameof(assemblyName)));
 

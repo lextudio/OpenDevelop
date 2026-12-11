@@ -54,6 +54,49 @@ public class PropertyPageRulesTests
 	}
 
 	[Fact]
+	public void ARuleGivesEditorsAndTheItemTypeItReads()
+	{
+		var page = PropertyPageRules.Parse(XDocument.Parse("""
+			<Rule Name="Items" xmlns="http://schemas.microsoft.com/build/2009/properties">
+			  <Rule.DataSource><DataSource Persistence="ProjectFile" ItemType="Compile" SourceType="Item" /></Rule.DataSource>
+			  <StringProperty Name="Path">
+			    <StringProperty.ValueEditors>
+			      <ValueEditor EditorType="FilePath"><ValueEditor.Metadata><NameValuePair Name="Filter" Value="*.cs" /></ValueEditor.Metadata></ValueEditor>
+			    </StringProperty.ValueEditors>
+			  </StringProperty>
+			</Rule>
+			"""), "/rules/Items.xaml");
+
+		Assert.Equal("Compile", page.ItemType);
+		var editor = Assert.Single(Assert.Single(page.Properties).Editors);
+		Assert.Equal(("FilePath", "*.cs"), (editor.Name, editor.Metadata["Filter"]));
+	}
+
+	[Fact]
+	public void TheLaunchProfileRuleDescribesWhatTheIdeReads()
+	{
+		string file = Path.Combine(Path.GetDirectoryName(RulesDirectory())!, "launchprofilerules", "Project.xaml");
+		var page = PropertyPageRules.Read(file);
+
+		Assert.Contains(page.Properties, p => p.Name == "commandLineArgs");
+		Assert.Equal("DirectoryPath", Assert.Single(page.Properties.Single(p => p.Name == "workingDirectory").Editors).Name);
+		Assert.All(page.Properties, p => Assert.Contains(page.Categories, c => c.Name == p.Category));
+	}
+
+	[Fact]
+	public void AnOutputGroupDescribesItsOutputs()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "out");
+		var group = new OutputGroupSnapshot("Built", new[] { Path.Combine(root, "App.dll"), Path.Combine(root, "de", "App.resources.dll") }) {
+			KeyOutput = Path.Combine(root, "App.dll"),
+			RootDirectory = root,
+		};
+
+		Assert.Equal(new[] { (true, "App.dll"), (false, "de/App.resources.dll") }, group.Details.Select(d => (d.IsKeyOutput, d.RootRelativeURL)));
+		Assert.StartsWith("file:///", group.Details[0].DeploySourceURL);
+	}
+
+	[Fact]
 	public void ADocumentThatIsNotARuleGivesNoPage()
 	{
 		Assert.Null(PropertyPageRules.Parse(XDocument.Parse("<Project />"), "/x.xaml"));

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Describes the properties of a launch profile whose commandName is Project, the kind OpenDevelop starts, in the MSBuild
+     XAML rule format of VS. Extensions read it as LaunchProfileSnapshot.Categories and PropertyDescriptions; the values are
+     in launchSettings.json. -->
+<Rule Name="ProjectLaunchProfile" DisplayName="Project" Description="Starts the project's own output." PageTemplate="commandNameBasedDebugger"
+      xmlns="http://schemas.microsoft.com/build/2009/properties">
+  <Rule.Categories>
+    <Category Name="General" DisplayName="General" />
+    <Category Name="Web" DisplayName="Web" />
+  </Rule.Categories>
+  <StringProperty Name="commandLineArgs" DisplayName="Command line arguments" Description="The arguments the program starts with." Category="General" />
+  <StringProperty Name="workingDirectory" DisplayName="Working directory" Description="The folder the program starts in; empty is the output folder." Category="General">
+    <StringProperty.ValueEditors>
+      <ValueEditor EditorType="DirectoryPath" />
+    </StringProperty.ValueEditors>
+  </StringProperty>
+  <StringProperty Name="environmentVariables" DisplayName="Environment variables" Description="Variables set for the program, as name=value pairs." Category="General">
+    <StringProperty.ValueEditors>
+      <ValueEditor EditorType="NameValueList" />
+    </StringProperty.ValueEditors>
+  </StringProperty>
+  <StringProperty Name="executablePath" DisplayName="Executable" Description="A program to start instead of the project's output." Category="General">
+    <StringProperty.ValueEditors>
+      <ValueEditor EditorType="FilePath" />
+    </StringProperty.ValueEditors>
+  </StringProperty>
+  <BoolProperty Name="launchBrowser" DisplayName="Launch browser" Description="Opens a browser when a web project starts." Category="Web" />
+  <StringProperty Name="launchUrl" DisplayName="Browser URL" Description="The page the browser opens, relative to the application URL." Category="Web" />
+  <StringProperty Name="applicationUrl" DisplayName="Application URL" Description="The addresses a web project listens on, separated by semicolons." Category="Web" />
+</Rule>

@@ -1892,7 +1892,11 @@ OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.CopyLocal.get -> 
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.CopyLocal.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Culture.get -> string?
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Deconstruct(out string! Name, out string? HintPath) -> void
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Description.get -> string?
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Description.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.FullName.get -> string?
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.FullName.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.HintPath.get -> string?
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.HintPath.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Name.get -> string!
@@ -1902,6 +1906,10 @@ OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.ResolvedPath.get 
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.ResolvedPath.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.SpecificVersion.get -> bool?
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.SpecificVersion.init -> void
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Type.get -> OpenDevelop.Extensibility.Workspaces.ReferenceType
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Type.init -> void
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.TypeLibrary.get -> OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot?
+OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.TypeLibrary.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Version.get -> string?
 OpenDevelop.Extensibility.Workspaces.BuildMessage
 OpenDevelop.Extensibility.Workspaces.BuildMessage.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.BuildMessage!
@@ -1920,6 +1928,21 @@ OpenDevelop.Extensibility.Workspaces.BuildMessage.Line.get -> int
 OpenDevelop.Extensibility.Workspaces.BuildMessage.Line.init -> void
 OpenDevelop.Extensibility.Workspaces.BuildMessage.Text.get -> string!
 OpenDevelop.Extensibility.Workspaces.BuildMessage.Text.init -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot!
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.ComTypeLibrarySnapshot(System.Guid Guid, int VersionMajor, int VersionMinor, string! Lcid, string! WrapperTool) -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Deconstruct(out System.Guid Guid, out int VersionMajor, out int VersionMinor, out string! Lcid, out string! WrapperTool) -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Equals(OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Guid.get -> System.Guid
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Guid.init -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Lcid.get -> string!
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Lcid.init -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.VersionMajor.get -> int
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.VersionMajor.init -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.VersionMinor.get -> int
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.VersionMinor.init -> void
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.WrapperTool.get -> string!
+OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.WrapperTool.init -> void
 OpenDevelop.Extensibility.Workspaces.CustomTool
 OpenDevelop.Extensibility.Workspaces.CustomTool.CustomTool() -> void
 OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration
@@ -1967,9 +1990,11 @@ OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.Configurations.get -> Syst
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.DefaultNamespace.get -> string!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ExternalFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.Files.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.FolderDetails.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.Folders.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.Guid.get -> System.Guid
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.IsLoaded.get -> bool
+OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.IsProjectFileSearchable.get -> bool
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.IsRunnable.get -> bool
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.Language.get -> string!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.LaunchProfileTypes.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot!>!
@@ -2003,6 +2028,7 @@ OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Name.get -> string!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Path.get -> string!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Platforms.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Projects.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.IProjectSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Properties.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.SolutionConfigurations.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.SolutionFolders.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.StartupProjects.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -2010,6 +2036,8 @@ OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot!
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ApplicationUrl.get -> string?
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ApplicationUrl.init -> void
+OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Categories.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.PropertyCategorySnapshot!>!
+OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Categories.init -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.CommandLineArguments.get -> string?
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.CommandLineArguments.init -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.CommandName.get -> string?
@@ -2023,6 +2051,8 @@ OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Name.get -> string!
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Name.init -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Properties.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Properties.init -> void
+OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.PropertyDescriptions.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot!>!
+OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.PropertyDescriptions.init -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.WorkingDirectory.get -> string?
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.WorkingDirectory.init -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot
@@ -2037,12 +2067,30 @@ OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.LaunchProfileType
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot!
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<string!>! Outputs) -> void
+OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Details.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.OutputSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.KeyOutput.get -> string?
+OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.KeyOutput.init -> void
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Name.get -> string!
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Name.init -> void
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.OutputGroupSnapshot(string! Name, System.Collections.Generic.IReadOnlyList<string!>! Outputs) -> void
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Outputs.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Outputs.init -> void
+OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.RootDirectory.get -> string?
+OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.RootDirectory.init -> void
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.OutputSnapshot!
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.Deconstruct(out string! FinalOutputPath) -> void
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.DeploySourceURL.get -> string!
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.OutputSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.FinalOutputPath.get -> string!
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.FinalOutputPath.init -> void
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.IsKeyOutput.get -> bool
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.IsKeyOutput.init -> void
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.Name.get -> string!
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.OutputSnapshot(string! FinalOutputPath) -> void
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.RootRelativeURL.get -> string!
+OpenDevelop.Extensibility.Workspaces.OutputSnapshot.RootRelativeURL.init -> void
 OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot
 OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot!
 OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.Deconstruct(out string! Name, out string? Version) -> void
@@ -2081,8 +2129,10 @@ OpenDevelop.Extensibility.Workspaces.ProjectChange.Value.get -> string?
 OpenDevelop.Extensibility.Workspaces.ProjectChange.Value.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddAssemblyReference = 9 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
+OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddComReference = 37 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddFile = 0 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddLaunchProfile = 23 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
+OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddNativeReference = 38 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddProject = 15 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddProjectConfiguration = 33 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
 OpenDevelop.Extensibility.Workspaces.ProjectChangeKind.AddProjectPlatform = 35 -> OpenDevelop.Extensibility.Workspaces.ProjectChangeKind
@@ -2123,6 +2173,7 @@ OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Configuration.
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Configuration.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Deconstruct(out string! Configuration, out string! Platform, out string? TargetFramework) -> void
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.IsDeployable.get -> bool
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.OutputGroups.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.OutputGroups.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Platform.get -> string!
@@ -2132,6 +2183,8 @@ OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Properties.get
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.Properties.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.PropertyDetails.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.PropertyDetails.init -> void
+OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.RuleResults.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.RuleResults.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.TargetFramework.get -> string?
 OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot.TargetFramework.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectContextSnapshot
@@ -2154,6 +2207,9 @@ OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.Equals(OpenDevelop.Exte
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.FilePath.get -> string!
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.FilePath.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.IsHidden.get -> bool
+OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.IsSearchable.get -> bool
+OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.ItemName.get -> string?
+OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.ItemName.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.ItemType.get -> string!
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.ItemType.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.LinkPath.get -> string?
@@ -2162,6 +2218,15 @@ OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.Metadata.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.ProjectFileSnapshot(string! FilePath, string! ItemType) -> void
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.SharedProjectPath.get -> string?
 OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.SharedProjectPath.init -> void
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot!
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.Deconstruct(out string! Path) -> void
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.Path.get -> string!
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.Path.init -> void
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.ProjectFolderSnapshot(string! Path) -> void
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.SharedProjectPath.get -> string?
+OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.SharedProjectPath.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot
 OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot!
 OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.Deconstruct(out string! Name, out string? Value, out string? UnevaluatedValue, out OpenDevelop.Extensibility.Workspaces.ProjectPropertySource Source, out string? FilePath) -> void
@@ -2219,12 +2284,15 @@ OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.DefaultNamespace.init -> vo
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.ExternalFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.ExternalFiles.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.Files.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.FolderDetails.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.FolderDetails.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.Folders.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.Folders.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.Guid.get -> System.Guid
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.Guid.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.IsLoaded.get -> bool
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.IsLoaded.init -> void
+OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.IsProjectFileSearchable.get -> bool
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.IsRunnable.get -> bool
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.IsRunnable.init -> void
 OpenDevelop.Extensibility.Workspaces.ProjectSnapshot.Language.get -> string!
@@ -2278,6 +2346,8 @@ OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Description.init -> vo
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.DisplayName.get -> string!
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.DisplayName.init -> void
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.ItemType.get -> string?
+OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.ItemType.init -> void
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Kind.get -> string!
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Kind.init -> void
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Name.get -> string!
@@ -2289,6 +2359,27 @@ OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Properties.init -> voi
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.PropertyPageSnapshot(string! Name, string! DisplayName) -> void
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.RuleFile.get -> string?
 OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.RuleFile.init -> void
+OpenDevelop.Extensibility.Workspaces.ReferenceType
+OpenDevelop.Extensibility.Workspaces.ReferenceType.COMReference = 2 -> OpenDevelop.Extensibility.Workspaces.ReferenceType
+OpenDevelop.Extensibility.Workspaces.ReferenceType.NativeReference = 3 -> OpenDevelop.Extensibility.Workspaces.ReferenceType
+OpenDevelop.Extensibility.Workspaces.ReferenceType.ProjectReference = 1 -> OpenDevelop.Extensibility.Workspaces.ReferenceType
+OpenDevelop.Extensibility.Workspaces.ReferenceType.Reference = 0 -> OpenDevelop.Extensibility.Workspaces.ReferenceType
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot!
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.Deconstruct(out string! Name) -> void
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.Name.get -> string!
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.Name.init -> void
+OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.RuleResultItemSnapshot(string! Name) -> void
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot!
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.Deconstruct(out string! RuleName, out System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot!>! Items) -> void
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.Items.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.Items.init -> void
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.RuleName.get -> string!
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.RuleName.init -> void
+OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.RuleResultSnapshot(string! RuleName, System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot!>! Items) -> void
 OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot
 OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot!
 OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.Configuration.get -> string!
@@ -2327,6 +2418,7 @@ OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Files.get -> System.
 OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Files.init -> void
 OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Guid.get -> System.Guid
 OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Guid.init -> void
+OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.IsMiscellaneousFilesProject.get -> bool
 OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Name.get -> string!
 OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Path.get -> string!
 OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.Path.init -> void
@@ -2347,6 +2439,8 @@ OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.Path.get -> string!
 OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.Platforms.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.Platforms.init -> void
 OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.Projects.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.Properties.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.Properties.init -> void
 OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.SolutionConfigurations.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.SolutionConfigurations.init -> void
 OpenDevelop.Extensibility.Workspaces.SolutionSnapshot.SolutionFolders.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot!>!
@@ -2363,6 +2457,15 @@ OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.Equals(OpenDevelop.E
 OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.SupportedValueSnapshot(string! Value, string! DisplayName) -> void
 OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.Value.get -> string!
 OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.Value.init -> void
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot!
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Deconstruct(out string! Name) -> void
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? other) -> bool
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Metadata.init -> void
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Name.get -> string!
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Name.init -> void
+OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.UIPropertyEditorSnapshot(string! Name) -> void
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot!
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Category.get -> string?
@@ -2374,6 +2477,8 @@ OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Description.get -> strin
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Description.init -> void
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.DisplayName.get -> string!
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.DisplayName.init -> void
+OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Editors.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot!>!
+OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Editors.init -> void
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Equals(OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? other) -> bool
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.HelpUrl.get -> string?
 OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.HelpUrl.init -> void
@@ -2426,9 +2531,11 @@ OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal = 2 -> O
 OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram = 1 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddAssemblyReference(string! projectPath, string! assemblyName, string? hintPath) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
+OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddComReference(string! projectPath, string! name, System.Guid typeLibrary, int versionMajor, int versionMinor, string! lcid = "0", string! wrapperTool = "tlbimp") -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddFile(string! projectPath, string! filePath, string? itemType = null) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddLaunchProfile(string! projectPath, string! profileName, string! commandName = "Project") -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddLinkedFile(string! projectPath, string! filePath, string? linkPath = null, string? itemType = null) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
+OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddNativeReference(string! projectPath, string! manifestPath) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddProject(string! projectPath, string? solutionFolder) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddProjectConfiguration(string! projectPath, string! name, string? copyFrom) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddProjectPlatform(string! projectPath, string! name, string? copyFrom) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
@@ -2742,6 +2849,9 @@ override OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.ToString
 override OpenDevelop.Extensibility.Workspaces.BuildMessage.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.BuildMessage.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.BuildMessage.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.CustomToolInput.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.CustomToolInput.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.CustomToolInput.ToString() -> string!
@@ -2757,6 +2867,9 @@ override OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.ToString
 override OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.OutputSnapshot.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.OutputSnapshot.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.OutputSnapshot.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.ToString() -> string!
@@ -2772,6 +2885,9 @@ override OpenDevelop.Extensibility.Workspaces.ProjectContextSnapshot.ToString() 
 override OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.ToString() -> string!
@@ -2784,6 +2900,12 @@ override OpenDevelop.Extensibility.Workspaces.PropertyCategorySnapshot.ToString(
 override OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.ToString() -> string!
@@ -2796,6 +2918,9 @@ override OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.ToString() 
 override OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.ToString() -> string!
+override OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.GetHashCode() -> int
+override OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.ToString() -> string!
@@ -3227,6 +3352,8 @@ static OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.operator !
 static OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? left, OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.BuildMessage.operator !=(OpenDevelop.Extensibility.Workspaces.BuildMessage? left, OpenDevelop.Extensibility.Workspaces.BuildMessage? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.BuildMessage.operator ==(OpenDevelop.Extensibility.Workspaces.BuildMessage? left, OpenDevelop.Extensibility.Workspaces.BuildMessage? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? left, OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? left, OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
@@ -3237,6 +3364,8 @@ static OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.operator !
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot? left, OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot? left, OpenDevelop.Extensibility.Workspaces.OutputGroupSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.OutputSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.OutputSnapshot? left, OpenDevelop.Extensibility.Workspaces.OutputSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.OutputSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.OutputSnapshot? left, OpenDevelop.Extensibility.Workspaces.OutputSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot? left, OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot? left, OpenDevelop.Extensibility.Workspaces.PackageReferenceSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ProjectChange.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectChange? left, OpenDevelop.Extensibility.Workspaces.ProjectChange? right) -> bool
@@ -3247,6 +3376,8 @@ static OpenDevelop.Extensibility.Workspaces.ProjectContextSnapshot.operator !=(O
 static OpenDevelop.Extensibility.Workspaces.ProjectContextSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectContextSnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectContextSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectFileSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectFolderSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot? left, OpenDevelop.Extensibility.Workspaces.ProjectPropertySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ProjectQueryExtensions.Get<T, TChild>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, System.Collections.Generic.IEnumerable<TChild>!>! children) -> System.Collections.Generic.IEnumerable<TChild>!
@@ -3257,6 +3388,10 @@ static OpenDevelop.Extensibility.Workspaces.PropertyCategorySnapshot.operator !=
 static OpenDevelop.Extensibility.Workspaces.PropertyCategorySnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.PropertyCategorySnapshot? left, OpenDevelop.Extensibility.Workspaces.PropertyCategorySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot? left, OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot? left, OpenDevelop.Extensibility.Workspaces.PropertyPageSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot? left, OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot? left, OpenDevelop.Extensibility.Workspaces.RuleResultItemSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot? left, OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot? left, OpenDevelop.Extensibility.Workspaces.RuleResultSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot? left, OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot? left, OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.SolutionEventArgs.operator !=(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs? left, OpenDevelop.Extensibility.Workspaces.SolutionEventArgs? right) -> bool
@@ -3265,6 +3400,8 @@ static OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.operator !=(O
 static OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot? left, OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot? left, OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot? left, OpenDevelop.Extensibility.Workspaces.SupportedValueSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? right) -> bool
+static OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.operator !=(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? left, OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? right) -> bool

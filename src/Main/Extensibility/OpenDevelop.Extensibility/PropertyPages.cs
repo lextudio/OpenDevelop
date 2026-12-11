@@ -27,6 +27,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>The properties in the order the rule gives them.</summary>
 		public IReadOnlyList<UIPropertySnapshot> Properties { get; init; } = Array.Empty<UIPropertySnapshot>();
+
+		/// <summary>The item type the rule reads, when its data source names one; such a rule gives <see cref="ProjectConfigurationSnapshot.RuleResults"/>.</summary>
+		public string? ItemType { get; init; }
 	}
 
 	/// <summary>A group of properties on a page, after VS's project query <c>ICategorySnapshot</c>.</summary>
@@ -81,6 +84,17 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>The values an <see cref="UIPropertyType.Enum"/> property allows.</summary>
 		public IReadOnlyList<SupportedValueSnapshot> SupportedValues { get; init; } = Array.Empty<SupportedValueSnapshot>();
+
+		/// <summary>The editors the rule names for the property (<c>ValueEditors</c>), such as a file or folder picker.</summary>
+		public IReadOnlyList<UIPropertyEditorSnapshot> Editors { get; init; } = Array.Empty<UIPropertyEditorSnapshot>();
+	}
+
+	/// <summary>An editor for a property, after VS's project query <c>IUIPropertyEditorSnapshot</c>.</summary>
+	/// <param name="Name">The rule's <c>EditorType</c>.</param>
+	public sealed record UIPropertyEditorSnapshot(string Name)
+	{
+		/// <summary>The editor's settings (its <c>NameValuePair</c> metadata), after VS's <c>IUIEditorMetadataSnapshot</c>.</summary>
+		public IReadOnlyDictionary<string, string> Metadata { get; init; } = new Dictionary<string, string>();
 	}
 
 	/// <summary>One value an enumeration property allows, after VS's project query <c>ISupportedValueSnapshot</c>.</summary>

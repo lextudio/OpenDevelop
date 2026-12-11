@@ -1876,6 +1876,15 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>The evaluated includes of items of these types in one configuration (null: the active one), by item type.</summary>
+		public IReadOnlyDictionary<string, string[]> GetEvaluatedItemIncludes(string configuration, string platform, string targetFramework, IEnumerable<string> itemTypes)
+		{
+			using (var c = OpenConfiguration(configuration, platform, targetFramework)) {
+				return itemTypes.Distinct(StringComparer.OrdinalIgnoreCase)
+					.ToDictionary(type => type, type => c.Project.GetItems(type).Select(item => item.EvaluatedInclude).ToArray(), StringComparer.OrdinalIgnoreCase);
+			}
+		}
+
 		string[] EvaluatedNames(string propertyName)
 		{
 			try {

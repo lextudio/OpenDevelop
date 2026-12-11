@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -43,6 +44,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						f.Items.OfType<IProject>().Where(p => p.FileName != null).Select(p => p.FileName.ToString()).ToArray(),
 						f.Items.OfType<ISolutionFileItem>().Select(i => i.FileName.ToString()).ToArray()) { Guid = f.IdGuid }).ToArray(),
 					SolutionConfigurations = !includeItems ? Array.Empty<SolutionConfigurationSnapshot>() : SolutionConfigurationsOf(solution),
+					Properties = solution.GlobalSections.Where(s => s.SectionName is "SolutionProperties" or "ExtensibilityGlobals")
+						.SelectMany(s => s).GroupBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase),
 				};
 			}, DispatcherPriority.Normal, cancellationToken);
 		}
@@ -69,6 +72,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var files = !items ? Array.Empty<ProjectFileSnapshot>() : project.Items.OfType<FileProjectItem>()
 				.Where(item => item.FileName != null && (fileTypes == null || fileTypes.Contains(item.ItemType)))
 				.Select(item => new ProjectFileSnapshot(item.FileName.ToString(), item.ItemType.ItemName) {
+					ItemName = item.Include,
 					Metadata = MetadataOf(item),
 					SharedProjectPath = shared.Count == 0 ? null : shared.FirstOrDefault(s => FileUtility.IsEqualFileName(s, MSBuildBasedProject.GetDefiningFile(item))),
 				})
@@ -99,15 +103,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Platforms = project.PlatformNames.ToArray(),
 				PackageReferences = !items || project is not MSBuildBasedProject packages ? Array.Empty<PackageReferenceSnapshot>()
 					: ProjectPackageReferences.Read(packages).Select(p => new PackageReferenceSnapshot(p.Id, p.Version)).ToArray(),
-				AssemblyReferences = !items ? Array.Empty<AssemblyReferenceSnapshot>() : project.Items.OfType<ReferenceProjectItem>()
-					.Where(r => r.ItemType == ItemType.Reference)
-					.Select(r => new AssemblyReferenceSnapshot(r.Include, string.IsNullOrEmpty(r.HintPath) ? null : Path.GetFullPath(Path.Combine(project.Directory, r.HintPath))) {
-						Aliases = r.GetEvaluatedMetadata("Aliases") is { Length: > 0 } aliases ? aliases : null,
-						CopyLocal = bool.TryParse(r.GetEvaluatedMetadata(ReferenceProjectItem.CopyLocalMetadataName), out bool copy) ? copy : null,
-						SpecificVersion = bool.TryParse(r.GetEvaluatedMetadata("SpecificVersion"), out bool specific) ? specific : null,
-						ResolvedPath = r.FileName is { } resolved && File.Exists(resolved) ? resolved.ToString() : null,
-					})
+				AssemblyReferences = !items ? Array.Empty<AssemblyReferenceSnapshot>() : project.Items
+					.Where(r => r.ItemType == ItemType.Reference || r.ItemType == ItemType.COMReference || r.ItemType.ItemName == NativeReference)
+					.Select(AssemblyReferenceOf)
 					.ToArray(),
+				FolderDetails = !items ? Array.Empty<ProjectFolderSnapshot>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath))
+					.Select(folder => new ProjectFolderSnapshot(folder) { SharedProjectPath = SharedProjectOf(folder, files) }).ToArray(),
 				Folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath)),
 				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
 				// The IDE starts only the profiles whose commandName is Project (LaunchSettingsProfile.LoadAll).
@@ -124,6 +125,51 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			foreach (string name in item.MetadataNames)
 				metadata[name] = item.GetEvaluatedMetadata(name) ?? string.Empty;
 			return metadata;
+		}
+
+		const string NativeReference = "NativeReference";
+
+		static AssemblyReferenceSnapshot AssemblyReferenceOf(ProjectItem item)
+		{
+			string hintPath = item.GetEvaluatedMetadata("HintPath");
+			string fullHintPath = string.IsNullOrEmpty(hintPath) ? null : Path.GetFullPath(Path.Combine(item.Project.Directory, hintPath));
+			string resolved = (item as ReferenceProjectItem)?.FileName is { } file && File.Exists(file) ? file.ToString()
+				: fullHintPath != null && File.Exists(fullHintPath) ? fullHintPath : null;
+			var type = item.ItemType == ItemType.COMReference ? ReferenceType.COMReference
+				: item.ItemType.ItemName == NativeReference ? ReferenceType.NativeReference : ReferenceType.Reference;
+			return new AssemblyReferenceSnapshot(item.Include, fullHintPath) {
+				Type = type,
+				// Read from the metadata: a reference added in this session is a plain item until the project is loaded again.
+				TypeLibrary = type == ReferenceType.COMReference && Guid.TryParse(item.GetEvaluatedMetadata("Guid"), out Guid library)
+					? new ComTypeLibrarySnapshot(library, int.TryParse(item.GetEvaluatedMetadata("VersionMajor"), out int major) ? major : 1,
+						int.TryParse(item.GetEvaluatedMetadata("VersionMinor"), out int minor) ? minor : 0,
+						item.GetEvaluatedMetadata("Lcid") is { Length: > 0 } lcid ? lcid : "0",
+						item.GetEvaluatedMetadata("WrapperTool") is { Length: > 0 } wrapper ? wrapper : "tlbimp") : null,
+				Aliases = item.GetEvaluatedMetadata("Aliases") is { Length: > 0 } aliases ? aliases : null,
+				CopyLocal = bool.TryParse(item.GetEvaluatedMetadata(ReferenceProjectItem.CopyLocalMetadataName), out bool copy) ? copy : null,
+				SpecificVersion = bool.TryParse(item.GetEvaluatedMetadata("SpecificVersion"), out bool specific) ? specific : null,
+				ResolvedPath = resolved,
+				FullName = type == ReferenceType.Reference ? AssemblyFullName(resolved) ?? (item.Include.Contains("Version=", StringComparison.OrdinalIgnoreCase) ? item.Include : null) : null,
+				Description = resolved == null ? null : System.Diagnostics.FileVersionInfo.GetVersionInfo(resolved).FileDescription is { Length: > 0 } description ? description : null,
+			};
+		}
+
+		static string AssemblyFullName(string path)
+		{
+			if (path == null)
+				return null;
+			try {
+				return System.Reflection.AssemblyName.GetAssemblyName(path).FullName;
+			} catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException or ArgumentException) {
+				return null; // not a .NET assembly
+			}
+		}
+
+		/// <summary>The shared project that every file below <paramref name="folder"/> comes from; null when one does not, or none.</summary>
+		static string SharedProjectOf(string folder, ProjectFileSnapshot[] files)
+		{
+			var inside = files.Where(f => FileUtility.IsBaseDirectory(folder, f.FilePath)).Select(f => f.SharedProjectPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+			return inside.Length == 1 ? inside[0] : null;
 		}
 
 		static bool IsLoaded(IProject project) => project is not (UnloadedProject or ErrorProject or MissingProject);
@@ -168,12 +214,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return Array.Empty<LaunchProfileSnapshot>();
 				return profiles.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object).Select(p => {
 					var properties = Scalars(p.Value);
+					var rule = PropertyPageRules.ForLaunchProfile(properties.GetValueOrDefault("commandName"));
 					return new LaunchProfileSnapshot(p.Name, properties.GetValueOrDefault("commandName")) {
 						CommandLineArguments = properties.GetValueOrDefault("commandLineArgs"),
 						WorkingDirectory = properties.GetValueOrDefault("workingDirectory"),
 						ApplicationUrl = properties.GetValueOrDefault("applicationUrl"),
 						EnvironmentVariables = p.Value.TryGetProperty("environmentVariables", out var variables) && variables.ValueKind == JsonValueKind.Object ? Scalars(variables) : new Dictionary<string, string>(),
 						Properties = properties,
+						Categories = rule?.Categories ?? Array.Empty<PropertyCategorySnapshot>(),
+						PropertyDescriptions = rule?.Properties ?? Array.Empty<UIPropertySnapshot>(),
 					};
 				}).ToArray();
 			} catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) {
@@ -262,20 +311,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (project is MSBuildBasedProject msbuild)
 					AddBuiltGroups(groups, output, msbuild.GetEvaluatedProperty("DebugType"), msbuild.GetEvaluatedProperty("DocumentationFile"));
 				else
-					groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
+					groups.Add(new OutputGroupSnapshot("Built", new[] { output }) { KeyOutput = output, RootDirectory = Path.GetDirectoryName(output) });
 			}
-			groups.Add(new OutputGroupSnapshot("SourceFiles", files.Where(f => f.ItemType == ItemType.Compile.ItemName).Select(f => f.FilePath).ToArray()));
-			groups.Add(new OutputGroupSnapshot("ContentFiles", files.Where(f => f.ItemType == ItemType.Content.ItemName).Select(f => f.FilePath).ToArray()));
+			string projectDirectory = project.Directory.ToString();
+			groups.Add(new OutputGroupSnapshot("SourceFiles", files.Where(f => f.ItemType == ItemType.Compile.ItemName).Select(f => f.FilePath).ToArray()) { RootDirectory = projectDirectory });
+			groups.Add(new OutputGroupSnapshot("ContentFiles", files.Where(f => f.ItemType == ItemType.Content.ItemName).Select(f => f.FilePath).ToArray()) { RootDirectory = projectDirectory });
 			return groups.ToArray();
 		}
 
 		static void AddBuiltGroups(List<OutputGroupSnapshot> groups, string output, string debugType, string documentation)
 		{
-			groups.Add(new OutputGroupSnapshot("Built", new[] { output }));
+			string directory = Path.GetDirectoryName(output);
+			groups.Add(new OutputGroupSnapshot("Built", new[] { output }) { KeyOutput = output, RootDirectory = directory });
 			if (!string.Equals(debugType, "none", StringComparison.OrdinalIgnoreCase) && !string.Equals(debugType, "embedded", StringComparison.OrdinalIgnoreCase))
-				groups.Add(new OutputGroupSnapshot("Symbols", new[] { Path.ChangeExtension(output, ".pdb") }));
+				groups.Add(new OutputGroupSnapshot("Symbols", new[] { Path.ChangeExtension(output, ".pdb") }) { RootDirectory = directory });
 			if (!string.IsNullOrEmpty(documentation)) // the build copies it beside the assembly
-				groups.Add(new OutputGroupSnapshot("Documentation", new[] { Path.Combine(Path.GetDirectoryName(output), Path.GetFileName(documentation)) }));
+				groups.Add(new OutputGroupSnapshot("Documentation", new[] { Path.Combine(directory, Path.GetFileName(documentation)) }) { RootDirectory = directory });
 		}
 
 		public Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string configuration, string platform, string targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken)
@@ -301,8 +352,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					Properties = names.ToDictionary(name => name, name => values[name].Value is { Length: > 0 } value ? value : null, StringComparer.OrdinalIgnoreCase),
 					PropertyDetails = names.Select(name => Details(project, name, values[name])).ToArray(),
 					OutputGroups = groups.ToArray(),
+					RuleResults = RuleResultsOf(project, configuration, platform, targetFramework),
 				};
 			}, DispatcherPriority.Normal, cancellationToken);
+		}
+
+		static RuleResultSnapshot[] RuleResultsOf(MSBuildBasedProject project, string configuration, string platform, string targetFramework)
+		{
+			var rules = PropertyPageRules.For(project).Where(page => !string.IsNullOrEmpty(page.ItemType)).ToArray();
+			if (rules.Length == 0)
+				return Array.Empty<RuleResultSnapshot>();
+			var items = project.GetEvaluatedItemIncludes(configuration, platform, targetFramework, rules.Select(r => r.ItemType));
+			return rules.Select(rule => new RuleResultSnapshot(rule.Name,
+				items.TryGetValue(rule.ItemType, out var includes) ? includes.Select(i => new RuleResultItemSnapshot(i)).ToArray() : Array.Empty<RuleResultItemSnapshot>())).ToArray();
 		}
 
 		static ProjectPropertySnapshot Details(IProject project, string name, MSBuildBasedProject.EvaluatedProjectProperty property)
@@ -574,6 +636,26 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case ProjectChangeKind.RemoveProjectReference:
 					case ProjectChangeKind.AddAssemblyReference:
 					case ProjectChangeKind.RemoveAssemblyReference:
+						break;
+					case ProjectChangeKind.AddComReference:
+					case ProjectChangeKind.AddNativeReference:
+						MSBuild(project);
+						if (string.IsNullOrWhiteSpace(change.Name))
+							throw Invalid("A reference needs a name.");
+						// The batch checks these too, but the RPC takes a change from any client, and Apply must not fail halfway.
+						if (change.Kind == ProjectChangeKind.AddComReference) {
+							string[] library = (change.Value ?? string.Empty).Split(';');
+							if (library.Length != 5 || !Guid.TryParse(library[0], out Guid guid) || guid == Guid.Empty
+								|| !int.TryParse(library[1], NumberStyles.None, CultureInfo.InvariantCulture, out _)
+								|| !int.TryParse(library[2], NumberStyles.None, CultureInfo.InvariantCulture, out _)
+								|| string.IsNullOrWhiteSpace(library[3])
+								|| library[4] is not ("tlbimp" or "aximp" or "primary" or "primaryortlbimp"))
+								throw Invalid("Not a type library: " + change.Value);
+						} else if (string.IsNullOrEmpty(change.FilePath) || !string.Equals(Path.GetExtension(change.FilePath), ".manifest", StringComparison.OrdinalIgnoreCase)) {
+							throw Invalid("A native reference names a .manifest file: " + change.FilePath);
+						}
+						if (Assembly(project, change.Name) is { } otherReference && otherReference.ItemType.ItemName != (change.Kind == ProjectChangeKind.AddComReference ? ItemType.COMReference.ItemName : NativeReference))
+							throw Invalid("The project already has another kind of reference named " + change.Name);
 						break;
 					case ProjectChangeKind.SetPackageReference:
 						if (!VersionRange.TryParse(change.Value, out _))
@@ -850,6 +932,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							Touch(project);
 						}
 						break;
+					case ProjectChangeKind.AddComReference:
+						if (Assembly(project, change.Name) == null) {
+							string[] library = change.Value.Split(';');
+							var com = new UnknownProjectItem(project, ItemType.COMReference.ItemName, change.Name);
+							foreach (var (metadata, value) in new[] { ("Guid", library[0]), ("VersionMajor", library[1]), ("VersionMinor", library[2]), ("Lcid", library[3]), ("WrapperTool", library[4]), ("Isolated", "False") })
+								com.SetEvaluatedMetadata(metadata, value);
+							project.Items.Add(com);
+							Touch(project);
+						}
+						break;
+					case ProjectChangeKind.AddNativeReference:
+						if (Assembly(project, change.Name) == null) {
+							var native = new UnknownProjectItem(project, NativeReference, change.Name);
+							native.SetEvaluatedMetadata("HintPath", FileUtility.GetRelativePath(project.Directory, change.FilePath));
+							project.Items.Add(native);
+							Touch(project);
+						}
+						break;
 					case ProjectChangeKind.RemoveAssemblyReference:
 						if (Assembly(project, change.Name) is { } removedAssembly) {
 							project.Items.Remove(removedAssembly);
@@ -971,8 +1071,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				=> project.Items.OfType<ProjectReferenceProjectItem>().FirstOrDefault(r => FileUtility.IsEqualFileName(ReferencedPath(r), path));
 
 			// "Name, Version=..." is the assembly too.
-			static ReferenceProjectItem Assembly(IProject project, string name)
-				=> project.Items.OfType<ReferenceProjectItem>().FirstOrDefault(r => r.ItemType == ItemType.Reference
+			static ProjectItem Assembly(IProject project, string name)
+				=> project.Items.FirstOrDefault(r => (r.ItemType == ItemType.Reference || r.ItemType == ItemType.COMReference || r.ItemType.ItemName == NativeReference)
 					&& string.Equals(r.Include.Split(',')[0].Trim(), name.Split(',')[0].Trim(), StringComparison.OrdinalIgnoreCase));
 
 			ISolutionFolder EnsureFolder(string path)

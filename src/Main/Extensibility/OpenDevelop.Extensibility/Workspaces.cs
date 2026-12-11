@@ -35,6 +35,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		IReadOnlyList<SolutionFolderSnapshot> SolutionFolders { get; }
 
 		IReadOnlyList<SolutionConfigurationSnapshot> SolutionConfigurations { get; }
+
+		IReadOnlyDictionary<string, string> Properties { get; }
 	}
 
 	/// <summary>
@@ -87,6 +89,10 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		IReadOnlyList<string> Folders { get; }
 
+		IReadOnlyList<ProjectFolderSnapshot> FolderDetails { get; }
+
+		bool IsProjectFileSearchable { get; }
+
 		IReadOnlyList<LaunchProfileSnapshot> LaunchProfiles { get; }
 
 		IReadOnlyList<LaunchProfileTypeSnapshot> LaunchProfileTypes { get; }
@@ -136,6 +142,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 
 		/// <summary>Every combination of <see cref="Configurations"/> and <see cref="Platforms"/>.</summary>
 		public IReadOnlyList<SolutionConfigurationSnapshot> SolutionConfigurations { get; init; } = Array.Empty<SolutionConfigurationSnapshot>();
+
+		/// <summary>
+		/// The solution's own settings: the entries of its <c>SolutionProperties</c> and <c>ExtensibilityGlobals</c> sections,
+		/// such as <c>HideSolutionNode</c> and <c>SolutionGuid</c>. Look one up by name with the dictionary.
+		/// </summary>
+		public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>();
 	}
 
 	/// <summary>An immutable copy of one project.</summary>
@@ -212,6 +224,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// <summary>The full paths of the folders that hold the project's files, and of the empty ones it lists.</summary>
 		public IReadOnlyList<string> Folders { get; init; } = Array.Empty<string>();
 
+		/// <summary><see cref="Folders"/> with the shared project each comes from.</summary>
+		public IReadOnlyList<ProjectFolderSnapshot> FolderDetails { get; init; } = Array.Empty<ProjectFolderSnapshot>();
+
+		/// <summary>Always true: a search of the solution finds the project file, which can be opened.</summary>
+		public bool IsProjectFileSearchable => true;
+
 		/// <summary>The profiles of its <c>launchSettings.json</c>, in file order.</summary>
 		public IReadOnlyList<LaunchProfileSnapshot> LaunchProfiles { get; init; } = Array.Empty<LaunchProfileSnapshot>();
 
@@ -227,6 +245,13 @@ namespace OpenDevelop.Extensibility.Workspaces
 		public IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; init; } = Array.Empty<OutputGroupSnapshot>();
 	}
 
+	/// <summary>A folder of a project, after VS's project query <c>IFolderSnapshot</c>.</summary>
+	public sealed record ProjectFolderSnapshot(string Path)
+	{
+		/// <summary>The <c>.projitems</c> file of the shared project that every file in the folder comes from; null otherwise.</summary>
+		public string? SharedProjectPath { get; init; }
+	}
+
 	/// <summary>One file item of a project: its full path and MSBuild item type.</summary>
 	public sealed record ProjectFileSnapshot(string FilePath, string ItemType)
 	{
@@ -239,6 +264,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// <summary>The <c>.projitems</c> file of the shared project the file belongs to; null for the project's own files.</summary>
 		public string? SharedProjectPath { get; init; }
 
+		/// <summary>The item's include as the project writes it, such as <c>Views\Main.xaml</c> or a wildcard's match.</summary>
+		public string? ItemName { get; init; }
+
+		/// <summary>Whether a search of the solution should find it: false when the project hides it (<see cref="IsHidden"/>).</summary>
+		public bool IsSearchable => !IsHidden;
+
 		/// <summary>Where the project shows a file linked from elsewhere, relative to the project; null when it gives no link path.</summary>
 		public string? LinkPath => Get("Link");
 
@@ -249,7 +280,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		string? Get(string name) => Metadata.FirstOrDefault(m => m.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } value ? value : null;
 
 		/// <summary>Files are equal when their paths, item types and metadata are.</summary>
-		public bool Equals(ProjectFileSnapshot? other) => other is not null && FilePath == other.FilePath && ItemType == other.ItemType && SharedProjectPath == other.SharedProjectPath
+		public bool Equals(ProjectFileSnapshot? other) => other is not null && FilePath == other.FilePath && ItemType == other.ItemType && ItemName == other.ItemName && SharedProjectPath == other.SharedProjectPath
 			&& Metadata.Count == other.Metadata.Count && Metadata.All(m => other.Metadata.TryGetValue(m.Key, out string? value) && value == m.Value);
 
 		public override int GetHashCode() => HashCode.Combine(FilePath, ItemType, Metadata.Count);
@@ -639,6 +670,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 		RemoveProjectConfiguration,
 		AddProjectPlatform,
 		RemoveProjectPlatform,
+		AddComReference,
+		AddNativeReference,
 	}
 
 	/// <summary>
@@ -711,7 +744,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 						or nameof(ProjectSnapshot.ProjectReferenceDetails) or nameof(ProjectSnapshot.SharedProjectReferences)
 						or nameof(ProjectSnapshot.PackageReferences) or nameof(ProjectSnapshot.AssemblyReferences)
 						or nameof(ProjectSnapshot.Folders) or nameof(ProjectSnapshot.LaunchProfiles) or nameof(ProjectSnapshot.OutputGroups)
-						or nameof(ProjectSnapshot.ExternalFiles) or nameof(ProjectSnapshot.PropertyPages))
+						or nameof(ProjectSnapshot.ExternalFiles) or nameof(ProjectSnapshot.PropertyPages) or nameof(ProjectSnapshot.FolderDetails))
 					NeedsItems = true;
 				return base.VisitMember(node);
 			}

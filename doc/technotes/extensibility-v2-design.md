@@ -623,7 +623,15 @@ shape: snapshots to read, one `UpdateAsync` batch to change, and methods for wha
   starts editing a new property needs the rule updated too. A project adds its `PropertyPageSchema` items whose `Context`
   includes `Project` (the Razor SDK's, for example). Parsed rules are cached by file and time. Visibility conditions,
   `DependsOn` and editors are not read.
-- Not covered: COM references. `vs-extensibility-apigap` lists them under `ProjectQuery`.
+- References of every `ReferenceType` are in `AssemblyReferences`: COM references with their type library, and native
+  (manifest) references; `AddComReference` and `AddNativeReference` add them, `RemoveAssemblyReference` removes any of them.
+  A COM reference added in a session is a plain item until the project loads again, so the snapshot reads its metadata.
+- Launch profiles are described by `data/launchprofilerules/<commandName>.xaml` (only `Project`), which lists the keys the IDE
+  and the ASP.NET Core page read. `RuleResults` lists the evaluated items of each rule whose data source names an item type;
+  there is no design-time build, so target results are not included.
+- Members that are constant in OpenDevelop say so rather than being left out: `IsDeployable` (no deploy step),
+  `IsMiscellaneousFilesProject` (no such project), `IsProjectFileSearchable`.
+- `vs-extensibility-apigap` reports ProjectQuery at 100 %.
 
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 

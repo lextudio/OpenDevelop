@@ -46,6 +46,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				.OrderBy(page => page.Order).ThenBy(page => page.Name, StringComparer.OrdinalIgnoreCase).ToArray();
 		}
 
+		/// <summary>
+		/// The IDE's description of the properties of a launch profile of this <c>commandName</c>
+		/// (<c>data/launchprofilerules/&lt;commandName&gt;.xaml</c>); null when it has none.
+		/// </summary>
+		public static PropertyPageSnapshot ForLaunchProfile(string commandName)
+		{
+			if (string.IsNullOrEmpty(commandName) || commandName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || commandName.Contains(".."))
+				return null;
+			return Read(Path.Combine(SD.PropertyService.DataDirectory, "launchprofilerules", commandName + ".xaml"));
+		}
+
 		/// <summary>One rule file as a page; null when it is missing or is not a rule.</summary>
 		public static PropertyPageSnapshot Read(string path)
 		{
@@ -95,6 +106,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					HelpUrl = (string)element.Attribute("HelpUrl"),
 					SearchTerms = element.Element(ns + (localName + ".Metadata"))?.Elements(ns + "NameValuePair")
 						.FirstOrDefault(p => (string)p.Attribute("Name") == "SearchTerms")?.Attribute("Value")?.Value,
+					Editors = element.Element(ns + (localName + ".ValueEditors"))?.Elements(ns + "ValueEditor")
+						.Where(e => !string.IsNullOrEmpty((string)e.Attribute("EditorType")))
+						.Select(e => new UIPropertyEditorSnapshot((string)e.Attribute("EditorType")) {
+							Metadata = (e.Element(ns + "ValueEditor.Metadata")?.Elements(ns + "NameValuePair") ?? Enumerable.Empty<XElement>())
+								.Where(p => !string.IsNullOrEmpty((string)p.Attribute("Name")))
+								.GroupBy(p => (string)p.Attribute("Name")).ToDictionary(g => g.Key, g => (string)g.Last().Attribute("Value") ?? string.Empty),
+						}).ToArray() ?? Array.Empty<UIPropertyEditorSnapshot>(),
 					SupportedValues = type != UIPropertyType.Enum ? Array.Empty<SupportedValueSnapshot>() : element.Elements(ns + "EnumValue")
 						.Where(v => !string.IsNullOrEmpty((string)v.Attribute("Name")))
 						.Select(v => new SupportedValueSnapshot((string)v.Attribute("Name"), Text(v, "DisplayName") ?? (string)v.Attribute("Name"))).ToArray(),
@@ -113,6 +131,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				RuleFile = path,
 				Categories = categories,
 				Properties = properties,
+				ItemType = rule.Element(ns + "Rule.DataSource")?.Element(ns + "DataSource")?.Attribute("ItemType")?.Value is { Length: > 0 } itemType ? itemType : null,
 			};
 		}
 
