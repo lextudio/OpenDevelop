@@ -80,8 +80,11 @@ public static Designer Gtk4 { get; } = new("ICSharpCode.GtkDesigner.Gtk4", "Desi
   `?*` means "not empty"). It replaces `CanAttachTo` code and, for XML dialects, the runtime
   `XamlDialectRegistry.Register` call. The generator writes `DesignerClaim.Serialize()` into the codon; the IDE parses
   it back and evaluates `DesignerClaim.Matches(text)` on the editor's text. A claim that cannot be written this way
-  would need a host probe (`document/probe`, not implemented): the IDE must not start a process to decide which tab a
+  needs `ClaimTest`, or for a declarative designer a host probe (`document/probe`, not implemented): the IDE must not start a process to decide which tab a
   file gets.
+- `ClaimTest`: instead of `Claim`, an in-process add-in's own `DesignerClaimTest` type, for a claim that needs the
+  document's language or project (the WinForms designer parses the class and its base type). `Matches(fileName, text)` runs
+  on the main thread when the file opens, and again once the solution's projects are loaded.
 - `Host`: how to start the design host.
   - `DesignerHost.Bundled(path)`: a host the add-in ships, run on the IDE's runtime (GTK, MewUI). A build for one
     platform under `<host folder>/<rid>/` beside the declared path wins over it on that platform.

@@ -11,13 +11,16 @@ namespace OpenDevelop.Extensibility.Documents
 	{
 		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
 
+		/// <summary>In place of an extension: every file, for a secondary editor or one that is not the default (<see cref="IsDefault"/>).</summary>
+		public const string AnyFile = ".*";
+
 		/// <param name="displayName">The editor's name, shown in Open With.</param>
 		/// <param name="extensions">The file name extensions it opens, with their dot, such as ".settings".</param>
 		public DocumentEditorConfiguration(string displayName, params string[] extensions)
 		{
 			if (string.IsNullOrWhiteSpace(displayName))
 				throw new ArgumentException("A document editor needs a display name.", nameof(displayName));
-			if (extensions == null || extensions.Length == 0 || extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))
+			if (extensions == null || extensions.Length == 0 || extensions.Any(e => e == null || e != AnyFile && !ExtensionPattern.IsMatch(e)))
 				throw new ArgumentException("A document editor needs file name extensions that start with a dot, such as \".settings\".", nameof(extensions));
 			DisplayName = displayName;
 			Extensions = extensions.ToArray();
@@ -42,6 +45,13 @@ namespace OpenDevelop.Extensibility.Documents
 		}
 
 		bool secondary;
+
+		/// <summary>
+		/// Whether files open in the editor by default (the initial value). Otherwise it is offered under Open With, where
+		/// the user may make it the default, and opens by itself only what no other editor can show. Has no meaning for a
+		/// <see cref="Secondary"/> editor.
+		/// </summary>
+		public bool IsDefault { get; init; } = true;
 
 		/// <summary>
 		/// A regular expression the file's name must match, in place of the one built from <see cref="Extensions"/>, for
@@ -69,8 +79,8 @@ namespace OpenDevelop.Extensibility.Documents
 		public bool Binary {
 			get => binary;
 			init {
-				if (value && (Secondary || readsFile))
-					throw new ArgumentException("A binary document editor cannot be a secondary one, or read its file itself.", nameof(Binary));
+				if (value && (Secondary || readsFile || usesStreams))
+					throw new ArgumentException("A binary document editor cannot be a secondary one, or read its file or streams itself.", nameof(Binary));
 				binary = value;
 			}
 		}
@@ -86,13 +96,32 @@ namespace OpenDevelop.Extensibility.Documents
 		public bool ReadsFile {
 			get => readsFile;
 			init {
-				if (value && (Secondary || Binary))
-					throw new ArgumentException("A document editor that reads its file itself cannot be a secondary or binary one.", nameof(ReadsFile));
+				if (value && (Secondary || Binary || usesStreams))
+					throw new ArgumentException("A document editor that reads its file itself cannot be a secondary or binary one, or use streams.", nameof(ReadsFile));
 				readsFile = value;
 			}
 		}
 
 		bool readsFile;
+
+		/// <summary>
+		/// When set, the editor has no <see cref="TextDocumentModel"/>: its content is a WPF control, in a
+		/// <c>WpfControlWrapper</c>, which implements the IDE's
+		/// <c>ICSharpCode.SharpDevelop.Extensibility.IDocumentStreamControl</c> and so reads and writes the document as a
+		/// stream, for an editor that keeps the document in its own form. The IDE still owns the file: it gives the control
+		/// the current content (also when the user switches from another view of the file), tracks whether it is dirty, and
+		/// saves it. Needs an extension with <c>RequiresInProcessHosting</c>.
+		/// </summary>
+		public bool UsesStreams {
+			get => usesStreams;
+			init {
+				if (value && (Binary || readsFile))
+					throw new ArgumentException("A document editor that uses streams cannot be a binary one, or read its file itself.", nameof(UsesStreams));
+				usesStreams = value;
+			}
+		}
+
+		bool usesStreams;
 	}
 
 	/// <summary>
@@ -102,7 +131,8 @@ namespace OpenDevelop.Extensibility.Documents
 	/// <see cref="RemoteUserControl"/>, whose data context must be a <see cref="TextDocumentModel"/>: the IDE reads and
 	/// writes the file and keeps the model's <see cref="TextDocumentModel.Text"/> in step with it, so the editor only
 	/// parses that text and writes it back when the user edits. The file is dirty while the text differs from what was
-	/// last loaded or saved.
+	/// last loaded or saved. An in-process editor may show a WPF control of its own instead
+	/// (<see cref="DocumentEditorConfiguration.UsesStreams"/>).
 	/// </summary>
 	public abstract class DocumentEditor : ToolWindow
 	{

@@ -1,5 +1,5 @@
 // Roslyn-based WinForms designer detection for Visual Basic - the VB counterpart of
-// CSharpBinding's RoslynFormsDesignerSecondaryDisplayBinding. In the out-of-process
+// CSharpFormsClaim. In the out-of-process
 // architecture (the default since 2026-08) the parent only needs to (a) decide whether a
 // .vb file is designable and (b) locate its .Designer.vb companion; the child-side
 // SnapshotDesignerLoader/DesignerHostService do all real VB parsing, component loading
@@ -13,7 +13,7 @@ using System.Linq;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.VisualBasic;
@@ -21,19 +21,11 @@ using Microsoft.CodeAnalysis.VisualBasic.Syntax;
 
 namespace ICSharpCode.FormsDesigner
 {
-	public class VbDesignerSecondaryDisplayBinding : ISecondaryDisplayBinding
+	/// <summary>Whether a .vb file is a form, a user control or a component the Windows Forms designer opens.</summary>
+	public sealed class VbFormsClaim : DesignerClaimTest
 	{
-		public bool ReattachWhenParserServiceIsReady => true;
-
-		public bool CanAttachTo(IViewContent viewContent)
+		public override bool Matches(FileName fileName, string text)
 		{
-			var textEditor = viewContent.GetService<ITextEditor>();
-			if (textEditor == null)
-				return false;
-			var fileName = viewContent.PrimaryFileName;
-			if (fileName == null || !fileName.ToString().EndsWith(".vb", StringComparison.OrdinalIgnoreCase))
-				return false;
-
 			// The design view attaches to the primary partial (Foo.vb); the generated
 			// Foo.Designer.vb is a companion that should stay a plain source view - otherwise
 			// opening the .Designer.vb file from the project browser spawns a second design
@@ -45,8 +37,8 @@ namespace ICSharpCode.FormsDesigner
 			// to attach). The classic split convention puts the base type in Foo.vb but
 			// InitializeComponent in Foo.Designer.vb - a single partial DECLARATION rarely has
 			// both, so gather class declarations (grouped by name) across BOTH files before
-			// deciding, mirroring RoslynFormsDesignerSecondaryDisplayBinding's resolution.
-			var texts = new List<string> { textEditor.Document.Text };
+			// deciding, mirroring CSharpFormsClaim's resolution.
+			var texts = new List<string> { text };
 			var designerPath = Path.Combine(
 				Path.GetDirectoryName(fileName.ToString()) ?? "",
 				Path.GetFileNameWithoutExtension(fileName.ToString()) + ".Designer.vb");
@@ -83,15 +75,6 @@ namespace ICSharpCode.FormsDesigner
 			return false;
 		}
 
-		public IViewContent[] CreateSecondaryViewContent(IViewContent viewContent)
-		{
-			if (viewContent.SecondaryViewContents.Any(c => c is FormsDesignerViewContent))
-				return Array.Empty<IViewContent>();
-
-			return new IViewContent[] {
-				new FormsDesignerViewContent(viewContent, new VbDesignerLoaderProvider())
-			};
-		}
 	}
 
 	public class VbDesignerLoaderProvider : IDesignerLoaderProvider

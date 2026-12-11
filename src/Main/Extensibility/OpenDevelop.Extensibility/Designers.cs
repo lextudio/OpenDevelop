@@ -66,6 +66,14 @@ namespace OpenDevelop.Extensibility.Designers
 		/// </summary>
 		public DesignerClaim? Claim { get; init; }
 
+		/// <summary>
+		/// Optional, for documents that are not XML, so no <see cref="Claim"/> can describe them: a class deriving from the
+		/// design canvas's <c>ICSharpCode.SharpDevelop.Designer.Surface.DesignerClaimTest</c>, which the IDE asks whether a
+		/// file the name matches is the designer's, again once the projects are loaded. It runs in the IDE, so it needs
+		/// <c>RequiresInProcessHosting</c>.
+		/// </summary>
+		public Type? ClaimTest { get; init; }
+
 		/// <summary>The design host the IDE starts for these documents.</summary>
 		public DesignerHost? Host { get; init; }
 
@@ -123,7 +131,7 @@ namespace OpenDevelop.Extensibility.Designers
 		/// Optional, for a designer whose surface the shared design view cannot draw yet (a graph editor, a device preview):
 		/// the extension's own view, an <c>ICSharpCode.SharpDevelop.Workbench.IViewContent</c> with a public constructor
 		/// taking the design file (<c>OpenedFile</c>), optionally followed by the canvas's
-		/// <c>ContributedDesignerDescriptor</c>. The declaration (claim, dialect, host) stays declarative; the view runs in
+		/// <c>ContributedDesignerDescriptor</c>, or taking the file's own view (<c>IViewContent</c>) instead. The declaration (claim, dialect, host) stays declarative; the view runs in
 		/// the IDE, so it needs <c>RequiresInProcessHosting</c>, and <see cref="CodeBehind"/> and <see cref="HostLauncher"/>
 		/// are the view's to use.
 		/// </summary>

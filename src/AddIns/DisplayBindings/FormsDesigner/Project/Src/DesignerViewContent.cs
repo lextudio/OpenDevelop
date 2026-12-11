@@ -764,7 +764,8 @@ namespace ICSharpCode.FormsDesigner
 			get { return StringParser.Parse("${res:ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors}") + Environment.NewLine + Environment.NewLine; }
 		}
 		
-		FormsDesignerViewContent(IViewContent primaryViewContent)
+		// testable distinguishes this from the constructor the IDE creates the view with.
+		FormsDesignerViewContent(IViewContent primaryViewContent, bool testable)
 			: base()
 			{
 				CustomToolboxCatalog.SelectionsChanged += CustomToolboxSelectionsChanged;
@@ -781,8 +782,15 @@ namespace ICSharpCode.FormsDesigner
 			FileService.FileRemoving += this.FileServiceFileRemoving;
 		}
 		
+		/// <summary>The design tab beside <paramref name="primaryViewContent"/>, the form's source (the designers'
+		/// <c>Designer.View</c>).</summary>
+		public FormsDesignerViewContent(IViewContent primaryViewContent)
+			: this(primaryViewContent, primaryViewContent.PrimaryFileName.HasExtension(".vb") ? new VbDesignerLoaderProvider() : new CSharpDesignerLoaderProvider())
+		{
+		}
+
 		public FormsDesignerViewContent(IViewContent primaryViewContent, IDesignerLoaderProvider loaderProvider)
-			: this(primaryViewContent)
+			: this(primaryViewContent, testable: false)
 		{
 			if (loaderProvider == null)
 				throw new ArgumentNullException("loaderProvider");
@@ -796,7 +804,7 @@ namespace ICSharpCode.FormsDesigner
 		/// This constructor allows running in unit test mode with a mock file.
 		/// </summary>
 		public FormsDesignerViewContent(IViewContent primaryViewContent, OpenedFile mockFile)
-			: this(primaryViewContent)
+			: this(primaryViewContent, testable: true)
 		{
 			this.sourceCodeStorage.AddFile(mockFile, Encoding.UTF8);
 			this.sourceCodeStorage.DesignerCodeFile = mockFile;

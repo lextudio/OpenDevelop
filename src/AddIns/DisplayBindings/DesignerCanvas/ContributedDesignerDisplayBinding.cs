@@ -17,6 +17,18 @@ using OpenDevelop.Extensibility.Designers;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
+/// <summary>
+/// Decides whether a file is a designer's, for documents no <see cref="DesignerClaim"/> can describe because they are not
+/// XML (<c>Designer.ClaimTest</c>). Asked on the UI thread each time a file the designer's name pattern matches opens, so
+/// it must be quick. It needs a public parameterless constructor.
+/// </summary>
+public abstract class DesignerClaimTest
+{
+	/// <param name="fileName">The document's path.</param>
+	/// <param name="text">The document's text as its editor shows it.</param>
+	public abstract bool Matches(FileName fileName, string text);
+}
+
 /// <summary>A designer declaration as the manifest carries it.</summary>
 public sealed class ContributedDesignerDescriptor
 {
@@ -46,6 +58,9 @@ public sealed class ContributedDesignerDescriptor
 	/// <summary>The extension's host launcher, or null when the designer declares none; created once.</summary>
 	public Lazy<DesignerHostLauncher?> HostLauncher { get; init; } = new(() => null);
 
+	/// <summary>The extension's own test of a document, or null when the designer declares none; created once.</summary>
+	public Lazy<DesignerClaimTest?>? ClaimTest { get; init; }
+
 	/// <summary>The XAML dialects the designer's documents are; empty for a designer of no XAML dialect.</summary>
 	public IReadOnlyList<string> XamlDialects { get; init; } = Array.Empty<string>();
 
@@ -62,6 +77,7 @@ public sealed class ContributedDesignerDescriptor
 		return new ContributedDesignerDescriptor(Id, Title, AddInDirectory, host.Path, host.Runtime, host.PoolKey, Claim) {
 			CreateCodeBehind = CreateCodeBehind,
 			HostLauncher = HostLauncher,
+			ClaimTest = ClaimTest,
 			XamlDialects = XamlDialects,
 			FileNamePattern = FileNamePattern,
 			ViewType = ViewType,
@@ -74,17 +90,20 @@ public sealed class ContributedDesignerDescriptor
 	/// <summary>The extension's own view type, or null for the generic design view.</summary>
 	public Type? ViewType { get; init; }
 
-	/// <summary>Creates the design tab for <paramref name="file"/>: the extension's own view when it declares one (with a
-	/// constructor taking the file and this descriptor, or only the file), else the generic design view.</summary>
-	public IViewContent CreateView(OpenedFile file)
+	/// <summary>Creates the design tab beside <paramref name="primary"/>: the extension's own view when it declares one (with
+	/// a constructor taking the file and this descriptor, only the file, or the primary view), else the generic design
+	/// view.</summary>
+	public IViewContent CreateView(IViewContent primary)
 	{
 		if (ViewType == null)
-			return new ContributedDesignerViewContent(file, this);
+			return new ContributedDesignerViewContent(primary.PrimaryFile, this);
+		if (ViewType.GetConstructor(new[] { typeof(IViewContent) }) != null)
+			return (IViewContent)Activator.CreateInstance(ViewType, primary)!;
 		if (ViewType.GetConstructor(new[] { typeof(OpenedFile), typeof(ContributedDesignerDescriptor) }) != null)
-			return (IViewContent)Activator.CreateInstance(ViewType, file, this)!;
+			return (IViewContent)Activator.CreateInstance(ViewType, primary.PrimaryFile, this)!;
 		if (ViewType.GetConstructor(new[] { typeof(OpenedFile) }) != null)
-			return (IViewContent)Activator.CreateInstance(ViewType, file)!;
-		throw new InvalidOperationException($"Designer {Id}: {ViewType.FullName} has no public constructor taking an OpenedFile.");
+			return (IViewContent)Activator.CreateInstance(ViewType, primary.PrimaryFile)!;
+		throw new InvalidOperationException($"Designer {Id}: {ViewType.FullName} has no public constructor taking an OpenedFile or an IViewContent.");
 	}
 
 	/// <summary>Whether a file on disk is this designer's, by its name and the claim on its text; the test a dialect
@@ -121,6 +140,7 @@ public sealed class ContributedDesignerDescriptor
 		string dialectHosts = properties["designerDialectHosts"];
 		string fileNamePattern = properties["fileNamePattern"];
 		string view = properties["designerView"];
+		string claimTest = properties["designerClaimTest"];
 		var addIn = codon.AddIn;
 		return new ContributedDesignerDescriptor(codon.Id,
 			string.IsNullOrEmpty(title) ? "Design" : title,
@@ -132,6 +152,8 @@ public sealed class ContributedDesignerDescriptor
 				?? throw new InvalidOperationException($"Designer {codon.Id}: {codeBehind} is not a DesignerCodeBehindProvider."),
 			HostLauncher = new(() => string.IsNullOrEmpty(hostLauncher) ? null : addIn.CreateObject(hostLauncher) as DesignerHostLauncher
 				?? throw new InvalidOperationException($"Designer {codon.Id}: {hostLauncher} is not a DesignerHostLauncher.")),
+			ClaimTest = string.IsNullOrEmpty(claimTest) ? null : new(() => addIn.CreateObject(claimTest) as DesignerClaimTest
+				?? throw new InvalidOperationException($"Designer {codon.Id}: {claimTest} is not a DesignerClaimTest.")),
 			XamlDialects = string.IsNullOrEmpty(xamlDialects) ? Array.Empty<string>() : xamlDialects.Split(','),
 			DialectHosts = ParseDialectHosts(codon.Id, dialectHosts),
 			FileNamePattern = string.IsNullOrEmpty(fileNamePattern) ? null : fileNamePattern,
@@ -204,8 +226,8 @@ public class ContributedDesignerDisplayBinding : ISecondaryDisplayBinding, ICodo
 	public void Configure(Codon codon) => descriptor = ContributedDesignerDescriptor.FromCodon(codon);
 
 	/// <summary>A dialect designer with no claim of its own is decided by the dialects' registrations, which usually read
-	/// the owning project; a project evaluated after the file opened gets its design tab then.</summary>
-	public bool ReattachWhenParserServiceIsReady => descriptor is { Claim: null, XamlDialects.Count: > 0 };
+	/// the owning project; a project evaluated after the file opened gets its design tab then. A designer's own test may read it too.</summary>
+	public bool ReattachWhenParserServiceIsReady => descriptor is { Claim: null, XamlDialects.Count: > 0 } or { ClaimTest: not null };
 
 	public bool CanAttachTo(IViewContent content)
 	{
@@ -215,7 +237,7 @@ public class ContributedDesignerDisplayBinding : ISecondaryDisplayBinding, ICodo
 		if (content.SecondaryViewContents.Any(view => view is ContributedDesignerViewContent contributed && contributed.Descriptor.Id == descriptor.Id
 			|| descriptor.ViewType != null && descriptor.ViewType.IsInstanceOfType(view)))
 			return false;
-		if (descriptor.Claim == null) {
+		if (descriptor.Claim == null && descriptor.ClaimTest == null) {
 			// A dialect designer with no claim of its own opens what its dialects' registrations claim.
 			return descriptor.XamlDialects.Count == 0
 				|| XamlDialectRegistry.ResolveDialect(content.PrimaryFileName) is { } dialect
@@ -226,7 +248,7 @@ public class ContributedDesignerDisplayBinding : ISecondaryDisplayBinding, ICodo
 		if (text == null)
 			return false;
 		try {
-			return descriptor.Claim.Matches(text);
+			return descriptor.ClaimTest != null ? descriptor.ClaimTest.Value!.Matches(content.PrimaryFileName, text) : descriptor.Claim!.Matches(text);
 		} catch (Exception exception) {
 			// A claim is data, but the document is the user's: an unexpected failure must not break opening the file.
 			LoggingService.Warn($"Designer {descriptor.Id} could not evaluate its claim for {content.PrimaryFileName}", exception);
@@ -238,7 +260,7 @@ public class ContributedDesignerDisplayBinding : ISecondaryDisplayBinding, ICodo
 	{
 		if (descriptor == null)
 			return Array.Empty<IViewContent>();
-		return new IViewContent[] { descriptor.CreateView(viewContent.PrimaryFile) };
+		return new IViewContent[] { descriptor.CreateView(viewContent) };
 	}
 }
 

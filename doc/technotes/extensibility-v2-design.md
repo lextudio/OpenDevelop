@@ -553,6 +553,24 @@ own pads still use it. What made that possible:
 The content of a migrated tool window is a plain class with an `Instance` (`WatchPadViewModel`, `TerminalPaneModel`,
 `UnitTestsPadContent`), which the add-in's commands use directly. They no longer cast `PadDescriptor.PadContent`.
 
+## Document editors over streams (2026-12-10)
+
+The add-ins' own display bindings became `DocumentEditor` contributions, and `HostContribution.DisplayBinding` is obsolete
+(`OD0001`). What they needed:
+
+- `UsesStreams` (in process only): the editor's control, wrapped by `WpfControlWrapper`, implements Base's
+  `IDocumentStreamControl` (`Load`, `Save`, `Changed`) instead of working on the document's text. For binary files and for
+  controls that own their model (hex, resource, icon-like editors, the XML tree, the report designer). A `Load` that throws
+  shows its error instead of the control, and saving then writes the bytes back unchanged.
+- `IsDefault = false` with `DocumentEditorConfiguration.AnyFile`: the editor is only offered by Open With.
+- `ExtensionEditorView` forwards `GetService` to the wrapped control, so undo, clipboard, toolbox and property handlers on
+  the control work. Commands find the active control with `SD.GetActiveViewContentService<T>()`; the active view type in the
+  client context is the editor class's full name.
+
+Still under the pragma: the IDE's own views and bindings in `WorkbenchContributions`, `AvalonEditExtension`, and ILSpy's
+assembly binding, which hands the file to the hosted ILSpy instead of showing a document. `AbstractViewContent` is not
+obsolete: it is the in-process base of a `Designer.View`.
+
 ## Phase 4 progress (2026-12-05): Remote UI tool windows
 
 A `[Contribution]` `ToolWindow` (VisualStudio.Extensibility's shape) has a `ToolWindowConfiguration` (title and a

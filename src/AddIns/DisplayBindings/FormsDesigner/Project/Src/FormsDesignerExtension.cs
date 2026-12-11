@@ -6,6 +6,7 @@ using ICSharpCode.FormsDesigner.Gui.OptionPanels;
 using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Designers;
 
 namespace ICSharpCode.FormsDesigner
 {
@@ -40,14 +41,23 @@ namespace ICSharpCode.FormsDesigner
 		internal static CommandPlacement CenterMenu { get; } = CommandPlacement.Submenu(Format, "CenterMenu", "${res:XML.MainMenu.FormatMenu.CenterMenu}", order: 50, separatorBefore: true);
 		internal static CommandPlacement OrderMenu { get; } = CommandPlacement.Submenu(Format, "OrderMenu", "${res:XML.MainMenu.FormatMenu.OrderMenu}", order: 60, separatorBefore: true);
 
-		// Both designer bindings only detect designable source files and locate the .Designer companion; parsing,
-		// component loading and source rewriting happen in the out-of-process host (doc/technotes/winforms-designer.md).
+		// The claims only detect designable source files; parsing, component loading and source rewriting happen in the
+		// out-of-process host (doc/technotes/winforms-designer.md). The view starts it: the host is LibreWinForms' unless the
+		// project is for Microsoft WinForms.
 		[Contribution]
-		public static HostContribution CSharpDesigner { get; } = HostContribution.DisplayBinding(typeof(CSharpDesignerSecondaryDisplayBinding), @"\.cs$", secondary: true);
+		public static Designer CSharpDesigner { get; } = new("ICSharpCode.FormsDesigner.CSharp", "${res:FormsDesigner.DesignTabPages.DesignTabPage}", ".cs") {
+			ClaimTest = typeof(CSharpFormsClaim),
+			Host = Host,
+			View = typeof(FormsDesignerViewContent),
+		};
 		[Contribution]
-		public static HostContribution VBDesigner { get; } = HostContribution.DisplayBinding(typeof(VbDesignerSecondaryDisplayBinding), @"\.vb$", secondary: true);
+		public static Designer VBDesigner { get; } = new("ICSharpCode.FormsDesigner.VisualBasic", "${res:FormsDesigner.DesignTabPages.DesignTabPage}", ".vb") {
+			ClaimTest = typeof(VbFormsClaim),
+			Host = Host,
+			View = typeof(FormsDesignerViewContent),
+		};
 
-
+		static DesignerHost Host => DesignerHost.Bundled("Host/FormsDesigner.Host.dll").WithPoolKey("winforms");
 
 		// The designer's commands (View Code, Lock, Tab Order, the Format menu, ...) are [Contribution] Command classes in
 		// Commands/FormsCommands.cs; one Order places each in every menu it appears in. The selected component's verbs are

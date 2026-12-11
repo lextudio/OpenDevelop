@@ -49,9 +49,11 @@ namespace ICSharpCode.ILSpyAddIn
 		[Contribution]
 		public static HostContribution DecompiledView { get; } = HostContribution.UrlDisplayBinding(typeof(ILSpyDisplayBinding), "^ilspy://", "ILSpy Decompiler View");
 		/// <summary>Assemblies and packages open in the hosted ILSpy instead of failing with "no display binding".</summary>
+#pragma warning disable OD0001 // Not an editor: it hands the file to the hosted ILSpy, which opens its own tab.
 		[Contribution]
 		public static HostContribution AssemblyView { get; } = HostContribution.DisplayBinding(typeof(AssemblyDisplayBinding),
 			@"\.(dll|exe|winmd|wasm|nupkg|pdb)$", secondary: false, "ILSpy Assembly");
+#pragma warning restore OD0001
 
 		// The toolbar, in real ILSpy's order: navigation, open (OpenAssemblyToolBarCommand, order 30) and refresh, the
 		// assembly list and language dropdowns, the API-visibility toggles, and last the View category, which real ILSpy

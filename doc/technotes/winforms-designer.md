@@ -312,12 +312,11 @@ asymmetric by design: the parent-side binding is a thin syntactic gate, while al
 source rewriting happens child-side in `SnapshotDesignerLoader`/`DesignerHostService` using
 `Microsoft.CodeAnalysis.VisualBasic` (added to the Host project).
 
-### Parent side (`VbDesignerSecondaryDisplayBinding` / `VbDesignerLoaderProvider`)
+### Parent side (`VbFormsClaim` / `VbDesignerLoaderProvider`)
 
-- Registered in both `VBBinding.addin` and `FormsDesigner.addin` under
-  `/SharpDevelop/Workbench/DisplayBindings` for `fileNamePattern="\.vb$"`; `VBBinding` declares a
-  dependency on `ICSharpCode.FormsDesigner`.
-- `CanAttachTo` is **syntactic only** — no semantic model or compilation. It parses the primary
+- `FormsDesignerExtension` declares one `[Contribution] Designer` per language; its `ClaimTest` is `VbFormsClaim` (VB) or
+  `CSharpFormsClaim` (C#), and its `View` is `FormsDesignerViewContent`.
+- `VbFormsClaim.Matches` is **syntactic only** — no semantic model or compilation. It parses the primary
   file plus its co-located `Foo.Designer.vb` (the classic VB split: the base type lives in
   `Foo.vb`, `InitializeComponent` in the designer file, so a single partial declaration rarely
   has both), groups `ClassBlockSyntax` declarations by name, and attaches when some partial has
@@ -358,8 +357,8 @@ after save that the handler landed in `Form1.vb` and the generated statements in
 ## Recent alignment (2026-08-19/20)
 
 - **`.Designer.cs` / `.Designer.vb` no longer open a design view (2026-08-19)**:
-  `CSharpDesignerSecondaryDisplayBinding` and `VbDesignerSecondaryDisplayBinding` both reject
-  `*.Designer.cs`/`*.Designer.vb` in `CanAttachTo`. The design view attaches only to the primary
+  `CSharpFormsClaim` and `VbFormsClaim` both reject
+  `*.Designer.cs`/`*.Designer.vb` in `Matches`. The design view attaches only to the primary
   partial (`Foo.cs`/`Foo.vb`); opening the generated companion from the project browser stays a
   plain source view instead of spawning a second design view over the same form.
 - **Canvas margin (2026-08-19)**: `RemoteFormsDesignerControl` gained `CanvasMargin = 24`

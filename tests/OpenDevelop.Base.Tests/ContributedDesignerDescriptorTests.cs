@@ -231,10 +231,32 @@ public sealed class ContributedDesignerDescriptorTests : IDisposable
 		Assert.False(unconfigured.ReattachWhenParserServiceIsReady);
 	}
 
+	/// <summary>Claims the texts that mention a form.</summary>
+	public sealed class FormsClaim : DesignerClaimTest
+	{
+		public override bool Matches(ICSharpCode.Core.FileName fileName, string text) => text.Contains("Form", StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void ClaimTest_IsTheExtensionsOwnAndAsksAgainOnceTheProjectsAreLoaded()
+	{
+		var designer = new Designer("Test.Forms", "Design", ".cs") { ClaimTest = typeof(FormsClaim), Host = DesignerHost.Bundled("Host/Forms.dll") };
+		var binding = new ContributedDesignerDisplayBinding();
+		binding.Configure(CodonFor(designer));
+		Assert.IsType<FormsClaim>(binding.Descriptor!.ClaimTest!.Value);
+		Assert.True(binding.ReattachWhenParserServiceIsReady);
+
+		// It runs in the IDE, and replaces the declarative claim.
+		Assert.Throws<InvalidOperationException>(() => CodonFor(designer, inProcess: false));
+		Assert.Throws<InvalidOperationException>(() => CodonFor(new Designer("Test.Both", "Design", ".cs") {
+			Claim = DesignerClaim.XmlRoot("a"), ClaimTest = typeof(FormsClaim), Host = DesignerHost.Bundled("Host/Forms.dll"),
+		}));
+	}
+
 	[Fact]
 	public void CreateView_UsesTheExtensionsConstructor()
 	{
-		// typeof(ContributedDesignerDescriptorTests) has no constructor taking an OpenedFile.
+		// typeof(ContributedDesignerDescriptorTests) has no constructor taking an OpenedFile or an IViewContent.
 		var descriptor = ContributedDesignerDescriptor.FromCodon(CodonFor(WinUILike()));
 		Assert.Throws<InvalidOperationException>(() => descriptor.CreateView(null!));
 	}

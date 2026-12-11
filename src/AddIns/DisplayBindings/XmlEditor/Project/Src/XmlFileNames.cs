@@ -17,32 +17,18 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
-using ICSharpCode.SharpDevelop.Gui;
-using ICSharpCode.SharpDevelop.Workbench;
-using ICSharpCode.XmlEditor;
 
 namespace ICSharpCode.XmlEditor
 {
 	/// <summary>
-	/// Display binding for the xml editor.
+	/// The files the XML editor and its tree view serve.
 	/// </summary>
-	public class XmlDisplayBinding : ISecondaryDisplayBinding
+	static class XmlFileNames
 	{
-		public bool ReattachWhenParserServiceIsReady {
-			get { return false; }
-		}
-		
-		public bool CanAttachTo(IViewContent content)
-		{
-			return (content.PrimaryFileName != null) && IsFileNameHandled(content.PrimaryFileName);
-		}
-		
 		/// <summary>
 		/// Returns whether the view can handle the specified file.
 		/// </summary>
@@ -79,14 +65,6 @@ namespace ICSharpCode.XmlEditor
 			}
 			return false;
 		}		
-		
-		public IViewContent[] CreateSecondaryViewContent(IViewContent viewContent)
-		{
-			List<IViewContent> views = new List<IViewContent>();
-			XmlSchemaCompletion defaultSchema = XmlEditorService.XmlSchemaFileAssociations.GetSchemaCompletion(viewContent.PrimaryFileName);
-			views.Add(new XmlTreeView(viewContent, XmlEditorService.RegisteredXmlSchemas.Schemas, defaultSchema));
-			return views.ToArray();
-		}
 		
 		public static bool XmlViewContentActive {
 			get {

@@ -5607,7 +5607,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		{
 			var window = SD.Workbench.ActiveWorkbenchWindow;
 			var treeView = window?.ViewContents
-				.FirstOrDefault(vc => vc.GetType().FullName == "ICSharpCode.XmlEditor.XmlTreeView");
+				.FirstOrDefault(vc => ViewTypeName(vc) == "ICSharpCode.XmlEditor.XmlTreeView");
 
 			if (treeView is null)
 			{
@@ -5623,11 +5623,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			{
 				found = true,
 				title = treeView.TabPageText,
-				viewType = treeView.GetType().FullName,
+				viewType = ViewTypeName(treeView),
 				primaryFile = treeView.PrimaryFileName?.ToString(),
 				isDirty = treeView.IsDirty
 			});
 		}
+
+		/// <summary>A view's class: for an extension's document editor, the extension's.</summary>
+		static string ViewTypeName(IViewContent view)
+			=> ((view as ICSharpCode.SharpDevelop.Extensibility.ExtensionEditorView)?.EditorType ?? view.GetType()).FullName;
 
 		// od.xaml-outline.status lives in XamlBinding's own XamlOutlineDevFlowActions.cs
 		// (ICSharpCode.XamlBinding.XamlOutlineDevFlowActions), next to the real

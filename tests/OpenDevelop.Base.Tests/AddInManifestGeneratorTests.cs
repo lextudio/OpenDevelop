@@ -273,6 +273,17 @@ public class AddInManifestGeneratorTests
 			=> throw new NotSupportedException();
 	}
 
+	// An editor offered for any file that opens none by itself.
+	[Contribution]
+	public sealed class TestAnyFileEditor : OpenDevelop.Extensibility.Documents.DocumentEditor
+	{
+		public override OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration DocumentEditorConfiguration
+			=> new("Any File", OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.AnyFile) { IsDefault = false };
+
+		public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
 	// A secondary editor with its own file name pattern: a tab beside the file's editor, for some of its extension's files.
 	[Contribution]
 	public sealed class TestSecondaryEditor : OpenDevelop.Extensibility.Documents.DocumentEditor
@@ -707,6 +718,25 @@ public class AddInManifestGeneratorTests
 		Assert.ThrowsAny<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("Bad", ".x") { FileNamePattern = "(" });
 		// The IDE's binding for an extension editor serves both kinds.
 		Assert.True(typeof(ICSharpCode.SharpDevelop.Workbench.ISecondaryDisplayBinding).IsAssignableFrom(typeof(ExtensionDisplayBinding)));
+	}
+
+	[Fact]
+	public void DocumentEditorsThatAreNotTheDefault_ComeAfterTheTextEditor()
+	{
+		XElement binding = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DisplayBindingsPath).Elements("DisplayBinding"),
+			b => (string?)b.Attribute("class") == typeof(TestAnyFileEditor).FullName);
+		Assert.Equal((".", (string?)null, (string?)null),
+			((string?)binding.Attribute("fileNamePattern"), (string?)binding.Attribute("insertbefore"), (string?)binding.Attribute("type")));
+		// The IDE asks the binding too: it takes the file when the user picks it, and is never preferred.
+		var ide = new ExtensionDisplayBinding(typeof(TestAnyFileEditor), (_, _) => throw new NotSupportedException());
+		Assert.False(ide.IsPreferredBindingForFile(ICSharpCode.Core.FileName.Create("/a/b.bin")));
+		Assert.True(ide.CanCreateContentForFile(ICSharpCode.Core.FileName.Create("/a/b.bin")));
+		Assert.True(new ExtensionDisplayBinding(typeof(TestDocumentEditor), (_, _) => throw new NotSupportedException())
+			.IsPreferredBindingForFile(ICSharpCode.Core.FileName.Create("/a/b.gt4")));
+
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("S", ".s") { UsesStreams = true, Binary = true });
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("S", ".s") { ReadsFile = true, UsesStreams = true });
+		Assert.True(new OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration("S", ".s") { UsesStreams = true, Secondary = true }.Secondary);
 	}
 
 	[Fact]

@@ -17,6 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -24,6 +26,7 @@ using System.Xml;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.WinForms;
 
 using XceedPropertyGrid = Xceed.Wpf.Toolkit.PropertyGrid.PropertyGrid;
@@ -36,7 +39,7 @@ namespace ICSharpCode.XmlEditor
 	/// This user control holds both the XmlTreeViewControl and the
 	/// attributes property grid in a split container.
 	/// </summary>
-	public class XmlTreeViewContainerControl : UserControl, IXmlTreeView, IOwnerState, IClipboardHandler
+	public class XmlTreeViewContainerControl : UserControl, IXmlTreeView, IOwnerState, IClipboardHandler, IDocumentStreamControl
 	{
 		XmlTreeEditor editor;
 		bool dirty;
@@ -87,7 +90,51 @@ namespace ICSharpCode.XmlEditor
 		/// an XML tree view. Call on the main thread.
 		/// </summary>
 		internal static XmlTreeViewContainerControl Current
-			=> (SD.Workbench?.ActiveViewContent as XmlTreeView)?.Control as XmlTreeViewContainerControl;
+			=> SD.Workbench?.ActiveViewContent is ExtensionEditorView view ? view.GetService(typeof(XmlTreeViewContainerControl)) as XmlTreeViewContainerControl : null;
+
+		#region The document
+
+		byte[] loaded = Array.Empty<byte>();
+		Encoding encoding = new UTF8Encoding(false);
+
+		public event EventHandler Changed;
+
+		/// <summary>Shows the file's XML, or why it is not well-formed (which also goes to the Error List).</summary>
+		public void Load(string fileName, Stream stream)
+		{
+			var copy = new MemoryStream();
+			stream.CopyTo(copy);
+			loaded = copy.ToArray();
+			copy.Position = 0;
+			editor.DefaultSchema = XmlEditorService.XmlSchemaFileAssociations.GetSchemaCompletion(fileName);
+			using (var reader = new StreamReader(copy, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true)) {
+				string xml = reader.ReadToEnd();
+				encoding = reader.CurrentEncoding;
+				LoadXml(xml);
+			}
+			IsDirty = false;
+			XmlView view = XmlView.ForFileName(fileName);
+			if (view != null)
+				XmlView.CheckIsWellFormed(view.TextEditor);
+		}
+
+		/// <summary>Writes the edited tree; a document that was not changed here, or is not well-formed, as it was read.</summary>
+		public void Save(string fileName, Stream stream)
+		{
+			if (IsDirty && !IsErrorMessageTextBoxVisible) {
+				string xml = Document.OuterXml;
+				if (XmlView.ForFileName(fileName)?.TextEditor is { } textEditor)
+					xml = XmlView.Format(xml, textEditor);
+				byte[] preamble = encoding.GetPreamble(), content = encoding.GetBytes(xml);
+				loaded = new byte[preamble.Length + content.Length];
+				preamble.CopyTo(loaded, 0);
+				content.CopyTo(loaded, preamble.Length);
+				IsDirty = false;
+			}
+			stream.Write(loaded, 0, loaded.Length);
+		}
+
+		#endregion
 
 		void OnCommandStateChanged() => CommandStateChanged?.Invoke(this);
 
@@ -653,6 +700,8 @@ namespace ICSharpCode.XmlEditor
 		void OnDirtyChanged()
 		{
 			DirtyChanged?.Invoke(this, new EventArgs());
+			if (dirty)
+				Changed?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary>

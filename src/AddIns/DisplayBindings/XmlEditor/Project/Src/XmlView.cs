@@ -56,7 +56,7 @@ namespace ICSharpCode.XmlEditor
 			if (file == null) {
 				return null;
 			}
-			if (!XmlDisplayBinding.IsFileNameHandled(file.FileName)) {
+			if (!XmlFileNames.IsFileNameHandled(file.FileName)) {
 				return null;
 			}
 			
@@ -119,19 +119,6 @@ namespace ICSharpCode.XmlEditor
 						if (document != null) {
 							return textEditor;
 						}
-					}
-				}
-				return null;
-			}
-		}
-		
-		public XmlTreeView View
-		{
-			get {
-				foreach (IViewContent view in File.RegisteredViewContents) {
-					XmlTreeView tree = view as XmlTreeView;
-					if (tree != null) {
-						return tree;
 					}
 				}
 				return null;
@@ -280,11 +267,13 @@ namespace ICSharpCode.XmlEditor
 		{
 			if (editor == null) return;
 			
-			string formattedXml = SimpleFormat(IndentedFormat(xml, editor));
-			editor.Document.Text = formattedXml;
+			editor.Document.Text = Format(xml, editor);
 			//UpdateFolding(); // TODO : add again when folding is implemented in AvalonEdit
 		}
 		
+		/// <summary>The xml, indented as <paramref name="editor"/> indents.</summary>
+		internal static string Format(string xml, ITextEditor editor) => SimpleFormat(IndentedFormat(xml, editor));
+
 		/// <summary>
 		/// Returns a formatted xml string using a simple formatting algorithm.
 		/// </summary>

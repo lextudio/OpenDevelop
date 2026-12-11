@@ -356,6 +356,7 @@ namespace OpenDevelop.Extensibility
 		/// <param name="insertBefore">The id of a binding this one is asked before, such as <c>ShellExecute</c>.</param>
 		/// <param name="id">The binding's id, which other bindings name to be asked before it; its class's full name when
 		/// omitted. The text editor's bindings keep their ids <c>Text</c> and <c>TextWithEncoding</c>.</param>
+		[Obsolete("Write a [Contribution] DocumentEditor, or a static Designer property, instead; see doc/technotes/extensibility-v2-design.md.", DiagnosticId = "OD0001")]
 		public static HostContribution DisplayBinding(Type type, string fileNamePattern, bool secondary, string? title = null, string? insertBefore = null,
 			string? id = null)
 			=> new(HostContributionKind.DisplayBinding, type, title, null) {

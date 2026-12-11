@@ -42,6 +42,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// <summary>The Edit &gt; Format items come before the IDE's last separator there.</summary>
 		internal const string FormatTail = "Separator4";
 
+#pragma warning disable OD0001 // DisplayBinding is obsolete for add-ins; this is the IDE's own text editor.
 		// The ids Text and TextWithEncoding are the ones other bindings name (insertbefore="Text").
 		[Contribution]
 		public static HostContribution TextBinding { get; } = HostContribution.DisplayBinding(typeof(AvalonEditDisplayBinding), ".*", secondary: false,
@@ -50,6 +51,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public static HostContribution TextWithEncodingBinding { get; } = HostContribution.DisplayBinding(typeof(ChooseEncodingDisplayBinding), ".*",
 			secondary: false, title: "${res:Gui.ProjectBrowser.OpenWith.Bindings.TextEditorWithEncoding}", insertBefore: "ShellExecute",
 			id: "TextWithEncoding");
+#pragma warning restore OD0001
 
 		[Contribution]
 		public static BrokeredServiceConfiguration EditorControlService { get; } = new(typeof(IEditorControlService),

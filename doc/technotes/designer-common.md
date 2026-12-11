@@ -1340,7 +1340,7 @@ list, so protocol consumers no longer need to understand the WinForms-only compo
 - **Disconnected overlay**: `disconnectedOverlay` + Restart button on child death.
 - Add Components dialog, image resource editor, localization model options, component library.
 - **`.Designer.cs`/`.Designer.vb` do not open a design view (2026-08-19)**: both
-  `CSharpDesignerSecondaryDisplayBinding` and `VbDesignerSecondaryDisplayBinding` reject
+  `CSharpFormsClaim` and `VbFormsClaim` reject
   `*.Designer.cs`/`*.Designer.vb` in `CanAttachTo` — the design view attaches only to the primary
   partial (`Foo.cs`/`Foo.vb`); opening the generated companion from the project browser stays a
   plain source view instead of spawning a second design view over the same form.

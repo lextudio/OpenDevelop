@@ -588,7 +588,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		#region IServiceProvider
 		IServiceContainer services = new ServiceContainer();
 		
-		public object GetService(Type serviceType)
+		public virtual object GetService(Type serviceType)
 		{
 			object obj = services.GetService(serviceType);
 			if (obj != null)

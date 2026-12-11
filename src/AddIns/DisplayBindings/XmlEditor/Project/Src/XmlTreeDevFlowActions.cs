@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Xml;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -22,10 +23,10 @@ namespace ICSharpCode.XmlEditor
 			if (window == null)
 				return null;
 			for (int i = 0; i < window.ViewContents.Count; i++) {
-				if (window.ViewContents[i] is XmlTreeView tree) {
-					if (window.ActiveViewContent != tree)
+				if (window.ViewContents[i] is ExtensionEditorView view && view.EditorType == typeof(XmlTreeView)) {
+					if (window.ActiveViewContent != view)
 						window.SwitchView(i);
-					return tree.Control as XmlTreeViewContainerControl;
+					return view.GetService(typeof(XmlTreeViewContainerControl)) as XmlTreeViewContainerControl;
 				}
 			}
 			return null;

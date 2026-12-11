@@ -312,10 +312,14 @@ OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.DocumentEditorCo
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.FileNamePattern.get -> string?
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.FileNamePattern.init -> void
+OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.IsDefault.get -> bool
+OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.IsDefault.init -> void
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.ReadsFile.get -> bool
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.ReadsFile.init -> void
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Secondary.get -> bool
 OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Secondary.init -> void
+OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.UsesStreams.get -> bool
+OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.UsesStreams.init -> void
 OpenDevelop.Extensibility.Documents.DocumentEventArgs
 OpenDevelop.Extensibility.Documents.DocumentEventArgs.Deconstruct(out OpenDevelop.Extensibility.Documents.DocumentEventKind Kind, out string! FilePath) -> void
 OpenDevelop.Extensibility.Documents.DocumentEventArgs.DocumentEventArgs(OpenDevelop.Extensibility.Documents.DocumentEventArgs! original) -> void
@@ -2023,6 +2027,8 @@ OpenDevelop.Extensibility.WorkspacesExtensibilityExtensions
 [ODEXT001]OpenDevelop.Extensibility.Designers.Designer
 [ODEXT001]OpenDevelop.Extensibility.Designers.Designer.Claim.get -> OpenDevelop.Extensibility.Designers.DesignerClaim?
 [ODEXT001]OpenDevelop.Extensibility.Designers.Designer.Claim.init -> void
+[ODEXT001]OpenDevelop.Extensibility.Designers.Designer.ClaimTest.get -> System.Type?
+[ODEXT001]OpenDevelop.Extensibility.Designers.Designer.ClaimTest.init -> void
 [ODEXT001]OpenDevelop.Extensibility.Designers.Designer.CodeBehind.get -> System.Type?
 [ODEXT001]OpenDevelop.Extensibility.Designers.Designer.CodeBehind.init -> void
 [ODEXT001]OpenDevelop.Extensibility.Designers.Designer.Designer(string! id, string! displayName, params string![]! extensions) -> void
@@ -2133,6 +2139,7 @@ abstract OpenDevelop.Extensibility.Workspaces.CustomTool.GenerateAsync(OpenDevel
 const OpenDevelop.Extensibility.ClientContextKey.ExtensionSetting.Prefix = "Setting." -> string!
 const OpenDevelop.Extensibility.ClientContextKey.Project.BuildPropertyPrefix = "Project.BuildProperty." -> string!
 const OpenDevelop.Extensibility.ClientContextKey.Solution.ProjectBuildPropertyPrefix = "Solution.ProjectBuildProperty." -> string!
+const OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.AnyFile = ".*" -> string!
 const OpenDevelop.Extensibility.ExtensibilityContract.AddInIdentity = "OpenDevelop.Extensibility" -> string!
 override OpenDevelop.Extensibility.ClientContextKey.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.ClientContextKey.GetHashCode() -> int

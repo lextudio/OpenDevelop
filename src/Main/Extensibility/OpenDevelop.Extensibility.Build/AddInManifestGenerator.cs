@@ -399,6 +399,13 @@ namespace OpenDevelop.Extensibility.Build
 				new XAttribute("designerPoolKey", host.PoolKey ?? designer.Id));
 			if (designer.Claim != null)
 				binding.Add(new XAttribute("designerClaim", designer.Claim.Serialize()));
+			if (designer.ClaimTest != null) {
+				if (designer.Claim != null)
+					throw new InvalidOperationException($"Designer {designer.Id} has both a Claim and a ClaimTest.");
+				if (!inProcess)
+					throw new InvalidOperationException($"Designer {designer.Id} has a ClaimTest ({designer.ClaimTest.FullName}), which needs an Extension with RequiresInProcessHosting.");
+				binding.Add(new XAttribute("designerClaimTest", designer.ClaimTest.FullName ?? designer.ClaimTest.Name));
+			}
 			if (designer.CodeBehind != null)
 				binding.Add(new XAttribute("designerCodeBehind", designer.CodeBehind.FullName ?? designer.CodeBehind.Name));
 			if (designer.HostLauncher != null)
@@ -543,6 +550,11 @@ namespace OpenDevelop.Extensibility.Build
 					var editor = (Documents.DocumentEditor)RuntimeHelpers.GetUninitializedObject(type);
 					Documents.DocumentEditorConfiguration configuration = editor.DocumentEditorConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.DocumentEditorConfiguration returned null.");
+					bool anyFile = configuration.Extensions.Contains(Documents.DocumentEditorConfiguration.AnyFile);
+					if (anyFile && configuration.FileNamePattern == null && !configuration.Secondary && configuration.IsDefault)
+						throw new InvalidOperationException($"{type.FullName} would be the default editor of every file: give it IsDefault = false, or a FileNamePattern.");
+					if (configuration.UsesStreams && !(metadata != null && IsInProcess(extensions[0])))
+						throw new InvalidOperationException($"{type.FullName} uses streams, which needs an Extension with RequiresInProcessHosting.");
 					var binding = new XElement("DisplayBinding",
 						new XAttribute("id", type.FullName!),
 						new XAttribute("title", configuration.DisplayName),
@@ -550,11 +562,11 @@ namespace OpenDevelop.Extensibility.Build
 					if (configuration.Secondary) {
 						// A view beside the file's own editor: the IDE attaches every matching secondary binding.
 						binding.Add(new XAttribute("type", "Secondary"));
-					} else {
+					} else if (configuration.IsDefault) {
 						// Ahead of the text editor, which takes any file: the extension's editor is the default for its files.
 						binding.Add(new XAttribute("insertbefore", "Text"));
 					}
-					binding.Add(new XAttribute("fileNamePattern", configuration.FileNamePattern
+					binding.Add(new XAttribute("fileNamePattern", configuration.FileNamePattern ?? (anyFile ? "." : null)
 						?? @"\.(" + string.Join("|", configuration.Extensions.Select(e => System.Text.RegularExpressions.Regex.Escape(e.Substring(1)))) + ")$"));
 					bindings.Add(binding);
 				}

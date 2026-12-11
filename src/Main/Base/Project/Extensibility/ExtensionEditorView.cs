@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Workbench;
 
@@ -30,17 +31,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			=> type != null && typeof(OpenDevelop.Extensibility.Documents.DocumentEditor).IsAssignableFrom(type) && !type.IsAbstract;
 
 		// The codon's fileNamePattern already chose the files.
-		public bool IsPreferredBindingForFile(FileName fileName) => true;
+		public bool IsPreferredBindingForFile(FileName fileName) => Configuration(editorType).IsDefault;
 
 		public bool CanCreateContentForFile(FileName fileName) => true;
 
-		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType) => 1;
+		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType)
+			=> Configuration(editorType).IsDefault ? 1 : 0.1; // the text editor claims what is text
 
 		public IViewContent CreateContentForFile(OpenedFile file)
 		{
 			var configuration = Configuration(editorType);
 			return new ExtensionEditorView(file, new ExtensionToolWindowPad(editorType, cancellationToken => createSession(editorType, cancellationToken)),
-				configuration.Binary, configuration.ReadsFile);
+				configuration.Binary, configuration.ReadsFile, configuration.UsesStreams) { TabPageText = configuration.DisplayName };
 		}
 
 		// Secondary: the codon's fileNamePattern already chose the files; the views share the primary view's file.
@@ -50,13 +52,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public IViewContent[] CreateSecondaryViewContent(IViewContent viewContent)
 		{
-			var view = (ExtensionEditorView)CreateContentForFile(viewContent.PrimaryFile);
-			view.TabPageText = DisplayName(editorType);
-			return new IViewContent[] { view };
+			return new[] { CreateContentForFile(viewContent.PrimaryFile) };
 		}
-
-		static string DisplayName(Type editorType)
-			=> Configuration(editorType).DisplayName;
 
 		static OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration Configuration(Type editorType)
 		{
@@ -66,12 +63,33 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	}
 
 	/// <summary>
+	/// The WPF control of an in-process document editor that keeps the document in its own form
+	/// (<c>DocumentEditorConfiguration.UsesStreams</c>); the editor returns it in a <see cref="WpfControlWrapper"/>. The
+	/// members are called on the UI thread.
+	/// </summary>
+	public interface IDocumentStreamControl
+	{
+		/// <summary>
+		/// Shows the document, also again after it changed outside the editor. When it throws, the IDE shows the error in
+		/// place of the control and keeps the content until it can be loaded.
+		/// </summary>
+		void Load(string fileName, Stream stream);
+
+		/// <summary>Writes the document: to disk, or to another view of the file the user switches to.</summary>
+		void Save(string fileName, Stream stream);
+
+		/// <summary>Raised when the user changed the document, which marks the file dirty.</summary>
+		event EventHandler Changed;
+	}
+
+	/// <summary>
 	/// A file open in an extension document editor. The IDE reads and writes the file; the content's data context (a
 	/// <c>TextDocumentModel</c>, the extension's object in process or the IDE's mirror of it out of process) carries the
 	/// file's path and text both ways. The file is dirty while the model's text differs from the text last loaded or
 	/// saved. For a binary editor the text is the file's bytes in base64. An editor that reads its file itself gets the
 	/// path only: the view is not registered on the file, so the IDE neither loads nor saves it (as a viewer of a large
-	/// capture needs), and it closes when the file is deleted.
+	/// capture needs), and it closes when the file is deleted. An editor that uses streams has an
+	/// <see cref="IDocumentStreamControl"/> in place of the model.
 	/// </summary>
 	public sealed class ExtensionEditorView : AbstractViewContent
 	{
@@ -86,8 +104,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly bool binary;
 		readonly OpenedFile readFile;
 
-		public ExtensionEditorView(OpenedFile file, ExtensionToolWindowPad content, bool binary = false, bool readsFile = false)
+		// For an editor that uses streams: its control, what it could not be given yet (the content is created
+		// asynchronously, and a document may not load), and the place the control or its load error is shown in.
+		readonly ContentPresenter streamHost;
+		IDocumentStreamControl streamControl;
+		byte[] unloaded;
+
+		public ExtensionEditorView(OpenedFile file, ExtensionToolWindowPad content, bool binary = false, bool readsFile = false, bool usesStreams = false)
 		{
+			if (usesStreams)
+				streamHost = new ContentPresenter();
 			this.binary = binary;
 			this.content = content ?? throw new ArgumentNullException(nameof(content));
 			if (file == null)
@@ -105,7 +131,26 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Attach();
 		}
 
-		public override object Control => content.Control;
+		public override object Control {
+			get {
+				if (streamHost == null)
+					return content.Control;
+				if (streamHost.Content == null)
+					streamHost.Content = content.Control;
+				return streamHost;
+			}
+		}
+
+		public override object InitiallyFocusedControl => content.InitiallyFocusedControl;
+
+		/// <summary>The extension's document editor class.</summary>
+		public Type EditorType => content.ToolWindowType;
+
+		/// <summary>A service of the view, else of the control an in-process editor wraps, or that control itself.</summary>
+		public override object GetService(Type serviceType) => base.GetService(serviceType) ?? content.GetService(serviceType);
+
+		/// <summary>Why the editor's control could not load the document, or null.</summary>
+		public Exception LoadError { get; private set; }
 
 		public override FileName PrimaryFileName => readFile?.FileName ?? base.PrimaryFileName;
 
@@ -126,6 +171,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public override void Load(OpenedFile file, Stream stream)
 		{
+			if (streamHost != null) {
+				var copy = new MemoryStream();
+				stream.CopyTo(copy);
+				unloaded = copy.ToArray();
+				LoadStreamControl();
+				return;
+			}
 			if (binary) {
 				var buffer = new MemoryStream();
 				stream.CopyTo(buffer);
@@ -142,8 +194,44 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			Push();
 		}
 
+		void LoadStreamControl()
+		{
+			if (streamControl == null || unloaded == null)
+				return;
+			try {
+				loadingStream = true;
+				streamControl.Load(PrimaryFileName?.ToString() ?? string.Empty, new MemoryStream(unloaded, writable: false));
+				unloaded = null;
+				LoadError = null;
+				streamHost.Content = content.Control;
+			} catch (Exception exception) {
+				// The document may be broken, which is the user's to repair (in the text editor): what cannot be shown is kept,
+				// so saving does not lose it.
+				LoggingService.Warn("Extension document editor " + EditorType.FullName + " could not load " + PrimaryFileName, exception);
+				LoadError = exception;
+				streamHost.Content = new TextBox { IsReadOnly = true, TextWrapping = System.Windows.TextWrapping.Wrap, Text = exception.ToString() };
+			} finally {
+				loadingStream = false;
+			}
+		}
+
+		bool loadingStream;
+
+		void OnStreamControlChanged(object sender, EventArgs e)
+		{
+			if (!loadingStream && LoadError == null)
+				PrimaryFile?.MakeDirty();
+		}
+
 		public override void Save(OpenedFile file, Stream stream)
 		{
+			if (streamHost != null) {
+				if (unloaded != null)
+					stream.Write(unloaded, 0, unloaded.Length);
+				else
+					streamControl?.Save(PrimaryFileName?.ToString() ?? string.Empty, stream);
+				return;
+			}
 			if (binary) {
 				byte[] content = Convert.FromBase64String(text);
 				stream.Write(content, 0, content.Length);
@@ -168,6 +256,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// A new rendering (the first, or after the extension's process restarted) gets the IDE's path and text.
 		void Attach()
 		{
+			if (streamHost != null) {
+				if (streamControl != null)
+					streamControl.Changed -= OnStreamControlChanged;
+				streamControl = content.GetService(typeof(IDocumentStreamControl)) as IDocumentStreamControl;
+				if (streamControl == null) {
+					LoggingService.Warn("Extension document editor " + EditorType.FullName + ": its content is not a WpfControlWrapper of an IDocumentStreamControl.");
+					return;
+				}
+				streamControl.Changed += OnStreamControlChanged;
+				LoadStreamControl();
+				return;
+			}
 			if (model != null)
 				model.PropertyChanged -= OnModelChanged;
 			model = content.Root?.DataContext as INotifyPropertyChanged;
@@ -216,6 +316,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (readFile != null)
 				FileService.FileRemoving -= OnFileRemoving;
+			if (streamControl != null)
+				streamControl.Changed -= OnStreamControlChanged;
 			if (model != null)
 				model.PropertyChanged -= OnModelChanged;
 			content.Dispose();

@@ -281,7 +281,7 @@ namespace ICSharpCode.XmlEditor
 
 		void UpdateQueryButtonState()
 		{
-			queryButton.IsEnabled = IsXPathQueryEntered && XmlDisplayBinding.XmlViewContentActive;
+			queryButton.IsEnabled = IsXPathQueryEntered && XmlFileNames.XmlViewContentActive;
 		}
 
 		bool IsXPathQueryEntered {

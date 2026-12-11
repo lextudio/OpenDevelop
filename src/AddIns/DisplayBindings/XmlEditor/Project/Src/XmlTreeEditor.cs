@@ -38,7 +38,13 @@ namespace ICSharpCode.XmlEditor
 		XmlNode copiedNode;
 		XmlNode cutNode;
 		XmlSchemaCompletion defaultSchema;
-				
+
+		/// <summary>The schema of elements in no namespace: the one the file's extension is associated with.</summary>
+		public XmlSchemaCompletion DefaultSchema {
+			get => defaultSchema;
+			set => defaultSchema = value;
+		}
+
 		public XmlTreeEditor(IXmlTreeView view, XmlSchemaCompletionCollection schemas, XmlSchemaCompletion defaultSchema)
 		{
 			this.view = view;

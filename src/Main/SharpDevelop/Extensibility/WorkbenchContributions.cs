@@ -1,4 +1,4 @@
-#pragma warning disable OD0001 // OptionsPanel and Pad are obsolete for add-ins; these are the IDE's own pages and pads.
+#pragma warning disable OD0001 // OptionsPanel, Pad and DisplayBinding are obsolete for add-ins; these are the IDE's own.
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.Gui;

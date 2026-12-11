@@ -24,7 +24,7 @@ namespace ICSharpCode.XmlEditor
 		};
 
 		/// <summary>The files the XML editor serves.</summary>
-		static readonly string[] XmlFiles = {
+		internal static readonly string[] XmlFiles = {
 			".xml", ".xsl", ".xslt", ".xsd", ".manifest", ".config", ".addin", ".xshd", ".wxs", ".wxi", ".wxl", ".proj", ".csproj",
 			".vbproj", ".ilproj", ".build", ".xfrm", ".targets", ".xpt", ".xft", ".map", ".wsdl", ".disco", ".nuspec", ".booproj",
 			".fsproj", ".pyproj", ".rbproj", ".vcxproj", ".wixproj", ".ps1xml",
@@ -59,9 +59,6 @@ namespace ICSharpCode.XmlEditor
 
 		[Contribution]
 		public static HostContribution Language { get; } = HostContribution.LanguageBinding(typeof(XmlLanguageBinding), XmlFiles);
-		/// <summary>The XML tree view, a second view of the files <see cref="XmlDisplayBinding"/> accepts.</summary>
-		[Contribution]
-		public static HostContribution TreeView { get; } = HostContribution.DisplayBinding(typeof(XmlDisplayBinding), ".*", secondary: true);
 
 		[Contribution]
 		public static FileType XmlFileType { get; } = new("XmlEditor.Xml", "XML Files", ".xml");

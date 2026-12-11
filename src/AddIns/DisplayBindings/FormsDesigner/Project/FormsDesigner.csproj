@@ -26,8 +26,8 @@
     <Compile Include="Src\OutOfProcess\RemoteFormsDesignerControl.cs" />
     <!-- The old NRefactory loader/generators remain excluded. The WinForms designer has been
          exclusively out-of-process since 2026-08 (doc/technotes/winforms-designer.md): the parent
-         side only detects designable files (CSharpDesignerSecondaryDisplayBinding/
-         VbDesignerSecondaryDisplayBinding), ships the source over JSON-RPC to FormsDesigner.Host,
+         side only detects designable files (CSharpFormsClaim/
+         VbFormsClaim), ships the source over JSON-RPC to FormsDesigner.Host,
          and renders the child's snapshot. The in-process fallback (OPENDEVELOP_WINFORMS_OOP=0,
          RoslynDesignerLoader in CSharpBinding, LoadDesigner in FormsDesignerViewContent) was
          removed - see doc/technotes/winforms-designer.md. The files excluded below are the

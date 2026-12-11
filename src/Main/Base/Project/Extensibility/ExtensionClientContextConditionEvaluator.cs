@@ -43,7 +43,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				case var _ when key == ClientContextKey.Shell.ActiveEditorFileName.Name:
 					return SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString() ?? string.Empty;
 				case var _ when key == ClientContextKey.Shell.ActiveViewType.Name:
-					return SD.Workbench?.ActiveViewContent?.GetType().FullName ?? string.Empty;
+					// An extension's document editor is the view, whatever the IDE wraps it in.
+					return ((SD.Workbench?.ActiveViewContent as ExtensionEditorView)?.EditorType ?? SD.Workbench?.ActiveViewContent?.GetType())?.FullName ?? string.Empty;
 				case var _ when key == ClientContextKey.Shell.ActiveEditorContentType.Name: {
 					// As the legacy TextContent condition reads it.
 					var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
