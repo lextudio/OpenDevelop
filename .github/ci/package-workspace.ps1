@@ -108,14 +108,24 @@ try {
     # tar writes to its standard output, not to the file: it skips its own output file, which it recognises by the device and
     # file number, and the Windows tar shortens those, so in a tree of this size it took some other file for the archive. It
     # then left that file out with only a warning and exit code 0 (run 48741530514 lost a fixture's source file that way), and
-    # packing again only lost another one (run 48796656008). PowerShell 7.4 and later redirect a native command's bytes
-    # unchanged.
-    if ($PSVersionTable.PSVersion -lt [version]'7.4') { throw "Packing needs PowerShell 7.4 or later, this is $($PSVersionTable.PSVersion)." }
-    $messages = "$output.log"
-    & tar -c @compression -f - @exclusions . 2> $messages > $output
-    $exitCode = $LASTEXITCODE
-    [string[]]$lines = @(Get-Content -LiteralPath $messages)
-    Remove-Item -LiteralPath $messages
+    # packing again only lost another one (run 48796656008). The bytes are copied here, and not by a redirection of PowerShell:
+    # on Windows an archive written with "> file" ended too early, without any error (run 48809470589).
+    $start = [System.Diagnostics.ProcessStartInfo]::new((Get-Command tar -CommandType Application | Select-Object -First 1).Source)
+    $start.WorkingDirectory = (Get-Location).ProviderPath
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    foreach ($argument in @('-c') + $compression + @('-f', '-') + $exclusions + @('.')) { $start.ArgumentList.Add($argument) }
+    $file = [System.IO.File]::Create($output)
+    try {
+        $process = [System.Diagnostics.Process]::Start($start)
+        $errors = $process.StandardError.ReadToEndAsync()
+        $process.StandardOutput.BaseStream.CopyTo($file, 1MB) # until tar has closed its end
+        $process.WaitForExit()
+    }
+    finally { $file.Dispose() }
+    $exitCode = $process.ExitCode
+    [string[]]$lines = @($errors.Result -split '\r?\n' | Where-Object { $_ })
     $lines | Write-Host
     if ($exitCode -ne 0) { throw "tar -c failed with exit code $exitCode" }
     if ($lines -match 'archive to itself') { throw 'tar left files out of the archive.' }
