@@ -20,6 +20,7 @@ using System;
 using System.ComponentModel;
 using System.IO;
 
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
@@ -29,7 +30,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 	/// <summary>
 	/// A bookmark that is persistant across SharpDevelop sessions.
 	/// </summary>
-	public abstract class SDBookmark : BookmarkBase
+	public abstract class SDBookmark : BookmarkBase, INotifyPropertyChanged
 	{
 		FileName fileName;
 		
@@ -56,6 +57,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			if (FileNameChanged != null) {
 				FileNameChanged(this, e);
 			}
+			RaiseAllPropertiesChanged();
 		}
 		
 		/// <summary>
@@ -72,6 +74,41 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		{
 			if (LineNumberChanged != null)
 				LineNumberChanged(this, EventArgs.Empty);
+		}
+
+		/// <summary>Raised when the bookmark has moved or its file was renamed, so that the lists showing it read it again.</summary>
+		public event PropertyChangedEventHandler PropertyChanged;
+
+		// An empty name stands for every property: derived bookmarks have further texts that contain the location.
+		void RaiseAllPropertiesChanged() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+
+		IDocument observedDocument;
+		int reportedLine, reportedColumn;
+
+		protected override void OnDocumentChanged(EventArgs e)
+		{
+			if (observedDocument != null)
+				observedDocument.ChangeCompleted -= ObservedDocumentChangeCompleted;
+			observedDocument = this.Document;
+			if (observedDocument != null)
+				observedDocument.ChangeCompleted += ObservedDocumentChangeCompleted;
+			base.OnDocumentChanged(e);
+			ReportMove();
+		}
+
+		void ObservedDocumentChangeCompleted(object sender, EventArgs e) => ReportMove();
+
+		/// <summary>The anchor moves with the text without telling anyone, so compare its position after each edit.</summary>
+		void ReportMove()
+		{
+			int line = this.LineNumber, column = this.ColumnNumber;
+			bool lineChanged = line != reportedLine, columnChanged = column != reportedColumn;
+			reportedLine = line;
+			reportedColumn = column;
+			if (lineChanged)
+				RaiseLineNumberChanged();
+			if (lineChanged || columnChanged && this.IsDistinguishedByColumn)
+				RaiseAllPropertiesChanged();
 		}
 		
 		/// <summary>
