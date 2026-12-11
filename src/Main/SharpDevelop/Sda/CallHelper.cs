@@ -150,6 +150,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.SharpDevelop.Project.CustomToolsService.AddInTypeToolCreator = type => ICSharpCode.SharpDevelop.Extensibility.ExtensionCustomTool.IsCustomTool(type)
 				? new ICSharpCode.SharpDevelop.Extensibility.ExtensionCustomTool(type, (toolType, input, cancellationToken) => extensionCommandFactory.Value.RunCustomToolAsync(toolType, input, cancellationToken))
 				: null;
+			ICSharpCode.SharpDevelop.Extensibility.LegacySettingMigration.Run(SD.PropertyService.MainPropertiesContainer);
 			// The Search Results pad's view of matches is the IDE's: Find References and Find in Files both report to it.
 			ICSharpCode.SharpDevelop.Editor.Search.SearchResultFactory.Register(new ICSharpCode.SharpDevelop.Editor.Search.DefaultSearchResultFactory());
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionDocumentView.SessionFactory =

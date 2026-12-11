@@ -48,6 +48,7 @@ namespace OpenDevelop.Terminal
 				new RegisterTerminalServicesCommand().Run();
 				new RegisterTerminalKeyCommandsCommand().Run();
 			});
+			await TerminalSettings.InitializeAsync(Extensibility, cancellationToken);
 			await TerminalWorkspace.InitializeAsync(Extensibility, cancellationToken);
 		}
 	}

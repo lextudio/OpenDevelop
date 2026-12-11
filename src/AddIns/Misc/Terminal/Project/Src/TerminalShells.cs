@@ -1,21 +1,18 @@
-using ICSharpCode.SharpDevelop;
 
 namespace OpenDevelop.Terminal
 {
 	/// <summary>The shells a new terminal can run and the user's default.</summary>
 	static class TerminalShells
 	{
-		const string DefaultShellKey = "Terminal.DefaultShell";
-
 		/// <summary>The explicitly chosen shell, or "" for the login shell.</summary>
-		public static string Stored => SD.PropertyService.Get(DefaultShellKey, "");
+		public static string Stored => TerminalSettings.DefaultShell;
 
 		public static string Default {
 			get {
-				var chosen = SD.PropertyService.Get(DefaultShellKey, "");
+				var chosen = TerminalSettings.DefaultShell;
 				return !string.IsNullOrEmpty(chosen) && File.Exists(chosen) ? chosen : Detect().FirstOrDefault() ?? FallbackShell();
 			}
-			set => SD.PropertyService.Set(DefaultShellKey, value ?? "");
+			set => TerminalSettings.DefaultShell = value;
 		}
 
 		static string FallbackShell()
