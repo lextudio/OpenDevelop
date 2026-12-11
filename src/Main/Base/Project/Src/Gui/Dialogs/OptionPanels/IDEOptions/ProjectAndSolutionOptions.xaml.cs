@@ -85,15 +85,33 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		
 		public static string DefaultProjectCreationPath {
 			get {
-				return PropertyService.Get("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath",
-				                           Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Personal),
-				                                        "SharpDevelop Projects"));
+				return GetProjectCreationPath(PropertyService.Get("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath", ""),
+				                              FileUtility.ApplicationRootPath, AppContext.BaseDirectory);
 			}
 			set {
 				PropertyService.Set("ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath", value);
 			}
 		}
 		
+		/// <summary>
+		/// The stored folder for new projects, or "OpenDevelop Projects" in the user's documents when there is none.
+		/// A stored folder that belongs to the application is ignored: earlier versions offered the current directory,
+		/// which is the application's own folder when it is installed, and stored it with the first project.
+		/// </summary>
+		public static string GetProjectCreationPath(string storedPath, string applicationRootPath, string applicationDirectory)
+		{
+			// Only the root itself: a development build has the whole repository below it.
+			if (!string.IsNullOrWhiteSpace(storedPath)
+			    && !FileUtility.IsEqualFileName(storedPath, applicationRootPath)
+			    && !FileUtility.IsBaseDirectory(applicationDirectory, storedPath))
+				return storedPath;
+			// Empty on Linux when the folder does not exist.
+			string documents = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
+			if (string.IsNullOrEmpty(documents))
+				documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+			return Path.Combine(documents, "OpenDevelop Projects");
+		}
+
 		public static bool LoadPrevProjectAtStartup {
 			get {
 				return PropertyService.Get("SharpDevelop.LoadPrevProjectOnStartup", false);

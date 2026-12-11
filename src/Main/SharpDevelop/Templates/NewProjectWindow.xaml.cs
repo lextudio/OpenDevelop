@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui.OptionPanels;
 using ICSharpCode.SharpDevelop.Templates;
 using ICSharpCode.SharpDevelop.Services;
 
@@ -26,7 +27,6 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         public TemplateSummary? SelectedTemplate { get; private set; }
         const string AllCategories = "All project types";
-        const string DefaultPathKey = "ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.DefaultPath";
         const string LastCategoryKey = "Dialogs.NewProjectDialog.LastSelectedCategory";
         const string LastTemplateKey = "Dialogs.NewProjectDialog.LastSelectedTemplate";
         const string CreateSolutionDirectoryKey = "Dialogs.NewProjectDialog.CreateDirectoryForSolution";
@@ -76,7 +76,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             _service = service ?? throw new ArgumentNullException(nameof(service));
             _defaultLocation = defaultLocation ?? throw new ArgumentNullException(nameof(defaultLocation));
             _createNewSolution = createNewSolution;
-            LocationBox.Text = createNewSolution ? SD.PropertyService.Get(DefaultPathKey, defaultLocation) : defaultLocation;
+            LocationBox.Text = createNewSolution ? ProjectAndSolutionOptions.DefaultProjectCreationPath : defaultLocation;
             SolutionNameBox.Text = "";
             CreateSolutionDirectoryBox.IsChecked = SD.PropertyService.Get(CreateSolutionDirectoryKey, true);
             Title = createNewSolution ? "New Solution" : "Add New Project";
@@ -400,7 +400,9 @@ namespace ICSharpCode.SharpDevelop.Templates
                 && !TryValidateName(SolutionName, "solution"))
                 return;
 
-            SD.PropertyService.Set(DefaultPathKey, Location);
+            // A project added to a solution goes beside it; that says nothing about where new solutions belong.
+            if (_createNewSolution)
+                ProjectAndSolutionOptions.DefaultProjectCreationPath = Location;
             SD.PropertyService.Set(LastCategoryKey,
                 (CategoryTree.SelectedItem as System.Windows.Controls.TreeViewItem)?.Tag as string ?? AllCategories);
             SD.PropertyService.Set(LastTemplateKey, SelectedTemplate.Identity);
