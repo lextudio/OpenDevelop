@@ -2526,27 +2526,6 @@ Proszę skonfigurować położenie plików wykonalnych NAnt w Opcjach SharpDevel
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>Domyślny układ</value>
   </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditItem" xml:space="preserve">
-    <value>&lt;Edycja&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.AddLayout" xml:space="preserve">
-    <value>Dodaj układ</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Label" xml:space="preserve">
-    <value>Edytuj listę układów użytkownika:</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Title" xml:space="preserve">
-    <value>Edytuj rozkłady</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem" xml:space="preserve">
-    <value>Prosty układ</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultItem" xml:space="preserve">
-    <value>&lt;Resetuj do domyślnych&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion" xml:space="preserve">
-    <value>Czy na pewno chcesz zresetować konfigurację wyglądu? Uwaga:To nie ma wpływu na własne wyglądy.</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>Konwertuj</value>
   </data>

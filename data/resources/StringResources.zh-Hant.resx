@@ -2611,6 +2611,36 @@
   <data name="Dialog.SelectReferenceDialog.TypeHeader" xml:space="preserve">
     <value>型別</value>
   </data>
+  <data name="Dialog.WindowLayouts.DeleteQuestion" xml:space="preserve">
+    <value>刪除版面配置「{0}」嗎？</value>
+  </data>
+  <data name="Dialog.WindowLayouts.Empty" xml:space="preserve">
+    <value>沒有已儲存的版面配置。使用「視窗」&gt;「儲存視窗版面配置」為目前的排列命名並儲存。</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ManageTitle" xml:space="preserve">
+    <value>管理視窗版面配置</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameExists" xml:space="preserve">
+    <value>已有名為「{0}」的版面配置。</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameLabel" xml:space="preserve">
+    <value>版面配置名稱：</value>
+  </data>
+  <data name="Dialog.WindowLayouts.OverwriteQuestion" xml:space="preserve">
+    <value>已有名為「{0}」的版面配置。要用目前的排列取代它嗎？</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RecoveredName" xml:space="preserve">
+    <value>復原的版面配置 {0}</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RenameTitle" xml:space="preserve">
+    <value>重新命名視窗版面配置</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ResetQuestion" xml:space="preserve">
+    <value>將「{0}」重設為 OpenDevelop 的初始排列嗎？已儲存的版面配置會保留。</value>
+  </data>
+  <data name="Dialog.WindowLayouts.SaveTitle" xml:space="preserve">
+    <value>儲存視窗版面配置</value>
+  </data>
   <data name="Dialog.WizardDialog.FinishButton" xml:space="preserve">
     <value>完成</value>
   </data>
@@ -3379,28 +3409,6 @@
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>預設布局</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditItem" xml:space="preserve">
-    <value>&lt;編輯&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.AddLayout" xml:space="preserve">
-    <value>新增布局</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Label" xml:space="preserve">
-    <value>編輯使用者定義的布局清單：</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Title" xml:space="preserve">
-    <value>編輯布局</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem" xml:space="preserve">
-    <value>空白布局</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultItem" xml:space="preserve">
-    <value>&lt;恢復預設&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion" xml:space="preserve">
-    <value>您確認要重置介面布局組態嗎？
-說明：此操作不會影響您的自訂布局。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>程式碼轉換</value>
@@ -11271,6 +11279,21 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
     <value>預覽在專案面板中點選的檔案(&amp;V)</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ApplyWindowLayout" xml:space="preserve">
+    <value>套用視窗版面配置(&amp;Y)</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.DocumentsOnlyLayout" xml:space="preserve">
+    <value>僅文件</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ManageWindowLayouts" xml:space="preserve">
+    <value>管理視窗版面配置(&amp;G)...</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ResetWindowLayout" xml:space="preserve">
+    <value>重設視窗版面配置(&amp;R)</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.SaveWindowLayout" xml:space="preserve">
+    <value>儲存視窗版面配置(&amp;V)...</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
     <value>讓索引標籤保持開啟(&amp;K)</value>

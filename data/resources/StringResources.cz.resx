@@ -3058,28 +3058,6 @@ vaše oprávnění zápisu do složky či souboru. (může jít o problém ochra
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>Základní rozložení</value>
   </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditItem" xml:space="preserve">
-    <value>&lt;Upravit&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.AddLayout" xml:space="preserve">
-    <value>Přidat rozložení</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Label" xml:space="preserve">
-    <value>Upravit seznam uživatelských rozložení:</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Title" xml:space="preserve">
-    <value>Upravit rozložení</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem" xml:space="preserve">
-    <value>Čisté rozložení</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultItem" xml:space="preserve">
-    <value>&lt;Vrátit základní&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion" xml:space="preserve">
-    <value>Určitě chcete obnovit výchozí rozložení oken?
-Pozn.: Tato akce neovlivní uživatelsky definovaná rozložení oken.</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>Převést</value>
   </data>

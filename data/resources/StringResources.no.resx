@@ -3328,28 +3328,6 @@ Velg et annet filnavn eller sjekk om katalogen finnes og at du har skrivetilgang
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>Standard layout</value>
   </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditItem" xml:space="preserve">
-    <value>&lt;Rediger&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.AddLayout" xml:space="preserve">
-    <value>Legg til layout</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Label" xml:space="preserve">
-    <value>Rediger listen over brukerdefinerte layouter:</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Title" xml:space="preserve">
-    <value>Rediger layouter</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem" xml:space="preserve">
-    <value>Enkel layout</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultItem" xml:space="preserve">
-    <value>&lt;Gjenopprett standard&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion" xml:space="preserve">
-    <value>Er du sikker på at du vil tilbakestille oppsettkonfigurasjonen?
-Merk: Dette påvirker ikke egendefinerte oppsett.</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>Konverter</value>
   </data>

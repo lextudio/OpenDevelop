@@ -3859,7 +3859,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
-		[DevFlowAction("od.workbench.switch-layout", Description = "Switch the active named workbench layout (Default/Debug/Plain, or an AddIn-contributed one e.g. ILSpy via ILayoutTemplateProvider) by driving LayoutConfiguration.CurrentLayoutName directly - bypasses ChooseLayoutComboBox's UI (which the WPF-embedded DevFlow agent can't reliably drive through its popup), so tests can verify AddIn layout-activation (ILayoutTemplateProvider.OnActivating) deterministically")]
+		[DevFlowAction("od.workbench.switch-layout", Description = "Switch the active named workbench layout (Default/Debug, or an AddIn-contributed one e.g. ILSpy via ILayoutTemplateProvider) by driving LayoutConfiguration.CurrentLayoutName directly - bypasses ChooseLayoutComboBox's UI (which the WPF-embedded DevFlow agent can't reliably drive through its popup), so tests can verify AddIn layout-activation (ILayoutTemplateProvider.OnActivating) deterministically")]
 		public static string SwitchLayout(string layoutName)
 		{
 			if (LayoutConfiguration.GetLayout(layoutName) == null)
@@ -3872,6 +3872,23 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static string GetCurrentLayoutName()
 		{
 			return JsonSerializer.Serialize(new { layoutName = LayoutConfiguration.CurrentLayoutName });
+		}
+
+		[DevFlowAction("od.layout.saved", Description = "The window layouts the user saved, in their order, without changing anything. With an operation (save, apply, rename, delete) and a layout name, does it first as Window > Save/Apply/Manage Window Layouts does, but without their dialogs; rename takes the new name. apply-documents-only and reset take no name.")]
+		public static string SavedLayouts(string operation = "", string name = "", string newName = "")
+		{
+			bool done = true;
+			switch (operation) {
+				case "": break;
+				case "save": WindowLayouts.Save(name); break;
+				case "apply": done = WindowLayouts.Apply(name); break;
+				case "rename": done = WindowLayouts.Store.Rename(name, newName); break;
+				case "delete": WindowLayouts.Store.Delete(name); break;
+				case "apply-documents-only": WindowLayouts.ApplyDocumentsOnly(); break;
+				case "reset": WindowLayouts.Reset(); break;
+				default: throw new ArgumentException("Unknown operation " + operation);
+			}
+			return JsonSerializer.Serialize(new { success = done, layouts = WindowLayouts.Store.Layouts.Select(layout => layout.Name).ToArray() });
 		}
 
 		[DevFlowAction("od.toolbox.items", Description = "The rows the shared Toolbox pad currently shows - scope, name and whether a 16x16 icon is set - so a test can assert every designer's toolbox rows carry an icon")]

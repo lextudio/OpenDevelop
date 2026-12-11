@@ -349,13 +349,29 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				dockWorkspace.ReopenToolPanes(open);
 		}
 
-		public void LoadConfiguration()
+		public void SaveLayout(string fileName) => dockWorkspace.SaveLayout(fileName);
+
+		public void ApplyLayout(string fileName)
+		{
+			LoadLayouts(() => dockWorkspace.RestoreLayout(fileName, _ => false));
+			StoreConfiguration();
+		}
+
+		public void ResetLayout()
+		{
+			LoadLayouts(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault));
+			StoreConfiguration();
+		}
+
+		public void LoadConfiguration() => LoadLayouts(TryLoadConfiguration);
+
+		void LoadLayouts(Action load)
 		{
 			if (!dockingManager.IsLoaded)
 				return;
 			Busy = true;
 			try {
-				TryLoadConfiguration();
+				load();
 			} catch (Exception ex) {
 				SD.MessageService.ShowException(ex);
 				// ignore errors loading configuration
@@ -373,7 +389,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (File.Exists(LayoutConfiguration.CurrentLayoutFileName)) {
 				try {
-					LoadLayout(LayoutConfiguration.CurrentLayoutFileName);
+					// It names every pane there was when it was saved, hidden ones too. A pane it does not name came later: an
+					// add-in that was installed since may show its pad, but a pane another layout opened (ILSpy's) stays there.
+					LoadLayout(LayoutConfiguration.CurrentLayoutFileName, dockWorkspace.IsVisibleByDefault);
 					return;
 				} catch (Exception ex) {
 					// Written by another version of AvalonDock, or damaged: load the template instead.
@@ -381,11 +399,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				}
 			}
 			if (File.Exists(LayoutConfiguration.CurrentLayoutTemplateFileName)) {
-				LoadLayout(LayoutConfiguration.CurrentLayoutTemplateFileName);
+				LoadLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, null);
 			}
 		}
 		
-		void LoadLayout(string fileName)
+		void LoadLayout(string fileName, Func<ToolPaneModel, bool> visibleWhenAbsent)
 		{
 			LoggingService.Info("Loading layout file: " + fileName);
 			// Re-enabled (doc/technotes/ilspy.md "Phased implementation plan" Phase 2, 2026-08-02).
@@ -395,9 +413,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// with XmlLayoutSerializer's modern schema - regenerated as part of this change (see
 			// the templates themselves for provenance).
 
-			dockWorkspace.RestoreLayout(fileName);
+			dockWorkspace.RestoreLayout(fileName, visibleWhenAbsent);
 
-			// A layout switch is an INCREMENTAL operation (doc/technotes/ilspy.md "Legacy pad
+			// Showing a layout for the first time, from its template, is an INCREMENTAL operation (doc/technotes/ilspy.md "Legacy pad
 			// migration", 2026-08-09): it must open and surface the panes the layout names, but
 			// must NOT close panes that were already open (e.g. switching to the "Debug" layout
 			// for a debug session shouldn't evict pads the user had open). Panes not named in the
@@ -422,8 +440,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			// Symmetric with LoadConfiguration's own "doesn't do anything until the docking
 			// manager is loaded" guard (see dockingManager_Loaded) - without it, switching layouts
-			// (LayoutConfiguration.CurrentLayoutName's setter, or ChooseLayoutComboBox's reactive
-			// re-selection in response to LayoutConfiguration.LayoutChanged) before the docking
+			// (LayoutConfiguration.CurrentLayoutName's setter) before the docking
 			// manager's first Loaded event has fired persists whatever ad-hoc arrangement
 			// AvalonDock's default insertion strategy produced for the newly-registered panes
 			// (e.g. an addin's onActivating adding its panes reactively via the AnchorablesSource

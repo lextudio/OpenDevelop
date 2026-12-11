@@ -2444,6 +2444,76 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Window > Save / Apply / Reset Window Layout: a saved layout comes back exactly, with the pads opened since then hidden
+    // and the ones closed since then shown, and does not change unless it is saved again.
+    [Fact]
+    public async Task SavedWindowLayout_IsAppliedExactly_AndResetKeepsIt()
+    {
+        const string ErrorList = "ICSharpCode.SharpDevelop.Gui.ErrorListPad";
+        const string Window = "/SharpDevelop/Workbench/MainMenu/Window";
+        const string Name = "Writing & review";
+        async Task<HashSet<string>> Visible() => VisibleContentIds(await _app.InvokeAsync("od.layout.tool-panes")).ToHashSet();
+        async Task<string[]> Saved() => (await _app.InvokeAsync("od.layout.saved")).GetProperty("layouts").EnumerateArray().Select(n => n.GetString()!).ToArray();
+        async Task<System.Text.Json.JsonElement[]> ApplyMenu() =>
+            (await _app.InvokeAsync("od.menu.describe-path", Window)).GetProperty("items").EnumerateArray()
+                .Single(i => (i.GetProperty("header").GetString() ?? "").Replace("_", "") == "Apply Window Layout").GetProperty("items").EnumerateArray().ToArray();
+        try
+        {
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            await _app.InvokeAsync("od.layout.saved", "reset");
+            var initial = await Visible();
+            Assert.Contains("ProjectBrowser", initial);
+            await _app.InvokeAsync("od.hide-pad", ErrorList);
+            var arranged = await Visible();
+            Assert.DoesNotContain("ErrorList", arranged);
+
+            await _app.InvokeAsync("od.layout.saved", "save", Name);
+            await _app.InvokeAsync("od.layout.saved", "save", "Other");
+            Assert.Equal(new[] { Name, "Other" }, await Saved());
+
+            await _app.InvokeAsync("od.show-pad", ErrorList);
+            await _app.InvokeAsync("od.hide-pad", "Projects");
+            Assert.DoesNotContain("ProjectBrowser", await Visible());
+
+            await _app.InvokeAsync("od.layout.saved", "apply", Name);
+            Assert.Equal(arranged.Order(), (await Visible()).Order());
+
+            // The mode keeps what was applied, over a switch to another one and back.
+            await _app.InvokeAsync("od.workbench.switch-layout", "Debug");
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            Assert.Equal(arranged.Order(), (await Visible()).Order());
+
+            await _app.InvokeAsync("od.layout.saved", "apply-documents-only");
+            Assert.Empty(await Visible());
+
+            await _app.InvokeAsync("od.layout.saved", "reset");
+            Assert.Equal(initial.Order(), (await Visible()).Order());
+            Assert.Equal(new[] { Name, "Other" }, await Saved());
+
+            var items = await ApplyMenu();
+            var headers = items.Select(i => i.GetProperty("header").GetString()).ToArray();
+            Assert.Contains("Documents only", headers);
+            Assert.Contains("Other", headers);
+            Assert.Contains(Name, headers);
+            Assert.True(items[0].GetProperty("isChecked").GetBoolean(), "The current mode is checked.");
+
+            // What the ILSpy layout opens stays there.
+            await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
+            Assert.Contains("assemblyListPane", await Visible());
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            Assert.Equal(initial.Order(), (await Visible()).Order());
+            await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
+            Assert.Contains("assemblyListPane", await Visible());
+        }
+        finally
+        {
+            foreach (string name in await Saved())
+                await _app.InvokeAsync("od.layout.saved", "delete", name);
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            await _app.InvokeAsync("od.layout.saved", "reset");
+        }
+    }
+
     // Regression coverage for the "opening a solution must surface the Projects pad" behavior
     // (doc/technotes/ilspy.md "Legacy pad migration", 2026-08-09): WpfWorkbench subscribes
     // SD.ProjectService.SolutionOpened and BringPadToFronts the Project Browser, so a freshly

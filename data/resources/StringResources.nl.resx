@@ -3664,28 +3664,6 @@ Configureer a.u.b. in SharpDevelop opties de locatie van NAnt's uitvoerend besta
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>Standaard</value>
   </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditItem" xml:space="preserve">
-    <value>&lt;Bewerken&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.AddLayout" xml:space="preserve">
-    <value>Voeg opmaak toe</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Label" xml:space="preserve">
-    <value>Bewerk lijst met gebruiker bepaalde opmaak:</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Title" xml:space="preserve">
-    <value>Opmaak bewerken</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem" xml:space="preserve">
-    <value>Basis opmaak</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultItem" xml:space="preserve">
-    <value>&lt;Terug naar standaard&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion" xml:space="preserve">
-    <value>Weet u zeker dat u de opmaak configuratie wilt resetten?
-Noot: Dit beïnvloed eigen aangepaste opmaak niet.</value>
-  </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>Overzetten</value>
   </data>

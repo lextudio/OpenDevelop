@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	x:Class="ICSharpCode.SharpDevelop.Workbench.ManageWindowLayoutsDialog"
+	Title="{core:Localize Dialog.WindowLayouts.ManageTitle}"
+	Height="340" Width="440" MinHeight="260" MinWidth="360"
+	WindowStartupLocation="CenterOwner"
+	Style="{x:Static core:GlobalStyles.DialogWindowStyle}">
+	<Grid Margin="12">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="Auto" />
+		</Grid.ColumnDefinitions>
+		<ListBox x:Name="layoutList" DisplayMemberPath="Name" SelectionChanged="OnSelectionChanged" />
+		<TextBlock x:Name="emptyText" Margin="12" TextWrapping="Wrap" IsHitTestVisible="False" Text="{core:Localize Dialog.WindowLayouts.Empty}" />
+		<StackPanel Grid.Column="1" Margin="8,0,0,0" MinWidth="96">
+			<Button x:Name="renameButton" Click="OnRename" Margin="0,0,0,6" Content="{core:Localize Global.RenameButtonText}" />
+			<Button x:Name="deleteButton" Click="OnDelete" Margin="0,0,0,6" Content="{core:Localize Global.DeleteButtonText}" />
+			<Button x:Name="moveUpButton" Click="OnMoveUp" Margin="0,0,0,6" Content="{core:Localize Global.MoveUp}" />
+			<Button x:Name="moveDownButton" Click="OnMoveDown" Content="{core:Localize Global.MoveDown}" />
+		</StackPanel>
+		<Button Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" MinWidth="80" Margin="0,12,0,0" IsCancel="True" IsDefault="True" Content="{core:Localize Global.CloseButtonText}" />
+	</Grid>
+</Window>

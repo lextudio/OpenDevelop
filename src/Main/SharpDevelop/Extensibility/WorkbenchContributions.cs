@@ -102,11 +102,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				.WithId("LaunchTarget");
 
 		[Contribution]
-		public static HostContribution ChooseLayout { get; } =
-			HostContribution.ToolBarControl(typeof(ChooseLayoutComboBox), CommandPlacement.ToolBar("Standard"), insertAfter: "LayoutSeparator")
-				.WithId("ChooseLayout");
-
-		[Contribution]
 		public static HostContribution TaskListScope { get; } =
 			HostContribution.ToolBarControl(typeof(SelectScopeComboBox), ShellPlacements.TaskListToolbar).WithId("SelectScope");
 

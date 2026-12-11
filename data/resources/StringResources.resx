@@ -3104,6 +3104,36 @@ You can also choose to store the setting in the .user-file instead of the projec
   <data name="Dialog.SelectReferenceDialog.TypeHeader" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="Dialog.WindowLayouts.DeleteQuestion" xml:space="preserve">
+    <value>Delete the layout "{0}"?</value>
+  </data>
+  <data name="Dialog.WindowLayouts.Empty" xml:space="preserve">
+    <value>No saved layouts. Use Window &gt; Save Window Layout to keep the current arrangement under a name.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ManageTitle" xml:space="preserve">
+    <value>Manage Window Layouts</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameExists" xml:space="preserve">
+    <value>There is already a layout named "{0}".</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameLabel" xml:space="preserve">
+    <value>Layout name:</value>
+  </data>
+  <data name="Dialog.WindowLayouts.OverwriteQuestion" xml:space="preserve">
+    <value>There is already a layout named "{0}". Replace it with the current arrangement?</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RecoveredName" xml:space="preserve">
+    <value>Recovered layout {0}</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RenameTitle" xml:space="preserve">
+    <value>Rename Window Layout</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ResetQuestion" xml:space="preserve">
+    <value>Reset "{0}" to the arrangement OpenDevelop comes with? Your saved layouts are kept.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.SaveTitle" xml:space="preserve">
+    <value>Save Window Layout</value>
+  </data>
   <data name="Dialog.WizardDialog.FinishButton" xml:space="preserve">
     <value>Finish</value>
   </data>
@@ -3967,28 +3997,6 @@ you have write permission in that path and file. (maybe a write protection probl
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
     <value>Default layout</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditItem" xml:space="preserve">
-    <value>&lt;Edit&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.AddLayout" xml:space="preserve">
-    <value>Add layout</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Label" xml:space="preserve">
-    <value>Edit the list of user-defined layouts:</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.EditLayouts.Title" xml:space="preserve">
-    <value>Edit layouts</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem" xml:space="preserve">
-    <value>Plain layout</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultItem" xml:space="preserve">
-    <value>&lt;Reset to defaults&gt;</value>
-  </data>
-  <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.ResetToDefaultsQuestion" xml:space="preserve">
-    <value>Are you sure that you want to reset the layout configuration ?
-Note: This doesn't affect own custom layouts.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>Convert</value>
@@ -8413,6 +8421,21 @@ Error while starting:
   </data>
   <data name="XML.MainMenu.WindowMenu" xml:space="preserve">
     <value>&amp;Window</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ApplyWindowLayout" xml:space="preserve">
+    <value>Appl&amp;y Window Layout</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.DocumentsOnlyLayout" xml:space="preserve">
+    <value>Documents only</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ManageWindowLayouts" xml:space="preserve">
+    <value>Mana&amp;ge Window Layouts...</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ResetWindowLayout" xml:space="preserve">
+    <value>&amp;Reset Window Layout</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.SaveWindowLayout" xml:space="preserve">
+    <value>Sa&amp;ve Window Layout...</value>
   </data>
   <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
     <value>&amp;Keep Tab Open</value>

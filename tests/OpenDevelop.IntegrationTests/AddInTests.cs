@@ -572,6 +572,11 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             var document = window.GetProperty("items").EnumerateArray().Last();
             Assert.Equal(Path.GetFileName(source).Replace("_", "__"), document.GetProperty("header").GetString());
             Assert.True(document.GetProperty("isChecked").GetBoolean());
+            // The groups of the menu: documents, window layouts, and the list of open documents.
+            string[] windowHeaders = window.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("header").GetString()!.Replace("_", "")).ToArray();
+            Assert.DoesNotContain(windowHeaders.Zip(windowHeaders.Skip(1)), pair => pair.First == "-" && pair.Second == "-");
+            Assert.Equal(new[] { "-", "Save Window Layout...", "Apply Window Layout", "Manage Window Layouts...", "Reset Window Layout", "-" },
+                windowHeaders.Skip(Array.IndexOf(windowHeaders, "Save Window Layout...") - 1).Take(6));
 
             Assert.True((await _app.InvokeAsync("od.menu.invoke-path", File_ + "/Close", "CloseFile")).GetProperty("ran").GetBoolean());
             Assert.Equal("Disable", (await _app.InvokeAsync("od.menu.invoke-path", File_ + "/Close", "CloseFile")).GetProperty("failedAction").GetString());

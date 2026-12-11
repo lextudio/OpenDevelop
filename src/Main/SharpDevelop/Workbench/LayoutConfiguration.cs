@@ -26,10 +26,15 @@ using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
+	/// <summary>
+	/// An arrangement of the pads that the IDE keeps by itself: Default, Debug (shown while debugging) and those add-ins
+	/// contribute. Each is saved whenever another one is shown and when the IDE closes. The layouts a user saves under a name
+	/// are something else, see <see cref="WindowLayouts"/>.
+	/// </summary>
 	// Public so AddIns (e.g. the ILSpy AddIn, which owns its own named layout via
 	// ILayoutTemplateProvider) can switch to their layout programmatically - e.g. opening an
 	// assembly enters the ILSpy layout. Setting CurrentLayoutName runs the layout's onActivating
-	// hook and reloads the layout XML, exactly like picking it from ChooseLayoutComboBox.
+	// hook and reloads the layout XML, exactly like picking it from Window > Apply Window Layout.
 	public class LayoutConfiguration
 	{
 		const string configFile = "LayoutConfig.xml";
@@ -62,17 +67,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		string templateFilePath;
 
 		bool   readOnly;
-		bool   custom;
 		Action onActivating;
-		
-		public bool Custom {
-			get {
-				return custom;
-			}
-			set {
-				custom = value;
-			}
-		}
 		
 		public string FileName {
 			get {
@@ -92,6 +87,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		internal bool IsDebugLayout {
+			get { return name == DebugLayoutName; }
+		}
+
 		public string DisplayName {
 			get {
 				return displayName == null ? Name : StringParser.Parse(displayName);
@@ -111,26 +110,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 		}
 		
-		LayoutConfiguration(XmlElement el, bool custom)
+		LayoutConfiguration(XmlElement el)
 		{
 			name       = el.GetAttribute("name");
 			fileName   = el.GetAttribute("file");
 			readOnly   = Boolean.Parse(el.GetAttribute("readonly"));
 			if (el.HasAttribute("displayName"))
 				displayName = el.GetAttribute("displayName");
-			this.custom = custom;
-		}
-		
-		public static LayoutConfiguration CreateCustom(string name)
-		{
-			LayoutConfiguration l = new LayoutConfiguration();
-			l.name = name;
-			l.fileName = Path.GetRandomFileName() + ".xml";
-			File.Copy(Path.Combine(DataLayoutPath, "Default.xml"),
-			          Path.Combine(ConfigLayoutPath, l.fileName));
-			l.custom = true;
-			Layouts.Add(l);
-			return l;
 		}
 		
 		public override string ToString()
@@ -146,6 +132,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			set {
 				SD.MainThread.VerifyAccess();
+				if (GetLayout(value) == null) {
+					LoggingService.Warn("There is no layout named " + value);
+					return;
+				}
 				if (value != CurrentLayoutName) {
 					((WpfWorkbench)SD.Workbench).WorkbenchLayout.StoreConfiguration();
 					currentLayoutName = value;
@@ -155,7 +145,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					// silently restore nothing for its panes (DockWorkspace's
 					// LayoutSerializationCallback skips any ContentId that isn't a registered
 					// ToolPaneModel yet).
-					GetLayout(value)?.onActivating?.Invoke();
+					GetLayout(value).onActivating?.Invoke();
 					// Nobody asked for the Debug layout: starting the debugger must not take away a pad that is open.
 					if (value == DebugLayoutName)
 						((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfigurationKeepingOpenPads();
@@ -166,14 +156,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 
-		public static void ReloadDefaultLayout()
-		{
-			currentLayoutName = DefaultLayoutName;
-			GetLayout(DefaultLayoutName)?.onActivating?.Invoke();
-			((WpfWorkbench)SD.Workbench).WorkbenchLayout.LoadConfiguration();
-			OnLayoutChanged(EventArgs.Empty);
-		}
-		
 		public static string CurrentLayoutFileName {
 			get {
 				LayoutConfiguration current = CurrentLayout;
@@ -225,22 +207,19 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		internal static void LoadLayoutConfiguration()
 		{
 			Layouts.Clear();
-			string configPath = ConfigLayoutPath;
-			if (File.Exists(Path.Combine(configPath, configFile))) {
-				LoadLayoutConfiguration(Path.Combine(configPath, configFile), true);
-			}
 			string dataPath = DataLayoutPath;
 			if (File.Exists(Path.Combine(dataPath, configFile))) {
-				LoadLayoutConfiguration(Path.Combine(dataPath, configFile), false);
+				LoadLayoutConfiguration(Path.Combine(dataPath, configFile));
 			}
 			LoadAddInContributedLayoutTemplates();
+			WindowLayouts.ImportLegacyLayouts();
 		}
 
 		/// <summary>
 		/// Merges in layout templates contributed via <see cref="ILayoutTemplateProvider"/>
 		/// (doc/technotes/ilspy.md "Immediate next actions" #4) - an AddIn-owned named layout, as
 		/// opposed to the XML-configured ones above which the shell owns directly. A name already
-		/// present from XML config wins (keeps `Default`/`Debug`/`Plain` authoritative here without
+		/// present from XML config wins (keeps `Default`/`Debug` authoritative here without
 		/// requiring every AddIn provider to know about them).
 		///
 		/// <see cref="LayoutTemplateDescriptor.TemplateFileName"/> may be a bare filename (resolved
@@ -261,7 +240,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					l.name = descriptor.Name;
 					l.displayName = descriptor.DisplayName;
 					l.readOnly = descriptor.ReadOnly;
-					l.custom = false;
 					l.onActivating = descriptor.OnActivating;
 					if (Path.IsPathRooted(descriptor.TemplateFileName)) {
 						l.templateFilePath = descriptor.TemplateFileName;
@@ -274,34 +252,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
-		static void LoadLayoutConfiguration(string layoutConfig, bool custom)
+		static void LoadLayoutConfiguration(string layoutConfig)
 		{
 			XmlDocument doc = new XmlDocument();
 			doc.Load(layoutConfig);
 			
 			foreach (XmlElement el in doc.DocumentElement.ChildNodes.OfType<XmlElement>()) {
-				Layouts.Add(new LayoutConfiguration(el, custom));
-			}
-		}
-		
-		public static void SaveCustomLayoutConfiguration()
-		{
-			string configPath = ConfigLayoutPath;
-			using (XmlTextWriter w = new XmlTextWriter(Path.Combine(configPath, configFile), System.Text.Encoding.UTF8)) {
-				w.Formatting = Formatting.Indented;
-				w.WriteStartElement("LayoutConfig");
-				foreach (LayoutConfiguration lc in Layouts) {
-					if (lc.custom) {
-						w.WriteStartElement("Layout");
-						w.WriteAttributeString("name", lc.name);
-						w.WriteAttributeString("file", lc.fileName);
-						w.WriteAttributeString("readonly", lc.readOnly.ToString());
-						if (lc.displayName != null)
-							w.WriteAttributeString("displayName", lc.displayName);
-						w.WriteEndElement();
-					}
-				}
-				w.WriteEndElement();
+				Layouts.Add(new LayoutConfiguration(el));
 			}
 		}
 		

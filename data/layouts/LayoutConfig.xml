@@ -9,10 +9,5 @@
 		displayName = "${res:ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem}"
 		file     = "Debug.xml"
 		readonly = "False"/>
-	
-	<Layout name     = "Plain"
-		displayName = "${res:ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.PlainItem}"
-		file     = "Plain.xml"
-		readonly = "True"/>
 		
 </LayoutConfig>

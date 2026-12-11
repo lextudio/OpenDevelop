@@ -133,6 +133,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void LoadConfigurationKeepingOpenPads();
 		void StoreConfiguration();
 		
+		/// <summary>Writes the arrangement of now into a file.</summary>
+		void SaveLayout(string fileName);
+
+		/// <summary>
+		/// Arranges the pads exactly as the file says; one it does not name is hidden. Documents stay open. It becomes the
+		/// arrangement of the current layout.
+		/// </summary>
+		void ApplyLayout(string fileName);
+
+		/// <summary>Gives the current layout the arrangement the IDE ships, with only the pads that are open in a new installation.</summary>
+		void ResetLayout();
+
 		void SwitchLayout(string layoutName);
 	}
 }

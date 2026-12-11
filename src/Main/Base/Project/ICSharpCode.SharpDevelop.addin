@@ -239,10 +239,6 @@
 		</Condition>
 	</Path>
 
-	<Path name = "/SharpDevelop/Workbench/ToolBar/Standard">
-		<ToolbarItem id = "LayoutSeparator" type = "Separator"/>
-	</Path>
-
 	<Path name = "/SharpDevelop/Workbench/ToolBar/Navigation">
 		<Condition name="CanNavigateBack" action="Disable">
 			<ToolbarItem id="NavigateBack"
@@ -459,6 +455,7 @@
 				<MenuItem id ="NxtPrvSeparator" type = "Separator" />
 				<!-- Visual Studio's Window.KeepTabOpen: promotes the preview tab to a normal one. -->
 			</Condition>
+			<MenuItem id = "WindowLayoutSeparator" insertafter = "CloseAll" type = "Separator" />
 		</MenuItem>	 <!-- end WINDOW menu -->
 
 		<MenuItem id = "Help" label = "${res:XML.MainMenu.HelpMenu}" type="Menu">

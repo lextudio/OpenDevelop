@@ -161,7 +161,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 	public sealed class OpenDocumentsMenuAnchor : DynamicCommandAnchor
 	{
 		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("Open documents") {
-			Placements = [ShellPlacements.Window],
+			Placements = [ShellPlacements.Window.WithInsertPosition(insertAfter: "ResetWindowLayout")],
 			Order = 100,
 		};
 

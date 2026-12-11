@@ -16,7 +16,7 @@
 // versioned layout DTO described in the doc's Phase 2 is a separate, larger effort.
 //
 // OnActivating wires the AddIn's panes to actually appear when this layout is selected (2026-08-02
-// follow-up): without it, picking "ILSpy" from ChooseLayoutComboBox before ever touching the
+// follow-up): without it, picking "ILSpy" from Window > Apply Window Layout before ever touching the
 // AddIn's own menu commands (File > Open > Assembly) would silently restore nothing for the
 // assemblyListPane/searchPane/analyzerPane anchorables in ILSpy.xml, since IlSpyWorkspaceHost had
 // never registered them with DockWorkspace yet - the layout is data the AddIn owns, so activating

@@ -104,8 +104,11 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
                         LoggingService.Error("Failed to create tool pane from MEF export - skipping it.", ex);
                     }
                 }
-                foreach (var pane in loaded.OrderBy(item => item.Title))
+                foreach (var pane in loaded.OrderBy(item => item.Title)) {
                     toolPanes.Add(pane);
+                    if (pane.IsVisible)
+                        visibleByDefault.Add(pane.ContentId);
+                }
                 toolPanesView = new ReadOnlyObservableCollection<ToolPaneModel>(toolPanes);
             }
             return toolPanesView;
@@ -119,9 +122,19 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     public void AddToolPane(ToolPaneModel pane)
     {
         _ = ToolPanes; // ensure the MEF-backed panes are loaded first
-        if (!toolPanes.Contains(pane))
+        if (!toolPanes.Contains(pane)) {
             toolPanes.Add(pane);
+            // A pane without a pad, such as ILSpy's, is there because its add-in was used; a new installation does not show it.
+            if (pane.LegacyPadClass != null && pane.IsVisible && knownPads.Add(pane.LegacyPadClass))
+                visibleByDefault.Add(pane.ContentId);
+        }
     }
+
+    // The panes open in a new installation, told by what they ask for when they are first added.
+    readonly HashSet<string> visibleByDefault = new HashSet<string>();
+    readonly HashSet<string> knownPads = new HashSet<string>();
+
+    internal bool IsVisibleByDefault(ToolPaneModel pane) => visibleByDefault.Contains(pane.ContentId);
 
     public void RemoveToolPane(ToolPaneModel pane)
     {
@@ -217,6 +230,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             document.CloseWindow(false);
         } else if (model is ToolPaneModel tool) {
             tool.IsVisible = false;
+            // The pane's style tells AvalonDock, but only of a pane that has been drawn; the layout is saved from its tree.
+            if (FindAnchorable(tool) is { IsHidden: false } anchorable)
+                anchorable.Hide();
         }
     }
 
@@ -233,6 +249,8 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         model.IsVisible = placeholder.IsVisible;
         bool active = placeholder.IsActive;
         placeholder.IsReplaced = true;
+        if (IsVisibleByDefault(placeholder))
+            visibleByDefault.Add(model.ContentId);
         RemoveToolPane(placeholder);
         AddToolPane(model);
         if (active)
@@ -323,7 +341,10 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     /// Restores AvalonDock XML layouts. The former OpenDevelop-owned JSON snapshot format remains
     /// readable only as a one-time migration path and is rewritten to XML immediately after import.
     /// </summary>
-    public void RestoreLayout(string fileName)
+    public void RestoreLayout(string fileName) => RestoreLayout(fileName, null);
+
+    /// <param name="visibleWhenAbsent">Whether to show a pane the file does not name; null leaves it as it is.</param>
+    internal void RestoreLayout(string fileName, Func<ToolPaneModel, bool> visibleWhenAbsent)
     {
         if (!File.Exists(fileName))
             return;
@@ -337,12 +358,33 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             return;
         }
 
-        var serializer = new XmlLayoutSerializer(dockingManager);
+        var serializer = new WorkspaceLayoutSerializer(dockingManager);
+        if (visibleWhenAbsent != null) {
+            serializer.LayoutRead += named => {
+                foreach (var pane in ToolPanes.Where(pane => !named.Contains(pane.ContentId)))
+                    pane.IsVisible = visibleWhenAbsent(pane);
+            };
+        }
         serializer.LayoutSerializationCallback += LayoutSerializationCallback;
         try {
             serializer.Deserialize(fileName);
         } finally {
             serializer.LayoutSerializationCallback -= LayoutSerializationCallback;
+        }
+    }
+
+    /// <summary>
+    /// Tells which panes a layout file names before the layout replaces the current one, which docks or hides the other panes
+    /// by their visibility.
+    /// </summary>
+    sealed class WorkspaceLayoutSerializer(DockingManager manager) : XmlLayoutSerializer(manager)
+    {
+        public event Action<HashSet<string>> LayoutRead;
+
+        protected override void FixupLayout(ISerializableLayoutRoot layout)
+        {
+            base.FixupLayout(layout);
+            LayoutRead?.Invoke(layout.Descendents().OfType<ISerializableLayoutAnchorable>().Select(anchorable => anchorable.ContentId).ToHashSet());
         }
     }
 
