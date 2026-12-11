@@ -41,6 +41,7 @@ namespace ICSharpCode.GitAddIn
 			});
 			// Kept for the IDE's lifetime, as the event handlers they replace were.
 			await AddInOptions.ObserveAsync(Extensibility, cancellationToken);
+			await GitMessageView.InitializeAsync(Extensibility, cancellationToken);
 			OverlayIconManager.Registration = await Extensibility.Workspaces().RegisterItemBadgeProviderAsync(OverlayIconManager.Provider, cancellationToken);
 			await Extensibility.Workspaces().SubscribeAsync(events, cancellationToken);
 		}

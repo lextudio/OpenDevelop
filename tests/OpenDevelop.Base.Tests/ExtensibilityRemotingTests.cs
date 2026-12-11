@@ -314,6 +314,8 @@ public class ExtensibilityRemotingTests
 			=> Task.FromResult<IReadOnlyList<string>?>(request.Title == "cancel" ? null
 				: new[] { request.Kind.ToString(), request.Title, request.InitialDirectory ?? "-", request.InitialFileName ?? "-", request.Filter, request.FilterIndex.ToString() });
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Task.FromResult(capability != OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram);
+		public Task<string> LocalizeAsync(string text, CancellationToken cancellationToken) => Task.FromResult(text.Replace("${res:Greeting}", "Bonjour"));
+
 		public Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => Task.FromResult(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"));
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 		{
@@ -1176,6 +1178,8 @@ public class ExtensibilityRemotingTests
 		lock (host.Opened)
 			Assert.Equal(new[] { Full("recent.sln"), Full("other.sln") }, host.Opened);
 		Assert.Equal(new OpenDevelop.Extensibility.Shell.ProductInfo("TestIDE", "1.2.3", "(c) test"), await extensibility.Shell().GetProductInfoAsync(ct));
+		Assert.Equal("Bonjour, world", await extensibility.Shell().LocalizeAsync("${res:Greeting}, world", ct));
+		Assert.Equal("no tags", await extensibility.Shell().LocalizeAsync("no tags", ct));
 		await extensibility.Shell().ExecuteCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand.NewSolution, ct);
 		await extensibility.Shell().CloseToolWindowAsync("A.Page", ct);
 		await extensibility.Workspaces().RemoveRecentSolutionAsync(Full("older.csproj"), ct);

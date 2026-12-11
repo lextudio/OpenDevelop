@@ -633,6 +633,17 @@ namespace OpenDevelop.Extensibility.Shell
 			return reporter;
 		}
 
+		/// <summary>
+		/// <paramref name="text"/> with each <c>${res:Name}</c> replaced by the IDE's string resource of that name in the
+		/// user's language, as command and tool window titles are; text without such tags comes back as it is.
+		/// </summary>
+		public Task<string> LocalizeAsync(string text, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(text);
+			cancellationToken.ThrowIfCancellationRequested();
+			return text.Contains("${", StringComparison.Ordinal) ? extensibility.Host.LocalizeAsync(text, cancellationToken) : Task.FromResult(text);
+		}
+
 		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 		{

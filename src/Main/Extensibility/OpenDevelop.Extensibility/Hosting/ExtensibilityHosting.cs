@@ -263,6 +263,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>The IDE's name, version and copyright notice.</summary>
 		Task<OpenDevelop.Extensibility.Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
 
+		/// <summary>Replaces the <c>${res:Name}</c> tags of <paramref name="text"/> with the IDE's string resources.</summary>
+		Task<string> LocalizeAsync(string text, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no string resources.");
+
 		/// <summary>Serves files with the registration's extensions from its language server for the rest of the session.</summary>
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
 

@@ -1034,6 +1034,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return Task.FromResult(WorkspaceTrust.IsAllowed(trust));
 		}
 
+		// Only ${res:...} tags: StringParser's other tags (properties, environment variables, dates) are not offered to
+		// extensions, whose text may come from files or users.
+		public Task<string> LocalizeAsync(string text, CancellationToken cancellationToken)
+		{
+			if (text == null)
+				throw new ArgumentNullException(nameof(text));
+			cancellationToken.ThrowIfCancellationRequested();
+			string result = System.Text.RegularExpressions.Regex.Replace(text, @"\$\{res:([^}]+)\}", m => {
+				try {
+					return ResourceService.GetString(m.Groups[1].Value);
+				} catch (ResourceNotFoundException) {
+					return m.Value;
+				}
+			});
+			return Task.FromResult(result);
+		}
+
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();

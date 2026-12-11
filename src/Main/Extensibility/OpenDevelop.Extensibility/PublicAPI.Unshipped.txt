@@ -1757,6 +1757,7 @@ OpenDevelop.Extensibility.Shell.ShellExtensibility.ExecuteCommandAsync(OpenDevel
 OpenDevelop.Extensibility.Shell.ShellExtensibility.GetProductInfoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProductInfo!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.GetToolWindow<T>() -> T?
 OpenDevelop.Extensibility.Shell.ShellExtensibility.HideToolWindowAsync(string! toolWindowType, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Shell.ShellExtensibility.LocalizeAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.SetClipboardTextAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowDialogAsync(OpenDevelop.Extensibility.ToolWindows.RemoteUserControl! content, string! title, OpenDevelop.Extensibility.Shell.DialogOption options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.DialogResult>!

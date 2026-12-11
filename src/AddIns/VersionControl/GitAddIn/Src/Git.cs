@@ -103,11 +103,9 @@ namespace ICSharpCode.GitAddIn
 			// are added concurrently
 			await gitMutex.WaitAsync();
 			try {
-				ProcessRunner p = new ProcessRunner();
-				p.WorkingDirectory = workingDir;
 				// core.fsmonitor in a cloned repository's config names a command git runs (see workspace-trust.md).
 				string[] hardened = new[] { "-c", "core.fsmonitor=false" }.Concat(arguments).ToArray();
-				return await p.RunInOutputPadAsync(GitMessageView.Category, git, hardened);
+				return await GitMessageView.RunAsync(workingDir, git, hardened);
 			} finally {
 				gitMutex.Release();
 			}

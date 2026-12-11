@@ -72,6 +72,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken);
 		Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken);
 		Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken);
+		Task<string> LocalizeAsync(string text, CancellationToken cancellationToken);
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);

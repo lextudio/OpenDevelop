@@ -375,6 +375,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<Shell.ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 			=> Call(() => server.GetProductInfoAsync(cancellationToken));
 
+		public Task<string> LocalizeAsync(string text, CancellationToken cancellationToken)
+			=> Call(() => server.LocalizeAsync(text, cancellationToken));
+
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)
 			=> Call(() => server.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
 
