@@ -1751,6 +1751,21 @@ OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PromptOptions() -> void
 OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PromptOptions(OpenDevelop.Extensibility.Shell.ChoiceResultCollection<TResult>! choices, int defaultChoiceIndex, TResult dismissedReturns) -> void
 OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PromptOptions(OpenDevelop.Extensibility.Shell.PromptOptions<TResult>! original) -> void
 OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.WithCancel(TResult cancelResult, bool isDefault = false) -> OpenDevelop.Extensibility.Shell.PromptOptions<TResult>!
+OpenDevelop.Extensibility.Shell.SearchMatch
+OpenDevelop.Extensibility.Shell.SearchMatch.<Clone>$() -> OpenDevelop.Extensibility.Shell.SearchMatch!
+OpenDevelop.Extensibility.Shell.SearchMatch.Deconstruct(out string! FilePath, out int Offset, out int Length) -> void
+OpenDevelop.Extensibility.Shell.SearchMatch.Equals(OpenDevelop.Extensibility.Shell.SearchMatch? other) -> bool
+OpenDevelop.Extensibility.Shell.SearchMatch.FilePath.get -> string!
+OpenDevelop.Extensibility.Shell.SearchMatch.FilePath.init -> void
+OpenDevelop.Extensibility.Shell.SearchMatch.Length.get -> int
+OpenDevelop.Extensibility.Shell.SearchMatch.Length.init -> void
+OpenDevelop.Extensibility.Shell.SearchMatch.Offset.get -> int
+OpenDevelop.Extensibility.Shell.SearchMatch.Offset.init -> void
+OpenDevelop.Extensibility.Shell.SearchMatch.SearchMatch(string! FilePath, int Offset, int Length) -> void
+OpenDevelop.Extensibility.Shell.SearchResultsWriter
+OpenDevelop.Extensibility.Shell.SearchResultsWriter.Add(System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Shell.SearchMatch!>! matches) -> void
+OpenDevelop.Extensibility.Shell.SearchResultsWriter.Dispose() -> void
+OpenDevelop.Extensibility.Shell.SearchResultsWriter.StopRequested.get -> System.Threading.CancellationToken
 OpenDevelop.Extensibility.Shell.ShellExtensibility
 OpenDevelop.Extensibility.Shell.ShellExtensibility.CloseToolWindowAsync(string! toolWindowType, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ExecuteCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -1767,6 +1782,7 @@ OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowOpenMultipleFilesDialogAs
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowPromptAsync(string! message, OpenDevelop.Extensibility.Shell.InputPromptOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowPromptAsync<TResult>(string! message, OpenDevelop.Extensibility.Shell.PromptOptions<TResult>! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSaveAsFileDialogAsync(OpenDevelop.Extensibility.Shell.FileDialogOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSearchResultsAsync(string! title, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.SearchResultsWriter!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowToolWindowAsync(string! toolWindowType, bool activate, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.StartProgressReportingAsync(string! workDisplayName, OpenDevelop.Extensibility.Shell.ProgressReporterOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProgressReporter!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.StartProgressReportingAsync(string! workDisplayName, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProgressReporter!>!
@@ -2881,6 +2897,9 @@ override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.Equals(object? o
 override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.GetHashCode() -> int
 override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PrintMembers(System.Text.StringBuilder! builder) -> bool
 override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.ToString() -> string!
+override OpenDevelop.Extensibility.Shell.SearchMatch.Equals(object? obj) -> bool
+override OpenDevelop.Extensibility.Shell.SearchMatch.GetHashCode() -> int
+override OpenDevelop.Extensibility.Shell.SearchMatch.ToString() -> string!
 override OpenDevelop.Extensibility.Shell.TerminalRequest.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Shell.TerminalRequest.GetHashCode() -> int
 override OpenDevelop.Extensibility.Shell.TerminalRequest.ToString() -> string!
@@ -3391,6 +3410,8 @@ static OpenDevelop.Extensibility.Shell.PromptOptions.operator !=(OpenDevelop.Ext
 static OpenDevelop.Extensibility.Shell.PromptOptions.operator ==(OpenDevelop.Extensibility.Shell.PromptOptions? left, OpenDevelop.Extensibility.Shell.PromptOptions? right) -> bool
 static OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.operator !=(OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? left, OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? right) -> bool
 static OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.operator ==(OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? left, OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? right) -> bool
+static OpenDevelop.Extensibility.Shell.SearchMatch.operator !=(OpenDevelop.Extensibility.Shell.SearchMatch? left, OpenDevelop.Extensibility.Shell.SearchMatch? right) -> bool
+static OpenDevelop.Extensibility.Shell.SearchMatch.operator ==(OpenDevelop.Extensibility.Shell.SearchMatch? left, OpenDevelop.Extensibility.Shell.SearchMatch? right) -> bool
 static OpenDevelop.Extensibility.Shell.TerminalRequest.operator !=(OpenDevelop.Extensibility.Shell.TerminalRequest? left, OpenDevelop.Extensibility.Shell.TerminalRequest? right) -> bool
 static OpenDevelop.Extensibility.Shell.TerminalRequest.operator ==(OpenDevelop.Extensibility.Shell.TerminalRequest? left, OpenDevelop.Extensibility.Shell.TerminalRequest? right) -> bool
 static OpenDevelop.Extensibility.ShellExtensibilityExtensions.Shell(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Shell.ShellExtensibility!

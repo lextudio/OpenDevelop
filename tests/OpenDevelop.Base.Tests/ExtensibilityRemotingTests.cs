@@ -309,6 +309,20 @@ public class ExtensibilityRemotingTests
 			public void Report(int? percentComplete, string? description) { lock (lines) lines.Add($"report {percentComplete?.ToString() ?? "-"} {description ?? "-"}"); }
 			public void Dispose() { lock (lines) lines.Add("end"); }
 		}
+		// Records search results as lines; StopSearch simulates the user's stop button.
+		public readonly List<string> Searches = new();
+		public Action? StopSearch;
+		public Task<OpenDevelop.Extensibility.Hosting.ISearchResultsSink> ShowSearchResultsAsync(string title, Action onStopped, CancellationToken cancellationToken)
+		{
+			lock (Searches) Searches.Add("show " + title);
+			StopSearch = onStopped;
+			return Task.FromResult<OpenDevelop.Extensibility.Hosting.ISearchResultsSink>(new RecordingSearch(Searches));
+		}
+		sealed class RecordingSearch(List<string> lines) : OpenDevelop.Extensibility.Hosting.ISearchResultsSink
+		{
+			public void Add(IReadOnlyList<SearchMatch> matches) { lock (lines) lines.AddRange(matches.Select(m => $"{Path.GetFileName(m.FilePath)} {m.Offset} {m.Length}")); }
+			public void Dispose() { lock (lines) lines.Add("end"); }
+		}
 		// Echoes the request across the wire: each "path" is one field, so the test can check what the IDE was asked.
 		public Task<IReadOnlyList<string>?> ShowFileDialogAsync(OpenDevelop.Extensibility.Hosting.FileDialogRequest request, CancellationToken cancellationToken)
 			=> Task.FromResult<IReadOnlyList<string>?>(request.Title == "cancel" ? null
@@ -1131,6 +1145,37 @@ public class ExtensibilityRemotingTests
 		remote.Dispose();
 		await Eventually(() => Lines().Length == 8);
 		Assert.Equal("end", Lines()[7]);
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task SearchResults_AddStopAndEnd_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		var shell = extensibility.Shell();
+		string[] Lines() { lock (host.Searches) return host.Searches.ToArray(); }
+
+		SearchResultsWriter writer = await shell.ShowSearchResultsAsync("Occurrences of 'x'", ct);
+		writer.Add(new[] { new SearchMatch(Full("a.cs"), 10, 1), new SearchMatch(Full("b.cs"), 0, 3) });
+		writer.Add(Array.Empty<SearchMatch>()); // nothing to send
+		Assert.Throws<ArgumentException>(() => writer.Add(new[] { new SearchMatch("relative.cs", 0, 1) }));
+		Assert.Throws<ArgumentOutOfRangeException>(() => writer.Add(new[] { new SearchMatch(Full("a.cs"), -1, 1) }));
+		Assert.False(writer.StopRequested.IsCancellationRequested);
+		host.StopSearch!(); // the user presses the window's stop button
+		await Eventually(() => writer.StopRequested.IsCancellationRequested);
+		writer.Dispose();
+		writer.Dispose();
+		writer.Add(new[] { new SearchMatch(Full("c.cs"), 0, 1) }); // dropped after the end
+		Assert.True(writer.StopRequested.IsCancellationRequested); // readable after the end
+		await Eventually(() => Lines().Length == 4);
+		Assert.Equal(new[] { "show Occurrences of 'x'", "a.cs 10 1", "b.cs 0 3", "end" }, Lines());
+
+		// Results the extension never ended are ended when its process goes away.
+		await shell.ShowSearchResultsAsync("Orphan", ct);
+		remote.Dispose();
+		await Eventually(() => Lines().Length == 6);
+		Assert.Equal("end", Lines()[5]);
 		server.Dispose();
 	}
 

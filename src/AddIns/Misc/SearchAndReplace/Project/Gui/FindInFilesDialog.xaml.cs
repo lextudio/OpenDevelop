@@ -141,7 +141,6 @@ namespace SearchAndReplace
 			// drop the results on the floor, so the dialog's Find All appeared to do nothing.
 			var results = SearchManager.FindAllParallel(strategy, location, SD.StatusBar.CreateProgressMonitor());
 			SearchManager.ShowSearchResults(SearchOptions.FindPattern, results);
-			SearchResultsHost.Current.BringToFront();
 		}
 
 		void FindNextClick(object sender, RoutedEventArgs e)

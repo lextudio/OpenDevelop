@@ -22,7 +22,10 @@ namespace SearchAndReplace
 		};
 	}
 
-	/// <summary>Loads the assembly at startup so that DevFlow finds the <c>od.search.*</c> actions.</summary>
+	/// <summary>
+	/// At startup: gives the search engine the new API it shows results through, and loads the assembly so that DevFlow
+	/// finds the <c>od.search.*</c> actions.
+	/// </summary>
 	[Contribution]
 	public sealed class LoadSearchAndReplaceCommand : Command
 	{
@@ -30,6 +33,10 @@ namespace SearchAndReplace
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			SearchManager.Extensibility = Extensibility;
+			return Task.CompletedTask;
+		}
 	}
 }

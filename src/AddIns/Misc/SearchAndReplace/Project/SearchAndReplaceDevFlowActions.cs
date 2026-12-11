@@ -104,7 +104,6 @@ namespace SearchAndReplace
 				var monitor = SD.StatusBar.CreateProgressMonitor();
 				var results = SearchManager.FindAllParallel(strategy, location, monitor);
 				SearchManager.ShowSearchResults(pattern, results);
-				SearchResultsHost.Current.BringToFront();
 				return JsonSerializer.Serialize(new { success = true });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });

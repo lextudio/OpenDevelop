@@ -94,6 +94,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task SetDynamicCommandsAsync(string anchorType, IReadOnlyList<DynamicCommandInfo> commands, CancellationToken cancellationToken) => inner.SetDynamicCommandsAsync(anchorType, commands, cancellationToken);
 		public Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken) => Run(() => inner.IsWorkspaceTrustedForAsync(capability, cancellationToken));
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken) => inner.GetProductInfoAsync(cancellationToken);
+		public Task<ISearchResultsSink> ShowSearchResultsAsync(string title, Action onStopped, CancellationToken cancellationToken) => Run(() => inner.ShowSearchResultsAsync(title, onStopped, cancellationToken));
 		public Task<string> LocalizeAsync(string text, CancellationToken cancellationToken) => inner.LocalizeAsync(text, cancellationToken);
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken) => Run(() => inner.ShowToolWindowAsync(toolWindowType, activate, cancellationToken));
 		public void ReportError(Exception exception) => inner.ReportError(exception);

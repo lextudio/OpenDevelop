@@ -1034,6 +1034,134 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return Task.FromResult(WorkspaceTrust.IsAllowed(trust));
 		}
 
+		public async Task<OpenDevelop.Extensibility.Hosting.ISearchResultsSink> ShowSearchResultsAsync(string title, Action onStopped, CancellationToken cancellationToken)
+		{
+			if (title == null)
+				throw new ArgumentNullException(nameof(title));
+			if (onStopped == null)
+				throw new ArgumentNullException(nameof(onStopped));
+			var results = new ExtensionSearchResults(onStopped);
+			await SD.MainThread.InvokeAsync(() => {
+				ICSharpCode.SharpDevelop.Editor.Search.SearchResultsHost.Current.ShowSearchResults(title, results);
+				ICSharpCode.SharpDevelop.Editor.Search.SearchResultsHost.Current.BringToFront();
+			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
+			return results;
+		}
+
+		/// <summary>
+		/// An extension's search results as the Search Results window reads them: matches become highlighted
+		/// <see cref="ICSharpCode.SharpDevelop.Editor.Search.SearchedFile"/>s, one per file of each batch, as Find in Files makes them.
+		/// </summary>
+		sealed class ExtensionSearchResults : OpenDevelop.Extensibility.Hosting.ISearchResultsSink, IObservable<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile>
+		{
+			readonly object gate = new object();
+			readonly Action onStopped;
+			readonly List<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile> sent = new List<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile>();
+			IObserver<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile> observer;
+			Task last = Task.CompletedTask;
+			bool completed;
+
+			public ExtensionSearchResults(Action onStopped)
+			{
+				this.onStopped = onStopped;
+			}
+
+			public IDisposable Subscribe(IObserver<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile> observer)
+			{
+				ICSharpCode.SharpDevelop.Editor.Search.SearchedFile[] earlier;
+				bool done;
+				lock (gate) {
+					this.observer = observer;
+					earlier = sent.ToArray();
+					done = completed;
+				}
+				foreach (var file in earlier)
+					observer.OnNext(file);
+				if (done)
+					observer.OnCompleted();
+				// The window's stop button (and replacing the results) disposes the subscription.
+				return new DelegateDisposable(() => {
+					bool stop;
+					lock (gate) {
+						stop = !completed;
+						this.observer = null;
+					}
+					if (stop)
+						onStopped();
+				});
+			}
+
+			public void Add(IReadOnlyList<OpenDevelop.Extensibility.Shell.SearchMatch> matches)
+			{
+				if (matches == null)
+					throw new ArgumentNullException(nameof(matches));
+				var batch = matches.ToArray();
+				lock (gate) {
+					if (completed)
+						return;
+					// In order, off the caller's thread: reading a file can wait for the main thread.
+					last = last.ContinueWith(_ => Publish(batch), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+				}
+			}
+
+			void Publish(OpenDevelop.Extensibility.Shell.SearchMatch[] batch)
+			{
+				foreach (var group in batch.GroupBy(m => m.FilePath, StringComparer.OrdinalIgnoreCase)) {
+					ICSharpCode.SharpDevelop.Editor.Search.SearchedFile file;
+					try {
+						file = Build(FileName.Create(group.Key), group.ToList());
+					} catch (Exception ex) {
+						LoggingService.Warn("Could not show an extension's search results in " + group.Key, ex);
+						continue;
+					}
+					if (file == null)
+						continue;
+					IObserver<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile> target;
+					lock (gate) {
+						sent.Add(file);
+						target = observer;
+					}
+					target?.OnNext(file);
+				}
+			}
+
+			static ICSharpCode.SharpDevelop.Editor.Search.SearchedFile Build(FileName fileName, List<OpenDevelop.Extensibility.Shell.SearchMatch> matches)
+			{
+				ICSharpCode.AvalonEdit.Document.ITextSource source = SD.FileService.GetFileContent(fileName);
+				var document = new ICSharpCode.AvalonEdit.Document.ReadOnlyDocument(source, fileName);
+				var results = new List<ICSharpCode.SharpDevelop.Editor.Search.SearchResultMatch>();
+				using (var highlighter = SD.EditorControlService.CreateHighlighter(document)) {
+					highlighter.BeginHighlighting();
+					foreach (var match in matches.OrderBy(m => m.Offset)) {
+						if (match.Offset + match.Length > document.TextLength)
+							continue; // the file changed since the extension read it
+						var start = document.GetLocation(match.Offset);
+						var end = document.GetLocation(match.Offset + match.Length);
+						var builder = ICSharpCode.SharpDevelop.Editor.Search.SearchResultFactory.CreateInlineBuilder(start, end, document, highlighter);
+						results.Add(new ICSharpCode.SharpDevelop.Editor.Search.SearchResultMatch(fileName, start, end, match.Offset, match.Length, builder, highlighter.DefaultTextColor));
+					}
+				}
+				return results.Count == 0 ? null : new ICSharpCode.SharpDevelop.Editor.Search.SearchedFile(fileName, results);
+			}
+
+			public void Dispose()
+			{
+				Task pending;
+				lock (gate) {
+					if (completed)
+						return;
+					completed = true;
+					pending = last;
+				}
+				pending.ContinueWith(_ => {
+					IObserver<ICSharpCode.SharpDevelop.Editor.Search.SearchedFile> target;
+					lock (gate)
+						target = observer;
+					target?.OnCompleted();
+				}, TaskScheduler.Default);
+			}
+		}
+
 		// Only ${res:...} tags: StringParser's other tags (properties, environment variables, dates) are not offered to
 		// extensions, whose text may come from files or users.
 		public Task<string> LocalizeAsync(string text, CancellationToken cancellationToken)

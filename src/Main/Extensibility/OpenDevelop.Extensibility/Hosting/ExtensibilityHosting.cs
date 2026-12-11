@@ -245,6 +245,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot report progress.");
 
+		/// <summary>
+		/// Shows a new set of results titled <paramref name="title"/> in the Search Results window; the matches added to
+		/// the result appear as they come. <paramref name="onStopped"/> is called (from any thread) when the user stops it.
+		/// </summary>
+		Task<ISearchResultsSink> ShowSearchResultsAsync(string title, Action onStopped, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no Search Results window.");
+
 		Task<bool> IsWorkspaceTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken);
 
 		/// <summary>Runs an IDE command; completes when it is done.</summary>
@@ -395,6 +402,13 @@ namespace OpenDevelop.Extensibility.Hosting
 	{
 		/// <summary><paramref name="percentComplete"/> is 0 to 100 or null (unknown); <paramref name="description"/> is optional.</summary>
 		void Report(int? percentComplete, string? description);
+	}
+
+	/// <summary>Implemented by the IDE: one set of search results. Called from any thread; disposing marks it complete.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public interface ISearchResultsSink : IDisposable
+	{
+		void Add(IReadOnlyList<OpenDevelop.Extensibility.Shell.SearchMatch> matches);
 	}
 
 	/// <summary>For the IDE: creates the objects extensions see.</summary>

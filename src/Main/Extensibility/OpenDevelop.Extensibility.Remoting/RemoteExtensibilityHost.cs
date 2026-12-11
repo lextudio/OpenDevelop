@@ -29,6 +29,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, Action<string>> settingSinks = new();
 		readonly ConcurrentDictionary<int, Action> optionSinks = new();
 		readonly ConcurrentDictionary<int, Action> progressCancels = new();
+		readonly ConcurrentDictionary<int, Action> searchStops = new();
 		int nextProgressId;
 		int nextSubscriptionId;
 
@@ -43,6 +44,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.FileOperation, new Action<int, FileOperationKind, string, string?, bool>(OnFileOperation));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProgressCanceled, new Action<int>(OnProgressCanceled));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SearchResultsStopped, new Action<int>(OnSearchResultsStopped));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
 
@@ -360,6 +362,45 @@ namespace OpenDevelop.Extensibility.Remoting
 				throw;
 			}
 			return new ProgressSink(this, id);
+		}
+
+		public async Task<ISearchResultsSink> ShowSearchResultsAsync(string title, Action onStopped, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(onStopped);
+			int id = Interlocked.Increment(ref nextProgressId);
+			searchStops[id] = onStopped;
+			try {
+				await Call(() => server.ShowSearchResultsAsync(id, title, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				searchStops.TryRemove(id, out _);
+				throw;
+			}
+			return new SearchResultsSink(this, id);
+		}
+
+		void OnSearchResultsStopped(int resultsId)
+		{
+			if (searchStops.TryGetValue(resultsId, out Action? onStopped))
+				_ = Task.Run(onStopped);
+		}
+
+		sealed class SearchResultsSink(RemoteExtensibilityHost owner, int id) : ISearchResultsSink
+		{
+			int disposed;
+
+			public void Add(IReadOnlyList<Shell.SearchMatch> matches)
+			{
+				if (Volatile.Read(ref disposed) == 0)
+					Notify(() => owner.server.AddSearchResults(id, matches));
+			}
+
+			public void Dispose()
+			{
+				if (Interlocked.Exchange(ref disposed, 1) != 0)
+					return;
+				owner.searchStops.TryRemove(id, out _);
+				Notify(() => owner.server.EndSearchResults(id));
+			}
 		}
 
 		void OnProgressCanceled(int progressId)

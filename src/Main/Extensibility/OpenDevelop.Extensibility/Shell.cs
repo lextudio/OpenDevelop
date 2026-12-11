@@ -634,6 +634,22 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 
 		/// <summary>
+		/// Shows a new set of results in the Search Results window, the one Find References uses, as Find in Files does:
+		/// add the matches as they are found, then dispose the writer. The window groups them by file (and project), shows
+		/// each match's line highlighted, and opens the file at a match the user picks. When the user stops the search,
+		/// <see cref="SearchResultsWriter.StopRequested"/> is cancelled.
+		/// </summary>
+		public async Task<SearchResultsWriter> ShowSearchResultsAsync(string title, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(title))
+				throw new ArgumentException("Search results need a title.", nameof(title));
+			cancellationToken.ThrowIfCancellationRequested();
+			var writer = new SearchResultsWriter();
+			writer.Attach(await extensibility.Host.ShowSearchResultsAsync(title, writer.Stop, cancellationToken).ConfigureAwait(false));
+			return writer;
+		}
+
+		/// <summary>
 		/// <paramref name="text"/> with each <c>${res:Name}</c> replaced by the IDE's string resource of that name in the
 		/// user's language, as command and tool window titles are; text without such tags comes back as it is.
 		/// </summary>
@@ -672,6 +688,61 @@ namespace OpenDevelop.Extensibility.Shell
 			return extensibility.Host.ShowToolWindowAsync(toolWindowType, activate, cancellationToken);
 		}
 	}
+	/// <summary>
+	/// A match to show in the Search Results window: <see cref="Length"/> characters at <see cref="Offset"/> in the text of
+	/// <see cref="FilePath"/> as the IDE reads it (the open editor's text, or else the file on disk).
+	/// </summary>
+	public sealed record SearchMatch(string FilePath, int Offset, int Length);
+
+	/// <summary>Adds matches to a set of search results; see <see cref="ShellExtensibility.ShowSearchResultsAsync"/>.</summary>
+	public sealed class SearchResultsWriter : IDisposable
+	{
+		readonly CancellationTokenSource stop = new();
+		readonly CancellationToken stopToken;
+		Hosting.ISearchResultsSink? sink;
+		int disposed;
+
+		internal SearchResultsWriter()
+		{
+			stopToken = stop.Token; // still usable after Dispose
+		}
+
+		internal void Attach(Hosting.ISearchResultsSink sink) => this.sink = sink;
+
+		internal void Stop()
+		{
+			try {
+				stop.Cancel();
+			} catch (ObjectDisposedException) {
+			}
+		}
+
+		/// <summary>Cancelled when the user stops the search in the Search Results window.</summary>
+		public CancellationToken StopRequested => stopToken;
+
+		/// <summary>Adds <paramref name="matches"/>; any thread. Matches added after <see cref="Dispose"/> are dropped.</summary>
+		public void Add(IReadOnlyList<SearchMatch> matches)
+		{
+			ArgumentNullException.ThrowIfNull(matches);
+			foreach (SearchMatch match in matches) {
+				if (match == null || string.IsNullOrEmpty(match.FilePath) || !System.IO.Path.IsPathFullyQualified(match.FilePath))
+					throw new ArgumentException("A match needs a full file path.", nameof(matches));
+				if (match.Offset < 0 || match.Length < 0)
+					throw new ArgumentOutOfRangeException(nameof(matches), "A match's offset and length cannot be negative.");
+			}
+			if (matches.Count > 0 && Volatile.Read(ref disposed) == 0)
+				sink?.Add(matches);
+		}
+
+		/// <summary>Marks the results complete.</summary>
+		public void Dispose()
+		{
+			if (Interlocked.Exchange(ref disposed, 1) != 0)
+				return;
+			sink?.Dispose();
+			stop.Dispose();
+		}
+	}
 }
 
 namespace OpenDevelop.Extensibility
@@ -688,4 +759,5 @@ namespace OpenDevelop.Extensibility
 			return new ShellExtensibility(extensibility);
 		}
 	}
+
 }

@@ -86,6 +86,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task StartProgressAsync(int progressId, string workDisplayName, bool cancellable, CancellationToken cancellationToken);
 		void ReportProgress(int progressId, int? percentComplete, string? description);
 		void EndProgress(int progressId);
+		/// <summary>The extension chooses <paramref name="resultsId"/>; a stop comes back as <see cref="ExtensibilityRpcNames.SearchResultsStopped"/>.</summary>
+		Task ShowSearchResultsAsync(int resultsId, string title, CancellationToken cancellationToken);
+		void AddSearchResults(int resultsId, IReadOnlyList<Shell.SearchMatch> matches);
+		void EndSearchResults(int resultsId);
 		Task<bool> IsWorkspaceTrustedForAsync(Workspaces.WorkspaceCapability capability, CancellationToken cancellationToken);
 		Task ExecuteIdeCommandAsync(Shell.IdeCommand command, CancellationToken cancellationToken);
 		Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
@@ -127,6 +131,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Server to client: <c>(int progressId)</c>, the user canceled cancellable work.</summary>
 		public const string ProgressCanceled = "progressCanceled";
+
+		/// <summary>IDE to extension: (results id), the user stopped the search.</summary>
+		public const string SearchResultsStopped = "searchResultsStopped";
 
 		/// <summary>
 		/// Extension to IDE: <c>(int toolWindowId, int objectId, string property, RemoteValue value)</c>, a property of an

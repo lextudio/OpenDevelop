@@ -25,6 +25,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, IOutputChannelSink> channels = new();
 		readonly ConcurrentDictionary<int, IDisposable> subscriptions = new();
 		readonly ConcurrentDictionary<int, IProgressSink> progresses = new();
+		readonly ConcurrentDictionary<int, ISearchResultsSink> searchResults = new();
 		int nextId;
 		bool disconnected;
 
@@ -397,6 +398,38 @@ namespace OpenDevelop.Extensibility.Remoting
 				sink.Dispose();
 		}
 
+		public Task ShowSearchResultsAsync(int resultsId, string title, CancellationToken cancellationToken)
+			=> Call(async () => {
+				ISearchResultsSink sink = await host.ShowSearchResultsAsync(title,
+					() => _ = NotifySearchResultsStoppedAsync(resultsId), cancellationToken).ConfigureAwait(false);
+				if (!searchResults.TryAdd(resultsId, sink)) {
+					sink.Dispose();
+					return;
+				}
+				if (Volatile.Read(ref disconnected))
+					EndSearchResults(resultsId);
+			});
+
+		public void AddSearchResults(int resultsId, IReadOnlyList<Shell.SearchMatch> matches)
+		{
+			if (searchResults.TryGetValue(resultsId, out ISearchResultsSink? sink))
+				sink.Add(matches);
+		}
+
+		public void EndSearchResults(int resultsId)
+		{
+			if (searchResults.TryRemove(resultsId, out ISearchResultsSink? sink))
+				sink.Dispose();
+		}
+
+		async Task NotifySearchResultsStoppedAsync(int id)
+		{
+			try {
+				await rpc.NotifyAsync(ExtensibilityRpcNames.SearchResultsStopped, id).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
+
 		async Task NotifyProgressCanceledAsync(int id)
 		{
 			try {
@@ -611,6 +644,8 @@ namespace OpenDevelop.Extensibility.Remoting
 				Unsubscribe(id);
 			foreach (int id in progresses.Keys)
 				EndProgress(id);
+			foreach (int id in searchResults.Keys)
+				EndSearchResults(id);
 			channels.Clear();
 		}
 

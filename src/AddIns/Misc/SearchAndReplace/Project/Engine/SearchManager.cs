@@ -28,6 +28,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Search;
+using OpenDevelop.Extensibility.Shell;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
@@ -540,18 +541,47 @@ namespace SearchAndReplace
 				&& result.Length == editor.SelectionLength;
 		}
 		
+		/// <summary>Set at startup: the new API the results are shown through.</summary>
+		internal static OpenDevelopExtensibility Extensibility { get; set; }
+
 		/// <summary>
-		/// Shows searchs results in the search results pad, and brings that pad to front.
+		/// Shows <paramref name="results"/> (for <paramref name="pattern"/>, which titles them) in the Search Results window as they are found, through the new API's
+		/// <c>Shell().ShowSearchResultsAsync</c>; the window's stop button stops the search. Returns at once.
 		/// </summary>
-		/// <param name="pattern">The pattern that is being searched for; used for the title of the search in the list of past searched.</param>
-		/// <param name="results">An observable that represents a background search operation.
-		/// The search results pad will subscribe to this observable in order to receive the search results.</param>
 		public static void ShowSearchResults(string pattern, IObservable<SearchedFile> results)
 		{
-			string title = StringParser.Parse("${res:MainWindow.Windows.SearchResultPanel.OccurrencesOf}",
-			                                  new StringTagPair("Pattern", pattern));
-			SearchResultsHost.Current.ShowSearchResults(title, results);
-			SearchResultsHost.Current.BringToFront();
+			ShowSearchResultsAsync(pattern, results).FireAndForget();
+		}
+
+		static async Task ShowSearchResultsAsync(string pattern, IObservable<SearchedFile> results)
+		{
+			var shell = Extensibility.Shell();
+			string title = (await shell.LocalizeAsync("${res:MainWindow.Windows.SearchResultPanel.OccurrencesOf}", CancellationToken.None))
+				.Replace("${Pattern}", pattern);
+			SearchResultsWriter writer = await shell.ShowSearchResultsAsync(title, CancellationToken.None);
+			IDisposable subscription = results.Subscribe(new ResultsObserver(writer));
+			writer.StopRequested.Register(subscription.Dispose);
+		}
+
+		sealed class ResultsObserver : IObserver<SearchedFile>
+		{
+			readonly SearchResultsWriter writer;
+
+			public ResultsObserver(SearchResultsWriter writer)
+			{
+				this.writer = writer;
+			}
+
+			public void OnNext(SearchedFile file)
+				=> writer.Add(file.Matches.Select(m => new SearchMatch(file.FileName.ToString(), m.StartOffset, m.Length)).ToList());
+
+			public void OnError(Exception error)
+			{
+				writer.Dispose();
+				SearchLog.Log.Warn("Find in Files failed", error);
+			}
+
+			public void OnCompleted() => writer.Dispose();
 		}
 		#endregion
 	}
