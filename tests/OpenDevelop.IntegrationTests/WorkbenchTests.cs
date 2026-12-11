@@ -1192,13 +1192,14 @@ public sealed class WorkbenchTests
             Assert.Contains("<P.Root.Settings>", config);
             Assert.Contains("<setting name=\"Greeting\" serializeAs=\"String\">", config);
             Assert.Contains("<value>hello</value>", config);
+            // The project file names the generator's output. App.config is not required there: the SDK project's default
+            // None glob already contains it, and WorkspaceUpdateBatch.AddFile leaves a file the project contains as it is.
             string saved = "";
-            for (int i = 0; i < 100 && !(saved.Contains("Settings.Designer.cs") && saved.Contains("App.config")); i++) {
+            for (int i = 0; i < 100 && !saved.Contains("Settings.Designer.cs"); i++) {
                 await Task.Delay(100, ct);
                 saved = await System.IO.File.ReadAllTextAsync(project, ct);
             }
             Assert.Contains("<LastGenOutput>Settings.Designer.cs</LastGenOutput>", saved);
-            Assert.Contains("App.config", saved);
         } finally {
             await _app.InvokeAsync("od.close-all-document-views");
             await _app.InvokeAsync("od.close-solution");
