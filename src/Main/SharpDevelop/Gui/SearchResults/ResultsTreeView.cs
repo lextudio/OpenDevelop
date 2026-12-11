@@ -23,7 +23,7 @@ using ICSharpCode.SharpDevelop;
 
 using ICSharpCode.Core;
 
-namespace SearchAndReplace
+namespace ICSharpCode.SharpDevelop.Editor.Search
 {
 	/// <summary>
 	/// Interaction logic for ResultsTreeView.xaml

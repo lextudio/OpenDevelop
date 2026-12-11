@@ -22,21 +22,14 @@ namespace SearchAndReplace
 		};
 	}
 
-	/// <summary>
-	/// Provides the Search Results pad's view of search results (for Find in Files and for every other search that reports
-	/// through <see cref="SearchResultFactory"/>). Loading the assembly also lets DevFlow find the <c>od.search.*</c> actions.
-	/// </summary>
+	/// <summary>Loads the assembly at startup so that DevFlow finds the <c>od.search.*</c> actions.</summary>
 	[Contribution]
-	public sealed class RegisterSearchResultFactoryCommand : Command
+	public sealed class LoadSearchAndReplaceCommand : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("Register the search results view") {
+		public override CommandConfiguration CommandConfiguration => new("Load Search and Replace") {
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-		{
-			SearchResultFactory.Register(new DefaultSearchResultFactory());
-			return Task.CompletedTask;
-		}
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 }

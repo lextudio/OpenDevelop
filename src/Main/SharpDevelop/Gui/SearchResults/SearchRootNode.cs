@@ -27,7 +27,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor.Search;
 
-namespace SearchAndReplace
+namespace ICSharpCode.SharpDevelop.Editor.Search
 {
 	public sealed class SearchRootNode : SearchNode
 	{

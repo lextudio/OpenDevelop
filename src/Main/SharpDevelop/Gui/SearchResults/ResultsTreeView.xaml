@@ -1,4 +1,4 @@
-<TreeView x:Class="SearchAndReplace.ResultsTreeView"
+<TreeView x:Class="ICSharpCode.SharpDevelop.Editor.Search.ResultsTreeView"
           xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
           VirtualizingStackPanel.IsVirtualizing="True">
