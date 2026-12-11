@@ -177,8 +177,7 @@ namespace OpenDevelop.Terminal
 
 		protected override void Run()
 		{
-			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
-			TerminalPaneModel.Current?.View?.Focus();
+			TerminalWorkspace.ShowAsync().ContinueWith(_ => TerminalPaneModel.Current?.View?.Focus(), TaskScheduler.FromCurrentSynchronizationContext()).FireAndForget();
 		}
 	}
 
@@ -192,7 +191,7 @@ namespace OpenDevelop.Terminal
 
 		protected override void Run()
 		{
-			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			TerminalWorkspace.ShowAsync().FireAndForget();
 			TerminalPaneModel.Instance.NewSessionAsync().FireAndForget();
 		}
 	}
@@ -243,7 +242,7 @@ namespace OpenDevelop.Terminal
 		public async Task OpenTerminalAsync(string workingDirectory)
 		{
 			// The window starts a terminal when it shows and has none; the requested one is there by then.
-			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			await TerminalWorkspace.ShowAsync();
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			await pad.NewSessionAsync(null, workingDirectory);
 		}
@@ -253,7 +252,7 @@ namespace OpenDevelop.Terminal
 			ArgumentNullException.ThrowIfNull(request);
 			if (string.IsNullOrWhiteSpace(request.Executable))
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
-			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			await TerminalWorkspace.ShowAsync();
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			if (!string.IsNullOrWhiteSpace(request.SessionKey) && pad.ActivateSession(request.SessionKey))
 				return;

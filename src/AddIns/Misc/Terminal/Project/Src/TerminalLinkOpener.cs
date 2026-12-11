@@ -60,22 +60,19 @@ namespace OpenDevelop.Terminal
 		{
 			if (!string.IsNullOrEmpty(startDirectory))
 				yield return startDirectory;
-			var solution = SD.ProjectService?.CurrentSolution;
-			if (solution == null)
-				yield break;
-			if (solution.Directory != null)
-				yield return solution.Directory.ToString();
-			foreach (var project in solution.Projects) {
-				if (project.Directory != null)
-					yield return project.Directory.ToString();
-			}
+			foreach (string directory in TerminalWorkspace.SolutionDirectories)
+				yield return directory;
 		}
+
+		/// <summary>The last file opening <see cref="Open"/> started; DevFlow waits for it.</summary>
+		internal static System.Threading.Tasks.Task LastOpen { get; private set; } = System.Threading.Tasks.Task.CompletedTask;
 
 		/// <summary>Jumps to the file position in the editor, or hands an http(s) URL to the system browser (only when <paramref name="launchUrls"/>).</summary>
 		public static void Open(TerminalLinkHit hit, bool launchUrls)
 		{
 			if (hit.Candidate.Kind == TerminalLinkKind.File) {
-				SD.FileService.JumpToFilePosition(FileName.Create(hit.Target), Math.Max(1, hit.Candidate.Line), Math.Max(1, hit.Candidate.Column));
+				LastOpen = TerminalWorkspace.OpenAtAsync(hit.Target, Math.Max(1, hit.Candidate.Line), Math.Max(1, hit.Candidate.Column));
+				LastOpen.FireAndForget();
 			} else if (launchUrls) {
 				Process.Start(new ProcessStartInfo(hit.Target) { UseShellExecute = true });
 			}

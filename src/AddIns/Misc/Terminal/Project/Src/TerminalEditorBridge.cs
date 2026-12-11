@@ -26,7 +26,7 @@ namespace OpenDevelop.Terminal
 			string text = TextToSend(SD.GetActiveViewContentService<ITextEditor>());
 			if (text == null)
 				return null;
-			SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+			await TerminalWorkspace.ShowAsync();
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			if (pad.Active == null)
 				await pad.NewSessionAsync();

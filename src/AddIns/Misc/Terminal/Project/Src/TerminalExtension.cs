@@ -42,10 +42,13 @@ namespace OpenDevelop.Terminal
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			await SD.MainThread.InvokeAsync(() => {
 				new RegisterTerminalServicesCommand().Run();
 				new RegisterTerminalKeyCommandsCommand().Run();
 			});
+			await TerminalWorkspace.InitializeAsync(Extensibility, cancellationToken);
+		}
 	}
 }

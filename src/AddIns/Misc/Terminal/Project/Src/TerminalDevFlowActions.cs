@@ -75,7 +75,7 @@ namespace OpenDevelop.Terminal
 		static TerminalPaneModel Pad()
 		{
 			if (TerminalPaneModel.Current == null) {
-				SD.Workbench.GetPad(typeof(TerminalPad))?.BringPadToFront();
+				TerminalWorkspace.ShowAsync().FireAndForget();
 				TerminalPaneModel.Instance.EnsureSession();
 			}
 			return TerminalPaneModel.Instance;
@@ -325,12 +325,14 @@ namespace OpenDevelop.Terminal
 		}
 
 		[DevFlowAction("od.terminal.open-link", Description = "Follow the link under a cell of the active terminal as Ctrl/Cmd+click does: a file opens in the editor at its line and column; a URL is only reported, never launched, here")]
-		public static string OpenLink(int column, int row)
+		public static async Task<string> OpenLink(int column, int row)
 		{
 			var view = Pad()?.View;
 			if (view == null)
 				return JsonSerializer.Serialize(new { success = false, error = "No active terminal" });
 			var hit = view.OpenLinkAt(column, row, launchUrls: false);
+			if (hit?.Candidate.Kind == TerminalLinkKind.File)
+				await TerminalLinkOpener.LastOpen;
 			return hit == null
 				? JsonSerializer.Serialize(new { success = true, opened = false })
 				: JsonSerializer.Serialize(new { success = true, opened = true, kind = hit.Candidate.Kind.ToString().ToLowerInvariant(), target = hit.Target, line = hit.Candidate.Line, column = hit.Candidate.Column });
