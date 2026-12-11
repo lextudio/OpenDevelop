@@ -7436,24 +7436,6 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ProjectBrowser.ContextMenu.Add" xml:space="preserve">
     <value>新增</value>
   </data>
-  <data name="NRConsistencyCheck.Menu.Title" xml:space="preserve">
-    <value>NR 一致性檢查</value>
-  </data>
-  <data name="NRConsistencyCheck.RunAllTests" xml:space="preserve">
-    <value>執行所有測試</value>
-  </data>
-  <data name="NRConsistencyCheck.ResolverTest" xml:space="preserve">
-    <value>CSharpAstResolver 測試</value>
-  </data>
-  <data name="NRConsistencyCheck.ResolverTestNoUnresolvedFile" xml:space="preserve">
-    <value>CSharpAstResolver 測試（無未解析檔案）</value>
-  </data>
-  <data name="NRConsistencyCheck.ResolverTestRandomizedOrder" xml:space="preserve">
-    <value>CSharpAstResolver 測試（隨機順序）</value>
-  </data>
-  <data name="StressTest.Menu.Title" xml:space="preserve">
-    <value>壓力測試</value>
-  </data>
   <data name="Reporting.LayoutPanel.Label" xml:space="preserve">
     <value>版面配置</value>
   </data>
@@ -9768,27 +9750,6 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="PackageManagement.Recent" xml:space="preserve">
     <value>最近</value>
-  </data>
-  <data name="StressTest.Editor" xml:space="preserve">
-    <value>編輯器</value>
-  </data>
-  <data name="StressTest.OpenFile" xml:space="preserve">
-    <value>開啟檔案</value>
-  </data>
-  <data name="StressTest.TypeComment" xml:space="preserve">
-    <value>C# 檔案中的型別註解</value>
-  </data>
-  <data name="StressTest.EraseText" xml:space="preserve">
-    <value>清除 C# 程式碼中的文字</value>
-  </data>
-  <data name="StressTest.Typing" xml:space="preserve">
-    <value>鍵入 C# 程式碼</value>
-  </data>
-  <data name="StressTest.Workbench" xml:space="preserve">
-    <value>工作台</value>
-  </data>
-  <data name="StressTest.SwitchLayout" xml:space="preserve">
-    <value>切換版面配置</value>
   </data>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop 正以系統管理員身分執行。</value>

@@ -8829,24 +8829,6 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.ContextMenu.Add" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="NRConsistencyCheck.Menu.Title" xml:space="preserve">
-    <value>NR Consistency Check</value>
-  </data>
-  <data name="NRConsistencyCheck.RunAllTests" xml:space="preserve">
-    <value>Run all tests</value>
-  </data>
-  <data name="NRConsistencyCheck.ResolverTest" xml:space="preserve">
-    <value>CSharpAstResolver test</value>
-  </data>
-  <data name="NRConsistencyCheck.ResolverTestNoUnresolvedFile" xml:space="preserve">
-    <value>CSharpAstResolver test (no unresolved file)</value>
-  </data>
-  <data name="NRConsistencyCheck.ResolverTestRandomizedOrder" xml:space="preserve">
-    <value>CSharpAstResolver test (randomized order)</value>
-  </data>
-  <data name="StressTest.Menu.Title" xml:space="preserve">
-    <value>Stress Test</value>
-  </data>
   <data name="Reporting.LayoutPanel.Label" xml:space="preserve">
     <value>Layout</value>
   </data>
@@ -10256,27 +10238,6 @@ Press Esc to cancel this operation.</value>
   </data>
   <data name="PackageManagement.Recent" xml:space="preserve">
     <value>Recent</value>
-  </data>
-  <data name="StressTest.Editor" xml:space="preserve">
-    <value>Editor</value>
-  </data>
-  <data name="StressTest.OpenFile" xml:space="preserve">
-    <value>Open File</value>
-  </data>
-  <data name="StressTest.TypeComment" xml:space="preserve">
-    <value>Type Comment in C# File</value>
-  </data>
-  <data name="StressTest.EraseText" xml:space="preserve">
-    <value>Erasing Text in C# code</value>
-  </data>
-  <data name="StressTest.Typing" xml:space="preserve">
-    <value>Typing C# code</value>
-  </data>
-  <data name="StressTest.Workbench" xml:space="preserve">
-    <value>Workbench</value>
-  </data>
-  <data name="StressTest.SwitchLayout" xml:space="preserve">
-    <value>Switch Layout</value>
   </data>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop is running as administrator.</value>
