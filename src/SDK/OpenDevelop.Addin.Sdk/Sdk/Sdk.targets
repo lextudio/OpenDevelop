@@ -254,6 +254,17 @@
     <Delete Files="@(_OpenDevelopRedundantAssembly)" />
     <Message Importance="normal" Text="OpenDevelop Addin SDK: removed @(_OpenDevelopRedundantAssembly->Count()) host-provided assemblies from $(OutputPath)." Condition="@(_OpenDevelopRedundantAssembly->Count()) &gt; 0" />
   </Target>
+  <!-- Distribution payloads (dist.ps1, build/macos/build-application-bundle.sh) drop an add-in file whose name the
+       IDE host also ships, because an in-process add-in resolves it from the application base directory. An add-in
+       that runs in another process (the extensibility add-in host) does not, so its OpenDevelopAlwaysCopy names are
+       written beside its output for those scripts to keep. -->
+  <Target Name="OpenDevelopWriteAlwaysCopyList" AfterTargets="Build"
+          Condition="'$(OpenDevelopAddin)' == 'true' And '@(OpenDevelopAlwaysCopy)' != ''">
+    <WriteLinesToFile File="$(OutputPath)$(AssemblyName).alwayscopy"
+                      Lines="@(OpenDevelopAlwaysCopy->'%(Filename)%(Extension)')"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
   <!-- Release packaging: dotnet build -t:PackOdAddin -p:OpenDevelopAddinReleaseVersion=1.2.3
        Produces <name>.odaddin, a zip of the trimmed output folder (see doc/technotes/addin-github-releases.md).
        The version is the release tag without its leading "v"; the package is refused unless the

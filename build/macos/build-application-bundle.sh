@@ -95,6 +95,19 @@ populate_repo_payload() {
     folder="$(dirname "${runtime_config#"$repo_root/AddIns/"}")"
     keep_args+=(--include="/$folder/***")
   done < <(find "$repo_root/AddIns" -type f -name '*.runtimeconfig.json' -print0)
+  # An add-in that runs in the extensibility add-in host lists the host-shared files it must carry
+  # in <assembly>.alwayscopy (OpenDevelopAlwaysCopy, written by the Addin SDK); that process does not
+  # load from the application base directory either (Text Templating needs its System.CodeDom.dll).
+  local always_copy_list name relative_dir
+  local always_copy_args=()
+  while IFS= read -r -d '' always_copy_list; do
+    relative_dir="$(dirname "${always_copy_list#"$repo_root/AddIns/"}")"
+    while IFS= read -r name || [[ -n "$name" ]]; do
+      name="${name//$'\r'/}"
+      [[ -n "$name" ]] && always_copy_args+=(--include="/$relative_dir/$name")
+    done < "$always_copy_list"
+  done < <(find "$repo_root/AddIns" -type f -name '*.alwayscopy' -print0)
+
   if [[ ${#keep_args[@]} -eq 0 ]]; then
     echo "build-application-bundle.sh: no out-of-process add-in program found under $repo_root/AddIns" >&2
     exit 1
@@ -123,6 +136,7 @@ populate_repo_payload() {
     --exclude 'DisplayBindings/WorkflowDesigner/***' \
     --exclude 'DisplayBindings/StrideGameStudio/***' \
     "${keep_args[@]}" \
+    ${always_copy_args[@]+"${always_copy_args[@]}"} \
     --exclude-from "$exclude_file" \
     "$repo_root/AddIns/" "$macos/AddIns/"
 

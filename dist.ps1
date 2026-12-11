@@ -1642,6 +1642,19 @@ function Invoke-WindowsPayload {
         }
     }
 
+    # An add-in that runs in another process (the extensibility add-in host) lists the host-shared
+    # files it must carry in <assembly>.alwayscopy (OpenDevelopAlwaysCopy, written by the Addin SDK):
+    # that process does not load from the application base directory, so the by-name dedup below
+    # must keep them (Text Templating lost System.CodeDom.dll and could not run a template).
+    $alwaysCopyFiles = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($list in Get-ChildItem -LiteralPath $addInsSource -Recurse -File -Filter '*.alwayscopy') {
+        foreach ($line in Get-Content -LiteralPath $list.FullName) {
+            if (-not [string]::IsNullOrWhiteSpace($line)) {
+                [void]$alwaysCopyFiles.Add((Join-Path $list.DirectoryName $line.Trim()))
+            }
+        }
+    }
+
     # Index source files once. The old filter issued one Test-Path for every XML document and a
     # nine-entry pipeline for every candidate; that became the dominant cost after copy itself was
     # incremental. An in-memory DLL index and short-circuiting loop retain the exact filter rules.
@@ -1671,7 +1684,7 @@ function Invoke-WindowsPayload {
         }
         # The agent folder carries its own LICENSE.TXT / THIRD-PARTY-NOTICES.TXT per runtime, whose names collide with the
         # host's files; they are not host copies and must ship beside the agents (build/verify-android-debug-agent.ps1).
-        if ($isAndroidDebugAgent -or -not $hostFiles.Contains($name) -or $isOutOfProcessHost -or $ownProcessDependencies.Contains($file.FullName)) { $file }
+        if ($isAndroidDebugAgent -or -not $hostFiles.Contains($name) -or $isOutOfProcessHost -or $ownProcessDependencies.Contains($file.FullName) -or $alwaysCopyFiles.Contains($file.FullName)) { $file }
     }
 
     $expectedAddInFiles = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
