@@ -148,9 +148,13 @@ namespace CSharpBinding
 			}
 		}
 
-		/// <summary>The snapshot plus the state of the generated files it names: a build rewrites those under the same paths.</summary>
+		/// <summary>
+		/// The snapshot plus the state of the files it names that change without it: a build rewrites the generated files under
+		/// the same paths, and no editor sends the host a Razor file.
+		/// </summary>
 		static string Signature(LanguageServiceProjectSnapshot snapshot) =>
-			SerializeSnapshot(snapshot) + string.Concat(snapshot.GeneratedFileNames.Select(path => {
+			SerializeSnapshot(snapshot) + string.Concat(snapshot.GeneratedFileNames.Concat(snapshot.AnalyzerConfigFileNames)
+				.Concat(snapshot.AdditionalFileNames.Where(LanguageServiceProjectSnapshot.IsRazorFile)).Select(path => {
 				var file = new FileInfo(path);
 				return "|" + (file.Exists ? file.LastWriteTimeUtc.Ticks + ":" + file.Length : "-");
 			}));

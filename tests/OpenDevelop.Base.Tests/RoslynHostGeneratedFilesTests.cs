@@ -108,6 +108,42 @@ public sealed class RoslynHostGeneratedFilesTests : IDisposable
 		static SyntaxTree Parse(string code) => CSharpSyntaxTree.ParseText(SourceText.From(code, System.Text.Encoding.UTF8));
 	}
 
+	/// <summary>
+	/// The application keeps the delegates it was given, such as a route's handler: editing a lambda must update the method
+	/// behind that delegate, also when statements were added before it, and leave the other lambdas of the method alone.
+	/// </summary>
+	[Fact]
+	public async Task HotReloadDelta_UpdatesTheLambdaTheApplicationAlreadyHolds()
+	{
+		const string first = "using System; using System.Threading.Tasks; public class Routes { Func<int> initial = () => 1; public Func<int, string>[] Handlers = new Func<int, string>[2];\n"
+			+ "public async Task Map() { var prefix = \"p\"; Handlers[0] = id => prefix + \"one\"; Handlers[1] = id => prefix + \"two\"; await Task.Yield(); } }";
+		File.WriteAllText(source, first);
+		await LoadAsync();
+		var compilation = CSharpCompilation.Create("App", [CSharpSyntaxTree.ParseText(SourceText.From(first, System.Text.Encoding.UTF8), path: source)],
+			ManagedReferences.TrustedPlatform().Select(path => MetadataReference.CreateFromFile(path)), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+		using var image = new MemoryStream();
+		using var symbols = new MemoryStream();
+		Assert.True(compilation.Emit(image, symbols, options: new EmitOptions(debugInformationFormat: DebugInformationFormat.PortablePdb), cancellationToken: token).Success);
+		using var module = ModuleMetadata.CreateFromImage(image.ToArray());
+		var reader = module.GetMetadataReader();
+		var names = reader.MethodDefinitions.ToDictionary(handle => System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(handle),
+			handle => reader.GetString(reader.GetMethodDefinition(handle).Name));
+		var id = new HotReloadProjectId(project, null);
+		var captured = await protocol.RoslynHotReloadCaptureBaselineAsync(new HotReloadBaselineRequest(id, image.ToArray(), symbols.ToArray()), token);
+		Assert.True(captured.Status == HotReloadDeltaStatus.Applied, captured.Status + ": " + captured.Diagnostic);
+
+		// Twice, because the second delta builds on the first one's debug information.
+		var text = first.Replace("\"two\"", "\"changed\"");
+		foreach (var edit in new[] { text, text.Replace("Handlers[0]", "Console.WriteLine(); Handlers[0]").Replace("\"changed\"", "\"again\"") }) {
+			await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), edit, token);
+			var delta = await protocol.RoslynHotReloadProduceDeltaAsync(new HotReloadDeltaRequest(id, null, true), token);
+			Assert.True(delta.Status == HotReloadDeltaStatus.Applied, delta.Status + ": " + delta.Diagnostic);
+			var updated = delta.Delta!.UpdatedMethodTokens.Where(names.ContainsKey).Select(method => names[method]).ToArray();
+			Assert.Contains("<Map>b__1", updated);
+			Assert.DoesNotContain(delta.Delta.UpdatedMethodTokens, method => !names.ContainsKey(method)); // no second copy of a lambda
+		}
+	}
+
 	[Theory]
 	[InlineData("C#", ".g.cs")]
 	[InlineData("Visual Basic", ".g.vb")]

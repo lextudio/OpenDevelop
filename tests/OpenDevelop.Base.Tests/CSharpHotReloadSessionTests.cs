@@ -122,6 +122,23 @@ public sealed class CSharpHotReloadSessionTests
 		Assert.Equal(HotReloadSessionState.Ready, session.State);
 	}
 
+	/// <summary>Nothing else sends the host a Razor file's text, and the XAML classification of the change does not matter.</summary>
+	[Fact]
+	public async Task RazorEdit_SendsItsUnsavedTextWithTheRequest()
+	{
+		var session = new CSharpHotReloadSession(new FakeAdapter(), Capabilities());
+		var proxy = DispatchProxy.Create<IRoslynLanguageProtocol, ProtocolProxy>();
+		((ProtocolProxy)(object)proxy).Delta = new HotReloadDeltaResponse(HotReloadDeltaStatus.NoChanges, null, "none");
+		session.ConfigureCodeDelta(proxy, new HotReloadProjectId("/tmp/Test.csproj", null), new RecordingApplier());
+		session.NotifyBaselineCaptured(true, null);
+
+		await session.ApplyAsync(new HotReloadDocumentChange("/tmp/Home.razor", "<h1>a</h1>", "<h1>b</h1>", 1, HotReloadChangeKind.RestartRequired),
+			CancellationToken.None);
+
+		var sent = Assert.Single(((ProtocolProxy)(object)proxy).Request.AdditionalTexts);
+		Assert.Equal(("/tmp/Home.razor", "<h1>b</h1>"), (sent.FileName, sent.Text));
+	}
+
 	[Fact]
 	public async Task RudeEdit_IsReportedAsRestartRequired()
 	{
@@ -138,11 +155,14 @@ public sealed class CSharpHotReloadSessionTests
 	class ProtocolProxy : DispatchProxy
 	{
 		public HotReloadDeltaResponse Delta { get; set; }
+		public HotReloadDeltaRequest Request { get; private set; }
 
 		protected override object Invoke(MethodInfo targetMethod, object[] args)
 		{
-			if (targetMethod.Name == nameof(IRoslynLanguageProtocol.RoslynHotReloadProduceDeltaAsync))
+			if (targetMethod.Name == nameof(IRoslynLanguageProtocol.RoslynHotReloadProduceDeltaAsync)) {
+				Request = (HotReloadDeltaRequest)args[0];
 				return Task.FromResult(Delta);
+			}
 			throw new NotSupportedException(targetMethod.Name);
 		}
 	}

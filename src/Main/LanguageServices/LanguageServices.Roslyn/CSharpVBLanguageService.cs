@@ -538,7 +538,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// <summary>
         /// Reads a project's build-generated documents again. A launch captures its Hot Reload baseline right after
         /// a build, possibly before the push that follows the build; compared with stale generated code, the first
-        /// edit would produce a delta for changes the running module already holds.
+        /// edit would produce a delta for changes the running module already holds. The same goes for a Razor project's
+        /// files and the options the build wrote for their generator.
         /// </summary>
         public void RefreshBuildGeneratedDocuments(string projectFileName, string? targetFramework)
         {
@@ -548,7 +549,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 if (!_projectsByKey.ContainsKey(key))
                     key = ProjectKey(projectFileName, null);
                 if (_projectsByKey.TryGetValue(key, out var projectId) && _projectSnapshots.TryGetValue(key, out var snapshot))
+                {
+                    SyncAdditionalDocuments(projectId, snapshot.AdditionalFileNames);
+                    SyncEditorConfigDocuments(projectId, snapshot);
                     SyncBuildGeneratedDocuments(projectId, snapshot);
+                }
             }
         }
 
@@ -878,7 +883,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 .Where(location => location.IsInSource && location.SourceTree is not null)
                 .ToArray();
             // A window's class is also declared in the .g.cs its XAML generates: go there only for what no user file declares.
-            var written = locations.Where(location => !IsBuildGenerated(document.Project.Solution.GetDocumentId(location.SourceTree))).ToArray();
+            var written = locations.Where(location => !IsBuildGenerated(document.Project.Solution.GetDocumentId(location.SourceTree)) && RazorFileOf(location) is null).ToArray();
             return (written.Length > 0 ? written : locations)
                 .Select(ConvertLocationToNavigationTarget)
                 .Where(target => !string.IsNullOrEmpty(target.FileName))
@@ -1029,7 +1034,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         static void AddNavigationNode(List<SymbolNavigationNode> nodes, ISymbol symbol, IReadOnlyList<SymbolNavigationNode>? children = null)
         {
-            var location = symbol.Locations.FirstOrDefault(candidate => candidate.IsInSource);
+            var location = symbol.Locations.FirstOrDefault(candidate => candidate.IsInSource && RazorFileOf(candidate) != "");
             if (location is null)
                 return;
             nodes.Add(new SymbolNavigationNode(
@@ -1572,8 +1577,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 filePath: projectSnapshot.ProjectFileName,
                 metadataReferences: CreateMetadataReferences(projectSnapshot.MetadataReferenceFileNames),
                 compilationOptions: CreateCompilationOptions(language, projectSnapshot.NullableContext, projectSnapshot),
-                parseOptions: CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols),
-                analyzerReferences: CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames));
+                parseOptions: CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols, projectSnapshot.CompilerFeatures),
+                analyzerReferences: CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames))
+                .WithCompilationOutputInfo(new CompilationOutputInfo().WithAssemblyPath(projectSnapshot.IntermediateAssemblyFileName));
 
             _workspace.AddProject(projectInfo);
             _projectsByKey[key] = projectId;
@@ -1612,13 +1618,38 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         static string TfmKey(string? targetFramework) => targetFramework ?? NoTargetFrameworkKey;
 
+        /// <summary>
+        /// Puts the project back under its own ids with another compiler output: another configuration builds to another
+        /// folder, and a loaded project's generators keep the one they started with.
+        /// </summary>
+        void MoveProjectOutput(Project project, string? assembly)
+        {
+            DocumentInfo[] Copy(IEnumerable<TextDocument> documents) => documents.Select(document => DocumentInfo.Create(
+                document.Id, document.Name, document.Folders, filePath: document.FilePath,
+                loader: document.TryGetText(out var text) || document.FilePath is null
+                    ? TextLoader.From(TextAndVersion.Create(text ?? SourceText.From(""), VersionStamp.Create()))
+                    : new FileTextLoader(document.FilePath, defaultEncoding: null))).ToArray();
+
+            var moved = ProjectInfo.Create(project.Id, VersionStamp.Create(), project.Name, project.AssemblyName, project.Language, project.FilePath,
+                    compilationOptions: project.CompilationOptions, parseOptions: project.ParseOptions, documents: Copy(project.Documents),
+                    projectReferences: project.AllProjectReferences, metadataReferences: project.MetadataReferences,
+                    analyzerReferences: project.AnalyzerReferences, additionalDocuments: Copy(project.AdditionalDocuments))
+                .WithAnalyzerConfigDocuments(Copy(project.AnalyzerConfigDocuments))
+                .WithCompilationOutputInfo(new CompilationOutputInfo().WithAssemblyPath(assembly));
+            if (_workspace.TryApplyChanges(project.Solution.RemoveProject(project.Id)))
+                _workspace.AddProject(moved);
+        }
+
         void UpdateProject(RoslynProjectId projectId, LanguageServiceProjectSnapshot projectSnapshot)
         {
+            if (_workspace.CurrentSolution.GetProject(projectId) is { } loaded
+                && loaded.CompilationOutputInfo.AssemblyPath != projectSnapshot.IntermediateAssemblyFileName)
+                MoveProjectOutput(loaded, projectSnapshot.IntermediateAssemblyFileName);
             var language = ToRoslynLanguageName(projectSnapshot.Language);
             var solution = _workspace.CurrentSolution
                 .WithProjectMetadataReferences(projectId, CreateMetadataReferences(projectSnapshot.MetadataReferenceFileNames))
                 .WithProjectCompilationOptions(projectId, CreateCompilationOptions(language, projectSnapshot.NullableContext, projectSnapshot))
-                .WithProjectParseOptions(projectId, CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols))
+                .WithProjectParseOptions(projectId, CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols, projectSnapshot.CompilerFeatures))
                 .WithProjectAnalyzerReferences(projectId, CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames));
 
             _workspace.TryApplyChanges(solution);
@@ -1669,6 +1700,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     SourceText.From(text, Encoding.UTF8), filePath: path);
             if (solution != _workspace.CurrentSolution)
                 _workspace.TryApplyChanges(solution);
+        }
+
+        static SourceText? TryReadText(string path)
+        {
+            try
+            {
+                return SourceText.From(File.ReadAllText(path), Encoding.UTF8);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
 
         static bool TryAddConfigText(Dictionary<string, string> configs, string path)
@@ -1758,8 +1801,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var wanted = new HashSet<string>(fileNames, StringComparer.OrdinalIgnoreCase);
             var solution = project.Solution;
             foreach (var document in project.AdditionalDocuments)
+            {
                 if (document.FilePath is null || !wanted.Remove(document.FilePath))
                     solution = solution.RemoveAdditionalDocument(document.Id);
+                // Nobody pushes the text of a Razor file, so what was saved since is read here.
+                else if (LanguageServiceProjectSnapshot.IsRazorFile(document.FilePath) && document.TryGetText(out var known)
+                    && TryReadText(document.FilePath) is { } saved && !known.ContentEquals(saved))
+                    solution = solution.WithAdditionalDocumentText(document.Id, saved);
+            }
             foreach (var fileName in wanted)
                 solution = solution.AddAdditionalDocument(DocumentInfo.Create(
                     RoslynDocumentId.CreateNewId(projectId, fileName), Path.GetFileName(fileName),
@@ -2265,7 +2314,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         static ParseOptions CreateParseOptions(
             string language,
             string? languageVersion = null,
-            IReadOnlyList<string>? preprocessorSymbols = null)
+            IReadOnlyList<string>? preprocessorSymbols = null,
+            IReadOnlyDictionary<string, string>? features = null)
         {
             if (language == LanguageNames.VisualBasic)
                 return Microsoft.CodeAnalysis.VisualBasic.VisualBasicParseOptions.Default;
@@ -2276,6 +2326,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             {
                 options = options.WithLanguageVersion(parsedVersion);
             }
+            if (features is { Count: > 0 })
+                options = options.WithFeatures(features);
 
             return preprocessorSymbols is { Count: > 0 }
                 ? options.WithPreprocessorSymbols(preprocessorSymbols)
@@ -2368,9 +2420,36 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 ConvertLineSpan(diagnostic.Location.GetLineSpan()));
         }
 
+        /// <summary>
+        /// The Razor file whose generated C# holds the location, or null. That C# exists only in memory, so it must never be
+        /// a navigation target. Its first line names the file: <c>#pragma checksum "/app/Home.razor" "{...}" "..."</c>. Empty
+        /// for the second, declarations-only file newer generators write (<c>Home_razor.decl.g.cs</c>), which names none;
+        /// callers drop a target without a file, and the same class is in the first one.
+        /// </summary>
+        static string? RazorFileOf(Location location)
+        {
+            if (location.SourceTree is not { } tree
+                || !tree.FilePath.EndsWith(".g.cs", StringComparison.Ordinal)
+                || !tree.FilePath.Contains("_razor.", StringComparison.Ordinal) && !tree.FilePath.Contains("_cshtml.", StringComparison.Ordinal))
+                return null;
+            foreach (var line in tree.GetText().Lines.Take(5))
+            {
+                var parts = line.ToString().Split('"');
+                if (parts.Length > 2 && parts[0].TrimStart().StartsWith("#pragma checksum", StringComparison.Ordinal))
+                    return parts[1];
+            }
+            return "";
+        }
+
         static NavigationTarget ConvertLocationToNavigationTarget(Location location)
         {
             var lineSpan = location.GetLineSpan();
+            if (RazorFileOf(location) is { } razorFile)
+            {
+                // Code copied from the Razor file has its position there; the rest (a component's class) is the file itself.
+                var mapped = location.GetMappedLineSpan();
+                lineSpan = mapped.HasMappedPath ? mapped : new FileLinePositionSpan(razorFile, default, default);
+            }
             var span = ConvertLineSpan(lineSpan);
             return new NavigationTarget(
                 lineSpan.Path,

@@ -144,14 +144,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
         }
 
-        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames).
+        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames, v4: CompilerFeatures and Razor).
         static string? SolutionSnapshotsPath(ISolution solution)
         {
             var solutionFile = solution?.FileName?.ToString();
             if (solutionFile is null)
                 return null;
             var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFileName(solutionFile).ToUpperInvariant())));
-            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v3-" + name + ".json");
+            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v4-" + name + ".json");
         }
 
         /// <summary>
@@ -255,6 +255,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             var analyzers = !WorkspaceTrust.IsAllowed(TrustCapability.LoadAnalyzers) ? Array.Empty<string>() : ResolvedAnalyzerPaths.Filter(project.GetItemsOfType(new ItemType("Analyzer"))
                     .Select(item => item.FileName?.ToString())
                     .Concat(ResolvedAnalyzerPaths.TryGet(projectFileName) ?? Array.Empty<string>())
+                    .Concat(RazorGenerators(msbuildProject is null ? null : msbuildProject.GetEvaluatedProperty))
                     .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path))
                     .Cast<string>())
                 .ToArray();
@@ -270,6 +271,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     ? project.GetItemsOfType(new ItemType("ApplicationDefinition")).Concat(project.GetItemsOfType(new ItemType("Page")))
                     : Enumerable.Empty<ProjectItem>())
                 .Select(item => item.FileName?.ToString())
+                .Concat(msbuildProject is null || !UsesRazorSourceGenerator(msbuildProject.GetEvaluatedProperty) ? Enumerable.Empty<string?>()
+                    : msbuildProject.GetEvaluatedProjectItems()
+                        .Where(item => IsRazorItem(item.ItemType, item.EvaluatedInclude))
+                        .Select(item => ResolveFullPath(Path.GetDirectoryName(projectFileName)!, item.EvaluatedInclude)))
                 .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path))
                 .Cast<string>()
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -290,7 +295,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             {
                 AnalyzerConfigFileNames = msbuildProject is null ? Array.Empty<string>() : msbuildProject.GetEvaluatedProjectItems()
                     .Where(item => string.Equals(item.ItemType, "GlobalAnalyzerConfigFiles", StringComparison.OrdinalIgnoreCase) || string.Equals(item.ItemType, "EditorConfigFiles", StringComparison.OrdinalIgnoreCase))
-                    .Select(item => ResolveFullPath(Path.GetDirectoryName(projectFileName)!, item.EvaluatedInclude)).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                    .Select(item => ResolveFullPath(Path.GetDirectoryName(projectFileName)!, item.EvaluatedInclude)).Where(File.Exists)
+                    .Concat(RazorEditorConfig(projectFileName, msbuildProject.GetEvaluatedProperty)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                CompilerFeatures = CompilerFeatures(msbuildProject is null ? null : msbuildProject.GetEvaluatedProperty),
+                IntermediateAssemblyFileName = msbuildProject is null ? null : IntermediateAssembly(projectFileName, msbuildProject.GetEvaluatedProperty),
                 OutputType = msbuildProject?.GetEvaluatedProperty("OutputType"),
                 NoWarn = msbuildProject?.GetEvaluatedProperty("NoWarn"),
                 WarningsAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsAsErrors"),
@@ -357,6 +365,52 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         static bool UsesXamlSourceGenerator(string? propertyValue) => IsTrue(propertyValue);
 
+        // The Razor SDK adds its generator, the .razor/.cshtml files and the options they need (each file's target path,
+        // the Razor language version) to the compiler inputs only inside the build. Without them every component is an
+        // unknown type. The options come from the file the build writes for the compiler; it need not exist yet.
+        static bool UsesRazorSourceGenerator(Func<string, string?> property)
+            => IsTrue(property("UseRazorSourceGenerator")) && !string.IsNullOrWhiteSpace(property("RazorSdkDirectoryRoot"));
+
+        static bool IsRazorItem(string itemType, string include)
+            => itemType is "Content" or "RazorComponent" or "RazorGenerate" && LanguageServiceProjectSnapshot.IsRazorFile(include);
+
+        static IEnumerable<string> RazorGenerators(Func<string, string?>? property)
+        {
+            if (property is null || !UsesRazorSourceGenerator(property))
+                return Array.Empty<string>();
+            var directory = Path.Combine(property("RazorSdkDirectoryRoot")!.Trim().Replace('\\', Path.DirectorySeparatorChar), "source-generators");
+            return Directory.Exists(directory) ? Directory.GetFiles(directory, "*.dll").Select(Path.GetFullPath).ToArray() : Array.Empty<string>();
+        }
+
+        static IEnumerable<string> RazorEditorConfig(string projectFileName, Func<string, string?> property)
+            => UsesRazorSourceGenerator(property) && IntermediateFile(projectFileName, property,
+                Path.GetFileNameWithoutExtension(projectFileName) + ".GeneratedMSBuildEditorConfig.editorconfig") is { } path
+                ? new[] { path } : Array.Empty<string>();
+
+        static string? IntermediateAssembly(string projectFileName, Func<string, string?> property)
+            => property("TargetName") is { Length: > 0 } name ? IntermediateFile(projectFileName, property, name + (NullIfEmpty(property("TargetExt")) ?? ".dll")) : null;
+
+        static string? IntermediateFile(string projectFileName, Func<string, string?> property, string fileName)
+            => property("IntermediateOutputPath") is { } output && !string.IsNullOrWhiteSpace(output)
+                ? ResolveFullPath(Path.GetDirectoryName(projectFileName)!, Path.Combine(output.Trim().Replace('\\', Path.DirectorySeparatorChar), fileName)) : null;
+
+        /// <summary>The compiler features of the evaluated project, as the Csc task passes them.</summary>
+        public static IReadOnlyDictionary<string, string> CompilerFeatures(Func<string, string?>? property)
+        {
+            var features = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (property is null)
+                return features;
+            foreach (var feature in (property("Features") ?? "").Split(new[] { ';', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var equals = feature.IndexOf('=');
+                features[equals > 0 ? feature.Substring(0, equals) : feature] = equals > 0 ? feature.Substring(equals + 1) : "true";
+            }
+            var interceptors = SplitProperty(property("InterceptorsNamespaces")).Concat(SplitProperty(property("InterceptorsPreviewNamespaces"))).Distinct().ToArray();
+            if (interceptors.Length > 0)
+                features["InterceptorsNamespaces"] = string.Join(";", interceptors);
+            return features;
+        }
+
         static bool IsTrue(string? propertyValue)
             => string.Equals(propertyValue?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
@@ -409,6 +463,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 var analyzers = !WorkspaceTrust.IsAllowed(TrustCapability.LoadAnalyzers) ? Array.Empty<string>() : ResolvedAnalyzerPaths.Filter(evaluated.GetItems("Analyzer")
                         .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude))
                         .Concat(resolvedAnalyzers)
+                        .Concat(RazorGenerators(evaluated.GetPropertyValue))
                         .Where(File.Exists))
                     .ToArray();
 
@@ -416,6 +471,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 var additionalFiles = evaluated.GetItems("AdditionalFiles")
                     .Concat(UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty))
                         ? evaluated.GetItems("ApplicationDefinition").Concat(evaluated.GetItems("Page"))
+                        : Enumerable.Empty<Microsoft.Build.Evaluation.ProjectItem>())
+                    .Concat(UsesRazorSourceGenerator(evaluated.GetPropertyValue)
+                        ? evaluated.Items.Where(item => IsRazorItem(item.ItemType, item.EvaluatedInclude))
                         : Enumerable.Empty<Microsoft.Build.Evaluation.ProjectItem>())
                     .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude))
                     .Where(File.Exists)
@@ -439,7 +497,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     additionalFiles)
                 {
                     AnalyzerConfigFileNames = evaluated.GetItems("GlobalAnalyzerConfigFiles").Concat(evaluated.GetItems("EditorConfigFiles"))
-                        .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude)).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                        .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude)).Where(File.Exists)
+                        .Concat(RazorEditorConfig(projectFileName, evaluated.GetPropertyValue)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                    CompilerFeatures = CompilerFeatures(evaluated.GetPropertyValue),
+                    IntermediateAssemblyFileName = IntermediateAssembly(projectFileName, evaluated.GetPropertyValue),
                     OutputType = evaluated.GetPropertyValue("OutputType"),
                     NoWarn = evaluated.GetPropertyValue("NoWarn"),
                     WarningsAsErrors = evaluated.GetPropertyValue("WarningsAsErrors"),
@@ -786,6 +847,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public string[]? AdditionalFileNames { get; set; }
                 public string[]? GlobalUsings { get; set; }
                 public string[]? AnalyzerConfigFileNames { get; set; }
+                // Null in an entry written before they, and the Razor inputs, were recorded.
+                public Dictionary<string, string>? CompilerFeatures { get; set; }
+                public string? IntermediateAssemblyFileName { get; set; }
                 // Null in an entry written before they were recorded: InitializeComponent would stay unknown.
                 public string[]? GeneratedFileNames { get; set; }
                 // Null in an entry written before OutputType was recorded: re-evaluate it, or an executable
@@ -809,7 +873,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.OutputType is null
+                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.OutputType is null
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -861,6 +925,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         GlobalUsings = entry.GlobalUsings,
                         AnalyzerConfigFileNames = entry.AnalyzerConfigFileNames,
                         GeneratedFileNames = entry.GeneratedFileNames,
+                        CompilerFeatures = entry.CompilerFeatures,
+                        IntermediateAssemblyFileName = entry.IntermediateAssemblyFileName,
                         OutputType = entry.OutputType,
                         NoWarn = entry.NoWarn, WarningsAsErrors = entry.WarningsAsErrors,
                         WarningsNotAsErrors = entry.WarningsNotAsErrors, TreatWarningsAsErrors = entry.TreatWarningsAsErrors,
@@ -896,6 +962,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         GlobalUsings = snapshot.GlobalUsings.ToArray(),
                         AnalyzerConfigFileNames = snapshot.AnalyzerConfigFileNames.ToArray(),
                         GeneratedFileNames = snapshot.GeneratedFileNames.ToArray(),
+                        CompilerFeatures = new Dictionary<string, string>(snapshot.CompilerFeatures),
+                        IntermediateAssemblyFileName = snapshot.IntermediateAssemblyFileName,
                         OutputType = snapshot.OutputType ?? "",
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
                         WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,

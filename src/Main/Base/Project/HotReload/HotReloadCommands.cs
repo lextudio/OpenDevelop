@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
@@ -116,6 +118,11 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 		{
 			HotReloadApplyResult result;
 			try {
+				// The delta comes from the text the Roslyn host has. Until something else (diagnostics, CodeLens) sends a
+				// newly opened document there, the host would see no change at all.
+				if ((fileName.HasExtension(".cs") || fileName.HasExtension(".vb"))
+				    && SD.GetService<LanguageServiceRegistry>() is { } registry && registry.TryGetProtocol(fileName, out var protocol))
+					await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(fileName), change.CurrentText, CancellationToken.None).ConfigureAwait(false);
 				result = await session.ApplyAsync(change, CancellationToken.None).ConfigureAwait(false);
 			} catch (Exception ex) {
 				result = new HotReloadApplyResult(HotReloadOutcome.Failed, ex.Message, ex.ToString());

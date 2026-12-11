@@ -25,6 +25,7 @@ public sealed class HotReloadDeltaProducer
 {
 	static readonly Guid EncLocalSlotMap = new("755F52A8-91C5-45BE-B4B8-209571E552BD");
 	static readonly Guid EncLambdaAndClosureMap = new("A643004C-0240-496F-A783-30D64F4979DE");
+	static readonly Guid EncStateMachineStateMap = new("8B78CD68-2EDE-420B-980B-E15884B8AAA3");
 
 	sealed class Baseline : IDisposable
 	{
@@ -115,10 +116,12 @@ public sealed class HotReloadDeltaProducer
 			pdbProvider = MetadataReaderProvider.FromPortablePdbImage(ImmutableArray.Create(request.PdbImage));
 			var pdbReader = pdbProvider.GetMetadataReader();
 			var mvid = reader.GetGuid(reader.GetModuleDefinition().Mvid);
+			// Their own variable: peReader is null by the time a delta asks.
+			var bodies = peReader;
 			var baseline = new Baseline(compilation,
 				EmitBaseline.CreateInitialBaseline(compilation, module,
 					method => GetMethodDebugInformation(pdbReader, method),
-					method => GetLocalSignature(reader, peReader, method), hasPortableDebugInformation: true),
+					method => GetLocalSignature(reader, bodies, method), hasPortableDebugInformation: true),
 				module, peStream, peReader, pdbProvider, mvid, ReadTypeTokens(reader));
 			lock (sync) {
 				if (baselines.Remove(request.Project, out var previous))
@@ -277,7 +280,7 @@ public sealed class HotReloadDeltaProducer
 	{
 		var localSlots = GetCustomDebugInformation(pdbReader, method, EncLocalSlotMap);
 		var lambdas = GetCustomDebugInformation(pdbReader, method, EncLambdaAndClosureMap);
-		return EditAndContinueMethodDebugInformation.Create(localSlots, lambdas);
+		return EditAndContinueMethodDebugInformation.Create(localSlots, lambdas, GetCustomDebugInformation(pdbReader, method, EncStateMachineStateMap));
 	}
 
 	static ImmutableArray<byte> GetCustomDebugInformation(MetadataReader reader, EntityHandle parent, Guid kind)
@@ -333,7 +336,7 @@ public sealed class HotReloadDeltaProducer
 			}
 			if (pair.Value is IMethodSymbol oldMethod && replacement is IMethodSymbol newMethod
 				&& !string.Equals(DeclarationText(oldMethod), DeclarationText(newMethod), StringComparison.Ordinal)) {
-				edits.Add(new SemanticEdit(SemanticEditKind.Update, oldMethod, newMethod));
+				edits.Add(new SemanticEdit(SemanticEditKind.Update, oldMethod, newMethod, SyntaxMap(oldMethod, newMethod, newSymbols).Previous));
 				updatedTypes.Add(newMethod.ContainingType);
 			} else if ((pair.Value is IFieldSymbol || pair.Value is IEventSymbol)
 				&& !string.Equals(DeclarationText(pair.Value), DeclarationText(replacement), StringComparison.Ordinal)) {
@@ -353,6 +356,27 @@ public sealed class HotReloadDeltaProducer
 			}
 		}
 		return edits;
+	}
+
+	static HotReloadSyntaxMap SyntaxMap(IMethodSymbol previous, IMethodSymbol current, IReadOnlyDictionary<string, ISymbol> currentSymbols)
+	{
+		var map = new HotReloadSyntaxMap();
+		AddDeclarations(previous, current);
+		// A constructor also runs the initializers of its type's fields and properties, lambdas included.
+		if (previous.MethodKind == MethodKind.Constructor)
+			foreach (var member in previous.ContainingType.GetMembers()) {
+				if (member is IFieldSymbol or IEventSymbol && currentSymbols.TryGetValue(SymbolKey(member), out var replacement))
+					AddDeclarations(member, replacement);
+				else if (member is IPropertySymbol && current.ContainingType.GetMembers(member.Name).FirstOrDefault() is IPropertySymbol property)
+					AddDeclarations(member, property);
+			}
+		return map;
+
+		void AddDeclarations(ISymbol old, ISymbol now)
+		{
+			foreach (var (oldReference, newReference) in old.DeclaringSyntaxReferences.Zip(now.DeclaringSyntaxReferences))
+				map.Add(oldReference.GetSyntax(), newReference.GetSyntax());
+		}
 	}
 
 	static IEnumerable<ISymbol> Members(INamespaceSymbol ns)

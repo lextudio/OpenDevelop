@@ -87,6 +87,18 @@ public class RoslynHostSnapshotInputsTests
         }
     }
 
+    [Fact]
+    public void CompilerFeatures_AreWhatTheBuildPasses()
+    {
+        var properties = new Dictionary<string, string> {
+            ["Features"] = "use-roslyn-tokenizer=true;strict", ["InterceptorsNamespaces"] = ";A.Generated", ["InterceptorsPreviewNamespaces"] = ";B.Generated;A.Generated"
+        };
+        var features = LanguageServiceProjectSnapshotFactory.CompilerFeatures(name => properties.GetValueOrDefault(name));
+        Assert.Equal(new Dictionary<string, string> {
+            ["use-roslyn-tokenizer"] = "true", ["strict"] = "true", ["InterceptorsNamespaces"] = "A.Generated;B.Generated"
+        }, features);
+    }
+
     static string BuildAdditionalFileGenerator(string directory)
     {
         const string source = """

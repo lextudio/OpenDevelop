@@ -43,6 +43,24 @@ that baseline is captured; a delta computed against the wrong generation is neve
 `WindowsDebugger` pass `enableEditAndContinue: true` to SharpDbg. Without that opt-in the
 debugger does not enable `ICorDebug` module updates.
 
+## Lambdas and web projects
+
+- **Lambdas.** The compiler needs a syntax map from the new method body to the old one to update a lambda the
+  application already holds (`app.MapGet("/", () => ...)`). Without it the delta applies and adds a new method that
+  nobody calls. `HotReloadSyntaxMap` builds the map and `HotReloadDeltaProducer` passes it with the PDB's closure,
+  slot and state machine maps.
+- **The host compiles what the build compiles.** The project snapshot carries the compiler features
+  (`Features`, `InterceptorsNamespaces`), the Razor files as additional files, the SDK's Razor generator, the options the
+  build wrote for it (`obj/**/<Project>.GeneratedMSBuildEditorConfig.editorconfig`) and the path of the assembly in
+  `obj`. The path matters: names of generated `file` types contain a hash of their file path, and a difference makes the
+  delta fail. The workspace cannot change the path of a loaded project, so `CSharpVBLanguageService` replaces the project
+  when the configuration changes.
+- **Razor files.** An edit in `.razor` or `.cshtml` is a C# delta: `CSharpHotReloadSession` sends the editor's text with the
+  request and the generator turns it into C#. A browser page that was rendered before the edit needs a reload.
+- **The Razor generator must load.** It comes from the SDK that builds the project and needs at least the Roslyn version
+  that SDK ships (SDK 11.0.100: 5.12). With an older Roslyn in the host no component exists for it, and the baseline
+  fails with CS0234 or CS0246. Check this when a new SDK is supported.
+
 ## Current limitations
 
 - Optimized (Release) builds are rejected up front.

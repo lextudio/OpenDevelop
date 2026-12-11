@@ -64,10 +64,28 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// whose files are the user's own and must exist.
 		/// </summary>
 		public IReadOnlyList<string> GeneratedFileNames { get; init; } = Array.Empty<string>();
+		/// <summary>
+		/// The compiler features the build passes (MSBuild <c>Features</c>, <c>InterceptorsNamespaces</c>): without the last
+		/// one, the interceptors the ASP.NET Core generators write are errors (CS9137).
+		/// </summary>
+		public IReadOnlyDictionary<string, string> CompilerFeatures { get; init; } = new Dictionary<string, string>();
+
+		/// <summary>
+		/// The assembly the compiler writes (<c>obj/Debug/net10.0/App.dll</c>). Source-generated files get paths below its folder,
+		/// and the metadata name of a generated <c>file</c> type contains a hash of that path: with another folder, Hot Reload
+		/// does not find the type in the running module.
+		/// </summary>
+		public string? IntermediateAssemblyFileName { get; init; }
+
+		/// <summary>True for a file the Razor source generator compiles.</summary>
+		public static bool IsRazorFile(string? path) => path is not null
+			&& (path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase));
+
 		public LanguageServiceProjectSnapshot WithSolutionDirectory(string? directory) =>
 			new(ProjectFileName, Language, DocumentFileNames, MetadataReferenceFileNames, ProjectReferenceFileNames,
 				PreprocessorSymbols, LanguageVersion, NullableContext, TargetFramework, AnalyzerAssemblyFileNames,
-				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames,
+				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames, CompilerFeatures = CompilerFeatures,
+					IntermediateAssemblyFileName = IntermediateAssemblyFileName,
 					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
 					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType };
 	}

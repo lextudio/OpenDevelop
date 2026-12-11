@@ -16,6 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ICSharpCode.SharpDevelop.Project.HotReload;
 using ProtocolHotReloadDeltaStatus = ICSharpCode.SharpDevelop.LanguageServices.Protocol.HotReloadDeltaStatus;
@@ -117,6 +118,10 @@ namespace Debugger.AddIn.Service.Dap
 		{
 			if (change == null)
 				throw new ArgumentNullException(nameof(change));
+			// A Razor file reaches the delta through its source generator, and nothing else sends the host its text. The
+			// classification is about XAML and says nothing here.
+			if (LanguageServiceProjectSnapshot.IsRazorFile(change.FilePath))
+				return await ApplyPendingChangesAsync(new[] { new HotReloadAdditionalText(change.FilePath, change.CurrentText) }, token).ConfigureAwait(false);
 			// A C# edit is one project-wide code delta; the text itself is already in the Roslyn
 			// workspace, so the classification produced for XAML is not used here.
 			if (change.Kind == HotReloadChangeKind.RestartRequired) {
@@ -127,7 +132,9 @@ namespace Debugger.AddIn.Service.Dap
 			return await ApplyPendingChangesAsync(token).ConfigureAwait(false);
 		}
 
-		public async Task<HotReloadApplyResult> ApplyPendingChangesAsync(CancellationToken token)
+		public Task<HotReloadApplyResult> ApplyPendingChangesAsync(CancellationToken token) => ApplyPendingChangesAsync(null, token);
+
+		async Task<HotReloadApplyResult> ApplyPendingChangesAsync(HotReloadAdditionalText[] additionalTexts, CancellationToken token)
 		{
 			if (State is HotReloadSessionState.Disconnected or HotReloadSessionState.Stopped)
 				return new HotReloadApplyResult(HotReloadOutcome.Disconnected, "The Hot Reload session has ended.");
@@ -152,7 +159,7 @@ namespace Debugger.AddIn.Service.Dap
 			State = HotReloadSessionState.Applying;
 			try {
 				var delta = await codeDeltaProtocol.RoslynHotReloadProduceDeltaAsync(
-					new HotReloadDeltaRequest(codeDeltaProject, null, previousDeltaApplied), linked.Token).ConfigureAwait(false);
+					new HotReloadDeltaRequest(codeDeltaProject, additionalTexts, previousDeltaApplied), linked.Token).ConfigureAwait(false);
 				previousDeltaApplied = false;
 				if (delta.Status == ProtocolHotReloadDeltaStatus.NoChanges) {
 					State = HotReloadSessionState.Ready;
