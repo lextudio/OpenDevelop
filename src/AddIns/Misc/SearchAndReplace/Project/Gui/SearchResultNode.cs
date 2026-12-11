@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using OpenDevelop.Extensibility;
 using System;
 using System.IO;
 using System.Windows;
@@ -74,7 +75,7 @@ namespace SearchAndReplace
 		{
 			var location = anchor.Location;
 			
-			LoggingService.Debug("Creating text for search result (" + location.Line + ", " + location.Column + ") ");
+			SearchLog.Log.Debug("Creating text for search result (" + location.Line + ", " + location.Column + ") ");
 			
 			TextBlock textBlock = new TextBlock();
 			textBlock.FontFamily = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));

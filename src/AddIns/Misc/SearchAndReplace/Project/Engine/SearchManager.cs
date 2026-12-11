@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using OpenDevelop.Extensibility;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -137,7 +138,7 @@ namespace SearchAndReplace
 			
 			public IDisposable Subscribe(IObserver<SearchedFile> observer)
 			{
-				LoggingService.Debug("Parallel FindAll starting");
+				SearchLog.Log.Debug("Parallel FindAll starting");
 				var task = Task.Factory.StartNew(
 					delegate {
 						var list = fileList.ToList();
@@ -146,7 +147,7 @@ namespace SearchAndReplace
 					}, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 				_ = task.ContinueWith(
 					t => {
-						LoggingService.Debug("Parallel FindAll finished " + (t.IsFaulted ? "with error" : "successfully"));
+						SearchLog.Log.Debug("Parallel FindAll finished " + (t.IsFaulted ? "with error" : "successfully"));
 						if (t.Exception != null)
 							observer.OnError(t.Exception);
 						else

@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using OpenDevelop.Extensibility;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -73,7 +74,7 @@ namespace ICSharpCode.GitAddIn
 			try {
 				await runner.StandardOutput.CopyToAsync(output).WaitAsync(gitTimeout).ConfigureAwait(false);
 			} catch (TimeoutException) {
-				LoggingService.Warn($"git {arguments[0]} did not finish within {gitTimeout.TotalSeconds:0} s for {fileName}");
+				GitLog.Log.Warn($"git {arguments[0]} did not finish within {gitTimeout.TotalSeconds:0} s for {fileName}");
 				runner.Kill();
 				return null;
 			}
@@ -138,11 +139,11 @@ namespace ICSharpCode.GitAddIn
 				Task<string> oldHash = hash;
 				Task<string> newHash = hash = Task.Run(() => GitVersionProvider.GetBlobHashAsync(git, fileName));
 				if (await newHash != await oldHash && !disposed) {
-					LoggingService.Info(fileName + " was changed!");
+					GitLog.Log.Info(fileName + " was changed!");
 					callback(this, EventArgs.Empty);
 				}
 			} catch (Exception ex) {
-				LoggingService.Warn("Could not check the committed version of " + fileName, ex);
+				GitLog.Log.Warn("Could not check the committed version of " + fileName, ex);
 			}
 		}
 		

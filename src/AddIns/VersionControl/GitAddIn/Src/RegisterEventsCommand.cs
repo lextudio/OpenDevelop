@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using OpenDevelop.Extensibility;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Services;
@@ -27,10 +28,10 @@ namespace ICSharpCode.GitAddIn
 	{
 		public void Run()
 		{
-			LoggingService.Info("GIT_REGISTER starting");
+			GitLog.Log.Info("GIT_REGISTER starting");
 			var svc = SD.GetService<IProjectBrowserOverlayService>();
 			svc?.RegisterProvider(OverlayIconManager.Provider);
-			LoggingService.Info("GIT_REGISTER done, svc=" + (svc != null ? "ok" : "null"));
+			GitLog.Log.Info("GIT_REGISTER done, svc=" + (svc != null ? "ok" : "null"));
 			
 			SD.FileService.FileCreated += (sender, e) => {
 				AddFileAsync(e.FileName).FireAndForget();

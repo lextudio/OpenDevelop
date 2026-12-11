@@ -6,6 +6,7 @@
 // The od.search.dialog-* actions at the bottom drive the real non-modal Find in Files window
 // instead, so an integration test can type into and search from the dialog the user actually uses.
 
+using OpenDevelop.Extensibility;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -288,7 +289,7 @@ namespace SearchAndReplace
 			var location = new SearchLocation(ResolveTarget(scope), null, filter, true, null);
 			var fileList = location.GenerateFileList().ToList();
 			var activeEditor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
-			ICSharpCode.Core.LoggingService.Debug($"[SearchDiag] scope={scope} fileListCount={fileList.Count} files=[{string.Join(",", fileList)}] activeEditorFileName={activeEditor?.FileName} activeViewContent={SD.Workbench.ActiveViewContent?.GetType().FullName} activeViewContentFile={SD.Workbench.ActiveViewContent?.PrimaryFileName}");
+			SearchAndReplace.SearchLog.Log.Debug($"[SearchDiag] scope={scope} fileListCount={fileList.Count} files=[{string.Join(",", fileList)}] activeEditorFileName={activeEditor?.FileName} activeViewContent={SD.Workbench.ActiveViewContent?.GetType().FullName} activeViewContentFile={SD.Workbench.ActiveViewContent?.PrimaryFileName}");
 			var monitor = SD.StatusBar.CreateProgressMonitor();
 			var found = new List<SearchedFile>();
 			using var done = new ManualResetEventSlim(false);

@@ -70,7 +70,7 @@ namespace ICSharpCode.GitAddIn
 				// A submodule/linked worktree's ".git" is a file, not a directory
 				// (GitHeadWatcher's own doc comment) - FileSystemWatcher throws for that. No HEAD-
 				// change refresh in that case; the file-saved trigger below still works.
-				LoggingService.Warn("Git history lens: couldn't watch '" + wcRoot + "/.git' for HEAD changes. " + ex.Message);
+				GitLog.Log.Warn("Git history lens: couldn't watch '" + wcRoot + "/.git' for HEAD changes. " + ex.Message);
 			}
 		}
 
