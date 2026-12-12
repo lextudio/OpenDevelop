@@ -139,6 +139,7 @@ namespace ICSharpCode.UnitTesting
 			if (authoritative)
 				authoritativeRevision++;
 			PopulateTree();
+			ApplyPendingResults();
 		}
 
 		IReadOnlyList<string> GetCompileSourceFiles()
@@ -398,7 +399,29 @@ namespace ICSharpCode.UnitTesting
 				method.SetResult(result.ResultType);
 				method.SetDuration(result.Duration);
 			} else {
-				AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult NO MATCH for name={displayName} tfm={targetFramework} - result dropped! t={DateTime.UtcNow:HH:mm:ss.fff}");
+				// A test the tree does not know yet: a data row of a theory, which the test host reports only once it has run
+				// (discovery lists the method alone). The discovery that follows the run adds the row; it gets this result then.
+				AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult NO MATCH for name={displayName} tfm={targetFramework} - kept for the next discovery t={DateTime.UtcNow:HH:mm:ss.fff}");
+				pendingResults[(targetFramework, displayName)] = (result.ResultType, result.Duration);
+			}
+		}
+
+		/// <summary>Results of tests the tree did not have yet, by target framework and display name, until a discovery adds them.</summary>
+		readonly Dictionary<(string? TargetFramework, string DisplayName), (TestResultType Result, TimeSpan? Duration)> pendingResults = new();
+
+		/// <summary>Gives each result in <see cref="pendingResults"/> to the test the tree now has for it.</summary>
+		void ApplyPendingResults()
+		{
+			if (pendingResults.Count == 0 || !NestedTestsInitialized)
+				return;
+			var nestedTests = base.NestedTestCollection;
+			foreach (var pending in pendingResults.ToList()) {
+				var method = FindTestMethod(nestedTests, pending.Key.TargetFramework, pending.Key.DisplayName);
+				if (method == null)
+					continue;
+				method.SetResult(pending.Value.Result);
+				method.SetDuration(pending.Value.Duration);
+				pendingResults.Remove(pending.Key);
 			}
 		}
 
