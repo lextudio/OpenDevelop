@@ -64,6 +64,9 @@
       </Border>
       <DockPanel Grid.Column="1" Margin="12,10,16,0">
         <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+          <ComboBox x:Name="LanguageFilterBox" Grid.Column="1" Width="130" Margin="8,0,0,0"
+                    ToolTip="Show the templates of one language" SelectionChanged="OnLanguageFilterChanged" />
           <TextBox x:Name="SearchBox" Padding="22,3,4,3"
                    ToolTip="{core:Localize Dialog.NewProject.SearchToolTip}"
                    TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown" />

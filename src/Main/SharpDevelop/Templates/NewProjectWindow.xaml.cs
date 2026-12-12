@@ -233,6 +233,9 @@ namespace ICSharpCode.SharpDevelop.Templates
                 || t.Categories.Any(templateCategory => templateCategory.Equals(category, StringComparison.OrdinalIgnoreCase)
                     || templateCategory.StartsWith(category + "/", StringComparison.OrdinalIgnoreCase)));
             filtered = string.IsNullOrEmpty(query) ? filtered : filtered.Where(t => Matches(t, query));
+            // The language applies to a search too: a developer working in F# wants F# results.
+            if (LanguageFilterBox.SelectedItem is string language && language != AllLanguages)
+                filtered = filtered.Where(t => string.Equals(t.Language, language, StringComparison.OrdinalIgnoreCase));
 			var filteredTemplates = filtered.ToArray();
 			var choices = filteredTemplates
                 .GroupBy(t => string.IsNullOrWhiteSpace(t.GroupIdentity) ? t.Identity : t.GroupIdentity, StringComparer.OrdinalIgnoreCase)
@@ -405,7 +408,26 @@ namespace ICSharpCode.SharpDevelop.Templates
                 items.AddRange(platforms);
             }
             CategoryList.ItemsSource = items;
+
+            // The languages beside the search box: one keeps only its variants, so step 2 starts in it too.
+            var languages = Templates.Select(t => t.Language).Where(language => !string.IsNullOrWhiteSpace(language))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(language => Array.IndexOf(PreferredLanguages, language) is var i and >= 0 ? i : PreferredLanguages.Length)
+                .ThenBy(language => language, StringComparer.OrdinalIgnoreCase)
+                .Cast<string>()
+                .ToList();
+            languages.Insert(0, AllLanguages);
+            LanguageFilterBox.ItemsSource = languages;
+            LanguageFilterBox.SelectedItem = languages.FirstOrDefault(language =>
+                string.Equals(language, SD.PropertyService.Get(LastLanguageKey, AllLanguages), StringComparison.OrdinalIgnoreCase)) ?? AllLanguages;
+            LanguageFilterBox.Visibility = languages.Count > 2 ? Visibility.Visible : Visibility.Collapsed;
         }
+
+        const string AllLanguages = "All languages";
+        const string LastLanguageKey = "Dialogs.NewProjectDialog.LastLanguage";
+        static readonly string[] PreferredLanguages = { "C#", "F#", "VB" };
+
+        void OnLanguageFilterChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => ApplyFilter();
 
         void RenderTemplateOptions()
         {
@@ -605,6 +627,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .Take(MaxRecentTemplates)));
             SD.PropertyService.Set(LastTemplateKey, SelectedTemplate.Identity);
             SD.PropertyService.Set(CreateSolutionDirectoryKey, CreateSolutionDirectory);
+            SD.PropertyService.Set(LastLanguageKey, LanguageFilterBox.SelectedItem as string ?? AllLanguages);
             this.CloseDialog(true);
         }
 
