@@ -10,7 +10,7 @@
 
     The bullets come from doc/releases/<tag>.md when it exists (write them there before tagging). Otherwise the bullets
     GitHub generates for the range are used, and when there are none, a TODO line, so a draft never looks finished when it
-    is not. The previous version is the highest stable tag below this one, whether or not this tag is a prerelease.
+    is not. The previous version of a stable tag is the highest stable tag below it; a prerelease compares with the highest tag below it, prereleases included.
 #>
 [CmdletBinding()]
 param(
@@ -28,10 +28,27 @@ if ($Tag -notmatch '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$') { throw "Tag '$Ta
 $current = [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])"
 $prerelease = [bool]$Matches[4]
 
+# A stable tag compares with the highest stable tag below it. A prerelease compares with the highest tag below it,
+# prereleases included (v6.0.0-rc2 -> v6.0.0-rc1), ordered by version, then a suffix after the stable tag of the same
+# version, then the suffix's own natural order.
+$currentSuffix = $Matches[4]
+function Get-TagOrder([string]$name) {
+    if ($name -notmatch '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$') { return $null }
+    [pscustomobject]@{ Name = $name; Version = [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])"; Suffix = $Matches[4] }
+}
+function Test-Below($candidate, $version, $suffix) {
+    if ($candidate.Version -ne $version) { return $candidate.Version -lt $version }
+    if (-not $suffix) { return [bool]$candidate.Suffix }
+    if (-not $candidate.Suffix) { return $false }
+    return [string]::Compare($candidate.Suffix.PadLeft(40), $suffix.PadLeft(40), [StringComparison]::OrdinalIgnoreCase) -lt 0
+}
 $previous = git tag --list 'v*' |
-    Where-Object { $_ -match '^v(\d+)\.(\d+)\.(\d+)$' } |
-    Where-Object { [version]$_.Substring(1) -lt $current } |
-    Sort-Object { [version]$_.Substring(1) } -Descending |
+    ForEach-Object { Get-TagOrder $_ } |
+    Where-Object { $_ } |
+    Where-Object { $prerelease -or -not $_.Suffix } |
+    Where-Object { Test-Below $_ $current $currentSuffix } |
+    Sort-Object { $_.Version }, { if ($_.Suffix) { 0 } else { 1 } }, { "$($_.Suffix)".PadLeft(40) } -Descending |
+    ForEach-Object { $_.Name } |
     Select-Object -First 1
 
 $notesFile = Join-Path $NotesDirectory "$Tag.md"
