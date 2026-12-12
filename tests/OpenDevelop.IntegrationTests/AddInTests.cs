@@ -7746,6 +7746,41 @@ EndGlobal
         }
     }
 
+    /// <summary>
+    /// A gettext catalogue is served by the Translations add-in's language server (a new-API LanguageServerProvider): the
+    /// placeholder mismatch is an error on its msgstr line, and the outline names the header and each message.
+    /// </summary>
+    [Fact]
+    public async Task PoCatalogue_GetsDiagnosticsAndOutlineFromItsLanguageServer()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "od-po-" + Guid.NewGuid().ToString("N"), "po");
+        Directory.CreateDirectory(folder);
+        var poPath = Path.Combine(folder, "fr.po");
+        await File.WriteAllTextAsync(poPath, "msgid \"\"\nmsgstr \"\"\n\"Language: fr\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n"
+            + "msgid \"%s has %d files\"\nmsgstr \"%s a des fichiers\"\n");
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.open-file", poPath)).GetProperty("opened").GetBoolean());
+            JsonElement diagnostics = default;
+            var reported = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                diagnostics = await _app.InvokeAsync("od.diagnostics", poPath);
+                return diagnostics.TryGetProperty("diagnostics", out var items)
+                    && items.EnumerateArray().Any(d => d.ToString().Contains("PO1001", StringComparison.Ordinal));
+            }, TimeSpan.FromSeconds(60));
+            Assert.True(reported, "No PO1001 diagnostic: " + diagnostics);
+
+            var outline = await _app.InvokeAsync("od.document-outline", poPath);
+            var names = outline.GetProperty("nodes").EnumerateArray().Select(n => n.GetProperty("name").GetString()).ToList();
+            Assert.Equal(new[] { "Header", "%s has %d files" }, names);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            Directory.Delete(Path.GetDirectoryName(folder)!, true);
+        }
+    }
+
     // ── Document outline tests ─────────────────────────────────────────────────
 
     [Fact]

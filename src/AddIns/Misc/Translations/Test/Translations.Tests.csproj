@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="StreamJsonRpc" />
     <!-- The catalogue, the source contract and the project workflow are pure (no IDE services), so they
          are tested here without the IDE; the addin only adds the commands and DevFlow actions. -->
     <Compile Include="..\Project\Src\PoCatalog.cs" Link="PoCatalog.cs" />
@@ -16,5 +17,6 @@
     <Compile Include="..\Project\Src\TranslatorModel.cs" Link="TranslatorModel.cs" />
     <Compile Include="..\Project\Src\TranslationFormats.cs" Link="TranslationFormats.cs" />
     <Compile Include="..\Project\Src\PoAnalyzer.cs" Link="PoAnalyzer.cs" />
+    <Compile Include="..\Project\Src\PoLanguageServer.cs" Link="PoLanguageServer.cs" />
   </ItemGroup>
 </Project>

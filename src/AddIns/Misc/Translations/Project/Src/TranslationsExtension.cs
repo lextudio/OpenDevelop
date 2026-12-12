@@ -4,7 +4,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.LanguageServices;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
@@ -36,20 +35,19 @@ public sealed class TranslationsExtension : Extension
 	};
 }
 
-/// <summary>Registers <see cref="PoLanguageService"/> for ".po" at startup; completion, hover, diagnostics, outline and go to
-/// definition all resolve it through <see cref="LanguageServiceRegistry"/>, so nothing else knows about gettext. Loading this
-/// assembly also lets DevFlow find <see cref="TranslationsDevFlowActions"/>.</summary>
+/// <summary>At startup: gives <see cref="TranslationsService"/> the extensibility object; loading this assembly also lets
+/// DevFlow find <see cref="TranslationsDevFlowActions"/>. The gettext language features come from
+/// <see cref="PoLanguageServerProvider"/>.</summary>
 [Contribution]
-public sealed class RegisterPoLanguageServiceCommand : Command
+public sealed class TranslationsStartupCommand : Command
 {
-	public override CommandConfiguration CommandConfiguration => new("Register the gettext language service") {
+	public override CommandConfiguration CommandConfiguration => new("Start the Translations add-in") {
 		RunAtStartup = true,
 	};
 
 	public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 	{
 		TranslationsService.Extensibility = Extensibility;
-		SD.GetRequiredService<LanguageServiceRegistry>().RegisterExtension(".po", new PoLanguageService());
 		return Task.CompletedTask;
 	}
 }
