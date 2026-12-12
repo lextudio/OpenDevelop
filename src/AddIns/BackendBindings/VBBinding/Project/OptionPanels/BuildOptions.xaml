@@ -5,7 +5,7 @@
 	xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop"
 	xmlns:project="clr-namespace:ICSharpCode.SharpDevelop.Project;assembly=ICSharpCode.SharpDevelop"
 	xmlns:optionpanels="clr-namespace:ICSharpCode.SharpDevelop.Gui.OptionPanels;assembly=ICSharpCode.SharpDevelop"
-	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	xmlns:od="http://opendevelop.net/extensibility/wpf"
 	xmlns:widgets="http://icsharpcode.net/sharpdevelop/widgets">
 	
 	<optionpanels:ProjectOptionPanel.Resources>
@@ -15,7 +15,7 @@
 	
 	<ScrollViewer>
 		<StackPanel>
-			<GroupBox Header="{core:Localize Dialog.ProjectOptions.BuildOptions.General}">
+			<GroupBox Header="{od:Localize Dialog.ProjectOptions.BuildOptions.General}">
 				<Grid>
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto"></RowDefinition>
@@ -32,7 +32,7 @@
 					</Grid.ColumnDefinitions>
 					
 					<Label Grid.ColumnSpan="3" VerticalAlignment="Center"
-					       Content="{core:Localize Dialog.ProjectOptions.BuildOptions.ConditionalSymbols}"></Label>
+					       Content="{od:Localize Dialog.ProjectOptions.BuildOptions.ConditionalSymbols}"></Label>
 					
 					<optionpanels:StorageLocationPicker Grid.Row="1" Margin="0,8,0,8"
 						Location="{Binding DefineConstants.Location}"  />
@@ -44,14 +44,14 @@
 					<optionpanels:StorageLocationPicker Grid.Row="2" Margin="0,3,0,0" Location="{Binding Optimize.Location}"  />
 					<CheckBox x:Name="optimizeCodeCheckBox" VerticalAlignment="Center"
 					          Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
-					          Content="{core:Localize Dialog.ProjectOptions.BuildOptions.OptimizeCode}"
+					          Content="{od:Localize Dialog.ProjectOptions.BuildOptions.OptimizeCode}"
 					          IsChecked="{Binding Optimize.Value,Converter={StaticResource strToBool}}">
 					</CheckBox>
 					
 					<optionpanels:StorageLocationPicker Grid.Row="3" Margin="0,3,0,0" Location="{Binding RemoveIntegerChecks.Location}"  />
 					<CheckBox x:Name="removeOverflowCheckBox"
 					          Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center"
-					          Content="{core:Localize Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks}"
+					          Content="{od:Localize Dialog.ProjectOptions.BuildOptions.RemoveOverflowChecks}"
 					          IsChecked="{Binding RemoveIntegerChecks.Value,Converter={StaticResource strToBool}}">
 					</CheckBox>
 					
@@ -107,7 +107,7 @@
 				</Grid>
 			</GroupBox>
 			
-			<GroupBox Header="{core:Localize Dialog.ProjectOptions.Build.Output}">
+			<GroupBox Header="{od:Localize Dialog.ProjectOptions.Build.Output}">
 				<Grid >
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto"></RowDefinition>
@@ -127,7 +127,7 @@
 					</optionpanels:BuildOutput>
 					
 		
-					<GroupBox Grid.Row="5" Grid.ColumnSpan="4" Margin="5,10,0,0" Header="{core:Localize Dialog.ProjectOptions.Build.Advanced}">
+					<GroupBox Grid.Row="5" Grid.ColumnSpan="4" Margin="5,10,0,0" Header="{od:Localize Dialog.ProjectOptions.Build.Advanced}">
 						<optionpanels:BuildAdvanced x:Name="buildAdvanced">
 						</optionpanels:BuildAdvanced>
 					</GroupBox>
@@ -135,12 +135,12 @@
 			</GroupBox>
 			
 			
-			<GroupBox Margin="0,8,0,0" Header="{core:Localize Dialog.ProjectOptions.Build.TreatWarningsAsErrors}">
+			<GroupBox Margin="0,8,0,0" Header="{od:Localize Dialog.ProjectOptions.Build.TreatWarningsAsErrors}">
 				<optionpanels:ErrorsAndWarnings x:Name="errorsAndWarnings">
 				</optionpanels:ErrorsAndWarnings>
 			</GroupBox>
 			
-			<GroupBox Margin="0,8,0,0" Header="{core:Localize Dialog.ProjectOptions.Build.ErrorsAndWarnings}">
+			<GroupBox Margin="0,8,0,0" Header="{od:Localize Dialog.ProjectOptions.Build.ErrorsAndWarnings}">
 				<optionpanels:TreatErrorsAndWarnings x:Name="treatErrorsAndWarnings">
 				</optionpanels:TreatErrorsAndWarnings>
 			</GroupBox>
