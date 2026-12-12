@@ -19,6 +19,7 @@
 // Backend-neutral tooltip provider. Roslyn and LSP both supply QuickInfo through ILanguageService.
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -53,10 +54,62 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 				if (quickInfo == null)
 					return null;
 				var builder = new DocumentationUIBuilder();
-				builder.AddCodeBlock(quickInfo.Text, keepLargeMargin: true);
+				if (quickInfo.Sections is { Count: > 0 } sections)
+					AddSections(builder, sections);
+				else
+					builder.AddCodeBlock(quickInfo.Text, keepLargeMargin: true);
 				return new FlowDocumentTooltip(builder.CreateFlowDocument());
 			});
 		}
+
+		/// <summary>
+		/// Lays the sections out as Visual Studio does: the signature (<c>Description</c>) in the code font, coloured by its
+		/// tags with the editor's semantic colours, then each other section (documentation, returns, exceptions...) as prose.
+		/// </summary>
+		internal static void AddSections(DocumentationUIBuilder builder, IReadOnlyList<QuickInfoSection> sections)
+		{
+			foreach (var section in sections) {
+				if (section.Parts.Count == 0)
+					continue;
+				bool code = section.Kind == "Description";
+				var paragraph = new Paragraph { Margin = new Thickness(0, 0, 0, 6) };
+				if (code)
+					paragraph.FontFamily = new FontFamily(FontService.RenderingFamilyName(SD.EditorControlService.GlobalOptions.FontFamily));
+				foreach (var part in section.Parts) {
+					if (part.Tag == "LineBreak") {
+						paragraph.Inlines.Add(new LineBreak());
+						continue;
+					}
+					var run = new Run(part.Text);
+					if (code && SemanticType(part.Tag) is { } type && LanguageServiceSemanticColorizer.GetBrush(type) is { } brush)
+						run.Foreground = brush;
+					paragraph.Inlines.Add(run);
+				}
+				builder.AddBlock(paragraph);
+			}
+		}
+
+		/// <summary>The semantic token type whose colour the editor gives a Roslyn text tag, or null for plain text.</summary>
+		internal static string SemanticType(string tag) => tag switch {
+			"Keyword" => "keyword",
+			"Class" or "Record" or "Module" => "class",
+			"Struct" or "RecordStruct" => "struct",
+			"Interface" => "interface",
+			"Enum" => "enum",
+			"Delegate" => "type",
+			"TypeParameter" => "typeParameter",
+			"Method" or "ExtensionMethod" => "method",
+			"Property" => "property",
+			"Field" or "EnumMember" or "Constant" => "field",
+			"Event" => "event",
+			"Parameter" => "parameter",
+			"Local" or "RangeVariable" => "variable",
+			"Namespace" => "namespace",
+			"NumericLiteral" => "number",
+			"StringLiteral" => "string",
+			"Operator" => "operator",
+			_ => null,
+		};
 
 		static async Task<QuickInfo> FetchQuickInfoAsync(
 			ICSharpCode.SharpDevelop.LanguageServices.ILanguageService service,

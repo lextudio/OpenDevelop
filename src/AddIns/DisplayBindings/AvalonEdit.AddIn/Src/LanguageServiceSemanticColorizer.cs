@@ -212,7 +212,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return brush;
 		}
 
-		static Brush GetBrush(string type)
+		/// <summary>The current theme's brush for a semantic token type (the LSP names: keyword, class, method...), or null.</summary>
+		internal static Brush GetBrush(string type)
 		{
 			var table = IdeThemeService.CurrentTheme == IdeThemeService.Dark ? DarkBrushes : LightBrushes;
 			return table.TryGetValue(type, out var brush) ? brush : null;

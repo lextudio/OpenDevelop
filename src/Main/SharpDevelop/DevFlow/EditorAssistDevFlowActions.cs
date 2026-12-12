@@ -26,6 +26,33 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
+		static System.Windows.Documents.FlowDocument FindFlowDocument(object content)
+		{
+			object current = content;
+			for (int depth = 0; depth < 8 && current != null; depth++) {
+				switch (current) {
+					case System.Windows.Documents.FlowDocument document: return document;
+					case System.Windows.Controls.FlowDocumentScrollViewer viewer: current = viewer.Document; break;
+					case System.Windows.Controls.Primitives.Popup popup: current = popup.Child; break;
+					case System.Windows.Controls.Decorator decorator: current = decorator.Child; break;
+					case System.Windows.Controls.ContentControl control: current = control.Content; break;
+					default: return null;
+				}
+			}
+			return null;
+		}
+
+		static int CountColoredRuns(System.Windows.Documents.BlockCollection blocks)
+		{
+			int count = 0;
+			foreach (var block in blocks)
+				if (block is System.Windows.Documents.Paragraph paragraph)
+					foreach (var inline in paragraph.Inlines)
+						if (inline is System.Windows.Documents.Run run && run.ReadLocalValue(System.Windows.Documents.TextElement.ForegroundProperty) != System.Windows.DependencyProperty.UnsetValue)
+							count++;
+			return count;
+		}
+
 		[DevFlowAction("od.editor.tooltip", Description = "The tooltip the active editor shows for an offset, asked as hovering asks: handled says whether one is there, text is a text one's content, type any other's type")]
 		public static async Task<string> GetToolTip(int offset)
 		{
@@ -43,7 +70,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 							break;
 					}
 				}
-				return JsonSerializer.Serialize(new { success = true, handled = content != null, text = content as string, type = content?.GetType().Name });
+				// A rich tooltip (a popup over a FlowDocument, as the language service's quick info is) reports its text and how many
+				// of its runs carry their own colour, so a test can tell a classified signature from plain text.
+				var document = FindFlowDocument(content);
+				string documentText = document == null ? null : new System.Windows.Documents.TextRange(document.ContentStart, document.ContentEnd).Text;
+				int coloredRuns = document == null ? 0 : CountColoredRuns(document.Blocks);
+				return JsonSerializer.Serialize(new { success = true, handled = content != null, text = content as string ?? documentText, type = content?.GetType().Name, coloredRuns });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.Message });
 			}

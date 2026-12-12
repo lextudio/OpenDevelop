@@ -470,14 +470,47 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
     public sealed class QuickInfo
     {
-        public QuickInfo(string text, TextSpan? span = null)
+        public QuickInfo(string text, TextSpan? span = null, IReadOnlyList<QuickInfoSection>? sections = null)
         {
             Text = text ?? throw new ArgumentNullException(nameof(text));
             Span = span;
+            Sections = sections;
         }
 
+        /// <summary>The whole answer as plain text (what a client without <see cref="Sections"/> shows).</summary>
         public string Text { get; }
         public TextSpan? Span { get; }
+        /// <summary>The answer's sections in order, when the service classifies them (Roslyn does); otherwise null.</summary>
+        public IReadOnlyList<QuickInfoSection>? Sections { get; }
+    }
+
+    /// <summary>
+    /// One quick info section: <see cref="Kind"/> is Roslyn's section kind (<c>Description</c> is the signature;
+    /// <c>DocumentationComments</c>, <c>ReturnsDocumentationComments</c>, <c>Exception</c> and the others are prose).
+    /// </summary>
+    public sealed class QuickInfoSection
+    {
+        public QuickInfoSection(string kind, IReadOnlyList<QuickInfoPart> parts)
+        {
+            Kind = kind ?? string.Empty;
+            Parts = parts ?? Array.Empty<QuickInfoPart>();
+        }
+
+        public string Kind { get; }
+        public IReadOnlyList<QuickInfoPart> Parts { get; }
+    }
+
+    /// <summary>A run of a section's text and its Roslyn text tag (<c>Keyword</c>, <c>Class</c>, <c>Method</c>, <c>Text</c>, <c>LineBreak</c>...).</summary>
+    public sealed class QuickInfoPart
+    {
+        public QuickInfoPart(string tag, string text)
+        {
+            Tag = tag ?? string.Empty;
+            Text = text ?? string.Empty;
+        }
+
+        public string Tag { get; }
+        public string Text { get; }
     }
 
     public sealed class LanguageDiagnostic

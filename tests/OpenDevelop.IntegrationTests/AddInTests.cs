@@ -6969,6 +6969,31 @@ EndGlobal
         Assert.True(count.GetInt32() >= 0, $"Expected non-negative diagnostic count, got: {result}");
     }
 
+    /// <summary>
+    /// Hovering a framework member shows what Visual Studio shows: its XML documentation (read from the reference
+    /// pack's .xml beside the assembly) under a signature coloured by its Roslyn tags.
+    /// </summary>
+    [Fact]
+    public async Task CSharpQuickInfo_ShowsFrameworkDocumentationUnderAColouredSignature()
+    {
+        var probe = Path.Combine(_solutionDir, "SampleApp", "HoverProbe.cs");
+        const string Code = "namespace SampleApp;\n\nstatic class HoverProbe\n{\n    static void Run() => System.Console.WriteLine(\"x\");\n}\n";
+        await File.WriteAllTextAsync(probe, Code);
+        Assert.True((await _app.InvokeAsync("od.open-solution", _solutionPath)).GetProperty("success").GetBoolean());
+        Assert.True((await _app.InvokeAsync("od.open-file", probe)).GetProperty("opened").GetBoolean());
+        var offset = Code.IndexOf("WriteLine", StringComparison.Ordinal) + 2;
+        JsonElement tip = default;
+        var shown = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            tip = await _app.InvokeAsync("od.editor.tooltip", offset);
+            return tip.TryGetProperty("text", out var text) && text.GetString() is { } value
+                && value.Contains("Console.WriteLine", StringComparison.Ordinal)
+                && value.Contains("line terminator", StringComparison.OrdinalIgnoreCase);
+        }, TimeSpan.FromSeconds(90));
+        Assert.True(shown, "The tooltip lacks WriteLine's documentation: " + tip);
+        Assert.True(tip.GetProperty("coloredRuns").GetInt32() >= 2, "The signature is not coloured: " + tip);
+    }
+
     [Fact]
     public async Task GetQuickInfo_ReturnsInfo()
     {

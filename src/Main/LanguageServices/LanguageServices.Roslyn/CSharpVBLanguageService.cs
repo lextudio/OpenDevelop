@@ -754,9 +754,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return null;
 
             var text = string.Join(Environment.NewLine, info.Sections.Select(section => section.Text));
+            var sections = info.Sections
+                .Select(section => new QuickInfoSection(section.Kind, section.TaggedParts.Select(part => new QuickInfoPart(part.Tag, part.Text)).ToArray()))
+                .ToArray();
             return string.IsNullOrWhiteSpace(text)
                 ? null
-                : new QuickInfo(text, await ConvertSpanAsync(document, info.Span, cancellationToken));
+                : new QuickInfo(text, await ConvertSpanAsync(document, info.Span, cancellationToken), sections);
         }
 
         public async Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
@@ -2363,7 +2366,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             long length = file.Length, writeTicks = file.LastWriteTimeUtc.Ticks;
             if (s_metadataReferences.TryGetValue(fileName, out var cached) && cached.Length == length && cached.WriteTicks == writeTicks)
                 return cached.Reference;
-            var reference = MetadataReference.CreateFromFile(fileName);
+            // The XML documentation file beside the assembly (reference packs and NuGet packages ship one) is what gives
+            // quick info, completion and signature help their summaries for members that are not in the solution.
+            var documentationFile = Path.ChangeExtension(fileName, ".xml");
+            var reference = File.Exists(documentationFile)
+                ? MetadataReference.CreateFromFile(fileName, documentation: XmlDocumentationProvider.CreateFromFile(documentationFile))
+                : MetadataReference.CreateFromFile(fileName);
             s_metadataReferences[fileName] = (length, writeTicks, reference);
             return reference;
         }
