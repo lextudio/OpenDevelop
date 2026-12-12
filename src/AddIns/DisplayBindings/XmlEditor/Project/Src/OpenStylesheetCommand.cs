@@ -23,6 +23,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -56,17 +57,24 @@ namespace ICSharpCode.XmlEditor
 			SetEnabledState(xmlView != null && xmlView.StylesheetFileName != null ? null : false);
 		}
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> XmlEditorExtension.OnMainThread(() => {
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			Exception failure = await SD.MainThread.InvokeAsync(() => {
 				XmlView xmlView = XmlView.ActiveXmlView;
 				if (xmlView != null && xmlView.StylesheetFileName != null) {
 					try {
 						SD.FileService.OpenFile(FileName.Create(xmlView.StylesheetFileName));
 					} catch (Exception ex) {
-						SD.MessageService.ShowException(ex);
+						return ex;
 					}
 				}
+				return null;
 			});
+			if (failure != null) {
+				AddInLog.Log.Error(failure.Message, failure);
+				await Extensibility.Shell().ShowPromptAsync(failure.Message, PromptOptions.ErrorConfirm, cancellationToken);
+			}
+		}
 
 		protected override void Dispose(bool isDisposing)
 		{

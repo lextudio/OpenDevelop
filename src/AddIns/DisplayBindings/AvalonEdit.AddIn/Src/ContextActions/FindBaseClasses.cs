@@ -11,6 +11,7 @@ using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 {
@@ -30,14 +31,14 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			var owner = SDExtensibilityHost.CallerOf(context) as ITextEditor;
-			return SD.MainThread.InvokeAsync(() => RunAsync(owner)).Unwrap();
+			return SD.MainThread.InvokeAsync(() => RunAsync(owner, Extensibility, cancellationToken)).Unwrap();
 		}
 
-		internal static async Task RunAsync(ITextEditor owner)
+		internal static async Task RunAsync(ITextEditor owner, OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
 		{
 			var result = await QueryAsync(owner);
 			if (result == null) {
-				SD.MessageService.ShowError("${res:ICSharpCode.Refactoring.NoClassOrMemberUnderCursorError}");
+				await extensibility.Shell().ShowPromptAsync("${res:ICSharpCode.Refactoring.NoClassOrMemberUnderCursorError}", PromptOptions.ErrorConfirm, cancellationToken);
 				return;
 			}
 			var model = new ContextActionsPopupViewModel {
@@ -75,7 +76,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			var owner = SDExtensibilityHost.CallerOf(context) as ITextEditor;
-			return SD.MainThread.InvokeAsync(() => FindBaseClassesOrMembers.RunAsync(owner)).Unwrap();
+			return SD.MainThread.InvokeAsync(() => FindBaseClassesOrMembers.RunAsync(owner, Extensibility, cancellationToken)).Unwrap();
 		}
 	}
 }

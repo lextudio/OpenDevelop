@@ -27,6 +27,7 @@ using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.GitAddIn
 {
@@ -50,15 +51,31 @@ namespace ICSharpCode.GitAddIn
 			string nodeFileName = await context.GetSelectedPathAsync(cancellationToken);
 			if (string.IsNullOrEmpty(nodeFileName))
 				return;
-			await SD.MainThread.InvokeAsync(() => Run(nodeFileName));
-		}
-
-		void Run(string nodeFileName)
-		{
-			if (!Git.IsInWorkingCopy(nodeFileName)) {
-				SD.MessageService.ShowMessage(nodeFileName + " is not in a Git working copy.", "Git");
+			var shell = Extensibility.Shell();
+			if (!await SD.MainThread.InvokeAsync(() => Git.IsInWorkingCopy(nodeFileName))) {
+				await shell.ShowPromptAsync(nodeFileName + " is not in a Git working copy.", PromptOptions.InformationConfirm with { Title = "Git" }, cancellationToken);
 				return;
 			}
+			List<OpenedFile> unsavedFiles = await SD.MainThread.InvokeAsync(() => UnsavedFiles(nodeFileName));
+			if (unsavedFiles.Count > 0) {
+				var saveOrCancel = new PromptOptions<bool> { Choices = { { "Save files", true }, { "Cancel", false } }, DismissedReturns = false };
+				if (!await shell.ShowPromptAsync("The version control operation would affect files with unsaved modifications.\n" +
+					"You have to save those files before running the operation.", saveOrCancel, cancellationToken))
+					return;
+			}
+			await SD.MainThread.InvokeAsync(() => {
+				foreach (OpenedFile file in unsavedFiles) {
+					file.SaveToDisk();
+				}
+				Run(nodeFileName, delegate {
+					SD.MainThread.VerifyAccess();
+					GitStatusService.ClearCachedStatus(nodeFileName);
+				});
+			});
+		}
+
+		static List<OpenedFile> UnsavedFiles(string nodeFileName)
+		{
 			List<OpenedFile> unsavedFiles = new List<OpenedFile>();
 			foreach (OpenedFile file in SD.FileService.OpenedFiles) {
 				if (file.IsDirty && !file.IsUntitled) {
@@ -69,23 +86,7 @@ namespace ICSharpCode.GitAddIn
 					}
 				}
 			}
-			if (unsavedFiles.Count > 0) {
-				if (SD.MessageService.ShowCustomDialog(
-					SD.MessageService.DefaultMessageBoxTitle,
-					"The version control operation would affect files with unsaved modifications.\n" +
-					"You have to save those files before running the operation.",
-					0, 1,
-					"Save files", "Cancel")
-				    != 0)
-					return;
-				foreach (OpenedFile file in unsavedFiles) {
-					file.SaveToDisk();
-				}
-			}
-			Run(nodeFileName, delegate {
-				SD.MainThread.VerifyAccess();
-				GitStatusService.ClearCachedStatus(nodeFileName);
-			});
+			return unsavedFiles;
 		}
 	}
 

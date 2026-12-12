@@ -9,6 +9,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
@@ -23,16 +24,18 @@ namespace ICSharpCode.AspNetCore.AddIn
 			Order = 1,
 		};
 
+		// On the main thread, which the awaits below come back to.
 		public override System.Threading.Tasks.Task ExecuteCommandAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(Run);
+			=> System.Threading.Tasks.TaskExtensions.Unwrap(SD.MainThread.InvokeAsync(() => RunAsync(cancellationToken)));
 
-		static async void Run()
+		async System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken)
 		{
+			var shell = Extensibility.Shell();
 			var project = SD.ProjectService.CurrentProject;
 			if (project == null) return;
 			// dotnet publish builds the project: it runs the project's own MSBuild targets and tasks.
 			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild)) {
-				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild), PromptOptions.WarningConfirm, cancellationToken);
 				return;
 			}
 			var profile = PublishProfileDialog.Select(project.Directory);
@@ -48,10 +51,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 					Directory.CreateDirectory(output);
 					System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(output) { UseShellExecute = true });
 				} else {
-					SD.MessageService.ShowError("dotnet publish exited with code " + exitCode + ". See Build output for details.");
+					await shell.ShowPromptAsync("dotnet publish exited with code " + exitCode + ". See Build output for details.", PromptOptions.ErrorConfirm, cancellationToken);
 				}
 			} catch (Exception ex) {
-				SD.MessageService.ShowError("ASP.NET Core publish failed: " + ex.Message);
+				await shell.ShowPromptAsync("ASP.NET Core publish failed: " + ex.Message, PromptOptions.ErrorConfirm, cancellationToken);
 			}
 		}
 	}

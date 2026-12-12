@@ -32,6 +32,7 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.FormsDesigner.Commands
 {
@@ -55,49 +56,58 @@ namespace ICSharpCode.FormsDesigner.Commands
 		internal static FormsDesignerViewContent ActiveDesigner
 			=> SD.Workbench.ActiveWorkbenchWindow?.ActiveViewContent as FormsDesignerViewContent;
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(Run);
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			Exception failure = await SD.MainThread.InvokeAsync(() => {
+				try {
+					Run();
+					return null;
+				} catch (Exception e) {
+					return e;
+				}
+			});
+			if (failure != null) {
+				AddInLog.Log.Error(failure.Message, failure);
+				await Extensibility.Shell().ShowPromptAsync(failure.Message, PromptOptions.ErrorConfirm, cancellationToken);
+			}
+		}
 
 		/// <summary>Runs the command on the main thread.</summary>
 		protected virtual void Run()
 		{
-			try {
-				FormsDesignerViewContent formDesigner = ActiveDesigner;
-				if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.BringToFront)) {
-					formDesigner.SetRemoteZOrder(true);
-					return;
-				}
-				if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.SendToBack)) {
-					formDesigner.SetRemoteZOrder(false);
-					return;
-				}
-				if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.LockControls)) {
-					formDesigner.ToggleRemoteLock();
-					return;
-				}
-				if (formDesigner?.TryExecuteRemoteLayout(CommandID) == true)
-					return;
-				// Generic route for every CommandID with no purpose-built RPC above: hand it to the
-				// child designer's own IMenuCommandService. This is what the out-of-process designer
-				// has instead of the in-process fallback further down, which it can never reach -
-				// FormsDesignerViewContent.Host returns null by design, because the real
-				// IDesignerHost lives in the child process. Anything a designer registers
-				// (ShowTabOrder, SizeToGrid, a third-party ControlDesigner's own commands) therefore
-				// works without adding a branch here or a new RPC; before this, such a command
-				// either did nothing or dereferenced the null Host into an exception dialog.
-				if (formDesigner?.TryInvokeRemoteMenuCommand(CommandID) == true)
-					return;
-				if (formDesigner != null && formDesigner.Host == null) {
-					AddInLog.Log.Warn("Forms designer: the child designer does not handle command "
-						+ CommandID + ", and there is no in-process IDesignerHost to fall back to.");
-					return;
-				}
-				if (formDesigner != null && CanExecuteCommand(formDesigner.Host)) {
-					IMenuCommandService menuCommandService = (IMenuCommandService)formDesigner.Host.GetService(typeof(IMenuCommandService));
-					menuCommandService.GlobalInvoke(CommandID);
-				}
-			} catch (Exception e) {
-				SD.MessageService.ShowException(e);
+			FormsDesignerViewContent formDesigner = ActiveDesigner;
+			if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.BringToFront)) {
+				formDesigner.SetRemoteZOrder(true);
+				return;
+			}
+			if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.SendToBack)) {
+				formDesigner.SetRemoteZOrder(false);
+				return;
+			}
+			if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.LockControls)) {
+				formDesigner.ToggleRemoteLock();
+				return;
+			}
+			if (formDesigner?.TryExecuteRemoteLayout(CommandID) == true)
+				return;
+			// Generic route for every CommandID with no purpose-built RPC above: hand it to the
+			// child designer's own IMenuCommandService. This is what the out-of-process designer
+			// has instead of the in-process fallback further down, which it can never reach -
+			// FormsDesignerViewContent.Host returns null by design, because the real
+			// IDesignerHost lives in the child process. Anything a designer registers
+			// (ShowTabOrder, SizeToGrid, a third-party ControlDesigner's own commands) therefore
+			// works without adding a branch here or a new RPC; before this, such a command
+			// either did nothing or dereferenced the null Host into an exception dialog.
+			if (formDesigner?.TryInvokeRemoteMenuCommand(CommandID) == true)
+				return;
+			if (formDesigner != null && formDesigner.Host == null) {
+				AddInLog.Log.Warn("Forms designer: the child designer does not handle command "
+					+ CommandID + ", and there is no in-process IDesignerHost to fall back to.");
+				return;
+			}
+			if (formDesigner != null && CanExecuteCommand(formDesigner.Host)) {
+				IMenuCommandService menuCommandService = (IMenuCommandService)formDesigner.Host.GetService(typeof(IMenuCommandService));
+				menuCommandService.GlobalInvoke(CommandID);
 			}
 		}
 	}

@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Commands
 {
@@ -27,13 +28,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			string fileName = await context.GetActiveDocumentPathAsync(cancellationToken);
-			await AvalonEditExtension.OnMainThread(() => Run(fileName));
-		}
-
-		static void Run(string fileName)
-		{
 			string report = EditorConfigReport.Format(new EditorConfigResolver().Resolve(fileName));
-			SD.MessageService.ShowMessage(report, "EditorConfig: Effective Settings");
+			await Extensibility.Shell().ShowPromptAsync(report, PromptOptions.InformationConfirm with { Title = "EditorConfig: Effective Settings" }, cancellationToken);
 		}
 	}
 

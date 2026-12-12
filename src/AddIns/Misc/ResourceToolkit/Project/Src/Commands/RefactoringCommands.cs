@@ -10,6 +10,7 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace Hornung.ResourceToolkit.Commands
 {
@@ -85,22 +86,25 @@ namespace Hornung.ResourceToolkit.Commands
             EnabledWhen = ResourceToolkitExtension.SolutionOpen,
         };
 
-        public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-            => SD.MainThread.InvokeAsync(Run);
+        public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+        {
+            if (!await SD.MainThread.InvokeAsync(Run))
+                await Extensibility.Shell().ShowPromptAsync("${res:Hornung.ResourceToolkit.UnusedResourceKeys.NotFound}", PromptOptions.InformationConfirm, cancellationToken);
+        }
 
-        static void Run()
+        /// <summary>Shows the unused keys; false when there are none.</summary>
+        static bool Run()
         {
             ICollection<ResourceItem> unusedKeys;
 
             unusedKeys = ResourceRefactoringService.FindUnusedKeys(null);
 
             if (unusedKeys == null) {
-                return;
+                return true;
             }
 
             if (unusedKeys.Count == 0) {
-                SD.MessageService.ShowMessage("${res:Hornung.ResourceToolkit.UnusedResourceKeys.NotFound}");
-                return;
+                return false;
             }
 
             IWorkbench workbench = SD.Workbench;
@@ -108,6 +112,7 @@ namespace Hornung.ResourceToolkit.Commands
                 UnusedResourceKeysViewContent vc = new UnusedResourceKeysViewContent(unusedKeys);
                 workbench.ShowView(vc);
             }
+            return true;
         }
     }
 }

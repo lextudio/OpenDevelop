@@ -23,6 +23,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
@@ -42,8 +43,13 @@ namespace ICSharpCode.XmlEditor
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "T"),
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> XmlEditorExtension.OnMainThread(Run);
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			if (await SD.MainThread.InvokeAsync(Run) is { } failure) {
+				AddInLog.Log.Error(failure.Message, failure);
+				await Extensibility.Shell().ShowPromptAsync(failure.Message, PromptOptions.ErrorConfirm, cancellationToken);
+			}
+		}
 
 		/// <summary>
 		/// Runs the transform on the xml file using the assigned stylesheet.
@@ -51,7 +57,8 @@ namespace ICSharpCode.XmlEditor
 		/// If the view represents a stylesheet that is currently assigned to an
 		/// opened document then run the transform on that document.
 		/// </summary>
-		static void Run()
+		/// <returns>Why the transform failed, or null.</returns>
+		static Exception Run()
 		{
 			XmlView xmlView = XmlView.ActiveXmlView;
 			
@@ -75,10 +82,11 @@ namespace ICSharpCode.XmlEditor
 					try {
 						xmlView.RunXslTransform(GetStylesheetContent(xmlView.StylesheetFileName), xmlView.StylesheetFileName);
 					} catch (Exception ex) {
-						SD.MessageService.ShowException(ex);
+						return ex;
 					}
 				}
 			}
+			return null;
 		}
 		
 		/// <summary>

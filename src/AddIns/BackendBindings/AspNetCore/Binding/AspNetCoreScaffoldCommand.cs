@@ -6,6 +6,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
@@ -20,27 +21,29 @@ namespace ICSharpCode.AspNetCore.AddIn
 			Order = 2,
 		};
 
+		// On the main thread, which the awaits below come back to.
 		public override System.Threading.Tasks.Task ExecuteCommandAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(Run);
+			=> System.Threading.Tasks.TaskExtensions.Unwrap(SD.MainThread.InvokeAsync(() => RunAsync(cancellationToken)));
 
-		static async void Run()
+		async System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken)
 		{
+			var shell = Extensibility.Shell();
 			var project = SD.ProjectService.CurrentProject;
 			if (project == null) return;
 			// The scaffolding tool builds the project and is run from a shell in the project folder.
 			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild) || !WorkspaceTrust.Demand(TrustCapability.LaunchTerminal)) {
-				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild), PromptOptions.WarningConfirm, cancellationToken);
 				return;
 			}
 			try {
 				if (!await AspNetCoreScaffolding.IsInstalledAsync()) {
-					SD.MessageService.ShowMessage("The modern .NET scaffolding tool is not installed. Install it in a terminal with:\n\n" + AspNetCoreScaffolding.InstallCommand, "ASP.NET Core Scaffolding");
+					await shell.ShowPromptAsync("The modern .NET scaffolding tool is not installed. Install it in a terminal with:\n\n" + AspNetCoreScaffolding.InstallCommand, PromptOptions.InformationConfirm with { Title = "ASP.NET Core Scaffolding" }, cancellationToken);
 					return;
 				}
 				ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll();
 				Process.Start(AspNetCoreScaffolding.CreateInteractiveTerminalCommand(project.Directory));
 			}
-			catch (Exception ex) { SD.MessageService.ShowError("Could not start ASP.NET Core scaffolding: " + ex.Message); }
+			catch (Exception ex) { await shell.ShowPromptAsync("Could not start ASP.NET Core scaffolding: " + ex.Message, PromptOptions.ErrorConfirm, cancellationToken); }
 		}
 	}
 }

@@ -24,6 +24,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 using ICSharpCode.SharpDevelop.Extensibility;
 using System.Windows.Controls;
 using ICSharpCode.SharpDevelop;
@@ -59,7 +60,8 @@ namespace Debugger.AddIn.TreeModel
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			var node = SDExtensibilityHost.CallerOf(context) as ValueNode;
-			return node?.ErrorMessage == null ? Task.CompletedTask : DebuggerExtension.OnMainThread(() => SD.MessageService.ShowError(node.ErrorMessage));
+			return node?.ErrorMessage == null ? Task.CompletedTask
+				: Extensibility.Shell().ShowPromptAsync(node.ErrorMessage, PromptOptions.ErrorConfirm, cancellationToken);
 		}
 	}
 }
