@@ -11637,37 +11637,37 @@ Trust the folder only if you know where it came from.</value>
     <value>This operation is disabled because this workspace is in Restricted Mode. Use Tools &gt; Workspace Trust to trust it.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.PanelName" xml:space="preserve">
-    <value>macOS Window</value>
+    <value>On macOS</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.GroupBox" xml:space="preserve">
     <value>Deep integration</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox" xml:space="preserve">
-    <value>Fuse the title bar and use the native menu bar</value>
+    <value>Use the macOS menu bar and a merged title bar</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
-    <value>The traffic lights sit over the window content and the menu moves to the macOS menu bar at the top of the screen. Requires the macOS integration in LibreWPF; the change applies immediately.</value>
+    <value>The menus move to the menu bar at the top of the screen, and the window's close, minimize and zoom buttons sit on the window's own top row, which saves space. Takes effect right away.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
-    <value>Translucent window: the macOS material shows behind the title bar, toolbars and tool pads</value>
+    <value>Frosted-glass window background</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
-    <value>Documents, menus and drop-downs stay opaque. Turning it off or changing the material applies immediately; turning it on applies the next time OpenDevelop starts.</value>
+    <value>Your desktop shows faintly through the title bar, toolbars and the gaps between panels. Code editors, menus and lists stay solid. Turning it on takes effect after you restart OpenDevelop; everything else takes effect right away.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
-    <value>Material:</value>
+    <value>Glass effect:</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
-    <value>Mica</value>
+    <value>Mica: faint, mostly solid</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
-    <value>Mica Alt</value>
+    <value>Mica Alt: faint, a little darker</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
-    <value>Acrylic</value>
+    <value>Acrylic: frosted</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
-    <value>Thin Acrylic</value>
+    <value>Thin Acrylic: clearest</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>This option is available on macOS only.</value>

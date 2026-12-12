@@ -11134,37 +11134,37 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>此操作已停用，因為此工作區處於受限模式。請使用「工具 &gt; 工作區信任」來信任它。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.PanelName" xml:space="preserve">
-    <value>macOS 視窗</value>
+    <value>在 macOS 上</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.GroupBox" xml:space="preserve">
     <value>深度整合</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox" xml:space="preserve">
-    <value>融合標題列並使用系統選單列</value>
+    <value>使用 macOS 選單列，並把標題列合進視窗</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
-    <value>視窗按鈕會覆蓋在視窗內容之上，選單移到螢幕頂端的 macOS 選單列。需要 LibreWPF 的 macOS 整合；設定立即生效。</value>
+    <value>選單移到螢幕最上方的選單列；視窗的關閉、最小化、縮放按鈕放進視窗自己的第一列，節省空間。立即生效。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
-    <value>半透明視窗：標題列、工具列和工具窗格後方顯示 macOS 毛玻璃材質</value>
+    <value>毛玻璃視窗背景</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
-    <value>文件、選單和下拉清單保持不透明。關閉或更換材質立即生效；開啟會在下次啟動 OpenDevelop 時生效。</value>
+    <value>標題列、工具列和窗格之間的縫隙會隱約透出桌面。程式碼編輯器、選單和清單保持不透明。開啟後需重新啟動 OpenDevelop 才生效；其他變更立即生效。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
-    <value>材質：</value>
+    <value>玻璃效果：</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
-    <value>Mica</value>
+    <value>Mica：輕微，接近不透明</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
-    <value>Mica Alt</value>
+    <value>Mica Alt：輕微，稍暗一些</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
-    <value>壓克力</value>
+    <value>壓克力：磨砂</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
-    <value>薄壓克力</value>
+    <value>薄壓克力：最通透</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
     <value>此選項僅在 macOS 上可用。</value>
