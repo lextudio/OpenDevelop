@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Windows.Threading;
 
-using ICSharpCode.SharpDevelop;
 using ICSharpCode.ILSpyX.TreeView;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;

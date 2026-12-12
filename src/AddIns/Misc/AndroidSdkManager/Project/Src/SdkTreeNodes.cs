@@ -1,4 +1,3 @@
-using ICSharpCode.SharpDevelop.Extensibility;
 // Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
@@ -10,6 +9,7 @@ using ICSharpCode.SharpDevelop.Extensibility;
 // The above copyright notice and this permission notice shall be included in all copies or
 // substantial portions of the Software.
 
+using ICSharpCode.SharpDevelop.Extensibility;
 using System.Linq;
 
 using ICSharpCode.ILSpyX.TreeView;

@@ -4,7 +4,6 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 
