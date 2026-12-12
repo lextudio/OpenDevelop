@@ -78,8 +78,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		const int PrefetchMargin = 4000;
 
 		// doc §12.3: a bounded concurrent-resolution queue ("maximum 2 expensive language
-		// resolutions"), not an unbounded Task.WhenAll over every item.
-		readonly SemaphoreSlim resolutionThrottle = new(2, 2);
+		// resolutions"), not an unbounded Task.WhenAll over every item. One queue per provider: a
+		// slow provider (a Git history lens starting processes) must not hold the slots a fast one
+		// needs, so each lens shows as soon as its own provider knows it.
+		readonly Dictionary<string, SemaphoreSlim> resolutionThrottles = new();
+
+		SemaphoreSlim ResolutionThrottle(string providerId)
+		{
+			if (!resolutionThrottles.TryGetValue(providerId, out var throttle))
+				resolutionThrottles[providerId] = throttle = new SemaphoreSlim(2, 2);
+			return throttle;
+		}
 
 		readonly TextView textView;
 		// Registry refreshes can originate on a FileSystemWatcher or a test/build worker.  All of
@@ -349,37 +358,60 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var providers = registry.GetProviders(context).Where(p => CodeEditorOptions.Instance.IsOpenLensProviderEnabled(p.Id)).ToArray();
 			providersById = providers.ToDictionary(p => p.Id);
 
-			var items = new List<OpenLensItem>();
-			foreach (var provider in providers) {
+			// Every provider runs at once, and each one's items are shown as soon as it returns: a slow provider (one that
+			// computes every element's label up front, such as the Git history lens) no longer holds back the rows of the
+			// fast ones. Until a provider returns, its items of the previous pass stay, so its lenses do not blink away.
+			var previousItems = itemsByAnchorId;
+			var pending = providers.ToDictionary(p => p.Id, p => ProvideSafelyAsync(p, context, discovered, cancellationToken));
+			var finished = new Dictionary<string, IReadOnlyList<OpenLensItem>>();
+			bool published = false;
+			while (pending.Count > 0) {
+				var done = await Task.WhenAny(pending.Values).ConfigureAwait(true);
+				var providerId = pending.First(p => p.Value == done).Key;
+				pending.Remove(providerId);
+				finished[providerId] = await done.ConfigureAwait(true);
 				cancellationToken.ThrowIfCancellationRequested();
-				IReadOnlyList<OpenLensItem> provided;
-				try {
-					provided = await provider.ProvideAsync(context, discovered, cancellationToken).ConfigureAwait(true);
-				} catch (OperationCanceledException) {
-					throw;
-				} catch (Exception ex) {
-					// doc §22 "one failing provider does not hide other providers".
-					AddInLog.Log.Warn("OpenLens: provider '" + provider.Id + "' failed for '" + fileName + "'. " + ex.Message);
-					continue;
-				}
-				foreach (var item in provided) {
-					if (resolvedItems.TryGetValue((item.AnchorId, item.LensId), out var cached)) {
-						items.Add(cached);
-						cacheHitCount++;
-					} else {
-						items.Add(item);
+				// The workspace changed while providers were running: their anchors and counts describe the old one.
+				if (trustEpoch != WorkspaceTrust.CaptureEpoch())
+					throw new OperationCanceledException(cancellationToken);
+
+				var items = new List<OpenLensItem>();
+				foreach (var provider in providers) {
+					if (finished.TryGetValue(provider.Id, out var provided)) {
+						foreach (var item in provided) {
+							if (resolvedItems.TryGetValue((item.AnchorId, item.LensId), out var cached)) {
+								items.Add(cached);
+								if (pending.Count == 0)
+									cacheHitCount++;
+							} else {
+								items.Add(item);
+							}
+						}
+					} else if (previousItems != null) {
+						items.AddRange(previousItems.SelectMany(g => g).Where(x => x.ProviderId == provider.Id));
 					}
 				}
+				anchors = discovered;
+				offsetByAnchorId = newOffsetByAnchorId;
+				anchorByLineNumber = newAnchorByLineNumber;
+				itemsByAnchorId = items.ToLookup(i => i.AnchorId);
+				anchorsDiscoveredCount = discovered.Count;
+				published = true;
+				if (pending.Count > 0) {
+					// The caller redraws after the last provider; the earlier ones redraw here, as they arrive.
+					textView.Redraw();
+					ResolveVisibleAnchors();
+				}
 			}
-
-			// The workspace changed while providers were running: their anchors and counts describe the old one.
-			if (trustEpoch != WorkspaceTrust.CaptureEpoch())
-				throw new OperationCanceledException(cancellationToken);
-			anchors = discovered;
-			offsetByAnchorId = newOffsetByAnchorId;
-			anchorByLineNumber = newAnchorByLineNumber;
-			itemsByAnchorId = items.ToLookup(i => i.AnchorId);
-			anchorsDiscoveredCount = discovered.Count;
+			if (!published) {
+				if (trustEpoch != WorkspaceTrust.CaptureEpoch())
+					throw new OperationCanceledException(cancellationToken);
+				anchors = discovered;
+				offsetByAnchorId = newOffsetByAnchorId;
+				anchorByLineNumber = newAnchorByLineNumber;
+				itemsByAnchorId = Enumerable.Empty<OpenLensItem>().ToLookup(i => i.AnchorId);
+				anchorsDiscoveredCount = discovered.Count;
+			}
 			AddInLog.Log.Debug(
 				"OpenLens: '" + fileName + "' discovered " + discovered.Count + " anchors ("
 				+ "resolved=" + resolvedItems.Count + ", cacheHits=" + cacheHitCount
@@ -387,11 +419,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				+ ", cancelled=" + resolutionsCancelledCount + ").");
 		}
 
+		/// <summary>One provider's items for this pass; a provider that fails gives none (doc §22).</summary>
+		async Task<IReadOnlyList<OpenLensItem>> ProvideSafelyAsync(IOpenLensProvider provider, OpenLensDocumentContext context, IReadOnlyList<OpenLensAnchor> discovered, CancellationToken cancellationToken)
+		{
+			try {
+				return await provider.ProvideAsync(context, discovered, cancellationToken).ConfigureAwait(true);
+			} catch (OperationCanceledException) {
+				throw;
+			} catch (Exception ex) {
+				// doc §22 "one failing provider does not hide other providers".
+				AddInLog.Log.Warn("OpenLens: provider '" + provider.Id + "' failed for '" + fileName + "'. " + ex.Message);
+				return Array.Empty<OpenLensItem>();
+			}
+		}
+
 		/// <summary>
 		/// Resolution (doc §12.1 Stage 3 / §12.2): only items whose anchor sits within the visible
 		/// viewport plus <see cref="PrefetchMargin"/> get resolved, not the whole document up front -
 		/// scrolling past an unresolved anchor triggers resolution for it via
-		/// <see cref="VisualLinesChanged"/>. Bounded by <see cref="resolutionThrottle"/> (doc §12.3)
+		/// <see cref="VisualLinesChanged"/>. Bounded per provider by <see cref="ResolutionThrottle"/> (doc §12.3)
 		/// rather than an unbounded Task.WhenAll, and guarded by <see cref="resolving"/> so a rapid
 		/// scroll doesn't queue the same item twice.
 		/// </summary>
@@ -427,7 +473,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		async Task ResolveAsync(OpenLensItem item)
 		{
 			var cancellationToken = refreshCancellation.Token;
-			await resolutionThrottle.WaitAsync(cancellationToken).ConfigureAwait(true);
+			var throttle = ResolutionThrottle(item.ProviderId);
+			await throttle.WaitAsync(cancellationToken).ConfigureAwait(true);
 			try {
 				if (cancellationToken.IsCancellationRequested) {
 					resolutionsCancelledCount++;
@@ -479,7 +526,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			catch (Exception ex) { AddInLog.Log.Warn("OpenLens resolution failed for '" + fileName + "'. " + ex.Message); }
 			finally {
 				resolving.TryRemove((item.AnchorId, item.LensId), out _);
-				resolutionThrottle.Release();
+				throttle.Release();
 			}
 		}
 
@@ -870,7 +917,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			unresolvedRetryTimer?.Stop();
 			refreshCancellation.Cancel();
 			refreshCancellation.Dispose();
-			resolutionThrottle.Dispose();
+			foreach (var throttle in resolutionThrottles.Values)
+				throttle.Dispose();
 		}
 	}
 }
