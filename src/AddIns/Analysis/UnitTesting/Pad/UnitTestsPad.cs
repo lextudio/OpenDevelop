@@ -35,7 +35,11 @@ namespace ICSharpCode.UnitTesting
 			Category = "Tools",
 		};
 
-		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-			=> WpfControlWrapper.CreateAsync(() => UnitTestsPadContent.Instance.Control, cancellationToken);
+		public override async Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+		{
+			ITestService testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken).ConfigureAwait(false)
+				?? throw new System.InvalidOperationException("The test service is not available.");
+			return await WpfControlWrapper.CreateAsync(() => UnitTestsPadContent.For(testService).Control, cancellationToken).ConfigureAwait(false);
+		}
 	}
 }

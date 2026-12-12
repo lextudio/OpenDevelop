@@ -13,7 +13,7 @@ namespace OpenDevelop.Extensibility
 	/// IDE's, gets a proxy for the interface (<see cref="BrokeredServices.GetServiceAsync{T}"/>), and each client an instance
 	/// of its own.</item>
 	/// <item>One without is an object in the IDE process, created once on first use: other in-process extensions reference the
-	/// interface's assembly and get it from the IDE (<c>SD.GetRequiredService&lt;T&gt;()</c>).</item>
+	/// interface's assembly and get it with <see cref="BrokeredServices.GetServiceAsync{T}(CancellationToken)"/>.</item>
 	/// </list>
 	/// </summary>
 	public sealed class BrokeredServiceConfiguration
@@ -114,6 +114,19 @@ namespace OpenDevelop.Extensibility
 			if (!typeof(T).IsInterface || !typeof(T).IsVisible)
 				throw new ArgumentException("A service contract is a public interface: " + typeof(T).FullName, nameof(T));
 			return (T?)await extensibility.Host.GetBrokeredServiceAsync(typeof(T), name, version, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// The object in the IDE process an in-process extension offers as <typeparamref name="T"/> (a
+		/// <see cref="BrokeredServiceConfiguration"/> without a name): the same instance for every caller, and not a proxy, so
+		/// nothing to dispose. Null when no extension offers it, or when the caller runs in a process of its own.
+		/// </summary>
+		/// <typeparam name="T">The service's public interface.</typeparam>
+		public async Task<T?> GetServiceAsync<T>(CancellationToken cancellationToken) where T : class
+		{
+			if (!typeof(T).IsInterface || !typeof(T).IsVisible)
+				throw new ArgumentException("A service contract is a public interface: " + typeof(T).FullName, nameof(T));
+			return await extensibility.Host.GetInProcessServiceAsync(typeof(T), cancellationToken).ConfigureAwait(false) as T;
 		}
 	}
 

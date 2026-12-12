@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -122,6 +123,41 @@ public class SharedServiceTests
 
 		async Task<object?> ConnectAsync(Type contract, string name, Version version, CancellationToken ct)
 			=> await Open(name, version, ct) is { } pipe ? await BrokeredServicePipe.ConnectAsync(contract, pipe, ct) : null;
+	}
+
+	/// <summary>Offers in-process services from a table; everything else is unsupported.</summary>
+	public class InProcessHost : DispatchProxy
+	{
+		public IReadOnlyDictionary<Type, object> Services = null!;
+
+		public static IExtensibilityHost Create(IReadOnlyDictionary<Type, object> services)
+		{
+			var host = Create<IExtensibilityHost, InProcessHost>();
+			((InProcessHost)(object)host).Services = services;
+			return host;
+		}
+
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name switch {
+			nameof(IExtensibilityHost.GetInProcessServiceAsync) => Task.FromResult(Services.GetValueOrDefault((Type)args![0]!)),
+			_ => throw new NotSupportedException(method.Name),
+		};
+	}
+
+	// An in-process service without a name: every caller gets the IDE's one instance, not a proxy, and a host that has no
+	// in-process services (an extension in its own process) gives null.
+	[Fact]
+	public async Task AnInProcessService_IsTheIdesOneInstance()
+	{
+		var counter = new Counter();
+		BrokeredServices services = ExtensibilityHosting.CreateExtensibility(
+			InProcessHost.Create(new Dictionary<Type, object> { [typeof(ICounter)] = counter })).Services();
+		Assert.Same(counter, await services.GetServiceAsync<ICounter>(Ct));
+		Assert.Same(counter, await services.GetServiceAsync<ICounter>(Ct));
+		Assert.Null(await services.GetServiceAsync<IOther>(Ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => services.GetServiceAsync<Counter>(Ct));
+
+		BrokeredServices remote = ExtensibilityHosting.CreateExtensibility(new ExtensionToolWindowTests.NullHost()).Services();
+		Assert.Null(await remote.GetServiceAsync<ICounter>(Ct));
 	}
 
 	// An in-process extension's service: each client gets an instance, with inherited methods, events, exceptions and

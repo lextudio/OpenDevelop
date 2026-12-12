@@ -136,7 +136,7 @@ namespace ICSharpCode.UnitTesting
 			if (!TryBeginOperation(kind, out operation))
 				return;
 
-			var executionManager = new TestExecutionManager();
+			var executionManager = new TestExecutionManager(this);
 			using (operation) {
 				await executionManager.RunTestsAsync(selectedTests, options, operation.CancellationToken);
 			}

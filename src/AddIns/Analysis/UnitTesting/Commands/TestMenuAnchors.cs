@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
@@ -35,9 +37,16 @@ namespace ICSharpCode.UnitTesting
 			Placements = [CommandPlacement.KnownPlacements.EntityContextMenu.WithInsertPosition(insertBefore: "MenuBuilder")],
 		};
 
+		ITestService testService;
+
+		public override async Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			await base.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken).ConfigureAwait(false);
+		}
+
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			ITestService testService = SD.GetService<ITestService>();
 			if (testService == null || !TestableCondition.GetTests(testService.OpenSolution, SDExtensibilityHost.CallerOf(context)).Any())
 				return [];
 			return [new DynamicSubmenu("${res:ICSharpCode.NUnitPad.NUnitPadContent.PadName}",

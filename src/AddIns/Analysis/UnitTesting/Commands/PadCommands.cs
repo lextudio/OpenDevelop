@@ -129,12 +129,14 @@ namespace ICSharpCode.UnitTesting
 		};
 
 		// The refresh starts on the main thread, as it did from the menu, since it updates the pad's test tree.
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => RefreshAsync(cancellationToken)).Unwrap();
-
-		static async Task RefreshAsync(CancellationToken cancellationToken)
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			var testService = SD.Services.GetService(typeof(ITestService)) as ITestService;
+			ITestService testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken);
+			await SD.MainThread.InvokeAsync(() => RefreshAsync(testService, cancellationToken)).Unwrap();
+		}
+
+		static async Task RefreshAsync(ITestService testService, CancellationToken cancellationToken)
+		{
 			if (testService?.OpenSolution == null)
 				return;
 			foreach (var test in testService.OpenSolution.NestedTests)

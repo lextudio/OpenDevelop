@@ -60,15 +60,18 @@ namespace ICSharpCode.UnitTesting
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			ITestService testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken).ConfigureAwait(false);
+			if (testService == null)
+				return;
+			await SD.MainThread.InvokeAsync(() => {
 				// Also raised when a run starts; only its end changes a result.
-				if (SD.GetService<ITestService>() is { } testService) {
-					testService.RunningTestsChanged += (_, _) => {
-						if (!testService.IsRunningTests)
-							Extensibility.Editor().InvalidateCodeLenses<TestCodeLensProvider>();
-					};
-				}
+				testService.RunningTestsChanged += (_, _) => {
+					if (!testService.IsRunningTests)
+						Extensibility.Editor().InvalidateCodeLenses<TestCodeLensProvider>();
+				};
 			});
+		}
 	}
 }

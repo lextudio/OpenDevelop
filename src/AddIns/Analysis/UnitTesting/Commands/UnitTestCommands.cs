@@ -39,15 +39,18 @@ namespace ICSharpCode.UnitTesting
 	{
 		ITestService testService;
 
+		/// <summary>The test service the unit testing extension offers to others (and to itself).</summary>
+		protected ITestService TestService => testService;
+
 		/// <summary>True for a command that only makes sense while tests run (Stop).</summary>
 		protected virtual bool EnabledWhileRunning => false;
 
-		public override Task InitializeAsync(CancellationToken cancellationToken)
+		public override async Task InitializeAsync(CancellationToken cancellationToken)
 		{
-			testService = SD.GetRequiredService<ITestService>();
+			testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken).ConfigureAwait(false)
+				?? throw new InvalidOperationException("The test service is not available.");
 			testService.RunningTestsChanged += OnRunningTestsChanged;
 			UpdateState();
-			return Task.CompletedTask;
 		}
 
 		void OnRunningTestsChanged(object sender, EventArgs e) => UpdateState();
@@ -82,7 +85,7 @@ namespace ICSharpCode.UnitTesting
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> OnMainThread(() => {
-				ITestService testService = SD.GetRequiredService<ITestService>();
+				ITestService testService = TestService;
 				if (testService.OpenSolution != null)
 					testService.RunTestsAsync(new [] { testService.OpenSolution }, new TestExecutionOptions()).FireAndForget();
 			});
@@ -101,7 +104,7 @@ namespace ICSharpCode.UnitTesting
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> OnMainThread(() => {
-				ITestService testService = SD.GetRequiredService<ITestService>();
+				ITestService testService = TestService;
 				if (testService.OpenSolution != null) {
 					ITestProject project = testService.OpenSolution.GetTestProject(ProjectService.CurrentProject);
 					if (project != null)
@@ -122,7 +125,7 @@ namespace ICSharpCode.UnitTesting
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> OnMainThread(() => {
-				ITestService testService = SD.GetRequiredService<ITestService>();
+				ITestService testService = TestService;
 				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions()).FireAndForget();
 			});
 	}
@@ -140,7 +143,7 @@ namespace ICSharpCode.UnitTesting
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> OnMainThread(() => {
-				ITestService testService = SD.GetRequiredService<ITestService>();
+				ITestService testService = TestService;
 				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions()).FireAndForget();
 			});
 	}
@@ -157,7 +160,7 @@ namespace ICSharpCode.UnitTesting
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> OnMainThread(() => {
-				ITestService testService = SD.GetRequiredService<ITestService>();
+				ITestService testService = TestService;
 				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions { UseDebugger = true }).FireAndForget();
 			});
 	}
@@ -176,6 +179,6 @@ namespace ICSharpCode.UnitTesting
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> OnMainThread(() => SD.GetRequiredService<ITestService>().CancelRunningTests());
+			=> OnMainThread(() => TestService.CancelRunningTests());
 	}
 }

@@ -47,12 +47,12 @@ namespace ICSharpCode.UnitTesting.Frameworks
 		readonly IStatusBarService statusBarService;
 		readonly IBuildOptions buildOptions;
 		
-		public TestExecutionManager()
+		public TestExecutionManager(ITestService testService)
 		{
 			this.buildService = SD.BuildService;
 			this.taskService = new UnitTestTaskService();
 			this.saveAllFilesCommand = new UnitTestSaveAllFilesCommand();
-			this.testService = SD.GetRequiredService<ITestService>();
+			this.testService = testService;
 			this.workbench = SD.Workbench;
 			this.statusBarService = SD.StatusBar;
 			this.mainThread = SD.MainThread;
@@ -167,7 +167,7 @@ namespace ICSharpCode.UnitTesting.Frameworks
 			if (descriptor == null)
 				return;
 			descriptor.BringPadToFront();
-			unitTestsPad = UnitTestsPadContent.Instance;
+			unitTestsPad = UnitTestsPadContent.For(testService);
 			unitTestsPad.TreeView.SelectedTests = testsByProject.Values;
 		}
 		

@@ -43,7 +43,8 @@ namespace ICSharpCode.UnitTesting
 	{
 		static UnitTestsPadContent instance;
 
-		public static UnitTestsPadContent Instance => instance ??= new UnitTestsPadContent(SD.GetRequiredService<ITestService>());
+		/// <summary>The one pad content, created for <paramref name="testService"/> the first time.</summary>
+		public static UnitTestsPadContent For(ITestService testService) => instance ??= new UnitTestsPadContent(testService);
 
 		ITestService testService;
 		TestTreeView treeView;

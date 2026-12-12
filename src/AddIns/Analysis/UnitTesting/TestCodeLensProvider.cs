@@ -55,7 +55,7 @@ namespace ICSharpCode.UnitTesting
 		{
 			if (codeElement.Kind != CodeElementKind.KnownValues.Method)
 				return null;
-			var testService = SD.GetService<ITestService>();
+			var testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken).ConfigureAwait(false);
 			if (testService == null)
 				return null;
 			var key = new TestKey(codeElement.UniqueIdentifier, codeElementContext.Document.FilePath, codeElement.ProjectGuid);

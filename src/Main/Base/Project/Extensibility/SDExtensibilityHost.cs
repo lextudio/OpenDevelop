@@ -630,6 +630,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return pipe == null ? null : await OpenDevelop.Extensibility.Remoting.BrokeredServicePipe.ConnectAsync(contract, pipe, cancellationToken).ConfigureAwait(false);
 		}
 
+		public Task<object> GetInProcessServiceAsync(Type contract, CancellationToken cancellationToken)
+			=> Task.FromResult(SD.Services.GetService(contract));
+
 		public void ReportError(Exception exception)
 		{
 			LoggingService.Error("An OpenDevelop.Extensibility extension failed", exception);

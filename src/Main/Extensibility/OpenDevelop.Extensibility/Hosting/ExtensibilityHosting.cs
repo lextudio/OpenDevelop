@@ -353,6 +353,13 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<object?> GetBrokeredServiceAsync(Type contract, string name, Version version, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host has no services of other extensions.");
 
+		/// <summary>
+		/// The object in the IDE process that an in-process extension offers as <paramref name="contract"/>
+		/// (<see cref="BrokeredServiceConfiguration(Type, Type)"/>); null when none does or the caller is in a process of its own.
+		/// </summary>
+		Task<object?> GetInProcessServiceAsync(Type contract, CancellationToken cancellationToken)
+			=> Task.FromResult<object?>(null);
+
 		/// <summary>Reports an exception an extension threw outside a command (in an event listener, say).</summary>
 		void ReportError(Exception exception);
 	}
