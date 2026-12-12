@@ -190,6 +190,27 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { ViewToggles.ShowLineNumbers = value; }
 		}
 
+		// The AppContext switch LibreWPF reads (ProGPU.Wpf.Interop.PortablePrimarySelection.EnableSwitchName). LibreWPF
+		// registers the primary selection on Linux only, so elsewhere the switch changes nothing.
+		const string PrimarySelectionSwitch = "LibreWPF.EnablePrimarySelection";
+
+		bool middleClickPastesSelection;
+		/// <summary>
+		/// On Linux, selected text becomes the X11/Wayland primary selection and a middle click pastes it, in the code
+		/// editor and in every other text box of the IDE. Off by default: Windows and macOS have no such behaviour.
+		/// </summary>
+		[DefaultValue(false)]
+		public bool MiddleClickPastesSelection {
+			get { return middleClickPastesSelection; }
+			set {
+				AppContext.SetSwitch(PrimarySelectionSwitch, value);
+				if (middleClickPastesSelection != value) {
+					middleClickPastesSelection = value;
+					OnPropertyChanged("MiddleClickPastesSelection");
+				}
+			}
+		}
+
 		bool showMinimap;
 		[DefaultValue(false)]
 		public bool ShowMinimap {

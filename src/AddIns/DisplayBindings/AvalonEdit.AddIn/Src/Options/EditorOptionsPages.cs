@@ -69,6 +69,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					InProcessSettings.Boolean("enableVirtualSpace", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.EnableVirtualSpace}", () => Options.EnableVirtualSpace, value => Options.EnableVirtualSpace = value),
 					InProcessSettings.Boolean("ctrlClickGoToDefinition", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.CtrlClickGotoDefinition}", () => Options.CtrlClickGoToDefinition, value => Options.CtrlClickGoToDefinition = value),
 					InProcessSettings.Boolean("autoInsertBlockEnd", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox}", () => Options.AutoInsertBlockEnd, value => Options.AutoInsertBlockEnd = value),
+					InProcessSettings.Boolean("middleClickPastesSelection", "Paste the selected text with a middle click (Linux)",
+						() => Options.MiddleClickPastesSelection, value => Options.MiddleClickPastesSelection = value),
 				}),
 			}) { Order = 3 };
 
