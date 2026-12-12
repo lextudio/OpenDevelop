@@ -70,6 +70,13 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return "{\"closed\":true}";
 		}
 
+		[DevFlowAction("od.new-solution-dialog.next", Description = "Go to the configure step of the WPF New Solution dialog, as its Next button does")]
+		public static object NewSolutionDialogNext()
+		{
+			var dialog = System.Windows.Application.Current.Windows.OfType<Templates.NewProjectWindow>().FirstOrDefault();
+			return JsonSerializer.Serialize(new { next = dialog?.GoToConfigureStep() == true });
+		}
+
 		[DevFlowAction("od.new-item-dialog", Description = "Open the WPF New File dialog for integration testing")]
 		public static object NewItemDialog(string targetDirectory)
 		{

@@ -309,11 +309,21 @@ public sealed class NewProjectDialogIntegrationTests
                 await Task.Delay(250);
                 tree = await _app.GetUITreeAsync();
                 var text = tree.ToString();
-                if (text.Contains("NewProjectWindow") && text.Contains("Project name:") && text.Contains("Template options:"))
-                {
-                    if (AssertListsStayAboveButtonRow(tree))
-                        return;
-                }
+                // Step 1 chooses the template: its list ends above the button row.
+                if (text.Contains("NewProjectWindow") && text.Contains("Choose a template") && AssertListsStayAboveButtonRow(tree))
+                    break;
+            }
+            Assert.Contains("Choose a template", tree.ToString());
+
+            // Step 2 names and configures the project.
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog.next")).GetProperty("next").GetBoolean());
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                await Task.Delay(250);
+                tree = await _app.GetUITreeAsync();
+                var text = tree.ToString();
+                if (text.Contains("Configure your new project") && text.Contains("Project name:") && text.Contains("Template options:"))
+                    return;
             }
             Assert.Fail("New Solution dialog did not expose its project-name and template-option controls. UI tree: " + tree);
         }
@@ -338,7 +348,7 @@ public sealed class NewProjectDialogIntegrationTests
             {
                 var top = b.GetProperty("y").GetDouble();
                 var bottom = top + b.GetProperty("height").GetDouble();
-                if (type == "ListView" || type == "TreeView") listsBottom = Math.Max(listsBottom ?? bottom, bottom);
+                if (type == "ListView" || type == "ListBox") listsBottom = Math.Max(listsBottom ?? bottom, bottom);
                 else if (type == "Button") buttonsTop = Math.Max(buttonsTop ?? top, top);
             }
             foreach (var p in n.EnumerateObject()) Walk(p.Value, inDialog);

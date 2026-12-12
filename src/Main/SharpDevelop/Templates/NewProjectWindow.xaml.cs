@@ -30,6 +30,18 @@ namespace ICSharpCode.SharpDevelop.Templates
         const string LastCategoryKey = "Dialogs.NewProjectDialog.LastSelectedCategory";
         const string LastTemplateKey = "Dialogs.NewProjectDialog.LastSelectedTemplate";
         const string CreateSolutionDirectoryKey = "Dialogs.NewProjectDialog.CreateDirectoryForSolution";
+        const string RecentTemplatesKey = "Dialogs.NewProjectDialog.RecentTemplates";
+        const string RecentCategory = "\u0001recent";
+        const int MaxRecentTemplates = 6;
+
+        // The name the dialog proposed; replaced when another template is chosen, kept once the developer types one.
+        string? _proposedName;
+        // The solution name follows the project name until the developer types one of its own.
+        bool _solutionNameEdited;
+        bool _settingSolutionName;
+        IReadOnlyList<string> _recentTemplates = Array.Empty<string>();
+
+        sealed record CategoryChoice(string Header, string Tag);
 
         sealed class TemplateChoice
         {
@@ -42,6 +54,13 @@ namespace ICSharpCode.SharpDevelop.Templates
             public TemplateSummary DefaultTemplate => Variants[0].Template;
             public string DisplayName { get; set; } = "";
             public string? Description => DefaultTemplate.Description;
+            public System.Windows.Media.ImageSource? Icon => TemplateIcons.For(DefaultTemplate);
+
+            /// <summary>"C# · F# · Desktop · Common": the languages to choose from, then the template's categories.</summary>
+            public string TagLine => string.Join("  \u00B7  ", Variants.Select(v => v.Template.Language)
+                .Where(language => !string.IsNullOrWhiteSpace(language))
+                .Concat(DefaultTemplate.Categories.SelectMany(c => c.Split('/')))
+                .Distinct(StringComparer.OrdinalIgnoreCase));
         }
 
         sealed record TemplateOptionChoice(string Key, string DisplayName);
@@ -77,11 +96,25 @@ namespace ICSharpCode.SharpDevelop.Templates
             SolutionNameBox.Text = "";
             CreateSolutionDirectoryBox.IsChecked = SD.PropertyService.Get(CreateSolutionDirectoryKey, true);
             Title = createNewSolution ? "New Solution" : "Add New Project";
+            SearchIcon.Source = TemplateIcons.Load("Icons.16x16.Search");
             SolutionNameLabel.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
             SolutionNameBox.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
             CreateSolutionDirectoryBox.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
             UpdateCreatePath();
             StatusText.Text = ResourceService.GetString("NewProject.Status.LoadingTemplates");
+            _recentTemplates = SD.PropertyService.Get(RecentTemplatesKey, string.Empty)
+                .Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+            ShowStep(1);
+            Loaded += (_, _) => SearchBox.Focus();
+            // Ctrl+E (Cmd+E on macOS) goes back to the search box from anywhere in step 1, as in Visual Studio.
+            PreviewKeyDown += (_, e) => {
+                if (e.Key == System.Windows.Input.Key.E && ChooseStep.Visibility == Visibility.Visible
+                    && (System.Windows.Input.Keyboard.Modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Windows)) != 0) {
+                    SearchBox.Focus();
+                    SearchBox.SelectAll();
+                    e.Handled = true;
+                }
+            };
         }
 
         public static async Task<NewProjectWindow?> ShowAsync(
@@ -104,7 +137,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                     .ToArray();
 
                 dialog.Templates = projectTemplates;
-                AddCategoryTreeItems(dialog.CategoryTree, projectTemplates.SelectMany(t => t.Categories));
+                dialog.AddCategories(projectTemplates.SelectMany(t => t.Categories));
                 dialog.RestoreLastSelection();
                 dialog.ApplyFilter();
             }
@@ -131,7 +164,13 @@ namespace ICSharpCode.SharpDevelop.Templates
                 LanguageBox.DisplayMemberPath = nameof(TemplateLanguageChoice.DisplayName);
                 LanguageBox.SelectedItem = choice.Variants[0];
                 SelectedTemplate = choice.DefaultTemplate;
+                ProposeName(choice.DefaultTemplate);
             }
+            // A choice between languages only when there is one.
+            var languages = choice is { Variants.Count: > 1 } ? Visibility.Visible : Visibility.Collapsed;
+            LanguageLabel.Visibility = languages;
+            LanguageBox.Visibility = languages;
+            NextButton.IsEnabled = choice is not null;
             UpdateTemplateDescription();
             RenderTemplateOptions();
             UpdateCreateButton();
@@ -142,7 +181,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 			ApplyFilter();
 		}
 
-        void OnCategoryChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        void OnCategoryChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             ApplyFilter();
         }
@@ -161,8 +200,13 @@ namespace ICSharpCode.SharpDevelop.Templates
 		void ApplyFilter()
 		{
 			var query = SearchBox.Text.Trim();
-			var category = (CategoryTree.SelectedItem as System.Windows.Controls.TreeViewItem)?.Tag as string;
-			var filtered = Templates.Where(t =>
+			// A search looks through every template, whichever category is selected: the developer typing a name
+			// should not first have to find the category it is filed under.
+			var category = string.IsNullOrEmpty(query) ? (CategoryList.SelectedItem as CategoryChoice)?.Tag : null;
+			var filtered = category == RecentCategory
+				? Templates.Where(t => _recentTemplates.Contains(t.Identity, StringComparer.OrdinalIgnoreCase)
+					|| (!string.IsNullOrWhiteSpace(t.GroupIdentity) && _recentTemplates.Contains(t.GroupIdentity, StringComparer.OrdinalIgnoreCase)))
+				: Templates.Where(t =>
                 string.IsNullOrEmpty(category) || category == AllCategories
                 || t.Categories.Any(templateCategory => templateCategory.Equals(category, StringComparison.OrdinalIgnoreCase)
                     || templateCategory.StartsWith(category + "/", StringComparison.OrdinalIgnoreCase)));
@@ -171,7 +215,8 @@ namespace ICSharpCode.SharpDevelop.Templates
 			var choices = filteredTemplates
                 .GroupBy(t => string.IsNullOrWhiteSpace(t.GroupIdentity) ? t.Identity : t.GroupIdentity, StringComparer.OrdinalIgnoreCase)
                 .Select(group => new TemplateChoice(group))
-                .OrderBy(choice => choice.DefaultTemplate.Name, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(choice => category == RecentCategory ? RecentRank(choice) : 0)
+                .ThenBy(choice => SortName(choice.DefaultTemplate.Name), StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 			var names = TemplateListNames.Create(choices.Select(choice => choice.DefaultTemplate).ToArray());
 			for (var i = 0; i < choices.Length; i++)
@@ -184,6 +229,13 @@ namespace ICSharpCode.SharpDevelop.Templates
                 if (savedChoice is not null)
                     TemplateList.SelectedItem = savedChoice;
             }
+			// Always something selected, so Enter goes on with the best match.
+			if (TemplateList.SelectedItem is null && choices.Length > 0)
+				TemplateList.SelectedItem = string.IsNullOrEmpty(query)
+					? choices.FirstOrDefault(c => string.Equals(c.DefaultTemplate.ShortName, "console", StringComparison.OrdinalIgnoreCase)) ?? choices[0]
+					: choices[0];
+			if (TemplateList.SelectedItem is not null)
+				TemplateList.ScrollIntoView(TemplateList.SelectedItem);
 			StatusText.Text = Templates.Count == 0 ? "No project templates found."
 				: string.IsNullOrEmpty(query) ? $"{choices.Length} template(s) available."
 				: $"{choices.Length} of {Templates.Count} template(s) match.";
@@ -191,55 +243,127 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void UpdateTemplateDescription()
         {
-            if (SelectedTemplate is null)
-            {
-                TemplateTitleText.Text = ResourceService.GetString("NewProject.TemplateDescriptionHint");
-                TemplateDescriptionText.Text = string.Empty;
-                TemplateDetailsText.Text = string.Empty;
-                return;
-            }
+            if (ConfigureStep.Visibility == Visibility.Visible && SelectedTemplate is not null)
+                StepTitleText.Text = "Configure your new project: " + SelectedTemplate.DisplayName;
+        }
 
-            TemplateTitleText.Text = SelectedTemplate.DisplayName;
-            TemplateDescriptionText.Text = SelectedTemplate.Description ?? "No description was supplied by this template.";
-            TemplateDetailsText.Text = $"Short name: {SelectedTemplate.ShortName}" +
-                (string.IsNullOrWhiteSpace(SelectedTemplate.GroupIdentity) ? string.Empty : $"   Group: {SelectedTemplate.GroupIdentity}");
+        // ".NET MAUI App" files under M, beside the other MAUI templates, not above everything.
+        static string SortName(string name) =>
+            name.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase) ? name.Substring(5) : name;
+
+        int RecentRank(TemplateChoice choice)
+        {
+            for (var i = 0; i < _recentTemplates.Count; i++) {
+                if (choice.Variants.Any(v => string.Equals(v.Template.Identity, _recentTemplates[i], StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(v.Template.GroupIdentity, _recentTemplates[i], StringComparison.OrdinalIgnoreCase)))
+                    return i;
+            }
+            return int.MaxValue;
+        }
+
+        /// <summary>Step 1 chooses the template, step 2 names and configures the project.</summary>
+        void ShowStep(int step)
+        {
+            var configure = step == 2;
+            ChooseStep.Visibility = configure ? Visibility.Collapsed : Visibility.Visible;
+            ConfigureStep.Visibility = configure ? Visibility.Visible : Visibility.Collapsed;
+            BackButton.Visibility = configure ? Visibility.Visible : Visibility.Collapsed;
+            NextButton.Visibility = configure ? Visibility.Collapsed : Visibility.Visible;
+            CreateButton.Visibility = configure ? Visibility.Visible : Visibility.Collapsed;
+            CreatePathText.Visibility = configure ? Visibility.Visible : Visibility.Hidden;
+            NextButton.IsDefault = !configure;
+            CreateButton.IsDefault = configure;
+            StepTitleText.Text = "Choose a template";
+            UpdateTemplateDescription();
+            if (configure) {
+                // The name is what the developer most often changes: focus it with the proposal selected.
+                NameBox.Focus();
+                NameBox.SelectAll();
+            } else {
+                SearchBox.Focus();
+            }
+        }
+
+        /// <summary>Goes to the configure step, as Next does; for DevFlow tests.</summary>
+        public bool GoToConfigureStep()
+        {
+            if (SelectedTemplate is null)
+                return false;
+            ShowStep(2);
+            return true;
+        }
+
+        void OnNextClick(object sender, RoutedEventArgs e) => GoToConfigureStep();
+
+        void OnBackClick(object sender, RoutedEventArgs e) => ShowStep(1);
+
+        void OnTemplateDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource is DependencyObject source
+                && System.Windows.Controls.ItemsControl.ContainerFromElement(TemplateList, source) is not null)
+                GoToConfigureStep();
+        }
+
+        // Down from the search box goes into the list, so typing, arrows and Enter pick a template without the mouse.
+        void OnSearchKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key != System.Windows.Input.Key.Down || TemplateList.Items.Count == 0)
+                return;
+            if (TemplateList.SelectedIndex < 0)
+                TemplateList.SelectedIndex = 0;
+            (TemplateList.ItemContainerGenerator.ContainerFromIndex(TemplateList.SelectedIndex) as UIElement)?.Focus();
+            e.Handled = true;
+        }
+
+        /// <summary>
+        /// Proposes a project name from the template, "ConsoleApp1" style, unused in the location; the developer's own
+        /// name stays.
+        /// </summary>
+        void ProposeName(TemplateSummary template)
+        {
+            if (!string.IsNullOrWhiteSpace(NameBox.Text) && NameBox.Text != _proposedName)
+                return;
+            var stem = new string(template.Name.Where(char.IsLetterOrDigit).ToArray());
+            if (stem.Length == 0)
+                stem = "Project";
+            var name = stem + "1";
+            try {
+                for (var n = 1; n < 100; n++) {
+                    name = stem + n;
+                    if (!Directory.Exists(Path.Combine(Location, name)))
+                        break;
+                }
+            } catch (ArgumentException) {
+            }
+            _proposedName = name;
+            NameBox.Text = name;
         }
 
         void RestoreLastSelection()
         {
             var lastCategory = SD.PropertyService.Get(LastCategoryKey, AllCategories);
-            foreach (var item in CategoryTree.Items.OfType<System.Windows.Controls.TreeViewItem>())
-            {
-                if (string.Equals(item.Tag as string, lastCategory, StringComparison.OrdinalIgnoreCase))
-                {
-                    item.IsSelected = true;
-                    break;
-                }
-            }
+            // Recently used templates first when there are any: most new projects repeat a recent kind.
+            var items = CategoryList.Items.OfType<CategoryChoice>().ToList();
+            CategoryList.SelectedItem = items.FirstOrDefault(item => item.Tag == RecentCategory)
+                ?? items.FirstOrDefault(item => string.Equals(item.Tag, lastCategory, StringComparison.OrdinalIgnoreCase))
+                ?? items.FirstOrDefault();
             TemplateList.Tag = SD.PropertyService.Get(LastTemplateKey, string.Empty);
         }
 
-        static void AddCategoryTreeItems(System.Windows.Controls.TreeView tree, IEnumerable<string> categories)
+        /// <summary>Recent, all, then each top-level category (a category's subcategories are in it).</summary>
+        void AddCategories(IEnumerable<string> categories)
         {
-            tree.Items.Add(new System.Windows.Controls.TreeViewItem { Header = ResourceService.GetString("NewProject.AllTypes"), Tag = AllCategories, IsSelected = true });
-            var nodes = new Dictionary<string, System.Windows.Controls.TreeViewItem>(StringComparer.OrdinalIgnoreCase);
-            foreach (var category in categories.Where(category => !string.IsNullOrWhiteSpace(category))
-                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(category => category, StringComparer.OrdinalIgnoreCase))
-            {
-                System.Windows.Controls.ItemsControl parent = tree;
-                var path = string.Empty;
-                foreach (var segment in category.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    path = string.IsNullOrEmpty(path) ? segment : path + "/" + segment;
-                    if (!nodes.TryGetValue(path, out var node))
-                    {
-                        node = new System.Windows.Controls.TreeViewItem { Header = segment, Tag = path };
-                        parent.Items.Add(node);
-                        nodes.Add(path, node);
-                    }
-                    parent = node;
-                }
-            }
+            var items = new List<CategoryChoice>();
+            if (_recentTemplates.Count > 0)
+                items.Add(new CategoryChoice("Recent", RecentCategory));
+            items.Add(new CategoryChoice(ResourceService.GetString("NewProject.AllTypes"), AllCategories));
+            items.AddRange(categories
+                .Select(category => category.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())
+                .Where(category => !string.IsNullOrWhiteSpace(category))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(category => category, StringComparer.OrdinalIgnoreCase)
+                .Select(category => new CategoryChoice(category!, category!)));
+            CategoryList.ItemsSource = items;
         }
 
         void RenderTemplateOptions()
@@ -249,10 +373,12 @@ namespace ICSharpCode.SharpDevelop.Templates
             if (SelectedTemplate is null)
                 return;
 
-            foreach (var option in SelectedTemplate.TemplateParameters.Where(IsUserVisibleTemplateOption))
+            // The target framework first: of a template's options it is the one a developer checks every time.
+            foreach (var option in SelectedTemplate.TemplateParameters.Where(IsUserVisibleTemplateOption)
+                .OrderBy(option => option.Name.Equals("Framework", StringComparison.OrdinalIgnoreCase) ? 0 : 1))
             {
                 var panel = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 5) };
-                panel.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(185) });
+                panel.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(150) });
                 panel.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition());
                 var label = new System.Windows.Controls.Label
                 {
@@ -336,6 +462,11 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void OnNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
+            if (_createNewSolution && !_solutionNameEdited && SolutionNameBox is not null) {
+                _settingSolutionName = true;
+                SolutionNameBox.Text = NameBox.Text;
+                _settingSolutionName = false;
+            }
             UpdateCreateButton();
             UpdateCreatePath();
         }
@@ -348,6 +479,8 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         void OnSolutionNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
+            if (!_settingSolutionName)
+                _solutionNameEdited = !string.IsNullOrEmpty(SolutionNameBox.Text) && SolutionNameBox.Text != NameBox.Text;
             UpdateCreateButton();
             UpdateCreatePath();
         }
@@ -379,12 +512,26 @@ namespace ICSharpCode.SharpDevelop.Templates
             var root = _createNewSolution && CreateSolutionDirectory && !string.IsNullOrWhiteSpace(solutionName)
                     ? Path.Combine(location, solutionName)
                     : location;
-                CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn") + Path.Combine(root, projectName);
+                var projectDirectory = Path.Combine(root, projectName);
+                CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn") + projectDirectory;
+                ShowValidation(Directory.Exists(projectDirectory) && Directory.EnumerateFileSystemEntries(projectDirectory).Any()
+                    ? $"The folder {projectDirectory} already exists and is not empty. The template may overwrite files in it."
+                    : null);
+                return;
             }
             catch (ArgumentException)
             {
                 CreatePathText.Text = ResourceService.GetString("NewProject.InvalidLocation");
             }
+            ShowValidation(null);
+        }
+
+        void ShowValidation(string? message)
+        {
+            if (ValidationText is null)
+                return;
+            ValidationText.Text = message ?? string.Empty;
+            ValidationText.Visibility = message is null ? Visibility.Collapsed : Visibility.Visible;
         }
 
         void OnBrowseLocationClick(object sender, RoutedEventArgs e)
@@ -409,8 +556,12 @@ namespace ICSharpCode.SharpDevelop.Templates
             // A project added to a solution goes beside it; that says nothing about where new solutions belong.
             if (_createNewSolution)
                 ProjectAndSolutionOptions.DefaultProjectCreationPath = Location;
-            SD.PropertyService.Set(LastCategoryKey,
-                (CategoryTree.SelectedItem as System.Windows.Controls.TreeViewItem)?.Tag as string ?? AllCategories);
+            if ((CategoryList.SelectedItem as CategoryChoice)?.Tag is { } category && category != RecentCategory)
+                SD.PropertyService.Set(LastCategoryKey, category);
+            var templateKey = string.IsNullOrWhiteSpace(SelectedTemplate.GroupIdentity) ? SelectedTemplate.Identity : SelectedTemplate.GroupIdentity!;
+            SD.PropertyService.Set(RecentTemplatesKey, string.Join("|", new[] { templateKey }
+                .Concat(_recentTemplates.Where(t => !string.Equals(t, templateKey, StringComparison.OrdinalIgnoreCase)))
+                .Take(MaxRecentTemplates)));
             SD.PropertyService.Set(LastTemplateKey, SelectedTemplate.Identity);
             SD.PropertyService.Set(CreateSolutionDirectoryKey, CreateSolutionDirectory);
             this.CloseDialog(true);
@@ -420,7 +571,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             if (name is "." or ".." || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             {
-                StatusText.Text = $"Enter a valid {kind} name. It cannot contain file-name punctuation.";
+                ShowValidation($"Enter a valid {kind} name. It cannot contain file-name punctuation.");
                 return false;
             }
 
@@ -431,7 +582,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                StatusText.Text = ResourceService.GetString("NewProject.InvalidLocation");
+                ShowValidation(ResourceService.GetString("NewProject.InvalidLocation"));
                 return false;
             }
         }
@@ -478,6 +629,43 @@ namespace ICSharpCode.SharpDevelop.Templates
             }
 
             return values;
+        }
+    }
+
+    /// <summary>A template's icon, from the VS 2026 image library, by what its name and categories say it makes.</summary>
+    static class TemplateIcons
+    {
+        static readonly (string Word, string Icon)[] Rules = {
+            ("test", "TestGroup"), ("xunit", "TestGroup"), ("nunit", "TestGroup"), ("mstest", "TestGroup"),
+            ("blazor", "Blazor"), ("aspire", "AspireApplication"), ("grpc", "GRPC"), ("api", "WebAPI"),
+            ("web", "WebApplication"), ("razor", "WebApplication"), ("mvc", "WebApplication"),
+            ("wpf", "WPFApplication"), ("windows forms", "WindowsForm"), ("winforms", "WindowsForm"),
+            ("android", "Android"), ("ios", "Phone"), ("maui", "Phone"), ("mobile", "Phone"),
+            ("extension", "Extension"), ("library", "CSClassLibrary"), ("console", "CSConsole"),
+            ("cloud", "Cloud"), ("package", "Package"),
+        };
+
+        public static System.Windows.Media.ImageSource? For(TemplateSummary template)
+        {
+            var text = (template.Name + " " + template.ShortName + " " + string.Join(" ", template.Categories)).ToLowerInvariant();
+            foreach (var (word, icon) in Rules) {
+                if (text.Contains(word))
+                    return Load("Icons.16x16." + icon);
+            }
+            return Load(template.Language switch {
+                "F#" => "Icons.16x16.FSApplication",
+                "VB" => "Icons.16x16.VBApplication",
+                _ => "Icons.16x16.CSApplication",
+            });
+        }
+
+        public static System.Windows.Media.ImageSource? Load(string key)
+        {
+            try {
+                return ICSharpCode.Core.Presentation.PresentationResourceService.GetImageSource(key);
+            } catch (Exception) {
+                return null;
+            }
         }
     }
 }

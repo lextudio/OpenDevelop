@@ -1,119 +1,160 @@
 <Window x:Class="ICSharpCode.SharpDevelop.Templates.NewProjectWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+        xmlns:core="http://icsharpcode.net/sharpdevelop/core"
         Title="{core:Localize Dialog.NewProject.Title}"
-        Width="780" Height="680"
+        Width="880" Height="620" MinWidth="680" MinHeight="460"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResize">
   <Window.Resources>
-    <Style TargetType="ListViewItem">
-      <Setter Property="Padding" Value="4" />
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="Label">
+      <Setter Property="Padding" Value="0,10,0,3" />
+    </Style>
+    <Style x:Key="CategoryItem" TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+    <Style x:Key="TemplateCard" TargetType="ListViewItem">
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
   </Window.Resources>
 
-  <Grid Margin="12">
+  <Grid>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <Label Grid.Row="0" Content="{core:Localize Dialog.NewProject.ProjectNameLabel}" Target="{Binding ElementName=NameBox}" />
-    <TextBox x:Name="NameBox"
-             Grid.Row="0"
-             Margin="105,0,0,4"
-             ToolTip="{core:Localize Dialog.NewProject.ProjectNameToolTip}"
-             TextChanged="OnNameChanged" />
+    <!-- Where the developer is: which step, and for step 2 which template. -->
+    <Border Grid.Row="0" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="16,10">
+      <TextBlock x:Name="StepTitleText" FontSize="15" FontWeight="SemiBold" Text="Choose a template" />
+    </Border>
 
-    <Label Grid.Row="1" Content="{core:Localize Dialog.NewProject.LocationLabel}" Target="{Binding ElementName=LocationBox}" />
-    <Grid Grid.Row="1" Margin="105,0,0,8">
-      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-      <TextBox x:Name="LocationBox"
-             Grid.Column="0"
-             ToolTip="{core:Localize Dialog.NewProject.LocationToolTip}"
-             TextChanged="OnLocationChanged" />
-      <Button Grid.Column="1" Content="{core:Localize Dialog.NewProject.Browse}" Margin="8,0,0,0" Padding="10,2"
-              ToolTip="{core:Localize Dialog.NewProject.BrowseToolTip}"
-              Click="OnBrowseLocationClick" />
-    </Grid>
-
-    <Label x:Name="SolutionNameLabel" Grid.Row="2" Content="{core:Localize Dialog.NewProject.SolutionNameLabel}" Target="{Binding ElementName=SolutionNameBox}" />
-    <TextBox x:Name="SolutionNameBox" Grid.Row="2" Margin="105,0,0,4"
-             ToolTip="{core:Localize Dialog.NewProject.SolutionNameToolTip}"
-             TextChanged="OnSolutionNameChanged" />
-    <CheckBox x:Name="CreateSolutionDirectoryBox" Grid.Row="3" Grid.ColumnSpan="2"
-              Content="{core:Localize Dialog.NewProject.CreateDirectoryForSolution}" IsChecked="True"
-              ToolTip="{core:Localize Dialog.NewProject.CreateDirectoryForSolutionToolTip}"
-              Checked="OnSolutionDirectoryChanged" Unchecked="OnSolutionDirectoryChanged" />
-
-    <Grid Grid.Row="4" Margin="0,4,0,8">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="210" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <Grid Grid.Column="0">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-        <Label Content="{core:Localize Dialog.NewProject.ProjectTypeLabel}" Target="{Binding ElementName=CategoryTree}" Padding="0,0,0,4" />
-        <TreeView x:Name="CategoryTree" Grid.Row="1" ToolTip="{core:Localize Dialog.NewProject.ProjectTypeToolTip}"
-                  ScrollViewer.VerticalScrollBarVisibility="Auto"
-                  SelectedItemChanged="OnCategoryChanged" />
-      </Grid>
-      <Grid Grid.Column="2">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions>
-          <TextBox x:Name="SearchBox" ToolTip="{core:Localize Dialog.NewProject.SearchToolTip}" TextChanged="OnSearchChanged" />
-          <ComboBox x:Name="LanguageBox" Grid.Column="1" Margin="8,0,0,0" ToolTip="{core:Localize Dialog.NewProject.LanguageToolTip}" SelectionChanged="OnLanguageChanged" />
+    <!-- Step 1: choose a template. Search first (focused on open), categories beside the list. -->
+    <Grid x:Name="ChooseStep" Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="180" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0" Padding="8,10">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionLabel}" Margin="8,0,0,4"
+                     Text="{core:Localize Dialog.NewProject.ProjectTypeLabel}" />
+          <ListBox x:Name="CategoryList" BorderThickness="0" Background="Transparent"
+                   ItemContainerStyle="{StaticResource CategoryItem}"
+                   ToolTip="{core:Localize Dialog.NewProject.ProjectTypeToolTip}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   DisplayMemberPath="Header"
+                   SelectionChanged="OnCategoryChanged" />
+        </DockPanel>
+      </Border>
+      <DockPanel Grid.Column="1" Margin="12,10,16,0">
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+          <TextBox x:Name="SearchBox" Padding="22,3,4,3"
+                   ToolTip="{core:Localize Dialog.NewProject.SearchToolTip}"
+                   TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown" />
+          <Image x:Name="SearchIcon" Width="14" Height="14" HorizontalAlignment="Left" Margin="5,0,0,0" IsHitTestVisible="False" />
+          <TextBlock Text="Search templates (Ctrl+E)" Margin="23,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                     Foreground="{DynamicResource MutedForeground}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
         </Grid>
-        <ListView x:Name="TemplateList" Grid.Row="1" SelectionMode="Single" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="OnSelectionChanged" Margin="0,6,0,6">
-          <ListView.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" /><TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedForeground}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" /></StackPanel></DataTemplate></ListView.ItemTemplate>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,4,0,6" Foreground="{DynamicResource MutedForeground}" />
+        <ListView x:Name="TemplateList" SelectionMode="Single" BorderThickness="0" Background="Transparent"
+                  ItemContainerStyle="{StaticResource TemplateCard}"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  SelectionChanged="OnSelectionChanged" MouseDoubleClick="OnTemplateDoubleClick">
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <DockPanel>
+                <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Top" />
+                <StackPanel>
+                  <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedForeground}" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding TagLine}" Margin="0,3,0,0" FontSize="11" Foreground="{DynamicResource MutedForeground}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListView.ItemTemplate>
         </ListView>
-        <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Padding="7">
-          <StackPanel><TextBlock x:Name="TemplateTitleText" FontWeight="SemiBold" /><TextBlock x:Name="TemplateDescriptionText" TextWrapping="Wrap" Foreground="{DynamicResource MutedForeground}" /><TextBlock x:Name="TemplateDetailsText" Margin="0,4,0,0" Foreground="{DynamicResource MutedForeground}" /></StackPanel>
-        </Border>
-      </Grid>
+      </DockPanel>
     </Grid>
 
-    <StackPanel Grid.Row="5" Margin="0,0,0,6">
-      <Label Content="{core:Localize Dialog.NewProject.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" Padding="0,0,0,3" />
-      <ScrollViewer Height="115" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel x:Name="TemplateOptionsPanel" />
-      </ScrollViewer>
-    </StackPanel>
-    <Label Grid.Row="6" Content="{core:Localize Dialog.NewProject.AdvancedTemplateOptionsLabel}" Target="{Binding ElementName=ParametersBox}" />
-    <TextBox x:Name="ParametersBox" Grid.Row="6"
-             AcceptsReturn="True"
-             TextWrapping="Wrap"
-             VerticalScrollBarVisibility="Auto"
-             ToolTip="{core:Localize Dialog.NewProject.TemplateOptionsToolTip}"
-             Margin="0,20,0,8" MinHeight="42" MaxHeight="64" />
+    <!-- Step 2: configure. Left: what it is called and where it goes. Right: what the template does. -->
+    <Grid x:Name="ConfigureStep" Grid.Row="1" Margin="16,4,16,8" Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <Label Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.ProjectNameLabel}" Target="{Binding ElementName=NameBox}" />
+        <TextBox x:Name="NameBox" Padding="3" ToolTip="{core:Localize Dialog.NewProject.ProjectNameToolTip}" TextChanged="OnNameChanged" />
 
-    <TextBlock x:Name="StatusText"
-               Grid.Row="7"
-               Foreground="{DynamicResource MutedForeground}"
-               Margin="0,0,0,8" />
+        <Label Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.LocationLabel}" Target="{Binding ElementName=LocationBox}" />
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+          <TextBox x:Name="LocationBox" Padding="3" ToolTip="{core:Localize Dialog.NewProject.LocationToolTip}" TextChanged="OnLocationChanged" />
+          <Button Grid.Column="1" Content="{core:Localize Dialog.NewProject.Browse}" Margin="6,0,0,0" Padding="10,2"
+                  ToolTip="{core:Localize Dialog.NewProject.BrowseToolTip}" Click="OnBrowseLocationClick" />
+        </Grid>
 
-    <TextBlock x:Name="CreatePathText"
-               Grid.Row="8"
-               Foreground="{DynamicResource MutedForeground}"
-               TextTrimming="CharacterEllipsis"
-               ToolTip="{core:Localize Dialog.NewProject.CreateInToolTip}"
-               Margin="0,0,0,8" />
+        <Label x:Name="SolutionNameLabel" Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.SolutionNameLabel}" Target="{Binding ElementName=SolutionNameBox}" />
+        <TextBox x:Name="SolutionNameBox" Padding="3" ToolTip="{core:Localize Dialog.NewProject.SolutionNameToolTip}" TextChanged="OnSolutionNameChanged" />
+        <CheckBox x:Name="CreateSolutionDirectoryBox" Margin="0,10,0,0" IsChecked="True"
+                  Content="{core:Localize Dialog.NewProject.CreateDirectoryForSolution}"
+                  ToolTip="{core:Localize Dialog.NewProject.CreateDirectoryForSolutionToolTip}"
+                  Checked="OnSolutionDirectoryChanged" Unchecked="OnSolutionDirectoryChanged" />
 
-    <StackPanel Grid.Row="9" Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button x:Name="CreateButton"
-              Content="{core:Localize Dialog.NewProject.Create}"
-              IsEnabled="False"
-              Click="OnCreateClick"
-              Margin="0,0,8,0"
-              Padding="12,4" />
-      <Button Content="{core:Localize Global.Cancel}"
-              Click="OnCancelClick"
-              Padding="12,4" />
-    </StackPanel>
+        <TextBlock x:Name="ValidationText" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#FFD13438" Visibility="Collapsed" />
+      </StackPanel>
+
+      <DockPanel Grid.Column="2">
+        <StackPanel DockPanel.Dock="Top">
+          <Label x:Name="LanguageLabel" Style="{StaticResource FieldLabel}" Content="Language:" Target="{Binding ElementName=LanguageBox}" />
+          <ComboBox x:Name="LanguageBox" ToolTip="{core:Localize Dialog.NewProject.LanguageToolTip}" SelectionChanged="OnLanguageChanged" />
+          <Label Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" />
+        </StackPanel>
+        <Expander DockPanel.Dock="Bottom" Margin="0,8,0,0" Header="{core:Localize Dialog.NewProject.AdvancedTemplateOptionsLabel}">
+          <TextBox x:Name="ParametersBox" Margin="0,4,0,0" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas, Menlo, monospace"
+                   VerticalScrollBarVisibility="Auto" MinHeight="48" MaxHeight="80"
+                   ToolTip="{core:Localize Dialog.NewProject.TemplateOptionsToolTip}" />
+        </Expander>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="TemplateOptionsPanel" />
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+
+    <!-- Footer: where the project will land (step 2), and the step's buttons. -->
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="16,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="BackButton" Content="Back" Padding="14,4" Margin="0,0,8,0" Visibility="Collapsed" Click="OnBackClick" />
+          <Button x:Name="NextButton" Content="Next" Padding="14,4" Margin="0,0,8,0" IsDefault="True" IsEnabled="False" Click="OnNextClick" />
+          <Button x:Name="CreateButton" Content="{core:Localize Dialog.NewProject.Create}" Padding="14,4" Margin="0,0,8,0"
+                  IsEnabled="False" Visibility="Collapsed" Click="OnCreateClick" />
+          <Button Content="{core:Localize Global.Cancel}" Padding="14,4" IsCancel="True" Click="OnCancelClick" />
+        </StackPanel>
+        <TextBlock x:Name="CreatePathText" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Hidden"
+                   Foreground="{DynamicResource MutedForeground}" TextTrimming="CharacterEllipsis"
+                   ToolTip="{core:Localize Dialog.NewProject.CreateInToolTip}" />
+      </DockPanel>
+    </Border>
   </Grid>
 </Window>
