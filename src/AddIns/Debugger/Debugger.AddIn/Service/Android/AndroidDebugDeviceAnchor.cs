@@ -26,7 +26,7 @@ namespace Debugger.AddIn.Android
 			var project = SD.ProjectService.CurrentSolution?.StartupProject;
 			if (project == null) return Array.Empty<DynamicMenuItem>();
 			string preferred = project.Preferences.Get(AndroidDebugProjectBehavior.DevicePreferenceKey, string.Empty);
-			return BuildChoices(ListDevices(), preferred, StringParser.Parse("${res:MainWindow.Windows.Debug.AndroidDevice.Automatic}"))
+			return BuildChoices(ListDevices(), preferred, "${res:MainWindow.Windows.Debug.AndroidDevice.Automatic}")
 				.Select(choice => new DynamicMenuCommand(choice.Label, (_, _) => SD.MainThread.InvokeAsync(() => Select(project, choice.Serial))) { IsChecked = choice.IsChecked })
 				.ToArray();
 		}

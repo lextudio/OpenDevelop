@@ -38,7 +38,7 @@ namespace Debugger.AddIn.Ios
 				return new[] { new DynamicMenuCommand("${res:MainWindow.Windows.Debug.IosSimulator.Refreshing}", (_, _) => Task.CompletedTask) { IsEnabled = false } };
 			}
 			var preferred = project.Preferences.Get(IosSimulatorProjectBehavior.SimulatorPreferenceKey, string.Empty);
-			return BuildChoices(devices, preferred, StringParser.Parse("${res:MainWindow.Windows.Debug.IosSimulator.Automatic}"))
+			return BuildChoices(devices, preferred, "${res:MainWindow.Windows.Debug.IosSimulator.Automatic}")
 				.Select(choice => new DynamicMenuCommand(choice.Label, (_, _) => SD.MainThread.InvokeAsync(() => Select(project, choice.Udid))) { IsChecked = choice.IsChecked })
 				.ToArray();
 		}
