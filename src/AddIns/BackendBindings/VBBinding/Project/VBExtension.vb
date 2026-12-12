@@ -5,6 +5,7 @@ Imports ICSharpCode.SharpDevelop.Gui.OptionPanels
 Imports OpenDevelop.Extensibility
 Imports OpenDevelop.Extensibility.Commands
 Imports OpenDevelop.Extensibility.Documents
+Imports OpenDevelop.Extensibility.Languages
 Imports OpenDevelop.Extensibility.Projects
 
 ''' <summary>
@@ -49,7 +50,7 @@ Public NotInheritable Class VBExtension
 	}
 End Class
 
-''' <summary>Registers the VB language service and the "open" lens providers.</summary>
+''' <summary>Shows the IDE's language-service lenses in VB files; the IDE's built-in Roslyn service serves .vb.</summary>
 <Contribution>
 Public NotInheritable Class VBStartupCommand
 	Inherits Command
@@ -61,9 +62,6 @@ Public NotInheritable Class VBStartupCommand
 	End Property
 
 	Public Overrides Function ExecuteCommandAsync(context As IClientContext, cancellationToken As CancellationToken) As Task
-		Return SD.MainThread.InvokeAsync(Sub()
-			                                 Call New RegisterVisualBasicLanguageServiceCommand().Run()
-			                                 Call New RegisterVisualBasicOpenLensProvidersCommand().Run()
-		                                 End Sub)
+		Return Extensibility.Languages().ShowLanguageServiceLensesAsync("VisualBasic", ".vb", cancellationToken)
 	End Function
 End Class

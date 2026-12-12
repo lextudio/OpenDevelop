@@ -15,7 +15,7 @@ using ICSharpCode.SharpDevelop.Project;
 namespace ICSharpCode.SharpDevelop.LanguageServices
 {
 	/// <summary>
-	/// The IDE's built-in C# language service: .cs files are served by the Roslyn host process (RoslynHost/, deployed with
+	/// The IDE's built-in C# and Visual Basic language service: .cs and .vb files are served by the Roslyn host process (RoslynHost/, deployed with
 	/// the application) through <see cref="RemoteLanguageService"/>, with the open solution's MSBuild projects pushed to it
 	/// as they open, reload, change output type and build. Started once by the workbench, before the extensions' startup.
 	/// </summary>
@@ -23,6 +23,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 	{
 		ICSharpCode.SharpDevelop.LanguageServices.ILanguageService service;
 		IDisposable registration;
+		IDisposable visualBasicRegistration;
 		IDisposable solutionOpenedSubscription;
 		IDisposable solutionClosedSubscription;
 		IDisposable projectReloadedSubscription;
@@ -59,6 +60,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			});
 			registration = registry.RegisterExtension(".cs", service);
 			OpenLens.LanguageOpenLensProvider.Register("CSharp", ".cs");
+			// The same Roslyn host serves Visual Basic; the VB binding shows its own lenses.
+			visualBasicRegistration = registry.RegisterExtension(".vb", service);
 			solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpened);
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			projectReloadedSubscription = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectReloaded);
@@ -426,6 +429,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			if (buildService != null)
 				buildService.BuildFinished -= OnBuildFinished;
 			registration?.Dispose();
+			visualBasicRegistration?.Dispose();
 			(service as IDisposable)?.Dispose();
 		}
 	}
