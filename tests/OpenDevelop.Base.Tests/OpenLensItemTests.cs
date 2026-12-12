@@ -25,3 +25,15 @@ public class OpenLensItemTests
 		Assert.False(Item("  ").HasContent);
 	}
 }
+
+public class ExtensionCodeLensOrderTests
+{
+	[Fact]
+	public void ANegativePriority_PutsTheProviderBeforeTheBuiltInLenses()
+	{
+		// The built-in references lens has Order 0 (LanguageOpenLensProvider); the test status button asks for -1 to lead.
+		Assert.True(new ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider(typeof(object), priority: -1).Order < 0);
+		Assert.Equal(1004, new ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider(typeof(object), priority: 4).Order);
+		Assert.Equal(1000, new ICSharpCode.SharpDevelop.Extensibility.ExtensionCodeLensProvider(typeof(object)).Order);
+	}
+}

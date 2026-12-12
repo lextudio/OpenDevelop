@@ -249,7 +249,10 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public string DisplayName { get; }
 
-		/// <summary>Orders this provider's lenses among the others on an element: lower first.</summary>
+		/// <summary>
+		/// Orders this provider's lenses among the others on an element: lower first. The IDE's own lenses (references) come
+		/// before every provider with a priority of 0 or more; a negative priority places the provider ahead of them.
+		/// </summary>
 		public int Priority { get; init; }
 
 		/// <summary>

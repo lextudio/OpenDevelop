@@ -49,7 +49,7 @@ namespace ICSharpCode.UnitTesting
 	[Contribution]
 	public sealed class TestCodeLensProvider : ExtensionPart, ICodeLensProvider
 	{
-		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Unit tests") { Priority = 3 };
+		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Unit tests") { Priority = -1 }; // first in the row, before the references
 
 		public async Task<CodeLens> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
 		{

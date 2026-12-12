@@ -58,8 +58,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public string Id => ProviderIdOf(ProviderType.FullName!);
 
-		/// <summary>After the built-in lenses (references, tests), ordered by the provider's priority.</summary>
-		public int Order => 1000 + priority;
+		/// <summary>
+		/// After the built-in lenses (references), ordered by the provider's priority; a negative priority puts the provider
+		/// before them, at the start of the row (the test status button).
+		/// </summary>
+		public int Order => priority < 0 ? priority : 1000 + priority;
 
 		public void Attach(ITextEditor editor)
 		{
