@@ -10,6 +10,7 @@ using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
@@ -26,28 +27,30 @@ namespace ICSharpCode.AspNetCore.AddIn
 
 		// On the main thread, which the awaits below come back to.
 		public override System.Threading.Tasks.Task ExecuteCommandAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
-			=> System.Threading.Tasks.TaskExtensions.Unwrap(SD.MainThread.InvokeAsync(() => RunAsync(cancellationToken)));
+			=> System.Threading.Tasks.TaskExtensions.Unwrap(SD.MainThread.InvokeAsync(() => RunAsync(context, cancellationToken)));
 
-		async System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken)
+		async System.Threading.Tasks.Task RunAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
 		{
 			var shell = Extensibility.Shell();
-			var project = SD.ProjectService.CurrentProject;
+			// The project the menu was opened on.
+			var project = await Extensibility.Workspaces().GetActiveProjectAsync(context, cancellationToken);
 			if (project == null) return;
+			string projectDirectory = System.IO.Path.GetDirectoryName(project.Path);
 			// dotnet publish builds the project: it runs the project's own MSBuild targets and tasks.
 			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild)) {
 				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild), PromptOptions.WarningConfirm, cancellationToken);
 				return;
 			}
-			var profile = PublishProfileDialog.Select(project.Directory);
+			var profile = PublishProfileDialog.Select(projectDirectory);
 			if (profile == null) return;
 			try {
 				if (profile.SaveChanges) profile.Profile.Save();
 				ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll();
-				var command = AspNetCorePublishCommand.Create(project.FileName.ToString(), profile.Profile);
+				var command = AspNetCorePublishCommand.Create(project.Path, profile.Profile);
 				using var runner = new ProcessRunner { WorkingDirectory = DirectoryName.Create(command.WorkingDirectory) };
 				var exitCode = await runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, command.FileName, command.ArgumentList.ToArray());
 				if (exitCode == 0) {
-					var output = AspNetCorePublishCommand.GetOutputDirectory(project.FileName.ToString(), profile.Profile);
+					var output = AspNetCorePublishCommand.GetOutputDirectory(project.Path, profile.Profile);
 					Directory.CreateDirectory(output);
 					System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(output) { UseShellExecute = true });
 				} else {

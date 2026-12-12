@@ -7,6 +7,7 @@ using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
@@ -23,13 +24,15 @@ namespace ICSharpCode.AspNetCore.AddIn
 
 		// On the main thread, which the awaits below come back to.
 		public override System.Threading.Tasks.Task ExecuteCommandAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
-			=> System.Threading.Tasks.TaskExtensions.Unwrap(SD.MainThread.InvokeAsync(() => RunAsync(cancellationToken)));
+			=> System.Threading.Tasks.TaskExtensions.Unwrap(SD.MainThread.InvokeAsync(() => RunAsync(context, cancellationToken)));
 
-		async System.Threading.Tasks.Task RunAsync(System.Threading.CancellationToken cancellationToken)
+		async System.Threading.Tasks.Task RunAsync(IClientContext context, System.Threading.CancellationToken cancellationToken)
 		{
 			var shell = Extensibility.Shell();
-			var project = SD.ProjectService.CurrentProject;
+			// The project the menu was opened on.
+			var project = await Extensibility.Workspaces().GetActiveProjectAsync(context, cancellationToken);
 			if (project == null) return;
+			string projectDirectory = System.IO.Path.GetDirectoryName(project.Path);
 			// The scaffolding tool builds the project and is run from a shell in the project folder.
 			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild) || !WorkspaceTrust.Demand(TrustCapability.LaunchTerminal)) {
 				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild), PromptOptions.WarningConfirm, cancellationToken);
@@ -41,7 +44,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 					return;
 				}
 				ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll();
-				Process.Start(AspNetCoreScaffolding.CreateInteractiveTerminalCommand(project.Directory));
+				Process.Start(AspNetCoreScaffolding.CreateInteractiveTerminalCommand(projectDirectory));
 			}
 			catch (Exception ex) { await shell.ShowPromptAsync("Could not start ASP.NET Core scaffolding: " + ex.Message, PromptOptions.ErrorConfirm, cancellationToken); }
 		}

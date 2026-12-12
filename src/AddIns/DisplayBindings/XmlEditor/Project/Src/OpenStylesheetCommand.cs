@@ -24,6 +24,7 @@ using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
+using OpenDevelop.Extensibility.Documents;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -59,20 +60,14 @@ namespace ICSharpCode.XmlEditor
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			Exception failure = await SD.MainThread.InvokeAsync(() => {
-				XmlView xmlView = XmlView.ActiveXmlView;
-				if (xmlView != null && xmlView.StylesheetFileName != null) {
-					try {
-						SD.FileService.OpenFile(FileName.Create(xmlView.StylesheetFileName));
-					} catch (Exception ex) {
-						return ex;
-					}
-				}
-				return null;
-			});
-			if (failure != null) {
-				AddInLog.Log.Error(failure.Message, failure);
-				await Extensibility.Shell().ShowPromptAsync(failure.Message, PromptOptions.ErrorConfirm, cancellationToken);
+			string stylesheet = await SD.MainThread.InvokeAsync(() => XmlView.ActiveXmlView?.StylesheetFileName);
+			if (stylesheet == null)
+				return;
+			try {
+				await Extensibility.Documents().OpenDocumentAsync(stylesheet, cancellationToken);
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				AddInLog.Log.Error(ex.Message, ex);
+				await Extensibility.Shell().ShowPromptAsync(ex.Message, PromptOptions.ErrorConfirm, cancellationToken);
 			}
 		}
 
