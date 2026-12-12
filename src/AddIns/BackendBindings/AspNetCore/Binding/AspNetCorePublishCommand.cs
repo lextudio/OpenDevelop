@@ -37,7 +37,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			if (project == null) return;
 			string projectDirectory = System.IO.Path.GetDirectoryName(project.Path);
 			// dotnet publish builds the project: it runs the project's own MSBuild targets and tasks.
-			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild)) {
+			if (!await Extensibility.Workspaces().IsTrustedForAsync(WorkspaceCapability.ExecuteBuild, cancellationToken)) {
 				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild), PromptOptions.WarningConfirm, cancellationToken);
 				return;
 			}

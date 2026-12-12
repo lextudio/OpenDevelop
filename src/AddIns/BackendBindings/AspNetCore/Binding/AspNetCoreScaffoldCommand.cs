@@ -34,7 +34,9 @@ namespace ICSharpCode.AspNetCore.AddIn
 			if (project == null) return;
 			string projectDirectory = System.IO.Path.GetDirectoryName(project.Path);
 			// The scaffolding tool builds the project and is run from a shell in the project folder.
-			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild) || !WorkspaceTrust.Demand(TrustCapability.LaunchTerminal)) {
+			var workspaces = Extensibility.Workspaces();
+			if (!await workspaces.IsTrustedForAsync(WorkspaceCapability.ExecuteBuild, cancellationToken)
+			    || !await workspaces.IsTrustedForAsync(WorkspaceCapability.LaunchTerminal, cancellationToken)) {
 				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild), PromptOptions.WarningConfirm, cancellationToken);
 				return;
 			}
