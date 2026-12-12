@@ -113,9 +113,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 
 		/// <summary>
 		/// Where the bulb goes for a document line, in screen device-independent units: vertically centred
-		/// on the text line that has the caret, and horizontally centred on the icon bar, over any bookmark
-		/// there (the bulb closes again on its own, so it does not move away for one). Only an editor without
-		/// an icon bar has the bulb directly left of the text instead.
+		/// on the text line that has the caret, and horizontally at the start of the line-number column, so the
+		/// icon bar stays free for breakpoints and bookmarks. Without line numbers the bulb is centred on the
+		/// icon bar; an editor with neither has it directly left of the text.
 		/// </summary>
 		internal bool TryGetBulbScreenPosition(int line, out Point screenPosition)
 		{
@@ -136,10 +136,14 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			double top = visualLine.GetTextLineVisualYPosition(textLine, VisualYPosition.TextMiddle)
 				- textView.VerticalOffset - BulbSize / 2;
 
+			var lineNumbers = textArea.LeftMargins.OfType<LineNumberMargin>().FirstOrDefault(m => m.IsVisible && m.ActualWidth > 0);
 			var iconBar = textArea.LeftMargins.OfType<IconBarMargin>().FirstOrDefault();
 			Visual anchor;
 			double left;
-			if (iconBar != null && iconBar.ActualWidth > 0) {
+			if (lineNumbers != null) {
+				anchor = lineNumbers;
+				left = 0;
+			} else if (iconBar != null && iconBar.ActualWidth > 0) {
 				anchor = iconBar;
 				left = (iconBar.ActualWidth - BulbSize) / 2;
 			} else {

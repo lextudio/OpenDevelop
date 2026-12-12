@@ -13,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using System.Windows.Input;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -116,7 +117,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			}
 		}
 
-		[DevFlowAction("od.editor.bulb-popup", Description = "Open the real light-bulb popup for an open file at a document offset, exactly as ContextActionsRenderer does when the caret settles (focus the text area, build the view model, OpenAtCaretLine), and report whether it opened and where, with the caret line and the icon bar it must cover in the same screen units. Closes it again, after holdMilliseconds when a caller wants to look at the open popup from outside.")]
+		[DevFlowAction("od.editor.bulb-popup", Description = "Open the real light-bulb popup for an open file at a document offset, exactly as ContextActionsRenderer does when the caret settles (focus the text area, build the view model, OpenAtCaretLine), and report whether it opened and where, with the caret line, the line-number column it sits in and the icon bar, in the same screen units. Closes it again, after holdMilliseconds when a caller wants to look at the open popup from outside.")]
 		public static async Task<string> OpenBulbPopupAsync(string path, int offset, int holdMilliseconds = 0)
 		{
 			try {
@@ -158,6 +159,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 					var iconBar = textArea.LeftMargins.OfType<IconBarMargin>().FirstOrDefault();
 					var iconBarLeft = iconBar == null ? default : ToScreen(iconBar, 0, 0);
 					var iconBarRight = iconBar == null ? default : ToScreen(iconBar, iconBar.ActualWidth, 0);
+					var lineNumbers = textArea.LeftMargins.OfType<LineNumberMargin>().FirstOrDefault(m => m.IsVisible && m.ActualWidth > 0);
+					var lineNumbersLeft = lineNumbers == null ? default : ToScreen(lineNumbers, 0, 0);
+					var lineNumbersRight = lineNumbers == null ? default : ToScreen(lineNumbers, lineNumbers.ActualWidth, 0);
 					if (holdMilliseconds > 0)
 						await Task.Delay(holdMilliseconds);
 					return JsonSerializer.Serialize(new {
@@ -175,7 +179,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 						hasIconBar = iconBar != null,
 						iconBarX = iconBarLeft.X,
 						iconBarRightX = iconBarRight.X,
-						// The bookmark the bulb covers on the icon bar, if any.
+						hasLineNumbers = lineNumbers != null,
+						lineNumbersX = lineNumbersLeft.X,
+						lineNumbersRightX = lineNumbersRight.X,
+						// The bookmark on the icon bar at the caret line, if any.
 						iconBarBookmark = iconBar?.BookmarkOnLine(caretLine)?.GetType().FullName,
 						textAreaX = topLeft.X,
 						textAreaY = topLeft.Y,

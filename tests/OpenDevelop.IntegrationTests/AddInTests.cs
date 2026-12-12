@@ -4858,13 +4858,13 @@ EndGlobal
             Assert.True(popup.GetProperty("actionCount").GetInt32() > 0, popup.ToString());
 
             // Where it opened (the popup window is not in the UI tree, so its offsets are read from the popup
-            // itself): it floats over the icon bar, covering exactly one icon bar cell, and is vertically
-            // centred on the caret's text line. Every number is in the same screen unit.
+            // itself): it starts at the line-number column, right of the icon bar so breakpoints stay clickable, and
+            // is vertically centred on the caret's text line. Every number is in the same screen unit.
             Assert.Equal("Absolute", popup.GetProperty("placement").GetString());
             double Number(JsonElement element, string name) => element.GetProperty(name).GetDouble();
-            Assert.True(popup.GetProperty("hasIconBar").GetBoolean(), popup.ToString());
-            Assert.True(Math.Abs((Number(popup, "iconBarX") + Number(popup, "iconBarRightX")) / 2
-                - (Number(popup, "popupX") + Number(popup, "bulbWidth") / 2)) <= 0.5, "Not centred on the icon bar: " + popup);
+            Assert.True(popup.GetProperty("hasLineNumbers").GetBoolean(), popup.ToString());
+            Assert.True(Math.Abs(Number(popup, "lineNumbersX") - Number(popup, "popupX")) <= 0.5, "Not at the line-number column: " + popup);
+            Assert.True(Number(popup, "popupX") >= Number(popup, "iconBarRightX") - 0.5, "Over the icon bar: " + popup);
             Assert.True(Math.Abs((Number(popup, "caretTopY") + Number(popup, "caretBottomY")) / 2
                 - (Number(popup, "popupY") + Number(popup, "bulbHeight") / 2)) <= 0.5, "Not centred on the caret line: " + popup);
             var braceOffset = source.IndexOf('{') + 1;   // caret on the line above
