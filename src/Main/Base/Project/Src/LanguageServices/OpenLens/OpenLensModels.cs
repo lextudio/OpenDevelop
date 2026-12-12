@@ -94,7 +94,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
         OpenLensPresentation Presentation,
         OpenLensCommand? Command,
         object? ResolveData,
-        bool IsResolved);
+        bool IsResolved)
+    {
+        /// <summary>
+        /// Whether the item shows anything: a title or an icon. A provider with nothing to say for an anchor (an extension
+        /// lens that resolves to no text, such as the Git lens of a file without history) is left out of the row, so it
+        /// neither leaves a dangling separator ("2 references |") nor keeps an otherwise empty row.
+        /// </summary>
+        public bool HasContent => !string.IsNullOrWhiteSpace(Presentation.Title) || Presentation.IconKey != null;
+    }
 
     /// <summary>
     /// The context a provider or anchor provider is asked to work against - deliberately thin (just

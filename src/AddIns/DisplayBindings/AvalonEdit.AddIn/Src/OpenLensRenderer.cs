@@ -542,7 +542,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				LanguageOpenLensProvider.RecordAdornment(fileName, documentLine.LineNumber, anchorFound: false, itemCount: 0, visualCreated: false);
 				return null;
 			}
-			var items = itemsByAnchorId[anchor.AnchorId].OrderBy(i => i.Order).ToArray();
+			// Only items that show something: an empty one would add a separator with nothing after it.
+			var items = itemsByAnchorId[anchor.AnchorId].Where(i => i.HasContent).OrderBy(i => i.Order).ToArray();
 			if (items.Length == 0) {
 				LanguageOpenLensProvider.RecordAdornment(fileName, documentLine.LineNumber, anchorFound: true, itemCount: 0, visualCreated: false);
 				return null;
