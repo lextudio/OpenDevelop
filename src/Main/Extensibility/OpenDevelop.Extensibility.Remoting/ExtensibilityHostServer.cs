@@ -357,6 +357,56 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 			=> Call(() => host.RegisterLanguageServerAsync(registration, cancellationToken));
 
+		public Task RegisterLanguageServerWithClientAsync(Languages.LanguageServerRegistration registration, int clientId, CancellationToken cancellationToken)
+			=> Call(() => host.RegisterLanguageServerAsync(registration, new RemoteLanguageServerClient(rpc, clientId), cancellationToken));
+
+		public Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
+			=> Call(() => host.SendLanguageServerDocumentRequestAsync(filePath, text, method, parametersJson, cancellationToken));
+
+		public Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken)
+			=> Call(() => host.CloseLanguageServerDocumentAsync(filePath, cancellationToken));
+
+		public Task SubscribeLanguageServerNotificationsAsync(int subscriptionId, string extension, CancellationToken cancellationToken)
+			=> Call(async () => {
+				IDisposable subscription = await host.SubscribeLanguageServerNotificationsAsync(extension,
+					(method, parameters) => _ = NotifyLanguageServerAsync(subscriptionId, method, parameters), cancellationToken).ConfigureAwait(false);
+				if (!subscriptions.TryAdd(subscriptionId, subscription)) {
+					subscription.Dispose();
+					throw new ArgumentException("Subscription id " + subscriptionId + " is already in use.");
+				}
+				if (Volatile.Read(ref disconnected))
+					Unsubscribe(subscriptionId);
+			});
+
+		public Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
+			=> Call(() => host.SetLanguageServerDiagnosticsAsync(filePath, publishDiagnosticsJson, cancellationToken));
+
+		async Task NotifyLanguageServerAsync(int id, string method, string parameters)
+		{
+			try {
+				await rpc.NotifyAsync(ExtensibilityRpcNames.LanguageServerNotification, id, method, parameters).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is ConnectionLostException or ObjectDisposedException) {
+			}
+		}
+
+		/// <summary>The IDE's side of an extension's <see cref="Languages.ILanguageServerClient"/>: each call crosses the connection.</summary>
+		sealed class RemoteLanguageServerClient(JsonRpc rpc, int clientId) : Languages.ILanguageServerClient
+		{
+			public Task<string?> HandleRequestAsync(string method, string parametersJson, CancellationToken cancellationToken)
+				=> rpc.InvokeWithCancellationAsync<string?>(ExtensibilityRpcNames.LanguageServerClientRequest, new object?[] { clientId, method, parametersJson }, cancellationToken);
+
+			public void HandleNotification(string method, string parametersJson)
+				=> _ = NotifyAsync(method, parametersJson);
+
+			async Task NotifyAsync(string method, string parametersJson)
+			{
+				try {
+					await rpc.NotifyAsync(ExtensibilityRpcNames.LanguageServerClientNotification, clientId, method, parametersJson).ConfigureAwait(false);
+				} catch (Exception ex) when (ex is ConnectionLostException or ObjectDisposedException) {
+				}
+			}
+		}
+
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
 			=> Call(() => host.SetDiagnosticsAsync(reporterName, filePath, diagnostics, cancellationToken));
 

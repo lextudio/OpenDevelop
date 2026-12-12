@@ -54,6 +54,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         /// </summary>
         public Func<CancellationToken, Task<System.IO.Stream>> ConnectAsync { get; init; }
         public bool SupportsCompletionSnippets { get; init; }
+        /// <summary>Start the server in its workspace root (one server runs per root) instead of <see cref="WorkingDirectory"/>.</summary>
+        public bool StartsInWorkspace { get; init; }
     }
 
     public sealed class LspServerRegistry

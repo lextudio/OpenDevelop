@@ -51,11 +51,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			new RegisterRazorLanguageServiceCommand().Run();
 			new RegisterRazorOpenLensProvidersCommand().Run();
-			return Task.CompletedTask;
+			await RegisterRazorLanguageServiceCommand.RegisterAsync(Extensibility, cancellationToken);
 		}
 	}
 }

@@ -97,6 +97,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task HideToolWindowAsync(string toolWindowType, CancellationToken cancellationToken);
 		Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken);
 		Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
+		/// <summary>A server whose client methods go to the extension's client <paramref name="clientId"/> (<see cref="ExtensibilityRpcNames.LanguageServerClientRequest"/>).</summary>
+		Task RegisterLanguageServerWithClientAsync(Languages.LanguageServerRegistration registration, int clientId, CancellationToken cancellationToken);
+		Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken);
+		Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken);
+		Task SubscribeLanguageServerNotificationsAsync(int subscriptionId, string extension, CancellationToken cancellationToken);
+		Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken);
 		Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 		void InvalidateCodeLens(string providerType);
@@ -132,6 +138,15 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Server to client: <c>(int progressId)</c>, the user canceled cancellable work.</summary>
 		public const string ProgressCanceled = "progressCanceled";
+
+		/// <summary>IDE to extension, a request: <c>(int clientId, string method, string parametersJson)</c>, answered with the JSON result or null.</summary>
+		public const string LanguageServerClientRequest = "languageServerClientRequest";
+
+		/// <summary>IDE to extension: <c>(int clientId, string method, string parametersJson)</c>, a server notification for the client.</summary>
+		public const string LanguageServerClientNotification = "languageServerClientNotification";
+
+		/// <summary>IDE to extension: <c>(int subscriptionId, string method, string parametersJson)</c>, a subscribed server notification.</summary>
+		public const string LanguageServerNotification = "languageServerNotification";
 
 		/// <summary>IDE to extension: (results id), the user stopped the search.</summary>
 		public const string SearchResultsStopped = "searchResultsStopped";

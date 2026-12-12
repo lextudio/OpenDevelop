@@ -7,13 +7,17 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Concurrent;
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices;
-using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Languages;
 
 namespace ICSharpCode.AspNetCore.AddIn;
 
-/// <summary>Bridges Razor co-host HTML delegation to the registered HTML LSP service.</summary>
+/// <summary>
+/// Bridges Razor co-host HTML delegation to the HTML language server, through the new API's language servers: the Razor
+/// server's <c>razor/*</c> and HTML requests come in as client requests, go to the HTML server as document requests about
+/// the projection (<c>*.__razor.html</c>), and the HTML server's diagnostics come back mapped onto the Razor file.
+/// </summary>
 internal sealed class RazorHtmlBridge : IDisposable
 {
 	internal interface IHtmlLanguageService
@@ -22,61 +26,46 @@ internal sealed class RazorHtmlBridge : IDisposable
 		Task CloseDocumentAsync(string fileName);
 	}
 
-	sealed class LspHtmlLanguageService : IHtmlLanguageService, IDisposable
+	/// <summary>The HTML server, reached through the new API's document requests.</summary>
+	internal sealed class ExtensibilityHtmlLanguageService : IHtmlLanguageService
 	{
-		readonly LspLanguageService service;
-		readonly Action<string, JsonElement> handler;
-		public LspHtmlLanguageService(LspLanguageService service, Action<LspLanguageService, JsonElement> diagnostics)
+		readonly LanguagesExtensibility languages;
+		public ExtensibilityHtmlLanguageService(LanguagesExtensibility languages) => this.languages = languages;
+		public async Task<JsonElement?> RequestDocumentAsync(DocumentId documentId, string text, string method, JsonElement parameters, CancellationToken cancellationToken)
 		{
-			this.service = service;
-			handler = (method, parameters) => { if (method == "textDocument/publishDiagnostics") diagnostics(service, parameters); };
-			service.ServerNotification += handler;
+			string? result = await languages.SendDocumentRequestAsync(documentId.FileName, text, method, parameters.GetRawText(), cancellationToken).ConfigureAwait(false);
+			if (result == null) return null;
+			using var document = JsonDocument.Parse(result);
+			return document.RootElement.Clone();
 		}
-		public void Dispose() => service.ServerNotification -= handler;
-		public Task<JsonElement?> RequestDocumentAsync(DocumentId documentId, string text, string method, JsonElement parameters, CancellationToken cancellationToken)
-			=> service.RequestDocumentAsync(documentId, text, method, parameters, cancellationToken);
-		public Task CloseDocumentAsync(string fileName)
-			=> service.CloseDocumentAsync(fileName);
+		public Task CloseDocumentAsync(string fileName) => languages.CloseServerDocumentAsync(fileName, CancellationToken.None);
 	}
 
 	readonly RazorHtmlDocumentStore documents = new();
 	readonly RazorHtmlRequestRouter router;
 	readonly ConcurrentDictionary<string, JsonElement> diagnostics = new(StringComparer.OrdinalIgnoreCase);
 	readonly Func<string, IHtmlLanguageService?> htmlServiceResolver;
-	Func<string, LspLanguageService?> razorServiceResolver = _ => null;
-	readonly object subscriptionGate = new();
-	readonly Dictionary<LspLanguageService, LspHtmlLanguageService> subscribedHtmlServices = new();
+	// The Razor file's uri and its mapped HTML diagnostics (publishDiagnostics parameters), or null to clear them.
+	Action<string, JsonElement?> razorDiagnostics = (_, _) => { };
 	bool disposed;
 
 	public RazorHtmlBridge(Func<string, IHtmlLanguageService?>? htmlServiceResolver = null)
 	{
-		this.htmlServiceResolver = htmlServiceResolver ?? ResolveHtmlService;
+		this.htmlServiceResolver = htmlServiceResolver ?? (_ => null);
 		router = new RazorHtmlRequestRouter(documents, ForwardAsync);
 	}
 
-	internal void SetRazorServiceResolver(Func<string, LspLanguageService?> resolver) => razorServiceResolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+	/// <summary>Where the HTML diagnostics mapped onto a Razor file go (its uri, or null to clear them).</summary>
+	internal void SetRazorDiagnosticsSink(Action<string, JsonElement?> sink) => razorDiagnostics = sink ?? throw new ArgumentNullException(nameof(sink));
 
-	IHtmlLanguageService? ResolveHtmlService(string fileName)
+	public void Dispose() => disposed = true;
+
+	/// <summary>The HTML server's notifications (new API, method and JSON): its diagnostics of projections.</summary>
+	internal void OnHtmlServerNotification(string method, string parametersJson)
 	{
-		var service = LspServiceManager.GetService(fileName);
-		if (service == null) return null;
-		lock (subscriptionGate) {
-			if (disposed) return null;
-			if (!subscribedHtmlServices.TryGetValue(service, out var htmlService)) {
-				htmlService = new LspHtmlLanguageService(service, OnDiagnostics);
-				subscribedHtmlServices.Add(service, htmlService);
-			}
-			return htmlService;
-		}
-	}
-	public void Dispose()
-	{
-		lock (subscriptionGate) {
-			if (disposed) return;
-			disposed = true;
-			foreach (var subscription in subscribedHtmlServices.Values) subscription.Dispose();
-			subscribedHtmlServices.Clear();
-		}
+		if (disposed || method != "textDocument/publishDiagnostics") return;
+		using var document = JsonDocument.Parse(parametersJson);
+		OnDiagnostics(document.RootElement);
 	}
 
 	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> CreateHandlers()
@@ -106,13 +95,12 @@ internal sealed class RazorHtmlBridge : IDisposable
 		var projection = new Uri(GetProjectionUri(uri)).LocalPath;
 		if (htmlServiceResolver(projection) is { } html)
 			await html.CloseDocumentAsync(projection).ConfigureAwait(false);
-		var canonicalUri = CanonicalFileUri(uri);
-		razorServiceResolver(canonicalUri)?.ClearExternalDiagnostics(canonicalUri);
+		razorDiagnostics(CanonicalFileUri(uri), null);
 		return JsonSerializer.SerializeToElement<object?>(null);
 	}
 
 	public IReadOnlyDictionary<string, Action<JsonElement>> CreateNotificationHandlers()
-		=> new Dictionary<string, Action<JsonElement>> { ["textDocument/publishDiagnostics"] = parameters => OnDiagnostics(null, parameters) };
+		=> new Dictionary<string, Action<JsonElement>> { ["textDocument/publishDiagnostics"] = OnDiagnostics };
 
 
 	internal bool TryGetDiagnostics(string documentUri, out JsonElement value)
@@ -123,7 +111,7 @@ internal sealed class RazorHtmlBridge : IDisposable
 		if (!router.TryUpdate(parameters)) return false;
 		if (router.TryGetDocumentUri(parameters, out var updatedUri)) {
 			diagnostics.TryRemove(updatedUri, out _);
-			razorServiceResolver(CanonicalFileUri(updatedUri))?.ClearExternalDiagnostics(CanonicalFileUri(updatedUri));
+			razorDiagnostics(CanonicalFileUri(updatedUri), null);
 		}
 		if (!parameters.TryGetProperty("projectionMap", out var map) || map.ValueKind != JsonValueKind.Array) {
 			if (router.TryGetDocumentUri(parameters, out var staleUri)) documents.ClearProjectionMap(staleUri);
@@ -148,27 +136,22 @@ internal sealed class RazorHtmlBridge : IDisposable
 
 	internal bool TryUpdateForTest(JsonElement parameters) => TryUpdate(parameters);
 
-	void OnDiagnostics(LspLanguageService? htmlService, JsonElement parameters)
+	// A stale document version's diagnostics never get here: the IDE drops them before it passes the HTML server's on.
+	void OnDiagnostics(JsonElement parameters)
 	{
 		if (!parameters.TryGetProperty("uri", out var value) || value.ValueKind != JsonValueKind.String) return;
 		var uri = value.GetString();
 		const string projectionSuffix = ".__razor.html";
 		if (uri == null || !uri.EndsWith(projectionSuffix, StringComparison.OrdinalIgnoreCase)) return;
-		if (htmlService != null && parameters.TryGetProperty("version", out var version)
-			&& version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var documentVersion)
-			&& !htmlService.IsDocumentVersionCurrent(uri, documentVersion)) return;
 		var physical = uri[..^projectionSuffix.Length];
 		if (!documents.TryGetProjection(physical, out var projectionText, out var sourceText, out var projectionMap) || sourceText == null || projectionMap == null) return;
 		var rewritten = RazorHtmlResponseMapper.MapDiagnostics(parameters, uri, physical, projectionText, sourceText, projectionMap);
 		if (rewritten.ValueKind != JsonValueKind.Object
 			|| !rewritten.TryGetProperty("uri", out var rewrittenUri) || rewrittenUri.ValueKind != JsonValueKind.String) return;
 		diagnostics[rewrittenUri.GetString()!] = rewritten.Clone();
-		if (razorServiceResolver(CanonicalFileUri(physical)) is { } razor)
-			razor.PublishExternalDiagnostics(rewritten);
-		LoggingService.Debug("Razor diagnostics mapped to " + rewrittenUri.GetString());
+		razorDiagnostics(CanonicalFileUri(physical), rewritten.Clone());
 	}
 
-	internal void OnDiagnosticsForTest(LspLanguageService service, JsonElement parameters) => OnDiagnostics(service, parameters);
 
 	async Task<JsonElement?> ForwardAsync(string method, string uri, string text, JsonElement request, CancellationToken cancellationToken)
 	{

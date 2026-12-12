@@ -42,8 +42,37 @@ namespace OpenDevelop.Extensibility.Languages
 		/// </summary>
 		public string? XamlRuntime { get; init; }
 
+		/// <summary>
+		/// Start the server in the folder of the solution or project of the file it serves (else the file's own folder);
+		/// the IDE then runs one server per such folder. Not with <see cref="WorkingDirectory"/>.
+		/// </summary>
+		public bool StartsInWorkspace { get; init; }
+
+		/// <summary>Environment variables the IDE's own process has that the server must not inherit, such as <c>DOTNET_ROOT</c>.</summary>
+		public IReadOnlyList<string>? EnvironmentVariablesToRemove { get; init; }
+
+		/// <summary>Tell the server the editor accepts snippet completions (LSP's <c>completionItem.snippetSupport</c>).</summary>
+		public bool SupportsCompletionSnippets { get; init; }
+
+		/// <summary>
+		/// LSP requests the server sends its client (such as <c>razor/updateHtml</c>) that the extension answers: the IDE
+		/// passes them to the <see cref="ILanguageServerClient"/> given with the registration.
+		/// </summary>
+		public IReadOnlyList<string>? ClientRequests { get; init; }
+
+		/// <summary>LSP notifications from the server that the IDE also passes to the registration's <see cref="ILanguageServerClient"/>.</summary>
+		public IReadOnlyList<string>? ClientNotifications { get; init; }
+
+		internal bool HasClientMethods => ClientRequests is { Count: > 0 } || ClientNotifications is { Count: > 0 };
+
 		internal void Validate()
 		{
+			if (StartsInWorkspace && WorkingDirectory != null)
+				throw new ArgumentException("A language server starts either in its workspace or in a working directory, not both.");
+			if (EnvironmentVariablesToRemove != null && EnvironmentVariablesToRemove.Any(string.IsNullOrWhiteSpace))
+				throw new ArgumentException("An environment variable name cannot be empty.");
+			if ((ClientRequests != null && ClientRequests.Any(string.IsNullOrWhiteSpace)) || (ClientNotifications != null && ClientNotifications.Any(string.IsNullOrWhiteSpace)))
+				throw new ArgumentException("A client method name cannot be empty.");
 			if (XamlRuntime != null) {
 				if (string.IsNullOrWhiteSpace(XamlRuntime))
 					throw new ArgumentException("A XAML server's runtime cannot be empty.");
@@ -75,6 +104,20 @@ namespace OpenDevelop.Extensibility.Languages
 			if (Arguments == null || Arguments.Any(a => a == null))
 				throw new ArgumentException("A language server's arguments cannot be null.");
 		}
+	}
+
+	/// <summary>
+	/// Answers what a language server asks its client beyond what the IDE answers itself: the registration's
+	/// <see cref="LanguageServerRegistration.ClientRequests"/> and <see cref="LanguageServerRegistration.ClientNotifications"/>.
+	/// Parameters and results are JSON text.
+	/// </summary>
+	public interface ILanguageServerClient
+	{
+		/// <summary>Answers a request: the result as JSON (<c>null</c> for a JSON null), or null for no result.</summary>
+		Task<string?> HandleRequestAsync(string method, string parametersJson, CancellationToken cancellationToken);
+
+		/// <summary>Receives a notification.</summary>
+		void HandleNotification(string method, string parametersJson);
 	}
 
 	/// <summary>How serious a <see cref="DocumentDiagnostic"/> is; it picks the Error List category and the squiggle.</summary>
@@ -275,7 +318,100 @@ namespace OpenDevelop.Extensibility.Languages
 			ArgumentNullException.ThrowIfNull(registration);
 			registration.Validate();
 			cancellationToken.ThrowIfCancellationRequested();
+			if (registration.HasClientMethods)
+				throw new ArgumentException("A language server with client requests or notifications needs an ILanguageServerClient to answer them.");
 			return extensibility.Host.RegisterLanguageServerAsync(registration, cancellationToken);
+		}
+
+		/// <summary>
+		/// As <see cref="RegisterLanguageServerAsync(LanguageServerRegistration, CancellationToken)"/>, and passes the server's
+		/// <see cref="LanguageServerRegistration.ClientRequests"/> and <see cref="LanguageServerRegistration.ClientNotifications"/>
+		/// to <paramref name="client"/>.
+		/// </summary>
+		public Task RegisterLanguageServerAsync(LanguageServerRegistration registration, ILanguageServerClient client, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(registration);
+			ArgumentNullException.ThrowIfNull(client);
+			registration.Validate();
+			if (!registration.HasClientMethods)
+				throw new ArgumentException("A language server client needs the requests or notifications it answers.");
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.RegisterLanguageServerAsync(registration, client, cancellationToken);
+		}
+
+		/// <summary>
+		/// Sends an LSP request (<paramref name="method"/>, such as <c>textDocument/completion</c>, with
+		/// <paramref name="parametersJson"/>) to the language server that serves <paramref name="filePath"/>'s extension,
+		/// about that file with the content <paramref name="text"/>: the IDE opens or updates the document in the server
+		/// first. The file need not exist or be open in an editor (a generated projection, say). Returns the result as JSON
+		/// (<c>null</c> for a JSON null), or null when no server serves the file or it gave no result.
+		/// </summary>
+		public Task<string?> SendDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
+		{
+			RequireFullPath(filePath);
+			ArgumentNullException.ThrowIfNull(text);
+			if (string.IsNullOrWhiteSpace(method))
+				throw new ArgumentException("An LSP request needs a method.", nameof(method));
+			RequireJson(parametersJson, nameof(parametersJson));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SendLanguageServerDocumentRequestAsync(filePath, text, method, parametersJson, cancellationToken);
+		}
+
+		/// <summary>Closes a document <see cref="SendDocumentRequestAsync"/> opened in its language server.</summary>
+		public Task CloseServerDocumentAsync(string filePath, CancellationToken cancellationToken)
+		{
+			RequireFullPath(filePath);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.CloseLanguageServerDocumentAsync(filePath, cancellationToken);
+		}
+
+		/// <summary>
+		/// Passes <paramref name="sink"/> (method, parameters as JSON) the notifications, such as
+		/// <c>textDocument/publishDiagnostics</c>, of the language servers that serve files with <paramref name="extension"/>
+		/// and that this extension sent a <see cref="SendDocumentRequestAsync"/>. Diagnostics for an older version of a
+		/// document than the one last sent are left out. Dispose the result to stop.
+		/// </summary>
+		public Task<IDisposable> SubscribeServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
+		{
+			if (extension == null || !LanguageServerRegistrationExtension.IsMatch(extension))
+				throw new ArgumentException("An extension starts with a dot, such as \".html\".", nameof(extension));
+			ArgumentNullException.ThrowIfNull(sink);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SubscribeLanguageServerNotificationsAsync(extension, sink, cancellationToken);
+		}
+
+		/// <summary>
+		/// Shows diagnostics in LSP's <c>textDocument/publishDiagnostics</c> form (<paramref name="publishDiagnosticsJson"/>)
+		/// for <paramref name="filePath"/> along with those of the language server that serves it, as if that server had
+		/// published them (an embedded language's, say); a later call replaces them, and null clears them.
+		/// </summary>
+		public Task SetServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
+		{
+			RequireFullPath(filePath);
+			if (publishDiagnosticsJson != null)
+				RequireJson(publishDiagnosticsJson, nameof(publishDiagnosticsJson));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SetLanguageServerDiagnosticsAsync(filePath, publishDiagnosticsJson, cancellationToken);
+		}
+
+		static readonly Regex LanguageServerRegistrationExtension = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
+
+		static void RequireFullPath(string filePath)
+		{
+			if (string.IsNullOrWhiteSpace(filePath) || !System.IO.Path.IsPathFullyQualified(filePath))
+				throw new ArgumentException("A full file path is required: " + filePath, nameof(filePath));
+		}
+
+		static void RequireJson(string json, string name)
+		{
+			ArgumentNullException.ThrowIfNull(json, name);
+			try {
+				using var document = System.Text.Json.JsonDocument.Parse(json);
+				if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+					throw new ArgumentException("LSP parameters must be a JSON object.", name);
+			} catch (System.Text.Json.JsonException ex) {
+				throw new ArgumentException("LSP parameters are not JSON: " + ex.Message, name);
+			}
 		}
 
 		/// <summary>

@@ -149,18 +149,34 @@ public sealed class RazorHtmlBridgeTests
 	}
 
 	[Fact]
-	public async Task PublishDiagnosticsUsesConfiguredRazorServiceResolver()
+	public void PublishDiagnosticsGoToTheRazorDiagnosticsSink()
 	{
-		var service = new LspLanguageService(new LspServerLaunchSpec("razor", "missing"), new Uri(Path.GetTempPath()).AbsoluteUri);
 		var bridge = new RazorHtmlBridge(_ => new RecordingHtmlService());
 		string resolved = null;
-		bridge.SetRazorServiceResolver(uri => { resolved = uri; return service; });
+		JsonElement? published = null;
+		bridge.SetRazorDiagnosticsSink((uri, diagnostics) => { resolved = uri; published = diagnostics; });
 		bridge.TryUpdateForTest(JsonSerializer.SerializeToElement(new { textDocument = new { uri = "file:///tmp/A.razor" }, checksum = "1", text = "<!--generated-->x", sourceText = "x", projectionMap = new[] { new { sourceStart = 0, generatedStart = 16, length = 1 } } }));
 		var notification = JsonSerializer.SerializeToElement(new { uri = "file:///tmp/A.razor.__razor.html", diagnostics = new[] { new { range = new { start = new { line = 0, character = 16 }, end = new { line = 0, character = 17 } }, message = "html" } } });
 		bridge.CreateNotificationHandlers()["textDocument/publishDiagnostics"](notification);
 		Assert.Equal("file:///tmp/A.razor", resolved);
+		Assert.Equal("html", published!.Value.GetProperty("diagnostics")[0].GetProperty("message").GetString());
+		// A newer projection clears them.
+		bridge.TryUpdateForTest(JsonSerializer.SerializeToElement(new { textDocument = new { uri = "file:///tmp/A.razor" }, checksum = "2", text = "<!--generated-->y", sourceText = "y", projectionMap = new[] { new { sourceStart = 0, generatedStart = 16, length = 1 } } }));
+		Assert.Null(published);
 		bridge.Dispose();
-		await service.DisposeAsync();
+	}
+
+	[Fact]
+	public void HtmlServerNotificationsReachTheBridgeAsJson()
+	{
+		var sourceUri = "file:///Users/test/Notified.razor";
+		var bridge = CreateBridgeWithProjection(new RecordingHtmlService(), sourceUri);
+		bridge.OnHtmlServerNotification("textDocument/publishDiagnostics", JsonSerializer.Serialize(new {
+			uri = sourceUri + ".__razor.html",
+			diagnostics = new[] { new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } }, message = "html" } }
+		}));
+		Assert.True(bridge.TryGetDiagnostics(sourceUri, out _));
+		bridge.Dispose();
 	}
 	[Fact]
 	public async Task CloseHandlerIgnoresNonFileUri()
@@ -401,20 +417,6 @@ public sealed class RazorHtmlBridgeTests
 		var notification = JsonSerializer.SerializeToElement(new { uri = sourceUri + ".__razor.html" });
 		var exception = Record.Exception(() => bridge.CreateNotificationHandlers()["textDocument/publishDiagnostics"](notification));
 		Assert.Null(exception);
-	}
-
-	[Fact]
-	public async Task DiagnosticsFromAnOlderHtmlDocumentVersionAreIgnored()
-	{
-		var sourceUri = "file:///Users/test/Versioned.razor";
-		var bridge = CreateBridgeWithProjection(new RecordingHtmlService(), sourceUri);
-		var service = new LspLanguageService(new LspServerLaunchSpec("html", "missing"), new Uri(Path.GetTempPath()).AbsoluteUri);
-		bridge.OnDiagnosticsForTest(service, JsonSerializer.SerializeToElement(new {
-			uri = sourceUri + ".__razor.html", version = 1,
-			diagnostics = new[] { new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } }, message = "stale" } }
-		}));
-		Assert.False(bridge.TryGetDiagnostics(sourceUri, out _));
-		await service.DisposeAsync();
 	}
 
 	static RazorHtmlBridge CreateBridgeWithProjection(RecordingHtmlService service, string sourceUri)

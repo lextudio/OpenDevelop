@@ -1,23 +1,29 @@
+#nullable enable
 using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using ICSharpCode.Core;
-using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.LanguageServices;
-using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
-using ICSharpCode.SharpDevelop.Project.Sdk;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Languages;
+using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.AspNetCore.AddIn;
 
-/// <summary>Registers the deployed Razor co-host without probing user SDK directories.</summary>
-public sealed class RegisterRazorLanguageServiceCommand : IDisposable
+/// <summary>
+/// Serves .razor and .cshtml from the Razor language server through the new API's language servers, run by the .NET SDK
+/// chosen in Options. Its HTML parts go to the HTML language server through <see cref="RazorHtmlBridge"/>.
+/// </summary>
+public static class RegisterRazorLanguageServiceCommand
 {
-	IDisposable registration;
-	readonly System.Collections.Concurrent.ConcurrentDictionary<string, LspLanguageService> services = new(StringComparer.OrdinalIgnoreCase);
-	readonly System.Collections.Concurrent.ConcurrentDictionary<string, LspServerLaunchSpec> specs = new(StringComparer.OrdinalIgnoreCase);
+	static readonly System.Diagnostics.TraceSource Log = ExtensionLog.For(typeof(RegisterRazorLanguageServiceCommand).Assembly);
+	static RazorHtmlBridge? bridgeInstance;
+	static IDisposable? htmlNotifications;
+
 	internal static string GetRuntimeIdentifier(bool isWindows, bool isOsx, Architecture architecture)
 		=> isWindows ? (architecture == Architecture.Arm64 ? "win-arm64" : "win-x64") : isOsx ? (architecture == Architecture.Arm64 ? "osx-arm64" : "osx-x64") : (architecture == Architecture.Arm64 ? "linux-arm64" : "linux-x64");
+
 	internal static string FindWorkspaceRoot(string fileName)
 	{
 		var directory = new DirectoryInfo(Path.GetDirectoryName(Path.GetFullPath(fileName)) ?? AppDomain.CurrentDomain.BaseDirectory);
@@ -27,34 +33,38 @@ public sealed class RegisterRazorLanguageServiceCommand : IDisposable
 		}
 		return Path.GetDirectoryName(Path.GetFullPath(fileName)) ?? AppDomain.CurrentDomain.BaseDirectory;
 	}
-	public void Run()
+
+	public static async Task RegisterAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
 	{
 		var rid = GetRuntimeIdentifier(RuntimeInformation.IsOSPlatform(OSPlatform.Windows), RuntimeInformation.IsOSPlatform(OSPlatform.OSX), RuntimeInformation.OSArchitecture);
 		var root = FindDeployedPayload(AppContext.BaseDirectory, Environment.CurrentDirectory);
-		if (root == null) { LoggingService.Info("Razor language service disabled: deployed payload was not found."); return; }
+		if (root == null) { Log.Info("Razor language service disabled: deployed payload was not found."); return; }
 		if (!RazorLanguageServerPayload.TryLoad(root, rid, out var payload, out var reason)) {
-			LoggingService.Info("Razor language service disabled: " + reason);
+			Log.Info("Razor language service disabled: " + reason);
 			return;
 		}
-		var sdk = DotNetSdkService.SelectedSdkRootPath;
-		var dotnet = string.IsNullOrWhiteSpace(sdk) ? DotNetSdkService.ResolveStartupSdkForInProcessHosting()?.DotnetExecutablePath : Path.Combine(sdk, "dotnet" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
-		if (string.IsNullOrWhiteSpace(dotnet) || !File.Exists(dotnet)) { LoggingService.Warn("Razor language service disabled: selected SDK host is unavailable."); return; }
-		var bridge = new RazorHtmlBridge();
+		DotNetSdkSnapshot? sdk = await extensibility.Workspaces().GetDotNetSdkAsync(cancellationToken).ConfigureAwait(false);
+		if (sdk == null || !File.Exists(sdk.DotNetPath)) { Log.Warn("Razor language service disabled: selected SDK host is unavailable."); return; }
+
+		var languages = extensibility.Languages();
+		var html = new RazorHtmlBridge.ExtensibilityHtmlLanguageService(languages);
+		var bridge = new RazorHtmlBridge(_ => html);
+		bridge.SetRazorDiagnosticsSink((uri, diagnostics) => {
+			string path = new Uri(uri).LocalPath;
+			languages.SetServerDiagnosticsAsync(path, diagnostics?.GetRawText(), CancellationToken.None)
+				.ContinueWith(t => Log.Warn("Razor: could not show the HTML diagnostics of " + path, t.Exception!.GetBaseException()),
+					CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+		});
+		bridgeInstance?.Dispose();
+		htmlNotifications?.Dispose();
 		bridgeInstance = bridge;
-		var registry = SD.GetRequiredService<LanguageServiceRegistry>();
-		Func<string, ICSharpCode.SharpDevelop.LanguageServices.ILanguageService> create = fileName => {
-			var workspace = FindWorkspaceRoot(fileName);
-			var spec = specs.GetOrAdd(workspace, key => RazorLanguageServerLaunch.Create(payload, dotnet, key, Path.Combine(Path.GetTempPath(), "OpenDevelop", "Razor"), bridge));
-			var service = LspServiceManager.GetService(fileName, spec);
-			services[new Uri(Path.GetFullPath(fileName)).AbsoluteUri] = service;
-			return service;
-		};
-		bridge.SetRazorServiceResolver(fileName => services.TryGetValue(fileName, out var service) ? service : null);
-		registration = registry.RegisterExtension(".razor", create);
-		var cshtmlRegistration = registry.RegisterExtension(".cshtml", create);
-		registration = new CompositeDisposable(registration, cshtmlRegistration);
+		// The projections are .__razor.html documents of the HTML server.
+		htmlNotifications = await languages.SubscribeServerNotificationsAsync(".html", bridge.OnHtmlServerNotification, cancellationToken).ConfigureAwait(false);
+		var (registration, client) = RazorLanguageServerLaunch.Create(payload, sdk.DotNetPath, Path.Combine(Path.GetTempPath(), "OpenDevelop", "Razor"), bridge);
+		await languages.RegisterLanguageServerAsync(registration, client, cancellationToken).ConfigureAwait(false);
 	}
-	internal static string FindDeployedPayload(params string[] starts)
+
+	internal static string? FindDeployedPayload(params string[] starts)
 	{
 		foreach (var start in starts) {
 			for (var directory = new DirectoryInfo(start); directory != null; directory = directory.Parent) {
@@ -63,14 +73,5 @@ public sealed class RegisterRazorLanguageServiceCommand : IDisposable
 			}
 		}
 		return null;
-	}
-	RazorHtmlBridge bridgeInstance;
-	public void Dispose() { registration?.Dispose(); bridgeInstance?.Dispose(); foreach (var service in services.Values.Distinct()) _ = service.DisposeAsync(); services.Clear(); specs.Clear(); }
-
-	sealed class CompositeDisposable : IDisposable
-	{
-		readonly IDisposable first, second;
-		public CompositeDisposable(IDisposable first, IDisposable second) { this.first = first; this.second = second; }
-		public void Dispose() { first.Dispose(); second.Dispose(); }
 	}
 }

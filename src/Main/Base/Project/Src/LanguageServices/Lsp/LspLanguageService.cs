@@ -773,7 +773,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                         UseShellExecute = false,
                         CreateNoWindow = true
                     };
-                    if (!string.IsNullOrEmpty(_spec.WorkingDirectory))
+                    if (_spec.StartsInWorkspace && Uri.TryCreate(_rootUri, UriKind.Absolute, out var workspaceRoot) && workspaceRoot.IsFile)
+                        startInfo.WorkingDirectory = Path.TrimEndingDirectorySeparator(workspaceRoot.LocalPath);
+                    else if (!string.IsNullOrEmpty(_spec.WorkingDirectory))
                         startInfo.WorkingDirectory = _spec.WorkingDirectory;
 
                     foreach (var variable in _spec.EnvironmentVariablesToRemove)

@@ -30,6 +30,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, Action> optionSinks = new();
 		readonly ConcurrentDictionary<int, Action> progressCancels = new();
 		readonly ConcurrentDictionary<int, Action> searchStops = new();
+		readonly ConcurrentDictionary<int, Action<string, string>> languageServerSinks = new();
+		readonly ConcurrentDictionary<int, Languages.ILanguageServerClient> languageServerClients = new();
+		int nextLanguageServerClientId;
 		int nextProgressId;
 		int nextSubscriptionId;
 
@@ -45,6 +48,9 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.FileOperation, new Action<int, FileOperationKind, string, string?, bool>(OnFileOperation));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProgressCanceled, new Action<int>(OnProgressCanceled));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SearchResultsStopped, new Action<int>(OnSearchResultsStopped));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.LanguageServerClientRequest, new Func<int, string, string, CancellationToken, Task<string?>>(OnLanguageServerClientRequest));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.LanguageServerClientNotification, new Action<int, string, string>(OnLanguageServerClientNotification));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.LanguageServerNotification, new Action<int, string, string>(OnLanguageServerNotification));
 			server = rpc.Attach<IExtensibilityHostRpc>();
 		}
 
@@ -80,6 +86,23 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			if (optionSinks.TryGetValue(subscriptionId, out var sink))
 				sink();
+		}
+
+		Task<string?> OnLanguageServerClientRequest(int clientId, string method, string parametersJson, CancellationToken cancellationToken)
+			=> languageServerClients.TryGetValue(clientId, out var client)
+				? client.HandleRequestAsync(method, parametersJson, cancellationToken)
+				: Task.FromResult<string?>(null);
+
+		void OnLanguageServerClientNotification(int clientId, string method, string parametersJson)
+		{
+			if (languageServerClients.TryGetValue(clientId, out var client))
+				client.HandleNotification(method, parametersJson);
+		}
+
+		void OnLanguageServerNotification(int subscriptionId, string method, string parametersJson)
+		{
+			if (languageServerSinks.TryGetValue(subscriptionId, out var sink))
+				sink(method, parametersJson);
 		}
 
 		void OnSolutionEvent(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)
@@ -335,6 +358,43 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 			=> Call(() => server.RegisterLanguageServerAsync(registration, cancellationToken));
 
+		public async Task RegisterLanguageServerAsync(Languages.LanguageServerRegistration registration, Languages.ILanguageServerClient client, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(client);
+			// The server lives for the IDE session, and so does its client.
+			int id = Interlocked.Increment(ref nextLanguageServerClientId);
+			languageServerClients[id] = client;
+			try {
+				await Call(() => server.RegisterLanguageServerWithClientAsync(registration, id, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				languageServerClients.TryRemove(id, out _);
+				throw;
+			}
+		}
+
+		public Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
+			=> Call(() => server.SendLanguageServerDocumentRequestAsync(filePath, text, method, parametersJson, cancellationToken));
+
+		public Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken)
+			=> Call(() => server.CloseLanguageServerDocumentAsync(filePath, cancellationToken));
+
+		public async Task<IDisposable> SubscribeLanguageServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			languageServerSinks[id] = sink;
+			try {
+				await Call(() => server.SubscribeLanguageServerNotificationsAsync(id, extension, cancellationToken)).ConfigureAwait(false);
+			} catch {
+				languageServerSinks.TryRemove(id, out _);
+				throw;
+			}
+			return new Subscription(this, id);
+		}
+
+		public Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
+			=> Call(() => server.SetLanguageServerDiagnosticsAsync(filePath, publishDiagnosticsJson, cancellationToken));
+
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
 			=> Call(() => server.SetDiagnosticsAsync(reporterName, filePath, diagnostics, cancellationToken));
 
@@ -493,6 +553,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				owner.textSinks.TryRemove(id, out _);
 				owner.settingSinks.TryRemove(id, out _);
 				owner.optionSinks.TryRemove(id, out _);
+				owner.languageServerSinks.TryRemove(id, out _);
 				Notify(() => owner.server.Unsubscribe(id));
 			}
 		}

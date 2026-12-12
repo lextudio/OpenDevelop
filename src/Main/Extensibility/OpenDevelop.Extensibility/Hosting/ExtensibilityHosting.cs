@@ -281,6 +281,26 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Serves files with the registration's extensions from its language server for the rest of the session.</summary>
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
 
+		/// <summary>A language server whose client requests and notifications <paramref name="client"/> answers.</summary>
+		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not pass language server requests to extensions.");
+
+		/// <summary>An LSP request about a document with the given content to the server of its extension; the JSON result or null.</summary>
+		Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not send language server requests for extensions.");
+
+		/// <summary>Closes a document a document request opened.</summary>
+		Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not send language server requests for extensions.");
+
+		/// <summary>The notifications (method, JSON parameters) of the servers for an extension that document requests reached.</summary>
+		Task<IDisposable> SubscribeLanguageServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not pass language server notifications to extensions.");
+
+		/// <summary>Adds publishDiagnostics-shaped diagnostics to a file's language server's; null clears them.</summary>
+		Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not take language server diagnostics from extensions.");
+
 		/// <summary>
 		/// Replaces the diagnostics a reporter shows for one file (in the Error List and as editor squiggles); an empty
 		/// list removes them. <paramref name="reporterName"/> keeps one reporter's diagnostics apart from another's.

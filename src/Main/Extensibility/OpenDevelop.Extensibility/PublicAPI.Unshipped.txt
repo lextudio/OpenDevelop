@@ -1032,6 +1032,9 @@ OpenDevelop.Extensibility.Languages.DocumentDiagnostic.ProviderName.get -> strin
 OpenDevelop.Extensibility.Languages.DocumentDiagnostic.ProviderName.init -> void
 OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Severity.get -> OpenDevelop.Extensibility.Languages.DiagnosticSeverity
 OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Severity.init -> void
+OpenDevelop.Extensibility.Languages.ILanguageServerClient
+OpenDevelop.Extensibility.Languages.ILanguageServerClient.HandleNotification(string! method, string! parametersJson) -> void
+OpenDevelop.Extensibility.Languages.ILanguageServerClient.HandleRequestAsync(string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 OpenDevelop.Extensibility.Languages.LanguageServerEnablementState
 OpenDevelop.Extensibility.Languages.LanguageServerEnablementState.Disabled = 1 -> OpenDevelop.Extensibility.Languages.LanguageServerEnablementState
 OpenDevelop.Extensibility.Languages.LanguageServerEnablementState.Enabled = 0 -> OpenDevelop.Extensibility.Languages.LanguageServerEnablementState
@@ -1056,7 +1059,13 @@ OpenDevelop.Extensibility.Languages.LanguageServerRegistration
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.<Clone>$() -> OpenDevelop.Extensibility.Languages.LanguageServerRegistration!
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Arguments.init -> void
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientNotifications.get -> System.Collections.Generic.IReadOnlyList<string!>?
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientNotifications.init -> void
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.get -> System.Collections.Generic.IReadOnlyList<string!>?
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.init -> void
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Deconstruct(out string! LanguageId, out System.Collections.Generic.IReadOnlyList<string!>! Extensions, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.get -> System.Collections.Generic.IReadOnlyList<string!>?
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.init -> void
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Equals(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? other) -> bool
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.get -> string!
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.init -> void
@@ -1069,13 +1078,22 @@ OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageId.init -
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageServerRegistration(string! LanguageId, System.Collections.Generic.IReadOnlyList<string!>! Extensions, string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.get -> string?
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.init -> void
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.get -> bool
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.init -> void
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.get -> bool
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.init -> void
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.get -> string?
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.init -> void
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.get -> string?
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.init -> void
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility
+OpenDevelop.Extensibility.Languages.LanguagesExtensibility.CloseServerDocumentAsync(string! filePath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.GetDiagnosticsReporter(string! name) -> OpenDevelop.Extensibility.Languages.DiagnosticsReporter!
+OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient! client, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SendDocumentRequestAsync(string! filePath, string! text, string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SetServerDiagnosticsAsync(string! filePath, string? publishDiagnosticsJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SubscribeServerNotificationsAsync(string! extension, System.Action<string!, string!>! sink, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Languages.ServerInitializationResult
 OpenDevelop.Extensibility.Languages.ServerInitializationResult.Failed = 1 -> OpenDevelop.Extensibility.Languages.ServerInitializationResult
 OpenDevelop.Extensibility.Languages.ServerInitializationResult.Succeeded = 0 -> OpenDevelop.Extensibility.Languages.ServerInitializationResult

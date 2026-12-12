@@ -290,6 +290,37 @@ public class ExtensibilityRemotingTests
 				+ (registration.XamlRuntime == null ? "" : " for " + registration.XamlRuntime));
 			return Task.CompletedTask;
 		}
+		public OpenDevelop.Extensibility.Languages.ILanguageServerClient? LanguageClient;
+		public Action<string, string>? LanguageNotifications;
+		public readonly List<string> LanguageCalls = new();
+		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client, CancellationToken cancellationToken)
+		{
+			LanguageClient = client;
+			lock (LanguageCalls) LanguageCalls.Add($"lsp {registration.LanguageId} requests {string.Join(",", registration.ClientRequests ?? Array.Empty<string>())} notifications {string.Join(",", registration.ClientNotifications ?? Array.Empty<string>())} env {string.Join(",", registration.EnvironmentVariablesToRemove ?? Array.Empty<string>())} workspace {registration.StartsInWorkspace} snippets {registration.SupportsCompletionSnippets}");
+			return Task.CompletedTask;
+		}
+		public Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
+		{
+			lock (LanguageCalls) LanguageCalls.Add($"request {filePath} {text} {method} {parametersJson}");
+			return Task.FromResult<string?>(method == "none" ? null : "{\"items\":[]}");
+		}
+		public Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken)
+		{
+			lock (LanguageCalls) LanguageCalls.Add("close " + filePath);
+			return Task.CompletedTask;
+		}
+		public Task<IDisposable> SubscribeLanguageServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
+		{
+			lock (LanguageCalls) LanguageCalls.Add("subscribe " + extension);
+			LanguageNotifications = sink;
+			return Task.FromResult<IDisposable>(new Unsubscriber(() => { lock (LanguageCalls) LanguageCalls.Add("unsubscribe " + extension); }));
+		}
+		public Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
+		{
+			lock (LanguageCalls) LanguageCalls.Add($"diagnostics {filePath} {publishDiagnosticsJson ?? "clear"}");
+			return Task.CompletedTask;
+		}
+		sealed class Unsubscriber(Action action) : IDisposable { public void Dispose() => action(); }
 		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
 			=> Task.FromResult<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>(new("/sdk", "/sdk/dotnet", "11.0.100"));
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
@@ -1180,6 +1211,75 @@ public class ExtensibilityRemotingTests
 		remote.Dispose();
 		await Eventually(() => Lines().Length == 6);
 		Assert.Equal("end", Lines()[5]);
+		server.Dispose();
+	}
+
+	sealed class RecordingLanguageClient : OpenDevelop.Extensibility.Languages.ILanguageServerClient
+	{
+		public readonly List<string> Calls = new();
+		public Task<string?> HandleRequestAsync(string method, string parametersJson, CancellationToken cancellationToken)
+		{
+			lock (Calls) Calls.Add($"request {method} {parametersJson}");
+			return Task.FromResult<string?>(method == "razor/closeHtml" ? "null" : "{\"accepted\":true}");
+		}
+		public void HandleNotification(string method, string parametersJson)
+		{
+			lock (Calls) Calls.Add($"notification {method} {parametersJson}");
+		}
+	}
+
+	[Fact]
+	public async Task LanguageServerClient_RequestsNotificationsAndDocuments_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		var languages = extensibility.Languages();
+		var client = new RecordingLanguageClient();
+		var registration = new OpenDevelop.Extensibility.Languages.LanguageServerRegistration("razor", new[] { ".razor", ".cshtml" }, Full("bin") + "/dotnet", new[] { "exec", "rzls.dll" }) {
+			StartsInWorkspace = true, SupportsCompletionSnippets = true, EnvironmentVariablesToRemove = new[] { "DOTNET_ROOT" },
+			ClientRequests = new[] { "razor/updateHtml", "razor/closeHtml" }, ClientNotifications = new[] { "textDocument/publishDiagnostics" } };
+		// Client methods need a client, and a client needs client methods; a workspace start excludes a working directory.
+		Assert.Throws<ArgumentException>(() => { _ = languages.RegisterLanguageServerAsync(registration, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = languages.RegisterLanguageServerAsync(registration with { ClientRequests = null, ClientNotifications = null }, client, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = languages.RegisterLanguageServerAsync(registration with { WorkingDirectory = Full("work") }, client, ct); });
+		await languages.RegisterLanguageServerAsync(registration, client, ct);
+
+		// The IDE asks the extension's client, across the connection, and gets its JSON back.
+		Assert.Equal("{\"accepted\":true}", await host.LanguageClient!.HandleRequestAsync("razor/updateHtml", "{\"version\":2}", ct));
+		Assert.Equal("null", await host.LanguageClient.HandleRequestAsync("razor/closeHtml", "{}", ct));
+		host.LanguageClient.HandleNotification("textDocument/publishDiagnostics", "{\"uri\":\"x\"}");
+		await Eventually(() => { lock (client.Calls) return client.Calls.Count == 3; });
+
+		// The extension asks the IDE's servers about documents, and hears their notifications.
+		Assert.Equal("{\"items\":[]}", await languages.SendDocumentRequestAsync(Full("p.__razor.html"), "<p>", "textDocument/completion", "{\"position\":{}}", ct));
+		Assert.Null(await languages.SendDocumentRequestAsync(Full("p.__razor.html"), "<p>", "none", "{}", ct));
+		Assert.Throws<ArgumentException>(() => { _ = languages.SendDocumentRequestAsync("relative.html", "", "m", "{}", ct); });
+		Assert.Throws<ArgumentException>(() => { _ = languages.SendDocumentRequestAsync(Full("p.html"), "", "m", "[1]", ct); });
+		await languages.CloseServerDocumentAsync(Full("p.__razor.html"), ct);
+		var heard = new List<string>();
+		var subscription = await languages.SubscribeServerNotificationsAsync(".html", (method, parameters) => { lock (heard) heard.Add(method + " " + parameters); }, ct);
+		Assert.Throws<ArgumentException>(() => { _ = languages.SubscribeServerNotificationsAsync("html", (_, _) => { }, ct); });
+		host.LanguageNotifications!("textDocument/publishDiagnostics", "{\"uri\":\"y\"}");
+		await Eventually(() => { lock (heard) return heard.Count == 1; });
+		subscription.Dispose();
+		await languages.SetServerDiagnosticsAsync(Full("p.razor"), "{\"diagnostics\":[]}", ct);
+		await languages.SetServerDiagnosticsAsync(Full("p.razor"), null, ct);
+		await Eventually(() => { lock (host.LanguageCalls) return host.LanguageCalls.Count == 8; });
+
+		lock (client.Calls)
+			Assert.Equal(new[] { "request razor/updateHtml {\"version\":2}", "request razor/closeHtml {}", "notification textDocument/publishDiagnostics {\"uri\":\"x\"}" }, client.Calls);
+		Assert.Equal(new[] { "textDocument/publishDiagnostics {\"uri\":\"y\"}" }, heard);
+		lock (host.LanguageCalls)
+			Assert.Equal(new[] {
+				"lsp razor requests razor/updateHtml,razor/closeHtml notifications textDocument/publishDiagnostics env DOTNET_ROOT workspace True snippets True",
+				"request " + Full("p.__razor.html") + " <p> textDocument/completion {\"position\":{}}",
+				"request " + Full("p.__razor.html") + " <p> none {}",
+				"close " + Full("p.__razor.html"),
+				"subscribe .html",
+				"unsubscribe .html",
+				"diagnostics " + Full("p.razor") + " {\"diagnostics\":[]}",
+				"diagnostics " + Full("p.razor") + " clear" }, host.LanguageCalls);
+		remote.Dispose();
 		server.Dispose();
 	}
 

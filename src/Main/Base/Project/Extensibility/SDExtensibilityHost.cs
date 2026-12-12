@@ -843,6 +843,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
+			=> RegisterLanguageServerAsync(registration, null, cancellationToken);
+
+		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client, CancellationToken cancellationToken)
 		{
 			if (registration == null)
 				throw new ArgumentNullException(nameof(registration));
@@ -861,10 +864,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var spec = pipeName == null
 				? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, registration.WorkingDirectory, registration.Arguments.ToArray()) {
 					InitializationOptions = initializationOptions,
+					StartsInWorkspace = registration.StartsInWorkspace,
+					EnvironmentVariablesToRemove = registration.EnvironmentVariablesToRemove?.ToArray() ?? Array.Empty<string>(),
+					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
+					ClientRequestHandlers = ClientRequestHandlers(registration, client),
+					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),
 				}
 				// An extension's LanguageServerProvider: each server session is a connection to the pipe the extension serves.
 				: new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, "pipe:" + pipeName) {
 					InitializationOptions = initializationOptions,
+					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
+					ClientRequestHandlers = ClientRequestHandlers(registration, client),
+					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),
 					ConnectAsync = async ct => {
 						var client = new System.IO.Pipes.NamedPipeClientStream(".", pipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
 						try {
@@ -885,7 +896,146 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return Task.CompletedTask;
 		}
 
-		// Reporter name -> file -> the tasks it shows there. Main thread only.
+		static IReadOnlyDictionary<string, Func<System.Text.Json.JsonElement, CancellationToken, Task<System.Text.Json.JsonElement?>>> ClientRequestHandlers(
+			OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client)
+		{
+			if (client == null || registration.ClientRequests is not { Count: > 0 } requests)
+				return null;
+			var handlers = new Dictionary<string, Func<System.Text.Json.JsonElement, CancellationToken, Task<System.Text.Json.JsonElement?>>>(StringComparer.Ordinal);
+			foreach (string method in requests.Distinct(StringComparer.Ordinal)) {
+				string name = method;
+				handlers[name] = async (parameters, cancellationToken) => {
+					string result = await client.HandleRequestAsync(name, parameters.GetRawText(), cancellationToken).ConfigureAwait(false);
+					// null is "no result"; the text "null" a JSON null.
+					return result == null ? null : System.Text.Json.JsonDocument.Parse(result).RootElement.Clone();
+				};
+			}
+			return handlers;
+		}
+
+		static IReadOnlyDictionary<string, Action<System.Text.Json.JsonElement>> ClientNotificationHandlers(
+			OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client)
+		{
+			if (client == null || registration.ClientNotifications is not { Count: > 0 } notifications)
+				return null;
+			var handlers = new Dictionary<string, Action<System.Text.Json.JsonElement>>(StringComparer.Ordinal);
+			foreach (string method in notifications.Distinct(StringComparer.Ordinal)) {
+				string name = method;
+				handlers[name] = parameters => {
+					try {
+						client.HandleNotification(name, parameters.GetRawText());
+					} catch (Exception ex) {
+						LoggingService.Warn("A language server client failed on " + name + ": " + ex.Message);
+					}
+				};
+			}
+			return handlers;
+		}
+
+		// Document requests for extensions: the servers they reached, and the subscribers to those servers' notifications by
+		// extension. A server is hooked once, when a request first reaches it, and stays hooked for the session.
+		readonly object serverNotificationGate = new();
+		readonly Dictionary<ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspLanguageService, HashSet<string>> hookedServers = new();
+		readonly Dictionary<string, List<Action<string, string>>> serverNotificationSinks = new(StringComparer.OrdinalIgnoreCase);
+
+		ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspLanguageService ServerFor(string filePath)
+		{
+			var service = ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService(filePath);
+			if (service == null)
+				return null;
+			string extension = System.IO.Path.GetExtension(filePath);
+			lock (serverNotificationGate) {
+				if (!hookedServers.TryGetValue(service, out var extensions)) {
+					hookedServers.Add(service, extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+					service.ServerNotification += (method, parameters) => OnServerNotification(service, method, parameters);
+				}
+				extensions.Add(extension);
+			}
+			return service;
+		}
+
+		void OnServerNotification(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspLanguageService service, string method, System.Text.Json.JsonElement parameters)
+		{
+			// Diagnostics for a document version older than the one last sent are stale.
+			if (method == "textDocument/publishDiagnostics"
+				&& parameters.ValueKind == System.Text.Json.JsonValueKind.Object
+				&& parameters.TryGetProperty("uri", out var uri) && uri.ValueKind == System.Text.Json.JsonValueKind.String
+				&& parameters.TryGetProperty("version", out var version) && version.ValueKind == System.Text.Json.JsonValueKind.Number
+				&& version.TryGetInt32(out int documentVersion) && !service.IsDocumentVersionCurrent(uri.GetString(), documentVersion))
+				return;
+			Action<string, string>[] sinks;
+			lock (serverNotificationGate) {
+				if (!hookedServers.TryGetValue(service, out var extensions))
+					return;
+				sinks = extensions.SelectMany(e => serverNotificationSinks.TryGetValue(e, out var list) ? list : Enumerable.Empty<Action<string, string>>()).Distinct().ToArray();
+			}
+			if (sinks.Length == 0)
+				return;
+			string text = parameters.GetRawText();
+			foreach (var sink in sinks) {
+				try {
+					sink(method, text);
+				} catch (Exception ex) {
+					LoggingService.Warn("A language server notification subscriber failed on " + method + ": " + ex.Message);
+				}
+			}
+		}
+
+		public async Task<string> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			var service = ServerFor(filePath);
+			if (service == null)
+				return null;
+			using var parameters = System.Text.Json.JsonDocument.Parse(parametersJson);
+			var result = await service.RequestDocumentAsync(new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(filePath), text, method,
+				parameters.RootElement.Clone(), cancellationToken).ConfigureAwait(false);
+			return result?.GetRawText();
+		}
+
+		public Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			var service = ServerFor(filePath);
+			return service == null ? Task.CompletedTask : service.CloseDocumentAsync(filePath);
+		}
+
+		public Task<IDisposable> SubscribeLanguageServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			cancellationToken.ThrowIfCancellationRequested();
+			lock (serverNotificationGate) {
+				if (!serverNotificationSinks.TryGetValue(extension, out var list))
+					serverNotificationSinks.Add(extension, list = new List<Action<string, string>>());
+				list.Add(sink);
+			}
+			return Task.FromResult<IDisposable>(new DelegateDisposable(() => {
+				lock (serverNotificationGate) {
+					if (serverNotificationSinks.TryGetValue(extension, out var list))
+						list.Remove(sink);
+				}
+			}));
+		}
+
+		public Task SetLanguageServerDiagnosticsAsync(string filePath, string publishDiagnosticsJson, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			var service = ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService(filePath);
+			if (service == null)
+				return Task.CompletedTask;
+			string uri = new Uri(System.IO.Path.GetFullPath(filePath)).AbsoluteUri;
+			if (publishDiagnosticsJson == null) {
+				service.ClearExternalDiagnostics(uri);
+				return Task.CompletedTask;
+			}
+			// They are the file's, whatever uri the caller wrote.
+			var parameters = System.Text.Json.Nodes.JsonNode.Parse(publishDiagnosticsJson)!.AsObject();
+			parameters["uri"] = uri;
+			service.PublishExternalDiagnostics(System.Text.Json.JsonSerializer.SerializeToElement(parameters));
+			return Task.CompletedTask;
+		}
+
+				// Reporter name -> file -> the tasks it shows there. Main thread only.
 		readonly Dictionary<string, Dictionary<string, List<SDTask>>> extensionDiagnostics = new(StringComparer.Ordinal);
 
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)

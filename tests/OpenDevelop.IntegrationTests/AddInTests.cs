@@ -6700,6 +6700,41 @@ EndGlobal
 
     /// <summary>The 1-based line and column just after the first element-name prefix,
     /// where completion should rank its matching element before unrelated types.</summary>
+    /// <summary>
+    /// A .razor file is served by the Razor language server (new API, started in the sample's workspace with the
+    /// Options SDK): C# completion comes from the Razor server, and completion inside HTML markup from the HTML server,
+    /// which the Razor server reaches through the add-in's bridge (client request, then a document request).
+    /// </summary>
+    [Fact]
+    public async Task RazorFile_CompletesCSharpAndHtmlThroughTheRazorServer()
+    {
+        Assert.True((await _app.ReopenSolutionAsync(_app.AspNetCoreSampleSolutionPath)).GetProperty("success").GetBoolean());
+        var razorPath = Path.Combine(Path.GetDirectoryName(_app.AspNetCoreSampleSolutionPath)!, "StatusCard.razor");
+        Assert.True((await _app.InvokeAsync("od.open-file", razorPath)).GetProperty("opened").GetBoolean());
+        var text = await File.ReadAllTextAsync(razorPath);
+
+        async Task<string[]> CompletionsAt((int Line, int Column) at, string expected)
+        {
+            JsonElement result = default;
+            string[] names = Array.Empty<string>();
+            await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                result = await _app.InvokeAsync("od.completions", razorPath, at.Line, at.Column);
+                names = result.TryGetProperty("items", out var items)
+                    ? items.EnumerateArray().Select(item => item.GetProperty("displayText").GetString() ?? "").ToArray()
+                    : Array.Empty<string>();
+                return names.Contains(expected);
+            }, TimeSpan.FromSeconds(120));
+            return names;
+        }
+
+        var csharp = await CompletionsAt(PositionAfterElementPrefix(text, "@DateTimeOffset."), "Now");
+        Assert.Contains("Now", csharp);
+        // <section> already has class: the HTML server offers the attributes it does not have yet.
+        var html = await CompletionsAt(PositionAfterElementPrefix(text, "<section "), "id");
+        Assert.True(html.Contains("id") && html.Contains("hidden"), "HTML attribute completions: " + string.Join(", ", html.Take(40)));
+    }
+
     static (int Line, int Column) PositionAfterElementPrefix(string text, string tag)
     {
         var lines = text.Replace("\r\n", "\n").Split('\n');
