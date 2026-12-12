@@ -32,6 +32,8 @@ using System.Windows.Markup;
 )]
 
 [assembly: XmlnsDefinition("http://icsharpcode.net/sharpdevelop/core", "ICSharpCode.SharpDevelop")]
+// For in-process extensions' WPF views: {od:Localize} and the other in-process helpers.
+[assembly: XmlnsDefinition("http://opendevelop.net/extensibility/wpf", "ICSharpCode.SharpDevelop.Extensibility")]
 
 [assembly: AssemblyTitle("SharpDevelopBase")]
 [assembly: AssemblyDescription("The base add-in of SharpDevelop")]

@@ -17,9 +17,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 
-using ICSharpCode.Core;
 
 namespace ICSharpCode.AndroidSdkManager
 {
@@ -142,7 +141,7 @@ namespace ICSharpCode.AndroidSdkManager
 		{
 			var executable = FindSdkManagerExecutable(sdkRoot);
 			if (executable == null)
-				throw new InvalidOperationException(string.Format(ResourceService.GetString("AndroidSdkManager.CouldNotFindSdkManager"), sdkRoot));
+				throw new InvalidOperationException(string.Format(ExtensionResources.GetString("AndroidSdkManager.CouldNotFindSdkManager"), sdkRoot));
 
 			var startInfo = new ProcessStartInfo {
 				UseShellExecute = false,

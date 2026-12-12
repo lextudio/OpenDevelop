@@ -1,4 +1,4 @@
-using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
 // Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
@@ -71,7 +71,7 @@ namespace ICSharpCode.AndroidSdkManager
 				if (leaves.Count == 0)
 					return string.Empty;
 				if (leaves.Any(l => l.Package.HasUpdate))
-					return ResourceService.GetString("AndroidSdkManager.UpdateAvailable");
+					return ExtensionResources.GetString("AndroidSdkManager.UpdateAvailable");
 				return string.Empty;
 			}
 		}
@@ -127,9 +127,9 @@ namespace ICSharpCode.AndroidSdkManager
 		public string StatusText {
 			get {
 				if (IsChecked == true && !Package.IsInstalled)
-					return ResourceService.GetString("AndroidSdkManager.ToBeInstalled");
+					return ExtensionResources.GetString("AndroidSdkManager.ToBeInstalled");
 				if (IsChecked == false && Package.IsInstalled)
-					return ResourceService.GetString("AndroidSdkManager.ToBeRemoved");
+					return ExtensionResources.GetString("AndroidSdkManager.ToBeRemoved");
 				return Package.StatusText;
 			}
 		}

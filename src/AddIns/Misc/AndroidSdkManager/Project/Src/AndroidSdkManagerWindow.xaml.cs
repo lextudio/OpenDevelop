@@ -15,8 +15,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.ILSpyX.TreeView;
 using Microsoft.Win32;
 
@@ -73,7 +73,7 @@ namespace ICSharpCode.AndroidSdkManager
 				if (!loadTracker.IsCurrent(run))
 					return;
 				packages = Array.Empty<SdkPackage>();
-				MessageBox.Show(this, ex.Message, ResourceService.GetString("AndroidSdkManager.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+				MessageBox.Show(this, ex.Message, ExtensionResources.GetString("AndroidSdkManager.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
 			} finally {
 				// Cleared only when no other run is still in flight; an older run must not hide the newer one's indicator.
 				if (loadTracker.End(run))
@@ -115,9 +115,9 @@ namespace ICSharpCode.AndroidSdkManager
 			var pendingCount = nodes.Count(n => n.IsPendingChange);
 			var updateCount = nodes.Count(n => n.Package.HasUpdate);
 
-			installCountText.Text = string.Format(ResourceService.GetString("AndroidSdkManager.InstallCount"), pendingCount);
+			installCountText.Text = string.Format(ExtensionResources.GetString("AndroidSdkManager.InstallCount"), pendingCount);
 			applyChangesButton.IsEnabled = pendingCount > 0;
-			updatesAvailableButton.Content = string.Format(ResourceService.GetString("AndroidSdkManager.UpdatesAvailable"), updateCount);
+			updatesAvailableButton.Content = string.Format(ExtensionResources.GetString("AndroidSdkManager.UpdatesAvailable"), updateCount);
 			updatesAvailableButton.IsEnabled = updateCount > 0;
 		}
 
@@ -155,7 +155,7 @@ namespace ICSharpCode.AndroidSdkManager
 		void BrowseButton_Click(object sender, RoutedEventArgs e)
 		{
 			var dialog = new OpenFolderDialog {
-				Title = ResourceService.GetString("AndroidSdkManager.SelectSdkLocation"),
+				Title = ExtensionResources.GetString("AndroidSdkManager.SelectSdkLocation"),
 				InitialDirectory = sdkLocationComboBox.Text,
 			};
 			if (dialog.ShowDialog(this) == true) {
@@ -191,7 +191,7 @@ namespace ICSharpCode.AndroidSdkManager
 				if (toRemove.Count > 0)
 					await service.UninstallAsync(sdkRoot, toRemove);
 			} catch (Exception ex) {
-				MessageBox.Show(this, ex.Message, ResourceService.GetString("AndroidSdkManager.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+				MessageBox.Show(this, ex.Message, ExtensionResources.GetString("AndroidSdkManager.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
 			}
 
 			await RefreshAsync();

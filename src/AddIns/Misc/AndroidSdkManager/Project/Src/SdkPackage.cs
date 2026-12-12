@@ -10,7 +10,7 @@
 // substantial portions of the Software.
 
 using System;
-using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.AndroidSdkManager
 {
@@ -40,9 +40,9 @@ namespace ICSharpCode.AndroidSdkManager
 		public string StatusText {
 			get {
 				if (HasUpdate)
-					return ResourceService.GetString("AndroidSdkManager.UpdateAvailable");
+					return ExtensionResources.GetString("AndroidSdkManager.UpdateAvailable");
 				if (IsInstalled)
-					return ResourceService.GetString("AndroidSdkManager.Installed");
+					return ExtensionResources.GetString("AndroidSdkManager.Installed");
 				return string.Empty;
 			}
 		}
