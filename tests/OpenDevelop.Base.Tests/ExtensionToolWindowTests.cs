@@ -927,6 +927,19 @@ public class ExtensionToolWindowTests
 		Assert.Equal("OpenLens.ShowMenu", menu.Command!.CommandId);
 		var item = Assert.Single(Assert.IsType<ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensMenu>(menu.Command.Argument).Items);
 		Assert.Equal(("Run", "Icons.16x16.Run"), (item.Title, item.IconKey));
+
+		// Separators, the detail, the tooltip and the alternate reach the menu.
+		var rich = Assert.Single(adapter.ToItems(new[] { new CodeLensResult(0, 10, "cases", null, false, null, new[] {
+			new CodeLensMenuItem("(1, 2)", "UnitTesting.Status.Passed", "4 ms", "Passed (4ms)", false, "Debug This Case", "Icons.16x16.DebugSelection"),
+			new CodeLensMenuItem(string.Empty, IsSeparator: true),
+			new CodeLensMenuItem("Run All Cases"),
+		}) }, anchors));
+		var richItems = Assert.IsType<ICSharpCode.SharpDevelop.LanguageServices.OpenLens.OpenLensMenu>(rich.Command!.Argument).Items;
+		Assert.Equal(3, richItems.Count);
+		Assert.Equal(("4 ms", "Passed (4ms)", false), (richItems[0].Detail, richItems[0].Tooltip, richItems[0].IsSeparator));
+		Assert.Equal(("Debug This Case", "Icons.16x16.DebugSelection"), (richItems[0].Alternate!.Title, richItems[0].Alternate!.IconKey));
+		Assert.True(richItems[1].IsSeparator);
+		Assert.Null(richItems[2].Alternate);
 	}
 
 	[Fact]

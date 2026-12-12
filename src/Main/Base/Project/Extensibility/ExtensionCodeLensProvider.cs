@@ -158,8 +158,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				OpenLensCommand? command = null;
 				int lensId = result.LensId;
 				if (result.Menu is { Length: > 0 } menu) {
+					// Item i runs by index i, its alternate by index menu.Length + i (CodeLensMenuItem).
 					command = new OpenLensCommand("OpenLens.ShowMenu", new OpenLensMenu(menu
-						.Select((item, index) => new OpenLensMenuItem(item.Title, () => _ = ExecuteAsync(lensId, index), item.Icon)).ToList()));
+						.Select((item, index) => item.IsSeparator ? OpenLensMenuItem.Separator
+							: new OpenLensMenuItem(item.Title, () => _ = ExecuteAsync(lensId, index), item.Icon) {
+								Detail = item.Detail,
+								Tooltip = item.Tooltip,
+								Alternate = item.AlternateTitle == null ? null
+									: new OpenLensMenuItem(item.AlternateTitle, () => _ = ExecuteAsync(lensId, menu.Length + index), item.AlternateIcon),
+							}).ToList()));
 				} else if (result.Invokable) {
 					command = new OpenLensCommand("OpenLens.RunAction", (Action)(() => _ = ExecuteAsync(lensId)));
 				}

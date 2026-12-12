@@ -19,9 +19,13 @@ namespace OpenDevelop.Extensibility.Hosting
 	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record CodeLensResult(int ElementIndex, int LensId, string Text, string? Tooltip, bool Invokable, string? Image = null, CodeLensMenuItem[]? Menu = null);
 
-	/// <summary>An item of a <see cref="MenuCodeLens"/>'s menu; the IDE runs it by its index.</summary>
+	/// <summary>
+	/// An item of a <see cref="MenuCodeLens"/>'s menu; the IDE runs item <c>i</c> by index <c>i</c>, and its alternate (when it
+	/// has one) by index <c>menu length + i</c>. A separator has no title and runs nothing.
+	/// </summary>
 	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
-	public sealed record CodeLensMenuItem(string Title, string? Icon = null);
+	public sealed record CodeLensMenuItem(string Title, string? Icon = null, string? Detail = null, string? Tooltip = null, bool IsSeparator = false,
+		string? AlternateTitle = null, string? AlternateIcon = null);
 
 	/// <summary>
 	/// Keeps the CodeLenses one <see cref="ICodeLensProvider"/> instance gave, per document, for the IDE (in process or in the
@@ -39,7 +43,8 @@ namespace OpenDevelop.Extensibility.Hosting
 		readonly Dictionary<int, Entry> lenses = new();
 		int nextId;
 
-		sealed record Entry(CodeLens Lens, CodeElementContext Context, string UniqueIdentifier, IReadOnlyList<DynamicMenuCommand> Menu);
+		// Menu: the items as sent, a null standing for a separator.
+		sealed record Entry(CodeLens Lens, CodeElementContext Context, string UniqueIdentifier, IReadOnlyList<DynamicMenuCommand?> Menu);
 
 		/// <param name="showVisualization">
 		/// Shows a <see cref="VisualCodeLens"/>'s control with a title and completes when it is closed; by default a dialog of
@@ -83,21 +88,23 @@ namespace OpenDevelop.Extensibility.Hosting
 					int id;
 					lock (gate) {
 						id = ++nextId;
-						lenses[id] = new Entry(lens, context, element.UniqueIdentifier, Array.Empty<DynamicMenuCommand>());
+						lenses[id] = new Entry(lens, context, element.UniqueIdentifier, Array.Empty<DynamicMenuCommand?>());
 					}
 					created.Add(id);
 					lens.Invalidated += invalidated;
 					CodeLensLabel label = await lens.GetLabelAsync(context, cancellationToken).ConfigureAwait(false);
 					CodeLensMenuItem[]? menu = null;
 					if (lens is MenuCodeLens menuLens) {
-						var items = (await menuLens.GetMenuItemsAsync(context, cancellationToken).ConfigureAwait(false) ?? Array.Empty<DynamicMenuCommand>())
-							.Where(item => item is { IsEnabled: true }).ToArray();
+						var items = MenuOf(await menuLens.GetMenuItemsAsync(context, cancellationToken).ConfigureAwait(false));
 						lock (gate) {
 							if (lenses.TryGetValue(id, out Entry? entry))
 								lenses[id] = entry with { Menu = items };
 						}
-						if (items.Length > 0)
-							menu = items.Select(item => new CodeLensMenuItem(item.DisplayName, NameOf(item.Icon))).ToArray();
+						if (items.Any(item => item != null))
+							menu = items.Select(item => item == null ? new CodeLensMenuItem(string.Empty, IsSeparator: true)
+								: new CodeLensMenuItem(item.DisplayName, NameOf(item.Icon), item.DetailText, item.TooltipText, false,
+									item.Alternate is { IsEnabled: true } alternate ? alternate.DisplayName : null,
+									item.Alternate is { IsEnabled: true } ? NameOf(item.Alternate.Icon) : null)).ToArray();
 					}
 					results.Add(new CodeLensResult(i, id, label.Text ?? string.Empty, label.Tooltip, lens is InvokableCodeLens || lens is VisualCodeLens && showVisualization != null,
 						NameOf(label.Image), menu));
@@ -127,6 +134,24 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		static string? NameOf(ImageMoniker? image) => image is { Name.Length: > 0 } named ? named.Name : null;
 
+		/// <summary>
+		/// The enabled commands and the separators of a lens menu, a null for a separator; separators at either end or next to
+		/// another are dropped.
+		/// </summary>
+		static DynamicMenuCommand?[] MenuOf(IReadOnlyList<DynamicMenuItem>? items)
+		{
+			var menu = new List<DynamicMenuCommand?>();
+			foreach (DynamicMenuItem? item in items ?? Array.Empty<DynamicMenuItem>()) {
+				if (item is DynamicMenuCommand { IsEnabled: true } command)
+					menu.Add(command);
+				else if (item is DynamicMenuSeparator && menu.Count > 0 && menu[^1] != null)
+					menu.Add(null);
+			}
+			if (menu.Count > 0 && menu[^1] == null)
+				menu.RemoveAt(menu.Count - 1);
+			return menu.ToArray();
+		}
+
 		/// <summary>Runs the invokable lens <paramref name="lensId"/>, or shows a visual one; false when it is gone or cannot be invoked.</summary>
 		/// <param name="menuItem">For a <see cref="MenuCodeLens"/>, the index of the menu item to run.</param>
 		public async Task<bool> ExecuteAsync(int lensId, CancellationToken cancellationToken, int menuItem = -1)
@@ -148,9 +173,12 @@ namespace OpenDevelop.Extensibility.Hosting
 				return true;
 			}
 			if (entry.Lens is MenuCodeLens) {
-				if (menuItem < 0 || menuItem >= entry.Menu.Count)
+				int count = entry.Menu.Count;
+				DynamicMenuCommand? command = menuItem >= 0 && menuItem < count ? entry.Menu[menuItem]
+					: menuItem >= count && menuItem < 2 * count ? entry.Menu[menuItem - count]?.Alternate : null;
+				if (command is not { IsEnabled: true })
 					return false;
-				await entry.Menu[menuItem].Callback(clientContext, cancellationToken).ConfigureAwait(false);
+				await command.Callback(clientContext, cancellationToken).ConfigureAwait(false);
 				return true;
 			}
 			if (entry.Lens is not InvokableCodeLens invokable)

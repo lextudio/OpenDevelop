@@ -67,28 +67,45 @@ namespace ICSharpCode.UnitTesting
 		sealed class TestCodeLens(ITestService testService, TestKey key) : MenuCodeLens
 		{
 			// The lens row shows the icon only (the text becomes its tooltip), using the same "UnitTesting.Status.*" icons
-			// as the Unit Tests pad.
+			// as the Unit Tests pad. A theory shows the summary of its cases: failed if any failed, passed only if all passed.
 			public override async Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			{
-				var (text, icon) = await SD.MainThread.InvokeAsync(() => ResolveTest(testService, key) is { } method
-					? (FormatStatus(method), IconKeyFor(method.Result)) : (string.Empty, null)).ConfigureAwait(false);
+				var (text, icon) = await SD.MainThread.InvokeAsync(() => ResolveCases(testService, key) is { Count: > 0 } cases
+					? (FormatSummary(cases), IconKeyFor(Summary(cases))) : (string.Empty, null)).ConfigureAwait(false);
 				return new CodeLensLabel { Text = text, Image = icon };
 			}
 
-			public override Task<IReadOnlyList<DynamicMenuCommand>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			public override async Task<IReadOnlyList<DynamicMenuItem>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			{
-				var items = new List<DynamicMenuCommand> {
-					new("Run Test", (_, _) => RunTestAsync(debug: false)) { Icon = "Icons.16x16.RunTest" },
-					new("Debug Test", (_, _) => RunTestAsync(debug: true)) { Icon = "Icons.16x16.DebugSelection" },
+				var cases = await SD.MainThread.InvokeAsync(() => ResolveCases(testService, key)).ConfigureAwait(false);
+				bool theory = cases.Count > 1;
+				var items = new List<DynamicMenuItem> {
+					new DynamicMenuCommand(theory ? "Run All Cases" : "Run Test", (_, _) => RunAsync(null, debug: false)) { Icon = "Icons.16x16.RunTest" },
+					new DynamicMenuCommand(theory ? "Debug All Cases" : "Debug Test", (_, _) => RunAsync(null, debug: true)) { Icon = "Icons.16x16.DebugSelection" },
 				};
 				foreach (var contributor in TestLensMenuContributors.GetContributors()) {
 					if (contributor.GetMenuItem(() => ResolveTest(testService, key)) is { } extra)
 						items.Add(extra);
 				}
-				return Task.FromResult<IReadOnlyList<DynamicMenuCommand>>(items);
+				if (theory) {
+					// One row per case, failed ones first: its status, its arguments and its duration; the row runs the case,
+					// the button at its end debugs it.
+					items.Add(DynamicMenuItem.Separator);
+					foreach (var testCase in cases.OrderBy(c => c.Result == TestResultType.Failure ? 0 : 1)) {
+						string uid = testCase.Uid;
+						items.Add(new DynamicMenuCommand(CaseTitle(testCase), (_, _) => RunAsync(uid, debug: false)) {
+							Icon = IconKeyFor(testCase.Result),
+							DetailText = testCase.Duration is { } d ? $"{(int)d.TotalMilliseconds} ms" : null,
+							TooltipText = FormatStatus(testCase),
+							Alternate = new DynamicMenuCommand("Debug This Case", (_, _) => RunAsync(uid, debug: true)) { Icon = "Icons.16x16.DebugSelection" },
+						});
+					}
+				}
+				return items;
 			}
 
-			Task RunTestAsync(bool debug) => SD.MainThread.InvokeAsync(() => RunTests(testService, key, debug));
+			// uid: one case of a theory; null for all of them.
+			Task RunAsync(string uid, bool debug) => SD.MainThread.InvokeAsync(() => RunTests(testService, key, uid, debug));
 		}
 
 		/// <summary>
@@ -130,14 +147,75 @@ namespace ICSharpCode.UnitTesting
 			=> fullName.EndsWith(name, StringComparison.Ordinal)
 				&& (fullName.Length == name.Length || fullName[fullName.Length - name.Length - 1] is '.' or '+');
 
-		static void RunTests(ITestService testService, TestKey key, bool debug)
+		static void RunTests(ITestService testService, TestKey key, string uid, bool debug)
 		{
-			var method = ResolveTest(testService, key);
-			if (method == null) {
+			var cases = ResolveCases(testService, key);
+			if (uid != null)
+				cases = cases.Where(c => c.Uid == uid).ToList();
+			if (cases.Count == 0) {
 				AddInLog.Log.Warn("Test lens: test '" + key.Name + "' not found in the test tree.");
 				return;
 			}
-			testService.RunTestsAsync(new ITest[] { method }, new TestExecutionOptions { UseDebugger = debug }).FireAndForget();
+			testService.RunTestsAsync(cases.Cast<ITest>().ToArray(), new TestExecutionOptions { UseDebugger = debug }).FireAndForget();
+		}
+
+		/// <summary>
+		/// Every test of the method <paramref name="key"/> names: one, or each case of a theory once the test host has run it
+		/// (they share the method's file and name). Before its first run a theory is one test of the method.
+		/// </summary>
+		static IReadOnlyList<MtpTestMethod> ResolveCases(ITestService testService, TestKey key)
+		{
+			if (testService.OpenSolution == null)
+				return Array.Empty<MtpTestMethod>();
+			return FindCases(TestMethods(testService.OpenSolution.NestedTests)
+				.Where(m => key.ProjectGuid == null || m.Project?.IdGuid == key.ProjectGuid), key);
+		}
+
+		/// <summary>
+		/// The tests of the method <paramref name="key"/> names: those the test host places in the method's file, or else all
+		/// of that type and method name in the first target framework that has any (a test per framework would repeat each
+		/// case).
+		/// </summary>
+		internal static IReadOnlyList<MtpTestMethod> FindCases(IEnumerable<MtpTestMethod> methods, TestKey key)
+		{
+			int parameters = key.Name.IndexOf('(');
+			string name = parameters < 0 ? key.Name : key.Name.Substring(0, parameters);
+			var named = methods.Where(m => IsNamed(m.FullyQualifiedName, name)).ToList();
+			var inFile = named.Where(m => m.Node.LocationFile is { Length: > 0 } file && FileUtility.IsEqualFileName(file, key.FilePath)).ToList();
+			var chosen = inFile.Count > 0 ? inFile : named;
+			string framework = chosen.FirstOrDefault()?.TargetFramework;
+			return chosen.Where(m => string.Equals(m.TargetFramework, framework, StringComparison.OrdinalIgnoreCase)).ToList();
+		}
+
+		/// <summary>The cases' combined result: failed if one failed, passed if all passed (skipped ones aside), else not run.</summary>
+		internal static TestResultType Summary(IReadOnlyList<MtpTestMethod> cases)
+		{
+			if (cases.Any(c => c.Result == TestResultType.Failure))
+				return TestResultType.Failure;
+			if (cases.All(c => c.Result == TestResultType.Ignored))
+				return TestResultType.Ignored;
+			if (cases.All(c => c.Result is TestResultType.Success or TestResultType.Ignored))
+				return TestResultType.Success;
+			return TestResultType.None;
+		}
+
+		static string FormatSummary(IReadOnlyList<MtpTestMethod> cases)
+		{
+			if (cases.Count == 1)
+				return FormatStatus(cases[0]);
+			int passed = cases.Count(c => c.Result == TestResultType.Success);
+			int failed = cases.Count(c => c.Result == TestResultType.Failure);
+			if (passed + failed == 0)
+				return cases.Count + " cases, not run";
+			return passed + " of " + cases.Count + " cases passed" + (failed > 0 ? ", " + failed + " failed" : "");
+		}
+
+		/// <summary>A case by its arguments: "(a: 1, b: 2)" from "Namespace.Type.Method(a: 1, b: 2)".</summary>
+		internal static string CaseTitle(MtpTestMethod testCase)
+		{
+			string name = testCase.DisplayName ?? string.Empty;
+			int open = name.IndexOf('(');
+			return open >= 0 ? name.Substring(open) : name;
 		}
 
 		static string FormatStatus(MtpTestMethod method)

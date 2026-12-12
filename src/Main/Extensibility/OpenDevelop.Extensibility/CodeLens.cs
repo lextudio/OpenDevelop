@@ -233,10 +233,13 @@ namespace OpenDevelop.Extensibility.Editor
 	public abstract class MenuCodeLens : CodeLens
 	{
 		/// <summary>
-		/// The menu's items, asked for with the lens's label. An item that is not enabled is left out. Its callback runs on a
-		/// background thread when the user picks it, with the lens's document as the active document and the selection.
+		/// The menu's items, asked for with the lens's label: <see cref="DynamicMenuCommand"/>s and
+		/// <see cref="DynamicMenuItem.Separator"/>s (other kinds are left out). A command that is not enabled is left out. Its
+		/// callback runs on a background thread when the user picks it, with the lens's document as the active document and the
+		/// selection. A command's <see cref="DynamicMenuCommand.DetailText"/> and <see cref="DynamicMenuCommand.Alternate"/> are
+		/// shown too, so a lens can list several cases with a status icon, a duration and a second action each.
 		/// </summary>
-		public abstract Task<IReadOnlyList<DynamicMenuCommand>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
+		public abstract Task<IReadOnlyList<DynamicMenuItem>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken);
 	}
 
 	/// <summary>Describes an <see cref="ICodeLensProvider"/>, as VisualStudio.Extensibility's <c>CodeLensProviderConfiguration</c>.</summary>

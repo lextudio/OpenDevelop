@@ -163,6 +163,10 @@ OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Icon.get -> OpenDevelop.Ex
 OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Icon.init -> void
 OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsChecked.get -> bool
 OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsChecked.init -> void
+OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DetailText.get -> string?
+OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DetailText.init -> void
+OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Alternate.get -> OpenDevelop.Extensibility.Commands.DynamicMenuCommand?
+OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Alternate.init -> void
 OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsEnabled.get -> bool
 OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsEnabled.init -> void
 OpenDevelop.Extensibility.Commands.DynamicMenuCommand.ShortcutText.get -> string?
@@ -2787,7 +2791,7 @@ abstract OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditorConfig
 abstract OpenDevelop.Extensibility.Editor.CodeLens.GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CodeLensLabel>!
 abstract OpenDevelop.Extensibility.Editor.CompletionSource.GetCompletionsAsync(OpenDevelop.Extensibility.Editor.CompletionRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CompletionList?>!
 abstract OpenDevelop.Extensibility.Editor.InvokableCodeLens.ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, OpenDevelop.Extensibility.Commands.IClientContext! clientContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-abstract OpenDevelop.Extensibility.Editor.MenuCodeLens.GetMenuItemsAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuCommand!>!>!
+abstract OpenDevelop.Extensibility.Editor.MenuCodeLens.GetMenuItemsAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>!>!
 abstract OpenDevelop.Extensibility.Editor.QuickInfoSource.GetQuickInfoAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Attach(System.IServiceProvider! textView) -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Detach() -> void

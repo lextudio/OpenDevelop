@@ -448,11 +448,20 @@ public class ExtensibilityAreasTests
 		public bool Disposed;
 		public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			=> Task.FromResult(new CodeLensLabel { Text = "menu" });
-		public override Task<IReadOnlyList<DynamicMenuCommand>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
-			=> Task.FromResult<IReadOnlyList<DynamicMenuCommand>>(new DynamicMenuCommand[] {
-				new("Off", (_, _) => throw new InvalidOperationException()) { IsEnabled = false },
-				new("Run", async (context, ct) => Picked.Add("run " + await context.GetSelectedPathAsync(ct))) { Icon = "Icons.16x16.Run" },
-				new("Debug", (_, _) => { Picked.Add("debug"); return Task.CompletedTask; }),
+		public override Task<IReadOnlyList<DynamicMenuItem>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
+			=> Task.FromResult<IReadOnlyList<DynamicMenuItem>>(new DynamicMenuItem[] {
+				new DynamicMenuCommand("Off", (_, _) => throw new InvalidOperationException()) { IsEnabled = false },
+				DynamicMenuItem.Separator,
+				new DynamicMenuCommand("Run", async (context, ct) => Picked.Add("run " + await context.GetSelectedPathAsync(ct))) {
+					Icon = "Icons.16x16.Run",
+					DetailText = "5 ms",
+					TooltipText = "Passed",
+					Alternate = new DynamicMenuCommand("Debug it", (_, _) => { Picked.Add("debug it"); return Task.CompletedTask; }) { Icon = "Icons.16x16.Bug" },
+				},
+				DynamicMenuItem.Separator,
+				DynamicMenuItem.Separator,
+				new DynamicMenuCommand("Debug", (_, _) => { Picked.Add("debug"); return Task.CompletedTask; }),
+				DynamicMenuItem.Separator,
 			});
 		protected override void Dispose(bool isDisposing) => Disposed = true;
 	}
@@ -477,12 +486,21 @@ public class ExtensibilityAreasTests
 		using var host = new CodeLensHost(provider, () => { });
 		var lens = Assert.Single(await host.ProvideAsync(Full("m.cs"), "C Mxy", new[] { new CodeLensElement("Method", "M", "C.M", new TextRange(2, 3)) }, ct));
 		Assert.False(lens.Invokable);
-		Assert.Equal(new[] { new CodeLensMenuItem("Run", "Icons.16x16.Run"), new CodeLensMenuItem("Debug") }, lens.Menu!);
-		Assert.True(await host.ExecuteAsync(lens.LensId, ct, 1));
+		// The disabled item goes, and so do the separators at either end and the repeated one.
+		Assert.Equal(new[] {
+			new CodeLensMenuItem("Run", "Icons.16x16.Run", "5 ms", "Passed", false, "Debug it", "Icons.16x16.Bug"),
+			new CodeLensMenuItem(string.Empty, IsSeparator: true),
+			new CodeLensMenuItem("Debug"),
+		}, lens.Menu!);
+		Assert.True(await host.ExecuteAsync(lens.LensId, ct, 2));
 		Assert.True(await host.ExecuteAsync(lens.LensId, ct, 0));
-		Assert.Equal(new[] { "debug", "run " + Full("m.cs") }, provider.Created[0].Picked);
+		// An alternate runs by the menu's length plus its item's index; a separator and an item without one run nothing.
+		Assert.True(await host.ExecuteAsync(lens.LensId, ct, 3));
+		Assert.False(await host.ExecuteAsync(lens.LensId, ct, 1));
+		Assert.False(await host.ExecuteAsync(lens.LensId, ct, 5));
+		Assert.Equal(new[] { "debug", "run " + Full("m.cs"), "debug it" }, provider.Created[0].Picked);
 		Assert.False(await host.ExecuteAsync(lens.LensId, ct));
-		Assert.False(await host.ExecuteAsync(lens.LensId, ct, 2));
+		Assert.False(await host.ExecuteAsync(lens.LensId, ct, 6));
 	}
 
 	// Lenses created one by one as their elements scroll into view stay usable together; one asked for again, or of an
@@ -497,11 +515,11 @@ public class ExtensibilityAreasTests
 		var second = new[] { new CodeLensElement("Method", "B", "C.B", new TextRange(2, 1)) };
 		var a = Assert.Single(await host.ProvideAsync(Full("k.cs"), "A B", first, ct, keepOthers: true));
 		var b = Assert.Single(await host.ProvideAsync(Full("k.cs"), "A B", second, ct, keepOthers: true));
-		Assert.True(await host.ExecuteAsync(a.LensId, ct, 1));
-		Assert.True(await host.ExecuteAsync(b.LensId, ct, 1));
+		Assert.True(await host.ExecuteAsync(a.LensId, ct, 2));
+		Assert.True(await host.ExecuteAsync(b.LensId, ct, 2));
 		await host.ProvideAsync(Full("k.cs"), "A B", first, ct, keepOthers: true);
 		Assert.Equal(new[] { true, false, false }, provider.Created.Select(l => l.Disposed).ToArray());
-		Assert.True(await host.ExecuteAsync(b.LensId, ct, 1));
+		Assert.True(await host.ExecuteAsync(b.LensId, ct, 2));
 		await host.ProvideAsync(Full("k.cs"), "A B ", first, ct, keepOthers: true);
 		Assert.Equal(new[] { true, true, true, false }, provider.Created.Select(l => l.Disposed).ToArray());
 		await host.ProvideAsync(Full("k.cs"), "A B ", second, ct);

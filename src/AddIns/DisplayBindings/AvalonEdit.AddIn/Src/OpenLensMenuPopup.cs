@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -30,43 +31,30 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 			var panel = new StackPanel {
 				Background = SystemColors.ControlBrush,
-				MinWidth = 140,
+				MinWidth = 180,
 			};
 			foreach (var item in menu.Items) {
-				// A menu row: the icon, then the title, left-aligned.
-				var row = new StackPanel { Orientation = Orientation.Horizontal };
-				var icon = LoadIcon(item.IconKey);
-				if (icon != null) {
-					icon.Margin = new Thickness(0, 0, 6, 0);
-					icon.VerticalAlignment = VerticalAlignment.Center;
-					row.Children.Add(icon);
+				if (item.IsSeparator) {
+					panel.Children.Add(new Separator { Margin = new Thickness(4, 2, 4, 2) });
+					continue;
 				}
-				row.Children.Add(new TextBlock { Text = item.Title, VerticalAlignment = VerticalAlignment.Center });
-				var button = new Button {
-					Margin = new Thickness(2),
-					Padding = new Thickness(6, 3, 12, 3),
-					Background = Brushes.Transparent,
-					BorderThickness = new Thickness(0),
-					HorizontalAlignment = HorizontalAlignment.Stretch,
-					HorizontalContentAlignment = HorizontalAlignment.Left,
-					Content = row,
-				};
-				System.Windows.Automation.AutomationProperties.SetName(button, item.Title);
-				button.Click += (sender, e) => {
-					IsOpen = false;
-					item.Action();
-				};
-				panel.Children.Add(button);
+				panel.Children.Add(CreateRow(item));
 			}
 
+			// A theory with many cases scrolls instead of running off the screen.
 			Child = new Border {
 				BorderBrush = SystemColors.ActiveBorderBrush,
 				BorderThickness = new Thickness(1),
-				Child = panel,
+				Child = new ScrollViewer {
+					MaxHeight = 360,
+					VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+					HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+					Content = panel,
+				},
 			};
 
 			Opened += (sender, e) => {
-				if (panel.Children.Count > 0 && panel.Children[0] is IInputElement first)
+				if (panel.Children.OfType<Grid>().FirstOrDefault()?.Children[0] is IInputElement first)
 					Keyboard.Focus(first);
 			};
 			KeyDown += (sender, e) => {
@@ -76,6 +64,71 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 			};
 		}
+
+		/// <summary>
+		/// One row: a flat button with the icon, the title and the dimmed detail (left-aligned, the detail on the right), and
+		/// the alternate action as a small icon button at the end.
+		/// </summary>
+		Grid CreateRow(OpenLensMenuItem item)
+		{
+			var content = new DockPanel { LastChildFill = true };
+			var icon = LoadIcon(item.IconKey);
+			if (icon != null) {
+				icon.Margin = new Thickness(0, 0, 6, 0);
+				icon.VerticalAlignment = VerticalAlignment.Center;
+				DockPanel.SetDock(icon, Dock.Left);
+				content.Children.Add(icon);
+			}
+			if (!string.IsNullOrEmpty(item.Detail)) {
+				var detail = new TextBlock {
+					Text = item.Detail,
+					Foreground = Brushes.Gray,
+					Margin = new Thickness(12, 0, 0, 0),
+					VerticalAlignment = VerticalAlignment.Center,
+				};
+				DockPanel.SetDock(detail, Dock.Right);
+				content.Children.Add(detail);
+			}
+			content.Children.Add(new TextBlock { Text = item.Title, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+
+			var button = FlatButton(content, new Thickness(6, 3, 8, 3));
+			button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+			if (!string.IsNullOrEmpty(item.Tooltip))
+				button.ToolTip = item.Tooltip;
+			System.Windows.Automation.AutomationProperties.SetName(button, item.Title);
+			button.Click += (sender, e) => {
+				IsOpen = false;
+				item.Action();
+			};
+
+			var row = new Grid();
+			row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+			row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+			row.Children.Add(button);
+			if (item.Alternate is { } alternate) {
+				var alternateIcon = LoadIcon(alternate.IconKey);
+				var alternateButton = FlatButton(alternateIcon != null ? alternateIcon : new TextBlock { Text = alternate.Title }, new Thickness(4, 3, 4, 3));
+				alternateButton.ToolTip = alternate.Title;
+				System.Windows.Automation.AutomationProperties.SetName(alternateButton, alternate.Title);
+				alternateButton.Click += (sender, e) => {
+					IsOpen = false;
+					alternate.Action();
+				};
+				Grid.SetColumn(alternateButton, 1);
+				row.Children.Add(alternateButton);
+			}
+			return row;
+		}
+
+		static Button FlatButton(object content, Thickness padding) => new Button {
+			Margin = new Thickness(2, 1, 2, 1),
+			Padding = padding,
+			Background = Brushes.Transparent,
+			BorderThickness = new Thickness(0),
+			HorizontalAlignment = HorizontalAlignment.Stretch,
+			HorizontalContentAlignment = HorizontalAlignment.Left,
+			Content = content,
+		};
 
 		static Image LoadIcon(string iconKey)
 		{

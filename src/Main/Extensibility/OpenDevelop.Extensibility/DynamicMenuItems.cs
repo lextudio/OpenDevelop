@@ -74,6 +74,19 @@ namespace OpenDevelop.Extensibility.Commands
 
 		public bool IsEnabled { get; init; } = true;
 		public bool IsChecked { get; init; }
+
+		/// <summary>
+		/// Secondary text drawn dimmed after the item's text, such as a test's duration. Shown by a <see cref="Editor.MenuCodeLens"/>'s
+		/// menu.
+		/// </summary>
+		public string? DetailText { get; init; }
+
+		/// <summary>
+		/// A second action of the same item, drawn as a small button with its icon at the end of the row, such as debugging one
+		/// test case where the item itself runs it. Shown by a <see cref="Editor.MenuCodeLens"/>'s menu; its own
+		/// <see cref="Alternate"/> is ignored.
+		/// </summary>
+		public DynamicMenuCommand? Alternate { get; init; }
 	}
 
 	/// <summary>An item that opens a submenu.</summary>

@@ -78,7 +78,21 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
     /// icon name (e.g. "Icons.16x16.RunTest") resolved by the host and drawn before
     /// <paramref name="Title"/> in the menu row.
     /// </summary>
-    public sealed record OpenLensMenuItem(string Title, Action Action, string? IconKey = null);
+    public sealed record OpenLensMenuItem(string Title, Action Action, string? IconKey = null)
+    {
+        /// <summary>Dimmed text after the title, such as a test's duration.</summary>
+        public string? Detail { get; init; }
+
+        public string? Tooltip { get; init; }
+
+        /// <summary>A separator line; its title and action are not used.</summary>
+        public bool IsSeparator { get; init; }
+
+        /// <summary>A second action drawn as a small icon button at the end of the row (debug this case).</summary>
+        public OpenLensMenuItem? Alternate { get; init; }
+
+        public static OpenLensMenuItem Separator { get; } = new(string.Empty, () => { }) { IsSeparator = true };
+    }
 
     /// <summary>
     /// One provider's contribution to one anchor's row (doc §7). <see cref="IsResolved"/> is false

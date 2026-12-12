@@ -63,6 +63,34 @@ public sealed class UnitTestingDiscoveryTests
         Assert.Null(ICSharpCode.UnitTesting.TestCodeLensProvider.FindTest(all, Key("Sample.Fails")));
     }
 
+    // A theory's cases, once run, are one test each with the method's name; the lens sums them up and lists each.
+    [Fact]
+    public void TestLens_ListsATheorysCases_AndSumsUpTheirResults()
+    {
+        static MtpTestMethod Case(string args, string framework = "net10.0")
+            => new(null!, CreateNode("u" + args + framework, "Tests.Sample", "/a/Sample.cs", "Tests.Sample.Works(" + args + ")"), framework);
+        var one = Case("a: 1");
+        var two = Case("a: 2");
+        var three = Case("a: 3");
+        var otherFramework = Case("a: 1", "net11.0");
+        var key = new ICSharpCode.UnitTesting.TestCodeLensProvider.TestKey("Sample.Works(Int32)", "/a/Sample.cs", null);
+
+        // Each case once: the first framework's, not the same cases again for another.
+        var cases = ICSharpCode.UnitTesting.TestCodeLensProvider.FindCases(new[] { one, two, otherFramework, three }, key);
+        Assert.Equal(new[] { one, two, three }, cases);
+        Assert.Equal("(a: 2)", ICSharpCode.UnitTesting.TestCodeLensProvider.CaseTitle(two));
+
+        Assert.Equal(TestResultType.None, ICSharpCode.UnitTesting.TestCodeLensProvider.Summary(cases));
+        one.SetResult(TestResultType.Success);
+        two.SetResult(TestResultType.Success);
+        Assert.Equal(TestResultType.None, ICSharpCode.UnitTesting.TestCodeLensProvider.Summary(cases)); // one not run yet
+        three.SetResult(TestResultType.Ignored);
+        Assert.Equal(TestResultType.Success, ICSharpCode.UnitTesting.TestCodeLensProvider.Summary(cases));
+        // One failed case fails the method, however many passed.
+        two.SetResult(TestResultType.Failure);
+        Assert.Equal(TestResultType.Failure, ICSharpCode.UnitTesting.TestCodeLensProvider.Summary(cases));
+    }
+
     [Theory]
     [InlineData("true", "", "True", true)] // xunit 2 + Microsoft.NET.Test.Sdk, as the SDK's template makes it
     [InlineData("true", "true", "True", false)] // a Microsoft.Testing.Platform project
@@ -77,12 +105,12 @@ public sealed class UnitTestingDiscoveryTests
         Assert.Equal(expected, MtpTestFramework.IsVsTestProject(name => properties[name]));
     }
 
-    static MtpTestNode CreateNode(string uid, string type = "Tests.Sample", string? file = null)
+    static MtpTestNode CreateNode(string uid, string type = "Tests.Sample", string? file = null, string displayName = "Tests.Sample.Works")
     {
         var json = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
         {
             ["uid"] = uid,
-            ["display-name"] = "Tests.Sample.Works",
+            ["display-name"] = displayName,
             ["node-type"] = "action",
             ["location.type"] = type,
             ["location.file"] = file,
