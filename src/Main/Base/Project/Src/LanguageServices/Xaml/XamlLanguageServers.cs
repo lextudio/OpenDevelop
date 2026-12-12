@@ -64,13 +64,29 @@ public static class XamlLanguageServers
 	{
 		if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("A server key is required.", nameof(key));
 		if (string.IsNullOrWhiteSpace(serverAssembly)) throw new ArgumentException("A server assembly is required.", nameof(serverAssembly));
-		var registration = new ServerRegistration(serverAssembly, serverArguments ?? Array.Empty<string>());
+		var registration = new ServerRegistration("dotnet", Path.GetDirectoryName(serverAssembly), new[] { "exec", serverAssembly }, serverAssembly,
+			serverArguments ?? Array.Empty<string>());
 		lock (servers)
 			servers[key] = registration;
 		return new Registration(key, registration);
 	}
 
-	/// <summary>The server registered for <paramref name="key"/>, or null.</summary>
+	/// <summary>
+	/// Registers a server program for <paramref name="key"/>: <paramref name="command"/> (a full path) started with
+	/// <paramref name="arguments"/>, then <c>--workspace &lt;project folder&gt;</c>. As <see cref="Register(string, string, string[])"/>
+	/// otherwise; an extension's <c>LanguageServerRegistration</c> with a XAML runtime lands here.
+	/// </summary>
+	public static IDisposable RegisterCommand(string key, string command, string? workingDirectory, params string[] arguments)
+	{
+		if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("A server key is required.", nameof(key));
+		if (string.IsNullOrWhiteSpace(command)) throw new ArgumentException("A server command is required.", nameof(command));
+		var registration = new ServerRegistration(command, workingDirectory, arguments ?? Array.Empty<string>(), null, Array.Empty<string>());
+		lock (servers)
+			servers[key] = registration;
+		return new Registration(key, registration);
+	}
+
+	/// <summary>The server assembly registered for <paramref name="key"/> with <see cref="Register(string, string, string[])"/>, or null.</summary>
 	public static string? GetServerAssembly(string key)
 	{
 		if (string.IsNullOrEmpty(key)) return null;
@@ -92,8 +108,8 @@ public static class XamlLanguageServers
 			registration = key != null && servers.TryGetValue(key, out var registered) ? registered : null;
 		if (registration == null)
 			return null;
-		return new LspServerLaunchSpec("xaml", "dotnet", Path.GetDirectoryName(registration.ServerAssembly),
-			new[] { "exec", registration.ServerAssembly, "--workspace", FindProjectDirectory(xamlFileName) }
+		return new LspServerLaunchSpec("xaml", registration.Command, registration.WorkingDirectory,
+			registration.LeadingArguments.Concat(new[] { "--workspace", FindProjectDirectory(xamlFileName) })
 				.Concat(registration.ServerArguments).ToArray());
 	}
 
@@ -163,5 +179,5 @@ public static class XamlLanguageServers
 		}
 	}
 
-	sealed record ServerRegistration(string ServerAssembly, string[] ServerArguments);
+	sealed record ServerRegistration(string Command, string? WorkingDirectory, string[] LeadingArguments, string? ServerAssembly, string[] ServerArguments);
 }

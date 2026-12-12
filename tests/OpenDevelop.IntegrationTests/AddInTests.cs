@@ -6661,7 +6661,7 @@ EndGlobal
             var routed = await _app.InvokeAsync("od.xaml.language-server", pagePath);
             Assert.Equal(server, routed.GetProperty("server").GetString());
             Assert.Equal(Path.GetDirectoryName(solution), routed.GetProperty("workspace").GetString());
-            Assert.Equal(new[] { "exec", Path.Combine(Path.GetDirectoryName(routed.GetProperty("arguments")[1].GetString()!)!, server), "--workspace", Path.GetDirectoryName(solution), "--framework", profile },
+            Assert.Equal(new[] { "exec", Path.Combine(Path.GetDirectoryName(routed.GetProperty("arguments")[1].GetString()!)!, server), "--framework", profile, "--workspace", Path.GetDirectoryName(solution) },
                 routed.GetProperty("arguments").EnumerateArray().Select(argument => argument.GetString()).ToArray());
 
             async Task<(string[] GridTypes, string[] Candidates)> GridCompletionTypes()

@@ -1071,6 +1071,8 @@ OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.get -> s
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.init -> void
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.get -> string?
 OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.init -> void
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.get -> string?
+OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.init -> void
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.GetDiagnosticsReporter(string! name) -> OpenDevelop.Extensibility.Languages.DiagnosticsReporter!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

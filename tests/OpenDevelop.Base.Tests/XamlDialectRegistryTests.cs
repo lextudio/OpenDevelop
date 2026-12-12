@@ -210,6 +210,13 @@ namespace OpenDevelop.Tests
 				Assert.Null(XamlLanguageServers.GetLaunchSpec(silent));
 				Assert.Null(XamlLanguageServers.GetLaunchSpec(plain));
 				Assert.Null(XamlLanguageServers.GetLaunchSpec(""));
+				// A server program (an extension's registration) replaces the assembly for its runtime: the workspace follows its arguments.
+				using (XamlLanguageServers.RegisterCommand("Maui", "/sdk/dotnet", tempDirectory, "exec", mauiServer, "--framework", "maui")) {
+					var command = XamlLanguageServers.GetLaunchSpec(maui);
+					Assert.Equal("/sdk/dotnet", command!.Command);
+					Assert.Equal(tempDirectory, command.WorkingDirectory);
+					Assert.Equal(new[] { "exec", mauiServer, "--framework", "maui", "--workspace", tempDirectory }, command.Arguments);
+				}
 			} finally {
 				XamlDialectRegistry.Unregister("Maui");
 				XamlDialectRegistry.Unregister("Silent");

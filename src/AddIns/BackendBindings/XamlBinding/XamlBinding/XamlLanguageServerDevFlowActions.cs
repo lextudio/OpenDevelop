@@ -22,10 +22,19 @@ namespace ICSharpCode.XamlBinding
 			return JsonSerializer.Serialize(new {
 				success = true,
 				key,
-				server = arguments == null ? null : Path.GetFileName(arguments[1]),
-				workspace = arguments == null ? null : arguments[3],
+				// The server assembly follows "exec"; the IDE adds "--workspace <folder>" (see XamlLanguageServers.GetLaunchSpec).
+				server = arguments == null ? null : Path.GetFileName(ArgumentAfter(arguments, "exec")),
+				workspace = arguments == null ? null : ArgumentAfter(arguments, "--workspace"),
 				arguments,
 			});
+		}
+
+		static string ArgumentAfter(System.Collections.Generic.IReadOnlyList<string> arguments, string name)
+		{
+			for (int i = 0; i + 1 < arguments.Count; i++)
+				if (arguments[i] == name)
+					return arguments[i + 1];
+			return null;
 		}
 	}
 }

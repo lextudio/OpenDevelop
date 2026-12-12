@@ -286,7 +286,8 @@ public class ExtensibilityRemotingTests
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}"
-				+ (registration.WorkingDirectory == null ? "" : " in " + registration.WorkingDirectory) + (registration.InitializationOptions == null ? "" : " " + registration.InitializationOptions));
+				+ (registration.WorkingDirectory == null ? "" : " in " + registration.WorkingDirectory) + (registration.InitializationOptions == null ? "" : " " + registration.InitializationOptions)
+				+ (registration.XamlRuntime == null ? "" : " for " + registration.XamlRuntime));
 			return Task.CompletedTask;
 		}
 		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
@@ -1270,6 +1271,12 @@ public class ExtensibilityRemotingTests
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "[1]" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "{" }, ct); });
+		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"xaml", new[] { ".xaml" }, Full("bin") + "/dotnet", new[] { "exec", "ls.dll" }) { XamlRuntime = "LibreWpf" }, ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"xaml", new[] { ".xaml", ".axaml" }, Full("bin") + "/dotnet", Array.Empty<string>()) { XamlRuntime = "LibreWpf" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"xaml", new[] { ".xaml" }, Full("bin") + "/dotnet", Array.Empty<string>()) { XamlRuntime = " " }, ct); });
 		Assert.Equal(new OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot("/sdk", "/sdk/dotnet", "11.0.100"), await extensibility.Workspaces().GetDotNetSdkAsync(ct));
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"blueprint", new[] { "blp" }, Full("bin") + "/blueprint-compiler", Array.Empty<string>()), ct); });
@@ -1279,7 +1286,8 @@ public class ExtensibilityRemotingTests
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
-				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}" }, host.IdeCalls);
+				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",
+				"lsp xaml .xaml " + Full("bin") + "/dotnet exec ls.dll for LibreWpf" }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

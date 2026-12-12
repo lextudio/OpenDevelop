@@ -62,11 +62,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
-				new RegisterXamlLanguageServersCommand().Run();
-				new XsgStatusBarIndicator().Run();
-			});
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			await SD.MainThread.InvokeAsync(() => new XsgStatusBarIndicator().Run());
+			await XamlLanguageServerRegistration.RegisterAsync(Extensibility, cancellationToken);
+		}
 	}
 
 	/// <summary>The XAML editor's context menu: open the C# the XAML source generator wrote for the file, read-only.</summary>

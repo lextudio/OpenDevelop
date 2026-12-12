@@ -850,6 +850,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// The same wiring a legacy language add-in did at Autostart: the launch spec for the shared LSP client, and the
 			// registry entry that makes the editor's language features ask it. Both last for the session.
 			string pipeName = registration.PipeName;
+			if (registration.XamlRuntime != null) {
+				// XamlBinding's one ".xaml" resolver routes each file to its runtime's server.
+				ICSharpCode.SharpDevelop.LanguageServices.Xaml.XamlLanguageServers.RegisterCommand(registration.XamlRuntime,
+					registration.Executable, registration.WorkingDirectory, registration.Arguments.ToArray());
+				return Task.CompletedTask;
+			}
 			object initializationOptions = registration.InitializationOptions == null ? null
 				: System.Text.Json.JsonDocument.Parse(registration.InitializationOptions).RootElement.Clone();
 			var spec = pipeName == null

@@ -34,8 +34,24 @@ namespace OpenDevelop.Extensibility.Languages
 		/// </summary>
 		public string? InitializationOptions { get; init; }
 
+		/// <summary>
+		/// For a XAML server: the XAML runtime it serves, such as <c>MicrosoftWpf</c>, <c>LibreWpf</c>, <c>MicrosoftWinUI</c>,
+		/// <c>Uno</c> or a designer's own dialect key. Each <c>.xaml</c> file then goes to the server of its own runtime (its
+		/// project's), so servers for different runtimes do not replace one another; the IDE adds
+		/// <c>--workspace &lt;project folder&gt;</c> to the arguments. <see cref="Extensions"/> must be just <c>.xaml</c>.
+		/// </summary>
+		public string? XamlRuntime { get; init; }
+
 		internal void Validate()
 		{
+			if (XamlRuntime != null) {
+				if (string.IsNullOrWhiteSpace(XamlRuntime))
+					throw new ArgumentException("A XAML server's runtime cannot be empty.");
+				if (Extensions == null || Extensions.Count != 1 || !string.Equals(Extensions[0], ".xaml", StringComparison.OrdinalIgnoreCase))
+					throw new ArgumentException("A XAML server serves just \".xaml\".");
+				if (PipeName != null)
+					throw new ArgumentException("A XAML server is a program the IDE starts, not a pipe.");
+			}
 			if (WorkingDirectory != null && !System.IO.Path.IsPathFullyQualified(WorkingDirectory))
 				throw new ArgumentException("A language server's working directory must be a full path: " + WorkingDirectory);
 			if (InitializationOptions != null) {
