@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Languages;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
@@ -53,7 +54,9 @@ namespace ICSharpCode.AspNetCore.AddIn
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			new RegisterRazorOpenLensProvidersCommand().Run();
+			var languages = Extensibility.Languages();
+			await languages.ShowLanguageServiceLensesAsync("Razor", ".razor", cancellationToken);
+			await languages.ShowLanguageServiceLensesAsync("RazorPages", ".cshtml", cancellationToken);
 			await RegisterRazorLanguageServiceCommand.RegisterAsync(Extensibility, cancellationToken);
 		}
 	}

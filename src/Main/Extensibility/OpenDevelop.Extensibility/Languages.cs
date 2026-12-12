@@ -394,6 +394,21 @@ namespace OpenDevelop.Extensibility.Languages
 			return extensibility.Host.SetLanguageServerDiagnosticsAsync(filePath, publishDiagnosticsJson, cancellationToken);
 		}
 
+		/// <summary>
+		/// Shows the IDE's OpenLens indicators (references, implementations and the like, answered by the file's language
+		/// service or server) above the declarations in files with <paramref name="extension"/>, for the rest of the IDE
+		/// session. <paramref name="providerId"/> names them in the editor options, where the user can turn them off.
+		/// </summary>
+		public Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(providerId) || providerId.Contains(','))
+				throw new ArgumentException("A lens provider id is a name without commas, such as \"FSharp\".", nameof(providerId));
+			if (extension == null || !LanguageServerRegistrationExtension.IsMatch(extension))
+				throw new ArgumentException("An extension starts with a dot, such as \".fs\".", nameof(extension));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.ShowLanguageServiceLensesAsync(providerId, extension, cancellationToken);
+		}
+
 		static readonly Regex LanguageServerRegistrationExtension = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
 
 		static void RequireFullPath(string filePath)

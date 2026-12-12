@@ -103,6 +103,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task CloseLanguageServerDocumentAsync(string filePath, CancellationToken cancellationToken);
 		Task SubscribeLanguageServerNotificationsAsync(int subscriptionId, string extension, CancellationToken cancellationToken);
 		Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken);
+		Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken);
 		Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken);
 		void ReportError(string exceptionText);
 		void InvalidateCodeLens(string providerType);

@@ -58,6 +58,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 						await ((RemoteLanguageService)service).LoadProjectAsync(snapshot, token);
 			});
 			registration = registry.RegisterExtension(".cs", service);
+			OpenLens.LanguageOpenLensProvider.Register("CSharp", ".cs");
 			solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpened);
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			projectReloadedSubscription = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectReloaded);

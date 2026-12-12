@@ -1093,6 +1093,7 @@ OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServe
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SendDocumentRequestAsync(string! filePath, string! text, string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SetServerDiagnosticsAsync(string! filePath, string? publishDiagnosticsJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Languages.LanguagesExtensibility.ShowLanguageServiceLensesAsync(string! providerId, string! extension, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SubscribeServerNotificationsAsync(string! extension, System.Action<string!, string!>! sink, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Languages.ServerInitializationResult
 OpenDevelop.Extensibility.Languages.ServerInitializationResult.Failed = 1 -> OpenDevelop.Extensibility.Languages.ServerInitializationResult

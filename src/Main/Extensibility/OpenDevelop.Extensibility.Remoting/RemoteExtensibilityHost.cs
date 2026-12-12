@@ -395,6 +395,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
 			=> Call(() => server.SetLanguageServerDiagnosticsAsync(filePath, publishDiagnosticsJson, cancellationToken));
 
+		public Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken)
+			=> Call(() => server.ShowLanguageServiceLensesAsync(providerId, extension, cancellationToken));
+
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken)
 			=> Call(() => server.SetDiagnosticsAsync(reporterName, filePath, diagnostics, cancellationToken));
 

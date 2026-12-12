@@ -320,6 +320,11 @@ public class ExtensibilityRemotingTests
 			lock (LanguageCalls) LanguageCalls.Add($"diagnostics {filePath} {publishDiagnosticsJson ?? "clear"}");
 			return Task.CompletedTask;
 		}
+		public Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken)
+		{
+			lock (LanguageCalls) LanguageCalls.Add($"lenses {providerId} {extension}");
+			return Task.CompletedTask;
+		}
 		sealed class Unsubscriber(Action action) : IDisposable { public void Dispose() => action(); }
 		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
 			=> Task.FromResult<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>(new("/sdk", "/sdk/dotnet", "11.0.100"));
@@ -1264,7 +1269,10 @@ public class ExtensibilityRemotingTests
 		subscription.Dispose();
 		await languages.SetServerDiagnosticsAsync(Full("p.razor"), "{\"diagnostics\":[]}", ct);
 		await languages.SetServerDiagnosticsAsync(Full("p.razor"), null, ct);
-		await Eventually(() => { lock (host.LanguageCalls) return host.LanguageCalls.Count == 8; });
+		await languages.ShowLanguageServiceLensesAsync("Razor", ".razor", ct);
+		Assert.Throws<ArgumentException>(() => { _ = languages.ShowLanguageServiceLensesAsync("A,B", ".razor", ct); });
+		Assert.Throws<ArgumentException>(() => { _ = languages.ShowLanguageServiceLensesAsync("Razor", "razor", ct); });
+		await Eventually(() => { lock (host.LanguageCalls) return host.LanguageCalls.Count == 9; });
 
 		lock (client.Calls)
 			Assert.Equal(new[] { "request razor/updateHtml {\"version\":2}", "request razor/closeHtml {}", "notification textDocument/publishDiagnostics {\"uri\":\"x\"}" }, client.Calls);
@@ -1278,7 +1286,8 @@ public class ExtensibilityRemotingTests
 				"subscribe .html",
 				"unsubscribe .html",
 				"diagnostics " + Full("p.razor") + " {\"diagnostics\":[]}",
-				"diagnostics " + Full("p.razor") + " clear" }, host.LanguageCalls);
+				"diagnostics " + Full("p.razor") + " clear",
+				"lenses Razor .razor" }, host.LanguageCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

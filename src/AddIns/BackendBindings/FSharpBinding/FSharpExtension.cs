@@ -6,6 +6,7 @@ using ICSharpCode.SharpDevelop.Gui.OptionPanels;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Languages;
 using OpenDevelop.Extensibility.Projects;
 using OpenDevelop.Extensibility.ToolWindows;
 
@@ -71,7 +72,9 @@ namespace FSharpBinding
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			await SD.MainThread.InvokeAsync(() => new RegisterFSharpOpenLensProvidersCommand().Run());
+			var languages = Extensibility.Languages();
+			await languages.ShowLanguageServiceLensesAsync("FSharp", ".fs", cancellationToken);
+			await languages.ShowLanguageServiceLensesAsync("FSharpSignature", ".fsi", cancellationToken);
 			await FSharpLanguageServer.RegisterAsync(Extensibility, cancellationToken);
 		}
 	}

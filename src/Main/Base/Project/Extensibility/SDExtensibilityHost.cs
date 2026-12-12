@@ -1017,6 +1017,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}));
 		}
 
+		public Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			ICSharpCode.SharpDevelop.LanguageServices.OpenLens.LanguageOpenLensProvider.Register(providerId, extension);
+			return Task.CompletedTask;
+		}
+
 		public Task SetLanguageServerDiagnosticsAsync(string filePath, string publishDiagnosticsJson, CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();

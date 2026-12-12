@@ -1,10 +1,6 @@
 using System;
-using System.Threading;
-using System.Threading.Tasks;
-using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
 using OpenDevelop.Extensibility;
-using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Extensibility.Projects;
 
@@ -49,17 +45,5 @@ namespace CSharpBinding
 
 		[Contribution]
 		public static HostContribution LanguageBinding { get; } = HostContribution.LanguageBinding(typeof(CSharpLanguageBinding), ".cs");
-	}
-
-	/// <summary>Registers the C# "open" lens providers; the C# language service itself is the IDE's (CSharpLanguageServiceHost).</summary>
-	[Contribution]
-	public sealed class CSharpStartupCommand : Command
-	{
-		public override CommandConfiguration CommandConfiguration => new("Load the C# Binding") {
-			RunAtStartup = true,
-		};
-
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new RegisterCSharpOpenLensProvidersCommand().Run());
 	}
 }

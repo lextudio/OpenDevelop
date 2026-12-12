@@ -38,6 +38,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 		// the whole document settles at once, so per-item tracking would only multiply the entries.
 		readonly Dictionary<string, DateTime> firstDeferralUtc = new(StringComparer.OrdinalIgnoreCase);
 
+		/// <summary>
+		/// Registers the language-service lenses and their anchors for <paramref name="extension"/> under
+		/// <paramref name="id"/> for the session (the new API's <c>ShowLanguageServiceLensesAsync</c>, and the built-in C#).
+		/// </summary>
+		public static void Register(string id, string extension)
+		{
+			var registry = SD.GetRequiredService<OpenLensProviderRegistry>();
+			registry.RegisterAnchorProvider(new LanguageOpenLensAnchorProvider(id, extension));
+			registry.RegisterProvider(new LanguageOpenLensProvider(id, extension));
+		}
+
 		public LanguageOpenLensProvider(string id, string extension, int order = 0)
 		{
 			Id = id ?? throw new ArgumentNullException(nameof(id));

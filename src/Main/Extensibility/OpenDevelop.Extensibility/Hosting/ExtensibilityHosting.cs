@@ -297,6 +297,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task<IDisposable> SubscribeLanguageServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not pass language server notifications to extensions.");
 
+		/// <summary>Shows the IDE's language-service lenses for an extension under a provider id.</summary>
+		Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not show language service lenses.");
+
 		/// <summary>Adds publishDiagnostics-shaped diagnostics to a file's language server's; null clears them.</summary>
 		Task SetLanguageServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not take language server diagnostics from extensions.");
