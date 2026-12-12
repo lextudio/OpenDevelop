@@ -5,6 +5,7 @@
 	xmlns:aero="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero"
 	xmlns:debugging="clr-namespace:Debugger.AddIn.Tooltips"
 	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	xmlns:od="http://opendevelop.net/extensibility/wpf"
 	AllowsTransparency="True"
 >
 	<Popup.Resources>
@@ -267,7 +268,7 @@
 					</DataGridTemplateColumn.CellTemplate>
 				</DataGridTemplateColumn>
 				<!-- Text (value) -->
-				<DataGridTemplateColumn MinWidth="20" Header="{core:Localize Debugger.Tooltip.Text}">
+				<DataGridTemplateColumn MinWidth="20" Header="{od:Localize Debugger.Tooltip.Text}">
 					<DataGridTemplateColumn.CellTemplate>
 						<DataTemplate>
 							<TextBox

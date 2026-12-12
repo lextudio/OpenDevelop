@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <UserControl
-	x:Class="ICSharpCode.AvalonEdit.AddIn.Snippets.SnippetOptionPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="http://icsharpcode.net/sharpdevelop/core" xmlns:AvalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit">
+	x:Class="ICSharpCode.AvalonEdit.AddIn.Snippets.SnippetOptionPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	xmlns:od="http://opendevelop.net/extensibility/wpf" xmlns:AvalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit">
 	<UserControl.Resources>
 		<Style x:Key="CodeTemplateColumnHeaderStyle" TargetType="{x:Type DataGridColumnHeader}">
 			<Setter Property="Background" Value="{DynamicResource ToolWindowBackground}" />
@@ -66,17 +67,17 @@
 				Grid.Row="1"
 				Orientation="Horizontal">
 				<Button
-					Content="{core:Localize Dialog.Options.CodeTemplate.AddGroupLabel}"
+					Content="{od:Localize Dialog.Options.CodeTemplate.AddGroupLabel}"
 					Margin="0,8,0,8"
 					Style="{x:Static core:GlobalStyles.ButtonStyle}"
 					Click="AddGroupButton_Click" />
 				<Button
-					Content="{core:Localize Dialog.Options.CodeTemplate.RemoveGroupLabel}"
+					Content="{od:Localize Dialog.Options.CodeTemplate.RemoveGroupLabel}"
 					Margin="8,8,0,8"
 					Style="{x:Static core:GlobalStyles.ButtonStyle}"
 					Click="RemoveGroupButton_Click" />
 				<Button
-					Content="{core:Localize Dialog.Options.CodeTemplate.EditGroupLabel}"
+					Content="{od:Localize Dialog.Options.CodeTemplate.EditGroupLabel}"
 					Margin="8,8,0,8"
 					Style="{x:Static core:GlobalStyles.ButtonStyle}"
 					Click="EditGroupButton_Click" />
@@ -89,19 +90,19 @@
 				DockPanel.Dock="Right"
 				VerticalAlignment="Center">
 				<Button
-					Content="{core:Localize Global.AddButtonText}"
+					Content="{od:Localize Global.AddButtonText}"
 					Height="23"
 					Margin="4,4,4,4"
 					Padding="9,1,9,1"
 					Click="AddSnippetButton_Click" />
 				<Button
-					Content="{core:Localize Global.EditButtonText}"
+					Content="{od:Localize Global.EditButtonText}"
 					Height="23"
 					Margin="4,4,4,4"
 					Padding="9,1,9,1"
 					Click="EditSnippetButton_Click" />
 				<Button
-					Content="{core:Localize Global.RemoveButtonText}"
+					Content="{od:Localize Global.RemoveButtonText}"
 					Height="23"
 					Margin="4,4,4,4"
 					Padding="9,1,9,1"
@@ -124,13 +125,13 @@
 				SelectionChanged="DataGrid_SelectionChanged">
 				<DataGrid.Columns>
 					<DataGridTextColumn
-						Header="{core:Localize Dialog.Options.CodeTemplate.Template}"
+						Header="{od:Localize Dialog.Options.CodeTemplate.Template}"
 						Binding="{Binding Name}" />
 					<DataGridTextColumn
-						Header="{core:Localize Dialog.Options.CodeTemplate.Keyword}"
+						Header="{od:Localize Dialog.Options.CodeTemplate.Keyword}"
 						Binding="{Binding Keyword}" />
 					<DataGridTextColumn
-						Header="{core:Localize Dialog.Options.CodeTemplate.Description}"
+						Header="{od:Localize Dialog.Options.CodeTemplate.Description}"
 						Width="*"
 						Binding="{Binding Description}" />
 				</DataGrid.Columns>

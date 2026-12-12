@@ -4,7 +4,7 @@
 	xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop"
 	xmlns:pm="clr-namespace:ICSharpCode.PackageManagement"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:core="http://icsharpcode.net/sharpdevelop/core">
+                 xmlns:od="http://opendevelop.net/extensibility/wpf">
 	
 	<UserControl.Resources>
 		<pm:PackageManagementViewModels x:Key="ViewModels"/>
@@ -30,22 +30,22 @@
 				<Button
 					Padding="7, 2"
 					Command="{Binding Path=ClearRecentPackagesCommand}"
-					Content="{core:Localize PackageManagement.ClearRecentPackages}"/>
+					Content="{od:Localize PackageManagement.ClearRecentPackages}"/>
 				<TextBlock
 					Margin="4, 4"
 					Visibility="{Binding Path=HasNoRecentPackages, Converter={StaticResource BoolToVisibility}}"
-					Text="{core:Localize PackageManagement.NoRecentPackages}"/>
+					Text="{od:Localize PackageManagement.NoRecentPackages}"/>
 			</StackPanel>
 		</GroupBox>
 		<GroupBox
 			Grid.Row="1"
-			Header="{core:Localize PackageManagement.PackagesCache}">
+			Header="{od:Localize PackageManagement.PackagesCache}">
 			<StackPanel
 				Orientation="Horizontal">
 				<Button
 					Padding="7, 2"
 					Command="{Binding Path=ClearCachedPackagesCommand}"
-					Content="{core:Localize PackageManagement.ClearPackageCache}"/>
+					Content="{od:Localize PackageManagement.ClearPackageCache}"/>
 				<Button
 					Margin="8, 0, 0, 0"
 					Padding="7, 2"
@@ -54,17 +54,17 @@
 				<TextBlock
 					Margin="4, 4"
 					Visibility="{Binding Path=HasNoCachedPackages, Converter={StaticResource BoolToVisibility}}"
-					Text="{core:Localize PackageManagement.NoCachedPackages}"/>
+					Text="{od:Localize PackageManagement.NoCachedPackages}"/>
 			</StackPanel>
 		</GroupBox>
 		<GroupBox
 			Grid.Row="2"
-			Header="{core:Localize PackageManagement.RestorePackages}">
+			Header="{od:Localize PackageManagement.RestorePackages}">
 			<CheckBox
 				x:Name="restoreCheckBox"
 				Margin="4, 4"
 				IsChecked="{Binding Path=IsPackageRestoreEnabled}"
-				Content="{core:Localize PackageManagement.EnableRestore}"/>
+				Content="{od:Localize PackageManagement.EnableRestore}"/>
 		</GroupBox>
 	</Grid>
 </UserControl>

@@ -2,6 +2,7 @@
 	x:Class="ICSharpCode.AddInManager2.View.AddInManagerView"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:core="clr-namespace:ICSharpCode.Core.Presentation;assembly=ICSharpCode.Core.Presentation"
+	xmlns:od="http://opendevelop.net/extensibility/wpf"
 	xmlns:aimview="clr-namespace:ICSharpCode.AddInManager2.View"
 	xmlns:aimvm="clr-namespace:ICSharpCode.AddInManager2.ViewModel"
 	xmlns:aim="clr-namespace:ICSharpCode.AddInManager2"
@@ -119,7 +120,7 @@
 					ToolTip="{Binding Path=Message}" />
 				<Button
 					Grid.Column="2"
-					Content="{core:Localize Global.CloseButtonText}"
+					Content="{od:Localize Global.CloseButtonText}"
 					IsCancel="True"/>
 			</Grid>
 			

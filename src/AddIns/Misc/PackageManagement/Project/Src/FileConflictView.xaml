@@ -2,8 +2,9 @@
 	x:Class="ICSharpCode.PackageManagement.FileConflictView"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	xmlns:od="http://opendevelop.net/extensibility/wpf"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	Title="{core:Localize PackageManagement.FileConflict.Title}"
+	Title="{od:Localize PackageManagement.FileConflict.Title}"
 	FocusManager.FocusedElement="{Binding ElementName=NoButton}"
 	WindowStartupLocation="CenterOwner"
 	Style="{x:Static core:GlobalStyles.DialogWindowStyle}"
@@ -44,7 +45,7 @@
 			Grid.Row="1"
 			Grid.Column="2"
 			Command="{Binding YesToAllCommand}"
-			Content="{core:Localize PackageManagement.FileConflict.YesToAll}"/>
+			Content="{od:Localize PackageManagement.FileConflict.YesToAll}"/>
 		<Button
 			x:Name="NoButton"
 			Margin="4"
@@ -58,6 +59,6 @@
 			Grid.Row="1"
 			Grid.Column="4"
 			Command="{Binding NoToAllCommand}"
-			Content="{core:Localize PackageManagement.FileConflict.NoToAll}"/>
+			Content="{od:Localize PackageManagement.FileConflict.NoToAll}"/>
 	</Grid>
 </Window>

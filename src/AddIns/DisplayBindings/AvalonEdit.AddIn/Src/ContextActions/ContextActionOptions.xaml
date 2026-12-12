@@ -1,14 +1,14 @@
 ﻿<gui:OptionPanel x:Class="ICSharpCode.AvalonEdit.AddIn.ContextActions.ContextActionOptions"
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+                 xmlns:od="http://opendevelop.net/extensibility/wpf"
                  xmlns:sd="http://icsharpcode.net/sharpdevelop/core"
                  xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop">
 	<DockPanel>
 		<!-- TODO: Translate -->
 		<CheckBox Name="featureEnabledCheckBox" DockPanel.Dock="Top"
 		          IsEnabled="False"
-		          IsChecked="True" Content="{core:Localize AvalonEdit.ContextActions.Enable}" />
+		          IsChecked="True" Content="{od:Localize AvalonEdit.ContextActions.Enable}" />
 		<sd:RestrictDesiredSize Margin="0, 4, 0, 0">
 			<ListBox Name="listBox" SelectionMode="Multiple"
 			         IsEnabled="{Binding IsChecked, ElementName=featureEnabledCheckBox}"

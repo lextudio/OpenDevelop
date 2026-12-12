@@ -3,7 +3,7 @@
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:core="clr-namespace:ICSharpCode.Core.Presentation;assembly=ICSharpCode.Core.Presentation"
+                 xmlns:od="http://opendevelop.net/extensibility/wpf"
                  xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop"
                  xmlns:aimvm="clr-namespace:ICSharpCode.AddInManager2.ViewModel"
                  mc:Ignorable="d">
@@ -33,7 +33,7 @@
 			Grid.Row="0" Grid.ColumnSpan="2"
 			Margin="0,0,0,8"
 			TextWrapping="Wrap"
-			Text="{core:Localize AddInManager2.TrustedRepositories.Description}" />
+			Text="{od:Localize AddInManager2.TrustedRepositories.Description}" />
 
 		<ListBox
 			x:Name="repositoriesListBox"
@@ -44,7 +44,7 @@
 			Grid.Row="1" Grid.Column="1"
 			VerticalAlignment="Top"
 			Margin="8,0,0,0" Padding="12,2"
-			Content="{core:Localize AddInManager2.OptionPanel.Remove}"
+			Content="{od:Localize AddInManager2.OptionPanel.Remove}"
 			Command="{Binding RemoveCommand}" />
 
 		<TextBox
@@ -59,7 +59,7 @@
 		<Button
 			Grid.Row="2" Grid.Column="1"
 			Margin="8,8,0,0" Padding="12,2"
-			Content="{core:Localize AddInManager2.OptionPanel.Add}"
+			Content="{od:Localize AddInManager2.OptionPanel.Add}"
 			Command="{Binding AddCommand}" />
 
 		<TextBlock

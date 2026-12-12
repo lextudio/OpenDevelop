@@ -1,6 +1,6 @@
 ﻿<Popup x:Class="Debugger.AddIn.Breakpoints.BreakpointEditorPopup"
        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-	       xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	       xmlns:od="http://opendevelop.net/extensibility/wpf"
        xmlns:sd="http://icsharpcode.net/sharpdevelop/core"
        xmlns:controls="clr-namespace:Debugger.AddIn.Pads.Controls"
        xmlns:widgets="http://icsharpcode.net/sharpdevelop/widgets"
@@ -16,27 +16,27 @@
 			<ToolBar ToolBarTray.IsLocked="True" ToolBar.OverflowMode="Never">
 				<RadioButton x:Name="breakAction"
 				             Checked="TypeChecked"
-				             Content="{core:Localize BreakpointEditor.Break}"
-				             ToolTip="{core:Localize BreakpointEditor.Break.ToolTip}" />
+				             Content="{od:Localize BreakpointEditor.Break}"
+				             ToolTip="{od:Localize BreakpointEditor.Break.ToolTip}" />
 				<RadioButton x:Name="conditionalAction"
 				             Checked="TypeChecked"
-				             Content="{core:Localize BreakpointEditor.Conditional}"
-				             ToolTip="{core:Localize BreakpointEditor.Conditional.ToolTip}" />
+				             Content="{od:Localize BreakpointEditor.Conditional}"
+				             ToolTip="{od:Localize BreakpointEditor.Conditional.ToolTip}" />
 				<Separator />
 				<CheckBox x:Name="hitCountCheck"
 				          Checked="HitCountChecked"
 				          Unchecked="HitCountChecked"
-				          Content="{core:Localize BreakpointEditor.HitCount}"
-				          ToolTip="{core:Localize BreakpointEditor.HitCount.ToolTip}" />
+				          Content="{od:Localize BreakpointEditor.HitCount}"
+				          ToolTip="{od:Localize BreakpointEditor.HitCount.ToolTip}" />
 				<CheckBox x:Name="logCheck"
 				          Checked="LogChecked"
 				          Unchecked="LogChecked"
-				          Content="{core:Localize BreakpointEditor.Log}"
-				          ToolTip="{core:Localize BreakpointEditor.Log.ToolTip}" />
+				          Content="{od:Localize BreakpointEditor.Log}"
+				          ToolTip="{od:Localize BreakpointEditor.Log.ToolTip}" />
 				<Separator />
-				<CheckBox Content="{core:Localize BreakpointEditor.Enabled}"
+				<CheckBox Content="{od:Localize BreakpointEditor.Enabled}"
 				          IsChecked="{Binding IsEnabled}"
-				          ToolTip="{core:Localize BreakpointEditor.Enabled.ToolTip}" />
+				          ToolTip="{od:Localize BreakpointEditor.Enabled.ToolTip}" />
 			</ToolBar>
 			<Border
 				Margin="2"
@@ -55,7 +55,7 @@
 				Visibility="{Binding IsChecked, ElementName=hitCountCheck, Converter={StaticResource showWhenTrue}}"
 				BorderThickness="1">
 				<TextBox x:Name="hitCondition" Text="{Binding HitCondition}"
-				         ToolTip="{core:Localize BreakpointEditor.HitCountExpression.ToolTip}" />
+				         ToolTip="{od:Localize BreakpointEditor.HitCountExpression.ToolTip}" />
 			</Border>
 			<Border
 				Margin="2"
@@ -65,7 +65,7 @@
 				Visibility="{Binding IsChecked, ElementName=logCheck, Converter={StaticResource showWhenTrue}}"
 				BorderThickness="1">
 				<TextBox x:Name="logMessage" Text="{Binding LogMessage}"
-				         ToolTip="{core:Localize BreakpointEditor.Log.ToolTip}" />
+				         ToolTip="{od:Localize BreakpointEditor.Log.ToolTip}" />
 			</Border>
 		</StackPanel>
 	</Border>

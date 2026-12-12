@@ -2,6 +2,7 @@
 	x:Class="ICSharpCode.PackageManagement.ManagePackagesView"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+	xmlns:od="http://opendevelop.net/extensibility/wpf"
 	xmlns:pm="clr-namespace:ICSharpCode.PackageManagement"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	Height="480"
@@ -73,26 +74,26 @@
 			</TextBlock>
 			<Button
 				Grid.Column="2"
-				Content="{core:Localize Global.CloseButtonText}"
+				Content="{od:Localize Global.CloseButtonText}"
 				Click="CloseButton_Click"/>
 		</Grid>
 		<TabControl x:Name="PackageTabs" IsEnabled="{Binding Path=IsIdle}">
-			<TabItem Header="{core:Localize PackageManagement.Available}">
+			<TabItem Header="{od:Localize PackageManagement.Available}">
 				<pm:PackagesView
 					x:Name="AvailablePackagesView"
 					DataContext="{Binding Path=AvailablePackagesViewModel}"/>
 			</TabItem>
-			<TabItem Header="{core:Localize PackageManagement.Installed}">
+			<TabItem Header="{od:Localize PackageManagement.Installed}">
 				<pm:PackagesView
 					x:Name="InstalledPackagesView"
 					DataContext="{Binding Path=InstalledPackagesViewModel}"/>
 			</TabItem>
-			<TabItem x:Name="PackageUpdatesTab" Header="{core:Localize PackageManagement.Updates}">
+			<TabItem x:Name="PackageUpdatesTab" Header="{od:Localize PackageManagement.Updates}">
 				<pm:PackagesView
 					x:Name="PackageUpdatesView"
 					DataContext="{Binding Path=UpdatedPackagesViewModel}"/>
 			</TabItem>
-			<TabItem Header="{core:Localize PackageManagement.Recent}">
+			<TabItem Header="{od:Localize PackageManagement.Recent}">
 				<pm:PackagesView
 					x:Name="RecentPackagesView"
 					DataContext="{Binding Path=RecentPackagesViewModel}"/>
