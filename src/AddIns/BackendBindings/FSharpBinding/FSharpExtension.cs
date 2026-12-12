@@ -6,6 +6,7 @@ using ICSharpCode.SharpDevelop.Gui.OptionPanels;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Languages;
 using OpenDevelop.Extensibility.Projects;
 using OpenDevelop.Extensibility.ToolWindows;
@@ -58,8 +59,12 @@ namespace FSharpBinding
 			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, "^F#$"),
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new SentToFSharpInteractive().Run());
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			await Extensibility.Shell().ShowToolWindowAsync<FSharpInteractive>(activate: true, cancellationToken);
+			var view = await Extensibility.Editor().GetActiveTextViewAsync(context, cancellationToken);
+			await SD.MainThread.InvokeAsync(() => SentToFSharpInteractive.Send(view));
+		}
 	}
 
 	/// <summary>Registers the F# language service and the "open" lens providers.</summary>

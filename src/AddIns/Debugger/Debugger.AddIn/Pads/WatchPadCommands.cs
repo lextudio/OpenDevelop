@@ -22,6 +22,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Editor;
+using OpenDevelop.Extensibility.ToolWindows;
 using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
@@ -123,17 +125,13 @@ namespace Debugger.AddIn
 			Shortcut = new CommandShortcut(ModifierKey.Control, "F7"),
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> DebuggerExtension.OnMainThread(Run);
-
-		static void Run()
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			var editor = SD.GetActiveViewContentService<ITextEditor>();
-			if (editor == null) return;
-			var pad = SD.Workbench.GetPad(typeof(WatchPad));
-			if (pad == null) return;
-			pad.BringPadToFront();
-			WatchPadViewModel.Instance.AddWatch(editor.SelectedText);
+			var view = await Extensibility.Editor().GetActiveTextViewAsync(context, cancellationToken);
+			if (view == null) return;
+			string expression = view.Selection.GetText(view.Document);
+			await Extensibility.Shell().ShowToolWindowAsync<WatchPad>(activate: true, cancellationToken);
+			await DebuggerExtension.OnMainThread(() => WatchPadViewModel.Instance.AddWatch(expression));
 		}
 	}
 }

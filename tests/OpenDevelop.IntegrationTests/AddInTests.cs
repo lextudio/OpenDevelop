@@ -521,6 +521,44 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 
     // The IDE's own commands are contributions of its in-process extension: Insert GUID is disabled without an editor and
     // types at the caret of the active one.
+    /// <summary>
+    /// Debug &gt; Add Watch Expression (a new-API command) reads the selection from the active text view and shows the
+    /// Watch tool window through the shell API: the selected text becomes a watch.
+    /// </summary>
+    [Fact]
+    public async Task DebugMenu_AddWatchExpression_AddsTheEditorSelection()
+    {
+        const string Debug = "/SharpDevelop/Workbench/MainMenu/Debug";
+        var expression = "watched" + Guid.NewGuid().ToString("N")[..8];
+        var source = Path.Combine(Path.GetTempPath(), "od-watch-" + Guid.NewGuid().ToString("N") + ".cs");
+        var text = "class C { int " + expression + "; }";
+        await File.WriteAllTextAsync(source, text);
+        try
+        {
+            await _app.InvokeAsync("od.open-file", source);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.vseditor.select", text.IndexOf(expression, StringComparison.Ordinal), expression.Length)).GetProperty("active").GetBoolean(),
+                TimeSpan.FromSeconds(30)));
+            JsonElement ran = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                ran = await _app.InvokeAsync("od.menu.invoke-path", Debug, "Debugger.AddIn.AddWatchExpressionCommand");
+                return ran.TryGetProperty("ran", out var r) && r.GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "Add Watch Expression did not run: " + ran);
+            JsonElement watches = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                watches = await _app.InvokeAsync("od.debug.pad-snapshot", "WatchPad");
+                return watches.ToString().Contains(expression, StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(30)), "The Watch window does not list " + expression + ": " + watches);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            File.Delete(source);
+        }
+    }
+
     [Fact]
     public async Task ShellCommands_InsertGuid_FollowsTheActiveEditor()
     {

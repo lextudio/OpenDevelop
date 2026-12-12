@@ -23,23 +23,18 @@ namespace FSharpBinding
 			=> WpfControlWrapper.CreateAsync(() => FSharpInteractiveViewModel.Instance.Control, cancellationToken);
 	}
 
-	public class SentToFSharpInteractive
+	public static class SentToFSharpInteractive
 	{
-		public void Run()
+		/// <summary>Runs <paramref name="view"/>'s selection, or its caret's line, in F# Interactive (main thread).</summary>
+		public static void Send(OpenDevelop.Extensibility.Editor.TextViewSnapshot view)
 		{
-			SD.Workbench.GetPad(typeof(FSharpInteractive)).BringPadToFront();
 			FSharpInteractiveViewModel fsharpInteractive = FSharpInteractiveViewModel.Instance;
-			if (fsharpInteractive.foundCompiler) {
-				ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
-				if (textEditor != null) {
-					if (textEditor.SelectionLength > 0) {
-						fsharpInteractive.fsiProcess.StandardInput.WriteLine(textEditor.SelectedText);
-					} else {
-						var line = textEditor.Document.GetLineByNumber(textEditor.Caret.Line);
-						fsharpInteractive.fsiProcess.StandardInput.WriteLine(textEditor.Document.GetText(line));
-					}
-					fsharpInteractive.fsiProcess.StandardInput.WriteLine(";;");
-				}
+			if (fsharpInteractive.foundCompiler && view != null) {
+				string text = view.Selection.IsEmpty
+					? view.Document.GetLineFromPosition(view.CaretOffset).Text
+					: view.Selection.GetText(view.Document);
+				fsharpInteractive.fsiProcess.StandardInput.WriteLine(text);
+				fsharpInteractive.fsiProcess.StandardInput.WriteLine(";;");
 			}
 		}
 	}
