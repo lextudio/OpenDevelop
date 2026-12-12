@@ -1405,10 +1405,24 @@
                             Background="{TemplateBinding Background}"
                             CornerRadius="2"
                             SnapsToDevicePixels="True">
-                        <GridViewRowPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                        <Grid>
+                            <!-- A ListView with a GridView draws its columns; one without (a plain token
+                                 list) has no columns, so the row presenter would draw nothing and its
+                                 items would be invisible. The content presenter shows those. -->
+                            <GridViewRowPresenter x:Name="RowPresenter"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            <ContentPresenter x:Name="ContentPresenter" Visibility="Collapsed"
+                                              Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                               SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding View, RelativeSource={RelativeSource AncestorType={x:Type ListView}}}" Value="{x:Null}">
+                            <Setter TargetName="RowPresenter" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ContentPresenter" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
                             <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
