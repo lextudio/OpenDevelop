@@ -54,7 +54,9 @@ namespace ICSharpCode.AddInManager2.Model
 		{
 			get
 			{
-				return SD.PropertyService.Get<bool>("AddInManager2.ShowPrereleases", false);
+				// A test build lists pre-release add-ins by default, so its testers get the add-in builds made for it; a final
+				// release does not. The user's own choice, once made, wins either way.
+				return SD.PropertyService.Get<bool>("AddInManager2.ShowPrereleases", ProductRelease.IsPrereleaseBuild);
 			}
 			set
 			{

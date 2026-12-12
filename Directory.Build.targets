@@ -210,6 +210,9 @@
       <_OdRevision>0</_OdRevision>
       <_OdFullSemVer Condition="'$(GitVersion_FullSemVer)' != ''">$(GitVersion_FullSemVer)</_OdFullSemVer>
       <_OdFullSemVer Condition="'$(_OdFullSemVer)' == ''">$(_OdMajor).$(_OdMinor).$(_OdPatch)</_OdFullSemVer>
+      <!-- A release build is named by its tag (release.yml sets OD_RELEASE_TAG, v6.0.0-rc1 -> 6.0.0-rc1): GitVersion labels it
+           by the branch it was built on, which gave rc1 the splash, start page and About text 6.0.0-publish.1+554. -->
+      <_OdFullSemVer Condition="'$(OD_RELEASE_TAG)' != '' And $(OD_RELEASE_TAG.StartsWith('v'))">$(OD_RELEASE_TAG.Substring(1))</_OdFullSemVer>
       <_OdSha Condition="'$(GitVersion_ShortSha)' != ''">$(GitVersion_ShortSha)</_OdSha>
       <_OdSha Condition="'$(_OdSha)' == ''">nogit</_OdSha>
     </PropertyGroup>
@@ -242,6 +245,8 @@
       <_OdAssemblyInfoLine Include="  public const string Revision = &quot;$(_OdRevision)&quot;%3B" />
       <_OdAssemblyInfoLine Include="  public const string VersionName = null%3B" />
       <_OdAssemblyInfoLine Include="  public const string FullVersion = &quot;$(_OdFullSemVer)&quot;%3B" />
+      <!-- The release tag this build was made from (OD_RELEASE_TAG), empty for a build no release tag made. -->
+      <_OdAssemblyInfoLine Include="  public const string ReleaseTag = &quot;$(OD_RELEASE_TAG)&quot;%3B" />
       <_OdAssemblyInfoLine Include="}" />
     </ItemGroup>
     <WriteLinesToFile File="$(_OpenDevelopGlobalAssemblyInfo)"

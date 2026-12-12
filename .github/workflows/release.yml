@@ -52,6 +52,9 @@ concurrency:
 
 env:
   GH_TOKEN: ${{ github.token }}
+  # Stamped into ICSharpCode.SharpDevelop.dll (ProductRelease): a final release hides pre-release add-ins by default, a
+  # pre-release tag (v6.0.0-rc1) and a rehearsal without a tag show them.
+  OD_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
   # Same convention as ci.yml: NuGet reads the token from here without writing it to NuGet.config.
   NuGetPackageSourceCredentials_lextudio_github: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }};ValidAuthenticationTypes=Basic
 
