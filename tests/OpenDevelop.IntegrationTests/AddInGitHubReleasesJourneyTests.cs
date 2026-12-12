@@ -34,7 +34,6 @@ public class AddInGitHubReleasesJourneyTests
                 Directory.CreateDirectory(Path.Combine(work, "config")).FullName,
                 new Dictionary<string, string?>
                 {
-                    ["OD_TEST_USER_ADDINS"] = "1",
                     ["OD_ADDIN_GITHUB_API"] = github.Base.ToString(),
                     ["OD_ADDIN_GITHUB_DOWNLOAD"] = github.Base.ToString(),
                 });

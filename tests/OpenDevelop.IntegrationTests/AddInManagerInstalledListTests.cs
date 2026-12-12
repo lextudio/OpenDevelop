@@ -21,9 +21,8 @@ public class AddInManagerInstalledListTests
         WriteUserAddIn(Path.Combine(config, "AddIns", UserAddIn));
         try
         {
-            using var ide = await IsolatedIde.StartAsync(
-                config,
-                new Dictionary<string, string?> { ["OD_TEST_USER_ADDINS"] = "1" });
+            // No opt-in: an instance started with -configdir: keeps user add-ins, under that directory.
+            using var ide = await IsolatedIde.StartAsync(config);
 
             var shown = await ide.InvokeAsync("od.addin-manager.show");
             Assert.True(shown.GetProperty("success").GetBoolean(), shown.ToString());

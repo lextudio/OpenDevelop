@@ -195,15 +195,14 @@ namespace ICSharpCode.SharpDevelop.Startup
 				// An experimental instance launched to test an in-development addin must not write
 				// into the developer's own settings, layout, recent files or code-completion cache
 				// - so -configdir: overrides the config directory chosen above, and the DOM cache
-				// follows it. AllowUserAddIns is turned off with it: an isolated instance should
-				// load the addin under test and the shipped ones, not whatever the developer has
-				// installed into their real profile.
+				// follows it. User add-ins stay enabled: they are installed under the config directory
+				// (AddIns, AddInInstallTemp), so an isolated instance neither loads nor changes the
+				// developer's real ones, and the AddIn Manager can still install into it - which is how
+				// an automated journey or a tester checks a released add-in without touching a profile.
 				foreach (string parameter in SplashScreenForm.GetParameterList()) {
 					if (parameter.StartsWith("configdir:", StringComparison.OrdinalIgnoreCase)) {
 						startup.ConfigDirectory = Path.GetFullPath(parameter.Substring("configdir:".Length));
 						startup.DomPersistencePath = Path.Combine(startup.ConfigDirectory, "dom");
-						// Test mode may keep them (the directory is the isolated one): an add-in journey installs into it.
-						startup.AllowUserAddIns = TestMode.IsActive && Environment.GetEnvironmentVariable("OD_TEST_USER_ADDINS") == "1";
 					}
 				}
 				

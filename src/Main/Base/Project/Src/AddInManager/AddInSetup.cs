@@ -123,8 +123,9 @@ namespace ICSharpCode.AddInManager2.Model
 					case ".odaddin":
 						if (String.IsNullOrEmpty(_sdAddInManagement.TempInstallDirectory) || String.IsNullOrEmpty(_sdAddInManagement.UserInstallDirectory))
 						{
-							// A package is unpacked into the user add-in directories, which an instance started with
-							// -configdir: does not have. (A loose .addin only records a reference and needs neither.)
+							// A package is unpacked into the user add-in directories, which a host that does not
+							// allow user add-ins (StartupSettings.AllowUserAddIns) does not have. (A loose .addin only
+							// records a reference and needs neither.)
 							_events.OnAddInOperationError(
 								new AddInOperationErrorEventArgs(
 									SD.ResourceService.GetString("AddInManager2.UserAddInsDisabled")));
