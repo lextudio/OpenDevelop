@@ -104,6 +104,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var row = new Grid();
 			row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+			row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			row.Children.Add(button);
 			if (item.Alternate is { } alternate) {
 				var alternateIcon = LoadIcon(alternate.IconKey);
@@ -114,7 +115,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					IsOpen = false;
 					alternate.Action();
 				};
-				Grid.SetColumn(alternateButton, 1);
+				// A vertical line between the row and its button, so the button reads as a separate action.
+				var divider = new Border {
+					Width = 1,
+					Margin = new Thickness(2, 4, 2, 4),
+					Background = SystemColors.ActiveBorderBrush,
+				};
+				Grid.SetColumn(divider, 1);
+				row.Children.Add(divider);
+				Grid.SetColumn(alternateButton, 2);
 				row.Children.Add(alternateButton);
 			}
 			return row;
