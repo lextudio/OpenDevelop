@@ -18,9 +18,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using ICSharpCode.SharpDevelop;
 
-using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.AndroidDeviceManager
 {
@@ -30,16 +29,14 @@ namespace ICSharpCode.AndroidDeviceManager
 	/// </summary>
 	public sealed class AvdManagerService
 	{
-		const string SdkPathPropertyKey = "AndroidSdkManager.SdkPath";
-
 		public static string GetSavedSdkPath()
 		{
-			var saved = SD.PropertyService.Get(SdkPathPropertyKey, string.Empty);
+			var saved = DeviceSdkSettings.SdkPath;
 			if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
 				return saved;
 			var discovered = FindDefaultSdkPath();
 			if (!string.IsNullOrEmpty(discovered))
-				SD.PropertyService.Set(SdkPathPropertyKey, discovered);
+				DeviceSdkSettings.SdkPath = discovered;
 			return discovered ?? string.Empty;
 		}
 
@@ -156,7 +153,7 @@ namespace ICSharpCode.AndroidDeviceManager
 		{
 			var emulator = FindEmulatorExecutable(sdkRoot);
 			if (emulator == null)
-				throw new InvalidOperationException(string.Format(ResourceService.GetString("AndroidDeviceManager.CouldNotFindEmulator"), sdkRoot));
+				throw new InvalidOperationException(string.Format(ExtensionResources.GetString("AndroidDeviceManager.CouldNotFindEmulator"), sdkRoot));
 
 			var startInfo = new ProcessStartInfo {
 				FileName = emulator,
@@ -228,7 +225,7 @@ namespace ICSharpCode.AndroidDeviceManager
 		{
 			var executable = FindCommandLineToolExecutable(sdkRoot, toolName);
 			if (executable == null)
-				throw new InvalidOperationException(string.Format(ResourceService.GetString("AndroidDeviceManager.CouldNotFindTool"), toolName, sdkRoot));
+				throw new InvalidOperationException(string.Format(ExtensionResources.GetString("AndroidDeviceManager.CouldNotFindTool"), toolName, sdkRoot));
 
 			var startInfo = new ProcessStartInfo {
 				FileName = executable,

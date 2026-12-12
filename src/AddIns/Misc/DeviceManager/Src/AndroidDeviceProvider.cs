@@ -18,8 +18,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Devices;
+using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.AndroidDeviceManager
 {
@@ -131,21 +131,21 @@ namespace ICSharpCode.AndroidDeviceManager
 				running ? DeviceState.Booted : DeviceState.Shutdown);
 		}
 
-		public string Label => ResourceService.GetString("AndroidDeviceManager.NewAvdAction");
+		public string Label => ExtensionResources.GetString("AndroidDeviceManager.NewAvdAction");
 
 		/// <summary>Creation opens the AVD editor directly; the shared Device Manager owns the list.</summary>
 		public Task<DeviceActionResult> OpenAsync(CancellationToken cancellationToken = default)
 		{
 			var sdk = sdkRoot();
 			if (sdk == null)
-				return Task.FromResult(DeviceActionResult.Failure(ResourceService.GetString("AndroidDeviceManager.SdkRequired")));
-			new AvdEditorWindow(sdk, existingAvd: null) { Owner = ICSharpCode.SharpDevelop.SD.Workbench.MainWindow }.ShowDialog();
+				return Task.FromResult(DeviceActionResult.Failure(ExtensionResources.GetString("AndroidDeviceManager.SdkRequired")));
+			new AvdEditorWindow(sdk, existingAvd: null) { Owner = System.Windows.Application.Current.MainWindow }.ShowDialog();
 			return Task.FromResult(DeviceActionResult.Success);
 		}
 
 		/// <summary>Editing an existing AVD opens the same editor, which is the only place the hardware
 		/// properties are edited.</summary>
-		public string EditLabel => ResourceService.GetString("AndroidDeviceManager.EditAvdAction");
+		public string EditLabel => ExtensionResources.GetString("AndroidDeviceManager.EditAvdAction");
 
 		public bool CanEdit(Device device) => device.Platform == DevicePlatform.AndroidEmulator;
 
@@ -153,15 +153,15 @@ namespace ICSharpCode.AndroidDeviceManager
 		{
 			var sdk = sdkRoot();
 			if (sdk == null)
-				return DeviceActionResult.Failure(ResourceService.GetString("AndroidDeviceManager.SdkRequired"));
+				return DeviceActionResult.Failure(ExtensionResources.GetString("AndroidDeviceManager.SdkRequired"));
 			try {
 				// avdmanager is a process, and a cold JVM takes seconds: keep it off the UI thread and let the
 				// manager show its busy state while it runs.
 				var avds = await Task.Run(() => listAvds(sdk), cancellationToken).ConfigureAwait(true);
 				var avd = avds.FirstOrDefault(candidate => "android:" + candidate.Name == device.Id);
 				if (avd == null)
-					return DeviceActionResult.Failure(string.Format(ResourceService.GetString("AndroidDeviceManager.AvdNotFound"), device.Name));
-				new AvdEditorWindow(sdk, avd) { Owner = ICSharpCode.SharpDevelop.SD.Workbench.MainWindow }.ShowDialog();
+					return DeviceActionResult.Failure(string.Format(ExtensionResources.GetString("AndroidDeviceManager.AvdNotFound"), device.Name));
+				new AvdEditorWindow(sdk, avd) { Owner = System.Windows.Application.Current.MainWindow }.ShowDialog();
 				return DeviceActionResult.Success;
 			} catch (OperationCanceledException) {
 				throw;

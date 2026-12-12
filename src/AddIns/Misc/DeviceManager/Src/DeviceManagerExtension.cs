@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.AndroidDeviceManager;
-using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Devices;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
@@ -31,12 +30,13 @@ namespace ICSharpCode.DeviceManager
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => DeviceManagerWindow.Show(SD.Workbench.MainWindow));
+			=> System.Windows.Application.Current.Dispatcher.InvokeAsync(
+				() => DeviceManagerWindow.Show(System.Windows.Application.Current.MainWindow)).Task;
 	}
 
 	/// <summary>
-	/// Loads DeviceManager.dll at startup so DevFlow discovers the od.devices.* actions without the Tools menu item
-	/// being clicked first.
+	/// At startup: reads the Android SDK location, and loads DeviceManager.dll so DevFlow discovers the od.devices.* actions
+	/// without the Tools menu item being clicked first.
 	/// </summary>
 	[Contribution]
 	public sealed class LoadDevFlowActionsCommand : Command
@@ -45,7 +45,8 @@ namespace ICSharpCode.DeviceManager
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DeviceSdkSettings.InitializeAsync(Extensibility, cancellationToken);
 	}
 
 	/// <summary>Registers the Android provider at startup, so designers see AVDs without the Device Manager window ever being opened.</summary>

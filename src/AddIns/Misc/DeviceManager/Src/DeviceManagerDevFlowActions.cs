@@ -7,7 +7,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Devices;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
@@ -20,7 +19,7 @@ namespace ICSharpCode.DeviceManager
 		[DevFlowAction("od.devices.open-window", Description = "Open the shared Device Manager window (non-modally, so the DevFlow action returns immediately)")]
 		public static string OpenWindow()
 		{
-			DeviceManagerWindow.Show(SD.Workbench.MainWindow);
+			DeviceManagerWindow.Show(System.Windows.Application.Current.MainWindow);
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
