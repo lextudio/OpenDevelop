@@ -10,6 +10,7 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace Hornung.ResourceToolkit.Gui
 {
@@ -34,7 +35,7 @@ namespace Hornung.ResourceToolkit.Gui
 
         public UnusedResourceKeysViewContent(ICollection<ResourceItem> unusedKeys)
         {
-            LoggingService.Debug("ResourceToolkit: Creating new UnusedResourceKeysViewContent");
+            AddInLog.Log.Debug("ResourceToolkit: Creating new UnusedResourceKeysViewContent");
 
             SetLocalizedTitle("${res:Hornung.ResourceToolkit.UnusedResourceKeys.Title}");
 
@@ -231,7 +232,7 @@ namespace Hornung.ResourceToolkit.Gui
                 {
                     if (content.ContainsKey(key))
                     {
-                        LoggingService.Debug("ResourceToolkit: Remove key '" + key + "' from resource file '" + fileName + "'");
+                        AddInLog.Log.Debug("ResourceToolkit: Remove key '" + key + "' from resource file '" + fileName + "'");
                         content.RemoveKey(key);
                     }
                     else
@@ -252,12 +253,12 @@ namespace Hornung.ResourceToolkit.Gui
 
             foreach (KeyValuePair<string, IResourceFileContent> entry in ResourceFileContentRegistry.GetLocalizedContents(fileName))
             {
-                LoggingService.Debug("ResourceToolkit: Looking in localized resource file: '" + entry.Value.FileName + "'");
+                AddInLog.Log.Debug("ResourceToolkit: Looking in localized resource file: '" + entry.Value.FileName + "'");
                 try
                 {
                     if (entry.Value.ContainsKey(key))
                     {
-                        LoggingService.Debug("ResourceToolkit:   -> Key found, removing.");
+                        AddInLog.Log.Debug("ResourceToolkit:   -> Key found, removing.");
                         entry.Value.RemoveKey(key);
                     }
                 }

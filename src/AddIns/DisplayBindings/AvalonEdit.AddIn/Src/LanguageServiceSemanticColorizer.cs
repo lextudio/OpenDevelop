@@ -11,6 +11,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 using SemanticLanguageService = ICSharpCode.SharpDevelop.LanguageServices.ILanguageService;
 
 namespace ICSharpCode.AvalonEdit.AddIn
@@ -88,7 +89,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					textView.Redraw();
 				}
 				catch (OperationCanceledException) { }
-				catch (Exception ex) { LoggingService.Warn("Semantic highlighting failed for '" + fileName + "'. " + ex.Message); }
+				catch (Exception ex) { AddInLog.Log.Warn("Semantic highlighting failed for '" + fileName + "'. " + ex.Message); }
 			}));
 		}
 

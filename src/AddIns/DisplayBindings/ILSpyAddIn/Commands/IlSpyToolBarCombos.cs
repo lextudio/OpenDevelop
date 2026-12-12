@@ -31,6 +31,7 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.ILSpy;
 using ICSharpCode.ILSpyX;
+using OpenDevelop.Extensibility;
 
 // ComboBox inherits FrameworkElement.Language (an XmlLanguage), which shadows ILSpy's own Language
 // type inside these classes - alias both dropdown item types so there is no ambiguity either way.
@@ -110,7 +111,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 					Bind();
 				} catch (Exception ex) {
 					// A broken toolbar dropdown must not take the workbench's status pass down with it.
-					LoggingService.Warn("Could not bind the ILSpy toolbar dropdown " + GetType().Name + ".", ex);
+					AddInLog.Log.Warn("Could not bind the ILSpy toolbar dropdown " + GetType().Name + ".", ex);
 					IsEnabled = false;
 					return;
 				}

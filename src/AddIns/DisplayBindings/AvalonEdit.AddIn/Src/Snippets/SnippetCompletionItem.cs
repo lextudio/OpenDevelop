@@ -26,6 +26,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 {
@@ -89,7 +90,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					context.Editor.Document.Replace(context.StartOffset, context.Length, this.Text);
 				}
 			} catch (Exception ex) {
-				LoggingService.Warn("Snippet expansion failed: " + ex.Message);
+				AddInLog.Log.Warn("Snippet expansion failed: " + ex.Message);
 			}
 		}
 		

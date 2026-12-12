@@ -51,6 +51,7 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Parser;
 using ICSharpCode.SharpDevelop.Refactoring;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -222,7 +223,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 							try {
 								await snippet.InsertAsync(editor.Adapter, editor.TextArea, wordStart, editor.CaretOffset - wordStart, "CustomTabCommand");
 							} catch (Exception ex) {
-								LoggingService.Warn("Snippet expansion failed: " + ex.Message);
+								AddInLog.Log.Warn("Snippet expansion failed: " + ex.Message);
 							}
 							return;
 						}
@@ -325,7 +326,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						content = await getContent(cancellation.Token);
 					} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
 					} catch (Exception ex) {
-						LoggingService.Warn("A tooltip for " + this.Adapter.FileName + " failed.", ex);
+						AddInLog.Log.Warn("A tooltip for " + this.Adapter.FileName + " failed.", ex);
 					}
 					if (cancellation.IsCancellationRequested || disposed || !IsLoaded)
 						return;
@@ -535,7 +536,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (target != null)
 					SD.FileService.PreviewFilePosition(ICSharpCode.Core.FileName.Create(target.FileName), target.Position.Line, target.Position.Column);
 			} catch (Exception ex) {
-				LoggingService.Warn("Go to definition failed for '" + Adapter.FileName + "'. " + ex.Message);
+				AddInLog.Log.Warn("Go to definition failed for '" + Adapter.FileName + "'. " + ex.Message);
 			}
 		}
 		
@@ -582,7 +583,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				// colorizes through the document highlighter. A disposed highlighter here would
 				// otherwise crash the whole app from inside a Dispatcher callback; the animation is
 				// purely cosmetic, so drop it instead.
-				LoggingService.Warn("Caret highlight animation skipped: " + ex.Message);
+				AddInLog.Log.Warn("Caret highlight animation skipped: " + ex.Message);
 			}
 		}
 		

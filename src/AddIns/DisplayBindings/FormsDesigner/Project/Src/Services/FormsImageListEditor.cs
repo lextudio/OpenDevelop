@@ -6,6 +6,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
@@ -30,7 +31,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			};
 			button.Click += (_, _) => ImageListEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 				Window.GetWindow(button), exception => {
-					LoggingService.Error(exception);
+					AddInLog.Log.Error(exception.Message, exception);
 					SD.MessageService.ShowError(exception.Message);
 				});
 			DockPanel.SetDock(button, Dock.Right);

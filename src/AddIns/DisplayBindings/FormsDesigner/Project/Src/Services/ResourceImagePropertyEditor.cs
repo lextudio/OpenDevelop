@@ -10,6 +10,7 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 using Microsoft.Win32;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
@@ -91,7 +92,7 @@ namespace ICSharpCode.FormsDesigner.Services
 					TestException = exception;
 					return;
 				}
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -102,7 +103,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				TestException = exception;
 				return;
 			}
-			LoggingService.Error(exception);
+			AddInLog.Log.Error(exception.Message, exception);
 			SD.MessageService.ShowError(exception.Message);
 		}
 

@@ -24,6 +24,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.Pads.Controls
 {
@@ -83,7 +84,7 @@ namespace Debugger.AddIn.Pads.Controls
 					return;
 				editor.ShowCompletionWindow(LanguageServiceCompletionItemList.FromResult(result));
 			} catch (Exception ex) {
-				LoggingService.Warn("Debugger: dot-completion failed", ex);
+				AddInLog.Log.Warn("Debugger: dot-completion failed", ex);
 			}
 		}
 

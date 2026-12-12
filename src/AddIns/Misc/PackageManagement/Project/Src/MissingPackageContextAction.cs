@@ -82,7 +82,7 @@ namespace ICSharpCode.PackageManagement
 				throw;
 			} catch (Exception ex) {
 				// The renderer only catches cancellation from its async void timer handler.
-				LoggingService.Warn("Missing-package suggestion failed for " + context.FileName + ": " + ex.Message);
+				AddInLog.Log.Warn("Missing-package suggestion failed for " + context.FileName + ": " + ex.Message);
 				return Array.Empty<IContextAction>();
 			}
 		}
@@ -243,7 +243,7 @@ namespace ICSharpCode.PackageManagement
 				if (restoreFailure != null) {
 					// The reference is already in the project; say that the restore did not work instead of
 					// claiming the package was installed, and keep the reason for diagnosis.
-					LoggingService.Warn("Restore after adding '" + packageId + "' failed: " + restoreFailure);
+					AddInLog.Log.Warn("Restore after adding '" + packageId + "' failed: " + restoreFailure);
 					SD.StatusBar.SetMessage("Added NuGet package '" + packageId + "' " + version + " to the project, but restoring it failed: " + restoreFailure, highlighted: true);
 					return false;
 				}
@@ -257,13 +257,13 @@ namespace ICSharpCode.PackageManagement
 					} catch (Exception ex) {
 						// The package is restored successfully even if refreshing editor assistance fails.
 						// Retain the install result and make the delayed refresh diagnosable.
-						LoggingService.Warn("Refreshing language service after installing '" + packageId + "' failed: " + ex.Message);
+						AddInLog.Log.Warn("Refreshing language service after installing '" + packageId + "' failed: " + ex.Message);
 					}
 				}
 				SD.StatusBar.SetMessage("Installed NuGet package '" + packageId + "' " + version + ".");
 				return true;
 			} catch (Exception ex) {
-				LoggingService.Warn("Installing '" + packageId + "' failed: " + ex);
+				AddInLog.Log.Warn("Installing '" + packageId + "' failed: " + ex);
 				SD.StatusBar.SetMessage("Installing NuGet package '" + packageId + "' failed: " + ex.Message, highlighted: true);
 				return false;
 			}

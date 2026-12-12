@@ -9,6 +9,7 @@ using System.Linq;
 using ICSharpCode.Core;
 using NuGet.Packaging;
 using NuGet.Versioning;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -31,7 +32,7 @@ namespace ICSharpCode.PackageManagement
 						package = FromNuspec(directory);
 					}
 				} catch (Exception ex) when (!(ex is OutOfMemoryException)) {
-					LoggingService.Debug("Could not read the nuspec of '" + reference.Key + "': " + ex.Message);
+					AddInLog.Log.Debug("Could not read the nuspec of '" + reference.Key + "': " + ex.Message);
 				}
 				package ??= NotRestored(reference.Key, reference.Value);
 				if (package != null) {

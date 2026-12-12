@@ -23,6 +23,7 @@ using System.ComponentModel.Design;
 using System.Drawing.Design;
 
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
@@ -195,7 +196,7 @@ namespace ICSharpCode.FormsDesigner.Services
 		/// </remarks>
 		public void AddCreator(ToolboxItemCreatorCallback creator, string format, IDesignerHost host)
 		{
-			LoggingService.DebugFormatted("\tDefaultToolboxService:AddCreator({0}, {1}, {2})", creator, format, host);
+			AddInLog.Log.Debug(string.Format("\tDefaultToolboxService:AddCreator({0}, {1}, {2})", creator, format, host));
 			if (host == null) {
 				creators.Add(format, creator);
 			} else {
@@ -266,7 +267,7 @@ namespace ICSharpCode.FormsDesigner.Services
 		
 		public ToolboxItem DeserializeToolboxItem(object serializedObject, IDesignerHost host)
 		{
-			LoggingService.DebugFormatted("DeserializeToolboxItem {0} host {1}", serializedObject, host);
+			AddInLog.Log.Debug(string.Format("DeserializeToolboxItem {0} host {1}", serializedObject, host));
 			if (serializedObject is System.Windows.Forms.IDataObject) {
 				if (((System.Windows.Forms.IDataObject)serializedObject).GetDataPresent(typeof(ToolboxItem))) {
 					ToolboxItem item = (ToolboxItem) ((System.Windows.Forms.IDataObject)serializedObject).GetData(typeof(ToolboxItem));
@@ -275,7 +276,7 @@ namespace ICSharpCode.FormsDesigner.Services
 					if (host != null) {
 						list = (ArrayList)toolboxByHost[host];
 						if (list != null && list.Contains(item)) {
-							LoggingService.Warn(item.TypeName);
+							AddInLog.Log.Warn(item.TypeName);
 							return item;
 						}
 					}
@@ -285,7 +286,7 @@ namespace ICSharpCode.FormsDesigner.Services
 					}
 				}
 			}
-			LoggingService.WarnFormatted("DeserializeToolboxItem {0} host {1} return null", serializedObject, host);
+			AddInLog.Log.Warn(string.Format("DeserializeToolboxItem {0} host {1} return null", serializedObject, host));
 			return null;
 		}
 		
@@ -310,7 +311,7 @@ namespace ICSharpCode.FormsDesigner.Services
 		
 		public ToolboxItemCollection GetToolboxItems()
 		{
-			LoggingService.Debug("ToolboxService: GetToolboxItems");
+			AddInLog.Log.Debug("ToolboxService: GetToolboxItems");
 			ToolboxItem[] items = new ToolboxItem[toolboxItems.Count];
 			toolboxItems.CopyTo(items);
 			return new ToolboxItemCollection(items);
@@ -318,7 +319,7 @@ namespace ICSharpCode.FormsDesigner.Services
 		
 		public ToolboxItemCollection GetToolboxItems(string category)
 		{
-			LoggingService.Debug("ToolboxService: GetToolboxItems category " + category);
+			AddInLog.Log.Debug("ToolboxService: GetToolboxItems category " + category);
 			if (category == null) {
 				category = ALL_CATEGORIES;
 			}
@@ -332,7 +333,7 @@ namespace ICSharpCode.FormsDesigner.Services
 		
 		public ToolboxItemCollection GetToolboxItems(string category, IDesignerHost host)
 		{
-			LoggingService.DebugFormatted("ToolboxService: GetToolboxItems category {0} host {1}", category, host);
+			AddInLog.Log.Debug(string.Format("ToolboxService: GetToolboxItems category {0} host {1}", category, host));
 			if (category == null) {
 				category = ALL_CATEGORIES;
 			}

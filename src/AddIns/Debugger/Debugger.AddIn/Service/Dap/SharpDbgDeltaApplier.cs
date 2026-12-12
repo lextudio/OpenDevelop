@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ICSharpCode.SharpDevelop.Project.HotReload;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.Service.Dap
 {
@@ -73,7 +74,7 @@ namespace Debugger.AddIn.Service.Dap
 			try {
 				await session.EvaluateAsync(expression, session.ActiveFrameId, "watch").ConfigureAwait(false);
 			} catch (Exception ex) {
-				LoggingService.Warn("Hot Reload: MetadataUpdateHandler call failed (" + expression + "): " + ex.Message);
+				AddInLog.Log.Warn("Hot Reload: MetadataUpdateHandler call failed (" + expression + "): " + ex.Message);
 			}
 		}
 	}

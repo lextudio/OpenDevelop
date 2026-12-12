@@ -24,6 +24,7 @@ using System.IO;
 using System.Resources;
 
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
 
 namespace Hornung.ResourceToolkit.ResourceFileContent
 {
@@ -77,7 +78,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 			}
 			
 			#if DEBUG
-			LoggingService.Debug("ResourceToolkit: Created ResourceFileContent, file '"+fileName+"', culture name: '"+this.Culture.Name+"'");
+			AddInLog.Log.Debug("ResourceToolkit: Created ResourceFileContent, file '"+fileName+"', culture name: '"+this.Culture.Name+"'");
 			#endif
 		}
 		

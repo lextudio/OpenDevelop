@@ -8,6 +8,7 @@ using System.Windows.Media;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor.Search;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -106,7 +107,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				try {
 					SD.FileService.PreviewFilePosition(row.Match.FileName, row.Match.StartLocation.Line, row.Match.StartLocation.Column);
 				} catch (Exception ex) {
-					LoggingService.Warn("OpenLens: couldn't navigate to result. " + ex.Message);
+					AddInLog.Log.Warn("OpenLens: couldn't navigate to result. " + ex.Message);
 				}
 			}
 			IsOpen = false;

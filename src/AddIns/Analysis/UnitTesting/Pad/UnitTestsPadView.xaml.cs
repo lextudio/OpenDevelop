@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.UnitTesting
 {
@@ -19,7 +20,7 @@ namespace ICSharpCode.UnitTesting
 			try {
 				Process.Start(new ProcessStartInfo(VsTestNotice.HelpUrl) { UseShellExecute = true })?.Dispose();
 			} catch (Exception ex) {
-				LoggingService.Warn("Could not open " + VsTestNotice.HelpUrl, ex);
+				AddInLog.Log.Warn("Could not open " + VsTestNotice.HelpUrl, ex);
 			}
 		}
 

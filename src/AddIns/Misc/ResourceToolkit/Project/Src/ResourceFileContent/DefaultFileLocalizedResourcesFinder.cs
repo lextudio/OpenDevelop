@@ -22,6 +22,7 @@ using System.Globalization;
 using System.IO;
 
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
 
 namespace Hornung.ResourceToolkit.ResourceFileContent
 {
@@ -39,7 +40,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		public IDictionary<string, IResourceFileContent> GetLocalizedContents(string fileName)
 		{
 			#if DEBUG
-			LoggingService.Debug("ResourceToolkit: DefaultFileLocalizedResourcesFinder.GetLocalizedContents called, fileName: '"+fileName+"'");
+			AddInLog.Log.Debug("ResourceToolkit: DefaultFileLocalizedResourcesFinder.GetLocalizedContents called, fileName: '"+fileName+"'");
 			#endif
 			
 			string fileNameWithoutExtension = Path.Combine(Path.GetDirectoryName(fileName), Path.GetFileNameWithoutExtension(fileName));
@@ -48,7 +49,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 				try {
 					CultureInfo.GetCultureInfo(culture);
 					// the specified file is a localized resource file itself
-					LoggingService.Debug("ResourceToolkit: DefaultFileLocalizedResourcesFinder.GetLocalizedContents: Returning null for file '"+fileName+"' because it has been detected as being a localized resource file itself.");
+					AddInLog.Log.Debug("ResourceToolkit: DefaultFileLocalizedResourcesFinder.GetLocalizedContents: Returning null for file '"+fileName+"' because it has been detected as being a localized resource file itself.");
 					return null;
 				} catch (ArgumentException) {
 				}
@@ -69,19 +70,19 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 			Dictionary<string, IResourceFileContent> list = new Dictionary<string, IResourceFileContent>();
 			
 			#if DEBUG
-			LoggingService.Debug("ResourceToolkit: Finding localized resource files (DefaultFileLocalizedResourcesFinder.FindLocalizedResourceFiles).");
-			LoggingService.Debug(" -> fileNameWithoutExtension: '"+fileNameWithoutExtension+"'");
-			LoggingService.Debug(" -> extension:                '"+extension+"'");
+			AddInLog.Log.Debug("ResourceToolkit: Finding localized resource files (DefaultFileLocalizedResourcesFinder.FindLocalizedResourceFiles).");
+			AddInLog.Log.Debug(" -> fileNameWithoutExtension: '"+fileNameWithoutExtension+"'");
+			AddInLog.Log.Debug(" -> extension:                '"+extension+"'");
 			#endif
 			
 			foreach (string fileName in Directory.GetFiles(Path.GetDirectoryName(fileNameWithoutExtension), Path.GetFileName(fileNameWithoutExtension)+".*"+extension)) {
 				#if DEBUG
-				LoggingService.Debug(" -> possible file: '"+fileName+"'");
+				AddInLog.Log.Debug(" -> possible file: '"+fileName+"'");
 				#endif
 				
 				string culture = Path.GetExtension(Path.GetFileNameWithoutExtension(fileName));
 				#if DEBUG
-				LoggingService.Debug("    -> culture = '"+(culture ?? "<null>")+"'");
+				AddInLog.Log.Debug("    -> culture = '"+(culture ?? "<null>")+"'");
 				#endif
 				
 				if (!String.IsNullOrEmpty(culture)) {
@@ -92,7 +93,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 						IResourceFileContent content = ResourceFileContentRegistry.GetResourceFileContent(fileName);
 						if (content != null) {
 							#if DEBUG
-							LoggingService.Debug("    -> culture name: '"+ci.Name+"'");
+							AddInLog.Log.Debug("    -> culture name: '"+ci.Name+"'");
 							#endif
 							list.Add(ci.Name, content);
 						}

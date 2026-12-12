@@ -21,6 +21,7 @@ using ICSharpCode.SharpDevelop.NuGet;
 
 using NuGet.Common;
 using NuGet.Protocol.Core.Types;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -52,7 +53,7 @@ namespace ICSharpCode.PackageManagement
 			try {
 				dependencySets = metadata.DependencySets?.Select(ToDependencySet).ToList() ?? dependencySets;
 			} catch (Exception ex) {
-				LoggingService.Debug($"Could not read dependency groups for '{metadata.Identity.Id}': {ex.Message}");
+				AddInLog.Log.Debug($"Could not read dependency groups for '{metadata.Identity.Id}': {ex.Message}");
 			}
 
 			return new NuGetSearchResultPackage(

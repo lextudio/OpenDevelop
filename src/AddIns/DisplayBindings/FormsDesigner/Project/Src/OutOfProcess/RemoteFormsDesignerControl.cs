@@ -25,6 +25,7 @@ using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.SharpDevelop.Designer.Surface;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.OutOfProcess
 {
@@ -691,7 +692,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			try {
 				await TrySwitchTabAsync(designPoint);
 			} catch (Exception exception) {
-				ICSharpCode.Core.LoggingService.Warn("RemoteFormsDesignerControl.SwitchTabAt: " + exception.Message);
+				AddInLog.Log.Warn("RemoteFormsDesignerControl.SwitchTabAt: " + exception.Message);
 			}
 		}
 
@@ -1195,7 +1196,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					}), System.Windows.Threading.DispatcherPriority.Background);
 				}
 			} catch (Exception exception) {
-				ICSharpCode.Core.LoggingService.Warn(
+				AddInLog.Log.Warn(
 					"RemoteFormsDesignerControl.OnPopupClicked(" + ownerElementId + "): " + exception.Message);
 			}
 		}
@@ -1315,7 +1316,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				image.Freeze();
 				return image;
 			} catch (Exception exception) {
-				ICSharpCode.Core.LoggingService.Warn(
+				AddInLog.Log.Warn(
 					"RemoteFormsDesignerControl.TrayIconSource(" + typeName + "): " + exception.Message);
 				return null;
 			}
@@ -1530,7 +1531,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				ContextMenuRequested?.Invoke(this, new RemoteComponentEventArgs(name));
 			} catch (Exception exception) {
 				// A faulted hit-test RPC must not silently swallow the gesture with no trail.
-				ICSharpCode.Core.LoggingService.Warn("RemoteFormsDesignerControl.OnCanvasRightButtonDown: " + exception.Message);
+				AddInLog.Log.Warn("RemoteFormsDesignerControl.OnCanvasRightButtonDown: " + exception.Message);
 			}
 		}
 
@@ -2049,7 +2050,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					ToolboxDrop?.Invoke(this, new RemoteToolboxDropEventArgs(item.TypeName, target.Name,
 						(int)designX - target.SurfaceX, (int)designY - target.SurfaceY));
 			} catch (Exception exception) {
-				ICSharpCode.Core.LoggingService.Warn("RemoteFormsDesignerControl.OnDrop: " + exception.Message);
+				AddInLog.Log.Warn("RemoteFormsDesignerControl.OnDrop: " + exception.Message);
 			}
 		}
 

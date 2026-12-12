@@ -9,6 +9,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AspNetCore.AddIn;
 
@@ -131,7 +132,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 	{
 		Task.Run(async () => {
 			try { await command(default).ConfigureAwait(false); }
-			catch (Exception ex) { LoggingService.Warn("Blazor debug command failed: " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("Blazor debug command failed: " + ex.Message); }
 		});
 	}
 
@@ -194,7 +195,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 		// Bookmark events fire inside the UI-thread change; read the settled state from the thread pool.
 		Task.Run(async () => {
 			try { await SyncFileAsync(file).ConfigureAwait(false); }
-			catch (Exception ex) { LoggingService.Warn("Unable to update the Blazor breakpoints of '" + file + "': " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("Unable to update the Blazor breakpoints of '" + file + "': " + ex.Message); }
 		});
 	}
 

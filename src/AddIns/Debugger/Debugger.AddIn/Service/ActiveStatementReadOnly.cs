@@ -21,6 +21,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.Service
 {
@@ -130,7 +131,7 @@ namespace Debugger.AddIn.Service
 				if (workbench != null)
 					workbench.ActiveViewContentChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(ApplyToActiveView);
 			} catch (Exception ex) {
-				LoggingService.Warn("Debugger: could not observe active view changes for active statements: " + ex.Message);
+				AddInLog.Log.Warn("Debugger: could not observe active view changes for active statements: " + ex.Message);
 			}
 		}
 

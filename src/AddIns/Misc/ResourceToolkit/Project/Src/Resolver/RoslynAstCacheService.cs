@@ -4,6 +4,7 @@ using ICSharpCode.Core;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
+using OpenDevelop.Extensibility;
 
 namespace Hornung.ResourceToolkit.Resolver
 {
@@ -31,7 +32,7 @@ namespace Hornung.ResourceToolkit.Resolver
                 throw new InvalidOperationException("The AST cache is already enabled.");
             }
             cacheEnabled = true;
-            LoggingService.Info("ResourceToolkit: RoslynAstCacheService cache enabled");
+            AddInLog.Log.Info("ResourceToolkit: RoslynAstCacheService cache enabled");
             OnCacheEnabledChanged(EventArgs.Empty);
         }
 
@@ -40,7 +41,7 @@ namespace Hornung.ResourceToolkit.Resolver
             if (CacheEnabled) {
                 cacheEnabled = false;
                 cachedSyntaxTrees.Clear();
-                LoggingService.Info("ResourceToolkit: RoslynAstCacheService cache disabled and cleared");
+                AddInLog.Log.Info("ResourceToolkit: RoslynAstCacheService cache disabled and cleared");
                 OnCacheEnabledChanged(EventArgs.Empty);
             }
         }

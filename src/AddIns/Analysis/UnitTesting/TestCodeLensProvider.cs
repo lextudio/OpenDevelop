@@ -134,7 +134,7 @@ namespace ICSharpCode.UnitTesting
 		{
 			var method = ResolveTest(testService, key);
 			if (method == null) {
-				LoggingService.Warn("Test lens: test '" + key.Name + "' not found in the test tree.");
+				AddInLog.Log.Warn("Test lens: test '" + key.Name + "' not found in the test tree.");
 				return;
 			}
 			testService.RunTestsAsync(new ITest[] { method }, new TestExecutionOptions { UseDebugger = debug }).FireAndForget();

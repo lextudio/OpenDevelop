@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Formatting;
+using OpenDevelop.Extensibility;
 using VisualBasicSyntaxTree = Microsoft.CodeAnalysis.VisualBasic.VisualBasicSyntaxTree;
 using VBSyntax = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 
@@ -165,7 +166,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				(view?.GetService(typeof(ITextEditor)) as ITextEditor)?.JumpTo(line, 1);
 				return new HandlerResult(generated);
 			} catch (Exception exception) {
-				LoggingService.Warn("WPF designer: could not create event handler " + handlerName + " in " + codePath + ": " + exception.Message);
+				AddInLog.Log.Warn("WPF designer: could not create event handler " + handlerName + " in " + codePath + ": " + exception.Message);
 				return null;
 			}
 		}
@@ -255,7 +256,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					WriteSource(codePath, updated, hasBom);
 					return true;
 				} catch (Exception exception) {
-					LoggingService.Warn("WPF designer: could not update event handler " + HandlerName + " in " + codePath + ": " + exception.Message);
+					AddInLog.Log.Warn("WPF designer: could not update event handler " + HandlerName + " in " + codePath + ": " + exception.Message);
 					return false;
 				}
 			}

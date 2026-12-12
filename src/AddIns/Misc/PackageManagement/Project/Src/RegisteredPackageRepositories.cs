@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -111,7 +112,7 @@ namespace ICSharpCode.PackageManagement
 				// this runtime (see NuGetRemoteSourceRepository.cs) - fall back to a placeholder so
 				// callers still get a working .Source; real search/install go through
 				// NuGetPackageSearchService/"dotnet restore" instead, not this object.
-				ICSharpCode.Core.LoggingService.Warn($"Falling back to a placeholder repository for '{ActivePackageSource.Source}': {ex}");
+				AddInLog.Log.Warn($"Falling back to a placeholder repository for '{ActivePackageSource.Source}': {ex}");
 				activePackageRepository = new NuGetRemoteSourceRepository(ActivePackageSource.Source);
 			}
 		}

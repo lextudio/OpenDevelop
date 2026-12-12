@@ -22,6 +22,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
+using OpenDevelop.Extensibility;
 using SemanticLanguageService = ICSharpCode.SharpDevelop.LanguageServices.ILanguageService;
 using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
 
@@ -118,7 +119,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		Dictionary<string, IOpenLensProvider> providersById = new();
 
 		// doc §21 "Suggested telemetry or debug counters" - local debug instrumentation only (this
-		// project has no user-consented telemetry policy), logged via LoggingService.Debug so the
+		// project has no user-consented telemetry policy), logged via AddInLog.Log.Debug so the
 		// acceptance criteria ("must not issue 50 reference searches immediately", "only visible
 		// lenses should begin expensive resolution", etc.) can actually be checked against real
 		// numbers instead of assumed from reading the code.
@@ -265,7 +266,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					ResolveVisibleAnchors();
 				}
 				catch (OperationCanceledException) { }
-				catch (Exception ex) { LoggingService.Warn("OpenLens discovery failed for '" + fileName + "'. " + ex.Message); }
+				catch (Exception ex) { AddInLog.Log.Warn("OpenLens discovery failed for '" + fileName + "'. " + ex.Message); }
 				finally {
 					refreshQueued = false;
 					if (refreshAgain && !cancellationToken.IsCancellationRequested) {
@@ -308,12 +309,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					// doc §22 "one failing provider does not hide other providers" - an anchor
 					// provider that throws loses only its own anchors for this pass, not everyone
 					// else's.
-					LoggingService.Warn("OpenLens: anchor provider '" + anchorProvider.Id + "' failed for '" + fileName + "'. " + ex.Message);
+					AddInLog.Log.Warn("OpenLens: anchor provider '" + anchorProvider.Id + "' failed for '" + fileName + "'. " + ex.Message);
 				}
 			}
 
 			if (discovered.Count > MaxAnchors) {
-				LoggingService.Warn(
+				AddInLog.Log.Warn(
 					"OpenLens: '" + fileName + "' has " + discovered.Count + " anchors, only keeping the first " + MaxAnchors + ".");
 				discovered = discovered.Take(MaxAnchors).ToList();
 			}
@@ -358,7 +359,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					throw;
 				} catch (Exception ex) {
 					// doc §22 "one failing provider does not hide other providers".
-					LoggingService.Warn("OpenLens: provider '" + provider.Id + "' failed for '" + fileName + "'. " + ex.Message);
+					AddInLog.Log.Warn("OpenLens: provider '" + provider.Id + "' failed for '" + fileName + "'. " + ex.Message);
 					continue;
 				}
 				foreach (var item in provided) {
@@ -379,7 +380,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			anchorByLineNumber = newAnchorByLineNumber;
 			itemsByAnchorId = items.ToLookup(i => i.AnchorId);
 			anchorsDiscoveredCount = discovered.Count;
-			LoggingService.Debug(
+			AddInLog.Log.Debug(
 				"OpenLens: '" + fileName + "' discovered " + discovered.Count + " anchors ("
 				+ "resolved=" + resolvedItems.Count + ", cacheHits=" + cacheHitCount
 				+ ", resolutionsStarted=" + resolutionsStartedCount + ", completed=" + resolutionsCompletedCount
@@ -417,7 +418,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 			if (toResolve.Length > 0) {
 				resolutionsStartedCount += toResolve.Length;
-				LoggingService.Debug("OpenLens: '" + fileName + "' resolving " + toResolve.Length + " newly-visible item(s).");
+				AddInLog.Log.Debug("OpenLens: '" + fileName + "' resolving " + toResolve.Length + " newly-visible item(s).");
 			}
 			foreach (var item in toResolve)
 				_ = ResolveAsync(item);
@@ -475,7 +476,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			catch (OperationCanceledException) {
 				resolutionsCancelledCount++;
 			}
-			catch (Exception ex) { LoggingService.Warn("OpenLens resolution failed for '" + fileName + "'. " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("OpenLens resolution failed for '" + fileName + "'. " + ex.Message); }
 			finally {
 				resolving.TryRemove((item.AnchorId, item.LensId), out _);
 				resolutionThrottle.Release();
@@ -692,7 +693,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					return null;
 				return icon;
 			} catch (Exception ex) {
-				LoggingService.Warn("OpenLens: couldn't load icon '" + iconKey + "'. " + ex.Message);
+				AddInLog.Log.Warn("OpenLens: couldn't load icon '" + iconKey + "'. " + ex.Message);
 				return null;
 			}
 		}
@@ -726,7 +727,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 
 			if (command.Argument is not OpenLensAnchor anchor) {
-				LoggingService.Warn("OpenLens: command '" + command.CommandId + "' has no anchor argument.");
+				AddInLog.Log.Warn("OpenLens: command '" + command.CommandId + "' has no anchor argument.");
 				return;
 			}
 			switch (command.CommandId) {
@@ -737,7 +738,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					_ = ShowImplementationsAsync(anchor, placementTarget);
 					break;
 				default:
-					LoggingService.Warn("OpenLens: unrecognized command id '" + command.CommandId + "'.");
+					AddInLog.Log.Warn("OpenLens: unrecognized command id '" + command.CommandId + "'.");
 					break;
 			}
 		}
@@ -765,7 +766,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				});
 				popup.IsOpen = true;
 			} catch (Exception ex) {
-				LoggingService.Warn("OpenLens: find references failed. " + ex.Message);
+				AddInLog.Log.Warn("OpenLens: find references failed. " + ex.Message);
 			}
 		}
 
@@ -793,7 +794,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				});
 				popup.IsOpen = true;
 			} catch (Exception ex) {
-				LoggingService.Warn("OpenLens: find implementations failed. " + ex.Message);
+				AddInLog.Log.Warn("OpenLens: find implementations failed. " + ex.Message);
 			}
 		}
 

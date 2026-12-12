@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using ICSharpCode.AddInManager2.Model;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AddInManager2.ViewModel
 {
@@ -110,7 +111,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 			catch (Exception ex)
 			{
-				LoggingService.Warn("Reading the add-in release lists failed: " + ex.Message);
+				AddInLog.Log.Warn("Reading the add-in release lists failed: " + ex.Message);
 				SetMessage(ex.Message);
 			}
 			finally

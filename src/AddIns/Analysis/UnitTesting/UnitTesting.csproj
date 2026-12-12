@@ -33,6 +33,7 @@
   <ItemGroup>
     <Compile Include="Commands/*.cs" />
     <Compile Include="Configuration/AssemblyInfo.cs" />
+    <Compile Include="AddInLog.cs" />
     <Compile Include="ImmutableStack.cs" />
     <Compile Include="Interfaces/*.cs" />
     <Compile Include="Model/*.cs" />

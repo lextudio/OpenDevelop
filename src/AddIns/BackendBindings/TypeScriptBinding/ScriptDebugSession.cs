@@ -11,6 +11,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
 
 namespace TypeScriptBinding;
 
@@ -223,7 +224,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 				foreach (string source in map.Sources.Where(File.Exists))
 					await SyncFileAsync(source).ConfigureAwait(false);
 			} catch (Exception ex) {
-				LoggingService.Warn("Unable to load the source map of '" + url + "': " + ex.Message);
+				AddInLog.Log.Warn("Unable to load the source map of '" + url + "': " + ex.Message);
 			}
 		});
 		// Kept after it finishes: a script that runs again (a reload) must not wait for, or reload, a map it already has.
@@ -241,7 +242,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 				if (loading != null)
 					await Task.WhenAny(loading, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
 			} catch (Exception ex) {
-				LoggingService.Warn("Waiting for a source map failed: " + ex.Message);
+				AddInLog.Log.Warn("Waiting for a source map failed: " + ex.Message);
 			}
 			try { await client.ResumeAsync().ConfigureAwait(false); }
 			catch (Exception) { /* the page went away */ }
@@ -377,7 +378,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 	{
 		Task.Run(async () => {
 			try { await command(default).ConfigureAwait(false); }
-			catch (Exception ex) { LoggingService.Warn("Node debug command failed: " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("Node debug command failed: " + ex.Message); }
 		});
 	}
 
@@ -421,7 +422,7 @@ internal sealed class ScriptDebugSession : IExternalDebugSession, IExternalDebug
 			return;
 		Task.Run(async () => {
 			try { await SyncFileAsync(file).ConfigureAwait(false); }
-			catch (Exception ex) { LoggingService.Warn("Unable to update the Node breakpoints of '" + file + "': " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("Unable to update the Node breakpoints of '" + file + "': " + ex.Message); }
 		});
 	}
 

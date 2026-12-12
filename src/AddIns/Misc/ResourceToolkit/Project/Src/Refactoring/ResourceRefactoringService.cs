@@ -11,6 +11,7 @@ using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
 
 namespace Hornung.ResourceToolkit.Refactoring
@@ -93,7 +94,7 @@ namespace Hornung.ResourceToolkit.Refactoring
                     }
                 }
 
-                LoggingService.Info("ResourceToolkit: FindReferences finished in " + (DateTime.UtcNow - startTime).TotalSeconds.ToString(System.Globalization.CultureInfo.CurrentCulture) + "s");
+                AddInLog.Log.Info("ResourceToolkit: FindReferences finished in " + (DateTime.UtcNow - startTime).TotalSeconds.ToString(System.Globalization.CultureInfo.CurrentCulture) + "s");
 
             } finally {
                 RoslynAstCacheService.DisableCache();

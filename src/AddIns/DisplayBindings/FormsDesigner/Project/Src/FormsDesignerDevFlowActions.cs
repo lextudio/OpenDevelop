@@ -23,6 +23,7 @@ using ICSharpCode.FormsDesigner.Services;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 using Xceed.Wpf.Toolkit.PropertyGrid;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.DevFlow
 {
@@ -766,7 +767,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				try {
 					File.Delete(temporaryFileName);
 				} catch (Exception exception) {
-					LoggingService.Warn("Could not delete the temporary resource-image test file: " + exception.Message);
+					AddInLog.Log.Warn("Could not delete the temporary resource-image test file: " + exception.Message);
 				}
 			}
 		}

@@ -33,6 +33,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -343,7 +344,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					popupToolTip.IsOpen = true;
 				} catch (Exception ex) when (ex is PlatformNotSupportedException || ex is InvalidOperationException) {
 					// A tooltip that cannot be shown must not take the editor down with it.
-					ICSharpCode.Core.LoggingService.Warn("IconBarMargin: could not open the bookmark popup: " + ex);
+					AddInLog.Log.Warn("IconBarMargin: could not open the bookmark popup: " + ex);
 					popupToolTip.Closed -= ToolTipClosed;
 					popupToolTip = null;
 					return;

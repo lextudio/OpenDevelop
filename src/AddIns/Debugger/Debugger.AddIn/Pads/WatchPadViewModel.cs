@@ -32,6 +32,8 @@ using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpy.Controls.TreeView;
+using Debugger.AddIn;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
@@ -119,7 +121,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		SharpTreeNodeAdapter MakeNode(string name)
 		{
-			LoggingService.Info("Evaluating watch: " + name);
+			AddInLog.Log.Info("Evaluating watch: " + name);
 			TreeNode node = new ValueNode(null, name, name);
 			node.CanDelete = true;
 			node.CanSetName = true;

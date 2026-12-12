@@ -88,7 +88,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 				if (formDesigner?.TryInvokeRemoteMenuCommand(CommandID) == true)
 					return;
 				if (formDesigner != null && formDesigner.Host == null) {
-					LoggingService.Warn("Forms designer: the child designer does not handle command "
+					AddInLog.Log.Warn("Forms designer: the child designer does not handle command "
 						+ CommandID + ", and there is no in-process IDesignerHost to fall back to.");
 					return;
 				}

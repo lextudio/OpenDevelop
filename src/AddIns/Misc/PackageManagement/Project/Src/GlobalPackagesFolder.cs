@@ -6,6 +6,7 @@ using System;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -19,7 +20,7 @@ namespace ICSharpCode.PackageManagement
 				var settings = NuGet.Configuration.Settings.LoadDefaultSettings(SD.ProjectService.CurrentSolution?.Directory.ToString());
 				return NuGet.Configuration.SettingsUtility.GetGlobalPackagesFolder(settings);
 			} catch (Exception ex) {
-				LoggingService.Debug("Could not determine the global packages folder: " + ex.Message);
+				AddInLog.Log.Debug("Could not determine the global packages folder: " + ex.Message);
 				return null;
 			}
 		}

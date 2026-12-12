@@ -23,6 +23,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.ViewModels;
 using ICSharpCode.AddInManager2.Model;
 using ICSharpCode.AddInManager2.View;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AddInManager2
 {
@@ -65,7 +66,7 @@ namespace ICSharpCode.AddInManager2
 			}
 			catch (Exception ex)
 			{
-				ICSharpCode.Core.LoggingService.Warn("The add-in update lookup failed: " + ex.Message);
+				AddInLog.Log.Warn("The add-in update lookup failed: " + ex.Message);
 				return;
 			}
 			_hasNotified = true;

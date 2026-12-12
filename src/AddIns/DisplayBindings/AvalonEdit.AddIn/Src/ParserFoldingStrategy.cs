@@ -30,6 +30,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Parser;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -118,7 +119,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					foldingManager.UpdateFoldings(newFoldings, -1);
 				});
 			} catch (Exception ex) {
-				LoggingService.Warn("Folding update from document outline failed for '" + fileName + "': " + ex.Message);
+				AddInLog.Log.Warn("Folding update from document outline failed for '" + fileName + "': " + ex.Message);
 			}
 		}
 

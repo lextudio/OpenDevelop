@@ -12,6 +12,7 @@ using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.ILSpyAddIn
 {
@@ -148,7 +149,7 @@ namespace ICSharpCode.ILSpyAddIn
 					failures.TryGetValue(moduleDirectory, out attempts);
 					failures[moduleDirectory] = ++attempts;
 				}
-				LoggingService.Warn("Decompiled debugging: could not generate symbols for " + assemblyPath, ex);
+				AddInLog.Log.Warn("Decompiled debugging: could not generate symbols for " + assemblyPath, ex);
 				progress?.Report("Could not decompile " + Path.GetFileName(assemblyPath) + " for debugging (attempt " + attempts + " of " + MaxAttempts + "): " + ex.Message);
 				return null;
 			} finally {

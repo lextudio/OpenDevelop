@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using ICSharpCode.AddInManager2.Model;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AddInManager2.ViewModel
 {
@@ -327,7 +328,7 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 			catch (Exception ex)
 			{
-				LoggingService.Error("Error when trying to install " + release, ex);
+				AddInLog.Log.Error("Error when trying to install " + release, ex);
 				AddInManager.Events.OnAddInOperationError(new AddInOperationErrorEventArgs(AddInMessage.Neutralize(ex.Message)));
 			}
 			finally

@@ -20,6 +20,7 @@ using System;
 using ICSharpCode.Core;
 using ICSharpCode.PackageManagement.Scripting;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -74,7 +75,7 @@ namespace ICSharpCode.PackageManagement
 			try {
 				return new PortableNuGetSettings(null);
 			} catch (Exception ex) {
-				LoggingService.Error("Unable to load NuGet.Config.", ex);
+				AddInLog.Log.Error("Unable to load NuGet.Config.", ex);
 			}
 			return NullSettings.Instance;
 		}

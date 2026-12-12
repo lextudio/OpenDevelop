@@ -31,6 +31,8 @@ using ICSharpCode.SharpDevelop.Debugging;
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.ILSpy.Controls.TreeView;
+using Debugger.AddIn;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
@@ -55,7 +57,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					var children = await inspection.GetChildrenAsync(value.ObjectId, default).ConfigureAwait(true);
 					if (!ReferenceEquals(ExternalDebugSessions.Current, session) || !session.IsPaused || inspection.PauseVersion != pauseVersion) return;
 					foreach (var child in children) Children.Add(new ExternalValueNode(child, inspection, session));
-				} catch (Exception ex) { ICSharpCode.Core.LoggingService.Warn("Unable to expand external debug value: " + ex.Message); }
+				} catch (Exception ex) { AddInLog.Log.Warn("Unable to expand external debug value: " + ex.Message); }
 			}
 		}
 		readonly SharpTreeView tree;
@@ -108,7 +110,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					foreach (var variable in variables) {
 						Items.Add(new ExternalValueNode(variable, inspection, external));
 					}
-				} catch (Exception ex) { ICSharpCode.Core.LoggingService.Warn("Unable to read external debug locals: " + ex.Message); }
+				} catch (Exception ex) { AddInLog.Log.Warn("Unable to read external debug locals: " + ex.Message); }
 				return;
 			}
 			if (session != null && session.IsPaused && WindowsDebugger.CurrentStackFrame != null) {

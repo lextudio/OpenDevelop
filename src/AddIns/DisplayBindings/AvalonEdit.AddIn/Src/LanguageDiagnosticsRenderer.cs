@@ -24,6 +24,7 @@ using ICSharpCode.SharpDevelop.LanguageServices;
 using LeXtudio.OpenDevelop.VSEditor;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Tagging;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -150,7 +151,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					Apply(diagnostics);
 			} catch (OperationCanceledException) {
 			} catch (Exception ex) {
-				LoggingService.Warn("Language diagnostics failed for '" + fileName + "'. " + ex.Message);
+				AddInLog.Log.Warn("Language diagnostics failed for '" + fileName + "'. " + ex.Message);
 			} finally {
 				// Project restore/reference resolution is asynchronous and does not currently raise an
 				// editor-facing diagnostic-changed event. Recheck cheaply while the document remains

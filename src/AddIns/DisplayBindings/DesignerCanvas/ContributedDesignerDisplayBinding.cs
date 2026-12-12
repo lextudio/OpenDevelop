@@ -14,6 +14,7 @@ using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility.Designers;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
@@ -251,7 +252,7 @@ public class ContributedDesignerDisplayBinding : ISecondaryDisplayBinding, ICodo
 			return descriptor.ClaimTest != null ? descriptor.ClaimTest.Value!.Matches(content.PrimaryFileName, text) : descriptor.Claim!.Matches(text);
 		} catch (Exception exception) {
 			// A claim is data, but the document is the user's: an unexpected failure must not break opening the file.
-			LoggingService.Warn($"Designer {descriptor.Id} could not evaluate its claim for {content.PrimaryFileName}", exception);
+			AddInLog.Log.Warn($"Designer {descriptor.Id} could not evaluate its claim for {content.PrimaryFileName}", exception);
 			return false;
 		}
 	}
@@ -295,7 +296,7 @@ public sealed class ContributedXamlDesignerDisplayBinding : ContributedDesignerD
 			try {
 				descriptor = ContributedDesignerDescriptor.FromCodon(codon);
 			} catch (Exception exception) {
-				LoggingService.Warn($"Designer {codon.Id}: its declaration could not be read", exception);
+				AddInLog.Log.Warn($"Designer {codon.Id}: its declaration could not be read", exception);
 				continue;
 			}
 			if (descriptor.Claim == null)

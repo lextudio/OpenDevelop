@@ -28,6 +28,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
@@ -72,7 +73,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				foreach (var pair in editsByFile)
 					ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
-				LoggingService.Warn("WpfControlRenameSync: rename failed. " + ex.Message);
+				AddInLog.Log.Warn("WpfControlRenameSync: rename failed. " + ex.Message);
 			}
 		}
 

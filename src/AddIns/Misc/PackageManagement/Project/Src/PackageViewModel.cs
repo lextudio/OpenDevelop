@@ -24,6 +24,7 @@ using System.Linq;
 using System.Windows.Input;
 using ICSharpCode.PackageManagement;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -157,7 +158,7 @@ namespace ICSharpCode.PackageManagement
 				OnPropertyChanged(model => model.HealthText);
 				OnPropertyChanged(model => model.HasHealthWarning);
 			} catch (Exception ex) {
-				ICSharpCode.Core.LoggingService.Debug("Package health lookup failed for " + package.Id + ": " + ex.Message);
+				AddInLog.Log.Debug("Package health lookup failed for " + package.Id + ": " + ex.Message);
 			}
 		}
 

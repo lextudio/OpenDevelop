@@ -11,6 +11,7 @@ using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 {
@@ -44,7 +45,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 						throw new InvalidOperationException(result.Error);
 					current = entry == ResourceReferenceEntries.NoneEntry ? "" : entry;
 				} catch (System.Exception exception) {
-					LoggingService.Error(exception);
+					AddInLog.Log.Error(exception.Message, exception);
 					SD.MessageService.ShowError(exception.Message);
 					combo.SelectedItem = string.IsNullOrEmpty(current) ? ResourceReferenceEntries.NoneEntry : current;
 				}

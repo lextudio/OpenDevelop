@@ -30,6 +30,7 @@ using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
@@ -248,7 +249,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 						})
 						.FirstOrDefault(type => type != null);
 			} catch (Exception exception) {
-				LoggingService.Debug("WpfToolbox.ResolveToolboxType(" + typeName + "): " + exception.Message);
+				AddInLog.Log.Debug("WpfToolbox.ResolveToolboxType(" + typeName + "): " + exception.Message);
 				return null;
 			}
 		}
@@ -282,7 +283,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					// A type the running framework keeps only as an "unsupported" stub (the
 					// dotnet/winforms convention LibreWinForms mirrors) can resolve and still
 					// refuse to become a toolbox item. Skip it rather than losing the whole list.
-					LoggingService.Debug("WpfToolbox: skipping toolbox item " + typeName + ": " + exception.Message);
+					AddInLog.Log.Debug("WpfToolbox: skipping toolbox item " + typeName + ": " + exception.Message);
 					continue;
 				}
 				toolboxService.AddToolboxItem(toolboxItem);

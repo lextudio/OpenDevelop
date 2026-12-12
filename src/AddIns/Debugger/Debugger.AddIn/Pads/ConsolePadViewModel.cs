@@ -31,6 +31,8 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Services;
 using Debugger.AddIn.Pads.Controls;
 using Debugger.AddIn.Service.Dap;
+using Debugger.AddIn;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
@@ -139,7 +141,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					new FileName(frame.FilePath), frame.Line).ConfigureAwait(true);
 			} catch (Exception ex) {
 				// Reached from an async void handler: nothing above can observe a failure.
-				LoggingService.Warn("Debugger: dot-completion in the console failed", ex);
+				AddInLog.Log.Warn("Debugger: dot-completion in the console failed", ex);
 			}
 		}
 

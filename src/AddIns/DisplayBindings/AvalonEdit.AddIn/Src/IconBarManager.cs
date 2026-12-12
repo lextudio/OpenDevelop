@@ -31,6 +31,7 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -117,7 +118,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				});
 			} catch (OperationCanceledException) {
 			} catch (Exception ex) {
-				LoggingService.Warn("Language-service icon bar outline failed for '" + fileName + "': " + ex.Message);
+				AddInLog.Log.Warn("Language-service icon bar outline failed for '" + fileName + "': " + ex.Message);
 			}
 		}
 

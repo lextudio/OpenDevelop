@@ -28,6 +28,7 @@ using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Widgets;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.XamlBinding
 {
@@ -87,7 +88,7 @@ namespace ICSharpCode.XamlBinding
 			try {
 				nodes = await XamlOutlineLspProvider.GetOutlineAsync(editor, cts.Token);
 			} catch (Exception ex) {
-				LoggingService.Warn("XamlOutlineContentHost: failed to fetch outline. " + ex.Message);
+				AddInLog.Log.Warn("XamlOutlineContentHost: failed to fetch outline. " + ex.Message);
 				return;
 			}
 

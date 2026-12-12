@@ -6,6 +6,7 @@ using System.IO;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -42,7 +43,7 @@ namespace ICSharpCode.PackageManagement
 			try {
 				return LoadSettings(GetSolutionDirectory());
 			} catch (Exception ex) {
-				LoggingService.Error("Unable to load NuGet.Config file.", ex);
+				AddInLog.Log.Error("Unable to load NuGet.Config file.", ex);
 			}
 			return NullSettings.Instance;
 		}

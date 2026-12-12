@@ -14,6 +14,7 @@ using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Workbench;
 using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -35,7 +36,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			foreach (var registration in all) {
 				foreach (var extension in registration.Extensions) {
 					if (claimed.TryGetValue(extension, out var winner))
-						LoggingService.Warn($"TextMate grammar '{registration.Id}' also claims '{extension}', which '{winner}' already handles; '{winner}' is used.");
+						AddInLog.Log.Warn($"TextMate grammar '{registration.Id}' also claims '{extension}', which '{winner}' already handles; '{winner}' is used.");
 					else
 						claimed[extension] = registration.Id;
 				}
@@ -57,7 +58,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return allRegistrations.FirstOrDefault(registration =>
 					registration.HandlesExtension(extension) && (testMode || !registration.Id.Contains(".IntegrationFixture")))?.LanguageId;
 			} catch (Exception ex) {
-				LoggingService.Warn($"Failed to resolve the language of '{extension}': {ex}");
+				AddInLog.Log.Warn($"Failed to resolve the language of '{extension}': {ex}");
 				return null;
 			}
 		}
@@ -69,7 +70,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 			var colorizer = TryCreate(textDocument, textView, Path.GetExtension(document.FileName));
 			if (colorizer != null)
-				colorizer.Failed += (sender, e) => LoggingService.Warn($"TextMate tokenization failed for '{document.FileName}': {e.Exception}");
+				colorizer.Failed += (sender, e) => AddInLog.Log.Warn($"TextMate tokenization failed for '{document.FileName}': {e.Exception}");
 			return colorizer;
 		}
 
@@ -93,12 +94,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						try {
 							string packageJson = Path.Combine(registrationForExtension.PackageDirectory, "package.json");
 							if (!File.Exists(packageJson)) {
-								LoggingService.Warn($"TextMate grammar '{registrationForExtension.Id}' was ignored because '{packageJson}' does not exist.");
+								AddInLog.Log.Warn($"TextMate grammar '{registrationForExtension.Id}' was ignored because '{packageJson}' does not exist.");
 								return null;
 							}
 							options.LoadFromLocalFile(registrationForExtension.Id, packageJson);
 						} catch (Exception ex) {
-							LoggingService.Warn($"Failed to load TextMate grammar package '{registrationForExtension.Id}': {ex}");
+							AddInLog.Log.Warn($"Failed to load TextMate grammar package '{registrationForExtension.Id}': {ex}");
 							return null;
 						}
 					}
@@ -116,7 +117,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var grammar = cache.Registry.LoadGrammar(scope);
 				return grammar == null ? null : new TextMateHighlightingColorizer(document, textView, grammar, cache.Registry.GetTheme());
 			} catch (Exception ex) {
-				LoggingService.Warn($"Failed to create TextMate highlighting for '{extension}': {ex}");
+				AddInLog.Log.Warn($"Failed to create TextMate highlighting for '{extension}': {ex}");
 				return null;
 			}
 		}

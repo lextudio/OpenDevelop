@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Project.HotReload;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn.HotReload
 {
@@ -110,7 +111,7 @@ namespace ICSharpCode.WpfDesign.AddIn.HotReload
 			var logFile = Path.Combine(Path.GetTempPath(), "od-wpf-hotreload-" + pipeName + ".log");
 			startInfo.Environment["WPF_HOTRELOAD_LOG"] = logFile;
 
-			LoggingService.Info($"WPF Hot Reload: agent '{agent}' on pipe '{pipeName}', log '{logFile}'.");
+			AddInLog.Log.Info($"WPF Hot Reload: agent '{agent}' on pipe '{pipeName}', log '{logFile}'.");
 			return Task.FromResult<IHotReloadSession>(
 				new AgentPipeHotReloadSession(this, GetCapabilities(context), pipeName, logFile));
 		}

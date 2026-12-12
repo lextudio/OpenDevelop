@@ -25,6 +25,7 @@ using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.SharpDevelop.WinForms;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
@@ -86,7 +87,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		designedFile = file;
 		TabPageText = descriptor.Title;
 		try { codeBehind = descriptor.CreateCodeBehind(); }
-		catch (Exception exception) { LoggingService.Warn($"Designer {descriptor.Id}: no code-behind provider: {exception.Message}"); }
+		catch (Exception exception) { AddInLog.Log.Warn($"Designer {descriptor.Id}: no code-behind provider: {exception.Message}"); }
 		mapper = new HostControlMapper(descriptor.Title);
 		outline.IconMapper = mapper;
 		tools = new DesignerToolboxScope(this, mapper);
@@ -442,7 +443,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		var context = NewCodeBehindContext(boundHandler);
 		try { codeBehind.DocumentChanged(context, change); }
 		catch (Exception exception) {
-			LoggingService.Warn($"Designer {descriptor.Id}: code-behind update failed: {exception}");
+			AddInLog.Log.Warn($"Designer {descriptor.Id}: code-behind update failed: {exception}");
 			context.Report("The code behind could not be updated: " + exception.GetBaseException().Message);
 		}
 		if (context.Reported) diagnostic.Text = Status + Environment.NewLine + codeBehindNotice;
@@ -462,7 +463,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 					mergedEvents.Add(item);
 				}
 		} catch (Exception exception) {
-			LoggingService.Warn($"Designer {descriptor.Id}: could not read bound events: {exception.Message}");
+			AddInLog.Log.Warn($"Designer {descriptor.Id}: could not read bound events: {exception.Message}");
 		}
 	}
 
@@ -743,7 +744,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				if (listed == null) verbsUnsupported = true;
 				else if (listed.Accepted) found = listed.Items.Where(verb => verb.Visible && !string.IsNullOrEmpty(verb.Text)).ToArray();
 			} catch (Exception exception) {
-				LoggingService.Debug($"Designer {descriptor.Id}: list-verbs failed: {exception.GetBaseException().Message}");
+				AddInLog.Log.Debug($"Designer {descriptor.Id}: list-verbs failed: {exception.GetBaseException().Message}");
 			}
 		}
 		if (request != verbsRequest) return;
@@ -822,7 +823,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		var request = ++dropPlanRequest;
 		DesignerDropTarget? plan = null;
 		try { plan = await host.PlanDropAsync(state.Version, typeName, x, y).ConfigureAwait(true); }
-		catch (Exception exception) { LoggingService.Debug($"Designer {descriptor.Id}: plan-drop failed: {exception.GetBaseException().Message}"); }
+		catch (Exception exception) { AddInLog.Log.Debug($"Designer {descriptor.Id}: plan-drop failed: {exception.GetBaseException().Message}"); }
 		if (request == dropPlanRequest && dropPlanKey != null) ShowDropIndicator(plan);
 	}
 
@@ -849,7 +850,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			return host.PlanSourceDropAsync(sourceText, offset, item.TypeName).GetAwaiter().GetResult() is { } edited
 				? ToolboxSourceEdit.FromDifference(sourceText, edited) : null;
 		} catch (Exception exception) {
-			LoggingService.Debug($"Designer {descriptor.Id}: plan-source-drop failed: {exception.GetBaseException().Message}");
+			AddInLog.Log.Debug($"Designer {descriptor.Id}: plan-source-drop failed: {exception.GetBaseException().Message}");
 			return null;
 		}
 	}
@@ -995,7 +996,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				watcher.EnableRaisingEvents = true;
 				previewWatchers.Add(watcher);
 			} catch (Exception exception) {
-				LoggingService.Warn($"Designer {descriptor.Id}: could not watch {directory}: {exception.Message}");
+				AddInLog.Log.Warn($"Designer {descriptor.Id}: could not watch {directory}: {exception.Message}");
 			}
 		}
 	}
@@ -1090,7 +1091,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			host.Recovered += HostRecovered;
 			host.RecoveryFailed += HostRecoveryFailed;
 			mapper.Update(host.ControlConcepts);
-			LoggingService.Info($"Designer {descriptor.Id}: host started (PID {host.ProcessId}, runtime {host.Runtime}) for {designedFile.FileName}");
+			AddInLog.Log.Info($"Designer {descriptor.Id}: host started (PID {host.ProcessId}, runtime {host.Runtime}) for {designedFile.FileName}");
 		}
 		state = state.Accepted && host.IsAlive
 			? host.UpdateAsync(Snapshot(loadedText, state.Version + 1)).GetAwaiter().GetResult()
@@ -1116,7 +1117,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		// Recovery runs on the broker's worker thread while a command may be waiting on the UI thread.
 		SD.MainThread.InvokeAsyncAndForget(() => {
-			LoggingService.Info($"Designer {descriptor.Id}: host recovered (new PID {host?.ProcessId})");
+			AddInLog.Log.Info($"Designer {descriptor.Id}: host recovered (new PID {host?.ProcessId})");
 			state = recovered;
 			Rebuild();
 			verbsUnsupported = false;

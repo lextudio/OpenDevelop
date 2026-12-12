@@ -61,7 +61,7 @@ namespace ICSharpCode.XmlEditor
 					
 					XmlView assocFile = GetAssociatedXmlView(xmlView.File.FileName);
 					if (assocFile != null) {
-						LoggingService.Debug("Using associated xml file.");
+						AddInLog.Log.Debug("Using associated xml file.");
 						xmlView = assocFile;
 					}
 				}

@@ -7,6 +7,7 @@ using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
@@ -32,7 +33,7 @@ public sealed class ContributedItemsCollectionEditor : ITypeEditor
 		};
 		button.Click += (_, _) => CollectionItemsEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 			Window.GetWindow(button), exception => {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			});
 		DockPanel.SetDock(button, Dock.Right);

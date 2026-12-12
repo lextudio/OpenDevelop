@@ -43,6 +43,7 @@ using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.WpfDesign.AddIn.OutOfProcess;
 using ICSharpCode.WpfDesign.AddIn.Options;
 using ICSharpCode.WpfDesign.SurfaceHost;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
@@ -240,11 +241,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 						loadingCanvas.SetLoading(true, message);
 					DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName), message);
 				});
-				LoggingService.Info($"WPF designer: build gate for {project.Name}: started={outcome.BuildStarted}, usable={outcome.IsUsable}, error={outcome.Error}");
+				AddInLog.Log.Info($"WPF designer: build gate for {project.Name}: started={outcome.BuildStarted}, usable={outcome.IsUsable}, error={outcome.Error}");
 				if (!outcome.IsUsable)
 					DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName), "Designer build unavailable: " + outcome.Error);
 			} catch (Exception exception) {
-				LoggingService.Warn("WPF designer: building " + project.Name + " failed: " + exception.Message);
+				AddInLog.Log.Warn("WPF designer: building " + project.Name + " failed: " + exception.Message);
 				DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName),
 					"Building " + project.Name + " failed: " + exception.Message);
 			}
@@ -273,7 +274,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					await BuildProjectForDesignerAsync();
 					if (generation != loadGeneration || IsDisposed)
 						return;
-					LoggingService.Info("WPF designer: acquiring shared surface host");
+					AddInLog.Log.Info("WPF designer: acquiring shared surface host");
 					// No fallback to a different backend: a WPF project must never be designed by
 					// the LibreWPF host, and vice versa - fail loudly instead of silently swapping.
 					var hostDllPath = WpfSurfaceHostClient.LocateChildDll(selectedBackend)
@@ -282,7 +283,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 							$"{(selectedBackend == WpfSurfaceHostBackend.MicrosoftWpf ? "MicrosoftHost" : "Host")} subfolder. " +
 							"It must be built and deployed there before this backend can be used.");
 					var acquiredClient = await WpfSurfaceHostClient.AcquireSharedAsync(hostDllPath, CancellationToken.None);
-					LoggingService.Info($"WPF designer: acquired surface host pid={acquiredClient.ProcessId}");
+					AddInLog.Log.Info($"WPF designer: acquired surface host pid={acquiredClient.ProcessId}");
 					if (generation != loadGeneration || IsDisposed) { acquiredClient.Dispose(); return; }
 					client = acquiredClient;
 					client.Recovered += OnHostRecovered;
@@ -297,11 +298,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 				}
 
 				var snapshot = CreateSnapshot(++documentVersion);
-				LoggingService.Info($"WPF designer: opening document version={snapshot.Version}");
+				AddInLog.Log.Info($"WPF designer: opening document version={snapshot.Version}");
 				var state = hasLoadedOnce
 					? await surfaceControl.UpdateAsync(snapshot)
 					: await surfaceControl.OpenAsync(snapshot);
-				LoggingService.Info($"WPF designer: document response accepted={state.Accepted}");
+				AddInLog.Log.Info($"WPF designer: document response accepted={state.Accepted}");
 
 				if (generation != loadGeneration || IsDisposed)
 					return; // a newer load (or Dispose) superseded this one while in flight
@@ -312,7 +313,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				// existed was not undoable.
 				if (state.Accepted)
 				{
-					LoggingService.Info("WPF designer: flushing initial document baseline");
+					AddInLog.Log.Info("WPF designer: flushing initial document baseline");
 					lastKnownGoodXaml = FlushCurrentXaml();
 				}
 
@@ -334,7 +335,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				OnSelectionChanged(surfaceControl, EventArgs.Empty);
 				lastLoadedSourceText = sourceText;
 				this.UserContent = surfaceControl;
-				LoggingService.Info("WPF designer: initial document baseline ready");
+				AddInLog.Log.Info("WPF designer: initial document baseline ready");
 			}
 			catch (Exception e)
 			{
@@ -414,7 +415,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					}
 					catch (Exception ex)
 					{
-						LoggingService.Warn("WPF designer: could not read app.xaml for resource loading", ex);
+						AddInLog.Log.Warn("WPF designer: could not read app.xaml for resource loading", ex);
 					}
 				}
 			}
@@ -439,7 +440,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (IsDisposed || !IsActiveViewContent || surfaceControl == null || UserContent != surfaceControl)
 				return;
 
-			LoggingService.Error("Unhandled WPF designer UI exception", e.Exception);
+			AddInLog.Log.Error("Unhandled WPF designer UI exception", e.Exception);
 			e.Handled = true;
 			ShowDesignerError(e.Exception);
 		}
@@ -626,7 +627,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 			catch (Exception exception)
 			{
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}

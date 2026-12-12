@@ -15,6 +15,7 @@ using ICSharpCode.PackageManagement.Scripting;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -79,7 +80,7 @@ namespace ICSharpCode.PackageManagement
 				}
 				catch (Exception ex)
 				{
-					ICSharpCode.Core.LoggingService.Warn("od.nuget.close-dialog: closing a ManagePackagesView failed: " + ex.Message);
+					AddInLog.Log.Warn("od.nuget.close-dialog: closing a ManagePackagesView failed: " + ex.Message);
 				}
 			}
 			currentView = null;

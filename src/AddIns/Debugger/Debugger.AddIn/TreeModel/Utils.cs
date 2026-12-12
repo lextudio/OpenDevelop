@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.TreeModel
 {
@@ -36,7 +37,7 @@ namespace Debugger.AddIn.TreeModel
 	{
 		public PrintTimes(string text) : base(text + " - end")
 		{
-			LoggingService.InfoFormatted("{0} - start", text);
+			AddInLog.Log.Info(string.Format("{0} - start", text));
 		}
 	}
 
@@ -54,7 +55,7 @@ namespace Debugger.AddIn.TreeModel
 		public void Dispose()
 		{
 			stopwatch.Stop();
-			LoggingService.InfoFormatted("{0} ({1} ms)", text, stopwatch.ElapsedMilliseconds);
+			AddInLog.Log.Info(string.Format("{0} ({1} ms)", text, stopwatch.ElapsedMilliseconds));
 		}
 	}
 

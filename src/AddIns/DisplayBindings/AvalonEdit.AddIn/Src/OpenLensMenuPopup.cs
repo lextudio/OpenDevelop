@@ -6,6 +6,7 @@ using System.Windows.Input;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -79,7 +80,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				};
 				return icon.Source == null ? null : icon;
 			} catch (Exception ex) {
-				LoggingService.Warn("OpenLens: couldn't load menu icon '" + iconKey + "'. " + ex.Message);
+				AddInLog.Log.Warn("OpenLens: couldn't load menu icon '" + iconKey + "'. " + ex.Message);
 				return null;
 			}
 		}

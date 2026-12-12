@@ -23,6 +23,7 @@ using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
 
 namespace Hornung.ResourceToolkit
 {
@@ -69,7 +70,7 @@ namespace Hornung.ResourceToolkit
 			}
 			
 			#if DEBUG
-			LoggingService.Debug("ResourceToolkit: ProjectFileDictionary: Could not determine project for file '"+(fileName ?? "<null>")+"'.");
+			AddInLog.Log.Debug("ResourceToolkit: ProjectFileDictionary: Could not determine project for file '"+(fileName ?? "<null>")+"'.");
 			#endif
 			
 			return SD.ProjectService.CurrentProject;

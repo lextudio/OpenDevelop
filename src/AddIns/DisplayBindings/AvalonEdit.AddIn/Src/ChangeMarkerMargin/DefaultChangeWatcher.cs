@@ -28,6 +28,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Widgets.MyersDiff;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -105,7 +106,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				watcher ??= provider.WatchBaseVersionChanges(fileName, HandleBaseVersionChanges);
 				SetupInitialFileState(true);
 			} catch (Exception ex) {
-				LoggingService.Warn("Could not read the committed version of " + fileName, ex);
+				AddInLog.Log.Warn("Could not read the committed version of " + fileName, ex);
 			}
 		}
 

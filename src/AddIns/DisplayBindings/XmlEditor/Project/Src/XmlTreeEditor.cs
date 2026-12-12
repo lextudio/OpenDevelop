@@ -23,6 +23,7 @@ using System.Xml;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -65,7 +66,7 @@ namespace ICSharpCode.XmlEditor
 			} catch (XmlException ex) {
 				view.ShowXmlIsNotWellFormedMessage(ex);
 			} catch (WebException ex) {
-				LoggingService.Debug(ex.ToString());
+				AddInLog.Log.Debug(ex.ToString());
 				view.ShowErrorMessage(ex.Message);
 			}
 		}

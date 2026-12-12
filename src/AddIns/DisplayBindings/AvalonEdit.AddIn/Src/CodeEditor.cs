@@ -49,6 +49,7 @@ using Microsoft.VisualStudio.Text;
 using ICSharpCode.SharpDevelop.Parser;
 using ICSharpCode.SharpDevelop.Widgets.MyersDiff;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -877,7 +878,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (this.document != null && this.FileName == scannedFile && !commentTagTimer.IsEnabled)
 					TaskService.UpdateCommentTags(scannedFile, tags);
 			} catch (Exception ex) {
-				LoggingService.Warn("Scanning the Task List comments failed for " + scannedFile, ex);
+				AddInLog.Log.Warn("Scanning the Task List comments failed for " + scannedFile, ex);
 			}
 		}
 

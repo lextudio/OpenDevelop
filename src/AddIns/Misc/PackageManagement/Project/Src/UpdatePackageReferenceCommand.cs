@@ -7,6 +7,7 @@ using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Services;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -39,7 +40,7 @@ namespace ICSharpCode.PackageManagement
 				if (project != null)
 					SD.ProjectService.CurrentProject = project;
 			} catch (Exception ex) {
-				LoggingService.Warn("Could not select the package reference's project: " + ex.Message);
+				AddInLog.Log.Warn("Could not select the package reference's project: " + ex.Message);
 			}
 		}
 	}

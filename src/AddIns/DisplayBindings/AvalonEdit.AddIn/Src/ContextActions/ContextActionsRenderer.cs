@@ -33,6 +33,7 @@ using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Refactoring;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 {
@@ -155,7 +156,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			try {
 				await popupVM.LoadActionsAsync(cancellationToken);
 			} catch (OperationCanceledException) {
-				LoggingService.Debug("Cancelled loading context actions.");
+				AddInLog.Log.Debug("Cancelled loading context actions.");
 				return;
 			}
 			if (cancellationToken.IsCancellationRequested)
@@ -171,7 +172,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 				this.popup.ViewModel = popupVM;
 				this.popup.OpenAtCaretLine(this.Editor);
 			} catch (Exception ex) {
-				LoggingService.Warn("Could not open the context actions popup: " + ex.Message);
+				AddInLog.Log.Warn("Could not open the context actions popup: " + ex.Message);
 			}
 		}
 		
@@ -199,7 +200,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		void ClosePopup()
 		{
 			if (cancellationTokenSourceForPopupBeingOpened != null) {
-				LoggingService.Debug("Loading context actions - requesting cancellation.");
+				AddInLog.Log.Debug("Loading context actions - requesting cancellation.");
 				cancellationTokenSourceForPopupBeingOpened.Cancel();
 				cancellationTokenSourceForPopupBeingOpened = null;
 			}

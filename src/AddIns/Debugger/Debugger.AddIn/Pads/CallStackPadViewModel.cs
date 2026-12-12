@@ -31,6 +31,8 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Debugging;
+using Debugger.AddIn;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
@@ -106,7 +108,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					await WindowsDebugger.OpenFrameAsync(item.Frame).ConfigureAwait(true);
 				} catch (Exception ex) {
 					// async void: nothing above can observe a failure, so log it here.
-					LoggingService.Warn("Debugger: could not open stack frame " + item.Frame.Id, ex);
+					AddInLog.Log.Warn("Debugger: could not open stack frame " + item.Frame.Id, ex);
 				}
 			} else {
 				SD.MessageService.ShowMessage("${res:MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning}", "${res:MainWindow.Windows.Debug.CallStack.FunctionSwitch}");

@@ -23,6 +23,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Windows.Input;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -192,7 +193,7 @@ namespace ICSharpCode.PackageManagement
 		{
 			HasError = true;
 			ErrorMessage = GetErrorMessage(ex);
-			ICSharpCode.Core.LoggingService.Debug(ex);
+			AddInLog.Log.Debug(ex.ToString());
 		}
 		
 		string GetErrorMessage(AggregateException ex)

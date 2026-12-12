@@ -35,6 +35,7 @@ using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.HotReload;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Services
 {
@@ -489,7 +490,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (currentSessionIsNoDebug) {
 				// Run Without Debugging has no debugger to pause in. A stop here means the adapter
 				// attached after all; resume rather than show debugger UI the user did not ask for.
-				LoggingService.Warn("Run Without Debugging session reported a '" + e.Reason + "' stop; resuming.");
+				AddInLog.Log.Warn("Run Without Debugging session reported a '" + e.Reason + "' stop; resuming.");
 				CurrentSession?.Continue();
 				return;
 			}
@@ -616,13 +617,13 @@ namespace ICSharpCode.SharpDevelop.Services
 			try {
 				pdbPath = await GetDecompiledSymbolsAsync(e).ConfigureAwait(false);
 			} catch (Exception ex) {
-				LoggingService.Warn("Debugger: could not produce symbols for " + e.ModuleName, ex);
+				AddInLog.Log.Warn("Debugger: could not produce symbols for " + e.ModuleName, ex);
 				PrintDebugMessage("> Could not decompile " + e.ModuleName + " for debugging: " + ex.Message + "\n");
 			} finally {
 				try {
 					await session.LoadSymbolsAsync(e.Mvid, pdbPath).ConfigureAwait(false);
 				} catch (Exception ex) {
-					LoggingService.Warn("Debugger: could not answer symbolsNeeded for " + e.ModuleName, ex);
+					AddInLog.Log.Warn("Debugger: could not answer symbolsNeeded for " + e.ModuleName, ex);
 				}
 			}
 		}
@@ -814,7 +815,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 			} catch (Exception ex) when (ex is ArgumentException or InvalidOperationException
 				or System.ComponentModel.Win32Exception or NotSupportedException or IOException) {
-				LoggingService.Info("Hot Reload: could not associate the attached process: " + ex.Message);
+				AddInLog.Log.Info("Hot Reload: could not associate the attached process: " + ex.Message);
 			}
 			return (null, null);
 		}
@@ -1107,7 +1108,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				return await session.GetBreakpointLocationsAsync(fileName, lineNumber, lineNumber).ConfigureAwait(false);
 			} catch (Exception ex) {
 				if (session.IsRunning) sessionWithoutBreakpointLocations = session;
-				LoggingService.Info("breakpointLocations is not available: " + ex.Message);
+				AddInLog.Log.Info("breakpointLocations is not available: " + ex.Message);
 				return null;
 			}
 		}
@@ -1401,7 +1402,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					result.Resolved = true;
 				} catch (Exception ex) {
 					// Still make the frame active (Locals/Watch can evaluate in it); there is just no code to show.
-					LoggingService.Warn("Debugger: could not resolve stack frame " + frame.Id, ex);
+					AddInLog.Log.Warn("Debugger: could not resolve stack frame " + frame.Id, ex);
 				}
 			}
 
@@ -1421,7 +1422,7 @@ namespace ICSharpCode.SharpDevelop.Services
 							frame.DecompiledSource.AssemblyPath, frame.DecompiledSource.TypeFullName,
 							frame.MethodToken, frame.ILOffset).ConfigureAwait(true);
 					} catch (Exception ex) {
-						LoggingService.Warn("Debugger: could not show decompiled code of " + frame.Name, ex);
+						AddInLog.Log.Warn("Debugger: could not show decompiled code of " + frame.Name, ex);
 					}
 				}
 			}
@@ -1504,7 +1505,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					return;
 				e.SetToolTip(new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node));
 			} catch (Exception ex) {
-				LoggingService.Warn("HandleToolTipRequest failed", ex);
+				AddInLog.Log.Warn("HandleToolTipRequest failed", ex);
 			}
 		}
 

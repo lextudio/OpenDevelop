@@ -13,6 +13,7 @@ using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AspNetCore.AddIn
 {
@@ -139,7 +140,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 					await UrlReadiness.WaitAsync(url, CancellationToken.None).ConfigureAwait(false);
 					await starter(configuration, directory).ConfigureAwait(false);
 				} catch (Exception ex) {
-					LoggingService.Warn("Unable to start the page debugger: " + ex.Message);
+					AddInLog.Log.Warn("Unable to start the page debugger: " + ex.Message);
 					BaseDebuggerService.PrintDebugMessage("Unable to attach the browser debugger: " + ex.Message + "\n");
 				}
 			});
@@ -214,7 +215,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			try { projectDirectories = GetReferencedProjectDirectories(Project); }
 			catch (Exception ex) {
 				UnsubscribeIfCurrent(generation);
-				LoggingService.Warn("Unable to determine Blazor project directories: " + ex.Message);
+				AddInLog.Log.Warn("Unable to determine Blazor project directories: " + ex.Message);
 				return;
 			}
 			if (generation == Volatile.Read(ref blazorStartGeneration))
@@ -264,7 +265,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			} catch (OperationCanceledException) {
 				// Superseded or stopped while starting: nothing to report.
 			} catch (Exception ex) {
-				LoggingService.Warn("Unable to start Blazor browser debugging: " + ex.Message);
+				AddInLog.Log.Warn("Unable to start Blazor browser debugging: " + ex.Message);
 				BaseDebuggerService.PrintDebugMessage("Unable to attach the Blazor browser debugger: " + ex.Message + "\n");
 				UnsubscribeIfCurrent(generation);
 			}
@@ -292,7 +293,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			Interlocked.Increment(ref blazorStartGeneration);
 			SD.Debugger.DebugStopped -= OnDebugStopped;
 			try { await blazorDebug.StopAsync().ConfigureAwait(false); }
-			catch (Exception ex) { LoggingService.Warn("Unable to stop Blazor browser debugging: " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("Unable to stop Blazor browser debugging: " + ex.Message); }
 		}
 
 		public override ProcessStartInfo CreateStartInfo()
@@ -370,7 +371,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				catch (HttpRequestException) { }
 				catch (TaskCanceledException) { }
 			}
-			LoggingService.Warn("ASP.NET Core started, but its launch URL did not become reachable: " + url);
+			AddInLog.Log.Warn("ASP.NET Core started, but its launch URL did not become reachable: " + url);
 		}
 	}
 }

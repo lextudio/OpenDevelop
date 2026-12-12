@@ -7,6 +7,7 @@ using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
@@ -48,7 +49,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					ourMessage = null;
 				}
 			} catch (Exception ex) when (ex is not OutOfMemoryException) {
-				LoggingService.Warn("XSG status bar indicator failed: " + ex.Message);
+				AddInLog.Log.Warn("XSG status bar indicator failed: " + ex.Message);
 			}
 		}
 
@@ -60,7 +61,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (path == null)
 					SD.MessageService.ShowMessage(message);
 			} catch (Exception ex) when (ex is not OutOfMemoryException) {
-				LoggingService.Warn("View Generated Code failed: " + ex);
+				AddInLog.Log.Warn("View Generated Code failed: " + ex);
 				SD.MessageService.ShowException(ex);
 			}
 		}

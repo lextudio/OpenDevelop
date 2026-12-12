@@ -16,6 +16,7 @@ using NuGet.Frameworks;
 using NuGet.Packaging;
 using NuGet.Packaging.Core;
 using NuGet.Versioning;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -75,7 +76,7 @@ namespace ICSharpCode.PackageManagement
 						}
 					}
 				} catch (Exception ex) when (!(ex is OutOfMemoryException)) {
-					LoggingService.Debug("Could not read the types of package '" + package.Key + "': " + ex.Message);
+					AddInLog.Log.Debug("Could not read the types of package '" + package.Key + "': " + ex.Message);
 				}
 			}
 			return found;

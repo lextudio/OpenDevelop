@@ -41,6 +41,7 @@ using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.FormsDesigner.OutOfProcess;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner
 {
@@ -205,14 +206,14 @@ namespace ICSharpCode.FormsDesigner
 
 		async System.Threading.Tasks.Task<FormsPropertyEditOutcome> RunRemotePropertyEditAsync(System.Threading.Tasks.Task<FormsPropertyEditOutcome> previous, Func<long, System.Threading.Tasks.Task<DesignerSessionState>> edit)
 		{
-			try { await previous; } catch (Exception exception) { LoggingService.Error(exception); }
+			try { await previous; } catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); }
 			if (!IsRemoteDesignerLoaded)
 				return new FormsPropertyEditOutcome(false, "The out-of-process WinForms designer is not loaded.");
 			try {
 				var before = CaptureRemoteDocuments();
 				var state = await edit(remoteDocumentVersion);
 				if (!state.Accepted) {
-					LoggingService.Warn("WinForms designer property edit rejected: " + state.Error);
+					AddInLog.Log.Warn("WinForms designer property edit rejected: " + state.Error);
 					QueuePropertyPadRefresh();
 					return new FormsPropertyEditOutcome(false, state.Error);
 				}
@@ -221,7 +222,7 @@ namespace ICSharpCode.FormsDesigner
 				ApplyRemoteEdit(state);
 				return new FormsPropertyEditOutcome(true, null);
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				QueuePropertyPadRefresh();
 				return new FormsPropertyEditOutcome(false, exception.Message);
 			}
@@ -513,7 +514,7 @@ namespace ICSharpCode.FormsDesigner
 					command.Guid, command.ID, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 				return true;
 			} catch (NotSupportedException exception) {
-				LoggingService.Debug("Forms designer: the child designer does not handle " + command + ": " + exception.Message);
+				AddInLog.Log.Debug("Forms designer: the child designer does not handle " + command + ": " + exception.Message);
 				return false;
 			}
 		}
@@ -815,15 +816,15 @@ namespace ICSharpCode.FormsDesigner
 		
 		protected override void LoadInternal(OpenedFile file, System.IO.Stream stream)
 		{
-			LoggingService.Debug("Forms designer: Load " + file.FileName + "; inMasterLoadOperation=" + this.inMasterLoadOperation);
+			AddInLog.Log.Debug("Forms designer: Load " + file.FileName + "; inMasterLoadOperation=" + this.inMasterLoadOperation);
 			
 			if (inMasterLoadOperation) {
 				
 				if (this.sourceCodeStorage.ContainsFile(file)) {
-					LoggingService.Debug("Forms designer: Loading " + file.FileName + " in source code storage");
+					AddInLog.Log.Debug("Forms designer: Loading " + file.FileName + " in source code storage");
 					this.sourceCodeStorage.LoadFile(file, stream);
 				} else {
-					LoggingService.Debug("Forms designer: Loading " + file.FileName + " in resource store");
+					AddInLog.Log.Debug("Forms designer: Loading " + file.FileName + " in resource store");
 					this.resourceStore.Load(file, stream);
 				}
 				
@@ -839,7 +840,7 @@ namespace ICSharpCode.FormsDesigner
 					
 					this.sourceCodeStorage.LoadFile(file, stream);
 					
-					LoggingService.Debug("Forms designer: Determining designer source files for " + file.FileName);
+					AddInLog.Log.Debug("Forms designer: Determining designer source files for " + file.FileName);
 					OpenedFile newDesignerCodeFile;
 					IReadOnlyList<OpenedFile> sourceFiles = loaderProvider.GetSourceFiles(this, out newDesignerCodeFile);
 					if (sourceFiles == null || newDesignerCodeFile == null) {
@@ -850,7 +851,7 @@ namespace ICSharpCode.FormsDesigner
 					foreach (OpenedFile f in this.Files.Except(sourceFiles).ToArray()) {
 						// Ensure that we only unload source files, but not resource files.
 						if (this.sourceCodeStorage.ContainsFile(f)) {
-							LoggingService.Debug("Forms designer: Unloading file '" + f.FileName + "' because it no longer belongs to the designed form");
+							AddInLog.Log.Debug("Forms designer: Unloading file '" + f.FileName + "' because it no longer belongs to the designed form");
 							this.Files.Remove(f);
 							this.sourceCodeStorage.RemoveFile(f);
 						}
@@ -889,7 +890,7 @@ namespace ICSharpCode.FormsDesigner
 				
 				bool mustReload;
 				if (this.IsRemoteDesignerLoaded) {
-					LoggingService.Debug("Forms designer: Reloading designer because of LoadInternal on resource file");
+					AddInLog.Log.Debug("Forms designer: Reloading designer because of LoadInternal on resource file");
 					this.UnloadRemoteDesigner();
 					mustReload = true;
 					this.inMasterLoadOperation = true;
@@ -898,7 +899,7 @@ namespace ICSharpCode.FormsDesigner
 				}
 				
 				try {
-					LoggingService.Debug("Forms designer: Loading " + file.FileName + " in resource store");
+					AddInLog.Log.Debug("Forms designer: Loading " + file.FileName + " in resource store");
 					this.resourceStore.Load(file, stream);
 					if (mustReload) {
 						this.LoadRemoteDesigner();
@@ -912,7 +913,7 @@ namespace ICSharpCode.FormsDesigner
 		
 		protected override void SaveInternal(OpenedFile file, System.IO.Stream stream)
 		{
-			LoggingService.Debug("Forms designer: Save " + file.FileName);
+			AddInLog.Log.Debug("Forms designer: Save " + file.FileName);
 			if (hasUnmergedChanges) {
 				this.MergeFormChanges();
 			}
@@ -1116,7 +1117,7 @@ namespace ICSharpCode.FormsDesigner
 			} catch (Exception exception) {
 				SD.MainThread.InvokeAsyncAndForget(() => {
 					if (generation != loadGeneration || disposing) return;
-					LoggingService.Error(exception);
+					AddInLog.Log.Error(exception.Message, exception);
 					// The canvas shows only the first line; the Output pad keeps the full exception (type, message
 					// and stack) so a failed load can be diagnosed without the log file.
 					OutputChannel.WriteResource("WinForms", "Output.WinForms.HostFailed", "Design host failed to start for {0}: {1}", PrimaryFile.FileName, exception);
@@ -1152,22 +1153,22 @@ namespace ICSharpCode.FormsDesigner
 				remoteControl.BoundsChanged += RemoteBoundsChanged;
 				remoteControl.TableLayoutTrackResizeRequested += (sender, e) => {
 					try { ResizeRemoteTableLayoutTrack(e.ComponentName, e.IsRow, e.Index, e.Size); }
-					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
 					finally { remoteControl?.UpdateTableLayoutGuides(); }
 				};
 				remoteControl.SelectionMoveRequested += (sender, e) => {
 					try { MoveRemoteSelection(e.DeltaX, e.DeltaY); }
-					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
 				};
 				remoteControl.ReorderRequested += (sender, e) => {
 					try {
 						ExecuteRemoteEdit(() => remoteClient.ReorderToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.TargetIndex,
 							System.Threading.CancellationToken.None).GetAwaiter().GetResult());
-					} catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
+					} catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
 				};
 				remoteControl.RenameRequested += (sender, e) => {
 					try { RenameRemoteComponent(e.ComponentName, e.NewName); }
-					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
@@ -1347,7 +1348,7 @@ namespace ICSharpCode.FormsDesigner
 			try {
 				LoadRemoteDesigner();
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				if (remoteControl == null && previousControl != null) {
 					remoteControl = previousControl;
 					base.UserContent = previousControl;
@@ -1369,7 +1370,7 @@ namespace ICSharpCode.FormsDesigner
 			try {
 				AddRemoteControl(String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName, e.ControlType, prefix + suffix, e.X, e.Y);
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1379,7 +1380,7 @@ namespace ICSharpCode.FormsDesigner
 			try {
 				SetRemoteBounds(e.ComponentName, e.X, e.Y, e.Width, e.Height);
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1389,7 +1390,7 @@ namespace ICSharpCode.FormsDesigner
 			try {
 				Delete();
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1414,7 +1415,7 @@ namespace ICSharpCode.FormsDesigner
 					}
 				}
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1438,7 +1439,7 @@ namespace ICSharpCode.FormsDesigner
 					return;
 				ShowSmartTagPopup(e.Anchor, e.ComponentName, actions.Accepted ? actions.Items : new List<DesignerSmartTagActionInfo>(), visibleVerbs);
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1579,7 +1580,7 @@ namespace ICSharpCode.FormsDesigner
 				ExecuteRemoteEdit(() => result = remoteClient.InvokeSmartTagMethodAsync(remoteDocumentVersion, componentName,
 					item.ListIndex, item.ItemIndex, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1644,7 +1645,7 @@ namespace ICSharpCode.FormsDesigner
 				// file sees both.
 				ICSharpCode.Core.Presentation.MenuService.ShowContextMenu(remoteControl, this, path);
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1818,7 +1819,7 @@ namespace ICSharpCode.FormsDesigner
 				} catch (Exception exception) {
 					// A component whose designer refuses to enumerate verbs must still get a menu -
 					// everything else the .addin declares is still meaningful.
-					LoggingService.Warn("Forms designer: list-verbs failed for " + owner + ": " + exception.Message);
+					AddInLog.Log.Warn("Forms designer: list-verbs failed for " + owner + ": " + exception.Message);
 				}
 				if (verbs?.Accepted != true)
 					continue;
@@ -1863,7 +1864,7 @@ namespace ICSharpCode.FormsDesigner
 				Text = text, Enabled = true,
 				Invoke = () => {
 					try { ExecuteRemoteEdit(edit); }
-					catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
+					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
 				}
 			};
 			var none = System.Threading.CancellationToken.None;
@@ -1875,7 +1876,7 @@ namespace ICSharpCode.FormsDesigner
 						if (!source.Accepted) { SD.MessageService.ShowError(source.Error); return; }
 						if (TableLayoutTracksDialog.Show(Application.Current?.MainWindow, source, out var rows, out var columns))
 							ExecuteRemoteEdit(() => remoteClient.ApplyTableLayoutTracksAsync(remoteDocumentVersion, componentName, rows, columns, none).GetAwaiter().GetResult());
-					} catch (Exception exception) { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); }
+					} catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
 				}
 			};
 			yield return Entry("Add Column", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none).GetAwaiter().GetResult());
@@ -1923,7 +1924,7 @@ namespace ICSharpCode.FormsDesigner
 				ExecuteRemoteEdit(() => result = remoteClient.InvokeVerbAsync(remoteDocumentVersion, componentName,
 					verb.Index, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -1934,7 +1935,7 @@ namespace ICSharpCode.FormsDesigner
 				ExecuteRemoteEdit(() => remoteClient.SetPropertyAsync(remoteDocumentVersion, ownerElementId, propertyName, value,
 					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 			await System.Threading.Tasks.Task.CompletedTask;
@@ -1993,7 +1994,7 @@ namespace ICSharpCode.FormsDesigner
 				popup.Closed += (popupSender, popupArgs) => {
 					if (activeDesignerPopup == popup) activeDesignerPopup = null;
 					activeInsertionButtons.Clear();
-					LoggingService.Debug("Item menu of " + e.ComponentName + " closed; left button " + System.Windows.Input.Mouse.LeftButton);
+					AddInLog.Log.Debug("Item menu of " + e.ComponentName + " closed; left button " + System.Windows.Input.Mouse.LeftButton);
 				};
 				activeDesignerPopup = popup;
 				// This request originates in the mouse-up that ends the click on the bitmap proxy. Open
@@ -2002,10 +2003,10 @@ namespace ICSharpCode.FormsDesigner
 				System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() => {
 					if (activeDesignerPopup == popup)
 						popup.IsOpen = true;
-					LoggingService.Debug("Item menu of " + e.ComponentName + (popup.IsOpen ? " opened" : " not opened") + "; left button " + System.Windows.Input.Mouse.LeftButton);
+					AddInLog.Log.Debug("Item menu of " + e.ComponentName + (popup.IsOpen ? " opened" : " not opened") + "; left button " + System.Windows.Input.Mouse.LeftButton);
 				}), System.Windows.Threading.DispatcherPriority.Background);
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -2057,7 +2058,7 @@ namespace ICSharpCode.FormsDesigner
 				ExecuteRemoteEdit(() => remoteClient.AddToolStripItemAsync(remoteDocumentVersion, stripName, itemType, "", newItemId,
 					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -2076,7 +2077,7 @@ namespace ICSharpCode.FormsDesigner
 						System.Threading.CancellationToken.None).GetAwaiter().GetResult();
 				});
 			} catch (Exception exception) {
-				LoggingService.Error(exception);
+				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
 		}
@@ -2110,7 +2111,7 @@ namespace ICSharpCode.FormsDesigner
 					remoteControl.Show(state);
 			} catch (Exception exception) {
 				// A failed selection mirror must not break selecting things in the IDE.
-				LoggingService.Warn("Forms designer: could not mirror selection into the child: " + exception.Message);
+				AddInLog.Log.Warn("Forms designer: could not mirror selection into the child: " + exception.Message);
 			}
 		}
 
@@ -2132,7 +2133,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			SD.AnalyticsMonitor.TrackFeature(typeof(FormsDesignerViewContent), "Save");
 			if (this.HasLoadError || !IsRemoteDesignerLoaded) {
-				LoggingService.Debug("Forms designer: Cannot merge form changes because the designer is not loaded successfully or not loaded at all");
+				AddInLog.Log.Debug("Forms designer: Cannot merge form changes because the designer is not loaded successfully or not loaded at all");
 				return;
 			} else if (this.DesignerCodeFile == null) {
 				throw new InvalidOperationException("Cannot merge form changes without a designer code file.");
@@ -2895,7 +2896,7 @@ namespace ICSharpCode.FormsDesigner
 			if (file == null || file == this.PrimaryFile)
 				return;
 			
-			LoggingService.Info("Forms designer: Handling deletion of open designer code file '" + file.FileName + "'");
+			AddInLog.Log.Info("Forms designer: Handling deletion of open designer code file '" + file.FileName + "'");
 			
 			if (file == this.sourceCodeStorage.DesignerCodeFile) {
 				this.UnloadRemoteDesigner();

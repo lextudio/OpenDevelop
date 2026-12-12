@@ -29,6 +29,7 @@ using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using Microsoft.Diagnostics.NETCore.Client;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.Service.Dap
 {
@@ -581,7 +582,7 @@ namespace Debugger.AddIn.Service.Dap
 			});
 			try {
 				if (!teardown.Wait(StopTeardownTimeout))
-					ICSharpCode.Core.LoggingService.Warn("Debugger: the debug session's teardown is still running after " + StopTeardownTimeout.TotalSeconds + " s; Stop returns without waiting for it.");
+					AddInLog.Log.Warn("Debugger: the debug session's teardown is still running after " + StopTeardownTimeout.TotalSeconds + " s; Stop returns without waiting for it.");
 			} catch (AggregateException) {
 			}
 		}

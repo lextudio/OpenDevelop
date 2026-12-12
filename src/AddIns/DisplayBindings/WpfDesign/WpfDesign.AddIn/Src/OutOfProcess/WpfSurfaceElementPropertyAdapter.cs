@@ -13,6 +13,7 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.WpfDesign.SurfaceHost;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 {
@@ -233,7 +234,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (pending != null) {
 				var outcome = await pending.ConfigureAwait(true);
 				if (!outcome.Accepted) {
-					LoggingService.Warn("WPF designer event binding rejected: " + (outcome.Error ?? "Unknown host error."));
+					AddInLog.Log.Warn("WPF designer event binding rejected: " + (outcome.Error ?? "Unknown host error."));
 					return;
 				}
 			}
@@ -243,7 +244,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		async void ObserveEventBinding(Task bindingTask)
 		{
 			try { await bindingTask.ConfigureAwait(true); }
-			catch (Exception exception) { LoggingService.Error(exception); }
+			catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); }
 		}
 
 		public string GetClassName() => node.Type;

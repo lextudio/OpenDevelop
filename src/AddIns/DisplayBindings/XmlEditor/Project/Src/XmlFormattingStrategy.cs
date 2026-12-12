@@ -28,6 +28,7 @@ using ICSharpCode.Core;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -94,7 +95,7 @@ namespace ICSharpCode.XmlEditor
 			try {
 				TryIndent(editor, line.LineNumber, line.LineNumber);
 			} catch (XmlException ex) {
-				LoggingService.Debug(ex.ToString());
+				AddInLog.Log.Debug(ex.ToString());
 			} finally {
 				editor.Document.EndUndoableAction();
 			}
@@ -109,7 +110,7 @@ namespace ICSharpCode.XmlEditor
 			try {
 				TryIndent(editor, begin, end);
 			} catch (XmlException ex) {
-				LoggingService.Debug(ex.ToString());
+				AddInLog.Log.Debug(ex.ToString());
 			} finally {
 				editor.Document.EndUndoableAction();
 			}

@@ -33,6 +33,7 @@ using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
 using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
 
 namespace ICSharpCode.AvalonEdit.AddIn
@@ -203,7 +204,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						DoSelectItem(caret.Value);
 				});
 			} catch (Exception ex) {
-				LoggingService.Warn("Navigation bar outline failed for '" + fileName + "': " + ex.Message);
+				AddInLog.Log.Warn("Navigation bar outline failed for '" + fileName + "': " + ex.Message);
 			}
 		}
 
@@ -245,7 +246,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (fileName != null && registry != null && registry.TryGetService(fileName, out var service))
 					await service.RefreshProjectAsync(new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(fileName), System.Threading.CancellationToken.None).ConfigureAwait(false);
 			} catch (Exception ex) {
-				LoggingService.Warn("Navigation bar project refresh failed: " + ex.Message);
+				AddInLog.Log.Warn("Navigation bar project refresh failed: " + ex.Message);
 			}
 			await SD.MainThread.InvokeAsync(() => {
 				if (currentFileName != null)

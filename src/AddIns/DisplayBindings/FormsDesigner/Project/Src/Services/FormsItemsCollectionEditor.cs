@@ -6,6 +6,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
@@ -33,7 +34,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			button.Click += async (_, _) => {
 				var edit = CollectionItemsEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 					Window.GetWindow(button), exception => {
-					LoggingService.Error(exception);
+					AddInLog.Log.Error(exception.Message, exception);
 					SD.MessageService.ShowError(exception.Message);
 					});
 				CollectionItemsEditing.TrackEdit(button, edit);

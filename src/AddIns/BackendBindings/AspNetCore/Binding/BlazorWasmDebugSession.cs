@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.AspNetCore.AddIn;
 
@@ -140,7 +141,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 		} catch (OperationCanceledException) {
 			// Stopped while starting: nothing to report.
 		} catch (Exception ex) {
-			LoggingService.Warn("Unable to start Blazor browser debugging: " + ex.Message);
+			AddInLog.Log.Warn("Unable to start Blazor browser debugging: " + ex.Message);
 			output("> Unable to attach the browser: " + ex.Message + "\n");
 			await StopAsync().ConfigureAwait(false);
 		}
@@ -161,7 +162,7 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 					current = null;
 			}
 			try { await browser.StopAsync().ConfigureAwait(false); }
-			catch (Exception ex) { LoggingService.Warn("Unable to stop the Blazor debug browser: " + ex.Message); }
+			catch (Exception ex) { AddInLog.Log.Warn("Unable to stop the Blazor debug browser: " + ex.Message); }
 			KillServer();
 			server.Dispose();
 		} finally {
@@ -176,9 +177,9 @@ internal sealed class BlazorWasmDebugSession : IAsyncDisposable
 	/// <summary>IDE exit: tear both halves down (browser, profile directory, server) before the process ends, within a bounded wait.</summary>
 	internal void OnProcessExit(object sender, EventArgs e)
 	{
-		LoggingService.Info("The IDE is exiting: stopping the Blazor debug session.");
+		AddInLog.Log.Info("The IDE is exiting: stopping the Blazor debug session.");
 		try { Task.Run(StopAsync).Wait(TimeSpan.FromSeconds(10)); }
-		catch (Exception ex) { LoggingService.Warn("Unable to stop the Blazor debug session on exit: " + ex.Message); }
+		catch (Exception ex) { AddInLog.Log.Warn("Unable to stop the Blazor debug session on exit: " + ex.Message); }
 		KillServer();
 	}
 

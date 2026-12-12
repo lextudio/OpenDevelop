@@ -10,6 +10,7 @@ using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 {
@@ -34,7 +35,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			};
 			button.Click += (_, _) => BrushEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 				Window.GetWindow(button), exception => {
-					LoggingService.Error(exception);
+					AddInLog.Log.Error(exception.Message, exception);
 					SD.MessageService.ShowError(exception.Message);
 				});
 			DockPanel.SetDock(button, Dock.Right);

@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -51,7 +52,7 @@ namespace ICSharpCode.PackageManagement
 				BringOutputWindowToFront();
 				RunRestore();
 			} catch (Exception ex) {
-				LoggingService.Debug(ex.ToString());
+				AddInLog.Log.Debug(ex.ToString());
 				outputMessagesView.AppendLine(ex.Message);
 			}
 		}
@@ -84,7 +85,7 @@ namespace ICSharpCode.PackageManagement
 		void OnNuGetPackageRestoreComplete(Task<int> task)
 		{
 			if (task.Exception != null) {
-				LoggingService.Debug(task.Exception.ToString());
+				AddInLog.Log.Debug(task.Exception.ToString());
 				outputMessagesView.AppendLine(task.Exception.Message);
 			}
 		}

@@ -22,6 +22,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.XmlEditor
 {
@@ -123,9 +124,9 @@ namespace ICSharpCode.XmlEditor
 		{
 			foreach (RegisteredXmlSchemaError error in registeredXmlSchemas.GetSchemaErrors()) {
 				if (error.HasException) {
-					LoggingService.Warn(error.Message, error.Exception);
+					AddInLog.Log.Warn(error.Message, error.Exception);
 				} else {
-					LoggingService.Warn(error.Message);
+					AddInLog.Log.Warn(error.Message);
 				}
 			}
 		}

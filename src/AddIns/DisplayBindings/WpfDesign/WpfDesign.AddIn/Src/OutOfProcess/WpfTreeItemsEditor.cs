@@ -9,6 +9,7 @@ using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 {
@@ -22,7 +23,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var panel = new DockPanel { LastChildFill = true };
 			var button = new Button { Name = EditButtonName, Content = "…", ToolTip = "Edit tree items", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
 			button.Click += (_, _) => TreeItemsEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
-				Window.GetWindow(button), exception => { LoggingService.Error(exception); SD.MessageService.ShowError(exception.Message); });
+				Window.GetWindow(button), exception => { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); });
 			DockPanel.SetDock(button, Dock.Right); panel.Children.Add(button);
 			var value = new TextBlock { Margin = new Thickness(5, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 			BindingOperations.SetBinding(value, TextBlock.TextProperty, new Binding("Value") { Source = propertyItem, Mode = BindingMode.OneWay });

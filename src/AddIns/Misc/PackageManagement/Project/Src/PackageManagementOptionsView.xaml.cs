@@ -19,6 +19,7 @@
 using System;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -36,7 +37,7 @@ namespace ICSharpCode.PackageManagement
 				viewModel.SaveOptions();
 				return true;
 			} catch (Exception ex) {
-				LoggingService.Error("Unable to save NuGet.config changes", ex);
+				AddInLog.Log.Error("Unable to save NuGet.config changes", ex);
 				MessageServiceExtensions.ShowNuGetConfigFileSaveError("Unable to save package management options.");
 			}
 			return false;

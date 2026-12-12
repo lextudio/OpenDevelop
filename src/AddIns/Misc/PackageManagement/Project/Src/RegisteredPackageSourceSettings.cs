@@ -24,6 +24,7 @@ using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using NuGet;
+using OpenDevelop.Extensibility;
 using Modern = NuGet.Configuration;
 
 namespace ICSharpCode.PackageManagement
@@ -82,7 +83,7 @@ namespace ICSharpCode.PackageManagement
 			try {
 				nugetSettings = settingsProvider.LoadNuGetSettings();
 			} catch (Exception ex) {
-				LoggingService.Warn("Unable to read the NuGet configuration.", ex);
+				AddInLog.Log.Warn("Unable to read the NuGet configuration.", ex);
 				// Fall back to nuget.org only and treat the configuration as read-only.
 				nugetSettings = Modern.NullSettings.Instance;
 			}
@@ -116,7 +117,7 @@ namespace ICSharpCode.PackageManagement
 			try {
 				ReadPackageSources();
 			} catch (Exception ex) {
-				LoggingService.Warn("Unable to read the NuGet configuration.", ex);
+				AddInLog.Log.Warn("Unable to read the NuGet configuration.", ex);
 
 				// Fallback to using the default package source only (nuget.org)
 				// and treat the configuration as read-only.

@@ -12,6 +12,7 @@ using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.UnitTesting.Mtp;
 using ICSharpCode.UnitTesting.Simple;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.UnitTesting
 {
@@ -310,7 +311,7 @@ namespace ICSharpCode.UnitTesting
 			if (buildTime.HasValue && lastBuildTime.HasValue && buildTime <= lastBuildTime)
 				return;
 
-			LoggingService.Debug($"[StreamDiag] MtpTestProject.OnBuildFinished triggering re-discovery (project={DisplayName}) t={DateTime.UtcNow:HH:mm:ss.fff}");
+			AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.OnBuildFinished triggering re-discovery (project={DisplayName}) t={DateTime.UtcNow:HH:mm:ss.fff}");
 			lastBuildTime = buildTime;
 			_ = TriggerDiscoveryAsync();
 		}
@@ -330,7 +331,7 @@ namespace ICSharpCode.UnitTesting
 				var sourceFiles = GetCompileSourceFiles();
 				if (sourceFiles.Any(f => string.Equals(f, savedFile, StringComparison.OrdinalIgnoreCase)))
 				{
-					LoggingService.Debug($"[StreamDiag] MtpTestProject.OnFileSaved triggering approximate Roslyn scan for {savedFile}");
+					AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.OnFileSaved triggering approximate Roslyn scan for {savedFile}");
 					PopulateApproxTreeFromRoslyn();
 				}
 			}
@@ -390,14 +391,14 @@ namespace ICSharpCode.UnitTesting
 			var targetFramework = separator >= 0 ? resultName.Substring(0, separator) : null;
 			var displayName = separator >= 0 ? resultName.Substring(separator + 1) : resultName;
 			var nestedTests = NestedTestCollection;
-			LoggingService.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult name={displayName} tfm={targetFramework} nestedTestsInstance={nestedTests.GetHashCode()} discoveryInProgress={discoveryInProgress} t={DateTime.UtcNow:HH:mm:ss.fff}");
+			AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult name={displayName} tfm={targetFramework} nestedTestsInstance={nestedTests.GetHashCode()} discoveryInProgress={discoveryInProgress} t={DateTime.UtcNow:HH:mm:ss.fff}");
 			var method = FindTestMethod(nestedTests, targetFramework, displayName);
 			if (method != null) {
-				LoggingService.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult MATCHED name={displayName} methodInstance={method.GetHashCode()} settingResult={result.ResultType} t={DateTime.UtcNow:HH:mm:ss.fff}");
+				AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult MATCHED name={displayName} methodInstance={method.GetHashCode()} settingResult={result.ResultType} t={DateTime.UtcNow:HH:mm:ss.fff}");
 				method.SetResult(result.ResultType);
 				method.SetDuration(result.Duration);
 			} else {
-				LoggingService.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult NO MATCH for name={displayName} tfm={targetFramework} - result dropped! t={DateTime.UtcNow:HH:mm:ss.fff}");
+				AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult NO MATCH for name={displayName} tfm={targetFramework} - result dropped! t={DateTime.UtcNow:HH:mm:ss.fff}");
 			}
 		}
 
