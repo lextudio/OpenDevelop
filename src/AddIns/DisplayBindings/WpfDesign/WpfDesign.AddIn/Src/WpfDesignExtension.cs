@@ -78,7 +78,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.xaml$"),
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new ViewGeneratedCode().Run());
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			string xamlFile = await context.GetActiveDocumentPathAsync(cancellationToken);
+			await (await SD.MainThread.InvokeAsync(() => ViewGeneratedCode.RunAsync(xamlFile)));
+		}
 	}
 }

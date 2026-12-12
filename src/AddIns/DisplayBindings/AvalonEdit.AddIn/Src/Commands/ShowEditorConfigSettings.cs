@@ -24,13 +24,15 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 			InsertBefore = AvalonEditExtension.FormatTail,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> AvalonEditExtension.OnMainThread(Run);
-
-		void Run()
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			var fileName = SD.Workbench.ActiveViewContent?.PrimaryFileName;
-			string report = EditorConfigReport.Format(new EditorConfigResolver().Resolve(fileName?.ToString()));
+			string fileName = await context.GetActiveDocumentPathAsync(cancellationToken);
+			await AvalonEditExtension.OnMainThread(() => Run(fileName));
+		}
+
+		static void Run(string fileName)
+		{
+			string report = EditorConfigReport.Format(new EditorConfigResolver().Resolve(fileName));
 			SD.MessageService.ShowMessage(report, "EditorConfig: Effective Settings");
 		}
 	}

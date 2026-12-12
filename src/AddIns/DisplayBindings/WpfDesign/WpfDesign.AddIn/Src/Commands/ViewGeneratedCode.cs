@@ -15,13 +15,13 @@ namespace ICSharpCode.WpfDesign.AddIn.Commands
 	/// </summary>
 	public class ViewGeneratedCode
 	{
-		public async void Run()
+		/// <summary>Opens the generated code for the active document (<paramref name="xamlFile"/>, null when there is none).</summary>
+		public static async Task RunAsync(string xamlFile)
 		{
 			try {
-				var file = SD.Workbench.ActiveViewContent?.PrimaryFile;
-				if (file == null)
+				if (xamlFile == null)
 					return;
-				var result = await OpenAsync(file.FileName.ToString(), CancellationToken.None);
+				var result = await OpenAsync(xamlFile, CancellationToken.None);
 				if (result.Path == null)
 					SD.MessageService.ShowMessage(result.Message);
 			} catch (Exception ex) when (ex is not OutOfMemoryException) {
