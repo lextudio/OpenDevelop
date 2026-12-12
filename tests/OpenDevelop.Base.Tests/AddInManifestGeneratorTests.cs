@@ -892,7 +892,7 @@ public class AddInManifestGeneratorTests
 		XElement addIn = AddInManifestGenerator.Generate(typeof(ICSharpCode.SharpDevelop.Extensibility.ShellExtension).Assembly, isHostAssembly: true).Root!;
 		string[] Ids(string path) => addIn.Elements("Path").Single(p => (string)p.Attribute("name")! == path).Descendants()
 			.Select(e => (string?)e.Attribute("id")).OfType<string>().ToArray();
-		Assert.Equal(new[] { "SelectCulture", "SelectStyle", "MacWindowIntegration", "TaskListOptions", "OutputWindowOptions", "ProjectAndSolutionOptions", "DotNetSdkOptions", "PreviewFeatures" },
+		Assert.Equal(new[] { "SelectCulture", "SelectStyle", "TaskListOptions", "OutputWindowOptions", "ProjectAndSolutionOptions", "DotNetSdkOptions", "PreviewFeatures" },
 			Ids(AddInManifestGenerator.OptionsPath(OptionsCategory.General)));
 		Assert.Equal(new[] { "CodeCompletion", "ExtensionClassificationColors" }, Ids(AddInManifestGenerator.OptionsPath(OptionsCategory.TextEditor)));
 		// The portable library behavior wraps the one that offers the conversion; only one of them applies to a project.
@@ -1204,6 +1204,14 @@ public class AddInManifestGeneratorTests
 		Assert.Equal("AddIn", addIn.Name.LocalName);
 		Assert.Equal(name, (string?)addIn.Element("Manifest")!.Element("Identity")!.Attribute("name"));
 		Assert.Equal(name + ".dll", (string?)addIn.Element("Runtime")!.Element("Import")!.Attribute("assembly"));
+	}
+
+	// The Tools menu ends with Options after its LastSeparator: an item that names no position goes above it, not after.
+	[Fact]
+	public void Manifest_PutsATools_MenuItemWithoutAPosition_AboveOptions()
+	{
+		XElement item = Item<ExtensionCommandFactoryTests.RecordingCommand>(Generate());
+		Assert.Equal(("LastSeparator", "Separator2"), ((string?)item.Attribute("insertbefore"), (string?)item.Attribute("insertafter")));
 	}
 
 	[Fact]

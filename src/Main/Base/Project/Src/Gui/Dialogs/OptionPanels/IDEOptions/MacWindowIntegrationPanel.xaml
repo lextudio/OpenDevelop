@@ -8,7 +8,7 @@
 	<StackPanel>
 
 		<GroupBox Margin="2,8,2,2"
-			Header="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.GroupBox}">
+			Header="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.PanelName}">
 			<StackPanel Margin="2">
 				<CheckBox Margin="2"
 					x:Name="enableCheckBox"

@@ -39,11 +39,15 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		public SelectStylePanel()
 		{
 			InitializeComponent();
+			if (MacWindowIntegration.IsSupported)
+				macWindowSection.Visibility = System.Windows.Visibility.Visible;
 		}
 		
 		public override void LoadOptions()
 		{
 			base.LoadOptions();
+			if (MacWindowIntegration.IsSupported)
+				macWindowSection.LoadOptions();
 			
 			this.showExtensionsCheckBox.IsChecked =  SD.PropertyService.Get("ICSharpCode.SharpDevelop.Gui.ProjectBrowser.ShowExtensions", true);
 			
@@ -102,6 +106,8 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 				DocumentTabOptions.MaxTabWidth = maxTabWidth;
 			DocumentTabOptions.SortTabListByName = this.sortTabListByNameCheckBox.IsChecked == true;
 			DocumentTabOptions.GroupTabListByProject = this.groupTabListByProjectCheckBox.IsChecked == true;
+			if (MacWindowIntegration.IsSupported)
+				macWindowSection.SaveOptions();
 			return true;
 		}
 	}

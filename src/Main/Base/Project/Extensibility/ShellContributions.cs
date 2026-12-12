@@ -28,11 +28,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				.WithId("SelectStyle").WithOrder(20);
 
 		[Contribution]
-		public static HostContribution MacWindowIntegration { get; } =
-			HostContribution.OptionsPanel(typeof(MacWindowIntegrationPanel), "${res:Dialog.Options.IDEOptions.MacWindowIntegration.PanelName}", OptionsCategory.General)
-				.WithId("MacWindowIntegration").WithOrder(30);
-
-		[Contribution]
 		public static HostContribution TaskListOptions { get; } =
 			HostContribution.OptionsPanel(typeof(TaskListOptionsPanel), "${res:Dialog.Options.IDEOptions.TaskListOptions.PanelName}", OptionsCategory.General)
 				.WithId("TaskListOptions").WithOrder(40);
