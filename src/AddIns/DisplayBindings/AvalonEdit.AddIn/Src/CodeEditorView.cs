@@ -285,6 +285,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (disposed || !IsLoaded)
 				return;
 			Debug.Assert(sender == this);
+			// A lens row has its own tooltips (the test status, for one); the editor's would describe the declaration below it.
+			if (OpenLensRenderer.IsInLensRow(this.TextArea.TextView.InputHitTest(e.GetPosition(this.TextArea.TextView)) as DependencyObject))
+				return;
 			
 			if (!TryCloseExistingPopup(false)) {
 				return;

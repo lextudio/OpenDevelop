@@ -644,11 +644,30 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			public UIElement CreateVisual() => owner.CreateElement(items);
 		}
 
+		/// <summary>Marks a lens row's panel (its <see cref="FrameworkElement.Tag"/>), so <see cref="IsInLensRow"/> can find it.</summary>
+		static readonly object LensRowTag = new object();
+
+		/// <summary>
+		/// Whether <paramref name="element"/> is part of a lens row. The row sits above its declaration's line, so the
+		/// editor's own hover tooltip (which maps the point to that line) must leave it to the lens's tooltips.
+		/// </summary>
+		internal static bool IsInLensRow(DependencyObject element)
+		{
+			for (var current = element; current != null; current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current)) {
+				if (current is FrameworkElement { Tag: var tag } && ReferenceEquals(tag, LensRowTag))
+					return true;
+			}
+			return false;
+		}
+
 		UIElement CreateElement(IReadOnlyList<OpenLensItem> items)
 		{
 			var panel = new StackPanel {
 				Orientation = Orientation.Horizontal,
 				VerticalAlignment = VerticalAlignment.Center,
+				Tag = LensRowTag,
+				// Hit-testable across the whole row, not just its text and icons, so hovering between items is still "on the row".
+				Background = Brushes.Transparent,
 			};
 
 			for (int i = 0; i < items.Count; i++) {
