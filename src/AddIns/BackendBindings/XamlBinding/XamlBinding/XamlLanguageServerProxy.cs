@@ -390,8 +390,14 @@ namespace ICSharpCode.XamlBinding
 				_ = Task.Run(async () => {
 					try {
 						XamlServerConnection connection = proxy.start(launch);
-						process = connection.Process;
 						stream = new LspStream(connection.Output, connection.Input);
+						// A full fence, as Stop's write of stopped is: one of the two sees the other.
+						Interlocked.Exchange(ref process, connection.Process);
+						// Stopped while the process was starting: Stop found nothing to stop, so stop it here.
+						if (Volatile.Read(ref stopped) != 0) {
+							Dispose();
+							return;
+						}
 						proxy.log($"XAML language server proxy: started {launch.Command} {string.Join(" ", launch.Arguments)}");
 						_ = ReadAsync();
 						long id = NextId();
