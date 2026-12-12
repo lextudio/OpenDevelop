@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Reflection;
@@ -38,9 +39,15 @@ namespace ICSharpCode.TextTemplating
 			return null;
 		}
 
+		/// <summary>Every include loaded so far, by file name, at the path it was read from.</summary>
+		public Dictionary<string, string> IncludeLocations { get; } = new(StringComparer.OrdinalIgnoreCase);
+
 		protected override bool LoadIncludeText(string requestFileName, out string content, out string location)
 		{
-			return base.LoadIncludeText(SubstitutePlaceholders(requestFileName), out content, out location);
+			bool loaded = base.LoadIncludeText(SubstitutePlaceholders(requestFileName), out content, out location);
+			if (loaded && !string.IsNullOrEmpty(location))
+				IncludeLocations[System.IO.Path.GetFileName(location)] = location;
+			return loaded;
 		}
 
 		protected override string ResolvePath(string path)

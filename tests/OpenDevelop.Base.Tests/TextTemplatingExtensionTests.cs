@@ -57,6 +57,24 @@ public sealed class TextTemplatingExtensionTests
 	}
 
 	[Fact]
+	public async Task FileGenerator_NamesTheProjectsIncludeInItsErrors()
+	{
+		// The include lives in the project, outside the temporary folder Mono.TextTemplating compiles in.
+		string folder = Path.Combine(AppContext.BaseDirectory, "od-t4-include-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(folder);
+		try {
+			string include = Path.Combine(folder, "Inc.ttinclude");
+			File.WriteAllText(include, "<#+ int bad = ; #>\n");
+			var input = Input(folder, "<#@ template language=\"C#\" #>\n<#@ include file=\"Inc.ttinclude\" #>\nok\n");
+			var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+				new TextTemplatingFileGenerator().GenerateAsync(input, CancellationToken.None));
+			Assert.StartsWith(include + "(1,", error.Message);
+		} finally {
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	[Fact]
 	public void TemplateErrors_InATemporaryCopy_NameTheProjectsTemplate()
 	{
 		string input = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "project", "Broken.tt");
