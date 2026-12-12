@@ -625,10 +625,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						if (item.Command != null) {
 							icon.Cursor = Cursors.Hand;
 							var command = item.Command;
-							icon.MouseLeftButtonDown += (sender, e) => {
-								e.Handled = true;
-								ExecuteCommand(command, panel);
-							};
+							RunOnClick(icon, () => ExecuteCommand(command, panel));
 						}
 						panel.Children.Add(icon);
 						continue;
@@ -659,10 +656,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					var command = item.Command;
 					// Run (an inline text element, not a UIElement) can't be a Popup.PlacementTarget
 					// - anchor the results popup to the whole row's panel instead.
-					block.MouseLeftButtonDown += (sender, e) => {
-						e.Handled = true;
-						ExecuteCommand(command, panel);
-					};
+					RunOnClick(block, () => ExecuteCommand(command, panel));
 				}
 				panel.Children.Add(block);
 			}
@@ -696,6 +690,28 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				AddInLog.Log.Warn("OpenLens: couldn't load icon '" + iconKey + "'. " + ex.Message);
 				return null;
 			}
+		}
+
+		/// <summary>
+		/// Runs <paramref name="action"/> when the button is released over <paramref name="element"/>, not when it is pressed. The
+		/// lens popups close when clicked outside (StaysOpen = false): opened on the press, the release that follows lands outside
+		/// the popup that just appeared and closed it again at once.
+		/// </summary>
+		static void RunOnClick(UIElement element, Action action)
+		{
+			bool pressed = false;
+			element.MouseLeftButtonDown += (sender, e) => {
+				e.Handled = true;
+				pressed = true;
+			};
+			element.MouseLeave += (sender, e) => pressed = false;
+			element.MouseLeftButtonUp += (sender, e) => {
+				if (!pressed)
+					return;
+				pressed = false;
+				e.Handled = true;
+				action();
+			};
 		}
 
 		/// <summary>

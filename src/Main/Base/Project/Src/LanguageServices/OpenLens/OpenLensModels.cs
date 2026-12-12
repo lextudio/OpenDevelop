@@ -75,8 +75,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 
     /// <summary>
     /// One menu entry. <see cref="OpenLensMenuItem.IconKey"/> is a <c>PresentationResourceService</c>
-    /// icon name (e.g. "UnitTesting.Status.Passed") resolved by the host; <paramref name="Title"/>
-    /// doubles as the item's tooltip when the host renders the item as icon-only.
+    /// icon name (e.g. "Icons.16x16.RunTest") resolved by the host and drawn before
+    /// <paramref name="Title"/> in the menu row.
     /// </summary>
     public sealed record OpenLensMenuItem(string Title, Action Action, string? IconKey = null);
 

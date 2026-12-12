@@ -78,8 +78,8 @@ namespace ICSharpCode.UnitTesting
 			public override Task<IReadOnlyList<DynamicMenuCommand>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			{
 				var items = new List<DynamicMenuCommand> {
-					new("Run Test", (_, _) => RunTestAsync(debug: false)) { Icon = "Icons.16x16.RunAllIcon" },
-					new("Debug Test", (_, _) => RunTestAsync(debug: true)) { Icon = "Icons.16x16.Debug.Bug" },
+					new("Run Test", (_, _) => RunTestAsync(debug: false)) { Icon = "Icons.16x16.RunTest" },
+					new("Debug Test", (_, _) => RunTestAsync(debug: true)) { Icon = "Icons.16x16.DebugSelection" },
 				};
 				foreach (var contributor in TestLensMenuContributors.GetContributors()) {
 					if (contributor.GetMenuItem(() => ResolveTest(testService, key)) is { } extra)

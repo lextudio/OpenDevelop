@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
@@ -32,17 +33,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				MinWidth = 140,
 			};
 			foreach (var item in menu.Items) {
+				// A menu row: the icon, then the title, left-aligned.
+				var row = new StackPanel { Orientation = Orientation.Horizontal };
+				var icon = LoadIcon(item.IconKey);
+				if (icon != null) {
+					icon.Margin = new Thickness(0, 0, 6, 0);
+					icon.VerticalAlignment = VerticalAlignment.Center;
+					row.Children.Add(icon);
+				}
+				row.Children.Add(new TextBlock { Text = item.Title, VerticalAlignment = VerticalAlignment.Center });
 				var button = new Button {
 					Margin = new Thickness(2),
+					Padding = new Thickness(6, 3, 12, 3),
+					Background = Brushes.Transparent,
+					BorderThickness = new Thickness(0),
 					HorizontalAlignment = HorizontalAlignment.Stretch,
-					HorizontalContentAlignment = HorizontalAlignment.Center,
-					ToolTip = item.Title,
+					HorizontalContentAlignment = HorizontalAlignment.Left,
+					Content = row,
 				};
-				var icon = LoadIcon(item.IconKey);
-				if (icon != null)
-					button.Content = icon;
-				else
-					button.Content = item.Title;
+				System.Windows.Automation.AutomationProperties.SetName(button, item.Title);
 				button.Click += (sender, e) => {
 					IsOpen = false;
 					item.Action();
