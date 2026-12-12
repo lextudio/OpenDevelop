@@ -408,8 +408,38 @@ function Remove-RepoGeneratedDirectory {
         throw "dist.ps1: could not remove generated directory after $attempts attempts (no lock holder identified; antivirus/indexer may be holding it): $fullPath`n$advice"
     }
 
-    & /bin/rm -rf -- $fullPath
-    if ($LASTEXITCODE -ne 0) { throw "dist.ps1: failed to remove generated directory: $fullPath" }
+    # rm -rf on macOS/Linux fails with "Directory not empty" when another process writes into the tree while it is being
+    # deleted: typically another build deploying AddIns into the same checkout. A short race clears on a retry; a
+    # writer that keeps going is named instead of reported as a bare rm failure.
+    $attempts = 4
+    for ($attempt = 1; $attempt -le $attempts; $attempt++) {
+        & /bin/rm -rf -- $fullPath 2>$null
+        if (-not (Test-Path -LiteralPath $fullPath)) { return }
+        if ($attempt -lt $attempts) {
+            Write-Host "==> $fullPath is still being written to; retrying removal ($attempt/$($attempts - 1))..." -ForegroundColor Yellow
+            Start-Sleep -Milliseconds (500 * [math]::Pow(2, $attempt - 1))
+        }
+    }
+
+    $details = @()
+    $lsof = Get-Command lsof -ErrorAction SilentlyContinue
+    if ($lsof) {
+        $open = @(& $lsof.Source -n +D $fullPath 2>$null | Select-Object -Skip 1 | ForEach-Object {
+            $columns = $_ -split '\s+', 9
+            if ($columns.Count -ge 9) { "  PID $($columns[1]) $($columns[0]): $($columns[8])" }
+        } | Sort-Object -Unique | Select-Object -First 10)
+        if ($open.Count -gt 0) { $details += "Processes with files open inside it:"; $details += $open }
+    }
+    $recent = @(Get-ChildItem -LiteralPath $fullPath -Recurse -File -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-2) } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 5 |
+        ForEach-Object { "  $($_.LastWriteTime.ToString('HH:mm:ss')) $($_.FullName)" })
+    if ($recent.Count -gt 0) { $details += "Files written in the last two minutes:"; $details += $recent }
+    $builds = @(& /bin/ps -axo pid=,command= 2>$null | Where-Object { $_ -match 'MSBuild|dotnet (build|msbuild|publish)' -and $_ -notmatch 'dist\.ps1' } |
+        Select-Object -First 5 | ForEach-Object { "  " + $_.Trim().Substring(0, [math]::Min(160, $_.Trim().Length)) })
+    if ($builds.Count -gt 0) { $details += "Build processes running now:"; $details += $builds }
+    $advice = "Another build is probably writing into this checkout. Wait for it (or stop it), or package from a separate git worktree, then re-run."
+    throw ("dist.ps1: could not remove generated directory after $attempts attempts: $fullPath`n" + (($details + $advice) -join [Environment]::NewLine))
 }
 
 function Sync-WindowsDirectoryMirror {

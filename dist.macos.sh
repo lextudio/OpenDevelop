@@ -36,12 +36,23 @@ for a in "$@"; do
   esac
 done
 
-# Ensure MSBuild subprocesses (GitVersion, etc.) can find the dotnet host.
-dotnet_bin="$(command -v dotnet 2>/dev/null || true)"
-if [[ -z "${dotnet_bin}" ]]; then
-  for c in /opt/homebrew/bin/dotnet /usr/local/share/dotnet/dotnet; do
-    if [[ -x "${c}" ]]; then dotnet_bin="${c}"; break; fi
-  done
+# Ensure MSBuild subprocesses (GitVersion, etc.) can find the dotnet host. The official install comes first, whatever PATH
+# says: Homebrew's .NET SDK is never used for this repository (its root mixed into a build fails with exit 155 or
+# MSB4018/MSB4216 task-host errors), so a Homebrew dotnet found on PATH is refused rather than silently used.
+dotnet_bin=""
+if [[ -x /usr/local/share/dotnet/dotnet ]]; then
+  dotnet_bin=/usr/local/share/dotnet/dotnet
+else
+  dotnet_bin="$(command -v dotnet 2>/dev/null || true)"
+  if [[ -n "${dotnet_bin}" ]]; then
+    resolved="$(cd "$(dirname "${dotnet_bin}")" && pwd -P)/$(basename "${dotnet_bin}")"
+    [[ -L "${dotnet_bin}" ]] && resolved="$(readlink "${dotnet_bin}")"
+    case "${dotnet_bin} ${resolved}" in
+      */homebrew/*|*/Cellar/*|*/linuxbrew/*)
+        echo "dist.macos.sh: ${dotnet_bin} is Homebrew's .NET SDK, which this repository does not use. Install the official SDK to /usr/local/share/dotnet (https://dotnet.microsoft.com/download)." >&2
+        exit 1 ;;
+    esac
+  fi
 fi
 if [[ -n "${dotnet_bin}" ]]; then
   dotnet_dir="$(cd "$(dirname "${dotnet_bin}")" && pwd)"
