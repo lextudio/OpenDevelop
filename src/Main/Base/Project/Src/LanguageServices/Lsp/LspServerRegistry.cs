@@ -85,9 +85,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             // TypeScript, CSS/SCSS/LESS, HTML, and XAML deliberately do NOT register here - each
             // has its own addin (TypeScriptBinding, CssBinding, HtmlBinding, XamlBinding) that
             // resolves its own server binary (via the shared NpmLanguageServerLocator, or - for
-            // XAML - by locating the bundled wpf-xaml-ls.dll) and registers itself directly with
+            // XAML - through the servers each runtime's addin registers) and registers itself directly with
             // LspServiceManager.RegisterExtension at addin startup (see XamlBinding's
-            // RegisterXamlLanguageServiceCommand). This registry (and the rest of Base) has no
+            // XamlLanguageServerProvider). This registry (and the rest of Base) has no
             // business knowing that TypeScript needs a Go binary, that CSS/HTML need a Node one,
             // or that XAML needs a WPF-hosted Roslyn server - that's exactly the kind of
             // per-language knowledge the "IDE semantic service layer" is supposed to stay

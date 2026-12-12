@@ -11,7 +11,7 @@ namespace ICSharpCode.XamlBinding
 	/// The language binding of .xaml files, written against OpenDevelop.Extensibility; unrelated to the WPF designer.
 	/// AvalonEdit's XML highlighting already covers .xaml; completion, outline and go to definition come from the XAML
 	/// language server (the profile-aware WinAppVSCE server) through the IDE's LSP client, which
-	/// <see cref="StartXamlLanguageServiceCommand"/> registers. It runs in the IDE's process: its language binding derives
+	/// <see cref="XamlLanguageServerProvider"/> serves. It runs in the IDE's process: its language binding derives
 	/// from the XML editor's.
 	/// </summary>
 	[Contribution]
@@ -36,20 +36,5 @@ namespace ICSharpCode.XamlBinding
 		/// <summary>XML formatting and editing behavior for .xaml files.</summary>
 		[Contribution]
 		public static HostContribution LanguageBinding { get; } = HostContribution.LanguageBinding(typeof(XamlLanguageBinding), ".xaml");
-	}
-
-	/// <summary>Registers the XAML language server at startup; loading the assembly also lets DevFlow find its actions.</summary>
-	[Contribution]
-	public sealed class StartXamlLanguageServiceCommand : Command
-	{
-		public override CommandConfiguration CommandConfiguration => new("Start the XAML language service") {
-			RunAtStartup = true,
-		};
-
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-		{
-			new RegisterXamlLanguageServiceCommand().Run();
-			return Task.CompletedTask;
-		}
 	}
 }

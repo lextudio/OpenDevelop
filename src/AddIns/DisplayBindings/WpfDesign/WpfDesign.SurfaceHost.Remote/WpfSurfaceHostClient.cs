@@ -82,7 +82,7 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	/// the Microsoft host (build order changed which copy loaded first), producing "Could not
 	/// locate the WPF design host" for a host that was right there, one addin folder over. Probe
 	/// the one true deployed location directly as a fallback, exactly like
-	/// RegisterXamlLanguageServiceCommand does for wpf-xaml-ls.dll, so this is correct regardless of
+	/// XamlLanguageServers.FindDeployedServer does for the XAML language servers, so this is correct regardless of
 	/// assembly-load order.</summary>
 	public static WpfSurfaceHostBackend ResolveBackend(bool useMicrosoftWpf)
 		=> useMicrosoftWpf ? WpfSurfaceHostBackend.MicrosoftWpf : WpfSurfaceHostBackend.LibreWpf;
