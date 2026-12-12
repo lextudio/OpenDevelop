@@ -10,7 +10,7 @@ namespace OpenDevelop.Base.Tests;
 /// close disposed the Roslyn host under them and cleared their buffers (a freshly opened file kept no foldings: CI's
 /// WorkbenchTests.SolutionExplorerFixture_TreeFileAndProjectBrowserChecks on Linux x64, reproduced on macOS by opening
 /// OpenDevelop.Mvp.slnx and switching to SolutionExplorerFixture one second later). The close is now queued at once
-/// (RegisterCSharpLanguageServiceCommand.OnSolutionClosed), and the old push's loads that were not queued yet are refused by
+/// (CSharpLanguageServiceHost.OnSolutionClosed), and the old push's loads that were not queued yet are refused by
 /// the workspace epoch instead of landing in the next solution's workspace.
 ///
 /// These tests drive the real RemoteLanguageService, RemoteRoslynLanguageProtocol and RecoveringRoslynTransport in the order the

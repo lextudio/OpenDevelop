@@ -12,9 +12,14 @@ using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ICSharpCode.SharpDevelop.Project;
 
-namespace CSharpBinding
+namespace ICSharpCode.SharpDevelop.LanguageServices
 {
-	public sealed class RegisterCSharpLanguageServiceCommand : IDisposable
+	/// <summary>
+	/// The IDE's built-in C# language service: .cs files are served by the Roslyn host process (RoslynHost/, deployed with
+	/// the application) through <see cref="RemoteLanguageService"/>, with the open solution's MSBuild projects pushed to it
+	/// as they open, reload, change output type and build. Started once by the workbench, before the extensions' startup.
+	/// </summary>
+	public sealed class CSharpLanguageServiceHost : IDisposable
 	{
 		ICSharpCode.SharpDevelop.LanguageServices.ILanguageService service;
 		IDisposable registration;

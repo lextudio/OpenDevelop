@@ -212,12 +212,27 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				RunNothingLoadedAutostart();
 		}
 
+		static ICSharpCode.SharpDevelop.LanguageServices.CSharpLanguageServiceHost csharpLanguageService;
+
+		static ICSharpCode.SharpDevelop.LanguageServices.CSharpLanguageServiceHost StartCSharpLanguageService()
+		{
+			var host = new ICSharpCode.SharpDevelop.LanguageServices.CSharpLanguageServiceHost();
+			host.Run();
+			return host;
+		}
+
 		/// <summary>
 		/// The OpenDevelop.Extensibility commands marked RunAtStartup (their extensions' activation). They run once the
 		/// main window has rendered, when the extension command factory's main-thread context exists.
 		/// </summary>
 		static void RunExtensionStartup()
 		{
+			// C# is built in: its service is up before any extension starts, so they find .cs served.
+			try {
+				csharpLanguageService ??= StartCSharpLanguageService();
+			} catch (Exception ex) {
+				SD.MessageService.ShowException(ex);
+			}
 			foreach (ICommand command in AddInTree.BuildItems<ICommand>("/OpenDevelop/Extensibility/Startup", null, false)) {
 				try {
 					command.Execute(null);

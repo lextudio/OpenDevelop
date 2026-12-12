@@ -57,7 +57,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
         /// <summary>
         /// Registers <paramref name="provider"/> and returns a disposable that unregisters it. The
         /// owning AddIn's Autostart command is expected to hold this and dispose it on unload/disable
-        /// (matching <c>RegisterCSharpLanguageServiceCommand</c>'s pattern for
+        /// (matching <c>CSharpLanguageServiceHost</c>'s pattern for
         /// <see cref="LanguageServiceRegistry"/>), so the provider's lenses disappear without
         /// disturbing any other provider or the OpenLens host itself (doc §18).
         /// </summary>

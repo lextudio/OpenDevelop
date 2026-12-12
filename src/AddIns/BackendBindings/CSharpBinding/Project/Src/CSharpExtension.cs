@@ -51,7 +51,7 @@ namespace CSharpBinding
 		public static HostContribution LanguageBinding { get; } = HostContribution.LanguageBinding(typeof(CSharpLanguageBinding), ".cs");
 	}
 
-	/// <summary>Registers the C# language service and the "open" lens providers.</summary>
+	/// <summary>Registers the C# "open" lens providers; the C# language service itself is the IDE's (CSharpLanguageServiceHost).</summary>
 	[Contribution]
 	public sealed class CSharpStartupCommand : Command
 	{
@@ -60,9 +60,6 @@ namespace CSharpBinding
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
-				new RegisterCSharpLanguageServiceCommand().Run();
-				new RegisterCSharpOpenLensProvidersCommand().Run();
-			});
+			=> SD.MainThread.InvokeAsync(() => new RegisterCSharpOpenLensProvidersCommand().Run());
 	}
 }
