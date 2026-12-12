@@ -104,6 +104,9 @@ namespace OpenDevelop.Extensibility.Workspaces
 		IReadOnlyList<OutputGroupSnapshot> OutputGroups { get; }
 	}
 
+	/// <summary>A .NET SDK: its root folder, its <c>dotnet</c> program and its newest SDK version.</summary>
+	public sealed record DotNetSdkSnapshot(string RootPath, string DotNetPath, string Version);
+
 	/// <summary>An immutable copy of the open solution: its file and its projects.</summary>
 	public sealed class SolutionSnapshot : ISolutionSnapshot
 	{
@@ -304,6 +307,17 @@ namespace OpenDevelop.Extensibility.Workspaces
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.GetSolutionAsync(cancellationToken);
+		}
+
+		/// <summary>
+		/// The .NET SDK the IDE builds with: the one chosen in Tools &gt; Options &gt; .NET SDK, else the one the IDE
+		/// started with; null when there is no usable SDK. Run <see cref="DotNetSdkSnapshot.DotNetPath"/> to use it, never
+		/// a <c>dotnet</c> found on the PATH.
+		/// </summary>
+		public Task<DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.GetDotNetSdkAsync(cancellationToken);
 		}
 
 		/// <summary>

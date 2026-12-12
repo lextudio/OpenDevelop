@@ -136,6 +136,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>A snapshot of the open solution, or null when none is open.</summary>
 		Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?> GetSolutionAsync(CancellationToken cancellationToken);
 
+		/// <summary>The .NET SDK the IDE builds with, or null.</summary>
+		Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not report its .NET SDK.");
+
 		/// <summary>
 		/// A snapshot of the open solution that needs to hold only the projects with one of these full paths or GUIDs, or
 		/// whose capabilities satisfy <paramref name="capabilities"/> (<see cref="OpenDevelop.Extensibility.ProjectCapability.Satisfies"/>);

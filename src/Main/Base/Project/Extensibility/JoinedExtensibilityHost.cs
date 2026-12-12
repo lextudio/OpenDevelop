@@ -65,6 +65,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken) => Run(() => inner.GetRecentSolutionsAsync(cancellationToken));
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken) => Run(() => inner.OpenSolutionAsync(path, cancellationToken));
 		public Task<SolutionSnapshot> GetSolutionAsync(CancellationToken cancellationToken) => Run(() => inner.GetSolutionAsync(cancellationToken));
+		public Task<DotNetSdkSnapshot> GetDotNetSdkAsync(CancellationToken cancellationToken) => Run(() => inner.GetDotNetSdkAsync(cancellationToken));
 		public Task<SolutionSnapshot> GetSolutionProjectsAsync(string[] projectPaths, Guid[] projectGuids, string capabilities, bool includeItems, CancellationToken cancellationToken) => Run(() => inner.GetSolutionProjectsAsync(projectPaths, projectGuids, capabilities, includeItems, cancellationToken));
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeDocumentEventsAsync(sink, cancellationToken));
 		public Task<IDisposable> SubscribeDocumentEventsAsync(Action<DocumentEventKind, string, string> sink, CancellationToken cancellationToken) => Run(() => inner.SubscribeDocumentEventsAsync(sink, cancellationToken));

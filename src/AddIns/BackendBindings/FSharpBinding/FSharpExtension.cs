@@ -23,7 +23,7 @@ namespace FSharpBinding
 			RequiresInProcessHosting = true,
 		};
 
-		/// <summary>F# source: highlighting, and completion from the F# language server (RegisterFSharpLanguageServiceCommand).</summary>
+		/// <summary>F# source: highlighting, and completion from the F# language server (FSharpLanguageServer).</summary>
 		[Contribution]
 		public static FileType FSharpSource { get; } = new("FSharpBinding.FSharp", "F#", ".fs", ".fsi") {
 			MimeType = "text/plain",
@@ -69,10 +69,10 @@ namespace FSharpBinding
 			RunAtStartup = true,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
-				new RegisterFSharpLanguageServiceCommand().Run();
-				new RegisterFSharpOpenLensProvidersCommand().Run();
-			});
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			await SD.MainThread.InvokeAsync(() => new RegisterFSharpOpenLensProvidersCommand().Run());
+			await FSharpLanguageServer.RegisterAsync(Extensibility, cancellationToken);
+		}
 	}
 }

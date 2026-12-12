@@ -77,23 +77,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         public static LspServerRegistry CreateDefault()
         {
             var registry = new LspServerRegistry();
-            var repositoryRoot = FindOpenDevelopRoot();
-            var fsAutoComplete = new LspServerLaunchSpec(
-                "fsharp",
-                "dotnet",
-                repositoryRoot,
-                "tool",
-                "run",
-                "fsautocomplete",
-                "--") {
-                // fsautocomplete does not load any project unless told to (documentSymbol etc.
-                // then fail with "Couldn't find <file> in LoadedProjects"). AutomaticWorkspaceInit
-                // makes it discover the workspace itself - the documented option for clients like
-                // OpenDevelop that have no custom workspace-selection UI.
-                InitializationOptions = new { AutomaticWorkspaceInit = true }
-            };
-            registry.Register(".fs", fsAutoComplete);
-            registry.Register(".fsi", fsAutoComplete);
+            // F# (.fs, .fsi) is the F# binding's: it registers fsautocomplete through the new API's language servers.
             var pylsp = new LspServerLaunchSpec("python", "pylsp");
             registry.Register(".py", pylsp);
             // TypeScript, CSS/SCSS/LESS, HTML, and XAML deliberately do NOT register here - each
@@ -109,42 +93,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             // disabling e.g. XamlBinding actually stops Base from even trying to resolve
             // wpf-xaml-ls, not just from registering the extension mapping.
             return registry;
-        }
-
-        static string FindOpenDevelopRoot()
-        {
-            var candidates = new[]
-            {
-                AppContext.BaseDirectory,
-                Environment.CurrentDirectory
-            };
-
-            foreach (var candidate in candidates)
-            {
-                var root = FindOpenDevelopRoot(candidate);
-                if (root != null)
-                    return root;
-            }
-
-            return Environment.CurrentDirectory;
-        }
-
-        static string FindOpenDevelopRoot(string startDirectory)
-        {
-            if (string.IsNullOrEmpty(startDirectory))
-                return null;
-
-            var directory = new DirectoryInfo(startDirectory);
-            while (directory != null)
-            {
-                if (Directory.Exists(Path.Combine(directory.FullName, "externals", "WpfDesigner")) &&
-                    Directory.Exists(Path.Combine(directory.FullName, "src", "Main", "Base")))
-                    return directory.FullName;
-
-                directory = directory.Parent;
-            }
-
-            return null;
         }
 
         static string NormalizeExtension(string extension)

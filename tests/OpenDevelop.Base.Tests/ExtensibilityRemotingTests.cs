@@ -285,9 +285,12 @@ public class ExtensibilityRemotingTests
 		}
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 		{
-			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}");
+			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}"
+				+ (registration.WorkingDirectory == null ? "" : " in " + registration.WorkingDirectory) + (registration.InitializationOptions == null ? "" : " " + registration.InitializationOptions));
 			return Task.CompletedTask;
 		}
+		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
+			=> Task.FromResult<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>(new("/sdk", "/sdk/dotnet", "11.0.100"));
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey}");
@@ -1258,6 +1261,16 @@ public class ExtensibilityRemotingTests
 		// The registration crosses the connection as data; invalid ones fail in the extension before any call.
 		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"blueprint", new[] { ".blp" }, Full("bin") + "/blueprint-compiler", new[] { "lsp" }), ct);
+		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", new[] { "fsautocomplete" }) {
+			WorkingDirectory = Full("work"), InitializationOptions = "{\"AutomaticWorkspaceInit\":true}" }, ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { WorkingDirectory = "relative" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "[1]" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "{" }, ct); });
+		Assert.Equal(new OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot("/sdk", "/sdk/dotnet", "11.0.100"), await extensibility.Workspaces().GetDotNetSdkAsync(ct));
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"blueprint", new[] { "blp" }, Full("bin") + "/blueprint-compiler", Array.Empty<string>()), ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
@@ -1265,7 +1278,8 @@ public class ExtensibilityRemotingTests
 		lock (host.IdeCalls)
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1",
-				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp" }, host.IdeCalls);
+				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
+				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}" }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

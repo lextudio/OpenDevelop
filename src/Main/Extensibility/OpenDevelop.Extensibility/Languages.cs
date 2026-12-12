@@ -25,8 +25,28 @@ namespace OpenDevelop.Extensibility.Languages
 		/// </summary>
 		public string? PipeName { get; init; }
 
+		/// <summary>The folder <see cref="Executable"/> starts in (a full path); null for the IDE's choice.</summary>
+		public string? WorkingDirectory { get; init; }
+
+		/// <summary>
+		/// The server's own <c>initializationOptions</c> for LSP's <c>initialize</c> request, as a JSON object such as
+		/// <c>{"AutomaticWorkspaceInit":true}</c>; null to send none.
+		/// </summary>
+		public string? InitializationOptions { get; init; }
+
 		internal void Validate()
 		{
+			if (WorkingDirectory != null && !System.IO.Path.IsPathFullyQualified(WorkingDirectory))
+				throw new ArgumentException("A language server's working directory must be a full path: " + WorkingDirectory);
+			if (InitializationOptions != null) {
+				try {
+					using var options = System.Text.Json.JsonDocument.Parse(InitializationOptions);
+					if (options.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+						throw new ArgumentException("A language server's initialization options must be a JSON object.");
+				} catch (System.Text.Json.JsonException ex) {
+					throw new ArgumentException("A language server's initialization options are not JSON: " + ex.Message);
+				}
+			}
 			if (string.IsNullOrWhiteSpace(LanguageId))
 				throw new ArgumentException("A language server needs a language id.");
 			if (Extensions == null || Extensions.Count == 0 || Extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))

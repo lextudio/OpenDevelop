@@ -831,6 +831,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
+		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot> GetDotNetSdkAsync(CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			// Discovery reads the disk: off the caller's thread.
+			return Task.Run(() => {
+				var sdk = ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.ResolveEffectiveSdk();
+				return sdk == null || string.IsNullOrEmpty(sdk.DotnetExecutablePath) ? null
+					: new OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot(sdk.RootPath, sdk.DotnetExecutablePath, sdk.HighestSdkVersion ?? "");
+			}, cancellationToken);
+		}
+
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 		{
 			if (registration == null)
@@ -839,10 +850,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// The same wiring a legacy language add-in did at Autostart: the launch spec for the shared LSP client, and the
 			// registry entry that makes the editor's language features ask it. Both last for the session.
 			string pipeName = registration.PipeName;
+			object initializationOptions = registration.InitializationOptions == null ? null
+				: System.Text.Json.JsonDocument.Parse(registration.InitializationOptions).RootElement.Clone();
 			var spec = pipeName == null
-				? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, null, registration.Arguments.ToArray())
+				? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, registration.WorkingDirectory, registration.Arguments.ToArray()) {
+					InitializationOptions = initializationOptions,
+				}
 				// An extension's LanguageServerProvider: each server session is a connection to the pipe the extension serves.
 				: new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, "pipe:" + pipeName) {
+					InitializationOptions = initializationOptions,
 					ConnectAsync = async ct => {
 						var client = new System.IO.Pipes.NamedPipeClientStream(".", pipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
 						try {
