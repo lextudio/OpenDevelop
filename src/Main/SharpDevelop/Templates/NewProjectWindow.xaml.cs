@@ -41,7 +41,27 @@ namespace ICSharpCode.SharpDevelop.Templates
         bool _settingSolutionName;
         IReadOnlyList<string> _recentTemplates = Array.Empty<string>();
 
-        sealed record CategoryChoice(string Header, string Tag);
+        /// <summary>A row of the category list: a group heading (not selectable) or a filter.</summary>
+        sealed record CategoryChoice(string Header, string Tag, Func<TemplateSummary, bool>? Match = null, bool IsHeading = false);
+
+        // What a developer is making, by the template tags that say so; templates matching none are "Other".
+        static readonly (string Name, string[] Tags)[] ProjectTypes = {
+            ("Console", new[] { "Console" }),
+            ("Desktop", new[] { "Desktop", "WPF", "WinForms", "Windows Forms", "Avalonia", "WinUI", "Uno Platform" }),
+            ("Web", new[] { "Web", "Blazor", "API", "gRPC", "Razor", "MVC", "Web API" }),
+            ("Mobile", new[] { "MAUI", "Mobile", "Android", "iOS" }),
+            ("Library", new[] { "Library" }),
+            ("Test", new[] { "Test" }),
+            ("Cloud and services", new[] { "Cloud", "Azure Functions", "Azure", "Aspire", "Service", "Worker", "Microservice" }),
+            ("AI", new[] { "AI", "MCP" }),
+        };
+
+        // Where the result runs, in the order a developer scans for theirs.
+        static readonly string[] Platforms = { "Windows", "macOS", "Linux", "Android", "iOS", "Mac Catalyst", "Browser", "Tizen" };
+
+        static bool HasTag(TemplateSummary template, string tag) =>
+            template.Categories.Any(category => category.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries)
+                .Any(segment => segment.Equals(tag, StringComparison.OrdinalIgnoreCase)));
 
         sealed class TemplateChoice
         {
@@ -202,8 +222,10 @@ namespace ICSharpCode.SharpDevelop.Templates
 			var query = SearchBox.Text.Trim();
 			// A search looks through every template, whichever category is selected: the developer typing a name
 			// should not first have to find the category it is filed under.
-			var category = string.IsNullOrEmpty(query) ? (CategoryList.SelectedItem as CategoryChoice)?.Tag : null;
-			var filtered = category == RecentCategory
+			var selectedCategory = string.IsNullOrEmpty(query) ? CategoryList.SelectedItem as CategoryChoice : null;
+			var category = selectedCategory?.Tag;
+			var filtered = selectedCategory?.Match is { } match ? Templates.Where(match)
+				: category == RecentCategory
 				? Templates.Where(t => _recentTemplates.Contains(t.Identity, StringComparer.OrdinalIgnoreCase)
 					|| (!string.IsNullOrWhiteSpace(t.GroupIdentity) && _recentTemplates.Contains(t.GroupIdentity, StringComparer.OrdinalIgnoreCase)))
 				: Templates.Where(t =>
@@ -343,26 +365,45 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             var lastCategory = SD.PropertyService.Get(LastCategoryKey, AllCategories);
             // Recently used templates first when there are any: most new projects repeat a recent kind.
-            var items = CategoryList.Items.OfType<CategoryChoice>().ToList();
+            var items = CategoryList.Items.OfType<CategoryChoice>().Where(item => !item.IsHeading).ToList();
             CategoryList.SelectedItem = items.FirstOrDefault(item => item.Tag == RecentCategory)
                 ?? items.FirstOrDefault(item => string.Equals(item.Tag, lastCategory, StringComparison.OrdinalIgnoreCase))
                 ?? items.FirstOrDefault();
             TemplateList.Tag = SD.PropertyService.Get(LastTemplateKey, string.Empty);
         }
 
-        /// <summary>Recent, all, then each top-level category (a category's subcategories are in it).</summary>
+        /// <summary>
+        /// Recent and all, then two groups: the kind of project (a fixed list, each shown only if some template is of
+        /// it, with "Other" for the rest) and the platform it runs on (likewise). The templates' own tags mix both and
+        /// run to twenty and more, so they are not listed as they are.
+        /// </summary>
         void AddCategories(IEnumerable<string> categories)
         {
             var items = new List<CategoryChoice>();
             if (_recentTemplates.Count > 0)
                 items.Add(new CategoryChoice("Recent", RecentCategory));
             items.Add(new CategoryChoice(ResourceService.GetString("NewProject.AllTypes"), AllCategories));
-            items.AddRange(categories
-                .Select(category => category.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())
-                .Where(category => !string.IsNullOrWhiteSpace(category))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(category => category, StringComparer.OrdinalIgnoreCase)
-                .Select(category => new CategoryChoice(category!, category!)));
+
+            var types = ProjectTypes
+                .Select(type => new CategoryChoice(type.Name, "type:" + type.Name, t => type.Tags.Any(tag => HasTag(t, tag))))
+                .Where(choice => Templates.Any(choice.Match!))
+                .ToList();
+            var other = new CategoryChoice("Other", "type:Other", t => !ProjectTypes.Any(type => type.Tags.Any(tag => HasTag(t, tag))));
+            if (Templates.Any(other.Match!))
+                types.Add(other);
+            if (types.Count > 0) {
+                items.Add(new CategoryChoice("Project type", string.Empty, IsHeading: true));
+                items.AddRange(types);
+            }
+
+            var platforms = Platforms
+                .Select(platform => new CategoryChoice(platform, "platform:" + platform, t => HasTag(t, platform)))
+                .Where(choice => Templates.Any(choice.Match!))
+                .ToList();
+            if (platforms.Count > 0) {
+                items.Add(new CategoryChoice("Platform", string.Empty, IsHeading: true));
+                items.AddRange(platforms);
+            }
             CategoryList.ItemsSource = items;
         }
 
@@ -556,7 +597,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             // A project added to a solution goes beside it; that says nothing about where new solutions belong.
             if (_createNewSolution)
                 ProjectAndSolutionOptions.DefaultProjectCreationPath = Location;
-            if ((CategoryList.SelectedItem as CategoryChoice)?.Tag is { } category && category != RecentCategory)
+            if (CategoryList.SelectedItem is CategoryChoice { IsHeading: false, Tag: var category } && category != RecentCategory)
                 SD.PropertyService.Set(LastCategoryKey, category);
             var templateKey = string.IsNullOrWhiteSpace(SelectedTemplate.GroupIdentity) ? SelectedTemplate.Identity : SelectedTemplate.GroupIdentity!;
             SD.PropertyService.Set(RecentTemplatesKey, string.Join("|", new[] { templateKey }
