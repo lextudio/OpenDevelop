@@ -231,12 +231,15 @@ namespace OpenDevelop.Extensibility.Build
 					container.Add(Ordered(menu, placement.SubmenuOrder));
 				}
 				if (menu is null) {
+					var (submenuBefore, submenuAfter) = !string.IsNullOrEmpty(placement.SubmenuInsertBefore) || !string.IsNullOrEmpty(placement.SubmenuInsertAfter)
+						? (placement.SubmenuInsertBefore, placement.SubmenuInsertAfter)
+						: DefaultInsertPosition(placement.AddInTreePath.Substring(0, placement.AddInTreePath.LastIndexOf('/')));
 					menu = new XElement("MenuItem",
 						new XAttribute("id", placement.SubmenuId!),
 						new XAttribute("label", placement.SubmenuDisplayName!),
 						new XAttribute("type", "Menu"),
-						string.IsNullOrEmpty(placement.SubmenuInsertBefore) ? null : new XAttribute("insertbefore", placement.SubmenuInsertBefore),
-						string.IsNullOrEmpty(placement.SubmenuInsertAfter) ? null : new XAttribute("insertafter", placement.SubmenuInsertAfter));
+						string.IsNullOrEmpty(submenuBefore) ? null : new XAttribute("insertbefore", submenuBefore),
+						string.IsNullOrEmpty(submenuAfter) ? null : new XAttribute("insertafter", submenuAfter));
 					if (placement.SubmenuSeparatorBefore)
 						container.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"),
 							new XAttribute("id", placement.SubmenuId + ".Separator")), placement.SubmenuOrder));
@@ -502,15 +505,16 @@ namespace OpenDevelop.Extensibility.Build
 					if (placement.IsToolBar)
 						throw new InvalidOperationException($"{anchor.FullName} is placed on a toolbar ({placement.AddInTreePath}); dynamic command anchors go in menus.");
 					XElement menu = Container(paths, placement);
+					var (anchorBefore, anchorAfter) = placement.HasInsertPosition ? (placement.InsertBefore, placement.InsertAfter) : DefaultInsertPosition(placement.AddInTreePath);
 					if (configuration.SeparatorBefore)
 						menu.Add(Ordered(new XElement("MenuItem", new XAttribute("type", "Separator"), new XAttribute("id", anchor.FullName + ".Separator"),
-							string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore)), placement.Priority ?? configuration.Order));
+							string.IsNullOrEmpty(anchorBefore) ? null : new XAttribute("insertbefore", anchorBefore)), placement.Priority ?? configuration.Order));
 					menu.Add(Ordered(new XElement("MenuItem",
 						new XAttribute("id", anchor.FullName!),
 						new XAttribute("type", "Builder"),
 						new XAttribute("class", anchor.FullName!),
-						string.IsNullOrEmpty(placement.InsertBefore) ? null : new XAttribute("insertbefore", placement.InsertBefore),
-						string.IsNullOrEmpty(placement.InsertAfter) ? null : new XAttribute("insertafter", placement.InsertAfter)), placement.Priority ?? configuration.Order));
+						string.IsNullOrEmpty(anchorBefore) ? null : new XAttribute("insertbefore", anchorBefore),
+						string.IsNullOrEmpty(anchorAfter) ? null : new XAttribute("insertafter", anchorAfter)), placement.Priority ?? configuration.Order));
 				}
 			}
 			// [Contribution] static MenuConfiguration and ToolbarConfiguration properties: menus and toolbars that list their
@@ -1760,7 +1764,16 @@ namespace OpenDevelop.Extensibility.Build
 		static (string? InsertBefore, string? InsertAfter) InsertPosition(CommandConfiguration configuration, CommandPlacement placement) =>
 			placement.HasInsertPosition ? (placement.InsertBefore, placement.InsertAfter)
 			: placement.IsToolBar ? (null, null)
-			: (configuration.InsertBefore, configuration.InsertAfter);
+			: !string.IsNullOrEmpty(configuration.InsertBefore) || !string.IsNullOrEmpty(configuration.InsertAfter) ? (configuration.InsertBefore, configuration.InsertAfter)
+			: DefaultInsertPosition(placement.AddInTreePath);
+
+		/// <summary>
+		/// Where an item goes in an IDE menu when neither its placement nor its command says. The Tools menu ends with
+		/// Options after its LastSeparator, so an item without a position, which would otherwise be appended after Options,
+		/// goes into the group above it (between Separator2 and LastSeparator), as Visual Studio keeps Options last.
+		/// </summary>
+		static (string? InsertBefore, string? InsertAfter) DefaultInsertPosition(string path) =>
+			path == CommandPlacement.KnownPlacements.ToolsMenu.AddInTreePath ? ("LastSeparator", "Separator2") : (null, null);
 
 		static string ItemId(Type type, CommandConfiguration configuration) => string.IsNullOrEmpty(configuration.ItemId) ? type.FullName! : configuration.ItemId;
 
@@ -1938,7 +1951,9 @@ namespace OpenDevelop.Extensibility.Build
 						if (placement.IsToolBar)
 							throw new InvalidOperationException($"The menu {id} is placed on a toolbar ({placement.AddInTreePath}); use a ToolbarConfiguration.");
 						XElement container = Container(paths, placement);
-						var (insertBefore, insertAfter) = placement.HasInsertPosition ? (placement.InsertBefore, placement.InsertAfter) : (menu.InsertBefore, menu.InsertAfter);
+						var (insertBefore, insertAfter) = placement.HasInsertPosition ? (placement.InsertBefore, placement.InsertAfter)
+							: !string.IsNullOrEmpty(menu.InsertBefore) || !string.IsNullOrEmpty(menu.InsertAfter) ? (menu.InsertBefore, menu.InsertAfter)
+							: DefaultInsertPosition(placement.AddInTreePath);
 						var element = new XElement("MenuItem",
 							new XAttribute("id", id),
 							new XAttribute("label", menu.DisplayName),
