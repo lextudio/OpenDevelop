@@ -88,7 +88,7 @@ namespace ICSharpCode.ILSpyAddIn
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new OpenAssemblyCommand().Run());
+			=> OpenAssemblyCommand.RunAsync(Extensibility, cancellationToken);
 	}
 
 	/// <summary>The ILSpy toolbar's Open button. Kept on a toolbar because LibreWPF cannot open nested menu popups.</summary>
@@ -103,7 +103,7 @@ namespace ICSharpCode.ILSpyAddIn
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => new OpenAssemblyCommand().Run());
+			=> OpenAssemblyCommand.RunAsync(Extensibility, cancellationToken);
 	}
 
 	/// <summary>Opens the selected module of the debugger's Loaded Modules pad in ILSpy.</summary>
@@ -119,7 +119,7 @@ namespace ICSharpCode.ILSpyAddIn
 		{
 			string? path = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
 			if (!string.IsNullOrEmpty(path))
-				await SD.MainThread.InvokeAsync(() => OpenLoadedModuleInILSpyCommand.Open(path));
+				await Extensibility.Documents().OpenDocumentAsync(OpenLoadedModuleInILSpyCommand.DecompiledPath(path), cancellationToken);
 		}
 	}
 

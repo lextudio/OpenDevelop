@@ -14,16 +14,14 @@
 // DEALINGS IN THE SOFTWARE.
 
 using ICSharpCode.Core;
-using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.ILSpyAddIn
 {
 	/// <summary>Opens a module of the debugged process in ILSpy (OpenLoadedModuleInILSpyExtensionCommand).</summary>
 	static class OpenLoadedModuleInILSpyCommand
 	{
-		public static void Open(string path)
-		{
-			SD.FileService.OpenFile(new DecompiledTypeReference(FileName.Create(path), default(ICSharpCode.TypeSystem.TopLevelTypeName)).ToFileName());
-		}
+		/// <summary>The ilspy:// document path of the module's decompiled view, which ILSpyDisplayBinding opens.</summary>
+		public static string DecompiledPath(string path)
+			=> new DecompiledTypeReference(FileName.Create(path), default(ICSharpCode.TypeSystem.TopLevelTypeName)).ToFileName().ToString();
 	}
 }

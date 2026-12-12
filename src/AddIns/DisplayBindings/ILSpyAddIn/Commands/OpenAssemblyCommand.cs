@@ -1,32 +1,29 @@
-using Microsoft.Win32;
+using System.Threading;
+using System.Threading.Tasks;
 
-using ICSharpCode.Core;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.ILSpyAddIn.Commands
 {
 	/// <summary>
-	/// File &gt; Open &gt; Assembly: loads the selected assembly into the real, hosted ILSpy
-	/// AssemblyTreeModel and shows its pads (Assemblies/Search/Analyzer/Decompiled Code)
-	/// alongside OpenDevelop's own.
+	/// File &gt; Open &gt; Assembly: asks for an assembly and opens it as a document, which AssemblyDisplayBinding
+	/// hands to the real, hosted ILSpy (its pads: Assemblies/Search/Analyzer/Decompiled Code).
 	/// </summary>
-	public sealed class OpenAssemblyCommand
+	public static class OpenAssemblyCommand
 	{
-		public void Run()
+		public static async Task RunAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
 		{
-			var dialog = new OpenFileDialog {
-				AddExtension = true,
-				Filter = ".NET assemblies (*.dll;*.exe;*.winmd;*.wasm)|*.dll;*.exe;*.winmd;*.wasm" +
-					"|NuGet Packages (*.nupkg)|*.nupkg" +
-					"|Portable Program Database (*.pdb)|*.pdb" +
-					"|All files (*.*)|*.*",
-				FilterIndex = 0,
-				Multiselect = false,
-				CheckFileExists = true,
-			};
-
-			if (dialog.ShowDialog() == true) {
-				_ = IlSpyWorkspaceHost.OpenAssemblyAsync(dialog.FileName);
-			}
+			string? path = await extensibility.Shell().ShowOpenFileDialogAsync(new FileDialogOptions {
+				Filters = new DialogFilters(
+					new DialogFilter(".NET assemblies", ".dll", ".exe", ".winmd", ".wasm"),
+					new DialogFilter("NuGet Packages", ".nupkg"),
+					new DialogFilter("Portable Program Database", ".pdb"),
+					new DialogFilter("All files", "*")),
+			}, cancellationToken);
+			if (path != null)
+				await extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
 		}
 	}
 }
