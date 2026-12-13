@@ -2675,10 +2675,10 @@ system. I don't think that it needs translation.</comment>
     <value>Custom Syntax Themes</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
-    <value>Your own syntax themes, each kept under a name. Import the Text Editor colours of a Visual Studio .vssettings file to make one; choose it under Syntax Theme.</value>
+    <value>Your own syntax themes, each kept under a name. Import a Visual Studio .vssettings file or a VS Code colour theme (.json) to make one; choose it under Syntax Theme.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
-    <value>Import .vssettings...</value>
+    <value>Import...</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
     <value>Rename...</value>

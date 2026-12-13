@@ -10,7 +10,7 @@ using Microsoft.Win32;
 namespace ICSharpCode.AvalonEdit.AddIn.Options
 {
 	/// <summary>
-	/// Tools &gt; Options &gt; Text Editor &gt; Custom Syntax Themes: import a .vssettings as a new named theme, rename or
+	/// Tools &gt; Options &gt; Text Editor &gt; Custom Syntax Themes: import a .vssettings or a VS Code theme .json as a new named theme, rename or
 	/// delete one. Each change is saved at once (CustomSyntaxThemes); Syntax Theme picks which one is used.
 	/// </summary>
 	public sealed class CustomSyntaxThemesPanel : UserControl
@@ -65,16 +65,16 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		void ImportFile()
 		{
 			var dialog = new OpenFileDialog {
-				Filter = "Visual Studio settings (*.vssettings)|*.vssettings|All files (*.*)|*.*",
+				Filter = SyntaxThemeImport.FileFilter,
 				CheckFileExists = true,
 			};
 			if (dialog.ShowDialog() != true)
 				return;
 			string name = SD.MessageService.ShowInputBox("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt}",
-				"${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import}", Path.GetFileNameWithoutExtension(dialog.FileName));
+				"${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import}", SyntaxThemeImport.DefaultName(dialog.FileName));
 			if (name == null)
 				return;
-			var theme = VSSettingsThemeImporter.Import(dialog.FileName, name, out string error);
+			var theme = SyntaxThemeImport.Import(dialog.FileName, name, out string error);
 			if (theme == null) {
 				SD.MessageService.ShowError(error);
 				return;

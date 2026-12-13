@@ -2174,10 +2174,10 @@
     <value>自訂語法主題</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
-    <value>你自己的語法主題，每個都以名稱保存。匯入 Visual Studio .vssettings 檔案中的文字編輯器色彩即可建立；在「語法主題」中選用。</value>
+    <value>你自己的語法主題，每個都以名稱保存。匯入 Visual Studio .vssettings 檔案或 VS Code 色彩主題（.json）即可建立；在「語法主題」中選用。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
-    <value>匯入 .vssettings...</value>
+    <value>匯入...</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
     <value>重新命名...</value>
