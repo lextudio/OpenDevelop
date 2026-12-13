@@ -760,6 +760,19 @@ namespace Debugger.AddIn.Service.Dap
 		/// </summary>
 		static readonly TimeSpan ResolveStackFrameTimeout = TimeSpan.FromMinutes(4);
 
+		/// <summary>
+		/// SharpDbg's custom <c>sourceLink</c>: the URL that the module's SourceLink document maps <paramref name="path"/> to,
+		/// or null when there is none (no SourceLink, no match, an error answer, or no adapter).
+		/// </summary>
+		public async Task<string> GetSourceLinkUrlAsync(string path)
+		{
+			if (client == null || string.IsNullOrEmpty(path))
+				return null;
+			JsonObject response = await client.SendRequestAsync("sourceLink", new JsonObject { ["path"] = path }).ConfigureAwait(false);
+			bool success = response?["success"] == null || response["success"].GetValue<bool>();
+			return success && response?["body"]?["url"] is JsonValue url && url.TryGetValue<string>(out var text) && !string.IsNullOrEmpty(text) ? text : null;
+		}
+
 		public async Task<DapStackFrameInfo> ResolveStackFrameAsync(DapStackFrameInfo frame)
 		{
 			if (client == null)

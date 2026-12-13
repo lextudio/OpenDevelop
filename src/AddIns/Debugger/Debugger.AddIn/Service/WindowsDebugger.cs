@@ -519,6 +519,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					: CurrentSession.GetStackFramesAsync(CurrentThread.Id, 0, 1)).ConfigureAwait(false)
 				: Array.Empty<DapStackFrameInfo>();
 			CurrentStackFrame = isExceptionStop ? SelectExceptionStopFrame(frames) : frames.FirstOrDefault();
+			await UseSourceLinkAsync(CurrentSession, CurrentStackFrame).ConfigureAwait(false);
 			var activeStatements = frames
 				.Where(f => f != null && !string.IsNullOrEmpty(f.FilePath) && f.Line > 0)
 				.Select(f => new ActiveStatement(FileName.Create(f.FilePath), f.Line, f.EndLine > 0 ? f.EndLine : f.Line))
@@ -595,6 +596,30 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			return frame != null && !string.IsNullOrEmpty(frame.FilePath)
 				&& frame.DecompiledSource == null && !IsDecompiledPath(frame.FilePath);
+		}
+
+		/// <summary>
+		/// A frame in a package built elsewhere reports a source path from the build machine, which does not exist here.
+		/// When the module's SourceLink maps that path to a URL, download the file and point the frame at the copy, so
+		/// stopping or stepping into it shows the real source. Leaves the frame alone when there is no SourceLink or the
+		/// download fails; never throws.
+		/// </summary>
+		static async Task UseSourceLinkAsync(DapSession session, DapStackFrameInfo frame)
+		{
+			if (session == null || frame == null || !HasSourceFile(frame) || File.Exists(frame.FilePath))
+				return;
+			try {
+				string url = await session.GetSourceLinkUrlAsync(frame.FilePath).ConfigureAwait(false);
+				if (url == null)
+					return;
+				string local = await SourceLinkCache.Default.GetFileAsync(url, frame.FilePath).ConfigureAwait(false);
+				if (local != null) {
+					AddInLog.Log.Info("Debugger: showing " + frame.FilePath + " from SourceLink " + url);
+					frame.FilePath = local;
+				}
+			} catch (Exception ex) {
+				AddInLog.Log.Warn("Debugger: could not get SourceLink source for " + frame.FilePath, ex);
+			}
 		}
 
 		static bool IsDecompiledPath(string path)
@@ -1394,6 +1419,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var session = CurrentSession;
 			if (session == null || frame == null)
 				return result;
+			await UseSourceLinkAsync(session, frame).ConfigureAwait(true);
 
 			if (frame.DecompiledSource == null && ((string.IsNullOrEmpty(frame.FilePath) && !frame.IsResolved) || IsDecompiledPath(frame.FilePath))) {
 				try {
