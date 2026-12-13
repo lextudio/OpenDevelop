@@ -17,48 +17,41 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Windows;
-using ICSharpCode.SharpDevelop;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Controls;
 using ICSharpCode.AddInManager2.ViewModel;
+using ICSharpCode.SharpDevelop.Extensibility;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.AddInManager2.View
 {
-	public partial class AddInManagerView : Window, IDisposable
+	/// <summary>The AddIn Manager: its lists and their entries, shown in a Keystone dialog (<see cref="ShowAsync"/>).</summary>
+	public partial class AddInManagerView : UserControl, IDisposable
 	{
 		public AddInManagerView()
 		{
 			InitializeComponent();
-			
-			ICSharpCode.SharpDevelop.Gui.FormLocationHelper.ApplyWindow(this, "AddInManager2.WindowBounds", true);
 		}
-		
-		/// <summary>
-		/// Creates a new <see cref="ICSharpCode.AddInManager2.View.AddInManagerView"/> instance.
-		/// </summary>
-		/// <returns>New <see cref="ICSharpCode.AddInManager2.View.AddInManagerView"/> instance.</returns>
-		public static AddInManagerView Create()
+
+		public AddInManagerViewModel ViewModel => DataContext as AddInManagerViewModel;
+
+		/// <summary>Tools &gt; AddIn Manager: the manager as a modal dialog; <paramref name="showUpdates"/> opens it on the Updates list.</summary>
+		public static async Task ShowAsync(OpenDevelopExtensibility extensibility, bool showUpdates, CancellationToken cancellationToken)
 		{
-			return new AddInManagerView()
-			{
-				Owner = SD.Workbench.MainWindow
-			};
+			using var content = await WpfControlWrapper.CreateAsync(() => {
+				var view = new AddInManagerView();
+				if (showUpdates && view.ViewModel != null)
+					view.ViewModel.UpdatedAddInsViewModel.IsExpandedInView = true;
+				return view;
+			}, cancellationToken);
+			await extensibility.Shell().ShowDialogAsync(content, "%AddInManager.Title%", DialogOption.Close, cancellationToken);
 		}
-		
-		public AddInManagerViewModel ViewModel
-		{
-			get
-			{
-				return DataContext as AddInManagerViewModel;
-			}
-		}
-		
+
 		public void Dispose()
 		{
-			var viewModel = DataContext as AddInManagerViewModel;
-			if (viewModel != null)
-			{
-				viewModel.Dispose();
-			}
+			(DataContext as AddInManagerViewModel)?.Dispose();
 		}
 	}
 }

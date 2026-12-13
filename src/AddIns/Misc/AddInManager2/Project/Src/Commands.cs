@@ -49,10 +49,7 @@ namespace ICSharpCode.AddInManager2
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => {
-				using (AddInManagerView view = AddInManagerView.Create())
-					view.ShowDialog();
-			});
+			=> AddInManagerView.ShowAsync(Extensibility, showUpdates: false, cancellationToken);
 	}
 
 	/// <summary>At startup (which also loads the DevFlow probes): looks for add-in updates when the option is on.</summary>
@@ -71,10 +68,9 @@ namespace ICSharpCode.AddInManager2
 				return Task.CompletedTask;
 			// The lookup is an optional convenience that starts on its own during every startup; it reads the
 			// release lists of the trusted repositories (from the cache when recent) and never throws.
-			return SD.MainThread.InvokeAsync(() => {
-				updateNotifier = new UpdateNotifier();
-				_ = updateNotifier.StartUpdateLookupAsync();
-			});
+			updateNotifier = new UpdateNotifier(Extensibility);
+			_ = updateNotifier.StartUpdateLookupAsync();
+			return Task.CompletedTask;
 		}
 	}
 

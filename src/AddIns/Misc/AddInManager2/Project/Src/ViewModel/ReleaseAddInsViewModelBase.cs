@@ -29,6 +29,10 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			Initialize();
 		}
 
+		// The view model's thread (the UI thread that created it); the release service raises its event where a refresh
+		// ends, which may be a pool thread when the startup update lookup refreshed the cache.
+		private readonly System.Windows.Threading.Dispatcher _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+
 		private void Initialize()
 		{
 			IsSearchable = true;
@@ -133,6 +137,11 @@ namespace ICSharpCode.AddInManager2.ViewModel
 
 		private void Releases_Changed(object sender, EventArgs e)
 		{
+			if (!_dispatcher.CheckAccess())
+			{
+				_dispatcher.BeginInvoke(new Action(() => Releases_Changed(sender, e)));
+				return;
+			}
 			if (!IsDisposed)
 			{
 				ReadPackages();

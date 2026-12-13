@@ -18,19 +18,24 @@ namespace ICSharpCode.AddInManager2
 	public static class AddInManagerDevFlowActions
 	{
 		static AddInManagerView? shown;
+		static System.Windows.Window? shownWindow;
 
 		[DevFlowAction("od.addin-manager.show", Description = "Show the real AddIn Manager window without blocking (Show, not ShowDialog) and report what it bound: each list's title, entry count, expansion and message. Replaces a window opened before. Close it with od.addin-manager.close.")]
 		public static string Show()
 		{
 			Close();
-			var view = AddInManagerView.Create();
-			view.Show();
+			// The command shows the control in a modal Keystone dialog; the probe hosts it in a window of its own.
+			var view = new AddInManagerView();
+			var window = new System.Windows.Window { Content = view, Title = ICSharpCode.SharpDevelop.SD.ResourceService.GetString("AddInManager.Title"),
+				SizeToContent = System.Windows.SizeToContent.WidthAndHeight, Owner = ICSharpCode.SharpDevelop.SD.Workbench.MainWindow };
+			window.Show();
 			shown = view;
+			shownWindow = window;
 			var viewModel = view.ViewModel;
 			return JsonSerializer.Serialize(new {
 				success = viewModel != null,
 				loaded = view.IsLoaded,
-				title = view.Title,
+				title = window.Title,
 				lists = viewModel?.ViewModels.Select(v => new {
 					type = v.GetType().Name,
 					title = v.TitleWithHighlight,
@@ -48,9 +53,10 @@ namespace ICSharpCode.AddInManager2
 		{
 			bool wasOpen = shown != null;
 			if (shown != null) {
-				shown.Close();
+				shownWindow?.Close();
 				shown.Dispose();
 				shown = null;
+				shownWindow = null;
 			}
 			return JsonSerializer.Serialize(new { success = true, wasOpen });
 		}

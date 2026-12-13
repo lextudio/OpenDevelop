@@ -34,16 +34,18 @@ namespace ICSharpCode.AddInManager2
 	public class UpdateNotifier
 	{
 		private readonly IAddInManagerServices _services;
+		private readonly OpenDevelopExtensibility _extensibility;
 		private bool _hasNotified;
 		
-		public UpdateNotifier()
-			: this(AddInManagerServices.Services)
+		public UpdateNotifier(OpenDevelopExtensibility extensibility)
+			: this(AddInManagerServices.Services, extensibility)
 		{
 		}
 
-		public UpdateNotifier(IAddInManagerServices services)
+		public UpdateNotifier(IAddInManagerServices services, OpenDevelopExtensibility extensibility)
 		{
 			_services = services;
+			_extensibility = extensibility;
 		}
 		
 		/// <summary>
@@ -81,15 +83,7 @@ namespace ICSharpCode.AddInManager2
 		
 		private void ShowUpdates()
 		{
-			using (AddInManagerView view = AddInManagerView.Create())
-			{
-				var viewModel = view.ViewModel;
-				if (viewModel != null)
-				{
-					viewModel.UpdatedAddInsViewModel.IsExpandedInView = true;
-				}
-				view.ShowDialog();
-			}
+			AddInManagerView.ShowAsync(_extensibility, showUpdates: true, CancellationToken.None).FireAndForget();
 		}
 	}
 }

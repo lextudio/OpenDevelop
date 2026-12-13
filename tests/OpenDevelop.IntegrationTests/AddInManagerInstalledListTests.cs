@@ -56,6 +56,45 @@ public class AddInManagerInstalledListTests
         }
     }
 
+    // Tools > AddIn Manager: the real command shows the manager in a Keystone dialog (Shell().ShowDialogAsync with the
+    // view in a WpfControlWrapper), titled as before, whose Close button ends it.
+    [Fact]
+    public async Task ToolsMenu_ShowsTheManagerInAKeystoneDialog()
+    {
+        string work = Path.Combine(Path.GetTempPath(), "od-it-addin-dialog-" + Guid.NewGuid().ToString("N"));
+        string config = Directory.CreateDirectory(Path.Combine(work, "config")).FullName;
+        try
+        {
+            using var ide = await IsolatedIde.StartAsync(config);
+            var started = await ide.InvokeAsync("od.menu.start-path", "/SharpDevelop/Workbench/MainMenu/Tools", "ICSharpCode.AddInManager2.ShowAddInManagerCommand");
+            Assert.True(started.GetProperty("success").GetBoolean() && started.GetProperty("started").GetBoolean(), started.ToString());
+
+            JsonElement read = default;
+            for (int i = 0; i < 300; i++)
+            {
+                read = await ide.InvokeAsync("od.extension-dialog.read", "CloseButton");
+                if (read.GetProperty("success").GetBoolean() && read.GetProperty("shown").GetBoolean())
+                    break;
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            Assert.True(read.GetProperty("shown").GetBoolean(), "The AddIn Manager dialog never showed: " + read);
+            Assert.Equal("AddIn Manager", read.GetProperty("title").GetString());
+
+            var clicked = await ide.InvokeAsync("od.extension-dialog.click", "CloseButton");
+            Assert.True(clicked.GetProperty("executed").GetBoolean(), clicked.ToString());
+            for (int i = 0; i < 100 && read.GetProperty("shown").GetBoolean(); i++)
+            {
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+                read = await ide.InvokeAsync("od.extension-dialog.read", "CloseButton");
+            }
+            Assert.False(read.GetProperty("shown").GetBoolean(), "The dialog is still shown: " + read);
+        }
+        finally
+        {
+            try { Directory.Delete(work, true); } catch (IOException) { }
+        }
+    }
+
     /// <summary>A manifest in the user add-in directory, the shape an installed package takes after a restart.</summary>
     static void WriteUserAddIn(string directory)
     {

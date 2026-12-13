@@ -1,4 +1,4 @@
-<Window
+<UserControl
 	x:Class="ICSharpCode.AddInManager2.View.AddInManagerView"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:core="clr-namespace:ICSharpCode.Core.Presentation;assembly=ICSharpCode.Core.Presentation"
@@ -9,13 +9,9 @@
 	xmlns:model="clr-namespace:ICSharpCode.AddInManager2.Model;assembly=ICSharpCode.SharpDevelop"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	Height="480"
-	Width="640"
-	MinHeight="380"
-	MinWidth="440"
-	Style="{x:Static core:GlobalStyles.DialogWindowStyle}"
-	WindowStartupLocation="CenterOwner">
+	Width="640">
 	
-	<Window.Resources>
+	<UserControl.Resources>
 		<Style TargetType="Button" BasedOn="{x:Static core:GlobalStyles.ButtonStyle}"/>
 		<aimvm:AddInManagerViewModel x:Key="ViewModel"/>
 		<BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
@@ -74,15 +70,11 @@
 				IsExpanded="{Binding IsExpandedInView}">
 			</Expander>
 		</DataTemplate>
-	</Window.Resources>
+	</UserControl.Resources>
 	
-	<Window.DataContext>
+	<UserControl.DataContext>
 		<Binding Source="{StaticResource ViewModel}" />
-	</Window.DataContext>
-	
-	<Window.Title>
-		<Binding Path="Title"/>
-	</Window.Title>
+	</UserControl.DataContext>
 	
 	<Grid x:Name="MainPanel">
 		<Grid.ColumnDefinitions>
@@ -105,7 +97,6 @@
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto"/>
 					<ColumnDefinition Width="*"/>
-					<ColumnDefinition Width="Auto"/>
 				</Grid.ColumnDefinitions>
 				<StackPanel>
 					<Image
@@ -118,10 +109,6 @@
 					TextTrimming="CharacterEllipsis"
 					Text="{Binding Path=Message}"
 					ToolTip="{Binding Path=Message}" />
-				<Button
-					Grid.Column="2"
-					Content="{od:Localize Global.CloseButtonText}"
-					IsCancel="True"/>
 			</Grid>
 			
 			<Grid x:Name="contentAreaGrid">
@@ -140,4 +127,4 @@
 			</Grid>
 		</DockPanel>
 	</Grid>
-</Window>
+</UserControl>
