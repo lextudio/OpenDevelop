@@ -2170,6 +2170,27 @@
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
     <value>淺色 IDE 主題：</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName" xml:space="preserve">
+    <value>自訂語法主題</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
+    <value>你自己的語法主題，每個都以名稱保存。匯入 Visual Studio .vssettings 檔案中的文字編輯器色彩即可建立；在「語法主題」中選用。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
+    <value>匯入 .vssettings...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
+    <value>重新命名...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt" xml:space="preserve">
+    <value>主題名稱：</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.DeleteQuestion" xml:space="preserve">
+    <value>刪除語法主題「{0}」？</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName" xml:space="preserve">
     <value>語法主題</value>
   </data>

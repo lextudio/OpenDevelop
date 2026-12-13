@@ -2671,6 +2671,27 @@ system. I don't think that it needs translation.</comment>
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
     <value>Light IDE theme:</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName" xml:space="preserve">
+    <value>Custom Syntax Themes</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
+    <value>Your own syntax themes, each kept under a name. Import the Text Editor colours of a Visual Studio .vssettings file to make one; choose it under Syntax Theme.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
+    <value>Import .vssettings...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
+    <value>Rename...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt" xml:space="preserve">
+    <value>Name of the theme:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.DeleteQuestion" xml:space="preserve">
+    <value>Delete the syntax theme "{0}"?</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName" xml:space="preserve">
     <value>Syntax Theme</value>
   </data>

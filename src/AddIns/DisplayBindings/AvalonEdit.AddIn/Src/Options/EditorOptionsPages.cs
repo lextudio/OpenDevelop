@@ -106,11 +106,22 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			=> TextMateThemes.Entries(dark).Any(e => e.Value == value) ? value : dark ? TextMateThemes.DefaultDark : TextMateThemes.DefaultLight;
 	}
 
+	/// <summary>Tools &gt; Options &gt; Text Editor &gt; Custom Syntax Themes: import, rename and delete the user's syntax themes.</summary>
+	[Contribution]
+	public sealed class EditorCustomSyntaxThemesOptionsPage : OptionsPage
+	{
+		public override OptionsPageConfiguration OptionsPageConfiguration => new("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName}") { ParentCategory = KnownSettingCategories.TextEditor, Order = 5 };
+
+		// Every change is saved when it is made, so there is nothing to save with the dialog.
+		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
+			=> WpfControlWrapper.CreateOptionsPageAsync(() => new CustomSyntaxThemesPanel(), panel => { }, cancellationToken);
+	}
+
 	/// <summary>Tools &gt; Options &gt; Text Editor &gt; Highlighting.</summary>
 	[Contribution]
 	public sealed class EditorHighlightingOptionsPage : OptionsPage
 	{
-		public override OptionsPageConfiguration OptionsPageConfiguration => new("${res:Dialog.Options.TextEditorOptions.EditHighlighting.Title}") { ParentCategory = KnownSettingCategories.TextEditor, Order = 5 };
+		public override OptionsPageConfiguration OptionsPageConfiguration => new("${res:Dialog.Options.TextEditorOptions.EditHighlighting.Title}") { ParentCategory = KnownSettingCategories.TextEditor, Order = 6 };
 
 		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 			=> WpfControlWrapper.CreateOptionsPageAsync(() => {
