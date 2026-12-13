@@ -30,18 +30,17 @@
 				<ColumnDefinition></ColumnDefinition>
 				<ColumnDefinition></ColumnDefinition>
 			</Grid.ColumnDefinitions>
-			<TextBlock
-				Text="{core:Localize Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel}"></TextBlock>
+			<Label Padding="5,0,0,2" Target="{Binding ElementName=listView}"
+				Content="{core:Localize Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel}"></Label>
 			<ListView
 				x:Name="listView"
 				Margin="5,0,5,5"
 				Grid.Row="1"
 				Grid.RowSpan="6"
 				SelectionChanged="ListView_SelectionChanged"></ListView>
-			<TextBlock
-				Text="{core:Localize Dialog.Options.IDEOptions.TaskListOptions.NameLabel}"
-				Margin="5,0,0,0"
-				Grid.Column="1"></TextBlock>
+			<Label Padding="5,0,0,2" Target="{Binding ElementName=taskText}"
+				Content="{core:Localize Dialog.Options.IDEOptions.TaskListOptions.NameLabel}"
+				Grid.Column="1"></Label>
 			<TextBox
 				x:Name="taskText"
 				Margin="5,0,5,0"

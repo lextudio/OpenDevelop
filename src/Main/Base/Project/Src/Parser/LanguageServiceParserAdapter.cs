@@ -25,12 +25,40 @@ public sealed class LanguageServiceParserAdapter : IParserService
 	readonly Dictionary<FileName, FileEntry> files = new Dictionary<FileName, FileEntry>();
 	volatile Snapshot currentSnapshot;
 
-	/// <summary>Comment tokens that the parser recognises as Task List entries.
-	/// Defaults mirror Visual Studio's out-of-box set.</summary>
-	public IReadOnlyList<string> TaskListTokens { get; set; } = new[]
+	/// <summary>The property that stores the Task List tokens (Tools &gt; Options &gt; Task List).</summary>
+	public const string TaskListTokensProperty = "SharpDevelop.TaskListTokens";
+
+	/// <summary>The tokens until the user changes them; they mirror Visual Studio's out-of-box set.</summary>
+	public static readonly IReadOnlyList<string> DefaultTaskListTokens = new[]
 	{
 		"TODO", "HACK", "FIXME", "UNDONE", "NOTE",
 	};
+
+	/// <summary>Raised on the main thread after <see cref="TaskListTokens"/> changed.</summary>
+	public static event EventHandler TaskListTokensChanged;
+
+	IReadOnlyList<string> taskListTokens;
+
+	/// <summary>Comment tokens that the parser recognises as Task List entries, kept in the user's properties.</summary>
+	public IReadOnlyList<string> TaskListTokens {
+		get {
+			if (taskListTokens == null) {
+				var properties = SD.GetService<IPropertyService>();
+				var stored = properties != null && properties.Contains(TaskListTokensProperty)
+					? properties.GetList<string>(TaskListTokensProperty) : null;
+				taskListTokens = stored != null && stored.Count > 0 ? stored.ToArray() : DefaultTaskListTokens;
+			}
+			return taskListTokens;
+		}
+		set {
+			var tokens = (value ?? DefaultTaskListTokens).ToArray();
+			if (tokens.SequenceEqual(TaskListTokens))
+				return;
+			taskListTokens = tokens;
+			SD.GetService<IPropertyService>()?.SetList(TaskListTokensProperty, tokens);
+			TaskListTokensChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
 
 	public ILoadSolutionProjectsThread LoadSolutionProjectsThread { get; } = new NullLoadSolutionProjectsThread();
 

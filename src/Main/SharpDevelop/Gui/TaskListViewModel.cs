@@ -168,10 +168,9 @@ internal sealed class TaskListViewModel : ToolPaneModel
         var toolBar = ToolBarService.CreateToolBar(contentPanel, this, "/SharpDevelop/Pads/TaskList/Toolbar");
         var items = (IList)toolBar.ItemsSource;
 
-        foreach (string token in tokens) {
-            items.Add(new Separator());
-            items.Add(new TaskListTokensToolbarCheckBox(token));
-        }
+        tokenToolBarItems = items;
+        AddTokenButtons(tokens);
+        LanguageServiceParserAdapter.TaskListTokensChanged += (_, _) => TaskListTokensChanged();
 
         toolBar.Items.OfType<ComboBox>().ForEach(b => b.MinWidth = 75);
 
@@ -194,6 +193,74 @@ internal sealed class TaskListViewModel : ToolPaneModel
             && element.IsDescendantOf(item)) {
             SD.FileService.JumpToFilePosition(task.FileName, task.Line, task.Column);
         }
+    }
+
+    IList tokenToolBarItems;
+    readonly List<object> tokenButtons = new List<object>();
+
+    void AddTokenButtons(IReadOnlyList<string> tokens)
+    {
+        foreach (string token in tokens) {
+            var separator = new Separator();
+            var button = new TaskListTokensToolbarCheckBox(token);
+            tokenToolBarItems.Add(separator);
+            tokenToolBarItems.Add(button);
+            tokenButtons.Add(separator);
+            tokenButtons.Add(button);
+        }
+    }
+
+    // Tools > Options changed the tokens: show one button per token and find the comments of the new set.
+    void TaskListTokensChanged()
+    {
+        IReadOnlyList<string> tokens = SD.ParserService.TaskListTokens;
+        foreach (object item in tokenButtons)
+            tokenToolBarItems.Remove(item);
+        tokenButtons.Clear();
+        foreach (string token in displayedTokens.Keys.Except(tokens).ToList())
+            displayedTokens.Remove(token);
+        foreach (string token in tokens) {
+            if (!displayedTokens.ContainsKey(token))
+                displayedTokens.Add(token, true);
+        }
+        AddTokenButtons(tokens);
+        RescanCommentTasks();
+    }
+
+    /// <summary>
+    /// Scans every C# and VB file of the solution for the current tokens and replaces their comment tasks.
+    /// Returns the number of files scanned and of tasks found.
+    /// </summary>
+    public (int Scanned, int Tagged) RescanCommentTasks()
+    {
+        int scanned = 0, tagged = 0;
+        var tokenSet = new HashSet<string>(SD.ParserService.TaskListTokens, StringComparer.Ordinal);
+        var solution = SD.ProjectService.CurrentSolution;
+        if (solution != null) {
+            foreach (var project in solution.Projects) {
+                if (project is not MSBuildBasedProject)
+                    continue;
+                foreach (var item in project.Items.OfType<FileProjectItem>()) {
+                    var ext = System.IO.Path.GetExtension(item.FileName);
+                    if (!string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(ext, ".vb", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (!System.IO.File.Exists(item.FileName))
+                        continue;
+                    scanned++;
+                    List<TagComment> tags;
+                    try {
+                        tags = CommentTagScanner.Scan(item.FileName, System.IO.File.ReadAllText(item.FileName), tokenSet);
+                    } catch (System.IO.IOException) {
+                        tags = new List<TagComment>();
+                    }
+                    TaskService.UpdateCommentTags(item.FileName, tags);
+                    tagged += tags.Count;
+                }
+            }
+        }
+        UpdateItems();
+        return (scanned, tagged);
     }
 
     public void UpdateItems()

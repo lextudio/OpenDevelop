@@ -1863,6 +1863,28 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		});
 	}
 
+	[DevFlowAction("od.task-list.options", Description = "Tools > Options > Task List: builds the real page, optionally adds <add> and removes <remove> (comma-separated tokens) in its list and saves it as OK does, then reports the tokens the parser uses and the tokens the Task List pad shows.")]
+	public static string TaskListOptions(string add = null, string remove = null)
+	{
+		var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.TaskListOptionsPanel();
+		panel.LoadOptions();
+		var list = (System.Windows.Controls.ListView)panel.FindName("listView");
+		static IEnumerable<string> Split(string value) => (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		foreach (var token in Split(add))
+			if (!list.Items.Contains(token))
+				list.Items.Add(token);
+		foreach (var token in Split(remove))
+			list.Items.Remove(token);
+		if (add != null || remove != null)
+			panel.SaveOptions();
+		var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>();
+		return JsonSerializer.Serialize(new {
+			parserTokens = SD.ParserService.TaskListTokens,
+			padTokens = viewModel.DisplayedTokens.Keys.ToArray(),
+			stored = SD.PropertyService.GetList<string>(ICSharpCode.SharpDevelop.Parser.LanguageServiceParserAdapter.TaskListTokensProperty),
+		});
+	}
+
 	[DevFlowAction("od.task-list.scope", Description = "Get or set the Task List scope filter: 0=Solution, 1=Project, 2=AllOpenedFiles, 3=CurrentFile, 4=Namespace, 5=CurrentClass. Pass an integer to change; omit to query.")]
 	public static string TaskListScope(int? scope = null)
 	{
@@ -1880,44 +1902,13 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowAction("od.task-list.reparse", Description = "Force a synchronous re-scan of all project source files for comment tokens (TODO, FIXME, HACK, …) and populate the TaskList pad. Call after od.open-solution to ensure comment tasks are available.")]
 	public static string ReparseCommentTasks()
 	{
-		int scanned = 0, tagged = 0;
 		var tokens = SD.ParserService.TaskListTokens;
 		if (tokens == null || tokens.Count == 0)
-			return JsonSerializer.Serialize(new { scanned, tagged, tokens = Array.Empty<string>(), error = "no tokens" });
-		var tokenSet = new HashSet<string>(tokens, StringComparer.Ordinal);
-		var solution = SD.ProjectService.CurrentSolution;
-		if (solution == null)
-			return JsonSerializer.Serialize(new { scanned, tagged, error = "no solution" });
-		foreach (var project in solution.Projects) {
-			if (project is not MSBuildBasedProject) continue;
-			foreach (var item in project.Items.OfType<FileProjectItem>()) {
-				var ext = System.IO.Path.GetExtension(item.FileName);
-				if (!string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase) &&
-					!string.Equals(ext, ".vb", StringComparison.OrdinalIgnoreCase))
-					continue;
-				if (!File.Exists(item.FileName)) continue;
-				scanned++;
-				var tags = ScanFileForCommentTags(item.FileName, tokenSet);
-				if (tags.Count > 0) {
-					TaskService.UpdateCommentTags(item.FileName, tags);
-					tagged += tags.Count;
-				} else {
-					TaskService.UpdateCommentTags(item.FileName, Array.Empty<TagComment>());
-				}
-			}
-		}
-		var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>();
-		viewModel.UpdateItems();
+			return JsonSerializer.Serialize(new { scanned = 0, tagged = 0, tokens = Array.Empty<string>(), error = "no tokens" });
+		if (SD.ProjectService.CurrentSolution == null)
+			return JsonSerializer.Serialize(new { scanned = 0, tagged = 0, error = "no solution" });
+		var (scanned, tagged) = OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>().RescanCommentTasks();
 		return JsonSerializer.Serialize(new { scanned, tagged, tokens });
-	}
-
-	static List<TagComment> ScanFileForCommentTags(FileName fileName, HashSet<string> tokenSet)
-	{
-		try {
-			return ICSharpCode.SharpDevelop.Parser.CommentTagScanner.Scan(fileName, File.ReadAllText(fileName), tokenSet);
-		} catch (IOException) {
-			return new List<TagComment>();
-		}
 	}
 
 	[DevFlowAction("od.parser.status", Description = "Check whether the shared ILanguageService (LanguageServiceRegistry) has a language service registered for a file's extension - the actual integration point GoToDefinition/completion/etc. use (see doc/technotes/language-services.md). Note: SD.ParserService.GetCompilationForFile is NOT checked here - for project-owned files it still routes through the old IProjectContent mock, not the Roslyn/LSP language service, regardless of language.")]
