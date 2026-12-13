@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.AddIn;
 using ICSharpCode.AvalonEdit.AddIn.Options;
 using ICSharpCode.SharpDevelop;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class MinimapDefaultTests : IDisposable
 
 	/// <summary>
 	/// The minimap is opt-in: the editor option starts false, and binding it keeps a new editor
-	/// off. Both editor templates keep their minimap collapsed until that option becomes true.
+	/// off. The code editor template keeps its minimap collapsed until that option becomes true.
 	/// </summary>
 	[UIFact]
 	public void Minimap_is_off_by_default()
@@ -29,12 +30,12 @@ public sealed class MinimapDefaultTests : IDisposable
 		editor.Arrange(new Rect(0, 0, 500, 200));
 		editor.UpdateLayout();
 
-		Assert.False(editor.ShowMinimap);
+		Assert.False(EditorMinimap.GetIsShown(editor));
 
 		options.ShowMinimap = true;
-		Assert.True(editor.ShowMinimap);
+		Assert.True(EditorMinimap.GetIsShown(editor));
 
 		options.ShowMinimap = false;
-		Assert.False(editor.ShowMinimap);
+		Assert.False(EditorMinimap.GetIsShown(editor));
 	}
 }

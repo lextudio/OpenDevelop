@@ -94,6 +94,18 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			                                    new FrameworkPropertyMetadata(true));
 		
 		public static readonly DependencyProperty ComputedZoomButtonCollapsedProperty = ComputedZoomButtonCollapsedPropertyKey.DependencyProperty;
+
+		/// <summary>
+		/// Content shown between the scrolled content and the vertical scroll bar, at full size whatever the zoom, such as
+		/// a text editor's minimap.
+		/// </summary>
+		public static readonly DependencyProperty RightContentProperty =
+			DependencyProperty.Register("RightContent", typeof(object), typeof(ZoomScrollViewer), new FrameworkPropertyMetadata(null));
+
+		public object RightContent {
+			get { return GetValue(RightContentProperty); }
+			set { SetValue(RightContentProperty, value); }
+		}
 		
 		public bool ComputedZoomButtonCollapsed {
 			get { return (bool)GetValue(ComputedZoomButtonCollapsedProperty); }
