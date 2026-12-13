@@ -59,8 +59,23 @@ namespace ICSharpCode.GitAddIn
 			watcher.Changed += OnFileSystemEvent;
 			watcher.Created += OnFileSystemEvent;
 			watcher.Renamed += OnFileSystemEvent;
+			watcher.Error += OnWatcherError;
 			watcher.EnableRaisingEvents = true;
 		}
+
+		/// <summary>
+		/// The watcher may have missed a HEAD or index change (buffer overflow, or it stopped): refresh as if one
+		/// happened, then start it again.
+		/// </summary>
+		void OnWatcherError(object sender, ErrorEventArgs e)
+		{
+			if (disposed)
+				return;
+			debounceTimer.Change(400, Timeout.Infinite);
+			ICSharpCode.SharpDevelop.FileSystemWatcherRecovery.Restart(watcher, e, "Git HEAD");
+		}
+
+		bool disposed;
 
 		void OnFileSystemEvent(object sender, FileSystemEventArgs e)
 		{
@@ -72,7 +87,9 @@ namespace ICSharpCode.GitAddIn
 
 		public void Dispose()
 		{
+			disposed = true;
 			watcher.EnableRaisingEvents = false;
+			watcher.Error -= OnWatcherError;
 			watcher.Changed -= OnFileSystemEvent;
 			watcher.Created -= OnFileSystemEvent;
 			watcher.Renamed -= OnFileSystemEvent;

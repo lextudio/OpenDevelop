@@ -164,10 +164,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					watcher.Changed += OnFileChangedEvent;
 					watcher.Created += OnFileChangedEvent;
 					watcher.Renamed += OnFileChangedEvent;
+					watcher.Error += OnWatcherError;
 				}
 				watcher.Path = Path.GetDirectoryName(fileName);
 				watcher.Filter = Path.GetFileName(fileName);
 				watcher.EnableRaisingEvents = true;
+				watchedWriteTimeUtc = GetWriteTimeUtc(fileName);
 			} catch (PlatformNotSupportedException) {
 				if (watcher != null) {
 					watcher.Dispose();
@@ -195,10 +197,42 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		/// <summary>The file's write time when watching started or a change was last reported; the
+		/// error path compares it to tell whether a change was missed.</summary>
+		DateTime watchedWriteTimeUtc;
+
+		static DateTime GetWriteTimeUtc(string fileName)
+		{
+			try {
+				return File.Exists(fileName) ? File.GetLastWriteTimeUtc(fileName) : DateTime.MinValue;
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException) {
+				return DateTime.MinValue;
+			}
+		}
+
+		/// <summary>
+		/// The watcher may have missed a change (buffer overflow, or it stopped): report one if the write time moved,
+		/// then start it again.
+		/// </summary>
+		void OnWatcherError(object sender, ErrorEventArgs e)
+		{
+			var failed = (FileSystemWatcher)sender;
+			if (file == null || failed != watcher)
+				return;
+			string fileName = file.FileName;
+			if (GetWriteTimeUtc(fileName) != watchedWriteTimeUtc)
+				OnFileChangedEvent(this, new FileSystemEventArgs(WatcherChangeTypes.Changed, Path.GetDirectoryName(fileName), Path.GetFileName(fileName)));
+			if (!FileSystemWatcherRecovery.Restart(failed, e, "Open file " + fileName)) {
+				failed.Dispose();
+				watcher = null;
+			}
+		}
+
 		void OnFileChangedEvent(object sender, FileSystemEventArgs e)
 		{
 			if (file == null)
 				return;
+			watchedWriteTimeUtc = GetWriteTimeUtc(file.FileName);
 			LoggingService.Debug("File " + file.FileName + " was changed externally: " + e.ChangeType);
 			if (!wasChangedExternally) {
 				wasChangedExternally = true;

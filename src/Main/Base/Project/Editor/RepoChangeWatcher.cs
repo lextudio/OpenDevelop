@@ -54,6 +54,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 			watcher.Deleted += FileChanged;
 			watcher.Changed += FileChanged;
 			watcher.Renamed += FileChanged;
+			watcher.Error += WatcherError;
 			
 	//			watcher.IncludeSubdirectories = true;
 			watcher.EnableRaisingEvents = true;
@@ -72,13 +73,32 @@ namespace ICSharpCode.SharpDevelop.Editor
 		
 		bool alreadyCalled;
 		
+		/// <summary>
+		/// The watcher may have missed changes (buffer overflow, or it stopped): it records nothing to compare, so
+		/// refresh as if the repository changed, then start it again.
+		/// </summary>
+		void WatcherError(object sender, ErrorEventArgs e)
+		{
+			if (disposed)
+				return;
+			ScheduleRefresh();
+			FileSystemWatcherRecovery.Restart(watcher, e, "Repository " + watcher.Path);
+		}
+
 		void FileChanged(object sender, FileSystemEventArgs e)
 		{
 			if (!alreadyCalled) {
 				if (e.Name.EndsWith(".lock", StringComparison.OrdinalIgnoreCase))
 					return;
-				alreadyCalled = true;
 				LoggingService.Info(e.Name + " changed!" + e.ChangeType);
+				ScheduleRefresh();
+			}
+		}
+
+		void ScheduleRefresh()
+		{
+			if (!alreadyCalled) {
+				alreadyCalled = true;
 				if (SD.Workbench.IsActiveWindow) {
 					SD.MainThread.CallLater(
 						TimeSpan.FromSeconds(2),

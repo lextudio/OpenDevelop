@@ -79,10 +79,12 @@ namespace ICSharpCode.SharpDevelop.Project
 				watcher.Created -= OnWatcherChanged;
 				watcher.Deleted -= OnWatcherChanged;
 				watcher.Renamed -= OnWatcherRenamed;
+				watcher.Error -= OnWatcherError;
 				watcher.Changed += OnWatcherChanged;
 				watcher.Created += OnWatcherChanged;
 				watcher.Deleted += OnWatcherChanged;
 				watcher.Renamed += OnWatcherRenamed;
+				watcher.Error += OnWatcherError;
 				watcher.EnableRaisingEvents = true;
 			} catch (PlatformNotSupportedException) {
 				DisposeWatcher();
@@ -110,6 +112,21 @@ namespace ICSharpCode.SharpDevelop.Project
 			LoggingService.DebugFormatted("Project file watcher noticed external change for {0}: {1}", e.FullPath, e.ChangeType);
 			UpdateLastWriteTime();
 			ChangedExternally?.Invoke(this, new FileRenameEventArgs(fileName, fileName, isDirectory: false));
+		}
+
+		/// <summary>
+		/// The watcher may have missed a change (buffer overflow, or it stopped): report one if the write time moved,
+		/// then start it again.
+		/// </summary>
+		void OnWatcherError(object sender, ErrorEventArgs e)
+		{
+			var failed = (FileSystemWatcher)sender;
+			if (failed != watcher)
+				return;
+			if (enabled && HasMeaningfulWriteTimeChange())
+				OnWatcherChanged(this, new FileSystemEventArgs(WatcherChangeTypes.Changed, Path.GetDirectoryName(fileName), Path.GetFileName(fileName)));
+			if (!FileSystemWatcherRecovery.Restart(failed, e, "Project file " + fileName))
+				DisposeWatcher();
 		}
 
 		void OnWatcherRenamed(object sender, RenamedEventArgs e)

@@ -259,6 +259,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					watcher.Changed += OnFileChangedEvent;
 					watcher.Created += OnFileChangedEvent;
 					watcher.Renamed += OnFileChangedEvent;
+					watcher.Error += OnWatcherError;
 				}
 				watcher.Path = Path.GetDirectoryName(fileName);
 				watcher.Filter = Path.GetFileName(fileName);
@@ -287,6 +288,23 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (watcher != null) {
 					watcher.Dispose();
 				}
+				watcher = null;
+			}
+		}
+
+		/// <summary>
+		/// The watcher may have missed a change (buffer overflow, or it stopped): report one if the write time moved,
+		/// then start it again.
+		/// </summary>
+		void OnWatcherError(object sender, ErrorEventArgs e)
+		{
+			var failed = (FileSystemWatcher)sender;
+			if (disposed || startingInBackground || failed != watcher)
+				return;
+			if (enabled && LastWriteTimeHasChanged())
+				OnFileChangedEvent(this, new FileSystemEventArgs(WatcherChangeTypes.Changed, Path.GetDirectoryName(fileName), Path.GetFileName(fileName)));
+			if (!FileSystemWatcherRecovery.Restart(failed, e, "Project " + fileName)) {
+				failed.Dispose();
 				watcher = null;
 			}
 		}

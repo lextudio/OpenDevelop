@@ -993,6 +993,13 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				watcher.Created += (_, e) => Changed(e.FullPath);
 				watcher.Deleted += (_, e) => Changed(e.FullPath);
 				watcher.Renamed += (_, e) => { Changed(e.FullPath); Changed(e.OldFullPath); };
+				// An overflow or a stopped watcher may have hidden a change to any input in this directory:
+				// refresh as if they all changed, then start it again.
+				bool restartsHost = byPath.Any(p => string.Equals(Path.GetDirectoryName(p.Key), directory, StringComparison.OrdinalIgnoreCase) && p.Value);
+				watcher.Error += (_, e) => {
+					SchedulePreviewRefresh(restartsHost);
+					FileSystemWatcherRecovery.Restart(watcher, e, $"Designer {descriptor.Id}");
+				};
 				watcher.EnableRaisingEvents = true;
 				previewWatchers.Add(watcher);
 			} catch (Exception exception) {
