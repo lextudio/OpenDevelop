@@ -10071,7 +10071,7 @@ Press Esc to cancel this operation.</value>
     <value>Copy</value>
   </data>
   <data name="AboutDialog.VersionLine" xml:space="preserve">
-    <value>Version {0}.{1}.{2} (rev {3})</value>
+    <value>Version {0}</value>
   </data>
   <data name="AboutDialog.BitProcess" xml:space="preserve">
     <value>{0}-bit process</value>

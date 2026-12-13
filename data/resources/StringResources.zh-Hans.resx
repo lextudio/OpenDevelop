@@ -9675,7 +9675,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>GC 堆内存</value>
   </data>
   <data name="AboutDialog.VersionLine" xml:space="preserve">
-    <value>版本 {0}.{1}.{2}（修订 {3}）</value>
+    <value>版本 {0}</value>
   </data>
   <data name="AboutDialog.BitProcess" xml:space="preserve">
     <value>{0} 位进程</value>

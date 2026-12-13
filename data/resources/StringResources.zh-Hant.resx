@@ -9592,7 +9592,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>GC 堆積記憶體</value>
   </data>
   <data name="AboutDialog.VersionLine" xml:space="preserve">
-    <value>版本 {0}.{1}.{2}（修訂 {3}）</value>
+    <value>版本 {0}</value>
   </data>
   <data name="AboutDialog.BitProcess" xml:space="preserve">
     <value>{0} 位元處理序</value>

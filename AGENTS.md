@@ -469,6 +469,12 @@ Highlight, Known issues, Full Changelog).
   bytes). Windows 11 extracts `.7z` natively; older Windows needs 7-Zip, which `dist.ps1` already requires to build it.
   Do not "restore compatibility" by also attaching a ZIP - it would roughly double every download.
 - `release.macos.ps1` is the older local flow with different names; it stays as a local fallback only.
+- **A platform skipped by `CI_SKIP_PLATFORMS` and packaged locally** (the macOS DMG, `./dist.ps1` on this Mac) must be
+  built from a checkout whose HEAD is the release tag itself (`git fetch --tags`, `git checkout v6.0.0-rc2`), or with
+  `OD_RELEASE_TAG=<tag>` exported. Either names the build by its tag (`Directory.Build.targets` runs
+  `git describe --tags --exact-match`); otherwise the splash, Start Page and About show only `6.0.0` and the AddIn
+  Manager treats the build as untagged. Check `RevisionClass.FullVersion` in `src/Main/GlobalAssemblyInfo.cs`
+  before uploading.
 
 ## Designer rules
 

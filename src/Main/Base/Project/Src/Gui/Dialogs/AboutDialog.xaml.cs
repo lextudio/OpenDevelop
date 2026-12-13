@@ -38,12 +38,9 @@ namespace ICSharpCode.SharpDevelop.Gui
 			var assembly = typeof(AboutDialog).Assembly;
 			var fileVersion = FileVersionInfo.GetVersionInfo(assembly.Location);
 
-			var major = RevisionClass.Major;
-			var minor = RevisionClass.Minor;
-			var build = RevisionClass.Build;
-			var revision = RevisionClass.Revision;
-
-			VersionText.Text = string.Format(CultureInfo.CurrentCulture, ResourceService.GetString("AboutDialog.VersionLine"), major, minor, build, revision);
+			// The full Semantic Version (6.0.0-rc2), so a pre-release is named as such; the numeric
+			// AssemblyVersion has no room for the label.
+			VersionText.Text = string.Format(CultureInfo.CurrentCulture, ResourceService.GetString("AboutDialog.VersionLine"), RevisionClass.FullVersion);
 
 			// One notice for the whole product (ProductCopyright): this is the same string the Start
 			// Page footer prints, so the two surfaces cannot disagree, and the year ranges are not
