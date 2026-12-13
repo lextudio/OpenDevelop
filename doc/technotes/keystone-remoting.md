@@ -94,6 +94,11 @@ These change the public API, so they cannot wait for 6.1.
 4. **An analyzer** that reports, in a Keystone extension part, a use of the AddInTree API (`SD.*`) where Keystone has
    an equivalent, and, in a workspace-side extension, any use of WPF or of a UI-side-only API. It keeps the migration
    from going backwards.
+   **First rule done 2026-12-13:** `ODEXT100` (warning, `OpenDevelop.Extensibility.Analyzers`) reports a use of
+   `ICSharpCode.SharpDevelop.SD` inside a type deriving from `Extension` or `ExtensionPart` (nested types included), and
+   names the Keystone area that replaces the service. Host components are not checked. `OpenDevelop.Extensibility.Build.targets`
+   adds the analyzer to every extension project, and the installed IDE carries it in `ExtensibilityBuild/`. Still to
+   write: WPF and other UI-only API in a `Workspace` extension.
 
 ## Phases
 

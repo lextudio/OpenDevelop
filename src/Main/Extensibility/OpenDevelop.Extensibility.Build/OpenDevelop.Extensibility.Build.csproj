@@ -10,5 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../OpenDevelop.Extensibility/OpenDevelop.Extensibility.csproj" />
+    <!-- Not used by the generator: referenced so the analyzers land beside it, where OpenDevelop.Extensibility.Build.targets
+         and the installed IDE's ExtensibilityBuild/ folder find them. -->
+    <ProjectReference Include="../OpenDevelop.Extensibility.Analyzers/OpenDevelop.Extensibility.Analyzers.csproj" />
   </ItemGroup>
 </Project>

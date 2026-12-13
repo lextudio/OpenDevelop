@@ -10,6 +10,17 @@
     <!-- Whether the neutral file exists decides the manifest's StringResources element. -->
     <_OpenDevelopStringResources Include=".vsextension/string-resources.json" Condition="Exists('.vsextension/string-resources.json')" />
   </ItemGroup>
+  <!-- Keystone's analyzers (ODEXT100: AddInTree API in an extension part): beside this file in an installed IDE's
+       ExtensibilityBuild/, in the generator's output folder in this repository. Added in a target, because in this
+       repository the analyzer is built by a project reference, after this project was evaluated. -->
+  <Target Name="_OpenDevelopKeystoneAnalyzers" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_OpenDevelopKeystoneAnalyzer Include="$(MSBuildThisFileDirectory)OpenDevelop.Extensibility.Analyzers.dll" />
+      <_OpenDevelopKeystoneAnalyzer Include="$(MSBuildThisFileDirectory)bin/$(Configuration)/net11.0/OpenDevelop.Extensibility.Analyzers.dll"
+                                    Condition="!Exists('$(MSBuildThisFileDirectory)OpenDevelop.Extensibility.Analyzers.dll')" />
+      <Analyzer Include="@(_OpenDevelopKeystoneAnalyzer)" Condition="Exists('%(FullPath)')" />
+    </ItemGroup>
+  </Target>
   <!-- Imported before Microsoft.NET.Sdk.targets defines TargetDir, so the paths are set in a target. -->
   <Target Name="_OpenDevelopAddInManifestPaths">
     <PropertyGroup>

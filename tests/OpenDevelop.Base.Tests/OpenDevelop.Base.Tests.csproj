@@ -81,6 +81,7 @@
     <PackageReference Include="TextMateSharp.Grammars" />
     <ProjectReference Include="..\..\src\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" />
     <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" />
+    <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.Extensibility.Analyzers\OpenDevelop.Extensibility.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.Extensibility.Remoting\OpenDevelop.Extensibility.Remoting.csproj" />
     <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.DebuggerVisualizers.ObjectSource\OpenDevelop.DebuggerVisualizers.ObjectSource.csproj" />
     <!-- Built for ExtensionProcessHostTests, which starts the add-in host on the sample extension; not referenced. -->

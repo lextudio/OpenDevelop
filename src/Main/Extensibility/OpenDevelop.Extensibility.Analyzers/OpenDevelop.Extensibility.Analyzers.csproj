@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Analyzers for extensions written against OpenDevelop.Extensibility (Keystone). OpenDevelop.Extensibility.Build.targets
+       adds them to every extension project; the installed IDE carries them in ExtensibilityBuild/ beside the generator. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <!-- Runs inside the compiler on every OS. -->
+    <DefineConstants>$(DefineConstants);OPENDEVELOP_ANY_PLATFORM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- An old enough Roslyn that any supported SDK's compiler can load the analyzer. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.0.0" PrivateAssets="all" />
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+</Project>
