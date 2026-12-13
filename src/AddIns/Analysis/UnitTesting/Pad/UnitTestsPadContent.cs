@@ -46,6 +46,10 @@ namespace ICSharpCode.UnitTesting
 		/// <summary>The one pad content, created for <paramref name="testService"/> the first time.</summary>
 		public static UnitTestsPadContent For(ITestService testService) => instance ??= new UnitTestsPadContent(testService);
 
+		/// <summary>The one pad content, for the IDE's test service. Kept for add-ins built against v6.0.0-rc1.</summary>
+		[System.Obsolete("Use UnitTestsPadContent.For(ITestService) with the test service from Extensibility.Services().GetServiceAsync<ITestService>().")]
+		public static UnitTestsPadContent Instance => For(SD.GetRequiredService<ITestService>());
+
 		ITestService testService;
 		TestTreeView treeView;
 		UnitTestsPadView view;
