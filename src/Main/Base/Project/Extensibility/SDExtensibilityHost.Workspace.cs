@@ -814,17 +814,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>The .projitems of a shared project, which its .shproj imports; by convention it has the same name.</summary>
 			static string SharedItemsFile(string path)
 			{
-				if (!path.EndsWith(".shproj", StringComparison.OrdinalIgnoreCase))
-					return path;
 				try {
-					string import = System.Xml.Linq.XDocument.Load(path).Descendants().Where(e => e.Name.LocalName == "Import")
-						.Select(e => (string)e.Attribute("Project")).FirstOrDefault(p => p != null && p.EndsWith(".projitems", StringComparison.OrdinalIgnoreCase) && !p.Contains('$'));
-					if (import != null)
-						return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), import.Replace('\\', Path.DirectorySeparatorChar)));
+					return SharedProjectItemsFile.Locate(path);
 				} catch (XmlException ex) {
 					throw Invalid("Cannot read the shared project " + path + ": " + ex.Message);
 				}
-				return Path.ChangeExtension(path, ".projitems");
 			}
 
 			static string RenamedPath(ProjectChange change) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(change.FilePath).TrimEnd('/', '\\')), change.Value);

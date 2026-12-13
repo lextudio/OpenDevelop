@@ -36,7 +36,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			var items = project.Items.CreateSnapshot()
 				.OfType<FileProjectItem>()
 				.Where(item => !IsReferenceItemName(item.ItemType.ItemName))
-				.Where(item => IsSupportedProjectItemPath(projectFile, item.FileName.ToString(), nestingProviders))
+				// A shared project is nothing but its file list, images and other content included.
+				.Where(item => project is SharedProject || IsSupportedProjectItemPath(projectFile, item.FileName.ToString(), nestingProviders))
 				// Real MSBuild evaluation legitimately declares some generated sources as ordinary
 				// Compile items with no Visible="false" metadata at all (e.g. Uno.Resizetizer's
 				// obj/**/unoresizetizer/*.g.cs) - a real Solution Explorer hides anything physically

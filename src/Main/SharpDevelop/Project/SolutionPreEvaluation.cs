@@ -50,6 +50,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			string extension = Path.GetExtension(info.FileName);
 			return extension.EndsWith("proj", StringComparison.OrdinalIgnoreCase)
 				&& !extension.Equals(".proj", StringComparison.OrdinalIgnoreCase)
+				&& !extension.Equals(".shproj", StringComparison.OrdinalIgnoreCase)
 				&& File.Exists(info.FileName);
 		}
 

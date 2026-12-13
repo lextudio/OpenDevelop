@@ -1172,6 +1172,11 @@ namespace ICSharpCode.SharpDevelop.Project
 				string extension = info.FileName.GetExtension();
 				if (extension.Equals(".proj", StringComparison.OrdinalIgnoreCase) || extension.Equals(".build", StringComparison.OrdinalIgnoreCase))
 					return new MSBuildFileProject(info);
+				if (extension.Equals(".shproj", StringComparison.OrdinalIgnoreCase)) {
+					if (!SD.FileSystem.FileExists(info.FileName))
+						throw new FileNotFoundException("Project file not found", info.FileName);
+					return new SharedProject(info);
+				}
 				descriptor = projectBindings.FirstOrDefault(b => extension.Equals(b.ProjectFileExtension, StringComparison.OrdinalIgnoreCase));
 			}
 			if (descriptor == null)
