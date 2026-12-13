@@ -400,6 +400,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 if (generatedSolutionFile is not null)
                 {
+                    TrustCreatedSolution(generatedSolutionFile);
                     projectService.OpenSolution(FileName.Create(generatedSolutionFile));
                     Host?.RefreshSolutionTree();
                     return;
@@ -425,6 +426,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 // usable .slnx on disk.
                 newSolution.Save();
 
+                TrustCreatedSolution(solutionFileName);
                 projectService.OpenSolution(newSolution);
                 Host?.RefreshSolutionTree();
                 Host?.OpenFileInWorkbench(generatedProjectFiles[0]);
@@ -442,6 +444,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         // A forced new-solution branch creates a wrapper .slnx when the chosen dotnet template
         // only emits a project, even if another solution is currently open.
         _ = AddNewProjectAsync(null, createNewSolution: true);
+    }
+
+    /// <summary>
+    /// The user just created this solution here from a template, so its folder is trusted and opening it asks
+    /// nothing. A folder too broad to trust (a solution written straight into the home folder, say) still asks.
+    /// </summary>
+    static void TrustCreatedSolution(string solutionFile)
+    {
+        var trust = SD.GetService<ICSharpCode.SharpDevelop.IWorkspaceTrustService>();
+        if (trust is null)
+            return;
+        string root = trust.GetTrustRoot(solutionFile);
+        if (!string.IsNullOrEmpty(root) && trust.CanTrustRoot(root))
+            trust.Trust(root, "created");
     }
 
     static string? FindGeneratedSolutionFile(TemplateInstantiationResult result, string fallbackRoot)
