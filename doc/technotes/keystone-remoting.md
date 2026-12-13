@@ -52,8 +52,13 @@ These change the public API, so they cannot wait for 6.1.
    - **Workspace paths**: keep strings, and define them as paths *on the workspace's machine*. The IDE maps them to
      what the UI side can show. Cheaper now; every path an extension builds itself stays meaningful only on the
      workspace side, which is where workspace-side extensions run anyway.
-   Recommendation: workspace paths for 6.0, documented on every member that takes one, plus `Uri` overloads where
-   VS.Extensibility already uses `Uri`.
+   **Decided 2026-12-13: workspace paths.** A path string in the API is a full path on the workspace's machine; the
+   IDE maps it for the UI side. Where VS.Extensibility takes a `Uri` there is a `Uri` overload as well
+   (`DocumentsExtensibility.OpenDocumentAsync`, `SaveDocumentAsync`, `CloseDocumentAsync`, `GetOpenDocumentAsync`,
+   `ClientContextExtensions.GetActiveDocumentUriAsync`), which accepts `file:` URIs only and turns them into the same
+   workspace path. 6.1 may accept a remote scheme there without changing a signature. An extension must not build
+   a path from the UI machine's state (its home folder, its temp folder) and hand it to the workspace, or the
+   reverse.
 2. **Declared side.** `ExtensionConfiguration.RequiresInProcessHosting` says *in process or not*; 6.1 needs *which
    machine*. Add the declaration now (a `Kind` of `UI` or `Workspace`; in-process implies `UI`), so that extensions
    built against 6.0 already say where they belong, and the 6.1 IDE can place them without guessing.

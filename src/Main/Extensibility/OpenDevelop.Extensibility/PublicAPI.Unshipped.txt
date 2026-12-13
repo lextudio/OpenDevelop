@@ -3601,3 +3601,7 @@ virtual OpenDevelop.Extensibility.ToolWindows.ToolWindow.OnShowAsync(System.Thre
 ~override OpenDevelop.Extensibility.Settings.SettingMessageSeverity.Equals(object obj) -> bool
 ~override OpenDevelop.Extensibility.Settings.SettingPathKind.Equals(object obj) -> bool
 ~override OpenDevelop.Extensibility.Settings.SettingPathKind.ToString() -> string
+OpenDevelop.Extensibility.Documents.DocumentsExtensibility.OpenDocumentAsync(System.Uri! documentUri, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Documents.DocumentsExtensibility.OpenDocumentAsync(System.Uri! documentUri, OpenDevelop.Extensibility.Documents.OpenDocumentOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Documents.DocumentsExtensibility.SaveDocumentAsync(System.Uri! documentUri, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+OpenDevelop.Extensibility.Documents.DocumentsExtensibility.CloseDocumentAsync(System.Uri! documentUri, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!

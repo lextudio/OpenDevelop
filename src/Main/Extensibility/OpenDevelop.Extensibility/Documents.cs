@@ -174,10 +174,32 @@ namespace OpenDevelop.Extensibility.Documents
 		/// <summary>The open document a <c>file:</c> URI names, or null; see <see cref="GetOpenDocumentAsync(string, CancellationToken)"/>.</summary>
 		public Task<Editor.TextDocumentSnapshot?> GetOpenDocumentAsync(Uri documentUri, CancellationToken cancellationToken)
 		{
+			return GetOpenDocumentAsync(WorkspacePath(documentUri), cancellationToken);
+		}
+
+		/// <summary>Opens the file a <c>file:</c> URI names; see <see cref="OpenDocumentAsync(string, CancellationToken)"/>.</summary>
+		public Task OpenDocumentAsync(Uri documentUri, CancellationToken cancellationToken)
+			=> OpenDocumentAsync(WorkspacePath(documentUri), cancellationToken);
+
+		/// <summary>Opens the file a <c>file:</c> URI names; see <see cref="OpenDocumentAsync(string, OpenDocumentOptions, CancellationToken)"/>.</summary>
+		public Task OpenDocumentAsync(Uri documentUri, OpenDocumentOptions options, CancellationToken cancellationToken)
+			=> OpenDocumentAsync(WorkspacePath(documentUri), options, cancellationToken);
+
+		/// <summary>Saves the file a <c>file:</c> URI names; see <see cref="SaveDocumentAsync(string, CancellationToken)"/>.</summary>
+		public Task SaveDocumentAsync(Uri documentUri, CancellationToken cancellationToken)
+			=> SaveDocumentAsync(WorkspacePath(documentUri), cancellationToken);
+
+		/// <summary>Closes the file a <c>file:</c> URI names; see <see cref="CloseDocumentAsync(string, SaveDocumentOption, CancellationToken)"/>.</summary>
+		public Task<bool> CloseDocumentAsync(Uri documentUri, SaveDocumentOption saveOption, CancellationToken cancellationToken)
+			=> CloseDocumentAsync(WorkspacePath(documentUri), saveOption, cancellationToken);
+
+		/// <summary>The workspace path a <c>file:</c> URI names. Other schemes are refused until remote workspaces exist.</summary>
+		static string WorkspacePath(Uri documentUri)
+		{
 			ArgumentNullException.ThrowIfNull(documentUri);
 			if (!documentUri.IsAbsoluteUri || !documentUri.IsFile)
 				throw new ArgumentException("A file URI is required: " + documentUri, nameof(documentUri));
-			return GetOpenDocumentAsync(documentUri.LocalPath, cancellationToken);
+			return documentUri.LocalPath;
 		}
 
 		async Task<Editor.TextDocumentSnapshot?> GetOpenAsync(string path, CancellationToken cancellationToken)

@@ -1048,6 +1048,21 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = documents.RenameDocumentAsync(Full("b.cs"), "c.cs", ct); });
 		Assert.Throws<ArgumentException>(() => { _ = documents.SaveDocumentAsync("a.cs", ct); });
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = documents.CloseDocumentAsync(Full("a.cs"), (SaveDocumentOption)7, ct); });
+
+		// A file URI names the same workspace path; other schemes are refused before anything is sent.
+		host.Calls.Clear();
+		await documents.OpenDocumentAsync(new Uri(Full("u.cs")), ct);
+		await documents.OpenDocumentAsync(new Uri(Full("v.cs")), new OpenDocumentOptions(Activate: false), ct);
+		await documents.SaveDocumentAsync(new Uri(Full("u.cs")), ct);
+		Assert.True(await documents.CloseDocumentAsync(new Uri(Full("u.cs")), SaveDocumentOption.SaveIfDirty, ct));
+		Assert.Contains("open:" + Full("u.cs"), host.Calls);
+		Assert.Contains($"openWith:{Full("v.cs")}:::False", host.Calls);
+		Assert.Contains("save:" + Full("u.cs"), host.Calls);
+		Assert.Contains("close:" + Full("u.cs") + ":SaveIfDirty", host.Calls);
+		var remoteUri = new Uri("vscode-remote://box/home/u.cs");
+		Assert.Throws<ArgumentException>(() => { _ = documents.OpenDocumentAsync(remoteUri, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = documents.SaveDocumentAsync(remoteUri, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = documents.CloseDocumentAsync(remoteUri, SaveDocumentOption.NoSave, ct); });
 	}
 
 	[Fact]
