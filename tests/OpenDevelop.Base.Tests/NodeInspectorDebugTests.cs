@@ -79,6 +79,8 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
 		await using var client = await AttachAsync(session);
 		Lap("attached");
+		// The budget covers the debugging only: starting Node and attaching took 16 s on a busy Windows runner.
+		long attachedAt = watch.ElapsedMilliseconds;
 
 		await client.SetBreakpointsAsync(file, new[] { 3 });
 		await session.Domains.RunIfWaitingForDebuggerAsync();
@@ -108,7 +110,7 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		Assert.Equal(0, await process.Exited.WaitAsync(Wait));
 		Lap("exited");
 		Assert.Contains("result 5", lines);
-		Assert.True(watch.ElapsedMilliseconds < 15000, laps.ToString());
+		Assert.True(watch.ElapsedMilliseconds - attachedAt < 15000, laps.ToString());
 	}
 
 	[Fact]
