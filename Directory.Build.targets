@@ -194,7 +194,16 @@
   <Target Name="OpenDevelopGenerateGlobalAssemblyInfo"
           BeforeTargets="CoreCompile"
           Condition="'$(OpenDevelopSkipGlobalAssemblyInfo)' != 'true' And '$(_OdVersionedProject)' == 'true'">
+    <!-- A build outside release.yml (a local dist of the macOS package, which CI does not build while macOS is skipped)
+         has no OD_RELEASE_TAG: take the v tag on the commit being built, so a tagged build is named by its tag there too
+         (rc2 built locally showed 6.0.0). An untagged commit, or no git, leaves it empty. -->
+    <Exec Condition="'$(OD_RELEASE_TAG)' == ''" Command="git describe --tags --exact-match --match &quot;v[0-9]*&quot; HEAD"
+          WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardErrorImportance="low" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_OdHeadTag" />
+      <Output TaskParameter="ExitCode" PropertyName="_OdHeadTagExit" />
+    </Exec>
     <PropertyGroup>
+      <OD_RELEASE_TAG Condition="'$(OD_RELEASE_TAG)' == '' And '$(_OdHeadTagExit)' == '0'">$(_OdHeadTag.Trim())</OD_RELEASE_TAG>
       <_OpenDevelopGlobalAssemblyInfo>$(MSBuildThisFileDirectory)src/Main/GlobalAssemblyInfo.cs</_OpenDevelopGlobalAssemblyInfo>
       <!-- GitVersion is only wired into the host project (mirroring how the Roma project does it),
            so every other project falls back to the tag-derived values passed down there. The
