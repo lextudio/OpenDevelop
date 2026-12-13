@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://github.com/lextudio/OpenDevelop/tree/master/doc
-    about: Check existing documentation before filing an issue
+    url: https://opendevelop.net
+    about: Check the documentation before filing an issue
+  - name: Extra AddIns
+    url: https://github.com/lextudio/opendevelop-addins/issues
+    about: Report problems with AddIns from the opendevelop-addins repository there

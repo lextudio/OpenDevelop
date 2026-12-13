@@ -1,6 +1,6 @@
 name: Question or Discussion
 description: Ask a question, share an idea or offer help
-labels: ["question"]
+labels: ["type:question", "priority:low", "status:triage"]
 body:
   - type: textarea
     id: question

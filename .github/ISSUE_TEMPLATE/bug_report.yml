@@ -1,7 +1,15 @@
 name: Bug Report
 description: Report a crash or unexpected behavior
-labels: ["bug"]
+labels: ["type:bug", "priority:low", "status:triage"]
 body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the existing issues and found no report of this problem.
+          required: true
+        - label: I can reproduce it with the latest release.
   - type: textarea
     id: description
     attributes:
@@ -25,33 +33,34 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: backend
+    id: os
     attributes:
-      label: Designer backend
+      label: Operating system
       options:
-        - LibreWPF
-        - LibreWinForms
-        - ProGPU.WinUI
-        - Uno Platform
-        - Microsoft WPF (Windows-only)
-        - Microsoft WinForms (Windows-only)
-        - Microsoft WinUI (Windows-only)
-        - N/A
+        - Windows x64
+        - Windows ARM64
+        - macOS (Apple silicon)
+        - Linux x64
+        - Linux ARM64
     validations:
       required: true
-  - type: textarea
-    id: environment
+  - type: input
+    id: version
     attributes:
-      label: Environment
-      value: |
-        - OS: [e.g. macOS 15, Windows 11]
-        - OpenDevelop version: [e.g. git SHA or release]
-        - .NET SDK version selected in Tools | Options: [e.g. 8.0.100]
+      label: OpenDevelop version
+      description: Shown in Help > About, or the git commit if you built it yourself.
+      placeholder: e.g. 6.0.0-rc2
     validations:
       required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: .NET SDK
+      description: The SDK selected in Tools > Options > .NET SDK.
+      placeholder: e.g. 10.0.100
   - type: textarea
     id: logs
     attributes:
-      label: Relevant log output
-      description: Paste any relevant crash logs, DevFlow output, or stack traces
+      label: Error message or log output
+      description: Paste the error message, stack trace or log lines, if any.
       render: shell

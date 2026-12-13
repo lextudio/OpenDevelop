@@ -1,6 +1,6 @@
 name: Feature Request
 description: Suggest a new capability
-labels: ["enhancement"]
+labels: ["type:enhancement", "priority:low", "status:triage"]
 body:
   - type: textarea
     id: problem
@@ -13,20 +13,9 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-    validations:
-      required: true
-  - type: dropdown
-    id: area
+      description: How you would like it to work, if you have an idea.
+  - type: textarea
+    id: alternatives
     attributes:
-      label: Area
-      options:
-        - WinForms Designer
-        - WPF Designer
-        - WinUI Designer
-        - XAML Language Service
-        - Code Editor (AvalonEdit)
-        - Project System (CPS)
-        - Build/Deploy
-        - Other
-    validations:
-      required: true
+      label: Alternatives or workarounds
+      description: What you use today, or what other IDEs do.
