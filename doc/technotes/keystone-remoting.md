@@ -99,6 +99,12 @@ These change the public API, so they cannot wait for 6.1.
    names the Keystone area that replaces the service. Host components are not checked. `OpenDevelop.Extensibility.Build.targets`
    adds the analyzer to every extension project, and the installed IDE carries it in `ExtensibilityBuild/`. Still to
    write: WPF and other UI-only API in a `Workspace` extension.
+   **Decided 2026-12-13: ODEXT100 also stays on for UI-side, in-process extensions.** Their remaining warnings (the
+   debugger, editor, designers, terminal and XML editor bridging to host components) are kept visible as the list of
+   host API Keystone does not cover yet. They are fixed by adding that API, not by suppressing the rule. Found missing
+   so far: project user preferences (Android/iOS device menus), a new untitled document (XML editor), status bar text
+   (AvalonEdit), and a terminal's environment (Package Manager Console; `TerminalRequest.Environment` added, the
+   console moves to it with the NuGet rewrite).
 
 ## Phases
 

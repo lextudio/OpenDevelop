@@ -3620,3 +3620,5 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]virtual OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration!
 [ODEXT003]virtual OpenDevelop.Extensibility.Editor.CompletionSource.GetInsertTextAsync(OpenDevelop.Extensibility.Editor.CompletionItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 [ODEXT003]virtual OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration!
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.init -> void

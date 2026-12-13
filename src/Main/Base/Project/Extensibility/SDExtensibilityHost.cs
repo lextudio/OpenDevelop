@@ -1108,6 +1108,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				WorkingDirectory = request.WorkingDirectory,
 				Title = request.Title,
 				SessionKey = request.SessionKey,
+				Environment = request.Environment ?? new Dictionary<string, string>(),
 			});
 		}
 

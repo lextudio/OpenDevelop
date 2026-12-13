@@ -288,7 +288,11 @@ namespace OpenDevelop.Extensibility.Shell
 	/// stable key the IDE uses to reuse the same terminal (distinct from the title).
 	/// </summary>
 	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
-	public sealed record TerminalRequest(string Executable, IReadOnlyList<string> Arguments, string WorkingDirectory, string? Title = null, string? SessionKey = null);
+	public sealed record TerminalRequest(string Executable, IReadOnlyList<string> Arguments, string WorkingDirectory, string? Title = null, string? SessionKey = null)
+	{
+		/// <summary>Variables added to the program's environment, on top of the IDE's; null or empty adds none.</summary>
+		public IReadOnlyDictionary<string, string>? Environment { get; init; }
+	}
 
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
 	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
