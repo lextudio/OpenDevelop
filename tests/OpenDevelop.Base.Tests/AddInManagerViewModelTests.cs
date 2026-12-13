@@ -288,6 +288,23 @@ public class AddInManagerViewModelTests : IDisposable
 		Assert.True(entry.RemovePackageCommand.CanExecute(null));
 	}
 
+	// Version is a System.Version and drops the pre-release label: rc2 and rc2.1 both read 6.0.0.
+	[Fact]
+	public async Task Entry_ShowsThePreReleaseLabel_OfBothVersions()
+	{
+		var h = NewHarness("owner/my-addin");
+		h.InstallLocally(Manifest(version: "6.0.0-rc2", extraAttributes: "__odRepository=\"owner/my-addin\""));
+		h.Settings.ShowPrereleases = true;
+		h.Offer("owner/my-addin", Release(tag: "v6.0.0-rc2.1"));
+		await h.Service.RefreshAsync(false, default);
+
+		var entry = Entry(h);
+
+		Assert.True(entry.IsUpdate);
+		Assert.Equal("6.0.0-rc2.1", entry.VersionText);
+		Assert.Equal("6.0.0-rc2", entry.OldVersionText);
+	}
+
 	[Fact]
 	public async Task Entry_InstalledAtAnOlderVersion_OffersTheUpdateWithBothVersions()
 	{

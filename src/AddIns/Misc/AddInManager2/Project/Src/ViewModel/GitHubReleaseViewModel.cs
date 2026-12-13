@@ -236,6 +236,16 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 		}
 
+		public override string VersionText
+		{
+			get { return Latest?.SemanticVersion.ToString(); }
+		}
+
+		public override string OldVersionText
+		{
+			get { return IsUpdate ? (_managed.AddIn.SemanticVersion?.ToString() ?? _managed.AddIn.Version?.ToString()) : null; }
+		}
+
 		public override Version OldVersion
 		{
 			get

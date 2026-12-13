@@ -441,6 +441,11 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			}
 		}
 		
+		public override string VersionText
+		{
+			get { return _addIn?.SemanticVersion?.ToString() ?? base.VersionText; }
+		}
+
 		public override Version OldVersion
 		{
 			get

@@ -64,8 +64,8 @@ namespace ICSharpCode.AddInManager2
 			entries = list.AddInPackages.Select(p => new {
 				name = p.Name,
 				id = p.Id,
-				version = p.Version?.ToString(),
-				oldVersion = p.OldVersion?.ToString(),
+				version = p.VersionText,
+				oldVersion = p.OldVersionText,
 				installable = p.IsInstallable,
 				installed = p.IsInstalled,
 				update = p.IsUpdate,

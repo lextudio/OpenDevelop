@@ -318,7 +318,7 @@
 							Text="{od:Localize AddInManager2.Details.Version}"
 							FontWeight="Bold"
 							Margin="0, 0, 4, 0"/>
-						<TextBlock Text="{Binding Path=Version}"/>
+						<TextBlock Text="{Binding Path=VersionText}"/>
 					</StackPanel>
 					<StackPanel
 						Orientation="Horizontal"
@@ -328,7 +328,7 @@
 							Text="{od:Localize AddInManager2.Details.InstalledVersion}"
 							FontWeight="Bold"
 							Margin="0, 0, 4, 0"/>
-						<TextBlock Text="{Binding Path=OldVersion}"/>
+						<TextBlock Text="{Binding Path=OldVersionText}"/>
 					</StackPanel>
 					<StackPanel
 						Orientation="Horizontal"
@@ -338,7 +338,7 @@
 							Text="{od:Localize AddInManager2.Details.NewVersion}"
 							FontWeight="Bold"
 							Margin="0, 0, 4, 0"/>
-						<TextBlock Text="{Binding Path=Version}"/>
+						<TextBlock Text="{Binding Path=VersionText}"/>
 					</StackPanel>
 					<StackPanel
 						Orientation="Horizontal"

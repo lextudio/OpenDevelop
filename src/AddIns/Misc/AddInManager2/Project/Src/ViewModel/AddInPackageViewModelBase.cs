@@ -497,6 +497,21 @@ namespace ICSharpCode.AddInManager2.ViewModel
 			get;
 		}
 		
+		/// <summary>
+		/// The version as the user reads it: the full semantic version with its pre-release label
+		/// (6.0.0-rc2.1), which <see cref="Version"/> cannot hold.
+		/// </summary>
+		public virtual string VersionText
+		{
+			get { return Version?.ToString(); }
+		}
+
+		/// <summary>The installed version as the user reads it, see <see cref="VersionText"/>.</summary>
+		public virtual string OldVersionText
+		{
+			get { return OldVersion?.ToString(); }
+		}
+
 		public virtual Version OldVersion
 		{
 			get
