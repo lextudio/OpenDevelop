@@ -1,0 +1,48 @@
+name: New add-in proposal
+description: Propose an add-in for the opendevelop-addins repository (approval is not guaranteed)
+labels: ["type:enhancement", "priority:low", "status:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read [CONTRIBUTING.md](https://github.com/lextudio/opendevelop-addins/blob/master/CONTRIBUTING.md#proposing-a-new-add-in) first, and wait for an answer before you prepare a pull request. A declined add-in can still be published from your own repository.
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What does the add-in do, and who needs it?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Existing source code
+      description: A link, if there is any
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Third-party libraries and assets
+      description: Name each one with its license, or write "none"
+    validations:
+      required: true
+  - type: input
+    id: platforms
+    attributes:
+      label: Platforms it supports, and those you can test
+    validations:
+      required: true
+  - type: textarea
+    id: maintenance
+    attributes:
+      label: Maintenance
+      description: Will you help to maintain it after it is accepted?
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Conditions
+      options:
+        - label: My code is, or will be, licensed under the MIT License.
+          required: true
+        - label: I understand that the proposal may be declined.
+          required: true

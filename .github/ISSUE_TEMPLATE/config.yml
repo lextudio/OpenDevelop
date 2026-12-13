@@ -3,6 +3,3 @@ contact_links:
   - name: Documentation
     url: https://opendevelop.net
     about: Check the documentation before filing an issue
-  - name: Extra AddIns
-    url: https://github.com/lextudio/opendevelop-addins/issues
-    about: Report problems with AddIns from the opendevelop-addins repository there

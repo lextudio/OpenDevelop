@@ -53,8 +53,9 @@ missing.
 ### opendevelop-addins: share an optional feature
 
 Choose it for improvements to the add-ins that already live there, and for a new add-in that many users would want but
-not everyone needs. Only add-ins under the MIT License are accepted. Propose a new add-in in an
-[issue there](https://github.com/lextudio/opendevelop-addins/issues/new/choose) before you open a pull request.
+not everyone needs. Only add-ins under the MIT License are accepted. Propose a new add-in with a
+[New add-in proposal issue here](https://github.com/lextudio/OpenDevelop/issues/new/choose) before you open a pull request
+there. Issues for that repository, and for the documentation, are all kept here.
 Accepting one means maintaining it, so approval is not guaranteed, even for an add-in that works well. See
 [its contribution guide](https://github.com/lextudio/opendevelop-addins/blob/master/CONTRIBUTING.md) for the details.
 
