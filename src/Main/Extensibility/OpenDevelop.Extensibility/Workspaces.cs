@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -105,6 +106,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>A .NET SDK: its root folder, its <c>dotnet</c> program and its newest SDK version.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record DotNetSdkSnapshot(string RootPath, string DotNetPath, string Version);
 
 	/// <summary>An immutable copy of the open solution: its file and its projects.</summary>
@@ -314,6 +316,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// started with; null when there is no usable SDK. Run <see cref="DotNetSdkSnapshot.DotNetPath"/> to use it, never
 		/// a <c>dotnet</c> found on the PATH.
 		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -428,6 +431,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>The solutions and projects the user opened recently, most recent first (full paths; a file may be gone).</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<IReadOnlyList<string>> GetRecentSolutionsAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -435,6 +439,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>Removes a solution or project from the recent list (the file is not touched).</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
@@ -444,6 +449,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>Whether the open workspace is trusted for <paramref name="capability"/>; true with no workspace trust service.</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<bool> IsTrustedForAsync(WorkspaceCapability capability, CancellationToken cancellationToken)
 		{
 			if (!Enum.IsDefined(capability))
@@ -457,6 +463,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// may ask the user to save first). Returns whether it opened.
 		/// </summary>
 		/// <exception cref="ArgumentException">The path is not fully qualified.</exception>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<bool> OpenSolutionAsync(string path, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
@@ -483,6 +490,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 		/// folders until the registration is disposed; <see cref="ItemBadgeRegistration.Invalidate"/> asks for them again.
 		/// The tree calls the provider as it draws, so only an extension with <c>RequiresInProcessHosting</c> can register one.
 		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public async Task<ItemBadgeRegistration> RegisterItemBadgeProviderAsync(IItemBadgeProvider provider, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(provider);
@@ -608,6 +616,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	public sealed record SolutionEventArgs(SolutionEventKind Kind, string SolutionPath, string? ProjectPath);
 
 	/// <summary>Things the user's workspace trust decision allows or blocks (Workspace Trust, doc/technotes/workspace-trust.md).</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public enum WorkspaceCapability
 	{
 		/// <summary>Running MSBuild targets: restore, build, clean.</summary>
@@ -674,6 +683,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// drawn in white on a circle of <see cref="Background"/> (a color such as <c>#2E7D32</c>). Badges with the same
 	/// <see cref="Key"/> must look the same: the IDE draws each key once.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record ItemBadge(string Key, string Glyph, string Background)
 	{
 		/// <summary>Shown when the pointer rests on the node, if the tree shows tooltips.</summary>
@@ -681,6 +691,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>Gives the badges of Solution Explorer nodes; see <see cref="WorkspacesExtensibility.RegisterItemBadgeProviderAsync"/>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public interface IItemBadgeProvider
 	{
 		/// <summary>
@@ -691,6 +702,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>A registered <see cref="IItemBadgeProvider"/>. Dispose it to take the badges away.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class ItemBadgeRegistration : IDisposable
 	{
 		readonly Hosting.IExtensibilityHost host;

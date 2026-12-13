@@ -1,3 +1,5 @@
+// The sample also exercises OpenDevelop's own API, which VisualStudio.Extensibility has no counterpart for (ODEXT003):
+#pragma warning disable ODEXT003
 using System;
 using System.Collections.Generic;
 using System.Threading;

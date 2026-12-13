@@ -1022,7 +1022,9 @@ The build keeps it:
 - **The IDE's side** is not part of the promise. Types the IDE implements or calls go into the `Hosting` namespace and folder, which
   is not listed (`.editorconfig`); single members that must stay on a public type are listed with the prefix `[ODEXT002]`. Both
   carry `[Experimental(ExtensibilityContract.HostDiagnosticId)]`. The designer types carry `ODEXT001`.
-  `Directory.Build.props` suppresses both for this repository, and the sample extension puts them back, so it is compiled as an
+  OpenDevelop-only API (no VisualStudio.Extensibility counterpart) carries `ODEXT003`; see
+  [keystone-remoting.md](keystone-remoting.md).
+  `Directory.Build.props` suppresses all three for this repository, and the sample extension puts them back, so it is compiled as an
   author's project would be.
 
 **Read through before 1.0 (2026-12-10).** Changed while nothing is released yet:

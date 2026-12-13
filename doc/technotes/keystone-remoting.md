@@ -66,13 +66,20 @@ These change the public API, so they cannot wait for 6.1.
    therefore already say where they belong, and the 6.1 IDE can place them without guessing.
 3. **What is experimental.** An API that VS.Extensibility does not have, or that cannot work across machines, is
    marked `[Experimental]` with its own diagnostic ID, beside the existing `ODEXT001` (designers) and `ODEXT002` (the
-   IDE side). Using it is then a compile error an author has to suppress on purpose. Candidates: `WpfControlWrapper`,
-   `HostContribution` and the host extension points, dialogs and terminals that return or take local paths, and the
-   OpenDevelop-only members found by `../vs-extensibility-apigap` (its map lists what has a VS.Extensibility
-   counterpart). The list is hand-checked, not generated: name matching against that map flags many members that do
-   have a counterpart under another shape (`ITextViewSnapshot.Document`, for example), and a type that a
-   VS-equivalent member returns (`ProjectSnapshot` from `GetActiveProjectAsync`) cannot be experimental without
-   breaking ordinary code.
+   IDE side). Using it is then a compile error an author has to suppress on purpose. **First batch done 2026-12-13,
+   as `ODEXT003`** (`ExtensibilityContract.OpenDevelopOnlyDiagnosticId`), checked by hand against
+   `../vs-extensibility-apigap`: `ShellExtensibility.ExecuteCommandAsync` with `IdeCommand`, `OpenTerminalAsync` with
+   `TerminalRequest`, `SetClipboardTextAsync`, `LocalizeAsync`, `GetProductInfoAsync` with `ProductInfo`,
+   `ShowSearchResultsAsync` with `SearchResultsWriter` and `SearchMatch`, `CloseToolWindowAsync`;
+   `WorkspacesExtensibility.GetDotNetSdkAsync` with `DotNetSdkSnapshot`, `GetRecentSolutionsAsync`,
+   `RemoveRecentSolutionAsync`, `OpenSolutionAsync`, `IsTrustedForAsync` with `WorkspaceCapability`,
+   `RegisterItemBadgeProviderAsync` with the item badge types; `DocumentsExtensibility.GetOpenDocumentPathsAsync`.
+   This repository suppresses it in `Directory.Build.props`; the sample extension suppresses it in its source, as
+   an author would; `../opendevelop-addins` needs the same suppression when it moves past rc2.
+   Not marked, though name matching against the apigap map flags them: members that have a counterpart under
+   another shape (`ITextViewSnapshot.Document`, `ShowDialogAsync`'s `DialogOption`, `ProgressStatus`), and types a
+   VS-equivalent member returns (`ProjectSnapshot` from `GetActiveProjectAsync`). Still to decide: the editor, settings,
+   language-server and dynamic-command additions, and members added to VS-backed types.
 4. **An analyzer** that reports, in a Keystone extension part, a use of the AddInTree API (`SD.*`) where Keystone has
    an equivalent, and, in a workspace-side extension, any use of WPF or of a UI-side-only API. It keeps the migration
    from going backwards.

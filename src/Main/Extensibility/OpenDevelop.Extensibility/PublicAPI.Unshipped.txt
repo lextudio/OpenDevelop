@@ -348,7 +348,6 @@ OpenDevelop.Extensibility.Documents.DocumentsExtensibility.CloseDocumentAsync(st
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.GetDocumentTextAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.GetOpenDocumentAsync(System.Uri! documentUri, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.TextDocumentSnapshot?>!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.GetOpenDocumentAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.TextDocumentSnapshot?>!
-OpenDevelop.Extensibility.Documents.DocumentsExtensibility.GetOpenDocumentPathsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.OpenDocumentAsync(string! path, OpenDevelop.Extensibility.Documents.OpenDocumentOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.OpenDocumentAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.ReloadDocumentAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -1710,10 +1709,6 @@ OpenDevelop.Extensibility.Shell.FolderDialogOptions.InitialDirectory.get -> stri
 OpenDevelop.Extensibility.Shell.FolderDialogOptions.InitialDirectory.init -> void
 OpenDevelop.Extensibility.Shell.FolderDialogOptions.Title.get -> string?
 OpenDevelop.Extensibility.Shell.FolderDialogOptions.Title.init -> void
-OpenDevelop.Extensibility.Shell.IdeCommand
-OpenDevelop.Extensibility.Shell.IdeCommand.NewSolution = 1 -> OpenDevelop.Extensibility.Shell.IdeCommand
-OpenDevelop.Extensibility.Shell.IdeCommand.OpenSolution = 0 -> OpenDevelop.Extensibility.Shell.IdeCommand
-OpenDevelop.Extensibility.Shell.IdeCommand.ShowOptions = 2 -> OpenDevelop.Extensibility.Shell.IdeCommand
 OpenDevelop.Extensibility.Shell.InputPromptOptions
 OpenDevelop.Extensibility.Shell.InputPromptOptions.DefaultText.get -> string?
 OpenDevelop.Extensibility.Shell.InputPromptOptions.DefaultText.init -> void
@@ -1732,17 +1727,6 @@ OpenDevelop.Extensibility.Shell.InputValidation.InputValidation(string! Pattern,
 OpenDevelop.Extensibility.Shell.InputValidation.Pattern.get -> string!
 OpenDevelop.Extensibility.Shell.InputValidation.Pattern.init -> void
 OpenDevelop.Extensibility.Shell.InputValidationCallback
-OpenDevelop.Extensibility.Shell.ProductInfo
-OpenDevelop.Extensibility.Shell.ProductInfo.<Clone>$() -> OpenDevelop.Extensibility.Shell.ProductInfo!
-OpenDevelop.Extensibility.Shell.ProductInfo.Copyright.get -> string!
-OpenDevelop.Extensibility.Shell.ProductInfo.Copyright.init -> void
-OpenDevelop.Extensibility.Shell.ProductInfo.Deconstruct(out string! Name, out string! Version, out string! Copyright) -> void
-OpenDevelop.Extensibility.Shell.ProductInfo.Equals(OpenDevelop.Extensibility.Shell.ProductInfo? other) -> bool
-OpenDevelop.Extensibility.Shell.ProductInfo.Name.get -> string!
-OpenDevelop.Extensibility.Shell.ProductInfo.Name.init -> void
-OpenDevelop.Extensibility.Shell.ProductInfo.ProductInfo(string! Name, string! Version, string! Copyright) -> void
-OpenDevelop.Extensibility.Shell.ProductInfo.Version.get -> string!
-OpenDevelop.Extensibility.Shell.ProductInfo.Version.init -> void
 OpenDevelop.Extensibility.Shell.ProgressReporter
 OpenDevelop.Extensibility.Shell.ProgressReporter.CancellationToken.get -> System.Threading.CancellationToken
 OpenDevelop.Extensibility.Shell.ProgressReporter.Dispose() -> void
@@ -1782,30 +1766,9 @@ OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PromptOptions() -> void
 OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PromptOptions(OpenDevelop.Extensibility.Shell.ChoiceResultCollection<TResult>! choices, int defaultChoiceIndex, TResult dismissedReturns) -> void
 OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PromptOptions(OpenDevelop.Extensibility.Shell.PromptOptions<TResult>! original) -> void
 OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.WithCancel(TResult cancelResult, bool isDefault = false) -> OpenDevelop.Extensibility.Shell.PromptOptions<TResult>!
-OpenDevelop.Extensibility.Shell.SearchMatch
-OpenDevelop.Extensibility.Shell.SearchMatch.<Clone>$() -> OpenDevelop.Extensibility.Shell.SearchMatch!
-OpenDevelop.Extensibility.Shell.SearchMatch.Deconstruct(out string! FilePath, out int Offset, out int Length) -> void
-OpenDevelop.Extensibility.Shell.SearchMatch.Equals(OpenDevelop.Extensibility.Shell.SearchMatch? other) -> bool
-OpenDevelop.Extensibility.Shell.SearchMatch.FilePath.get -> string!
-OpenDevelop.Extensibility.Shell.SearchMatch.FilePath.init -> void
-OpenDevelop.Extensibility.Shell.SearchMatch.Length.get -> int
-OpenDevelop.Extensibility.Shell.SearchMatch.Length.init -> void
-OpenDevelop.Extensibility.Shell.SearchMatch.Offset.get -> int
-OpenDevelop.Extensibility.Shell.SearchMatch.Offset.init -> void
-OpenDevelop.Extensibility.Shell.SearchMatch.SearchMatch(string! FilePath, int Offset, int Length) -> void
-OpenDevelop.Extensibility.Shell.SearchResultsWriter
-OpenDevelop.Extensibility.Shell.SearchResultsWriter.Add(System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Shell.SearchMatch!>! matches) -> void
-OpenDevelop.Extensibility.Shell.SearchResultsWriter.Dispose() -> void
-OpenDevelop.Extensibility.Shell.SearchResultsWriter.StopRequested.get -> System.Threading.CancellationToken
 OpenDevelop.Extensibility.Shell.ShellExtensibility
-OpenDevelop.Extensibility.Shell.ShellExtensibility.CloseToolWindowAsync(string! toolWindowType, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Shell.ShellExtensibility.ExecuteCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Shell.ShellExtensibility.GetProductInfoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProductInfo!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.GetToolWindow<T>() -> T?
 OpenDevelop.Extensibility.Shell.ShellExtensibility.HideToolWindowAsync(string! toolWindowType, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Shell.ShellExtensibility.LocalizeAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
-OpenDevelop.Extensibility.Shell.ShellExtensibility.OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Shell.ShellExtensibility.SetClipboardTextAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowDialogAsync(OpenDevelop.Extensibility.ToolWindows.RemoteUserControl! content, string! title, OpenDevelop.Extensibility.Shell.DialogOption options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.DialogResult>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowOpenFileDialogAsync(OpenDevelop.Extensibility.Shell.FileDialogOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowOpenFolderDialogAsync(OpenDevelop.Extensibility.Shell.FolderDialogOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
@@ -1813,25 +1776,9 @@ OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowOpenMultipleFilesDialogAs
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowPromptAsync(string! message, OpenDevelop.Extensibility.Shell.InputPromptOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowPromptAsync<TResult>(string! message, OpenDevelop.Extensibility.Shell.PromptOptions<TResult>! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSaveAsFileDialogAsync(OpenDevelop.Extensibility.Shell.FileDialogOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
-OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSearchResultsAsync(string! title, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.SearchResultsWriter!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowToolWindowAsync(string! toolWindowType, bool activate, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.StartProgressReportingAsync(string! workDisplayName, OpenDevelop.Extensibility.Shell.ProgressReporterOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProgressReporter!>!
 OpenDevelop.Extensibility.Shell.ShellExtensibility.StartProgressReportingAsync(string! workDisplayName, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProgressReporter!>!
-OpenDevelop.Extensibility.Shell.TerminalRequest
-OpenDevelop.Extensibility.Shell.TerminalRequest.<Clone>$() -> OpenDevelop.Extensibility.Shell.TerminalRequest!
-OpenDevelop.Extensibility.Shell.TerminalRequest.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Shell.TerminalRequest.Arguments.init -> void
-OpenDevelop.Extensibility.Shell.TerminalRequest.Deconstruct(out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments, out string! WorkingDirectory, out string? Title, out string? SessionKey) -> void
-OpenDevelop.Extensibility.Shell.TerminalRequest.Equals(OpenDevelop.Extensibility.Shell.TerminalRequest? other) -> bool
-OpenDevelop.Extensibility.Shell.TerminalRequest.Executable.get -> string!
-OpenDevelop.Extensibility.Shell.TerminalRequest.Executable.init -> void
-OpenDevelop.Extensibility.Shell.TerminalRequest.SessionKey.get -> string?
-OpenDevelop.Extensibility.Shell.TerminalRequest.SessionKey.init -> void
-OpenDevelop.Extensibility.Shell.TerminalRequest.TerminalRequest(string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments, string! WorkingDirectory, string? Title = null, string? SessionKey = null) -> void
-OpenDevelop.Extensibility.Shell.TerminalRequest.Title.get -> string?
-OpenDevelop.Extensibility.Shell.TerminalRequest.Title.init -> void
-OpenDevelop.Extensibility.Shell.TerminalRequest.WorkingDirectory.get -> string!
-OpenDevelop.Extensibility.Shell.TerminalRequest.WorkingDirectory.init -> void
 OpenDevelop.Extensibility.ShellExtensibilityExtensions
 OpenDevelop.Extensibility.SolutionState
 OpenDevelop.Extensibility.SolutionState.Building = 2 -> OpenDevelop.Extensibility.SolutionState
@@ -2030,17 +1977,6 @@ OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.get -> stri
 OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.init -> void
 OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.get -> string!
 OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.init -> void
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot!
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Deconstruct(out string! RootPath, out string! DotNetPath, out string! Version) -> void
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.DotNetPath.get -> string!
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.DotNetPath.init -> void
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.DotNetSdkSnapshot(string! RootPath, string! DotNetPath, string! Version) -> void
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? other) -> bool
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.RootPath.get -> string!
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.RootPath.init -> void
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Version.get -> string!
-OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Version.init -> void
 OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs
 OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs!
 OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Deconstruct(out OpenDevelop.Extensibility.Workspaces.FileOperationKind Kind, out string! Path, out string? SourcePath, out bool IsDirectory) -> void
@@ -2064,8 +2000,6 @@ OpenDevelop.Extensibility.Workspaces.IFileOperationListener.CopiedAsync(OpenDeve
 OpenDevelop.Extensibility.Workspaces.IFileOperationListener.CreatedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.IFileOperationListener.DeletedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.IFileOperationListener.RenamedAsync(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider
-OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider.GetBadge(string! path, bool isDirectory) -> OpenDevelop.Extensibility.Workspaces.ItemBadge?
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ActiveConfiguration.get -> string!
 OpenDevelop.Extensibility.Workspaces.IProjectSnapshot.ActivePlatform.get -> string!
@@ -2117,22 +2051,6 @@ OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.Properties.get -> System.
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.SolutionConfigurations.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionConfigurationSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.SolutionFolders.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.SolutionFolderSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.ISolutionSnapshot.StartupProjects.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Workspaces.ItemBadge
-OpenDevelop.Extensibility.Workspaces.ItemBadge.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ItemBadge!
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Background.get -> string!
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Background.init -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Deconstruct(out string! Key, out string! Glyph, out string! Background) -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Equals(OpenDevelop.Extensibility.Workspaces.ItemBadge? other) -> bool
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Glyph.get -> string!
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Glyph.init -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadge.ItemBadge(string! Key, string! Glyph, string! Background) -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Key.get -> string!
-OpenDevelop.Extensibility.Workspaces.ItemBadge.Key.init -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadge.ToolTip.get -> string?
-OpenDevelop.Extensibility.Workspaces.ItemBadge.ToolTip.init -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration
-OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration.Dispose() -> void
-OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration.Invalidate(string? path = null) -> void
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot!
 OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ApplicationUrl.get -> string?
@@ -2626,10 +2544,6 @@ OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Succeeded.init -> void
 OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WarningCount.get -> int
 OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WarningCount.init -> void
 OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WorkspaceBuildResult(bool Succeeded, bool Canceled, int ErrorCount, int WarningCount) -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
-OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.ExecuteBuild = 0 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
-OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal = 2 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
-OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram = 1 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddAssemblyReference(string! projectPath, string! assemblyName, string? hintPath) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddComReference(string! projectPath, string! name, System.Guid typeLibrary, int versionMajor, int versionMinor, string! lcid = "0", string! wrapperTool = "tlbimp") -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
@@ -2677,13 +2591,9 @@ OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.BuildAsync(System.C
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.CleanAsync(System.Collections.Generic.IReadOnlyList<string!>? projectPaths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.DebugAsync(string? projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetActiveProjectAsync(OpenDevelop.Extensibility.Commands.IClientContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot?>!
-OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetDotNetSdkAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetProjectConfigurationAsync(string! projectPath, string? configuration, string? platform, string? targetFramework, System.Collections.Generic.IReadOnlyList<string!>! propertyNames, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.ProjectConfigurationSnapshot!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetProjectPropertiesAsync(string! projectPath, System.Collections.Generic.IReadOnlyList<string!>! names, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, string?>!>!
-OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetRecentSolutionsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetSolutionAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.SolutionSnapshot?>!
-OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.OpenSolutionAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectByGuidAsync<T>(System.Func<System.Linq.IQueryable<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!, System.Collections.Generic.IEnumerable<T>!>! query, System.Guid projectGuid, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectByPathAsync<T>(System.Func<System.Linq.IQueryable<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!, System.Collections.Generic.IEnumerable<T>!>! query, string! projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectsAsync<T>(System.Func<System.Linq.IQueryable<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!, System.Collections.Generic.IEnumerable<T>!>! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
@@ -2692,9 +2602,7 @@ OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectsByGuid
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.QueryProjectsByPathAsync<T>(System.Func<System.Linq.IQueryable<OpenDevelop.Extensibility.Workspaces.ProjectSnapshot!>!, System.Collections.Generic.IEnumerable<T>!>! query, string![]! projectPaths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RebuildAsync(System.Collections.Generic.IReadOnlyList<string!>? projectPaths, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! properties, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RebuildAsync(System.Collections.Generic.IReadOnlyList<string!>? projectPaths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!>!
-OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RegisterItemBadgeProviderAsync(OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider! provider, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.ReloadProjectAsync(string! projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RemoveRecentSolutionAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RunAsync(string? projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.SubscribeAsync(OpenDevelop.Extensibility.Workspaces.IFileOperationListener! listener, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.SubscribeAsync(OpenDevelop.Extensibility.Workspaces.ISolutionEventsListener! listener, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
@@ -2928,9 +2836,6 @@ override OpenDevelop.Extensibility.Shell.InputPromptOptions.ToString() -> string
 override OpenDevelop.Extensibility.Shell.InputValidation.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Shell.InputValidation.GetHashCode() -> int
 override OpenDevelop.Extensibility.Shell.InputValidation.ToString() -> string!
-override OpenDevelop.Extensibility.Shell.ProductInfo.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Shell.ProductInfo.GetHashCode() -> int
-override OpenDevelop.Extensibility.Shell.ProductInfo.ToString() -> string!
 override OpenDevelop.Extensibility.Shell.PromptOptions.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Shell.PromptOptions.GetHashCode() -> int
 override OpenDevelop.Extensibility.Shell.PromptOptions.ToString() -> string!
@@ -2940,12 +2845,6 @@ override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.Equals(object? o
 override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.GetHashCode() -> int
 override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.PrintMembers(System.Text.StringBuilder! builder) -> bool
 override OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.ToString() -> string!
-override OpenDevelop.Extensibility.Shell.SearchMatch.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Shell.SearchMatch.GetHashCode() -> int
-override OpenDevelop.Extensibility.Shell.SearchMatch.ToString() -> string!
-override OpenDevelop.Extensibility.Shell.TerminalRequest.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Shell.TerminalRequest.GetHashCode() -> int
-override OpenDevelop.Extensibility.Shell.TerminalRequest.ToString() -> string!
 override OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.GetHashCode() -> int
 override OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.ToString() -> string!
@@ -2965,15 +2864,9 @@ override OpenDevelop.Extensibility.Workspaces.CustomToolInput.ToString() -> stri
 override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.ToString() -> string!
-override OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.GetHashCode() -> int
-override OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.ToString() -> string!
-override OpenDevelop.Extensibility.Workspaces.ItemBadge.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Workspaces.ItemBadge.GetHashCode() -> int
-override OpenDevelop.Extensibility.Workspaces.ItemBadge.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.ToString() -> string!
@@ -3442,8 +3335,6 @@ static OpenDevelop.Extensibility.Shell.InputPromptOptions.operator !=(OpenDevelo
 static OpenDevelop.Extensibility.Shell.InputPromptOptions.operator ==(OpenDevelop.Extensibility.Shell.InputPromptOptions? left, OpenDevelop.Extensibility.Shell.InputPromptOptions? right) -> bool
 static OpenDevelop.Extensibility.Shell.InputValidation.operator !=(OpenDevelop.Extensibility.Shell.InputValidation? left, OpenDevelop.Extensibility.Shell.InputValidation? right) -> bool
 static OpenDevelop.Extensibility.Shell.InputValidation.operator ==(OpenDevelop.Extensibility.Shell.InputValidation? left, OpenDevelop.Extensibility.Shell.InputValidation? right) -> bool
-static OpenDevelop.Extensibility.Shell.ProductInfo.operator !=(OpenDevelop.Extensibility.Shell.ProductInfo? left, OpenDevelop.Extensibility.Shell.ProductInfo? right) -> bool
-static OpenDevelop.Extensibility.Shell.ProductInfo.operator ==(OpenDevelop.Extensibility.Shell.ProductInfo? left, OpenDevelop.Extensibility.Shell.ProductInfo? right) -> bool
 static OpenDevelop.Extensibility.Shell.PromptOptions.AlertConfirm.get -> OpenDevelop.Extensibility.Shell.PromptOptions<bool>!
 static OpenDevelop.Extensibility.Shell.PromptOptions.ErrorConfirm.get -> OpenDevelop.Extensibility.Shell.PromptOptions<bool>!
 static OpenDevelop.Extensibility.Shell.PromptOptions.HelpConfirm.get -> OpenDevelop.Extensibility.Shell.PromptOptions<bool>!
@@ -3456,10 +3347,6 @@ static OpenDevelop.Extensibility.Shell.PromptOptions.operator !=(OpenDevelop.Ext
 static OpenDevelop.Extensibility.Shell.PromptOptions.operator ==(OpenDevelop.Extensibility.Shell.PromptOptions? left, OpenDevelop.Extensibility.Shell.PromptOptions? right) -> bool
 static OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.operator !=(OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? left, OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? right) -> bool
 static OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.operator ==(OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? left, OpenDevelop.Extensibility.Shell.PromptOptions<TResult>? right) -> bool
-static OpenDevelop.Extensibility.Shell.SearchMatch.operator !=(OpenDevelop.Extensibility.Shell.SearchMatch? left, OpenDevelop.Extensibility.Shell.SearchMatch? right) -> bool
-static OpenDevelop.Extensibility.Shell.SearchMatch.operator ==(OpenDevelop.Extensibility.Shell.SearchMatch? left, OpenDevelop.Extensibility.Shell.SearchMatch? right) -> bool
-static OpenDevelop.Extensibility.Shell.TerminalRequest.operator !=(OpenDevelop.Extensibility.Shell.TerminalRequest? left, OpenDevelop.Extensibility.Shell.TerminalRequest? right) -> bool
-static OpenDevelop.Extensibility.Shell.TerminalRequest.operator ==(OpenDevelop.Extensibility.Shell.TerminalRequest? left, OpenDevelop.Extensibility.Shell.TerminalRequest? right) -> bool
 static OpenDevelop.Extensibility.ShellExtensibilityExtensions.Shell(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Shell.ShellExtensibility!
 static OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Bottom.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement
 static OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.DockedTo(System.Guid toolWindowGuid) -> OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement
@@ -3483,12 +3370,8 @@ static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator !=(OpenDeve
 static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? left, OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? left, OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator !=(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator ==(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator !=(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator ==(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileTypeSnapshot? right) -> bool
@@ -3620,3 +3503,120 @@ OpenDevelop.Extensibility.Editor.InlineCompletionSource
 OpenDevelop.Extensibility.Editor.InlineCompletionSource.InlineCompletionSource() -> void
 abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.InlineCompletionSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration!
 abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineCompletionAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentsExtensibility.GetOpenDocumentPathsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.IdeCommand
+[ODEXT003]OpenDevelop.Extensibility.Shell.IdeCommand.NewSolution = 1 -> OpenDevelop.Extensibility.Shell.IdeCommand
+[ODEXT003]OpenDevelop.Extensibility.Shell.IdeCommand.OpenSolution = 0 -> OpenDevelop.Extensibility.Shell.IdeCommand
+[ODEXT003]OpenDevelop.Extensibility.Shell.IdeCommand.ShowOptions = 2 -> OpenDevelop.Extensibility.Shell.IdeCommand
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.<Clone>$() -> OpenDevelop.Extensibility.Shell.ProductInfo!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Copyright.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Copyright.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Deconstruct(out string! Name, out string! Version, out string! Copyright) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Equals(OpenDevelop.Extensibility.Shell.ProductInfo? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Name.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.ProductInfo(string! Name, string! Version, string! Copyright) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Version.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ProductInfo.Version.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.<Clone>$() -> OpenDevelop.Extensibility.Shell.SearchMatch!
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.Deconstruct(out string! FilePath, out int Offset, out int Length) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.Equals(OpenDevelop.Extensibility.Shell.SearchMatch? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.FilePath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.FilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.Length.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.Length.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.Offset.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.Offset.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchMatch.SearchMatch(string! FilePath, int Offset, int Length) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchResultsWriter
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchResultsWriter.Add(System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Shell.SearchMatch!>! matches) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchResultsWriter.Dispose() -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.SearchResultsWriter.StopRequested.get -> System.Threading.CancellationToken
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.CloseToolWindowAsync(string! toolWindowType, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.ExecuteCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.GetProductInfoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProductInfo!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.LocalizeAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.SetClipboardTextAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSearchResultsAsync(string! title, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.SearchResultsWriter!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.<Clone>$() -> OpenDevelop.Extensibility.Shell.TerminalRequest!
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Deconstruct(out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments, out string! WorkingDirectory, out string? Title, out string? SessionKey) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Equals(OpenDevelop.Extensibility.Shell.TerminalRequest? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Executable.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Executable.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.SessionKey.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.SessionKey.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.TerminalRequest(string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments, string! WorkingDirectory, string? Title = null, string? SessionKey = null) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Title.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Title.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.WorkingDirectory.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.WorkingDirectory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Deconstruct(out string! RootPath, out string! DotNetPath, out string! Version) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.DotNetPath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.DotNetPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.DotNetSdkSnapshot(string! RootPath, string! DotNetPath, string! Version) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Equals(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.RootPath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.RootPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Version.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Version.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider.GetBadge(string! path, bool isDirectory) -> OpenDevelop.Extensibility.Workspaces.ItemBadge?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ItemBadge!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Background.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Background.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Deconstruct(out string! Key, out string! Glyph, out string! Background) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Equals(OpenDevelop.Extensibility.Workspaces.ItemBadge? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Glyph.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Glyph.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.ItemBadge(string! Key, string! Glyph, string! Background) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Key.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.Key.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.ToolTip.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadge.ToolTip.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration.Dispose() -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration.Invalidate(string? path = null) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.ExecuteBuild = 0 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal = 2 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram = 1 -> OpenDevelop.Extensibility.Workspaces.WorkspaceCapability
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetDotNetSdkAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.GetRecentSolutionsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability capability, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.OpenSolutionAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RegisterItemBadgeProviderAsync(OpenDevelop.Extensibility.Workspaces.IItemBadgeProvider! provider, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.ItemBadgeRegistration!>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.RemoveRecentSolutionAsync(string! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.ProductInfo.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.ProductInfo.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.ProductInfo.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.SearchMatch.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.SearchMatch.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.SearchMatch.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.TerminalRequest.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.TerminalRequest.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.TerminalRequest.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ItemBadge.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ItemBadge.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ItemBadge.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.ProductInfo.operator !=(OpenDevelop.Extensibility.Shell.ProductInfo? left, OpenDevelop.Extensibility.Shell.ProductInfo? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.ProductInfo.operator ==(OpenDevelop.Extensibility.Shell.ProductInfo? left, OpenDevelop.Extensibility.Shell.ProductInfo? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.SearchMatch.operator !=(OpenDevelop.Extensibility.Shell.SearchMatch? left, OpenDevelop.Extensibility.Shell.SearchMatch? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.SearchMatch.operator ==(OpenDevelop.Extensibility.Shell.SearchMatch? left, OpenDevelop.Extensibility.Shell.SearchMatch? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.TerminalRequest.operator !=(OpenDevelop.Extensibility.Shell.TerminalRequest? left, OpenDevelop.Extensibility.Shell.TerminalRequest? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.TerminalRequest.operator ==(OpenDevelop.Extensibility.Shell.TerminalRequest? left, OpenDevelop.Extensibility.Shell.TerminalRequest? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? left, OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? left, OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator !=(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator ==(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool

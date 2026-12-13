@@ -18,6 +18,10 @@ namespace OpenDevelop.Extensibility
 		/// other assemblies, and free to change in any version.</summary>
 		internal const string HostDiagnosticId = "ODEXT002";
 
+		/// <summary>OpenDevelop's own API: VisualStudio.Extensibility has nothing like it, so its shape is not settled by a
+		/// model, and it can change in any version until it is promoted (doc/technotes/keystone-remoting.md).</summary>
+		internal const string OpenDevelopOnlyDiagnosticId = "ODEXT003";
+
 		internal const string ExperimentalUrl = "https://opendevelop.net/extensibility/concepts#experimental-api";
 
 		/// <summary>The add-in identity under which the IDE declares the contract version.</summary>
