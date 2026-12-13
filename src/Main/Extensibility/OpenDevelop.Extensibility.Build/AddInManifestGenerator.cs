@@ -442,9 +442,12 @@ namespace OpenDevelop.Extensibility.Build
 			Type[] extensions = contributions.Where(t => typeof(Extension).IsAssignableFrom(t)).ToArray();
 			if (extensions.Length > 1)
 				throw new InvalidOperationException($"{assembly.GetName().Name} has more than one [Contribution] Extension: {string.Join(", ", extensions.Select(t => t.FullName))}.");
-			ExtensionMetadata? metadata = extensions.Length == 1
-				? ((Extension)RuntimeHelpers.GetUninitializedObject(extensions[0])).ExtensionConfiguration?.Metadata
+			ExtensionConfiguration? extensionConfiguration = extensions.Length == 1
+				? ((Extension)RuntimeHelpers.GetUninitializedObject(extensions[0])).ExtensionConfiguration
 				: null;
+			ExtensionMetadata? metadata = extensionConfiguration?.Metadata;
+			if (extensionConfiguration is { RequiresInProcessHosting: true, Kind: ExtensionKind.Workspace })
+				throw new InvalidOperationException($"{extensions[0].FullName} is in process, so it cannot be a Workspace extension: an in-process extension stays beside the IDE's window.");
 
 			string assemblyName = assembly.GetName().Name!;
 			var addIn = new XElement("AddIn",

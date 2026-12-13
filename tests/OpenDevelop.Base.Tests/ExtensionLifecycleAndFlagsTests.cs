@@ -229,6 +229,15 @@ public class ExtensionLifecycleAndFlagsTests
 		=> Assert.Throws<InvalidOperationException>(() => AddInManifestGenerator.IdeVersionRange(range));
 
 	[Fact]
+	public void ExtensionKind_DefaultsFromHosting_AndADeclarationWins()
+	{
+		Assert.Equal(ExtensionKind.Workspace, new ExtensionConfiguration().EffectiveKind);
+		Assert.Equal(ExtensionKind.UI, new ExtensionConfiguration { RequiresInProcessHosting = true }.EffectiveKind);
+		Assert.Equal(ExtensionKind.UI, new ExtensionConfiguration { Kind = ExtensionKind.UI }.EffectiveKind);
+		Assert.Null(new ExtensionConfiguration().Kind);
+	}
+
+	[Fact]
 	public void Metadata_BecomesRootAttributes_AndMistakesAreBuildErrors()
 	{
 		var attributes = AddInManifestGenerator.PresentationAttributes(new ExtensionMetadata("Vendor.Sample", new Version(1, 0), "Vendor", "Sample", "x") {

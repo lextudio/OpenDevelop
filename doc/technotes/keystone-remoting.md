@@ -60,8 +60,10 @@ These change the public API, so they cannot wait for 6.1.
    a path from the UI machine's state (its home folder, its temp folder) and hand it to the workspace, or the
    reverse.
 2. **Declared side.** `ExtensionConfiguration.RequiresInProcessHosting` says *in process or not*; 6.1 needs *which
-   machine*. Add the declaration now (a `Kind` of `UI` or `Workspace`; in-process implies `UI`), so that extensions
-   built against 6.0 already say where they belong, and the 6.1 IDE can place them without guessing.
+   machine*. **Done 2026-12-13:** `ExtensionConfiguration.Kind` (`ExtensionKind.UI` or `Workspace`, null by default)
+   and `EffectiveKind`, which is the declaration or, without one, `UI` for an in-process extension and `Workspace`
+   otherwise. The manifest generator refuses an in-process `Workspace` extension. Extensions built against 6.0
+   therefore already say where they belong, and the 6.1 IDE can place them without guessing.
 3. **What is experimental.** An API that VS.Extensibility does not have, or that cannot work across machines, is
    marked `[Experimental]` with its own diagnostic ID, beside the existing `ODEXT001` (designers) and `ODEXT002` (the
    IDE side). Using it is then a compile error an author has to suppress on purpose. Candidates: `WpfControlWrapper`,

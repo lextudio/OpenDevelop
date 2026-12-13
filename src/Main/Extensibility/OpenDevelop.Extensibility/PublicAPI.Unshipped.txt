@@ -3605,3 +3605,9 @@ OpenDevelop.Extensibility.Documents.DocumentsExtensibility.OpenDocumentAsync(Sys
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.OpenDocumentAsync(System.Uri! documentUri, OpenDevelop.Extensibility.Documents.OpenDocumentOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.SaveDocumentAsync(System.Uri! documentUri, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Documents.DocumentsExtensibility.CloseDocumentAsync(System.Uri! documentUri, OpenDevelop.Extensibility.Documents.SaveDocumentOption saveOption, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+OpenDevelop.Extensibility.ExtensionConfiguration.Kind.get -> OpenDevelop.Extensibility.ExtensionKind?
+OpenDevelop.Extensibility.ExtensionConfiguration.Kind.init -> void
+OpenDevelop.Extensibility.ExtensionConfiguration.EffectiveKind.get -> OpenDevelop.Extensibility.ExtensionKind
+OpenDevelop.Extensibility.ExtensionKind
+OpenDevelop.Extensibility.ExtensionKind.UI = 1 -> OpenDevelop.Extensibility.ExtensionKind
+OpenDevelop.Extensibility.ExtensionKind.Workspace = 0 -> OpenDevelop.Extensibility.ExtensionKind

@@ -105,11 +105,34 @@ namespace OpenDevelop.Extensibility
 		public bool RequiresInProcessHosting { get; init; }
 
 		/// <summary>
+		/// Which machine the extension belongs on once the workspace can be remote: <see cref="ExtensionKind.UI"/> beside
+		/// the IDE's window, or <see cref="ExtensionKind.Workspace"/> beside the files, builds and tools it works on. Null
+		/// (the default) means UI for an extension with <see cref="RequiresInProcessHosting"/> and Workspace otherwise.
+		/// An in-process extension cannot be Workspace: the build refuses it. Today both kinds run on the one machine.
+		/// </summary>
+		public ExtensionKind? Kind { get; init; }
+
+		/// <summary>The declared <see cref="Kind"/>, or the one implied by <see cref="RequiresInProcessHosting"/>.</summary>
+		public ExtensionKind EffectiveKind => Kind ?? (RequiresInProcessHosting ? ExtensionKind.UI : ExtensionKind.Workspace);
+
+		/// <summary>
 		/// When the extension needs to be loaded (VS's LoadedWhen). OpenDevelop already starts an extension's add-in
 		/// host only when one of its contributions is first used, so the constraint is kept as metadata; null (the
 		/// default) means the same as in VS: no constraint of its own.
 		/// </summary>
 		public ActivationConstraint? LoadedWhen { get; init; }
+	}
+
+	/// <summary>
+	/// Where an extension runs when the IDE's window and the workspace are on different machines (remote development,
+	/// planned for 6.1); like VS Code's extension kind.
+	/// </summary>
+	public enum ExtensionKind
+	{
+		/// <summary>Beside the workspace: reads and changes its files, runs its builds and tools, shows UI only as Remote UI.</summary>
+		Workspace = 0,
+		/// <summary>Beside the IDE's window: works on the IDE itself or renders, and never touches the workspace's files directly.</summary>
+		UI = 1,
 	}
 
 	/// <summary>Identity and description of an extension.</summary>
