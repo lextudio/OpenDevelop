@@ -63,7 +63,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (custom != null && custom.Dark == dark) {
 					try {
 						var flattened = CustomSyntaxThemes.Flatten(custom, out ThemeName baseTheme);
-						return lastCustom = new SyntaxThemeSelection(key, baseTheme, CustomSyntaxThemes.ToRawTheme(flattened), custom.SemanticTokenColors, dark);
+						return lastCustom = new SyntaxThemeSelection(key, baseTheme, CustomSyntaxThemes.ToRawTheme(flattened), custom.EffectiveSemanticTokenColors, dark);
 					} catch (Exception ex) {
 						AddInLog.Log.Warn($"Cannot use the custom syntax theme '{custom.Name}': {ex.Message}");
 					}

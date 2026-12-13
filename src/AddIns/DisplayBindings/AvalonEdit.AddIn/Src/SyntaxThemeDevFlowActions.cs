@@ -32,6 +32,35 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return JsonSerializer.Serialize(new { success = true, id = theme.Id, name = theme.Name, dark = theme.Dark, value = theme.OptionValue, rules = theme.TokenColors.Count, colors = theme.Colors.Count, semantic = theme.SemanticTokenColors.Count });
 		});
 
+		[DevFlowAction("od.syntax-theme.copy-current", Description = "Save the syntax theme in use (built-in or custom) as a new custom theme named name, as the Copy current button does; select=true selects it")]
+		public static Task<string> CopyCurrent(string name, bool select = false) => SD.MainThread.InvokeAsync(() => {
+			var selection = TextMateThemes.Current;
+			var source = CustomSyntaxThemes.CopySource(selection.Key, selection.BaseTheme.ToString(), selection.Dark);
+			var theme = CustomSyntaxThemes.Create(name, source.BaseTheme, source.Dark, source.TokenColors, source.Colors, source.SemanticTokenColors, source.Overrides);
+			if (select)
+				Select(theme);
+			return JsonSerializer.Serialize(new { success = true, id = theme.Id, name = theme.Name, dark = theme.Dark, baseTheme = theme.BaseTheme, value = theme.OptionValue });
+		});
+
+		[DevFlowAction("od.syntax-theme.set-colour", Description = "Give display item (Comment, Keyword, class name ...) of custom theme id its own colour (#RRGGBB; empty: the theme's) and weight, as the Edit colours dialog saves it")]
+		public static Task<string> SetColour(string id, string item, string foreground = "", bool bold = false) => SD.MainThread.InvokeAsync(() => {
+			var theme = CustomSyntaxThemes.Find(id);
+			if (theme == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No custom syntax theme " + id });
+			if (!VSSettingsThemeImporter.TokenItems.Any(t => t.Item == item))
+				return JsonSerializer.Serialize(new { success = false, error = "Unknown item " + item + "; one of: " + string.Join(", ", VSSettingsThemeImporter.TokenItems.Select(t => t.Item)) });
+			if (!string.IsNullOrWhiteSpace(foreground) && SemanticTokenPalette.ParseBrush(foreground.Trim()) == null)
+				return JsonSerializer.Serialize(new { success = false, error = foreground + " is not #RRGGBB" });
+			var overrides = (System.Text.Json.Nodes.JsonObject)theme.Overrides.DeepClone();
+			var settings = SyntaxThemeColoursDialog.OverrideSettings(foreground, bold);
+			if (settings == null)
+				overrides.Remove(item);
+			else
+				overrides[item] = settings;
+			theme = CustomSyntaxThemes.SetOverrides(id, overrides);
+			return JsonSerializer.Serialize(new { success = true, overrides = theme.Overrides.ToJsonString() });
+		});
+
 		[DevFlowAction("od.syntax-theme.rename", Description = "Rename the custom syntax theme id")]
 		public static Task<string> Rename(string id, string name) => SD.MainThread.InvokeAsync(() => {
 			if (CustomSyntaxThemes.Find(id) == null)

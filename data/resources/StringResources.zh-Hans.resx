@@ -2230,6 +2230,30 @@
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
     <value>浅色 IDE 主题：</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NewFromCurrent" xml:space="preserve">
+    <value>复制当前主题...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditColours" xml:space="preserve">
+    <value>编辑颜色...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditorTitle" xml:space="preserve">
+    <value>{0} 的颜色</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Item" xml:space="preserve">
+    <value>项</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Foreground" xml:space="preserve">
+    <value>颜色（#RRGGBB，留空则用主题的）</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Bold" xml:space="preserve">
+    <value>粗体</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.InvalidColour" xml:space="preserve">
+    <value>“{0}”不是 {1} 的有效颜色。请使用 #RRGGBB，或留空以使用主题的颜色。</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName" xml:space="preserve">
     <value>自定义语法主题</value>
   </data>

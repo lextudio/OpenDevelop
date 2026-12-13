@@ -18,8 +18,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// <summary>The Fonts and Colors category of the Text Editor.</summary>
 		const string TextEditorCategory = "{A27B4E24-A735-4D1D-B8E7-9716E1E3D8E0}";
 
-		/// <summary>Display items coloured by TextMate scopes. Later rules win, so the specific items come after the general ones.</summary>
-		static readonly (string Item, string[] Scopes)[] TokenItems = {
+		/// <summary>
+		/// Display items coloured by TextMate scopes. Later rules win, so the specific items come after the general ones.
+		/// Also the list of items a user can recolour (CustomSyntaxThemes overrides).
+		/// </summary>
+		internal static readonly (string Item, string[] Scopes)[] TokenItems = {
 			("Identifier", new[] { "variable", "meta.definition.variable.name", "support.variable" }),
 			("Keyword", new[] { "keyword", "storage.type", "storage.modifier", "constant.language", "variable.language" }),
 			("Keyword - Control", new[] { "keyword.control" }),

@@ -16,15 +16,19 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 	public sealed class CustomSyntaxThemesPanel : UserControl
 	{
 		readonly ListBox list = new ListBox { MinHeight = 160 };
-		readonly Button rename, delete;
+		readonly Button rename, delete, edit;
 
 		public CustomSyntaxThemesPanel()
 		{
 			var import = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import}", (s, e) => ImportFile());
+			var copy = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NewFromCurrent}", (s, e) => CopyCurrent());
+			edit = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditColours}", (s, e) => EditSelected());
 			rename = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename}", (s, e) => RenameSelected());
 			delete = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete}", (s, e) => DeleteSelected());
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
 			buttons.Children.Add(import);
+			buttons.Children.Add(copy);
+			buttons.Children.Add(edit);
 			buttons.Children.Add(rename);
 			buttons.Children.Add(delete);
 
@@ -60,7 +64,29 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			UpdateButtons();
 		}
 
-		void UpdateButtons() => rename.IsEnabled = delete.IsEnabled = list.SelectedItem != null;
+		void UpdateButtons() => edit.IsEnabled = rename.IsEnabled = delete.IsEnabled = list.SelectedItem != null;
+
+		// A new custom theme that starts as the syntax theme in use for the current IDE appearance, to recolour from there.
+		void CopyCurrent()
+		{
+			var selection = TextMateThemes.Current;
+			var source = CustomSyntaxThemes.CopySource(selection.Key, selection.BaseTheme.ToString(), selection.Dark);
+			string name = SD.MessageService.ShowInputBox("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt}",
+				"${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NewFromCurrent}", source.Name + " (copy)");
+			if (string.IsNullOrWhiteSpace(name))
+				return;
+			var theme = CustomSyntaxThemes.Create(name.Trim(), source.BaseTheme, source.Dark, source.TokenColors, source.Colors, source.SemanticTokenColors, source.Overrides);
+			Refresh(theme.Id);
+		}
+
+		void EditSelected()
+		{
+			if (list.SelectedItem is not Entry entry)
+				return;
+			var theme = CustomSyntaxThemes.Find(entry.Theme.Id);
+			if (theme != null && new SyntaxThemeColoursDialog(theme).ShowDialog() == true)
+				Refresh(theme.Id);
+		}
 
 		void ImportFile()
 		{

@@ -111,6 +111,42 @@ public sealed class CustomSyntaxThemesTests : IDisposable
 		}
 	}
 
+	// The user's own colour of an item beats every rule of the theme for that item's scopes, and reaches the semantic layer.
+	[Fact]
+	public void Overrides_WinOverTheThemeAndTheImport_AndSurviveRename()
+	{
+		var theme = CustomSyntaxThemes.Create("Mine", nameof(ThemeName.DarkPlus), true,
+			new JsonArray(Rule("comment", "#FF00FF")), new JsonObject(),
+			new JsonObject { ["class name"] = new JsonObject { ["foreground"] = "#111111" } });
+		CustomSyntaxThemes.SetOverrides(theme.Id, new JsonObject {
+			["Comment"] = new JsonObject { ["foreground"] = "#00AA00", ["fontStyle"] = "bold" },
+			["class name"] = new JsonObject { ["foreground"] = "#222222" },
+		});
+		var saved = CustomSyntaxThemes.Rename(theme.Id, "Renamed");
+		Assert.Equal("#00AA00", (string?)CustomSyntaxThemes.Find(theme.Id)!.Overrides["Comment"]!["foreground"]);
+
+		var raw = CustomSyntaxThemes.ToRawTheme(CustomSyntaxThemes.Flatten(saved, out _));
+		Assert.Equal(("#00AA00", "Bold"), Colour(raw, "comment"));
+		Assert.Equal("#00AA00", Colour(raw, "comment.line.double-slash.cs").Foreground);
+		Assert.Equal("#222222", Colour(raw, "entity.name.type.class").Foreground);
+		Assert.Equal("#CE9178", Colour(raw, "string").Foreground); // untouched items keep the theme
+
+		var semantic = saved.EffectiveSemanticTokenColors;
+		Assert.Equal("#222222", (string?)semantic["class name"]!["foreground"]);
+		Assert.Equal("#00AA00", (string?)semantic["comment"]!["foreground"]);
+		Assert.Equal("#111111", (string?)saved.SemanticTokenColors["class name"]!["foreground"]); // the import stays as it was
+	}
+
+	[Fact]
+	public void CopySource_IsTheCustomThemeInUse_OrAnEmptyThemeOnTheBuiltInOne()
+	{
+		var custom = CustomSyntaxThemes.Create("Mine", "LightPlus", false, new JsonArray(Rule("comment", "#123456")), new JsonObject());
+		Assert.Equal(custom.Id, CustomSyntaxThemes.CopySource(custom.OptionValue + "@123", "LightPlus", false).Id);
+		var builtIn = CustomSyntaxThemes.CopySource("Monokai", "Monokai", true);
+		Assert.Equal(("Monokai", "Monokai", true, 0), (builtIn.Name, builtIn.BaseTheme, builtIn.Dark, builtIn.TokenColors.Count));
+		Assert.Equal("LightPlus", CustomSyntaxThemes.CopySource("custom:gone", "LightPlus", false).BaseTheme);
+	}
+
 	[Fact]
 	public void List_SkipsAFileThatIsNotATheme()
 	{

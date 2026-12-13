@@ -20,9 +20,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 	/// </summary>
 	public sealed class CustomSyntaxTheme
 	{
-		public CustomSyntaxTheme(string id, string name, string baseTheme, bool dark, JsonArray tokenColors, JsonObject colors, JsonObject semanticTokenColors = null)
+		public CustomSyntaxTheme(string id, string name, string baseTheme, bool dark, JsonArray tokenColors, JsonObject colors, JsonObject semanticTokenColors = null, JsonObject overrides = null)
 		{
 			SemanticTokenColors = semanticTokenColors ?? new JsonObject();
+			Overrides = overrides ?? new JsonObject();
 			Id = id ?? throw new ArgumentNullException(nameof(id));
 			Name = string.IsNullOrWhiteSpace(name) ? id : name;
 			BaseTheme = baseTheme ?? string.Empty;
@@ -44,6 +45,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public JsonObject Colors { get; }
 		/// <summary>Colours of Roslyn classifications ("class name" ...), for the semantic layer; empty when the source had none.</summary>
 		public JsonObject SemanticTokenColors { get; }
+		/// <summary>
+		/// The user's own colours per display item ("Comment", "class name" ...: VSSettingsThemeImporter.TokenItems), as
+		/// { foreground, fontStyle }. Applied after everything else, to the TextMate rules and to the semantic colours.
+		/// </summary>
+		public JsonObject Overrides { get; }
+
+		/// <summary>The semantic colours with the overrides on top, keyed by lower-case display item as the semantic layer reads them.</summary>
+		public JsonObject EffectiveSemanticTokenColors {
+			get {
+				var merged = (JsonObject)SemanticTokenColors.DeepClone();
+				foreach (var pair in Overrides)
+					merged[pair.Key.ToLowerInvariant()] = pair.Value?.DeepClone();
+				return merged;
+			}
+		}
 
 		/// <summary>The value CodeEditorOptions stores for it.</summary>
 		public string OptionValue => CustomSyntaxThemes.OptionPrefix + Id;
@@ -124,14 +140,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		/// <summary>Saves a new theme under a new id (an import never replaces one) and returns it.</summary>
-		public static CustomSyntaxTheme Create(string name, string baseTheme, bool dark, JsonArray tokenColors, JsonObject colors, JsonObject semanticTokenColors = null)
+		public static CustomSyntaxTheme Create(string name, string baseTheme, bool dark, JsonArray tokenColors, JsonObject colors, JsonObject semanticTokenColors = null, JsonObject overrides = null)
 		{
 			System.IO.Directory.CreateDirectory(Directory);
 			string stem = Slug(name);
 			string id = stem;
 			for (int n = 2; File.Exists(Path.Combine(Directory, id + ".json")); n++)
 				id = stem + "-" + n;
-			var theme = new CustomSyntaxTheme(id, name, baseTheme, dark, tokenColors, colors, semanticTokenColors);
+			var theme = new CustomSyntaxTheme(id, name, baseTheme, dark, tokenColors, colors, semanticTokenColors, overrides);
 			Write(theme);
 			return theme;
 		}
@@ -140,9 +156,33 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public static CustomSyntaxTheme Rename(string id, string name)
 		{
 			var theme = Find(id) ?? throw new FileNotFoundException("No custom syntax theme " + id);
-			var renamed = new CustomSyntaxTheme(theme.Id, name, theme.BaseTheme, theme.Dark, theme.TokenColors, theme.Colors, theme.SemanticTokenColors);
+			var renamed = new CustomSyntaxTheme(theme.Id, name, theme.BaseTheme, theme.Dark, theme.TokenColors, theme.Colors, theme.SemanticTokenColors, theme.Overrides);
 			Write(renamed);
 			return renamed;
+		}
+
+		/// <summary>
+		/// What a copy of the syntax theme in use starts from: the custom theme itself for "custom:&lt;id&gt;[@time]", otherwise
+		/// an empty theme on the built-in <paramref name="baseTheme"/>.
+		/// </summary>
+		public static CustomSyntaxTheme CopySource(string selectionKey, string baseTheme, bool dark)
+		{
+			if (selectionKey != null && selectionKey.StartsWith(OptionPrefix, StringComparison.Ordinal)) {
+				string id = selectionKey.Substring(OptionPrefix.Length);
+				int at = id.IndexOf('@');
+				if (Find(at >= 0 ? id.Substring(0, at) : id) is CustomSyntaxTheme custom)
+					return custom;
+			}
+			return new CustomSyntaxTheme("copy", baseTheme, baseTheme, dark, new JsonArray(), new JsonObject());
+		}
+
+		/// <summary>Replaces the theme's own per-item colours (<see cref="CustomSyntaxTheme.Overrides"/>).</summary>
+		public static CustomSyntaxTheme SetOverrides(string id, JsonObject overrides)
+		{
+			var theme = Find(id) ?? throw new FileNotFoundException("No custom syntax theme " + id);
+			var updated = new CustomSyntaxTheme(theme.Id, theme.Name, theme.BaseTheme, theme.Dark, theme.TokenColors, theme.Colors, theme.SemanticTokenColors, overrides);
+			Write(updated);
+			return updated;
 		}
 
 		public static void Delete(string id)
@@ -170,6 +210,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var colors = new JsonObject();
 			AppendChain(LoadBuiltIn(BuiltInFiles[baseTheme]), tokenColors, colors, 0);
 			Append(theme.TokenColors, theme.Colors, tokenColors, colors);
+			foreach (var (item, scopes) in VSSettingsThemeImporter.TokenItems)
+				if (theme.Overrides[item] is JsonObject settings)
+					tokenColors.Add(new JsonObject {
+						["name"] = item + " (override)",
+						["scope"] = new JsonArray(scopes.Select(s => (JsonNode)s).ToArray()),
+						["settings"] = settings.DeepClone(),
+					});
 			return new JsonObject {
 				["name"] = theme.Name,
 				["type"] = theme.Dark ? "dark" : "light",
@@ -226,7 +273,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var json = (JsonObject)JsonNode.Parse(File.ReadAllText(file), documentOptions: ReadOptions);
 				return new CustomSyntaxTheme(Path.GetFileNameWithoutExtension(file),
 					(string)json["name"], (string)json["base"], json["dark"]?.GetValue<bool>() ?? false,
-					json["tokenColors"] as JsonArray, json["colors"] as JsonObject, json["semanticTokenColors"] as JsonObject);
+					json["tokenColors"] as JsonArray, json["colors"] as JsonObject, json["semanticTokenColors"] as JsonObject, json["overrides"] as JsonObject);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidCastException or InvalidOperationException or FormatException) {
 				LoggingService.Warn($"Ignoring the custom syntax theme '{file}': {ex.Message}");
 				return null;
@@ -242,6 +289,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				["colors"] = theme.Colors.DeepClone(),
 				["tokenColors"] = theme.TokenColors.DeepClone(),
 				["semanticTokenColors"] = theme.SemanticTokenColors.DeepClone(),
+				["overrides"] = theme.Overrides.DeepClone(),
 			};
 			string file = Path.Combine(Directory, theme.Id + ".json");
 			string temp = file + ".tmp";
