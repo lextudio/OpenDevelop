@@ -3033,7 +3033,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.error-list", Description = "Get the Error List pad's actual task collection (TaskService.Tasks) - a separate code path from od.build-solution's own BuildResults: errors reach here asynchronously via UIBuildFeedbackSink.ReportError -> TaskService.Add, dispatched with InvokeAsyncAndForget, so this can lag slightly behind od.build-solution's return and (since od.build-solution bypasses the Build menu command's TaskService.ClearExceptCommentTasks() call) accumulates across multiple builds unless od.error-list.clear is called first")]
 		public static string GetErrorList()
 		{
-			var tasks = TaskService.Tasks.Select(t => new {
+			var tasks = TaskService.Tasks.Where(t => !TaskService.IsRepeatedByBuild(t)).Select(t => new {
+				source = t.IsLive ? "LiveAnalysis" : "Build",
 				type = t.TaskType.ToString(),
 				description = t.Description,
 				file = t.FileName?.ToString(),

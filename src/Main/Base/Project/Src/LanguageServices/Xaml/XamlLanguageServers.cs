@@ -56,6 +56,28 @@ public static class XamlLanguageServers
 		};
 	}
 
+	/// <summary>
+	/// Why no server serves <paramref name="xamlFileName"/>, for the user; null when one does. A file is never given
+	/// another runtime's server or designer instead, so the reason has to be said.
+	/// </summary>
+	public static string? UnavailableMessage(string xamlFileName)
+	{
+		var key = ResolveKey(xamlFileName);
+		if (key == null)
+			return "No XAML language support: the runtime of this file is unknown (" + XamlFrameworkDetector.Detect(xamlFileName).Evidence
+				+ "). Open the solution whose project contains it.";
+		lock (servers)
+			if (servers.ContainsKey(key))
+				return null;
+		return key switch {
+			MicrosoftWinUI or Uno => "This is " + (key == Uno ? "Uno" : "WinUI") + " XAML, but the WinUI/Uno XAML designer add-in is not installed. "
+				+ "Install it to get the designer and XAML language support.",
+			MicrosoftWpf or LibreWpf => "No XAML language support: the " + (key == LibreWpf ? "LibreWPF" : "Microsoft WPF")
+				+ " language server of the WPF designer add-in is not installed.",
+			_ => "No XAML language support: no language server is registered for " + key + ". Install the add-in that provides it."
+		};
+	}
+
 	/// <summary>Registers <paramref name="serverAssembly"/> (a managed dll started with
 	/// <c>dotnet exec</c>) as the language server for <paramref name="key"/> (see
 	/// <see cref="ResolveKey"/>). Registering a key again replaces the earlier server; disposing the

@@ -45,7 +45,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Xaml
 			// Uno XAML look alike. Only a project loaded in the open solution (the Projects pad) counts;
 			// a project file merely sitting nearby on disk may not be the one that builds this file.
 			var project = FindOwningProject(xamlFileName);
-			return project == null ? Unknown("No project in the open solution contains this file") : DetectProjectFile(project.FileName);
+			if (project == null)
+				return Unknown("No project in the open solution contains this file");
+			var context = DetectProjectFile(project.FileName);
+			// The project file may say nothing itself: the property can come from Directory.Build.props or an import.
+			if (context.Runtime == XamlRuntimeKind.Unknown && project is MSBuildBasedProject evaluated) {
+				if (IsTrue(evaluated.GetEvaluatedProperty("UseWinUI")))
+					return new XamlFrameworkContext(XamlFrameworkKind.WinUI, XamlRuntimeKind.MicrosoftWinUI, context.ProjectFileName, "Evaluated UseWinUI property");
+				if (IsTrue(evaluated.GetEvaluatedProperty("UseWPF")))
+					return new XamlFrameworkContext(XamlFrameworkKind.Wpf, XamlRuntimeKind.MicrosoftWpf, context.ProjectFileName, "Evaluated UseWPF property");
+			}
+			return context;
 		}
 
 		public static XamlFrameworkContext DetectProjectFile(string projectFileName)

@@ -280,6 +280,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
+            (references, projectReferences) = ReferSourceProjects(projectFileName, references, projectReferences, SolutionOutputs(project));
+            var winUI = msbuildProject is not null && (IsTrue(msbuildProject.GetEvaluatedProperty("UseWinUI"))
+                || Xaml.XamlFrameworkDetector.DetectProjectFile(projectFileName).Kind == Xaml.XamlFrameworkKind.WinUI);
+
             return new LanguageServiceProjectSnapshot(
                 projectFileName,
                 language,
@@ -308,36 +312,76 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     : GlobalUsingDirectives(msbuildProject.GetEvaluatedProjectItems()
                         .Where(item => string.Equals(item.ItemType, "Using", StringComparison.OrdinalIgnoreCase))
                         .Select(item => (item.EvaluatedInclude, item.GetMetadata("Alias"), item.GetMetadata("Static")))),
-                GeneratedFileNames = msbuildProject is null || usesXamlSourceGenerator || IsTrue(msbuildProject.GetEvaluatedProperty("UseWinUI"))
+                GeneratedFileNames = msbuildProject is null || usesXamlSourceGenerator
                     ? Array.Empty<string>()
                     : XamlGeneratedFileNames(project.Directory.ToString(), msbuildProject.GetEvaluatedProperty("IntermediateOutputPath"), language,
                         msbuildProject.GetEvaluatedProjectItems()
                             .Where(item => string.Equals(item.ItemType, "ApplicationDefinition", StringComparison.OrdinalIgnoreCase)
                                 || string.Equals(item.ItemType, "Page", StringComparison.OrdinalIgnoreCase))
-                            .Select(item => item.EvaluatedInclude)),
+                            .Select(item => item.EvaluatedInclude),
+                        winUI),
             };
         }
+
+        /// <summary>
+        /// A referenced project of the solution is analysed from its source. Reference resolution also lists its built
+        /// assembly; with both, the compilation imports one assembly twice (CS1704), so the assembly is replaced by the
+        /// project reference - for indirectly referenced projects too, so that every one is seen the same way.
+        /// </summary>
+        public static (string[] References, string[] ProjectReferences) ReferSourceProjects(string projectFileName,
+            IReadOnlyList<string> references, IReadOnlyList<string> projectReferences,
+            IReadOnlyList<(string ProjectFile, string AssemblyName, string? OutputAssembly)> solutionProjects)
+        {
+            var projects = projectReferences.ToList();
+            var remaining = new List<string>();
+            foreach (var reference in references)
+            {
+                var source = solutionProjects.FirstOrDefault(candidate =>
+                    !string.Equals(candidate.ProjectFile, projectFileName, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(Path.GetFileNameWithoutExtension(reference), candidate.AssemblyName, StringComparison.OrdinalIgnoreCase)
+                    // Its own output, not a package that happens to have the same name.
+                    && (string.Equals(reference, candidate.OutputAssembly, StringComparison.OrdinalIgnoreCase)
+                        || reference.StartsWith(Path.GetDirectoryName(candidate.ProjectFile) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)));
+                if (source.ProjectFile is null)
+                    remaining.Add(reference);
+                else if (!projects.Contains(source.ProjectFile, StringComparer.OrdinalIgnoreCase))
+                    projects.Add(source.ProjectFile);
+            }
+            return (remaining.ToArray(), projects.ToArray());
+        }
+
+        // Only the projects the language service analyses from source.
+        static IReadOnlyList<(string, string, string?)> SolutionOutputs(IProject project)
+            => project.ParentSolution is not { } solution ? Array.Empty<(string, string, string?)>()
+                : solution.Projects.OfType<MSBuildBasedProject>()
+                    .Where(candidate => Path.GetExtension(candidate.FileName.ToString()) is { } extension
+                        && (extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase) || extension.Equals(".vbproj", StringComparison.OrdinalIgnoreCase)))
+                    .Select(candidate => (candidate.FileName.ToString(), candidate.AssemblyName, candidate.OutputAssemblyFullPath?.ToString()))
+                    .ToArray();
 
         /// <summary>
         /// Where WPF's markup compiler writes the code of each ApplicationDefinition/Page: the XAML file's path
         /// below the project folder, or only its name when it lies outside, under the intermediate output folder.
         /// The build adds these files to Compile inside a target, so the evaluated items never list them, and
         /// without them InitializeComponent and every named element are unknown. They need not exist yet.
+        /// WinUI's XAML compiler is another one: it writes two files, and InitializeComponent and the named elements
+        /// are in the .g.i one.
         /// </summary>
-        public static string[] XamlGeneratedFileNames(string projectDirectory, string? intermediateOutputPath, string language, IEnumerable<string> xamlFiles)
+        public static string[] XamlGeneratedFileNames(string projectDirectory, string? intermediateOutputPath, string language, IEnumerable<string> xamlFiles, bool winUI = false)
         {
             if (string.IsNullOrWhiteSpace(intermediateOutputPath))
                 return Array.Empty<string>();
             var output = ResolveFullPath(projectDirectory, NormalizeSeparators(intermediateOutputPath.Trim()));
-            var extension = language == "Visual Basic" ? ".g.vb" : ".g.cs";
+            var suffix = language == "Visual Basic" ? ".vb" : ".cs";
+            var extensions = winUI ? new[] { ".g" + suffix, ".g.i" + suffix } : new[] { ".g" + suffix };
             return xamlFiles
                 .Where(include => !string.IsNullOrWhiteSpace(include))
                 .Select(include => ResolveFullPath(projectDirectory, NormalizeSeparators(include)))
-                .Select(path => {
+                .SelectMany(path => {
                     var relative = Path.GetRelativePath(projectDirectory, path);
                     if (Path.IsPathRooted(relative) || relative.StartsWith("..", StringComparison.Ordinal))
                         relative = Path.GetFileName(path);
-                    return Path.Combine(output, Path.ChangeExtension(relative, null) + extension);
+                    return extensions.Select(extension => Path.Combine(output, Path.ChangeExtension(relative, null) + extension));
                 })
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
@@ -507,10 +551,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     WarningsNotAsErrors = evaluated.GetPropertyValue("WarningsNotAsErrors"),
                     TreatWarningsAsErrors = string.Equals(evaluated.GetPropertyValue("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
                     GlobalUsings = globalUsings,
-                    GeneratedFileNames = UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty)) || IsTrue(evaluated.GetPropertyValue("UseWinUI"))
+                    GeneratedFileNames = UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty))
                         ? Array.Empty<string>()
                         : XamlGeneratedFileNames(projectDirectory, evaluated.GetPropertyValue("IntermediateOutputPath"), language,
-                            evaluated.GetItems("ApplicationDefinition").Concat(evaluated.GetItems("Page")).Select(item => item.EvaluatedInclude)),
+                            evaluated.GetItems("ApplicationDefinition").Concat(evaluated.GetItems("Page")).Select(item => item.EvaluatedInclude),
+                            IsTrue(evaluated.GetPropertyValue("UseWinUI"))),
                 };
 
                 if (sliceResolved)

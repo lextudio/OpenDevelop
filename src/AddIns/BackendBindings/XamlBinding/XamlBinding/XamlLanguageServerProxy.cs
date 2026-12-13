@@ -46,6 +46,8 @@ namespace ICSharpCode.XamlBinding
 		readonly Func<string, XamlServerLaunch?> resolve;
 		readonly Func<XamlServerLaunch, XamlServerConnection> start;
 		readonly Action<string> log;
+		readonly Func<string, string?>? unavailable;
+		readonly HashSet<string> reported = new(StringComparer.Ordinal);
 		readonly object gate = new();
 		readonly Dictionary<string, Backend> backends = new(StringComparer.Ordinal);
 		readonly Dictionary<string, int> starts = new(StringComparer.Ordinal);
@@ -60,8 +62,9 @@ namespace ICSharpCode.XamlBinding
 		bool shuttingDown;
 
 		XamlLanguageServerProxy(Stream input, Stream output, Func<string, XamlServerLaunch?> resolve,
-			Func<XamlServerLaunch, XamlServerConnection> start, Action<string> log)
+			Func<XamlServerLaunch, XamlServerConnection> start, Action<string> log, Func<string, string?>? unavailable)
 		{
+			this.unavailable = unavailable;
 			client = new LspStream(input, output);
 			this.resolve = resolve;
 			this.start = start;
@@ -72,9 +75,11 @@ namespace ICSharpCode.XamlBinding
 		/// <param name="resolve">The server of a .xaml file (a local path), or null when no runtime serves it.</param>
 		/// <param name="start">Starts a server.</param>
 		/// <param name="log">Receives one line per backend started or lost.</param>
+		/// <param name="unavailable">Why a file that no server serves is an error, or null when it is not one.</param>
 		public static Task RunAsync(Stream input, Stream output, Func<string, XamlServerLaunch?> resolve,
-			Func<XamlServerLaunch, XamlServerConnection> start, Action<string> log, CancellationToken cancellationToken)
-			=> new XamlLanguageServerProxy(input, output, resolve, start, log).RunAsync(cancellationToken);
+			Func<XamlServerLaunch, XamlServerConnection> start, Action<string> log, CancellationToken cancellationToken,
+			Func<string, string?>? unavailable = null)
+			=> new XamlLanguageServerProxy(input, output, resolve, start, log, unavailable).RunAsync(cancellationToken);
 
 		async Task RunAsync(CancellationToken cancellationToken)
 		{
@@ -196,6 +201,7 @@ namespace ICSharpCode.XamlBinding
 			if (method == "textDocument/didClose") {
 				lock (gate)
 					documents.Remove(uri);
+				Report(uri, null);
 			}
 			target?.Send(message);
 		}
@@ -207,10 +213,14 @@ namespace ICSharpCode.XamlBinding
 				return;
 			XamlServerLaunch? launch = null;
 			try {
-				if (Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) && parsed.IsFile)
+				if (Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) && parsed.IsFile) {
 					launch = resolve(parsed.LocalPath);
+					if (launch == null && unavailable?.Invoke(parsed.LocalPath) is { } error)
+						Report(uri, error);
+				}
 			} catch (Exception ex) {
 				log($"XAML language server proxy: cannot resolve the server of {uri}: {ex.Message}");
+				Report(uri, "No XAML language support: cannot tell which language server serves this file. " + ex.Message);
 			}
 			var document = new Document(uri, launch, (string?)textDocument!["languageId"] ?? "xaml",
 				(int?)textDocument["version"] ?? 0, (string?)textDocument["text"] ?? string.Empty);
@@ -219,10 +229,44 @@ namespace ICSharpCode.XamlBinding
 			lock (gate) {
 				documents[uri] = document;
 				backend = launch == null ? null : GetOrStart(launch, out started);
+				if (backend == null && launch != null && starts.GetValueOrDefault(launch.Key) >= MaxStarts)
+					Report(uri, "No XAML language support: the language server of this file stopped " + MaxStarts + " times and is not started again.");
 				if (backend == null || started)
 					return; // a new backend opens every document of its key itself
 			}
 			backend.Send(document.DidOpen());
+		}
+
+		/// <summary>Shows <paramref name="error"/> on the first line of a file the proxy cannot serve; null takes it back.</summary>
+		void Report(string uri, string? error)
+		{
+			lock (gate) {
+				if (error != null)
+					reported.Add(uri);
+				else if (!reported.Remove(uri))
+					return;
+			}
+			var diagnostics = new JsonArray();
+			if (error != null) {
+				JsonObject Position(int character) => new() { ["line"] = 0, ["character"] = character };
+				diagnostics.Add(new JsonObject {
+					["range"] = new JsonObject { ["start"] = Position(0), ["end"] = Position(1) },
+					["severity"] = 1,
+					["source"] = "XAML",
+					["message"] = error,
+				});
+			}
+			_ = client.WriteAsync(new JsonObject {
+				["jsonrpc"] = "2.0",
+				["method"] = "textDocument/publishDiagnostics",
+				["params"] = new JsonObject { ["uri"] = uri, ["diagnostics"] = diagnostics },
+			}, CancellationToken.None).ContinueWith(_ => { }, TaskScheduler.Default);
+		}
+
+		string[] DocumentsOf(string key)
+		{
+			lock (gate)
+				return documents.Where(d => d.Value.Launch?.Key == key).Select(d => d.Key).ToArray();
 		}
 
 		/// <summary>The running backend of a document, started (again) if it has none.</summary>
@@ -408,6 +452,8 @@ namespace ICSharpCode.XamlBinding
 						legend = (result?["capabilities"]?["semanticTokensProvider"]?["legend"]?["tokenTypes"] as JsonArray)?
 							.Select(t => (string?)t ?? string.Empty).ToArray() ?? Array.Empty<string>();
 						await stream.WriteAsync(new JsonObject { ["jsonrpc"] = "2.0", ["method"] = "initialized", ["params"] = new JsonObject() }, CancellationToken.None).ConfigureAwait(false);
+						foreach (string uri in proxy.DocumentsOf(launch.Key))
+							proxy.Report(uri, null);
 						foreach (JsonObject open in opens)
 							await stream.WriteAsync(open, CancellationToken.None).ConfigureAwait(false);
 						await foreach (JsonObject message in outbox.Reader.ReadAllAsync().ConfigureAwait(false))
@@ -514,8 +560,11 @@ namespace ICSharpCode.XamlBinding
 					if (proxy.backends.TryGetValue(launch.Key, out Backend? current) && current == this)
 						proxy.backends.Remove(launch.Key);
 				}
-				if (!expected)
+				if (!expected) {
 					proxy.log($"XAML language server proxy: lost {launch.Command} {string.Join(" ", launch.Arguments)} ({reason})");
+					foreach (string uri in proxy.DocumentsOf(launch.Key))
+						proxy.Report(uri, "The XAML language server of this file stopped: " + reason);
+				}
 				outbox.Writer.TryComplete();
 				foreach (long id in pending.Keys.ToArray())
 					Fail(id);

@@ -31,7 +31,8 @@ namespace ICSharpCode.XamlBinding
 		public override Task<IDuplexPipe?> CreateServerConnectionAsync(CancellationToken cancellationToken)
 		{
 			var (client, server) = FullDuplexStream.CreatePair();
-			_ = XamlLanguageServerProxy.RunAsync(server, server, Resolve, Start, message => AddInLog.Log.Info(message), CancellationToken.None);
+			_ = XamlLanguageServerProxy.RunAsync(server, server, Resolve, Start, message => AddInLog.Log.Info(message), CancellationToken.None,
+				XamlLanguageServers.UnavailableMessage);
 			return Task.FromResult<IDuplexPipe?>(client.UsePipe());
 		}
 

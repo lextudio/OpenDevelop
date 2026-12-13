@@ -119,7 +119,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         SD.BuildService.BuildFinished += ProjectServiceEndBuild;
         MessageBus<SolutionOpenedMessageEventArgs>.Subscribers += OnSolutionOpen;
         MessageBus<SolutionClosedMessageEventArgs>.Subscribers += OnSolutionClosed;
-        foreach (SDTask t in TaskService.Tasks.Where(t => t.TaskType != TaskType.Comment))
+        foreach (SDTask t in TaskService.Tasks.Where(t => !TaskService.IsRepeatedByBuild(t)))
             errors.Add(t);
 
         // Toolbar needs ToolBarService which may not be ready in the ctor; create it here.
@@ -153,8 +153,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
 
     void OnSolutionOpen(object sender, EventArgs e)
     {
-        errors.Clear();
-        MenuService.UpdateText(toolBar.Items);
+        InternalShowResults(); // an open editor's diagnostics may already be there, and are not added again
     }
 
     void OnSolutionClosed(object sender, EventArgs e)
@@ -165,33 +164,24 @@ internal sealed class ErrorListViewModel : ToolPaneModel
 
     void ProjectServiceEndBuild(object sender, EventArgs e)
     {
-        if (TaskService.TaskCount > 0 && Project.BuildOptions.ShowErrorListAfterBuild) {
+        if (TaskService.Tasks.Any(t => !t.IsLive) && Project.BuildOptions.ShowErrorListAfterBuild) {
             SD.MainThread.InvokeIfRequired(() => {
                 SD.Workbench.GetPad(typeof(ErrorListPad)).BringPadToFront();
             });
         }
     }
 
+    bool Shows(SDTask task) => task.TaskType switch {
+        TaskType.Warning => ShowWarnings,
+        TaskType.Error => ShowErrors,
+        TaskType.Message => ShowMessages,
+        _ => false
+    };
+
     void AddTask(SDTask task)
     {
-        switch (task.TaskType) {
-            case TaskType.Warning:
-                if (!ShowWarnings)
-                    return;
-                break;
-            case TaskType.Error:
-                if (!ShowErrors)
-                    return;
-                break;
-            case TaskType.Message:
-                if (!ShowMessages)
-                    return;
-                break;
-            default:
-                return;
-        }
-
-        errors.Add(task);
+        if (Shows(task) && !TaskService.IsRepeatedByBuild(task))
+            errors.Add(task);
     }
 
     void TaskServiceCleared(object sender, EventArgs e)
@@ -207,6 +197,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         if (TaskService.InUpdate)
             return;
         AddTask(e.Task);
+        TaskService.UpdateLiveTwins(errors, e.Task, Shows);
         MenuService.UpdateText(toolBar.Items);
     }
 
@@ -215,6 +206,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         if (TaskService.InUpdate)
             return;
         errors.Remove(e.Task);
+        TaskService.UpdateLiveTwins(errors, e.Task, Shows);
         MenuService.UpdateText(toolBar.Items);
     }
 

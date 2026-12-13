@@ -185,7 +185,7 @@ namespace ICSharpCode.SharpDevelop
 		{
 			if (textEditor.FileName == null)
 				return false;
-			if (task.FileName == null || task.Column <= 0)
+			if (task.FileName == null || task.Column <= 0 || task.IsLive) // a live task has the editor's own squiggle
 				return false;
 			if (task.TaskType != TaskType.Warning && task.TaskType != TaskType.Error)
 				return false;

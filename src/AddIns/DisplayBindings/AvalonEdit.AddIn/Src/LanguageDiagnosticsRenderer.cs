@@ -81,6 +81,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public void RefreshForFile()
 		{
 			Clear();
+			ListInErrorList(Array.Empty<LanguageDiagnostic>());
 			errorTagger.Clear();
 			CancelRefresh();
 			timer.Stop();
@@ -135,6 +136,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var registry = SD.GetService<LanguageServiceRegistry>();
 				if (registry == null || !registry.TryGetService(editor.FileName, out var service)) {
 					Clear();
+					ListInErrorList(Array.Empty<LanguageDiagnostic>());
 					return;
 				}
 				var diagnostics = await Task.Run(async () => {
@@ -144,6 +146,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}, cancellation.Token).ConfigureAwait(true);
 				if (trustEpoch != WorkspaceTrust.CaptureEpoch()) {
 					Clear();
+					ListInErrorList(Array.Empty<LanguageDiagnostic>());
 					return;
 				}
 				if (!cancellation.IsCancellationRequested && generation == Interlocked.Read(ref refreshGeneration)
@@ -174,6 +177,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			Clear();
 			errorTagger.SetDiagnostics(diagnostics, Offset);
+			ListInErrorList(diagnostics);
 			var markers = editor.GetRequiredService<ITextMarkerService>();
 			foreach (var diagnostic in diagnostics.Where(d => d.Severity != DiagnosticSeverity.Hidden)) {
 				int start = Offset(diagnostic.Span.Start);
@@ -189,6 +193,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				marker.ToolTip = diagnostic.Id + ": " + diagnostic.Message;
 			}
 		}
+
+		// The Error List keeps a file's entries while the user types, until the next result replaces them.
+		void ListInErrorList(IReadOnlyList<LanguageDiagnostic> diagnostics)
+			=> TaskService.SetLiveTasks(this, diagnostics
+				.Where(d => d.Severity != DiagnosticSeverity.Hidden)
+				.Select(d => new SDTask(editor.FileName,
+					d.Id == "LSP" ? d.Message : d.Message + " (" + d.Id + ")", // the form of a build error
+					d.Span.Start.Column, d.Span.Start.Line,
+					d.Severity == DiagnosticSeverity.Error ? TaskType.Error
+						: d.Severity == DiagnosticSeverity.Warning ? TaskType.Warning : TaskType.Message))
+				.ToList());
 
 		int Offset(TextPosition position)
 		{
@@ -216,6 +231,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			workspaceChangedSubscription.Dispose();
 			CancelRefresh();
 			Clear();
+			TaskService.SetLiveTasks(this, Array.Empty<SDTask>());
 			taggerRegistration.Dispose();
 		}
 	}

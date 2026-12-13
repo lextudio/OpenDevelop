@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop.Gui;
@@ -72,12 +73,68 @@ namespace ICSharpCode.SharpDevelop
 			if (!taskCount.ContainsKey(type)) {
 				return 0;
 			}
-			return taskCount[type];
+			return taskCount[type] - tasks.Count(task => task.TaskType == type && IsRepeatedByBuild(task));
 		}
 		
+		static HashSet<(FileName, int, int, string)> buildKeys;
+
+		/// <summary>True for a live task the last build reports too; it is listed and counted once, as the build's.</summary>
+		public static bool IsRepeatedByBuild(SDTask task)
+		{
+			if (!task.IsLive)
+				return false;
+			buildKeys ??= tasks.Where(t => !t.IsLive).Select(t => (t.FileName, t.Line, t.Column, t.Description)).ToHashSet();
+			return buildKeys.Contains((task.FileName, task.Line, task.Column, task.Description));
+		}
+
+		/// <summary>
+		/// After <paramref name="changed"/>, a build's task, was added or removed: takes its live twins out of
+		/// <paramref name="listed"/>, or lists those that are no longer repeated and pass <paramref name="shows"/>.
+		/// </summary>
+		public static void UpdateLiveTwins(IList<SDTask> listed, SDTask changed, Func<SDTask, bool> shows)
+		{
+			if (changed.IsLive)
+				return;
+			foreach (SDTask task in tasks) {
+				if (!task.IsLive || task.Line != changed.Line || task.Column != changed.Column
+				    || task.FileName != changed.FileName || task.Description != changed.Description)
+					continue;
+				if (IsRepeatedByBuild(task))
+					listed.Remove(task);
+				else if (!listed.Contains(task) && shows(task))
+					listed.Add(task);
+			}
+		}
+
+		/// <summary>
+		/// Replaces the live tasks of <paramref name="owner"/> (an open editor) with <paramref name="current"/>, keeping
+		/// those that did not change; an empty list removes them all.
+		/// </summary>
+		public static void SetLiveTasks(object owner, IEnumerable<SDTask> current)
+		{
+			ArgumentNullException.ThrowIfNull(owner);
+			var old = tasks.Where(t => ReferenceEquals(t.LiveOwner, owner)).ToList();
+			var added = new List<SDTask>();
+			foreach (SDTask task in current) {
+				int same = old.FindIndex(t => t.TaskType == task.TaskType && t.Line == task.Line && t.Column == task.Column
+					&& t.FileName == task.FileName && t.Description == task.Description);
+				if (same >= 0) {
+					old.RemoveAt(same);
+				} else {
+					task.LiveOwner = owner;
+					added.Add(task);
+				}
+			}
+			foreach (SDTask task in old)
+				Remove(task);
+			foreach (SDTask task in added)
+				Add(task);
+		}
+
+		/// <summary>Errors or warnings of a build or another command; live tasks do not count.</summary>
 		public static bool SomethingWentWrong {
 			get {
-				return GetCount(TaskType.Error) + GetCount(TaskType.Warning) > 0;
+				return tasks.Any(t => !t.IsLive && t.TaskType is TaskType.Error or TaskType.Warning);
 			}
 		}
 		
@@ -86,7 +143,7 @@ namespace ICSharpCode.SharpDevelop
 			if (treatWarningsAsErrors) {
 				return SomethingWentWrong;
 			} else {
-				return GetCount(TaskType.Error) > 0;
+				return tasks.Any(t => !t.IsLive && t.TaskType == TaskType.Error);
 			}
 		}
 		
@@ -121,6 +178,7 @@ namespace ICSharpCode.SharpDevelop
 		{
 			taskCount.Clear();
 			tasks.Clear();
+			buildKeys = null;
 			OnCleared(EventArgs.Empty);
 		}
 		
@@ -129,9 +187,9 @@ namespace ICSharpCode.SharpDevelop
 			bool wasInUpdate = InUpdate;
 			InUpdate = true;
 			try {
-				List<SDTask> commentTasks = new List<SDTask>(CommentTasks);
+				List<SDTask> kept = tasks.Where(t => t.TaskType == TaskType.Comment || t.IsLive).ToList();
 				Clear();
-				foreach (SDTask t in commentTasks) {
+				foreach (SDTask t in kept) {
 					Add(t);
 				}
 			} finally {
@@ -142,6 +200,8 @@ namespace ICSharpCode.SharpDevelop
 		public static void Add(SDTask task)
 		{
 			tasks.Add(task);
+			if (!task.IsLive)
+				buildKeys = null;
 			if (!taskCount.ContainsKey(task.TaskType)) {
 				taskCount[task.TaskType] = 1;
 			} else {
@@ -161,6 +221,8 @@ namespace ICSharpCode.SharpDevelop
 		{
 			if (tasks.Contains(task)) {
 				tasks.Remove(task);
+				if (!task.IsLive)
+					buildKeys = null;
 				taskCount[task.TaskType]--;
 				OnRemoved(new TaskEventArgs(task));
 			}

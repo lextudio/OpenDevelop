@@ -1,0 +1,75 @@
+using System;
+using System.Linq;
+using ICSharpCode.SharpDevelop;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+public class TaskServiceLiveTaskTests : IDisposable
+{
+	readonly object editor = new object();
+
+	public TaskServiceLiveTaskTests() => TaskService.Clear();
+
+	public void Dispose() => TaskService.Clear();
+
+	static SDTask Error(string description) => new SDTask(null, description, 0, 0, TaskType.Error);
+
+	[Fact]
+	public void TheNextResultOfAnEditorReplacesItsTasksAndKeepsUnchangedOnes()
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("a"), Error("b") });
+		SDTask kept = TaskService.Tasks.Single(t => t.Description == "b");
+
+		TaskService.SetLiveTasks(editor, new[] { Error("b"), Error("c") });
+
+		Assert.Equal(new[] { "b", "c" }, TaskService.Tasks.Select(t => t.Description).ToArray());
+		Assert.Same(kept, TaskService.Tasks.First());
+		TaskService.SetLiveTasks(editor, Array.Empty<SDTask>());
+		Assert.Empty(TaskService.Tasks);
+	}
+
+	[Fact]
+	public void LiveTasksOutliveABuildAndDoNotStopOne()
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("live") });
+		TaskService.Add(Error("built"));
+
+		TaskService.ClearExceptCommentTasks();
+
+		Assert.Equal("live", Assert.Single(TaskService.Tasks).Description);
+		Assert.Equal(1, TaskService.GetCount(TaskType.Error));
+		Assert.False(TaskService.SomethingWentWrong);
+		Assert.False(TaskService.HasCriticalErrors(treatWarningsAsErrors: true));
+	}
+
+	[Fact]
+	public void ATaskTheBuildReportsTooIsCountedOnce()
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("same (CS0001)") });
+		TaskService.Add(Error("same (CS0001)"));
+
+		Assert.Equal(1, TaskService.GetCount(TaskType.Error));
+		Assert.Single(TaskService.Tasks, t => !TaskService.IsRepeatedByBuild(t));
+		Assert.True(TaskService.SomethingWentWrong);
+	}
+
+	[Fact]
+	public void AListShowsTheBuildTaskInPlaceOfItsLiveTwinWhileTheBuildTaskExists()
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("same") });
+		var listed = TaskService.Tasks.ToList();
+		SDTask live = listed[0];
+		SDTask built = Error("same");
+
+		TaskService.Add(built);
+		listed.Add(built);
+		TaskService.UpdateLiveTwins(listed, built, _ => true);
+		Assert.Same(built, Assert.Single(listed));
+
+		TaskService.Remove(built);
+		listed.Remove(built);
+		TaskService.UpdateLiveTwins(listed, built, _ => true);
+		Assert.Same(live, Assert.Single(listed));
+	}
+}

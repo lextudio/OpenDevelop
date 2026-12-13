@@ -95,7 +95,7 @@ public class XamlLanguageServerProxyTests
 		readonly Stream clientStream;
 		readonly Task proxy;
 
-		public Harness(Func<string, XamlServerLaunch?> resolve)
+		public Harness(Func<string, XamlServerLaunch?> resolve, Func<string, string?>? unavailable = null)
 		{
 			var (client, server) = FullDuplexStream.CreatePair();
 			clientStream = client;
@@ -105,7 +105,7 @@ public class XamlLanguageServerProxyTests
 				Started.Enqueue((launch, new Peer(serverSide), serverSide));
 				startedSignal.Release();
 				return new XamlServerConnection(proxySide, proxySide, proxySide);
-			}, _ => { }, CancellationToken.None);
+			}, _ => { }, CancellationToken.None, unavailable);
 		}
 
 		/// <summary>The next server started, after its handshake: it answers initialize with <paramref name="legend"/>.</summary>
@@ -164,6 +164,45 @@ public class XamlLanguageServerProxyTests
 		var n when n.StartsWith("uno", StringComparison.Ordinal) => new XamlServerLaunch("uno", "dotnet", null, new[] { "exec", "uno-ls.dll" }),
 		_ => null,
 	};
+
+	[Fact]
+	public async Task AFileOfAMissingAddInGetsAnErrorAndNoServer()
+	{
+		await using var harness = new Harness(ByName, path => Path.GetFileName(path).StartsWith("winui", StringComparison.Ordinal) ? "not installed" : null);
+		await harness.InitializeAsync("type");
+		string winui = Uri("winui-page.xaml");
+
+		await harness.OpenAsync(winui, "<Page/>");
+		JsonObject published = await harness.Client.ReadAsync("textDocument/publishDiagnostics");
+
+		Assert.Equal(winui, (string?)published["params"]!["uri"]);
+		Assert.Equal("not installed", (string?)published["params"]!["diagnostics"]![0]!["message"]);
+		Assert.Equal(1, (int)published["params"]!["diagnostics"]![0]!["severity"]!);
+		Assert.Empty(harness.Started);
+
+		await harness.Client.WriteAsync(new JsonObject {
+			["method"] = "textDocument/didClose",
+			["params"] = new JsonObject { ["textDocument"] = new JsonObject { ["uri"] = winui } },
+		});
+		JsonObject cleared = await harness.Client.ReadAsync("textDocument/publishDiagnostics");
+		Assert.Empty(cleared["params"]!["diagnostics"]!.AsArray());
+	}
+
+	[Fact]
+	public async Task AServerThatStopsIsReportedOnItsDocuments()
+	{
+		await using var harness = new Harness(ByName);
+		await harness.InitializeAsync("type");
+		string wpf = Uri("wpf-page.xaml");
+		await harness.OpenAsync(wpf, "<Window/>");
+		var server = await harness.NextServerAsync("type");
+
+		server.Stream.Dispose();
+
+		JsonObject published = await harness.Client.ReadAsync("textDocument/publishDiagnostics");
+		Assert.Equal(wpf, (string?)published["params"]!["uri"]);
+		Assert.StartsWith("The XAML language server of this file stopped", (string?)published["params"]!["diagnostics"]![0]!["message"]);
+	}
 
 	[Fact]
 	public async Task EachDocument_ReachesTheServerOfItsRuntime_UnderTheProxysOwnIds()

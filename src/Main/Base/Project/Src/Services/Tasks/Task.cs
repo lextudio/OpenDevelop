@@ -128,6 +128,15 @@ namespace ICSharpCode.SharpDevelop
 
 		public object Tag { get; set; }
 		
+		/// <summary>The open editor whose language service reports this task; null for build and other tasks.</summary>
+		internal object LiveOwner { get; set; }
+
+		/// <summary>
+		/// A language service's diagnostic of an open document (the Error List's "Live Analysis" source). The editor
+		/// draws its squiggle and replaces it as the text changes; a build neither removes it nor is stopped by it.
+		/// </summary>
+		public bool IsLive => LiveOwner != null;
+
 		/// <summary>
 		/// Contains a reference to the build error.
 		/// </summary>
