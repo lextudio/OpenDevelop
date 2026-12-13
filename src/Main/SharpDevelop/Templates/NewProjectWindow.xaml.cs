@@ -443,14 +443,22 @@ namespace ICSharpCode.SharpDevelop.Templates
                 var panel = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 5) };
                 panel.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(150) });
                 panel.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition());
-                var label = new System.Windows.Controls.Label
+                bool isFlag = option.Choices is not { Count: > 0 }
+                    && (option.DataType.Equals("bool", StringComparison.OrdinalIgnoreCase)
+                        || option.DataType.Equals("boolean", StringComparison.OrdinalIgnoreCase));
+                // A yes/no option is a check box that carries its own name across the row; the other names sit in a
+                // 150 px column, so they wrap instead of being cut off ("Do not use top-level statements").
+                if (!isFlag)
                 {
-                    Content = option.DisplayName + ":",
-                    ToolTip = option.Description,
-                    Padding = new Thickness(0, 2, 8, 2),
-                    VerticalContentAlignment = VerticalAlignment.Center
-                };
-                panel.Children.Add(label);
+                    panel.Children.Add(new System.Windows.Controls.TextBlock
+                    {
+                        Text = option.DisplayName + ":",
+                        ToolTip = option.Description,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 2, 8, 2),
+                        VerticalAlignment = VerticalAlignment.Center
+                    });
+                }
 
                 if (option.Choices is { Count: > 0 })
                 {
@@ -465,14 +473,17 @@ namespace ICSharpCode.SharpDevelop.Templates
                     panel.Children.Add(combo);
                     option.Store(_templateOptionValues, combo.SelectedValue as string);
                 }
-                else if (option.DataType.Equals("bool", StringComparison.OrdinalIgnoreCase)
-                    || option.DataType.Equals("boolean", StringComparison.OrdinalIgnoreCase))
+                else if (isFlag)
                 {
-                    var checkBox = new System.Windows.Controls.CheckBox { Tag = option.Name, ToolTip = option.Description, VerticalAlignment = VerticalAlignment.Center };
+                    var checkBox = new System.Windows.Controls.CheckBox
+                    {
+                        Tag = option.Name, ToolTip = option.Description, VerticalAlignment = VerticalAlignment.Center,
+                        Content = new System.Windows.Controls.TextBlock { Text = option.DisplayName, TextWrapping = TextWrapping.Wrap }
+                    };
                     checkBox.IsChecked = bool.TryParse(option.DefaultValue, out var value) && value;
                     checkBox.Checked += OnTemplateOptionChanged;
                     checkBox.Unchecked += OnTemplateOptionChanged;
-                    System.Windows.Controls.Grid.SetColumn(checkBox, 1);
+                    System.Windows.Controls.Grid.SetColumnSpan(checkBox, 2);
                     panel.Children.Add(checkBox);
                     option.Store(_templateOptionValues, checkBox.IsChecked == true ? "true" : "false");
                 }
