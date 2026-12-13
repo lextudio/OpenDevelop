@@ -586,6 +586,8 @@ artwork is invisible there unless that is changed. There is no Linux
 ## References
 
 - `doc/technotes/fast-mode.md`, `doc/technotes/build-from-source.md`
+- `doc/technotes/keystone-remoting.md` — Keystone (`OpenDevelop.Extensibility`, the new add-in API; AddInTree is
+  the old one): UI side versus workspace side, and what 6.1 remote development needs decided before 6.0 ships
 - `doc/technotes/librewpf.md` (the older local-feed route; its NuGet same-version cache trap still applies)
 - `doc/technotes/in-process-analysis.md`, `doc/technotes/winforms-designer.md`
 - `doc/technotes/typography.md` — the font service, OpenMono/OpenMono Nerd registration, and why a
