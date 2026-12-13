@@ -803,28 +803,53 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return tokens;
         }
 
-        static string? ConvertClassificationType(string roslynClassificationType)
+        /// <summary>
+        /// The semantic token type of a Roslyn classification: the LSP name where LSP has one (class, method, parameter...),
+        /// otherwise a C# one (delegate, extensionMethod, constant, label). Keywords, strings, comments and the other
+        /// lexical classifications stay with TextMate and give null.
+        /// </summary>
+        internal static string? ConvertClassificationType(string roslynClassificationType)
         {
             switch (roslynClassificationType)
             {
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.ClassName:
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.RecordClassName:
-                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.InterfaceName:
-                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.DelegateName:
+                    return "class";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.ModuleName:
-                    return "ReferenceTypes";
+                    return "module";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.InterfaceName:
+                    return "interface";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.DelegateName:
+                    return "delegate";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.StructName:
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.RecordStructName:
+                    return "struct";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.EnumName:
-                    return "ValueTypes";
+                    return "enum";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.TypeParameterName:
+                    return "typeParameter";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.NamespaceName:
+                    return "namespace";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.MethodName:
+                    return "method";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.ExtensionMethodName:
-                    return "MethodCall";
-                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.FieldName:
-                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.EnumMemberName:
+                    return "extensionMethod";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.PropertyName:
+                    return "property";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.FieldName:
+                    return "field";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.EventName:
-                    return "FieldAccess";
+                    return "event";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.EnumMemberName:
+                    return "enumMember";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.ConstantName:
+                    return "constant";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.ParameterName:
+                    return "parameter";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.LocalName:
+                    return "variable";
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.LabelName:
+                    return "label";
                 default:
                     return null;
             }

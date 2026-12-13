@@ -129,6 +129,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
+		/// <summary>The TextMate theme of <paramref name="selection"/>, for colours outside the grammar (semantic tokens).</summary>
+		internal static TextMateSharp.Themes.Theme GetTheme(SyntaxThemeSelection selection)
+		{
+			var registry = new Registry(new RegistryOptions(selection.BaseTheme));
+			if (selection.CustomTheme != null)
+				registry.SetTheme(selection.CustomTheme);
+			return registry.GetTheme();
+		}
+
 		sealed class Cache {
 			public Cache(RegistryOptions options, TextMateGrammarRegistration registration, Registry registry) { Options = options; Registration = registration; Registry = registry; }
 			public RegistryOptions Options { get; }

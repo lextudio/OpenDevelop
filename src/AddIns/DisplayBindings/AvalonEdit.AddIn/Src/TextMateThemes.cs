@@ -54,11 +54,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (value != null && value.StartsWith(CustomSyntaxThemes.OptionPrefix, StringComparison.Ordinal)) {
 				string id = value.Substring(CustomSyntaxThemes.OptionPrefix.Length);
+				// The editor asks on every refresh: reuse the flattened theme until its file changes.
+				string key = value + "@" + CustomSyntaxThemes.LastWriteTimeUtc(id).Ticks;
+				var cached = lastCustom;
+				if (cached != null && cached.Key == key && cached.Dark == dark)
+					return cached;
 				var custom = CustomSyntaxThemes.Find(id);
 				if (custom != null && custom.Dark == dark) {
 					try {
 						var flattened = CustomSyntaxThemes.Flatten(custom, out ThemeName baseTheme);
-						return new SyntaxThemeSelection(value + "@" + CustomSyntaxThemes.LastWriteTimeUtc(id).Ticks, baseTheme, CustomSyntaxThemes.ToRawTheme(flattened));
+						return lastCustom = new SyntaxThemeSelection(key, baseTheme, CustomSyntaxThemes.ToRawTheme(flattened), custom.SemanticTokenColors, dark);
 					} catch (Exception ex) {
 						AddInLog.Log.Warn($"Cannot use the custom syntax theme '{custom.Name}': {ex.Message}");
 					}
@@ -66,11 +71,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					AddInLog.Log.Warn($"The custom syntax theme '{id}' is missing; using the default {(dark ? "dark" : "light")} theme.");
 				}
 				var fallback = dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
-				return new SyntaxThemeSelection(fallback.ToString(), fallback, null);
+				return new SyntaxThemeSelection(fallback.ToString(), fallback, null, null, dark);
 			}
 			var builtIn = Resolve(value, dark);
-			return new SyntaxThemeSelection(builtIn.ToString(), builtIn, null);
+			return new SyntaxThemeSelection(builtIn.ToString(), builtIn, null, null, dark);
 		}
+
+		static SyntaxThemeSelection lastCustom;
 
 		public static SyntaxThemeSelection Current {
 			get {
@@ -87,12 +94,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 	/// </summary>
 	public sealed class SyntaxThemeSelection
 	{
-		public SyntaxThemeSelection(string key, ThemeName baseTheme, TextMateSharp.Themes.IRawTheme customTheme)
+		public SyntaxThemeSelection(string key, ThemeName baseTheme, TextMateSharp.Themes.IRawTheme customTheme,
+			System.Text.Json.Nodes.JsonObject semanticTokenColors = null, bool dark = false)
 		{
 			Key = key;
 			BaseTheme = baseTheme;
 			CustomTheme = customTheme;
+			SemanticTokenColors = semanticTokenColors;
+			Dark = dark;
 		}
+
+		/// <summary>The custom theme's Visual Studio classification colours ("class name" ...); null for a built-in theme.</summary>
+		public System.Text.Json.Nodes.JsonObject SemanticTokenColors { get; }
+		public bool Dark { get; }
 
 		public string Key { get; }
 		public ThemeName BaseTheme { get; }

@@ -27,6 +27,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly IWorkspaceTrustService trust;
 		CancellationTokenSource refreshCancellation = new();
 		IReadOnlyList<ColoredToken> tokens = Array.Empty<ColoredToken>();
+		// Resolved once per colorizer: CodeEditor builds a new one when the syntax or IDE theme changes.
+		SemanticTokenPalette palette;
+		bool dark;
 		bool disposed;
 
 		LanguageServiceSemanticColorizer(TextDocument document, TextView textView, string fileName, LanguageServiceRegistry registry)
@@ -85,7 +88,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					var semanticTokens = await languageService.GetSemanticTokensAsync(documentId, cancellationToken);
 					if (cancellationToken.IsCancellationRequested || !WorkspaceTrust.IsCurrent(trustEpoch, TrustCapability.SemanticAnalysis))
 						return;
-					tokens = semanticTokens.Select(token => ConvertToken(token)).Where(token => token.Length > 0).ToArray();
+					if (palette == null) {
+						dark = IdeThemeService.CurrentTheme == IdeThemeService.Dark;
+						palette = SemanticTokenPalette.Current;
+					}
+					tokens = semanticTokens.Select(token => ConvertToken(token)).Where(token => token.Length > 0 && token.Style != null).ToArray();
 					textView.Redraw();
 				}
 				catch (OperationCanceledException) { }
@@ -98,7 +105,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			try {
 				var start = document.GetOffset(token.Span.Start.Line, token.Span.Start.Column);
 				var end = document.GetOffset(token.Span.End.Line, token.Span.End.Column);
-				return new ColoredToken(start, Math.Max(0, end - start), GetBrush(token.Type));
+				return new ColoredToken(start, Math.Max(0, end - start), palette.Get(token.Type, dark));
 			}
 			catch (ArgumentOutOfRangeException) {
 				return default;
@@ -111,12 +118,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			foreach (var token in tokens) {
 				var start = Math.Max(line.Offset, token.Offset);
 				var end = Math.Min(lineEnd, token.Offset + token.Length);
-				if (start < end && token.Brush != null)
-					ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(token.Brush));
+				if (start < end) {
+					var style = token.Style;
+					ChangeLinePart(start, end, element => {
+						element.TextRunProperties.SetForegroundBrush(style.Brush);
+						if (style.Bold) {
+							var typeface = element.TextRunProperties.Typeface;
+							element.TextRunProperties.SetTypeface(new Typeface(typeface.FontFamily, typeface.Style, System.Windows.FontWeights.Bold, typeface.Stretch));
+						}
+					});
+				}
 			}
 		}
 
-		// The semantic token palette is hardcoded per theme: the original table used WPF named
+		// The defaults, used when the syntax theme colours nothing for a token type (SemanticTokenPalette): the
+		// palette is hardcoded per IDE theme: the original table used WPF named
 		// light-theme brushes (Teal/DarkViolet/Blue...) which stay readable in Light but look
 		// wrong on the dark workbench - e.g. method names in DarkViolet or XAML namespaces in
 		// Blue. The dark table mirrors VS Code's Dark+ palette (type cyan #4EC9B0, method yellow
@@ -212,11 +228,22 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return brush;
 		}
 
-		/// <summary>The current theme's brush for a semantic token type (the LSP names: keyword, class, method...), or null.</summary>
+		/// <summary>The brush the syntax theme in use gives a semantic token type (the LSP names: keyword, class, method...), or null.</summary>
 		internal static Brush GetBrush(string type)
+			=> SemanticTokenPalette.Current.Get(type, IdeThemeService.CurrentTheme == IdeThemeService.Dark)?.Brush;
+
+		/// <summary>The fixed brush of a token type when the syntax theme has none.</summary>
+		internal static Brush DefaultBrush(string type, bool dark)
 		{
-			var table = IdeThemeService.CurrentTheme == IdeThemeService.Dark ? DarkBrushes : LightBrushes;
-			return table.TryGetValue(type, out var brush) ? brush : null;
+			// The C#-only token types take the table entry of their nearest LSP type.
+			string key = type switch {
+				"delegate" => "class",
+				"extensionMethod" => "method",
+				"enumMember" or "constant" => "field",
+				"label" => "variable",
+				_ => type,
+			};
+			return (dark ? DarkBrushes : LightBrushes).TryGetValue(key, out var brush) ? brush : null;
 		}
 
 		public void Dispose()
@@ -228,6 +255,6 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			refreshCancellation.Dispose();
 		}
 
-		readonly record struct ColoredToken(int Offset, int Length, Brush Brush);
+		readonly record struct ColoredToken(int Offset, int Length, SemanticTokenStyle Style);
 	}
 }
