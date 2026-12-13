@@ -85,10 +85,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (registrationForExtension == null)
 					return null;
 
-				ThemeName theme = TextMateThemes.Current;
-				var key = new CacheKey(theme, registrationForExtension.Id);
+				SyntaxThemeSelection theme = TextMateThemes.Current;
+				var key = new CacheKey(theme.Key, registrationForExtension.Id);
 				if (!caches.TryGetValue(key, out var cache)) {
-					var options = new RegistryOptions(theme);
+					var options = new RegistryOptions(theme.BaseTheme);
 					// No package directory: the grammar is one of TextMateSharp's built-in languages.
 					if (registrationForExtension.PackageDirectory != null) {
 						try {
@@ -103,7 +103,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 							return null;
 						}
 					}
-					cache = new Cache(options, registrationForExtension, new Registry(options));
+					var registry = new Registry(options);
+					// A custom theme is its base theme flattened with the user's rules (CustomSyntaxThemes.Flatten).
+					if (theme.CustomTheme != null)
+						registry.SetTheme(theme.CustomTheme);
+					cache = new Cache(options, registrationForExtension, registry);
+					// An edited custom theme gets a new key (it carries the file time): drop the registries of its older versions.
+					foreach (var stale in caches.Keys.Where(k => k.IsOlderVersionOf(key)).ToList())
+						caches.Remove(stale);
 					caches.Add(key, cache);
 				}
 
@@ -131,12 +138,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		readonly struct CacheKey : IEquatable<CacheKey>
 		{
-			public CacheKey(ThemeName theme, string registrationId) { Theme = theme; RegistrationId = registrationId; }
-			readonly ThemeName Theme;
+			public CacheKey(string theme, string registrationId) { Theme = theme; RegistrationId = registrationId; }
+			readonly string Theme;
 			readonly string RegistrationId;
 			public bool Equals(CacheKey other) => Theme == other.Theme && RegistrationId == other.RegistrationId;
+			// Same registration and the same custom theme ("custom:<id>@<ticks>"), another file time.
+			public bool IsOlderVersionOf(CacheKey other)
+			{
+				int at = Theme.IndexOf('@'), otherAt = other.Theme.IndexOf('@');
+				return at > 0 && at == otherAt && RegistrationId == other.RegistrationId && Theme != other.Theme
+					&& string.CompareOrdinal(Theme, 0, other.Theme, 0, at) == 0;
+			}
 			public override bool Equals(object obj) => obj is CacheKey other && Equals(other);
-			public override int GetHashCode() => ((int)Theme * 397) ^ RegistrationId.GetHashCode();
+			public override int GetHashCode() => (Theme.GetHashCode() * 397) ^ RegistrationId.GetHashCode();
 		}
 	}
 }

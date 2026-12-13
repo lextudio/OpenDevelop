@@ -253,6 +253,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			CustomizedHighlightingColor.ActiveColorsChanged += CustomizedHighlightingColor_ActiveColorsChanged;
 			SD.ParserService.ParseInformationUpdated += ParserServiceParseInformationUpdated;
 			IdeThemeService.ThemeChanged += OnIdeThemeChanged;
+			CustomSyntaxThemes.Changed += OnCustomSyntaxThemesChanged;
 			
 			this.FlowDirection = FlowDirection.LeftToRight; // code editing is always left-to-right
 			this.document = new TextDocument();
@@ -385,6 +386,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 		
+		// A custom syntax theme was saved, renamed or deleted: the one in use may be it, so recolour.
+		void OnCustomSyntaxThemesChanged(object sender, EventArgs e)
+		{
+			if (!Dispatcher.CheckAccess()) {
+				Dispatcher.BeginInvoke(new Action(() => OnCustomSyntaxThemesChanged(sender, e)));
+				return;
+			}
+			if (fileName != null)
+				UpdateSyntaxHighlighting(fileName);
+		}
+
 		/// <summary>
 		/// This method is called to create a new text editor view (=once for the primary editor; and whenever splitting the editor)
 		/// </summary>
@@ -952,6 +964,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			CustomizedHighlightingColor.ActiveColorsChanged -= CustomizedHighlightingColor_ActiveColorsChanged;
 			SD.ParserService.ParseInformationUpdated -= ParserServiceParseInformationUpdated;
 			IdeThemeService.ThemeChanged -= OnIdeThemeChanged;
+			CustomSyntaxThemes.Changed -= OnCustomSyntaxThemesChanged;
 			
 			if (primaryTextEditorAdapter.Language != null)
 				primaryTextEditorAdapter.DetachExtensions();

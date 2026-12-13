@@ -83,15 +83,27 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 	{
 		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("editorTheme",
 			"${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName}", KnownSettingCategories.TextEditor, new ExternalSetting[] {
-				new ExternalSetting.Enum("lightTheme", "${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme}", Entries(TextMateThemes.Light))
-					.BoundTo(() => TextMateThemes.Light.Contains(Options.LightSyntaxTheme) ? Options.LightSyntaxTheme : TextMateThemes.DefaultLight, value => Options.LightSyntaxTheme = value),
-				new ExternalSetting.Enum("darkTheme", "${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme}", Entries(TextMateThemes.Dark)) { Description = "${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description}" }
-					.BoundTo(() => TextMateThemes.Dark.Contains(Options.DarkSyntaxTheme) ? Options.DarkSyntaxTheme : TextMateThemes.DefaultDark, value => Options.DarkSyntaxTheme = value),
+				InProcessSettings.Choice("lightTheme", "${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme}", () => Entries(dark: false),
+					() => Selected(Options.LightSyntaxTheme, dark: false), value => Options.LightSyntaxTheme = value),
+				Described(InProcessSettings.Choice("darkTheme", "${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme}", () => Entries(dark: true),
+					() => Selected(Options.DarkSyntaxTheme, dark: true), value => Options.DarkSyntaxTheme = value),
+					"${res:Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description}"),
 			}) { Order = 4 };
 
 		static CodeEditorOptions Options => CodeEditorOptions.Instance;
 
-		static EnumSettingEntry[] Entries(IEnumerable<string> themes) => themes.Select(theme => new EnumSettingEntry(theme, theme)).ToArray();
+		// Built-in themes, then the user's custom ones ("<name> (custom)", stored as custom:<id>), read when the page opens
+		// (InProcessSettings.Choice) because custom themes come and go after the manifest is built.
+		static EnumSettingEntry[] Entries(bool dark) => TextMateThemes.Entries(dark).Select(e => new EnumSettingEntry(e.Value, e.Label)).ToArray();
+
+		static ExternalSetting.Enum Described(ExternalSetting.Enum setting, string description)
+		{
+			setting.Description = description;
+			return setting;
+		}
+
+		static string Selected(string value, bool dark)
+			=> TextMateThemes.Entries(dark).Any(e => e.Value == value) ? value : dark ? TextMateThemes.DefaultDark : TextMateThemes.DefaultLight;
 	}
 
 	/// <summary>Tools &gt; Options &gt; Text Editor &gt; Highlighting.</summary>

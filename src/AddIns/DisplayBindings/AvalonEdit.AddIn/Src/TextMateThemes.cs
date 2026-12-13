@@ -7,6 +7,7 @@ using System.Linq;
 
 using ICSharpCode.AvalonEdit.AddIn.Options;
 using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
 using TextMateSharp.Grammars;
 
 namespace ICSharpCode.AvalonEdit.AddIn
@@ -36,13 +37,65 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
 		}
 
-		/// <summary>The theme for the IDE's current appearance, from the editor options.</summary>
-		public static ThemeName Current {
+		/// <summary>The Syntax Theme list of one side: the built-in themes, then the user's custom ones.</summary>
+		public static IReadOnlyList<(string Value, string Label)> Entries(bool dark)
+		{
+			var entries = (dark ? Dark : Light).Select(n => (n, n)).ToList();
+			try {
+				entries.AddRange(CustomSyntaxThemes.List(dark).Select(t => (t.OptionValue, t.Name + " (custom)")));
+			} catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) {
+				AddInLog.Log.Warn("Cannot list the custom syntax themes: " + ex.Message);
+			}
+			return entries;
+		}
+
+		/// <summary>The theme a stored option value selects for one side, built-in or custom; the side's default otherwise.</summary>
+		public static SyntaxThemeSelection Select(string value, bool dark)
+		{
+			if (value != null && value.StartsWith(CustomSyntaxThemes.OptionPrefix, StringComparison.Ordinal)) {
+				string id = value.Substring(CustomSyntaxThemes.OptionPrefix.Length);
+				var custom = CustomSyntaxThemes.Find(id);
+				if (custom != null && custom.Dark == dark) {
+					try {
+						var flattened = CustomSyntaxThemes.Flatten(custom, out ThemeName baseTheme);
+						return new SyntaxThemeSelection(value + "@" + CustomSyntaxThemes.LastWriteTimeUtc(id).Ticks, baseTheme, CustomSyntaxThemes.ToRawTheme(flattened));
+					} catch (Exception ex) {
+						AddInLog.Log.Warn($"Cannot use the custom syntax theme '{custom.Name}': {ex.Message}");
+					}
+				} else {
+					AddInLog.Log.Warn($"The custom syntax theme '{id}' is missing; using the default {(dark ? "dark" : "light")} theme.");
+				}
+				var fallback = dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
+				return new SyntaxThemeSelection(fallback.ToString(), fallback, null);
+			}
+			var builtIn = Resolve(value, dark);
+			return new SyntaxThemeSelection(builtIn.ToString(), builtIn, null);
+		}
+
+		public static SyntaxThemeSelection Current {
 			get {
 				bool dark = IdeThemeService.CurrentTheme == IdeThemeService.Dark;
 				var options = CodeEditorOptions.Instance;
-				return Resolve(dark ? options.DarkSyntaxTheme : options.LightSyntaxTheme, dark);
+				return Select(dark ? options.DarkSyntaxTheme : options.LightSyntaxTheme, dark);
 			}
 		}
+	}
+
+	/// <summary>
+	/// The syntax theme in use: a built-in one, or a custom one flattened onto its base (<see cref="CustomTheme"/> set).
+	/// <see cref="Key"/> changes when either changes, so cached registries are rebuilt.
+	/// </summary>
+	public sealed class SyntaxThemeSelection
+	{
+		public SyntaxThemeSelection(string key, ThemeName baseTheme, TextMateSharp.Themes.IRawTheme customTheme)
+		{
+			Key = key;
+			BaseTheme = baseTheme;
+			CustomTheme = customTheme;
+		}
+
+		public string Key { get; }
+		public ThemeName BaseTheme { get; }
+		public TextMateSharp.Themes.IRawTheme CustomTheme { get; }
 	}
 }

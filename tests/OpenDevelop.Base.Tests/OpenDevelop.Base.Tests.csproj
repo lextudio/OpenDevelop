@@ -46,6 +46,8 @@
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalSnapshot.cs" Link="Terminal\TerminalSnapshot.cs" />
     <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalTextRenderer.cs" Link="Terminal\TerminalTextRenderer.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
+    <!-- Custom syntax themes: the merge onto a built-in TextMate theme (doc: manual/appearance.md in opendevelop-docs). -->
+    <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\CustomSyntaxThemes.cs" Link="Editor\CustomSyntaxThemes.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
   </ItemGroup>
 
@@ -73,6 +75,8 @@
              Link="PackageManagement\PackageSourceMappingRules.cs" />
     <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\RestoreStartInfo.cs"
              Link="PackageManagement\RestoreStartInfo.cs" />
+    <PackageReference Include="TextMateSharp" />
+    <PackageReference Include="TextMateSharp.Grammars" />
     <ProjectReference Include="..\..\src\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" />
     <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" />
     <ProjectReference Include="..\..\src\Main\Extensibility\OpenDevelop.Extensibility.Remoting\OpenDevelop.Extensibility.Remoting.csproj" />
