@@ -23,15 +23,23 @@ name: CI
 on:
   push:
     branches: [master]
+    # Documentation and repository metadata only: no build or test can change.
     paths-ignore:
       - 'doc/**'
       - '**/*.md'
       - 'images/**'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/FUNDING.yml'
   pull_request:
+    # Documentation and repository metadata only: no build or test can change.
     paths-ignore:
       - 'doc/**'
       - '**/*.md'
       - 'images/**'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/FUNDING.yml'
   workflow_dispatch:
     inputs:
       through_batch:
