@@ -87,5 +87,37 @@ namespace ICSharpCode.SharpDevelop
 		{
 			SD.GetService<IPropertyService>()?.Set(BackdropMaterialPropertyName, NormalizeBackdropMaterial(material));
 		}
+
+		/// <summary>
+		/// Whether text is drawn by macOS itself (CoreText), so it has the weight and smoothing of other Mac apps,
+		/// instead of LibreWPF's own glyph rasterizer. On by default; independent of the window integration above.
+		/// </summary>
+		public const string NativeTextPropertyName = "CoreProperties.MacNativeTextRendering";
+
+		public static bool IsNativeTextEnabled {
+			get {
+				if (!IsSupported)
+					return false;
+				var properties = SD.GetService<IPropertyService>();
+				return properties == null || properties.Get(NativeTextPropertyName, true);
+			}
+		}
+
+		public static void SetNativeTextEnabled(bool enabled)
+		{
+			SD.GetService<IPropertyService>()?.Set(NativeTextPropertyName, enabled);
+		}
+
+		/// <summary>
+		/// Mirrors the persisted choice onto LibreWPF. Open windows pick it up on their next frame, so the option
+		/// takes effect without a restart. No-op off macOS.
+		/// </summary>
+		public static void ApplyNativeText()
+		{
+			if (!IsSupported)
+				return;
+			System.Windows.Media.ProGPU.ProGpuWpfTextRendering.UseNativeGlyphRasterization = IsNativeTextEnabled;
+			LoggingService.Info("macOS native text rendering: " + System.Windows.Media.ProGPU.ProGpuWpfTextRendering.UseNativeGlyphRasterization);
+		}
 	}
 }

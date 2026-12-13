@@ -31,6 +31,11 @@
 				</StackPanel>
 				<TextBlock Margin="2,6,2,2" TextWrapping="Wrap"
 					Text="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription}" />
+				<CheckBox Margin="2,10,2,2"
+					x:Name="nativeTextCheckBox"
+					Content="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextCheckBox}" />
+				<TextBlock Margin="2,6,2,2" TextWrapping="Wrap"
+					Text="{core:Localize Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextDescription}" />
 			</StackPanel>
 		</GroupBox>
 

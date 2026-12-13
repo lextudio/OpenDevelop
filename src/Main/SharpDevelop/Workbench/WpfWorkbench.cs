@@ -197,6 +197,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (!MacWindowIntegration.IsSupported)
 				return;
 
+			MacWindowIntegration.ApplyNativeText();
 			bool enabled = MacWindowIntegration.IsEnabled;
 			MacWindow.SetExtendsContentIntoTitleBar(this, enabled);
 			MacWindow.SetTitleBarHeight(this, enabled ? MacTitleBarHeight : double.NaN);
@@ -253,6 +254,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (e.PropertyName == MacWindowIntegration.PropertyName || e.PropertyName == MacWindowIntegration.BackdropPropertyName
 					|| e.PropertyName == MacWindowIntegration.BackdropMaterialPropertyName)
 					ApplyMacWindowIntegration();
+				else if (e.PropertyName == MacWindowIntegration.NativeTextPropertyName)
+					MacWindowIntegration.ApplyNativeText();
 			};
 			// The bar is installed asynchronously after the window is loaded, so report once the dispatcher is idle.
 			Loaded += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => {

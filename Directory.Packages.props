@@ -145,7 +145,7 @@
     <PackageVersion Include="NuGet.Protocol" Version="7.6.0" />
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
-    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.158.1" />
+    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.161.1" />
     <!-- LibreWPF's text input (input methods through TextCore) depends on this; 1.2.0 is published only to lextudio
          GitHub Packages, so sync-openavalon-feed.ps1 copies it into the local feed like the rest of the closure. -->
     <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.2.0" />

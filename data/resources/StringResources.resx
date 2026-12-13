@@ -11684,6 +11684,12 @@ Trust the folder only if you know where it came from.</value>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
     <value>Your desktop shows faintly through the title bar, toolbars and the gaps between panels. Code editors, menus and lists stay solid. Turning it on takes effect after you restart OpenDevelop; everything else takes effect right away.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextCheckBox" xml:space="preserve">
+    <value>Draw text the macOS way</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextDescription" xml:space="preserve">
+    <value>Text is drawn by macOS itself, so it looks as sharp and as heavy as in other Mac apps. Turn this off to use the drawing OpenDevelop has on every system. The change applies right away.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
     <value>Glass effect:</value>
   </data>

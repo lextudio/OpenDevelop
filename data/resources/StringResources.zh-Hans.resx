@@ -11246,6 +11246,12 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
     <value>标题栏、工具栏和面板之间的缝隙会隐约透出桌面。代码编辑器、菜单和列表保持不透明。开启后需重启 OpenDevelop 才生效；其他改动立即生效。</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextCheckBox" xml:space="preserve">
+    <value>用 macOS 的方式绘制文字</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextDescription" xml:space="preserve">
+    <value>由 macOS 自己绘制文字，清晰度和笔画粗细与其他 Mac 应用一致。关闭后改用 OpenDevelop 在各平台通用的绘制方式。更改立即生效。</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
     <value>玻璃效果：</value>
   </data>
