@@ -22,7 +22,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			themes = CustomSyntaxThemes.All().Select(t => new { id = t.Id, name = t.Name, dark = t.Dark, baseTheme = t.BaseTheme, value = t.OptionValue }),
 		}));
 
-		[DevFlowAction("od.syntax-theme.import", Description = "Import a .vssettings file or a VS Code colour theme .json as a new custom syntax theme named name (empty: the theme's or the file's name); select=true also makes it the Syntax Theme of its side")]
+		[DevFlowAction("od.syntax-theme.import", Description = "Import a .vssettings file, a .vstheme or a VS Code colour theme .json as a new custom syntax theme named name (empty: the theme's or the file's name); select=true also makes it the Syntax Theme of its side")]
 		public static Task<string> Import(string path, string name = "", bool select = false) => SD.MainThread.InvokeAsync(() => {
 			var theme = SyntaxThemeImport.Import(path, name, out string error);
 			if (theme == null)

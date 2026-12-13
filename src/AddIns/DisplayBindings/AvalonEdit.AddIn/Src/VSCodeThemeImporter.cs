@@ -164,10 +164,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 	}
 
-	/// <summary>Imports a syntax theme file by its kind: a .vssettings, or a VS Code theme .json.</summary>
+	/// <summary>Imports a syntax theme file by its kind: a .vssettings, a .vstheme, or a VS Code theme .json.</summary>
 	public static class SyntaxThemeImport
 	{
-		public const string FileFilter = "Syntax themes (*.vssettings;*.json)|*.vssettings;*.json|Visual Studio settings (*.vssettings)|*.vssettings|VS Code colour themes (*.json)|*.json|All files (*.*)|*.*";
+		public const string FileFilter = "Syntax themes (*.vssettings;*.vstheme;*.json)|*.vssettings;*.vstheme;*.json|Visual Studio settings (*.vssettings)|*.vssettings|Visual Studio themes (*.vstheme)|*.vstheme|VS Code colour themes (*.json)|*.json|All files (*.*)|*.*";
 
 		public static CustomSyntaxTheme Import(string file, string name, out string error)
 		{
@@ -176,9 +176,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				error = "A .vsix is not read yet: extract the theme .json from its extension/themes folder and import that.";
 				return null;
 			}
-			return extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
-				? VSCodeThemeImporter.Import(file, name, out error)
-				: VSSettingsThemeImporter.Import(file, name, out error);
+			if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+				return VSCodeThemeImporter.Import(file, name, out error);
+			if (extension.Equals(".vstheme", StringComparison.OrdinalIgnoreCase))
+				return VSThemeImporter.Import(file, name, out error);
+			return VSSettingsThemeImporter.Import(file, name, out error);
 		}
 
 		/// <summary>The name a file would be imported under: the theme's own name, or the file name.</summary>
@@ -186,6 +188,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (Path.GetExtension(file).Equals(".json", StringComparison.OrdinalIgnoreCase))
 				return VSCodeThemeImporter.Read(file, out _)?.Name ?? Path.GetFileNameWithoutExtension(file);
+			if (Path.GetExtension(file).Equals(".vstheme", StringComparison.OrdinalIgnoreCase))
+				return VSThemeImporter.Read(file, out _)?.Name ?? Path.GetFileNameWithoutExtension(file);
 			return Path.GetFileNameWithoutExtension(file);
 		}
 	}

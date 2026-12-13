@@ -10,7 +10,7 @@ using Microsoft.Win32;
 namespace ICSharpCode.AvalonEdit.AddIn.Options
 {
 	/// <summary>
-	/// Tools &gt; Options &gt; Text Editor &gt; Custom Syntax Themes: import a .vssettings or a VS Code theme .json as a new named theme, rename or
+	/// Tools &gt; Options &gt; Text Editor &gt; Custom Syntax Themes: import a .vssettings, a .vstheme or a VS Code theme .json as a new named theme, rename or
 	/// delete one. Each change is saved at once (CustomSyntaxThemes); Syntax Theme picks which one is used.
 	/// </summary>
 	public sealed class CustomSyntaxThemesPanel : UserControl

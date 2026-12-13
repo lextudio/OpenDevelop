@@ -96,41 +96,42 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var items = category?.Element("Items")?.Elements("Item")
 				.Where(i => i.Attribute("Name") != null)
 				.GroupBy(i => (string)i.Attribute("Name"), StringComparer.OrdinalIgnoreCase)
-				.ToDictionary(g => g.Key, g => g.Last(), StringComparer.OrdinalIgnoreCase);
+				.ToDictionary(g => g.Key, g => new ItemColour(Colour(g.Last(), "Foreground"), Colour(g.Last(), "Background"),
+					string.Equals((string)g.Last().Attribute("BoldFont"), "Yes", StringComparison.OrdinalIgnoreCase)), StringComparer.OrdinalIgnoreCase);
 			if (items == null || items.Count == 0) {
 				error = "The file has no Text Editor colours (Fonts and Colors > Text Editor).";
 				return null;
 			}
+			return Build(items, name, null, out error);
+		}
 
-			string plainBackground = items.TryGetValue("Plain Text", out var plain) ? Colour(plain, "Background") : null;
-			bool dark = plainBackground != null ? IsDark(plainBackground) : false;
+		/// <summary>
+		/// The theme of Visual Studio display items ("Plain Text", "Comment", "class name" ...) with their colours ("#RRGGBB",
+		/// null when automatic). The side is the Plain Text background's, else <paramref name="darkWithoutBackground"/>, else light.
+		/// </summary>
+		internal static ImportedTheme Build(IReadOnlyDictionary<string, ItemColour> items, string name, bool? darkWithoutBackground, out string error)
+		{
+			items.TryGetValue("Plain Text", out var plain);
+			bool dark = plain.Background != null ? IsDark(plain.Background) : darkWithoutBackground ?? false;
 
 			var colors = new JsonObject();
-			if (plain != null) {
-				Set(colors, "editor.foreground", Colour(plain, "Foreground"));
-				Set(colors, "editor.background", plainBackground);
-			}
+			Set(colors, "editor.foreground", plain.Foreground);
+			Set(colors, "editor.background", plain.Background);
 			if (items.TryGetValue("Selected Text", out var selected))
-				Set(colors, "editor.selectionBackground", Colour(selected, "Background"));
+				Set(colors, "editor.selectionBackground", selected.Background);
 			if (items.TryGetValue("Line Number", out var lineNumber)) {
-				Set(colors, "editorLineNumber.foreground", Colour(lineNumber, "Foreground"));
-				Set(colors, "editorGutter.background", Colour(lineNumber, "Background"));
+				Set(colors, "editorLineNumber.foreground", lineNumber.Foreground);
+				Set(colors, "editorGutter.background", lineNumber.Background);
 			}
 			if (items.TryGetValue("Current line (Extended)", out var currentLine))
-				Set(colors, "editor.lineHighlightBorder", Colour(currentLine, "Foreground"));
+				Set(colors, "editor.lineHighlightBorder", currentLine.Foreground);
 			if (items.TryGetValue("Brace Matching (Rectangle)", out var brace))
-				Set(colors, "editorBracketMatch.background", Colour(brace, "Background"));
+				Set(colors, "editorBracketMatch.background", brace.Background);
 
 			var tokenColors = new JsonArray();
-			int count = 0;
 			foreach (var (itemName, scopes) in TokenItems) {
-				if (!items.TryGetValue(itemName, out var item))
-					continue;
-				var settings = Settings(item);
-				if (settings == null)
-					continue;
-				tokenColors.Add(new JsonObject { ["name"] = itemName, ["scope"] = new JsonArray(scopes.Select(s => (JsonNode)s).ToArray()), ["settings"] = settings });
-				count++;
+				if (items.TryGetValue(itemName, out var item) && Settings(item) is JsonObject settings)
+					tokenColors.Add(new JsonObject { ["name"] = itemName, ["scope"] = new JsonArray(scopes.Select(s => (JsonNode)s).ToArray()), ["settings"] = settings });
 			}
 
 			var semantic = new JsonObject();
@@ -139,7 +140,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					semantic[itemName.ToLowerInvariant()] = settings;
 			}
 
-			if (count == 0 && colors.Count == 0) {
+			if (tokenColors.Count == 0 && colors.Count == 0) {
 				error = "The Text Editor colours in the file are all automatic.";
 				return null;
 			}
@@ -158,12 +159,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				imported.Dark, imported.TokenColors, imported.Colors, imported.SemanticTokenColors);
 		}
 
-		static JsonObject Settings(XElement item)
+		static JsonObject Settings(ItemColour item)
 		{
 			var settings = new JsonObject();
-			Set(settings, "foreground", Colour(item, "Foreground"));
-			bool bold = string.Equals((string)item.Attribute("BoldFont"), "Yes", StringComparison.OrdinalIgnoreCase);
-			if (bold)
+			Set(settings, "foreground", item.Foreground);
+			if (item.Bold)
 				settings["fontStyle"] = "bold";
 			return settings.Count == 0 ? null : settings;
 		}
@@ -191,12 +191,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			return string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", r, g, b);
 		}
 
-		static bool IsDark(string rgb)
+		internal static bool IsDark(string rgb)
 		{
 			int r = Convert.ToInt32(rgb.Substring(1, 2), 16), g = Convert.ToInt32(rgb.Substring(3, 2), 16), b = Convert.ToInt32(rgb.Substring(5, 2), 16);
 			return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
 		}
 	}
+
+	/// <summary>The colours of one Visual Studio display item: "#RRGGBB", or null when automatic.</summary>
+	internal readonly record struct ItemColour(string Foreground, string Background, bool Bold);
 
 	/// <summary>What <see cref="VSSettingsThemeImporter.Read(string, out string)"/> found, before it is saved.</summary>
 	public sealed class ImportedTheme
