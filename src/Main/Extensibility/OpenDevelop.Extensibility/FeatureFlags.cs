@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenDevelop.Extensibility.Settings
 {
@@ -9,6 +10,7 @@ namespace OpenDevelop.Extensibility.Settings
 	/// does: <see cref="ActivationConstraint.FeatureFlag"/>, <see cref="SettingRule.FeatureFlag"/>,
 	/// <see cref="SettingAlternateDefault{T}"/> and <see cref="SettingsExtensibility.IsFeatureFlagEnabledAsync"/>.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class FeatureFlag
 	{
 		/// <param name="name">A dotted name that is unique among settings and flags, such as <c>myExtension.newParser</c>.</param>

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -10,6 +11,7 @@ namespace OpenDevelop.Extensibility.Documents
 	/// them into its template engine, so the New File and New Project dialogs list them. Purely declarative, like
 	/// <see cref="FileType"/>: none of the extension's code runs for it.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class Templates
 	{
 		/// <param name="id">Unique among the IDE's template sources; prefix it with the extension's own name.</param>

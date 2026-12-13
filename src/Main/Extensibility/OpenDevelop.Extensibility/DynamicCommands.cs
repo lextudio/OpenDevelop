@@ -12,6 +12,7 @@ namespace OpenDevelop.Extensibility.Commands
 	public delegate Task CommandCallbackAsync(Command command, IClientContext context, CancellationToken cancellationToken);
 
 	/// <summary>What a <see cref="DynamicCommand"/> shows, as VS's command metadata.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DynamicCommandMetadata
 	{
 		/// <param name="id">The command's id, unique within its anchor.</param>

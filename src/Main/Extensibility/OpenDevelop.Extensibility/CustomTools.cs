@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 namespace OpenDevelop.Extensibility.Workspaces
 {
 	/// <summary>How a <see cref="CustomTool"/> is named in a project item's <c>Generator</c> metadata and which files it accepts.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class CustomToolConfiguration
 	{
 		static readonly Regex NamePattern = new(@"^[A-Za-z_][A-Za-z0-9_.]*$", RegexOptions.CultureInvariant);
@@ -43,6 +44,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// <param name="Namespace">The namespace for generated code: the item's <c>CustomToolNamespace</c>, else the project's default namespace for the file's folder.</param>
 	/// <param name="ProjectLanguage">The project's language as the IDE names it, such as <c>C#</c> or <c>VB</c>.</param>
 	/// <param name="CodeFileExtension">The extension of the project's code files, with its dot, such as <c>.cs</c>.</param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record CustomToolInput(string InputFilePath, string InputText, string Namespace, string ProjectLanguage, string CodeFileExtension)
 	{
 		/// <summary>The item's own <c>CustomToolNamespace</c> metadata; empty when it has none (<see cref="Namespace"/> then falls back).</summary>
@@ -61,6 +63,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// </summary>
 	/// <param name="FileNameSuffix">Appended to the input's name without its extension, such as <c>.Designer.cs</c>.</param>
 	/// <param name="Text">The generated text, written as UTF-8.</param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record CustomToolOutput(string FileNameSuffix, string Text)
 	{
 		static readonly Regex SuffixPattern = new(@"^[A-Za-z0-9_.+\-]*\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
@@ -81,6 +84,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	/// metadata names it is saved or "Run custom tool" is chosen, and writes what it returns. <see cref="GenerateAsync"/> runs
 	/// on a background thread, in process or in the add-in host process.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class CustomTool : ExtensionPart
 	{
 		public abstract CustomToolConfiguration CustomToolConfiguration { get; }

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -15,6 +16,7 @@ namespace OpenDevelop.Extensibility.Languages
 	/// <param name="Extensions">The file name extensions with their dot, such as <c>.blp</c>.</param>
 	/// <param name="Executable">The server program's full path; empty when the IDE connects to <see cref="PipeName"/>.</param>
 	/// <param name="Arguments">Its command-line arguments, such as <c>lsp</c>.</param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record LanguageServerRegistration(string LanguageId, IReadOnlyList<string> Extensions, string Executable, IReadOnlyList<string> Arguments)
 	{
 		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
@@ -111,6 +113,7 @@ namespace OpenDevelop.Extensibility.Languages
 	/// <see cref="LanguageServerRegistration.ClientRequests"/> and <see cref="LanguageServerRegistration.ClientNotifications"/>.
 	/// Parameters and results are JSON text.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public interface ILanguageServerClient
 	{
 		/// <summary>Answers a request: the result as JSON (<c>null</c> for a JSON null), or null for no result.</summary>
@@ -346,6 +349,7 @@ namespace OpenDevelop.Extensibility.Languages
 		/// first. The file need not exist or be open in an editor (a generated projection, say). Returns the result as JSON
 		/// (<c>null</c> for a JSON null), or null when no server serves the file or it gave no result.
 		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<string?> SendDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
 		{
 			RequireFullPath(filePath);
@@ -358,6 +362,7 @@ namespace OpenDevelop.Extensibility.Languages
 		}
 
 		/// <summary>Closes a document <see cref="SendDocumentRequestAsync"/> opened in its language server.</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task CloseServerDocumentAsync(string filePath, CancellationToken cancellationToken)
 		{
 			RequireFullPath(filePath);
@@ -371,6 +376,7 @@ namespace OpenDevelop.Extensibility.Languages
 		/// and that this extension sent a <see cref="SendDocumentRequestAsync"/>. Diagnostics for an older version of a
 		/// document than the one last sent are left out. Dispose the result to stop.
 		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<IDisposable> SubscribeServerNotificationsAsync(string extension, Action<string, string> sink, CancellationToken cancellationToken)
 		{
 			if (extension == null || !LanguageServerRegistrationExtension.IsMatch(extension))
@@ -385,6 +391,7 @@ namespace OpenDevelop.Extensibility.Languages
 		/// for <paramref name="filePath"/> along with those of the language server that serves it, as if that server had
 		/// published them (an embedded language's, say); a later call replaces them, and null clears them.
 		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task SetServerDiagnosticsAsync(string filePath, string? publishDiagnosticsJson, CancellationToken cancellationToken)
 		{
 			RequireFullPath(filePath);
@@ -399,6 +406,7 @@ namespace OpenDevelop.Extensibility.Languages
 		/// service or server) above the declarations in files with <paramref name="extension"/>, for the rest of the IDE
 		/// session. <paramref name="providerId"/> names them in the editor options, where the user can turn them off.
 		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task ShowLanguageServiceLensesAsync(string providerId, string extension, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(providerId) || providerId.Contains(','))

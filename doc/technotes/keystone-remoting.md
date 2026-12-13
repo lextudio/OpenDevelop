@@ -78,8 +78,19 @@ These change the public API, so they cannot wait for 6.1.
    an author would; `../opendevelop-addins` needs the same suppression when it moves past rc2.
    Not marked, though name matching against the apigap map flags them: members that have a counterpart under
    another shape (`ITextViewSnapshot.Document`, `ShowDialogAsync`'s `DialogOption`, `ProgressStatus`), and types a
-   VS-equivalent member returns (`ProjectSnapshot` from `GetActiveProjectAsync`). Still to decide: the editor, settings,
-   language-server and dynamic-command additions, and members added to VS-backed types.
+   VS-equivalent member returns (`ProjectSnapshot` from `GetActiveProjectAsync`).
+   **Second batch, same day:** dynamic menus (`DynamicMenuItem` and its kinds, `DynamicCommandMetadata`); completion
+   and quick info (`CompletionSource`, `CompletionItem`, `CompletionList`, `CompletionRequest`, `QuickInfoSource`, their
+   configurations) and `MenuCodeLens`; language servers registered by an extension (`LanguageServerRegistration`,
+   `ILanguageServerClient`, and the `LanguagesExtensibility` members that drive a registered server); options pages
+   (`OptionsPage`, `OptionsPageModel`, `OptionsPageConfiguration`, `KnownSettingCategories`) and `FeatureFlag`;
+   document editors (`DocumentEditor`, its configuration, `TextDocumentModel`, `BinaryDocumentModel`) and file-type
+   `Templates`; custom tools; workspace builds (`WorkspaceBuildAction`, `WorkspaceBuildResult`, `BuildMessage`);
+   project languages, options tabs and template subcategories.
+   Left unmarked because the apigap catalog omits VS's RpcContracts types, where these have counterparts:
+   document events and options, `DiagnosticSeverity`, the language server provider's initialization types. Also left:
+   the editor's margin and tagger targets (passed to VS-shaped providers), `ExtensionLog`, `OperatingSystems`, the host
+   contribution types, solution and file-operation listeners, and members added to VS-backed types.
 4. **An analyzer** that reports, in a Keystone extension part, a use of the AddInTree API (`SD.*`) where Keystone has
    an equivalent, and, in a workspace-side extension, any use of WPF or of a UI-side-only API. It keeps the migration
    from going backwards.

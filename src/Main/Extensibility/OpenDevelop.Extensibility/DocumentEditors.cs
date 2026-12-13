@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -7,6 +8,7 @@ using OpenDevelop.Extensibility.ToolWindows;
 namespace OpenDevelop.Extensibility.Documents
 {
 	/// <summary>Describes a <see cref="DocumentEditor"/>; read at build time from an uninitialized instance.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DocumentEditorConfiguration
 	{
 		static readonly Regex ExtensionPattern = new(@"^\.[A-Za-z0-9_+\-]+$", RegexOptions.CultureInvariant);
@@ -134,6 +136,7 @@ namespace OpenDevelop.Extensibility.Documents
 	/// last loaded or saved. An in-process editor may show a WPF control of its own instead
 	/// (<see cref="DocumentEditorConfiguration.UsesStreams"/>).
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class DocumentEditor : ToolWindow
 	{
 		public abstract DocumentEditorConfiguration DocumentEditorConfiguration { get; }
@@ -151,6 +154,7 @@ namespace OpenDevelop.Extensibility.Documents
 	/// which raises <see cref="Saved"/>: the place to update other files the document drives. Derive from it to add the
 	/// editor's own properties.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public class TextDocumentModel : NotifyPropertyChangedObject
 	{
 		string filePath = string.Empty;
@@ -186,6 +190,7 @@ namespace OpenDevelop.Extensibility.Documents
 	}
 
 	/// <summary>The data context of a <see cref="DocumentEditorConfiguration.Binary"/> editor: the file's bytes over the base64 <see cref="TextDocumentModel.Text"/>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public class BinaryDocumentModel : TextDocumentModel
 	{
 		// Methods, not a property: the model's properties are what the IDE mirrors.

@@ -1,9 +1,11 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using OpenDevelop.Extensibility.ToolWindows;
 
 namespace OpenDevelop.Extensibility.Settings
 {
 	/// <summary>Describes an <see cref="OptionsPage"/>; read at build time from an uninitialized instance.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class OptionsPageConfiguration
 	{
 		/// <param name="title">The page's name in the Tools &gt; Options tree.</param>
@@ -36,6 +38,7 @@ namespace OpenDevelop.Extensibility.Settings
 	/// The IDE's own nodes of Tools &gt; Options, as a page's parent category
 	/// (<see cref="OptionsPageConfiguration.ParentCategory"/>, <see cref="ExternalSettingsProviderConfiguration.ParentCategory"/>).
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public static class KnownSettingCategories
 	{
 		/// <summary>"OpenDevelop Options": the IDE's general settings.</summary>
@@ -57,6 +60,7 @@ namespace OpenDevelop.Extensibility.Settings
 	/// <see cref="RemoteUserControl"/>'s data context must be an <see cref="OptionsPageModel"/>, which is told when the
 	/// user accepts the dialog.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class OptionsPage : ToolWindow
 	{
 		public abstract OptionsPageConfiguration OptionsPageConfiguration { get; }
@@ -70,6 +74,7 @@ namespace OpenDevelop.Extensibility.Settings
 	/// when <see cref="Saved"/> is raised. The IDE sets <see cref="SaveStamp"/>, to a new value, when the user accepts the
 	/// Options dialog. Derive from it to add the page's own properties.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public class OptionsPageModel : NotifyPropertyChangedObject
 	{
 		string saveStamp = string.Empty;

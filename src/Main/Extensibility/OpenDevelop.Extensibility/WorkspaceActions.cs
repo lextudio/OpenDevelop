@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -225,9 +226,11 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>One error or warning of a build.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record BuildMessage(string? FilePath, int Line, int Column, string? Code, string Text, bool IsWarning);
 
 	/// <summary>How a build, rebuild or clean ended.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record WorkspaceBuildResult(bool Succeeded, bool Canceled, int ErrorCount, int WarningCount)
 	{
 		/// <summary>The errors and warnings, as the Error List shows them.</summary>
@@ -235,6 +238,7 @@ namespace OpenDevelop.Extensibility.Workspaces
 	}
 
 	/// <summary>What a build does.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public enum WorkspaceBuildAction
 	{
 		Build,

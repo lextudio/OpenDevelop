@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -11,6 +12,7 @@ namespace OpenDevelop.Extensibility.Commands
 	/// (<see cref="DynamicCommandAnchor.CreateMenuItems"/>): a <see cref="DynamicMenuCommand"/>, a
 	/// <see cref="DynamicSubmenu"/>, <see cref="Separator"/> or <see cref="CommandsAt"/>.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class DynamicMenuItem
 	{
 		private protected DynamicMenuItem()
@@ -26,6 +28,7 @@ namespace OpenDevelop.Extensibility.Commands
 	}
 
 	/// <summary>See <see cref="DynamicMenuItem.Separator"/>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DynamicMenuSeparator : DynamicMenuItem
 	{
 		internal DynamicMenuSeparator()
@@ -34,6 +37,7 @@ namespace OpenDevelop.Extensibility.Commands
 	}
 
 	/// <summary>See <see cref="DynamicMenuItem.CommandsAt"/>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DynamicMenuCommandsAt : DynamicMenuItem
 	{
 		internal DynamicMenuCommandsAt(CommandPlacement menu, object? owner)
@@ -52,6 +56,7 @@ namespace OpenDevelop.Extensibility.Commands
 	}
 
 	/// <summary>An item that runs a callback.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DynamicMenuCommand : DynamicMenuItem
 	{
 		/// <param name="displayName">The item's text.</param>
@@ -90,6 +95,7 @@ namespace OpenDevelop.Extensibility.Commands
 	}
 
 	/// <summary>An item that opens a submenu.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class DynamicSubmenu : DynamicMenuItem
 	{
 		public DynamicSubmenu(string displayName, IEnumerable<DynamicMenuItem> items)

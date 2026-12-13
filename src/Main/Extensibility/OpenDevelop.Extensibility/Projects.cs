@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -11,6 +12,7 @@ namespace OpenDevelop.Extensibility.Projects
 	/// <see cref="ExtensionConfiguration.RequiresInProcessHosting"/> may contribute one. Its source files' highlighting,
 	/// filter and completion are a <see cref="Documents.FileType"/>.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class ProjectLanguage
 	{
 		/// <param name="id">The language id projects report (<c>IProject.Language</c>), such as <c>C#</c>.</param>
@@ -81,6 +83,7 @@ namespace OpenDevelop.Extensibility.Projects
 	}
 
 	/// <summary>A subcategory of a language's templates and where it is listed.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class TemplateSubcategory
 	{
 		/// <param name="name">The subcategory the templates name, such as <c>${res:Templates.File.Categories.WindowsApplications}</c>.</param>
@@ -98,6 +101,7 @@ namespace OpenDevelop.Extensibility.Projects
 	}
 
 	/// <summary>A tab of Project Options: a class deriving from the IDE's <c>ICSharpCode.SharpDevelop.Gui.OptionPanels.ProjectOptionPanel</c>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class ProjectOptionsTab
 	{
 		/// <param name="panel">The panel class, in the extension's assembly or one of the IDE's (such as its Application or Build Events panels).</param>

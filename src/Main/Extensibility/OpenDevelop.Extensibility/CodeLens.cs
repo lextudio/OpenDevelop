@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -230,6 +231,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// A CodeLens that opens a menu when the user clicks it (an OpenDevelop addition; VisualStudio.Extensibility has none): the
 	/// test lens offers Run and Debug this way.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class MenuCodeLens : CodeLens
 	{
 		/// <summary>

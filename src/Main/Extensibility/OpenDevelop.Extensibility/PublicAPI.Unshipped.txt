@@ -144,49 +144,6 @@ OpenDevelop.Extensibility.Commands.DynamicCommandAnchorConfiguration.Placements.
 OpenDevelop.Extensibility.Commands.DynamicCommandAnchorConfiguration.Placements.init -> void
 OpenDevelop.Extensibility.Commands.DynamicCommandAnchorConfiguration.SeparatorBefore.get -> bool
 OpenDevelop.Extensibility.Commands.DynamicCommandAnchorConfiguration.SeparatorBefore.init -> void
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.DisplayName.get -> string!
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.DynamicCommandMetadata(string! id, string! displayName) -> void
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Flags.get -> OpenDevelop.Extensibility.Commands.CommandFlags
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Flags.init -> void
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Icon.init -> void
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Id.get -> string!
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.RelativeDisplayOrder.get -> uint
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.RelativeDisplayOrder.init -> void
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.TooltipText.get -> string?
-OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.TooltipText.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Callback.get -> System.Func<OpenDevelop.Extensibility.Commands.IClientContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DisplayName.get -> string!
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DynamicMenuCommand(string! displayName, System.Func<OpenDevelop.Extensibility.Commands.IClientContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! callback) -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Icon.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsChecked.get -> bool
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsChecked.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DetailText.get -> string?
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DetailText.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Alternate.get -> OpenDevelop.Extensibility.Commands.DynamicMenuCommand?
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Alternate.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsEnabled.get -> bool
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsEnabled.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.ShortcutText.get -> string?
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.ShortcutText.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.TooltipText.get -> string?
-OpenDevelop.Extensibility.Commands.DynamicMenuCommand.TooltipText.init -> void
-OpenDevelop.Extensibility.Commands.DynamicMenuCommandsAt
-OpenDevelop.Extensibility.Commands.DynamicMenuCommandsAt.Menu.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
-OpenDevelop.Extensibility.Commands.DynamicMenuCommandsAt.Owner.get -> object?
-OpenDevelop.Extensibility.Commands.DynamicMenuItem
-OpenDevelop.Extensibility.Commands.DynamicMenuSeparator
-OpenDevelop.Extensibility.Commands.DynamicSubmenu
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.DisplayName.get -> string!
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.DynamicSubmenu(string! displayName, System.Collections.Generic.IEnumerable<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>! items) -> void
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.Icon.init -> void
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.Items.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>!
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.TooltipText.get -> string?
-OpenDevelop.Extensibility.Commands.DynamicSubmenu.TooltipText.init -> void
 OpenDevelop.Extensibility.Commands.IClientContext
 OpenDevelop.Extensibility.Commands.IClientContext.AsDictionary() -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
 OpenDevelop.Extensibility.Commands.IClientContext.Extensibility.get -> OpenDevelop.Extensibility.OpenDevelopExtensibility!
@@ -305,28 +262,6 @@ OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType.TargetType.ge
 OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType.VisualizerDisplayName.get -> string!
 OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType.VisualizerTargetType(string! visualizerDisplayName, System.Type! targetType) -> void
 OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTargetType.VisualizerTargetType(string! visualizerDisplayName, string! targetType) -> void
-OpenDevelop.Extensibility.Documents.BinaryDocumentModel
-OpenDevelop.Extensibility.Documents.BinaryDocumentModel.BinaryDocumentModel() -> void
-OpenDevelop.Extensibility.Documents.BinaryDocumentModel.GetBytes() -> byte[]!
-OpenDevelop.Extensibility.Documents.BinaryDocumentModel.SetBytes(byte[]! bytes) -> void
-OpenDevelop.Extensibility.Documents.DocumentEditor
-OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditor() -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Binary.get -> bool
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Binary.init -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.DisplayName.get -> string!
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.DocumentEditorConfiguration(string! displayName, params string![]! extensions) -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.FileNamePattern.get -> string?
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.FileNamePattern.init -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.IsDefault.get -> bool
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.IsDefault.init -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.ReadsFile.get -> bool
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.ReadsFile.init -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Secondary.get -> bool
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Secondary.init -> void
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.UsesStreams.get -> bool
-OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.UsesStreams.init -> void
 OpenDevelop.Extensibility.Documents.DocumentEventArgs
 OpenDevelop.Extensibility.Documents.DocumentEventArgs.Deconstruct(out OpenDevelop.Extensibility.Documents.DocumentEventKind Kind, out string! FilePath) -> void
 OpenDevelop.Extensibility.Documents.DocumentEventArgs.DocumentEventArgs(OpenDevelop.Extensibility.Documents.DocumentEventArgs! original) -> void
@@ -405,19 +340,6 @@ OpenDevelop.Extensibility.Documents.SaveDocumentOption
 OpenDevelop.Extensibility.Documents.SaveDocumentOption.NoSave = 0 -> OpenDevelop.Extensibility.Documents.SaveDocumentOption
 OpenDevelop.Extensibility.Documents.SaveDocumentOption.PromptSave = 2 -> OpenDevelop.Extensibility.Documents.SaveDocumentOption
 OpenDevelop.Extensibility.Documents.SaveDocumentOption.SaveIfDirty = 1 -> OpenDevelop.Extensibility.Documents.SaveDocumentOption
-OpenDevelop.Extensibility.Documents.Templates
-OpenDevelop.Extensibility.Documents.Templates.Folder.get -> string!
-OpenDevelop.Extensibility.Documents.Templates.Id.get -> string!
-OpenDevelop.Extensibility.Documents.Templates.Templates(string! id, string! folder) -> void
-OpenDevelop.Extensibility.Documents.TextDocumentModel
-OpenDevelop.Extensibility.Documents.TextDocumentModel.FilePath.get -> string!
-OpenDevelop.Extensibility.Documents.TextDocumentModel.FilePath.set -> void
-OpenDevelop.Extensibility.Documents.TextDocumentModel.SaveStamp.get -> string!
-OpenDevelop.Extensibility.Documents.TextDocumentModel.SaveStamp.set -> void
-OpenDevelop.Extensibility.Documents.TextDocumentModel.Saved -> System.EventHandler?
-OpenDevelop.Extensibility.Documents.TextDocumentModel.Text.get -> string!
-OpenDevelop.Extensibility.Documents.TextDocumentModel.Text.set -> void
-OpenDevelop.Extensibility.Documents.TextDocumentModel.TextDocumentModel() -> void
 OpenDevelop.Extensibility.DocumentsExtensibilityExtensions
 OpenDevelop.Extensibility.Editor.AggregateTextViewChangedCallback
 OpenDevelop.Extensibility.Editor.AggregateTextViewChangedNoEditsCallback
@@ -516,41 +438,6 @@ OpenDevelop.Extensibility.Editor.CodeLensTag.Properties.get -> System.Collection
 OpenDevelop.Extensibility.Editor.CodeLensTag.Properties.init -> void
 OpenDevelop.Extensibility.Editor.CodeLensTag.UniqueIdentifier.get -> string!
 OpenDevelop.Extensibility.Editor.CodeLensTag.UniqueIdentifier.init -> void
-OpenDevelop.Extensibility.Editor.CompletionItem
-OpenDevelop.Extensibility.Editor.CompletionItem.CaretOffset.get -> int?
-OpenDevelop.Extensibility.Editor.CompletionItem.CaretOffset.init -> void
-OpenDevelop.Extensibility.Editor.CompletionItem.CompletionItem(string! displayText) -> void
-OpenDevelop.Extensibility.Editor.CompletionItem.Description.get -> string?
-OpenDevelop.Extensibility.Editor.CompletionItem.Description.init -> void
-OpenDevelop.Extensibility.Editor.CompletionItem.DisplayText.get -> string!
-OpenDevelop.Extensibility.Editor.CompletionItem.Image.get -> OpenDevelop.Extensibility.ImageMoniker?
-OpenDevelop.Extensibility.Editor.CompletionItem.Image.init -> void
-OpenDevelop.Extensibility.Editor.CompletionItem.InsertText.get -> string?
-OpenDevelop.Extensibility.Editor.CompletionItem.InsertText.init -> void
-OpenDevelop.Extensibility.Editor.CompletionItem.ResolvesInsertText.get -> bool
-OpenDevelop.Extensibility.Editor.CompletionItem.ResolvesInsertText.init -> void
-OpenDevelop.Extensibility.Editor.CompletionList
-OpenDevelop.Extensibility.Editor.CompletionList.ApplicableTo.get -> OpenDevelop.Extensibility.Editor.TextRange?
-OpenDevelop.Extensibility.Editor.CompletionList.ApplicableTo.init -> void
-OpenDevelop.Extensibility.Editor.CompletionList.CompletionList(System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.CompletionItem!>! items) -> void
-OpenDevelop.Extensibility.Editor.CompletionList.Items.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.CompletionItem!>!
-OpenDevelop.Extensibility.Editor.CompletionList.WordCharacters.get -> string!
-OpenDevelop.Extensibility.Editor.CompletionList.WordCharacters.init -> void
-OpenDevelop.Extensibility.Editor.CompletionRequest
-OpenDevelop.Extensibility.Editor.CompletionRequest.CompletionRequest(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, char? typedCharacter = null) -> void
-OpenDevelop.Extensibility.Editor.CompletionRequest.Document.get -> OpenDevelop.Extensibility.Editor.TextDocumentSnapshot!
-OpenDevelop.Extensibility.Editor.CompletionRequest.Position.get -> int
-OpenDevelop.Extensibility.Editor.CompletionRequest.TypedCharacter.get -> char?
-OpenDevelop.Extensibility.Editor.CompletionSource
-OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSource() -> void
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.AppliesTo.init -> void
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.CompletionSourceConfiguration() -> void
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggerCharacters.get -> string!
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggerCharacters.init -> void
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggersOnWords.get -> bool
-OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggersOnWords.init -> void
 OpenDevelop.Extensibility.Editor.DocumentChangedException
 OpenDevelop.Extensibility.Editor.DocumentChangedException.DocumentChangedException(string! filePath) -> void
 OpenDevelop.Extensibility.Editor.DocumentChangedException.FilePath.get -> string!
@@ -633,8 +520,6 @@ OpenDevelop.Extensibility.Editor.MarginPlacement.Equals(OpenDevelop.Extensibilit
 OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues
 OpenDevelop.Extensibility.Editor.MarginPlacement.MarginPlacement() -> void
 OpenDevelop.Extensibility.Editor.MarginPlacement.Name.get -> string!
-OpenDevelop.Extensibility.Editor.MenuCodeLens
-OpenDevelop.Extensibility.Editor.MenuCodeLens.MenuCodeLens() -> void
 OpenDevelop.Extensibility.Editor.NormalizedTextRangeCollection
 OpenDevelop.Extensibility.Editor.NormalizedTextRangeCollection.Count.get -> int
 OpenDevelop.Extensibility.Editor.NormalizedTextRangeCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<OpenDevelop.Extensibility.Editor.TextRange>!
@@ -651,12 +536,6 @@ OpenDevelop.Extensibility.Editor.PenDashStyle.Name.get -> string!
 OpenDevelop.Extensibility.Editor.PenDashStyle.Name.init -> void
 OpenDevelop.Extensibility.Editor.PenDashStyle.PenDashStyle() -> void
 OpenDevelop.Extensibility.Editor.PenDashStyle.PenDashStyle(string! Name) -> void
-OpenDevelop.Extensibility.Editor.QuickInfoSource
-OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSource() -> void
-OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration
-OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
-OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.AppliesTo.init -> void
-OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.QuickInfoSourceConfiguration() -> void
 OpenDevelop.Extensibility.Editor.TextDocumentOption<T>
 OpenDevelop.Extensibility.Editor.TextDocumentOption<T>.TextDocumentOption(string! name, System.Func<string!, T>? parse = null) -> void
 OpenDevelop.Extensibility.Editor.TextDocumentSnapshot
@@ -1036,9 +915,6 @@ OpenDevelop.Extensibility.Languages.DocumentDiagnostic.ProviderName.get -> strin
 OpenDevelop.Extensibility.Languages.DocumentDiagnostic.ProviderName.init -> void
 OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Severity.get -> OpenDevelop.Extensibility.Languages.DiagnosticSeverity
 OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Severity.init -> void
-OpenDevelop.Extensibility.Languages.ILanguageServerClient
-OpenDevelop.Extensibility.Languages.ILanguageServerClient.HandleNotification(string! method, string! parametersJson) -> void
-OpenDevelop.Extensibility.Languages.ILanguageServerClient.HandleRequestAsync(string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 OpenDevelop.Extensibility.Languages.LanguageServerEnablementState
 OpenDevelop.Extensibility.Languages.LanguageServerEnablementState.Disabled = 1 -> OpenDevelop.Extensibility.Languages.LanguageServerEnablementState
 OpenDevelop.Extensibility.Languages.LanguageServerEnablementState.Enabled = 0 -> OpenDevelop.Extensibility.Languages.LanguageServerEnablementState
@@ -1059,46 +935,10 @@ OpenDevelop.Extensibility.Languages.LanguageServerProviderConfiguration.Language
 OpenDevelop.Extensibility.Languages.LanguageServerProviderConfiguration.LanguageId.init -> void
 OpenDevelop.Extensibility.Languages.LanguageServerProviderConfiguration.LanguageServerProviderConfiguration(string! serverName, System.Collections.Generic.IEnumerable<OpenDevelop.Extensibility.Editor.DocumentFilter!>! documentFilters) -> void
 OpenDevelop.Extensibility.Languages.LanguageServerProviderConfiguration.ServerName.get -> string!
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.<Clone>$() -> OpenDevelop.Extensibility.Languages.LanguageServerRegistration!
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Arguments.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientNotifications.get -> System.Collections.Generic.IReadOnlyList<string!>?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientNotifications.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.get -> System.Collections.Generic.IReadOnlyList<string!>?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Deconstruct(out string! LanguageId, out System.Collections.Generic.IReadOnlyList<string!>! Extensions, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.get -> System.Collections.Generic.IReadOnlyList<string!>?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Equals(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? other) -> bool
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.get -> string!
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Extensions.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.InitializationOptions.get -> string?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.InitializationOptions.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageId.get -> string!
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageId.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageServerRegistration(string! LanguageId, System.Collections.Generic.IReadOnlyList<string!>! Extensions, string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.get -> string?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.get -> bool
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.get -> bool
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.get -> string?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.init -> void
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.get -> string?
-OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.init -> void
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility
-OpenDevelop.Extensibility.Languages.LanguagesExtensibility.CloseServerDocumentAsync(string! filePath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.GetDiagnosticsReporter(string! name) -> OpenDevelop.Extensibility.Languages.DiagnosticsReporter!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient! client, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SendDocumentRequestAsync(string! filePath, string! text, string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
-OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SetServerDiagnosticsAsync(string! filePath, string? publishDiagnosticsJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Languages.LanguagesExtensibility.ShowLanguageServiceLensesAsync(string! providerId, string! extension, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SubscribeServerNotificationsAsync(string! extension, System.Action<string!, string!>! sink, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 OpenDevelop.Extensibility.Languages.ServerInitializationResult
 OpenDevelop.Extensibility.Languages.ServerInitializationResult.Failed = 1 -> OpenDevelop.Extensibility.Languages.ServerInitializationResult
 OpenDevelop.Extensibility.Languages.ServerInitializationResult.Succeeded = 0 -> OpenDevelop.Extensibility.Languages.ServerInitializationResult
@@ -1122,32 +962,6 @@ OpenDevelop.Extensibility.ProjectCapability
 OpenDevelop.Extensibility.ProjectCapability.Equals(OpenDevelop.Extensibility.ProjectCapability other) -> bool
 OpenDevelop.Extensibility.ProjectCapability.Name.get -> string!
 OpenDevelop.Extensibility.ProjectCapability.ProjectCapability() -> void
-OpenDevelop.Extensibility.Projects.ProjectLanguage
-OpenDevelop.Extensibility.Projects.ProjectLanguage.Binding.get -> System.Type!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.init -> void
-OpenDevelop.Extensibility.Projects.ProjectLanguage.DisplayName.get -> string!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.Id.get -> string!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.OptionsTabs.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Projects.ProjectOptionsTab!>!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.OptionsTabs.init -> void
-OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectFileExtension.get -> string!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectIcon.get -> OpenDevelop.Extensibility.ImageMoniker?
-OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectIcon.init -> void
-OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectLanguage(string! id, string! displayName, System.Guid projectTypeGuid, string! projectFileExtension, System.Type! binding, params string![]! sourceExtensions) -> void
-OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectTypeGuid.get -> System.Guid
-OpenDevelop.Extensibility.Projects.ProjectLanguage.SourceExtensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplateSubcategories.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Projects.TemplateSubcategory!>!
-OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplateSubcategories.init -> void
-OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplatesResourceNamespace.get -> string?
-OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplatesResourceNamespace.init -> void
-OpenDevelop.Extensibility.Projects.ProjectOptionsTab
-OpenDevelop.Extensibility.Projects.ProjectOptionsTab.DisplayName.get -> string!
-OpenDevelop.Extensibility.Projects.ProjectOptionsTab.Panel.get -> System.Type!
-OpenDevelop.Extensibility.Projects.ProjectOptionsTab.ProjectOptionsTab(System.Type! panel, string! displayName) -> void
-OpenDevelop.Extensibility.Projects.TemplateSubcategory
-OpenDevelop.Extensibility.Projects.TemplateSubcategory.Name.get -> string!
-OpenDevelop.Extensibility.Projects.TemplateSubcategory.SortOrder.get -> int
-OpenDevelop.Extensibility.Projects.TemplateSubcategory.TemplateSubcategory(string! name, int sortOrder) -> void
 OpenDevelop.Extensibility.Settings.ArraySettingItem
 OpenDevelop.Extensibility.Settings.ArraySettingItem.Add(string! propertyId, object! value) -> void
 OpenDevelop.Extensibility.Settings.ArraySettingItem.ArraySettingItem() -> void
@@ -1434,37 +1248,11 @@ OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.Tags.ge
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.Tags.set -> void
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.VisibleWhen.get -> OpenDevelop.Extensibility.Settings.SettingRule?
 OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration.VisibleWhen.set -> void
-OpenDevelop.Extensibility.Settings.FeatureFlag
-OpenDevelop.Extensibility.Settings.FeatureFlag.Description.get -> string?
-OpenDevelop.Extensibility.Settings.FeatureFlag.Description.init -> void
-OpenDevelop.Extensibility.Settings.FeatureFlag.DisplayName.get -> string!
-OpenDevelop.Extensibility.Settings.FeatureFlag.FeatureFlag(string! name, string! displayName) -> void
-OpenDevelop.Extensibility.Settings.FeatureFlag.Name.get -> string!
-OpenDevelop.Extensibility.Settings.FeatureFlag.RequiresRestart.get -> bool
-OpenDevelop.Extensibility.Settings.FeatureFlag.RequiresRestart.init -> void
-OpenDevelop.Extensibility.Settings.FeatureFlag.Setting.get -> OpenDevelop.Extensibility.Settings.Setting<bool>!
 OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible
 OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible.ReadArraySettingItem(OpenDevelop.Extensibility.Settings.ArraySettingItem! item) -> void
 OpenDevelop.Extensibility.Settings.IArraySettingItemConvertible.WriteArraySettingItem() -> OpenDevelop.Extensibility.Settings.ArraySettingItem!
 OpenDevelop.Extensibility.Settings.ISettingPreviewFactory
 OpenDevelop.Extensibility.Settings.ISettingPreviewFactory.CreatePreviewControlAsync(string! categoryId, OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!
-OpenDevelop.Extensibility.Settings.KnownSettingCategories
-OpenDevelop.Extensibility.Settings.OptionsPage
-OpenDevelop.Extensibility.Settings.OptionsPage.OptionsPage() -> void
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Category.get -> string?
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Category.init -> void
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.OptionsPageConfiguration(string! title) -> void
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Order.get -> int
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Order.init -> void
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.ParentCategory.get -> OpenDevelop.Extensibility.Settings.SettingCategory?
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.ParentCategory.init -> void
-OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Title.get -> string!
-OpenDevelop.Extensibility.Settings.OptionsPageModel
-OpenDevelop.Extensibility.Settings.OptionsPageModel.OptionsPageModel() -> void
-OpenDevelop.Extensibility.Settings.OptionsPageModel.SaveStamp.get -> string!
-OpenDevelop.Extensibility.Settings.OptionsPageModel.SaveStamp.set -> void
-OpenDevelop.Extensibility.Settings.OptionsPageModel.Saved -> System.EventHandler?
 OpenDevelop.Extensibility.Settings.Setting
 OpenDevelop.Extensibility.Settings.Setting.Actions.get -> OpenDevelop.Extensibility.Settings.SettingAction![]!
 OpenDevelop.Extensibility.Settings.Setting.Actions.set -> void
@@ -1907,23 +1695,6 @@ OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Type.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.TypeLibrary.get -> OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot?
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.TypeLibrary.init -> void
 OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Version.get -> string?
-OpenDevelop.Extensibility.Workspaces.BuildMessage
-OpenDevelop.Extensibility.Workspaces.BuildMessage.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.BuildMessage!
-OpenDevelop.Extensibility.Workspaces.BuildMessage.BuildMessage(string? FilePath, int Line, int Column, string? Code, string! Text, bool IsWarning) -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Code.get -> string?
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Code.init -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Column.get -> int
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Column.init -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Deconstruct(out string? FilePath, out int Line, out int Column, out string? Code, out string! Text, out bool IsWarning) -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Equals(OpenDevelop.Extensibility.Workspaces.BuildMessage? other) -> bool
-OpenDevelop.Extensibility.Workspaces.BuildMessage.FilePath.get -> string?
-OpenDevelop.Extensibility.Workspaces.BuildMessage.FilePath.init -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.IsWarning.get -> bool
-OpenDevelop.Extensibility.Workspaces.BuildMessage.IsWarning.init -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Line.get -> int
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Line.init -> void
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Text.get -> string!
-OpenDevelop.Extensibility.Workspaces.BuildMessage.Text.init -> void
 OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot
 OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot!
 OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.ComTypeLibrarySnapshot(System.Guid Guid, int VersionMajor, int VersionMinor, string! Lcid, string! WrapperTool) -> void
@@ -1939,44 +1710,6 @@ OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.VersionMinor.get -> 
 OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.VersionMinor.init -> void
 OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.WrapperTool.get -> string!
 OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.WrapperTool.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomTool
-OpenDevelop.Extensibility.Workspaces.CustomTool.CustomTool() -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration
-OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.CustomToolConfiguration(string! name, params string![]! extensions) -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.DefaultForNewFiles.get -> bool
-OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.DefaultForNewFiles.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
-OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.Name.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.CustomToolInput!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.CodeFileExtension.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.CodeFileExtension.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.CustomToolInput(string! InputFilePath, string! InputText, string! Namespace, string! ProjectLanguage, string! CodeFileExtension) -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.CustomToolNamespace.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.CustomToolNamespace.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.Deconstruct(out string! InputFilePath, out string! InputText, out string! Namespace, out string! ProjectLanguage, out string! CodeFileExtension) -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.Equals(OpenDevelop.Extensibility.Workspaces.CustomToolInput? other) -> bool
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputFilePath.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputFilePath.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputText.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputText.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.Namespace.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.Namespace.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectFilePath.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectFilePath.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectLanguage.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectLanguage.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.SolutionFilePath.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolInput.SolutionFilePath.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.CustomToolOutput!
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.CustomToolOutput(string! FileNameSuffix, string! Text) -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Deconstruct(out string! FileNameSuffix, out string! Text) -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Equals(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? other) -> bool
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.init -> void
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.get -> string!
-OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.init -> void
 OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs
 OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs!
 OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Deconstruct(out OpenDevelop.Extensibility.Workspaces.FileOperationKind Kind, out string! Path, out string? SourcePath, out bool IsDirectory) -> void
@@ -2525,25 +2258,6 @@ OpenDevelop.Extensibility.Workspaces.UIPropertyType.Enum = 3 -> OpenDevelop.Exte
 OpenDevelop.Extensibility.Workspaces.UIPropertyType.Int = 2 -> OpenDevelop.Extensibility.Workspaces.UIPropertyType
 OpenDevelop.Extensibility.Workspaces.UIPropertyType.String = 0 -> OpenDevelop.Extensibility.Workspaces.UIPropertyType
 OpenDevelop.Extensibility.Workspaces.UIPropertyType.StringList = 5 -> OpenDevelop.Extensibility.Workspaces.UIPropertyType
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction.Build = 0 -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction.Clean = 2 -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction.Rebuild = 1 -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Canceled.get -> bool
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Canceled.init -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Deconstruct(out bool Succeeded, out bool Canceled, out int ErrorCount, out int WarningCount) -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Equals(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? other) -> bool
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.ErrorCount.get -> int
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.ErrorCount.init -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Messages.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.BuildMessage!>!
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Messages.init -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Succeeded.get -> bool
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Succeeded.init -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WarningCount.get -> int
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WarningCount.init -> void
-OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WorkspaceBuildResult(bool Succeeded, bool Canceled, int ErrorCount, int WarningCount) -> void
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddAssemblyReference(string! projectPath, string! assemblyName, string? hintPath) -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
 OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch.AddComReference(string! projectPath, string! name, System.Guid typeLibrary, int versionMajor, int versionMinor, string! lcid = "0", string! wrapperTool = "tlbimp") -> OpenDevelop.Extensibility.Workspaces.WorkspaceUpdateBatch!
@@ -2697,12 +2411,8 @@ abstract OpenDevelop.Extensibility.Commands.Command.ExecuteCommandAsync(OpenDeve
 abstract OpenDevelop.Extensibility.Commands.DynamicCommandAnchor.CommandConfiguration.get -> OpenDevelop.Extensibility.Commands.DynamicCommandAnchorConfiguration!
 abstract OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider.CreateVisualizerAsync(OpenDevelop.Extensibility.DebuggerVisualizers.VisualizerTarget! target, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!
 abstract OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProvider.DebuggerVisualizerProviderConfiguration.get -> OpenDevelop.Extensibility.DebuggerVisualizers.DebuggerVisualizerProviderConfiguration!
-abstract OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditorConfiguration.get -> OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration!
 abstract OpenDevelop.Extensibility.Editor.CodeLens.GetLabelAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CodeLensLabel>!
-abstract OpenDevelop.Extensibility.Editor.CompletionSource.GetCompletionsAsync(OpenDevelop.Extensibility.Editor.CompletionRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CompletionList?>!
 abstract OpenDevelop.Extensibility.Editor.InvokableCodeLens.ExecuteAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, OpenDevelop.Extensibility.Commands.IClientContext! clientContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-abstract OpenDevelop.Extensibility.Editor.MenuCodeLens.GetMenuItemsAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>!>!
-abstract OpenDevelop.Extensibility.Editor.QuickInfoSource.GetQuickInfoAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Attach(System.IServiceProvider! textView) -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewExtension.Detach() -> void
 abstract OpenDevelop.Extensibility.Editor.TextViewMarginProvider.CreateVisualElementAsync(OpenDevelop.Extensibility.Editor.TextViewMarginTarget! textView, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!
@@ -2715,17 +2425,13 @@ abstract OpenDevelop.Extensibility.Settings.ArraySettingItemProperty.Type.get ->
 abstract OpenDevelop.Extensibility.Settings.ExternalArrayItemAction.ItemType.get -> System.Type!
 abstract OpenDevelop.Extensibility.Settings.ExternalSetting.Type.get -> string!
 abstract OpenDevelop.Extensibility.Settings.ExternalSettingsProvider.ExternalSettingsProviderConfiguration.get -> OpenDevelop.Extensibility.Settings.ExternalSettingsProviderConfiguration!
-abstract OpenDevelop.Extensibility.Settings.OptionsPage.OptionsPageConfiguration.get -> OpenDevelop.Extensibility.Settings.OptionsPageConfiguration!
 abstract OpenDevelop.Extensibility.Settings.SettingCategoryObserver<T>.HandleUpdate(T snapshot, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! values) -> T
 abstract OpenDevelop.Extensibility.Shell.PromptOptions.<Clone>$() -> OpenDevelop.Extensibility.Shell.PromptOptions!
 abstract OpenDevelop.Extensibility.ToolWindows.ToolWindow.GetContentAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl!>!
 abstract OpenDevelop.Extensibility.ToolWindows.ToolWindow.ToolWindowConfiguration.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration!
-abstract OpenDevelop.Extensibility.Workspaces.CustomTool.CustomToolConfiguration.get -> OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration!
-abstract OpenDevelop.Extensibility.Workspaces.CustomTool.GenerateAsync(OpenDevelop.Extensibility.Workspaces.CustomToolInput! input, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.CustomToolOutput!>!
 const OpenDevelop.Extensibility.ClientContextKey.ExtensionSetting.Prefix = "Setting." -> string!
 const OpenDevelop.Extensibility.ClientContextKey.Project.BuildPropertyPrefix = "Project.BuildProperty." -> string!
 const OpenDevelop.Extensibility.ClientContextKey.Solution.ProjectBuildPropertyPrefix = "Solution.ProjectBuildProperty." -> string!
-const OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.AnyFile = ".*" -> string!
 const OpenDevelop.Extensibility.ExtensibilityContract.AddInIdentity = "OpenDevelop.Extensibility" -> string!
 override OpenDevelop.Extensibility.ClientContextKey.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.ClientContextKey.GetHashCode() -> int
@@ -2782,9 +2488,6 @@ override OpenDevelop.Extensibility.ImageMoniker.ToString() -> string!
 override OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Languages.DocumentDiagnostic.GetHashCode() -> int
 override OpenDevelop.Extensibility.Languages.DocumentDiagnostic.ToString() -> string!
-override OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Languages.LanguageServerRegistration.GetHashCode() -> int
-override OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ToString() -> string!
 override OpenDevelop.Extensibility.ProjectCapability.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.ProjectCapability.GetHashCode() -> int
 override OpenDevelop.Extensibility.ProjectCapability.ToString() -> string!
@@ -2810,7 +2513,6 @@ override OpenDevelop.Extensibility.Settings.ExternalSetting.Integer.Type.get -> 
 override OpenDevelop.Extensibility.Settings.ExternalSetting.ObjectArray.Type.get -> string!
 override OpenDevelop.Extensibility.Settings.ExternalSetting.String.Type.get -> string!
 override OpenDevelop.Extensibility.Settings.ExternalSetting.StringArray.Type.get -> string!
-override OpenDevelop.Extensibility.Settings.FeatureFlag.ToString() -> string!
 override OpenDevelop.Extensibility.Settings.SettingMessageSeverity.GetHashCode() -> int
 override OpenDevelop.Extensibility.Settings.SettingMessageSeverity.ToString() -> string!
 override OpenDevelop.Extensibility.Settings.SettingPathKind.GetHashCode() -> int
@@ -2852,18 +2554,9 @@ override OpenDevelop.Extensibility.ToolWindows.XamlFragment.ToString() -> string
 override OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.ToString() -> string!
-override OpenDevelop.Extensibility.Workspaces.BuildMessage.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Workspaces.BuildMessage.GetHashCode() -> int
-override OpenDevelop.Extensibility.Workspaces.BuildMessage.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.ToString() -> string!
-override OpenDevelop.Extensibility.Workspaces.CustomToolInput.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Workspaces.CustomToolInput.GetHashCode() -> int
-override OpenDevelop.Extensibility.Workspaces.CustomToolInput.ToString() -> string!
-override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.GetHashCode() -> int
-override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.ToString() -> string!
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.ToString() -> string!
@@ -2933,12 +2626,7 @@ override OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.ToString(
 override OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.Equals(object? obj) -> bool
 override OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.GetHashCode() -> int
 override OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.ToString() -> string!
-override OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Equals(object? obj) -> bool
-override OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.GetHashCode() -> int
-override OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.ToString() -> string!
-override sealed OpenDevelop.Extensibility.Documents.DocumentEditor.ToolWindowConfiguration.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration!
 override sealed OpenDevelop.Extensibility.Documents.RenamedDocumentEventArgs.Equals(OpenDevelop.Extensibility.Documents.DocumentEventArgs? other) -> bool
-override sealed OpenDevelop.Extensibility.Settings.OptionsPage.ToolWindowConfiguration.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration!
 override sealed OpenDevelop.Extensibility.Shell.InputPromptOptions.Equals(OpenDevelop.Extensibility.Shell.PromptOptions? other) -> bool
 override sealed OpenDevelop.Extensibility.Shell.PromptOptions<TResult>.Equals(OpenDevelop.Extensibility.Shell.PromptOptions? other) -> bool
 static OpenDevelop.Extensibility.ActivationConstraint.ActiveProjectBuildProperty(string! buildProperty, string! regexPattern) -> OpenDevelop.Extensibility.ActivationConstraint!
@@ -3027,8 +2715,6 @@ static OpenDevelop.Extensibility.Commands.CommandPlacement.PadToolBar(string! pa
 static OpenDevelop.Extensibility.Commands.CommandPlacement.Submenu(OpenDevelop.Extensibility.Commands.CommandPlacement! parent, string! id, string! displayName, string? insertBefore = null, string? insertAfter = null, OpenDevelop.Extensibility.ActivationConstraint? visibleWhen = null, int order = 0, bool separatorBefore = false) -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.ToolBar(string! id) -> OpenDevelop.Extensibility.Commands.CommandPlacement!
 static OpenDevelop.Extensibility.Commands.CommandPlacement.ToolBarDropDown(OpenDevelop.Extensibility.Commands.CommandPlacement! toolBar, string! id, string! toolTip, OpenDevelop.Extensibility.ImageMoniker icon, int order = 0, bool separatorBefore = false) -> OpenDevelop.Extensibility.Commands.CommandPlacement!
-static OpenDevelop.Extensibility.Commands.DynamicMenuItem.CommandsAt(OpenDevelop.Extensibility.Commands.CommandPlacement! menu, object? owner = null) -> OpenDevelop.Extensibility.Commands.DynamicMenuItem!
-static OpenDevelop.Extensibility.Commands.DynamicMenuItem.Separator.get -> OpenDevelop.Extensibility.Commands.DynamicMenuItem!
 static OpenDevelop.Extensibility.Commands.MenuChild.Command<T>() -> OpenDevelop.Extensibility.Commands.MenuChild!
 static OpenDevelop.Extensibility.Commands.MenuChild.Group(params OpenDevelop.Extensibility.Commands.MenuChild![]! children) -> OpenDevelop.Extensibility.Commands.MenuChild!
 static OpenDevelop.Extensibility.Commands.MenuChild.Menu(OpenDevelop.Extensibility.Commands.MenuConfiguration! menu) -> OpenDevelop.Extensibility.Commands.MenuChild!
@@ -3203,8 +2889,6 @@ static OpenDevelop.Extensibility.ImageMoniker.operator ==(OpenDevelop.Extensibil
 static OpenDevelop.Extensibility.Languages.DocumentDiagnostic.Create(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, OpenDevelop.Extensibility.Editor.TextRange range, string! message) -> OpenDevelop.Extensibility.Languages.DocumentDiagnostic!
 static OpenDevelop.Extensibility.Languages.DocumentDiagnostic.operator !=(OpenDevelop.Extensibility.Languages.DocumentDiagnostic? left, OpenDevelop.Extensibility.Languages.DocumentDiagnostic? right) -> bool
 static OpenDevelop.Extensibility.Languages.DocumentDiagnostic.operator ==(OpenDevelop.Extensibility.Languages.DocumentDiagnostic? left, OpenDevelop.Extensibility.Languages.DocumentDiagnostic? right) -> bool
-static OpenDevelop.Extensibility.Languages.LanguageServerRegistration.operator !=(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? left, OpenDevelop.Extensibility.Languages.LanguageServerRegistration? right) -> bool
-static OpenDevelop.Extensibility.Languages.LanguageServerRegistration.operator ==(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? left, OpenDevelop.Extensibility.Languages.LanguageServerRegistration? right) -> bool
 static OpenDevelop.Extensibility.LanguagesExtensibilityExtensions.Languages(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Languages.LanguagesExtensibility!
 static OpenDevelop.Extensibility.ProjectCapability.AspNetCore.get -> OpenDevelop.Extensibility.ProjectCapability
 static OpenDevelop.Extensibility.ProjectCapability.AssemblyReferences.get -> OpenDevelop.Extensibility.ProjectCapability
@@ -3265,10 +2949,6 @@ static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.Fail
 static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.Success(T value, OpenDevelop.Extensibility.Settings.ExternalSettingAvailability? availability = null) -> OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>
 static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.implicit operator OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult(OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T> result) -> OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult
 static OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>.implicit operator OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>(T value) -> OpenDevelop.Extensibility.Settings.ExternalSettingOperationResult<T>
-static OpenDevelop.Extensibility.Settings.KnownSettingCategories.Coding.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
-static OpenDevelop.Extensibility.Settings.KnownSettingCategories.General.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
-static OpenDevelop.Extensibility.Settings.KnownSettingCategories.TextEditor.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
-static OpenDevelop.Extensibility.Settings.KnownSettingCategories.Tools.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
 static OpenDevelop.Extensibility.Settings.Setting.Boolean(string! id, string! displayName, bool defaultValue) -> OpenDevelop.Extensibility.Settings.Setting<bool>!
 static OpenDevelop.Extensibility.Settings.Setting.Decimal(string! id, string! displayName, decimal defaultValue, decimal? minimum = null, decimal? maximum = null) -> OpenDevelop.Extensibility.Settings.Setting<decimal>!
 static OpenDevelop.Extensibility.Settings.Setting.Enum(string! id, string! displayName, string! defaultValue, params OpenDevelop.Extensibility.Settings.EnumSettingEntry![]! entries) -> OpenDevelop.Extensibility.Settings.Setting<string!>!
@@ -3362,14 +3042,8 @@ static OpenDevelop.Extensibility.ToolWindows.ToolWindowsShellExtensions.ShowTool
 static OpenDevelop.Extensibility.ViewsExtensibilityExtensions.Views(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Views.ViewsExtensibility!
 static OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? left, OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? left, OpenDevelop.Extensibility.Workspaces.AssemblyReferenceSnapshot? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.BuildMessage.operator !=(OpenDevelop.Extensibility.Workspaces.BuildMessage? left, OpenDevelop.Extensibility.Workspaces.BuildMessage? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.BuildMessage.operator ==(OpenDevelop.Extensibility.Workspaces.BuildMessage? left, OpenDevelop.Extensibility.Workspaces.BuildMessage? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? left, OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? left, OpenDevelop.Extensibility.Workspaces.ComTypeLibrarySnapshot? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator !=(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs.operator ==(OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? left, OpenDevelop.Extensibility.Workspaces.FileOperationEventArgs? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? left, OpenDevelop.Extensibility.Workspaces.LaunchProfileSnapshot? right) -> bool
@@ -3418,8 +3092,6 @@ static OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.operator !=
 static OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertyEditorSnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.operator !=(OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? right) -> bool
 static OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? left, OpenDevelop.Extensibility.Workspaces.UIPropertySnapshot? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.operator !=(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? left, OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? right) -> bool
-static OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.operator ==(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? left, OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? right) -> bool
 static OpenDevelop.Extensibility.WorkspacesExtensibilityExtensions.Workspaces(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility!
 virtual OpenDevelop.Extensibility.Commands.CommandCallbackAsync.Invoke(OpenDevelop.Extensibility.Commands.Command! command, OpenDevelop.Extensibility.Commands.IClientContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual OpenDevelop.Extensibility.Commands.DynamicCommandAnchor.CreateMenuItems(OpenDevelop.Extensibility.Commands.IClientContext! context) -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>!
@@ -3433,9 +3105,6 @@ virtual OpenDevelop.Extensibility.Editor.AggregateTextViewChangedCallback.Invoke
 virtual OpenDevelop.Extensibility.Editor.AggregateTextViewChangedNoEditsCallback.Invoke(OpenDevelop.Extensibility.Editor.TextViewSnapshot! before, OpenDevelop.Extensibility.Editor.TextViewSnapshot! after, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual OpenDevelop.Extensibility.Editor.AggregateTextViewChangedSimpleCallback.Invoke(OpenDevelop.Extensibility.Editor.TextViewChangedArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual OpenDevelop.Extensibility.Editor.CodeLens.Dispose(bool disposing) -> void
-virtual OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration!
-virtual OpenDevelop.Extensibility.Editor.CompletionSource.GetInsertTextAsync(OpenDevelop.Extensibility.Editor.CompletionItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
-virtual OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration!
 virtual OpenDevelop.Extensibility.Editor.TextViewExtension.TextViewExtensionConfiguration.get -> OpenDevelop.Extensibility.Editor.TextViewExtensionConfiguration!
 virtual OpenDevelop.Extensibility.Editor.TextViewTagger.Dispose(bool disposing) -> void
 virtual OpenDevelop.Extensibility.Editor.TextViewTagger.OnTextViewChangedAsync(OpenDevelop.Extensibility.Editor.TextViewChangedArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -3620,3 +3289,334 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot.operator ==(OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? left, OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator !=(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.ItemBadge.operator ==(OpenDevelop.Extensibility.Workspaces.ItemBadge? left, OpenDevelop.Extensibility.Workspaces.ItemBadge? right) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.DynamicCommandMetadata(string! id, string! displayName) -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Flags.get -> OpenDevelop.Extensibility.Commands.CommandFlags
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Flags.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Icon.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.RelativeDisplayOrder.get -> uint
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.RelativeDisplayOrder.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.TooltipText.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicCommandMetadata.TooltipText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Alternate.get -> OpenDevelop.Extensibility.Commands.DynamicMenuCommand?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Alternate.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Callback.get -> System.Func<OpenDevelop.Extensibility.Commands.IClientContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DetailText.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DetailText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.DynamicMenuCommand(string! displayName, System.Func<OpenDevelop.Extensibility.Commands.IClientContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! callback) -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.Icon.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsChecked.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsChecked.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsEnabled.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.IsEnabled.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.ShortcutText.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.ShortcutText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.TooltipText.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommand.TooltipText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommandsAt
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommandsAt.Menu.get -> OpenDevelop.Extensibility.Commands.CommandPlacement!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuCommandsAt.Owner.get -> object?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuItem
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicMenuSeparator
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.DynamicSubmenu(string! displayName, System.Collections.Generic.IEnumerable<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>! items) -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.Icon.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.Items.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>!
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.TooltipText.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Commands.DynamicSubmenu.TooltipText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.BinaryDocumentModel
+[ODEXT003]OpenDevelop.Extensibility.Documents.BinaryDocumentModel.BinaryDocumentModel() -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.BinaryDocumentModel.GetBytes() -> byte[]!
+[ODEXT003]OpenDevelop.Extensibility.Documents.BinaryDocumentModel.SetBytes(byte[]! bytes) -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditor
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditor() -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Binary.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Binary.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.DocumentEditorConfiguration(string! displayName, params string![]! extensions) -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.FileNamePattern.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.FileNamePattern.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.IsDefault.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.IsDefault.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.ReadsFile.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.ReadsFile.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Secondary.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.Secondary.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.UsesStreams.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.UsesStreams.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.Templates
+[ODEXT003]OpenDevelop.Extensibility.Documents.Templates.Folder.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Documents.Templates.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Documents.Templates.Templates(string! id, string! folder) -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.FilePath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.FilePath.set -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.SaveStamp.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.SaveStamp.set -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.Saved -> System.EventHandler?
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.Text.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.Text.set -> void
+[ODEXT003]OpenDevelop.Extensibility.Documents.TextDocumentModel.TextDocumentModel() -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.CaretOffset.get -> int?
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.CaretOffset.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.CompletionItem(string! displayText) -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.Description.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.Description.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.DisplayText.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.Image.get -> OpenDevelop.Extensibility.ImageMoniker?
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.Image.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.InsertText.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.InsertText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.ResolvesInsertText.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionItem.ResolvesInsertText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList.ApplicableTo.get -> OpenDevelop.Extensibility.Editor.TextRange?
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList.ApplicableTo.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList.CompletionList(System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.CompletionItem!>! items) -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList.Items.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.CompletionItem!>!
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList.WordCharacters.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionList.WordCharacters.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionRequest
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionRequest.CompletionRequest(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, char? typedCharacter = null) -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionRequest.Document.get -> OpenDevelop.Extensibility.Editor.TextDocumentSnapshot!
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionRequest.Position.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionRequest.TypedCharacter.get -> char?
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSource
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSource() -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.AppliesTo.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.CompletionSourceConfiguration() -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggerCharacters.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggerCharacters.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggersOnWords.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration.TriggersOnWords.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.MenuCodeLens
+[ODEXT003]OpenDevelop.Extensibility.Editor.MenuCodeLens.MenuCodeLens() -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.QuickInfoSource
+[ODEXT003]OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSource() -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
+[ODEXT003]OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.AppliesTo.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration.QuickInfoSourceConfiguration() -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.ILanguageServerClient
+[ODEXT003]OpenDevelop.Extensibility.Languages.ILanguageServerClient.HandleNotification(string! method, string! parametersJson) -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.ILanguageServerClient.HandleRequestAsync(string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.<Clone>$() -> OpenDevelop.Extensibility.Languages.LanguageServerRegistration!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientNotifications.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientNotifications.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Deconstruct(out string! LanguageId, out System.Collections.Generic.IReadOnlyList<string!>! Extensions, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Equals(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Extensions.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.InitializationOptions.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.InitializationOptions.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageId.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageId.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageServerRegistration(string! LanguageId, System.Collections.Generic.IReadOnlyList<string!>! Extensions, string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.WorkingDirectory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.XamlRuntime.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.CloseServerDocumentAsync(string! filePath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SendDocumentRequestAsync(string! filePath, string! text, string! method, string! parametersJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SetServerDiagnosticsAsync(string! filePath, string? publishDiagnosticsJson, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.ShowLanguageServiceLensesAsync(string! providerId, string! extension, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SubscribeServerNotificationsAsync(string! extension, System.Action<string!, string!>! sink, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.Binding.get -> System.Type!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.OptionsTabs.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Projects.ProjectOptionsTab!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.OptionsTabs.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectFileExtension.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectIcon.get -> OpenDevelop.Extensibility.ImageMoniker?
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectIcon.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectLanguage(string! id, string! displayName, System.Guid projectTypeGuid, string! projectFileExtension, System.Type! binding, params string![]! sourceExtensions) -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectTypeGuid.get -> System.Guid
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.SourceExtensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplateSubcategories.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Projects.TemplateSubcategory!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplateSubcategories.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplatesResourceNamespace.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.TemplatesResourceNamespace.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectOptionsTab
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectOptionsTab.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectOptionsTab.Panel.get -> System.Type!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectOptionsTab.ProjectOptionsTab(System.Type! panel, string! displayName) -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.TemplateSubcategory
+[ODEXT003]OpenDevelop.Extensibility.Projects.TemplateSubcategory.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Projects.TemplateSubcategory.SortOrder.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Projects.TemplateSubcategory.TemplateSubcategory(string! name, int sortOrder) -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.Description.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.Description.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.FeatureFlag(string! name, string! displayName) -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.RequiresRestart.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.RequiresRestart.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.FeatureFlag.Setting.get -> OpenDevelop.Extensibility.Settings.Setting<bool>!
+[ODEXT003]OpenDevelop.Extensibility.Settings.KnownSettingCategories
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPage
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPage.OptionsPage() -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Category.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Category.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.OptionsPageConfiguration(string! title) -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Order.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Order.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.ParentCategory.get -> OpenDevelop.Extensibility.Settings.SettingCategory?
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.ParentCategory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageConfiguration.Title.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageModel
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageModel.OptionsPageModel() -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageModel.SaveStamp.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageModel.SaveStamp.set -> void
+[ODEXT003]OpenDevelop.Extensibility.Settings.OptionsPageModel.Saved -> System.EventHandler?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.BuildMessage!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.BuildMessage(string? FilePath, int Line, int Column, string? Code, string! Text, bool IsWarning) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Code.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Code.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Column.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Column.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Deconstruct(out string? FilePath, out int Line, out int Column, out string? Code, out string! Text, out bool IsWarning) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Equals(OpenDevelop.Extensibility.Workspaces.BuildMessage? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.FilePath.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.FilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.IsWarning.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.IsWarning.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Line.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Line.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Text.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.BuildMessage.Text.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomTool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomTool.CustomTool() -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.CustomToolConfiguration(string! name, params string![]! extensions) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.DefaultForNewFiles.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.DefaultForNewFiles.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.CustomToolInput!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.CodeFileExtension.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.CodeFileExtension.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.CustomToolInput(string! InputFilePath, string! InputText, string! Namespace, string! ProjectLanguage, string! CodeFileExtension) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.CustomToolNamespace.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.CustomToolNamespace.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.Deconstruct(out string! InputFilePath, out string! InputText, out string! Namespace, out string! ProjectLanguage, out string! CodeFileExtension) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.Equals(OpenDevelop.Extensibility.Workspaces.CustomToolInput? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputFilePath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputFilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputText.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.InputText.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.Namespace.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.Namespace.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectFilePath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectFilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectLanguage.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.ProjectLanguage.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.SolutionFilePath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolInput.SolutionFilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.CustomToolOutput!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.CustomToolOutput(string! FileNameSuffix, string! Text) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Deconstruct(out string! FileNameSuffix, out string! Text) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Equals(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.FileNameSuffix.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Text.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction.Build = 0 -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction.Clean = 2 -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction.Rebuild = 1 -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildAction
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Canceled.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Canceled.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Deconstruct(out bool Succeeded, out bool Canceled, out int ErrorCount, out int WarningCount) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Equals(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.ErrorCount.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.ErrorCount.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Messages.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Workspaces.BuildMessage!>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Messages.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Succeeded.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Succeeded.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WarningCount.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WarningCount.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.WorkspaceBuildResult(bool Succeeded, bool Canceled, int ErrorCount, int WarningCount) -> void
+[ODEXT003]abstract OpenDevelop.Extensibility.Documents.DocumentEditor.DocumentEditorConfiguration.get -> OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration!
+[ODEXT003]abstract OpenDevelop.Extensibility.Editor.CompletionSource.GetCompletionsAsync(OpenDevelop.Extensibility.Editor.CompletionRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Editor.CompletionList?>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Editor.MenuCodeLens.GetMenuItemsAsync(OpenDevelop.Extensibility.Editor.CodeElementContext codeElementContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Commands.DynamicMenuItem!>!>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Editor.QuickInfoSource.GetQuickInfoAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Settings.OptionsPage.OptionsPageConfiguration.get -> OpenDevelop.Extensibility.Settings.OptionsPageConfiguration!
+[ODEXT003]abstract OpenDevelop.Extensibility.Workspaces.CustomTool.CustomToolConfiguration.get -> OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration!
+[ODEXT003]abstract OpenDevelop.Extensibility.Workspaces.CustomTool.GenerateAsync(OpenDevelop.Extensibility.Workspaces.CustomToolInput! input, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.CustomToolOutput!>!
+[ODEXT003]const OpenDevelop.Extensibility.Documents.DocumentEditorConfiguration.AnyFile = ".*" -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Languages.LanguageServerRegistration.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Settings.FeatureFlag.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.BuildMessage.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.BuildMessage.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.BuildMessage.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.CustomToolInput.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.CustomToolInput.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.CustomToolInput.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.CustomToolOutput.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.ToString() -> string!
+[ODEXT003]override sealed OpenDevelop.Extensibility.Documents.DocumentEditor.ToolWindowConfiguration.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration!
+[ODEXT003]override sealed OpenDevelop.Extensibility.Settings.OptionsPage.ToolWindowConfiguration.get -> OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration!
+[ODEXT003]static OpenDevelop.Extensibility.Commands.DynamicMenuItem.CommandsAt(OpenDevelop.Extensibility.Commands.CommandPlacement! menu, object? owner = null) -> OpenDevelop.Extensibility.Commands.DynamicMenuItem!
+[ODEXT003]static OpenDevelop.Extensibility.Commands.DynamicMenuItem.Separator.get -> OpenDevelop.Extensibility.Commands.DynamicMenuItem!
+[ODEXT003]static OpenDevelop.Extensibility.Languages.LanguageServerRegistration.operator !=(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? left, OpenDevelop.Extensibility.Languages.LanguageServerRegistration? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Languages.LanguageServerRegistration.operator ==(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? left, OpenDevelop.Extensibility.Languages.LanguageServerRegistration? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Settings.KnownSettingCategories.Coding.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+[ODEXT003]static OpenDevelop.Extensibility.Settings.KnownSettingCategories.General.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+[ODEXT003]static OpenDevelop.Extensibility.Settings.KnownSettingCategories.TextEditor.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+[ODEXT003]static OpenDevelop.Extensibility.Settings.KnownSettingCategories.Tools.get -> OpenDevelop.Extensibility.Settings.SettingCategory!
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.BuildMessage.operator !=(OpenDevelop.Extensibility.Workspaces.BuildMessage? left, OpenDevelop.Extensibility.Workspaces.BuildMessage? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.BuildMessage.operator ==(OpenDevelop.Extensibility.Workspaces.BuildMessage? left, OpenDevelop.Extensibility.Workspaces.BuildMessage? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.CustomToolInput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolInput? left, OpenDevelop.Extensibility.Workspaces.CustomToolInput? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator !=(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.CustomToolOutput.operator ==(OpenDevelop.Extensibility.Workspaces.CustomToolOutput? left, OpenDevelop.Extensibility.Workspaces.CustomToolOutput? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.operator !=(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? left, OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult.operator ==(OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? left, OpenDevelop.Extensibility.Workspaces.WorkspaceBuildResult? right) -> bool
+[ODEXT003]virtual OpenDevelop.Extensibility.Editor.CompletionSource.CompletionSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.CompletionSourceConfiguration!
+[ODEXT003]virtual OpenDevelop.Extensibility.Editor.CompletionSource.GetInsertTextAsync(OpenDevelop.Extensibility.Editor.CompletionItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+[ODEXT003]virtual OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration!

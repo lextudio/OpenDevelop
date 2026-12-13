@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 namespace OpenDevelop.Extensibility.Editor
 {
 	/// <summary>Which documents a <see cref="CompletionSource"/> completes, and which typed characters ask it.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class CompletionSourceConfiguration
 	{
 		/// <summary>The documents it completes, as a text view extension's; none for every document.</summary>
@@ -19,6 +21,7 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>What a <see cref="CompletionSource"/> is asked: to complete <see cref="Document"/> at <see cref="Position"/>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class CompletionRequest
 	{
 		public CompletionRequest(TextDocumentSnapshot document, int position, char? typedCharacter = null)
@@ -40,6 +43,7 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>An entry of a <see cref="CompletionList"/>.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public class CompletionItem
 	{
 		public CompletionItem(string displayText)
@@ -71,6 +75,7 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>A <see cref="CompletionSource"/>'s answer.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class CompletionList
 	{
 		public CompletionList(IReadOnlyList<CompletionItem> items)
@@ -97,6 +102,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <c>IAsyncCompletionSource</c>, after which it is named. The IDE shows the list when the caret has not left the word
 	/// meanwhile and no other list is open. It runs in process or in the extension's add-in host.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class CompletionSource : ExtensionPart
 	{
 		public virtual CompletionSourceConfiguration CompletionSourceConfiguration => new();
@@ -113,6 +119,7 @@ namespace OpenDevelop.Extensibility.Editor
 	}
 
 	/// <summary>The documents a <see cref="QuickInfoSource"/> describes.</summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class QuickInfoSourceConfiguration
 	{
 		/// <summary>The documents it describes, as a text view extension's; none for every document.</summary>
@@ -124,6 +131,7 @@ namespace OpenDevelop.Extensibility.Editor
 	/// <see cref="CompletionSource"/>, it is named after Visual Studio's editor (<c>IAsyncQuickInfoSource</c>). It is asked
 	/// before the document's language, and the first text wins. It runs in process or in the extension's add-in host.
 	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public abstract class QuickInfoSource : ExtensionPart
 	{
 		public virtual QuickInfoSourceConfiguration QuickInfoSourceConfiguration => new();
