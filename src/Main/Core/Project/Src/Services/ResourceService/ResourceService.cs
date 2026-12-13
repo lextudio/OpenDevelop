@@ -20,6 +20,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Resources;
@@ -127,7 +128,9 @@ namespace ICSharpCode.Core
 				fileName = Path.Combine(Path.Combine(Path.GetDirectoryName(assembly.Location), language), fileName);
 				if (File.Exists(fileName)) {
 					LoggingService.Info("Loging resources " + baseResourceName + " loading from satellite " + language);
-					return new ResourceManager(baseResourceName, Assembly.LoadFrom(fileName));
+					// Name the satellite's own resource (base.<language>), as the main-assembly case above does, so
+					// the lookup finds it whatever the calling thread's UI culture is.
+					return new ResourceManager(baseResourceName + "." + language, Assembly.LoadFrom(fileName));
 				} else {
 					return null;
 				}
@@ -321,7 +324,11 @@ namespace ICSharpCode.Core
 				string s = null;
 				foreach (ResourceManager resourceManger in localStringsResMgrs) {
 					try {
-						s = resourceManger.GetString(name);
+						// Each manager already holds one language's resources. Asking with the thread's UI
+						// culture made the lookup depend on the caller: a thread or async flow whose culture
+						// was not the chosen language fell through to the English neutral strings, which is
+						// why the status bar and Error List stayed English while menus were translated.
+						s = resourceManger.GetString(name, CultureInfo.InvariantCulture);
 					}
 					catch (Exception) { }
 

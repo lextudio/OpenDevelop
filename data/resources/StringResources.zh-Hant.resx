@@ -4636,6 +4636,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.CompilerMessages.BuildFailed" xml:space="preserve">
     <value>建置失敗。</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
+    <value>${Count} 個錯誤</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount" xml:space="preserve">
+    <value>${Count} 個警告</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>建置成功。</value>
   </data>

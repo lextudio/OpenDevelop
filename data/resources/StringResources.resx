@@ -5376,6 +5376,12 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
   <data name="MainWindow.CompilerMessages.BuildFailed" xml:space="preserve">
     <value>Build failed.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
+    <value>${Count} error(s)</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount" xml:space="preserve">
+    <value>${Count} warning(s)</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Build finished successfully.</value>
   </data>

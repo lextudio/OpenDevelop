@@ -119,9 +119,9 @@ namespace ICSharpCode.SharpDevelop.Project
 							message = "${res:MainWindow.CompilerMessages.BuildFailed}";
 						
 						if (results.ErrorCount > 0)
-							message += " " + results.ErrorCount + " error(s)";
+							message += " " + StringParser.Parse("${res:MainWindow.CompilerMessages.ErrorCount}", new StringTagPair("Count", results.ErrorCount.ToString()));
 						if (results.WarningCount > 0)
-							message += " " + results.WarningCount + " warning(s)";
+							message += " " + StringParser.Parse("${res:MainWindow.CompilerMessages.WarningCount}", new StringTagPair("Count", results.WarningCount.ToString()));
 					}
 					SD.StatusBar.SetMessage(message);
 					trackedFeature.EndTracking();
