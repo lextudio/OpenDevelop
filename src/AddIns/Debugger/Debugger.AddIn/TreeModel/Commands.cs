@@ -41,10 +41,14 @@ namespace Debugger.AddIn.TreeModel
 			Order = 20,
 		};
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			var node = SDExtensibilityHost.CallerOf(context) as ValueNode;
-			return node == null ? Task.CompletedTask : DebuggerExtension.OnMainThread(() => SD.Clipboard.SetText(node.FullText));
+			if (node == null)
+				return;
+			string text = null;
+			await DebuggerExtension.OnMainThread(() => text = node.FullText);
+			await Extensibility.Shell().SetClipboardTextAsync(text ?? string.Empty, cancellationToken);
 		}
 	}
 

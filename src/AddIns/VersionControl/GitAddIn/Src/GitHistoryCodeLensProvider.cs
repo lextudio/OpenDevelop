@@ -64,7 +64,11 @@ namespace ICSharpCode.GitAddIn
 			}
 
 			public override Task ExecuteAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancellationToken)
-				=> SD.MainThread.InvokeAsync(() => GitGuiWrapper.Log(codeElementContext.Document.FilePath, null));
+			{
+				// Starts git in the background and writes to the Git output channel; no thread of its own needed.
+				GitGuiWrapper.Log(codeElementContext.Document.FilePath, null);
+				return Task.CompletedTask;
+			}
 		}
 	}
 }

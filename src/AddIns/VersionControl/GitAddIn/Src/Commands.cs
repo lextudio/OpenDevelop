@@ -24,7 +24,6 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Services;
-using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
@@ -52,39 +51,34 @@ namespace ICSharpCode.GitAddIn
 			if (string.IsNullOrEmpty(nodeFileName))
 				return;
 			var shell = Extensibility.Shell();
-			if (!await SD.MainThread.InvokeAsync(() => Git.IsInWorkingCopy(nodeFileName))) {
+			if (!Git.IsInWorkingCopy(nodeFileName)) {
 				await shell.ShowPromptAsync(nodeFileName + " is not in a Git working copy.", PromptOptions.InformationConfirm with { Title = "Git" }, cancellationToken);
 				return;
 			}
-			List<OpenedFile> unsavedFiles = await SD.MainThread.InvokeAsync(() => UnsavedFiles(nodeFileName));
+			var documents = Extensibility.Documents();
+			List<string> unsavedFiles = await UnsavedFilesAsync(documents, nodeFileName, cancellationToken);
 			if (unsavedFiles.Count > 0) {
 				var saveOrCancel = new PromptOptions<bool> { Choices = { { "Save files", true }, { "Cancel", false } }, DismissedReturns = false };
 				if (!await shell.ShowPromptAsync("The version control operation would affect files with unsaved modifications.\n" +
 					"You have to save those files before running the operation.", saveOrCancel, cancellationToken))
 					return;
+				foreach (string file in unsavedFiles)
+					await documents.SaveDocumentAsync(file, cancellationToken);
 			}
-			await SD.MainThread.InvokeAsync(() => {
-				foreach (OpenedFile file in unsavedFiles) {
-					file.SaveToDisk();
-				}
-				Run(nodeFileName, delegate {
-					SD.MainThread.VerifyAccess();
-					GitStatusService.ClearCachedStatus(nodeFileName);
-				});
-			});
+			// The wrapper runs the callback on the IDE's main thread once git exits successfully.
+			Run(nodeFileName, () => GitStatusService.ClearCachedStatus(nodeFileName));
 		}
 
-		static List<OpenedFile> UnsavedFiles(string nodeFileName)
+		/// <summary>The open files under <paramref name="nodeFileName"/> with unsaved changes.</summary>
+		static async Task<List<string>> UnsavedFilesAsync(OpenDevelop.Extensibility.Documents.DocumentsExtensibility documents, string nodeFileName, CancellationToken cancellationToken)
 		{
-			List<OpenedFile> unsavedFiles = new List<OpenedFile>();
-			foreach (OpenedFile file in SD.FileService.OpenedFiles) {
-				if (file.IsDirty && !file.IsUntitled) {
-					if (string.IsNullOrEmpty(file.FileName)) continue;
-					if (FileUtility.IsUrl(file.FileName)) continue;
-					if (FileUtility.IsBaseDirectory(nodeFileName, file.FileName)) {
-						unsavedFiles.Add(file);
-					}
-				}
+			var unsavedFiles = new List<string>();
+			foreach (string file in await documents.GetOpenDocumentPathsAsync(cancellationToken)) {
+				if (FileUtility.IsUrl(file) || !FileUtility.IsBaseDirectory(nodeFileName, file))
+					continue;
+				var snapshot = await documents.GetOpenDocumentAsync(file, cancellationToken);
+				if (snapshot != null && snapshot.IsDirty)
+					unsavedFiles.Add(file);
 			}
 			return unsavedFiles;
 		}
