@@ -807,6 +807,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case IdeCommand.NewSolution:
 						new ICSharpCode.SharpDevelop.Project.Commands.CreateNewSolution().Run();
 						break;
+					case IdeCommand.ShowOptions:
+						ICSharpCode.SharpDevelop.Commands.OptionsCommand.ShowOptions();
+						break;
 					default:
 						throw new ArgumentOutOfRangeException(nameof(command));
 				}

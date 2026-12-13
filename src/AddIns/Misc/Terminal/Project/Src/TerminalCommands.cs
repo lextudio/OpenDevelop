@@ -128,7 +128,7 @@ namespace OpenDevelop.Terminal
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> SD.MainThread.InvokeAsync(() => ICSharpCode.SharpDevelop.Commands.OptionsCommand.ShowTreeOptions("Options", AddInTree.GetTreeNode("/SharpDevelop/Dialogs/OptionsDialog")));
+			=> Extensibility.Shell().ExecuteCommandAsync(IdeCommand.ShowOptions, cancellationToken);
 	}
 
 	/// <summary>Edit menu and editor context menu: run the selection (or the caret's line) in the active terminal.</summary>

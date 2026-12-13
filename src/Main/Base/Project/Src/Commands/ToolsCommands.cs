@@ -60,7 +60,10 @@ namespace ICSharpCode.SharpDevelop.Commands
 			return o.ShowDialog();
 		}
 		
-		protected override void Run(IClientContext context)
+		protected override void Run(IClientContext context) => ShowOptions();
+
+		/// <summary>Tools &gt; Options; saves the properties when the dialog is accepted.</summary>
+		public static void ShowOptions()
 		{
 			bool? result = ShowTreeOptions(
 				ResourceService.GetString("Dialog.Options.TreeViewOptions.DialogName"),

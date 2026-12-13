@@ -277,6 +277,8 @@ namespace OpenDevelop.Extensibility.Shell
 		OpenSolution,
 		/// <summary>File &gt; New &gt; Solution: the new-solution dialog.</summary>
 		NewSolution,
+		/// <summary>Tools &gt; Options: the IDE's options dialog, which also lists every extension's options pages.</summary>
+		ShowOptions,
 	}
 
 	/// <summary>

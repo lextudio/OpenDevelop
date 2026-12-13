@@ -1713,6 +1713,7 @@ OpenDevelop.Extensibility.Shell.FolderDialogOptions.Title.init -> void
 OpenDevelop.Extensibility.Shell.IdeCommand
 OpenDevelop.Extensibility.Shell.IdeCommand.NewSolution = 1 -> OpenDevelop.Extensibility.Shell.IdeCommand
 OpenDevelop.Extensibility.Shell.IdeCommand.OpenSolution = 0 -> OpenDevelop.Extensibility.Shell.IdeCommand
+OpenDevelop.Extensibility.Shell.IdeCommand.ShowOptions = 2 -> OpenDevelop.Extensibility.Shell.IdeCommand
 OpenDevelop.Extensibility.Shell.InputPromptOptions
 OpenDevelop.Extensibility.Shell.InputPromptOptions.DefaultText.get -> string?
 OpenDevelop.Extensibility.Shell.InputPromptOptions.DefaultText.init -> void
