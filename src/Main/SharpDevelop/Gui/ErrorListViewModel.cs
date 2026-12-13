@@ -64,6 +64,51 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         }
     }
 
+    static ErrorListFilter Filter => TaskService.ErrorListFilter;
+
+    public ErrorListScope Scope {
+        get { EnsureSubscribed(); return Filter.Scope; }
+        set {
+            EnsureSubscribed();
+            if (Filter.Scope == value)
+                return;
+            Filter.Scope = value;
+            EnsureProperties().Set("Scope", (int)value);
+            InternalShowResults();
+        }
+    }
+
+    public ErrorListSource Source {
+        get { EnsureSubscribed(); return Filter.Source; }
+        set {
+            EnsureSubscribed();
+            if (Filter.Source == value)
+                return;
+            Filter.Source = value;
+            EnsureProperties().Set("Source", (int)value);
+            InternalShowResults();
+        }
+    }
+
+    /// <summary>The rows of the list, for automation.</summary>
+    internal System.Collections.Generic.IReadOnlyList<SDTask> ListedTasks { get { EnsureSubscribed(); return errors; } }
+
+    static bool IsInCurrentProject(SDTask task)
+    {
+        FileName document = SD.Workbench.ActiveViewContent?.PrimaryFileName;
+        IProject project = (document == null ? null : SD.ProjectService.FindProjectContainingFile(document))
+            ?? SD.ProjectService.CurrentProject;
+        return project != null && (task.BuildError?.ParentProject == project
+            || task.FileName != null && project.FindFile(task.FileName) != null);
+    }
+
+    // The scopes follow what is open and selected; the list is rebuilt after the workbench has finished changing.
+    void OnScopeContextChanged()
+    {
+        if (Filter.Scope != ErrorListScope.EntireSolution)
+            SD.MainThread.InvokeAsyncAndForget(InternalShowResults);
+    }
+
     public ErrorListViewModel()
     {
         Title = ResourceService.GetString("Pad.ErrorList.Title");
@@ -119,8 +164,15 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         SD.BuildService.BuildFinished += ProjectServiceEndBuild;
         MessageBus<SolutionOpenedMessageEventArgs>.Subscribers += OnSolutionOpen;
         MessageBus<SolutionClosedMessageEventArgs>.Subscribers += OnSolutionClosed;
-        foreach (SDTask t in TaskService.Tasks.Where(t => !TaskService.IsRepeatedByBuild(t)))
-            errors.Add(t);
+        Filter.Scope = (ErrorListScope)EnsureProperties().Get("Scope", 0);
+        Filter.Source = (ErrorListSource)EnsureProperties().Get("Source", 0);
+        Filter.IsOpen = file => SD.FileService.GetOpenedFile(file) != null;
+        Filter.CurrentDocument = () => SD.Workbench.ActiveViewContent?.PrimaryFileName;
+        Filter.IsInCurrentProject = IsInCurrentProject;
+        SD.Workbench.ActiveViewContentChanged += delegate { OnScopeContextChanged(); };
+        SD.Workbench.ViewOpened += delegate { OnScopeContextChanged(); };
+        SD.Workbench.ViewClosed += delegate { OnScopeContextChanged(); };
+        SD.ProjectService.CurrentProjectChanged += delegate { OnScopeContextChanged(); };
 
         // Toolbar needs ToolBarService which may not be ready in the ctor; create it here.
         toolBar = ToolBarService.CreateToolBar(contentPanel, this, "/SharpDevelop/Pads/ErrorList/Toolbar");
@@ -171,7 +223,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         }
     }
 
-    bool Shows(SDTask task) => task.TaskType switch {
+    bool Shows(SDTask task) => Filter.Matches(task) && task.TaskType switch {
         TaskType.Warning => ShowWarnings,
         TaskType.Error => ShowErrors,
         TaskType.Message => ShowMessages,
@@ -180,7 +232,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
 
     void AddTask(SDTask task)
     {
-        if (Shows(task) && !TaskService.IsRepeatedByBuild(task))
+        if (Shows(task))
             errors.Add(task);
     }
 

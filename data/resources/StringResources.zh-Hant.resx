@@ -11325,4 +11325,31 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
     <value>還原專案</value>
   </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
+    <value>範圍</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
+    <value>整個方案</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
+    <value>開啟的文件</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentProject" xml:space="preserve">
+    <value>目前專案</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" xml:space="preserve">
+    <value>目前文件</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.ToolTip" xml:space="preserve">
+    <value>來源</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" xml:space="preserve">
+    <value>建置 + 即時分析</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildOnly" xml:space="preserve">
+    <value>僅建置</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
+    <value>僅即時分析</value>
+  </data>
 </root>

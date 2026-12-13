@@ -5059,4 +5059,31 @@ Hiba az indításkor:</value>
   <data name="XML.TextAreaContextMenu.UncommentSelection" xml:space="preserve">
     <value>Megjegyzésből ki</value>
   </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
+    <value>Hatókör</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
+    <value>Teljes megoldás</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
+    <value>Megnyitott dokumentumok</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentProject" xml:space="preserve">
+    <value>Aktuális projekt</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" xml:space="preserve">
+    <value>Aktuális dokumentum</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.ToolTip" xml:space="preserve">
+    <value>Forrás</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" xml:space="preserve">
+    <value>Fordítás + élő elemzés</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildOnly" xml:space="preserve">
+    <value>Csak fordítás</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
+    <value>Csak élő elemzés</value>
+  </data>
 </root>

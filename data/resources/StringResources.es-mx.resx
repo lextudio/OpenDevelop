@@ -7929,4 +7929,31 @@ Error al iniciar:</value>
   <data name="XML.TextAreaContextMenu.UncommentSelection" xml:space="preserve">
     <value>Descomentar región</value>
   </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
+    <value>Alcance</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
+    <value>Toda la solución</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
+    <value>Documentos abiertos</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentProject" xml:space="preserve">
+    <value>Proyecto actual</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" xml:space="preserve">
+    <value>Documento actual</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.ToolTip" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" xml:space="preserve">
+    <value>Compilación + análisis en vivo</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildOnly" xml:space="preserve">
+    <value>Solo compilación</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
+    <value>Solo análisis en vivo</value>
+  </data>
 </root>

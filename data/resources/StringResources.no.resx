@@ -7017,4 +7017,31 @@ SharpDevelop 2 kompilerer ressurser annerledes: ressursnavnet er ikke bare filna
   <data name="XML.TextAreaContextMenu.UncommentSelection" xml:space="preserve">
     <value>Fjern kommentarer</value>
   </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
+    <value>Omfang</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
+    <value>Hele løsningen</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
+    <value>Åpne dokumenter</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentProject" xml:space="preserve">
+    <value>Gjeldende prosjekt</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" xml:space="preserve">
+    <value>Gjeldende dokument</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.ToolTip" xml:space="preserve">
+    <value>Kilde</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" xml:space="preserve">
+    <value>Bygg + direkteanalyse</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildOnly" xml:space="preserve">
+    <value>Bare bygg</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
+    <value>Bare direkteanalyse</value>
+  </data>
 </root>

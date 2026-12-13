@@ -6195,4 +6195,31 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   <data name="XML.TextAreaContextMenu.UncommentSelection" xml:space="preserve">
     <value>Desfazer comentário</value>
   </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
+    <value>Escopo</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
+    <value>Solução inteira</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
+    <value>Documentos abertos</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentProject" xml:space="preserve">
+    <value>Projeto atual</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" xml:space="preserve">
+    <value>Documento atual</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.ToolTip" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" xml:space="preserve">
+    <value>Build + análise em tempo real</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildOnly" xml:space="preserve">
+    <value>Somente build</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
+    <value>Somente análise em tempo real</value>
+  </data>
 </root>

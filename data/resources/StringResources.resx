@@ -11759,4 +11759,31 @@ Trust the folder only if you know where it came from.</value>
   <data name="JavaScriptWorkspace.Open" xml:space="preserve"><value>Open JavaScript/TypeScript Folder...</value></data>
   <data name="JavaScriptWorkspace.Close" xml:space="preserve"><value>Close JavaScript/TypeScript Folder</value></data>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve"><value>The folder must contain package.json or tsconfig.json.</value></data>
+  <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.EntireSolution" xml:space="preserve">
+    <value>Entire Solution</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.OpenDocuments" xml:space="preserve">
+    <value>Open Documents</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentProject" xml:space="preserve">
+    <value>Current Project</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Scope.CurrentDocument" xml:space="preserve">
+    <value>Current Document</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.ToolTip" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" xml:space="preserve">
+    <value>Build + Live Analysis</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.BuildOnly" xml:space="preserve">
+    <value>Build Only</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
+    <value>Live Analysis Only</value>
+  </data>
 </root>

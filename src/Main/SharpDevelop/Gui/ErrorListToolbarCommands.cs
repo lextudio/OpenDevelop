@@ -1,3 +1,6 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -85,4 +88,69 @@ public sealed class OpenTaskHelpLinkCommand : MainThreadCommand
             SD.MessageService.ShowError("Can't open " + link + "\n" + ex.Message);
         }
     }
+}
+
+/// <summary>A drop-down of the Error List's toolbar, whose items are string resources in the order of an enum.</summary>
+public abstract class ErrorListComboBox : ComboBox
+{
+    readonly string[] keys;
+
+    protected ErrorListComboBox(string prefix, params string[] names)
+    {
+        keys = Array.ConvertAll(names, name => "MainWindow.Windows.ErrorList." + prefix + "." + name);
+        // LibreWPF's implicit style lookup does not walk BaseType; see SelectScopeComboBox.
+        Loaded += (_, _) => {
+            if (Style == null && Application.Current != null)
+                Style = Application.Current.TryFindResource(typeof(ComboBox)) as Style;
+        };
+        VerticalAlignment = VerticalAlignment.Center;
+        Margin = new Thickness(2, 0, 2, 0);
+        SetItems(prefix);
+        SD.ResourceService.LanguageChanged += (_, _) => SetItems(prefix);
+    }
+
+    /// <summary>The chosen value. Read from the filter, so that creating the toolbar needs no view model.</summary>
+    protected abstract int Value { get; }
+    private protected abstract void Choose(ErrorListViewModel model, int value);
+
+    void SetItems(string prefix)
+    {
+        int selected = Value;
+        ToolTip = StringParser.Parse("${res:MainWindow.Windows.ErrorList." + prefix + ".ToolTip}");
+        Items.Clear();
+        foreach (string key in keys)
+            Items.Add(StringParser.Parse("${res:" + key + "}"));
+        SelectedIndex = selected;
+    }
+
+    protected override void OnSelectionChanged(SelectionChangedEventArgs e)
+    {
+        base.OnSelectionChanged(e);
+        if (SelectedIndex >= 0 && SelectedIndex != Value)
+            Choose(OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>(), SelectedIndex);
+    }
+}
+
+public sealed class ErrorListScopeComboBox : ErrorListComboBox
+{
+    public ErrorListScopeComboBox()
+        : base("Scope", nameof(ErrorListScope.EntireSolution), nameof(ErrorListScope.OpenDocuments),
+            nameof(ErrorListScope.CurrentProject), nameof(ErrorListScope.CurrentDocument))
+    {
+    }
+
+    protected override int Value => (int)TaskService.ErrorListFilter.Scope;
+    private protected override void Choose(ErrorListViewModel model, int value) => model.Scope = (ErrorListScope)value;
+}
+
+public sealed class ErrorListSourceComboBox : ErrorListComboBox
+{
+    public ErrorListSourceComboBox()
+        : base("Source", nameof(ErrorListSource.BuildAndLiveAnalysis), nameof(ErrorListSource.BuildOnly),
+            nameof(ErrorListSource.LiveAnalysisOnly))
+    {
+    }
+
+    protected override int Value => (int)TaskService.ErrorListFilter.Source;
+    private protected override void Choose(ErrorListViewModel model, int value) => model.Source = (ErrorListSource)value;
 }

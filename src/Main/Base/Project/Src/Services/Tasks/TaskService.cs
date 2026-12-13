@@ -76,6 +76,12 @@ namespace ICSharpCode.SharpDevelop
 			return taskCount[type] - tasks.Count(task => task.TaskType == type && IsRepeatedByBuild(task));
 		}
 		
+		/// <summary>The Error List's scope and source choice.</summary>
+		public static ErrorListFilter ErrorListFilter { get; } = new ErrorListFilter();
+
+		/// <summary>The number of tasks of a type within the Error List's scope and source.</summary>
+		public static int ListedCount(TaskType type) => tasks.Count(t => t.TaskType == type && ErrorListFilter.Matches(t));
+
 		static HashSet<(FileName, int, int, string)> buildKeys;
 
 		/// <summary>True for a live task the last build reports too; it is listed and counted once, as the build's.</summary>
@@ -88,8 +94,8 @@ namespace ICSharpCode.SharpDevelop
 		}
 
 		/// <summary>
-		/// After <paramref name="changed"/>, a build's task, was added or removed: takes its live twins out of
-		/// <paramref name="listed"/>, or lists those that are no longer repeated and pass <paramref name="shows"/>.
+		/// After <paramref name="changed"/>, a build's task, was added or removed: puts its live twins into or takes
+		/// them out of <paramref name="listed"/>, as <paramref name="shows"/> says now.
 		/// </summary>
 		public static void UpdateLiveTwins(IList<SDTask> listed, SDTask changed, Func<SDTask, bool> shows)
 		{
@@ -99,9 +105,9 @@ namespace ICSharpCode.SharpDevelop
 				if (!task.IsLive || task.Line != changed.Line || task.Column != changed.Column
 				    || task.FileName != changed.FileName || task.Description != changed.Description)
 					continue;
-				if (IsRepeatedByBuild(task))
+				if (!shows(task))
 					listed.Remove(task);
-				else if (!listed.Contains(task) && shows(task))
+				else if (!listed.Contains(task))
 					listed.Add(task);
 			}
 		}

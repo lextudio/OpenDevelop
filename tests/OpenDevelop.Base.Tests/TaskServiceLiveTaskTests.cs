@@ -64,12 +64,47 @@ public class TaskServiceLiveTaskTests : IDisposable
 
 		TaskService.Add(built);
 		listed.Add(built);
-		TaskService.UpdateLiveTwins(listed, built, _ => true);
+		TaskService.UpdateLiveTwins(listed, built, t => !TaskService.IsRepeatedByBuild(t));
 		Assert.Same(built, Assert.Single(listed));
 
 		TaskService.Remove(built);
 		listed.Remove(built);
-		TaskService.UpdateLiveTwins(listed, built, _ => true);
+		TaskService.UpdateLiveTwins(listed, built, t => !TaskService.IsRepeatedByBuild(t));
 		Assert.Same(live, Assert.Single(listed));
+	}
+
+	[Theory]
+	[InlineData(ErrorListSource.BuildAndLiveAnalysis, "built,live")]
+	[InlineData(ErrorListSource.BuildOnly, "built")]
+	[InlineData(ErrorListSource.LiveAnalysisOnly, "live")]
+	public void TheSourceChoosesWhoseTasksAreListedAndCounted(ErrorListSource source, string expected)
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("live") });
+		TaskService.Add(Error("built"));
+		try {
+			TaskService.ErrorListFilter.Source = source;
+
+			var listed = TaskService.Tasks.Where(TaskService.ErrorListFilter.Matches).Select(t => t.Description).Order();
+			Assert.Equal(expected, string.Join(",", listed));
+			Assert.Equal(expected.Split(',').Length, TaskService.ListedCount(TaskType.Error));
+		} finally {
+			TaskService.ErrorListFilter.Source = ErrorListSource.BuildAndLiveAnalysis;
+		}
+	}
+
+	[Fact]
+	public void TheScopeChoosesWhatIsListed()
+	{
+		var filter = new ErrorListFilter { IsInCurrentProject = task => task.Description == "mine" };
+		SDTask task = Error("mine");
+
+		Assert.True(filter.Matches(task));
+		filter.Scope = ErrorListScope.OpenDocuments;
+		Assert.False(filter.Matches(task));
+		filter.Scope = ErrorListScope.CurrentDocument;
+		Assert.False(filter.Matches(task));
+		filter.Scope = ErrorListScope.CurrentProject;
+		Assert.True(filter.Matches(task));
+		Assert.False(filter.Matches(Error("theirs")));
 	}
 }

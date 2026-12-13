@@ -64,11 +64,11 @@ namespace ICSharpCode.SharpDevelop.Commands
 				case "TaskService.Messages":
 					return TaskService.GetCount(TaskType.Message).ToString();
 				case "TaskService.ErrorCountText":
-					return StringParser.FormatCount("MainWindow.Windows.ErrorList.ErrorCount", TaskService.GetCount(TaskType.Error));
+					return StringParser.FormatCount("MainWindow.Windows.ErrorList.ErrorCount", TaskService.ListedCount(TaskType.Error));
 				case "TaskService.WarningCountText":
-					return StringParser.FormatCount("MainWindow.Windows.ErrorList.WarningCount", TaskService.GetCount(TaskType.Warning));
+					return StringParser.FormatCount("MainWindow.Windows.ErrorList.WarningCount", TaskService.ListedCount(TaskType.Warning));
 				case "TaskService.MessageCountText":
-					return StringParser.FormatCount("MainWindow.Windows.ErrorList.MessageCount", TaskService.GetCount(TaskType.Message));
+					return StringParser.FormatCount("MainWindow.Windows.ErrorList.MessageCount", TaskService.ListedCount(TaskType.Message));
 				case "CurrentProjectName":
 					if (SD.ProjectService.CurrentProject == null)
 						return "<no current project>";

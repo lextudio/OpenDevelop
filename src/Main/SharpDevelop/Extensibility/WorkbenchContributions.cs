@@ -105,6 +105,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static HostContribution TaskListScope { get; } =
 			HostContribution.ToolBarControl(typeof(SelectScopeComboBox), ShellPlacements.TaskListToolbar).WithId("SelectScope");
 
+		[Contribution]
+		public static HostContribution ErrorListScopeFilter { get; } =
+			HostContribution.ToolBarControl(typeof(ErrorListScopeComboBox), ShellPlacements.ErrorListToolbar, insertBefore: "Errors").WithId("ErrorListScope");
+
+		[Contribution]
+		public static HostContribution ErrorListSourceFilter { get; } =
+			HostContribution.ToolBarControl(typeof(ErrorListSourceComboBox), ShellPlacements.ErrorListToolbar, insertAfter: "Messages").WithId("ErrorListSource");
+
 		// Auto-detect is asked first; every editor that takes any file names ShellExecute to come before it.
 		[Contribution]
 		public static HostContribution AutoDetect { get; } =

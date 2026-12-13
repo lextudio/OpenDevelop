@@ -3052,6 +3052,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
+		[DevFlowAction("od.error-list.filter", Description = "Set the Error List's scope (EntireSolution, OpenDocuments, CurrentProject, CurrentDocument) and source (BuildAndLiveAnalysis, BuildOnly, LiveAnalysisOnly), then return the rows it lists and its counts")]
+		public static string SetErrorListFilter(string scope, string source)
+		{
+			var model = OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>();
+			model.Scope = Enum.Parse<ErrorListScope>(scope);
+			model.Source = Enum.Parse<ErrorListSource>(source);
+			return JsonSerializer.Serialize(new {
+				errorCount = TaskService.ListedCount(TaskType.Error),
+				warningCount = TaskService.ListedCount(TaskType.Warning),
+				listed = model.ListedTasks.Select(t => new { source = t.IsLive ? "LiveAnalysis" : "Build", description = t.Description, file = t.FileName?.ToString() }).ToArray()
+			});
+		}
+
 		[DevFlowAction("od.error-list.clear", Description = "Clear the Error List pad's task collection (TaskService.ClearExceptCommentTasks) - the same reset the Build menu command does before a build, which od.build-solution's direct SD.BuildService.BuildAsync call does not do on its own")]
 		public static string ClearErrorList()
 		{
