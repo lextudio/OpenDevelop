@@ -2538,6 +2538,27 @@ system. I don't think that it needs translation.</comment>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox" xml:space="preserve">
     <value>Show &amp;OpenLens reference/implementation counts</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox" xml:space="preserve">
+    <value>Inline completion</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox" xml:space="preserve">
+    <value>Suggest code at the caret (Alt+\, Tab to accept)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" xml:space="preserve">
+    <value>Also suggest when typing pauses (each request uses the agent's quota)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" xml:space="preserve">
+    <value>Source:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.FirstSource" xml:space="preserve">
+    <value>First available</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource" xml:space="preserve">
+    <value>No inline completion source is installed (the Chat add-in provides Codex).</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.Generating" xml:space="preserve">
+    <value>Generating...</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox" xml:space="preserve">
     <value>&amp;Enable font ligatures</value>
   </data>

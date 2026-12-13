@@ -383,6 +383,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return await source.GetQuickInfoAsync(document, position, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>The text the inline completion source <paramref name="type"/> suggests at <paramref name="position"/>; null for none.</summary>
+		public async Task<string> GetInlineCompletionAsync(Type type, OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Editor.InlineCompletionSource));
+			if (document == null)
+				throw new ArgumentNullException(nameof(document));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				return await process.GetInlineCompletionAsync(type.FullName, document.FilePath, document.Text, position, cancellationToken).ConfigureAwait(false);
+			}
+			var source = (OpenDevelop.Extensibility.Editor.InlineCompletionSource)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			return await source.GetInlineCompletionAsync(document, position, cancellationToken).ConfigureAwait(false);
+		}
+
 		static void CheckSource(Type type, Type kind)
 		{
 			if (type == null || !kind.IsAssignableFrom(type) || type.IsAbstract)

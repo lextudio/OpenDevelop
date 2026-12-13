@@ -8004,6 +8004,27 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox" xml:space="preserve">
     <value>顯示 OpenLens 參考/實作計數(&amp;O)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox" xml:space="preserve">
+    <value>行內補全</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox" xml:space="preserve">
+    <value>在游標處建議程式碼（Alt+\ 要求，Tab 接受）</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" xml:space="preserve">
+    <value>停止輸入時也自動建議（每次要求都會消耗代理的額度）</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" xml:space="preserve">
+    <value>來源：</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.FirstSource" xml:space="preserve">
+    <value>第一個可用的</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource" xml:space="preserve">
+    <value>尚未安裝行內補全來源（Chat 增益集提供 Codex）。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.Generating" xml:space="preserve">
+    <value>正在產生...</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightCurrentLineCheckBox" xml:space="preserve">
     <value>突出顯示目前行</value>
   </data>

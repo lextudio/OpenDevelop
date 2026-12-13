@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -50,6 +51,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				(checkShowMinimap, o => o.ShowMinimap, (o, value) => o.ShowMinimap = value),
 				(checkShowHiddenDefinitions, o => o.ShowHiddenDefinitions, (o, value) => o.ShowHiddenDefinitions = value),
 				(checkEnableOpenLens, o => o.EnableOpenLens, (o, value) => o.EnableOpenLens = value),
+				(checkEnableInlineCompletion, o => o.EnableInlineCompletion, (o, value) => o.EnableInlineCompletion = value),
+				(checkAutomaticInlineCompletion, o => o.AutomaticInlineCompletion, (o, value) => o.AutomaticInlineCompletion = value),
 			};
 		}
 
@@ -60,6 +63,29 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			fontSelectionPanel.SelectedFontSize = SDFontSizeConverter.FromPoints(options.FontSize);
 			foreach (var check in checks)
 				check.Box.IsChecked = check.Get(options);
+			LoadInlineCompletionSources(options);
+		}
+
+		sealed record SourceChoice(string Id, string Name);
+
+		void LoadInlineCompletionSources(CodeEditorOptions options)
+		{
+			var choices = new List<SourceChoice> {
+				new SourceChoice(string.Empty, ICSharpCode.Core.StringParser.Parse("${res:Dialog.Options.IDEOptions.TextEditor.InlineCompletion.FirstSource}")),
+			};
+			IReadOnlyList<ICSharpCode.SharpDevelop.Extensibility.ExtensionInlineCompletionSource> sources;
+			try {
+				sources = ICSharpCode.SharpDevelop.Extensibility.ExtensionInlineCompletionSource.All;
+			} catch (Exception) {
+				sources = Array.Empty<ICSharpCode.SharpDevelop.Extensibility.ExtensionInlineCompletionSource>();
+			}
+			choices.AddRange(sources.Select(s => new SourceChoice(s.Id, s.DisplayName)));
+			// A saved source that is no longer installed stays selectable, so saving this page does not forget it.
+			if (!string.IsNullOrEmpty(options.InlineCompletionSource) && choices.All(c => c.Id != options.InlineCompletionSource))
+				choices.Add(new SourceChoice(options.InlineCompletionSource, options.InlineCompletionSource));
+			comboInlineCompletionSource.ItemsSource = choices;
+			comboInlineCompletionSource.SelectedItem = choices.First(c => c.Id == options.InlineCompletionSource || (c.Id.Length == 0 && string.IsNullOrEmpty(options.InlineCompletionSource)));
+			textNoInlineCompletionSource.Visibility = sources.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 		}
 
 		public void SaveOptions()
@@ -69,6 +95,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			options.FontSize = SDFontSizeConverter.ToPoints(fontSelectionPanel.SelectedFontSize);
 			foreach (var check in checks)
 				check.Set(options, check.Box.IsChecked == true);
+			if (comboInlineCompletionSource.SelectedItem is SourceChoice choice)
+				options.InlineCompletionSource = choice.Id;
 		}
 	}
 }

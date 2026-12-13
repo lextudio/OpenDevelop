@@ -62,6 +62,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>The tooltip the source <paramref name="sourceType"/> gives the text at <paramref name="position"/>; null for none.</summary>
 		Task<string?> GetQuickInfoAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken);
 
+		/// <summary>The text the inline completion source <paramref name="sourceType"/> suggests at <paramref name="position"/>; null for none.</summary>
+		Task<string?> GetInlineCompletionAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken);
+
 		/// <summary>
 		/// Creates a tagger of the provider <paramref name="providerType"/> for the editor showing <paramref name="view"/>; the
 		/// call ends when it was created. Its updates come back as <see cref="ExtensibilityRpcNames.TextViewTagsUpdated"/> for the id.
@@ -333,6 +336,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			var source = await GetSourceAsync<Editor.QuickInfoSource>(sourceType).ConfigureAwait(false);
 			return await source.GetQuickInfoAsync(new Editor.TextDocumentSnapshot(filePath, text), position, cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task<string?> GetInlineCompletionAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
+		{
+			var source = await GetSourceAsync<Editor.InlineCompletionSource>(sourceType).ConfigureAwait(false);
+			return await source.GetInlineCompletionAsync(new Editor.TextDocumentSnapshot(filePath, text), position, cancellationToken).ConfigureAwait(false);
 		}
 
 		// One provider per type, created and initialized on first use; a failed creation is retried next time.

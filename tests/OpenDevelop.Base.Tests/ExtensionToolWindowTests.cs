@@ -813,6 +813,41 @@ public class ExtensionToolWindowTests
 			=> Task.FromResult<string?>(document.FilePath + ":" + position);
 	}
 
+	[Contribution]
+	public sealed class HashGhost : OpenDevelop.Extensibility.Editor.InlineCompletionSource
+	{
+		public override OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration InlineCompletionSourceConfiguration => new("Hash ghost") {
+			AppliesTo = [OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern("**/*.hash")],
+		};
+
+		public override Task<string?> GetInlineCompletionAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
+			=> Task.FromResult<string?>(position == document.Length ? "#done" : null);
+	}
+
+	// An inline completion source is an InlineCompletionSource codon with its display name, for the editor's ghost text.
+	[Fact]
+	public void Manifest_ListsAnInlineCompletionSource()
+	{
+		var addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExtensionToolWindowTests).Assembly).Root!;
+		var ghost = Assert.Single(addIn.Descendants("InlineCompletionSource"), c => (string?)c.Attribute("class") == typeof(HashGhost).FullName);
+		Assert.Equal((OpenDevelop.Extensibility.Build.AddInManifestGenerator.InlineCompletionSourcesPath, "Hash ghost", typeof(HashGhost).FullName),
+			((string?)ghost.Parent!.Attribute("name"), (string?)ghost.Attribute("displayName"), (string?)ghost.Attribute("id")));
+		Assert.Equal(ICSharpCode.SharpDevelop.Extensibility.ExtensionInlineCompletionSource.AddInPath, OpenDevelop.Extensibility.Build.AddInManifestGenerator.InlineCompletionSourcesPath);
+		Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)ghost.Attribute("fileNamePattern")!, "/a/b.hash"));
+		Assert.False(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), (string)ghost.Attribute("fileNamePattern")!, "/a/b.cs"));
+	}
+
+	[Fact]
+	public async Task InlineCompletion_Answers_InProcess()
+	{
+		var factory = new ExtensionCommandFactory(new NullHost(), _ => null!, work => Task.Run(work), _ => { });
+		var ct = TestContext.Current.CancellationToken;
+		var document = new OpenDevelop.Extensibility.Editor.TextDocumentSnapshot("/a/b.hash", "x #");
+		Assert.Equal("#done", await factory.GetInlineCompletionAsync(typeof(HashGhost), document, 3, ct));
+		Assert.Null(await factory.GetInlineCompletionAsync(typeof(HashGhost), document, 1, ct));
+		await Assert.ThrowsAsync<ArgumentException>(() => factory.GetInlineCompletionAsync(typeof(HashInfo), document, 3, ct));
+	}
+
 	// A completion source is a marked CodeCompletionBinding codon; a quick info source comes before the language's tooltips.
 	[Fact]
 	public void Manifest_ListsACompletionSource_AndAQuickInfoSource()

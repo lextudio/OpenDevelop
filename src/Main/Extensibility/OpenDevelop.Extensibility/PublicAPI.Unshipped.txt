@@ -3611,3 +3611,12 @@ OpenDevelop.Extensibility.ExtensionConfiguration.EffectiveKind.get -> OpenDevelo
 OpenDevelop.Extensibility.ExtensionKind
 OpenDevelop.Extensibility.ExtensionKind.UI = 1 -> OpenDevelop.Extensibility.ExtensionKind
 OpenDevelop.Extensibility.ExtensionKind.Workspace = 0 -> OpenDevelop.Extensibility.ExtensionKind
+OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration
+OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration.InlineCompletionSourceConfiguration(string! displayName) -> void
+OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration.DisplayName.get -> string!
+OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration.AppliesTo.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Editor.DocumentFilter!>!
+OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration.AppliesTo.init -> void
+OpenDevelop.Extensibility.Editor.InlineCompletionSource
+OpenDevelop.Extensibility.Editor.InlineCompletionSource.InlineCompletionSource() -> void
+abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.InlineCompletionSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.InlineCompletionSourceConfiguration!
+abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineCompletionAsync(OpenDevelop.Extensibility.Editor.TextDocumentSnapshot! document, int position, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!

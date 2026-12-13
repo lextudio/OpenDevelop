@@ -428,6 +428,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewMargin.SetMarginName(iconBar, OpenDevelop.Extensibility.Editor.MarginPlacement.KnownValues.Glyph.Name);
 			codeEditorView.TextArea.LeftMargins.Insert(0, iconBar);
 			textView.ElementGenerators.Add(new InlineBookmarkGlyphGenerator(iconBarManager, textView));
+			textView.Services.AddService(typeof(InlineCompletionController),
+				new InlineCompletionController(codeEditorView.TextArea, () => FileName?.ToString()));
 			
 			if (changeWatcher != null) {
 				codeEditorView.TextArea.LeftMargins.Add(new ChangeMarkerMargin(changeWatcher));
@@ -449,6 +451,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		protected virtual void DisposeTextEditor(CodeEditorView textEditor)
 		{
+			(textEditor.TextArea.TextView.GetService(typeof(InlineCompletionController)) as IDisposable)?.Dispose();
 			foreach (var d in textEditor.TextArea.LeftMargins.OfType<IDisposable>())
 				d.Dispose();
 			foreach (var d in textEditor.TextArea.TextView.ElementGenerators.OfType<IDisposable>().ToList())

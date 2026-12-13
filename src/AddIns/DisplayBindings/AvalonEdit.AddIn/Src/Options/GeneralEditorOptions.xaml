@@ -28,5 +28,21 @@
 					x:Name="checkEnableOpenLens" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox}" />
 			</widgets:StackPanelWithSpacing>
 		</GroupBox>
+		<GroupBox
+			Header="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox}">
+			<widgets:StackPanelWithSpacing SpaceBetweenItems="5">
+				<CheckBox
+					x:Name="checkEnableInlineCompletion" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox}" />
+				<CheckBox
+					x:Name="checkAutomaticInlineCompletion" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox}"
+					IsEnabled="{Binding IsChecked, ElementName=checkEnableInlineCompletion}" />
+				<StackPanel Orientation="Horizontal" IsEnabled="{Binding IsChecked, ElementName=checkEnableInlineCompletion}">
+					<TextBlock VerticalAlignment="Center" Margin="0,0,6,0" Text="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel}" />
+					<ComboBox x:Name="comboInlineCompletionSource" MinWidth="160" DisplayMemberPath="Name" />
+				</StackPanel>
+				<TextBlock x:Name="textNoInlineCompletionSource" TextWrapping="Wrap" Opacity="0.7"
+					Text="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource}" />
+			</widgets:StackPanelWithSpacing>
+		</GroupBox>
 	</StackPanel>
 </UserControl>

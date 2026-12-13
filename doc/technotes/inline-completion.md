@@ -1,6 +1,7 @@
 # Inline completion (ghost text)
 
-Status: design, not yet implemented. Measured 2026-12-13 on this Mac (Apple silicon, macOS), Codex CLI 0.177.1
+Status: implemented (editor and Keystone contract in this repository, the Codex source in the Chat add-in of
+`opendevelop-addins`). Measured 2026-12-13 on this Mac (Apple silicon, macOS), Codex CLI 0.177.1
 bundled with ChatGPT.app, model `gpt-6.1-terra`, reasoning effort `low`.
 
 ## Goal
@@ -46,8 +47,10 @@ Any server request (approvals) is declined.
 
 ## Design
 
-- **Process.** One resident `codex app-server` per IDE, started when the first code document opens (so the first
-  request does not pay start-up), with one warm-up `thread/start`. Restarted on exit; stopped with the IDE.
+- **Process.** One resident `codex app-server` per IDE, started by the first request; it is restarted when it has
+  exited and stopped with the add-in host. Starting it ahead of time (when the first code document opens) is not done
+  yet: in the IDE the first request took 3.8 - 5.2 s (add-in host, app server and first thread), later ones 2.4 - 2.6 s
+  with one outlier of 6.6 s.
 - **Request.** One ephemeral, read-only thread per request, approval policy `never`. The prompt carries the file name,
   language, the text before the caret (bounded, e.g. 6 000 characters) and after it (e.g. 2 000), a `<CURSOR>` marker
   and the instruction to answer with only the insertion. Code fences in the answer are stripped.
@@ -63,9 +66,26 @@ Any server request (approvals) is declined.
 - **Options.** Tools > Options > Text Editor: enable inline completion (on when a provider is available), the
   automatic trigger, and which provider to use when several are installed.
 
+## Implementation
+
+| Piece | Where |
+|---|---|
+| Contract: `InlineCompletionSource`, `InlineCompletionSourceConfiguration(displayName)` | `OpenDevelop.Extensibility/EditorCompletion.cs` |
+| Manifest: `InlineCompletionSource` codons (`displayName`, `extensions`, `fileNamePattern`) under `/SharpDevelop/ViewContent/TextEditor/InlineCompletionSources` | `AddInManifestGenerator` |
+| Out-of-process call `GetInlineCompletionAsync(sourceType, filePath, text, position)` | `IExtensionProcessRpc`, `ExtensionProcess`, `ExtensibilityHostServer`, `ExtensionProcessHost` |
+| In-process call and remote dispatch | `ExtensionCommandFactory.GetInlineCompletionAsync`, wired in `CallHelper` |
+| Codon to editor view, source choice | `ExtensionInlineCompletionSource` and `InlineCompletionSourceDoozer` (Base) |
+| Ghost text, Alt+\, Tab, Esc, pause timer | `InlineCompletionController` (AvalonEdit.AddIn), one per text area |
+| Options | `CodeEditorOptions.EnableInlineCompletion`, `AutomaticInlineCompletion`, `InlineCompletionSource`; Text Editor > General |
+| DevFlow | `od.inline-completion.sources`, `od.inline-completion.request`, `od.inline-completion.accept` |
+
+The ghost text is an `InlineObjectElement` holding a grey `TextBlock` at the caret, so a multi-line suggestion makes
+the caret's visual line taller instead of pushing the following lines down one by one; text after the caret on the
+same line is drawn after the block.
+
 ## Open points
 
-- Multi-line ghost text needs a line-transformer/adorner that pushes the following lines down (AvalonEdit has no
-  built-in inline-completion view).
+- Start the app server ahead of the first request.
+- Draw multi-line ghost text as separate lines (a line transformer) rather than one tall inline block.
 - Whether to send related files (open documents, the containing type) as context; more context costs latency.
 - Measure again on Windows and Linux.

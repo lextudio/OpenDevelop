@@ -105,6 +105,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The text editor's tooltip providers (ToolTipRequestService).</summary>
 		public const string TextEditorToolTipsPath = "/SharpDevelop/ViewContent/TextEditor/ToolTips";
 
+		/// <summary>The text editor's inline completion sources (InlineCompletionSource codons).</summary>
+		public const string InlineCompletionSourcesPath = "/SharpDevelop/ViewContent/TextEditor/InlineCompletionSources";
+
 		/// <summary>The codon of the document language's tooltips (AvalonEdit.AddIn's XmlDocToolTips).</summary>
 		public const string LanguageToolTipsId = "LanguageToolTips";
 
@@ -678,6 +681,19 @@ namespace OpenDevelop.Extensibility.Build
 					sources.Add(codon);
 				}
 				paths.Add((TextEditorToolTipsPath, sources));
+			}
+			Type[] inlineCompletionSources = contributions.Where(t => typeof(Editor.InlineCompletionSource).IsAssignableFrom(t)).ToArray();
+			if (inlineCompletionSources.Length > 0) {
+				var sources = new XElement("Path", new XAttribute("name", InlineCompletionSourcesPath));
+				foreach (Type type in inlineCompletionSources) {
+					Editor.InlineCompletionSourceConfiguration configuration = ((Editor.InlineCompletionSource)RuntimeHelpers.GetUninitializedObject(type)).InlineCompletionSourceConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.InlineCompletionSourceConfiguration returned null.");
+					XElement codon = TextEditorExtension(type, Array.Empty<string>(), configuration.AppliesTo);
+					codon.Name = "InlineCompletionSource";
+					codon.Add(new XAttribute("displayName", configuration.DisplayName));
+					sources.Add(codon);
+				}
+				paths.Add((InlineCompletionSourcesPath, sources));
 			}
 			// Custom tools become CustomTool codons under their generator name; the IDE runs them through its extension
 			// custom tool hook.

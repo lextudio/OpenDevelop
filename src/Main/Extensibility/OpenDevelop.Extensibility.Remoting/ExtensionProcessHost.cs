@@ -152,6 +152,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string?> GetQuickInfoAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
 			=> server.GetQuickInfoAsync(sourceType, filePath, text, position, cancellationToken);
 
+		/// <inheritdoc cref="IExtensionProcessRpc.GetInlineCompletionAsync"/>
+		public Task<string?> GetInlineCompletionAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
+			=> server.GetInlineCompletionAsync(sourceType, filePath, text, position, cancellationToken);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.OpenTextViewTagger"/>
 		public ITextViewTaggerSession OpenTextViewTagger(string providerType, Editor.TextViewSnapshot view, Action<TextViewTagsUpdate> update)
 			=> server.OpenTextViewTagger(providerType, view, update);

@@ -131,4 +131,34 @@ namespace OpenDevelop.Extensibility.Editor
 		/// <summary>The tooltip for the text at <paramref name="position"/>; null for none.</summary>
 		public abstract Task<string?> GetQuickInfoAsync(TextDocumentSnapshot document, int position, CancellationToken cancellationToken);
 	}
+
+	/// <summary>The documents an <see cref="InlineCompletionSource"/> completes, and its name in Tools &gt; Options.</summary>
+	public sealed class InlineCompletionSourceConfiguration
+	{
+		public InlineCompletionSourceConfiguration(string displayName)
+		{
+			DisplayName = string.IsNullOrWhiteSpace(displayName) ? throw new ArgumentException("A display name is required.", nameof(displayName)) : displayName;
+		}
+
+		/// <summary>The name the user picks the source by when several are installed.</summary>
+		public string DisplayName { get; }
+
+		/// <summary>The documents it completes, as a text view extension's; none for every document.</summary>
+		public IReadOnlyList<DocumentFilter> AppliesTo { get; init; } = Array.Empty<DocumentFilter>();
+	}
+
+	/// <summary>
+	/// Suggests the text that follows the caret, which the editor shows as grey "ghost text" that Tab inserts
+	/// ([Contribution]; an OpenDevelop addition, after Visual Studio's inline suggestions and VS Code's
+	/// <c>InlineCompletionItemProvider</c>). The editor asks one source at a time and cancels the request when the
+	/// document or caret changes. It runs in process or in the extension's add-in host.
+	/// </summary>
+	public abstract class InlineCompletionSource : ExtensionPart
+	{
+		/// <summary>Read at build time from an uninitialized instance: return a new object, using no fields.</summary>
+		public abstract InlineCompletionSourceConfiguration InlineCompletionSourceConfiguration { get; }
+
+		/// <summary>The text to insert at <paramref name="position"/>; null or empty for none.</summary>
+		public abstract Task<string?> GetInlineCompletionAsync(TextDocumentSnapshot document, int position, CancellationToken cancellationToken);
+	}
 }

@@ -320,6 +320,52 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 
+		bool enableInlineCompletion = true;
+
+		/// <summary>
+		/// Grey "ghost text" suggestions from an installed inline completion source (doc/technotes/inline-completion.md):
+		/// Alt+\ asks for one, Tab inserts it. Without a source installed this does nothing.
+		/// </summary>
+		[DefaultValue(true)]
+		public bool EnableInlineCompletion {
+			get { return enableInlineCompletion; }
+			set {
+				if (enableInlineCompletion != value) {
+					enableInlineCompletion = value;
+					OnPropertyChanged("EnableInlineCompletion");
+				}
+			}
+		}
+
+		bool automaticInlineCompletion;
+
+		/// <summary>Also ask for a suggestion when typing pauses. Off by default: every request spends the agent's quota.</summary>
+		[DefaultValue(false)]
+		public bool AutomaticInlineCompletion {
+			get { return automaticInlineCompletion; }
+			set {
+				if (automaticInlineCompletion != value) {
+					automaticInlineCompletion = value;
+					OnPropertyChanged("AutomaticInlineCompletion");
+				}
+			}
+		}
+
+		string inlineCompletionSource = string.Empty;
+
+		/// <summary>The id of the inline completion source to use when several apply; empty for the first.</summary>
+		[DefaultValue("")]
+		public string InlineCompletionSource {
+			get { return inlineCompletionSource; }
+			set {
+				value ??= string.Empty;
+				if (inlineCompletionSource != value) {
+					inlineCompletionSource = value;
+					OnPropertyChanged("InlineCompletionSource");
+				}
+			}
+		}
+
 		string lightSyntaxTheme = TextMateThemes.DefaultLight;
 
 		/// <summary>The TextMate colour theme used for syntax highlighting while the IDE is light.</summary>

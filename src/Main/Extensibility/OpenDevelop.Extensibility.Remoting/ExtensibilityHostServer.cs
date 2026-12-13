@@ -565,6 +565,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string?> GetQuickInfoAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<string?>(nameof(IExtensionProcessRpc.GetQuickInfoAsync), new object?[] { sourceType, filePath, text, position }, cancellationToken);
 
+		public Task<string?> GetInlineCompletionAsync(string sourceType, string filePath, string text, int position, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<string?>(nameof(IExtensionProcessRpc.GetInlineCompletionAsync), new object?[] { sourceType, filePath, text, position }, cancellationToken);
+
 		public Task<CodeLensResult[]> ProvideCodeLensesAsync(string providerType, string filePath, string text, CodeLensElement[] elements, bool keepOthers, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<CodeLensResult[]>(nameof(IExtensionProcessRpc.ProvideCodeLensesAsync), new object?[] { providerType, filePath, text, elements, keepOthers }, cancellationToken);
 
