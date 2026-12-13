@@ -298,7 +298,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 			try {
 				foreach (var path in RunResolveReferences(baseProject.FileName.ToString(), InnerBuildTargetFramework(baseProject), logErrorsToOutputPad,
-				             DotNetSdkService.ResolveSdkForProject(baseProject))) {
+				             DotNetSdkService.ResolveSdkForProject(baseProject), configurationArguments: DesignTimeArguments(baseProject))) {
 					// Include is the assembly's simple name, matching what a hand-written
 					// <Reference Include="..."/> would carry; the resolved path goes in HintPath,
 					// which is what RoslynWorkspaceHelper.GetMetadataReferences reads.
@@ -378,9 +378,12 @@ namespace ICSharpCode.SharpDevelop.Project
 					OriginalCustomAfter: project.GetEvaluatedProperty("CustomAfterMicrosoftCommonTargets"))).ToList();
 				if (ResolvedAnalyzerPaths.Enabled)
 					File.WriteAllText(analyzersTargets, ReferenceResolutionBatch.AnalyzersTargetsContent);
+				var solution = projects[0].ParentSolution;
 				File.WriteAllText(traversal, ReferenceResolutionBatch.CreateResolveReferencesTraversal(
 					requests.Select(r => (r.File, r.TargetFramework, r.OriginalCustomAfter)).ToList(),
-					ResolvedAnalyzerPaths.Enabled ? analyzersTargets : null));
+					ResolvedAnalyzerPaths.Enabled ? analyzersTargets : null,
+					requests.Select(r => DesignTimeConfiguration(r.Project)).ToList(),
+					solution == null ? null : SolutionConfigurationContents.For(solution, solution.ActiveConfiguration)));
 
 				var psi = CreateDotnetChildStartInfo();
 				psi.ArgumentList.Add("msbuild");
@@ -441,6 +444,30 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>The project's active configuration as a build passes it: no Platform for Any CPU.</summary>
+		static (string Configuration, string Platform) DesignTimeConfiguration(MSBuildBasedProject project)
+		{
+			var active = project.ActiveConfiguration;
+			return (active.Configuration, active.Platform == "AnyCPU" ? null : active.Platform);
+		}
+
+		/// <summary>
+		/// The configuration properties of a build, for reference resolution: without them MSBuild looks
+		/// for the assemblies of project references in the default configuration's output folder.
+		/// </summary>
+		static IReadOnlyList<string> DesignTimeArguments(MSBuildBasedProject project)
+		{
+			var (configuration, platform) = DesignTimeConfiguration(project);
+			var arguments = new List<string> { "-p:Configuration=" + configuration };
+			if (!string.IsNullOrEmpty(platform))
+				arguments.Add("-p:Platform=" + platform);
+			var solution = project.ParentSolution;
+			if (solution != null)
+				arguments.Add(SolutionConfigurationContents.ToArgument(
+					SolutionConfigurationContents.For(solution, solution.ActiveConfiguration)));
+			return arguments;
+		}
+
 		/// <summary>
 		/// For a child that answers one question and exits (reference resolution): no MSBuild server and
 		/// no reusable worker nodes may outlive it. Both are designed to persist after the client exits,
@@ -479,7 +506,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			var file = project.FileName.ToString();
 			try {
 				RunResolveReferences(file, targetFramework, logErrorsToOutputPad: false, DotNetSdkService.ResolveSdkForProject(project),
-					recordTargetFramework: targetFramework);
+					recordTargetFramework: targetFramework, configurationArguments: DesignTimeArguments(project));
 			} catch (Exception ex) {
 				LoggingService.Warn("Analyzer resolution failed for " + file + " (" + targetFramework + "): " + ex.Message);
 			}
@@ -489,7 +516,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <param name="recordTargetFramework">The slice the resolved analyzers are recorded for: null when the
 		/// caller asked for the project as a whole (whatever inner TFM <paramref name="targetFramework"/> pins).</param>
 		static IEnumerable<string> RunResolveReferences(string projectFileName, string targetFramework, bool logErrorsToOutputPad, DotNetSdkService.SdkChoice sdk = null,
-			string recordTargetFramework = null)
+			string recordTargetFramework = null, IReadOnlyList<string> configurationArguments = null)
 		{
 			if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
 				return Array.Empty<string>();
@@ -502,6 +529,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			psi.ArgumentList.Add("-t:ResolveReferences");
 			if (!string.IsNullOrEmpty(targetFramework))
 				psi.ArgumentList.Add("-p:TargetFramework=" + targetFramework);
+			foreach (var argument in configurationArguments ?? Array.Empty<string>())
+				psi.ArgumentList.Add(argument);
 			// -getItem makes MSBuild print the requested item list as JSON on stdout and suppresses
 			// normal build output, so no log parsing is involved.
 			psi.ArgumentList.Add("-getItem:ReferencePath");
@@ -650,11 +679,10 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		static void AddGlobalProperties(ProcessStartInfo psi, ProjectBuildOptions options)
 		{
-			// We always build a single .csproj directly (never a .sln), so the CurrentVersion.targets
-			// logic that synthesizes solution-dependency ProjectReferences and resolves their
-			// per-solution-configuration via AssignProjectConfiguration is pure overhead we don't
-			// need - and passing BuildingInsideVisualStudio=true (as any IDE driving single-project
-			// builds does) skips it, matching how this project is actually being built here.
+			// The IDE builds one project at a time, in dependency order. BuildingInsideVisualStudio
+			// makes MSBuild only ask ProjectReferences for their output path instead of building
+			// them. It also drops their Configuration and Platform unless they are listed in
+			// CurrentSolutionConfigurationContents, so that property has to be passed too.
 			psi.ArgumentList.Add("-p:BuildingInsideVisualStudio=true");
 			// ...but BuildingInsideVisualStudio also makes _ComputeNonExistentFileProperty add a
 			// nonexistent output to CoreCompile (Visual Studio's host compiler does its own change
@@ -673,15 +701,13 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			if (options.Properties != null) {
 				foreach (var kv in options.Properties.OrderBy(kv => kv.Key, StringComparer.Ordinal)) {
-					// MSBuildBasedProject.CreateProjectBuildOptions sets this to an XML blob
-					// describing the whole solution's project/configuration mapping, so that
-					// ProjectReferences resolve their configuration correctly when building a
-					// .sln directly. We always build one .csproj at a time here, so it's both
-					// unneeded and unsafe to forward: arbitrary XML can't be round-tripped through
-					// a single `-p:Name=Value` CLI token (no escaping for '{', ';', quotes, etc.),
-					// which is exactly what caused MSB3108 "unexpected token '{'" failures here.
-					if (kv.Key == "CurrentSolutionConfigurationContents" || kv.Key == RestoredUpFrontProperty)
+					if (kv.Key == RestoredUpFrontProperty)
 						continue;
+					// XML: it has to be escaped, and it can be longer than a command line.
+					if (kv.Key == SolutionConfigurationContents.PropertyName) {
+						psi.ArgumentList.Add(SolutionConfigurationContents.ToArgument(kv.Value));
+						continue;
+					}
 					psi.ArgumentList.Add($"-p:{kv.Key}={kv.Value}");
 				}
 			}

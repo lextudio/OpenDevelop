@@ -1665,22 +1665,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				options.SolutionConfiguration ?? solution.ActiveConfiguration.Configuration,
 				options.SolutionPlatform ?? solution.ActiveConfiguration.Platform);
 			
-			// Find the project configuration, and build an XML string containing all configurations from the solution
-			StringWriter solutionConfigurationXml = new StringWriter();
-			using (XmlTextWriter solutionConfigurationWriter = new XmlTextWriter(solutionConfigurationXml)) {
-				solutionConfigurationWriter.WriteStartElement("SolutionConfiguration");
-				foreach (var project in solution.Projects) {
-					var projectConfiguration = project.ConfigurationMapping.GetProjectConfiguration(solutionConfiguration);
-					solutionConfigurationWriter.WriteStartElement("ProjectConfiguration");
-					solutionConfigurationWriter.WriteAttributeString("Project", project.IdGuid.ToString("B").ToUpperInvariant());
-					solutionConfigurationWriter.WriteValue(projectConfiguration.ToString());
-					solutionConfigurationWriter.WriteEndElement();
-				}
-				solutionConfigurationWriter.WriteEndElement();
-			}
 			// Set property for solution configuration. This allows MSBuild to know the correct configuration for project references,
 			// which is necessary to resolve the referenced project's OutputPath.
-			projectOptions.Properties["CurrentSolutionConfigurationContents"] = solutionConfigurationXml.ToString();
+			projectOptions.Properties[SolutionConfigurationContents.PropertyName] = SolutionConfigurationContents.For(solution, solutionConfiguration);
 			
 			MSBuildInternals.AddMSBuildSolutionProperties(solution, projectOptions.Properties);
 			

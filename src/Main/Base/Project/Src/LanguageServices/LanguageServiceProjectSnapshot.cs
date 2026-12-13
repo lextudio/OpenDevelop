@@ -699,6 +699,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     // v2 stores the complete resolved list, including SDK analyzers; older entries
                     // were filtered before being cached and cannot satisfy the new option.
                     text.Append(ResolvedAnalyzerPaths.Enabled ? "v2|" : "v2-noanalyzers|").Append(WorkspaceTrust.FingerprintToken()).Append('|').Append(sdk?.Sdk?.DotnetExecutablePath ?? string.Empty).Append('|').Append(sdk?.Version ?? string.Empty).Append('\n');
+                    // Project references resolve to the output folder of the configuration they build with.
+                    text.Append(project.ActiveConfiguration).Append('|');
+                    if (project.ParentSolution is { } solution)
+                        text.Append(SolutionConfigurationContents.For(solution, solution.ActiveConfiguration));
+                    text.Append('\n');
                     foreach (var input in inputs.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
                     {
                         text.Append(input).Append('|');

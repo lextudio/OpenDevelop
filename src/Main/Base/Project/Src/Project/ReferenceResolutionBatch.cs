@@ -125,26 +125,45 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// The traversal, also collecting each project's <c>Analyzer</c> items as <c>ODAnalyzerPath</c> when
 		/// <paramref name="analyzersTargetsFile"/> (a file holding <see cref="AnalyzersTargetsContent"/>) is
 		/// given. <c>OriginalCustomAfter</c> is the project's evaluated CustomAfterMicrosoftCommonTargets.
+		/// <paramref name="configurations"/> (one per project; Platform null for Any CPU) and
+		/// <paramref name="solutionConfigurationContents"/> are what a build passes, so that project references
+		/// resolve to where the build writes them.
 		/// </summary>
 		public static string CreateResolveReferencesTraversal(IReadOnlyList<(string File, string TargetFramework, string OriginalCustomAfter)> projects,
-			string analyzersTargetsFile)
+			string analyzersTargetsFile, IReadOnlyList<(string Configuration, string Platform)> configurations = null,
+			string solutionConfigurationContents = null)
 		{
 			string Escape(string value) => System.Security.SecurityElement.Escape(value);
 			string PropertiesFor(string targetFramework, string originalCustomAfter) =>
 				"BuildingInsideVisualStudio=true" + (string.IsNullOrEmpty(targetFramework) ? "" : ";TargetFramework=" + targetFramework)
 				+ (analyzersTargetsFile == null ? "" : ";CustomAfterMicrosoftCommonTargets=" + analyzersTargetsFile
 					+ ";ODOriginalCustomAfterMicrosoftCommonTargets=" + originalCustomAfter);
+			string ConfigurationProperties(int index)
+			{
+				if (configurations == null)
+					return "";
+				var (configuration, platform) = configurations[index];
+				return ";Configuration=" + SolutionConfigurationContents.Escape(configuration)
+					+ (string.IsNullOrEmpty(platform) ? "" : ";Platform=" + SolutionConfigurationContents.Escape(platform));
+			}
+			// Named once and referred to from each call: a copy per project would grow with the square of the solution.
+			string table = solutionConfigurationContents == null ? ""
+				: ";" + SolutionConfigurationContents.PropertyName + "=$(ODSolutionConfiguration)";
 			var text = new StringBuilder();
 			text.AppendLine("<Project>");
+			if (solutionConfigurationContents != null)
+				text.AppendLine("  <PropertyGroup><ODSolutionConfiguration>" + SolutionConfigurationContents.Escape(solutionConfigurationContents)
+					+ "</ODSolutionConfiguration></PropertyGroup>");
 			text.AppendLine("  <ItemGroup>");
-			foreach (var project in projects)
-				text.AppendLine("    <ODProject Include=\"" + Escape(project.File) + "\" Properties=\"" + Escape(PropertiesFor(project.TargetFramework, project.OriginalCustomAfter)) + "\" />");
+			for (int i = 0; i < projects.Count; i++)
+				text.AppendLine("    <ODProject Include=\"" + Escape(projects[i].File) + "\" Properties=\""
+					+ Escape(PropertiesFor(projects[i].TargetFramework, projects[i].OriginalCustomAfter) + ConfigurationProperties(i)) + "\" />");
 			text.AppendLine("  </ItemGroup>");
 			var calls = new List<string>();
 			for (int i = 0; i < projects.Count; i++) {
 				// Same global properties as the parallel pass, so this is a results-cache hit.
 				text.AppendLine("  <Target Name=\"R" + i + "\">");
-				var properties = Escape(PropertiesFor(projects[i].TargetFramework, projects[i].OriginalCustomAfter));
+				var properties = Escape(PropertiesFor(projects[i].TargetFramework, projects[i].OriginalCustomAfter) + ConfigurationProperties(i) + table);
 				text.AppendLine("    <MSBuild Projects=\"" + Escape(projects[i].File) + "\" Targets=\"ResolveReferences\" Properties=\"" + properties
 					+ "\" SkipNonexistentTargets=\"true\" ContinueOnError=\"WarnAndContinue\"><Output TaskParameter=\"TargetOutputs\" ItemName=\"_R" + i + "\" /></MSBuild>");
 				text.AppendLine("    <ItemGroup><ODReferencePath Include=\"@(_R" + i + ")\" ODProject=\"" + Escape(projects[i].File) + "\" /></ItemGroup>");
@@ -158,7 +177,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			text.AppendLine("  <Target Name=\"Resolve\">");
 			// Batched per distinct global-property set, since the MSBuild task's Properties apply to all.
-			text.AppendLine("    <MSBuild Projects=\"@(ODProject)\" Targets=\"ResolveReferences\" Properties=\"%(ODProject.Properties)\" BuildInParallel=\"true\" SkipNonexistentTargets=\"true\" ContinueOnError=\"WarnAndContinue\" />");
+			text.AppendLine("    <MSBuild Projects=\"@(ODProject)\" Targets=\"ResolveReferences\" Properties=\"%(ODProject.Properties)" + table + "\" BuildInParallel=\"true\" SkipNonexistentTargets=\"true\" ContinueOnError=\"WarnAndContinue\" />");
 			text.AppendLine("    <CallTarget Targets=\"" + string.Join(";", calls) + "\" />");
 			text.AppendLine("  </Target>");
 			text.AppendLine("</Project>");
