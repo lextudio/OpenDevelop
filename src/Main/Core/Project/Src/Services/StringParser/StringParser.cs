@@ -64,6 +64,33 @@ namespace ICSharpCode.Core
 		}
 		
 		/// <summary>
+		/// Formats a count with the resource <paramref name="resourceKey"/> (its <c>${Count}</c> tag), using
+		/// <c>resourceKey.One</c> for a count of one when the language defines it ("1 error", "2 errors").
+		/// A language without plural forms defines only <paramref name="resourceKey"/>.
+		/// </summary>
+		public static string FormatCount(string resourceKey, int count)
+		{
+			var resourceService = (IResourceService)ServiceSingleton.ServiceProvider.GetService(typeof(IResourceService));
+			string format = null;
+			if (resourceService != null) {
+				if (count == 1)
+					format = TryGetString(resourceService, resourceKey + ".One");
+				format ??= TryGetString(resourceService, resourceKey);
+			}
+			string text = count.ToString(CultureInfo.CurrentCulture);
+			return format == null ? text : Parse(format, new StringTagPair("Count", text));
+		}
+
+		static string TryGetString(IResourceService resourceService, string name)
+		{
+			try {
+				return resourceService.GetString(name);
+			} catch (ResourceNotFoundException) {
+				return null;
+			}
+		}
+
+		/// <summary>
 		/// Expands ${xyz} style property values.
 		/// </summary>
 		public static string Parse(string input)

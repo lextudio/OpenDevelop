@@ -5377,10 +5377,34 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
     <value>Build failed.</value>
   </data>
   <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
-    <value>${Count} error(s)</value>
+    <value>${Count} errors</value>
   </data>
   <data name="MainWindow.CompilerMessages.WarningCount" xml:space="preserve">
-    <value>${Count} warning(s)</value>
+    <value>${Count} warnings</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount.One" xml:space="preserve">
+    <value>${Count} error</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount.One" xml:space="preserve">
+    <value>${Count} warning</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
+    <value>${Count} Errors</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount.One" xml:space="preserve">
+    <value>${Count} Error</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount" xml:space="preserve">
+    <value>${Count} Warnings</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount.One" xml:space="preserve">
+    <value>${Count} Warning</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount" xml:space="preserve">
+    <value>${Count} Messages</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount.One" xml:space="preserve">
+    <value>${Count} Message</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildFinished" xml:space="preserve">
     <value>Build finished successfully.</value>
@@ -5995,19 +6019,19 @@ Shows the full callstack of the error.</comment>
     <value>Errors</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.Label" xml:space="preserve">
-    <value>${TaskService.Errors} Errors</value>
+    <value>${TaskService.ErrorCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.ToolTip" xml:space="preserve">
     <value>Select whether errors are displayed in the list.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>${TaskService.Messages} Messages</value>
+    <value>${TaskService.MessageCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
     <value>Select whether messages are displayed in the list.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
-    <value>${TaskService.Warnings} Warnings</value>
+    <value>${TaskService.WarningCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.ToolTip" xml:space="preserve">
     <value>Select whether warnings are displayed in the list.</value>
