@@ -18,3 +18,24 @@ public interface IChatInlineCompletionProvider
 	/// <summary>The text to insert at the caret, possibly several lines; null for none.</summary>
 	Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Which agent and model complete code: the Chat window's (the default), or the ones picked for completion in Tools &gt;
+/// Options when the user turned "use the chat model" off. An empty model is the agent's own default.
+/// </summary>
+public static class ChatCompletionRouting
+{
+	public static (string ProviderId, string? Model) Resolve(
+		bool useChatModel,
+		string chatProviderId,
+		string? chatModel,
+		string? completionProviderId,
+		string? completionModel)
+	{
+		if (useChatModel || string.IsNullOrWhiteSpace(completionProviderId))
+			return (chatProviderId, Normalize(chatModel));
+		return (completionProviderId.Trim(), Normalize(completionModel));
+	}
+
+	public static string? Normalize(string? model) => string.IsNullOrWhiteSpace(model) ? null : model.Trim();
+}

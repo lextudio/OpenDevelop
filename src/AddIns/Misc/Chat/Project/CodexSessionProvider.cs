@@ -11,8 +11,57 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider
+public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatModelProvider
 {
+	string? model;
+
+	/// <inheritdoc/>
+	public string? Model {
+		get => model;
+		set => model = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+	}
+
+	/// <summary>
+	/// The models Codex shows in its own picker: its model cache (<c>$CODEX_HOME/models_cache.json</c>, refreshed by
+	/// Codex itself), the entries it lists rather than hides, in its priority order, with its description.
+	/// </summary>
+	public async Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default)
+	{
+		var home = Environment.GetEnvironmentVariable("CODEX_HOME");
+		if (string.IsNullOrWhiteSpace(home))
+			home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
+		var cache = Path.Combine(home, "models_cache.json");
+		if (!File.Exists(cache))
+			return Array.Empty<ChatModelChoice>();
+		try {
+			await using var stream = File.OpenRead(cache);
+			using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+			return ParseModelCache(document.RootElement);
+		} catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) {
+			return Array.Empty<ChatModelChoice>();
+		}
+	}
+
+	internal static IReadOnlyList<ChatModelChoice> ParseModelCache(JsonElement root)
+	{
+		var models = GetProperty(root, "models");
+		if (models.ValueKind != JsonValueKind.Array)
+			return Array.Empty<ChatModelChoice>();
+		return models.EnumerateArray()
+			.Where(entry => GetString(GetProperty(entry, "visibility")) is null or "list")
+			.Select(entry => (slug: GetString(GetProperty(entry, "slug")), priority: GetProperty(entry, "priority"), description: GetString(GetProperty(entry, "description"))))
+			.Where(entry => !string.IsNullOrWhiteSpace(entry.slug))
+			.OrderBy(entry => entry.priority.ValueKind == JsonValueKind.Number ? entry.priority.GetDouble() : double.MaxValue)
+			.Select(entry => new ChatModelChoice(entry.slug!, entry.description))
+			.ToArray();
+	}
+
+	static string? GetString(JsonElement element) => element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+
+	/// <summary>The command, then <c>-m model</c> when one is picked, then the rest.</summary>
+	string[] WithModel(string[] command, string[] rest)
+		=> model == null ? command.Concat(rest).ToArray() : command.Concat(new[] { "-m", model }).Concat(rest).ToArray();
+
 	readonly Lazy<CodexInlineCompleter> completer;
 
 	/// <summary>Through one resident <c>codex app-server</c> (<see cref="CodexInlineCompleter"/>), created once.</summary>
@@ -88,7 +137,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 		await ChatProcessRunner.RunAsync(
 			executable,
-			new[] { "exec", "resume", "--json", session.SessionId, prompt },
+			WithModel(new[] { "exec", "resume" }, new[] { "--json", session.SessionId, prompt }),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false);
@@ -148,7 +197,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		try {
 			try {
 				await client.ResumeThreadAsync(session.SessionId, lifetime.Token).ConfigureAwait(false);
-				await client.StartTurnAsync(session.SessionId, prompt, lifetime.Token).ConfigureAwait(false);
+				await client.StartTurnAsync(session.SessionId, prompt, lifetime.Token, Model).ConfigureAwait(false);
 			} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
 				throw new TimeoutException("Codex did not start the turn within 10 minutes.");
 			}
@@ -185,7 +234,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		ValidateSession(session);
 		return new ChatSessionLaunchInfo(
 			executable,
-			new[] { "resume", "-C", session.WorkspaceDirectory, session.SessionId },
+			WithModel(new[] { "resume" }, new[] { "-C", session.WorkspaceDirectory, session.SessionId }),
 			session.WorkspaceDirectory,
 			"Codex — " + session.SessionId,
 			"codex:" + session.SessionId);
@@ -197,7 +246,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 			throw new ArgumentException("A workspace directory is required.", nameof(workspaceDirectory));
 		return new ChatSessionLaunchInfo(
 			executable,
-			new[] { "-C", workspaceDirectory },
+			WithModel(Array.Empty<string>(), new[] { "-C", workspaceDirectory }),
 			workspaceDirectory,
 			"Codex — new session",
 			"codex:new:" + Guid.NewGuid().ToString("D"));

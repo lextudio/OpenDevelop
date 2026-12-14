@@ -10,8 +10,43 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider
+public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatModelProvider
 {
+	string? model;
+
+	/// <summary>
+	/// The model <c>opencode run</c> uses (<c>provider/model</c>); null for the configured one. OpenCode's terminal UI has
+	/// no model option, so a session opened in the terminal picks its model there.
+	/// </summary>
+	public string? Model {
+		get => model;
+		set => model = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+	}
+
+	/// <summary>Every model <c>opencode models</c> lists, one per line, in its order.</summary>
+	public async Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default)
+	{
+		string output;
+		try {
+			output = await ChatProcessRunner.RunAsync(executable, new[] { "models" }, Environment.CurrentDirectory, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+		} catch (Exception ex) when (ex is ChatProviderUnavailableException or InvalidOperationException or TimeoutException) {
+			return Array.Empty<ChatModelChoice>();
+		}
+		return ParseModelList(output);
+	}
+
+	internal static IReadOnlyList<ChatModelChoice> ParseModelList(string output)
+		=> output.Split('\n')
+			.Select(line => line.Trim())
+			.Where(line => line.Length > 0 && !line.Contains(' ') && line.Contains('/'))
+			.Distinct(StringComparer.Ordinal)
+			.Select(line => new ChatModelChoice(line))
+			.ToArray();
+
+	/// <summary>The command, then <c>-m model</c> when one is picked, then the rest.</summary>
+	string[] WithModel(string[] command, string[] rest)
+		=> model == null ? command.Concat(rest).ToArray() : command.Concat(new[] { "-m", model }).Concat(rest).ToArray();
+
 	/// <summary>One <c>opencode run</c> per request, with the chosen model (else the configured one) and the user's login.</summary>
 	public async Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken)
 	{
@@ -112,7 +147,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 		await ChatProcessRunner.RunAsync(
 			executable,
-			new[] { "run", "--session", session.SessionId, "--format", "json", prompt },
+			WithModel(new[] { "run" }, new[] { "--session", session.SessionId, "--format", "json", prompt }),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false);
@@ -135,7 +170,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 		var completed = false;
 		await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
 			executable,
-			new[] { "run", "--session", session.SessionId, "--format", "json", prompt },
+			WithModel(new[] { "run" }, new[] { "--session", session.SessionId, "--format", "json", prompt }),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false)) {

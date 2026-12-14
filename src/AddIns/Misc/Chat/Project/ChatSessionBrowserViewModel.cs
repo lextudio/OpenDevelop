@@ -178,32 +178,123 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	int visibleMessageCount;
 	string? resumeCommandText;
 
-	readonly Dictionary<string, string> completionModels = new(StringComparer.Ordinal);
+	/// <summary>What the model list shows for "no model picked": the agent's own default.</summary>
+	public const string DefaultModelLabel = "Default model";
+
+	readonly Dictionary<string, string> chatModels = new(StringComparer.Ordinal);
+	readonly object modelGate = new();
+	readonly Dictionary<string, Task<IReadOnlyList<ChatModelChoice>>> modelLists = new(StringComparer.Ordinal);
+	ObservableCollection<string> chatModelItems = new() { DefaultModelLabel };
 
 	/// <summary>
-	/// The model the selected agent completes code with in the editor (its id as that agent's CLI takes it, such as
-	/// <c>haiku</c>, <c>gpt-6-luna</c> or <c>opencode/deepseek-v4.1-flash-free</c>); empty for the agent's own default.
-	/// Kept per agent, so switching agents shows each one's choice.
+	/// The selected agent's models as its CLI lists them, after <see cref="DefaultModelLabel"/>. Replaced as a whole (one
+	/// change for the IDE to mirror, not one per model: OpenCode can list hundreds). An ObservableCollection, the list
+	/// type the Remote UI mirror understands; it is never changed after it is set.
 	/// </summary>
-	public string CompletionModel {
-		get => SelectedProvider != null && completionModels.TryGetValue(SelectedProvider.Id, out var model) ? model : string.Empty;
-		set {
-			if (SelectedProvider == null)
-				return;
-			value = value?.Trim() ?? string.Empty;
-			if (CompletionModel == value)
-				return;
-			completionModels[SelectedProvider.Id] = value;
-			OnPropertyChanged(nameof(CompletionModel));
+	public ObservableCollection<string> ChatModels {
+		get => chatModelItems;
+		private set {
+			chatModelItems = value;
+			OnPropertyChanged(nameof(ChatModels));
 		}
 	}
 
-	/// <summary>The saved completion models, by agent id, as the tool window read them from the settings.</summary>
-	public void InitializeCompletionModels(IReadOnlyDictionary<string, string> models)
+	/// <summary>
+	/// The model the selected agent chats with: one from <see cref="ChatModels"/> or a name typed in;
+	/// <see cref="DefaultModelLabel"/> (or nothing) for the agent's own default. Kept per agent.
+	/// </summary>
+	public string ChatModel {
+		get => SelectedProvider != null && chatModels.TryGetValue(SelectedProvider.Id, out var model) && model.Length > 0 ? model : DefaultModelLabel;
+		set {
+			if (SelectedProvider is not { } provider)
+				return;
+			var model = value?.Trim() ?? string.Empty;
+			if (string.Equals(model, DefaultModelLabel, StringComparison.Ordinal))
+				model = string.Empty;
+			chatModels.TryGetValue(provider.Id, out var current);
+			if (string.Equals(current ?? string.Empty, model, StringComparison.Ordinal))
+				return;
+			chatModels[provider.Id] = model;
+			ApplyModel(provider);
+			OnPropertyChanged(nameof(ChatModel));
+			OnPropertyChanged(nameof(ChatModelDescription));
+		}
+	}
+
+	/// <summary>The agent's own description of the chosen model, when its CLI gives one.</summary>
+	public string ChatModelDescription {
+		get {
+			if (SelectedProvider is not { } provider || ChatModel == DefaultModelLabel)
+				return "The agent's own default model";
+			Task<IReadOnlyList<ChatModelChoice>>? list;
+			lock (modelGate)
+				modelLists.TryGetValue(provider.Id, out list);
+			return list is { IsCompletedSuccessfully: true }
+				? list.Result.FirstOrDefault(choice => choice.Id == ChatModel)?.Description ?? ChatModel
+				: ChatModel;
+		}
+	}
+
+	/// <summary>The saved chat models, by agent id, as the tool window read them from the settings.</summary>
+	public void InitializeChatModels(IReadOnlyDictionary<string, string> models)
 	{
 		foreach (var (id, model) in models)
-			completionModels[id] = model ?? string.Empty;
-		OnPropertyChanged(nameof(CompletionModel));
+			chatModels[id] = model?.Trim() ?? string.Empty;
+		foreach (var provider in Providers)
+			ApplyModel(provider);
+		OnPropertyChanged(nameof(ChatModel));
+		OnPropertyChanged(nameof(ChatModelDescription));
+	}
+
+	void ApplyModel(ChatProviderItemViewModel provider)
+	{
+		if (provider.Provider is IChatModelProvider agent)
+			agent.Model = chatModels.TryGetValue(provider.Id, out var model) && model.Length > 0 ? model : null;
+	}
+
+	static async Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(IChatSessionProvider provider)
+	{
+		try {
+			return provider is IChatModelProvider agent ? await agent.ListModelsAsync().ConfigureAwait(false) : Array.Empty<ChatModelChoice>();
+		} catch (Exception) {
+			return Array.Empty<ChatModelChoice>();
+		}
+	}
+
+	/// <summary>
+	/// <see cref="DefaultModelLabel"/>, then the agent's models, then <paramref name="selected"/> when the agent does not
+	/// list it (a model the user typed stays selectable).
+	/// </summary>
+	public static IReadOnlyList<string> ModelItems(IReadOnlyList<ChatModelChoice> list, string selected)
+	{
+		var items = new List<string> { DefaultModelLabel };
+		foreach (var choice in list)
+			if (!items.Contains(choice.Id))
+				items.Add(choice.Id);
+		if (!string.IsNullOrWhiteSpace(selected) && !items.Contains(selected))
+			items.Add(selected);
+		return items;
+	}
+
+	/// <summary>Fills <see cref="ChatModels"/> with the selected agent's list, asking its CLI once.</summary>
+	public async Task LoadChatModelsAsync()
+	{
+		if (SelectedProvider is not { } provider)
+			return;
+		Task<IReadOnlyList<ChatModelChoice>> loading;
+		lock (modelGate) {
+			// One query per agent, shared by every caller (the window and the agent switch can ask at the same time).
+			if (!modelLists.TryGetValue(provider.Id, out loading!)) {
+				loading = ListModelsAsync(provider.Provider);
+				modelLists[provider.Id] = loading;
+			}
+		}
+		var list = await loading.ConfigureAwait(false);
+		if (!ReferenceEquals(SelectedProvider, provider))
+			return;
+		ChatModels = new ObservableCollection<string>(ModelItems(list, ChatModel));
+		OnPropertyChanged(nameof(ChatModel));
+		OnPropertyChanged(nameof(ChatModelDescription));
 	}
 
 	public ChatSessionBrowserViewModel(
@@ -327,7 +418,9 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			}
 			OnPropertyChanged(nameof(SelectedProvider));
 			OnPropertyChanged(nameof(CanListAllProjects));
-			OnPropertyChanged(nameof(CompletionModel));
+			OnPropertyChanged(nameof(ChatModel));
+			OnPropertyChanged(nameof(ChatModelDescription));
+			_ = LoadChatModelsAsync();
 			UpdateCommands();
 			UpdateResumeCommand();
 			if (!suppressProviderRefresh)

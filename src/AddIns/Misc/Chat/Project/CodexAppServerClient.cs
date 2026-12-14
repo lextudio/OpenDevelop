@@ -112,7 +112,8 @@ internal sealed class CodexAppServerClient : IAsyncDisposable
 		return RequestAsync("thread/resume", new { threadId, excludeTurns = true }, cancellationToken);
 	}
 
-	public Task<JsonElement> StartTurnAsync(string threadId, string prompt, CancellationToken cancellationToken)
+	/// <param name="model">The model for this turn (and the thread's next ones); null to leave the thread's own.</param>
+	public Task<JsonElement> StartTurnAsync(string threadId, string prompt, CancellationToken cancellationToken, string? model = null)
 	{
 		if (string.IsNullOrWhiteSpace(threadId))
 			throw new ArgumentException("A thread id is required.", nameof(threadId));
@@ -120,7 +121,9 @@ internal sealed class CodexAppServerClient : IAsyncDisposable
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 		return RequestAsync(
 			"turn/start",
-			new { threadId, input = new[] { new { type = "text", text = prompt } } },
+			model == null
+				? new { threadId, input = new[] { new { type = "text", text = prompt } } }
+				: (object)new { threadId, input = new[] { new { type = "text", text = prompt } }, model },
 			cancellationToken);
 	}
 

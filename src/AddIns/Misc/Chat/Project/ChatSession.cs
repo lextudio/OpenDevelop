@@ -126,3 +126,19 @@ public sealed class ChatProviderUnavailableException : Exception
 	{
 	}
 }
+
+/// <summary>A model an agent offers, as its CLI names it, with the agent's own description when it gives one.</summary>
+public sealed record ChatModelChoice(string Id, string? Description = null);
+
+/// <summary>
+/// An agent whose model the user can pick. The list is whatever the agent's CLI reports, in its order: the IDE does not
+/// rank models or say which is cheaper, because the CLIs do not say so.
+/// </summary>
+public interface IChatModelProvider
+{
+	/// <summary>The model chats run with; null for the agent's own default.</summary>
+	string? Model { get; set; }
+
+	/// <summary>The models the agent's CLI offers; empty when it cannot list them.</summary>
+	Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default);
+}

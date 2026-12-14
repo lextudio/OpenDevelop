@@ -10,8 +10,33 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider
+public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatModelProvider
 {
+	/// <summary>
+	/// Claude Code has no command that lists models; these are the aliases its <c>--model</c> option documents, which
+	/// always mean that family's current model. A full model name can still be typed.
+	/// </summary>
+	static readonly IReadOnlyList<ChatModelChoice> ModelAliases = new[] {
+		new ChatModelChoice("haiku"),
+		new ChatModelChoice("sonnet"),
+		new ChatModelChoice("opus"),
+	};
+
+	string? model;
+
+	/// <inheritdoc/>
+	public string? Model {
+		get => model;
+		set => model = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+	}
+
+	public Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default)
+		=> Task.FromResult(ModelAliases);
+
+	/// <summary><c>--model model</c> first when one is picked, then the arguments.</summary>
+	string[] WithModel(params string[] arguments)
+		=> model == null ? arguments : new[] { "--model", model }.Concat(arguments).ToArray();
+
 	/// <summary>
 	/// One <c>claude -p</c> run per request on the chosen model, saved nowhere and with the file and shell tools
 	/// turned off. Claude Code keeps the login and quota; the IDE holds no key.
@@ -120,7 +145,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 		await ChatProcessRunner.RunAsync(
 			executable,
-			new[] { "--print", "--resume", session.SessionId, "--output-format", "json", prompt },
+			WithModel("--print", "--resume", session.SessionId, "--output-format", "json", prompt),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false);
@@ -143,14 +168,13 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		var completed = false;
 		await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
 			executable,
-			new[] {
+			WithModel(
 				"--print",
 				"--resume", session.SessionId,
 				"--output-format", "stream-json",
 				"--include-partial-messages",
 				"--verbose",
-				prompt,
-			},
+				prompt),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false)) {
@@ -235,7 +259,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		ValidateSession(session);
 		return new ChatSessionLaunchInfo(
 			executable,
-			new[] { "--resume", session.SessionId },
+			WithModel("--resume", session.SessionId),
 			session.WorkspaceDirectory,
 			"Claude Code — " + session.SessionId,
 			"claude-code:" + session.SessionId);
@@ -248,7 +272,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		var sessionId = Guid.NewGuid().ToString("D");
 		return new ChatSessionLaunchInfo(
 			executable,
-			new[] { "--session-id", sessionId },
+			WithModel("--session-id", sessionId),
 			workspaceDirectory,
 			"Claude Code — new session",
 			"claude-code:" + sessionId);

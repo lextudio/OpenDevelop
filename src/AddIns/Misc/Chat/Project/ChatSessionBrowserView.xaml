@@ -146,12 +146,13 @@
 						</DataTemplate>
 					</ComboBox.ItemTemplate>
 				</ComboBox>
-				<TextBox x:Name="CompletionModelText"
-				         Width="140"
-				         Margin="4,0,0,0"
-				         VerticalContentAlignment="Center"
-				         Text="{Binding CompletionModel, UpdateSourceTrigger=PropertyChanged}"
-				         ToolTip="Model for code completion in the editor (empty: the agent's default)" />
+				<ComboBox x:Name="ModelList"
+				          Width="170"
+				          Margin="4,0,0,0"
+				          IsEditable="True"
+				          ItemsSource="{Binding ChatModels}"
+				          Text="{Binding ChatModel, UpdateSourceTrigger=PropertyChanged}"
+				          ToolTip="{Binding ChatModelDescription}" />
 				<Separator />
 				<Button Style="{StaticResource IconButton}" Command="{Binding NewConversationCommand}" ToolTip="New conversation">
 					<Image Source="{core:GetBitmap Icons.16x16.Add}" Style="{StaticResource Icon}" />

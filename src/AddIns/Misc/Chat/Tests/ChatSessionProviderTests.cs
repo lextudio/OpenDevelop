@@ -871,26 +871,90 @@ public sealed class ChatSessionProviderTests
 	}
 
 	[Fact]
-	public void Completion_model_is_kept_per_agent()
+	public void Chat_model_is_kept_per_agent_and_reaches_the_agent()
 	{
 		var registry = new ChatProviderRegistry();
+		var codex = new CodexSessionProvider("codex");
 		registry.Register(new StubProvider("opencode", Array.Empty<ChatSessionSummary>()));
-		registry.Register(new StubProvider("codex", Array.Empty<ChatSessionSummary>()));
+		registry.Register(codex);
 		using var browser = new ChatSessionBrowserViewModel(registry, _ => { }, _ => Task.CompletedTask);
-		browser.InitializeCompletionModels(new Dictionary<string, string> { ["codex"] = "gpt-6-luna" });
-		var changed = new List<string?>();
-		browser.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+		browser.InitializeChatModels(new Dictionary<string, string> { ["codex"] = "gpt-6-luna" });
+		Assert.Equal("gpt-6-luna", codex.Model);
 
 		Assert.Equal("opencode", browser.SelectedProvider!.Id);
-		Assert.Equal(string.Empty, browser.CompletionModel);
-		browser.CompletionModel = "  opencode/deepseek-v4.1-flash-free ";
-		Assert.Equal("opencode/deepseek-v4.1-flash-free", browser.CompletionModel);
-		Assert.Contains(nameof(ChatSessionBrowserViewModel.CompletionModel), changed);
+		Assert.Equal(ChatSessionBrowserViewModel.DefaultModelLabel, browser.ChatModel);
+		browser.ChatModel = ("  opencode/deepseek-v4.1-flash-free ");
+		Assert.Equal("opencode/deepseek-v4.1-flash-free", browser.ChatModel);
 
 		browser.SelectedProvider = browser.Providers[1];
-		Assert.Equal("gpt-6-luna", browser.CompletionModel);
+		Assert.Equal("gpt-6-luna", browser.ChatModel);
+		browser.ChatModel = ChatSessionBrowserViewModel.DefaultModelLabel;
+		Assert.Null(codex.Model);
 		browser.SelectedProvider = browser.Providers[0];
-		Assert.Equal("opencode/deepseek-v4.1-flash-free", browser.CompletionModel);
+		Assert.Equal("opencode/deepseek-v4.1-flash-free", browser.ChatModel);
+	}
+
+	[Fact]
+	public void Model_list_starts_with_the_default_and_keeps_a_typed_model()
+	{
+		var list = new[] { new ChatModelChoice("a"), new ChatModelChoice("b"), new ChatModelChoice("a") };
+		Assert.Equal(new[] { ChatSessionBrowserViewModel.DefaultModelLabel, "a", "b" }, ChatSessionBrowserViewModel.ModelItems(list, "b"));
+		Assert.Equal(new[] { ChatSessionBrowserViewModel.DefaultModelLabel, "a", "b", "typed" }, ChatSessionBrowserViewModel.ModelItems(list, "typed"));
+		Assert.Equal(new[] { ChatSessionBrowserViewModel.DefaultModelLabel, "a", "b" }, ChatSessionBrowserViewModel.ModelItems(list, ChatSessionBrowserViewModel.DefaultModelLabel));
+	}
+
+	[Fact]
+	public void Codex_chat_model_is_passed_to_every_launch()
+	{
+		var codex = new CodexSessionProvider("codex") { Model = "gpt-6-luna" };
+		var launch = codex.CreateNewSessionLaunchInfo("/work");
+		Assert.Equal(new[] { "-m", "gpt-6-luna", "-C", "/work" }, launch.Arguments);
+		var resume = codex.CreateLaunchInfo(new ChatSessionReference("codex", "s1", "/work"));
+		Assert.Equal(new[] { "resume", "-m", "gpt-6-luna", "-C", "/work", "s1" }, resume.Arguments);
+		codex.Model = " ";
+		Assert.Equal(new[] { "-C", "/work" }, codex.CreateNewSessionLaunchInfo("/work").Arguments);
+	}
+
+	[Fact]
+	public void Claude_chat_model_is_passed_to_terminal_launches()
+	{
+		var claude = new ClaudeCodeSessionProvider("claude", "/tmp/none") { Model = "haiku" };
+		Assert.Equal(new[] { "--model", "haiku", "--resume", "s1" }, claude.CreateLaunchInfo(new ChatSessionReference("claude-code", "s1", "/work")).Arguments);
+	}
+
+	[Fact]
+	public void Codex_models_come_from_its_cache_listed_entries_in_priority_order()
+	{
+		using var document = System.Text.Json.JsonDocument.Parse("""
+			{ "models": [
+				{ "slug": "b", "priority": 2, "visibility": "list", "description": "Second" },
+				{ "slug": "hidden", "priority": 0, "visibility": "hide" },
+				{ "slug": "a", "priority": 1, "visibility": "list", "description": "First" }
+			] }
+			""");
+		var models = CodexSessionProvider.ParseModelCache(document.RootElement);
+		Assert.Equal(new[] { "a", "b" }, models.Select(m => m.Id));
+		Assert.Equal("First", models[0].Description);
+	}
+
+	[Fact]
+	public void OpenCode_models_are_the_lines_it_lists()
+	{
+		var models = OpenCodeSessionProvider.ParseModelList("anthropic/claude-haiku-4-5\r\nopencode/deepseek-v4.1-flash-free\n\nnot a model line\n");
+		Assert.Equal(new[] { "anthropic/claude-haiku-4-5", "opencode/deepseek-v4.1-flash-free" }, models.Select(m => m.Id));
+	}
+
+	[Theory]
+	[InlineData(true, "codex", "gpt-6-luna", "claude-code", "haiku", "codex", "gpt-6-luna")]
+	[InlineData(true, "codex", "", "claude-code", "haiku", "codex", null)]
+	[InlineData(false, "codex", "gpt-6-luna", "claude-code", "haiku", "claude-code", "haiku")]
+	[InlineData(false, "codex", "gpt-6-luna", "claude-code", " ", "claude-code", null)]
+	[InlineData(false, "codex", "gpt-6-luna", "", "haiku", "codex", "gpt-6-luna")]
+	public void Completion_follows_the_chat_unless_turned_off(bool useChat, string chatId, string chatModel, string completionId, string completionModel, string expectedId, string? expectedModel)
+	{
+		var (id, model) = ChatCompletionRouting.Resolve(useChat, chatId, chatModel, completionId, completionModel);
+		Assert.Equal(expectedId, id);
+		Assert.Equal(expectedModel, model);
 	}
 
 	sealed class StubProvider(
