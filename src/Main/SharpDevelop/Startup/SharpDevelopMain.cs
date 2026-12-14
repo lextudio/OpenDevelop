@@ -65,6 +65,14 @@ namespace ICSharpCode.SharpDevelop.Startup
 		public static void Main(string[] args)
 		{
 			mainEnteredTimestamp = Stopwatch.GetTimestamp();
+#if LIBREWPF_CUSTOM_EXTENSIONS
+			// Set the Linux default before the first compositor, including the splash screen.
+			if (OperatingSystem.IsLinux()) {
+				const string nativeText = System.Windows.Media.ProGPU.ProGpuWpfTextRendering.NativeGlyphRasterizationSwitchName;
+				if (!AppContext.TryGetSwitch(nativeText, out _))
+					AppContext.SetSwitch(nativeText, true);
+			}
+#endif
 			try {
 				mainEnteredSinceProcessStart = (long)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds;
 			} catch { }
