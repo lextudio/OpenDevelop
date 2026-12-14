@@ -10968,7 +10968,7 @@ Press Esc to cancel this operation.</value>
     <value>the selected SDK '{0}' is not usable, so a system SDK was chosen automatically (matching this IDE's architecture first, then the highest version)</value>
   </data>
   <data name="Build.Sdk.ReasonDefault" xml:space="preserve">
-    <value>no SDK is selected in Options; a supported system SDK was chosen automatically (matching this IDE's architecture first, then the highest version)</value>
+    <value>no SDK is selected in Options; this IDE session's startup SDK was used (its architecture was fixed at startup)</value>
   </data>
   <data name="Build.Sdk.ReasonGlobalJson" xml:space="preserve">
     <value>the project's global.json pins this SDK version</value>

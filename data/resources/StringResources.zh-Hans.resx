@@ -10530,7 +10530,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>所选 SDK“{0}”不可用，因此自动选择了系统 SDK（优先与此 IDE 架构一致的，其次版本最高的）</value>
   </data>
   <data name="Build.Sdk.ReasonDefault" xml:space="preserve">
-    <value>选项中未选择 SDK；自动选择了受支持的系统 SDK（优先与此 IDE 架构一致的，其次版本最高的）</value>
+    <value>选项中未选择 SDK；使用了本次 IDE 会话的启动 SDK（其架构在启动时已确定）</value>
   </data>
   <data name="Build.Sdk.ReasonGlobalJson" xml:space="preserve">
     <value>项目的 global.json 固定了此 SDK 版本</value>
