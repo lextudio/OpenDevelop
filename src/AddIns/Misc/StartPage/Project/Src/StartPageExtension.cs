@@ -121,7 +121,28 @@ namespace ICSharpCode.StartPage
 			            </ListView.ContextMenu>
 			            <ListView.View>
 			              <GridView>
-			                <GridViewColumn Header="{core:Localize Global.Name}" DisplayMemberBinding="{Binding Name}" />
+			                <!-- The name is a link that opens the solution on one click, as before the port. A double-click
+			                     MouseBinding on the ListView alone never fires: the ListViewItem handles the mouse-down. -->
+			                <GridViewColumn Header="{core:Localize Global.Name}">
+			                  <GridViewColumn.CellTemplate>
+			                    <DataTemplate>
+			                      <Button x:Name="OpenRecentLink" Content="{Binding Name}" Cursor="Hand"
+			                              Command="{Binding DataContext.Open, RelativeSource={RelativeSource AncestorType=ListView}}"
+			                              CommandParameter="{Binding}">
+			                        <Button.Template>
+			                          <ControlTemplate TargetType="Button">
+			                            <TextBlock x:Name="LinkText" Text="{TemplateBinding Content}" Foreground="{DynamicResource Selection}" />
+			                            <ControlTemplate.Triggers>
+			                              <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}}" Value="True">
+			                                <Setter TargetName="LinkText" Property="Foreground" Value="{DynamicResource SelectionForeground}" />
+			                              </DataTrigger>
+			                            </ControlTemplate.Triggers>
+			                          </ControlTemplate>
+			                        </Button.Template>
+			                      </Button>
+			                    </DataTemplate>
+			                  </GridViewColumn.CellTemplate>
+			                </GridViewColumn>
 			                <GridViewColumn Header="{core:Localize StartPage.StartMenu.ModifiedTable}" DisplayMemberBinding="{Binding LastModification}" />
 			                <GridViewColumn Header="{core:Localize StartPage.StartMenu.LocationTable}" DisplayMemberBinding="{Binding Path}" />
 			              </GridView>
