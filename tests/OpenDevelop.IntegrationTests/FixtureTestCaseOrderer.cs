@@ -73,6 +73,11 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("ClassicSolutionUnloadIntegrationTests", StringComparison.Ordinal)) return 84;
         // Isolated IDE per fact with a pre-trusted, generated JS/TS/ASP.NET Core workspace: F5 debugging over CDP.
         if (testName.Contains("ScriptDebuggingIntegrationTests", StringComparison.Ordinal)) return 90;
+        // Isolated IDEs on empty configuration directories ("98 ..." collections): what RC3 checked by hand.
+        if (testName.Contains("FreshConfigurationIntegrationTests", StringComparison.Ordinal)) return 91;
+        if (testName.Contains("SyntaxThemeIntegrationTests", StringComparison.Ordinal)) return 92;
+        if (testName.Contains("SharedProjectBuildIntegrationTests", StringComparison.Ordinal)) return 93;
+        if (testName.Contains("ErrorListFilterIntegrationTests", StringComparison.Ordinal)) return 94;
         return 1000;
     }
 

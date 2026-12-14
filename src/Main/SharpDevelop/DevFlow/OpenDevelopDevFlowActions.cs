@@ -1863,7 +1863,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		});
 	}
 
-	[DevFlowAction("od.task-list.options", Description = "Tools > Options > Task List: builds the real page, optionally adds <add> and removes <remove> (comma-separated tokens) in its list and saves it as OK does, then reports the tokens the parser uses and the tokens the Task List pad shows.")]
+	[DevFlowAction("od.task-list.options", Description = "Tools > Options > Task List: builds the real page, optionally adds <add> and removes <remove> (comma-separated tokens) in its list and saves it as OK does (also writing the properties to disk), then reports the tokens the parser uses and the tokens the Task List pad shows.")]
 	public static string TaskListOptions(string add = null, string remove = null)
 	{
 		var panel = new ICSharpCode.SharpDevelop.Gui.OptionPanels.TaskListOptionsPanel();
@@ -1875,8 +1875,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				list.Items.Add(token);
 		foreach (var token in Split(remove))
 			list.Items.Remove(token);
-		if (add != null || remove != null)
+		if (add != null || remove != null) {
 			panel.SaveOptions();
+			// Tools > Options writes the properties to disk when OK is pressed (ToolsCommands.ShowOptions); so does
+			// this, so a change survives an IDE that is stopped rather than closed.
+			SD.PropertyService.Save();
+		}
 		var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>();
 		return JsonSerializer.Serialize(new {
 			parserTokens = SD.ParserService.TaskListTokens,
