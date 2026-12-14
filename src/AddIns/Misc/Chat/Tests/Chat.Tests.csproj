@@ -23,6 +23,10 @@
     <Compile Include="..\Project\OpenCodeSessionProvider.cs" Link="Chat\OpenCodeSessionProvider.cs" />
     <Compile Include="..\Project\CodexAppServerClient.cs" Link="Chat\CodexAppServerClient.cs" />
     <Compile Include="..\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
+    <Compile Include="..\Project\InlineCompletionPrompt.cs" Link="Chat\InlineCompletionPrompt.cs" />
+    <Compile Include="..\Project\ChatExecutableLocator.cs" Link="Chat\ChatExecutableLocator.cs" />
+    <Compile Include="..\Project\ChatInlineCompletion.cs" Link="Chat\ChatInlineCompletion.cs" />
+    <Compile Include="..\Project\CodexInlineCompleter.cs" Link="Chat\CodexInlineCompleter.cs" />
     <Compile Include="..\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
     <Compile Include="..\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
   </ItemGroup>

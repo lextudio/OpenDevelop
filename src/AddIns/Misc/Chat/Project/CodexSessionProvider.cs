@@ -11,8 +11,14 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider
+public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider
 {
+	readonly Lazy<CodexInlineCompleter> completer;
+
+	/// <summary>Through one resident <c>codex app-server</c> (<see cref="CodexInlineCompleter"/>), created once.</summary>
+	public Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken)
+		=> completer.Value.GetInlineCompletionAsync(request, cancellationToken);
+
 	const string ProviderId = "codex";
 	readonly string executable;
 	readonly TimeSpan processTimeout;
@@ -20,6 +26,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 	public CodexSessionProvider(string? executable = null, TimeSpan? processTimeout = null)
 	{
 		this.executable = string.IsNullOrWhiteSpace(executable) ? ResolveExecutable() : executable;
+		completer = new Lazy<CodexInlineCompleter>(() => new CodexInlineCompleter(this.executable), LazyThreadSafetyMode.ExecutionAndPublication);
 		this.processTimeout = processTimeout ?? TimeSpan.FromSeconds(30);
 	}
 
@@ -314,17 +321,19 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		return line.Length <= 120 ? line : line[..117] + "...";
 	}
 
-	static string ResolveExecutable()
+	internal static string ResolveExecutable()
 	{
-		var configured = Environment.GetEnvironmentVariable("OD_CODEX_BIN");
-		if (!string.IsNullOrWhiteSpace(configured))
-			return configured;
+		var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+		var desktop = new List<string>();
 		if (OperatingSystem.IsMacOS()) {
-			const string appBundle = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex";
-			if (File.Exists(appBundle))
-				return appBundle;
+			// The ChatGPT desktop app ships the Codex CLI (codex-cli 0.177.4 in the app checked); a stand-alone Codex app
+			// would keep it in the same place.
+			foreach (var applications in new[] { "/Applications", Path.Combine(home, "Applications") }) {
+				desktop.Add(Path.Combine(applications, "ChatGPT.app", "Contents", "Resources", "codex-cli", "bin", "codex"));
+				desktop.Add(Path.Combine(applications, "Codex.app", "Contents", "Resources", "codex-cli", "bin", "codex"));
+			}
 		}
-		return "codex";
+		return ChatExecutableLocator.Resolve("OD_CODEX_BIN", "codex", Array.Empty<string>(), desktop);
 	}
 
 	static void ValidateSession(ChatSessionReference session)

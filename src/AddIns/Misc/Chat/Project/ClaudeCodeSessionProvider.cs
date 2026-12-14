@@ -10,8 +10,34 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider
+public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider
 {
+	/// <summary>
+	/// One <c>claude -p</c> run per request on the chosen model, saved nowhere and with the file and shell tools
+	/// turned off. Claude Code keeps the login and quota; the IDE holds no key.
+	/// </summary>
+	public async Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		if (request.Position < 0 || request.Position > request.Text.Length)
+			return null;
+		var arguments = new List<string> {
+			"-p", InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position),
+			"--output-format", "text",
+			"--no-session-persistence",
+		};
+		if (request.Model != null)
+			arguments.AddRange(new[] { "--model", request.Model });
+		arguments.AddRange(new[] { "--disallowedTools", "Bash", "Edit", "Write", "Read", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit", "Task" });
+		string answer = await ChatProcessRunner.RunAsync(
+			executable,
+			arguments,
+			InlineCompletionPrompt.WorkingDirectory(request.FilePath),
+			InlineCompletionPrompt.RequestTimeout,
+			cancellationToken).ConfigureAwait(false);
+		return InlineCompletionPrompt.CleanAnswer(answer);
+	}
+
 	const string ProviderId = "claude-code";
 	readonly string executable;
 	readonly string configDirectory;
@@ -408,19 +434,22 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 
 	static string ResolveExecutable()
 	{
-		var configured = Environment.GetEnvironmentVariable("OD_CLAUDE_BIN");
-		if (!string.IsNullOrWhiteSpace(configured))
-			return configured;
 		var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-		var local = Path.Combine(profile, ".local", "bin", "claude");
-		if (File.Exists(local))
-			return local;
+		var installed = new List<string> { Path.Combine(profile, ".local", "bin", "claude") };
+		var desktop = new List<string>();
 		if (OperatingSystem.IsMacOS()) {
-			var app = Path.Combine(profile, ".local", "share", "claude", "ClaudeCode.app", "Contents", "MacOS", "claude");
-			if (File.Exists(app))
-				return app;
+			installed.Add(Path.Combine(profile, ".local", "share", "claude", "ClaudeCode.app", "Contents", "MacOS", "claude"));
+			// The Claude desktop app keeps the Claude Code it runs under
+			// Application Support/Claude/claude-code/<version>/<build>/claude.app (2.1.345 in the app checked).
+			var root = Path.Combine(profile, "Library", "Application Support", "Claude", "claude-code");
+			desktop.AddRange(ChatExecutableLocator.Versioned(root, version => ChatExecutableLocator.Subdirectories(version)
+				.Select(build => Path.Combine(build, "claude.app", "Contents", "MacOS", "claude"))));
+		} else if (OperatingSystem.IsWindows()) {
+			var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Claude", "claude-code");
+			desktop.AddRange(ChatExecutableLocator.Versioned(root, version => ChatExecutableLocator.Subdirectories(version)
+				.Select(build => Path.Combine(build, "claude.exe"))));
 		}
-		return "claude";
+		return ChatExecutableLocator.Resolve("OD_CLAUDE_BIN", "claude", installed, desktop);
 	}
 
 	static string ResolveConfigDirectory()

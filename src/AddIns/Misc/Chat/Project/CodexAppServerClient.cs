@@ -124,6 +124,38 @@ internal sealed class CodexAppServerClient : IAsyncDisposable
 			cancellationToken);
 	}
 
+	/// <summary>
+	/// Starts a thread that is not saved, cannot write and never asks for approval: the inline completion's one-shot
+	/// request (doc/technotes/inline-completion.md in OpenDevelop).
+	/// </summary>
+	public Task<JsonElement> StartEphemeralThreadAsync(string workingDirectory, string? model, CancellationToken cancellationToken)
+	{
+		var parameters = new Dictionary<string, object> {
+			["cwd"] = workingDirectory,
+			["sandbox"] = "read-only",
+			["approvalPolicy"] = "never",
+			["ephemeral"] = true,
+			["config"] = new Dictionary<string, object> { ["model_reasoning_effort"] = "low" },
+		};
+		if (!string.IsNullOrWhiteSpace(model))
+			parameters["model"] = model;
+		return RequestAsync("thread/start", parameters, cancellationToken);
+	}
+
+	public Task<JsonElement> InterruptTurnAsync(string threadId, string turnId, CancellationToken cancellationToken)
+		=> RequestAsync("turn/interrupt", new { threadId, turnId }, cancellationToken);
+
+	/// <summary>True once the app server process has exited.</summary>
+	public bool HasExited {
+		get {
+			try {
+				return process.HasExited;
+			} catch (InvalidOperationException) {
+				return true;
+			}
+		}
+	}
+
 	async Task<JsonElement> RequestAsync(string method, object parameters, CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();

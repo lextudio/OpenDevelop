@@ -4,6 +4,7 @@ using OpenDevelop.Chat.Sessions;
 using OpenDevelop.Chat.ViewModels;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Editor;
 using OpenDevelop.Extensibility.Settings;
 using OpenDevelop.Extensibility.Shell;
 using OpenDevelop.Extensibility.ToolWindows;
@@ -17,6 +18,52 @@ public sealed class ChatExtension : Extension
 	public override ExtensionConfiguration ExtensionConfiguration => new() {
 		Metadata = new ExtensionMetadata("OpenDevelop.Chat", new Version(1, 0), "LeXtudio", "Chat", "Local coding-agent session browser"),
 	};
+}
+
+/// <summary>
+/// The editor's inline completions (ghost text) from the agent picked in the Chat window: OpenCode, Codex or Claude
+/// Code. The editor only shows the suggestion; which agent writes it is the Chat add-in's business, and switching the
+/// agent in the Chat window switches it here on the next request.
+/// </summary>
+[Contribution]
+public sealed class ChatInlineCompletionSource : InlineCompletionSource
+{
+	readonly object gate = new();
+	readonly Dictionary<string, IChatSessionProvider> providers = new(StringComparer.Ordinal);
+
+	public override InlineCompletionSourceConfiguration InlineCompletionSourceConfiguration => new("Chat agent");
+
+	public override async Task<string?> GetInlineCompletionAsync(TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		var settings = Extensibility.Settings();
+		string id = await settings.ReadEffectiveValueAsync(ChatToolWindow.ProviderSetting, cancellationToken).ConfigureAwait(false);
+		if (Provider(id) is not IChatInlineCompletionProvider agent)
+			return null;
+		string? model = ChatToolWindow.CompletionModelSettings.TryGetValue(id, out var setting)
+			? await settings.ReadEffectiveValueAsync(setting, cancellationToken).ConfigureAwait(false)
+			: null;
+		var request = new ChatInlineCompletionRequest(document.FilePath, document.Text, position, string.IsNullOrWhiteSpace(model) ? null : model.Trim());
+		return await agent.GetInlineCompletionAsync(request, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>One provider per agent for the add-in host's lifetime, so Codex keeps one resident app server.</summary>
+	IChatSessionProvider? Provider(string id)
+	{
+		lock (gate) {
+			if (providers.TryGetValue(id, out var existing))
+				return existing;
+			IChatSessionProvider? created = id switch {
+				"opencode" => new OpenCodeSessionProvider(),
+				"codex" => new CodexSessionProvider(),
+				"claude-code" => new ClaudeCodeSessionProvider(),
+				_ => null,
+			};
+			if (created != null)
+				providers[id] = created;
+			return created;
+		}
+	}
 }
 
 /// <summary>View &gt; Chat.</summary>
@@ -41,6 +88,12 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 {
 	internal static readonly Setting<string> ProviderSetting = Setting.String("Chat.Provider", "Chat provider", "opencode");
 	internal static readonly Setting<bool> AllProjectsSetting = Setting.Boolean("Chat.AllProjects", "Sessions of all projects", false);
+	/// <summary>Each agent's completion model (<see cref="ChatSessionBrowserViewModel.CompletionModel"/>), by agent id.</summary>
+	internal static readonly IReadOnlyDictionary<string, Setting<string>> CompletionModelSettings = new Dictionary<string, Setting<string>>(StringComparer.Ordinal) {
+		["opencode"] = Setting.String("Chat.CompletionModel.OpenCode", "OpenCode completion model", string.Empty),
+		["codex"] = Setting.String("Chat.CompletionModel.Codex", "Codex completion model", string.Empty),
+		["claude-code"] = Setting.String("Chat.CompletionModel.ClaudeCode", "Claude Code completion model", string.Empty),
+	};
 	internal static readonly Setting<string> LastProjectFolderSetting = Setting.String("Chat.LastProjectFolder", "Last new-project folder", string.Empty);
 
 	ChatSessionBrowserViewModel? viewModel;
@@ -73,6 +126,10 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 			await GetWorkspaceDirectoryAsync(cancellationToken),
 			await settings.ReadEffectiveValueAsync(ProviderSetting, cancellationToken),
 			await settings.ReadEffectiveValueAsync(AllProjectsSetting, cancellationToken));
+		var models = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var (id, setting) in CompletionModelSettings)
+			models[id] = await settings.ReadEffectiveValueAsync(setting, cancellationToken);
+		model.InitializeCompletionModels(models);
 		_ = model.CheckProviderAvailabilityAsync();
 		return new RemoteUserControl(model, Xaml);
 	}
@@ -84,6 +141,10 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		var settings = Extensibility.Settings();
 		if (e.PropertyName == nameof(ChatSessionBrowserViewModel.SelectedProvider))
 			_ = settings.WriteValueAsync(ProviderSetting, model.SelectedProvider?.Id ?? string.Empty, CancellationToken.None);
+		else if (e.PropertyName == nameof(ChatSessionBrowserViewModel.CompletionModel)
+		         && model.SelectedProvider is { } provider
+		         && CompletionModelSettings.TryGetValue(provider.Id, out var modelSetting))
+			_ = settings.WriteValueAsync(modelSetting, model.CompletionModel, CancellationToken.None);
 		else if (e.PropertyName == nameof(ChatSessionBrowserViewModel.AllProjects))
 			_ = settings.WriteValueAsync(AllProjectsSetting, model.AllProjects, CancellationToken.None);
 	}

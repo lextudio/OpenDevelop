@@ -10,6 +10,9 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Chat needs the clipboard, the terminal and workspace trust, which OpenDevelop 6.0 marks as evaluation APIs
+         (ODEXT003): opting in here is deliberate, and a change to them breaks this build rather than the add-in at run time. -->
+    <NoWarn>$(NoWarn);ODEXT003</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- Remote UI: the XAML is sent to the IDE as text, not compiled here. -->

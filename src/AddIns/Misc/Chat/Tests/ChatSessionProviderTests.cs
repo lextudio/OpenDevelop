@@ -870,6 +870,29 @@ public sealed class ChatSessionProviderTests
 		Assert.True(condition(), "The expected state was not reached in time.");
 	}
 
+	[Fact]
+	public void Completion_model_is_kept_per_agent()
+	{
+		var registry = new ChatProviderRegistry();
+		registry.Register(new StubProvider("opencode", Array.Empty<ChatSessionSummary>()));
+		registry.Register(new StubProvider("codex", Array.Empty<ChatSessionSummary>()));
+		using var browser = new ChatSessionBrowserViewModel(registry, _ => { }, _ => Task.CompletedTask);
+		browser.InitializeCompletionModels(new Dictionary<string, string> { ["codex"] = "gpt-6-luna" });
+		var changed = new List<string?>();
+		browser.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+		Assert.Equal("opencode", browser.SelectedProvider!.Id);
+		Assert.Equal(string.Empty, browser.CompletionModel);
+		browser.CompletionModel = "  opencode/deepseek-v4.1-flash-free ";
+		Assert.Equal("opencode/deepseek-v4.1-flash-free", browser.CompletionModel);
+		Assert.Contains(nameof(ChatSessionBrowserViewModel.CompletionModel), changed);
+
+		browser.SelectedProvider = browser.Providers[1];
+		Assert.Equal("gpt-6-luna", browser.CompletionModel);
+		browser.SelectedProvider = browser.Providers[0];
+		Assert.Equal("opencode/deepseek-v4.1-flash-free", browser.CompletionModel);
+	}
+
 	sealed class StubProvider(
 		string id,
 		IReadOnlyList<ChatSessionSummary>? sessions = null,

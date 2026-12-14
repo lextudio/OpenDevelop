@@ -114,7 +114,7 @@ public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
 	public event PropertyChangedEventHandler? PropertyChanged;
 
 	internal IChatSessionProvider Provider { get; }
-	internal string Id => Provider.Id;
+	public string Id => Provider.Id;
 	public string DisplayName => Provider.DisplayName;
 	public bool? IsAvailable {
 		get => isAvailable;
@@ -177,6 +177,34 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	bool showSessions;
 	int visibleMessageCount;
 	string? resumeCommandText;
+
+	readonly Dictionary<string, string> completionModels = new(StringComparer.Ordinal);
+
+	/// <summary>
+	/// The model the selected agent completes code with in the editor (its id as that agent's CLI takes it, such as
+	/// <c>haiku</c>, <c>gpt-6-luna</c> or <c>opencode/deepseek-v4.1-flash-free</c>); empty for the agent's own default.
+	/// Kept per agent, so switching agents shows each one's choice.
+	/// </summary>
+	public string CompletionModel {
+		get => SelectedProvider != null && completionModels.TryGetValue(SelectedProvider.Id, out var model) ? model : string.Empty;
+		set {
+			if (SelectedProvider == null)
+				return;
+			value = value?.Trim() ?? string.Empty;
+			if (CompletionModel == value)
+				return;
+			completionModels[SelectedProvider.Id] = value;
+			OnPropertyChanged(nameof(CompletionModel));
+		}
+	}
+
+	/// <summary>The saved completion models, by agent id, as the tool window read them from the settings.</summary>
+	public void InitializeCompletionModels(IReadOnlyDictionary<string, string> models)
+	{
+		foreach (var (id, model) in models)
+			completionModels[id] = model ?? string.Empty;
+		OnPropertyChanged(nameof(CompletionModel));
+	}
 
 	public ChatSessionBrowserViewModel(
 		IChatProviderRegistry registry,
@@ -299,6 +327,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			}
 			OnPropertyChanged(nameof(SelectedProvider));
 			OnPropertyChanged(nameof(CanListAllProjects));
+			OnPropertyChanged(nameof(CompletionModel));
 			UpdateCommands();
 			UpdateResumeCommand();
 			if (!suppressProviderRefresh)

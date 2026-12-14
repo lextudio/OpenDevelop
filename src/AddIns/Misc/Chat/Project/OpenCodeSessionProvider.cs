@@ -10,8 +10,25 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider
+public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider
 {
+	/// <summary>One <c>opencode run</c> per request, with the chosen model (else the configured one) and the user's login.</summary>
+	public async Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		if (request.Position < 0 || request.Position > request.Text.Length)
+			return null;
+		string answer = await ChatProcessRunner.RunAsync(
+			executable,
+			request.Model == null
+				? new[] { "run", InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position) }
+				: new[] { "run", "-m", request.Model, InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position) },
+			InlineCompletionPrompt.WorkingDirectory(request.FilePath),
+			InlineCompletionPrompt.RequestTimeout,
+			cancellationToken).ConfigureAwait(false);
+		return InlineCompletionPrompt.CleanAnswer(answer);
+	}
+
 	const string ProviderId = "opencode";
 	readonly string executable;
 	readonly TimeSpan processTimeout;
@@ -351,17 +368,20 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 
 	static string ResolveExecutable()
 	{
-		var configured = Environment.GetEnvironmentVariable("OD_OPENCODE_BIN");
-		if (!string.IsNullOrWhiteSpace(configured))
-			return configured;
+		var installed = new List<string>();
+		var desktop = new List<string>();
+		var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 		if (OperatingSystem.IsWindows()) {
-			var candidate = Path.Combine(
+			installed.Add(Path.Combine(
 				Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-				"npm", "node_modules", "@opencode", "cli", "bin", "opencode.exe");
-			if (File.Exists(candidate))
-				return candidate;
+				"npm", "node_modules", "@opencode", "cli", "bin", "opencode.exe"));
+			desktop.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "OpenCode", "opencode-cli.exe"));
+		} else if (OperatingSystem.IsMacOS()) {
+			// The OpenCode desktop app ships its CLI as Resources/opencode-cli (v2.4.4 in the app checked).
+			foreach (var applications in new[] { "/Applications", Path.Combine(home, "Applications") })
+				desktop.Add(Path.Combine(applications, "OpenCode.app", "Contents", "Resources", "opencode-cli"));
 		}
-		return "opencode";
+		return ChatExecutableLocator.Resolve("OD_OPENCODE_BIN", "opencode", installed, desktop);
 	}
 
 	static void ValidateSession(ChatSessionReference session)
