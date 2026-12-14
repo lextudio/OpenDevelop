@@ -116,10 +116,11 @@ namespace ICSharpCode.SettingsEditor
 			  <DataGrid x:Name="SettingsGrid" Margin="6,0" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
 			            IsReadOnly="True" SelectionMode="Single" ItemsSource="{Binding Settings}" SelectedItem="{Binding SelectedSetting}">
 			    <DataGrid.Columns>
-			      <DataGridTextColumn Header="Name" Width="200" Binding="{Binding Name}" />
-			      <DataGridTextColumn Header="Type" Width="150" Binding="{Binding Type}" />
-			      <DataGridTextColumn Header="Scope" Width="100" Binding="{Binding Scope}" />
-			      <DataGridTextColumn Header="Value" Width="*" Binding="{Binding Value}" />
+			      <DataGridTextColumn Header="Name" Width="200" MinWidth="200" Binding="{Binding Name}" />
+			      <DataGridTextColumn Header="Type" Width="150" MinWidth="150" Binding="{Binding Type}" />
+			      <DataGridTextColumn Header="Scope" Width="100" MinWidth="100" Binding="{Binding Scope}" />
+			      <!-- The Value column fills what is left. The minimum widths keep the grid from squeezing the columns to fit a narrow view, so it scrolls sideways instead. -->
+			      <DataGridTextColumn Header="Value" Width="*" MinWidth="150" Binding="{Binding Value}" />
 			    </DataGrid.Columns>
 			  </DataGrid>
 			</DockPanel>
