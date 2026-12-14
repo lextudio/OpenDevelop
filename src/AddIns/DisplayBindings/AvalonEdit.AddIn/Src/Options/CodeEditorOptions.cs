@@ -211,8 +211,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 
-		bool showMinimap;
-		[DefaultValue(false)]
+		bool showMinimap = true;
+		[DefaultValue(true)]
 		public bool ShowMinimap {
 			get { return showMinimap; }
 			set {

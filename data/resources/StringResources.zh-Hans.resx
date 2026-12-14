@@ -2194,6 +2194,9 @@
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox" xml:space="preserve">
     <value>显示行数(&amp;L)</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox" xml:space="preserve">
+    <value>显示缩略图</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.LineViewerStyle.FullRow" xml:space="preserve">
     <value>整行</value>
   </data>

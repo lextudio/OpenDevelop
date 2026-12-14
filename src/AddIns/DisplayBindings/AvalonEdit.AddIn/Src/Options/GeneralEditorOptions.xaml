@@ -21,7 +21,7 @@
 					x:Name="checkEnableQuickClassBrowser" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.General.ShowQuickClassBrowserCheckBox}" />
 				<CheckBox 
 					x:Name="checkShowLineNumbers" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox}" />
-				<CheckBox x:Name="checkShowMinimap" Content="Show minimap" />
+				<CheckBox x:Name="checkShowMinimap" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox}" />
 				<CheckBox
 					x:Name="checkShowHiddenDefinitions" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.Markers.ShowHiddenDefinitionsCheckBox}" />
 				<CheckBox
