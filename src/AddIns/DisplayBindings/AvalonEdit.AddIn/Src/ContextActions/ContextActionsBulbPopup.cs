@@ -36,7 +36,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 	public class ContextActionsBulbPopup : ExtendedPopup
 	{
 		/// <summary>
-		/// The size of the closed bulb: the header's 12x12 image, its padding of 2 and its border of 1.
+		/// The size of the closed bulb's 18x18 image.
 		/// It is as wide as the icon bar, so the bulb covers exactly one icon bar cell.
 		/// </summary>
 		public const double BulbSize = 18;
