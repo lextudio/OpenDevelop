@@ -487,14 +487,24 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		}
 
 		/// <summary>
-		/// Resolves the SDK to actually use: the user's stored selection if it still exists on
-		/// disk and is supported (.NET 10+), otherwise a supported system default: System origin first,
-		/// then an SDK matching this process's architecture, then the highest version.
-		/// Returns <c>null</c> when no supported SDK exists; callers must report that, not fall back.
+		/// The SDK the IDE builds, tests, debugs and runs with: the one selected in Tools > Options > .NET SDK,
+		/// or with no selection the SDK fixed when this session started - the same rule as a build
+		/// (<see cref="ResolveSdkForProject"/>), never a ranking of every discovered SDK. Returns <c>null</c>
+		/// when that root has no supported (.NET 10+) SDK; callers must report that, not fall back.
 		/// </summary>
 		public static DotNetSdkInfo ResolveEffectiveSdk()
 		{
-			return ResolveEffectiveSdk(DiscoverSdks(), SelectedSdkRootPath);
+			return ResolveConfiguredSdk(SelectedSdkRootPath);
+		}
+
+		/// <summary>The Options selection <paramref name="selected"/>, or with none the startup SDK, if supported.</summary>
+		internal static DotNetSdkInfo ResolveConfiguredSdk(string selected)
+		{
+			// Do not turn a missing/invalid Options selection into a machine-wide search: that makes
+			// builds non-deterministic and can splice a task host from a different SDK into this IDE.
+			// The only fallback is the root captured at IDE startup for this session.
+			string root = string.IsNullOrWhiteSpace(selected) ? StartupSdkRootPath : selected;
+			return TryDescribeCustomRoot(root, out var sdk, out _) && IsSupportedSdk(sdk) ? sdk : null;
 		}
 
 		internal static DotNetSdkInfo ResolveEffectiveSdk(IReadOnlyList<DotNetSdkInfo> discovered)
@@ -1073,16 +1083,11 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 				if (!string.IsNullOrWhiteSpace(multiple))
 					frameworks.AddRange(multiple.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(f => f.Trim()));
 			}
-			string selected = SelectedSdkRootPath;
-			// Do not turn a missing/invalid Options selection into a machine-wide search: that makes
-			// builds non-deterministic and can splice a task host from a different SDK into this IDE.
-			// The only fallback is the root captured at IDE startup for this session.
-			string root = string.IsNullOrWhiteSpace(selected) ? StartupSdkRootPath : selected;
-			if (!TryDescribeCustomRoot(root, out var sdk, out _)
-				|| !IsSupportedSdk(sdk))
+			var sdk = ResolveConfiguredSdk(SelectedSdkRootPath);
+			if (sdk == null)
 				return null;
 			var discovered = (IReadOnlyList<DotNetSdkInfo>)new[] { sdk };
-			var choice = ResolveSdkForTargetFrameworks(discovered, root, frameworks);
+			var choice = ResolveSdkForTargetFrameworks(discovered, sdk.RootPath, frameworks);
 			// Honour a global.json exact SDK version only inside the already chosen root. It must never
 			// make a selected 10.0.200 root switch to a separate 10.0.100 installation.
 			string projectDirectory = project?.FileName == null ? null : Path.GetDirectoryName(project.FileName.ToString());

@@ -6,7 +6,7 @@ namespace OpenDevelop.IntegrationTests;
 /// <summary>
 /// A shared project (.shproj, as Visual Studio writes it, with CodeSharing imports that exist only with Visual Studio)
 /// loads beside an SDK project that imports its .projitems, and that project builds with the shared code; the build
-/// log's "Using .NET SDK" line names the SDK the IDE reports as the one in use. Its own IDE on a trusted temporary
+/// log's "Using .NET SDK" line names the SDK MSBuild really ran, and the IDE reports that SDK as the one in use. Its own IDE on a trusted temporary
 /// solution. Checked by hand for 6.0 RC3.
 /// </summary>
 [Collection("98 Shared project build (isolated IDE)")]
@@ -91,5 +91,13 @@ public sealed class SharedProjectBuildIntegrationTests
         Assert.Equal(used[0], line.Groups[1].Value);
         string usedRoot = Path.GetFullPath(Path.Combine(used[1], "..", ".."));
         Assert.Equal(Path.TrimEndingDirectorySeparator(usedRoot), Path.TrimEndingDirectorySeparator(Path.GetFullPath(line.Groups[2].Value)));
+
+        // With no SDK selected in Options, everything else that runs dotnet (test runner, debugger, project
+        // services, Keystone) uses the SDK the IDE reports as in use; it must be the one the build used, the SDK
+        // fixed at startup, not the best of every SDK on the machine.
+        var sdks = await ide.InvokeAsync("od.sdk.list");
+        Assert.True(string.IsNullOrEmpty(sdks.GetProperty("selectedRootPath").GetString()), "This journey expects no Options selection: " + sdks);
+        string effective = sdks.GetProperty("effective").GetProperty("RootPath").GetString()!;
+        Assert.Equal(Path.TrimEndingDirectorySeparator(usedRoot), Path.TrimEndingDirectorySeparator(Path.GetFullPath(effective)));
     }
 }
