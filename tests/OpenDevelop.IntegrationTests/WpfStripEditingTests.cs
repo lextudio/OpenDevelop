@@ -3,6 +3,20 @@ using Xunit;
 
 namespace OpenDevelop.IntegrationTests;
 
+internal static class WpfDesignerFixtureCleanup
+{
+    internal static async Task RestoreAsync(Func<Task> closeDocuments, string xamlPath, string originalXaml,
+        string codeBehindPath, byte[] originalCodeBehind)
+    {
+        try {
+            await closeDocuments();
+        } finally {
+            try { await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml); }
+            finally { await File.WriteAllBytesAsync(codeBehindPath, originalCodeBehind); }
+        }
+    }
+}
+
 /// <summary>
 /// Shared by the WPF designer test bases: a subclass declares the cell it runs against (<see cref="RuntimeCell"/>),
 /// which selects the sample project (the sample, never the host OS, selects the backend), and every test ends by
@@ -988,9 +1002,8 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             var afterAgain = await File.ReadAllTextAsync(codeBehindPath);
             Assert.Equal(afterAgain.IndexOf("owner_TargetUpdated", StringComparison.Ordinal), afterAgain.LastIndexOf("owner_TargetUpdated", StringComparison.Ordinal));
         } finally {
-            await app.InvokeAsync("od.close-all-document-views");
-            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
-            await File.WriteAllBytesAsync(codeBehindPath, originalCodeBehind);
+            await WpfDesignerFixtureCleanup.RestoreAsync(async () => await app.InvokeAsync("od.close-all-document-views"),
+                xamlPath, originalXaml, codeBehindPath, originalCodeBehind);
         }
     }
 
@@ -1091,9 +1104,8 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             Assert.Contains("System.Console.WriteLine(\"mine\");", kept.CodeBehind, StringComparison.Ordinal);
             Assert.Equal(1, Count(kept.CodeBehind, $"void {handler}("));
         } finally {
-            await app.InvokeAsync("od.close-all-document-views");
-            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
-            await File.WriteAllBytesAsync(codeBehindPath, originalCodeBehind);
+            await WpfDesignerFixtureCleanup.RestoreAsync(async () => await app.InvokeAsync("od.close-all-document-views"),
+                xamlPath, originalXaml, codeBehindPath, originalCodeBehind);
         }
     }
 

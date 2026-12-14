@@ -1,6 +1,10 @@
 using System;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -14,6 +18,28 @@ public class TaskServiceLiveTaskTests : IDisposable
 	public void Dispose() => TaskService.Clear();
 
 	static SDTask Error(string description) => new SDTask(null, description, 0, 0, TaskType.Error);
+
+	[Fact]
+	public void DeletedEditorAnchorIsNotReadWhileItsDeletionNotificationIsPending()
+	{
+		var document = new TextDocument("abc");
+		var editorAnchor = document.CreateAnchor(1);
+		// Model the interval after AvalonEdit deletes its anchor but before PermanentAnchor
+		// receives the delayed event, without depending on the workbench document registry.
+		var anchor = (PermanentAnchor)RuntimeHelpers.GetUninitializedObject(typeof(PermanentAnchor));
+		typeof(PermanentAnchor).GetField("baseAnchor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(anchor, editorAnchor);
+		var task = Error("deleted");
+		typeof(SDTask).GetField("position", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(task, anchor);
+		typeof(SDTask).GetField("hasLocation", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(task, true);
+
+		document.Remove(0, 2);
+
+		Assert.True(editorAnchor.IsDeleted);
+		Assert.True(anchor.IsDeleted);
+		Assert.Equal(0, task.Line);
+		Assert.Equal(0, task.Column);
+		Assert.Contains("Line=0", task.ToString());
+	}
 
 	[Fact]
 	public void TheNextResultOfAnEditorReplacesItsTasksAndKeepsUnchangedOnes()

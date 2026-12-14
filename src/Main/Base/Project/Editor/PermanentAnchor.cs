@@ -175,7 +175,8 @@ namespace ICSharpCode.SharpDevelop.Editor
 		
 		/// <inheritdoc/>
 		public bool IsDeleted {
-			get { return isDeleted; }
+			// AvalonEdit marks an anchor deleted before delivering its delayed Deleted event.
+			get { return isDeleted || (baseAnchor != null && baseAnchor.IsDeleted); }
 		}
 		
 		/// <inheritdoc/>

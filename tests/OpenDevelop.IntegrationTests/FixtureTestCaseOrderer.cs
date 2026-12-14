@@ -78,6 +78,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("SyntaxThemeIntegrationTests", StringComparison.Ordinal)) return 92;
         if (testName.Contains("SharedProjectBuildIntegrationTests", StringComparison.Ordinal)) return 93;
         if (testName.Contains("ErrorListFilterIntegrationTests", StringComparison.Ordinal)) return 94;
+        // Exercises fixture cleanup in an isolated temporary directory without starting the IDE.
+        if (testName.Contains("WpfDesignerFixtureCleanupTests", StringComparison.Ordinal)) return 95;
         return 1000;
     }
 
