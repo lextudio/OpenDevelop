@@ -32,7 +32,12 @@ if [[ "$reclaim" == 1 ]]; then
 fi
 
 if [[ "$display" == 1 ]]; then
-  sudo apt-get update
+  # Only Ubuntu's own archive is needed. The image also lists packages.microsoft.com, which has answered 403 and made
+  # the whole update fail (run 49192557534); drop that source and retry once rather than fail the job.
+  if ! sudo apt-get update; then
+    grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f || true
+    sudo apt-get update
+  fi
   # The GTK designer needs the GTK 4/libadwaita runtime, the development packages' XML GIR
   # metadata to validate and instantiate controls, glib-compile-resources for project .gresource
   # manifests, and Blueprint's compiler for the .blp compile/decompile/language-server journey.
