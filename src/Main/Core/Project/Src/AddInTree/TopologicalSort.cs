@@ -48,6 +48,7 @@ namespace ICSharpCode.Core
 			// Step 1: create nodes for graph
 			Dictionary<string, Node> nameToNodeDict = new Dictionary<string, Node>();
 			List<Node> allNodes = new List<Node>();
+			var implicitPrevious = new Dictionary<Node, Node>();
 			foreach (IEnumerable<Codon> codonList in codonInput) {
 				// create entries to preserve order within
 				Node previous = null;
@@ -56,9 +57,9 @@ namespace ICSharpCode.Core
 					node.codon = codon;
 					if (!string.IsNullOrEmpty(codon.Id))
 						nameToNodeDict[codon.Id] = node;
-					// add implicit edges
+					// implicit edges: added after the explicit ones (Step 2b), first in the list as before
 					if (previous != null)
-						node.previous.Add(previous);
+						implicitPrevious[node] = previous;
 					
 					allNodes.Add(node);
 					previous = node;
@@ -87,12 +88,43 @@ namespace ICSharpCode.Core
 					}
 				}
 			}
+			// Step 2b: the implicit "after the codon before it in its file" edges, except one that would close a
+			// cycle with the stated positions: there the stated position wins. A generated manifest writes its
+			// items in an order of its own; on the Error List toolbar that order (Scope, Source, Errors, ...)
+			// and Source's insertafter="Messages" formed a cycle, which the visit below broke at Errors, so the
+			// Errors button came last. Without a cycle every edge is kept, so nothing else moves.
+			foreach (Node node in allNodes) {
+				Node previousInFile;
+				if (implicitPrevious.TryGetValue(node, out previousInFile)) {
+					if (DependsOn(previousInFile, node))
+						LoggingService.DebugFormatted("Codon {0} is not kept after {1}: that contradicts the stated insertbefore/insertafter positions.", node.codon, previousInFile.codon);
+					else
+						node.previous.Insert(0, previousInFile);
+				}
+			}
 			// Step 3: Perform Topological Sort
 			List<Codon> output = new List<Codon>();
 			foreach (Node node in allNodes) {
 				node.Visit(output);
 			}
 			return output;
+		}
+
+		/// <summary>Whether <paramref name="node"/> must come after <paramref name="target"/> through the edges so far.</summary>
+		static bool DependsOn(Node node, Node target)
+		{
+			var seen = new HashSet<Node>();
+			var pending = new Stack<Node>();
+			pending.Push(node);
+			while (pending.Count > 0) {
+				Node current = pending.Pop();
+				if (current == target)
+					return true;
+				if (seen.Add(current))
+					foreach (Node n in current.previous)
+						pending.Push(n);
+			}
+			return false;
 		}
 	}
 }

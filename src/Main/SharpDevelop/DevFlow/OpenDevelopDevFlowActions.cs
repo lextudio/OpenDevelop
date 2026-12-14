@@ -3069,6 +3069,47 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
+		[DevFlowAction("od.error-list.toolbar", Description = "The Error List pad's toolbar as laid out: each visible item's kind (Scope, Errors, Warnings, Messages, Source, Separator or its type), its text, and its left/right edges in toolbar coordinates, in toolbar order. Errors/Warnings/Messages are told apart by their tooltips. Shows the pad first so the toolbar has a layout")]
+		public static string GetErrorListToolbar()
+		{
+			var model = OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>();
+			SD.Workbench.GetPad(typeof(ErrorListPad))?.BringPadToFront();
+			var toolBar = model.ToolBar;
+			if (toolBar == null)
+				return JsonSerializer.Serialize(new { success = false, error = "The Error List toolbar has not been created." });
+			toolBar.UpdateLayout();
+			static string Kind(object item) => item switch {
+				ErrorListScopeComboBox => "Scope",
+				ErrorListSourceComboBox => "Source",
+				Separator => "Separator",
+				System.Windows.Controls.Primitives.ToggleButton t when (t.ToolTip?.ToString() ?? "").Contains("errors", StringComparison.OrdinalIgnoreCase) => "Errors",
+				System.Windows.Controls.Primitives.ToggleButton t when (t.ToolTip?.ToString() ?? "").Contains("warnings", StringComparison.OrdinalIgnoreCase) => "Warnings",
+				System.Windows.Controls.Primitives.ToggleButton t when (t.ToolTip?.ToString() ?? "").Contains("messages", StringComparison.OrdinalIgnoreCase) => "Messages",
+				_ => item.GetType().Name,
+			};
+			static string Text(object item) => item switch {
+				ContentControl { Content: var content } control => content is FrameworkElement ? string.Join(" ", TextBlocks(control).Select(b => b.Text).Where(s => s.Length > 0)) : content?.ToString(),
+				ComboBox combo => combo.SelectedItem?.ToString() ?? combo.Text,
+				_ => null,
+			};
+			var items = toolBar.Items.OfType<FrameworkElement>().Where(e => e.IsVisible).Select(e => {
+				var left = e.TranslatePoint(new Point(0, 0), toolBar);
+				return new { kind = Kind(e), text = Text(e), left = left.X, right = left.X + e.ActualWidth, top = left.Y, bottom = left.Y + e.ActualHeight };
+			}).ToArray();
+			return JsonSerializer.Serialize(new { success = true, items, errorCount = TaskService.ListedCount(TaskType.Error) });
+		}
+
+		static IEnumerable<TextBlock> TextBlocks(DependencyObject parent)
+		{
+			for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++) {
+				var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+				if (child is TextBlock block)
+					yield return block;
+				foreach (var nested in TextBlocks(child))
+					yield return nested;
+			}
+		}
+
 		[DevFlowAction("od.error-list.clear", Description = "Clear the Error List pad's task collection (TaskService.ClearExceptCommentTasks) - the same reset the Build menu command does before a build, which od.build-solution's direct SD.BuildService.BuildAsync call does not do on its own")]
 		public static string ClearErrorList()
 		{

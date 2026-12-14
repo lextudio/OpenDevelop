@@ -60,4 +60,66 @@ public sealed class ErrorListFilterIntegrationTests
         Assert.NotEmpty(current);
         Assert.All(current, r => Assert.Equal(open, r.File));
     }
+
+    /// <summary>
+    /// The Error List toolbar reads Scope, Errors, Warnings, Messages, Source left to right, and stays so while the counts
+    /// change (0 errors, 1 error, 0 again). RC3 drew the Errors button last: the generated manifest's item order and
+    /// Source's insertafter="Messages" formed a cycle, which the AddIn tree's sort broke at Errors. The Search menu had the
+    /// same kind of cycle; its stated order is checked too.
+    /// </summary>
+    [Fact]
+    public async Task ErrorListToolbar_KeepsItsOrder_WhileCountsChange()
+    {
+        using var work = new IsolatedWorkspace("od-error-list-toolbar");
+        string folder = Path.Combine(work.Root, "project");
+        work.Write("project/Order.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        string file = work.Write("project/Order.cs", "static class Order { }\n");
+        string solution = work.Write("project/Order.slnx", "<Solution><Project Path=\"Order.csproj\" /></Solution>");
+        work.Trust(folder);
+
+        using var ide = await work.StartIdeAsync();
+        Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+        await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.solution.status"), s => s.GetProperty("path").GetString() == solution, 120);
+
+        async Task<JsonElement> AssertOrderAsync(string state)
+        {
+            // Wait for a laid-out toolbar: every item has a width.
+            var toolbar = await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.error-list.toolbar"),
+                t => t.GetProperty("success").GetBoolean() && t.GetProperty("items").GetArrayLength() > 0
+                    && t.GetProperty("items").EnumerateArray().All(i => i.GetProperty("right").GetDouble() > i.GetProperty("left").GetDouble()));
+            Assert.True(toolbar.GetProperty("success").GetBoolean(), state + ": " + toolbar);
+            var items = toolbar.GetProperty("items").EnumerateArray()
+                .Where(i => i.GetProperty("kind").GetString() != "Separator")
+                .OrderBy(i => i.GetProperty("left").GetDouble())
+                .ToArray();
+            Assert.Equal(new[] { "Scope", "Errors", "Warnings", "Messages", "Source" }, items.Select(i => i.GetProperty("kind").GetString()).ToArray());
+            // Left to right without overlap (the order above is by position, not by the toolbar's item list).
+            for (int k = 1; k < items.Length; k++)
+                Assert.True(items[k - 1].GetProperty("right").GetDouble() <= items[k].GetProperty("left").GetDouble() + 0.5, state + ": overlapping items " + toolbar);
+            return items[1];
+        }
+
+        var errors = await AssertOrderAsync("no build yet");
+        Assert.StartsWith("0", errors.GetProperty("text").GetString());
+
+        await File.WriteAllTextAsync(file, "static class Order { static int Value() => \"not a number\"; }\n", TestContext.Current.CancellationToken);
+        Assert.Equal("Error", (await ide.InvokeAsync("od.build-solution")).GetProperty("result").GetString());
+        errors = await AssertOrderAsync("one error");
+        Assert.StartsWith("1", errors.GetProperty("text").GetString());
+
+        await File.WriteAllTextAsync(file, "static class Order { static int Value() => 1; }\n", TestContext.Current.CancellationToken);
+        await ide.InvokeAsync("od.error-list.clear");
+        Assert.Equal("Success", (await ide.InvokeAsync("od.build-solution")).GetProperty("result").GetString());
+        errors = await AssertOrderAsync("errors fixed");
+        Assert.StartsWith("0", errors.GetProperty("text").GetString());
+
+        // Search menu: Go To, Goto Definition, Find references, Rename, Goto Matching Brace, as their positions state.
+        var search = await ide.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Search");
+        Assert.True(search.GetProperty("success").GetBoolean(), search.ToString());
+        var headers = search.GetProperty("items").EnumerateArray()
+            .Select(i => (i.TryGetProperty("header", out var h) ? h.GetString() : null) ?? "").ToList();
+        int[] positions = new[] { "_Go To...", "_Goto Definition", "_Find references", "_Rename", "Goto _Matching Brace" }.Select(h => headers.IndexOf(h)).ToArray();
+        Assert.All(positions, p => Assert.True(p >= 0, "Search menu: " + string.Join(", ", headers)));
+        Assert.Equal(positions.OrderBy(p => p).ToArray(), positions);
+    }
 }

@@ -34,6 +34,9 @@ internal sealed class ErrorListViewModel : ToolPaneModel
     readonly ObservableCollection<SDTask> errors = new ObservableCollection<SDTask>();
 
     ToolBar toolBar;
+
+    /// <summary>The pad's toolbar, once the pad has been created (for DevFlow's layout checks).</summary>
+    internal ToolBar ToolBar => toolBar;
     Properties properties;
     bool subscribed;
 
