@@ -380,6 +380,18 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 
+		/// <summary>
+		/// Points a side that uses the custom theme with option value <paramref name="optionValue"/> back at that side's
+		/// default. Call it when the theme is deleted: otherwise a later theme that gets the same id would be selected.
+		/// </summary>
+		public void ForgetSyntaxTheme(string optionValue)
+		{
+			if (LightSyntaxTheme == optionValue)
+				LightSyntaxTheme = TextMateThemes.DefaultLight;
+			if (DarkSyntaxTheme == optionValue)
+				DarkSyntaxTheme = TextMateThemes.DefaultDark;
+		}
+
 		string darkSyntaxTheme = TextMateThemes.DefaultDark;
 
 		/// <summary>The TextMate colour theme used for syntax highlighting while the IDE is dark.</summary>

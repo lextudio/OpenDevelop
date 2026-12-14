@@ -73,6 +73,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public static Task<string> Delete(string id) => SD.MainThread.InvokeAsync(() => {
 			bool existed = CustomSyntaxThemes.Find(id) != null;
 			CustomSyntaxThemes.Delete(id);
+			if (existed)
+				CodeEditorOptions.Instance.ForgetSyntaxTheme(CustomSyntaxThemes.OptionPrefix + id);
 			return JsonSerializer.Serialize(new { success = existed, deleted = existed });
 		});
 

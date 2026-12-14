@@ -127,6 +127,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			if (!SD.MessageService.AskQuestion(StringParser.Format("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.DeleteQuestion}", entry.Theme.Name)))
 				return;
 			CustomSyntaxThemes.Delete(entry.Theme.Id);
+			CodeEditorOptions.Instance.ForgetSyntaxTheme(entry.Theme.OptionValue);
 			Refresh(null);
 		}
 	}
