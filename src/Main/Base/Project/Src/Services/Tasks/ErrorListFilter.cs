@@ -28,6 +28,8 @@ namespace ICSharpCode.SharpDevelop
 
 		public Func<FileName, bool> IsOpen { get; set; } = _ => false;
 		public Func<FileName> CurrentDocument { get; set; } = () => null;
+		/// <summary>Whether two names are the same file; the host also matches a name reached through a symbolic link.</summary>
+		public Func<FileName, FileName, bool> SameFile { get; set; } = (a, b) => a == b;
 		public Func<SDTask, bool> IsInCurrentProject { get; set; } = _ => false;
 
 		public bool Matches(SDTask task)
@@ -41,7 +43,7 @@ namespace ICSharpCode.SharpDevelop
 			};
 			return fromSource && Scope switch {
 				ErrorListScope.OpenDocuments => task.FileName != null && IsOpen(task.FileName),
-				ErrorListScope.CurrentDocument => task.FileName != null && task.FileName == CurrentDocument(),
+				ErrorListScope.CurrentDocument => task.FileName != null && CurrentDocument() is FileName current && SameFile(task.FileName, current),
 				ErrorListScope.CurrentProject => IsInCurrentProject(task),
 				_ => true
 			};

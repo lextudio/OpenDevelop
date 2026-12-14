@@ -25,7 +25,10 @@ public sealed class ErrorListFilterIntegrationTests
         using var ide = await work.StartIdeAsync();
         Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
         await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.solution.status"), s => s.GetProperty("path").GetString() == solution, 120);
-        Assert.True((await ide.InvokeAsync("od.open-file", open)).GetProperty("opened").GetBoolean());
+        // On macOS the file is opened through the /var link, while the build reports its real /private/var path:
+        // the scopes must still see one file (RC3 matched neither OpenDocuments nor CurrentDocument).
+        string openedAs = OperatingSystem.IsMacOS() && open.StartsWith("/private/var/", StringComparison.Ordinal) ? open["/private".Length..] : open;
+        Assert.True((await ide.InvokeAsync("od.open-file", openedAs)).GetProperty("opened").GetBoolean());
         var build = await ide.InvokeAsync("od.build-solution");
         Assert.Equal("Error", build.GetProperty("result").GetString());
 

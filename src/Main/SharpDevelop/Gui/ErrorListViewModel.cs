@@ -35,6 +35,20 @@ internal sealed class ErrorListViewModel : ToolPaneModel
 
     ToolBar toolBar;
 
+    // Real paths of the files the filters compare; links rarely change, but a document opening or closing clears it.
+    readonly System.Collections.Generic.Dictionary<string, string> realPaths = new(StringComparer.Ordinal);
+
+    string RealPath(FileName file)
+    {
+        string path = file.ToString();
+        if (!realPaths.TryGetValue(path, out string real))
+            realPaths[path] = real = ICSharpCode.SharpDevelop.Project.MinimalMSBuildEngine.RealPath(path);
+        return real;
+    }
+
+    bool SameFile(FileName a, FileName b)
+        => a == b || FileUtility.IsEqualFileName(RealPath(a), RealPath(b));
+
     /// <summary>The pad's toolbar, once the pad has been created (for DevFlow's layout checks).</summary>
     internal ToolBar ToolBar => toolBar;
     Properties properties;
@@ -108,6 +122,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
     // The scopes follow what is open and selected; the list is rebuilt after the workbench has finished changing.
     void OnScopeContextChanged()
     {
+        realPaths.Clear();
         if (Filter.Scope != ErrorListScope.EntireSolution)
             SD.MainThread.InvokeAsyncAndForget(InternalShowResults);
     }
@@ -169,8 +184,12 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         MessageBus<SolutionClosedMessageEventArgs>.Subscribers += OnSolutionClosed;
         Filter.Scope = (ErrorListScope)EnsureProperties().Get("Scope", 0);
         Filter.Source = (ErrorListSource)EnsureProperties().Get("Source", 0);
-        Filter.IsOpen = file => SD.FileService.GetOpenedFile(file) != null;
+        // A file opened through a symbolic link (macOS: /var and /tmp are links to /private/...) is reported
+        // by the build under its real path; compare real paths when the names differ.
+        Filter.IsOpen = file => SD.FileService.GetOpenedFile(file) != null
+            || SD.FileService.OpenedFiles.Any(opened => opened.FileName != null && SameFile(opened.FileName, file));
         Filter.CurrentDocument = () => SD.Workbench.ActiveViewContent?.PrimaryFileName;
+        Filter.SameFile = SameFile;
         Filter.IsInCurrentProject = IsInCurrentProject;
         SD.Workbench.ActiveViewContentChanged += delegate { OnScopeContextChanged(); };
         SD.Workbench.ViewOpened += delegate { OnScopeContextChanged(); };
