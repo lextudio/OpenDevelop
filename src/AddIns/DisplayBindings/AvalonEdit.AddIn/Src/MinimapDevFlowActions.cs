@@ -17,6 +17,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (enabled.HasValue) CodeEditorOptions.Instance.ShowMinimap = enabled.Value;
 			var editor = Find<CodeEditorView>(SD.Workbench.ActiveViewContent?.Control as DependencyObject);
+			// Report the layout the change produces, not the one from before it.
+			if (enabled.HasValue)
+				editor?.UpdateLayout();
 			var minimap = Find<EditorMinimap>(editor);
 			var view = editor?.TextArea.TextView;
 			// Where the minimap sits, in the editor's coordinates: between the text and the vertical scroll bar.
