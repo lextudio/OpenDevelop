@@ -15,14 +15,13 @@ public sealed class MinimapDefaultTests : IDisposable
 	public void Dispose() => SD.TearDownForUnitTests();
 
 	/// <summary>
-	/// The minimap is on by default: the editor option starts true, and binding it shows the
-	/// minimap of a new editor. Turning the option off hides it again.
+	/// The minimap is off by default, but the editor follows subsequent option changes.
 	/// </summary>
 	[UIFact]
-	public void Minimap_is_on_by_default()
+	public void Minimap_is_off_by_default()
 	{
 		var options = new CodeEditorOptions();
-		Assert.True(options.ShowMinimap);
+		Assert.False(options.ShowMinimap);
 
 		var editor = new TextEditor { Text = "one\ntwo\nthree\n" };
 		options.BindToTextEditor(editor);
@@ -30,12 +29,12 @@ public sealed class MinimapDefaultTests : IDisposable
 		editor.Arrange(new Rect(0, 0, 500, 200));
 		editor.UpdateLayout();
 
-		Assert.True(EditorMinimap.GetIsShown(editor));
-
-		options.ShowMinimap = false;
 		Assert.False(EditorMinimap.GetIsShown(editor));
 
 		options.ShowMinimap = true;
 		Assert.True(EditorMinimap.GetIsShown(editor));
+
+		options.ShowMinimap = false;
+		Assert.False(EditorMinimap.GetIsShown(editor));
 	}
 }

@@ -12,7 +12,7 @@ namespace OpenDevelop.IntegrationTests;
 public sealed class FreshConfigurationIntegrationTests
 {
     [Fact]
-    public async Task FreshConfiguration_TrustsCreatedSolution_ShowsMinimap_KeepsTaskListTag()
+    public async Task FreshConfiguration_TrustsCreatedSolution_HidesMinimap_KeepsTaskListTag()
     {
         var cancel = TestContext.Current.CancellationToken;
         using var work = new IsolatedWorkspace("od-fresh-config");
@@ -46,14 +46,19 @@ public sealed class FreshConfigurationIntegrationTests
                     && solutionFile.StartsWith(e.Path!.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal));
             }
 
-            // The minimap is on with a fresh configuration, and sits between the text and the vertical scroll bar.
+            // The minimap starts off, and can be enabled between the text and the vertical scroll bar.
             string longFile = Path.Combine(projectDirectory, "Long.cs");
             await File.WriteAllTextAsync(longFile,
                 "static class Long\n{\n" + string.Concat(Enumerable.Range(0, 300).Select(i => $"\tstatic int F{i}() => {i};\n")) + "}\n", cancel);
             Assert.True((await ide.InvokeAsync("od.open-file", longFile)).GetProperty("opened").GetBoolean());
             var minimap = await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.editor.minimap"),
+                m => m.GetProperty("textBounds").ValueKind == JsonValueKind.Object);
+            Assert.False(minimap.GetProperty("option").GetBoolean(), "The minimap option is on with a fresh configuration: " + minimap);
+            Assert.False(minimap.GetProperty("visible").GetBoolean(), "The minimap is shown with a fresh configuration: " + minimap);
+            await ide.InvokeAsync("od.editor.minimap", true);
+            minimap = await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.editor.minimap"),
                 m => m.GetProperty("visible").GetBoolean() && m.GetProperty("verticalScrollBarBounds").ValueKind == JsonValueKind.Object);
-            Assert.True(minimap.GetProperty("option").GetBoolean(), "The minimap option is off with a fresh configuration: " + minimap);
+            Assert.True(minimap.GetProperty("option").GetBoolean(), "The minimap option did not turn on: " + minimap);
             Assert.True(minimap.GetProperty("visible").GetBoolean(), "No minimap is shown: " + minimap);
             double textRight = minimap.GetProperty("textBounds").GetProperty("right").GetDouble();
             double minimapLeft = minimap.GetProperty("minimapBounds").GetProperty("left").GetDouble();
@@ -83,6 +88,9 @@ public sealed class FreshConfigurationIntegrationTests
             s => s.GetProperty("path").GetString() == solutionFile, 120);
         Assert.Equal(solutionFile, reopened.GetProperty("path").GetString());
         Assert.True((await restarted.InvokeAsync("od.open-file", Path.Combine(projectDirectory, "Reviewed.cs"))).GetProperty("opened").GetBoolean());
+        var restoredMinimap = await IsolatedWorkspace.WaitAsync(() => restarted.InvokeAsync("od.editor.minimap"),
+            m => m.GetProperty("visible").GetBoolean());
+        Assert.True(restoredMinimap.GetProperty("option").GetBoolean(), "The enabled minimap option was not restored: " + restoredMinimap);
         var entries = await IsolatedWorkspace.WaitAsync(() => restarted.InvokeAsync("od.task-list.entries"),
             e => e.ToString().Contains("check the bounds", StringComparison.Ordinal), 120);
         Assert.Contains("check the bounds", entries.ToString());
