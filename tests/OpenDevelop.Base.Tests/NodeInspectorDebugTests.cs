@@ -15,6 +15,8 @@ namespace OpenDevelop.Base.Tests;
 public sealed class NodeInspectorDebugTests : IDisposable
 {
 	static readonly TimeSpan Wait = TimeSpan.FromSeconds(30);
+	// A cold Windows runner has taken over 20 s, the IDE's default, just to start Node with --inspect-brk.
+	static readonly TimeSpan Launch = TimeSpan.FromSeconds(60);
 	readonly string root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "NodeDebug-" + Guid.NewGuid().ToString("N")));
 
 	public NodeInspectorDebugTests() => Directory.CreateDirectory(root);
@@ -75,7 +77,7 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		var watch = System.Diagnostics.Stopwatch.StartNew();
 		void Lap(string name) => laps.Append(name).Append('=').Append(watch.ElapsedMilliseconds).Append("ms ");
 		var lines = new ConcurrentQueue<string>();
-		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, lines.Enqueue);
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, lines.Enqueue, Launch);
 		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
 		await using var client = await AttachAsync(session);
 		Lap("attached");
@@ -119,7 +121,7 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		string node = NodeRuntimeLocator.TryFindNode();
 		Assert.SkipUnless(node != null, "Node is not installed.");
 		string file = WriteScript();
-		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, _ => { });
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, _ => { }, Launch);
 		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
 		await using var client = await AttachAsync(session);
 		await client.SetBreakpointsAsync(file, new[] { 2 });
@@ -171,7 +173,7 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		Assert.True(map.TryGetGeneratedLine(source, 3, out int generatedLine, out _));
 
 		var lines = new ConcurrentQueue<string>();
-		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { generated }, root, lines.Enqueue);
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { generated }, root, lines.Enqueue, Launch);
 		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
 		await using var client = await AttachAsync(session);
 		await client.SetBreakpointsAsync(source, new[] { generatedLine + 1 }, default, map.GeneratedFile);
