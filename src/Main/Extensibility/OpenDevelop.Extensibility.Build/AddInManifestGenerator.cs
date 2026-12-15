@@ -863,6 +863,11 @@ namespace OpenDevelop.Extensibility.Build
 						if (fileType.CompletionTriggerCharacters != null)
 							binding.Add(new XAttribute("triggerCharacters", fileType.CompletionTriggerCharacters));
 						completion.Add(binding);
+						editorExtensions.Add(new XElement("TextEditorExtension",
+							new XAttribute("id", fileType.Id + ".CodeActions"),
+							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceContextActionsExtension"),
+							new XAttribute("extensions", served),
+							NamePattern()));
 						if (fileType.UsesLanguageServerOutline)
 							editorExtensions.Add(new XElement("TextEditorExtension",
 								new XAttribute("id", fileType.Id + ".Outline"),

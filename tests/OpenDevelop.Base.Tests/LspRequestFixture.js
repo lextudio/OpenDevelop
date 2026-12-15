@@ -5,6 +5,36 @@ let text = '';
 // ranged changes itself, splitting lines the way the protocol defines them.
 const incremental = process.argv.includes('incremental');
 let rangedChanges = 0;
+// "edits": a server that prepares renames, resolves code actions and runs a command which sends workspace/applyEdit.
+// "rename": a server that renames without textDocument/prepareRename.
+const edits = process.argv.includes('edits'), renameOnly = process.argv.includes('rename');
+let uri = '', applied = null, executeId = 0;
+const word = { start: { line: 0, character: 5 }, end: { line: 0, character: 14 } };
+const change = newText => ({ changes: { [uri]: [{ range: word, newText }] } });
+function onEdits(message) {
+  const reply = result => send({ jsonrpc: '2.0', id: message.id, result });
+  if (message.method === 'textDocument/didOpen') {
+    uri = message.params.textDocument.uri;
+    const diagnostic = (line, data) => ({ range: { start: { line, character: 5 }, end: { line, character: 14 } }, message: 'bad', code: 7, data });
+    send({ jsonrpc: '2.0', method: 'textDocument/publishDiagnostics', params: { uri, diagnostics: [diagnostic(0, 'first'), diagnostic(1, 'second')] } });
+  }
+  if (message.method === 'textDocument/prepareRename') reply(message.params.position.line === 0 ? { range: word } : null);
+  if (message.method === 'textDocument/rename') reply(change(message.params.newName));
+  if (message.method === 'textDocument/codeAction') reply([
+    { title: 'literal ' + message.params.context.diagnostics.map(d => d.data).join(), kind: 'quickfix', isPreferred: true, edit: change('literal') },
+    { title: 'lazy', kind: 'quickfix', data: 'lazy' },
+    { title: 'command', command: { title: 'command', command: 'test.fix', arguments: ['fixed'] } },
+    { title: 'bare', command: 'test.fix', arguments: ['bare'] },
+    { title: 'client only', command: { title: 'x', command: 'editor.extension.command' } },
+    { title: 'disabled', disabled: { reason: 'no' }, edit: change('no') },
+  ]);
+  if (message.method === 'codeAction/resolve') reply({ ...message.params, edit: change('resolved ' + message.params.data) });
+  if (message.method === 'workspace/executeCommand') {
+    executeId = message.id;
+    send({ jsonrpc: '2.0', id: 902, method: 'workspace/applyEdit', params: { edit: change(message.params.arguments[0]) } });
+  }
+  if (message.id === 902 && message.result) { applied = message.result.applied; send({ jsonrpc: '2.0', id: executeId, result: applied }); }
+}
 function offsetAt(position) {
   let line = 0, index = 0;
   while (line < position.line && index < text.length) {
@@ -36,10 +66,11 @@ process.stdin.on('data', chunk => {
     const message = JSON.parse(buffer.subarray(end + 4, end + 4 + length));
     buffer = buffer.subarray(end + 4 + length);
     if (message.method === 'initialize') {
-      send({ jsonrpc: '2.0', id: message.id, result: { capabilities: incremental ? { textDocumentSync: { openClose: true, change: 2 } } : {} } });
+      send({ jsonrpc: '2.0', id: message.id, result: { capabilities: edits ? { renameProvider: { prepareProvider: true }, codeActionProvider: { resolveProvider: true }, executeCommandProvider: { commands: ['test.fix'] } } : renameOnly ? { renameProvider: true } : incremental ? { textDocumentSync: { openClose: true, change: 2 } } : {} } });
       send({ jsonrpc: '2.0', id: 901, method: 'razor/updateHtml', params: { textDocument: { uri: 'file:///Counter.razor' }, checksum: 'abc', text: '<p>test</p>' } });
       send({ jsonrpc: '2.0', method: 'textDocument/publishDiagnostics', params: { uri: 'file:///Counter.razor', diagnostics: [] } });
     }
+    if (edits) onEdits(message);
     if (message.id === 901 && message.result) send({ jsonrpc: '2.0', method: 'window/logMessage', params: { type: 3, message: 'callback received' } });
     if (message.method === 'textDocument/didOpen') text = message.params.textDocument.text;
     if (message.method === 'textDocument/didChange') message.params.contentChanges.forEach(applyChange);

@@ -54,6 +54,77 @@ public sealed class LspServiceManagerTests
 		} finally { await service.DisposeAsync(); }
 	}
 
+	static LspLanguageService StartFixture(string mode)
+	{
+		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		return new LspLanguageService(new LspServerLaunchSpec("dockerfile", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js"), mode),
+			new Uri(Path.GetTempPath()).AbsoluteUri);
+	}
+
+	static readonly DocumentId EditedDocument = new(Path.Combine(Path.GetTempPath(), "Dockerfile"));
+
+	[Fact]
+	public async Task RenameTakesTheNameTheServerPrepares()
+	{
+		var token = TestContext.Current.CancellationToken;
+		await using var service = StartFixture("edits");
+		await service.UpsertDocumentAsync(EditedDocument, "FROM build-env\nFROM scratch\n", token);
+
+		Assert.Equal("build-env", await service.GetSymbolNameAsync(EditedDocument, 7, token));
+		Assert.Null(await service.GetSymbolNameAsync(EditedDocument, 20, token));
+		var edit = Assert.Single((await service.RenameSymbolAsync(EditedDocument, 7, "stage", token)).Single().Value);
+		Assert.Equal("stage", edit.NewText);
+		Assert.Equal((1, 6, 15), (edit.Span.Start.Line, edit.Span.Start.Column, edit.Span.End.Column));
+	}
+
+	[Fact]
+	public async Task RenameNeedsAServerThatRenames()
+	{
+		var token = TestContext.Current.CancellationToken;
+		await using (var service = StartFixture("rename")) {
+			await service.UpsertDocumentAsync(EditedDocument, "let count = 1", token);
+			Assert.Equal("count", await service.GetSymbolNameAsync(EditedDocument, 5, token));
+			Assert.Null(await service.GetSymbolNameAsync(EditedDocument, 11, token));
+		}
+		await using (var service = StartFixture("incremental")) {
+			await service.UpsertDocumentAsync(EditedDocument, "let count = 1", token);
+			Assert.Null(await service.GetSymbolNameAsync(EditedDocument, 5, token));
+		}
+	}
+
+	[Fact]
+	public async Task CodeActionsCarryTheirDiagnosticsAndApplyInEveryForm()
+	{
+		var token = TestContext.Current.CancellationToken;
+		await using var service = StartFixture("edits");
+		await service.UpsertDocumentAsync(EditedDocument, "FROM build-env\nFROM build-env\n", token);
+		for (int i = 0; i < 100 && (await service.GetDiagnosticsAsync(EditedDocument, token)).Count < 2; i++)
+			await Task.Delay(50, token);
+
+		var caret = new TextPosition(1, 8);
+		var actions = await service.GetCodeActionsAsync(EditedDocument, new TextSpan(caret, caret), token);
+		// Only the caret's diagnostic, with its data; not the command the server does not run, nor the disabled action.
+		Assert.Equal(new[] { "literal first", "lazy", "command", "bare" }, actions.Select(a => a.Title));
+		Assert.True(actions[0].IsPreferred);
+
+		var applied = new List<string>();
+		foreach (var action in actions)
+			applied.Add(Assert.Single((await service.ApplyCodeActionAsync(EditedDocument, action.Id, token)).Single().Value).NewText);
+		Assert.Equal(new[] { "literal", "resolved lazy", "fixed", "bare" }, applied);
+		Assert.Empty(await service.ApplyCodeActionAsync(EditedDocument, "unknown", token));
+	}
+
+	[Theory]
+	[InlineData("count2", "count", true)]
+	[InlineData("build-env", "count", false)]
+	[InlineData("build-prod", "build-env", true)]
+	[InlineData("-prod", "build-env", false)]
+	[InlineData("a b", "build-env", false)]
+	[InlineData("", "count", false)]
+	public void RenameDialogAllowsDashesOnlyWhereTheOldNameHasThem(string name, string oldName, bool valid)
+		=> Assert.Equal(valid, ICSharpCode.SharpDevelop.Editor.Commands.RenameSymbolCommand.IsIdentifierShaped(name, oldName));
+
 	[Fact]
 	public async Task ServerRequestReachesTheConfiguredHandler()
 	{

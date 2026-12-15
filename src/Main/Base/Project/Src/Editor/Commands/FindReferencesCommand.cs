@@ -178,7 +178,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			// character typed - and a cross-process round trip once the service moves out
 			// (doc/technotes/roslyn-host-process.md §5.1). Shape is checked locally as you type;
 			// the authoritative check happens once, below, before anything is renamed.
-			var dialog = new RenameSymbolDialog(IsIdentifierShaped) {
+			var dialog = new RenameSymbolDialog(name => IsIdentifierShaped(name, oldName)) {
 				Owner = SD.Workbench.MainWindow,
 				OldSymbolName = oldName,
 				NewSymbolName = oldName
@@ -197,6 +197,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				var editsByFile = await service.RenameSymbolAsync(
 					id, editor.Caret.Offset, dialog.NewSymbolName, CancellationToken.None,
 					dialog.RenameOverloads, dialog.RenameInStrings, dialog.RenameInComments);
+				if (editsByFile.Count == 0)
+					SD.StatusBar.SetMessage("'" + oldName + "' was not renamed: the language service returned no changes.", highlighted: true);
 				foreach (var pair in editsByFile)
 					ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
@@ -211,15 +213,17 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		/// Deliberately not the full answer: it accepts language keywords, which the service-side
 		/// check above rejects. That split is the point - this one is on the typing path and must
 		/// be instant, while the exact answer is needed only once, before the rename runs.
+		///
+		/// "-" and "." are part of a name only where <paramref name="oldName"/> has them (CSS, Dockerfile stages).
 		/// </summary>
-		static bool IsIdentifierShaped(string name)
+		public static bool IsIdentifierShaped(string name, string oldName)
 		{
 			if (string.IsNullOrEmpty(name))
 				return false;
 			if (!char.IsLetter(name[0]) && name[0] != '_')
 				return false;
 			for (int i = 1; i < name.Length; i++) {
-				if (!char.IsLetterOrDigit(name[i]) && name[i] != '_')
+				if (!char.IsLetterOrDigit(name[i]) && name[i] != '_' && !(name[i] is '-' or '.' && oldName.Contains(name[i])))
 					return false;
 			}
 			return true;

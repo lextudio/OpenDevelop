@@ -250,8 +250,9 @@ public class AddInManifestGeneratorTests
 			.First(e => (string?)e.Attribute("class") == typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName);
 		Assert.Equal((".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension).FullName),
 			((string?)outline.Attribute("extensions"), (string?)outline.Attribute("class")));
-		// A file type that draws its own outline gets completion only.
-		Assert.DoesNotContain(addIn.Descendants("TextEditorExtension"), e => (string?)e.Attribute("extensions") == ".gt5");
+		// A file type that draws its own outline gets completion and code actions only.
+		Assert.Equal(typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceContextActionsExtension).FullName,
+			(string?)Assert.Single(addIn.Descendants("TextEditorExtension"), e => (string?)e.Attribute("extensions") == ".gt5").Attribute("class"));
 		Assert.Contains(":ICSharpCode.SharpDevelop", addIn.Element("Runtime")!.Elements("Import").Select(i => (string?)i.Attribute("assembly")));
 
 		// A Roslyn file type gets the IDE's Roslyn parser, completion and code actions, as the C# and VB bindings had them.
@@ -279,7 +280,9 @@ public class AddInManifestGeneratorTests
 		XElement language = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextMateLanguagesPath).Elements());
 		Assert.Equal(("TextMateLanguage", "dockerfile", ".gt8"), (language.Name.LocalName, (string?)language.Attribute("language"), (string?)language.Attribute("extensions")));
 		XElement[] served = addIn.Descendants().Where(e => (string?)e.Attribute("extensions") == ".gt8").ToArray();
-		Assert.Equal(new[] { "CodeCompletionBinding", "TextEditorExtension", "TextMateLanguage" }, served.Select(e => e.Name.LocalName).Order(StringComparer.Ordinal));
+		Assert.Equal(new[] { "CodeCompletionBinding", "TextEditorExtension", "TextEditorExtension", "TextMateLanguage" }, served.Select(e => e.Name.LocalName).Order(StringComparer.Ordinal));
+		// A language server's file type has the light bulb too.
+		Assert.Contains(served, e => (string?)e.Attribute("class") == typeof(ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceContextActionsExtension).FullName);
 		foreach (XElement codon in served) {
 			string pattern = (string)codon.Attribute("fileNamePattern")!;
 			foreach (string match in new[] { "/p/Gt8file", "/p/gt8file.dev", @"C:\p\Gt8file", "/p/a.gt8" })

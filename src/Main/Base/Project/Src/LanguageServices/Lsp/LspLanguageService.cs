@@ -46,6 +46,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             new(StringComparer.OrdinalIgnoreCase);
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<LanguageDiagnostic>> _externalDiagnosticsByUri =
             new(StringComparer.OrdinalIgnoreCase);
+        // The server's own diagnostics as it sent them: textDocument/codeAction hands them back, and many servers compute
+        // quick fixes only from their code and data.
+        readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<JsonElement>> _rawDiagnosticsByUri =
+            new(StringComparer.OrdinalIgnoreCase);
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _documentVersions =
             new(StringComparer.OrdinalIgnoreCase);
 
@@ -72,6 +76,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         }
 		string[] _semanticTokenTypes = Array.Empty<string>();
 		bool _incrementalSync;
+		bool _supportsRename, _supportsPrepareRename, _resolvesCodeActions;
+		HashSet<string> _serverCommands = new(StringComparer.Ordinal);
+		// The edits a server sends with workspace/applyEdit while one of its commands runs; null while none does.
+		List<JsonElement>? _commandEdits;
+		readonly object _commandEditsLock = new();
+		readonly SemaphoreSlim _commandGate = new(1, 1);
 
         public LspLanguageService(LspServerLaunchSpec spec, string rootUri)
         {
@@ -225,6 +235,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             {
                 var uri = ToUri(fileName);
                 _diagnosticsByUri.TryRemove(uri, out _);
+                _rawDiagnosticsByUri.TryRemove(uri, out _);
                 if (_rpc is null || !_openDocuments.Remove(uri))
                     return;
                 await _rpc.NotifyWithParameterObjectAsync("textDocument/didClose", new
@@ -550,15 +561,57 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         public Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
             Task.FromResult<SymbolKindInfo?>(null);
 
-        public Task<string?> GetSymbolNameAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
-            Task.FromResult<string?>(null);
+        /// <summary>
+        /// The name textDocument/rename would replace at <paramref name="offset"/>: what textDocument/prepareRename answers,
+        /// or the identifier there when the server renames without that request. Null when the server cannot rename.
+        /// </summary>
+        public async Task<string?> GetSymbolNameAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
+        {
+            var uri = ToUri(documentId.FileName);
+            if (_unavailable || !_supportsRename || _rpc is not { } rpc || !_openDocuments.TryGetValue(uri, out var open))
+                return null;
+
+            var text = open.Text;
+            var identifier = GetIdentifierAt(text, offset);
+            if (!_supportsPrepareRename)
+                return identifier.Length == 0 ? null : identifier;
+
+            JsonElement result;
+            try
+            {
+                result = await rpc.InvokeWithParameterObjectAsync<JsonElement>(
+                    "textDocument/prepareRename",
+                    new { textDocument = new { uri }, position = ToLspPosition(text, offset) },
+                    cancellationToken);
+            }
+            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            {
+                return null;
+            }
+
+            // Range | { range, placeholder } | { defaultBehavior } | null.
+            if (result.ValueKind != JsonValueKind.Object)
+                return null;
+            if (result.TryGetProperty("placeholder", out var placeholder) && placeholder.ValueKind == JsonValueKind.String)
+                return placeholder.GetString();
+            if (result.TryGetProperty("defaultBehavior", out var defaultBehavior))
+                return defaultBehavior.ValueKind == JsonValueKind.True && identifier.Length > 0 ? identifier : null;
+            var range = result.TryGetProperty("range", out var nested) ? nested : result;
+            if (!range.TryGetProperty("start", out _) || !range.TryGetProperty("end", out _))
+                return null;
+            var span = ConvertRange(range);
+            var start = ToOffset(text, span.Start);
+            var end = ToOffset(text, span.End);
+            return end > start ? text.Substring(start, end - start) : null;
+        }
 
         /// <summary>
         /// LSP has no `textDocument/*` request that exposes a language's grammar-level identifier
         /// rules, so this falls back to a generic ASCII-identifier shape (leading letter/underscore,
         /// then letters/digits/underscores) rather than always returning true - conservative enough
         /// to reject the obviously-wrong cases (empty, leading digit, embedded whitespace/punctuation)
-        /// without claiming knowledge this backend doesn't have.
+        /// without claiming knowledge this backend doesn't have. Names may hold "-" and "." after the first character, as in
+        /// CSS and Dockerfile stage names; the rename command allows those only where the old name has them.
         /// </summary>
         public Task<bool> IsValidIdentifierAsync(DocumentId documentId, string name, CancellationToken cancellationToken)
         {
@@ -566,7 +619,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 return Task.FromResult(false);
             for (int i = 1; i < name.Length; i++)
             {
-                if (!(char.IsLetterOrDigit(name[i]) || name[i] == '_'))
+                if (!(char.IsLetterOrDigit(name[i]) || name[i] is '_' or '-' or '.'))
                     return Task.FromResult(false);
             }
             return Task.FromResult(true);
@@ -646,7 +699,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     {
                         textDocument = new { uri },
                         range = ToLspRange(span),
-                        context = new { diagnostics = Array.Empty<object>() },
+                        context = new { diagnostics = GetRawDiagnostics(uri, span) },
                     },
                     cancellationToken);
             }
@@ -658,15 +711,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             if (result.ValueKind != JsonValueKind.Array)
                 return Array.Empty<CodeActionInfo>();
 
-            // Slice 1 (externals/OpenDevelop/doc/technotes/language-services.md §8.2) only supports actions that already carry
-            // a literal `edit` in the response - command-only actions and ones needing a
-            // codeAction/resolve round trip first are skipped.
+            // An action is offered when it can be applied here: it carries its edit, the server completes it with
+            // codeAction/resolve, or it names a command the server runs. Commands a server expects its own editor extension
+            // to have are left out.
             var pending = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             var actions = new List<CodeActionInfo>();
             var index = 0;
             foreach (var item in result.EnumerateArray())
             {
-                if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("edit", out _))
+                if (item.ValueKind != JsonValueKind.Object || item.TryGetProperty("disabled", out _)
+                    || !(HasEdit(item) || TryGetServerCommand(item, out _) || _resolvesCodeActions && !item.TryGetProperty("command", out _)))
                     continue;
                 if (!item.TryGetProperty("title", out var titleProperty) || titleProperty.ValueKind != JsonValueKind.String)
                     continue;
@@ -683,19 +737,107 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             return actions;
         }
 
-        public Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ApplyCodeActionAsync(
+        public async Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ApplyCodeActionAsync(
             DocumentId documentId, string actionId, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);
             var noEdits = new Dictionary<string, IReadOnlyList<TextEdit>>();
-            if (!_pendingCodeActionsByUri.TryGetValue(uri, out var pending)
-                || !pending.TryGetValue(actionId, out var action)
-                || !action.TryGetProperty("edit", out var edit))
+            if (_unavailable || _rpc is not { } rpc
+                || !_pendingCodeActionsByUri.TryGetValue(uri, out var pending)
+                || !pending.TryGetValue(actionId, out var action))
             {
-                return Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>>(noEdits);
+                return noEdits;
             }
 
-            return Task.FromResult(ParseWorkspaceEditChanges(edit));
+            try
+            {
+                if (!HasEdit(action) && _resolvesCodeActions && !action.TryGetProperty("command", out _))
+                {
+                    var resolved = await rpc.InvokeWithParameterObjectAsync<JsonElement>("codeAction/resolve", action, cancellationToken);
+                    if (resolved.ValueKind == JsonValueKind.Object)
+                        action = resolved;
+                }
+                // With both, the protocol applies the edit and then runs the command; the edits are the caller's to apply, so
+                // only the edit is used.
+                if (HasEdit(action))
+                    return ParseWorkspaceEditChanges(action.GetProperty("edit"));
+                return TryGetServerCommand(action, out var command) ? await ExecuteCommandAsync(rpc, command, cancellationToken) : noEdits;
+            }
+            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
+            {
+                LoggingService.Warn($"LSP server '{_spec.Command}' could not apply a code action: {ex.Message}");
+                return noEdits;
+            }
+        }
+
+        /// <summary>
+        /// Runs a command on the server and returns the edits it asks for with workspace/applyEdit meanwhile. They are answered
+        /// as applied because the caller applies them right after.
+        /// </summary>
+        async Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ExecuteCommandAsync(JsonRpc rpc, JsonElement command, CancellationToken cancellationToken)
+        {
+            await _commandGate.WaitAsync(cancellationToken);
+            try
+            {
+                var edits = new List<JsonElement>();
+                lock (_commandEditsLock) _commandEdits = edits;
+                try
+                {
+                    await rpc.InvokeWithParameterObjectAsync<JsonElement>("workspace/executeCommand", new
+                    {
+                        command = command.GetProperty("command").GetString(),
+                        arguments = command.TryGetProperty("arguments", out var arguments) && arguments.ValueKind == JsonValueKind.Array
+                            ? arguments.EnumerateArray().ToArray() : Array.Empty<JsonElement>(),
+                    }, cancellationToken);
+                }
+                finally
+                {
+                    lock (_commandEditsLock) _commandEdits = null;
+                }
+                // Positions of a second edit count in the text the first one left, which the caller does not have yet.
+                return edits.Count == 1 ? ParseWorkspaceEditChanges(edits[0]) : new Dictionary<string, IReadOnlyList<TextEdit>>();
+            }
+            finally
+            {
+                _commandGate.Release();
+            }
+        }
+
+        object OnApplyEdit(JsonElement parameters)
+        {
+            lock (_commandEditsLock)
+            {
+                if (_commandEdits is not { Count: 0 } || !parameters.TryGetProperty("edit", out var edit))
+                    return new { applied = false, failureReason = "Only one edit, and only from a running command, is supported." };
+                _commandEdits.Add(edit.Clone());
+                return new { applied = true };
+            }
+        }
+
+        static bool HasEdit(JsonElement action) => action.TryGetProperty("edit", out var edit) && edit.ValueKind == JsonValueKind.Object;
+
+        /// <summary>A Command in the list instead of a CodeAction: its "command" is the identifier itself.</summary>
+        static bool IsBareCommand(JsonElement action) => action.TryGetProperty("command", out var command) && command.ValueKind == JsonValueKind.String;
+
+        bool TryGetServerCommand(JsonElement action, out JsonElement command)
+        {
+            command = IsBareCommand(action) ? action : action.TryGetProperty("command", out var nested) ? nested : default;
+            return command.ValueKind == JsonValueKind.Object
+                && command.TryGetProperty("command", out var name) && name.ValueKind == JsonValueKind.String
+                && _serverCommands.Contains(name.GetString()!);
+        }
+
+        /// <summary>The server's diagnostics that touch <paramref name="span"/>, as it sent them.</summary>
+        JsonElement[] GetRawDiagnostics(string uri, TextSpan span)
+        {
+            if (!_rawDiagnosticsByUri.TryGetValue(uri, out var diagnostics))
+                return Array.Empty<JsonElement>();
+            return diagnostics.Where(diagnostic => {
+                var range = ConvertRange(diagnostic.GetProperty("range"));
+                return Compare(range.Start, span.End) <= 0 && Compare(span.Start, range.End) <= 0;
+            }).ToArray();
+
+            static int Compare(TextPosition a, TextPosition b) => a.Line != b.Line ? a.Line.CompareTo(b.Line) : a.Column.CompareTo(b.Column);
         }
 
         public void OnTextChanged(DocumentId documentId, TextChange change)
@@ -814,6 +956,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // literal null result. Accepting the registration is harmless for the servers
                 // that never ask (wpf-xaml-ls, fsautocomplete, pylsp).
                 rpc.AddLocalRpcMethod("client/registerCapability", new Func<JsonElement, object?>(_ => null));
+                if (_spec.ClientRequestHandlers is null || !_spec.ClientRequestHandlers.ContainsKey("workspace/applyEdit"))
+                {
+                    Func<JsonElement, object> applyEdit = OnApplyEdit;
+                    rpc.AddLocalRpcMethod(applyEdit.Method, applyEdit.Target, new JsonRpcMethodAttribute("workspace/applyEdit") { UseSingleObjectParameterDeserialization = true });
+                }
                 if (_spec.ClientRequestHandlers is not null)
                 {
                     foreach (var (method, callback) in _spec.ClientRequestHandlers)
@@ -845,7 +992,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     initializationOptions = _spec.InitializationOptions,
                     capabilities = new
                     {
-							workspace = new { workspaceFolders = true },
+							workspace = new { workspaceFolders = true, applyEdit = true },
 							textDocument = new
 						{
 							completion = new { contextSupport = true, completionItem = new { snippetSupport = _spec.SupportsCompletionSnippets } },
@@ -856,18 +1003,25 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 							documentHighlight = new { dynamicRegistration = false },
 							formatting = new { dynamicRegistration = false },
 							rangeFormatting = new { dynamicRegistration = false },
-							rename = new { dynamicRegistration = false, prepareSupport = false },
+							rename = new { dynamicRegistration = false, prepareSupport = true },
 							publishDiagnostics = new { relatedInformation = true },
 							semanticTokens = new { requests = new { full = true }, tokenTypes = SupportedSemanticTokenTypes, tokenModifiers = Array.Empty<string>(), formats = new[] { "relative" } },
-                            // Declares support for literal-edit code actions (docs/language-
-                            // services.md §8.2) — codeActionKind.valueSet left empty (any kind
-                            // is fine) since GetCodeActionsAsync doesn't filter by kind today.
-                            codeAction = new { codeActionLiteralSupport = new { codeActionKind = new { valueSet = Array.Empty<string>() } } },
+                            // Any kind is fine, since GetCodeActionsAsync does not filter by kind, but the set must name them:
+                            // servers (docker-langserver) send edits only to a client that lists "quickfix".
+                            codeAction = new
+                            {
+                                codeActionLiteralSupport = new { codeActionKind = new { valueSet = new[] { "", "quickfix", "refactor", "refactor.extract", "refactor.inline", "refactor.rewrite", "source", "source.organizeImports" } } },
+                                isPreferredSupport = true,
+                                disabledSupport = true,
+                                dataSupport = true,
+                                resolveSupport = new { properties = new[] { "edit" } },
+                            },
                         },
                     },
 				}, cancellationToken).ConfigureAwait(false);
 				_semanticTokenTypes = ReadSemanticTokenTypes(initializeResult);
 				_incrementalSync = ReadIncrementalSync(initializeResult);
+				ReadEditCapabilities(initializeResult);
                 // ROOT CAUSE of the TypeScript 7 (Go) server's documented nil-*Session crash
                 // (doc/technotes/typescript.md "Known problems" #1), found by cloning
                 // microsoft/typescript-go at the exact installed commit and adding temporary
@@ -978,6 +1132,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 ? diagnosticsProperty.EnumerateArray().Select(ConvertDiagnostic).ToArray()
                 : Array.Empty<LanguageDiagnostic>();
             _diagnosticsByUri[uri] = diagnostics;
+            _rawDiagnosticsByUri[uri] = diagnostics.Length == 0 ? Array.Empty<JsonElement>()
+                : diagnosticsProperty.EnumerateArray().Select(diagnostic => diagnostic.Clone()).ToArray();
         }
 
         public void PublishDiagnostics(JsonElement parameters) => OnPublishDiagnostics(parameters);
@@ -1241,6 +1397,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             return new { line, character = offset - lineStart };
         }
 
+        /// <summary>The offset of a one-based position; past the end of its line, the end of the text at most.</summary>
+        static int ToOffset(string text, TextPosition position)
+        {
+            var offset = 0;
+            for (var line = 1; line < position.Line; line++)
+            {
+                var end = text.IndexOf('\n', offset);
+                if (end < 0)
+                    return text.Length;
+                offset = end + 1;
+            }
+            return Math.Min(text.Length, offset + position.Column - 1);
+        }
+
         static string GetIdentifierAt(string text, int offset)
         {
             offset = Math.Clamp(offset, 0, text.Length);
@@ -1254,6 +1424,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         }
 
         static bool IsIdentifierCharacter(char value) => char.IsLetterOrDigit(value) || value == '_';
+
+		/// <summary>What the server declares for rename and code actions: each is <c>true</c> or an object of options.</summary>
+		void ReadEditCapabilities(JsonElement initializeResult)
+		{
+			JsonElement capabilities = default;
+			bool hasCapabilities = initializeResult.ValueKind == JsonValueKind.Object
+				&& initializeResult.TryGetProperty("capabilities", out capabilities) && capabilities.ValueKind == JsonValueKind.Object;
+			JsonElement Provider(string name) => hasCapabilities && capabilities.TryGetProperty(name, out var value) ? value : default;
+			static bool Option(JsonElement provider, string name) => provider.ValueKind == JsonValueKind.Object
+				&& provider.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+
+			var rename = Provider("renameProvider");
+			_supportsRename = rename.ValueKind is JsonValueKind.True or JsonValueKind.Object;
+			_supportsPrepareRename = Option(rename, "prepareProvider");
+			_resolvesCodeActions = Option(Provider("codeActionProvider"), "resolveProvider");
+			var execute = Provider("executeCommandProvider");
+			_serverCommands = execute.ValueKind == JsonValueKind.Object && execute.TryGetProperty("commands", out var commands) && commands.ValueKind == JsonValueKind.Array
+				? commands.EnumerateArray().Where(c => c.ValueKind == JsonValueKind.String).Select(c => c.GetString()!).ToHashSet(StringComparer.Ordinal)
+				: new HashSet<string>(StringComparer.Ordinal);
+		}
 
 		static string[] ReadSemanticTokenTypes(JsonElement initializeResult)
 		{
