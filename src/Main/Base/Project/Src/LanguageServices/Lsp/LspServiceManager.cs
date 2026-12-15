@@ -166,13 +166,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			}
 		}
 
+		/// <summary>As <see cref="RegisterExtension"/>, for the files whose full path matches a regular expression.</summary>
+		public static void RegisterFileNamePattern(string pattern, LspServerLaunchSpec spec)
+		{
+			lock (syncRoot) {
+				registry.RegisterFileNamePattern(pattern, spec);
+			}
+		}
+
 		public static LspLanguageService GetService(string fileName)
 		{
-			var extension = Path.GetExtension(fileName);
 			LspServerLaunchSpec spec;
 			lock (syncRoot) {
-				if (!registry.TryGetLaunchSpec(extension, out spec)) {
-					LoggingService.Debug($"LspServiceManager: no launch spec for extension '{extension}' ({fileName})");
+				if (!registry.TryGetLaunchSpecForFile(fileName, out spec)) {
+					LoggingService.Debug($"LspServiceManager: no launch spec for '{fileName}'");
 					return null;
 				}
 			}

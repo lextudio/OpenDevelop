@@ -45,22 +45,36 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		/// <summary>
-		/// The TextMate language id registered for a file extension (for example "csharp" for ".cs"), or null when
+		/// The TextMate language id registered for a file name or extension (for example "csharp" for ".cs"), or null when
 		/// no grammar claims it. This is the editor's language identity: it does not depend on any XSHD definition.
 		/// </summary>
-		public static string GetLanguageId(string extension)
+		public static string GetLanguageId(string fileNameOrExtension)
 		{
-			if (string.IsNullOrEmpty(extension))
+			if (string.IsNullOrEmpty(fileNameOrExtension))
 				return null;
 			try {
-				var allRegistrations = registrations ?? (registrations = LoadRegistrations());
-				bool testMode = Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1";
-				return allRegistrations.FirstOrDefault(registration =>
-					registration.HandlesExtension(extension) && (testMode || !registration.Id.Contains(".IntegrationFixture")))?.LanguageId;
+				return FindRegistration(fileNameOrExtension)?.LanguageId;
 			} catch (Exception ex) {
-				AddInLog.Log.Warn($"Failed to resolve the language of '{extension}': {ex}");
+				AddInLog.Log.Warn($"Failed to resolve the language of '{fileNameOrExtension}': {ex}");
 				return null;
 			}
+		}
+
+		static TextMateGrammarRegistration FindRegistration(string fileNameOrExtension)
+		{
+			registrations ??= LoadRegistrations();
+			// Test-only fixtures (id ending ".IntegrationFixture...") are honoured only under OD_TEST_MODE.
+			bool testMode = Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1";
+			return Select(registrations.Where(registration => testMode || !registration.Id.Contains(".IntegrationFixture")), fileNameOrExtension);
+		}
+
+		/// <summary>The registration that claims the file's extension, else the first whose file name pattern matches it.</summary>
+		internal static TextMateGrammarRegistration Select(IEnumerable<TextMateGrammarRegistration> registrations, string fileNameOrExtension)
+		{
+			string extension = Path.GetExtension(fileNameOrExtension);
+			return registrations.FirstOrDefault(registration => registration.HandlesExtension(extension))
+				?? registrations.FirstOrDefault(registration => registration.FileNamePattern != null
+					&& ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(Array.Empty<string>(), registration.FileNamePattern, fileNameOrExtension));
 		}
 
 		public static TextMateHighlightingColorizer TryCreate(IDocument document, TextView textView)
@@ -68,38 +82,34 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (!(document is TextDocument textDocument) || string.IsNullOrEmpty(document.FileName))
 				return null;
 
-			var colorizer = TryCreate(textDocument, textView, Path.GetExtension(document.FileName));
+			var colorizer = TryCreate(textDocument, textView, document.FileName);
 			if (colorizer != null)
 				colorizer.Failed += (sender, e) => AddInLog.Log.Warn($"TextMate tokenization failed for '{document.FileName}': {e.Exception}");
 			return colorizer;
 		}
 
-		public static TextMateHighlightingColorizer TryCreate(TextDocument document, TextView textView, string extension)
+		public static TextMateHighlightingColorizer TryCreate(TextDocument document, TextView textView, string fileNameOrExtension)
 		{
 			try {
-				var allRegistrations = registrations ?? (registrations = LoadRegistrations());
-				// Test-only fixtures (id ending ".IntegrationFixture...") are honoured only under OD_TEST_MODE.
-				bool testMode = Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1";
-				var registrationForExtension = allRegistrations.FirstOrDefault(registration =>
-					registration.HandlesExtension(extension) && (testMode || !registration.Id.Contains(".IntegrationFixture")));
-				if (registrationForExtension == null)
+				var matched = FindRegistration(fileNameOrExtension);
+				if (matched == null)
 					return null;
 
 				SyntaxThemeSelection theme = TextMateThemes.Current;
-				var key = new CacheKey(theme.Key, registrationForExtension.Id);
+				var key = new CacheKey(theme.Key, matched.Id);
 				if (!caches.TryGetValue(key, out var cache)) {
 					var options = new RegistryOptions(theme.BaseTheme);
 					// No package directory: the grammar is one of TextMateSharp's built-in languages.
-					if (registrationForExtension.PackageDirectory != null) {
+					if (matched.PackageDirectory != null) {
 						try {
-							string packageJson = Path.Combine(registrationForExtension.PackageDirectory, "package.json");
+							string packageJson = Path.Combine(matched.PackageDirectory, "package.json");
 							if (!File.Exists(packageJson)) {
-								AddInLog.Log.Warn($"TextMate grammar '{registrationForExtension.Id}' was ignored because '{packageJson}' does not exist.");
+								AddInLog.Log.Warn($"TextMate grammar '{matched.Id}' was ignored because '{packageJson}' does not exist.");
 								return null;
 							}
-							options.LoadFromLocalFile(registrationForExtension.Id, packageJson);
+							options.LoadFromLocalFile(matched.Id, packageJson);
 						} catch (Exception ex) {
-							AddInLog.Log.Warn($"Failed to load TextMate grammar package '{registrationForExtension.Id}': {ex}");
+							AddInLog.Log.Warn($"Failed to load TextMate grammar package '{matched.Id}': {ex}");
 							return null;
 						}
 					}
@@ -107,7 +117,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					// A custom theme is its base theme flattened with the user's rules (CustomSyntaxThemes.Flatten).
 					if (theme.CustomTheme != null)
 						registry.SetTheme(theme.CustomTheme);
-					cache = new Cache(options, registrationForExtension, registry);
+					cache = new Cache(options, matched, registry);
 					// An edited custom theme gets a new key (it carries the file time): drop the registries of its older versions.
 					foreach (var stale in caches.Keys.Where(k => k.IsOlderVersionOf(key)).ToList())
 						caches.Remove(stale);
@@ -124,7 +134,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var grammar = cache.Registry.LoadGrammar(scope);
 				return grammar == null ? null : new TextMateHighlightingColorizer(document, textView, grammar, cache.Registry.GetTheme());
 			} catch (Exception ex) {
-				AddInLog.Log.Warn($"Failed to create TextMate highlighting for '{extension}': {ex}");
+				AddInLog.Log.Warn($"Failed to create TextMate highlighting for '{fileNameOrExtension}': {ex}");
 				return null;
 			}
 		}

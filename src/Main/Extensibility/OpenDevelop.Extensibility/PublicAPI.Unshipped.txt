@@ -297,6 +297,8 @@ OpenDevelop.Extensibility.Documents.FileType.CompletionTriggerCharacters.get -> 
 OpenDevelop.Extensibility.Documents.FileType.CompletionTriggerCharacters.init -> void
 OpenDevelop.Extensibility.Documents.FileType.DisplayName.get -> string!
 OpenDevelop.Extensibility.Documents.FileType.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+OpenDevelop.Extensibility.Documents.FileType.FileNamePatterns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+OpenDevelop.Extensibility.Documents.FileType.FileNamePatterns.init -> void
 OpenDevelop.Extensibility.Documents.FileType.FileType(string! id, string! displayName, params string![]! extensions) -> void
 OpenDevelop.Extensibility.Documents.FileType.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
 OpenDevelop.Extensibility.Documents.FileType.Icon.init -> void
@@ -305,6 +307,8 @@ OpenDevelop.Extensibility.Documents.FileType.InFileDialogs.get -> bool
 OpenDevelop.Extensibility.Documents.FileType.InFileDialogs.init -> void
 OpenDevelop.Extensibility.Documents.FileType.MimeType.get -> string?
 OpenDevelop.Extensibility.Documents.FileType.MimeType.init -> void
+OpenDevelop.Extensibility.Documents.FileType.TextMateLanguage.get -> string?
+OpenDevelop.Extensibility.Documents.FileType.TextMateLanguage.init -> void
 OpenDevelop.Extensibility.Documents.FileType.UsesLanguageServer.get -> bool
 OpenDevelop.Extensibility.Documents.FileType.UsesLanguageServer.init -> void
 OpenDevelop.Extensibility.Documents.FileType.UsesLanguageServerOutline.get -> bool
@@ -3430,6 +3434,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Executable.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Extensions.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.FileNamePatterns.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.FileNamePatterns.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.InitializationOptions.get -> string?
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.InitializationOptions.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.LanguageId.get -> string!

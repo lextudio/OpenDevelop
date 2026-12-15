@@ -70,6 +70,20 @@ namespace OpenDevelop.Extensibility.Documents
 
 		public IReadOnlyList<string> Extensions { get; }
 
+		/// <summary>
+		/// Glob patterns for files of this type their extension does not tell, such as <c>Dockerfile</c> or
+		/// <c>Dockerfile.*</c>; they match as <see cref="Editor.DocumentFilter.FromGlobPattern(string)"/> does. A file whose
+		/// extension another file type's highlighting or language server claims stays with that one. The patterns apply to
+		/// <see cref="TextMateLanguage"/> and <see cref="UsesLanguageServer"/>, not to the file dialogs and the icon.
+		/// </summary>
+		public IReadOnlyList<string> FileNamePatterns { get; init; } = Array.Empty<string>();
+
+		/// <summary>
+		/// The id of the TextMate language that highlights these files in the editor, one the IDE's grammar package ships
+		/// (VS Code's language ids, such as <c>dockerfile</c>); null for none. The IDE's own grammars win an extension.
+		/// </summary>
+		public string? TextMateLanguage { get; init; }
+
 		/// <summary>The MIME type the file dialogs report, if any.</summary>
 		public string? MimeType { get; init; }
 

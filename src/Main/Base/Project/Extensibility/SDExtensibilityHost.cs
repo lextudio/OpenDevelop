@@ -899,6 +899,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.RegisterExtension(extension, spec);
 				services.RegisterExtension(extension, ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService);
 			}
+			foreach (string glob in registration.FileNamePatterns ?? Array.Empty<string>()) {
+				string pattern = OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern(glob).FileNamePattern;
+				ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.RegisterFileNamePattern(pattern, spec);
+				services.RegisterFileNamePattern(pattern, ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService);
+			}
 			return Task.CompletedTask;
 		}
 

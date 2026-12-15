@@ -211,6 +211,13 @@ public class AddInManifestGeneratorTests
 	};
 	[Contribution]
 	public static OpenDevelop.Extensibility.Documents.FileType Plain { get; } = new("generatorTests.plain", "Plain Test Files", ".gt3");
+	[Contribution]
+	public static OpenDevelop.Extensibility.Documents.FileType Named { get; } = new("generatorTests.named", "Named Test Files", ".gt8") {
+		FileNamePatterns = new[] { "Gt8file", "Gt8file.*" },
+		TextMateLanguage = "dockerfile",
+		UsesLanguageServer = true,
+		InFileDialogs = false,
+	};
 	// Not a contribution: not listed.
 	public static OpenDevelop.Extensibility.Settings.Setting<int> Hidden { get; } = OpenDevelop.Extensibility.Settings.Setting.Integer("generatorTests.hidden", "Hidden", 0);
 
@@ -235,6 +242,7 @@ public class AddInManifestGeneratorTests
 			.Where(b => (string?)b.Attribute("class") == typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName).ToArray();
 		Assert.Equal(new[] {
 			(".gt1;.gt2", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, (string?)null),
+			(".gt8", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, (string?)null),
 			// A file type's own completion trigger characters ride on its codon.
 			(".gt5", typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName, ",\""),
 		}, bindings.Select(b => ((string?)b.Attribute("extensions"), (string?)b.Attribute("class"), (string?)b.Attribute("triggerCharacters"))).ToArray());
@@ -261,6 +269,23 @@ public class AddInManifestGeneratorTests
 		// The paths are ones the IDE's own manifests read.
 		string ide = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
 		Assert.Contains("\"" + AddInManifestGenerator.FileFilterPath + "\"", ide);
+	}
+
+	[Fact]
+	public void FileNamePatterns_ReachTheGrammarCompletionAndOutline()
+	{
+		XElement addIn = Generate();
+		Assert.Equal(AddInManifestGenerator.TextMateLanguagesPath, ICSharpCode.SharpDevelop.Editor.TextMateLanguageDescriptor.Path);
+		XElement language = Assert.Single(addIn.Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TextMateLanguagesPath).Elements());
+		Assert.Equal(("TextMateLanguage", "dockerfile", ".gt8"), (language.Name.LocalName, (string?)language.Attribute("language"), (string?)language.Attribute("extensions")));
+		XElement[] served = addIn.Descendants().Where(e => (string?)e.Attribute("extensions") == ".gt8").ToArray();
+		Assert.Equal(new[] { "CodeCompletionBinding", "TextEditorExtension", "TextMateLanguage" }, served.Select(e => e.Name.LocalName).Order(StringComparer.Ordinal));
+		foreach (XElement codon in served) {
+			string pattern = (string)codon.Attribute("fileNamePattern")!;
+			foreach (string match in new[] { "/p/Gt8file", "/p/gt8file.dev", @"C:\p\Gt8file", "/p/a.gt8" })
+				Assert.True(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(new[] { ".gt8" }, pattern, match), match);
+			Assert.False(ICSharpCode.SharpDevelop.Editor.TextEditorExtensionDoozer.CanAttach(new[] { ".gt8" }, pattern, "/p/OtherGt8file"));
+		}
 	}
 
 	// A custom editor: a display binding, not a pad.

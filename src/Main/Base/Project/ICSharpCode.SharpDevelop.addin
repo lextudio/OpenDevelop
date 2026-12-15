@@ -47,6 +47,7 @@
 			<Doozer name="QuickInfoSource" class="ICSharpCode.SharpDevelop.Extensibility.QuickInfoSourceDoozer"/>
 			<Doozer name="InlineCompletionSource" class="ICSharpCode.SharpDevelop.Extensibility.InlineCompletionSourceDoozer"/>
 			<Doozer name="CodeCompletionBinding" class="ICSharpCode.SharpDevelop.Editor.CodeCompletion.CodeCompletionBindingDoozer"/>
+			<Doozer name="TextMateLanguage" class="ICSharpCode.SharpDevelop.Editor.TextMateLanguageDoozer"/>
 			<Doozer name="Directory" class="ICSharpCode.SharpDevelop.DirectoryDoozer"/>
 			<Doozer name="TaskBoundAdditionalLogger" class="ICSharpCode.SharpDevelop.Project.TaskBoundAdditionalLoggerDoozer"/>
 			<Doozer name="TaskBoundLoggerFilter" class="ICSharpCode.SharpDevelop.Project.TaskBoundLoggerFilterDoozer"/>

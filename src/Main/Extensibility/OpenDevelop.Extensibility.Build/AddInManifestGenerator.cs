@@ -63,6 +63,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The text editor's completion bindings (CodeCompletionBinding codons).</summary>
 		public const string CodeCompletionPath = "/SharpDevelop/ViewContent/TextEditor/CodeCompletion";
 
+		/// <summary>The TextMate languages of file types (<see cref="Documents.FileType.TextMateLanguage"/>), read by the editor.</summary>
+		public const string TextMateLanguagesPath = "/SharpDevelop/ViewContent/TextEditor/TextMateLanguages";
+
 		/// <summary>The services extensions share between processes (the IDE's BrokeredServiceDescriptor.Path).</summary>
 		public const string BrokeredServicesPath = "/OpenDevelop/Extensibility/BrokeredServices";
 
@@ -800,7 +803,22 @@ namespace OpenDevelop.Extensibility.Build
 				var completion = new XElement("Path", new XAttribute("name", CodeCompletionPath));
 				var editorExtensions = new XElement("Path", new XAttribute("name", TextEditorExtensionsPath));
 				var parsers = new XElement("Path", new XAttribute("name", ParsersPath));
+				var textMate = new XElement("Path", new XAttribute("name", TextMateLanguagesPath));
 				foreach (Documents.FileType fileType in fileTypes) {
+					if (fileType.FileNamePatterns == null || fileType.FileNamePatterns.Any(string.IsNullOrWhiteSpace))
+						throw new InvalidOperationException($"File type {fileType.Id} has an empty file name pattern.");
+					// The globs as one regular expression over the file's full path, as the text view codons carry them.
+					XAttribute? NamePattern() => fileType.FileNamePatterns.Count == 0 ? null : new XAttribute("fileNamePattern",
+						string.Join("|", fileType.FileNamePatterns.Select(glob => Editor.DocumentFilter.FromGlobPattern(glob).FileNamePattern)));
+					if (fileType.TextMateLanguage != null) {
+						if (string.IsNullOrWhiteSpace(fileType.TextMateLanguage))
+							throw new InvalidOperationException($"File type {fileType.Id} has an empty TextMate language.");
+						textMate.Add(new XElement("TextMateLanguage",
+							new XAttribute("id", fileType.Id),
+							new XAttribute("language", fileType.TextMateLanguage),
+							new XAttribute("extensions", string.Join(";", fileType.Extensions)),
+							NamePattern()));
+					}
 					string patterns = string.Join(";", fileType.Extensions.Select(e => "*" + e));
 					var filter = new XElement("FileFilter",
 						new XAttribute("id", fileType.Id),
@@ -840,6 +858,7 @@ namespace OpenDevelop.Extensibility.Build
 						var binding = new XElement("CodeCompletionBinding",
 							new XAttribute("id", fileType.Id + ".LanguageServer"),
 							new XAttribute("extensions", served),
+							NamePattern(),
 							new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding"));
 						if (fileType.CompletionTriggerCharacters != null)
 							binding.Add(new XAttribute("triggerCharacters", fileType.CompletionTriggerCharacters));
@@ -848,10 +867,11 @@ namespace OpenDevelop.Extensibility.Build
 							editorExtensions.Add(new XElement("TextEditorExtension",
 								new XAttribute("id", fileType.Id + ".Outline"),
 								new XAttribute("class", "ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceOutlineExtension"),
-								new XAttribute("extensions", served)));
+								new XAttribute("extensions", served),
+								NamePattern()));
 					}
 				}
-				foreach (XElement path in new[] { filters, icons, completion, editorExtensions, parsers }.Where(p => p.HasElements))
+				foreach (XElement path in new[] { filters, icons, completion, textMate, editorExtensions, parsers }.Where(p => p.HasElements))
 					paths.Add(((string)path.Attribute("name")!, path));
 				// The language-server codons name IDE classes, which AddIn.FindType looks for only in the add-in's own imports.
 				if (completion.HasElements)

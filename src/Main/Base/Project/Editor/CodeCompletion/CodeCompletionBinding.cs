@@ -99,6 +99,9 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 	/// List of semicolon-separated entries of the file extensions handled by the binding.
 	/// If no extensions attribute is specified, the binding is activated in all files.
 	/// </attribute>
+	/// <attribute name="fileNamePattern" use="optional">
+	/// With extensions: a regular expression for more files, matched as in <see cref="TextEditorExtensionDoozer.CanAttach"/>.
+	/// </attribute>
 	/// <usage>Only in /SharpDevelop/ViewContent/TextEditor/CodeCompletion</usage>
 	/// <returns>
 	/// The ICodeCompletionBinding class specified with the 'class' attribute, or a
@@ -140,29 +143,23 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 			this.extensions = extensions;
 		}
 		
-		bool MatchesExtension(ITextEditor editor)
+		bool MatchesFile(ITextEditor editor)
 		{
-			string ext = Path.GetExtension(editor.FileName);
-			foreach (string extension in extensions) {
-				if (ext.Equals(extension, StringComparison.OrdinalIgnoreCase)) {
-					if (binding == null) {
-						// An extension file type's own trigger characters (OpenDevelop.Extensibility FileType.CompletionTriggerCharacters).
-						string triggers = codon.Properties["triggerCharacters"];
-						binding = !string.IsNullOrEmpty(triggers) && codon.Properties["class"] == typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName
-							? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding(triggers)
-							: (ICodeCompletionBinding)codon.AddIn.CreateObject(codon.Properties["class"]);
-						if (binding == null)
-							return false;
-					}
-					return true;
-				}
+			if (!TextEditorExtensionDoozer.CanAttach(extensions, codon.Properties["fileNamePattern"], editor.FileName))
+				return false;
+			if (binding == null) {
+				// An extension file type's own trigger characters (OpenDevelop.Extensibility FileType.CompletionTriggerCharacters).
+				string triggers = codon.Properties["triggerCharacters"];
+				binding = !string.IsNullOrEmpty(triggers) && codon.Properties["class"] == typeof(ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding).FullName
+					? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCodeCompletionBinding(triggers)
+					: (ICodeCompletionBinding)codon.AddIn.CreateObject(codon.Properties["class"]);
 			}
-			return false;
+			return binding != null;
 		}
 		
 		public CodeCompletionKeyPressResult HandleKeyPress(ITextEditor editor, char ch)
 		{
-			if (MatchesExtension(editor))
+			if (MatchesFile(editor))
 				return binding.HandleKeyPress(editor, ch);
 			else
 				return CodeCompletionKeyPressResult.None;
@@ -170,7 +167,7 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		
 		public bool HandleKeyPressed(ITextEditor editor, char ch)
 		{
-			if (MatchesExtension(editor))
+			if (MatchesFile(editor))
 				return binding.HandleKeyPressed(editor, ch);
 			else
 				return false;
@@ -178,7 +175,7 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		
 		public bool CtrlSpace(ITextEditor editor)
 		{
-			if (MatchesExtension(editor))
+			if (MatchesFile(editor))
 				return binding.CtrlSpace(editor);
 			else
 				return false;
@@ -186,7 +183,7 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 
 		public bool CtrlShiftSpace(ITextEditor editor)
 		{
-			if (MatchesExtension(editor)) {
+			if (MatchesFile(editor)) {
 				var insightBinding = binding as IInsightCodeCompletionBinding;
 				if (insightBinding != null)
 					return insightBinding.CtrlShiftSpace(editor);

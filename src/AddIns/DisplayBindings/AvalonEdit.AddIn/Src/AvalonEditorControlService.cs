@@ -55,7 +55,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (document == null || string.IsNullOrEmpty(document.FileName))
 				return null;
-			return TextMateGrammarService.GetLanguageId(Path.GetExtension(document.FileName));
+			return TextMateGrammarService.GetLanguageId(document.FileName);
 		}
 
 		public bool ApplySyntaxHighlighting(TextEditor editor, string extension)

@@ -71,6 +71,27 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             _specsByExtension[NormalizeExtension(extension)] = spec;
         }
 
+        readonly Dictionary<string, (System.Text.RegularExpressions.Regex Regex, LspServerLaunchSpec Spec)> _specsByPattern = new(StringComparer.Ordinal);
+
+        /// <summary>Registers a server for files whose full path (with '/' separators) matches a regular expression.</summary>
+        public void RegisterFileNamePattern(string pattern, LspServerLaunchSpec spec)
+        {
+            if (spec is null)
+                throw new ArgumentNullException(nameof(spec));
+            _specsByPattern[pattern] = (LanguageServiceRegistry.CreateFileNameRegex(pattern), spec);
+        }
+
+        /// <summary>The server of a file: its extension's, else that of the first file name pattern it matches.</summary>
+        public bool TryGetLaunchSpecForFile(string fileName, out LspServerLaunchSpec spec)
+        {
+            var extension = Path.GetExtension(fileName);
+            if (!string.IsNullOrEmpty(extension) && TryGetLaunchSpec(extension, out spec))
+                return true;
+            var path = fileName.Replace('\\', '/');
+            spec = _specsByPattern.Values.FirstOrDefault(entry => entry.Regex.IsMatch(path)).Spec;
+            return spec != null;
+        }
+
         public bool TryGetLaunchSpec(string extension, out LspServerLaunchSpec spec)
         {
             return _specsByExtension.TryGetValue(NormalizeExtension(extension), out spec!);

@@ -150,6 +150,13 @@ typically from a `RunAtStartup` command; the IDE registers the launch with the s
 service registry for the rest of the session. The registration is plain data, so it crosses the add-in host connection
 unchanged and an out-of-process extension can register a server too.
 
+Files their extension does not tell (`Dockerfile`, `Dockerfile.dev`) are named by glob patterns:
+`FileType.FileNamePatterns` for highlighting, completion and the outline, and `LanguageServerRegistration.FileNamePatterns`
+for the server. They match as `DocumentFilter.FromGlobPattern` does. An extension something else claims always wins, so a
+C# file named `Dockerfile.cs` stays C#. `FileType.TextMateLanguage` picks the grammar, by its VS Code language id, from
+the editor's built-in TextMate package; it is a `TextMateLanguage` codon, so it works for an out-of-process extension too.
+The Container Manager add-in (`../opendevelop-addins`) is the first user.
+
 **Blueprint is the first language extension.** In process (its commands save the active editor and its `od.blueprint.*`
 DevFlow actions are served by the IDE), it declares `.blp` as a `FileType` with its highlighting and
 `UsesLanguageServer`, and a `RunAtStartup` command registers `blueprint-compiler lsp` once the compiler is found. The

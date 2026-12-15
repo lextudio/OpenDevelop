@@ -27,6 +27,13 @@ namespace OpenDevelop.Extensibility.Languages
 		/// </summary>
 		public string? PipeName { get; init; }
 
+		/// <summary>
+		/// Glob patterns for files the server serves that <see cref="Extensions"/> do not tell, such as <c>Dockerfile</c> or
+		/// <c>Dockerfile.*</c>; they match as <see cref="Editor.DocumentFilter.FromGlobPattern(string)"/> does. A file whose
+		/// extension has a language service of its own stays with that service.
+		/// </summary>
+		public IReadOnlyList<string>? FileNamePatterns { get; init; }
+
 		/// <summary>The folder <see cref="Executable"/> starts in (a full path); null for the IDE's choice.</summary>
 		public string? WorkingDirectory { get; init; }
 
@@ -98,6 +105,10 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new ArgumentException("A language server needs a language id.");
 			if (Extensions == null || Extensions.Count == 0 || Extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))
 				throw new ArgumentException("A language server needs file name extensions that start with a dot, such as \".blp\".");
+			if (FileNamePatterns != null && FileNamePatterns.Any(string.IsNullOrWhiteSpace))
+				throw new ArgumentException("A file name pattern cannot be empty.");
+			if (XamlRuntime != null && FileNamePatterns is { Count: > 0 })
+				throw new ArgumentException("A XAML server serves just \".xaml\", without file name patterns.");
 			if (PipeName != null) {
 				if (string.IsNullOrWhiteSpace(PipeName) || !string.IsNullOrEmpty(Executable))
 					throw new ArgumentException("A language server reached through a pipe has a pipe name and no executable.");

@@ -29,6 +29,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public string LanguageId { get; }
 		public string[] Extensions { get; }
 
+		/// <summary>A regular expression for more files, matched over the full path; null for none.</summary>
+		public string FileNamePattern { get; init; }
+
 		public bool HandlesExtension(string extension)
 		{
 			return Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
@@ -59,8 +62,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var providers = ICSharpCode.SharpDevelop.SD.AddInTree.BuildItems<ITextMateGrammarProvider>(
 				OpenDevelop.Extensibility.HostContribution.ContractImplementationsPath(typeof(ITextMateGrammarProvider)), null, false);
 			return Own().Concat(providers.SelectMany(provider => provider.Grammars ?? Enumerable.Empty<TextMateGrammarRegistration>()))
-				.Where(registration => registration != null).ToArray();
+				.Where(registration => registration != null)
+				.Concat(FileTypes()).ToArray();
 		}
+
+		// The built-in grammars other extensions claim for their file types (FileType.TextMateLanguage).
+		static IEnumerable<TextMateGrammarRegistration> FileTypes()
+			=> ICSharpCode.SharpDevelop.SD.AddInTree.BuildItems<ICSharpCode.SharpDevelop.Editor.TextMateLanguageDescriptor>(
+				ICSharpCode.SharpDevelop.Editor.TextMateLanguageDescriptor.Path, null, false)
+				.Select(type => new TextMateGrammarRegistration(type.Id, null, type.Language, type.Extensions) {
+					FileNamePattern = string.IsNullOrEmpty(type.FileNamePattern) ? null : type.FileNamePattern });
 
 		static TextMateGrammarRegistration[] Own()
 		{

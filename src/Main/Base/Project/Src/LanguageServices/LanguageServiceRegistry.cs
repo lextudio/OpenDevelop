@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.ILSpy.Util;
@@ -37,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// forget a document must not break closing the editor.</summary>
         public void NotifyDocumentClosed(string fileName)
         {
-            if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrEmpty(Path.GetExtension(fileName)))
+            if (string.IsNullOrWhiteSpace(fileName) || (string.IsNullOrEmpty(Path.GetExtension(fileName)) && !TryMatchFileName(fileName, out _)))
                 return;
             try
             {
@@ -71,6 +72,41 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             var entry = new RegistrationEntry(languageServiceResolver);
             _servicesByExtension[normalizedExtension] = entry;
             return new Registration(this, normalizedExtension, entry);
+        }
+
+        // Files their extension does not tell (Dockerfile), by a regular expression over the full path.
+        readonly ConcurrentDictionary<string, (Regex Regex, RegistrationEntry Entry)> _servicesByPattern = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Registers a service for the files whose full path (with '/' separators) matches <paramref name="pattern"/>, a
+        /// case-insensitive regular expression. A file whose extension is registered stays with that service: a C# file
+        /// named Dockerfile.cs is C#, though it matches Dockerfile.*.
+        /// </summary>
+        public void RegisterFileNamePattern(string pattern, Func<string, ILanguageService> languageServiceResolver)
+        {
+            if (languageServiceResolver is null)
+                throw new ArgumentNullException(nameof(languageServiceResolver));
+            _servicesByPattern[pattern] = (CreateFileNameRegex(pattern), new RegistrationEntry(languageServiceResolver));
+        }
+
+        internal static Regex CreateFileNameRegex(string pattern) => new(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        bool TryMatchFileName(string fileName, out RegistrationEntry entry)
+        {
+            entry = null;
+            if (_servicesByPattern.IsEmpty || string.IsNullOrWhiteSpace(fileName))
+                return false;
+            var extension = ExtractExtension(fileName);
+            if (!string.IsNullOrEmpty(extension) && _servicesByExtension.ContainsKey(extension))
+                return false;
+            var path = fileName.Replace('\\', '/');
+            foreach (var registration in _servicesByPattern.Values) {
+                if (registration.Regex.IsMatch(path)) {
+                    entry = registration.Entry;
+                    return true;
+                }
+            }
+            return false;
         }
 
         // One protocol per service instance. Remote services return their existing connection;
@@ -134,6 +170,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             {
                 languageService = null!;
                 return false;
+            }
+            if (TryMatchFileName(fileNameOrExtension, out var named))
+            {
+                languageService = named.Resolve(fileNameOrExtension);
+                return languageService != null;
             }
             var extension = NormalizeExtension(ExtractExtension(fileNameOrExtension));
             if (_servicesByExtension.TryGetValue(extension, out var entry))

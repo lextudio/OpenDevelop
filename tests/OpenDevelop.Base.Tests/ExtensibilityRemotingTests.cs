@@ -287,7 +287,8 @@ public class ExtensibilityRemotingTests
 		{
 			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}"
 				+ (registration.WorkingDirectory == null ? "" : " in " + registration.WorkingDirectory) + (registration.InitializationOptions == null ? "" : " " + registration.InitializationOptions)
-				+ (registration.XamlRuntime == null ? "" : " for " + registration.XamlRuntime));
+				+ (registration.XamlRuntime == null ? "" : " for " + registration.XamlRuntime)
+				+ (registration.FileNamePatterns == null ? "" : " named " + string.Join(",", registration.FileNamePatterns)));
 			return Task.CompletedTask;
 		}
 		public OpenDevelop.Extensibility.Languages.ILanguageServerClient? LanguageClient;
@@ -1404,6 +1405,10 @@ public class ExtensibilityRemotingTests
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "{" }, ct); });
 		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"xaml", new[] { ".xaml" }, Full("bin") + "/dotnet", new[] { "exec", "ls.dll" }) { XamlRuntime = "LibreWpf" }, ct);
+		var docker = new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"dockerfile", new[] { ".dockerfile" }, Full("bin") + "/docker-langserver", new[] { "--stdio" }) { FileNamePatterns = new[] { "Dockerfile", "Dockerfile.*" } };
+		await extensibility.Languages().RegisterLanguageServerAsync(docker, ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(docker with { FileNamePatterns = new[] { " " } }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"xaml", new[] { ".xaml", ".axaml" }, Full("bin") + "/dotnet", Array.Empty<string>()) { XamlRuntime = "LibreWpf" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
@@ -1418,7 +1423,8 @@ public class ExtensibilityRemotingTests
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1 A=1",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
 				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",
-				"lsp xaml .xaml " + Full("bin") + "/dotnet exec ls.dll for LibreWpf" }, host.IdeCalls);
+				"lsp xaml .xaml " + Full("bin") + "/dotnet exec ls.dll for LibreWpf",
+				"lsp dockerfile .dockerfile " + Full("bin") + "/docker-langserver --stdio named Dockerfile,Dockerfile.*" }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}
